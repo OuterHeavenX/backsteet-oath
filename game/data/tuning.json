@@ -41,5 +41,9 @@
   "rook_phase_at": 0.6,
   "rook_crate_cd": 0.75,
   "jett_evade": 0.5
+ },
+ "touch": {
+  "_doc": "Phones have no spare height, so the control deck takes this many logical px from the top of the picture (sky). Tablets use their real spare height instead.",
+  "phone_deck": 112
  }
 }

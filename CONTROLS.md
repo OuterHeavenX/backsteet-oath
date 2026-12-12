@@ -17,9 +17,12 @@ Prompts in the game follow the device you used last (keyboard, controller or tou
 
 **Touch:** phones and tablets start in touch mode automatically. Controls appear only while you're using touch,
 so pressing a key or a controller button hides them again; Settings → Touch controls can force On or Off.
-Tablets and other taller screens get a dedicated control deck under the street. Phones show the controls
-over the street's lower corners, and they disappear during conversations. Tap the street or the text box to
-continue dialogue, or use **SKIP**. Every menu has a **< Back** button.
+The controls live in their own strip under the street, so your thumbs never cover the fight. Tablets and other
+taller screens use their spare height for it. Phones have no spare height, so the top of the picture (sky and
+upper shop fronts) is trimmed to make room; the street and the fighters stay the same size. During conversations
+the text box moves down into the strip. **Settings → Touch layout: Over the street** puts the buttons back on top
+of the action instead. Tap the street or the text box to continue dialogue, or use **SKIP**. Every menu has a
+**< Back** button.
 
 Menus: arrows/WASD or D-pad/stick to move, **Enter/Space/J/E** or **A** to confirm, **Esc/Backspace/K** or **B** to go back.
 **Q / R** or **LB / RB** switch tabs in the Status screen. Dialogue: **Punch/Confirm** advances, **Back** skips the scene.

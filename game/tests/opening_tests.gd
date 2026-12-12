@@ -118,6 +118,7 @@ func _ready() -> void:
 	await test_lieutenants()
 	await test_duke_and_street()
 	await test_playtest_log()
+	await test_touch_deck()
 	print("OPENING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -960,3 +961,108 @@ func test_playtest_log() -> void:
 	check(w.menus.size() == 1, "the playtest notes page opens")
 	w.close_all_menus()
 	Settings.playtest_log = false
+
+# ---------------------------------------------------------------- phone touch deck
+func _screen_y(world_y: float) -> float:
+	var r := room()
+	var vs: Vector2 = r.get_viewport_rect().size
+	return (world_y - r.camera.position.y) * r.camera.zoom.x + vs.y * 0.5
+
+func _set_touch(mode: String, layout: String) -> void:
+	Settings.touch_controls = mode
+	Settings.touch_layout = layout
+	InputPrompts.kind = "touch" if mode == "on" else "keyboard"
+	Settings.changed.emit()
+	await frames(4)
+
+func test_touch_deck() -> void:
+	var tc0: String = Settings.touch_controls
+	var tl0: String = Settings.touch_layout
+	await start_world(_in_room("oq_kettle", ["intro_seen", "intro_done", "met_mara"], "chain_dogs"))
+	GameState.spawn = "west"
+	var size0: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1560, 720)          # a phone in landscape (about 2.17:1)
+	await frames(4)
+	var r := room()
+	var t = w.touch
+	var vs: Vector2 = r.get_viewport_rect().size
+	check(vs.y - 360.0 < 72.0, "test screen has no spare height, like a phone (%s)" % str(vs))
+	# deck: the buttons get their own strip and the street moves up above it
+	await _set_touch("on", "deck")
+	var deck := Content.tune("touch", "phone_deck", 112.0)
+	var vis_h := 360.0 - deck
+	check(is_equal_approx(w.playfield_top(), -deck), "phone deck shifts the playfield up by the deck height (%.0f)" % w.playfield_top())
+	check(t.docked and is_equal_approx(t.deck_rect.position.y, vis_h) and is_equal_approx(t.deck_rect.size.y, deck), "the controls are docked in a strip at the bottom (%s)" % str(t.deck_rect))
+	var outside := 0
+	for b in t.buttons:
+		if b.pos.y - TouchControls.BTN_R * (0.62 if b.get("small", false) else 1.0) < vis_h - 1.0:
+			outside += 1
+	check(outside == 0, "no button reaches up over the street (%d do)" % outside)
+	check(t.stick_home.y - TouchControls.STICK_R >= vis_h - 1.0, "the stick sits in the deck")
+	check(is_equal_approx(w.hud.position.y, 0.0) and is_equal_approx(w.hud.size.y, vis_h), "the HUD covers only the visible street (%s)" % str(w.hud.size))
+	check(is_equal_approx(w.dialogue.size.y, vs.y), "conversations use the full screen, so the text box sits in the idle deck")
+	await frames(10)
+	check(absf(_screen_y(360.0) - vis_h) < 1.0, "the bottom of the street lands on top of the deck (%.1f)" % _screen_y(360.0))
+	check(_screen_y(r.walk_top) > 40.0, "the back lane stays on screen below the HUD (%.1f)" % _screen_y(r.walk_top))
+	# in a fight the camera moves in: the lanes stay between the HUD and the deck
+	r.player.position = Vector2(800, 290)
+	var e: Enemy = r.spawn_enemy("dogs_brawler", Vector2(880, 290), {})
+	e.hold = true
+	await until(func(): return absf(r.camera.zoom.x - Content.tune("camera", "combat_zoom", 1.16)) < 0.01, 400)
+	check(absf(_screen_y(360.0) - vis_h) < 1.0 and _screen_y(r.walk_top) > 40.0 and _screen_y(r.walk_bot) < vis_h, "zoomed in, every lane is still visible above the deck (top %.0f, bottom %.0f)" % [_screen_y(r.walk_top), _screen_y(r.walk_bot)])
+	check(w.hud.boss_box.offset_bottom <= 0.0 and w.hud.size.y == vis_h, "bottom HUD pieces are placed relative to the visible street")
+	# a touch in the old overlay button area no longer does anything (the street is not a control surface)
+	var hp0 := e.hp
+	var ev := InputEventScreenTouch.new()
+	ev.index = 3
+	ev.position = Vector2(vs.x - 60.0 - 62.0, vis_h - 60.0)
+	ev.pressed = true
+	t._input(ev)
+	await frames(2)
+	ev.pressed = false
+	t._input(ev)
+	await frames(20)
+	check(e.hp == hp0 and r.player.state != "attack", "tapping the street where PUNCH used to be does not punch")
+	# pressing the deck's PUNCH does
+	var pb: Dictionary = {}
+	for b in t.buttons:
+		if b.action == "punch":
+			pb = b
+	r.player.position = Vector2(e.position.x - 24.0, e.position.y)
+	r.player.facing = 1
+	r.player.set_state("idle")
+	await frames(2)
+	ev.position = pb.pos
+	ev.pressed = true
+	t._input(ev)
+	await frames(3)
+	ev.pressed = false
+	t._input(ev)
+	await frames(20)
+	check(e.hp < hp0, "the deck's PUNCH button lands a punch")
+	# overlay setting: the 1.4 layout, nothing moved
+	await _set_touch("on", "overlay")
+	check(is_equal_approx(w.playfield_top(), 0.0) and not t.docked and is_equal_approx(w.hud.size.y, 360.0), "Touch layout: Over the street restores the overlay")
+	# no touch: nothing changes for keyboard and pad players
+	await _set_touch("off", "deck")
+	check(is_equal_approx(w.playfield_top(), 0.0) and is_equal_approx(w.hud.size.y, 360.0) and is_equal_approx(w.dialogue.size.y, 360.0), "keyboard and pad players are unaffected")
+	await frames(10)
+	check(absf(_screen_y(360.0) - 360.0) < 1.0, "without touch the street fills the screen as before")
+	# the setting is saved
+	Settings.touch_layout = "overlay"
+	Settings.save_settings()
+	Settings.touch_layout = "deck"
+	Settings.load_settings()
+	check(Settings.touch_layout == "overlay", "the touch layout setting is saved")
+	# a tablet keeps its own spare height as the deck: nothing is trimmed
+	get_tree().root.size = Vector2i(1194, 834)
+	await _set_touch("on", "deck")
+	check(is_equal_approx(w.playfield_top(), 0.0) and t.docked and is_equal_approx(w.hud.size.y, 360.0), "tablets keep the full picture with the deck in their spare height")
+	get_tree().root.size = size0
+	await frames(4)
+	Settings.touch_controls = tc0
+	Settings.touch_layout = tl0
+	Settings.save_settings()
+	InputPrompts.kind = "keyboard"
+	Settings.changed.emit()
+	await frames(2)

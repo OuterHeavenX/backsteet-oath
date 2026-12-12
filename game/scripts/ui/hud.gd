@@ -501,7 +501,8 @@ func _update_cinema(delta: float) -> void:
 	bar_bot.offset_top = -BAR_H * e
 	bar_bot.offset_bottom = BAR_H - BAR_H * e + 2.0
 	bar_top.visible = bars > 0.0
-	bar_bot.visible = bars > 0.0
+	# phone deck: the deck already frames the bottom, and a second bar there would cut across the street
+	bar_bot.visible = bars > 0.0 and not (world and world.playfield_top() < 0.0)
 	var hud_a := 1.0 - e
 	plate.modulate.a = hud_a
 	obj_label.modulate.a = hud_a

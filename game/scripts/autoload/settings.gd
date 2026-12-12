@@ -43,6 +43,7 @@ var large_text := false
 var deadzone := 0.25
 var fullscreen := false
 var touch_controls := "auto"     # auto / on / off
+var touch_layout := "deck"       # deck: controls in their own strip under the street / overlay: on top of the street
 var show_hints := true
 var effects := "full"            # "full" or "reduced" (fewer particles, no cast shadows/reflections/ambient)
 var cinematic_bars := true
@@ -198,6 +199,8 @@ func load_settings() -> void:
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	var tc: String = str(cfg.get_value("input", "touch", touch_controls))
 	touch_controls = tc if tc in ["auto", "on", "off"] else "auto"
+	var tl: String = str(cfg.get_value("input", "touch_layout", touch_layout))
+	touch_layout = tl if tl in ["deck", "overlay"] else "deck"
 	show_hints = bool(cfg.get_value("game", "hints", show_hints))
 	var fx_q: String = str(cfg.get_value("display", "effects", effects))
 	effects = fx_q if fx_q in ["full", "reduced"] else "full"
@@ -232,6 +235,7 @@ func save_settings() -> void:
 	cfg.set_value("game", "hints", show_hints)
 	cfg.set_value("input", "deadzone", deadzone)
 	cfg.set_value("input", "touch", touch_controls)
+	cfg.set_value("input", "touch_layout", touch_layout)
 	cfg.set_value("input", "bindings", bindings)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "effects", effects)

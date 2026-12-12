@@ -14,6 +14,8 @@ func _ready() -> void:
 		Settings.large_text = true
 	if OS.get_environment("SHOT_TOUCH") != "":
 		Settings.touch_controls = "on"
+		if OS.get_environment("SHOT_TOUCH_LAYOUT") != "":
+			Settings.touch_layout = OS.get_environment("SHOT_TOUCH_LAYOUT")
 		InputPrompts.kind = "touch"
 	if OS.get_environment("SHOT_LARGE") != "":
 		Settings.large_text = true

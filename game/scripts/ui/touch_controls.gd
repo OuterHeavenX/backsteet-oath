@@ -33,6 +33,7 @@ var action_label := "ACTION"
 var action_live := false
 var pulse := 0.0
 var labels_below := false
+var _last_layout := ""
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -57,7 +58,8 @@ func _refresh_active() -> void:
 	visible = active and not hidden_for_menu
 	if not visible:
 		_release_all()
-	if was != active:
+	if was != active or Settings.touch_layout != _last_layout:
+		_last_layout = Settings.touch_layout
 		_layout()
 	queue_redraw()
 
@@ -74,7 +76,7 @@ func _layout() -> void:
 	if docked:
 		deck_rect = Rect2(0, pf_top + 360.0, vs.x, deck_h)
 		var cy := deck_rect.position.y + deck_h * 0.5
-		var two_rows := deck_h >= 116.0
+		var two_rows := deck_h >= 108.0
 		labels_below = not two_rows
 		if labels_below:
 			cy -= 6.0   # leave room for the labels under the buttons
@@ -191,7 +193,8 @@ func _try_press(finger: int, pos: Vector2) -> bool:
 		queue_redraw()
 		return true
 	var vs := get_viewport_rect().size
-	var in_zone := pos.x < vs.x * 0.42 and (docked and deck_rect.has_point(pos) or (not docked and pos.y > vs.y * 0.35))
+	# docked: the stick starts anywhere in the deck's left part, or just above it (a thumb resting on the edge)
+	var in_zone := pos.x < vs.x * 0.42 and (docked and deck_rect.grow_side(SIDE_TOP, 28.0).has_point(pos) or (not docked and pos.y > vs.y * 0.35))
 	if in_zone and stick_finger == -1:
 		stick_finger = finger
 		stick_center = pos if not docked else Vector2(clampf(pos.x, 40.0, vs.x * 0.4), clampf(pos.y, deck_rect.position.y + 20.0, deck_rect.end.y - 20.0))

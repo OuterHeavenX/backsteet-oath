@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: touch controls that stay out of the fight
+- **Phones:** the stick and buttons move into their own strip at the bottom of the screen instead of sitting on
+  top of the street. The top of the picture (sky) is trimmed to make room; the street, the fighters and the HUD
+  keep their size. Conversations use that strip too, so the whole scene stays visible while people talk.
+- **Settings → Touch layout:** *Below the street* (new default) or *Over the street* (the previous layout).
+- Tablets, keyboards and controllers are unchanged.
+- New browser test `tools/webtest/phone_test.js` drives an emulated phone with two-thumb multi-touch.
+
 ## 1.4.0-rc1 (2026-11-19): gameplay, presentation and performance polish
 Not published. Full detail, with the reasoning for each change, is in `docs/polish/CHANGES.md`.
 - **An opening that teaches by doing:**

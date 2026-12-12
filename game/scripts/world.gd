@@ -81,14 +81,25 @@ func _process(delta: float) -> void:
 
 ## The playfield is always 360 px tall. Taller screens (tablets, 16:10) get extra space: with touch
 ## controls it becomes a control deck under the street; otherwise the street is centered.
+## Phones have no spare height, so with the deck layout the playfield moves UP (a negative top): the top of the
+## picture (sky) is trimmed and the freed strip at the bottom becomes the control deck. Fighters, the street and
+## the HUD keep their size; the buttons simply stop sitting on top of the fight.
 func playfield_top() -> float:
 	var h := get_viewport().get_visible_rect().size.y
 	var extra := h - 360.0
+	var touch_on: bool = touch != null and touch.active
+	if touch_on and extra >= 72.0:
+		return 0.0
+	if touch_on and Settings.touch_layout == "deck":
+		var deck := Content.tune("touch", "phone_deck", 112.0)
+		return -floorf(maxf(deck - maxf(extra, 0.0), 0.0))
 	if extra <= 0.5:
 		return 0.0
-	if touch and touch.active and extra >= 72.0:
-		return 0.0
 	return floorf(extra * 0.5)
+
+## Height of the part of the playfield that is actually on screen (360 unless the phone deck trims it).
+func playfield_visible_h() -> float:
+	return 360.0 + minf(playfield_top(), 0.0)
 
 func camera_center_y() -> float:
 	return get_viewport().get_visible_rect().size.y * 0.5 - playfield_top()
@@ -96,11 +107,18 @@ func camera_center_y() -> float:
 func _layout_ui() -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var top := playfield_top()
+	# HUD and dialogue cover the VISIBLE playfield, so bottom-anchored pieces (boss bar, dialogue panel,
+	# letterbox) sit above the control deck rather than under the player's thumbs.
 	for c in [hud, dialogue]:
 		if c:
 			c.set_anchors_preset(Control.PRESET_TOP_LEFT)
-			c.position = Vector2(0, top)
-			c.size = Vector2(vs.x, 360.0)
+			c.position = Vector2(0, maxf(top, 0.0))
+			c.size = Vector2(vs.x, playfield_visible_h())
+	# Phone deck: conversations use the deck (its buttons are dimmed and ignored while anyone talks), so the
+	# scene above stays in full view instead of losing its bottom third to the text box.
+	if dialogue and top < 0.0:
+		dialogue.position = Vector2.ZERO
+		dialogue.size = vs
 
 func _on_leveled(level: int, gains: Dictionary) -> void:
 	hud.show_level_up(level, gains)
