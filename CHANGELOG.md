@@ -4,6 +4,10 @@
 - **Phones:** the stick and buttons move into their own strip at the bottom of the screen instead of sitting on
   top of the street. The top of the picture (sky) is trimmed to make room; the street, the fighters and the HUD
   keep their size. Conversations use that strip too, so the whole scene stays visible while people talk.
+- **Buttons you can find without looking:** the right thumb gets four bigger buttons in the same diamond as a
+  controller's face buttons (PUNCH left, KICK top, JUMP bottom, ACTION right), with clear space between them.
+  GUARD moves to the left next to the pad, like a shoulder button, so guard techniques use both thumbs. The RUN
+  button is gone: slide past the pad's ring to run (a full push still walks), or double-tap as before.
 - **Settings → Touch layout:** *Below the street* (new default) or *Over the street* (the previous layout).
 - Tablets, keyboards and controllers are unchanged.
 - New browser test `tools/webtest/phone_test.js` drives an emulated phone with two-thumb multi-touch.

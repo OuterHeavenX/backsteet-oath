@@ -43,7 +43,7 @@
   "jett_evade": 0.5
  },
  "touch": {
-  "_doc": "Phones have no spare height, so the control deck takes this many logical px from the top of the picture (sky). Tablets use their real spare height instead.",
-  "phone_deck": 112
+  "_doc": "Minimum height of the touch control deck in logical px. Screens with less spare height than this (phones) trim the top of the picture to make it; tablets with more use all of their spare height.",
+  "phone_deck": 120
  }
 }

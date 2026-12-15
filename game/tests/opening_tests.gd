@@ -995,9 +995,31 @@ func test_touch_deck() -> void:
 	check(t.docked and is_equal_approx(t.deck_rect.position.y, vis_h) and is_equal_approx(t.deck_rect.size.y, deck), "the controls are docked in a strip at the bottom (%s)" % str(t.deck_rect))
 	var outside := 0
 	for b in t.buttons:
-		if b.pos.y - TouchControls.BTN_R * (0.62 if b.get("small", false) else 1.0) < vis_h - 1.0:
+		if b.pos.y - float(b.r) < vis_h - 1.0 or b.pos.y + float(b.r) > vs.y + 1.0:
 			outside += 1
-	check(outside == 0, "no button reaches up over the street (%d do)" % outside)
+	check(outside == 0, "every button sits inside the deck (%d do not)" % outside)
+	# the right thumb's buttons form the controller's face-button diamond; GUARD is by the stick; no RUN button
+	var at: Dictionary = {}
+	for b in t.buttons:
+		at[b.action] = b
+	check(not at.has("run"), "no RUN button in the deck")
+	check(at.has("punch") and at.has("kick") and at.has("jump") and at.has("interact") and at.has("guard"), "punch, kick, jump, action and guard are all there")
+	if at.has("punch") and at.has("kick") and at.has("jump") and at.has("interact") and at.has("guard"):
+		var pp: Vector2 = at.punch.pos
+		var kp: Vector2 = at.kick.pos
+		var jp: Vector2 = at.jump.pos
+		var ap: Vector2 = at.interact.pos
+		check(pp.x < kp.x and absf(kp.x - jp.x) < 0.5 and kp.x < ap.x and kp.y < pp.y and jp.y > pp.y and absf(pp.y - ap.y) < 0.5,
+			"PUNCH left, KICK top, JUMP bottom, ACTION right, like a pad's X/Y/A/B")
+		check(at.guard.pos.x < vs.x * 0.42 and at.guard.pos.x > t.stick_home.x, "GUARD sits next to the stick, under the left thumb")
+		var min_gap := INF
+		var big := ["punch", "kick", "jump", "interact", "guard"]
+		for i in big.size():
+			for j in range(i + 1, big.size()):
+				var g: float = (at[big[i]].pos as Vector2).distance_to(at[big[j]].pos) - float(at[big[i]].r) - float(at[big[j]].r)
+				min_gap = minf(min_gap, g)
+		check(min_gap >= 10.0, "at least 10 px of clear space between any two buttons (%.1f)" % min_gap)
+		check(float(at.punch.r) >= TouchControls.BTN_R, "buttons are at least as big as before (punch r %.0f)" % float(at.punch.r))
 	check(t.stick_home.y - TouchControls.STICK_R >= vis_h - 1.0, "the stick sits in the deck")
 	check(is_equal_approx(w.hud.position.y, 0.0) and is_equal_approx(w.hud.size.y, vis_h), "the HUD covers only the visible street (%s)" % str(w.hud.size))
 	check(is_equal_approx(w.dialogue.size.y, vs.y), "conversations use the full screen, so the text box sits in the idle deck")
@@ -1040,6 +1062,58 @@ func test_touch_deck() -> void:
 	t._input(ev)
 	await frames(20)
 	check(e.hp < hp0, "the deck's PUNCH button lands a punch")
+	# run: slide past the ring (a full push only walks)
+	var sc: Vector2 = t.stick_home
+	var se := InputEventScreenTouch.new()
+	se.index = 5
+	se.position = sc
+	se.pressed = true
+	t._input(se)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 5
+	drag.position = sc + Vector2(TouchControls.STICK_R * 1.05, 0)
+	t._input(drag)
+	await frames(2)
+	check(Input.is_action_pressed("move_right") and not Input.is_action_pressed("run"), "a full push walks")
+	drag.position = sc + Vector2(TouchControls.STICK_R * (TouchControls.RUN_RING + 0.15), 0)
+	t._input(drag)
+	await frames(6)
+	check(Input.is_action_pressed("run") and t.rim_run, "sliding past the ring runs")
+	check(r.player.state == "run" or r.player.vel.x > r.player.walk_speed * 1.2, "and Nico actually runs (state %s)" % r.player.state)
+	drag.position = sc + Vector2(TouchControls.STICK_R * 0.8, 0)
+	t._input(drag)
+	await frames(2)
+	check(not Input.is_action_pressed("run"), "coming back inside the ring stops running")
+	drag.position = sc + Vector2(TouchControls.STICK_R * (TouchControls.RUN_RING + 0.15), 0)
+	t._input(drag)
+	await frames(2)
+	se.pressed = false
+	t._input(se)
+	await frames(2)
+	check(not Input.is_action_pressed("run") and not Input.is_action_pressed("move_right"), "lifting the thumb releases run and movement")
+	# guard on the left and punch on the right together: a two-thumb spin sweep
+	GameState.learn("sweep")
+	r.player.set_state("idle")
+	r.player.position = Vector2(e.position.x - 24.0, e.position.y)
+	await frames(2)
+	var g1 := InputEventScreenTouch.new()
+	g1.index = 6
+	g1.position = at.guard.pos
+	g1.pressed = true
+	t._input(g1)
+	await frames(3)
+	var p1 := InputEventScreenTouch.new()
+	p1.index = 7
+	p1.position = at.punch.pos
+	p1.pressed = true
+	t._input(p1)
+	await frames(3)
+	check(r.player.atk_id == "spin_sweep", "left-thumb GUARD + right-thumb PUNCH does the Spin Sweep (%s)" % r.player.atk_id)
+	p1.pressed = false
+	t._input(p1)
+	g1.pressed = false
+	t._input(g1)
+	await frames(30)
 	# overlay setting: the 1.4 layout, nothing moved
 	await _set_touch("on", "overlay")
 	check(is_equal_approx(w.playfield_top(), 0.0) and not t.docked and is_equal_approx(w.hud.size.y, 360.0), "Touch layout: Over the street restores the overlay")
@@ -1055,7 +1129,7 @@ func test_touch_deck() -> void:
 	Settings.load_settings()
 	check(Settings.touch_layout == "overlay", "the touch layout setting is saved")
 	# a tablet keeps its own spare height as the deck: nothing is trimmed
-	get_tree().root.size = Vector2i(1194, 834)
+	get_tree().root.size = Vector2i(1024, 768)          # a 4:3 tablet: 120 px of spare height, nothing trimmed
 	await _set_touch("on", "deck")
 	check(is_equal_approx(w.playfield_top(), 0.0) and t.docked and is_equal_approx(w.hud.size.y, 360.0), "tablets keep the full picture with the deck in their spare height")
 	get_tree().root.size = size0

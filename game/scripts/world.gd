@@ -88,11 +88,12 @@ func playfield_top() -> float:
 	var h := get_viewport().get_visible_rect().size.y
 	var extra := h - 360.0
 	var touch_on: bool = touch != null and touch.active
+	if touch_on and Settings.touch_layout == "deck":
+		# the deck is the screen's spare height, topped up to a comfortable minimum by trimming the sky
+		var deck := Content.tune("touch", "phone_deck", 120.0)
+		return -floorf(maxf(deck - maxf(extra, 0.0), 0.0))
 	if touch_on and extra >= 72.0:
 		return 0.0
-	if touch_on and Settings.touch_layout == "deck":
-		var deck := Content.tune("touch", "phone_deck", 112.0)
-		return -floorf(maxf(deck - maxf(extra, 0.0), 0.0))
 	if extra <= 0.5:
 		return 0.0
 	return floorf(extra * 0.5)

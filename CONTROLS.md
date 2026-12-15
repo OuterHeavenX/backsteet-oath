@@ -6,18 +6,22 @@ Prompts in the game follow the device you used last (keyboard, controller or tou
 | Action | Keyboard (primary / alternate) | Controller (Steam Deck / Xbox layout) | Touch |
 |---|---|---|---|
 | Move (street depth too) | W A S D / Arrow keys | Left stick / D-pad | Left pad |
-| Punch / confirm | J / Z | X (left face button) | PUNCH |
-| Kick | K / X | Y (top face button) | KICK |
-| Jump | Space / C | A (bottom face button) | JUMP |
-| Guard | L / V | LB or LT | GUARD |
-| Grab / Talk / Throw / Enter | E / F | B (right face button) | ACTION (label changes: TALK, ENTER, PICK UP, LIFT, GRAB, THROW, BUS) |
-| Run (hold) | Shift / B — or double-tap left/right | RB or RT — or double-tap | RUN |
+| Punch / confirm | J / Z | X (left face button) | PUNCH (left of the diamond) |
+| Kick | K / X | Y (top face button) | KICK (top of the diamond) |
+| Jump | Space / C | A (bottom face button) | JUMP (bottom of the diamond) |
+| Guard | L / V | LB or LT | GUARD (left side, next to the pad) |
+| Grab / Talk / Throw / Enter | E / F | B (right face button) | ACTION, right of the diamond (label changes: TALK, ENTER, PICK UP, LIFT, GRAB, THROW, BUS) |
+| Run (hold) | Shift / B — or double-tap left/right | RB or RT — or double-tap | Slide your thumb past the pad's ring (it lights up), or double-tap |
 | Status & bag | Tab / I | View | BAG |
 | Pause | Esc / P | Menu | PAUSE |
 
 **Touch:** phones and tablets start in touch mode automatically. Controls appear only while you're using touch,
 so pressing a key or a controller button hides them again; Settings → Touch controls can force On or Off.
-The controls live in their own strip under the street, so your thumbs never cover the fight. Tablets and other
+The controls live in their own strip under the street, so your thumbs never cover the fight. The right thumb
+has four buttons in the same diamond as a controller's face buttons (PUNCH left, KICK top, JUMP bottom, ACTION
+right), so each one is in its own direction. GUARD sits on the left next to the pad, like a controller's left
+shoulder button: Nico stands still while guarding, so the left thumb is free, and guard techniques (GUARD + PUNCH,
+GUARD + KICK) use one thumb each. Tablets and other
 taller screens use their spare height for it. Phones have no spare height, so the top of the picture (sky and
 upper shop fronts) is trimmed to make room; the street and the fighters stay the same size. During conversations
 the text box moves down into the strip. **Settings → Touch layout: Over the street** puts the buttons back on top

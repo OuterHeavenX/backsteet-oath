@@ -5,16 +5,20 @@ extends Control
 ## dialogue all react exactly as they would to a keyboard or controller.
 ##
 ## Layouts:
-##  - Docked (tablets / taller screens): the playfield sits at the top and the controls live in their own
-##    deck underneath, so they never cover the fight or the dialogue.
-##  - Overlay (phones in landscape): controls sit over the street's lower corners and fade out whenever
-##    a conversation or cutscene is on screen.
+##  - Docked (the default on phones and tablets): the controls live in their own deck under the street, so they
+##    never cover the fight. The right thumb gets four buttons in the same diamond as a controller's face
+##    buttons (PUNCH left = X, KICK top = Y, JUMP bottom = A, ACTION right = B), each in its own direction so it
+##    can be found without looking. GUARD sits by the stick on the left, like a pad's left shoulder: Nico stands
+##    still while guarding, so the left thumb is free, and guard + punch / guard + kick become two-thumb moves.
+##    There is no RUN button: slide the thumb past the stick's ring to run (a full push still walks).
+##  - Overlay (Settings > Touch layout: Over the street): the older cluster over the street's lower corners.
 ## The ACTION button relabels itself with what it will do: TALK, ENTER, PICK UP, LIFT, GRAB, THROW, BUS.
 
 signal layout_changed
 
 const STICK_R := 40.0
-const BTN_R := 26.0
+const BTN_R := 26.0               # the button art's own radius; buttons are drawn and hit-tested at their "r"
+const RUN_RING := 1.4             # docked: slide this far (times STICK_R) from the stick's centre to run
 const LABEL_COL := Color(0.96, 0.9, 0.78)
 
 var world: Node
@@ -34,6 +38,8 @@ var action_live := false
 var pulse := 0.0
 var labels_below := false
 var _last_layout := ""
+var rim_run := false              # docked: the thumb is past the run ring
+var stick_raw := 0.0              # distance of the stick finger from the stick centre, before clamping
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -76,30 +82,33 @@ func _layout() -> void:
 	if docked:
 		deck_rect = Rect2(0, pf_top + 360.0, vs.x, deck_h)
 		var cy := deck_rect.position.y + deck_h * 0.5
-		var two_rows := deck_h >= 108.0
-		labels_below = not two_rows
-		if labels_below:
-			cy -= 6.0   # leave room for the labels under the buttons
-		stick_home = Vector2(maxf(64.0, vs.x * 0.11), deck_rect.position.y + deck_h * 0.5)
-		var bx := vs.x - maxf(44.0, vs.x * 0.07)
-		var dy := 29.0 if two_rows else 0.0
-		var dx := 62.0
-		var shift := 0.0 if two_rows else dx * 3.0
+		labels_below = false
+		# Buttons grow with the deck: as large as fits with the diamond's top and bottom inside it.
+		var r := clampf(floorf((deck_h * 0.5 - 5.0) * 0.5), 24.0, 34.0)
+		# KICK and JUMP (top and bottom) are a little smaller and pushed to the deck's edges, so the four never
+		# crowd each other; PUNCH, the most used, is a little larger.
+		var rv := r - 2.0
+		var dy := minf(deck_h * 0.5 - rv - 3.0, 2.0 * r)
+		var dx := 2.0 * r + 8.0
+		var margin := maxf(12.0, vs.x * 0.025)
+		var dc := Vector2(vs.x - margin - dx - r, cy)            # diamond centre
 		buttons = [
-			_btn("jump", "JUMP", Vector2(bx, cy + dy), "touch_btn_jump_bare"),
-			_btn("punch", "PUNCH", Vector2(bx - dx, cy + dy), "touch_btn_punch_bare"),
-			_btn("guard", "GUARD", Vector2(bx - dx * 2.0, cy + dy), "touch_btn_guard_bare"),
-			_btn("kick", "KICK", Vector2(bx - shift, cy - dy), "touch_btn_kick_bare"),
-			_btn("interact", "ACTION", Vector2(bx - dx - shift, cy - dy), "touch_btn_grab_bare"),
-			_btn("run", "RUN", Vector2(bx - dx * 2.0 - shift, cy - dy), "touch_btn_run_bare"),
+			_btn("punch", "PUNCH", dc + Vector2(-dx, 0), "touch_btn_punch_bare", {"r": r + 2.0}),
+			_btn("kick", "KICK", dc + Vector2(0, -dy), "touch_btn_kick_bare", {"r": rv}),
+			_btn("jump", "JUMP", dc + Vector2(0, dy), "touch_btn_jump_bare", {"r": rv}),
+			_btn("interact", "ACTION", dc + Vector2(dx, 0), "touch_btn_grab_bare", {"r": r}),
 		]
-		# BAG and PAUSE sit in the gap between the stick and the button cluster
-		var left_edge := stick_home.x + STICK_R + 10.0
-		var right_edge := bx - dx * 2.0 - shift - BTN_R - 10.0
+		stick_home = Vector2(maxf(64.0, vs.x * 0.11), cy)
+		# GUARD stays clear of the run ring, so sliding right to run never brushes it
+		var guard_x := stick_home.x + STICK_R * RUN_RING + 30.0 + r
+		buttons.append(_btn("guard", "GUARD", Vector2(guard_x, cy), "touch_btn_guard_bare", {"r": r + 2.0}))
+		# BAG and PAUSE sit in the gap between GUARD and the diamond
+		var left_edge := guard_x + r + 14.0
+		var right_edge := dc.x - dx - r - 14.0
 		var mid := (left_edge + right_edge) * 0.5
 		var gap := clampf((right_edge - left_edge) * 0.5, 18.0, 28.0)
-		buttons.append(_btn("status", "BAG", Vector2(mid - gap, stick_home.y), "touch_btn_status", small))
-		buttons.append(_btn("pause", "PAUSE", Vector2(mid + gap, stick_home.y), "touch_btn_pause", small))
+		buttons.append(_btn("status", "BAG", Vector2(mid - gap, cy), "touch_btn_status", small))
+		buttons.append(_btn("pause", "PAUSE", Vector2(mid + gap, cy), "touch_btn_pause", small))
 	else:
 		deck_rect = Rect2()
 		labels_below = false
@@ -125,6 +134,8 @@ func _layout() -> void:
 func _btn(action: String, label: String, pos: Vector2, icon: String, extra: Dictionary = {}) -> Dictionary:
 	var b := {"action": action, "label": label, "pos": pos, "icon": icon, "finger": -1}
 	b.merge(extra)
+	if not b.has("r"):
+		b["r"] = BTN_R * (0.62 if b.get("small", false) else 1.0)
 	return b
 
 func _process(delta: float) -> void:
@@ -175,7 +186,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _hit_radius(b: Dictionary) -> float:
-	return BTN_R * (0.62 if b.get("small", false) else 1.0) + 7.0
+	return float(b.r) + 7.0
 
 func _try_press(finger: int, pos: Vector2) -> bool:
 	var best: Dictionary = {}
@@ -207,6 +218,7 @@ func _release(finger: int) -> bool:
 	if finger == stick_finger:
 		stick_finger = -1
 		stick_vec = Vector2.ZERO
+		stick_raw = 0.0
 		_apply_stick()
 		stick_center = stick_home
 		handled = true
@@ -220,6 +232,7 @@ func _release(finger: int) -> bool:
 
 func _update_stick(pos: Vector2) -> void:
 	var d := pos - stick_center
+	stick_raw = d.length()
 	if d.length() > STICK_R:
 		d = d.normalized() * STICK_R
 	stick_vec = d / STICK_R
@@ -235,6 +248,11 @@ func _apply_stick() -> void:
 			_send(pair[0], true, clampf(pair[1] * 1.25, 0.0, 1.0))
 		elif Input.is_action_pressed(pair[0]):
 			_send(pair[0], false)
+	# docked: no RUN button. Sliding past the ring (mostly sideways) holds run; coming back inside lets go.
+	var want_run := docked and stick_finger != -1 and stick_raw >= STICK_R * RUN_RING and absf(stick_vec.x) >= 0.5
+	if want_run != rim_run:
+		rim_run = want_run
+		_send("run", want_run)
 
 ## Dispatches a real InputEventAction so both polling (gameplay) and event handlers (menus, dialogue) see it.
 func _send(action: String, pressed: bool, strength: float = 1.0) -> void:
@@ -245,15 +263,19 @@ func _send(action: String, pressed: bool, strength: float = 1.0) -> void:
 	Input.parse_input_event(ev)
 
 func _release_all() -> void:
-	if stick_finger != -1 or stick_vec != Vector2.ZERO:
+	if stick_finger != -1 or stick_vec != Vector2.ZERO or rim_run:
 		stick_finger = -1
 		stick_vec = Vector2.ZERO
+		stick_raw = 0.0
 		_apply_stick()
 		stick_center = stick_home
 	for b in buttons:
 		if b.finger != -1:
 			b.finger = -1
 			_send(b.action, false)
+
+func f_ok() -> bool:
+	return UIKit.font_small != null
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -269,6 +291,19 @@ func _draw() -> void:
 	if fade <= 0.01:
 		return
 	var a := fade
+	if docked:
+		# the run ring: faint while the stick is held, bright while running
+		var ring_r := STICK_R * RUN_RING
+		if rim_run:
+			draw_arc(stick_center, ring_r, 0, TAU, 48, Color(0.95, 0.72, 0.23, 0.9 * a), 3.0)
+		elif stick_finger != -1:
+			draw_arc(stick_center, ring_r, 0, TAU, 48, Color(0.95, 0.88, 0.72, 0.22 * a), 1.5)
+		if f_ok() and (rim_run or stick_finger != -1):
+			var fr := UIKit.font_small
+			var rw: float = fr.get_string_size("RUN", HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+			var rp := stick_center + Vector2(-rw * 0.5, -ring_r + 9.0)
+			draw_string_outline(fr, rp, "RUN", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color(0.07, 0.05, 0.09, a))
+			draw_string(fr, rp, "RUN", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.95, 0.72, 0.23, a) if rim_run else Color(0.95, 0.88, 0.72, 0.5 * a))
 	var base := SpriteLib.ui("touch_stick_base")
 	var knob := SpriteLib.ui("touch_stick_knob")
 	if base:
@@ -290,16 +325,21 @@ func _draw() -> void:
 		var alpha := (0.95 if pressed else 0.72) * a
 		var tint := Color(1.25, 1.15, 0.8, alpha) if pressed else Color(1, 1, 1, alpha)
 		var is_action: bool = b.action == "interact"
+		var br: float = float(b.r)
+		# a pressed button swells a little, so the thumb's hit is confirmed at a glance
+		var k := br / (BTN_R * (0.62 if small else 1.0)) * (1.08 if pressed else 1.0)
 		if is_action and action_live:
 			var glow := 0.5 + 0.5 * sin(pulse * 6.0)
-			draw_arc(b.pos, BTN_R + 3.0, 0, TAU, 40, Color(0.94, 0.75, 0.25, (0.45 + 0.4 * glow) * a), 2.0)
+			draw_arc(b.pos, br * (1.08 if pressed else 1.0) + 3.0, 0, TAU, 40, Color(0.94, 0.75, 0.25, (0.45 + 0.4 * glow) * a), 2.0)
 		if tex:
-			draw_texture(tex, b.pos - tex.get_size() / 2.0, tint)
+			var sz: Vector2 = tex.get_size() * k
+			draw_texture_rect(tex, Rect2(b.pos - sz / 2.0, sz), false, tint)
 		if small or f == null:
 			continue
 		var text: String = action_label if is_action else str(b.label)
 		var col := Color(0.94, 0.75, 0.25, a) if is_action and action_live else Color(LABEL_COL.r, LABEL_COL.g, LABEL_COL.b, a)
-		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		var tp: Vector2 = b.pos + Vector2(-w / 2.0, (BTN_R + 9.0) if labels_below else 15.0)
-		draw_string_outline(f, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color(0.07, 0.05, 0.09, a))
-		draw_string(f, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+		var fs := 8 if br < 29.0 else 9
+		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var tp: Vector2 = b.pos + Vector2(-w / 2.0, (br + 9.0) if labels_below else br * 0.58)
+		draw_string_outline(f, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0.07, 0.05, 0.09, a))
+		draw_string(f, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
