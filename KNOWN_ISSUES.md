@@ -1,10 +1,10 @@
-# Known Issues & Limitations (1.4.0-rc1)
+# Known Issues & Limitations (1.4.0-rc2)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
 run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.md`).
 
 ## Release gates still open
-- **Human playtest not performed.** Nobody has played 1.4.0-rc1, or any version, start to finish. A five-person
+- **Human playtest not performed.** Nobody has played 1.4.0-rc2, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot
   takes 47 to 52 in-game minutes without shopping (it was 56 in 1.3; this pass removed some repeated street
   fights on purpose). This is the reason for the `-rc` label.
@@ -21,8 +21,11 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **Not tested on physical devices:** Steam Deck hardware, iPhone/Safari, Android phones and real gamepads. Desktop
   Chromium (software WebGL) and touch emulation were tested; real devices may behave differently.
 - **Windows build** is exported but was not launched (no Windows machine available).
-- **Not published.** 1.4.0-rc1 exists only on the `claude/gameplay-polish` branch; the itch.io page and the
-  `release-builds` branch still hold 1.3.0-rc1.
+- **The new phone touch layout has only been tested in emulation** (Playwright touch on Pixel 7, iPhone 14 and
+  iPad Pro 11 screen sizes). Thumb comfort on a real phone is unknown; *Settings → Touch layout → Over the street*
+  brings back the previous layout.
+- **itch.io not updated by this build.** 1.4.0-rc2 is on `main` and its zips are on the `release-builds` branch;
+  the itch.io page holds whatever was last uploaded by hand.
 
 ## Visual limitations (honest ceiling)
 - All art is procedural vector illustration from this project's generators, not hand-painted.

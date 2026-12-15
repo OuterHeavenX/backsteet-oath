@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: touch controls that stay out of the fight
+## 1.4.0-rc2 (2026-12-15): touch controls that stay out of the fight
 - **Phones:** the stick and buttons move into their own strip at the bottom of the screen instead of sitting on
   top of the street. The top of the picture (sky) is trimmed to make room; the street, the fighters and the HUD
   keep their size. Conversations use that strip too, so the whole scene stays visible while people talk.
