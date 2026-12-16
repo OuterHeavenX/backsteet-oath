@@ -1,10 +1,10 @@
-# Known Issues & Limitations (1.4.0-rc2)
+# Known Issues & Limitations (1.4.0-rc3)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
 run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.md`).
 
 ## Release gates still open
-- **Human playtest not performed.** Nobody has played 1.4.0-rc2, or any version, start to finish. A five-person
+- **Human playtest not performed.** Nobody has played 1.4.0-rc3, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot
   takes 47 to 52 in-game minutes without shopping (it was 56 in 1.3; this pass removed some repeated street
   fights on purpose). This is the reason for the `-rc` label.
@@ -24,8 +24,11 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **The new phone touch layout has only been tested in emulation** (Playwright touch on Pixel 7, iPhone 14 and
   iPad Pro 11 screen sizes). Thumb comfort on a real phone is unknown; *Settings → Touch layout → Over the street*
   brings back the previous layout.
-- **itch.io not updated by this build.** 1.4.0-rc2 is on `main` and its zips are on the `release-builds` branch;
-  the itch.io page holds whatever was last uploaded by hand.
+- **itch.io not updated by this build.** 1.4.0-rc3 is on `main`, its zips are on the `release-builds` branch and
+  its web build is playable at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that
+  branch). The itch.io page holds whatever was last uploaded by hand.
+- **The redesigned Status & Bag menu is the only menu with the new look.** Pause, shop, settings and the build
+  guide still use the earlier style.
 
 ## Visual limitations (honest ceiling)
 - All art is procedural vector illustration from this project's generators, not hand-painted.

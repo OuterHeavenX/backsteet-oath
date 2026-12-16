@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: a modern Status & Bag menu
+## 1.4.0-rc3 (2026-12-16): a modern Status & Bag menu
 - **Character sheet look:** the Status & Bag menu is redrawn in the HUD's style: a header card with Nico's
   portrait, level badge, cash and slanted HP/XP bars; slanted tabs with a counter for unspent points; rounded
   cards that get a mustard focus ring instead of turning solid mustard.
