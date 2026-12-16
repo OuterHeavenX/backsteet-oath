@@ -1,4 +1,0 @@
-9722b59a7f18160abac8653432cd12fbdaa5aa01f4664d37c5d2ee360f92f6ab  backstreet-oath-v1.4.0-rc2-web.zip
-c97d8908a855e709169f1567a575909c7f39ffd53ac793fa51ef94d53792b606  backstreet-oath-v1.4.0-rc2-linux-x86_64.zip
-deb9695f8ffa4303952c1eac4cc4339188f581ad878db8abadca3d798a15aca0  backstreet-oath-v1.4.0-rc2-windows-x86_64.zip
-8a356c4604e9a518a1ec0c3a8018bf286e1af46b94682d20bd471618ca29a848  backstreet-oath-v1.4.0-rc2-source.zip
