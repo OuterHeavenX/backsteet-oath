@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased: a modern Status & Bag menu
+- **Character sheet look:** the Status & Bag menu is redrawn in the HUD's style: a header card with Nico's
+  portrait, level badge, cash and slanted HP/XP bars; slanted tabs with a counter for unspent points; rounded
+  cards that get a mustard focus ring instead of turning solid mustard.
+- **Stats without the spreadsheet:** each stat is a row with its icon and colour, the total, and a bar that shows
+  where the number comes from (base, levels, points, food, gear). The exact breakdown and the game's preview of
+  the next point appear in a detail card on the right.
+- **A detail card for every tab:** whatever is selected (a dish, a technique, a weapon family, a workbench line)
+  is explained on the right, so the bottom of the menu is no longer empty on touch screens.
+- **Bag slots as tiles** (empty slots shown), technique cards with locks for unlearned manuals, pip meters for
+  weapon mastery and workbench tiers, and a visible scrollbar.
+- Tapping a stat with no points to spend now just shows it, without the error buzz. The Run line on the
+  Techniques tab describes the new touch run (slide past the ring) when the touch deck is in use.
+- Same actions, same numbers: only the presentation changed. Works with keyboard, controller, touch and Large
+  Text, from a 640×360 screen up to tablets.
+
 ## 1.4.0-rc2 (2026-12-15): touch controls that stay out of the fight
 - **Phones:** the stick and buttons move into their own strip at the bottom of the screen instead of sitting on
   top of the street. The top of the picture (sky) is trimmed to make room; the street, the fighters and the HUD
