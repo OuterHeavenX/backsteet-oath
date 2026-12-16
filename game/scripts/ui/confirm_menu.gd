@@ -9,13 +9,19 @@ var no_text := "No"
 var default_no := true
 
 func build() -> void:
-	var c := make_frame("", Vector2(260, 0))
-	c.add_child(UIKit.wrap_label(question, 240))
-	c.add_child(UIKit.spacer(4))
-	var y := UIKit.button(yes_text, func(): _answer(true), 240)
-	var n := UIKit.button(no_text, func(): _answer(false), 240)
-	c.add_child(y)
-	c.add_child(n)
+	var c := make_frame("", Vector2(300, 0))
+	var q := SheetKit.wrap(question, 11.0, UIKit.CREAM)
+	q.custom_minimum_size = Vector2(276, 0)
+	c.add_child(q)
+	c.add_child(UIKit.spacer(2))
+	var row := UIKit.hbox(6)
+	var n := SheetKit.button(no_text, func(): _answer(false), 130)
+	var y := SheetKit.button(yes_text, func(): _answer(true), 130, UIKit.DANGER if default_no else UIKit.MUSTARD)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	y.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(n)
+	row.add_child(y)
+	c.add_child(row)
 	first_focus = n if default_no else y
 
 func _answer(v: bool) -> void:

@@ -4,38 +4,42 @@ extends Menu
 ## Always available from the pause menu, shown with the current device's bindings.
 
 func build() -> void:
-	var c := make_frame("FIGHTING TIPS", Vector2(430, 0))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(420, 236)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	c.add_child(scroll)
-	var v := UIKit.vbox(4)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(v)
+	var v := make_sheet("FIGHTING TIPS", 0.0, 640.0, 470.0)
 	var tut = host.get("tutor") if host else null
 	var lines: Array = tut.reference_lines() if tut != null else []
-	v.add_child(UIKit.label("BASICS", UIKit.MUSTARD))
+	var hints := SheetKit.toggle("Tips while playing", "On", "Off", Settings.show_hints, func(on: bool):
+		Settings.show_hints = on
+		Settings.save_settings())
+	v.add_child(hints)
+	if tut != null and tut.any_armed():
+		v.add_child(SheetKit.action("Skip waiting tips", func():
+			tut.skip_all()
+			rebuild(), "Tips waiting for a fight are dropped"))
+	v.add_child(UIKit.spacer(2))
+	v.add_child(SheetKit.section("Basics"))
+	var basics := UIKit.vbox(4)
 	for l in lines:
-		v.add_child(UIKit.wrap_label("- " + str(l), 400, UIKit.CREAM))
+		basics.add_child(_bullet(str(l)))
+	v.add_child(SheetKit.panel_box(basics))
 	if not GameState.skills.is_empty():
 		v.add_child(UIKit.spacer(2))
-		v.add_child(UIKit.label("YOUR TECHNIQUES", UIKit.MUSTARD))
+		v.add_child(SheetKit.section("Your techniques", str(GameState.skills.size())))
 		for sid in GameState.skills:
 			var sk: Dictionary = Content.skill(sid)
-			v.add_child(UIKit.wrap_label("- %s: %s" % [sk.get("name", sid), Story.format_text(Tutor.input_text(sk))], 400, UIKit.CREAM))
-			v.add_child(UIKit.wrap_label("   " + str(sk.get("desc", "")), 400, UIKit.DIM))
-	var row := UIKit.hbox(6)
-	c.add_child(row)
-	var hints := UIKit.button("Tips while playing: %s" % ("On" if Settings.show_hints else "Off"), _toggle_hints, 200)
-	row.add_child(hints)
-	if tut != null and tut.any_armed():
-		row.add_child(UIKit.button("Skip waiting tips", func():
-			tut.skip_all()
-			rebuild(), 150))
+			var col := UIKit.vbox(1)
+			var head := UIKit.hbox(6)
+			head.add_child(SheetKit.label(str(sk.get("name", sid)), 10.0, UIKit.CREAM, UIKit.font_bold))
+			var how := SheetKit.wrap(Story.format_text(Tutor.input_text(sk)), 9.5, UIKit.MUSTARD)
+			head.add_child(how)
+			col.add_child(head)
+			col.add_child(SheetKit.wrap(str(sk.get("desc", "")), 9.0, UIKit.DIM))
+			v.add_child(SheetKit.panel_box(col))
 	first_focus = hints
 
-func _toggle_hints() -> void:
-	Settings.show_hints = not Settings.show_hints
-	Settings.save_settings()
-	rebuild()
+func _bullet(text: String) -> HBoxContainer:
+	var h := UIKit.hbox(6)
+	var dot := SheetKit.Pips.new(1, 1, UIKit.MUSTARD, SheetKit.fs(5))
+	dot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(dot)
+	h.add_child(SheetKit.wrap(text, 9.5, UIKit.CREAM))
+	return h

@@ -68,24 +68,26 @@ static func build_theme() -> Theme:
 		panel = tex_panel
 	t.set_stylebox("panel", "PanelContainer", panel)
 	t.set_stylebox("panel", "Panel", panel)
-	var bn := _panel_box(Color(0.14, 0.1, 0.19, 0.94), Color(0.78, 0.6, 0.32, 0.45), 1)
-	var bf := _panel_box(MUSTARD, Color(1.0, 0.9, 0.6), 1)
-	var bp := _panel_box(Color(0.85, 0.6, 0.15), Color(1.0, 0.9, 0.6), 1)
-	var bd := _panel_box(Color(0.12, 0.1, 0.13, 0.85), Color(0.3, 0.27, 0.3, 0.5), 1)
-	var touch_pad := 5 if InputPrompts.kind == "touch" else 2
-	for sb_ in [bn, bf, bp, bd]:
-		sb_.content_margin_left = 7; sb_.content_margin_right = 7; sb_.content_margin_top = touch_pad; sb_.content_margin_bottom = touch_pad + 1
-		sb_.set_corner_radius_all(3)
+	# Buttons are the character sheet's cards: dark rounded rows that get a mustard ring when focused
+	# (drawn over the normal look) instead of turning solid mustard.
+	var bn := SheetKit.flat(SheetKit.CARD, 6.0, SheetKit.LINE, 1)
+	var bh := SheetKit.flat(SheetKit.CARD_HI, 6.0, Color(1, 1, 1, 0.16), 1)
+	var bp := SheetKit.flat(SheetKit.CARD_DOWN, 6.0, Color(MUSTARD.r, MUSTARD.g, MUSTARD.b, 0.6), 1)
+	var bd := SheetKit.flat(Color(0.1, 0.08, 0.12, 0.6), 6.0, SheetKit.LINE, 1)
+	var bf := SheetKit.flat(Color(0, 0, 0, 0), 7.0, MUSTARD, 2)
+	bf.draw_center = false
+	bf.set_expand_margin_all(1.0)
+	var touch_pad := 5 if InputPrompts.kind == "touch" else 3
+	for sb_ in [bn, bh, bp, bd]:
+		sb_.content_margin_left = 9; sb_.content_margin_right = 9; sb_.content_margin_top = touch_pad; sb_.content_margin_bottom = touch_pad + 1
 	t.set_stylebox("normal", "Button", bn)
-	t.set_stylebox("hover", "Button", bf)
+	t.set_stylebox("hover", "Button", bh)
 	t.set_stylebox("focus", "Button", bf)
 	t.set_stylebox("pressed", "Button", bp)
+	t.set_stylebox("hover_pressed", "Button", bp)
 	t.set_stylebox("disabled", "Button", bd)
-	t.set_color("font_color", "Button", CREAM)
-	t.set_color("font_hover_color", "Button", INK)
-	t.set_color("font_focus_color", "Button", INK)
-	t.set_color("font_pressed_color", "Button", INK)
-	t.set_color("font_hover_pressed_color", "Button", INK)
+	for k in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		t.set_color(k, "Button", CREAM)
 	t.set_color("font_disabled_color", "Button", DIM)
 	t.set_color("font_color", "Label", CREAM)
 	t.set_color("default_color", "RichTextLabel", CREAM)
@@ -104,16 +106,18 @@ static func build_theme() -> Theme:
 	t.set_stylebox("grabber_area_highlight", "HSlider", grab)
 	t.set_icon("grabber", "HSlider", _square_icon(6, CREAM))
 	t.set_icon("grabber_highlight", "HSlider", _square_icon(6, MUSTARD))
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.3, 0.25, 0.3, 0.6)
-	sb.set_corner_radius_all(2)
-	t.set_stylebox("scroll", "VScrollBar", sb)
-	var sg := StyleBoxFlat.new()
-	sg.bg_color = MUSTARD
-	sg.set_corner_radius_all(2)
+	# slim scrollbar with padding (a bar without margins collapses to nothing)
+	var track := SheetKit.flat(Color(1, 1, 1, 0.05), 2.0)
+	track.content_margin_left = 2; track.content_margin_right = 2; track.content_margin_top = 2; track.content_margin_bottom = 2
+	var sg := SheetKit.flat(Color(MUSTARD.r, MUSTARD.g, MUSTARD.b, 0.75), 2.0)
+	sg.content_margin_left = 2; sg.content_margin_right = 2; sg.content_margin_top = 6; sg.content_margin_bottom = 6
+	var sgh := sg.duplicate()
+	sgh.bg_color = MUSTARD
+	t.set_stylebox("scroll", "VScrollBar", track)
+	t.set_stylebox("scroll_focus", "VScrollBar", track)
 	t.set_stylebox("grabber", "VScrollBar", sg)
-	t.set_stylebox("grabber_highlight", "VScrollBar", sg)
-	t.set_stylebox("grabber_pressed", "VScrollBar", sg)
+	t.set_stylebox("grabber_highlight", "VScrollBar", sgh)
+	t.set_stylebox("grabber_pressed", "VScrollBar", sgh)
 	var empty := StyleBoxEmpty.new()
 	t.set_stylebox("panel", "ScrollContainer", empty)
 	t.set_stylebox("focus", "ScrollContainer", empty)

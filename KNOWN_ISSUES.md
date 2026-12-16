@@ -27,8 +27,9 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **itch.io not updated by this build.** 1.4.0-rc3 is on `main`, its zips are on the `release-builds` branch and
   its web build is playable at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that
   branch). The itch.io page holds whatever was last uploaded by hand.
-- **The redesigned Status & Bag menu is the only menu with the new look.** Pause, shop, settings and the build
-  guide still use the earlier style.
+- **Menu drag-scrolling has only been tested in emulation.** A finger that starts on a card now scrolls the list
+  (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
+  is unknown.
 
 ## Visual limitations (honest ceiling)
 - All art is procedural vector illustration from this project's generators, not hand-painted.

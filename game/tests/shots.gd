@@ -174,6 +174,25 @@ func _ready() -> void:
 					"manual": ManualPreviewMenu.ask(w, parts[2], parts[3] if parts.size() > 3 else "")
 					"map": w.push_menu(MapMenu.new())
 					"settings": w.push_menu(SettingsMenu.new())
+					"help": w.push_menu(HelpMenu.new())
+					"tips": w.push_menu(TipsMenu.new())
+					"controls": w.push_menu(ControlsMenu.new())
+					"playtest": w.push_menu(PlaytestMenu.new())
+					"slots":
+						var sl := SlotMenu.new()
+						sl.mode = parts[2]
+						w.push_menu(sl)
+					"bus":
+						var bm := MapMenu.new()
+						bm.bus_mode = true
+						w.push_menu(bm)
+					"confirm": ConfirmMenu.ask(w, "Quit to the title screen? Progress since your last autosave (last room entered) will be kept; anything after it is lost.")
+					"defeat":
+						var dm := DefeatMenu.new()
+						dm.loss = 24
+						dm.retry_enabled = true
+						w.push_menu(dm)
+					"summary": w.push_menu(RunSummaryMenu.new())
 					"close": w.close_all_menus()
 		i += 1
 	await _shot("z_end")

@@ -8,10 +8,8 @@ func _init() -> void:
 	back_allowed = false
 
 func build() -> void:
-	var c := make_frame("THE OATH IS KEPT", Vector2(470, 0))
-	c.add_child(UIKit.label("Run summary  -  take a screenshot of this card to share your playtest.", UIKit.DIM))
-	var cols := UIKit.hbox(18)
-	c.add_child(cols)
+	var c := make_frame("THE OATH IS KEPT", Vector2(500, 0))
+	c.add_child(SheetKit.wrap("Run summary: take a screenshot of this card to share your playtest.", 9.5, UIKit.DIM))
 	var st: Dictionary = GameState.stats
 	var quests_done := 0
 	for qid in GameState.quests:
@@ -39,37 +37,24 @@ func build() -> void:
 		["View", "%dx%d" % [int(vs.x), int(vs.y)]],
 		["Version", SaveService.GAME_VERSION],
 	]
-	cols.add_child(_column("THE RUN", run))
-	cols.add_child(_column("PERFORMANCE", perf))
-	var dev := UIKit.wrap_label(PerfStats.device_line(), 450, UIKit.DIM)
-	c.add_child(dev)
+	c.add_child(_tiles("The run", run, UIKit.MUSTARD))
+	c.add_child(_tiles("Performance", perf, UIKit.XPC))
+	c.add_child(SheetKit.wrap(PerfStats.device_line(), 8.5, UIKit.DIM))
+	var row := UIKit.hbox(6)
+	row.alignment = BoxContainer.ALIGNMENT_END
 	if Settings.playtest_log and not Playtest.lines().is_empty():
-		var pb := UIKit.button("Playtest notes", func(): host.push_menu(PlaytestMenu.new()), 160)
-		c.add_child(pb)
-	var b := UIKit.button("Roll credits", close, 160)
-	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var row := UIKit.hbox(0)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(SheetKit.button("Playtest notes", func(): host.push_menu(PlaytestMenu.new()), 140))
+	var b := SheetKit.button("Roll credits", close, 150, UIKit.MUSTARD)
 	row.add_child(b)
 	c.add_child(row)
 	first_focus = b
 
-func _column(title: String, rows: Array) -> VBoxContainer:
-	var v := UIKit.vbox(2)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var h := UIKit.label(title, UIKit.MUSTARD)
-	if UIKit.font_big:
-		h.add_theme_font_override("font", UIKit.font_big)
-		h.add_theme_font_size_override("font_size", 10)
-	v.add_child(h)
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 10)
-	g.add_theme_constant_override("v_separation", 1)
-	v.add_child(g)
+## A titled block of number tiles, four to a row.
+func _tiles(title: String, rows: Array, col: Color) -> VBoxContainer:
+	var v := UIKit.vbox(4)
+	v.add_child(SheetKit.section(title, "", col))
+	var g := SheetKit.grid(4, 5)
 	for r in rows:
-		var k := UIKit.label(str(r[0]), UIKit.DIM)
-		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		g.add_child(k)
-		g.add_child(UIKit.num_label(str(r[1]), UIKit.CREAM, 12))
+		g.add_child(SheetKit.tile(str(r[0]), str(r[1]), UIKit.CREAM, 12.0))
+	v.add_child(g)
 	return v

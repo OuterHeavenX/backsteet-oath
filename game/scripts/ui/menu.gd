@@ -11,49 +11,96 @@ var back_allowed := true
 var dim: ColorRect
 var root_panel: PanelContainer
 var content: VBoxContainer
+var head_extra: HBoxContainer      # beside the title: chips (cash, playtime, ...)
+var sheet_row: HBoxContainer       # make_sheet: list + detail card
+var list_scroll: SheetKit.Scroll   # make_sheet: the list
+var side: SheetKit.Detail          # make_sheet: the detail card (null without one)
 var _last_focus: Control
+var _faded := false
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
+## The menu sheet: a dark rounded card on a dimmed screen. With a title it gets a header (the title, room for
+## chips in `head_extra`, and an always-visible Back card) over an accent rule. An empty title makes a plain
+## dialog card (questions, choices).
 func make_frame(title: String, min_size: Vector2 = Vector2(300, 200)) -> VBoxContainer:
 	dim = ColorRect.new()
-	dim.color = Color(0.05, 0.03, 0.07, 0.6)
+	dim.color = Color(0.02, 0.012, 0.035, 0.74)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	root_panel = UIKit.panel(min_size)
+	root_panel.add_theme_stylebox_override("panel", SheetKit.sheet_style())
 	center.add_child(root_panel)
-	content = UIKit.vbox(4)
+	content = UIKit.vbox(6)
 	root_panel.add_child(content)
 	if title != "":
 		var head := UIKit.hbox(8)
 		content.add_child(head)
-		var h := UIKit.heading(title)
-		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var h := SheetKit.label(title, 14.0, UIKit.CREAM, UIKit.font_big)
+		h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head.add_child(h)
+		head_extra = UIKit.hbox(5)
+		head_extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head_extra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(head_extra)
 		if back_allowed:
-			head.add_child(back_button())
+			head.add_child(back_card())
+		content.add_child(SheetKit.accent_rule())
 	return content
 
-## Always-visible Back control (essential for touch, handy for mouse).
-func back_button() -> Button:
-	var b := Button.new()
-	b.text = "< Back"
+## Full-size sheet like Status & Bag: the header, then a list on the left (scrolls; a drag works from any
+## card) and a detail card on the right that explains the selected row (side_frac 0 = no detail card).
+## Returns the list's VBox; the detail card is `side`.
+func make_sheet(title: String, side_frac: float = 0.36, max_w: float = 800.0, max_h: float = 470.0) -> VBoxContainer:
+	var vs := get_viewport_rect().size
+	var w := clampf(vs.x - 24.0, minf(560.0, max_w), max_w)
+	var h := clampf(vs.y - 16.0, minf(300.0, max_h), max_h)
+	var c := make_frame(title, Vector2(w, h))
+	sheet_row = UIKit.hbox(10)
+	sheet_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.add_child(sheet_row)
+	list_scroll = SheetKit.Scroll.new()
+	sheet_row.add_child(list_scroll)
+	side = null
+	if side_frac > 0.0:
+		side = SheetKit.Detail.new(clampf(w * side_frac, 170.0, 250.0))
+		sheet_row.add_child(side)
+	return list_scroll.body
+
+## Always-visible Back control (touch and mouse), with the key or button that does the same.
+func back_card() -> Control:
+	var b := SheetKit.Card.new()
+	b.text = "Back"
+	b.hide_text()
 	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.box.add_child(SheetKit.caps("Back", 9.0, UIKit.CREAM))
+	match InputPrompts.kind:
+		"keyboard": b.box.add_child(SheetKit.keycap("Esc"))
+		"gamepad": b.box.add_child(SheetKit.keycap("", SpriteLib.ui2_half("gp_b")))
+	b.fit()
 	b.pressed.connect(func():
 		if back_allowed:
 			Audio.sfx("ui_cancel", -6.0, 0.0)
 			close())
 	return b
 
+func back_button() -> Control:
+	return back_card()
+
 func _ready() -> void:
 	UIKit.apply(self)
 	build()
+	if root_panel and not _faded:
+		_faded = true
+		root_panel.modulate.a = 0.0
+		create_tween().tween_property(root_panel, "modulate:a", 1.0, 0.12)
 	await get_tree().process_frame
 	focus_first()
 

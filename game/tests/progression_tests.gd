@@ -106,6 +106,7 @@ func _ready() -> void:
 	await test_bench_matches_real_hits()
 	await test_shop_prices_and_manuals()
 	await test_status_menu()
+	await test_menu_taps_and_scroll()
 	if w and is_instance_valid(w):
 		w.queue_free()
 	get_tree().paused = false
@@ -547,6 +548,54 @@ func test_shop_prices_and_manuals() -> void:
 	(w.top_menu() as ManualPreviewMenu)._buy()
 	await frames(8)
 	check(GameState.has_skill("retrieve") and w.tutor.state("skill_retrieve") == 0, "Quick Hands is learned without a reminder (nothing to press)")
+	w.close_all_menus()
+	await frames(2)
+
+# ---------------------------------------------------------------- touch on menu lists
+func _mouse(pos: Vector2, down: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = down
+	ev.position = pos
+	ev.global_position = pos
+	get_viewport().push_input(ev)
+
+## A card in a sheet list: a tap acts, the press also reaches the list (so a drag that starts on a card can
+## scroll it), and a scroll that starts on the card cancels the tap.
+func test_menu_taps_and_scroll() -> void:
+	var m := SettingsMenu.new()
+	w.push_menu(m)
+	await frames(4)
+	var row := _button(m, "Screen shake")
+	check(row != null and row.mouse_filter == Control.MOUSE_FILTER_PASS, "list cards pass presses on to the list")
+	var reached := [0]
+	m.list_scroll.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed:
+			reached[0] += 1)
+	var before := Settings.screen_shake
+	# the card's centre in window coordinates (through its canvas layer and the screen stretch)
+	var at: Vector2 = get_viewport().get_final_transform() * (row.get_global_transform_with_canvas() * (row.size * 0.5))
+	_mouse(at, true)
+	await frames(1)
+	_mouse(at, false)
+	await frames(2)
+	check(Settings.screen_shake != before, "a tap on a settings card still changes it (%s -> %s)" % [before, Settings.screen_shake])
+	check(reached[0] >= 1, "the press on the card also reached the list under it")
+	var mid := Settings.screen_shake
+	_mouse(at, true)
+	await frames(1)
+	SheetKit.cancel_press()      # what the list does when it starts scrolling under the finger
+	_mouse(at, false)
+	await frames(2)
+	check(Settings.screen_shake == mid, "a scroll that started on the card cancels its tap")
+	check(not row.disabled, "the card is usable again afterwards")
+	_mouse(at, true)
+	await frames(1)
+	_mouse(at, false)
+	await frames(2)
+	check(Settings.screen_shake != mid, "and the next tap works")
+	Settings.screen_shake = before
+	Settings.save_settings()
 	w.close_all_menus()
 	await frames(2)
 

@@ -64,11 +64,16 @@ func _ready() -> void:
 var debug_fps := false
 var _fps_t := 0.0
 var _frame_max_ms := 0.0
+var _dbg_talk := false
 func _process(delta: float) -> void:
 	# count gameplay frames only: not paused, not mid-transition, and not the first second after a room loads
 	PerfStats.tick(delta, not get_tree().paused and room != null and not transitioning and not SceneFlow.busy and room.ticks > 60)
 	if not debug_fps:
 		return
+	var talking := dialogue != null and dialogue.active
+	if talking != _dbg_talk:   # lets the web touch tests wait for a conversation instead of guessing with sleeps
+		_dbg_talk = talking
+		print("BO_TALK open" if talking else "BO_TALK closed")
 	_fps_t += delta
 	_frame_max_ms = maxf(_frame_max_ms, delta * 1000.0)
 	if _fps_t >= 5.0:

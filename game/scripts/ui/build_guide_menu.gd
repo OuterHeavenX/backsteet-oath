@@ -14,7 +14,8 @@ const BUILDS := [
 		"stats": ["tec", "def"], "skills": ["counter", "rising", "sweep"], "bench": ""},
 ]
 
-var detail: Label
+var detail: RichTextLabel
+var _tabs: Array = []
 var _shown := -1
 
 func build() -> void:
@@ -23,18 +24,29 @@ func build() -> void:
 	var refund := "Coach Benny refunds spent stat points for $%d" % GameState.price_for("rec", int(r.get("price", 0)))
 	if not GameState.check(str(r.get("requires", ""))):
 		refund += " later in the story"
-	c.add_child(UIKit.wrap_label("Suggestions, not classes: nothing is locked, mix them freely. %s." % refund, 540, UIKit.DIM))
-	var h := UIKit.hbox(6)
+	c.add_child(SheetKit.wrap("Suggestions, not classes: nothing is locked, mix them freely. %s." % refund, 9.5, UIKit.DIM))
+	var h := UIKit.hbox(5)
 	c.add_child(h)
+	_tabs.clear()
 	for i in BUILDS.size():
-		var b := UIKit.button(str(BUILDS[i].name), func(): _show_build(i), 150)
+		var b := SheetKit.tab(str(BUILDS[i].name), i == 0, func(): _show_build(i), false)
 		b.focus_entered.connect(func(): _show_build(i))
 		h.add_child(b)
+		_tabs.append(b)
 		if i == 0:
 			first_focus = b
-	detail = UIKit.wrap_label("", 540, UIKit.CREAM)
-	detail.custom_minimum_size = Vector2(540, 11 * (UIKit.base_size() + 3))
-	c.add_child(detail)
+	detail = RichTextLabel.new()
+	detail.bbcode_enabled = true
+	detail.fit_content = true
+	detail.scroll_active = false
+	detail.custom_minimum_size = Vector2(530, 11 * (UIKit.base_size() + 3))
+	detail.add_theme_font_size_override("normal_font_size", SheetKit.fs(10))
+	detail.add_theme_font_override("bold_font", UIKit.font_bold)
+	detail.add_theme_font_size_override("bold_font_size", SheetKit.fs(10))
+	detail.add_theme_constant_override("paragraph_separation", 5)
+	detail.add_theme_color_override("default_color", UIKit.CREAM)
+	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(SheetKit.panel_box(detail))
 	_shown = -1
 	_show_build(0)
 
@@ -42,7 +54,21 @@ func _show_build(i: int) -> void:
 	if i == _shown:
 		return
 	_shown = i
-	detail.text = "\n".join(lines(i))
+	for k in _tabs.size():
+		SheetKit.set_tab_active(_tabs[k], k == i)
+	var out: Array = []
+	var ls := lines(i)
+	for k in ls.size():
+		var t := str(ls[k]).replace("[", "[lb]")
+		if k == 0:
+			out.append("[b]%s[/b]" % t)
+		else:
+			var cut := t.find(": ")
+			if cut > 0 and t.substr(0, cut) == t.substr(0, cut).to_upper():
+				out.append("[b][color=#%s]%s:[/color][/b] [color=#%s]%s[/color]" % [UIKit.MUSTARD.to_html(false), t.substr(0, cut), UIKit.DIM.lightened(0.25).to_html(false), t.substr(cut + 2)])
+			else:
+				out.append(t)
+	detail.text = "\n".join(out)
 
 ## Where a shop is: "Lucky Spoon Diner (Old Quarter)".
 static func shop_place(shop_id: String) -> String:

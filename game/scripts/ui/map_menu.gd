@@ -7,16 +7,59 @@ const DISTRICTS := ["old_quarter", "canal_market", "ironworks", "neon_mile", "un
 const DEFAULT_POS := {"old_quarter": [60, 150], "canal_market": [135, 120], "ironworks": [215, 150], "neon_mile": [290, 110], "floodgate": [365, 150], "warehouse": [430, 125], "underline": [329, 203]}
 
 func build() -> void:
+	var cur_d: String = Content.room(GameState.room).get("district", "old_quarter")
 	var c := make_frame("BUS STOP" if bus_mode else "BELLWETHER", Vector2(500, 0))
+	head_extra.add_child(SheetKit.chip("%s  ·  %s" % [Content.room(GameState.room).get("name", ""), Content.district_name(cur_d)],
+		Color(UIKit.DANGER.r, UIKit.DANGER.g, UIKit.DANGER.b, 0.18), Color(1.0, 0.62, 0.62), 9.5))
+	if not bus_mode:
+		c.add_child(_map_frame(Vector2(480, 200), cur_d))
+		var key := UIKit.hbox(12)
+		key.add_child(_key_item(UIKit.DANGER, "You are here"))
+		key.add_child(_key_item(UIKit.MUSTARD, "Visited"))
+		key.add_child(_key_item(Color(0.45, 0.4, 0.42), "Not yet"))
+		c.add_child(key)
+		return
+	var bus: Dictionary = Content.services.bus
+	var row := UIKit.hbox(10)
+	c.add_child(row)
+	row.add_child(_map_frame(Vector2(260, 170), cur_d))
+	var col := UIKit.vbox(5)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.custom_minimum_size = Vector2(220, 0)
+	row.add_child(col)
+	col.add_child(SheetKit.wrap("River Line bus. Stops unlock when you visit them.", 9.5, UIKit.DIM))
+	var first: Control = null
+	for stop in bus.stops:
+		if stop == GameState.room:
+			continue
+		var unlocked := GameState.bus_stops.has(stop)
+		var right: Control = SheetKit.chip("$%d" % int(bus.price), Color(UIKit.CASHC.r, UIKit.CASHC.g, UIKit.CASHC.b, 0.16), UIKit.CASHC, 10.0) if unlocked else SheetKit.chip("LOCKED", Color(1, 1, 1, 0.06), UIKit.DIM, 9.0)
+		var b := SheetKit.item(("Ride to %s" % bus.stops[stop]) if unlocked else "??? (not visited)", func(): _ride(stop),
+			str(bus.stops[stop]) if unlocked else "???", "Ride there now" if unlocked else "Not visited yet", UIKit.DIM, null, right)
+		b.disabled = not unlocked
+		col.add_child(b)
+		if first == null and unlocked:
+			first = b
+	var cancel := SheetKit.action("Stay here", close)
+	col.add_child(cancel)
+	first_focus = first if first else cancel
+
+## The district map in a rounded frame, scaled to fit `box`, with a dot per district.
+func _map_frame(box: Vector2, cur_d: String) -> Control:
+	var frame := PanelContainer.new()
+	var fs := SheetKit.flat(Color(0.03, 0.02, 0.05, 0.9), 8.0, SheetKit.LINE, 1)
+	fs.content_margin_left = 3; fs.content_margin_right = 3; fs.content_margin_top = 3; fs.content_margin_bottom = 3
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var map_tex := SpriteLib.ui("map")
 	var holder := Control.new()
 	holder.clip_contents = true
-	var scale_f := 1.0
+	var scale_f := box.x / 480.0
 	if map_tex:
-		scale_f = minf(480.0 / map_tex.get_width(), 200.0 / map_tex.get_height())
-	holder.custom_minimum_size = Vector2(480, 200) if map_tex == null else map_tex.get_size() * scale_f
-	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	c.add_child(holder)
+		scale_f = minf(box.x / map_tex.get_width(), box.y / map_tex.get_height())
+	holder.custom_minimum_size = box if map_tex == null else map_tex.get_size() * scale_f
+	frame.add_child(holder)
 	if map_tex:
 		var tr := TextureRect.new()
 		tr.texture = map_tex
@@ -27,58 +70,66 @@ func build() -> void:
 	else:
 		var bg := ColorRect.new()
 		bg.color = Color(0.85, 0.78, 0.6)
-		bg.size = Vector2(480, 200)
+		bg.size = box
 		holder.add_child(bg)
 		var river := ColorRect.new()
 		river.color = Color(0.35, 0.55, 0.75)
-		river.position = Vector2(0, 170)
-		river.size = Vector2(480, 18)
+		river.position = Vector2(0, box.y * 0.85)
+		river.size = Vector2(box.x, box.y * 0.09)
 		holder.add_child(river)
-	var cur_d: String = Content.room(GameState.room).get("district", "old_quarter")
+	var big := box.x >= 400.0
 	for d in DISTRICTS:
 		var p: Array = Content.map_meta.get(d, DEFAULT_POS[d])
 		var pos := Vector2(float(p[0]), float(p[1])) * scale_f
 		var known := _district_known(d)
-		var dot := ColorRect.new()
-		dot.color = UIKit.DANGER if d == cur_d else (UIKit.MUSTARD if known else Color(0.4, 0.35, 0.35))
-		dot.size = Vector2(6, 6)
-		dot.position = pos - Vector2(3, 3)
+		var dot := _Dot.new()
+		dot.col = UIKit.DANGER if d == cur_d else (UIKit.MUSTARD if known else Color(0.45, 0.4, 0.42))
+		dot.here = d == cur_d
+		dot.position = pos - Vector2(6, 6)
+		dot.size = Vector2(12, 12)
 		holder.add_child(dot)
-		var l := UIKit.label(Content.district_name(d) if known else "???", UIKit.INK if map_tex == null else Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER)
-		l.add_theme_color_override("font_outline_color", UIKit.INK)
-		l.add_theme_constant_override("outline_size", 3 if map_tex else 0)
-		l.visible = d != "underline" or map_tex == null   # the v2 map art has the Underline label baked in
-		l.position = pos + Vector2(-50, 4)
-		l.size = Vector2(100, 10)
-		holder.add_child(l)
-		if d == cur_d:
-			var you := UIKit.label("YOU", UIKit.DANGER, 0, HORIZONTAL_ALIGNMENT_CENTER)
-			you.position = pos + Vector2(-20, -14)
-			you.size = Vector2(40, 10)
-			you.add_theme_color_override("font_outline_color", Color.WHITE)
-			you.add_theme_constant_override("outline_size", 3)
-			holder.add_child(you)
-	c.add_child(UIKit.label("Location: %s, %s" % [Content.room(GameState.room).get("name", ""), Content.district_name(cur_d)], UIKit.CREAM))
-	if bus_mode:
-		var bus: Dictionary = Content.services.bus
-		c.add_child(UIKit.label("River Line bus  -  $%d per ride. Stops unlock when you visit them." % int(bus.price), UIKit.DIM))
-		var first: Control = null
-		for stop in bus.stops:
-			if stop == GameState.room:
-				continue
-			var unlocked := GameState.bus_stops.has(stop)
-			var b := UIKit.button(("Ride to %s" % bus.stops[stop]) if unlocked else "??? (not visited)", func(): _ride(stop), 300)
-			b.disabled = not unlocked
-			c.add_child(b)
-			if first == null and unlocked:
-				first = b
-		var cancel := UIKit.button("Stay here", close, 300)
-		c.add_child(cancel)
-		first_focus = first if first else cancel
-	else:
-		var close_b := UIKit.button("Close", close, 120)
-		c.add_child(close_b)
-		first_focus = close_b
+		if big:
+			var l := UIKit.label(Content.district_name(d) if known else "???", UIKit.INK if map_tex == null else Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER)
+			l.add_theme_color_override("font_outline_color", UIKit.INK)
+			l.add_theme_constant_override("outline_size", 3 if map_tex else 0)
+			l.visible = d != "underline" or map_tex == null   # the v2 map art has the Underline label baked in
+			l.position = pos + Vector2(-50, 5)
+			l.size = Vector2(100, 10)
+			holder.add_child(l)
+	return frame
+
+func _key_item(col: Color, text: String) -> HBoxContainer:
+	var h := UIKit.hbox(5)
+	var d := _Dot.new()
+	d.col = col
+	d.custom_minimum_size = Vector2(10, 10)
+	d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(d)
+	h.add_child(SheetKit.label(text, 9.0, UIKit.DIM))
+	return h
+
+## A round map marker; the "you are here" one has a soft pulsing ring.
+class _Dot extends Control:
+	var col := UIKit.MUSTARD
+	var here := false
+	var t := 0.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(delta: float) -> void:
+		if here:
+			t += delta
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.32
+		if here:
+			var k := fmod(t, 1.2) / 1.2
+			draw_circle(c, r + 2.0 + k * 5.0, Color(col.r, col.g, col.b, 0.5 * (1.0 - k)), false, 1.5, true)
+		draw_circle(c, r + 1.0, UIKit.INK, true, -1.0, true)
+		draw_circle(c, r, col, true, -1.0, true)
 
 func _district_known(d: String) -> bool:
 	for rid in GameState.visited:

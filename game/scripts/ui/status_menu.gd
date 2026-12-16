@@ -11,12 +11,11 @@ var tab := 0
 var body: VBoxContainer
 var info_label: Label
 var tab_buttons: Array = []
-var detail_card: PanelContainer
+var detail_card: SheetKit.Detail
 var detail_title: Label
 var detail_extra: VBoxContainer
 var detail_hint: Label
 var _bars: Array = []
-var _opened := false
 var _anim_body := true
 
 func build() -> void:
@@ -26,13 +25,6 @@ func build() -> void:
 	var h := clampf(vs.y - 16.0, 320.0, 470.0)
 	var c := make_frame("", Vector2(w, h))
 	dim.color = Color(0.02, 0.012, 0.035, 0.8)
-	var sheet := SheetKit.flat(SheetKit.SHEET_BG, 10.0, SheetKit.LINE, 1)
-	sheet.shadow_color = Color(0, 0, 0, 0.55)
-	sheet.shadow_size = 14
-	sheet.shadow_offset = Vector2(0, 4)
-	sheet.content_margin_left = 12; sheet.content_margin_right = 12; sheet.content_margin_top = 10; sheet.content_margin_bottom = 10
-	root_panel.add_theme_stylebox_override("panel", sheet)
-	c.add_theme_constant_override("separation", 6)
 	c.add_child(_header())
 	c.add_child(SheetKit.accent_rule())
 	c.add_child(_tab_bar())
@@ -40,20 +32,9 @@ func build() -> void:
 	row.add_theme_constant_override("separation", 10)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	c.add_child(row)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.follow_focus = true
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	SheetKit.style_scroll(sc)
+	var sc := SheetKit.Scroll.new()
 	row.add_child(sc)
-	var gutter := MarginContainer.new()
-	gutter.add_theme_constant_override("margin_right", 8)
-	gutter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(gutter)
-	body = UIKit.vbox(5)
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gutter.add_child(body)
+	body = sc.body
 	row.add_child(_detail_panel(clampf(w * 0.34, 180.0, 250.0)))
 	match tab:
 		0: _build_stats()
@@ -122,7 +103,7 @@ func _header() -> Control:
 	bars.add_child(xpb)
 	_bars.append(xpb)
 	h.add_child(bars)
-	h.add_child(_back())
+	h.add_child(back_card())
 	return head
 
 func _bar_caption(name: String, value: String) -> HBoxContainer:
@@ -133,24 +114,6 @@ func _bar_caption(name: String, value: String) -> HBoxContainer:
 	r.add_child(sp)
 	r.add_child(SheetKit.num(value, 10.0, UIKit.CREAM))
 	return r
-
-## Always-visible Back control (touch and mouse), with the key or button that does the same.
-func _back() -> Control:
-	var b := SheetKit.Card.new()
-	b.text = "Back"
-	b.hide_text()
-	b.focus_mode = Control.FOCUS_NONE
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.box.add_child(SheetKit.caps("Back", 9.0, UIKit.CREAM))
-	match InputPrompts.kind:
-		"keyboard": b.box.add_child(SheetKit.keycap("Esc"))
-		"gamepad": b.box.add_child(SheetKit.keycap("", SpriteLib.ui2_half("gp_b")))
-	b.fit()
-	b.pressed.connect(func():
-		if back_allowed:
-			Audio.sfx("ui_cancel", -6.0, 0.0)
-			close())
-	return b
 
 func _tab_bar() -> Control:
 	var bar := UIKit.hbox(5)
@@ -176,34 +139,16 @@ func _tab_bar() -> Control:
 	return bar
 
 func _detail_panel(dw: float) -> Control:
-	detail_card = PanelContainer.new()
-	detail_card.custom_minimum_size = Vector2(dw, 0)
-	detail_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail_style(UIKit.MUSTARD)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	SheetKit.style_scroll(sc)
-	detail_card.add_child(sc)
-	var v := UIKit.vbox(6)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(v)
-	detail_title = SheetKit.wrap("", 12.0, UIKit.MUSTARD)
-	detail_title.add_theme_font_override("font", UIKit.font_big)
-	v.add_child(detail_title)
-	detail_extra = UIKit.vbox(2)
-	v.add_child(detail_extra)
-	info_label = SheetKit.wrap("", 10.0, UIKit.DIM)
-	v.add_child(info_label)
-	detail_hint = SheetKit.wrap("", 8.5, UIKit.DIM)
-	v.add_child(detail_hint)
-	return detail_card
+	var d := SheetKit.Detail.new(dw)
+	detail_card = d
+	detail_title = d.title
+	detail_extra = d.extra
+	info_label = d.body
+	detail_hint = d.hint
+	return d
 
 func _detail_style(col: Color) -> void:
-	var s := SheetKit.flat(Color(0.1, 0.074, 0.135, 0.96), 8.0)
-	s.border_color = col
-	s.border_width_top = 2
-	s.content_margin_left = 10; s.content_margin_right = 8; s.content_margin_top = 9; s.content_margin_bottom = 8
-	detail_card.add_theme_stylebox_override("panel", s)
+	detail_card.set_color(col)
 
 ## Fill the detail card: title in the item's colour, optional legend rows, then the text.
 func _show(title: String, col: Color, text: String, strong: bool = false, legend: Array = [], hint: String = "") -> void:
@@ -222,17 +167,11 @@ func _show(title: String, col: Color, text: String, strong: bool = false, legend
 ## Text in the detail card. Previews (strong) are set in the brighter colour so the numbers read first.
 func _info(text: String, strong: bool = false) -> void:
 	info_label.text = text
+	info_label.visible = true
 	info_label.add_theme_color_override("font_color", UIKit.CREAM if strong else UIKit.DIM)
 
 func _legend(name: String, value: String, col: Color) -> HBoxContainer:
-	var h := UIKit.hbox(6)
-	h.add_child(SheetKit.Pips.new(1, 1, col, SheetKit.fs(6)))
-	var l := SheetKit.label(name, 9.5, UIKit.CREAM)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
-	if value != "":
-		h.add_child(SheetKit.num(value, 11.0, UIKit.CREAM))
-	return h
+	return SheetKit.Detail.legend_row(name, value, col)
 
 func _default_detail() -> void:
 	match tab:
@@ -254,10 +193,6 @@ func _default_detail() -> void:
 			_show("WEAPONS", UIKit.MUSTARD, "Using a weapon family makes it stronger (mastery, max 5). Mara upgrades families at her workbench in the Quinn Garage.", false, [], ("Tap" if _touch() else "Select") + " a line to see what it changes.")
 
 func _animate_in() -> void:
-	if not _opened:
-		_opened = true
-		root_panel.modulate.a = 0.0
-		create_tween().tween_property(root_panel, "modulate:a", 1.0, 0.14)
 	if not _anim_body:
 		_anim_body = true
 		return
@@ -298,36 +233,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Plain list row: icon, a bold name and one dim line (cut with "..." when narrow; the card shows it whole).
 func _item_card(text: String, icon: Texture2D, name: String, sub: String, sub_col: Color, cb: Callable) -> SheetKit.Card:
-	var c := SheetKit.card(text, cb)
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if icon:
-		var ic := UIKit.icon_rect(icon, SheetKit.fs(20))
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		c.box.add_child(ic)
-	var v := UIKit.vbox(0)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	v.add_child(_line(name, 10.0, UIKit.CREAM, UIKit.font_bold))
-	if sub != "":
-		v.add_child(_line(sub, 8.5, sub_col))
-	c.box.add_child(v)
-	c.fit()
-	return c
+	return SheetKit.item(text, cb, name, sub, sub_col, icon)
 
 func _line(text: String, size: float, col: Color, font: Font = null) -> Label:
-	var l := SheetKit.label(text, size, col, font)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.clip_text = true
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	return l
+	return SheetKit.line(text, size, col, font)
 
 func _grid() -> GridContainer:
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 6)
-	g.add_theme_constant_override("v_separation", 6)
-	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return g
+	return SheetKit.grid()
 
 func _note(text: String) -> Label:
 	return SheetKit.wrap(text, 9.5, UIKit.DIM)
@@ -366,16 +278,7 @@ func _build_stats() -> void:
 	var st: Dictionary = gs.stats
 	var tiles := UIKit.hbox(6)
 	for pair in [["Defeated", str(int(st.get("defeated", 0)))], ["Knockouts", str(int(st.get("deaths", 0)))], ["Meals", str(int(st.get("food_eaten", 0)))], ["Playtime", UIKit.fmt_time(float(st.get("playtime", 0)))]]:
-		var p := PanelContainer.new()
-		var ps := SheetKit.flat(Color(1, 1, 1, 0.035), 6.0, SheetKit.LINE, 1)
-		ps.content_margin_left = 8; ps.content_margin_right = 6; ps.content_margin_top = 3; ps.content_margin_bottom = 4
-		p.add_theme_stylebox_override("panel", ps)
-		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v := UIKit.vbox(0)
-		v.add_child(SheetKit.num(pair[1], 13.0, UIKit.CREAM))
-		v.add_child(SheetKit.caps(pair[0], 7.0, UIKit.DIM))
-		p.add_child(v)
-		tiles.add_child(p)
+		tiles.add_child(SheetKit.tile(pair[0], pair[1]))
 	body.add_child(tiles)
 
 func _points_banner(n: int) -> Control:
@@ -457,34 +360,7 @@ func _spend(s: String) -> void:
 
 ## Card with an on/off switch. Confirm, tap, left or right flips it.
 func _toggle(label_text: String, on_text: String, off_text: String, value: bool, on_change: Callable) -> SheetKit.Card:
-	var c := SheetKit.Card.new()
-	c.text = label_text
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.box.add_child(sp)
-	var state := SheetKit.caps(on_text if value else off_text, 8.0, UIKit.MUSTARD if value else UIKit.DIM)
-	state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	c.box.add_child(state)
-	var sw := SheetKit.Switch.new()
-	sw.on = value
-	c.box.add_child(sw)
-	c.fit()
-	var flip := func(v: bool):
-		sw.on = v
-		sw.queue_redraw()
-		state.text = (on_text if v else off_text).to_upper()
-		state.add_theme_color_override("font_color", UIKit.MUSTARD if v else UIKit.DIM)
-		Audio.sfx("ui_move", -8.0, 0.0)
-		on_change.call(v)
-	c.pressed.connect(func(): flip.call(not sw.on))
-	c.gui_input.connect(func(ev: InputEvent):
-		if ev.is_action_pressed("ui_left") or ev.is_action_pressed("ui_right"):
-			flip.call(not sw.on)
-			c.accept_event())
-	c.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
-	return c
+	return SheetKit.toggle(label_text, on_text, off_text, value, on_change)
 
 # ---------------------------------------------------------------- techniques
 func _build_techniques() -> void:

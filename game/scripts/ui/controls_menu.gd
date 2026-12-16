@@ -9,35 +9,34 @@ var info: Label
 var listen_cd := 0
 
 func build() -> void:
-	var c := make_frame("CONTROLS", Vector2(520, 0))
+	var v := make_sheet("CONTROLS", 0.0, 680.0, 470.0)
 	if InputPrompts.kind == "touch" or Settings.touch_controls == "on":
-		c.add_child(UIKit.label("TOUCH", UIKit.MUSTARD))
-		c.add_child(UIKit.wrap_label("Left pad: move along the street and its depth. PUNCH, KICK, JUMP, GUARD (hold), RUN (hold). ACTION does what its label says: TALK, ENTER, PICK UP, LIFT, GRAB a dizzy foe, THROW. Tap the street or the text box to continue a conversation; SKIP ends it. BAG opens status, PAUSE opens the menu. On tablets the controls get their own deck under the street.", 500, UIKit.CREAM))
-		c.add_child(UIKit.label("KEYBOARD & CONTROLLER", UIKit.MUSTARD))
-	c.add_child(UIKit.wrap_label("Select a binding and press the new key or controller button. Esc/B cancels. Movement: %s, or left stick / D-pad." % "WASD or arrow keys", 500, UIKit.DIM))
-	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(500, 210)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.follow_focus = true
-	c.add_child(sc)
-	var v := UIKit.vbox(2)
-	sc.add_child(v)
+		v.add_child(SheetKit.section("Touch"))
+		v.add_child(SheetKit.panel_box(SheetKit.wrap("Left pad: move along the street and its depth; slide past the pad's ring (or double-tap) to run. PUNCH, KICK, JUMP and ACTION sit on the right, GUARD (hold) next to the pad. ACTION does what its label says: TALK, ENTER, PICK UP, LIFT, GRAB a dizzy foe, THROW. Tap the street or the text box to continue a conversation; SKIP ends it. BAG opens Status & Bag, PAUSE opens the menu. Settings > Touch layout puts the controls below the street or over it.", 9.5, UIKit.CREAM)))
+		v.add_child(UIKit.spacer(2))
+	v.add_child(SheetKit.section("Keyboard & controller"))
+	v.add_child(SheetKit.wrap("Select a binding and press the new key or controller button. Esc/B cancels. Movement: WASD or arrow keys, or left stick / D-pad.", 9.5, UIKit.DIM))
+	var cols := [SheetKit.fs(120), SheetKit.fs(82), SheetKit.fs(82), SheetKit.fs(100)]
 	var hdr := UIKit.hbox(6)
-	for t in [["ACTION", 150], ["KEY 1", 100], ["KEY 2", 100], ["PAD", 110]]:
-		var l := UIKit.label(t[0], UIKit.MUSTARD)
-		l.custom_minimum_size = Vector2(t[1], 0)
+	var names := ["Action", "Key 1", "Key 2", "Pad"]
+	for i in 4:
+		var l := SheetKit.caps(names[i], 7.5, UIKit.DIM)
+		l.custom_minimum_size = Vector2(cols[i], 0)
+		if i > 0:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.add_child(l)
 	v.add_child(hdr)
 	var first: Control = null
 	for a in Settings.GAME_ACTIONS:
 		var h := UIKit.hbox(6)
-		var l := UIKit.label(Settings.ACTION_LABELS[a], UIKit.CREAM)
-		l.custom_minimum_size = Vector2(150, 0)
+		var l := SheetKit.label(Settings.ACTION_LABELS[a], 10.0, UIKit.CREAM)
+		l.custom_minimum_size = Vector2(cols[0], 0)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(l)
 		var keys := Settings.key_names(a)
 		for slot in 2:
 			var kt := keys[slot] if slot < keys.size() else "-"
-			var b := UIKit.button(kt, func(): _listen(a, slot, false), 100)
+			var b := SheetKit.button(kt, func(): _listen(a, slot, false), cols[1 + slot])
 			h.add_child(b)
 			if first == null:
 				first = b
@@ -49,15 +48,14 @@ func build() -> void:
 			pt += " / LT"
 		elif a == "run":
 			pt += " / RT"
-		var pb := UIKit.button(pt, func(): _listen(a, 0, true), 110)
-		h.add_child(pb)
+		h.add_child(SheetKit.button(pt, func(): _listen(a, 0, true), cols[3]))
 		v.add_child(h)
-	info = UIKit.wrap_label("", 500, UIKit.MUSTARD)
-	c.add_child(info)
-	var row := UIKit.hbox(6)
-	row.add_child(UIKit.button("Reset to defaults", _reset, 160))
-	row.add_child(UIKit.button("Back", close, 100))
-	c.add_child(row)
+	var foot := UIKit.hbox(8)
+	content.add_child(foot)
+	foot.add_child(SheetKit.button("Reset to defaults", _reset, 150))
+	info = SheetKit.wrap("", 10.0, UIKit.MUSTARD)
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(info)
 	first_focus = first
 
 func _listen(a: String, slot: int, pad: bool) -> void:

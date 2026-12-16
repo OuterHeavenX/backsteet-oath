@@ -1,41 +1,47 @@
 class_name PauseMenu
 extends Menu
+## Pause sheet: Resume, the other menus as a two-column grid of cards (short enough that it never scrolls on a
+## phone), Quit at the bottom. The card on the right says where you are and what you are doing.
 
 func build() -> void:
-	var c := make_frame("PAUSED", Vector2(240, 0))
-	var info := "%s  -  %s" % [Content.room(GameState.room).get("name", ""), Content.district_name(Content.room(GameState.room).get("district", ""))]
-	c.add_child(UIKit.label(info, UIKit.DIM))
-	c.add_child(UIKit.label("Playtime " + UIKit.fmt_time(float(GameState.stats.get("playtime", 0.0))), UIKit.DIM))
-	c.add_child(UIKit.spacer(2))
-	var btns: Array = []
-	btns.append(UIKit.button("Resume", close, 220))
-	btns.append(UIKit.button("Status & Bag", func(): host.push_menu(StatusMenu.new()), 220))
-	btns.append(UIKit.button("Journal", func(): host.push_menu(JournalMenu.new()), 220))
-	btns.append(UIKit.button("Map", func(): host.push_menu(MapMenu.new()), 220))
+	var v := make_sheet("PAUSED", 0.4, 640.0, 420.0)
+	var resume := SheetKit.action("Resume", close, "Back to the street", UIKit.MUSTARD)
+	v.add_child(resume)
+	var g := SheetKit.grid(2, 5)
+	v.add_child(g)
+	g.add_child(SheetKit.action("Status & Bag", func(): host.push_menu(StatusMenu.new()), "Stats, moves, food, weapons"))
+	g.add_child(SheetKit.action("Journal", func(): host.push_menu(JournalMenu.new()), "Objective, side jobs, notes"))
+	g.add_child(SheetKit.action("Map", func(): host.push_menu(MapMenu.new()), "Bellwether and where you are"))
 	var safe: bool = Content.room(GameState.room).get("safe", false)
-	var save_btn := UIKit.button("Save Game" if safe else "Save Game (safe rooms only)", _save, 220)
+	var save_btn := SheetKit.action("Save Game" if safe else "Save Game (safe rooms only)", _save, "Pick a slot" if safe else "Diner, noodle bar, canteen...")
 	save_btn.disabled = not safe
-	btns.append(save_btn)
-	btns.append(UIKit.button("Settings", func(): host.push_menu(SettingsMenu.new()), 220))
-	btns.append(UIKit.button("Help & tips", func(): host.push_menu(HelpMenu.new()), 220))
+	g.add_child(save_btn)
+	g.add_child(SheetKit.action("Settings", func(): host.push_menu(SettingsMenu.new()), "Sound, difficulty, screen, touch"))
+	g.add_child(SheetKit.action("Help & tips", func(): host.push_menu(HelpMenu.new()), "Controls and fighting tips"))
+	for c in g.get_children():
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# One press from pause while a tip is waiting: the explicit way to skip it.
-	var tut = host.get("tutor")
-	var skipping: bool = tut != null and tut.enabled() and tut.any_armed()
-	if skipping:
-		btns.append(UIKit.button("Skip this tip" if tut.shown != "" else "Skip waiting tips", func():
+	var tut = host.get("tutor") if host else null
+	if tut != null and tut.enabled() and tut.any_armed():
+		v.add_child(SheetKit.action("Skip this tip" if tut.shown != "" else "Skip waiting tips", func():
 			if tut.shown != "":
 				tut.skip_current()
 			else:
 				tut.skip_all()
-			close(), 220))
-	btns.append(UIKit.button("Quit to Title", _quit, 220))
-	for b in btns:
-		c.add_child(b)
-	if not (skipping and Settings.large_text):
-		# (dropped only when the extra Skip button and Large text together would push the menu off screen)
-		c.add_child(UIKit.spacer(2))
-		c.add_child(UIKit.wrap_label("Progress autosaves when you enter a room. Diner, noodle bar, canteen, arcade and bait shop are safe hubs.", 220, UIKit.DIM))
-	first_focus = btns[0]
+			close(), "The tip on screen goes away for good" if tut.shown != "" else "Tips waiting for a fight are dropped"))
+	v.add_child(SheetKit.action("Quit to Title", _quit, "Keeps progress up to the last room you entered", UIKit.DANGER))
+	first_focus = resume
+	# where you are
+	var room: Dictionary = Content.room(GameState.room)
+	var st: Dictionary = GameState.stats
+	var legend := [
+		SheetKit.Detail.legend_row("District", Content.district_name(room.get("district", "")), UIKit.MUSTARD),
+		SheetKit.Detail.legend_row("Level", str(GameState.level), UIKit.XPC),
+		SheetKit.Detail.legend_row("Cash", "$%d" % GameState.cash, UIKit.CASHC),
+		SheetKit.Detail.legend_row("Playtime", UIKit.fmt_time(float(st.get("playtime", 0.0))), UIKit.DIM),
+	]
+	side.show_item(str(room.get("name", "")).to_upper(), UIKit.MUSTARD, "", Story.objective_text(), legend,
+		"Progress autosaves when you enter a room. In safe hubs (the diner, noodle bar, canteen, arcade and bait shop) you can also save by hand.")
 
 func _save() -> void:
 	var m := SlotMenu.new()

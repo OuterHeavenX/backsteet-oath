@@ -69,7 +69,7 @@ func _ready() -> void:
 	ver.add_theme_color_override("font_outline_color", UIKit.INK)
 	ver.add_theme_constant_override("outline_size", 3)
 	add_child(ver)
-	main_box = UIKit.vbox(3)
+	main_box = UIKit.vbox(2)
 	UIKit.place(main_box, Control.PRESET_BOTTOM_LEFT, 34, -192, 176, 170)
 	main_box.visible = false
 	add_child(main_box)
@@ -107,19 +107,26 @@ func _build_main() -> void:
 		c.queue_free()
 	main_box.visible = true
 	var btns: Array = []
+	var entry := func(text: String, cb: Callable) -> SheetKit.Card:
+		var c := SheetKit.action(text, cb)
+		c.pad.y = 5.0 if InputPrompts.kind == "touch" else 2.5
+		c.set_min_width(180)
+		return c
 	if SaveService.any_save():
-		btns.append(UIKit.button("Continue", _continue, 180))
-	btns.append(UIKit.button("New Game", func(): _slots("new"), 180))
+		btns.append(entry.call("Continue", _continue))
+	btns.append(entry.call("New Game", func(): _slots("new")))
 	if SaveService.any_completed_save():
-		btns.append(UIKit.button("New Game+", func(): _slots("ngplus"), 180))
+		btns.append(entry.call("New Game+", func(): _slots("ngplus")))
 	if SaveService.any_save():
-		btns.append(UIKit.button("Load Game", func(): _slots("load"), 180))
-	btns.append(UIKit.button("Manage Saves", func(): _slots("manage"), 180))
-	btns.append(UIKit.button("Settings", func(): push_menu(SettingsMenu.new()), 180))
-	btns.append(UIKit.button("Controls", func(): push_menu(ControlsMenu.new()), 180))
-	btns.append(UIKit.button("Credits", func(): Story.credits_return = "title"; SceneFlow.goto("res://scenes/credits.tscn"), 180))
+		btns.append(entry.call("Load Game", func(): _slots("load")))
+	btns.append(entry.call("Manage Saves", func(): _slots("manage")))
+	btns.append(entry.call("Settings", func(): push_menu(SettingsMenu.new())))
+	btns.append(entry.call("Controls", func(): push_menu(ControlsMenu.new())))
+	btns.append(entry.call("Credits", func(): Story.credits_return = "title"; SceneFlow.goto("res://scenes/credits.tscn")))
 	if not OS.has_feature("web"):
-		btns.append(UIKit.button("Quit", func(): get_tree().quit(), 180))
+		btns.append(entry.call("Quit", func(): get_tree().quit()))
+	btns[0].accent = UIKit.MUSTARD
+	btns[0].fit()
 	for b in btns:
 		main_box.add_child(b)
 	await get_tree().process_frame

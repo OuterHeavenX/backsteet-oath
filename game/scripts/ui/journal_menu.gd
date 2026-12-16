@@ -2,52 +2,50 @@ class_name JournalMenu
 extends Menu
 ## Current objective (replayable without cutscenes), story notes and side-job status.
 
-var info: Label
-
 func build() -> void:
-	var c := make_frame("JOURNAL", Vector2(540, 280))
-	c.add_child(UIKit.label("CURRENT OBJECTIVE", UIKit.MUSTARD))
-	c.add_child(UIKit.wrap_label(Story.objective_text(), 520, Color.WHITE))
+	var v := make_sheet("JOURNAL", 0.38)
+	var obj := UIKit.vbox(2)
+	obj.add_child(SheetKit.caps("Current objective", 7.5, UIKit.MUSTARD))
+	var ot := SheetKit.wrap(Story.objective_text(), 11.0, Color.WHITE)
+	ot.add_theme_font_override("font", UIKit.font_bold)
+	obj.add_child(ot)
 	var detail := Story.objective_detail()
 	if detail != "":
-		c.add_child(UIKit.wrap_label(detail, 520, UIKit.DIM))
-	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(520, 170)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.follow_focus = true
-	c.add_child(sc)
-	var v := UIKit.vbox(2)
-	sc.add_child(v)
-	v.add_child(UIKit.label("SIDE JOBS", UIKit.MUSTARD))
-	var any := false
-	var first: Control = null
+		obj.add_child(SheetKit.wrap(detail, 9.5, UIKit.DIM))
+	v.add_child(SheetKit.panel_box(obj, Color(UIKit.MUSTARD.r, UIKit.MUSTARD.g, UIKit.MUSTARD.b, 0.08)))
+	var active := 0
+	var cards: Array = []
 	for qid in Content.quests:
 		var q: Dictionary = Content.quests[qid]
 		var st := Quests.state(qid)
 		if st == "inactive":
 			continue
-		any = true
-		var tag := {"active": "[ACTIVE]", "done": "[DONE]", "failed": "[RETRY]"}.get(st, "")
-		var col: Color = UIKit.CREAM if st == "active" else UIKit.DIM
-		var b := UIKit.button("%s %s" % [tag, q.name], func(): pass, 500)
-		b.add_theme_color_override("font_color", col)
+		if st == "active":
+			active += 1
+		var tag: String = {"active": "ACTIVE", "done": "DONE", "failed": "RETRY"}.get(st, "")
+		var col: Color = {"active": UIKit.MUSTARD, "done": UIKit.CASHC, "failed": UIKit.DANGER}.get(st, UIKit.DIM)
 		var step_text := Quests.step_text(qid)
-		b.focus_entered.connect(func(): info.text = "%s  Given by %s. %s  Reward: %s" % [q.get("desc", ""), Content.character_name(q.giver), step_text, q.get("reward_text", "")])
+		var chip := SheetKit.chip(tag, Color(col.r, col.g, col.b, 0.16), col, 9.0)
+		var b := SheetKit.item("[%s] %s" % [tag, q.name], func(): pass, str(q.name), step_text, UIKit.DIM, null, chip)
+		if st != "active":
+			b.box.modulate = Color(1, 1, 1, 0.7)
+		b.focus_entered.connect(func(): side.show_item(str(q.name).to_upper(), col, "%s  Given by %s." % [q.get("desc", ""), Content.character_name(q.giver)], step_text, [], "Reward: %s" % q.get("reward_text", "")))
+		cards.append(b)
+	v.add_child(UIKit.spacer(2))
+	v.add_child(SheetKit.section("Side jobs", ("%d active" % active) if not cards.is_empty() else ""))
+	for b in cards:
 		v.add_child(b)
-		v.add_child(UIKit.wrap_label("   " + step_text, 500, UIKit.DIM))
-		if first == null:
-			first = b
-	if not any:
-		v.add_child(UIKit.wrap_label("No side jobs yet. Talk to people around town; a few of them could use a hand.", 500, UIKit.DIM))
-	v.add_child(UIKit.spacer(4))
-	v.add_child(UIKit.label("NOTES", UIKit.MUSTARD))
+	if cards.is_empty():
+		v.add_child(SheetKit.wrap("No side jobs yet. Talk to people around town; a few of them could use a hand.", 9.5, UIKit.DIM))
+	v.add_child(UIKit.spacer(2))
+	v.add_child(SheetKit.section("Notes", str(GameState.notes.size()) if not GameState.notes.is_empty() else ""))
 	var notes: Dictionary = Content.story.get("notes", {})
+	var nb := UIKit.vbox(4)
 	if GameState.notes.is_empty():
-		v.add_child(UIKit.label("Nothing yet.", UIKit.DIM))
+		nb.add_child(SheetKit.label("Nothing yet.", 9.5, UIKit.DIM))
 	for n in GameState.notes:
-		v.add_child(UIKit.wrap_label("- " + str(notes.get(n, n)), 500, UIKit.CREAM))
-	info = UIKit.wrap_label("", 520, UIKit.DIM)
-	c.add_child(info)
-	var close_b := UIKit.button("Close", close, 120)
-	c.add_child(close_b)
-	first_focus = first if first else close_b
+		nb.add_child(SheetKit.wrap(str(notes.get(n, n)), 9.5, UIKit.CREAM))
+	v.add_child(SheetKit.panel_box(nb))
+	first_focus = cards[0] if not cards.is_empty() else null
+	side.show_item("WHERE TO GO", UIKit.MUSTARD, detail if detail != "" else "Follow the objective; the map in the pause menu shows where you are.", Story.objective_text(), [],
+		"Select a side job to see who gave it and what it pays." if not cards.is_empty() else "")

@@ -164,6 +164,85 @@ static func passthrough(n: Node) -> void:
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		passthrough(c)
 
+## The menu sheet itself: dark, rounded, with a soft shadow.
+static func sheet_style() -> StyleBoxFlat:
+	var s := flat(SHEET_BG, 10.0, LINE, 1)
+	s.shadow_color = Color(0, 0, 0, 0.55)
+	s.shadow_size = 14
+	s.shadow_offset = Vector2(0, 4)
+	s.content_margin_left = 12; s.content_margin_right = 12; s.content_margin_top = 10; s.content_margin_bottom = 10
+	return s
+
+## One line of text that is cut with "..." when the row is narrow (the detail card shows it whole).
+static func line(text: String, size: float = 10.0, col: Color = UIKit.CREAM, font: Font = null) -> Label:
+	var l := label(text, size, col, font)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return l
+
+static func grid(cols: int = 2, gap: int = 6) -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", gap)
+	g.add_theme_constant_override("v_separation", gap)
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return g
+
+static func spacer_h() -> Control:
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return sp
+
+## Small panel with a big number over a caption (career numbers, run summary).
+static func tile(caption: String, value: String, col: Color = UIKit.CREAM, value_size: float = 13.0) -> PanelContainer:
+	var p := PanelContainer.new()
+	var ps := flat(Color(1, 1, 1, 0.035), 6.0, LINE, 1)
+	ps.content_margin_left = 8; ps.content_margin_right = 6; ps.content_margin_top = 3; ps.content_margin_bottom = 4
+	p.add_theme_stylebox_override("panel", ps)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(num(value, value_size, col))
+	v.add_child(caps(caption, 7.0, UIKit.DIM))
+	p.add_child(v)
+	return p
+
+## Quiet rounded box for text that is read, not pressed (notes, explanations).
+static func panel_box(child: Control, bg: Color = Color(1, 1, 1, 0.035)) -> PanelContainer:
+	var p := PanelContainer.new()
+	var s := flat(bg, 6.0, LINE, 1)
+	s.content_margin_left = 9; s.content_margin_right = 9; s.content_margin_top = 5; s.content_margin_bottom = 6
+	p.add_theme_stylebox_override("panel", s)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(child)
+	return p
+
+# ---------------------------------------------------------------- touch scrolling
+## The button a finger went down on, so a scroll that starts on it cancels the tap (scrolling never buys,
+## eats or changes a setting).
+static var _pressing: WeakRef
+
+## Lets a drag that starts on this button scroll the list it is in; the tap is cancelled if it does.
+static func touchable(b: BaseButton) -> void:
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.button_down.connect(func(): SheetKit._pressing = weakref(b))
+
+## Called when a list starts scrolling under a finger: the button it started on lets go without acting.
+## (Disabling a button clears its press; it is enabled again straight away.)
+static func cancel_press() -> void:
+	if _pressing == null:
+		return
+	var b = _pressing.get_ref()
+	_pressing = null
+	if b is BaseButton and not b.disabled:
+		b.disabled = true
+		b.disabled = false
+
 # ---------------------------------------------------------------- buttons
 ## Card button: a rounded row or tile. Content goes in `box` (an HBox laid out inside the padding).
 ## The button keeps its `text` (tests and screen readers use it) but does not draw it when content is used.
@@ -175,6 +254,196 @@ static func card(text: String, cb: Callable, show_text: bool = false) -> Card:
 	c.pressed.connect(func():
 		Audio.sfx("ui_confirm", -6.0, 0.0)
 		cb.call())
+	c.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
+	return c
+
+## List row: optional icon, a bold name and one dim line, plus an optional control on the right (a price,
+## a chip, pips). The button keeps `text` for tests and screen readers.
+static func item(text: String, cb: Callable, name: String, sub: String = "", sub_col: Color = UIKit.DIM, icon: Texture2D = null, right: Control = null) -> Card:
+	var c := card(text, cb)
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if icon:
+		var ic := UIKit.icon_rect(icon, fs(20))
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.box.add_child(ic)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(line(name, 10.0, UIKit.CREAM, UIKit.font_bold))
+	if sub != "":
+		var sl := line(sub, 8.5, sub_col)
+		v.add_child(sl)
+		c.set_meta("sub_label", sl)
+	c.box.add_child(v)
+	if right:
+		right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		c.box.add_child(right)
+	c.fit()
+	return c
+
+## Menu entry (pause, help, title): a name, an optional one-line explanation, and a chevron.
+static func action(text: String, cb: Callable, sub: String = "", accent_col: Color = Color(0, 0, 0, 0)) -> Card:
+	var c := item(text, cb, text, sub)
+	c.chevron = true
+	c.accent = accent_col
+	c.fit()
+	return c
+
+## Plain button card with its text centred (dialog answers, Buy, Leave).
+static func button(text: String, cb: Callable, min_w: float = 0.0, accent_col: Color = Color(0, 0, 0, 0)) -> Card:
+	var c := card(text, cb)
+	var l := label(text, 10.0, UIKit.CREAM, UIKit.font_bold)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.box.add_child(l)
+	c.accent = accent_col
+	c.set_min_width(min_w)
+	return c
+
+## On/off card with a switch. Confirm, a tap, or left/right flips it.
+static func toggle(label_text: String, on_text: String, off_text: String, value: bool, on_change: Callable) -> Card:
+	var c := Card.new()
+	c.text = label_text
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.box.add_child(line(label_text, 10.0, UIKit.CREAM))
+	var state := caps(on_text if value else off_text, 8.0, UIKit.MUSTARD if value else UIKit.DIM)
+	state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.box.add_child(state)
+	var sw := Switch.new()
+	sw.on = value
+	c.box.add_child(sw)
+	c.hide_text()
+	c.fit()
+	var flip := func(v: bool):
+		sw.on = v
+		sw.queue_redraw()
+		state.text = (on_text if v else off_text).to_upper()
+		state.add_theme_color_override("font_color", UIKit.MUSTARD if v else UIKit.DIM)
+		Audio.sfx("ui_move", -8.0, 0.0)
+		on_change.call(v)
+	c.pressed.connect(func(): flip.call(not sw.on))
+	c.gui_input.connect(func(ev: InputEvent):
+		if ev.is_action_pressed("ui_left") or ev.is_action_pressed("ui_right"):
+			flip.call(not sw.on)
+			c.accept_event())
+	c.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
+	return c
+
+## Setting with a list of values: the name on the left, the value on the right (a switch for Off/On).
+## Confirm or a tap steps forward; left/right step either way. `text` stays "Name:  < Value >".
+static func cycler(label_text: String, options: Array, current: int, on_change: Callable) -> Card:
+	var c := Card.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.set_meta("idx", clampi(current, 0, options.size() - 1))
+	c.box.add_child(line(label_text, 10.0, UIKit.CREAM))
+	var is_switch := options.size() == 2 and options.has("On") and options.has("Off")
+	var val := label("", 9.5, UIKit.MUSTARD, UIKit.font_bold)
+	val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var sw: Switch = null
+	if is_switch:
+		val = caps("", 8.0, UIKit.MUSTARD)
+		val.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		c.box.add_child(val)
+		sw = Switch.new()
+		c.box.add_child(sw)
+	else:
+		var pill := PanelContainer.new()
+		var ps := flat(Color(1, 1, 1, 0.06), 9.0)
+		ps.content_margin_left = 7; ps.content_margin_right = 7; ps.content_margin_top = 0; ps.content_margin_bottom = 1
+		pill.add_theme_stylebox_override("panel", ps)
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var ph := HBoxContainer.new()
+		ph.add_theme_constant_override("separation", 5)
+		ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ph.add_child(label("<", 9.5, UIKit.DIM, UIKit.font_bold))
+		ph.add_child(val)
+		ph.add_child(label(">", 9.5, UIKit.DIM, UIKit.font_bold))
+		pill.add_child(ph)
+		c.box.add_child(pill)
+	var refresh := func():
+		var v := str(options[int(c.get_meta("idx"))])
+		c.text = "%s:  < %s >" % [label_text, v]
+		if sw:
+			sw.on = v == "On"
+			sw.queue_redraw()
+			val.text = v.to_upper()
+			val.add_theme_color_override("font_color", UIKit.MUSTARD if sw.on else UIKit.DIM)
+		else:
+			val.text = v
+	refresh.call()
+	c.hide_text()
+	c.fit()
+	var step := func(d: int):
+		var i := (int(c.get_meta("idx")) + d + options.size()) % options.size()
+		c.set_meta("idx", i)
+		refresh.call()
+		Audio.sfx("ui_move", -8.0, 0.0)
+		on_change.call(i)
+	c.pressed.connect(func(): step.call(1))
+	c.gui_input.connect(func(ev: InputEvent):
+		if ev.is_action_pressed("ui_left"):
+			step.call(-1)
+			c.accept_event()
+		elif ev.is_action_pressed("ui_right"):
+			step.call(1)
+			c.accept_event())
+	c.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
+	return c
+
+## Volume-style setting (0..1) with a ten-step bar. Left/right move 10%; tapping the bar sets that level;
+## confirm (or a tap elsewhere on the row) steps up and wraps to 0 after 100%. `text` keeps the old form.
+static func slider(label_text: String, value: float, on_change: Callable) -> Card:
+	var c := Card.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.set_meta("v", value)
+	c.box.add_child(line(label_text, 10.0, UIKit.CREAM))
+	var bar := SkewBar.new(fs(7))
+	bar.custom_minimum_size = Vector2(fs(96), fs(7))
+	bar.max_v = 1.0
+	c.box.add_child(bar)
+	var pct := num("", 11.0, UIKit.CREAM)
+	pct.custom_minimum_size = Vector2(fs(30), 0)
+	pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pct.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.box.add_child(pct)
+	var refresh := func():
+		var v: float = c.get_meta("v")
+		var n := int(round(v * 10.0))
+		c.text = "%s:  %s%s %d%%" % [label_text, "#".repeat(n), ".".repeat(10 - n), int(round(v * 100))]
+		bar.segs = [[v, UIKit.MUSTARD]]
+		bar.queue_redraw()
+		pct.text = "%d%%" % int(round(v * 100))
+	refresh.call()
+	c.hide_text()
+	c.fit()
+	var set_v := func(v: float):
+		c.set_meta("v", clampf(snappedf(v, 0.1), 0.0, 1.0))
+		refresh.call()
+		on_change.call(float(c.get_meta("v")))
+		Audio.sfx("ui_move", -6.0, 0.0)
+	c.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			c.set_meta("tap", ev.position)
+		elif ev.is_action_pressed("ui_left"):
+			set_v.call(float(c.get_meta("v")) - 0.1)
+			c.accept_event()
+		elif ev.is_action_pressed("ui_right"):
+			set_v.call(float(c.get_meta("v")) + 0.1)
+			c.accept_event())
+	c.pressed.connect(func():
+		var v: float = c.get_meta("v")
+		if c.has_meta("tap"):
+			var p: Vector2 = c.get_meta("tap")
+			c.remove_meta("tap")
+			var r := Rect2(bar.position + c.box.position, bar.size).grow_individual(4, 8, 4, 8)
+			if r.has_point(p):
+				set_v.call(clampf((p.x - r.position.x - 4.0) / maxf(1.0, bar.size.x), 0.0, 1.0))
+				return
+		set_v.call(v + 0.1 if v < 0.99 else 0.0))
 	c.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
 	return c
 
@@ -200,12 +469,20 @@ static func style_card(b: Button, radius: float = 6.0) -> void:
 	b.add_theme_color_override("font_disabled_color", UIKit.DIM)
 
 ## Slanted tab: mustard when active, glass when not.
-static func tab(text: String, active: bool, cb: Callable) -> Button:
+static func tab(text: String, active: bool, cb: Callable, upper: bool = true) -> Button:
 	var b := Button.new()
-	b.text = text.to_upper()
+	b.text = text.to_upper() if upper else text
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_override("font", tracked_font())
 	b.add_theme_font_size_override("font_size", fs(9.0))
+	set_tab_active(b, active)
+	b.pressed.connect(func():
+		Audio.sfx("ui_confirm", -8.0, 0.0)
+		cb.call())
+	b.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
+	return b
+
+static func set_tab_active(b: Button, active: bool) -> void:
 	var base := flat(UIKit.MUSTARD if active else Color(1, 1, 1, 0.055), 2.0)
 	var hov := flat(UIKit.MUSTARD.lightened(0.15) if active else Color(1, 1, 1, 0.12), 2.0)
 	var foc := flat(Color(0, 0, 0, 0), 2.0, UIKit.CREAM, 1)
@@ -227,11 +504,6 @@ static func tab(text: String, active: bool, cb: Callable) -> Button:
 	b.add_theme_color_override("font_hover_color", fgh)
 	b.add_theme_color_override("font_pressed_color", fgh)
 	b.add_theme_color_override("font_hover_pressed_color", fgh)
-	b.pressed.connect(func():
-		Audio.sfx("ui_confirm", -8.0, 0.0)
-		cb.call())
-	b.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
-	return b
 
 ## Round counter on a tab (unspent points).
 static func badge_on(b: Control, text: String) -> void:
@@ -261,6 +533,7 @@ class Card extends Button:
 		focus_mode = Control.FOCUS_ALL
 		alignment = HORIZONTAL_ALIGNMENT_LEFT
 		SheetKit.style_card(self)
+		SheetKit.touchable(self)
 		if InputPrompts.kind == "touch":
 			pad.y = 6
 		box = HBoxContainer.new()
@@ -290,6 +563,7 @@ class Card extends Button:
 		custom_minimum_size = Vector2(maxf(_min_w, m.x + left + right), m.y + pad.y * 2.0)
 
 	func _draw() -> void:
+		box.modulate.a = 0.45 if disabled else 1.0
 		if accent.a > 0.0:
 			var r := Rect2(Vector2(3, 5), Vector2(3, maxf(2.0, size.y - 10.0)))
 			draw_style_box(SheetKit.flat(accent, 1.5), r)
@@ -451,3 +725,110 @@ class Stripes extends Control:
 		while x < size.x:
 			draw_line(Vector2(x, size.y), Vector2(x + size.y, 0), col, 2.0)
 			x += step
+
+class Scroll extends ScrollContainer:
+	## A sheet list: slim bar, a gutter so content clears it, and drag-to-scroll that also works when the
+	## finger starts on a card (cards pass the drag on; the tap is cancelled once the list moves). While touch
+	## is in use, focusing a card does not pull the list around, so a finger that lands on a half-visible
+	## card can scroll from there without a jump.
+	var body: VBoxContainer
+
+	func _init(sep: int = 5, gutter: int = 8) -> void:
+		horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll_deadzone = 8
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		SheetKit.style_scroll(self)
+		var m := MarginContainer.new()
+		m.add_theme_constant_override("margin_right", gutter)
+		m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_child(m)
+		body = VBoxContainer.new()
+		body.add_theme_constant_override("separation", sep)
+		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		m.add_child(body)
+		scroll_started.connect(SheetKit.cancel_press)
+		_on_device(InputPrompts.kind)
+
+	func _enter_tree() -> void:
+		if not InputPrompts.device_changed.is_connected(_on_device):
+			InputPrompts.device_changed.connect(_on_device)
+
+	func _exit_tree() -> void:
+		if InputPrompts.device_changed.is_connected(_on_device):
+			InputPrompts.device_changed.disconnect(_on_device)
+
+	func _on_device(kind: String) -> void:
+		follow_focus = kind != "touch"
+
+class Detail extends PanelContainer:
+	## The card on the right of a sheet that explains whatever is selected: a title in the item's colour,
+	## optional legend rows, the description, what it would change (brighter, so numbers read first), a hint.
+	var title: Label
+	var extra: VBoxContainer
+	var body: Label
+	var strong: Label
+	var hint: Label
+
+	func _init(w: float) -> void:
+		custom_minimum_size = Vector2(w, 0)
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		set_color(UIKit.MUSTARD)
+		var sc := SheetKit.Scroll.new(6, 2)
+		add_child(sc)
+		var v := sc.body
+		title = SheetKit.wrap("", 12.0, UIKit.MUSTARD)
+		title.add_theme_font_override("font", UIKit.font_big)
+		v.add_child(title)
+		extra = VBoxContainer.new()
+		extra.add_theme_constant_override("separation", 2)
+		extra.visible = false
+		v.add_child(extra)
+		body = SheetKit.wrap("", 10.0, UIKit.DIM)
+		v.add_child(body)
+		strong = SheetKit.wrap("", 10.0, UIKit.CREAM)
+		strong.visible = false
+		v.add_child(strong)
+		hint = SheetKit.wrap("", 8.5, UIKit.DIM)
+		hint.visible = false
+		v.add_child(hint)
+
+	func set_color(col: Color) -> void:
+		var s := SheetKit.flat(Color(0.1, 0.074, 0.135, 0.96), 8.0)
+		s.border_color = col
+		s.border_width_top = 2
+		s.content_margin_left = 10; s.content_margin_right = 8; s.content_margin_top = 9; s.content_margin_bottom = 8
+		add_theme_stylebox_override("panel", s)
+
+	## Fill the card. legend: Controls (rows) to show under the title.
+	func show_item(t: String, col: Color, text: String, strong_text: String = "", legend: Array = [], hint_text: String = "") -> void:
+		title.text = t
+		title.add_theme_color_override("font_color", col)
+		set_color(col)
+		for ch in extra.get_children():
+			ch.queue_free()
+		for r in legend:
+			extra.add_child(r)
+		extra.visible = not legend.is_empty()
+		body.text = text
+		body.visible = text != ""
+		set_strong(strong_text)
+		hint.text = hint_text
+		hint.visible = hint_text != ""
+
+	func set_strong(text: String, warn: bool = false) -> void:
+		strong.text = text
+		strong.visible = text != ""
+		strong.add_theme_color_override("font_color", UIKit.MUSTARD if warn else UIKit.CREAM)
+
+	## A legend row: a coloured pip, a name and an optional value on the right.
+	static func legend_row(name: String, value: String, col: Color) -> HBoxContainer:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		h.add_child(SheetKit.Pips.new(1, 1, col, SheetKit.fs(6)))
+		var l := SheetKit.label(name, 9.5, UIKit.CREAM)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		if value != "":
+			h.add_child(SheetKit.num(value, 11.0, UIKit.CREAM))
+		return h

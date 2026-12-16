@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased: every menu in the new style, lists you can drag
+- **Lists scroll from anywhere on touch screens.** A finger that lands on a card (a setting, a dish, a stat, a
+  technique) now drags the list; before, only the thin gaps between cards scrolled it. A drag never presses the
+  card it started on, and a tap still does. While you use touch, lists no longer jump to follow the selection.
+- **Every menu now matches the Status & Bag sheet:** Pause, Settings, the three shops, manual previews, Build
+  ideas, Journal, Map and the bus stop, save slots, Help & tips, Fighting tips, Controls, Playtest notes,
+  confirmations, Knocked out, the run summary and the title menu. They share its dark rounded cards, mustard
+  focus ring, accent line under the title, a Back card in the header and a detail card on the right.
+  - **Pause:** Resume on top, the rest in a two-column grid; the right side shows the room, district, level,
+    cash, playtime and the current objective.
+  - **Settings:** grouped into Audio, Gameplay, Comfort & text, Graphics, Touch & controller. On/off settings are
+    switches, volumes are bars you can tap at the level you want, and the right side explains the selected one.
+  - **Shops:** cash and HP in the header, price tags that grey out when you can't afford them, and the selected
+    item's effect on the right. Fighting manuals show FREE LESSON / LEARNED / LATER tags.
+  - **Journal:** the objective on top, side jobs with ACTIVE / DONE tags and their details on the right.
+  - **Map:** your location in the header and a legend; the bus stop lists fares and locked stops beside the map.
+  - **Save slots:** big slot numbers with place, district, playtime, date and level tags.
+  - **Run summary:** the numbers as tiles.
+- Same actions, numbers and saves: only the presentation and touch scrolling changed. Checked with keyboard,
+  controller-style focus, touch and Large Text at 640×360, phone-width and iPad-shaped screens, in emulation.
+- New browser test `tools/webtest/menu_drag_test.js` drags the Settings and Stats lists with a finger that starts
+  on a card. The browser tests now wait for the opening conversation instead of using fixed delays (a
+  debug-only `BO_TALK` log line, printed only with `?bo_debug=1`).
+
 ## 1.4.0-rc3 (2026-12-16): a modern Status & Bag menu
 - **Character sheet look:** the Status & Bag menu is redrawn in the HUD's style: a header card with Nico's
   portrait, level badge, cash and slanted HP/XP bars; slanted tabs with a counter for unspent points; rounded

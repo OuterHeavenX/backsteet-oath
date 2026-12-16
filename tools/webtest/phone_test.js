@@ -26,6 +26,21 @@ const { chromium, devices } = require('playwright');
   const lastPerf = () => { const l = logs.filter(x => x.includes('BO_PERF')); return l.length ? l[l.length - 1] : ''; };
   const playerX = s => { const m = s.match(/player=(-?\d+),/); return m ? parseInt(m[1]) : NaN; };
 
+  const talk = () => { const l = logs.filter(x => x.startsWith('BO_TALK')); return l.length ? l[l.length - 1] : ''; };
+  const waitFor = async (pred, ms) => { const t = Date.now(); while (Date.now() - t < ms && !pred()) await wait(200); return pred(); };
+  // skip the opening conversation: wait for its text box (the debug log says when one opens), then tap SKIP until
+  // it closes. A tap that misses SKIP still lands on the box and moves the talk on, so this never gets stuck.
+  const skipTalk = async (skipX, skipY) => {
+    await waitFor(() => talk() === 'BO_TALK open', 25000);
+    for (let round = 0; round < 3; round++) {
+      await wait(600);
+      for (let i = 0; i < 30 && talk() !== 'BO_TALK closed'; i++) { await tap(skipX, skipY); await wait(300); }
+      await wait(1500);
+      if (talk() !== 'BO_TALK open') break;
+    }
+    console.log('intro skipped:', talk() === 'BO_TALK closed' ? 'OK' : 'FAIL');
+  };
+
   await page.goto(url);
   const t0 = Date.now();
   while (Date.now() - t0 < 60000 && !logs.some(l => l.includes('Godot Engine'))) await wait(250);
@@ -33,14 +48,15 @@ const { chromium, devices } = require('playwright');
   console.log('device', devName, 'viewport', JSON.stringify(vp), 'game', Math.round(gw) + 'x' + Math.round(gh));
   await tap(gw / 2, gh / 2); await wait(1200);               // title: "press any key"
   await tap(124, gh - 181); await wait(1200);                // New Game (first button of the bottom-left menu)
-  await tap(gw / 2, gh / 2 - 26); await wait(7000);          // slot 1
+  await tap(gw / 2, gh / 2 - 26);                            // slot 1
+  await waitFor(() => talk() === 'BO_TALK open', 25000); await wait(800);
   await shot('p01_intro');
   // deck geometry (touch_controls.gd docked layout; world.gd: the deck is at least 120 tall, trimming the sky)
   const deck = Math.max(120, gh - 360), visH = gh - deck;
   // conversations use the full screen on phones (the text box sits in the deck); its SKIP is bottom-right
   const skipY = (gh - 360 < 120) ? gh - 18 : 360 - 18;
-  for (let i = 0; i < 3; i++) await tap(gw / 2 + 300 - 26, skipY);
-  await wait(2500);
+  await skipTalk(gw / 2 + 300 - 26, skipY);
+  await wait(1000);
   await shot('p02_fight_start');
   const perf0 = lastPerf();
   const cy = visH + deck / 2;
