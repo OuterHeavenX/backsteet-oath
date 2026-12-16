@@ -24,10 +24,9 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **The new phone touch layout has only been tested in emulation** (Playwright touch on Pixel 7, iPhone 14 and
   iPad Pro 11 screen sizes). Thumb comfort on a real phone is unknown; *Settings → Touch layout → Over the street*
   brings back the previous layout.
-- **itch.io not updated by this build.** 1.4.0-rc4 is on the `claude/menu-style` branch. 1.4.0-rc3 is on `main`,
-  its zips are on the `release-builds` branch and its web build is playable at
-  https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that branch). The itch.io page holds
-  whatever was last uploaded by hand.
+- **itch.io not updated by this build.** 1.4.0-rc4 is on `main`, its zips are on the `release-builds` branch and
+  its web build is playable at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that
+  branch). The itch.io page holds whatever was last uploaded by hand.
 - **Menu drag-scrolling has only been tested in emulation.** A finger that starts on a card now scrolls the list
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
