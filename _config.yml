@@ -1,0 +1,4 @@
+# GitHub Pages settings for this branch. The playable web build (index.html and friends) sits at the top level;
+# the release/ folder holds downloadable zips and is left out of the published site to keep it small.
+exclude:
+  - release

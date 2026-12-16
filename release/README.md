@@ -2,6 +2,9 @@
 
 Built with Godot 4.7.2-stable. All builds here are release candidates: none has been through a human playtest yet.
 
+**Play in the browser:** https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages serves the unzipped 1.4.0-rc2 web
+build kept at the top level of this branch; `_config.yml` leaves this `release/` folder out of the site).
+
 ## 1.4.0-rc2: touch controls that stay out of the fight (recommended)
 Built from `main` (commit `d6df182`). The title screen shows `v1.4.0-rc2` in the bottom-left corner.
 
