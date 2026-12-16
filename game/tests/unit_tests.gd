@@ -221,7 +221,7 @@ func test_stats() -> void:
 	check(GameState.points == 1 and GameState.stat("atk") == 6, "respec refunds")
 	GameState.auto_alloc = true
 	var total_lv := GameState.add_xp(100000)
-	check(GameState.level == GameState.MAX_LEVEL and GameState.xp == 0, "level caps at 20")
+	check(GameState.level == GameState.MAX_LEVEL and GameState.xp == 0, "level caps at MAX_LEVEL")
 	check(GameState.add_xp(500) == 0, "no XP past max level")
 	var raw := 6.0 * (1.0 + 5.0 * 0.06)
 	var dmg := maxi(1, int(round(raw * 60.0 / (60.0 + 12.0 * 2.5))))
@@ -309,7 +309,7 @@ func test_save_corruption() -> void:
 	check(GameState.level == 4 and GameState.room == "cm_gate" and Quests.state("dog") == "done", "migrated save loads")
 	var bad := {"game": "backstreet_oath", "version": 2, "data": {"player": {"level": 999, "cash": -50, "bag": ["nope", 3], "skills": ["bogus"]}, "story": {"stage": "zzz"}, "world": {"room": "nowhere"}}}
 	GameState.from_dict(SaveService.validate_payload_text(JSON.stringify(bad)).data)
-	check(GameState.level == 20 and GameState.cash == 0 and GameState.bag.is_empty() and GameState.skills.is_empty() and GameState.stage == "intro" and GameState.room == "oq_kettle", "hostile values sanitized")
+	check(GameState.level == GameState.MAX_LEVEL and GameState.cash == 0 and GameState.bag.is_empty() and GameState.skills.is_empty() and GameState.stage == "intro" and GameState.room == "oq_kettle", "hostile values sanitized")
 	SaveService.delete_slot(3)
 
 func test_quests() -> void:

@@ -118,7 +118,8 @@ func _move_speed() -> float:
 		var w: Dictionary = Content.weapon(held)
 		sp *= 1.0 - 0.05 * float(w.get("slow", 0))
 		if w.get("carry", false):
-			sp *= 0.68 + 0.08 * GameState.upgrade_tier("harness")
+			var ht := GameState.upgrade_tier("harness")
+			sp *= minf(1.0, 0.68 + 0.08 * mini(ht, 3) + 0.04 * maxi(ht - 3, 0))
 	if carried_actor:
 		sp *= 0.7
 	if charging:

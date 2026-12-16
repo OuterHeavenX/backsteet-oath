@@ -272,6 +272,18 @@
      "power": 7,
      "dur": 1.5,
      "requires": "act3_started"
+    },
+    {
+     "price": 210,
+     "power": 10,
+     "dur": 2.0,
+     "requires": "level>=18"
+    },
+    {
+     "price": 300,
+     "power": 14,
+     "dur": 2.5,
+     "requires": "level>=24"
     }
    ]
   },
@@ -295,6 +307,18 @@
      "power": 7,
      "dur": 1.5,
      "requires": "act3_started"
+    },
+    {
+     "price": 210,
+     "power": 10,
+     "dur": 2.0,
+     "requires": "level>=18"
+    },
+    {
+     "price": 300,
+     "power": 14,
+     "dur": 2.5,
+     "requires": "level>=24"
     }
    ]
   },
@@ -318,6 +342,18 @@
      "power": 10,
      "dur": 0,
      "requires": "act3_started"
+    },
+    {
+     "price": 180,
+     "power": 14,
+     "dur": 0,
+     "requires": "level>=18"
+    },
+    {
+     "price": 260,
+     "power": 18,
+     "dur": 0,
+     "requires": "level>=24"
     }
    ]
   },
@@ -341,6 +377,18 @@
      "power": 10,
      "dur": 1.5,
      "requires": "act3_started"
+    },
+    {
+     "price": 220,
+     "power": 14,
+     "dur": 2.0,
+     "requires": "level>=18"
+    },
+    {
+     "price": 310,
+     "power": 18,
+     "dur": 2.5,
+     "requires": "level>=24"
     }
    ]
   }

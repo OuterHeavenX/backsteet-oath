@@ -50,7 +50,10 @@ var protect: Enemy = null         # bodyguard: while waiting, stand between the 
 
 func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 	enemy_id = id
-	tier = mini(6, district_tier + (1 if GameState.ng_cycle > 0 else 0))
+	# districts top out at tier 6 (New Game+ adds one, still capped at 6); content that asks for a higher tier
+	# directly (courier ambushes, late grinding) gets up to the last row of the tier tables
+	tier = mini(maxi(6, district_tier), district_tier + (1 if GameState.ng_cycle > 0 else 0))
+	tier = mini(tier, Content.max_tier())
 	var E: Dictionary = Content.enemies
 	if E.get("bosses", {}).has(id):
 		_setup_boss(id, E.bosses[id])

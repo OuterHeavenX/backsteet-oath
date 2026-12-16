@@ -22,7 +22,7 @@
   "usable_range": 110.0
  },
  "ngplus": {
-  "_doc": "New Game+. scale_cap_cycle: enemy HP/power/reward multipliers stop growing after this cycle (the player's own damage is capped by level 20 and food caps, so unbounded HP growth only makes sponges). Composition and boss variations below apply from cycle 1.",
+  "_doc": "New Game+. scale_cap_cycle: enemy HP/power/reward multipliers stop growing after this cycle (the player's own damage is capped by the level cap (30) and food caps, so unbounded HP growth only makes sponges). Composition and boss variations below apply from cycle 1.",
   "scale_cap_cycle": 3,
   "arm_brawler_from_cycle": 2,
   "duke_summon_at": [

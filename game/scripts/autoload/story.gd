@@ -1356,7 +1356,7 @@ func _ladder(room: Node) -> void:
 				else:
 					await _say("mae_rematch")
 				var mae: Enemy = _spawn_from_side(room, "mae", 1, {})
-				mae.max_hp = int(mae.max_hp * (1.0 + 0.12 * maxf(0.0, GameState.level - 10)))
+				mae.max_hp = int(mae.max_hp * (1.0 + 0.12 * clampf(GameState.level - 10, 0.0, 10.0)))
 				mae.hp = mae.max_hp
 				world.boss_bar([mae])
 				list.append(mae)

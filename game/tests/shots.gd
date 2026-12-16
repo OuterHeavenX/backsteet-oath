@@ -93,8 +93,9 @@ func _ready() -> void:
 				for id in parts[1].split(",", false):
 					GameState.give_gear(id)
 			"mastery":
-				# mastery:short:3  -> set a weapon family's mastery level (0-5) for screenshots
-				GameState.mastery[parts[1]] = [0, 20, 60, 120, 200, 300][clampi(int(parts[2]), 0, 5)]
+				# mastery:short:3  -> set a weapon family's mastery level (0-7) for screenshots
+				var steps: Array = [0] + GameState.MASTERY_STEPS
+				GameState.mastery[parts[1]] = steps[clampi(int(parts[2]), 0, steps.size() - 1)]
 			"life":
 				# test harness: rebuild the room's background life from a fixture JSON (tests/fixtures/life/)
 				var lm = JSON.parse_string(FileAccess.get_file_as_string(parts[1] if parts[1].begins_with("res://") else "res://tests/fixtures/life/" + parts[1]))

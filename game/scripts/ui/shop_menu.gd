@@ -325,9 +325,10 @@ func _upgrade_row(line: String) -> Button:
 		next = tiers[tier]
 		avail = GameState.check(next.get("requires", ""))
 		var price := PreviewText.price(shop_id, int(next.price))
-		text = ("%s  Tier %d  %s" % [u.name, tier + 1, price]) if avail else ("%s  Tier %d  (later)" % [u.name, tier + 1])
+		var need_lv := _level_needed(str(next.get("requires", "")))
+		text = ("%s  Tier %d  %s" % [u.name, tier + 1, price]) if avail else ("%s  Tier %d  (%s)" % [u.name, tier + 1, ("needs level %d" % need_lv) if need_lv > 0 else "later"])
 		sub = "Next: tier %d of %d" % [tier + 1, tiers.size()]
-		right.add_child(_price_chip(price, int(next.price)) if avail else _tag_chip("LATER", UIKit.DIM))
+		right.add_child(_price_chip(price, int(next.price)) if avail else _tag_chip(("LV %d" % need_lv) if need_lv > 0 else "LATER", UIKit.DIM))
 	else:
 		right.add_child(_tag_chip("MAXED", UIKit.MUSTARD))
 	var b := SheetKit.item(text, func(): _buy_upgrade(line), str(u.name), sub, UIKit.DIM, null, right)
@@ -335,10 +336,19 @@ func _upgrade_row(line: String) -> Button:
 	b.focus_entered.connect(func():
 		var t: String = u.desc
 		if not next.is_empty() and not avail:
-			t += "  Mara needs better parts for the next tier. Keep going."
+			var lv := _level_needed(str(next.get("requires", "")))
+			t += ("  Tier %d takes a stronger arm: come back at level %d." % [tier + 1, lv]) if lv > 0 else "  Mara needs better parts for the next tier. Keep going."
 		_show(t, PreviewText.workbench(line), false, str(u.name).to_upper()))
 	rows.add_child(b)
 	return b
+
+## The level a requirement asks for ("level>=18" -> 18), or 0 when it is a story condition.
+static func _level_needed(req: String) -> int:
+	for part in req.split("&"):
+		var t := part.strip_edges()
+		if t.begins_with("level>="):
+			return int(t.substr(7))
+	return 0
 
 func _buy_upgrade(line: String) -> void:
 	if _locked():
@@ -350,7 +360,8 @@ func _buy_upgrade(line: String) -> void:
 	var next: Dictionary = u.tiers[tier]
 	if not GameState.check(next.get("requires", "")):
 		Audio.sfx("deny")
-		_msg("Mara: \"I need parts I don't have yet. Ask me again later.\"")
+		var lv := _level_needed(str(next.get("requires", "")))
+		_msg(("Mara: \"This tier takes a stronger arm than yours. Come back at level %d.\"" % lv) if lv > 0 else "Mara: \"I need parts I don't have yet. Ask me again later.\"")
 		return
 	var price := price_of(int(next.price))
 	if GameState.cash < price:

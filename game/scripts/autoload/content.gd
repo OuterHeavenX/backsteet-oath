@@ -130,6 +130,9 @@ func lines(id: String) -> Array:
 func tier_for_district(district: String) -> int:
 	return int(enemies.get("district_tier", {}).get(district, 1))
 
+func max_tier() -> int:
+	return enemies.get("tiers", {}).get("hp", [1.0]).size() - 1
+
 func tier_mult(table: String, tier: int) -> float:
 	var arr: Array = enemies.get("tiers", {}).get(table, [1.0])
 	return float(arr[clampi(tier, 0, arr.size() - 1)])

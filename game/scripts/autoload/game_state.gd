@@ -10,7 +10,9 @@ signal flag_changed(flag: String)
 signal inventory_changed
 signal stage_changed(stage: String)
 
-const MAX_LEVEL := 20
+const MAX_LEVEL := 30
+## Weapon mastery: swing hits needed for each mastery level (1..7).
+const MASTERY_STEPS := [20, 60, 120, 200, 300, 450, 650]
 const STATS := ["hp", "atk", "def", "agi", "tec"]
 const BASE := {"hp": 60, "atk": 5, "def": 4, "agi": 5, "tec": 5}
 const LEVEL_GAIN := {"hp": 7, "atk": 1.0, "def": 1.0, "agi": 0.5, "tec": 0.5}
@@ -275,9 +277,8 @@ func has_skill(skill_id: String) -> bool:
 # ---------------------------------------------------------------- weapons progression
 func mastery_level(family: String) -> int:
 	var x: int = int(mastery.get(family, 0))
-	# 0..5 ; thresholds grow
 	var lv := 0
-	for t in [20, 60, 120, 200, 300]:
+	for t in MASTERY_STEPS:
 		if x >= t:
 			lv += 1
 	return lv
@@ -502,7 +503,7 @@ func from_dict(d: Dictionary) -> void:
 	mastery = _num_dict(p.get("mastery", {}))
 	upgrades = _num_dict(p.get("upgrades", {}))
 	for k in upgrades:
-		upgrades[k] = clampi(int(upgrades[k]), 0, 3)
+		upgrades[k] = clampi(int(upgrades[k]), 0, Content.upgrades.get(k, {}).get("tiers", []).size())
 	var s: Dictionary = d.get("story", {})
 	stage = str(s.get("stage", "intro"))
 	if stage_index(stage) < 0:

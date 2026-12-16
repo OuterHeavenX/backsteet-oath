@@ -190,7 +190,7 @@ func _default_detail() -> void:
 		2:
 			_show("TAKEOUT BAG", UIKit.CASHC, "Eat any time, even mid-fight from this menu. Food heals, and some dishes add a small permanent boost, up to each stat's cap.", false, [], ("Tap a dish to eat it." if _touch() else "Confirm on a dish to eat it."))
 		3:
-			_show("WEAPONS", UIKit.MUSTARD, "Using a weapon family makes it stronger (mastery, max 5). Mara upgrades families at her workbench in the Quinn Garage.", false, [], ("Tap" if _touch() else "Select") + " a line to see what it changes.")
+			_show("WEAPONS", UIKit.MUSTARD, "Using a weapon family makes it stronger (mastery, max %d). Mara upgrades families at her workbench in the Quinn Garage." % GameState.MASTERY_STEPS.size(), false, [], ("Tap" if _touch() else "Select") + " a line to see what it changes.")
 
 func _animate_in() -> void:
 	if not _anim_body:
@@ -497,7 +497,7 @@ func _use(i: int) -> void:
 
 # ---------------------------------------------------------------- weapons
 func _build_weapons() -> void:
-	body.add_child(SheetKit.section("Weapon mastery", "max 5"))
+	body.add_child(SheetKit.section("Weapon mastery", "max %d" % GameState.MASTERY_STEPS.size()))
 	for fam in Content.weapon_families:
 		var f: Dictionary = Content.weapon_families[fam]
 		var lv := GameState.mastery_level(fam)
@@ -507,7 +507,7 @@ func _build_weapons() -> void:
 		nl.custom_minimum_size = Vector2(SheetKit.fs(110), 0)
 		nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		c.box.add_child(nl)
-		c.box.add_child(SheetKit.Pips.new(5, lv, UIKit.MUSTARD, SheetKit.fs(7)))
+		c.box.add_child(SheetKit.Pips.new(GameState.MASTERY_STEPS.size(), lv, UIKit.MUSTARD, SheetKit.fs(7)))
 		var sp := Control.new()
 		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		c.box.add_child(sp)
