@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: every menu in the new style, lists you can drag
+## 1.4.0-rc4 (2026-12-16): every menu in the new style, lists you can drag
 - **Lists scroll from anywhere on touch screens.** A finger that lands on a card (a setting, a dish, a stat, a
   technique) now drags the list; before, only the thin gaps between cards scrolled it. A drag never presses the
   card it started on, and a tap still does. While you use touch, lists no longer jump to follow the selection.
