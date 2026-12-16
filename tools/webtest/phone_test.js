@@ -1,6 +1,7 @@
 // Phone touch test: an emulated phone in landscape with real CDP multi-touch. Starts a new game, skips the intro,
 // then walks with the on-screen stick while tapping PUNCH, and checks from the game's own debug log that Nico
-// moved and that the fight changed. Works out button positions from the deck layout in touch_controls.gd.
+// moved and that the fight changed, then opens the Status & Bag menu with BAG, taps a stat, switches tabs and closes
+// it with Back (screenshots p05-p09). Works out button positions from touch_controls.gd and status_menu.gd.
 // Usage: node phone_test.js <url ending ?bo_debug=1> <outdir> ["<Playwright device>"] [deck|overlay]
 const { chromium, devices } = require('playwright');
 (async () => {
@@ -72,6 +73,25 @@ const { chromium, devices } = require('playwright');
   console.log('after: ', perf1);
   console.log('player moved by stick:', x1 - x0, x1 > x0 + 40 ? 'OK' : 'FAIL');
   console.log('touch active:', perf1.includes('touch=true') ? 'OK' : 'FAIL');
+  // Status & Bag menu by touch: BAG sits between GUARD and the diamond (touch_controls.gd); the sheet's tabs
+  // and Back are at fixed offsets from its top-left corner (status_menu.gd: w, h clamped, centred)
+  const STICK_R = 40, RUN_RING = 1.4;
+  const guardX = stick[0] + STICK_R * RUN_RING + 30 + r;
+  const leftEdge = guardX + r + 14, rightEdge = dcx - dx - r - 14;
+  const gap = Math.min(28, Math.max(18, (rightEdge - leftEdge) / 2));
+  const bag = [(leftEdge + rightEdge) / 2 - gap, cy];
+  const mw = Math.min(800, Math.max(560, gw - 24)), mh = Math.min(470, Math.max(320, gh - 16));
+  const mx = (gw - mw) / 2, my = (gh - mh) / 2;
+  await tap(bag[0], bag[1]); await wait(1200);
+  await shot('p05_menu_stats');
+  await tap(mx + 200, my + 160); await wait(700);            // a stat row: its breakdown shows on the right
+  await shot('p06_menu_stat_row');
+  await tap(mx + 113.5, my + 88.5); await wait(900);         // Techniques tab
+  await shot('p07_menu_techniques');
+  await tap(mx + 182.5, my + 88.5); await wait(900);         // Bag tab
+  await shot('p08_menu_bag');
+  await tap(mx + mw - 42, my + 36.5); await wait(1200);      // Back
+  await shot('p09_menu_closed');
   const errs = logs.filter(l => l.includes('SCRIPT ERROR') || l.startsWith('pageerror'));
   console.log('errors:', errs.length ? errs.join(' | ') : 'none');
   await browser.close();
