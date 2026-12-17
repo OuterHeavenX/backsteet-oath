@@ -980,7 +980,7 @@ func _tess_list(room: Node) -> void:
 	if not _valid(room):
 		return
 	var t: NPC = room.find_npc("tess")
-	var spot := Vector2(t.position.x - 44, 290) if t else Vector2(356, 290)
+	var spot := Vector2(t.position.x - 44, 264) if t else Vector2(356, 264)
 	await room.walk_to(room.player, spot, 85.0)
 	if not _valid(room):
 		return
@@ -1055,7 +1055,7 @@ func _tess_roof(room: Node) -> void:
 	if not _valid(room):
 		return
 	var t: NPC = room.find_npc("tess")
-	var spot := Vector2(t.position.x - 44, 290) if t else Vector2(356, 290)
+	var spot := Vector2(t.position.x - 44, 264) if t else Vector2(356, 264)
 	await room.walk_to(room.player, spot, 85.0)
 	if not _valid(room):
 		return
@@ -1071,9 +1071,9 @@ func _tess_roof(room: Node) -> void:
 	var roof: Node = world.room
 	busy = true
 	roof.set_cutscene(true)
-	roof.player.position = Vector2(300, 300)
+	roof.player.position = Vector2(300, 268)
 	roof.player.facing = 1
-	var t2: NPC = roof.spawn_npc("tess", "tess", Vector2(350, 292), {"mode": "idle", "talk": false, "facing": -1})
+	var t2: NPC = roof.spawn_npc("tess", "tess", Vector2(350, 266), {"mode": "idle", "talk": false, "facing": -1})
 	roof.focus_camera(320)
 	await SceneFlow.fade_in(0.8)
 	if not _valid(roof):
@@ -1133,7 +1133,7 @@ func _tess_raid(room: Node) -> void:
 		return
 	room.set_cutscene(true)
 	Audio.play_music("safe_hub", 1.0)
-	await room.walk_to(p, Vector2(TESS_BOOTH.x + 56, 284), 85.0)
+	await room.walk_to(p, Vector2(TESS_BOOTH.x + 56, 262), 85.0)
 	if not _valid(room):
 		return
 	p.facing = -1
