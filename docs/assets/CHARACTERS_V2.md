@@ -38,7 +38,16 @@ The renderer, bodies, poses and animation are new.
 - **`tess`** (main story): slim, auburn curls and freckles, rolled-sleeve denim jacket over a black tee, black jeans
   and white sneakers, with red DJ headphones worn round the neck (the `headphones` extra in `draw.py`). She uses
   Mae's fighting moves when she fights beside Nico.
-- **Portraits:** kowal, mae, ines, otis, kiki, sal, tess and the gang portrait `moles` (drawn from `moles_weapon`).
+- **Side-quest chains** (`docs/SIDE_CHAINS.md`):
+  - `gil` (boss, the Diner War): Brightside Grill's regional manager. Slicked blond hair, red company cap and
+    wristband, mustard short-sleeve shirt, khakis and a white name tag.
+  - `pell` (civilian): the health inspector. Grey comb-over, thick glasses, tan suit with a brown tie.
+  - `lutz` (boss, the Last Run): Rail Dog Lutz. Heavy build, flat cap, black beard and a scar, long grey coat
+    with a high collar over rolled sleeves, black gloves and boots.
+  - `fell` (boss, Cold Cases): Ambrose Fell, "the Gardener". Slim, slicked grey hair, grey moustache, round
+    glasses, cream suit and a green bow tie.
+- **Portraits:** kowal, mae, ines, otis, kiki, sal, tess, gil, pell, lutz, fell and the gang portrait `moles` (drawn
+  from `moles_weapon`).
 - Build with `gen_chars2.py --new`; `--all` includes them. Then run `python3 tools/art2/optimize_textures.py`.
 
 ## Build

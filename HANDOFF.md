@@ -2,8 +2,12 @@
 
 **Version:** 1.6.0-rc1 (step 2 of the longer-game plan, first part: Tess Navarro's story in the main campaign; step 1 was 1.5.0-rc1: level 30, six new techniques, the courier board; see `CHANGELOG.md`) · on `main` and published (zips on `release-builds`, web build on GitHub Pages) · older: `claude/gameplay-polish`, `claude/visual-upgrade`; the old-art rc4 hotfix is `claude/backstreet-oath-build` · **Release binaries (1.3):** branch `release-builds`
 (orphan branch holding the four zips + itch assets, because build outputs are git-ignored on the main branch).
-**Tess's story:** see `docs/TESS_STORY.md`; test suite `res://tests/tess_tests.tscn`. **Next:** the four
-side-quest chains of step 2 (Otis's last train, Officer Price's cold cases, the diner war, Kiki's mural).
+**Tess's story:** see `docs/TESS_STORY.md`; test suite `res://tests/tess_tests.tscn`. **Side-quest chains**
+(step 2, second part; on branch `claude/side-chains`, not merged or published yet): the Diner War, Bellwether in
+Colour, The Last Run and Cold Cases. Design and mechanics in `docs/SIDE_CHAINS.md`; code in
+`game/scripts/autoload/chains.gd`; data written by `tools/content/side_chains_data.py` (run it after editing; it
+updates `game/data/*.json` in place); test suite `res://tests/chains_tests.tscn`. **Next:** step 3, Act IV
+(uptown Greyline HQ and the boardwalk, a new gang, three bosses, the second half of Tess's story).
 **Engine:** Godot 4.7.2-stable. Fresh container: download `Godot_v4.7.2-stable_linux.x86_64.zip` and
 `Godot_v4.7.2-stable_export_templates.tpz` from github.com/godotengine/godot-builds releases; put templates in
 `~/.local/share/godot/export_templates/4.7.2.stable/`.
@@ -29,6 +33,7 @@ godot --headless --import
 godot --headless res://tests/unit_tests.tscn
 godot --headless --fixed-fps 60 res://tests/feature_tests.tscn
 godot --headless --fixed-fps 60 res://tests/quest_tests.tscn
+godot --headless --fixed-fps 60 res://tests/chains_tests.tscn     # the four side-quest chains
 godot --headless --fixed-fps 60 res://tests/autoplay.tscn        # report: user://autoplay_report.json
 cd .. && python3 tools/package.py 1.4.0-rc4                      # exports + zips into release/
 SHOT_ROOM=oq_kettle SHOT_STEPS="wait:2;shot:x" tools/shots.sh /tmp/shots   # screenshots via Xvfb

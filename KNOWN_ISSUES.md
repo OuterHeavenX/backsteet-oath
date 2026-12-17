@@ -31,6 +31,20 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
 
+## Side-quest chains (Unreleased, branch `claude/side-chains`)
+- **Not merged or published.** The chains are on `claude/side-chains` only; `main`, the zips and the play link are
+  still 1.6.0-rc1.
+- **Nobody has played them.** Every part is played by `chains_tests` (519 checks) and the set pieces were checked
+  in screenshots, but no person has played any of it. How much time the chains add is not measured. The campaign
+  bot follows the main story and does not take these jobs.
+- **Balance is a first guess.** These numbers have not been tuned: the paint meter (45 s, crews every 4.5 s, at
+  most four up), the escort ambushes, the train crews, the boss health (Gil Vance 300, Lutz 460, Fell 520) and the
+  night-run pay ($40 + $15 per tier). Chain crews stop scaling at tier 6, so a Nico near level 30 will find them
+  easy. Chain bosses get extra health instead (+40% per tier above their own). Step 6 is the balance pass.
+- **Cold Cases only opens after the ending.** A player who stops at the credits never sees Price's cases.
+- **Number 9's scrolling tunnel and lurch were only seen on software rendering.** No new sounds were added (the
+  train uses the existing industrial loop), and none of the audio has been listened to.
+
 ## 1.6.0-rc1 (Tess's story)
 - **Published.** 1.6.0-rc1 is on `main`, its zips are on the `release-builds` branch and its web build is playable at
   https://outerheavenx.github.io/backsteet-oath/. The itch.io page has not been updated by this build.

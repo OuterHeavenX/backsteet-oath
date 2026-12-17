@@ -1,5 +1,40 @@
 # Changelog
 
+## Unreleased (branch `claude/side-chains`): four long side-quest chains
+Step 2 of the longer-game plan, second part. Sixteen new side jobs in four chains of four, one chain for each
+stretch of the game. Full design and mechanics: `docs/SIDE_CHAINS.md`. Not published yet: the play link and the
+zips are still 1.6.0-rc1.
+- **The Diner War** (Dot, after Duke): a franchise, Brightside Grill, moves into the old Bell Mart. Win back Dot's
+  coffee and eggs, take down three flyer crews, catch the health inspector with Brightside's envelope, then hold
+  the Lucky Spoon through the dinner rush and beat the regional manager, **Gil Vance** (boss). Pays the Lucky Spoon
+  Jacket (DEF +3, HP +15) and puts the Victory Stack on Dot's menu.
+- **Bellwether in Colour** (Kiki, after Wet Paint): four murals in four districts. Fetch the paint from a local,
+  then hold the street while she works: a **paint meter** fills while crews arrive from both ends, taggers make for
+  the wall, and too many enemies near her stop the brush. The mural appears strip by strip and stays in the street
+  afterwards. A knockout keeps the paint. Pays Kiki's Paint Jacket (ATK +2, DEF +2, AGI +1).
+- **The Last Run** (Otis, after Last Train Home): find Number 9's dead man's handle, power the line at Switch
+  House 4, **escort Otis** down Service Tunnel 3, then ride **Number 9**, a new scene-only room: three cars of a
+  moving train with the tunnel streaming past the windows, a crew in each car and **Rail Dog Lutz** (boss) at the
+  front. Pays Otis's Motorman's Gloves (ATK +3, AGI +1); afterwards, repeatable night runs for cash.
+- **Cold Cases** (Officer Price, after the ending): three cases from Rook's ledger, worked clue by clue
+  (witnesses, a locker tag and a letter, a chop crew's logbook), all leading to **Ambrose Fell** (boss), Greyline's
+  old fixer, at Dock Gate. Beaten, he bargains: call Price, give the files to Tess's radio show, or take his $600.
+  Each choice sets its own flag and changes Price's later lines; the first two pay Price's Trench Coat
+  (DEF +3, AGI +1). Fell's last line points uptown, toward Act IV.
+- **Scaling:** chain fights use the street's own tier, or one below Nico's level band if he has outgrown it, up to
+  tier 6; chain bosses get extra health instead.
+- **New art,** all from this project's generators: Gil Vance, Inspector Pell, Rail Dog Lutz and Ambrose Fell
+  (sprites and portraits), the Brightside storefront, four mural overlays, the Number 9 cars and tunnel, and icons
+  and pickups for the new items.
+- **Engine:** a `Chains` autoload that the story and quest code route through (talks, events, key pickups, journal
+  counts, knockouts, escorts); scrolling background layers; per-room ambient loops; courier ambushes skip scene-only
+  rooms.
+- **Saves:** new quest ids, flags and items only. Older saves load and see each chain as soon as its conditions
+  hold (tested with real 1.3 saves).
+- **Tests:** a new `chains_tests` suite (519 checks) plays every part of every chain, the paint meter, the escort,
+  the train, the three endings, knockouts mid-job and old saves. The unit suite now counts 36 rooms and 27 side
+  quests.
+
 ## 1.6.0-rc1 (2026-12-17): Tess Navarro's story
 Step 2 of the longer-game plan, first part: the love story, woven into the main mission. Full beat list and gating:
 `docs/TESS_STORY.md`. The four side-quest chains planned for this step come in a later build. Published: zips on

@@ -1258,6 +1258,10 @@ func ending_card_lines() -> Array:
 
 ## Guests are only in the diner for the scene itself; afterwards everyone is back in their usual place.
 func _seat_ending_guests(diner: Node) -> void:
+	# game_complete is already set here, but Price's postgame booth (Cold Cases) opens after the ending, not during it
+	var booth: Variant = diner.find_npc("price")
+	if booth != null:
+		diner.remove_npc(booth)
 	if GameState.has_flag("tess_raid_done") and diner.find_npc("tess") == null:
 		diner.spawn_npc("tess", "tess", TESS_DINER_SEAT, {"mode": "idle", "talk": false, "facing": -1})
 	var i := 0
