@@ -53,6 +53,7 @@ AUTOPLAY_REPORT=out.json script -q -c "godot --headless --fixed-fps 60 res://tes
 | spends half its cash on food each stage | complete | 38.5 | 4 | 241 | 13 | 0 |
 | Relaxed difficulty, no shopping | complete | 43.7 | 4 | 237 | 13 | 0 |
 | 1.6.0-rc1 (Tess's story; later, not 1.4), no shopping | complete | 65.5 | 17 | 302 | 14 | 0 |
+| 1.7.0-rc1 (side-quest chains; the bot skips them), no shopping | complete | 63.4 | 19 | 325 | 15 | 0 |
 
 - Runs differ by several minutes and a few knockouts from random AI alone, so single-run differences of that size
   mean nothing. The reports are in `docs/polish/baseline/`.
