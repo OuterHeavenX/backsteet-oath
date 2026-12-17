@@ -52,7 +52,7 @@ AUTOPLAY_REPORT=out.json script -q -c "godot --headless --fixed-fps 60 res://tes
 | final merged tree | complete | 54.5 | 19 | 250 | 13 | 0 |
 | spends half its cash on food each stage | complete | 38.5 | 4 | 241 | 13 | 0 |
 | Relaxed difficulty, no shopping | complete | 43.7 | 4 | 237 | 13 | 0 |
-| Tess's story branch (later, not 1.4), no shopping | complete | 65.5 | 17 | 302 | 14 | 0 |
+| 1.6.0-rc1 (Tess's story; later, not 1.4), no shopping | complete | 65.5 | 17 | 302 | 14 | 0 |
 
 - Runs differ by several minutes and a few knockouts from random AI alone, so single-run differences of that size
   mean nothing. The reports are in `docs/polish/baseline/`.

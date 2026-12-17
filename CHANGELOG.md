@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (planned 1.6.0-rc1): Tess Navarro's story
-Step 2 of the longer-game plan, on branch `claude/tess-story`; not merged or published yet. The love story is part
-of the main mission. Full beat list and gating: `docs/TESS_STORY.md`.
+## 1.6.0-rc1 (2026-12-17): Tess Navarro's story
+Step 2 of the longer-game plan, first part: the love story, woven into the main mission. Full beat list and gating:
+`docs/TESS_STORY.md`. The four side-quest chains planned for this step come in a later build.
 - **Tess Navarro**, a new character: Nico's old friend from Kettle Street, who now runs her late mother's shop,
   Rosie's Records, and a pirate radio show, *Kettle Street After Dark* on 1620 AM. Two years ago they were going
   to leave town together on the 6:15 bus; Nico got on alone and never said why.

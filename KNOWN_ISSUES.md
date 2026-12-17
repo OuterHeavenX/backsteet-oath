@@ -1,10 +1,10 @@
-# Known Issues & Limitations (1.5.0-rc1)
+# Known Issues & Limitations (1.6.0-rc1)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
 run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.md`).
 
 ## Release gates still open
-- **Human playtest not performed.** Nobody has played 1.5.0-rc1, or any version, start to finish. A five-person
+- **Human playtest not performed.** Nobody has played 1.6.0-rc1, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot
   takes 47 to 52 in-game minutes without shopping (it was 56 in 1.3; this pass removed some repeated street
   fights on purpose). This is the reason for the `-rc` label.
@@ -31,8 +31,8 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
 
-## Tess's story (unreleased, branch `claude/tess-story`)
-- **Not merged or published.** It is on its own branch until approved; the play link still serves 1.5.0-rc1.
+## 1.6.0-rc1 (Tess's story)
+- **On `main`; publishing in progress.** The zips and the play link are updated in the next step.
 - **Nobody has read or played it.** The scenes are checked by tests and screenshots for order, gating and that
   every line shows, not for whether the writing lands or the pacing works.
 - **Campaign length:** one bot run with Tess's stages took 65.5 in-game minutes (17 knockouts, level 14) against
