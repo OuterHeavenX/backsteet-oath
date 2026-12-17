@@ -369,6 +369,66 @@
     "gear": "motorman_gloves"
    },
    "reward_text": "$200, Otis's Motorman's Gloves (ATK +3, AGI +1), 520 XP"
+  },
+  "case1": {
+   "name": "Cold Cases: The Fish Hall Fire",
+   "giver": "price",
+   "requires": "game_complete",
+   "desc": "Rook's ledger paid someone the week the Canal Market fish hall burned in '04. Price never closed the case.",
+   "steps": [
+    "Ask the witnesses about the fire: Mr. Fong, Sal and Mr. Hollis.",
+    "Bring what they told you to Officer Price at the Lucky Spoon."
+   ],
+   "reward": {
+    "cash": 120,
+    "xp": 400
+   },
+   "reward_text": "$120, 400 XP"
+  },
+  "case2": {
+   "name": "Cold Cases: The Foreman",
+   "giver": "price",
+   "requires": "quest:case1=done",
+   "desc": "Ironworks foreman Ray Dukes disappeared in '09, a week before the union vote.",
+   "steps": [
+    "Search the crates on the Rail Spur for Ray Dukes's locker tag.",
+    "Ask Hank at the canteen about Ray Dukes.",
+    "Bring the tag and Ray's letter to Price."
+   ],
+   "reward": {
+    "cash": 140,
+    "xp": 450
+   },
+   "reward_text": "$140, 450 XP"
+  },
+  "case3": {
+   "name": "Cold Cases: Hit and Run",
+   "giver": "price",
+   "requires": "quest:case2=done",
+   "desc": "Lena Ortiz, a witness in the fish hall case, was run down on the Neon Mile in '05. The car was never found.",
+   "steps": [
+    "Take the logbook from the Saints' chop crew behind Arcade Row.",
+    "Bring the logbook to Price."
+   ],
+   "reward": {
+    "cash": 160,
+    "xp": 500
+   },
+   "reward_text": "$160, 500 XP"
+  },
+  "case4": {
+   "name": "Cold Cases: The Gardener",
+   "giver": "price",
+   "requires": "quest:case3=done",
+   "desc": "Three cases, one name: Ambrose Fell, Greyline's old community liaison. His car comes to Dock Gate on Thursdays.",
+   "steps": [
+    "Find Ambrose Fell at Dock Gate and decide what happens to him."
+   ],
+   "reward": {
+    "cash": 150,
+    "xp": 700
+   },
+   "reward_text": "$150, 700 XP, and whatever you choose"
   }
  }
 }

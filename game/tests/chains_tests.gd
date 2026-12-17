@@ -188,6 +188,13 @@ func _ready() -> void:
 	await test_train3_failures()
 	await test_train4()
 	await test_train_knockout()
+	await test_case_data()
+	await test_case1()
+	await test_case2()
+	await test_case3()
+	await test_case4_choices()
+	await test_case3_knockout()
+	await test_case4_knockout()
 	await test_old_saves()
 	print("CHAINS TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
@@ -466,6 +473,9 @@ func test_old_saves() -> void:
 		for q in ["train1", "train2", "train3", "train4"]:
 			check(Quests.state(q) == "inactive", "%s: %s has not started" % [name, q])
 		check(Quests.available("train1") == GameState.check("quest:punch=done"), "%s: Dead Man's Handle is offered after Last Train Home" % name)
+		for q in ["case1", "case2", "case3", "case4"]:
+			check(Quests.state(q) == "inactive", "%s: %s has not started" % [name, q])
+		check(Quests.available("case1") == GameState.has_flag("game_complete"), "%s: the Fish Hall Fire is offered after the ending" % name)
 
 # ================================================================ Bellwether in Colour (Kiki)
 const PAINT_ROOMS := {"paint1": "iy_foundry", "paint2": "nm_arcade", "paint3": "fr_dockgate", "paint4": "ul_station"}
@@ -946,3 +956,205 @@ func test_train_knockout() -> void:
 	# an old save made aboard with no ride due steps off at the station
 	await start_world(at("ul_train", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["done"], "train3": ["done"], "train4": ["done"]})))
 	check(await until(func(): return room().room_id == "ul_station" and not w.transitioning, 600), "with no ride due, Nico steps off at Kessler St.")
+
+# ================================================================ Cold Cases (Officer Price)
+func _post_flags() -> Array:
+	return _kiki_flags() + ["boss_rook", "found_eli", "game_complete", "postgame_welcomed", "boss_mae"]
+
+func _case_q(extra: Dictionary) -> Dictionary:
+	var q := {}
+	q.merge(extra, true)
+	return q
+
+func test_case_data() -> void:
+	var prev := ""
+	for q in ["case1", "case2", "case3", "case4"]:
+		var d: Dictionary = Content.quests.get(q, {})
+		check(not d.is_empty() and str(d.get("giver", "")) == "price", "%s is one of Price's cases" % q)
+		if prev != "":
+			check(str(d.get("requires", "")) == "quest:%s=done" % prev, "%s follows %s" % [q, prev])
+		prev = q
+	check(str(Content.quests.case1.requires) == "game_complete", "Cold Cases opens after the ending")
+	var c: Dictionary = Content.item("price_coat")
+	check(str(c.get("kind", "")) == "gear" and int(c.bonus.get("def", 0)) == 3 and int(c.bonus.get("agi", 0)) == 1, "Price's Trench Coat: DEF +3, AGI +1")
+	for k in ["locker_tag", "dukes_letter", "chop_logbook"]:
+		check(str(Content.item(k).get("kind", "")) == "key", "%s is a key item" % k)
+	check(str(Content.enemies.bosses.get("fell", {}).get("sprite", "")) == "fell", "Ambrose Fell is a boss with his own sprite")
+	# Price's booth only exists after the ending
+	await start_world(at("int_diner", "south", _kiki_flags() + ["boss_rook"], "rook"))
+	check(room().find_npc("price") == null, "before the ending Price isn't at the Lucky Spoon")
+
+func test_case1() -> void:
+	await start_world(at("int_diner", "south", _post_flags(), "epilogue"))
+	check(room().find_npc("price") != null, "after the ending Price has a booth at the Lucky Spoon")
+	await talk("price")
+	await until(idle, 900)
+	check(Quests.is_active("case1"), "she opens the fish hall fire")
+	check(Quests.step_text("case1").contains("(0/3)"), "the journal counts witnesses: " + Quests.step_text("case1"))
+	var q := {"case1": ["active"]}
+	for wit in [["int_noodle", "fong"], ["cm_canalwalk", "sal"], ["int_books", "hollis"]]:
+		var bits := int(GameState.quests.case1.data.get("w", 0))
+		await start_world(func():
+			at(wit[0], "west" if wit[0] == "cm_canalwalk" else "south", _post_flags(), "epilogue", [], q).call()
+			GameState.quests.case1.data["w"] = bits)
+		await talk(wit[1])
+		await until(idle, 900)
+		check(int(GameState.quests.case1.data.get("w", 0)) & int(Chains.CASE_WITNESS[wit[1]]) != 0, "%s tells Nico what they saw" % wit[1])
+		check(w.top_menu() == null, "%s's shop stays shut while they talk about the fire" % wit[1])
+		q = {"case1": ["active", Quests.step("case1")]}
+		if wit[1] == "fong":
+			# asked once already: Fong's counter opens as usual
+			await talk("fong")
+			await frames(30)
+			check(int(GameState.quests.case1.data.get("w", 0)) == 1, "asking Fong again doesn't count twice")
+			await close_menus()
+	check(Quests.step("case1") == 1, "with all three statements, back to Price")
+	var bits2 := int(GameState.quests.case1.data.get("w", 0))
+	await start_world(func():
+		at("int_diner", "south", _post_flags(), "epilogue", [], {"case1": ["active", 1]}).call()
+		GameState.quests.case1.data["w"] = bits2)
+	await talk("price")
+	await until(idle, 900)
+	check(Quests.state("case1") == "done", "Price writes it down properly this time")
+	save_roundtrip()
+	check(Quests.state("case1") == "done", "and it survives a save")
+
+func test_case2() -> void:
+	await start_world(at("int_diner", "south", _post_flags(), "epilogue", [], {"case1": ["done"]}))
+	await talk("price")
+	await until(idle, 900)
+	check(Quests.is_active("case2") and Quests.step("case2") == 0, "the Foreman")
+	await start_world(at("iy_spur", "west", _post_flags(), "epilogue", [], {"case1": ["done"], "case2": ["active"]}))
+	for wv in room().enc.get("waves", []):
+		room().waves_done[wv.id] = true
+	var crate: Prop = null
+	for pr in room().props:
+		if is_instance_valid(pr) and pr.index == 4:
+			crate = pr
+	check(crate != null and str(crate.contents.get("key", "")) == "locker_tag", "Ray's locker tag is in a crate by the pipe stack")
+	if crate:
+		crate.break_open()
+	await until(func(): return not key_pickups("locker_tag").is_empty(), 120)
+	var pk: Array = key_pickups("locker_tag")
+	if pk.size() == 1:
+		room().player.position = pk[0].position
+	check(await until(func(): return Quests.step("case2") == 1, 300), "picking up the tag sends Nico to Hank")
+	await start_world(at("int_canteen", "south", _post_flags(), "epilogue", ["locker_tag"], {"case1": ["done"], "case2": ["active", 1]}))
+	await talk("hank")
+	await until(idle, 900)
+	check(Quests.step("case2") == 2 and GameState.has_key("dukes_letter"), "Hank hands over Ray's letter")
+	check(w.top_menu() == null, "without opening the canteen menu")
+	await start_world(at("int_diner", "south", _post_flags(), "epilogue", ["locker_tag", "dukes_letter"], {"case1": ["done"], "case2": ["active", 2]}))
+	await talk("price")
+	await until(idle, 900)
+	check(Quests.state("case2") == "done" and not GameState.has_key("locker_tag") and not GameState.has_key("dukes_letter"), "Price reads the letter: a name, Fell")
+
+func test_case3() -> void:
+	await start_world(at("int_diner", "south", _post_flags(), "epilogue", [], {"case1": ["done"], "case2": ["done"]}))
+	await talk("price")
+	await until(idle, 900)
+	check(Quests.is_active("case3"), "Hit and Run")
+	await start_world(at("nm_arcade", "west", _post_flags(), "epilogue", [], {"case1": ["done"], "case2": ["done"], "case3": ["active"]}))
+	room().player.position = Vector2(710, 290)
+	var boss: Array = []
+	check(await until(func():
+		for e in enemies():
+			if e.display_name == "Chop Boss":
+				boss.append(e)
+				return true
+		return false, 1500), "the chop crew's boss comes at Nico")
+	if not boss.is_empty():
+		var cb: Enemy = boss[0]
+		check(cb.drops.size() == 1 and str(cb.drops[0].get("key", "")) == "chop_logbook", "and he has the logbook on him")
+		check(cb.tier >= Chains.fight_tier(room(), Chains.CASE_TIER) - 1, "the crew is scaled for the postgame (tier %d)" % cb.tier)
+	await fight_until(func(): return enemies().is_empty() and idle(), 3000)
+	await until(func(): return not key_pickups("chop_logbook").is_empty(), 120)
+	var pk: Array = key_pickups("chop_logbook")
+	if pk.size() == 1:
+		room().player.position = pk[0].position
+	check(await until(func(): return Quests.step("case3") == 1, 300), "Nico picks up the logbook")
+	await start_world(at("int_diner", "south", _post_flags(), "epilogue", ["chop_logbook"], {"case1": ["done"], "case2": ["done"], "case3": ["active", 1]}))
+	await talk("price")
+	await until(idle, 900)
+	check(Quests.state("case3") == "done" and not GameState.has_key("chop_logbook"), "paid in full by A. Fell")
+
+## Plays the Dock Gate meeting up to Fell's offer and answers it. `meet_cash`: Nico's cash on arrival.
+var meet_cash := 0
+func _meet_fell(choice: int) -> bool:
+	var q := {"case1": ["done"], "case2": ["done"], "case3": ["done"], "case4": ["active"]}
+	await start_world(at("fr_dockgate", "west", _post_flags(), "epilogue", [], q))
+	meet_cash = GameState.cash
+	room().player.position = Vector2(530, 290)
+	check(await until(func(): return room().find_npc("fell") != null, 900), "Fell's car is at Dock Gate")
+	if not await fight_until(func(): return room().boss_active, 4000):
+		return false
+	var fell: Enemy = room().boss_actors[0]
+	check(fell.display_name == "Ambrose Fell" and room().exits_locked, "Ambrose Fell fights, and Dock Gate is shut")
+	var before := enemies().size()
+	fell.hp = int(fell.max_hp * 0.45)
+	await frames(10)
+	check(enemies().size() >= before + 2, "at half health he calls two more Gray Jackets")
+	if not await fight_until(func(): return w.dialogue.active and w.dialogue.choosing, 4000):
+		return false
+	return await answer(choice)
+
+func test_case4_choices() -> void:
+	await start_world(at("int_diner", "south", _post_flags(), "epilogue", [], {"case1": ["done"], "case2": ["done"], "case3": ["done"]}))
+	await talk("price")
+	await until(idle, 900)
+	check(Quests.is_active("case4"), "the Gardener")
+	# call Price
+	check(await _meet_fell(0), "beaten, Fell offers money (call Price)")
+	check(await until(func(): return Quests.state("case4") == "done", 900), "the case is closed")
+	check(GameState.has_flag("fell_arrested") and "price_coat" in GameState.gear, "Price arrests Fell and gives Nico her coat")
+	await until(idle, 900)
+	check(not room().exits_locked and not Story.busy, "Dock Gate opens again")
+	# give Tess the files
+	check(await _meet_fell(1), "beaten, Fell offers money (Tess)")
+	check(await until(func(): return Quests.state("case4") == "done", 900), "the files go to the late show")
+	check(GameState.has_flag("fell_exposed") and not GameState.has_flag("fell_arrested") and "price_coat" in GameState.gear, "Fell runs, everybody hears, and Price leaves her coat")
+	# take the money
+	check(await _meet_fell(2), "beaten, Fell offers money (take it)")
+	check(await until(func(): return Quests.state("case4") == "done", 900), "Nico walks away")
+	check(GameState.has_flag("fell_paid") and not ("price_coat" in GameState.gear), "no coat for taking the money")
+	check(GameState.cash >= meet_cash + Chains.FELL_BRIBE + 150, "but $%d and the job's pay" % Chains.FELL_BRIBE)
+	await until(idle, 900)
+	save_roundtrip()
+	check(GameState.has_flag("fell_paid") and Quests.state("case4") == "done", "the choice survives a save")
+	# and Price remembers
+	await start_world(func():
+		at("int_diner", "south", _post_flags(), "epilogue", [], {"case1": ["done"], "case2": ["done"], "case3": ["done"], "case4": ["done"]}).call()
+		GameState.set_flag("fell_paid"))
+	var lines: Array = []
+	var opts: Array = Content.npc_talk.get("price", [])
+	for o in opts:
+		if not o.has("if") or GameState.check(str(o["if"])):
+			lines.append(str(o.say))
+			break
+	check(lines == ["price_paid"], "Price knows Nico took the money")
+
+func test_case3_knockout() -> void:
+	var q := {"case1": ["done"], "case2": ["done"], "case3": ["active"]}
+	await start_world(at("nm_arcade", "west", _post_flags(), "epilogue", [], q))
+	room().player.position = Vector2(710, 290)
+	await until(func(): return not enemies().is_empty(), 1500)
+	w.retry_here(0)
+	await frames(120)
+	check(Quests.is_active("case3") and not Story.busy, "knocked out behind the arcade: the case stays open")
+	room().player.position = Vector2(710, 290)
+	check(await until(func():
+		for e in enemies():
+			if e.display_name == "Chop Boss":
+				return true
+		return false, 1500), "and the chop crew comes back when Nico walks up again")
+
+func test_case4_knockout() -> void:
+	var q := {"case1": ["done"], "case2": ["done"], "case3": ["done"], "case4": ["active"]}
+	await start_world(at("fr_dockgate", "west", _post_flags(), "epilogue", [], q))
+	room().player.position = Vector2(530, 290)
+	await until(func(): return not enemies().is_empty(), 1200)
+	w.retry_here(0)
+	await frames(120)
+	check(Quests.is_active("case4") and not Story.busy, "knocked out at Dock Gate: the case stays open")
+	room().player.position = Vector2(530, 290)
+	check(await until(func(): return room().find_npc("fell") != null, 900), "and Fell is back when Nico walks up again")

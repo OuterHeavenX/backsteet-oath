@@ -239,6 +239,10 @@
   "lutz": {
    "name": "Rail Dog Lutz",
    "portrait": "lutz"
+  },
+  "fell": {
+   "name": "Ambrose Fell",
+   "portrait": "fell"
   }
  }
 }

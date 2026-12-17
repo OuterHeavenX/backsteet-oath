@@ -263,6 +263,14 @@
      "mode": "idle",
      "facing": -1,
      "requires": "quest:diner3=active"
+    },
+    {
+     "id": "price",
+     "x": 600,
+     "y": 258,
+     "mode": "idle",
+     "facing": -1,
+     "requires": "game_complete"
     }
    ],
    "events": [
@@ -1286,6 +1294,10 @@
    "prop_contents": {
     "5": {
      "cash": 10
+    },
+    "4": {
+     "key": "locker_tag",
+     "requires": "quest:case2=active & !has:locker_tag"
     }
    }
   },
@@ -1685,6 +1697,11 @@
      "id": "pt_wall2",
      "at": 960,
      "requires": "quest:paint2=step1"
+    },
+    {
+     "id": "cc_chop",
+     "at": 700,
+     "requires": "quest:case3=active & !has:chop_logbook"
     }
    ]
   },
@@ -2121,6 +2138,11 @@
      "id": "pt_wall3",
      "at": 700,
      "requires": "quest:paint3=step1"
+    },
+    {
+     "id": "cc_fell",
+     "at": 520,
+     "requires": "quest:case4=active"
     }
    ]
   },

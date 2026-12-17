@@ -1786,11 +1786,75 @@ def _():
     return fin(it)
 
 
+@icon('locker_tag')
+def _():
+    """Cold Cases: Ray Dukes's brass locker tag on a split ring, stamped with his number."""
+    it = new()
+    L = it.L
+    ring = np.clip(L.circle(9, 9, 5.2) - L.circle(9, 9, 3.6), 0, 1)
+    it.part(ring, hx('#a8acb8'), contour=True)
+    tag = L.poly(rot_pts([(11, 11), (27, 11), (27, 25), (11, 25)], 18, 19, 18))
+    it.part(tag, hx('#c8962e'), li=hx('#f8d888'))
+    L.fill(L.circle(*rot_pts([(13.6, 13.6)], 18, 19, 18)[0], 1.3), hx('#3a2a10'))
+    L.fill(L.text('114', F_COND_B, 5.6, 20, 19.5, anchor='mm') * tag, hx('#5a3a10'), 0.9)
+    it.spec(22, 14, 3, 0.6, 0.7)
+    return fin(it)
+
+
+@icon('dukes_letter')
+def _():
+    """Cold Cases: Ray Dukes's sealed letter, a yellowed envelope with a red wax seal."""
+    it = new()
+    L = it.L
+    env = L.poly(rot_pts([(4, 8), (28, 8), (28, 25), (4, 25)], 6, 16, 16.5))
+    it.part(env, hx('#efe2c0'), li=hx('#fff8e4'))
+    flap = L.poly(rot_pts([(4, 8), (28, 8), (16, 17.5)], 6, 16, 16.5))
+    it.part(flap, hx('#e0d0a8'))
+    seal = L.circle(*rot_pts([(16, 17)], 6, 16, 16.5)[0], 2.8)
+    it.part(seal, hx('#a8282a'), li=hx('#e86a5a'))
+    L.fill(L.text('R', F_COND_B, 3.0, *rot_pts([(16, 17.2)], 6, 16, 16.5)[0], anchor='mm') * seal, hx('#5a0e10'), 0.9)
+    L.fill(L.stroke(rot_pts([(7, 22.5), (14, 22.5)], 6, 16, 16.5), 0.5), hx('#6a5a40'), 0.6)
+    return fin(it)
+
+
+@icon('chop_logbook')
+def _():
+    """Cold Cases: the Saints' chop shop logbook, a greasy black ledger with a thumbprint and a red spine."""
+    it = new()
+    L = it.L
+    book = L.poly(rot_pts([(6, 5), (26, 5), (26, 28), (6, 28)], -8, 16, 16.5))
+    it.part(book, hx('#2a2a30'), li=hx('#5a5a68'))
+    spine = L.poly(rot_pts([(6, 5), (10, 5), (10, 28), (6, 28)], -8, 16, 16.5))
+    L.fill(spine * book, hx('#a8282a'))
+    pages = L.poly(rot_pts([(26, 6.5), (27.5, 7), (27.5, 27.5), (26, 27)], -8, 16, 16.5))
+    it.part(pages, hx('#e8e0c8'), contour=False)
+    lab = L.poly(rot_pts([(13, 10), (23, 10), (23, 15), (13, 15)], -8, 16, 16.5))
+    L.fill(lab, hx('#e8dcb8'))
+    L.fill(L.text("'05", F_COND_B, 3.6, *rot_pts([(18, 12.6)], -8, 16, 16.5)[0], anchor='mm') * lab, hx('#2a2a30'))
+    L.fill(L.ellipse(*rot_pts([(19, 22)], -8, 16, 16.5)[0], 2.4, 3.0), hx('#0e0e10'), 0.55)
+    return fin(it)
+
+
+@icon('price_coat')
+def _():
+    """Cold Cases reward: Officer Price's old tan trench coat, belted, collar up."""
+    it = new()
+
+    def em(L):
+        L.fill(L.rect(5, 17, 27, 19), hx('#7a5a32'))
+        L.fill(L.rect(14.5, 16.4, 17.5, 19.6), hx('#d8b878'))
+        for y in (10.5, 14, 21.5):
+            for x in (12.5, 19.5):
+                L.fill(L.circle(x, y, 0.8), hx('#3a2a18'))
+    jacket(it, hx('#b8945a'), hx('#8a6a3a'), em)
+    return fin(it)
+
+
 EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps', 'bellwether_cap', 'express_satchel', 'lightning_jacket',
              'window_list', 'transmitter_tube', 'rosie_deed', 'rosie_mixtape',
              'coffee_sack', 'egg_basket', 'flyer_stack', 'pell_envelope', 'spoon_jacket', 'victory_stack',
              'paint_tins', 'uv_lamps', 'marine_paint', 'line_photo', 'paint_jacket',
-             'deadman_handle', 'motorman_gloves']
+             'deadman_handle', 'motorman_gloves', 'locker_tag', 'dukes_letter', 'chop_logbook', 'price_coat']
 
 
 def main(ids=None):

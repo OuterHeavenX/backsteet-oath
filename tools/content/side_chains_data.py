@@ -530,10 +530,165 @@ ROOMS['ul_train'] = OD([
     ('ground', [OD([('x', 0), ('w', 1440), ('style', 'train_floor')])]),
     ('doors', []), ('exits', OD()), ('props', [])])
 
+# ============================================================================ Cold Cases (Officer Price)
+LINES['case1_offer'] = [
+    ['price', 'neutral', "Nico. Sit down a minute. I've been going through Rook's ledger, the copy Eli made."],
+    ['price', 'sad', "Twenty years of payments. Most of them I can't touch. But three land in the same week as cases I never closed."],
+    ['price', 'neutral', "First one: the fish hall fire at the Canal Market, '04. Nobody hurt, thank God, but forty stalls gone overnight. Arson, I always said. Nobody would talk."],
+    ['price', 'happy', "People talk to you. Mr. Fong, Sal and old Mr. Hollis were all there that night. Ask them what they saw."],
+    [N, 'neutral', "And if they saw something?"],
+    ['price', 'neutral', "Then you bring it to me, and this time I write it down properly."],
+]
+LINES['case1_wait'] = [['price', 'neutral', "Mr. Fong at the noodle bar, Sal on the Canal Walk, Mr. Hollis at the bookshop. All three, then come back."]]
+LINES['case1_fong'] = [
+    ['fong', 'sad', "The fish hall? I was closing the noodle cart across the canal. A gray car, no lights, parked by the loading door an hour before."],
+    ['fong', 'angry', "I told the officer then. He didn't write it down. He didn't even take out his pen."],
+]
+LINES['case1_sal'] = [
+    ['sal', 'neutral', "I was on the boat that night. A man in a good coat came out of the hall, and five minutes later, smoke."],
+    ['sal', 'angry', "He didn't run. He walked. Like a man leaving a restaurant."],
+]
+LINES['case1_hollis'] = [
+    ['hollis', 'neutral', "The week before the fire, a gentleman came round offering every stallholder money to sell. Very polite. He smelled of roses."],
+    ['hollis', 'sad', "Nobody sold. Then the hall burned, and they all sold."],
+]
+LINES['case1_return'] = [
+    ['price', 'surprised', "A gray car. A man in a good coat. Somebody buying up stalls the week before, smelling of roses."],
+    ['price', 'angry', "And Rook's ledger has a payment that same week. 'For the garden.' That's all it says. For the garden."],
+    ['price', 'neutral', "That's one. There are two more. Here, for your time."],
+]
+LINES['case2_offer'] = [
+    ['price', 'neutral', "Second case. Ray Dukes, foreman at the Ironworks. He disappeared in '09, a week before the union vote."],
+    ['price', 'sad', "His wife said he'd never just leave. The company said he took a job out of state. The vote failed."],
+    ['price', 'neutral', "Same week in the ledger: 'For the garden.' Somebody cleared out his locker. The old crew lockers ended up in crates on the Rail Spur."],
+]
+LINES['case2_wait'] = [['price', 'neutral', "The crates on the Rail Spur, out by the pipe stack. Ray's locker tag has his name stamped on it."]]
+LINES['case2_wait1'] = [['price', 'neutral', "His locker tag? Good. Hank at the canteen worked under Ray for years. Ask him."]]
+LINES['case2_hank'] = [
+    ['hank', 'sad', "Ray Dukes. Best foreman this yard ever had. He gave me this the night before he went missing."],
+    ['hank', 'neutral', "Said if anything happened, give it to somebody honest. Took fifteen years for somebody honest to ask. Here. I never opened it."],
+]
+LINES['case2_return'] = [
+    ['price', 'neutral', "'A man named Fell came to see me. Says Greyline will make it worth my while if the vote fails. I told him where to put his roses.'"],
+    ['price', 'angry', "Fell. There it is. A name."],
+    ['price', 'sad', "Ray never came home. I'm going to find out why. Thank you, Nico."],
+]
+LINES['case3_offer'] = [
+    ['price', 'neutral', "One more before I go knocking. A witness in the fish hall case, Lena Ortiz, was run down on the Neon Mile in '05."],
+    ['price', 'angry', "Hit and run. The car was never found. But the Saints run a chop crew behind Arcade Row, and they keep books. They always have."],
+    ['price', 'neutral', "Find their logbook for spring '05. Their boss keeps it on him."],
+]
+LINES['case3_wait'] = [['price', 'neutral', "The Saints' chop crew, behind Arcade Row. Their boss carries the logbook."]]
+LINES['case3_chop'] = [
+    ['narrator', 'neutral', "Saints come out of the alley behind the arcade with crowbars and a car door between them. The big one has a ledger tucked under one arm."],
+    [N, 'neutral', "I need that book."],
+]
+LINES['case3_return'] = [
+    ['price', 'surprised', "'Gray sedan, front end smashed. Paid in full by A. Fell. Crush it.' They wrote it down. Of course they wrote it down."],
+    ['price', 'neutral', "Ambrose Fell. Greyline's 'community liaison', back when Greyline pretended to be a neighbour. Grows roses at a big house uptown."],
+    ['price', 'angry', "And on Thursdays his car still comes down to Dock Gate. I'll need you there."],
+]
+LINES['case4_offer'] = [
+    ['price', 'neutral', "Thursday. Fell's car comes down to Dock Gate with a driver and a couple of Rook's old Gray Jackets."],
+    ['price', 'sad', "I can't make an arrest on Greyline property without backup, and the backup I'd get still takes Greyline's Christmas envelopes."],
+    ['price', 'neutral', "Get to him. Get him talking. Whatever happens after that is your call. You've earned that much."],
+]
+LINES['case4_wait'] = [['price', 'neutral', "Dock Gate. Fell's car. Be careful, Nico."]]
+LINES['case4_arrive'] = [
+    ['narrator', 'neutral', "A man in a cream suit is waiting by the warehouse fence, snipping dead heads off a potted rose. His driver can't be far."],
+    ['fell', 'neutral', "Ah. The boy from the diner. Victor spoke about you. Not kindly."],
+    ['fell', 'happy', "Gentlemen, would you? I'd rather not get any on the suit."],
+]
+LINES['case4_fell'] = [
+    ['fell', 'angry', "Twenty years I kept this city tidy. Prune the weak branches and the rest grows straight. That's all a garden is."],
+    [N, 'angry', "Ray Dukes wasn't a branch."],
+    ['fell', 'neutral', "Everyone's a branch, boy."],
+]
+LINES['case4_beaten'] = [
+    ['fell', 'sad', "Enough. Enough! You've made your point."],
+    ['fell', 'neutral', "Let's be civilised. There's six hundred dollars in the car. Cash. Take it and walk away, and nobody needs to know you were here."],
+]
+LINES['case4_arrest'] = [
+    ['narrator', 'neutral', "Price is already walking up from the gate. She must have followed the car the whole way."],
+    ['price', 'neutral', "Ambrose Fell. You're under arrest for Ray Dukes and Lena Ortiz, and I'll think of a few more on the drive."],
+    ['fell', 'happy', "You think I'm the top of anything, Officer? The people I answered to don't live down here. They live uptown."],
+    ['price', 'neutral', "Then I'll go uptown. Nico, take this. My old coat. It's been in my locker since I made sergeant. You've earned it."],
+]
+LINES['case4_tess'] = [
+    [N, 'neutral', "No deal. Everything in that car goes to the radio."],
+    ['fell', 'surprised', "The radio? You can't put that on the radio!"],
+    ['fell', 'angry', "You think I'm the top of anything? The people I answered to live uptown. Good luck with them."],
+    ['narrator', 'neutral', "Fell leaves the files and runs for the gate. That night, Tess reads every page on air."],
+    ['tess', 'neutral', "This is the late show. Pour a coffee, Bellwether. This one's long, and every word of it is true."],
+    ['narrator', 'neutral', "In the morning there's a coat waiting for you at the Lucky Spoon, with a note in Price's handwriting: 'Good call.'"],
+]
+LINES['case4_money'] = [
+    ['narrator', 'neutral', "The envelope is thick. Fell smiles like a man who has done this before."],
+    ['fell', 'happy', "Sensible boy. The people I answer to live uptown, you know. They could use sensible boys."],
+    ['narrator', 'neutral', "His car pulls out through the gate. Somewhere across town, Price is waiting in a booth at the Lucky Spoon."],
+]
+LINES['price_diner'] = [['price', 'happy', "The coffee here is terrible and I love it. Sit down a minute, Nico."]]
+LINES['price_arrest'] = [['price', 'neutral', "Fell isn't talking yet. He will. Ray's wife came by the station yesterday. She brought me a pie."]]
+LINES['price_tess'] = [['price', 'neutral', "Fell left town the morning after Tess's show. But everybody heard. That counts for something."]]
+LINES['price_paid'] = [['price', 'sad', "I heard Fell's car left Dock Gate in one piece. I'm sure you had your reasons."]]
+NPC_CHAT['price'] = [OD([('if', 'fell_arrested'), ('say', 'price_arrest')]), OD([('if', 'fell_exposed'), ('say', 'price_tess')]),
+                     OD([('if', 'fell_paid'), ('say', 'price_paid')]), OD([('if', 'game_complete'), ('say', 'price_diner')]),
+                     OD([('say', 'price_wait')])]
+
+CHARACTERS['fell'] = OD([('name', 'Ambrose Fell'), ('portrait', 'fell')])
+
+ITEMS['locker_tag'] = OD([('name', "Ray Dukes's Locker Tag"), ('kind', 'key'), ('icon', 'locker_tag'),
+                          ('desc', "A brass tag stamped R. DUKES - FOREMAN - 114. Found in a crate on the Rail Spur.")])
+ITEMS['dukes_letter'] = OD([('name', "Ray's Letter"), ('kind', 'key'), ('icon', 'dukes_letter'),
+                            ('desc', "A sealed envelope Ray Dukes left with Hank in '09. For somebody honest.")])
+ITEMS['chop_logbook'] = OD([('name', 'Chop Shop Logbook'), ('kind', 'key'), ('icon', 'chop_logbook'),
+                            ('desc', "The Saints' chop crew logbook, spring '05. Every car, every buyer, in pencil.")])
+ITEMS['price_coat'] = OD([('name', "Price's Trench Coat"), ('kind', 'gear'), ('icon', 'price_coat'),
+                          ('bonus', OD([('def', 3), ('agi', 1)])),
+                          ('desc', "DEF +3, AGI +1. Officer Price's old coat. The pockets still have a notebook in them.")])
+
+CASES = [
+    ('case1', 'Cold Cases: The Fish Hall Fire', 'game_complete',
+     "Rook's ledger paid someone the week the Canal Market fish hall burned in '04. Price never closed the case.",
+     ["Ask the witnesses about the fire: Mr. Fong, Sal and Mr. Hollis.",
+      "Bring what they told you to Officer Price at the Lucky Spoon."], (120, 400)),
+    ('case2', 'Cold Cases: The Foreman', 'quest:case1=done',
+     "Ironworks foreman Ray Dukes disappeared in '09, a week before the union vote.",
+     ["Search the crates on the Rail Spur for Ray Dukes's locker tag.",
+      "Ask Hank at the canteen about Ray Dukes.",
+      "Bring the tag and Ray's letter to Price."], (140, 450)),
+    ('case3', 'Cold Cases: Hit and Run', 'quest:case2=done',
+     "Lena Ortiz, a witness in the fish hall case, was run down on the Neon Mile in '05. The car was never found.",
+     ["Take the logbook from the Saints' chop crew behind Arcade Row.",
+      "Bring the logbook to Price."], (160, 500)),
+    ('case4', 'Cold Cases: The Gardener', 'quest:case3=done',
+     "Three cases, one name: Ambrose Fell, Greyline's old community liaison. His car comes to Dock Gate on Thursdays.",
+     ["Find Ambrose Fell at Dock Gate and decide what happens to him."], (150, 700)),
+]
+for qid, name, req, desc, steps, (cash, xp) in CASES:
+    rt = '$%d, %d XP' % (cash, xp)
+    if qid == 'case4':
+        rt += ", and whatever you choose"
+    QUESTS[qid] = OD([('name', name), ('giver', 'price'), ('requires', req), ('desc', desc), ('steps', steps),
+                      ('reward', OD([('cash', cash), ('xp', xp)])), ('reward_text', rt)])
+
+BOSSES['fell'] = OD([('name', 'Ambrose Fell'), ('title', 'The Gardener'), ('sprite', 'fell'), ('hp', 520), ('def', 7),
+                     ('power', 1.6), ('speed', 88), ('xp', 600), ('cash', 0), ('tier', 6), ('script', 'mae')])
+
+# After the ending Price takes a booth at the Lucky Spoon.
+NPCS['int_diner'] = [OD([('id', 'price'), ('x', 600), ('y', 258), ('mode', 'idle'), ('facing', -1),
+                         ('requires', 'game_complete')])]
+EVENTS['nm_arcade'] = EVENTS.get('nm_arcade', []) + [OD([('id', 'cc_chop'), ('at', 700),
+                                                         ('requires', 'quest:case3=active & !has:chop_logbook')])]
+EVENTS['fr_dockgate'] = EVENTS.get('fr_dockgate', []) + [OD([('id', 'cc_fell'), ('at', 520), ('requires', 'quest:case4=active')])]
+PROP_CONTENTS = OD()
+PROP_CONTENTS['iy_spur'] = OD([('4', OD([('key', 'locker_tag'), ('requires', 'quest:case2=active & !has:locker_tag')]))])
+
 
 CREDITS = [("Gil Vance - regional manager, Brightside Grill", "Dot Kessler - Lucky Spoon Diner"),
            ("Inspector Pell - City Health (retired)", "Gil Vance - regional manager, Brightside Grill"),
-           ("Rail Dog Lutz - Greyline's last crew", "Inspector Pell - City Health (retired)")]
+           ("Rail Dog Lutz - Greyline's last crew", "Inspector Pell - City Health (retired)"),
+           ("Ambrose Fell - the Gardener", "Rail Dog Lutz - Greyline's last crew")]
 
 
 # ============================================================================ apply
@@ -630,6 +785,12 @@ def apply_encounters():
         for n in npcs:
             lst = put_list(lst, n)
         r['npcs'] = lst
+    for rid, pc in PROP_CONTENTS.items():
+        r = E.setdefault(rid, OD())
+        cur = r.get('prop_contents', OD())
+        for k, v in pc.items():
+            cur[k] = v
+        r['prop_contents'] = cur
     save('encounters', e)
 
 

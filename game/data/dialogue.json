@@ -4627,6 +4627,380 @@
     "happy",
     "Number 9's on the platform every night. I polish the handle in the mornings. Habit."
    ]
+  ],
+  "case1_offer": [
+   [
+    "price",
+    "neutral",
+    "Nico. Sit down a minute. I've been going through Rook's ledger, the copy Eli made."
+   ],
+   [
+    "price",
+    "sad",
+    "Twenty years of payments. Most of them I can't touch. But three land in the same week as cases I never closed."
+   ],
+   [
+    "price",
+    "neutral",
+    "First one: the fish hall fire at the Canal Market, '04. Nobody hurt, thank God, but forty stalls gone overnight. Arson, I always said. Nobody would talk."
+   ],
+   [
+    "price",
+    "happy",
+    "People talk to you. Mr. Fong, Sal and old Mr. Hollis were all there that night. Ask them what they saw."
+   ],
+   [
+    "nico",
+    "neutral",
+    "And if they saw something?"
+   ],
+   [
+    "price",
+    "neutral",
+    "Then you bring it to me, and this time I write it down properly."
+   ]
+  ],
+  "case1_wait": [
+   [
+    "price",
+    "neutral",
+    "Mr. Fong at the noodle bar, Sal on the Canal Walk, Mr. Hollis at the bookshop. All three, then come back."
+   ]
+  ],
+  "case1_fong": [
+   [
+    "fong",
+    "sad",
+    "The fish hall? I was closing the noodle cart across the canal. A gray car, no lights, parked by the loading door an hour before."
+   ],
+   [
+    "fong",
+    "angry",
+    "I told the officer then. He didn't write it down. He didn't even take out his pen."
+   ]
+  ],
+  "case1_sal": [
+   [
+    "sal",
+    "neutral",
+    "I was on the boat that night. A man in a good coat came out of the hall, and five minutes later, smoke."
+   ],
+   [
+    "sal",
+    "angry",
+    "He didn't run. He walked. Like a man leaving a restaurant."
+   ]
+  ],
+  "case1_hollis": [
+   [
+    "hollis",
+    "neutral",
+    "The week before the fire, a gentleman came round offering every stallholder money to sell. Very polite. He smelled of roses."
+   ],
+   [
+    "hollis",
+    "sad",
+    "Nobody sold. Then the hall burned, and they all sold."
+   ]
+  ],
+  "case1_return": [
+   [
+    "price",
+    "surprised",
+    "A gray car. A man in a good coat. Somebody buying up stalls the week before, smelling of roses."
+   ],
+   [
+    "price",
+    "angry",
+    "And Rook's ledger has a payment that same week. 'For the garden.' That's all it says. For the garden."
+   ],
+   [
+    "price",
+    "neutral",
+    "That's one. There are two more. Here, for your time."
+   ]
+  ],
+  "case2_offer": [
+   [
+    "price",
+    "neutral",
+    "Second case. Ray Dukes, foreman at the Ironworks. He disappeared in '09, a week before the union vote."
+   ],
+   [
+    "price",
+    "sad",
+    "His wife said he'd never just leave. The company said he took a job out of state. The vote failed."
+   ],
+   [
+    "price",
+    "neutral",
+    "Same week in the ledger: 'For the garden.' Somebody cleared out his locker. The old crew lockers ended up in crates on the Rail Spur."
+   ]
+  ],
+  "case2_wait": [
+   [
+    "price",
+    "neutral",
+    "The crates on the Rail Spur, out by the pipe stack. Ray's locker tag has his name stamped on it."
+   ]
+  ],
+  "case2_wait1": [
+   [
+    "price",
+    "neutral",
+    "His locker tag? Good. Hank at the canteen worked under Ray for years. Ask him."
+   ]
+  ],
+  "case2_hank": [
+   [
+    "hank",
+    "sad",
+    "Ray Dukes. Best foreman this yard ever had. He gave me this the night before he went missing."
+   ],
+   [
+    "hank",
+    "neutral",
+    "Said if anything happened, give it to somebody honest. Took fifteen years for somebody honest to ask. Here. I never opened it."
+   ]
+  ],
+  "case2_return": [
+   [
+    "price",
+    "neutral",
+    "'A man named Fell came to see me. Says Greyline will make it worth my while if the vote fails. I told him where to put his roses.'"
+   ],
+   [
+    "price",
+    "angry",
+    "Fell. There it is. A name."
+   ],
+   [
+    "price",
+    "sad",
+    "Ray never came home. I'm going to find out why. Thank you, Nico."
+   ]
+  ],
+  "case3_offer": [
+   [
+    "price",
+    "neutral",
+    "One more before I go knocking. A witness in the fish hall case, Lena Ortiz, was run down on the Neon Mile in '05."
+   ],
+   [
+    "price",
+    "angry",
+    "Hit and run. The car was never found. But the Saints run a chop crew behind Arcade Row, and they keep books. They always have."
+   ],
+   [
+    "price",
+    "neutral",
+    "Find their logbook for spring '05. Their boss keeps it on him."
+   ]
+  ],
+  "case3_wait": [
+   [
+    "price",
+    "neutral",
+    "The Saints' chop crew, behind Arcade Row. Their boss carries the logbook."
+   ]
+  ],
+  "case3_chop": [
+   [
+    "narrator",
+    "neutral",
+    "Saints come out of the alley behind the arcade with crowbars and a car door between them. The big one has a ledger tucked under one arm."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I need that book."
+   ]
+  ],
+  "case3_return": [
+   [
+    "price",
+    "surprised",
+    "'Gray sedan, front end smashed. Paid in full by A. Fell. Crush it.' They wrote it down. Of course they wrote it down."
+   ],
+   [
+    "price",
+    "neutral",
+    "Ambrose Fell. Greyline's 'community liaison', back when Greyline pretended to be a neighbour. Grows roses at a big house uptown."
+   ],
+   [
+    "price",
+    "angry",
+    "And on Thursdays his car still comes down to Dock Gate. I'll need you there."
+   ]
+  ],
+  "case4_offer": [
+   [
+    "price",
+    "neutral",
+    "Thursday. Fell's car comes down to Dock Gate with a driver and a couple of Rook's old Gray Jackets."
+   ],
+   [
+    "price",
+    "sad",
+    "I can't make an arrest on Greyline property without backup, and the backup I'd get still takes Greyline's Christmas envelopes."
+   ],
+   [
+    "price",
+    "neutral",
+    "Get to him. Get him talking. Whatever happens after that is your call. You've earned that much."
+   ]
+  ],
+  "case4_wait": [
+   [
+    "price",
+    "neutral",
+    "Dock Gate. Fell's car. Be careful, Nico."
+   ]
+  ],
+  "case4_arrive": [
+   [
+    "narrator",
+    "neutral",
+    "A man in a cream suit is waiting by the warehouse fence, snipping dead heads off a potted rose. His driver can't be far."
+   ],
+   [
+    "fell",
+    "neutral",
+    "Ah. The boy from the diner. Victor spoke about you. Not kindly."
+   ],
+   [
+    "fell",
+    "happy",
+    "Gentlemen, would you? I'd rather not get any on the suit."
+   ]
+  ],
+  "case4_fell": [
+   [
+    "fell",
+    "angry",
+    "Twenty years I kept this city tidy. Prune the weak branches and the rest grows straight. That's all a garden is."
+   ],
+   [
+    "nico",
+    "angry",
+    "Ray Dukes wasn't a branch."
+   ],
+   [
+    "fell",
+    "neutral",
+    "Everyone's a branch, boy."
+   ]
+  ],
+  "case4_beaten": [
+   [
+    "fell",
+    "sad",
+    "Enough. Enough! You've made your point."
+   ],
+   [
+    "fell",
+    "neutral",
+    "Let's be civilised. There's six hundred dollars in the car. Cash. Take it and walk away, and nobody needs to know you were here."
+   ]
+  ],
+  "case4_arrest": [
+   [
+    "narrator",
+    "neutral",
+    "Price is already walking up from the gate. She must have followed the car the whole way."
+   ],
+   [
+    "price",
+    "neutral",
+    "Ambrose Fell. You're under arrest for Ray Dukes and Lena Ortiz, and I'll think of a few more on the drive."
+   ],
+   [
+    "fell",
+    "happy",
+    "You think I'm the top of anything, Officer? The people I answered to don't live down here. They live uptown."
+   ],
+   [
+    "price",
+    "neutral",
+    "Then I'll go uptown. Nico, take this. My old coat. It's been in my locker since I made sergeant. You've earned it."
+   ]
+  ],
+  "case4_tess": [
+   [
+    "nico",
+    "neutral",
+    "No deal. Everything in that car goes to the radio."
+   ],
+   [
+    "fell",
+    "surprised",
+    "The radio? You can't put that on the radio!"
+   ],
+   [
+    "fell",
+    "angry",
+    "You think I'm the top of anything? The people I answered to live uptown. Good luck with them."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Fell leaves the files and runs for the gate. That night, Tess reads every page on air."
+   ],
+   [
+    "tess",
+    "neutral",
+    "This is the late show. Pour a coffee, Bellwether. This one's long, and every word of it is true."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "In the morning there's a coat waiting for you at the Lucky Spoon, with a note in Price's handwriting: 'Good call.'"
+   ]
+  ],
+  "case4_money": [
+   [
+    "narrator",
+    "neutral",
+    "The envelope is thick. Fell smiles like a man who has done this before."
+   ],
+   [
+    "fell",
+    "happy",
+    "Sensible boy. The people I answer to live uptown, you know. They could use sensible boys."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "His car pulls out through the gate. Somewhere across town, Price is waiting in a booth at the Lucky Spoon."
+   ]
+  ],
+  "price_diner": [
+   [
+    "price",
+    "happy",
+    "The coffee here is terrible and I love it. Sit down a minute, Nico."
+   ]
+  ],
+  "price_arrest": [
+   [
+    "price",
+    "neutral",
+    "Fell isn't talking yet. He will. Ray's wife came by the station yesterday. She brought me a pie."
+   ]
+  ],
+  "price_tess": [
+   [
+    "price",
+    "neutral",
+    "Fell left town the morning after Tess's show. But everybody heard. That counts for something."
+   ]
+  ],
+  "price_paid": [
+   [
+    "price",
+    "sad",
+    "I heard Fell's car left Dock Gate in one piece. I'm sure you had your reasons."
+   ]
   ]
  },
  "npc": {
@@ -4827,6 +5201,22 @@
    }
   ],
   "price": [
+   {
+    "if": "fell_arrested",
+    "say": "price_arrest"
+   },
+   {
+    "if": "fell_exposed",
+    "say": "price_tess"
+   },
+   {
+    "if": "fell_paid",
+    "say": "price_paid"
+   },
+   {
+    "if": "game_complete",
+    "say": "price_diner"
+   },
    {
     "say": "price_wait"
    }

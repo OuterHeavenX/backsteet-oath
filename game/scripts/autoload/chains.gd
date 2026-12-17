@@ -45,7 +45,13 @@ func talk(room: Node, npc: NPC) -> bool:
 		"dot":
 			return await _dot(room, npc)
 		"fong":
+			if await _case_witness(npc):
+				return true
 			return await _diner_supply(npc, "coffee_sack", "diner1_fong")
+		"sal", "hollis":
+			return await _case_witness(npc)
+		"price":
+			return await _price(room, npc)
 		"alvarez":
 			return await _diner_supply(npc, "egg_basket", "diner1_alvarez")
 		"pell":
@@ -61,7 +67,14 @@ func talk(room: Node, npc: NPC) -> bool:
 				Quests.set_step("train2", 1)
 				return true
 			return await _paint_fetch(npc)
-		"hank", "marv":
+		"hank":
+			if Quests.is_active("case2") and Quests.step("case2") == 1:
+				await _say("case2_hank")
+				GameState.give_key("dukes_letter")
+				Quests.set_step("case2", 2)
+				return true
+			return await _paint_fetch(npc)
+		"marv":
 			return await _paint_fetch(npc)
 	return false
 
@@ -73,6 +86,8 @@ func on_event(room: Node, id: String) -> bool:
 		"tr_switch": await _train_switch(room)
 		"tr_walk1", "tr_walk2", "tr_walk3": await _train_walk(room, int(id.right(1)))
 		"tr_end": await _train_walk_end(room)
+		"cc_chop": await _case_chop(room)
+		"cc_fell": await _case_fell(room)
 		_: return false
 	return true
 
@@ -88,6 +103,14 @@ func on_key_item(id: String) -> bool:
 	match id:
 		"coffee_sack", "egg_basket":
 			_diner_supply_progress()
+			return true
+		"locker_tag":
+			if Quests.is_active("case2") and Quests.step("case2") == 0:
+				Quests.set_step("case2", 1)
+			return true
+		"chop_logbook":
+			if Quests.is_active("case3") and Quests.step("case3") == 0:
+				Quests.set_step("case3", 1)
 			return true
 		"flyer_k", "flyer_b", "flyer_g":
 			var n := _flyers()
@@ -107,6 +130,9 @@ func step_suffix(qid: String, s: int) -> String:
 		"diner2":
 			if s == 0:
 				return " (%d/3)" % _flyers()
+		"case1":
+			if s == 0:
+				return " (%d/3)" % _case_witnesses()
 		"paint1", "paint2", "paint3", "paint4":
 			var done := _paint_pct(qid)
 			if s == 1 and done > 0.0:
@@ -940,3 +966,224 @@ func _train_lutz(room: Node, t: int) -> bool:
 	room.lock_exits(false)
 	Audio.play_music("underline", 1.0)
 	return true
+
+# ============================================================================ Cold Cases (Officer Price)
+## After the ending Price has a booth at the Lucky Spoon and a copy of Rook's ledger. Three old cases, then the man
+## behind them; the last part ends with Nico's choice, kept as a flag (fell_arrested, fell_exposed or fell_paid).
+const CASES := ["case1", "case2", "case3", "case4"]
+## The fish hall fire's witnesses, as bits in case1's quest data.
+const CASE_WITNESS := {"fong": 1, "sal": 2, "hollis": 4}
+const CASE_TIER := 6
+const FELL_BRIBE := 600
+
+func _price(_room: Node, _npc: NPC) -> bool:
+	if Quests.is_active("case1"):
+		if Quests.step("case1") >= 1:
+			await _say("case1_return")
+			Quests.complete("case1")
+		else:
+			await _say("case1_wait")
+		return true
+	if Quests.is_active("case2"):
+		match Quests.step("case2"):
+			0: await _say("case2_wait")
+			1: await _say("case2_wait1")
+			_:
+				await _say("case2_return")
+				GameState.take_key("locker_tag")
+				GameState.take_key("dukes_letter")
+				Quests.complete("case2")
+		return true
+	if Quests.is_active("case3"):
+		if Quests.step("case3") >= 1:
+			await _say("case3_return")
+			GameState.take_key("chop_logbook")
+			Quests.complete("case3")
+		else:
+			await _say("case3_wait")
+		return true
+	if Quests.is_active("case4"):
+		await _say("case4_wait")
+		return true
+	for qid in CASES:
+		if Quests.available(qid):
+			await _say(qid + "_offer")
+			Quests.start(qid)
+			return true
+	return false      # her booth chat (dialogue.json npc.price)
+
+## A quest's own data (saved with it as whole numbers), created on first use.
+func _qdata(qid: String) -> Dictionary:
+	var q: Dictionary = GameState.quests.get(qid, {})
+	if q.is_empty():
+		return {}
+	if not q.has("data") or typeof(q.data) != TYPE_DICTIONARY:
+		q["data"] = {}
+	return q.data
+
+func _case_witnesses() -> int:
+	var bits := int(_qdata("case1").get("w", 0)) if Quests.is_active("case1") else 0
+	return int(bits & 1 != 0) + int(bits & 2 != 0) + int(bits & 4 != 0)
+
+func _case_witness(npc: NPC) -> bool:
+	if npc.escort or not Quests.is_active("case1") or Quests.step("case1") != 0:
+		return false
+	var bit: int = CASE_WITNESS[npc.npc_id]
+	var d: Dictionary = _qdata("case1")
+	var bits := int(d.get("w", 0))
+	if bits & bit:
+		return false      # already asked: their usual counter or chat
+	await _say("case1_" + npc.npc_id)
+	d["w"] = bits | bit
+	if _case_witnesses() >= 3:
+		Quests.set_step("case1", 1)
+	else:
+		_toast("Witnesses (%d/3)" % _case_witnesses())
+	return true
+
+func _case_chop(room: Node) -> void:
+	Story.busy = true
+	while _valid(room) and room.combat_active():
+		await get_tree().physics_frame
+	if not _valid(room) or not Quests.is_active("case3") or GameState.has_key("chop_logbook"):
+		Story.busy = false
+		return
+	room.set_cutscene(true)
+	await _say("case3_chop")
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	var t := fight_tier(room, CASE_TIER)
+	var crew: Array = [_foe(room, "saints_heavy", CASE_TIER, {"name": "Chop Boss", "hp_mult": 2.0, "drops": [{"key": "chop_logbook"}]}),
+		_foe(room, "saints_weapon", t, {"name": "Chop Crew"}), _foe(room, "saints_weapon", t, {"name": "Chop Crew"}),
+		_foe(room, "saints_thrower", t, {"name": "Chop Crew"})]
+	if not await Story._fight(room, crew, "The chop crew wants their book back!", [1, 1, -1, 1]):
+		return
+	Story.busy = false
+
+func _case_fell(room: Node) -> void:
+	Story.busy = true
+	while _valid(room) and room.combat_active():
+		await get_tree().physics_frame
+	if not _valid(room) or not Quests.is_active("case4"):
+		Story.busy = false
+		return
+	var t := fight_tier(room, CASE_TIER)
+	room.set_cutscene(true)
+	var fpos := Vector2(minf(room.player.position.x + 300.0, room.width - 60.0), 262.0)
+	var fell_npc: NPC = room.spawn_npc("fell", "fell", room.clamp_ground(fpos), {"mode": "idle", "talk": false, "facing": -1})
+	room.focus_camera(fpos.x - 120.0)
+	await _say("case4_arrive")
+	if not _valid(room):
+		return
+	room.release_camera()
+	room.set_cutscene(false)
+	var crew: Array = [_foe(room, "grays_brawler", CASE_TIER, {"name": "Fell's Driver", "hp_mult": 1.5}),
+		_foe(room, "grays_blocker", t, {"name": "Gray Jacket"}), _foe(room, "grays_weapon", t, {"name": "Gray Jacket"})]
+	if not await Story._fight(room, crew, "Fell's men are between you and the gate!", [1, -1, 1]):
+		return
+	room.set_cutscene(true)
+	# Fell walks over to Nico, wherever the fight ended up, so his speech isn't given from off-screen
+	if is_instance_valid(fell_npc):
+		var side := 1.0 if fell_npc.position.x >= room.player.position.x else -1.0
+		if absf(fell_npc.position.x - room.player.position.x) > 320.0:
+			fell_npc.position.x = room.player.position.x + side * 320.0
+		var tx := clampf(room.player.position.x + side * 150.0, 40.0, room.width - 40.0)
+		await room.walk_to(fell_npc, room.clamp_ground(Vector2(tx, fell_npc.position.y)), 80.0)
+		if not _valid(room):
+			return
+		if is_instance_valid(fell_npc):
+			fell_npc.facing = -int(side)
+			room.focus_camera((room.player.position.x + fell_npc.position.x) * 0.5)
+	await _say("case4_fell")
+	if not _valid(room):
+		return
+	room.release_camera()
+	if is_instance_valid(fell_npc):
+		fpos = fell_npc.position
+		room.remove_npc(fell_npc)
+	var fell: Enemy = room.spawn_enemy("fell", room.clamp_ground(fpos), {"hp_mult": boss_hp_mult(room, CASE_TIER)})
+	fell.facing = -1
+	fell.leash = true
+	room.set_cutscene(false)
+	Audio.play_music("boss", 0.5)
+	room.boss_actors = [fell]
+	room.boss_active = true
+	world.boss_bar([fell])
+	room.lock_exits(true, "Ambrose Fell is still standing!")
+	var list: Array = [fell]
+	var called := false
+	while _valid(room):
+		var alive := false
+		for e in list:
+			if is_instance_valid(e) and not e.dead:
+				alive = true
+		if not alive:
+			break
+		if not called and is_instance_valid(fell) and not fell.dead and fell.hp * 2 <= fell.max_hp:
+			called = true
+			room.float_text(fell.position + Vector2(0, -64), "Gentlemen!", UIKit.CREAM)
+			list.append(Story._spawn_from_side(room, "grays_flanker", 1, {"tier": t, "name": "Gray Jacket"}))
+			list.append(Story._spawn_from_side(room, "grays_thrower", -1, {"tier": t, "name": "Gray Jacket"}))
+		await get_tree().physics_frame
+	if not _valid(room):
+		return
+	room.boss_active = false
+	room.boss_actors.clear()
+	world.boss_bar(null)
+	if not await _wait(room, 0.8):
+		return
+	Audio.play_music(str(Content.room(room.room_id).get("music", "floodgate")), 1.0)
+	room.set_cutscene(true)
+	# he gets up on his knees to bargain
+	if is_instance_valid(fell):
+		fpos = fell.position
+		room.remove_actor(fell)
+	# a last hit can knock him past the camera edge; he begs where Nico can see him
+	fpos.x = clampf(fpos.x, room.cam_left() + 70.0, room.cam_right() - 70.0)
+	var face := -1 if fpos.x >= room.player.position.x else 1
+	fell_npc = room.spawn_npc("fell", "fell", room.clamp_ground(fpos), {"mode": "cower", "talk": false, "facing": face})
+	await _say("case4_beaten")
+	if not _valid(room):
+		return
+	var c: int = await world.ask(["fell", "neutral", "Well? What will it be?"], ["Call Price", "Give Tess the files", "Take the money"])
+	if not _valid(room):
+		return
+	match c:
+		0:
+			var pr: NPC = room.spawn_npc("price", "price", Vector2(room.cam_left() - 30.0, fpos.y + 6.0), {"mode": "idle", "talk": false})
+			await room.walk_to(pr, room.clamp_ground(Vector2(fpos.x - 46.0, pr.position.y)), 70.0)
+			if not _valid(room):
+				return
+			fell_npc.mode = "idle"
+			await _say("case4_arrest")
+			if not _valid(room):
+				return
+			GameState.set_flag("fell_arrested")
+			GameState.give_gear("price_coat")
+			Quests.complete("case4")
+			Story._walk_off(room, pr, Vector2(room.cam_left() - 40.0, pr.position.y))
+			Story._walk_off(room, fell_npc, Vector2(room.cam_left() - 40.0, fell_npc.position.y))
+		1:
+			await _say("case4_tess")
+			if not _valid(room):
+				return
+			GameState.set_flag("fell_exposed")
+			GameState.give_gear("price_coat")
+			Quests.complete("case4")
+			fell_npc.mode = "idle"
+			Story._walk_off(room, fell_npc, Vector2(room.cam_right() + 40.0, fell_npc.position.y))
+		_:
+			await _say("case4_money")
+			if not _valid(room):
+				return
+			GameState.set_flag("fell_paid")
+			GameState.add_cash(FELL_BRIBE)
+			_toast("+$%d from Ambrose Fell" % FELL_BRIBE, UIKit.MUSTARD)
+			Quests.complete("case4")
+			fell_npc.mode = "idle"
+			Story._walk_off(room, fell_npc, Vector2(room.cam_right() + 40.0, fell_npc.position.y))
+	room.lock_exits(false)
+	room.set_cutscene(false)
+	Story.busy = false
+	world.autosave()

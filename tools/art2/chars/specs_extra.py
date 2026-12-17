@@ -69,10 +69,15 @@ STORY2 = [
        fhcol='black', face='mean', marks=('scar',), shirt='#5a6470', sleeves='rolled',
        jacket=J('#8a929c', kind='coat', length='long', collar='high'), pants='charcoal', gloves='black',
        shoes='black', sstyle='boot', boss_scale=1.06),
+    # Cold Cases: Ambrose Fell, "the Gardener", Greyline's old community liaison (a boss, full fighter rig): silver
+    # hair combed back, a cream linen suit, a green bow tie, round glasses.
+    CH('fell', body='slim', skin='light', hair='slick', hcol='gray', fhair='mustache', fhcol='gray', glasses='round',
+       face='cocky', shirt='white', sleeves='long', jacket=J('#d8ccae', kind='jacket', collar='shirt'),
+       pants='#d8ccae', shoes='brown', sstyle='dress', extras=('bowtie:#2e6a3a',), boss_scale=1.02),
 ]
 
 EXTRA = MOLES + STORY2
 EXTRA_BY_ID = {c['id']: c for c in EXTRA}
 EXTRA_GANGS = {'moles': 'The Moles'}
 EXTRA_GANG_PORTRAIT = {'moles': 'moles_weapon'}
-EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess', 'gil', 'pell', 'lutz']
+EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess', 'gil', 'pell', 'lutz', 'fell']

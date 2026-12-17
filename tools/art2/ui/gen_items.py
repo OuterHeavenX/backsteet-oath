@@ -595,11 +595,33 @@ def p_deadman_handle():
     return it.done(), 1
 
 
+def p_locker_tag():
+    """Cold Cases: Ray Dukes's brass locker tag, on the ground where the crate broke."""
+    it = Item(20, 16)
+    L = it.L
+    it.part(L.poly([(5, 5), (17, 4), (18, 13), (6, 14)]), hx('#c8962e'), sh_off=0.6)
+    L.fill(L.circle(7.6, 7.2, 1.1), hx('#3a2a10'))
+    it.line([(9.5, 10), (15.5, 9.4)], 0.6, hx('#6a4a14'))
+    it.line([(6, 5.2), (16.5, 4.4)], 0.4, hx('#f8d888'))
+    return it.done(), 1
+
+
+def p_chop_logbook():
+    """Cold Cases: the chop crew's logbook, dropped open-side down."""
+    it = Item(22, 18)
+    L = it.L
+    it.part(L.poly([(3, 6), (18, 4), (20, 13), (5, 15)]), hx('#2a2a30'), sh_off=0.6)
+    L.fill(L.poly([(3, 6), (6, 5.6), (8, 14.6), (5, 15)]), hx('#a8282a'))
+    it.line([(18.4, 4.6), (20.2, 12.6)], 0.6, hx('#e8e0c8'))
+    return it.done(), 1
+
+
 PICKUPS = {
     'bill': p_bill, 'cash_stack': p_cash_stack, 'coin': p_coin, 'heal_bun': p_heal_bun, 'key': p_key,
     'ledger': p_ledger, 'parcel': p_parcel, 'satchel': p_satchel, 'toolbox': p_toolbox,
     'radio': p_radio, 'conductor_punch': p_conductor_punch, 'scale_weight': p_scale_weight,
     'flyer': p_flyer, 'deadman_handle': p_deadman_handle,
+    'locker_tag': p_locker_tag, 'chop_logbook': p_chop_logbook,
 }
 
 

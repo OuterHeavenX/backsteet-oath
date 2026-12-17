@@ -486,6 +486,19 @@
    "cash": 100,
    "tier": 5,
    "script": "heavy"
+  },
+  "fell": {
+   "name": "Ambrose Fell",
+   "title": "The Gardener",
+   "sprite": "fell",
+   "hp": 520,
+   "def": 7,
+   "power": 1.6,
+   "speed": 88,
+   "xp": 600,
+   "cash": 0,
+   "tier": 6,
+   "script": "mae"
   }
  }
 }

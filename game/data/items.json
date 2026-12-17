@@ -542,6 +542,34 @@
    },
    "desc": "ATK +3, AGI +1. Otis's gloves, shaped by forty years on the handle."
   },
+  "locker_tag": {
+   "name": "Ray Dukes's Locker Tag",
+   "kind": "key",
+   "icon": "locker_tag",
+   "desc": "A brass tag stamped R. DUKES - FOREMAN - 114. Found in a crate on the Rail Spur."
+  },
+  "dukes_letter": {
+   "name": "Ray's Letter",
+   "kind": "key",
+   "icon": "dukes_letter",
+   "desc": "A sealed envelope Ray Dukes left with Hank in '09. For somebody honest."
+  },
+  "chop_logbook": {
+   "name": "Chop Shop Logbook",
+   "kind": "key",
+   "icon": "chop_logbook",
+   "desc": "The Saints' chop crew logbook, spring '05. Every car, every buyer, in pencil."
+  },
+  "price_coat": {
+   "name": "Price's Trench Coat",
+   "kind": "gear",
+   "icon": "price_coat",
+   "bonus": {
+    "def": 3,
+    "agi": 1
+   },
+   "desc": "DEF +3, AGI +1. Officer Price's old coat. The pockets still have a notebook in them."
+  },
   "courier_sneakers": {
    "name": "Courier Sneakers",
    "kind": "gear",

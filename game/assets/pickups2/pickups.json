@@ -124,5 +124,23 @@
   ],
   "frames": 1,
   "density": 2
+ },
+ "locker_tag": {
+  "file": "res://assets/pickups2/locker_tag.png",
+  "frame": [
+   20,
+   16
+  ],
+  "frames": 1,
+  "density": 2
+ },
+ "chop_logbook": {
+  "file": "res://assets/pickups2/chop_logbook.png",
+  "frame": [
+   22,
+   18
+  ],
+  "frames": 1,
+  "density": 2
  }
 }

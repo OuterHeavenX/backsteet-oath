@@ -74,19 +74,34 @@ starts the ride from the back car; waking at the hub leaves the last run waiting
 with no ride due steps off at Kessler St. Courier ambushes never happen aboard (the room is `"scene": true`).
 
 ## Cold Cases (Officer Price)
-After the ending, Price is a regular at the Lucky Spoon. Rook's ledger has payments going back twenty years, and
-three of them match cases she never closed.
+After the ending, Price is a regular at the Lucky Spoon (a booth by the jukebox, `int_diner`, `requires:
+game_complete`). Rook's ledger has payments going back twenty years, and three of them match cases she never
+closed. Talking to her starts the next case, takes in what Nico found, or reminds him where to look
+(`chains.gd`, `_price`). Clue items are key items, so they show in the inventory and survive saves.
 
-| Part | Case | Play |
-|---|---|---|
-| 1. The Fish Hall Fire | The Canal Market fish hall burned in '04. | Three witnesses: Mr. Fong, Sal and Mr. Hollis (3 clues). |
-| 2. The Foreman | Ironworks foreman Ray Dukes vanished before a union vote. | His locker tag in a crate on the Rail Spur; his last letter from Hank. |
-| 3. Hit and Run | A witness was run down on the Neon Mile. | The car went to a Saints chop crew on Arcade Row; their boss drops the logbook. |
-| 4. The Gardener | All three cases paid the same fixer, Ambrose Fell, Greyline's old "community liaison". | His driver and muscle at Dock Gate, then Fell himself. **The choice:** call Price (he is arrested), give the files to Tess's show (everyone hears; he runs), or take his money and walk. Fell's last line points uptown, for Act IV. |
+| Part | Case | Play | Reward |
+|---|---|---|---|
+| 1. The Fish Hall Fire | The Canal Market fish hall burned in '04. | Three witnesses: Mr. Fong (Noodle Bar), Sal (Canal Walk) and Mr. Hollis (bookshop). Each tells what they saw instead of opening their shop; the journal counts `(n/3)`. Who has talked is kept as bits in the quest's data (`w`). | $120, 400 XP |
+| 2. The Foreman | Ironworks foreman Ray Dukes vanished in '09, a week before the union vote. | His locker tag is in crate 4 on the Rail Spur (the crate holds it only while the case is open). Hank at the canteen gives Nico Ray's last letter. Price takes both. | $140, 450 XP |
+| 3. Hit and Run | Lena Ortiz, a witness to the fire, was run down on the Neon Mile in '05. | Behind Arcade Row the Saints' chop crew jumps Nico: Chop Boss (a Saints heavy, 2x health) and three of his crew. The boss drops the logbook. The fight comes back until Nico has it. | $160, 500 XP |
+| 4. The Gardener | All three cases paid the same fixer, Ambrose Fell, Greyline's old "community liaison". | At Dock Gate Fell waits by the fence. His driver (1.5x health) and two Gray Jackets first; then Fell walks over, talks, and fights himself (boss, 520 HP, Mae's moves). At half health he shouts "Gentlemen!" and two more Gray Jackets come in from both ends. Beaten, he gets on his knees and bargains. | $150, 700 XP |
+
+**The choice** (`Chains._case_fell`):
+
+| Answer | What happens | Flag | Extra |
+|---|---|---|---|
+| Call Price | She walks up from the gate (she followed the car) and arrests him. | `fell_arrested` | Price's old coat (DEF +3, AGI +1) |
+| Give Tess the files | Tess reads them on the air that night; Fell runs, but everyone has heard. | `fell_exposed` | Price's old coat |
+| Take the money | Fell's car pulls out through the gate. Price hears about it. | `fell_paid` | $600 instead of the coat |
+
+Price's line at the diner afterwards follows the flag. Either way, Fell's last word points uptown: the people he
+answered to "don't live down here", the opening for Act IV. Cases use tier 6 crews, or one below Nico's level band
+(`Chains.fight_tier`). If Nico is knocked out at Dock Gate, the case stays open and the meeting plays again.
 
 ## Art
 - Characters: Gil Vance (boss), inspector Pell, Rail Dog Lutz (boss: long grey coat, flat cap, beard), Ambrose
-  Fell; Digger Vos is a Mole heavy with his own name.
+  Fell (boss: cream suit, round glasses, grey moustache, green bow tie); Digger Vos and the Chop Boss are named
+  gang heavies.
 - Places: Brightside's storefront over Bell Mart (shown while the war is on), four mural overlays, and Number 9
   (`tools/art2/env/train.py`: three maroon-and-cream cars, the tunnel a scrolling layer behind the windows).
 - Icons for the new key items and gear.
