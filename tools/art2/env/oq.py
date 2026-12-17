@@ -434,6 +434,8 @@ def f_alley_gap(R, x0, w, f):
 def f_closed_shop(R, x0, w, f):
     cv = R.cv
     rs = R.rng('closed', x0)
+    for d in R.doors_in(x0, x0 + w):
+        R.drawn_doors.add(d['id'])     # the shutter is the door (Rosie's Records, records_front.py opens it)
     top = 54
     brick_wall(cv, x0, top, w, FB - top, C('#8c4c40'), seed=1401, soot=0.45, accent=0.1)
     cornice(cv, x0, top, w, C('#b8ac98'), h=4.5)

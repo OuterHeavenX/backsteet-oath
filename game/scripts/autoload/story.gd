@@ -98,6 +98,11 @@ func on_event(room: Node, id: String) -> void:
 		"ul_enter": await _ul_enter(room)
 		"ul_mid": await _ul_mid(room)
 		"storage_run": await _storage_run(room)
+		"tess_reunion": await _tess_reunion(room)
+		"tess_list": await _tess_list(room)
+		"tess_neon": await _tess_neon(room)
+		"tess_roof": await _tess_roof(room)
+		"tess_raid": await _tess_raid(room)
 
 # ---------------------------------------------------------------- helpers for scripted fights
 func _spawn_from_side(room: Node, id: String, side: int, opts: Dictionary = {}) -> Enemy:
@@ -354,7 +359,10 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			await _say("duke_defeat")
 			GameState.defeat_boss("duke")
 			_note("gray_coat")
-			_set_stage("market")
+			if _valid(room):
+				await _say("duke_list")
+			GameState.give_key("window_list")
+			_set_stage("tess_list")
 			await _duke_aftermath(room)
 			await _say("bus_unlocked")
 		"pikes":
@@ -368,6 +376,8 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			GameState.set_flag("act2_started")
 			_note("satchel")
 			_set_stage("ironworks")
+			if GameState.has_flag("tess_met") and _valid(room):
+				await _say("tess_radio_1")
 		"otto":
 			await _say("otto_defeat")
 			GameState.defeat_boss("otto")
@@ -375,6 +385,8 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			_note("rook_name")
 			_set_stage("neon")
 			world.toast("The rail tunnel between the Rail Spur and Brickrow Lane is open.")
+			if GameState.has_flag("tess_met") and _valid(room):
+				await _say("tess_radio_2")
 		"jett":
 			await _say("jett_defeat")
 			GameState.defeat_boss("jett")
@@ -394,8 +406,17 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			await _say("kowal_defeat")
 			GameState.defeat_boss("kowal")
 			_note("deeds")
-			_set_stage("floodgate")
-			world.hint("The service ladder at the east end of the vault climbs to Floodgate Bridge.", 7.0)
+			if GameState.has_flag("tess_roof_done"):
+				if _valid(room):
+					await _say("kowal_deed")
+				GameState.give_key("rosie_deed")
+				if _valid(room):
+					await _say("tess_mayday")
+				_set_stage("tess_raid")
+				world.hint("Climb the service ladder at the east end of the vault to Floodgate Bridge, then take the bus to Kettle Street.", 8.0)
+			else:
+				_set_stage("floodgate")
+				world.hint("The service ladder at the east end of the vault climbs to Floodgate Bridge.", 7.0)
 		"rook":
 			await _rook_ending(room)
 			return
@@ -616,6 +637,11 @@ func _arcade_jett(room: Node) -> void:
 		room.remove_npc(j)
 	if not _valid(room):
 		return
+	if GameState.has_flag("tess_met") and not GameState.has_key("transmitter_tube"):
+		await _say("tess_tube_found" if GameState.has_flag("tess_neon_done") else "tess_tube_found_plain")
+		GameState.give_key("transmitter_tube")
+		if not _valid(room):
+			return
 	GameState.set_flag("arcade_backroom")
 	_set_stage("rooftops")
 	room.set_cutscene(false)
@@ -696,8 +722,12 @@ func _setback_garage(room: Node) -> void:
 	_note("setback")
 	_note("cassette")
 	_note("underline")
-	_set_stage("underline")
-	await _say("act3_card")
+	if GameState.has_flag("tess_met") and GameState.has_key("transmitter_tube") and not GameState.has_flag("tess_roof_done"):
+		await _say("tess_go")
+		_set_stage("tess_roof")
+	else:
+		_set_stage("underline")
+		await _say("act3_card")
 	if not _valid(room):
 		return
 	room.set_cutscene(false)
@@ -720,7 +750,7 @@ func _alliance(room: Node) -> void:
 	if not _valid(room):
 		return
 	if not GameState.has_flag("alliance_seen"):
-		await _say("alliance")
+		await _say("alliance_tess" if GameState.has_flag("tess_raid_done") else "alliance")
 		GameState.set_flag("alliance_seen")
 	if not _valid(room):
 		return
@@ -848,7 +878,7 @@ func _rook_ending(room: Node) -> void:
 	world.ui_layer.move_child(overlay, 0)
 	Audio.play_music("ending", 1.0)
 	await SceneFlow.fade_in(0.8)
-	await world.dialogue.play(Content.lines("ending_cards"))
+	await world.dialogue.play(ending_card_lines())
 	await SceneFlow.fade_out(0.8)
 	overlay.queue_free()
 	world.room.set_cutscene(false)
@@ -859,6 +889,8 @@ func _rook_ending(room: Node) -> void:
 	await SceneFlow.fade_in(0.8)
 	await world.dialogue.play(ending_diner_lines())
 	await get_tree().create_timer(0.8).timeout
+	if GameState.has_flag("tess_raid_done"):
+		await _tess_epilogue()
 	GameState.room = "int_diner"
 	GameState.spawn = "south"
 	GameState.hp = GameState.max_hp()
@@ -867,6 +899,280 @@ func _rook_ending(room: Node) -> void:
 	await world.show_run_summary()
 	busy = false
 	SceneFlow.goto("res://scenes/credits.tscn", 1.0)
+
+# ---------------------------------------------------------------- Tess
+## Tess Navarro's story runs through the main path: met on Kettle Street, the list after Duke, the argument on the
+## Neon Mile, the truth on Rosie's roof, the raid on her radio booth, and the 6:15 the morning after. Every beat is
+## keyed to a flag or a stage, so a skipped or interrupted scene and a save from before 1.6 land in the same place.
+const TESS_SHOP_X := 1030.0
+const TESS_BOOTH := Vector2(196, 238)
+const TESS_DINER_SEAT := Vector2(500, 292)
+const TESS_BUS_STOP := Vector2(176, 246)
+
+## Wait for every visible enemy in the room to go down. Returns false if the room went away.
+func _await_clear(room: Node, list: Array) -> bool:
+	while _valid(room):
+		var alive := false
+		for e in list:
+			if is_instance_valid(e) and not e.dead:
+				alive = true
+		if not alive:
+			return true
+		await get_tree().physics_frame
+	return false
+
+func _tess_reunion(room: Node) -> void:
+	busy = true
+	while _valid(room) and room.combat_active():
+		await get_tree().physics_frame
+	if not _valid(room):
+		return
+	var p: Player = room.player
+	var early := not GameState.has_flag("boss_duke")
+	if early:
+		# Two Chain Dogs working down their list, bricks in hand, in front of Rosie's shutter
+		room.set_cutscene(true)
+		room.focus_camera(TESS_SHOP_X)
+		var d1: Enemy = room.spawn_enemy("dogs_brawler", Vector2(TESS_SHOP_X + 30, 246), {})
+		var d2: Enemy = room.spawn_enemy("dogs_flanker", Vector2(TESS_SHOP_X + 70, 280), {})
+		for d in [d1, d2]:
+			d.facing = -1
+			d.leash = true
+		await _wait(room, 0.4)
+		if not _valid(room):
+			return
+		await _say("tess_reunion_pre")
+		if not _valid(room):
+			return
+		room.release_camera()
+		room.set_cutscene(false)
+		room.lock_exits(true, "Chain Dogs at Rosie's window!")
+		if not await _await_clear(room, [d1, d2]):
+			return
+		room.lock_exits(false)
+		if not await _wait(room, 0.6):
+			return
+	room.set_cutscene(true)
+	GameState.set_flag("tess_met")
+	room.vis.refresh_state()      # the shutter goes up
+	var t: NPC = room.spawn_npc("tess", "tess", Vector2(TESS_SHOP_X + (0.0 if early else 36.0), 238), {"mode": "idle", "talk": false, "facing": -1})
+	await room.walk_to(p, Vector2(TESS_SHOP_X - 52, 268), 85.0)
+	if not _valid(room):
+		return
+	p.facing = 1
+	await _say("tess_reunion" if early else "tess_reunion_late")
+	if not _valid(room):
+		return
+	_note("tess")
+	await room.walk_to(t, Vector2(TESS_SHOP_X, 226), 50.0)
+	if _valid(room) and is_instance_valid(t):
+		room.remove_npc(t)
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	busy = false
+	world.autosave()
+
+func _tess_list(room: Node) -> void:
+	busy = true
+	room.set_cutscene(true)
+	await _wait(room, 0.3)
+	if not _valid(room):
+		return
+	var t: NPC = room.find_npc("tess")
+	var spot := Vector2(t.position.x - 44, 290) if t else Vector2(356, 290)
+	await room.walk_to(room.player, spot, 85.0)
+	if not _valid(room):
+		return
+	room.player.facing = 1
+	await _say("tess_list")
+	if not _valid(room):
+		return
+	GameState.set_flag("tess_list_done")
+	_note("tess_deed_claim")
+	_set_stage("market")
+	room.set_cutscene(false)
+	busy = false
+	world.autosave()
+
+func _tess_neon(room: Node) -> void:
+	busy = true
+	while _valid(room) and room.combat_active():
+		await get_tree().physics_frame
+	if not _valid(room):
+		return
+	var p: Player = room.player
+	room.set_cutscene(true)
+	var cx := clampf(p.position.x + 110.0, 200.0, room.width - 200.0)
+	var tess := _spawn_ally(room, "tess", Vector2(cx, 276))
+	tess.display_name = "Tess"
+	tess.facing = 1
+	var saints: Array = []
+	for s in [["saints_brawler", Vector2(cx + 70, 250)], ["saints_flanker", Vector2(cx + 96, 300)], ["saints_weapon", Vector2(cx + 128, 270)]]:
+		var e: Enemy = room.spawn_enemy(s[0], room.clamp_ground(s[1]), {})
+		e.facing = -1
+		e.leash = true
+		saints.append(e)
+	await _wait(room, 0.4)
+	if not _valid(room):
+		return
+	await _say("tess_neon_pre")
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	room.lock_exits(true, "Help Tess!")
+	if not await _await_clear(room, saints):
+		return
+	room.lock_exits(false)
+	if not await _wait(room, 0.6):
+		return
+	room.set_cutscene(true)
+	# She stops fighting and becomes a person in the street again
+	var at: Vector2 = tess.position if is_instance_valid(tess) else Vector2(cx, 276)
+	if is_instance_valid(tess):
+		room.remove_actor(tess)
+	var t: NPC = room.spawn_npc("tess", "tess", at, {"mode": "idle", "talk": false, "facing": -1})
+	var side := -1.0 if p.position.x < at.x else 1.0
+	await room.walk_to(p, Vector2(at.x + 46.0 * side, at.y + 6), 85.0)
+	if not _valid(room):
+		return
+	p.facing = -int(side)
+	t.facing = int(side)
+	await _say("tess_neon")
+	if not _valid(room):
+		return
+	GameState.set_flag("tess_neon_done")
+	t.scripted_anim = "walk"
+	_walk_off(room, t, Vector2(room.cam_left() - 40, t.position.y))
+	room.set_cutscene(false)
+	busy = false
+	world.autosave()
+
+func _tess_roof(room: Node) -> void:
+	busy = true
+	room.set_cutscene(true)
+	await _wait(room, 0.3)
+	if not _valid(room):
+		return
+	var t: NPC = room.find_npc("tess")
+	var spot := Vector2(t.position.x - 44, 290) if t else Vector2(356, 290)
+	await room.walk_to(room.player, spot, 85.0)
+	if not _valid(room):
+		return
+	room.player.facing = 1
+	await _say("tess_roof_shop" if GameState.has_flag("tess_neon_done") else "tess_roof_shop_plain")
+	if not _valid(room):
+		return
+	GameState.take_key("transmitter_tube")
+	GameState.set_flag("tess_roof_done")
+	await SceneFlow.fade_out(0.7)
+	room.set_cutscene(false)
+	world._load_room("oq_roof", "south")
+	var roof: Node = world.room
+	busy = true
+	roof.set_cutscene(true)
+	roof.player.position = Vector2(300, 300)
+	roof.player.facing = 1
+	var t2: NPC = roof.spawn_npc("tess", "tess", Vector2(350, 292), {"mode": "idle", "talk": false, "facing": -1})
+	roof.focus_camera(320)
+	await SceneFlow.fade_in(0.8)
+	if not _valid(roof):
+		return
+	await _say("tess_roof")
+	if not _valid(roof):
+		return
+	GameState.give_gear("rosie_mixtape")
+	_note("tess_truth")
+	_set_stage("underline")
+	await _say("tess_radio_3")
+	if not _valid(roof):
+		return
+	await _say("act3_card")
+	if not _valid(roof):
+		return
+	if is_instance_valid(t2):
+		t2.talkable = true
+	roof.release_camera()
+	roof.set_cutscene(false)
+	busy = false
+	world.autosave()
+
+func _tess_raid(room: Node) -> void:
+	busy = true
+	var p: Player = room.player
+	room.set_cutscene(true)
+	var t: NPC = room.find_npc("tess")
+	if t == null:
+		t = room.spawn_npc("tess", "tess", TESS_BOOTH, {"mode": "idle", "talk": false, "facing": 1})
+	var mott: Enemy = room.spawn_enemy("sergeant", Vector2(500, 290), {"hp_mult": 2.0})
+	mott.facing = -1
+	var guards: Array = [mott]
+	for g in [["grays_weapon", Vector2(560, 252)], ["grays_brawler", Vector2(580, 320)]]:
+		var e: Enemy = room.spawn_enemy(g[0], g[1], {"tier": 5})
+		e.facing = -1
+		guards.append(e)
+	await _wait(room, 0.5)
+	if not _valid(room):
+		return
+	await _say("tess_raid_pre")
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	Audio.play_music("boss", 0.5)
+	room.boss_actors = [mott]
+	room.boss_active = true
+	world.boss_bar([mott])
+	room.lock_exits(true, "Not while they're after Tess!")
+	if not await _await_clear(room, guards):
+		return
+	room.boss_active = false
+	room.boss_actors.clear()
+	world.boss_bar(null)
+	room.lock_exits(false)
+	if not await _wait(room, 0.8):
+		return
+	room.set_cutscene(true)
+	Audio.play_music("safe_hub", 1.0)
+	await room.walk_to(p, Vector2(TESS_BOOTH.x + 56, 284), 85.0)
+	if not _valid(room):
+		return
+	p.facing = -1
+	await _say("tess_raid_after")
+	if not _valid(room):
+		return
+	GameState.take_key("rosie_deed")
+	GameState.set_flag("tess_raid_done")
+	_note("tess_deed")
+	_set_stage("floodgate")
+	if is_instance_valid(t):
+		t.talkable = true
+	room.set_cutscene(false)
+	busy = false
+	world.autosave()
+
+## The morning after: Kettle Street, the bus stop, 6:14. Plays inside the ending, so it neither saves nor changes the
+## room the save points at (the caller puts that back to the diner).
+func _tess_epilogue() -> void:
+	await SceneFlow.fade_out(0.9)
+	if world.room:
+		world.room.set_cutscene(false)
+	world._load_room("oq_kettle", "door:diner")
+	var street: Node = world.room
+	busy = true
+	street.set_cutscene(true)
+	var rider: NPC = street.find_npc("oq_busrider")
+	if rider:
+		street.remove_npc(rider)
+	street.player.position = TESS_BUS_STOP + Vector2(56, 22)
+	street.player.facing = -1
+	street.spawn_npc("tess", "tess", TESS_BUS_STOP + Vector2(0, 14), {"mode": "idle", "talk": false, "facing": 1})
+	street.focus_camera(TESS_BUS_STOP.x + 140)
+	Audio.play_music("ending", 1.0)
+	await SceneFlow.fade_in(1.0)
+	await world.dialogue.play(Content.lines("tess_epilogue").slice(0, 4))
+	Audio.sfx("bus_horn")
+	await world.dialogue.play(Content.lines("tess_epilogue").slice(4))
+	await get_tree().create_timer(0.8).timeout
 
 ## The ending cards play over the dusk street from the title art, dimmed and slowly drifting.
 func _ending_backdrop() -> Control:
@@ -922,10 +1228,35 @@ func ending_diner_lines() -> Array:
 		for l in Content.lines("ending_guest_" + qid):
 			lines.insert(at, l)
 			at += 1
+	if GameState.has_flag("tess_raid_done"):
+		var after := -1
+		for i in lines.size():
+			if str(lines[i][0]) == "nico" and "keep an eye on you two" in str(lines[i][2]):
+				after = i
+		if after >= 0:
+			var k := after + 1
+			for l in Content.lines("ending_diner_tess"):
+				lines.insert(k, l)
+				k += 1
+	return lines
+
+## The ending cards, with Tess's after Mara's once her shop is won back.
+func ending_card_lines() -> Array:
+	var lines: Array = Content.lines("ending_cards").duplicate()
+	if GameState.has_flag("tess_raid_done"):
+		var at := lines.size()
+		for i in lines.size():
+			if str(lines[i][0]) == "mara":
+				at = i + 1
+		for l in Content.lines("ending_card_tess"):
+			lines.insert(at, l)
+			at += 1
 	return lines
 
 ## Guests are only in the diner for the scene itself; afterwards everyone is back in their usual place.
 func _seat_ending_guests(diner: Node) -> void:
+	if GameState.has_flag("tess_raid_done") and diner.find_npc("tess") == null:
+		diner.spawn_npc("tess", "tess", TESS_DINER_SEAT, {"mode": "idle", "talk": false, "facing": -1})
 	var i := 0
 	for qid in ending_guests():
 		var who := str(Content.lines("ending_guest_" + qid)[0][0])
@@ -1773,6 +2104,8 @@ func on_prop_event(_e: String, _room: Node) -> void:
 func can_retry_here(room: Node) -> bool:
 	if room == null:
 		return false
+	if room.room_id == "int_records" and GameState.stage == "tess_raid":
+		return true
 	return not Content.room(room.room_id).get("safe", false) and room.room_id != "nm_backalley"
 
 func retry_spawn(_room: Node) -> String:

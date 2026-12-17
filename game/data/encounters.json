@@ -81,19 +81,56 @@
      ]
     },
     {
-     "id": "k0",
-     "at": 980,
-     "requires": "intro_done & stage==find_mara",
-     "say": "More Chain Dogs! Grab something to swing.",
+     "id": "tr1",
+     "at": 560,
+     "requires": "stage==tess_raid",
+     "lock": true,
+     "lock_text": "Gray Jackets all over Kettle Street!",
+     "from": "both",
+     "say": "That's Vale! The sergeant said nobody gets inside!",
      "enemies": [
-      [
-       "dogs_brawler",
-       1
-      ],
-      [
-       "dogs_flanker",
-       1
-      ]
+      {
+       "id": "grays_brawler",
+       "tier": 5
+      },
+      {
+       "id": "grays_flanker",
+       "tier": 5
+      },
+      {
+       "id": "grays_thrower",
+       "tier": 5
+      },
+      {
+       "id": "grays_blocker",
+       "tier": 5
+      }
+     ]
+    },
+    {
+     "id": "tr2",
+     "at": 900,
+     "requires": "stage==tess_raid",
+     "lock": true,
+     "lock_text": "They're guarding Rosie's door!",
+     "from": "both",
+     "enemies": [
+      {
+       "id": "grays_weapon",
+       "tier": 5
+      },
+      {
+       "id": "grays_brawler",
+       "tier": 5
+      },
+      {
+       "id": "grays_heavy",
+       "tier": 5
+      },
+      {
+       "id": "grays_flanker",
+       "tier": 5
+      }
      ]
     }
    ],
@@ -102,6 +139,11 @@
      "id": "intro",
      "at": 0,
      "requires": "!intro_done"
+    },
+    {
+     "id": "tess_reunion",
+     "at": 940,
+     "requires": "intro_done & !tess_met"
     }
    ],
    "pickups": [
@@ -1380,7 +1422,14 @@
      "key": "parcel",
      "requires": "quest:parcels=active"
     }
-   }
+   },
+   "events": [
+    {
+     "id": "tess_neon",
+     "at": 760,
+     "requires": "stage==neon & tess_met & !tess_neon_done"
+    }
+   ]
   },
   "int_pharmacy": {
    "npcs": [
@@ -1827,6 +1876,39 @@
      "facing": 1
     }
    ]
+  },
+  "int_records": {
+   "npcs": [
+    {
+     "id": "tess",
+     "x": 400,
+     "y": 246,
+     "mode": "behind_counter",
+     "facing": 1,
+     "requires": "tess_met & !stage==tess_raid"
+    }
+   ],
+   "events": [
+    {
+     "id": "tess_list",
+     "at": 0,
+     "requires": "stage==tess_list"
+    },
+    {
+     "id": "tess_roof",
+     "at": 0,
+     "requires": "stage==tess_roof"
+    },
+    {
+     "id": "tess_raid",
+     "at": 0,
+     "requires": "stage==tess_raid"
+    }
+   ]
+  },
+  "oq_roof": {
+   "npcs": [],
+   "events": []
   },
   "fr_dockgate": {
    "waves": [

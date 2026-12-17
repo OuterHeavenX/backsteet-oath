@@ -2621,6 +2621,946 @@
     "happy",
     "Sounds like my old job, with more punching."
    ]
+  ],
+  "tess_reunion_pre": [
+   [
+    "dogs",
+    "angry",
+    "Number four on the list. Rosie's Records. You want the left window or the right?"
+   ],
+   [
+    "dogs",
+    "happy",
+    "Shame. They had all the good tapes in here."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Put the bricks down, fellas."
+   ],
+   [
+    "dogs",
+    "angry",
+    "It's the delivery clown again! Get him!"
+   ]
+  ],
+  "tess_reunion": [
+   [
+    "narrator",
+    "neutral",
+    "The shutter on Rosie's Records rattles up. Someone is standing in the doorway with a baseball bat."
+   ],
+   [
+    "tess",
+    "angry",
+    "I had them."
+   ],
+   [
+    "nico",
+    "surprised",
+    "Tess?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "Nico Vale. Back from the dead. Did the city run out of sidewalk?"
+   ],
+   [
+    "nico",
+    "sad",
+    "I heard about your mom. I'm so sorry, Tess."
+   ],
+   [
+    "tess",
+    "sad",
+    "You heard. Great. Everybody heard. Some people even came to the funeral."
+   ],
+   [
+    "nico",
+    "sad",
+    "...I know."
+   ],
+   [
+    "tess",
+    "neutral",
+    "That was the fourth crew this month. The Chain Dogs carry a list now. Windows to break, in order. I'm on it."
+   ],
+   [
+    "nico",
+    "angry",
+    "Who writes a list for breaking windows?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "Somebody who wants Kettle Street empty. Ask Duke Brannigan. You're good at asking questions two years late."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I came back for Eli. He's missing."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Mara's been looking for four days. Quinn Garage, east on Brickrow Lane. You still remember where things are, right?"
+   ],
+   [
+    "tess",
+    "angry",
+    "The shop's open, by the way. That doesn't mean you're invited."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "She lets the shutter down halfway. Then she thinks better of it and leaves it up."
+   ]
+  ],
+  "tess_reunion_late": [
+   [
+    "narrator",
+    "neutral",
+    "Someone is sweeping broken glass outside Rosie's Records. The shutter is up for the first time in weeks."
+   ],
+   [
+    "tess",
+    "surprised",
+    "...Nico Vale. They said you were back. I said nobody's that dumb."
+   ],
+   [
+    "nico",
+    "sad",
+    "I heard about your mom. I'm so sorry, Tess."
+   ],
+   [
+    "tess",
+    "sad",
+    "You heard. Great. Everybody heard. Some people even came to the funeral."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Greyline wants this shop. They've been paying gangs to break windows until people sell. I don't sell."
+   ],
+   [
+    "tess",
+    "angry",
+    "The shop's open, by the way. That doesn't mean you're invited."
+   ]
+  ],
+  "duke_list": [
+   [
+    "duke",
+    "sad",
+    "And... here. The list. Gray-coat guy gave it to me. Windows to bust, in order. I wasn't gonna finish it. Probably."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "A greasy sheet of paper. Twelve Kettle Street addresses. At the top, circled twice: ROSIE'S RECORDS. 'Empty by the first. G.C.'"
+   ],
+   [
+    "nico",
+    "angry",
+    "...Tess."
+   ]
+  ],
+  "tess_list": [
+   [
+    "tess",
+    "neutral",
+    "I said you weren't invited."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Duke had this on him. You're at the top."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Tess reads the list twice. Her jaw tightens."
+   ],
+   [
+    "tess",
+    "angry",
+    "'Empty by the first.' That's eleven days."
+   ],
+   [
+    "tess",
+    "sad",
+    "Mom had a stroke in January. At the funeral a Greyline lawyer shook my hand, said how sorry he was, and gave me a deed. Mom 'sold' them the shop in December."
+   ],
+   [
+    "nico",
+    "surprised",
+    "Rosie would never sell this place."
+   ],
+   [
+    "tess",
+    "angry",
+    "Rosie couldn't hold a pen in December. I came home to bury her and I never left. I'm fighting it in court with a borrowed lawyer and a lot of coffee."
+   ],
+   [
+    "tess",
+    "neutral",
+    "And at night I do the show. Kettle Street After Dark, 1620 on your AM dial, midnight to three. Mostly records. Mostly people calling in to say who got scared off their block today."
+   ],
+   [
+    "nico",
+    "happy",
+    "You always wanted to be on the radio."
+   ],
+   [
+    "tess",
+    "neutral",
+    "I wanted to be on a real one. This one's held together with tape and spite."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Funny thing. Somebody paid Mom's bills for two years. Money orders from the city, no name. She called them her secret admirer."
+   ],
+   [
+    "nico",
+    "sad",
+    "...Huh."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Anyway. A caller saw Wharf Rats carry a courier satchel into the Canal Market. If that's Eli's, start there. Bus stop's out front."
+   ],
+   [
+    "tess",
+    "sad",
+    "And... thanks. For the list. I mean it. I'm just bad at saying things to you."
+   ]
+  ],
+  "tess_radio_1": [
+   [
+    "narrator",
+    "neutral",
+    "That night, a fish-stall radio on the canal is tuned to 1620 AM."
+   ],
+   [
+    "tess_radio",
+    "neutral",
+    "This is Kettle Street After Dark. It's 12:40, the Lucky Spoon's pie is still a crime, and somebody threw the Pike sisters into the canal today."
+   ],
+   [
+    "tess_radio",
+    "happy",
+    "Caller from the Ironworks says the Yard Boys guard Switch House 4 like there's a bank in it. Night shift, you didn't hear that from me."
+   ],
+   [
+    "tess_radio",
+    "neutral",
+    "This next one goes out to a delivery boy who's two years late. You know who you are. Everybody knows who you are. Stop being weird about it."
+   ],
+   [
+    "nico",
+    "happy",
+    "...I'm not being weird about it."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "He listens to the whole song anyway."
+   ]
+  ],
+  "tess_radio_2": [
+   [
+    "narrator",
+    "neutral",
+    "A radio on the foreman's desk is tuned to 1620 AM, fading in and out."
+   ],
+   [
+    "tess_radio",
+    "sad",
+    "...sorry about the static, night owls. My transmitter's last good tube is dying, and the only shop that stocks them is Sparky's TV on the Neon Mile."
+   ],
+   [
+    "tess_radio",
+    "angry",
+    "Sparky says the Neon Saints walked in Monday and took every tube he had. Who steals radio tubes? Somebody who doesn't want you hearing this show, that's who."
+   ],
+   [
+    "tess_radio",
+    "neutral",
+    "So tomorrow I'm going to the Marquee Strip to ask nicely. With a bat. If this is the last broadcast for a while: lock your doors, Kettle Street, and look after each other."
+   ],
+   [
+    "nico",
+    "angry",
+    "Tess, no..."
+   ]
+  ],
+  "tess_neon_pre": [
+   [
+    "saints",
+    "happy",
+    "Lady, the tubes are gone. The man paid for all of them."
+   ],
+   [
+    "tess",
+    "angry",
+    "Then I'll pay for one. Or I'll take one. I'm flexible."
+   ],
+   [
+    "saints",
+    "angry",
+    "Get her!"
+   ],
+   [
+    "nico",
+    "angry",
+    "Hey! She said she's flexible!"
+   ],
+   [
+    "tess",
+    "surprised",
+    "Nico?! Of course. Of course it's you."
+   ]
+  ],
+  "tess_neon": [
+   [
+    "tess",
+    "neutral",
+    "I had them."
+   ],
+   [
+    "nico",
+    "happy",
+    "You always have them."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Sparky's tubes went to the Saints' 'money room'. Wherever that is."
+   ],
+   [
+    "nico",
+    "neutral",
+    "The back room of the Starlight Arcade. I'm going there anyway. I'll bring you one."
+   ],
+   [
+    "tess",
+    "angry",
+    "No. Don't do that."
+   ],
+   [
+    "nico",
+    "surprised",
+    "Do what?"
+   ],
+   [
+    "tess",
+    "angry",
+    "That. Show up, fix the thing, be the hero of Kettle Street for a weekend. Then one morning you're on a bus and nobody knows why."
+   ],
+   [
+    "nico",
+    "sad",
+    "Tess, it's complicated."
+   ],
+   [
+    "tess",
+    "angry",
+    "It's a BUS, Nico. It has a schedule. It's the least complicated thing in Bellwether."
+   ],
+   [
+    "nico",
+    "sad",
+    "I can't tell you. Not yet."
+   ],
+   [
+    "tess",
+    "sad",
+    "...Then don't bring me anything."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "She walks off toward the River Line stop with the bat over her shoulder. She doesn't look back. She almost does."
+   ]
+  ],
+  "tess_tube_found": [
+   [
+    "narrator",
+    "neutral",
+    "Behind the counting table: a crate of radio tubes, still in Sparky's boxes. One is tagged in marker: HOLD FOR NAVARRO, KETTLE ST."
+   ],
+   [
+    "nico",
+    "neutral",
+    "She said don't bring her anything."
+   ],
+   [
+    "nico",
+    "happy",
+    "She didn't say don't bring her ONE thing."
+   ]
+  ],
+  "tess_tube_found_plain": [
+   [
+    "narrator",
+    "neutral",
+    "Behind the counting table: a crate of radio tubes, still in Sparky's boxes. One is tagged in marker: HOLD FOR NAVARRO, KETTLE ST."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Navarro. Rosie's Records. That's Tess's."
+   ]
+  ],
+  "tess_go": [
+   [
+    "mara",
+    "neutral",
+    "One more thing. You've had a radio tube in your pocket since the Neon Mile, and you keep touching it like it's a lucky coin."
+   ],
+   [
+    "nico",
+    "surprised",
+    "It's for Tess."
+   ],
+   [
+    "mara",
+    "happy",
+    "I know who it's for. Go. Rosie's is next door. I need an hour with this tow truck anyway."
+   ],
+   [
+    "mara",
+    "neutral",
+    "And Nico? Tell her. Whatever it is you never told anybody. Tell her."
+   ]
+  ],
+  "tess_roof_shop": [
+   [
+    "tess",
+    "neutral",
+    "I told you not to bring me anything."
+   ],
+   [
+    "nico",
+    "neutral",
+    "It's not anything. It's an 833A. It had your name on it."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Tess turns the tube over in her hands for a long time."
+   ],
+   [
+    "tess",
+    "sad",
+    "...Help me put it in. The transmitter's up on the roof."
+   ]
+  ],
+  "tess_roof": [
+   [
+    "narrator",
+    "neutral",
+    "Rosie's roof. A tangle of antenna wire, two lawn chairs, a coffee can of Rosie's old cigarette butts. Bellwether all lit up."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "The new tube glows orange. The meter needle swings over and stays."
+   ],
+   [
+    "tess",
+    "happy",
+    "We're live. Well. We could be. Give me a minute."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Say what you came to say, Nico. Mom always said you looked like a kid holding a frog behind his back."
+   ],
+   [
+    "nico",
+    "sad",
+    "The night before the bus, Rook came to Benny's."
+   ],
+   [
+    "tess",
+    "surprised",
+    "Victor Rook?"
+   ],
+   [
+    "nico",
+    "sad",
+    "He'd bought up your mom's debts. All of them. The loans, the back taxes, the tab at the bank. He said get on the bus alone, keep walking, tell nobody, and he'd tear it all up."
+   ],
+   [
+    "nico",
+    "sad",
+    "Take you with me, or tell you why, and Rosie loses the shop by Friday."
+   ],
+   [
+    "tess",
+    "angry",
+    "And you just... believed him."
+   ],
+   [
+    "nico",
+    "angry",
+    "He taught me to fight, Tess. I knew exactly what he'd do."
+   ],
+   [
+    "tess",
+    "sad",
+    "So you got on the 6:15 alone. And I stood at that bus stop with two suitcases until 7:30."
+   ],
+   [
+    "nico",
+    "sad",
+    "I watched you from the back window. All the way to the bridge."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "For a while there is just the hum of the transmitter."
+   ],
+   [
+    "tess",
+    "sad",
+    "The money orders. That was you."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Every month. I deliver things. It's kind of my whole deal."
+   ],
+   [
+    "tess",
+    "angry",
+    "You should have told me. I would have... I don't know what I would have done. Hit him with a bat."
+   ],
+   [
+    "nico",
+    "happy",
+    "That's why I didn't tell you."
+   ],
+   [
+    "tess",
+    "sad",
+    "He took the shop anyway. Forged the deed the week she died. You gave up everything and he took it anyway."
+   ],
+   [
+    "nico",
+    "angry",
+    "Then I'm taking it back."
+   ],
+   [
+    "tess",
+    "neutral",
+    "We. We're taking it back."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "She leans into his shoulder. Neither of them says anything about it. Below, Kettle Street turns its lights off one window at a time."
+   ],
+   [
+    "tess",
+    "happy",
+    "Here. Mom's mixtape. 'Songs for Fighting the Landlord.' She'd want it to go somewhere loud."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Got Rosie's Mixtape (TEC +2, AGI +1)."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Go get Eli. I've got a show to do. Tonight I read Greyline's name on the air until somebody makes me stop."
+   ],
+   [
+    "nico",
+    "surprised",
+    "That makes you a target."
+   ],
+   [
+    "tess",
+    "happy",
+    "Nico. I've been a target since January. Now I'm a loud one."
+   ]
+  ],
+  "tess_radio_3": [
+   [
+    "narrator",
+    "neutral",
+    "Midnight. Every radio on Kettle Street is tuned to 1620 AM."
+   ],
+   [
+    "tess_radio",
+    "angry",
+    "Good evening, Bellwether. Tonight's show is sponsored by Greyline Development, who forge dead women's signatures so you don't have to."
+   ],
+   [
+    "tess_radio",
+    "neutral",
+    "If they sent you a letter, call me. If they broke your window, call me. If you're scared, call me anyway. I'm up till three."
+   ]
+  ],
+  "kowal_deed": [
+   [
+    "narrator",
+    "neutral",
+    "Nico goes through the deeds. Rail Street. Velvet Street. The Hendersons. And one address he knows by heart."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "ROSIE'S RECORDS, 41 KETTLE STREET. Signed: Rosalind Navarro. Dated February 9th. Three weeks after her funeral."
+   ],
+   [
+    "nico",
+    "angry",
+    "She signed it from the grave. That's proof."
+   ]
+  ],
+  "tess_mayday": [
+   [
+    "narrator",
+    "neutral",
+    "Kowal's foreman radio squawks on its hook. Someone has turned it to 1620 AM."
+   ],
+   [
+    "tess_radio",
+    "angry",
+    "...still with me, Kettle Street? There are Gray Jackets outside my door and one of them has a crowbar. They want me off the air."
+   ],
+   [
+    "tess_radio",
+    "angry",
+    "I'm not going off the air. If anybody's listening, I could really use..."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "A crash. Then static."
+   ],
+   [
+    "nico",
+    "angry",
+    "TESS!"
+   ],
+   [
+    "kowal",
+    "neutral",
+    "Ladder's at the east end, bus stop's on the bridge. Go, topsider. I'll still be retired when you get back."
+   ]
+  ],
+  "tess_raid_pre": [
+   [
+    "mott",
+    "angry",
+    "Vale. Last time you got lucky in a garage. Tonight there's no Mara with a wrench."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Records crunch under his boots. Through the booth window, Tess is still talking into her microphone."
+   ],
+   [
+    "tess_radio",
+    "angry",
+    "...that's Sergeant Mott of Greyline Security, Kettle Street. Tall, ugly, stepping on my mother's jazz records."
+   ],
+   [
+    "mott",
+    "angry",
+    "Somebody cut that wire!"
+   ],
+   [
+    "nico",
+    "angry",
+    "Somebody try."
+   ]
+  ],
+  "tess_raid_after": [
+   [
+    "tess",
+    "surprised",
+    "You came back. From... where were you?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "Under the river. Long story. I brought you something."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Nico hands her the deed."
+   ],
+   [
+    "tess",
+    "surprised",
+    "February 9th. Mom died on January 17th."
+   ],
+   [
+    "tess",
+    "sad",
+    "She signed it three weeks after she died."
+   ],
+   [
+    "nico",
+    "happy",
+    "Your mom was tough. Not that tough."
+   ],
+   [
+    "tess",
+    "happy",
+    "Ha... Nico, that's terrible. That's the best terrible thing anybody's ever said to me."
+   ],
+   [
+    "tess",
+    "neutral",
+    "This is proof. Real proof. And if they forged this one..."
+   ],
+   [
+    "nico",
+    "angry",
+    "They forged all of them. Rook's at the Floodgate warehouse. Jett's crew is meeting me at the bridge. It won't be enough."
+   ],
+   [
+    "tess",
+    "happy",
+    "Then let's get you more."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "She flips a switch. The ON AIR bulb lights up red."
+   ],
+   [
+    "tess_radio",
+    "angry",
+    "Kettle Street. Canal Market. Ironworks. Neon Mile. This is Tess Navarro. Greyline just sent men to shut this station down, and a delivery boy sent them home."
+   ],
+   [
+    "tess_radio",
+    "angry",
+    "Tonight he's going to Floodgate Bridge to end this. He shouldn't have to go alone. Nobody fights alone. You know where to be."
+   ],
+   [
+    "nico",
+    "surprised",
+    "Where did you hear that?"
+   ],
+   [
+    "tess",
+    "happy",
+    "You used to mumble it in your sleep on the school bus. Go. I'll keep playing records until you're back."
+   ]
+  ],
+  "alliance_tess": [
+   [
+    "jett",
+    "happy",
+    "Delivery Boy! Your girl on the radio said Kettle Street needs everybody at Floodgate Bridge. So. Here's everybody."
+   ],
+   [
+    "nico",
+    "neutral",
+    "That's... two guys."
+   ],
+   [
+    "jett",
+    "happy",
+    "Two VERY committed guys. Plus..."
+   ],
+   [
+    "lou",
+    "angry",
+    "Plus us. Rook's people stiffed us on the satchel money. Then they kicked over our fish."
+   ],
+   [
+    "rhea",
+    "angry",
+    "Nobody kicks over our fish."
+   ],
+   [
+    "duke",
+    "happy",
+    "And the Chain Dogs! Well. Me. The pups are grounded. Their moms heard the radio too."
+   ],
+   [
+    "nico",
+    "happy",
+    "Okay. Nobody fights alone."
+   ],
+   [
+    "jett",
+    "surprised",
+    "That's what she said on the air! Is that... the Backstreet Oath? Man, I haven't heard that since Benny's junior league."
+   ],
+   [
+    "nico",
+    "angry",
+    "Rook taught it to us. Time somebody reminded him. Here they come!"
+   ]
+  ],
+  "ending_card_tess": [
+   [
+    "tess",
+    "happy",
+    "Tess Navarro won Rosie's Records back with a deed signed by a woman three weeks dead. Kettle Street After Dark still runs midnight to three on 1620 AM."
+   ]
+  ],
+  "ending_diner_tess": [
+   [
+    "tess",
+    "neutral",
+    "Three. Somebody's got to keep an eye on you three."
+   ],
+   [
+    "mara",
+    "surprised",
+    "...Oh. OH. Finally."
+   ]
+  ],
+  "tess_epilogue": [
+   [
+    "narrator",
+    "neutral",
+    "6:14 the next morning. Kettle Street is quiet, and every window on it is still in one piece."
+   ],
+   [
+    "tess",
+    "neutral",
+    "You know what time it is."
+   ],
+   [
+    "nico",
+    "neutral",
+    "6:14."
+   ],
+   [
+    "tess",
+    "neutral",
+    "The 6:15 still runs. Every morning. I checked. A lot."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Down the street, the River Line bus turns the corner. Right on time, for once."
+   ],
+   [
+    "nico",
+    "neutral",
+    "There's a radio school in the city. You could still go. I'd carry the suitcases."
+   ],
+   [
+    "tess",
+    "happy",
+    "I went, Nico. I graduated. Second in my class. The first guy was a jerk."
+   ],
+   [
+    "tess",
+    "neutral",
+    "I don't need the city. I've got a station. A shop. A whole street that calls in at three in the morning to tell me their cat came home."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "The bus hisses to a stop and the doors fold open. The driver looks at them over his glasses. 'Getting on?'"
+   ],
+   [
+    "nico",
+    "happy",
+    "No, thanks. We live here."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "The bus pulls away. Nobody waves at it."
+   ],
+   [
+    "tess",
+    "happy",
+    "Come on, delivery boy. The shop opens at nine and you're sorting the jazz section."
+   ],
+   [
+    "nico",
+    "happy",
+    "I don't know anything about jazz."
+   ],
+   [
+    "tess",
+    "happy",
+    "I know. It's going to be great."
+   ]
+  ],
+  "tess_chat_1": [
+   [
+    "tess",
+    "neutral",
+    "Browsing's free. Talking to me isn't. Go find Eli."
+   ]
+  ],
+  "tess_chat_2": [
+   [
+    "tess",
+    "neutral",
+    "Market's that way, delivery boy. The bus stop is right out front. You remember buses. You're great at buses."
+   ]
+  ],
+  "tess_chat_3": [
+   [
+    "tess",
+    "neutral",
+    "Rook's name keeps coming up on the phone lines. People are scared of him in a way they were never scared of Duke."
+   ]
+  ],
+  "tess_chat_4": [
+   [
+    "tess",
+    "happy",
+    "I'm on at midnight. If I say your name on the air, it's a total coincidence."
+   ]
+  ],
+  "tess_chat_5": [
+   [
+    "tess",
+    "happy",
+    "I play our song every night at three. Nobody else knows it's our song. Well. Now you do."
+   ]
+  ],
+  "tess_records_locked": [
+   [
+    "nico",
+    "neutral",
+    "The shutter's down. Somebody's moving around inside."
+   ]
+  ],
+  "tess_roof_shop_plain": [
+   [
+    "tess",
+    "surprised",
+    "Is that an 833A? Sparky's been out of those for weeks."
+   ],
+   [
+    "nico",
+    "neutral",
+    "It had your name on it. Literally. In marker."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Tess turns the tube over in her hands for a long time."
+   ],
+   [
+    "tess",
+    "sad",
+    "...Help me put it in. The transmitter's up on the roof."
+   ]
   ]
  },
  "npc": {
@@ -2977,6 +3917,27 @@
   "diner_regular": [
    {
     "say": "diner_regular_1"
+   }
+  ],
+  "tess": [
+   {
+    "if": "boss_rook",
+    "say": "tess_chat_5"
+   },
+   {
+    "if": "tess_roof_done",
+    "say": "tess_chat_4"
+   },
+   {
+    "if": "stage>=ironworks",
+    "say": "tess_chat_3"
+   },
+   {
+    "if": "tess_list_done",
+    "say": "tess_chat_2"
+   },
+   {
+    "say": "tess_chat_1"
    }
   ]
  }

@@ -51,10 +51,15 @@ STORY2 = [
     CH('sal', body='heavy', skin='light', hair='short', hcol='gray', hat=('flatcap', 'gray'), face='neutral',
        shirt='white', sleeves='rolled', apron='rubbergreen', pants='charcoal', shoes='black', sstyle='rubber',
        fhair='stubble', fhcol='gray', civilian=True),
+    # Tess Navarro: Rosie's Records, Kettle Street After Dark on 1620 AM. Fights beside Nico, so she has the full
+    # fighter rig (not civilian).
+    CH('tess', body='slim', skin='medium', hair='curly', hcol='auburn', face='determined', shirt='black',
+       sleeves='short', jacket=J('denim', kind='jacket', sleeves='rolled'), pants='black', shoes='white',
+       sole='lightgray', lashes=True, marks=('freckles',), extras=('headphones:red',)),
 ]
 
 EXTRA = MOLES + STORY2
 EXTRA_BY_ID = {c['id']: c for c in EXTRA}
 EXTRA_GANGS = {'moles': 'The Moles'}
 EXTRA_GANG_PORTRAIT = {'moles': 'moles_weapon'}
-EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles']
+EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess']

@@ -1,0 +1,141 @@
+{
+ "room": "int_records",
+ "width": 640,
+ "density": 2,
+ "layers": [
+  {
+   "name": "base",
+   "files": [
+    "base_0.png"
+   ],
+   "parallax": 1.0,
+   "y": 0,
+   "repeat": false
+  }
+ ],
+ "fg": [],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "ambient_color": "#ffecd8",
+ "rim": {
+  "color": "#ffd8a8",
+  "dir": [
+   0.3,
+   1.0
+  ],
+  "strength": 0.3
+ },
+ "glows": [
+  {
+   "x": 157.0,
+   "y": 90,
+   "r": 10,
+   "color": "#ff8a2a",
+   "energy": 0.45,
+   "flicker": "flame",
+   "front": false
+  },
+  {
+   "x": 163.5,
+   "y": 90,
+   "r": 10,
+   "color": "#ff8a2a",
+   "energy": 0.45,
+   "flicker": "flame",
+   "front": false
+  },
+  {
+   "x": 170.0,
+   "y": 90,
+   "r": 10,
+   "color": "#ff8a2a",
+   "energy": 0.45,
+   "flicker": "flame",
+   "front": false
+  },
+  {
+   "x": 193.0,
+   "y": 101.0,
+   "r": 54.0,
+   "color": "#ffb060",
+   "energy": 0.25,
+   "flicker": "none",
+   "front": false
+  },
+  {
+   "x": 580.0,
+   "y": 78,
+   "r": 18,
+   "color": "#ffcf8a",
+   "energy": 0.3,
+   "flicker": "none",
+   "front": false
+  },
+  {
+   "x": 230,
+   "y": 34,
+   "r": 28,
+   "color": "#ffe0a0",
+   "energy": 0.42,
+   "flicker": "none",
+   "front": false
+  },
+  {
+   "x": 400,
+   "y": 34,
+   "r": 28,
+   "color": "#ffe0a0",
+   "energy": 0.42,
+   "flicker": "none",
+   "front": false
+  },
+  {
+   "x": 560,
+   "y": 34,
+   "r": 28,
+   "color": "#ffe0a0",
+   "energy": 0.42,
+   "flicker": "none",
+   "front": false
+  }
+ ],
+ "ambient": [],
+ "reflect": [
+  {
+   "rect": [
+    0.0,
+    236.0,
+    640.0,
+    124.0
+   ],
+   "alpha": 0.08
+  }
+ ],
+ "haze": {
+  "color": "#f4a87a",
+  "far": 0.06,
+  "mid": 0.03
+ },
+ "grade": {
+  "lift": "#120a14",
+  "gain": "#fff0dc",
+  "saturation": 1.04,
+  "contrast": 1.04,
+  "vignette": 0.2
+ },
+ "life": [
+  {
+   "type": "window",
+   "rect": [
+    213.0,
+    113.0,
+    20.0,
+    6.0
+   ],
+   "kind": "tv",
+   "lit": true
+  }
+ ]
+}

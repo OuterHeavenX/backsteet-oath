@@ -38,7 +38,7 @@ import district                                                            # noq
 import props2                                                              # noqa: E402
 import common                                                              # noqa: E402
 import grounds2                                                            # noqa: E402
-import oq2, canal, interiors                                               # noqa: E402,F401
+import oq2, canal, interiors, records                                      # noqa: E402,F401
 import fg2                                                                 # noqa: E402
 import realism                                                             # noqa: E402
 import life                                                                # noqa: E402
@@ -115,6 +115,8 @@ ICONF = {
     'int_arcade': ((0.9, 0.86, 1.0), (0.66, 0.6, 0.8), '#d0b8ff', 0.74),
     'int_pharmacy': ((1.0, 1.02, 1.02), (0.86, 0.9, 0.92), '#f0ffff', 0.94),
     'int_bait': ((0.9, 0.96, 0.96), (0.72, 0.78, 0.8), '#d8eef0', 0.82),
+    'int_records': ((1.03, 0.97, 0.9), (0.84, 0.8, 0.82), '#ffecd8', 0.86),
+    'oq_roof': ((0.9, 0.9, 1.04), (0.74, 0.72, 0.84), '#c8c4ff', 0.78),
 }
 
 
@@ -268,7 +270,8 @@ def exterior_south(R, x0, x1):
     cv.radial((x0 + x1) / 2, H, (x1 - x0) * 0.7, 20, C('#ff8ad0'), a=0.25, mode='add')
 
 
-EXTRAS = {'oq_kettle': extras_oq_kettle, 'oq_chainlot': extras_oq_chainlot, 'int_diner': extras_int_diner}
+EXTRAS = {'oq_kettle': extras_oq_kettle, 'oq_chainlot': extras_oq_chainlot, 'int_diner': extras_int_diner,
+          'oq_roof': records.roof_hatch}
 
 
 # ----------------------------------------------------------------------------- foreground sprites
@@ -926,6 +929,12 @@ def main():
             os.makedirs(a.preview, exist_ok=True)
             preview(rid, js, a.preview)
     write_ledger(built)
+    if 'oq_kettle' in ids:
+        # Same for Kettle Street: Rosie's Records with the shutter up is a story-gated layer (requires tess_met)
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'records_front.py')],
+                       check=True)
+        print("re-applied the oq_kettle Rosie's Records layer (tools/art2/env/records_front.py)")
     if 'cm_gate' in ids:
         # Regenerating the Market Gate rewrites its room.json and PNGs, which drops the story-gated mural layers
         # (side job "Wet Paint"). Put them back so a regeneration can never silently lose them.

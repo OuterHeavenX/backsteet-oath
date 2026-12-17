@@ -446,6 +446,20 @@
    "cash": 60,
    "tier": 4,
    "script": "mae"
+  },
+  "tess": {
+   "name": "Tess Navarro",
+   "title": "Kettle Street After Dark",
+   "sprite": "tess",
+   "hp": 300,
+   "def": 4,
+   "power": 1.2,
+   "speed": 104,
+   "xp": 0,
+   "cash": 0,
+   "tier": 3,
+   "script": "mae",
+   "ally_only": true
   }
  }
 }

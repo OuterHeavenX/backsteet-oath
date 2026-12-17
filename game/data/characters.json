@@ -12,6 +12,14 @@
    "name": "Mara",
    "portrait": "mara"
   },
+  "tess": {
+   "name": "Tess Navarro",
+   "portrait": "tess"
+  },
+  "tess_radio": {
+   "name": "Tess (1620 AM)",
+   "portrait": "tess"
+  },
   "eli": {
    "name": "Eli",
    "portrait": "eli"

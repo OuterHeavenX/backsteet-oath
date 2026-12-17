@@ -1,0 +1,111 @@
+{
+ "room": "oq_roof",
+ "width": 640,
+ "density": 2,
+ "layers": [
+  {
+   "name": "base",
+   "files": [
+    "base_0.png"
+   ],
+   "parallax": 1.0,
+   "y": 0,
+   "repeat": false
+  }
+ ],
+ "fg": [],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "ambient_color": "#c8c4ff",
+ "rim": {
+  "color": "#ffd8a8",
+  "dir": [
+   0.3,
+   1.0
+  ],
+  "strength": 0.3
+ },
+ "glows": [
+  {
+   "x": 96,
+   "y": 40,
+   "r": 40,
+   "color": "#d8d0ff",
+   "energy": 0.3,
+   "flicker": "none",
+   "front": false
+  },
+  {
+   "x": 476,
+   "y": 11,
+   "r": 14,
+   "color": "#ff3a3a",
+   "energy": 0.7,
+   "flicker": "neon",
+   "front": false
+  },
+  {
+   "x": 82,
+   "y": 122,
+   "r": 18,
+   "color": "#fff0b0",
+   "energy": 0.4,
+   "flicker": "none",
+   "front": false
+  }
+ ],
+ "ambient": [],
+ "reflect": [
+  {
+   "rect": [
+    39.3,
+    263.7,
+    23.7,
+    6.6
+   ],
+   "alpha": 0.12
+  },
+  {
+   "rect": [
+    99.1,
+    269.6,
+    25.0,
+    6.0
+   ],
+   "alpha": 0.12
+  },
+  {
+   "rect": [
+    267.9,
+    322.6,
+    17.6,
+    5.7
+   ],
+   "alpha": 0.12
+  },
+  {
+   "rect": [
+    0.0,
+    240.0,
+    640.0,
+    100.0
+   ],
+   "alpha": 0.1
+  }
+ ],
+ "haze": {
+  "color": "#f4a87a",
+  "far": 0.06,
+  "mid": 0.03
+ },
+ "grade": {
+  "lift": "#120a14",
+  "gain": "#fff0dc",
+  "saturation": 1.04,
+  "contrast": 1.04,
+  "vignette": 0.2
+ },
+ "life": []
+}

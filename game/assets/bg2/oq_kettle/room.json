@@ -39,6 +39,17 @@
    "parallax": 1.0,
    "y": 0,
    "repeat": false
+  },
+  {
+   "name": "rosie_open",
+   "files": [
+    "spacer_1782.png",
+    "rosie_open.png"
+   ],
+   "parallax": 1.0,
+   "y": 48.0,
+   "repeat": false,
+   "requires": "tess_met"
   }
  ],
  "fg": [

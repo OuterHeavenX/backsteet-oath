@@ -405,6 +405,34 @@
    "icon": "eviction_notice",
    "desc": "Torn from a Kettle Street door. Signed: Greyline Development."
   },
+  "window_list": {
+   "name": "Duke's Window List",
+   "kind": "key",
+   "icon": "window_list",
+   "desc": "Twelve Kettle Street addresses to smash, in order. Rosie's Records is circled at the top."
+  },
+  "transmitter_tube": {
+   "name": "833A Transmitter Tube",
+   "kind": "key",
+   "icon": "transmitter_tube",
+   "desc": "From Sparky's stolen stock. Tagged: HOLD FOR NAVARRO, KETTLE ST."
+  },
+  "rosie_deed": {
+   "name": "Greyline's Deed to Rosie's",
+   "kind": "key",
+   "icon": "rosie_deed",
+   "desc": "Signed 'Rosalind Navarro', February 9th. She died on January 17th."
+  },
+  "rosie_mixtape": {
+   "name": "Rosie's Mixtape",
+   "kind": "gear",
+   "icon": "rosie_mixtape",
+   "bonus": {
+    "tec": 2,
+    "agi": 1
+   },
+   "desc": "TEC +2, AGI +1. 'Songs for Fighting the Landlord', in Rosie's handwriting."
+  },
   "courier_sneakers": {
    "name": "Courier Sneakers",
    "kind": "gear",

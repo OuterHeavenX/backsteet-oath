@@ -62,6 +62,15 @@
      "to": "int_diner",
      "spawn": "south",
      "label": "Lucky Spoon Diner"
+    },
+    {
+     "id": "records",
+     "x": 1030,
+     "to": "int_records",
+     "spawn": "south",
+     "label": "Rosie's Records",
+     "requires": "tess_met",
+     "locked_text": "The shutter's down. Somebody's moving around inside."
     }
    ],
    "exits": {
@@ -2388,6 +2397,96 @@
      "y": 250
     }
    ]
+  },
+  "int_records": {
+   "name": "Rosie's Records",
+   "district": "old_quarter",
+   "kind": "interior",
+   "width": 640,
+   "theme": "records_interior",
+   "music": "safe_hub",
+   "walk": [
+    232,
+    344
+   ],
+   "safe": true,
+   "facades": [
+    {
+     "x": 0,
+     "w": 640,
+     "kind": "records_interior"
+    }
+   ],
+   "ground": [
+    {
+     "x": 0,
+     "w": 640,
+     "style": "wood_floor"
+    }
+   ],
+   "doors": [
+    {
+     "id": "roof",
+     "x": 588,
+     "to": "oq_roof",
+     "spawn": "south",
+     "label": "Stairs to the roof",
+     "requires": "tess_roof_done",
+     "locked_text": "Tess's apartment and the roof are up there. Not without an invitation."
+    }
+   ],
+   "exits": {
+    "south": {
+     "to": "oq_kettle",
+     "spawn": "door:records",
+     "x0": 40,
+     "x1": 130
+    }
+   },
+   "props": [
+    {
+     "type": "counter_shop",
+     "x": 400,
+     "y": 262
+    }
+   ]
+  },
+  "oq_roof": {
+   "name": "Rosie's Roof",
+   "district": "old_quarter",
+   "kind": "interior",
+   "width": 640,
+   "theme": "roof_night",
+   "music": "safe_hub",
+   "walk": [
+    262,
+    344
+   ],
+   "safe": true,
+   "facades": [
+    {
+     "x": 0,
+     "w": 640,
+     "kind": "roof_night"
+    }
+   ],
+   "ground": [
+    {
+     "x": 0,
+     "w": 640,
+     "style": "rooftop"
+    }
+   ],
+   "doors": [],
+   "exits": {
+    "south": {
+     "to": "int_records",
+     "spawn": "door:roof",
+     "x0": 40,
+     "x1": 130
+    }
+   },
+   "props": []
   },
   "ul_station": {
    "name": "Kessler St. Station",

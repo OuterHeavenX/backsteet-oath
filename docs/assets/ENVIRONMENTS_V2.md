@@ -80,6 +80,7 @@ into the images; see THIRD_PARTY_NOTICES.md.
 - `int_noodle`: 1280x720 tx base in 1 tile(s), 2 fg, 8 glows, 5 ambient; life: 1 shaft, 1 window
 - `int_pharmacy`: 1280x720 tx base in 1 tile(s), 2 fg, 4 glows, 0 ambient; life: 1 sign, 1 window
 - `int_rec`: 1280x720 tx base in 1 tile(s), 2 fg, 6 glows, 0 ambient; life: 3 shaft, 3 window
+- `int_records`: 1280x720 tx base in 1 tile(s), 0 fg, 8 glows, 0 ambient; life: 1 window
 - `int_switch`: 1600x720 tx base in 1 tile(s), 2 fg, 5 glows, 1 ambient; life: 1 shaft, 1 window
 - `iy_foundry`: 2880x720 tx base in 2 tile(s), 4 fg, 3 glows, 5 ambient; life: 4 shaft
 - `iy_gate`: 3200x720 tx base in 2 tile(s), 4 fg, 9 glows, 3 ambient; life: 1 birds, 2 pigeons, 1 sway, 1 train, 7 window
@@ -91,6 +92,7 @@ into the images; see THIRD_PARTY_NOTICES.md.
 - `oq_brickrow`: 3520x720 tx base in 2 tile(s), 5 fg, 8 glows, 1 ambient; life: 1 birds, 2 pigeons, 16 sway, 10 window
 - `oq_chainlot`: 2880x720 tx base in 2 tile(s), 4 fg, 13 glows, 6 ambient; life: 1 birds, 1 pedestrians, 2 pigeons, 1 traffic, 1 train, 2 water, 1 window
 - `oq_kettle`: 3200x720 tx base in 2 tile(s), 5 fg, 13 glows, 5 ambient; life: 1 birds, 2 pigeons, 3 sign, 8 sway, 2 water, 12 window
+- `oq_roof`: 1280x720 tx base in 1 tile(s), 0 fg, 3 glows, 0 ambient; life: none
 - `rw_dock`: 3200x720 tx base in 2 tile(s), 4 fg, 4 glows, 0 ambient; life: 4 window
 - `rw_floor`: 2240x720 tx base in 2 tile(s), 3 fg, 3 glows, 0 ambient; life: 4 shaft
 - `rw_office`: 1920x720 tx base in 1 tile(s), 1 fg, 3 glows, 0 ambient; life: 4 window

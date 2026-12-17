@@ -1441,6 +1441,20 @@ class Frame:
                 g.fill(m, Mat((226, 224, 214)), shade=0.4, hi=0.2)
                 g.line([add(c0, mul(fwd, -1.4)), add(c0, mul(fwd, 1.8))], 0.6, (160, 156, 150), 0.9)
                 g.commit()
+            elif name == 'headphones':
+                # DJ headphones worn round the neck: the band hooks behind the neck, the near cup rests on the
+                # collarbone. Colour after ':' is the cup padding.
+                g = self.cv.group()
+                pad = cloth(col).base if col else (200, 60, 60)
+                band = Mat((150, 150, 162), (92, 90, 104), (214, 214, 224))
+                g.line(catmull([at(-1.4, -2.0), at(-0.9, -0.6), at(0.0, 0.9), at(0.5, 1.9)], False, 5), 1.3,
+                       band.base, 1.0, clip_to_group=False)
+                c = at(0.9, 2.2)
+                cup = ellipse_pts(c[0], c[1], 2.3, 1.9, 0.35, n=20)
+                g.fill(g.mask(polys=[cup]), Mat((58, 56, 68), (34, 32, 42), (130, 128, 144)), shade=0.35, hi=0.3)
+                g.fill(g.mask(polys=[ellipse_pts(c[0] + 0.35, c[1] - 0.15, 1.5, 1.2, 0.35, n=16)]), Mat(pad), shade=0.3,
+                       hi=0.25)
+                g.commit()
             elif name == 'lanyard':
                 g = self.cv.group()
                 g.line([at(0.3, -0.6), at(5.6, b['chest'] - 1.8), at(0.3, b['chest'] - 0.8)], 0.7, (60, 120, 200), 1.0,

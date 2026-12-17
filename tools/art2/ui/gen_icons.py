@@ -1463,7 +1463,92 @@ def _():
     return fin(it)
 
 
-EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps', 'bellwether_cap', 'express_satchel', 'lightning_jacket']
+# ============================================================ Tess Navarro's story (docs/TESS_STORY.md)
+@icon('window_list')
+def _():
+    """Duke's list: a greasy sheet of addresses, the top one circled twice in red."""
+    it = new()
+    L = it.L
+    p = paper(it, 6, 4, 26, 29, col=hx('#ece2c4'), rot=-3, lines=False)
+    for i, y in enumerate(np.arange(9.5, 27, 2.6)):
+        seg = rot_pts([(9, y), (23 - (3 if i % 3 == 1 else 0), y)], -3, 16, 16.5)
+        L.fill(L.stroke(seg, 0.7) * p, hx('#3a3446'), 0.85)
+    ring = np.clip(L.ellipse(15.5, 9.6, 8.6, 2.9) - L.ellipse(15.5, 9.6, 7.4, 1.9), 0, 1)
+    L.fill(ring, hx('#d8302e'))
+    ring2 = np.clip(L.ellipse(16.2, 9.2, 9.2, 3.4) - L.ellipse(16.2, 9.2, 8.4, 2.7), 0, 1)
+    L.fill(ring2, hx('#d8302e'), 0.8)
+    L.fill(L.circle(22, 21, 2.6) * p, hx('#a8885a'), 0.35)
+    return fin(it)
+
+
+@icon('transmitter_tube')
+def _():
+    """An 833A transmitter tube: a glass envelope, a glowing filament, the black base and pins, a paper tag."""
+    it = new()
+    L = it.L
+    for x in (12, 16, 20):
+        it.part(L.rect(x - 0.8, 26, x + 0.8, 30), hx('#c8ccd8'), contour=False)
+    base = L.rect(9, 20, 23, 27, r=1.2)
+    it.part(base, hx('#2a2630'))
+    L.fill(L.rect(9, 21.5, 23, 22.5), hx('#8a8e9a'))
+    glass = np.clip(L.ellipse(16, 12, 7.5, 9.5) + L.rect(10, 12, 22, 21), 0, 1)
+    it.part(glass, hx('#9ab8c8'), li=hx('#e8f8ff'))
+    L.fill(L.ellipse(16, 13, 5.5, 7.5) * glass, hx('#2a3440'), 0.55)
+    L.fill(L.ellipse(16, 14, 4.5, 5.5), hx('#ff8a2a'), 0.45)
+    L.fill(L.stroke([(13.5, 19), (13.5, 9), (18.5, 9), (18.5, 19)], 0.9), hx('#ffd060'))
+    L.fill(L.stroke([(16, 19), (16, 7)], 0.7), hx('#fff0b0'))
+    L.fill(L.circle(16, 2.8, 1.6), hx('#8a8e9a'))
+    it.spec(12.5, 7, 3.6, 0.7, 0.8)
+    tag = L.poly(rot_pts([(20, 17), (28, 17), (30, 19.5), (28, 22), (20, 22)], 18, 24, 19.5))
+    it.part(tag, CREAM)
+    L.fill(L.stroke(rot_pts([(21.5, 19.5), (27, 19.5)], 18, 24, 19.5), 0.6), hx('#3a3446'))
+    return fin(it)
+
+
+@icon('rosie_deed')
+def _():
+    """Greyline's forged deed: blue legal backing, the paper, a red seal and a scrawled signature."""
+    it = new()
+    L = it.L
+    back = L.poly(rot_pts([(7, 3), (27, 3), (27, 28), (7, 28)], 5, 17, 15.5))
+    it.part(back, hx('#3a5a9a'))
+    p = paper(it, 5, 5, 24, 29, col=hx('#f4ecd8'), rot=-2, lines=False)
+    L.fill(L.text('DEED', F_COND_B, 4.6, 14.5, 9, anchor='mm') * p, hx('#2a2a3a'))
+    for y in (13, 15.6, 18.2):
+        L.fill(L.stroke(rot_pts([(8, y), (21, y)], -2, 14.5, 17), 0.55) * p, hx('#8a8070'), 0.8)
+    L.fill(L.stroke(bez((8, 24), (11, 20.5), (13.5, 24.5)) + bez((13.5, 24.5), (15.5, 21.5), (19, 23.5)), 0.7) * p,
+           hx('#2a3a8a'))
+    seal = L.poly(star_pts(20.5, 24.5, 4.2, 3.2, 12))
+    L.fill(L.dil(seal, 0.6), INK)
+    L.fill(seal, hx('#c8302e'))
+    L.fill(L.circle(20.5, 24.5, 1.8), hx('#e85a4a'))
+    return fin(it)
+
+
+@icon('rosie_mixtape')
+def _():
+    """Rosie's mixtape: a clear red cassette with a hand-written label and a little heart."""
+    it = new()
+    L = it.L
+    body = L.rect(3, 8, 29, 25, r=1.5)
+    it.part(body, hx('#c83a46'), li=hx('#ff8a90'))
+    lab = L.rect(5.5, 10, 26.5, 18.5, r=0.8)
+    it.part(lab, hx('#f6f0e0'), contour=False)
+    L.fill(L.stroke(bez((7, 12.4), (10, 11.2), (13, 12.6)) + bez((13, 12.6), (16, 11.4), (19, 12.4)), 0.6), hx('#2a3a8a'))
+    heart = L.poly(bez((23, 13.5), (21, 10.5), (23, 11.5)) + bez((23, 11.5), (25, 10.5), (23, 13.5)))
+    L.fill(L.dil(heart, 0.5), hx('#d8302e'))
+    win = L.rect(10, 14.5, 22, 18, r=1)
+    L.fill(win, hx('#3a1620'))
+    for x in (12.5, 19.5):
+        L.fill(L.circle(x, 16.2, 1.6), hx('#e8e4dc'))
+        L.fill(L.circle(x, 16.2, 0.6), hx('#3a1620'))
+    btm = L.poly([(8, 25), (10, 21), (22, 21), (24, 25)])
+    it.part(btm, hx('#a8303a'))
+    return fin(it)
+
+
+EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps', 'bellwether_cap', 'express_satchel', 'lightning_jacket',
+             'window_list', 'transmitter_tube', 'rosie_deed', 'rosie_mixtape']
 
 
 def main(ids=None):
