@@ -1,0 +1,222 @@
+{
+  "breakdown_seconds": {
+    "combat": 2802.0,
+    "cutscene": 80.5,
+    "dialogue": 99.9,
+    "explore": 901.1,
+    "loading": 16.3,
+    "menu": 2.0
+  },
+  "cash": 1384,
+  "deaths": 17,
+  "difficulty": "normal",
+  "enemies_defeated": 302,
+  "engine": "4.7.2-stable (official)",
+  "final_level": 14,
+  "food_bonus": {
+    "agi": 0,
+    "atk": 0,
+    "def": 0,
+    "hp": 0,
+    "tec": 0
+  },
+  "game_seconds": 3927.4,
+  "minutes": 65.46,
+  "notes": [
+    "stuck in cm_canalwalk at (1308.672, 218.0) (stage pikes)",
+    "stuck in cm_canalwalk at (1307.151, 218.0) (stage pikes)",
+    "stuck in cm_canalwalk at (1309.375, 218.0) (stage pikes)",
+    "stuck in cm_canalwalk at (1309.375, 218.0) (stage pikes)",
+    "stuck in iy_gate at (990.9898, 296.2484) (stage ironworks)",
+    "stuck in iy_gate at (992.3961, 300.5934) (stage ironworks)",
+    "stuck in iy_spur at (790.058, 230.2279) (stage ironworks)",
+    "stuck in iy_spur at (1670.007, 221.7059) (stage foundry)",
+    "stuck in iy_spur at (1668.434, 218.0) (stage foundry)",
+    "stuck in iy_spur at (1670.184, 218.0) (stage foundry)",
+    "stuck in nm_arcade at (978.089, 228.0) (stage rooftops)",
+    "stuck in nm_rooftops at (1562.065, 274.0434) (stage rooftops)",
+    "stuck in nm_rooftops at (1562.065, 274.9323) (stage rooftops)",
+    "stuck in oq_brickrow at (1147.55, 301.6407) (stage return_home)",
+    "stuck in oq_brickrow at (413.1568, 229.8206) (stage tess_roof)",
+    "stuck in ul_tunnel at (576.421, 219.3647) (stage underline)",
+    "stuck in ul_tunnel at (576.421, 219.3647) (stage underline)",
+    "stuck in ul_tunnel at (964.3298, 219.3647) (stage underline)",
+    "stuck in ul_tunnel at (964.3298, 218.0) (stage underline)",
+    "stuck in ul_vault at (1090.989, 260.1021) (stage tess_raid)",
+    "stuck in ul_vault at (1090.989, 260.1021) (stage tess_raid)",
+    "stuck in ul_vault at (1090.989, 260.1021) (stage tess_raid)",
+    "stuck in ul_tunnel at (1618.211, 291.0) (stage tess_raid)",
+    "stuck in nm_marquee at (672.8274, 337.1581) (stage tess_raid)",
+    "stuck in oq_brickrow at (1074.729, 223.6339) (stage tess_raid)",
+    "stuck in oq_brickrow at (992.0776, 218.0) (stage tess_raid)",
+    "stuck in oq_brickrow at (989.7072, 218.0) (stage tess_raid)",
+    "stuck in oq_brickrow at (989.4572, 218.0) (stage tess_raid)",
+    "stuck in oq_kettle at (1296.274, 222.161) (stage tess_raid)",
+    "stuck in oq_kettle at (1296.65, 222.161) (stage tess_raid)",
+    "stuck in oq_kettle at (1296.65, 222.161) (stage tess_raid)",
+    "stuck in fr_bridge at (1731.408, 283.4667) (stage floodgate)",
+    "stuck in fr_bridge at (1731.408, 283.4667) (stage floodgate)",
+    "stuck in fr_pumpstation at (1669.425, 219.4782) (stage dockgate)",
+    "stuck in fr_pumpstation at (1669.425, 218.0) (stage dockgate)",
+    "stuck in rw_dock at (1571.83, 299.9034) (stage warehouse)",
+    "stuck in rw_dock at (1571.83, 299.9034) (stage warehouse)",
+    "stuck in rw_storage at (39.1109, 262.4672) (stage warehouse)",
+    "stuck in rw_storage at (39.1109, 262.4672) (stage warehouse)",
+    "stuck in rw_storage at (39.1109, 262.4672) (stage warehouse)",
+    "stuck in rw_storage at (39.1109, 262.4672) (stage warehouse)",
+    "stuck in rw_storage at (39.1109, 262.4672) (stage warehouse)",
+    "stuck in rw_floor at (1078.49, 246.0594) (stage rook)",
+    "stuck in rw_floor at (1081.937, 220.4341) (stage rook)"
+  ],
+  "result": "complete",
+  "room_seconds": {
+    "cm_canalwalk": 115.3,
+    "cm_gate": 86.9,
+    "cm_pier": 109.9,
+    "fr_bridge": 127.6,
+    "fr_dockgate": 139.9,
+    "fr_pumpstation": 165.7,
+    "int_arcade": 3.4,
+    "int_diner": 5.6,
+    "int_garage": 31.6,
+    "int_records": 74.1,
+    "int_switch": 38.5,
+    "iy_foundry": 255.8,
+    "iy_gate": 99.7,
+    "iy_spur": 114.9,
+    "nm_arcade": 191.7,
+    "nm_marquee": 321.7,
+    "nm_rooftops": 227.7,
+    "oq_brickrow": 249.3,
+    "oq_chainlot": 103.5,
+    "oq_kettle": 152.0,
+    "oq_roof": 10.6,
+    "rw_dock": 140.7,
+    "rw_floor": 393.5,
+    "rw_office": 90.3,
+    "rw_storage": 186.8,
+    "ul_station": 123.8,
+    "ul_tunnel": 219.9,
+    "ul_vault": 130.5
+  },
+  "shop_mode": "",
+  "shop_spent": 0,
+  "stage": "epilogue",
+  "stages": [
+    {
+      "deaths": 0,
+      "level": 1,
+      "stage": "intro",
+      "t": 0.0
+    },
+    {
+      "deaths": 0,
+      "level": 1,
+      "stage": "find_mara",
+      "t": 21.4
+    },
+    {
+      "deaths": 0,
+      "level": 1,
+      "stage": "chain_dogs",
+      "t": 55.4
+    },
+    {
+      "deaths": 0,
+      "level": 3,
+      "stage": "tess_list",
+      "t": 173.8
+    },
+    {
+      "deaths": 0,
+      "level": 3,
+      "stage": "market",
+      "t": 213.9
+    },
+    {
+      "deaths": 0,
+      "level": 4,
+      "stage": "pikes",
+      "t": 396.3
+    },
+    {
+      "deaths": 1,
+      "level": 5,
+      "stage": "ironworks",
+      "t": 551.6
+    },
+    {
+      "deaths": 1,
+      "level": 6,
+      "stage": "foundry",
+      "t": 737.7
+    },
+    {
+      "deaths": 1,
+      "level": 7,
+      "stage": "neon",
+      "t": 924.6
+    },
+    {
+      "deaths": 2,
+      "level": 8,
+      "stage": "rooftops",
+      "t": 1122.1
+    },
+    {
+      "deaths": 4,
+      "level": 9,
+      "stage": "return_home",
+      "t": 1336.9
+    },
+    {
+      "deaths": 5,
+      "level": 9,
+      "stage": "tess_roof",
+      "t": 1547.0
+    },
+    {
+      "deaths": 5,
+      "level": 9,
+      "stage": "underline",
+      "t": 1581.5
+    },
+    {
+      "deaths": 7,
+      "level": 11,
+      "stage": "tess_raid",
+      "t": 2048.6
+    },
+    {
+      "deaths": 8,
+      "level": 11,
+      "stage": "floodgate",
+      "t": 2428.8
+    },
+    {
+      "deaths": 9,
+      "level": 12,
+      "stage": "dockgate",
+      "t": 2792.8
+    },
+    {
+      "deaths": 11,
+      "level": 13,
+      "stage": "warehouse",
+      "t": 3103.3
+    },
+    {
+      "deaths": 13,
+      "level": 14,
+      "stage": "rook",
+      "t": 3520.9
+    },
+    {
+      "deaths": 17,
+      "level": 14,
+      "stage": "epilogue",
+      "t": 3910.7
+    }
+  ],
+  "stuck_events": 44
+}

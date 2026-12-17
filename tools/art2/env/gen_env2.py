@@ -880,6 +880,12 @@ def write_ledger(built):
         '- `room.json` gains `clouds`, `haze`, `grade` and a `life` list (windows matched to painted glass, lanes,',
         '  pigeons, birds, sway, water, shafts, neon sign animation), per docs/visual/ASSET_CONTRACT_V2.md section 2b.',
         '',
+        '## Story-gated overlays (`records_front.py`)',
+        "- `oq_kettle` gets `rosie_open.png`, Rosie's Records drawn open (lit window, door), cropped to the pixels that",
+        '  differ from the closed shop and placed with a transparent `spacer_1782.png`. Its layer in `room.json` has',
+        '  `"requires": "tess_met"`, so the shop opens once Tess is met. `gen_env2.py` re-runs `records_front.py` whenever',
+        '  it regenerates `oq_kettle`.',
+        '',
         '## Built',
     ]
     prev = {}

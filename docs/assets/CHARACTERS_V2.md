@@ -35,7 +35,10 @@ The renderer, bodies, poses and animation are new.
   - `otis`: conductor cap, cardigan and white moustache.
   - `kiki`: teen in paint-splattered overalls and a bucket hat, holding a spray can.
   - `sal`: rubber apron, rolled sleeves and flat cap.
-- **Portraits:** kowal, mae, ines, otis, kiki, sal and the gang portrait `moles` (drawn from `moles_weapon`).
+- **`tess`** (main story): slim, auburn curls and freckles, rolled-sleeve denim jacket over a black tee, black jeans
+  and white sneakers, with red DJ headphones worn round the neck (the `headphones` extra in `draw.py`). She uses
+  Mae's fighting moves when she fights beside Nico.
+- **Portraits:** kowal, mae, ines, otis, kiki, sal, tess and the gang portrait `moles` (drawn from `moles_weapon`).
 - Build with `gen_chars2.py --new`; `--all` includes them. Then run `python3 tools/art2/optimize_textures.py`.
 
 ## Build

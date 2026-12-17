@@ -31,6 +31,20 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
 
+## Tess's story (unreleased, branch `claude/tess-story`)
+- **Not merged or published.** It is on its own branch until approved; the play link still serves 1.5.0-rc1.
+- **Nobody has read or played it.** The scenes are checked by tests and screenshots for order, gating and that
+  every line shows, not for whether the writing lands or the pacing works.
+- **Campaign length:** one bot run with Tess's stages took 65.5 in-game minutes (17 knockouts, level 14) against
+  47 to 52 in 1.5. One run is not enough to separate her scenes from random variation, and none of it is a human
+  time. The bot spent 85 s inside the shop and on the roof; the walks back to Kettle Street, the street waves
+  and random variation make up the rest.
+- **During the fight beside Tess she blinks when hit.** It is the normal invulnerability flash every fighter has;
+  she cannot be knocked out.
+- **A 1.5 save that never met Tess before the garage misses the middle of her story.** The tube, the roof and the
+  raid each need the beat before them, so such a save goes straight to the Underline and on to the end without
+  her, as 1.5 did.
+
 ## 1.5.0-rc1 (progression step)
 - **Published.** 1.5.0-rc1 is on `main`, its zips are on the `release-builds` branch and its web build is playable at
   https://outerheavenx.github.io/backsteet-oath/. The itch.io page has not been updated by this build.

@@ -860,7 +860,7 @@ func test_duke_and_street() -> void:
 		max_bosses = maxi(max_bosses, _count_bosses())
 	check(max_bosses == 1, "no second Duke appears in the pause before the defeat scene (saw %d)" % max_bosses)
 	await until(func(): return GameState.has_flag("boss_duke") and not Story.busy and not w.dialogue.active, 2400)
-	check(GameState.has_flag("boss_duke") and GameState.stage == "market", "Duke's defeat advances the story")
+	check(GameState.has_flag("boss_duke") and GameState.stage == "tess_list" and GameState.has_key("window_list"), "Duke's defeat advances the story (to Tess and the window list)")
 	check(r.boss_done and not r.boss_active, "the room knows its boss fight is over")
 	check(r.find_npc("lot_neighbor") != null and r.find_npc("lot_kid") != null, "neighbours come out into the Chain Lot")
 	check(GameState.has_flag("calm_seen_old_quarter"), "the change is announced once")

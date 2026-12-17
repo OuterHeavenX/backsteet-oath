@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased (planned 1.6.0-rc1): Tess Navarro's story
+Step 2 of the longer-game plan, on branch `claude/tess-story`; not merged or published yet. The love story is part
+of the main mission. Full beat list and gating: `docs/TESS_STORY.md`.
+- **Tess Navarro**, a new character: Nico's old friend from Kettle Street, who now runs her late mother's shop,
+  Rosie's Records, and a pirate radio show, *Kettle Street After Dark* on 1620 AM. Two years ago they were going
+  to leave town together on the 6:15 bus; Nico got on alone and never said why.
+- **Three new story stages** on the critical path: `tess_list` (after Duke), `tess_roof` (after the garage raid)
+  and `tess_raid` (after Kowal). Each has its own objective, journal note and map hint.
+- **New scenes, every one skippable:**
+  - Act I: the reunion at her shutters (a fight with two Chain Dogs, which replaces the old street wave there),
+    Duke's window list, and the shop scene that sends Nico to the Canal Market.
+  - Act II: two radio broadcasts after the Pike sisters and Otto, a **fight beside Tess** against three Neon Saints
+    on the Marquee Strip (she fights as an ally and cannot be knocked out), the argument after it, and her
+    transmitter tube in the Starlight's back room.
+  - Act III: the **roof scene**, where Nico finally explains why he left, on a new rooftop above the shop. Then
+    the forged deed in Kowal's vault, and the **raid on her station**: two locked Gray Jacket waves on Kettle
+    Street and a Sergeant Mott rematch (double HP, boss bar) inside the shop. She calls the town to Floodgate
+    Bridge on air.
+  - Ending: an alliance variant, Tess on the ending card and at the diner, and a new **epilogue at the 6:15 bus
+    stop** before the run summary.
+- **New places:** the inside of Rosie's Records (radio booth, record walls, stairs) and Rosie's Roof (antenna,
+  string lights, skyline). Kettle Street shows the shop opened up once Tess is met.
+- **New items:** the window list, the transmitter tube and Rosie's deed (key items), and **Rosie's mixtape**
+  (gear: TEC +2, AGI +1).
+- **New art:** Tess's sprite (red headphones round her neck) and portrait, the two rooms, the storefront overlay
+  and four item icons. All drawn by this project's generators.
+- **Saves:** 1.3, 1.4 and 1.5 saves load. A save already past a beat skips it and the story still reaches the end;
+  an older save meets Tess the next time it walks past her shop (see `docs/TESS_STORY.md`).
+- **Tests:** a new `tess_tests` suite (279 checks) plays every beat and both reunion versions, and checks the
+  gating, ending lines, epilogue and 1.3 saves. The campaign bot completes the game with the new stages: 65.5
+  in-game minutes, 17 knockouts, level 14 (one run; 1.5 runs took 47 to 52 minutes).
+
 ## 1.5.0-rc1 (2026-12-17): room to grow (level 30, six new techniques, the courier board)
 First step of the longer-game plan. Published: zips on the `release-builds` branch, web build on GitHub Pages.
 - **Level cap 30** (was 20). Same XP curve and the same gains per level. Enemies can now be tier 7 and 8 (HP x3.5

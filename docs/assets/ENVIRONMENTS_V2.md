@@ -63,6 +63,12 @@ into the images; see THIRD_PARTY_NOTICES.md.
 - `room.json` gains `clouds`, `haze`, `grade` and a `life` list (windows matched to painted glass, lanes,
   pigeons, birds, sway, water, shafts, neon sign animation), per docs/visual/ASSET_CONTRACT_V2.md section 2b.
 
+## Story-gated overlays (`records_front.py`)
+- `oq_kettle` gets `rosie_open.png`, Rosie's Records drawn open (lit window, door), cropped to the pixels that
+  differ from the closed shop and placed with a transparent `spacer_1782.png`. Its layer in `room.json` has
+  `"requires": "tess_met"`, so the shop opens once Tess is met. `gen_env2.py` re-runs `records_front.py` whenever
+  it regenerates `oq_kettle`.
+
 ## Built
 - `cm_canalwalk`: 3840x720 tx base in 2 tile(s), 5 fg, 6 glows, 5 ambient; life: 1 birds, 1 pedestrians, 2 pigeons, 11 sway, 5 water
 - `cm_gate`: 3200x720 tx base in 2 tile(s), 4 fg, 9 glows, 1 ambient; life: 1 birds, 2 pigeons, 47 sway, 6 window

@@ -134,6 +134,9 @@ func _ready() -> void:
 			"story":
 				# story:<method>  call a Story method that takes the current room (e.g. story:_seat_ending_guests)
 				Story.call(parts[1], w.room)
+			"story0":
+				# story0:<method>  start a Story scene that takes no arguments (e.g. story0:_tess_epilogue)
+				Story.call(parts[1])
 			"talk":
 				# talk:<npc id>  start a conversation with an NPC in the room (as if the player walked up and pressed Action)
 				var who = w.room.find_npc(parts[1])

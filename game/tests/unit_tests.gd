@@ -341,14 +341,16 @@ func test_quests() -> void:
 ## the player is guaranteed to have at that point. Guards against softlocks from gating.
 func test_progression_graph() -> void:
 	var flags_by_stage := {
-		"intro": [], "find_mara": ["intro_done"], "chain_dogs": ["intro_done", "met_mara"],
-		"market": ["boss_duke"], "pikes": ["met_jett"], "ironworks": ["boss_pikes", "act1_done", "act2_started"],
-		"foundry": ["rescued_gus"], "neon": ["boss_otto"], "rooftops": ["arcade_backroom"], "return_home": ["boss_jett"],
-		"floodgate": ["setback_fought", "act3_started"], "dockgate": ["alliance"], "warehouse": ["boss_sabine"],
-		"rook": ["found_eli"], "epilogue": ["boss_rook"]
+		"intro": [], "find_mara": ["intro_done"], "chain_dogs": ["intro_done", "met_mara", "tess_met"],
+		"tess_list": ["boss_duke"], "market": ["tess_list_done"], "pikes": ["met_jett"],
+		"ironworks": ["boss_pikes", "act1_done", "act2_started"], "foundry": ["rescued_gus"], "neon": ["boss_otto", "tess_neon_done"],
+		"rooftops": ["arcade_backroom"], "return_home": ["boss_jett"], "tess_roof": ["setback_fought", "act3_started"],
+		"underline": ["tess_roof_done"], "tess_raid": ["boss_kowal"], "floodgate": ["tess_raid_done"], "dockgate": ["alliance"],
+		"warehouse": ["boss_sabine"], "rook": ["found_eli"], "epilogue": ["boss_rook"]
 	}
-	var targets := {"find_mara": "int_garage", "chain_dogs": "oq_chainlot", "market": "cm_canalwalk", "pikes": "cm_pier", "ironworks": "int_switch",
-		"foundry": "iy_foundry", "neon": "int_arcade", "rooftops": "nm_rooftops", "return_home": "int_garage", "floodgate": "fr_bridge",
+	var targets := {"find_mara": "int_garage", "chain_dogs": "oq_chainlot", "tess_list": "int_records", "market": "cm_canalwalk",
+		"pikes": "cm_pier", "ironworks": "int_switch", "foundry": "iy_foundry", "neon": "int_arcade", "rooftops": "nm_rooftops",
+		"return_home": "int_garage", "tess_roof": "int_records", "tess_raid": "int_records", "floodgate": "fr_bridge",
 		"dockgate": "fr_dockgate", "warehouse": "rw_office", "rook": "rw_floor"}
 	GameState.reset_new_game()
 	var acc: Array = []

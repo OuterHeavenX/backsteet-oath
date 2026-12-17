@@ -2,6 +2,8 @@
 
 **Version:** 1.5.0-rc1 (step 1 of the longer-game plan: level 30, six new techniques, the courier board; see `CHANGELOG.md`) · on `main` and published (zips on `release-builds`, web build on GitHub Pages) · older: `claude/gameplay-polish`, `claude/visual-upgrade`; the old-art rc4 hotfix is `claude/backstreet-oath-build` · **Release binaries (1.3):** branch `release-builds`
 (orphan branch holding the four zips + itch assets, because build outputs are git-ignored on the main branch).
+**In progress:** step 2, Tess Navarro's story in the main campaign, on `claude/tess-story` (not merged; see
+`docs/TESS_STORY.md` and the Unreleased section of `CHANGELOG.md`). Test suite: `res://tests/tess_tests.tscn`.
 **Engine:** Godot 4.7.2-stable. Fresh container: download `Godot_v4.7.2-stable_linux.x86_64.zip` and
 `Godot_v4.7.2-stable_export_templates.tpz` from github.com/godotengine/godot-builds releases; put templates in
 `~/.local/share/godot/export_templates/4.7.2.stable/`.
