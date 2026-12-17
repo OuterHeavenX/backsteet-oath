@@ -33,7 +33,9 @@ zips are still 1.6.0-rc1.
   hold (tested with real 1.3 saves).
 - **Tests:** a new `chains_tests` suite (519 checks) plays every part of every chain, the paint meter, the escort,
   the train, the three endings, knockouts mid-job and old saves. The unit suite now counts 36 rooms and 27 side
-  quests.
+  quests. Every other suite passes, and the campaign bot still completes the game: 63.4 in-game minutes, 19
+  knockouts, level 15 (one run; 1.6.0-rc1's took 65.5). The bot does not take the chain jobs, so this shows only
+  that they leave the main story intact.
 
 ## 1.6.0-rc1 (2026-12-17): Tess Navarro's story
 Step 2 of the longer-game plan, first part: the love story, woven into the main mission. Full beat list and gating:
