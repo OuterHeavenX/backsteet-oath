@@ -348,7 +348,7 @@ def signature(sig, base, G):
 
 # ----------------------------------------------------------------------------- fighter set
 
-def fighter_anims(style='hero', sig=None):
+def fighter_anims(style='hero', sig=None, techniques=False):
     A = {}
     base = STYLE_BASE.get(style, GUARD)
 
@@ -605,6 +605,46 @@ def fighter_anims(style='hero', sig=None):
     ], fps=8, loop=False, vel=[(0, 1), (0, -3), (0, 0), (0, 1)])
     A['talk'] = dict(frames=talk_frames(), fps=6, loop=True, vel=[(0, 0)] * 4)
     A['cower'] = dict(frames=cower_frames(), fps=10, loop=True, vel=[(0.5, 0), (-0.5, 0), (0.3, 0)])
+    if techniques:
+        # ---- moves only Nico learns (level 16+ manuals): Hurricane Kick, Sliding Tackle, Dragon Uppercut
+        # spinning kick: the hit frames alternate a front kick and a back kick, so the spin reads at speed
+        A['spin_kick'] = dict(frames=[
+            G(hip=(-1.0, -18.2), lean=-6, twist=-0.6, ptwist=-0.5, fn=(6.0, -12.0), toe_n=30, lift_n=True,
+              ff=(-3.6, 0), toe_f=14, hn=(-7.0, -31.0), hf=(9.0, -33.0), hand_n='open', hand_f='open', expr='effort'),
+            G(hip=(-2.6, -18.8), lean=-24, twist=-0.4, ptwist=-0.3, fn=(18.6, -24.0), toe_n=-20, lift_n=True,
+              ff=(-3.0, 0), toe_f=18, hn=(-11.0, -30.0), hf=(4.0, -38.0), hand_n='open', hand_f='open', expr='shout',
+              tilt=6),
+            G(hip=(1.6, -18.8), lean=24, twist=0.8, ptwist=0.6, fn=(-17.0, -22.0), toe_n=50, lift_n=True, ff=(3.0, 0),
+              toe_f=0, hn=(11.0, -31.0), hf=(-2.0, -37.0), hand_n='open', hand_f='open', expr='shout', tilt=-4),
+            G(hip=(-0.8, -17.8), lean=-4, fn=(7.0, -10.0), toe_n=24, lift_n=True, ff=(-4.0, 0), hn=(4.0, -29.0),
+              hf=(9.0, -33.0), expr='effort'),
+            G(hip=(-0.4, -16.8), lean=5, fn=(5.8, 0)),
+        ], contact=1, fps=14, vel=[(0, -1), (2, -1), (-2, 0), (0, 0.5), (0, 0.5)])
+        # low slide: lead leg out along the ground, rear leg folded, hands trailing
+        A['slide'] = dict(frames=[
+            G(hip=(-0.5, -12.0), lean=-6, fn=(9.0, -1.0), toe_n=-10, lift_n=True, ff=(-6.0, 0), toe_f=40,
+              hn=(-6.0, -22.0), hf=(-2.0, -24.0), hand_n='open', hand_f='open', expr='effort', tilt=-4),
+            G(hip=(-3.0, -6.0), lean=-40, fn=(19.0, -1.2), toe_n=-55, lift_n=True, ff=(3.0, -0.8), toe_f=60,
+              lift_f=True, hn=(-12.0, -5.0), hf=(-7.0, -9.0), hand_n='open', hand_f='open', expr='shout', tilt=-10),
+            G(hip=(-2.6, -6.4), lean=-36, fn=(18.0, -1.6), toe_n=-50, lift_n=True, ff=(3.4, -0.8), toe_f=60,
+              lift_f=True, hn=(-11.0, -5.4), hf=(-6.0, -10.0), hand_n='open', hand_f='open', expr='effort', tilt=-8),
+            G(hip=(-0.8, -13.0), lean=12, fn=(6.0, 0), ff=(-5.0, 0), toe_f=20, hn=(7.0, -22.0), hf=(9.0, -25.0),
+              expr='effort', tilt=4),
+        ], contact=1, fps=12, vel=[(2, 2), (5, 0), (3, 0), (0, -2)])
+        # rising uppercut: deep crouch, drive up through the legs, leave the ground at the top
+        A['uppercut'] = dict(frames=[
+            G(hip=(-1.2, -12.4), lean=22, twist=0.7, ptwist=0.35, hn=(0.0, -17.0), hf=(10.0, -26.0), fn=(5.6, 0),
+              ff=(-5.6, 0), toe_f=20, expr='effort', tilt=6, wang=30),
+            G(hip=(0.4, -16.4), lean=8, twist=-0.4, ptwist=-0.3, hn=(10.0, -30.0), hf=(8.0, -29.0), fn=(6.0, 0),
+              ff=(-4.6, 0), toe_f=45, expr='shout', tilt=-2, wang=-30),
+            G(hip=(1.2, -20.0), lean=-6, twist=-0.9, ptwist=-0.6, hn=(13.0, -50.0), hf=(4.0, -29.0), fn=(4.4, -9.0),
+              toe_n=30, lift_n=True, ff=(-3.0, -5.0), toe_f=40, lift_f=True, expr='shout', tilt=-12, wang=-90),
+            G(hip=(1.0, -19.4), lean=-4, twist=-0.8, ptwist=-0.5, hn=(13.6, -47.0), hf=(4.4, -29.5), fn=(4.6, -6.0),
+              toe_n=24, lift_n=True, ff=(-3.2, -3.0), toe_f=30, lift_f=True, expr='shout', tilt=-10, wang=-85),
+            G(hip=(0.0, -13.6), lean=12, fn=(5.4, 0), ff=(-5.2, 0), hn=(9.5, -24.0), hf=(11.5, -26.5),
+              hand_n='open', hand_f='open', expr='effort', tilt=6),
+            G(),
+        ], contact=2, fps=14, vel=[(-0.3, 1.5), (0.8, -2), (1, -4), (0.2, 0), (0, 4), (0, 0)])
     if sig:
         ov = signature(sig, base, G)
         if 'idle' in ov:

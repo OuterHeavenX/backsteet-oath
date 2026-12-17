@@ -51,7 +51,7 @@ EXT = {
 FIGHTER_ORDER = ['idle', 'walk', 'run', 'jump', 'land', 'punch_a', 'punch_b', 'punch_c', 'kick', 'kick_c',
                  'jump_kick', 'jump_punch', 'run_punch', 'dropkick', 'guard', 'hurt_high', 'hurt_low', 'hurt_back',
                  'knockdown', 'getup', 'dizzy', 'pickup', 'carry', 'carry_walk', 'throw', 'swing', 'sweep',
-                 'rising_kick', 'slam', 'victory', 'talk', 'cower']
+                 'rising_kick', 'slam', 'victory', 'talk', 'cower', 'spin_kick', 'slide', 'uppercut']
 
 SPRINGS = {           # k, damping, gain, clamp (u)
     'hair': (0.34, 0.52, 1.7, 5.0),
@@ -90,7 +90,7 @@ def style_for(cid):
 def anims_for(spec):
     if spec.get('civilian'):
         return poses.civilian_anims()
-    return poses.fighter_anims(style_for(spec['id']), SIG.get(spec['id']))
+    return poses.fighter_anims(style_for(spec['id']), SIG.get(spec['id']), techniques=spec['id'] == 'nico')
 
 
 # ----------------------------------------------------------------------------- secondary motion

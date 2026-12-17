@@ -28,12 +28,20 @@ func _build() -> void:
 	var aid := Preview.technique_attack(skill_id)
 	_atk = Content.attack(aid)
 	var toks: Array = sk.get("input", [])
-	match str(toks[0]) if not toks.is_empty() else "":
+	var lead := str(toks[0]) if not toks.is_empty() else ""
+	if toks.has("hold"):
+		lead = "hold"
+	elif toks.size() >= 3 and toks[0] == "kick" and toks[1] == "kick":
+		lead = "kicks"
+	match lead:
+		"hold": _beats.append(["idle", 46, "glow"])
+		"kicks":
+			_beats.append(["kick", 12, "hold"])
+			_beats.append(["kick_c", 12, "hold"])
 		"run": _beats.append(["run", 26, "loop"])
 		"guard": _beats.append(["guard", 16, "hold"])
 		"jump": _beats.append(["jump", 16, "rise"])
 		"interact": _beats.append(["carry" if aid != "" else "pickup", 22, "loop"])
-		"kick": _beats.append(["idle", 46, "glow"])
 		"punch":
 			_beats.append(["punch_a", 12, "hold"])
 			_beats.append(["punch_b", 12, "hold"])

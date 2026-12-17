@@ -217,6 +217,7 @@ func _skill_row(sid: String, req: String) -> Button:
 	var s: Dictionary = Content.skill(sid)
 	var owned := GameState.has_skill(sid)
 	var available := req == "" or GameState.check(req)
+	var need_lv := _level_needed(req) if not available else 0
 	var label_t := "%s  %s" % [s.name, PreviewText.price(shop_id, int(s.price))]
 	var right := _price_chip(PreviewText.price(shop_id, int(s.price)), int(s.price))
 	if _free_lesson(sid):
@@ -225,14 +226,20 @@ func _skill_row(sid: String, req: String) -> Button:
 	if owned:
 		label_t = "%s  (learned)" % s.name
 		right = _tag_chip("LEARNED", UIKit.XPC)
+	elif need_lv > 0:
+		label_t = "%s  (needs level %d)" % [s.name, need_lv]
+		right = _tag_chip("LV %d" % need_lv, UIKit.DIM)
 	elif not available:
 		label_t = "???  (come back later)"
 		right = _tag_chip("LATER", UIKit.DIM)
-	var b := SheetKit.item(label_t, func(): _buy_skill(sid, req), str(s.name) if available or owned else "???",
-		PreviewText.technique_how(sid) if available or owned else "Not on the shelf yet", UIKit.DIM,
+	var named := available or owned or need_lv > 0
+	var b := SheetKit.item(label_t, func(): _buy_skill(sid, req), str(s.name) if named else "???",
+		(PreviewText.technique_how(sid) if available or owned else "Taught from level %d" % need_lv) if named else "Not on the shelf yet", UIKit.DIM,
 		SpriteLib.icon(s.get("icon", "skill")) if available or owned else SpriteLib.icon("lock"), right)
 	b.focus_entered.connect(func():
-		if available or owned:
+		if need_lv > 0 and not owned:
+			_show("%s  This manual is for fighters of level %d and up (Nico is level %d)." % [s.desc, need_lv, GameState.level], "Win fights and finish jobs to level up, then come back.", false, str(s.name).to_upper())
+		elif available or owned:
 			_show("%s  How: %s" % [s.desc, PreviewText.technique_how(sid)], "%s  Confirm to watch the move%s." % [
 				" ".join(PreviewText.technique(sid)), "" if owned else " before you decide (looking is free)"], false, str(s.name).to_upper())
 		else:
@@ -251,6 +258,8 @@ func _buy_skill(sid: String, req: String) -> void:
 		return
 	if not GameState.has_skill(sid) and req != "" and not GameState.check(req):
 		Audio.sfx("deny")
+		if _level_needed(req) > 0:
+			_msg("Too advanced for now. Come back at level %d (Nico is level %d)." % [_level_needed(req), GameState.level])
 		return
 	var s: Dictionary = Content.skill(sid)
 	if _free_lesson(sid):

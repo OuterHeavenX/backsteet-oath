@@ -39,7 +39,9 @@ const TIPS := {
 ## Attack id -> technique id, for technique reminders and the "used it" acknowledgement.
 const SKILL_ATTACKS := {
 	"shoulder": "shoulder", "rising_kick": "rising", "spin_sweep": "sweep", "heel_drop": "heel", "punch_rapid": "rapid",
-	"guard_counter": "counter", "giant_spin": "giant", "slam_land": "slam", "oath_breaker": "oath"
+	"guard_counter": "counter", "giant_spin": "giant", "slam_land": "slam", "oath_breaker": "oath",
+	"kick_triple": "triple", "slide_tackle": "slide", "hurricane_kick": "hurricane", "back_breaker": "backbreaker",
+	"reversal_throw": "reversal", "dragon_uppercut": "dragon"
 }
 
 var world: Node

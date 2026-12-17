@@ -16,7 +16,8 @@ const KICK_ANIMS := ["kick", "kick_c", "jump_kick", "dropkick", "rising_kick", "
 const ARC_FOR := {
 	"punch_a": "arc_punch", "punch_b": "arc_punch", "punch_c": "arc_heavy", "jump_punch": "arc_punch",
 	"run_punch": "arc_punch", "kick": "arc_kick", "kick_c": "arc_heavy", "jump_kick": "arc_kick",
-	"dropkick": "arc_kick", "rising_kick": "arc_rising", "sweep": "arc_sweep", "swing": "arc_swing"
+	"dropkick": "arc_kick", "rising_kick": "arc_rising", "sweep": "arc_sweep", "swing": "arc_swing",
+	"slide": "arc_sweep", "spin_kick": "arc_sweep", "uppercut": "arc_rising"
 }
 
 static func material_of(attacker: Node, d: Dictionary) -> String:

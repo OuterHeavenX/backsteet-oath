@@ -511,6 +511,206 @@
    "hitstop": 6,
    "shake": 2,
    "fx": "hit_heavy"
+  },
+  "kick_b": {
+   "anim": "kick_c",
+   "startup": 5,
+   "active": 4,
+   "recovery": 14,
+   "power": 9,
+   "stat": "tec",
+   "x": [
+    6,
+    42
+   ],
+   "z": [
+    12,
+    44
+   ],
+   "depth": 9,
+   "kb": 90,
+   "hitstun": 24,
+   "hitstop": 4,
+   "dizzy": 12,
+   "sfx": "kick_light",
+   "cancel": {
+    "kick": "kick_triple",
+    "punch": "punch_a"
+   },
+   "cancel_from": 9
+  },
+  "kick_triple": {
+   "anim": "rising_kick",
+   "startup": 5,
+   "active": 6,
+   "recovery": 20,
+   "power": 16,
+   "stat": "tec",
+   "x": [
+    2,
+    40
+   ],
+   "z": [
+    8,
+    66
+   ],
+   "depth": 11,
+   "kb": 150,
+   "launch": 240,
+   "knockdown": true,
+   "multi": true,
+   "guard_break": true,
+   "hitstun": 32,
+   "hitstop": 7,
+   "shake": 3,
+   "dizzy": 22,
+   "fx": "hit_heavy",
+   "sfx": "kick_heavy"
+  },
+  "slide_tackle": {
+   "anim": "slide",
+   "startup": 3,
+   "active": 16,
+   "recovery": 16,
+   "power": 13,
+   "stat": "tec",
+   "move": 250,
+   "low": true,
+   "x": [
+    0,
+    30
+   ],
+   "z": [
+    0,
+    20
+   ],
+   "depth": 11,
+   "kb": 160,
+   "launch": 150,
+   "knockdown": true,
+   "multi": true,
+   "hitstun": 28,
+   "hitstop": 5,
+   "shake": 1,
+   "dizzy": 14,
+   "sfx": "kick_heavy"
+  },
+  "hurricane_kick": {
+   "anim": "spin_kick",
+   "startup": 6,
+   "active": 30,
+   "recovery": 16,
+   "power": 6,
+   "stat": "tec",
+   "hits": 5,
+   "interval": 6,
+   "move": 110,
+   "x": [
+    -30,
+    34
+   ],
+   "z": [
+    8,
+    44
+   ],
+   "depth": 13,
+   "kb": 70,
+   "multi": true,
+   "hitstun": 22,
+   "hitstop": 3,
+   "dizzy": 8,
+   "sfx": "kick_light"
+  },
+  "back_breaker": {
+   "anim": "slam",
+   "startup": 10,
+   "active": 4,
+   "recovery": 22,
+   "power": 24,
+   "stat": "tec",
+   "x": [
+    -24,
+    24
+   ],
+   "z": [
+    -4,
+    30
+   ],
+   "depth": 16,
+   "kb": 70,
+   "launch": 90,
+   "knockdown": true,
+   "multi": true,
+   "hitstun": 34,
+   "hitstop": 10,
+   "shake": 4,
+   "dizzy": 30,
+   "fx": "hit_heavy",
+   "sfx": "slam"
+  },
+  "reversal_throw": {
+   "anim": "throw",
+   "startup": 2,
+   "active": 6,
+   "recovery": 16,
+   "power": 14,
+   "stat": "tec",
+   "invuln": [
+    0,
+    20
+   ],
+   "x": [
+    -4,
+    34
+   ],
+   "z": [
+    0,
+    50
+   ],
+   "depth": 14,
+   "kb": 200,
+   "launch": 240,
+   "knockdown": true,
+   "guard_break": true,
+   "hitstun": 34,
+   "hitstop": 9,
+   "shake": 3,
+   "dizzy": 20,
+   "fx": "hit_heavy",
+   "sfx": "punch_heavy"
+  },
+  "dragon_uppercut": {
+   "anim": "uppercut",
+   "startup": 4,
+   "active": 10,
+   "recovery": 26,
+   "power": 32,
+   "stat": "tec",
+   "invuln": [
+    0,
+    16
+   ],
+   "move": 60,
+   "x": [
+    0,
+    34
+   ],
+   "z": [
+    8,
+    80
+   ],
+   "depth": 13,
+   "kb": 120,
+   "launch": 320,
+   "knockdown": true,
+   "multi": true,
+   "guard_break": true,
+   "hitstun": 40,
+   "hitstop": 10,
+   "shake": 5,
+   "dizzy": 40,
+   "fx": "hit_heavy",
+   "sfx": "punch_heavy"
   }
  },
  "weapon": {

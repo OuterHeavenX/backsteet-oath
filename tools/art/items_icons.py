@@ -959,10 +959,18 @@ EMBLEMS = {
     'retrieve': ["...##..", "..#..#.", "#....#.", "##...#.", "###.#..", "..##..."],
     'slam': ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#."],
     'oath': ["...#...", "..###..", "#######", ".#####.", "..###..", ".##.##."],
+    'triple': [".....#.", "...#.#.", ".#.#.#.", ".#.#.#.", ".#.#.#.", "#######"],
+    'slide': ["....#..", "######.", "#######", "######.", "....#..", ".......", "#######"],
+    'hurricane': [".#####.", "#.....#", "#.###.#", "#.#.#.#", "#.#...#", "..####."],
+    'backbreaker': ["#.....#", ".#...#.", "..#.#..", "...#...", ".......", "#######"],
+    'reversal': ["..###..", ".#...#.", "#.....#", "###...#", ".#....#", "......#"],
+    'dragon': ["...#...", "..###..", ".#####.", "#.###.#", "..###..", ".#####.", "#.....#"],
 }
 MANUAL_COLORS = {
     'shoulder': 'blue', 'rising': 'green', 'heel': 'orange', 'rapid': 'red', 'sweep': 'teal',
     'counter': 'purple', 'giant': 'brown', 'retrieve': 'pink', 'slam': 'gray', 'oath': 'black',
+    'triple': 'navy', 'slide': 'mustard', 'hurricane': 'cyan', 'backbreaker': 'rust', 'reversal': 'plum',
+    'dragon': 'tomato',
 }
 
 
@@ -1633,7 +1641,8 @@ GROUPS = [
              'cassette', 'gate_key', 'photo', 'ledger', 'eviction_notice', 'leash', 'arcade_log']),
     ('gear', ['courier_sneakers', 'champion_wraps', 'token_jacket', 'lucky_bandana']),
     ('manuals', ['manual_' + k for k in ['shoulder', 'rising', 'heel', 'rapid', 'sweep', 'counter',
-                                         'giant', 'retrieve', 'slam', 'oath']]),
+                                         'giant', 'retrieve', 'slam', 'oath', 'triple', 'slide',
+                                         'hurricane', 'backbreaker', 'reversal', 'dragon']]),
     ('weapons', ['w_' + k for k in ['wrench', 'baton', 'bat', 'pipe', 'broom', 'chain', 'belt',
                                     'newspaper', 'spatula', 'bottle', 'brick', 'fish', 'tire',
                                     'crate', 'trash_can', 'road_sign']]),

@@ -7,8 +7,8 @@
     "pharmacy": {"name": "Rosa's Pharmacy", "keeper": "rosa", "kind": "food", "stock": ["bandage", "energy_drink", "smelling_salts", "tonic", "vitamin_pack"], "greet": "Let me guess. You walked into a door. Several times.",
                  "discount": {"requires": "quest:radio=done", "off": 0.15, "note": "Neighbor's rate: 15% off for bringing Ines's radio back."}},
     "bait":     {"name": "Bait & Tackle", "keeper": "gus", "kind": "food", "stock": ["jerky", "fish_taco", "thermos_soup", "clam_chowder", "bandage"], "greet": "My brother's shop. Eat something, you look like a wet cat."},
-    "rec":      {"name": "Benny's Rec Center", "keeper": "benny", "kind": "skills", "stock": [["shoulder", ""], ["rising", ""], ["sweep", "act1_done"], ["counter", "act2_started"], ["oath", "act3_started"]], "greet": "Hands up, chin down. What do you want to learn?"},
-    "books":    {"name": "Hollis Books", "keeper": "hollis", "kind": "skills", "stock": [["heel", ""], ["rapid", ""], ["retrieve", "act1_done"], ["giant", "act2_started"], ["slam", "boss_otto"]], "greet": "Fighting manuals, second shelf. Mind the first editions."},
+    "rec":      {"name": "Benny's Rec Center", "keeper": "benny", "kind": "skills", "stock": [["shoulder", ""], ["rising", ""], ["sweep", "act1_done"], ["counter", "act2_started"], ["oath", "act3_started"], ["triple", "level>=16"], ["hurricane", "level>=19"], ["reversal", "level>=23"]], "greet": "Hands up, chin down. What do you want to learn?"},
+    "books":    {"name": "Hollis Books", "keeper": "hollis", "kind": "skills", "stock": [["heel", ""], ["rapid", ""], ["retrieve", "act1_done"], ["giant", "act2_started"], ["slam", "boss_otto"], ["slide", "level>=17"], ["backbreaker", "level>=21"], ["dragon", "level>=26"]], "greet": "Fighting manuals, second shelf. Mind the first editions."},
     "garage":   {"name": "Quinn Garage Workbench", "keeper": "mara", "kind": "upgrades", "stock": ["grip", "links", "arm", "harness"], "greet": "Bring it here. I can make anything hit harder."}
   },
   "services": {

@@ -14,7 +14,10 @@ var move_input := Vector2.ZERO
 var last_tap := {"move_left": -100, "move_right": -100}
 var tap_run := false
 var kick_hold := 0
+var punch_hold := 0
 var charging := false
+var charge_btn := ""             # "kick" (Oath Breaker) or "punch" (Dragon Uppercut) while charging
+var reversal_flip := false       # a Reversal Throw landed: turn to face the foe it tossed
 var perfect_counter_t := 0
 var door_push := 0
 var control_enabled := true
@@ -65,14 +68,29 @@ func poll_input() -> void:
 	if Input.is_action_pressed("kick") and not need_release.has("kick"):
 		kick_hold += 1
 	else:
-		if charging and kick_hold >= 45 and GameState.has_skill("oath") and can_act():
-			charging = false
-			kick_hold = 0
-			start_attack("oath_breaker")
-			_special_flash()
+		if charging and charge_btn == "kick" and kick_hold >= 45 and GameState.has_skill("oath") and can_act():
+			_release_charge("oath_breaker")
 			return
-		charging = false
+		if charge_btn == "kick":
+			charging = false
 		kick_hold = 0
+	if Input.is_action_pressed("punch") and not need_release.has("punch"):
+		punch_hold += 1
+	else:
+		if charging and charge_btn == "punch" and punch_hold >= 45 and GameState.has_skill("dragon") and can_act() and held == "":
+			_release_charge("dragon_uppercut")
+			return
+		if charge_btn == "punch":
+			charging = false
+		punch_hold = 0
+
+func _release_charge(attack_id: String) -> void:
+	charging = false
+	charge_btn = ""
+	kick_hold = 0
+	punch_hold = 0
+	start_attack(attack_id)
+	_special_flash()
 
 ## Blocks gameplay actions until currently-held buttons are released (used after menus/doors/dialogue).
 func lock_input(ticks: int = 10) -> void:
@@ -142,9 +160,15 @@ func _ground_control() -> void:
 				room.tutor_event("run")
 		elif state == "run":
 			set_state("walk")
-	if kick_hold >= 45 and GameState.has_skill("oath") and not charging and (state in ["idle", "walk"]) and carried_actor == null:
-		charging = true
-		room.spawn_fx("charge_glow", Vector2(0, -height * 0.5), 0.0, self, 30)
+	if not charging and (state in ["idle", "walk"]) and carried_actor == null:
+		if kick_hold >= 45 and GameState.has_skill("oath"):
+			charging = true
+			charge_btn = "kick"
+		elif punch_hold >= 45 and GameState.has_skill("dragon") and held == "" and not is_carrying_heavy():
+			charging = true
+			charge_btn = "punch"
+		if charging:
+			room.spawn_fx("charge_glow", Vector2(0, -height * 0.5), 0.0, self, 30)
 	# door entry by pushing up against a door
 	if mv.y < -0.6 and room and room.door_at(self) != {}:
 		door_push += 1
@@ -161,7 +185,11 @@ func _ground_control() -> void:
 			return
 		_interact()
 		return
+	if state == "run" and GameState.has_skill("slide") and carried_actor == null and not is_carrying_heavy() and consume("guard"):
+		start_attack("slide_tackle"); _special_flash(); return
 	if held_action("guard") and carried_actor == null and not is_carrying_heavy():
+		if consume("jump") and GameState.has_skill("hurricane"):
+			start_attack("hurricane_kick"); _special_flash(); return
 		if consume("kick") and GameState.has_skill("rising"):
 			start_attack("rising_kick"); _special_flash(); return
 		if consume("punch") and GameState.has_skill("sweep"):
@@ -209,7 +237,11 @@ func _punch_action(running: bool) -> void:
 
 func _kick_action(running: bool) -> void:
 	if carried_actor:
-		throw_carried()
+		if GameState.has_skill("backbreaker"):
+			start_attack("back_breaker")
+			_special_flash()
+		else:
+			throw_carried()
 		return
 	if is_carrying_heavy():
 		throw_held()
@@ -261,6 +293,14 @@ func _attack_state() -> void:
 		Audio.sfx("slam")
 	if atk_id == "giant_spin":
 		_giant_spin_update()
+	if atk_id == "back_breaker" and atk_t == int(atk.startup) and carried_actor:
+		# the carried foe comes down in front of Nico on the frame the impact lands
+		var c := carried_actor
+		release_carried()
+		c.set_state("idle")
+		c.position = position + Vector2(facing * 8, 0)
+		c.z = 0.0
+		c.vz = 0.0
 	super._attack_state()
 
 func _giant_spin_update() -> void:
@@ -293,9 +333,14 @@ func _attack_control() -> void:
 		if nxt == "punch_rapid":
 			_special_flash()
 		return
-	if peek("kick") and c.has("kick"):
+	var kick_next: String = str(c.get("kick", ""))
+	if atk_id == "kick" and GameState.has_skill("triple"):
+		kick_next = "kick_b"
+	if peek("kick") and kick_next != "":
 		consume("kick")
-		start_attack(c.kick)
+		start_attack(kick_next)
+		if kick_next == "kick_triple":
+			_special_flash()
 
 func _guard_control() -> void:
 	if guard_stun > 0:
@@ -305,9 +350,17 @@ func _guard_control() -> void:
 		start_attack("guard_counter")
 		_special_flash()
 		return
+	if perfect_counter_t > 0 and GameState.has_skill("reversal") and consume("kick"):
+		perfect_counter_t = 0
+		reversal_flip = false
+		start_attack("reversal_throw")
+		_special_flash()
+		return
 	if not held_action("guard"):
 		set_state("idle")
 		return
+	if consume("jump") and GameState.has_skill("hurricane"):
+		start_attack("hurricane_kick"); _special_flash(); return
 	if consume("kick") and GameState.has_skill("rising"):
 		start_attack("rising_kick"); _special_flash(); return
 	if consume("punch") and GameState.has_skill("sweep"):
@@ -488,11 +541,35 @@ func on_hit_landed(target: Node, res: String) -> void:
 		Playtest.once("first_hit")
 	if atk_id in ["punch_c", "kick_c"] and target is Actor:
 		room.tutor_event("combo3")
+	if atk_id == "reversal_throw" and target is Actor and res == "hit":
+		_reverse_toss(target)
 	if atk_id.begins_with("swing") and held != "":
 		var fam: String = Content.weapon(held).get("family", "")
 		if GameState.add_mastery(fam, 1):
 			room.float_text(position + Vector2(0, -height - 14), "%s mastery %d!" % [Content.weapon_families[fam].name, GameState.mastery_level(fam)], Color(1, 0.85, 0.3))
 		use_weapon_durability()
+
+## Reversal Throw: the caught foe goes over Nico's shoulder. Foes that can be thrown fly as a thrown body (hitting
+## their friends and landing hard); the rest are knocked back the other way.
+func _reverse_toss(t: Actor) -> void:
+	reversal_flip = true
+	if t.liftable and t.hp > 0 and not t.dead:
+		t.thrower = self
+		t.atk_hit.clear()
+		t.set_state("thrown")
+		t.facing = facing
+		t.vel = Vector2(-facing * 250.0, 0)
+		t.vz = 230.0
+		t.z = maxf(t.z, 16.0)
+		t.lying = false
+	else:
+		t.vel.x = -facing * absf(t.vel.x)
+		t.vz = maxf(t.vz, 220.0)
+
+func on_attack_end() -> void:
+	if reversal_flip:
+		reversal_flip = false
+		facing = -facing
 
 func on_perfect_guard(attacker: Actor) -> void:
 	super.on_perfect_guard(attacker)

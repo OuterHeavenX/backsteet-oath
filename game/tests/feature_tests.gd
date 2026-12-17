@@ -93,6 +93,13 @@ func test_techniques() -> void:
 				await tap("punch")
 				await frames(4)],
 		["oath_breaker", func(): act("kick", true); await frames(60); act("kick", false)],
+		["kick_triple", func():
+			for i in 3:
+				await tap("kick")
+				await frames(8)],
+		["slide_tackle", func(): act("run", true); act("move_right", true); await frames(16); await tap("guard"); act("run", false); act("move_right", false)],
+		["hurricane_kick", func(): act("guard", true); await frames(3); await tap("jump"); act("guard", false)],
+		["dragon_uppercut", func(): act("punch", true); await frames(60); act("punch", false)],
 	]
 	for c in cases:
 		var e := setup_target(30.0 if c[0] != "dropkick" else -60.0)
@@ -144,6 +151,46 @@ func test_techniques() -> void:
 	act("guard", false)
 	await frames(10)
 	check(p.atk_id == "guard_counter", "guard counter after perfect guard")
+	await frames(40)
+	# back breaker: grab a dizzy enemy and press KICK instead of throwing
+	var bb := setup_target(16.0, "dogs_brawler")
+	bb.frozen = false
+	bb.set_meta("scripted_freeze", false)
+	bb.max_hp = 999; bb.hp = 999
+	bb.start_dizzy()
+	await frames(2)
+	await tap("interact")
+	await frames(14)
+	check(p.carried_actor == bb, "grab dizzy enemy for a back breaker")
+	var bhp: int = bb.hp
+	await tap("kick")
+	await frames(4)
+	check(p.atk_id == "back_breaker", "KICK while carrying starts the back breaker")
+	await frames(40)
+	check(p.carried_actor == null and bb.state != "carried", "back breaker puts the enemy down")
+	check(bb.hp < bhp, "back breaker deals damage")
+	await frames(60)
+	# reversal throw: perfect guard, then KICK tosses the attacker behind Nico
+	var rv := setup_target(26.0, "dogs_brawler")
+	rv.frozen = false
+	rv.set_meta("scripted_freeze", false)
+	rv.max_hp = 999; rv.hp = 999
+	p.facing = 1
+	rv.facing = -1
+	rv.start_attack("e_jab")
+	await frames(int(Content.attack("e_jab").startup) - 3)
+	act("guard", true)
+	await frames(6)
+	check(p.perfect_counter_t > 0, "perfect guard registers (reversal)")
+	var rhp: int = rv.hp
+	await tap("kick")
+	act("guard", false)
+	await frames(6)
+	check(p.atk_id == "reversal_throw", "reversal throw after perfect guard")
+	await frames(60)
+	check(rv.hp < rhp, "reversal throw deals damage")
+	check(rv.position.x < p.position.x, "reversal throw lands the attacker behind Nico")
+	check(p.facing == -1, "Nico turns to face the tossed attacker")
 	await frames(40)
 
 func test_weapons() -> void:

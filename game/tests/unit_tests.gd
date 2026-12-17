@@ -59,7 +59,7 @@ func test_content() -> void:
 		if r.kind == "exterior":
 			ext += 1
 	check(ext >= 18 and ext <= 24, "18-24 exterior rooms (%d)" % ext)
-	check(Content.skills.size() == 10, "10 manuals")
+	check(Content.skills.size() == 16, "16 manuals")
 	var foods := 0
 	for it in Content.items.values():
 		if it.kind == "food":

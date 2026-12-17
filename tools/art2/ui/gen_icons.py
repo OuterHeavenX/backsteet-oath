@@ -878,7 +878,9 @@ def _():
 
 # ============================================================ manuals
 MAN_COL = {'shoulder': '#3a6ad8', 'rising': '#3a9a4a', 'heel': '#e8862e', 'rapid': '#d8302e', 'sweep': '#2a9a9a',
-           'counter': '#7a3ab8', 'giant': '#8a5a34', 'retrieve': '#d85a9a', 'slam': '#6a6a78', 'oath': '#22202c'}
+           'counter': '#7a3ab8', 'giant': '#8a5a34', 'retrieve': '#d85a9a', 'slam': '#6a6a78', 'oath': '#22202c',
+           'triple': '#2a3a8a', 'slide': '#c89a2a', 'hurricane': '#2aa8c0', 'backbreaker': '#a8482a',
+           'reversal': '#6a2a5a', 'dragon': '#b8202e'}
 
 
 def man_symbol(L, kind, col):
@@ -906,6 +908,27 @@ def man_symbol(L, kind, col):
         m = np.clip(L.stroke(bez((21, 9), (23, 20), (13, 20)), 2.0) + L.poly([(14.5, 16.5), (10, 20), (14.5, 23.5)]) + L.circle(21, 9, 2.2), 0, 1)
     elif kind == 'slam':
         m = L.poly(star_pts(cx, cy, 7.5, 3.4, 8))
+    elif kind == 'triple':
+        m = np.clip(L.rect(10.5, 17.5, 13.3, 22) + L.rect(14.9, 13.5, 17.7, 22) + L.rect(19.3, 9.5, 22.1, 22), 0, 1)
+    elif kind == 'slide':
+        m = np.clip(L.poly([(10, 14.5), (17.5, 14.5), (17.5, 11.5), (23, 16), (17.5, 20.5), (17.5, 17.5), (10, 17.5)])
+                    + L.rect(10, 20.6, 23, 22.4), 0, 1)
+    elif kind == 'hurricane':
+        pts = []
+        for i in range(40):
+            t = i / 39.0
+            a = -math.pi / 2 + t * math.pi * 3.2
+            r = 1.2 + 5.6 * t
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+        m = L.stroke(pts, 1.9)
+    elif kind == 'backbreaker':
+        m = np.clip(L.stroke([(10.5, 9.5), (16.5, 16.5), (22.5, 9.5)], 2.2) + L.rect(10, 19.4, 23, 22.2), 0, 1)
+    elif kind == 'reversal':
+        m = np.clip(L.stroke(bez((12, 21.5), (11, 8), (21, 8), (21, 17)), 2.0)
+                    + L.poly([(17.5, 16), (24.5, 16), (21, 21.5)]), 0, 1)
+    elif kind == 'dragon':
+        m = L.poly([(16.5, 8.0), (18.6, 12.0), (21.4, 10.4), (21.2, 15.6), (19.6, 21.6), (13.4, 21.6),
+                    (11.8, 15.6), (11.6, 10.4), (14.4, 12.0)])
     else:  # oath
         m = L.poly(star_pts(cx, cy, 7.5, 3.2, 5))
     L.fill(L.dil(m, 1.0), INK)
@@ -920,7 +943,7 @@ def make_manual(kind):
         col = hx(MAN_COL[kind])
         cov = book(it, col)
         plate_m = L.rect(10, 8.5, 23, 22.5, r=1.5)
-        sym = hx('#ffe08a') if kind in ('oath', 'slam', 'giant', 'counter') else WHITE
+        sym = hx('#ffe08a') if kind in ('oath', 'slam', 'giant', 'counter', 'dragon', 'reversal', 'backbreaker') else WHITE
         L.fill(plate_m, mix(col, INK, 0.45))
         man_symbol(L, kind, sym)
         L.fill(L.rect(10, 24, 23, 25.2), hx('#e8c860'), 0.85)
