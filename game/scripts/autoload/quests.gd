@@ -26,6 +26,8 @@ func available(qid: String) -> bool:
 	return GameState.check(q.get("requires", ""))
 
 func step_text(qid: String) -> String:
+	if qid == "courier":
+		return Courier.step_text()
 	var q: Dictionary = Content.quests.get(qid, {})
 	var st := state(qid)
 	if st == "done":

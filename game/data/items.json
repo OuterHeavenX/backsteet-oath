@@ -497,6 +497,38 @@
    "kind": "key",
    "icon": "scale_weight",
    "desc": "Market weights with lead in the bottom, taken from the inspector at the Marquee Strip."
+  },
+  "bellwether_cap": {
+   "name": "Bellwether Cap",
+   "kind": "gear",
+   "icon": "bellwether_cap",
+   "bonus": {
+    "agi": 2,
+    "def": 2
+   },
+   "desc": "AGI +2, DEF +2. Courier rank: Runner."
+  },
+  "express_satchel": {
+   "name": "Express Satchel",
+   "kind": "gear",
+   "icon": "express_satchel",
+   "bonus": {
+    "hp": 20,
+    "def": 3
+   },
+   "desc": "HP +20, DEF +3. Courier rank: Express."
+  },
+  "lightning_jacket": {
+   "name": "Lightning Jacket",
+   "kind": "gear",
+   "icon": "lightning_jacket",
+   "bonus": {
+    "atk": 3,
+    "tec": 2,
+    "agi": 1
+   },
+   "run": 0.05,
+   "desc": "ATK +3, TEC +2, AGI +1 and faster running. Courier rank: Lightning."
   }
  }
 }

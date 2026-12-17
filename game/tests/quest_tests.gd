@@ -136,6 +136,7 @@ func _ready() -> void:
 	await q_tools()
 	await q_escort()
 	await q_parcels()
+	await q_courier()
 	await q_score()
 	await q_cup()
 	# persistence: everything survives a save/load round trip
@@ -229,6 +230,94 @@ func q_parcels() -> void:
 	await goto_room("cm_gate")
 	await talk_to("teddy")
 	check(Quests.state("parcels") == "done" and "courier_sneakers" in GameState.gear, "parcels reward (sneakers)")
+
+## Fights the ambush at a courier drop (enemies are knocked out as they arrive) until the job ends.
+func _clear_drop(limit: int = 1500) -> void:
+	for i in limit:
+		if not Courier.active():
+			break
+		for e in w.room.actors.duplicate():
+			if e is Enemy and e.team == Actor.TEAM_ENEMY and not e.dead and e.state != "knockdown" and not e.lying:
+				e.hp = 0
+				e.take_damage_and_react(w.room.player, {"knockdown": true, "kb": 120, "launch": 120}, 0.0, 1, false)
+		await frames(2)
+	await frames(30)
+
+func q_courier() -> void:
+	await goto_room("cm_gate")
+	check(Courier.unlocked() and Quests.available("courier"), "rush jobs unlock after Return to Sender")
+	var offers := Courier.offers()
+	check(offers.size() >= 2, "Teddy offers at least two rush jobs (%d)" % offers.size())
+	for o in offers:
+		check(GameState.visited.has(str(o.dest)) and not str(o.dest) in Courier.NO_DROP, "offer goes to a known street: %s" % o.dest)
+	check(offers.size() < 2 or int(offers[0].hops) <= int(offers[-1].hops), "offers run from short to long")
+	var cash0 := GameState.cash
+	var xp0 := GameState.xp + GameState.level * 100000
+	await talk_to("teddy", 0)
+	check(Courier.active(), "talking to Teddy and picking a job starts a run")
+	var j := Courier.job()
+	check(str(j.get("dest", "")) == str(offers[0].dest), "the picked job is the one running")
+	await frames(20)
+	check(str(w.hud.timer_label.text).begins_with("PARCEL"), "the HUD shows the parcel clock")
+	check(float(Courier.job().left) < float(j.limit), "the clock runs")
+	check(Courier.dest_in_text(), "the journal names the destination")
+	# no buses on a rush job
+	w.open_bus()
+	await frames(4)
+	check(w.top_menu() == null, "the bus is refused during a rush job")
+	# the clock stops while paused
+	var left0 := float(Courier.job().left)
+	w.open_pause()
+	await frames(30)
+	check(absf(float(Courier.job().left) - left0) < 0.05, "the clock stops while the game is paused")
+	w.close_all_menus()
+	get_tree().paused = false
+	await frames(4)
+	# a save made mid-run resumes the run
+	SaveService.save_game(3)
+	var saved := JSON.stringify(GameState.quests.courier)
+	GameState.quests.erase("courier")
+	SaveService.load_game(3)
+	check(Courier.active() and str(Courier.job().dest) == str(j.dest), "a mid-run save resumes the run (%s)" % saved.left(60))
+	SaveService.delete_slot(3)
+	# deliver: the drop is always contested
+	await goto_room(str(j.dest))
+	await frames(60)
+	var foes := 0
+	for e in w.room.actors:
+		if e is Enemy and e.team == Actor.TEAM_ENEMY and not e.dead:
+			foes += 1
+	check(foes >= 3, "an ambush waits at the drop (%d)" % foes)
+	await _clear_drop()
+	check(Quests.state("courier") == "done" and Courier.runs() == 1, "parcel delivered")
+	check(Courier.golds() == 1, "a quick run is rated gold")
+	check(GameState.cash > cash0 and GameState.xp + GameState.level * 100000 > xp0, "delivery pays cash and XP")
+	check(str(w.hud.timer_label.text) == "", "the parcel clock leaves the HUD")
+	# rank: the third delivery makes Nico a Runner and Bellwether sends the cap
+	Courier.data()["runs"] = 2
+	var o2: Dictionary = Courier.offers()[0]
+	Courier.begin(o2)
+	await goto_room(str(o2.dest))
+	await _clear_drop()
+	check(Courier.runs() == 3 and Courier.rank_name() == "Runner" and "bellwether_cap" in GameState.gear, "courier rank Runner earns the Bellwether Cap")
+	# late: the clock reaching zero fails the run
+	Courier.begin(Courier.offers()[0])
+	Courier.job()["left"] = 0.05
+	await frames(10)
+	check(Quests.state("courier") == "failed" and int(Courier.data().get("late", 0)) == 1 and not Courier.active(), "running out of time fails the run")
+	check(Quests.available("courier"), "a failed run can be retried")
+	# knocked out: the parcel is lost
+	Courier.begin(Courier.offers()[0])
+	Story.on_defeat_reset()
+	check(Quests.state("courier") == "failed" and int(Courier.data().get("lost", 0)) == 1, "a knockout loses the parcel")
+	# ambushers follow Nico's level
+	var lv := GameState.level
+	GameState.level = 30
+	check(Courier.tier_for("cm_gate") == 8, "level 30 ambushers are tier 8")
+	GameState.level = 6
+	check(Courier.tier_for("oq_kettle") == 2 and Courier.tier_for("rw_dock") == 6, "low-level ambushers keep the street's tier")
+	GameState.level = lv
+	await goto_room("cm_gate")
 
 func q_score() -> void:
 	await goto_room("int_arcade", "south")

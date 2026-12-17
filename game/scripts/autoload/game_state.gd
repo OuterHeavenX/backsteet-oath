@@ -334,6 +334,23 @@ func add_note(id: String) -> void:
 
 ## Tiny condition language: terms joined by '&' (all) or '|' (any, lower precedence).
 ## Terms: flag, !flag, stage>=id, stage<id, stage==id, quest:id=state, has:item, level>=n, boss:id, gear:id, skill:id
+## JSON stores every number as a float: whole numbers inside quest data (counters) come back as ints, as saved.
+static func _ints(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_FLOAT:
+			return int(v) if is_equal_approx(v, roundf(v)) and absf(v) < 1e9 else v
+		TYPE_DICTIONARY:
+			var d := {}
+			for k in v:
+				d[k] = _ints(v[k])
+			return d
+		TYPE_ARRAY:
+			var a := []
+			for x in v:
+				a.append(_ints(x))
+			return a
+	return v
+
 func check(cond: String) -> bool:
 	cond = cond.strip_edges()
 	if cond == "":
@@ -520,7 +537,7 @@ func from_dict(d: Dictionary) -> void:
 			var st := str(q.get("state", "inactive"))
 			if not st in ["inactive", "active", "done", "failed"]:
 				st = "inactive"
-			var entry := {"state": st, "step": clampi(int(q.get("step", 0)), 0, 9), "data": q.get("data", {}) if typeof(q.get("data", {})) == TYPE_DICTIONARY else {}}
+			var entry := {"state": st, "step": clampi(int(q.get("step", 0)), 0, 9), "data": _ints(q.get("data", {})) if typeof(q.get("data", {})) == TYPE_DICTIONARY else {}}
 			if q.has("times"):
 				entry["times"] = int(q.times)
 			quests[qid] = entry

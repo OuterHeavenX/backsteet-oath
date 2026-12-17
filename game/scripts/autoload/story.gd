@@ -28,6 +28,8 @@ func format_text(s: String) -> String:
 	return s
 
 func objective_text() -> String:
+	if Courier.active():
+		return "Rush job: get the parcel to %s." % Courier.place(str(Courier.job().dest))
 	return format_text(str(Content.story.get("objectives", {}).get(GameState.stage, "Explore Bellwether.")))
 
 func objective_detail() -> String:
@@ -64,6 +66,7 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	_spawn_followers(room)
 	_calm_card(room)
 	_mural_notice(room)
+	Courier.on_room_enter(room)
 	if GameState.has_flag("game_complete") and not GameState.has_flag("postgame_welcomed") and room.room_id == "int_diner":
 		GameState.set_flag("postgame_welcomed")
 		await get_tree().create_timer(0.6, false).timeout
@@ -1616,6 +1619,9 @@ func _teddy(_room: Node, npc: NPC) -> void:
 		await _say("parcels_offer")
 		Quests.start("parcels")
 		return
+	if Courier.unlocked():
+		await Courier.talk_teddy()
+		return
 	await _chat(npc)
 
 func _score_clue(which: String) -> void:
@@ -1774,6 +1780,7 @@ func retry_spawn(_room: Node) -> String:
 
 func on_defeat_reset() -> void:
 	busy = false
+	Courier.on_defeat()
 	if GameState.has_flag("cup_running"):
 		GameState.set_flag("cup_running", false)
 		if Quests.state("cup") != "done":

@@ -1414,7 +1414,56 @@ def _():
     return fin(it)
 
 
-EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps']
+@icon('bellwether_cap')
+def _():
+    """Courier rank 1: a Bellwether Courier cap with the bell badge."""
+    it = new()
+    L = it.L
+    brim = L.poly(bez((14, 19), (24, 17.5), (30, 21)) + bez((30, 21), (24, 24), (13, 22.5)))
+    it.part(brim, hx('#1e3a7a'))
+    crown = L.poly(bez((4, 21), (5, 7), (16, 6.5)) + bez((16, 6.5), (25, 7), (25, 20)) + [(4, 21.5)])
+    it.part(crown, hx('#2a5ab8'), li=hx('#8ab4ff'))
+    L.fill(L.stroke(bez((14.5, 7), (13, 13), (14.5, 20.5)), 0.7), hx('#1e3a7a'))
+    L.fill(L.circle(15, 6.8, 1.4), hx('#1e3a7a'))
+    bell = L.poly(bez((8, 17), (8.5, 10), (11.5, 10)) + bez((11.5, 10), (14.5, 10), (15, 17)) + [(16, 18), (7, 18)])
+    L.fill(L.dil(bell, 0.6), INK)
+    L.fill(bell, hx('#ffd23a'))
+    L.fill(L.circle(11.5, 19, 1.0), hx('#ffd23a'))
+    return fin(it)
+
+
+@icon('express_satchel')
+def _():
+    """Courier rank 2: a messenger satchel with a lightning flap."""
+    it = new()
+    L = it.L
+    strap = L.stroke(bez((5, 14), (16, -4), (27, 14)), 2.2)
+    it.part(strap, hx('#5a3a24'))
+    bag = L.rect(4, 12, 28, 28, r=2.5)
+    it.part(bag, hx('#8a5a34'), li=hx('#d8a06a'))
+    flap = L.poly([(4, 12), (28, 12), (28, 19), (16, 22), (4, 19)])
+    it.part(flap, hx('#6a4228'))
+    bolt = L.poly([(17.5, 12.5), (12.5, 18.5), (15.8, 18.5), (13.8, 24.5), (20, 16.5), (16.6, 16.5)])
+    L.fill(L.dil(bolt, 0.6), INK)
+    L.fill(bolt, hx('#ffd23a'))
+    L.fill(L.rect(23, 21, 26, 24, r=0.6), hx('#c8ccd8'))
+    return fin(it)
+
+
+@icon('lightning_jacket')
+def _():
+    """Courier rank 3: a racing jacket with a lightning bolt."""
+    it = new()
+
+    def em(L):
+        bolt = L.poly([(14.5, 13), (10, 19.5), (13, 19.5), (11, 25), (17, 17.5), (14, 17.5), (16.5, 13)])
+        L.fill(L.dil(bolt, 0.6), INK)
+        L.fill(bolt, hx('#ffd23a'))
+    jacket(it, hx('#d8302e'), hx('#20222c'), em)
+    return fin(it)
+
+
+EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps', 'bellwether_cap', 'express_satchel', 'lightning_jacket']
 
 
 def main(ids=None):

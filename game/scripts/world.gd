@@ -53,6 +53,7 @@ func _ready() -> void:
 	InputPrompts.pad_disconnected.connect(_on_pad_disconnected)
 	Story.world = self
 	Quests.world = self
+	Courier.world = self
 	_layout_ui()
 	_load_room(GameState.room, GameState.spawn, true)
 	if OS.has_feature("web"):
@@ -345,6 +346,9 @@ func open_shop(shop_id: String) -> void:
 		Playtest.count("spent", "", cash0 - GameState.cash)
 
 func open_bus() -> void:
+	if Courier.active():
+		toast("No buses on a rush job. Bellwether pays for legs, not fares.")
+		return
 	if not GameState.check(Content.services.bus.get("requires", "")):
 		toast("No buses are running. The Chain Dogs keep jumping the drivers.")
 		return

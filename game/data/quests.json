@@ -167,6 +167,21 @@
     ]
    },
    "reward_text": "$120, Vitamin Pack, 300 XP"
+  },
+  "courier": {
+   "name": "Rush Delivery",
+   "giver": "teddy",
+   "requires": "quest:parcels=done",
+   "desc": "Bellwether Courier's rush jobs, posted on Teddy's board at the Market Gate. One parcel, one street, on foot and against the clock. People on the way will want what you're carrying.",
+   "steps": [
+    "Deliver the parcel before the clock runs out."
+   ],
+   "reward": {
+    "cash": 30,
+    "xp": 60
+   },
+   "reward_text": "Cash and XP that grow with Nico's level and the length of the run; gold, silver or bronze by time left. Courier ranks earn new gear.",
+   "repeatable": true
   }
  }
 }

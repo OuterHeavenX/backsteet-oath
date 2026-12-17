@@ -2594,6 +2594,33 @@
     "happy",
     "It IS. Hey, everybody! The Dogs are done! You can come out!"
    ]
+  ],
+  "courier_intro": [
+   [
+    "teddy",
+    "happy",
+    "Mister! Bellwether says you're the fastest legs in town. They've got rush jobs nobody else will run."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Rush jobs?"
+   ],
+   [
+    "teddy",
+    "neutral",
+    "Parcels that have to get there NOW. No buses, on foot, against the clock. And folks on the way will want what you're carrying."
+   ],
+   [
+    "teddy",
+    "happy",
+    "Get there with plenty of time left and it's a gold run. The more runs you make, the more Bellwether sends your way!"
+   ],
+   [
+    "nico",
+    "happy",
+    "Sounds like my old job, with more punching."
+   ]
   ]
  },
  "npc": {
