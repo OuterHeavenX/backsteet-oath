@@ -2,7 +2,8 @@
 
 ## 1.6.0-rc1 (2026-12-17): Tess Navarro's story
 Step 2 of the longer-game plan, first part: the love story, woven into the main mission. Full beat list and gating:
-`docs/TESS_STORY.md`. The four side-quest chains planned for this step come in a later build.
+`docs/TESS_STORY.md`. The four side-quest chains planned for this step come in a later build. Published: zips on
+the `release-builds` branch, web build on GitHub Pages.
 - **Tess Navarro**, a new character: Nico's old friend from Kettle Street, who now runs her late mother's shop,
   Rosie's Records, and a pirate radio show, *Kettle Street After Dark* on 1620 AM. Two years ago they were going
   to leave town together on the 6:15 bus; Nico got on alone and never said why.
@@ -26,8 +27,8 @@ Step 2 of the longer-game plan, first part: the love story, woven into the main 
   (gear: TEC +2, AGI +1).
 - **New art:** Tess's sprite (red headphones round her neck) and portrait, the two rooms, the storefront overlay
   and four item icons. All drawn by this project's generators.
-- **Saves:** 1.3, 1.4 and 1.5 saves load. A save already past a beat skips it and the story still reaches the end;
-  an older save meets Tess the next time it walks past her shop (see `docs/TESS_STORY.md`).
+- **Saves:** older saves load (the tests use real 1.3 saves). A save already past a beat skips it and the story
+  still reaches the end; an older save meets Tess the next time it walks past her shop (see `docs/TESS_STORY.md`).
 - **Tests:** a new `tess_tests` suite (279 checks) plays every beat and both reunion versions, and checks the
   gating, ending lines, epilogue and 1.3 saves. The campaign bot completes the game with the new stages: 65.5
   in-game minutes, 17 knockouts, level 14 (one run; 1.5 runs took 47 to 52 minutes).

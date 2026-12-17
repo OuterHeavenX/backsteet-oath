@@ -1,6 +1,6 @@
 # HANDOFF — continuation notes
 
-**Version:** 1.6.0-rc1 (step 2 of the longer-game plan, first part: Tess Navarro's story in the main campaign; step 1 was 1.5.0-rc1: level 30, six new techniques, the courier board; see `CHANGELOG.md`) · on `main` · older: `claude/gameplay-polish`, `claude/visual-upgrade`; the old-art rc4 hotfix is `claude/backstreet-oath-build` · **Release binaries (1.3):** branch `release-builds`
+**Version:** 1.6.0-rc1 (step 2 of the longer-game plan, first part: Tess Navarro's story in the main campaign; step 1 was 1.5.0-rc1: level 30, six new techniques, the courier board; see `CHANGELOG.md`) · on `main` and published (zips on `release-builds`, web build on GitHub Pages) · older: `claude/gameplay-polish`, `claude/visual-upgrade`; the old-art rc4 hotfix is `claude/backstreet-oath-build` · **Release binaries (1.3):** branch `release-builds`
 (orphan branch holding the four zips + itch assets, because build outputs are git-ignored on the main branch).
 **Tess's story:** see `docs/TESS_STORY.md`; test suite `res://tests/tess_tests.tscn`. **Next:** the four
 side-quest chains of step 2 (Otis's last train, Officer Price's cold cases, the diner war, Kiki's mural).
