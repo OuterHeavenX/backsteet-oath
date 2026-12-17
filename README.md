@@ -4,7 +4,7 @@ An original 2D belt-scrolling action RPG set in Bellwether, a fictional late-198
 Walk the streets with depth, punch, kick and jump, grab whatever's lying around, buy food and fighting
 manuals, level up, and take your neighborhood back from the man in the gray coat.
 
-**Version:** 1.5.0-rc1 (level 30, six new techniques and the courier board on top of 1.4's polish, touch controls and modern menus; tested by automated play; no human playtest yet). The published play link still serves 1.4.0-rc4. See `docs/polish/CHANGES.md`.
+**Version:** 1.5.0-rc1 (level 30, six new techniques and the courier board on top of 1.4's polish, touch controls and modern menus; tested by automated play; no human playtest yet). Play it in the browser: https://outerheavenx.github.io/backsteet-oath/ See `docs/polish/CHANGES.md`.
 **Engine:** Godot **4.7.2-stable** (official build), GDScript, Compatibility renderer (WebGL 2 / OpenGL 3.3)
 **Platforms:** Web (HTML5, itch.io), Linux x86_64 (Steam Deck native), Windows x86_64 (built, not run-tested)
 

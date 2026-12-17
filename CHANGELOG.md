@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.5.0-rc1 (2026-12-17): room to grow (level 30, six new techniques, the courier board)
-First step of the longer-game plan. Not published yet: the play link still serves 1.4.0-rc4.
+First step of the longer-game plan. Published: zips on the `release-builds` branch, web build on GitHub Pages.
 - **Level cap 30** (was 20). Same XP curve and the same gains per level. Enemies can now be tier 7 and 8 (HP x3.5
   and x4.0, power x2.5 and x2.75); the story never uses them, only the courier ambushes below and New Game+.
 - **Six level-gated techniques.** Their manuals are on the shelves from the start, locked with an "LV N" tag until

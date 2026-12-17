@@ -24,7 +24,7 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **The new phone touch layout has only been tested in emulation** (Playwright touch on Pixel 7, iPhone 14 and
   iPad Pro 11 screen sizes). Thumb comfort on a real phone is unknown; *Settings → Touch layout → Over the street*
   brings back the previous layout.
-- **itch.io not updated by this build.** 1.4.0-rc4 is on `main`, its zips are on the `release-builds` branch and
+- **itch.io not updated by this build.** 1.5.0-rc1 is on `main`, its zips are on the `release-builds` branch and
   its web build is playable at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that
   branch). The itch.io page holds whatever was last uploaded by hand.
 - **Menu drag-scrolling has only been tested in emulation.** A finger that starts on a card now scrolls the list
@@ -32,8 +32,8 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
   is unknown.
 
 ## 1.5.0-rc1 (progression step)
-- **Not published.** 1.5.0-rc1 is only on the `claude/progression` branch. `main`, the `release-builds` zips and the
-  play link at https://outerheavenx.github.io/backsteet-oath/ are still 1.4.0-rc4.
+- **Published.** 1.5.0-rc1 is on `main`, its zips are on the `release-builds` branch and its web build is playable at
+  https://outerheavenx.github.io/backsteet-oath/. The itch.io page has not been updated by this build.
 - **Levels 21–30, tiers 7–8 and the courier board are unbalanced guesses.** They are tested for correctness
   (unlocks, clock, pause, save/load, ratings, pay, ranks, failure, ambush tiers), but the autoplay bot does not
   run courier jobs and nobody has played them. The clock lengths, the 40% ambush chance, the pay and how fast
