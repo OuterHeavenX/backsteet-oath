@@ -24,15 +24,16 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **The new phone touch layout has only been tested in emulation** (Playwright touch on Pixel 7, iPhone 14 and
   iPad Pro 11 screen sizes). Thumb comfort on a real phone is unknown; *Settings → Touch layout → Over the street*
   brings back the previous layout.
-- **itch.io not updated by this build.** 1.7.0-rc1 is on `main`. The zips on the `release-builds` branch and the web
-  build at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that branch) are still
-  1.6.0-rc1. The itch.io page holds whatever was last uploaded by hand.
+- **itch.io not updated by this build.** 1.7.0-rc1 is on `main`, its zips are on the `release-builds` branch and
+  its web build is playable at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that
+  branch). The itch.io page holds whatever was last uploaded by hand.
 - **Menu drag-scrolling has only been tested in emulation.** A finger that starts on a card now scrolls the list
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
 
 ## 1.7.0-rc1 (side-quest chains)
-- **On `main`, not published.** The zips and the play link are still 1.6.0-rc1.
+- **Published.** 1.7.0-rc1 is on `main`, its zips are on the `release-builds` branch and its web build is playable at
+  https://outerheavenx.github.io/backsteet-oath/. The itch.io page has not been updated by this build.
 - **Nobody has played them.** Every part is played by `chains_tests` (519 checks) and the set pieces were checked
   in screenshots, but no person has played any of it. How much time the chains add is not measured. The campaign
   bot follows the main story and does not take these jobs.
@@ -45,9 +46,7 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
   train uses the existing industrial loop), and none of the audio has been listened to.
 
 ## 1.6.0-rc1 (Tess's story)
-- **Published.** 1.6.0-rc1's zips are on the `release-builds` branch and its web build is playable at
-  https://outerheavenx.github.io/backsteet-oath/. `main` has moved on to 1.7.0-rc1. The itch.io page has not been
-  updated by this build.
+- **Superseded by 1.7.0-rc1** on `main`, `release-builds` and the play link.
 - **Nobody has read or played it.** The scenes are checked by tests and screenshots for order, gating and that
   every line shows, not for whether the writing lands or the pacing works.
 - **Campaign length:** one bot run with Tess's stages took 65.5 in-game minutes (17 knockouts, level 14) against
@@ -61,7 +60,7 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
   her, as 1.5 did.
 
 ## 1.5.0-rc1 (progression step)
-- **Superseded by 1.6.0-rc1** on `main`, `release-builds` and the play link.
+- **Superseded** by 1.6.0-rc1 and then 1.7.0-rc1.
 - **Levels 21–30, tiers 7–8 and the courier board are unbalanced guesses.** They are tested for correctness
   (unlocks, clock, pause, save/load, ratings, pay, ranks, failure, ambush tiers), but the autoplay bot does not
   run courier jobs and nobody has played them. The clock lengths, the 40% ambush chance, the pay and how fast

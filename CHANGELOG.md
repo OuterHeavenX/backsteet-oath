@@ -2,8 +2,8 @@
 
 ## 1.7.0-rc1 (2026-12-17): four long side-quest chains
 Step 2 of the longer-game plan, second part. Sixteen new side jobs in four chains of four, one chain for each
-stretch of the game. Full design and mechanics: `docs/SIDE_CHAINS.md`. On `main`; not published yet: the play
-link and the zips are still 1.6.0-rc1.
+stretch of the game. Full design and mechanics: `docs/SIDE_CHAINS.md`. Published: zips on the `release-builds`
+branch, web build on GitHub Pages.
 - **The Diner War** (Dot, after Duke): a franchise, Brightside Grill, moves into the old Bell Mart. Win back Dot's
   coffee and eggs, take down three flyer crews, catch the health inspector with Brightside's envelope, then hold
   the Lucky Spoon through the dinner rush and beat the regional manager, **Gil Vance** (boss). Pays the Lucky Spoon
