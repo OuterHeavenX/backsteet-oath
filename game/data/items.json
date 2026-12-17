@@ -268,6 +268,18 @@
    "icon": "empanada",
    "desc": "Made with love and a lot of cumin."
   },
+  "victory_stack": {
+   "name": "Victory Stack",
+   "kind": "food",
+   "price": 14,
+   "heal": 90,
+   "bonus": {
+    "hp": 3,
+    "atk": 1
+   },
+   "icon": "victory_stack",
+   "desc": "Six pancakes, two eggs and Fong's coffee. Dot's thank-you on a plate."
+  },
   "bandage": {
    "name": "Bandage Roll",
    "kind": "medicine",
@@ -432,6 +444,52 @@
     "agi": 1
    },
    "desc": "TEC +2, AGI +1. 'Songs for Fighting the Landlord', in Rosie's handwriting."
+  },
+  "coffee_sack": {
+   "name": "Fong's Coffee",
+   "kind": "key",
+   "icon": "coffee_sack",
+   "desc": "A sack of dark-roast beans from the noodle bar. For Dot."
+  },
+  "egg_basket": {
+   "name": "Basket of Eggs",
+   "kind": "key",
+   "icon": "egg_basket",
+   "desc": "Two dozen eggs from Mrs. Alvarez's rooftop hens. Some still warm."
+  },
+  "flyer_k": {
+   "name": "Brightside Flyers",
+   "kind": "key",
+   "icon": "flyer_stack",
+   "desc": "'LUCKY SPOON FAILED INSPECTION.' Taken off Brightside's street team on Kettle Street."
+  },
+  "flyer_b": {
+   "name": "Brightside Flyers",
+   "kind": "key",
+   "icon": "flyer_stack",
+   "desc": "'LUCKY SPOON FAILED INSPECTION.' Taken off Brightside's street team on Brickrow Lane."
+  },
+  "flyer_g": {
+   "name": "Brightside Flyers",
+   "kind": "key",
+   "icon": "flyer_stack",
+   "desc": "'LUCKY SPOON FAILED INSPECTION.' Taken off Brightside's street team on the Market Gate."
+  },
+  "pell_envelope": {
+   "name": "Pell's Envelope",
+   "kind": "key",
+   "icon": "pell_envelope",
+   "desc": "'R. Pell. Second payment, Friday, after.' With a Brightside receipt for the first."
+  },
+  "spoon_jacket": {
+   "name": "Lucky Spoon Jacket",
+   "kind": "gear",
+   "icon": "spoon_jacket",
+   "bonus": {
+    "def": 3,
+    "hp": 15
+   },
+   "desc": "DEF +3, HP +15. Dot's jacket from opening day, fifty years ago."
   },
   "courier_sneakers": {
    "name": "Courier Sneakers",

@@ -566,10 +566,28 @@ def p_scale_weight():
     return it.done(hx('#16181e')), 1
 
 
+def p_flyer():
+    """Diner War: a bundle of Brightside Grill flyers, string-tied, the sunburst on top (keys flyer_k/b/g)."""
+    it = Item(24, 20)
+    L = it.L
+    for k, (dx, dy, c) in enumerate(((1.2, 1.6, '#d8b030'), (0.5, 0.8, '#ecc840'), (0, 0, '#ffe060'))):
+        sheet = L.poly([(3 + dx, 8 + dy), (17 + dx, 4.5 + dy), (21 + dx, 12 + dy), (7 + dx, 16 + dy)])
+        it.part(sheet, hx(c), sh_off=0.6)
+    top = L.poly([(3, 8), (17, 4.5), (21, 12), (7, 16)])
+    L.fill(L.ellipse(10.5, 9.4, 2.6, 1.6) * top, hx('#e8602a'))
+    L.fill(L.ellipse(10.5, 9.4, 1.3, 0.8) * top, hx('#ffb830'))
+    for y in (11.6, 13):
+        it.line([(12.5, y - 1.4), (18.5, y - 2.9)], 0.45, hx('#c8402e'), top)
+    it.line([(6, 12), (19, 8.2)], 0.7, hx('#f0e8d8'))
+    it.line([(10, 5.8), (14, 14.6)], 0.7, hx('#f0e8d8'))
+    return it.done(), 1
+
+
 PICKUPS = {
     'bill': p_bill, 'cash_stack': p_cash_stack, 'coin': p_coin, 'heal_bun': p_heal_bun, 'key': p_key,
     'ledger': p_ledger, 'parcel': p_parcel, 'satchel': p_satchel, 'toolbox': p_toolbox,
     'radio': p_radio, 'conductor_punch': p_conductor_punch, 'scale_weight': p_scale_weight,
+    'flyer': p_flyer,
 }
 
 

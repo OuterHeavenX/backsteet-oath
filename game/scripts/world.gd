@@ -54,6 +54,7 @@ func _ready() -> void:
 	Story.world = self
 	Quests.world = self
 	Courier.world = self
+	Chains.world = self
 	_layout_ui()
 	_load_room(GameState.room, GameState.spawn, true)
 	if OS.has_feature("web"):
@@ -416,7 +417,7 @@ func retry_here(loss: int) -> void:
 	close_all_menus()
 	var rid := room.room_id
 	var spawn := Story.retry_spawn(room)
-	Story.on_defeat_reset()
+	Story.on_defeat_reset(true)
 	await SceneFlow.fade_out(0.3)
 	_load_room(rid, spawn)
 	await get_tree().process_frame

@@ -3561,6 +3561,362 @@
     "sad",
     "...Help me put it in. The transmitter's up on the roof."
    ]
+  ],
+  "diner1_offer": [
+   [
+    "dot",
+    "sad",
+    "Hon, you seen the old Bell Mart on Brickrow Lane? It's a Brightside Grill now. Plastic menus, a jingle, and a smile that doesn't move."
+   ],
+   [
+    "dot",
+    "angry",
+    "This morning my egg man and my coffee roaster both called. Brightside bought their whole run. Double price, for a year, as long as they don't sell to me."
+   ],
+   [
+    "nico",
+    "surprised",
+    "They're starving you out."
+   ],
+   [
+    "dot",
+    "neutral",
+    "Two days of stock left. Fong keeps good coffee at the noodle bar, and Mrs. Alvarez has hens on her roof. They'd sell to me. I can't leave the grill."
+   ],
+   [
+    "nico",
+    "happy",
+    "Coffee and eggs. Dot, I'm a courier. This is literally my job."
+   ],
+   [
+    "dot",
+    "happy",
+    "Then you're hired. The pay is pie."
+   ]
+  ],
+  "diner1_fong": [
+   [
+    "fong",
+    "neutral",
+    "Coffee for Dot? Brightside's men came by yesterday. They wanted my beans too."
+   ],
+   [
+    "fong",
+    "angry",
+    "I told them my beans are not for sale to people who say 'synergy' in my restaurant."
+   ],
+   [
+    "fong",
+    "happy",
+    "One sack. Tell Dot she owes me a pie. A whole one."
+   ]
+  ],
+  "diner1_alvarez": [
+   [
+    "alvarez",
+    "happy",
+    "Eggs for Dot? Mijo, my girls lay more than one old woman can eat."
+   ],
+   [
+    "alvarez",
+    "angry",
+    "A man in a yellow shirt offered me fifty dollars a week for them. For my girls! I told him where to put his fifty dollars."
+   ],
+   [
+    "alvarez",
+    "happy",
+    "Two dozen. Careful, some of them are still warm."
+   ]
+  ],
+  "diner1_return": [
+   [
+    "dot",
+    "happy",
+    "Coffee AND eggs? Oh, I could kiss you. I won't. There's a health code."
+   ],
+   [
+    "dot",
+    "neutral",
+    "This buys me a week. Brightside won't stop at suppliers, though. Men like Vance never do."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Vance?"
+   ],
+   [
+    "dot",
+    "neutral",
+    "Gil Vance. Regional manager. He came in Monday, ordered nothing, and timed how long my customers waited for their food."
+   ]
+  ],
+  "diner2_offer": [
+   [
+    "dot",
+    "angry",
+    "Look at this. 'LUCKY SPOON FAILED HEALTH INSPECTION. RATS IN THE PIE.' They're taping it to every lamppost."
+   ],
+   [
+    "dot",
+    "sad",
+    "Half my regulars stayed home today. Brightside's street team is handing these out on Kettle Street, Brickrow Lane and at the Market Gate."
+   ],
+   [
+    "nico",
+    "angry",
+    "Then I'll collect them. All of them."
+   ],
+   [
+    "dot",
+    "neutral",
+    "Don't hurt anybody who's just holding paper, hon. Hurt the ones who swing first."
+   ]
+  ],
+  "diner2_return": [
+   [
+    "dot",
+    "happy",
+    "Three stacks! That'll light my stove for a month."
+   ],
+   [
+    "dot",
+    "neutral",
+    "A man in a suit left a letter while you were out. City Health Department. An Inspector Pell is coming on Friday."
+   ],
+   [
+    "nico",
+    "angry",
+    "The flyers came first, so people believe it when he shuts you down."
+   ],
+   [
+    "dot",
+    "sad",
+    "Fifty years, and I never failed an inspection. Not once."
+   ]
+  ],
+  "diner3_offer": [
+   [
+    "narrator",
+    "neutral",
+    "A thin man in a beige suit is running a white glove along Dot's counter. He looks disappointed that it comes back white."
+   ],
+   [
+    "pell",
+    "neutral",
+    "Inspector Pell, City Health. I have concerns, madam. Grave concerns. I'll put them in writing on Friday."
+   ],
+   [
+    "dot",
+    "angry",
+    "You haven't even looked in my kitchen!"
+   ],
+   [
+    "pell",
+    "neutral",
+    "I don't need to look. I have a feeling. My feelings are extremely accurate."
+   ],
+   [
+    "nico",
+    "angry",
+    "Brightside's paying him. I'd bet my bike on it."
+   ],
+   [
+    "dot",
+    "neutral",
+    "Then prove it, hon. Vance keeps an office in the back of that Bell Mart. Every franchise man keeps receipts."
+   ]
+  ],
+  "diner3_pell_wait": [
+   [
+    "pell",
+    "neutral",
+    "Friday, young man. I'll be thorough. Extremely thorough."
+   ]
+  ],
+  "diner3_backdoor": [
+   [
+    "narrator",
+    "neutral",
+    "Bell Mart's side door has a fresh Brightside sticker and a fresh lock. It is not a very good lock."
+   ],
+   [
+    "grays",
+    "angry",
+    "Hey! Store's closed, pal. Grand opening's not till Saturday."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I'm here about the customer service."
+   ]
+  ],
+  "diner3_found": [
+   [
+    "narrator",
+    "neutral",
+    "Behind a tower of laminated menus there's a filing cabinet. In the drawer marked COMMUNITY RELATIONS: an envelope."
+   ],
+   [
+    "nico",
+    "surprised",
+    "'R. Pell. Second payment, Friday, after.' Five hundred dollars. And a receipt for the first five hundred."
+   ],
+   [
+    "nico",
+    "happy",
+    "Brightside keeps receipts for its bribes. Thanks, corporate."
+   ]
+  ],
+  "diner3_pell": [
+   [
+    "pell",
+    "neutral",
+    "Ah, the delivery boy. If you're here to plead for the diner, the time for that is\u2014"
+   ],
+   [
+    "nico",
+    "neutral",
+    "'R. Pell. Second payment, Friday, after.' Do you want to read the rest out loud, or should I?"
+   ],
+   [
+    "pell",
+    "surprised",
+    "Where did you... that is a private document!"
+   ],
+   [
+    "nico",
+    "angry",
+    "So is a failed inspection. Until somebody tapes it to a lamppost."
+   ],
+   [
+    "pell",
+    "sad",
+    "...They said it would be easy. An old diner. They said nobody would care."
+   ],
+   [
+    "dot",
+    "angry",
+    "Everybody cares, Ronald. Look around."
+   ],
+   [
+    "pell",
+    "sad",
+    "I'll file a clean report. Spotless. And then I believe I'll retire. Somewhere far away. With no lampposts."
+   ]
+  ],
+  "diner4_offer": [
+   [
+    "dot",
+    "neutral",
+    "Brightside's grand opening is tonight. Balloons, a man in a foam burger suit, half price on everything."
+   ],
+   [
+    "dot",
+    "sad",
+    "And Gil Vance came by this afternoon. He said the Lucky Spoon was going to have 'a very busy dinner rush.' Then he winked at me."
+   ],
+   [
+    "nico",
+    "angry",
+    "He's sending his crew. Here. Tonight."
+   ],
+   [
+    "dot",
+    "angry",
+    "I'm not closing. Fifty years I never closed for a storm, and I won't close for a franchise."
+   ]
+  ],
+  "diner4_start": [
+   [
+    "nico",
+    "happy",
+    "Then I'll take a booth. Save me a slice."
+   ]
+  ],
+  "diner4_rush": [
+   [
+    "narrator",
+    "neutral",
+    "Seven o'clock. Every booth is full. Word got around about the Lucky Spoon."
+   ]
+  ],
+  "diner4_crash": [
+   [
+    "narrator",
+    "neutral",
+    "The bell over the door rings. Six people in yellow Brightside polos walk in. None of them are smiling."
+   ],
+   [
+    "gil",
+    "happy",
+    "Evening, folks! Gil Vance, Brightside Grill. Tonight only: everybody who walks out of here gets a free burger across the street."
+   ],
+   [
+    "gil",
+    "neutral",
+    "Everybody who stays gets... the rest of the evening."
+   ],
+   [
+    "dot",
+    "angry",
+    "Get out of my diner, Gil."
+   ],
+   [
+    "gil",
+    "happy",
+    "Team! Help the lady close early."
+   ]
+  ],
+  "diner4_gil": [
+   [
+    "gil",
+    "angry",
+    "Do you know what a franchise is, kid? It's a promise. The same burger in every town, forever. Places like this are a rounding error."
+   ],
+   [
+    "nico",
+    "angry",
+    "This rounding error makes a great meatloaf."
+   ],
+   [
+    "gil",
+    "angry",
+    "Fine. I'll close it myself."
+   ]
+  ],
+  "diner4_after": [
+   [
+    "gil",
+    "sad",
+    "My... my visor. You'll be hearing from corporate."
+   ],
+   [
+    "dot",
+    "happy",
+    "Tell corporate the pie's on the house. For everybody but you."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "By morning there's plywood back over the old Bell Mart. Someone has chalked on it: BRIGHTSIDE CLOSED. LUCKY SPOON OPEN 6 A.M."
+   ],
+   [
+    "dot",
+    "happy",
+    "New on the menu, hon: the Victory Stack. Six pancakes, two of Carmen's eggs and a cup of Fong's coffee."
+   ],
+   [
+    "dot",
+    "happy",
+    "And this was my jacket the day I opened, fifty years ago. It ought to see a fight. Go on, it fits you."
+   ]
+  ],
+  "pell_chat_1": [
+   [
+    "pell",
+    "neutral",
+    "I'm merely observing. Observation is the soul of inspection."
+   ]
   ]
  },
  "npc": {
@@ -3938,6 +4294,11 @@
    },
    {
     "say": "tess_chat_1"
+   }
+  ],
+  "pell": [
+   {
+    "say": "pell_chat_1"
    }
   ]
  }

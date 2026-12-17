@@ -56,10 +56,17 @@ STORY2 = [
     CH('tess', body='slim', skin='medium', hair='curly', hcol='auburn', face='determined', shirt='black',
        sleeves='short', jacket=J('denim', kind='jacket', sleeves='rolled'), pants='black', shoes='white',
        sole='lightgray', lashes=True, marks=('freckles',), extras=('headphones:red',)),
+    # The Diner War (docs/SIDE_CHAINS.md): Brightside Grill's regional manager (a boss, full fighter rig) in the
+    # franchise's yellow polo and red cap, and the health inspector on its payroll.
+    CH('gil', skin='light', hair='slick', hcol='blonde', hat=('cap', '#d8402c'), face='cocky', shirt='#f4c430',
+       sleeves='short', pants='khaki', shoes='black', sstyle='dress', wrist='#d8402c', extras=('nametag:#ffffff',)),
+    CH('pell', body='slim', skin='light', hair='combover', hcol='gray', glasses='thick', face='neutral',
+       shirt='white', sleeves='long', jacket=J('#c8b48a', collar='shirt'), pants='#c8b48a', shoes='brown',
+       sstyle='dress', civilian=True, extras=('tie:#6a4a32',)),
 ]
 
 EXTRA = MOLES + STORY2
 EXTRA_BY_ID = {c['id']: c for c in EXTRA}
 EXTRA_GANGS = {'moles': 'The Moles'}
 EXTRA_GANG_PORTRAIT = {'moles': 'moles_weapon'}
-EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess']
+EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess', 'gil', 'pell']

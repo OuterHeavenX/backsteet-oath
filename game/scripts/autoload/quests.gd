@@ -39,7 +39,7 @@ func step_text(qid: String) -> String:
 	var t: String = steps[clampi(s, 0, steps.size() - 1)] if not steps.is_empty() else ""
 	if qid == "parcels" and s == 0:
 		t += " (%d/3)" % int(GameState.key_items.get("parcel", 0))
-	return t
+	return t + Chains.step_suffix(qid, s)
 
 func start(qid: String) -> void:
 	GameState.quests[qid] = {"state": "active", "step": 0, "data": {}}
@@ -103,6 +103,8 @@ func complete(qid: String, reward_override: Dictionary = {}) -> void:
 	SaveService.save_game()
 
 func on_key_item(id: String) -> void:
+	if Chains.on_key_item(id):
+		return
 	match id:
 		"parcel":
 			if is_active("parcels") and int(GameState.key_items.get("parcel", 0)) >= 3 and step("parcels") == 0:

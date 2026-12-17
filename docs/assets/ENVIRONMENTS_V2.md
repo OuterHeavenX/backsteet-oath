@@ -68,6 +68,9 @@ into the images; see THIRD_PARTY_NOTICES.md.
   differ from the closed shop and placed with a transparent `spacer_1782.png`. Its layer in `room.json` has
   `"requires": "tess_met"`, so the shop opens once Tess is met. `gen_env2.py` re-runs `records_front.py` whenever
   it regenerates `oq_kettle`.
+- `oq_brickrow` gets `brightside_open.png` and `brightside_shut.png` (`brightside_front.py`), the old Bell Mart
+  block as the Brightside Grill during the Diner War: `"requires": "brightside_open", "unless": "brightside_closed"`
+  and `"requires": "brightside_closed"`. `gen_env2.py` re-runs it whenever it regenerates `oq_brickrow`.
 
 ## Built
 - `cm_canalwalk`: 3840x720 tx base in 2 tile(s), 5 fg, 6 glows, 5 ambient; life: 1 birds, 1 pedestrians, 2 pigeons, 11 sway, 5 water

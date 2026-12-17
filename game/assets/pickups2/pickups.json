@@ -106,5 +106,14 @@
   ],
   "frames": 1,
   "density": 2
+ },
+ "flyer": {
+  "file": "res://assets/pickups2/flyer.png",
+  "frame": [
+   24,
+   20
+  ],
+  "frames": 1,
+  "density": 2
  }
 }

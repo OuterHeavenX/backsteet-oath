@@ -1,6 +1,7 @@
 {
   "shops": {
-    "diner":    {"name": "Lucky Spoon Diner", "keeper": "dot", "kind": "food", "stock": ["coffee", "pancakes", "milkshake", "cherry_pie", "club_sandwich", "meatloaf"], "greet": "Sit anywhere, hon. What'll it be?"},
+    "diner":    {"name": "Lucky Spoon Diner", "keeper": "dot", "kind": "food", "stock": ["coffee", "pancakes", "milkshake", "cherry_pie", "club_sandwich", "meatloaf", "victory_stack"], "greet": "Sit anywhere, hon. What'll it be?",
+                 "stock_if": {"victory_stack": "quest:diner4=done"}},
     "noodle":   {"name": "Fong's Noodles", "keeper": "fong", "kind": "food", "stock": ["green_tea", "pork_bun", "dumplings", "ramen", "spicy_udon"], "greet": "Welcome! Hungry fighter, hungry fighter!"},
     "canteen":  {"name": "Yard Canteen", "keeper": "hank", "kind": "food", "stock": ["hard_eggs", "grilled_cheese", "bean_chili", "iron_stew"], "greet": "Trays are on the left. Fists stay in your pockets."},
     "snack":    {"name": "Starlight Snack Bar", "keeper": "marv", "kind": "food", "stock": ["soda", "popcorn", "hot_dog", "nachos"], "greet": "Tokens are over there. Calories are over here."},

@@ -67,6 +67,7 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	_calm_card(room)
 	_mural_notice(room)
 	Courier.on_room_enter(room)
+	Chains.on_room_enter(room)
 	if GameState.has_flag("game_complete") and not GameState.has_flag("postgame_welcomed") and room.room_id == "int_diner":
 		GameState.set_flag("postgame_welcomed")
 		await get_tree().create_timer(0.6, false).timeout
@@ -103,6 +104,7 @@ func on_event(room: Node, id: String) -> void:
 		"tess_neon": await _tess_neon(room)
 		"tess_roof": await _tess_roof(room)
 		"tess_raid": await _tess_raid(room)
+		_: await Chains.on_event(room, id)
 
 # ---------------------------------------------------------------- helpers for scripted fights
 func _spawn_from_side(room: Node, id: String, side: int, opts: Dictionary = {}) -> Enemy:
@@ -815,6 +817,7 @@ func _mara_arrives(room: Node) -> void:
 	busy = false
 
 func on_wave_clear(room: Node, wid: String) -> void:
+	Chains.on_wave_clear(room, wid)
 	if room.room_id == "rw_office" and wid == "o1":
 		await _eli_found(room)
 	elif room.room_id == "oq_chainlot" and wid == "tag1":
@@ -1765,6 +1768,9 @@ func talk(room: Node, npc: NPC) -> void:
 		return
 	busy = true
 	var id := npc.npc_id
+	if not (id == "dot" and _dot_meal_due()) and await Chains.talk(room, npc):
+		busy = false
+		return
 	match id:
 		"dot":
 			if _dot_meal_due():
@@ -2106,14 +2112,18 @@ func can_retry_here(room: Node) -> bool:
 		return false
 	if room.room_id == "int_records" and GameState.stage == "tess_raid":
 		return true
+	if Chains.retry_ok(room):
+		return true
 	return not Content.room(room.room_id).get("safe", false) and room.room_id != "nm_backalley"
 
 func retry_spawn(_room: Node) -> String:
 	return GameState.spawn
 
-func on_defeat_reset() -> void:
+## `retrying`: Nico gets up where he fell (world.retry_here) rather than at the hub.
+func on_defeat_reset(retrying: bool = false) -> void:
 	busy = false
 	Courier.on_defeat()
+	Chains.on_defeat_reset(retrying)
 	if GameState.has_flag("cup_running"):
 		GameState.set_flag("cup_running", false)
 		if Quests.state("cup") != "done":

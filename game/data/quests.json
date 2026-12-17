@@ -182,6 +182,72 @@
    },
    "reward_text": "Cash and XP that grow with Nico's level and the length of the run; gold, silver or bronze by time left. Courier ranks earn new gear.",
    "repeatable": true
+  },
+  "diner1": {
+   "name": "The Diner War: Supply Line",
+   "giver": "dot",
+   "requires": "boss_duke & stage>=market",
+   "desc": "A franchise, Brightside Grill, bought out the Lucky Spoon's egg and coffee suppliers.",
+   "steps": [
+    "Get coffee from Mr. Fong at the noodle bar (Canal Market) and eggs from Mrs. Alvarez on Brickrow Lane.",
+    "Take the coffee and eggs to Dot at the Lucky Spoon."
+   ],
+   "reward": {
+    "cash": 40,
+    "xp": 120,
+    "bag": [
+     "pancakes"
+    ]
+   },
+   "reward_text": "$40, Pancake Stack, 120 XP"
+  },
+  "diner2": {
+   "name": "The Diner War: Bad Press",
+   "giver": "dot",
+   "requires": "quest:diner1=done",
+   "desc": "Brightside's street team is handing out flyers saying the Lucky Spoon failed a health inspection.",
+   "steps": [
+    "Take the flyers off Brightside's street teams on Kettle Street, Brickrow Lane and at the Market Gate.",
+    "Bring the flyers to Dot."
+   ],
+   "reward": {
+    "cash": 50,
+    "xp": 150,
+    "bag": [
+     "cherry_pie"
+    ]
+   },
+   "reward_text": "$50, Cherry Pie, 150 XP"
+  },
+  "diner3": {
+   "name": "The Diner War: The Inspector",
+   "giver": "dot",
+   "requires": "quest:diner2=done",
+   "desc": "Health inspector Pell plans to shut the Lucky Spoon down on Friday without looking in the kitchen.",
+   "steps": [
+    "Break into Brightside Grill's back office (the old Bell Mart on Brickrow Lane) and find proof Pell was paid.",
+    "Show what you found to Inspector Pell at the Lucky Spoon."
+   ],
+   "reward": {
+    "cash": 60,
+    "xp": 180
+   },
+   "reward_text": "$60, 180 XP"
+  },
+  "diner4": {
+   "name": "The Diner War: Grand Opening",
+   "giver": "dot",
+   "requires": "quest:diner3=done",
+   "desc": "On Brightside's opening night, Gil Vance promised Dot 'a very busy dinner rush'.",
+   "steps": [
+    "Defend the Lucky Spoon from Brightside's crews and Gil Vance."
+   ],
+   "reward": {
+    "cash": 150,
+    "xp": 400,
+    "gear": "spoon_jacket"
+   },
+   "reward_text": "$150, Lucky Spoon Jacket (DEF +3, HP +15), 400 XP. The Victory Stack joins Dot's menu."
   }
  }
 }

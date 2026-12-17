@@ -885,6 +885,9 @@ def write_ledger(built):
         '  differ from the closed shop and placed with a transparent `spacer_1782.png`. Its layer in `room.json` has',
         '  `"requires": "tess_met"`, so the shop opens once Tess is met. `gen_env2.py` re-runs `records_front.py` whenever',
         '  it regenerates `oq_kettle`.',
+        "- `oq_brickrow` gets `brightside_open.png` and `brightside_shut.png` (`brightside_front.py`), the old Bell Mart",
+        '  block as the Brightside Grill during the Diner War: `"requires": "brightside_open", "unless": "brightside_closed"`',
+        '  and `"requires": "brightside_closed"`. `gen_env2.py` re-runs it whenever it regenerates `oq_brickrow`.',
         '',
         '## Built',
     ]
@@ -947,6 +950,12 @@ def main():
         import subprocess
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mural.py')], check=True)
         print('re-applied the cm_gate mural layers (tools/art2/env/mural.py)')
+    if 'oq_brickrow' in ids:
+        # Brickrow Lane: the Brightside Grill (side-quest chain "The Diner War") is two story-gated layers
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'brightside_front.py')],
+                       check=True)
+        print('re-applied the oq_brickrow Brightside Grill layers (tools/art2/env/brightside_front.py)')
 
 
 if __name__ == '__main__':

@@ -132,6 +132,59 @@
        "tier": 5
       }
      ]
+    },
+    {
+     "id": "dn_amb",
+     "at": 600,
+     "requires": "quest:diner1=active & has:coffee_sack & has:egg_basket",
+     "lock": true,
+     "lock_text": "Brightside's street team wants Dot's groceries!",
+     "from": "both",
+     "say": "Brightside street team! Nice groceries. Hand 'em over!",
+     "enemies": [
+      {
+       "id": "dogs_brawler",
+       "name": "Street Team",
+       "tier": 2
+      },
+      {
+       "id": "dogs_flanker",
+       "name": "Street Team",
+       "tier": 2
+      },
+      {
+       "id": "dogs_thrower",
+       "name": "Street Team",
+       "tier": 2
+      }
+     ]
+    },
+    {
+     "id": "fly_k",
+     "at": 1150,
+     "requires": "quest:diner2=active & !has:flyer_k",
+     "respawn": true,
+     "say": "Free coupon, buddy? ...Hey, it's the delivery kid!",
+     "enemies": [
+      {
+       "id": "dogs_weapon",
+       "name": "Flyer Captain",
+       "hp_mult": 1.4,
+       "drops": [
+        {
+         "key": "flyer_k"
+        }
+       ]
+      },
+      [
+       "dogs_brawler",
+       1
+      ],
+      [
+       "dogs_flanker",
+       1
+      ]
+     ]
     }
    ],
    "events": [
@@ -202,6 +255,21 @@
      "mode": "idle",
      "requires": "boss_duke & !boss_rook",
      "facing": 1
+    },
+    {
+     "id": "pell",
+     "x": 470,
+     "y": 258,
+     "mode": "idle",
+     "facing": -1,
+     "requires": "quest:diner3=active"
+    }
+   ],
+   "events": [
+    {
+     "id": "dn_brawl",
+     "at": 0,
+     "requires": "quest:diner4=active"
     }
    ]
   },
@@ -299,6 +367,33 @@
        1
       ]
      ]
+    },
+    {
+     "id": "fly_b",
+     "at": 700,
+     "requires": "quest:diner2=active & !has:flyer_b",
+     "respawn": true,
+     "say": "Brightside! Taste the brightness! ...Get him!",
+     "enemies": [
+      {
+       "id": "dogs_blocker",
+       "name": "Flyer Captain",
+       "hp_mult": 1.4,
+       "drops": [
+        {
+         "key": "flyer_b"
+        }
+       ]
+      },
+      [
+       "dogs_brawler",
+       1
+      ],
+      [
+       "dogs_thrower",
+       1
+      ]
+     ]
     }
    ],
    "events": [
@@ -306,6 +401,11 @@
      "id": "setback_arrive",
      "at": 100,
      "requires": "stage==return_home & !setback_fought"
+    },
+    {
+     "id": "dn_backdoor",
+     "at": 1060,
+     "requires": "quest:diner3=active & !has:pell_envelope"
     }
    ],
    "pickups": [
@@ -631,6 +731,33 @@
       ],
       [
        "rats_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "fly_g",
+     "at": 1000,
+     "requires": "quest:diner2=active & !has:flyer_g",
+     "respawn": true,
+     "say": "Lucky Spoon? More like Yucky Spoon! ...Uh oh.",
+     "enemies": [
+      {
+       "id": "dogs_heavy",
+       "name": "Flyer Captain",
+       "hp_mult": 1.3,
+       "drops": [
+        {
+         "key": "flyer_g"
+        }
+       ]
+      },
+      [
+       "dogs_flanker",
+       1
+      ],
+      [
+       "dogs_weapon",
        1
       ]
      ]

@@ -39,6 +39,29 @@
    "parallax": 1.0,
    "y": 0,
    "repeat": false
+  },
+  {
+   "name": "brightside_open",
+   "files": [
+    "spacer_1971.png",
+    "brightside_open.png"
+   ],
+   "parallax": 1.0,
+   "y": 48.0,
+   "repeat": false,
+   "requires": "brightside_open",
+   "unless": "brightside_closed"
+  },
+  {
+   "name": "brightside_shut",
+   "files": [
+    "spacer_2002.png",
+    "brightside_shut.png"
+   ],
+   "parallax": 1.0,
+   "y": 58.0,
+   "repeat": false,
+   "requires": "brightside_closed"
   }
  ],
  "fg": [

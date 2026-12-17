@@ -42,6 +42,8 @@ func setup(r: Node, k: String, pos: Vector2, pop: float = 0.0) -> void:
 			var art := key_id if (Content.pickup_meta.has(key_id) or SpriteLib.has_pickup2(key_id)) else "parcel"
 			if key_id.begins_with("weight_"):
 				art = "scale_weight"
+			elif key_id.begins_with("flyer_"):
+				art = "flyer"      # the Diner War's three bundles of Brightside flyers
 			_set_pickup_art(art)
 		"weapon":
 			var wi := SpriteLib.weapon_info(weapon_id)

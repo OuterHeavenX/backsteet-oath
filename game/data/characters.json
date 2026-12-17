@@ -227,6 +227,14 @@
   "diner_regular": {
    "name": "Diner Regular",
    "portrait": ""
+  },
+  "gil": {
+   "name": "Gil Vance",
+   "portrait": "gil"
+  },
+  "pell": {
+   "name": "Inspector Pell",
+   "portrait": "pell"
   }
  }
 }

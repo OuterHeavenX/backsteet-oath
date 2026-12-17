@@ -87,6 +87,8 @@ static func foods_for(stat: String, limit: int = 2) -> Array:
 		if sh.get("kind", "") != "food":
 			continue
 		for id in sh.get("stock", []):
+			if not GameState.check(str(sh.get("stock_if", {}).get(id, ""))):
+				continue
 			var it: Dictionary = Content.item(str(id))
 			if int(it.get("bonus", {}).get(stat, 0)) > 0:
 				out.append({"item": str(id), "shop": str(sid), "price": GameState.price_for(str(sid), int(it.get("price", 0)))})

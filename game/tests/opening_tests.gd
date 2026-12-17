@@ -475,6 +475,7 @@ func test_old_saves() -> void:
 	await start_world(_in_room("int_diner", ["intro_seen", "intro_done", "met_mara", "boss_duke"], "market"))
 	check(not Story._dot_meal_due() and not Story._benny_lesson_due(), "older saves past Duke are not offered the opening favours")
 	var m0 := GameState.max_hp()
+	Quests.start("diner1")   # past Duke, Dot's first talk would offer the Diner War (tests/chains_tests.gd); skip it here
 	talk_to("dot")
 	await until(func(): return w.dialogue.active and w.dialogue.choosing, 600)
 	check(w.dialogue.choosing and GameState.max_hp() == m0, "Dot opens her usual menu for an older save")

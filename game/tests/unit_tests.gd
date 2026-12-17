@@ -66,7 +66,7 @@ func test_content() -> void:
 			foods += 1
 	check(foods >= 18, "18+ foods (%d)" % foods)
 	check(Content.weapons.size() >= 12, "12+ weapons")
-	check(Content.quests.size() == 11, "11 side quests")
+	check(Content.quests.size() == 15, "15 side quests (11 jobs and the Diner War's four, docs/SIDE_CHAINS.md)")
 	check(Content.enemies.bosses.size() >= 6, "6+ bosses")
 	for stage in Content.story.order:
 		check(Content.story.objectives.has(stage), "objective text for " + stage)

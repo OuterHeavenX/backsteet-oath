@@ -1547,8 +1547,121 @@ def _():
     return fin(it)
 
 
+# ============================================================ Side-quest chains (docs/SIDE_CHAINS.md)
+@icon('coffee_sack')
+def _():
+    """Diner War: a burlap sack of Fong's roast, tied with twine, a bean stencilled on the front."""
+    it = new()
+    L = it.L
+    sack = L.poly(bez((9, 9), (3, 18), (5, 28)) + [(27, 28)] + bez((27, 28), (29, 18), (23, 9)))
+    it.part(sack, hx('#b8905a'), li=hx('#e0c08a'))
+    for y in np.arange(13, 27, 2.2):
+        L.fill(L.stroke([(5, y), (27, y + 0.4)], 0.4) * sack, hx('#8a6a3e'), 0.45)
+    neck = L.poly([(10, 4), (22, 4), (23, 9.5), (9, 9.5)])
+    it.part(neck, hx('#c8a06a'))
+    L.fill(L.stroke(bez((8.5, 9.5), (16, 11.5), (23.5, 9.5)), 1.4), hx('#6a4a2a'))
+    L.fill(L.stroke(bez((21, 10), (24, 13), (26, 11)), 0.9), hx('#6a4a2a'))
+    bean = L.ellipse(16, 20, 4.4, 5.6, rot=-25)
+    L.fill(bean, hx('#4a2a18'))
+    L.fill(L.stroke(bez((14.6, 15.5), (17.6, 19.5), (15.6, 24.5)), 0.9), hx('#b8905a'))
+    return fin(it)
+
+
+@icon('egg_basket')
+def _():
+    """Diner War: a wicker basket of Alvarez Farms eggs."""
+    it = new()
+    L = it.L
+    handle = np.clip(L.ellipse(16, 14, 11, 11) - L.ellipse(16, 14, 9.2, 9.4), 0, 1) * L.rect(0, 0, 32, 15)
+    it.part(handle, hx('#a8763e'))
+    for (x, y, c) in ((10.5, 14.5, '#f4ecd8'), (16, 13, '#e8c49a'), (21.5, 14.5, '#f4ecd8'), (13, 16.5, '#e8c49a'), (19, 16.5, '#f4ecd8')):
+        e = L.ellipse(x, y, 3.2, 4)
+        it.part(e, hx(c), li=WHITE)
+    body = L.poly([(4, 16.5), (28, 16.5), (25, 28), (7, 28)])
+    it.part(body, hx('#c8904a'), li=hx('#e8b870'))
+    for y in (19.5, 22.5, 25.5):
+        L.fill(L.stroke([(4, y), (28, y)], 0.6) * body, hx('#8a5a2a'), 0.8)
+    for x in np.arange(7, 27, 3):
+        L.fill(L.stroke([(x, 16.5), (x + (16 - x) * 0.12, 28)], 0.5) * body, hx('#8a5a2a'), 0.55)
+    rim = L.rect(3, 15.5, 29, 18, r=1.2)
+    it.part(rim, hx('#a8763e'))
+    return fin(it)
+
+
+@icon('flyer_stack')
+def _():
+    """Diner War: a stack of Brightside Grill grand-opening flyers, the sunburst logo on top."""
+    it = new()
+    L = it.L
+    paper(it, 7, 7, 27, 28, col=hx('#e8c040'), rot=8, lines=False)
+    paper(it, 6, 6, 26, 27, col=hx('#f0d050'), rot=-4, lines=False)
+    p = paper(it, 5, 5, 25, 27, col=hx('#ffe060'), rot=2, lines=False)
+    sun = L.poly(star_pts(15, 12.5, 5.6, 3.6, 10))
+    L.fill(sun * p, hx('#e8602a'))
+    L.fill(L.circle(15, 12.5, 3) * p, hx('#ffb830'))
+    for y in (20, 22.6):
+        L.fill(L.stroke(rot_pts([(8, y), (22, y)], 2, 15, 16), 0.8) * p, hx('#c8402e'), 0.9)
+    L.fill(L.stroke(rot_pts([(9.5, 25), (20.5, 25)], 2, 15, 16), 0.6) * p, hx('#6a4a2a'), 0.7)
+    return fin(it)
+
+
+@icon('pell_envelope')
+def _():
+    """Diner War: Inspector Pell's manila envelope, string-tied, with a red CITY HEALTH stamp."""
+    it = new()
+    L = it.L
+    env = L.poly(rot_pts([(4, 7), (28, 7), (28, 26), (4, 26)], -4, 16, 16.5))
+    it.part(env, hx('#d8b878'), li=hx('#f0d8a0'))
+    flap = L.poly(rot_pts([(4, 7), (28, 7), (16, 16)], -4, 16, 16.5))
+    it.part(flap, hx('#c8a462'))
+    L.fill(L.circle(*rot_pts([(16, 15.2)], -4, 16, 16.5)[0], 1.6), hx('#8a5a2a'))
+    L.fill(L.stroke(rot_pts([(16, 15.2), (13, 19), (17.5, 20.5)], -4, 16, 16.5), 0.5), hx('#f4ecd8'))
+    stamp = L.poly(rot_pts([(9, 19), (22, 19), (22, 24), (9, 24)], -12, 15.5, 21.5))
+    ring = np.clip(stamp - L.poly(rot_pts([(10, 20), (21, 20), (21, 23), (10, 23)], -12, 15.5, 21.5)), 0, 1)
+    L.fill(ring * env, hx('#c8302e'), 0.9)
+    L.fill(L.text('HEALTH', F_COND_B, 2.6, 15.5, 21.5, anchor='mm') * stamp, hx('#c8302e'), 0.9)
+    return fin(it)
+
+
+@icon('spoon_jacket')
+def _():
+    """Diner War reward: a Lucky Spoon diner jacket, teal with cream trim and a spoon on the chest."""
+    it = new()
+
+    def em(L):
+        bowl = L.ellipse(11.5, 14.5, 1.9, 2.6)
+        stem = L.stroke([(11.5, 16.5), (11.5, 22.5)], 1.1)
+        sp = np.clip(bowl + stem, 0, 1)
+        L.fill(L.dil(sp, 0.6), INK)
+        L.fill(sp, hx('#e8ecf2'))
+        L.fill(L.ellipse(11, 13.8, 0.7, 1.0), WHITE)
+    jacket(it, hx('#2a9a9a'), hx('#f2e8d2'), em)
+    return fin(it)
+
+
+@icon('victory_stack')
+def _():
+    """Dot's Victory Stack: five pancakes, a pat of butter, and a little Lucky Spoon flag on a pick."""
+    it = new()
+    L = it.L
+    plate(it, cy=27)
+    for k in range(5):
+        y = 24.5 - k * 3.2
+        cake = np.clip(L.ellipse(16, y, 10.5, 3.0) + L.rect(5.5, y - 1, 26.5, y + 0.6) + L.ellipse(16, y + 0.8, 10.5, 2.6), 0, 1)
+        it.part(cake, hx('#e0a258'), sh_off=1.0)
+        L.fill(L.ellipse(16, y - 0.7, 9.6, 2.3), hx('#f0c47a'))
+    syr = L.poly([(8, 11), (24, 11), (23, 13.5), (22, 17), (20.5, 13.8), (12.5, 13.6), (10.5, 16.5), (9.5, 13.5)])
+    it.part(syr, hx('#a8521e'))
+    L.fill(L.rect(13.5, 8, 18, 11, r=0.7), hx('#ffe48a'))
+    L.fill(L.stroke([(21, 11), (21, 2.5)], 0.7), hx('#c8a46a'))
+    flag = L.poly([(21.3, 2.5), (28, 4.2), (21.3, 6)])
+    it.part(flag, hx('#2a9a9a'), contour=False)
+    return fin(it)
+
+
 EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps', 'bellwether_cap', 'express_satchel', 'lightning_jacket',
-             'window_list', 'transmitter_tube', 'rosie_deed', 'rosie_mixtape']
+             'window_list', 'transmitter_tube', 'rosie_deed', 'rosie_mixtape',
+             'coffee_sack', 'egg_basket', 'flyer_stack', 'pell_envelope', 'spoon_jacket', 'victory_stack']
 
 
 def main(ids=None):

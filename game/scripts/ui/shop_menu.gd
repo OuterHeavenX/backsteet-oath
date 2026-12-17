@@ -61,7 +61,8 @@ func build() -> void:
 		"food":
 			rows.add_child(SheetKit.section("Menu"))
 			for id in shop.get("stock", []):
-				buttons.append(_food_row(id))
+				if GameState.check(str(shop.get("stock_if", {}).get(id, ""))):
+					buttons.append(_food_row(id))
 		"skills":
 			rows.add_child(SheetKit.section("Fighting manuals"))
 			for entry in shop.get("stock", []):
