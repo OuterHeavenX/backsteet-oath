@@ -47,8 +47,10 @@ Covered by `opening_tests` and `campaign_tests`:
 | Composition | Each wave gains the archetype it lacks: a thrower, else a blocker (which covers a thrower if there is one), else a flanker, else a heavy. From cycle 2 one brawler becomes a weapon fighter. Named quest fighters are never changed. |
 | Limits | Simultaneous attackers (2, or 1 on Relaxed and in boss fights) and the on-screen cap are unchanged; measured in a real New Game+ wave. |
 | Bosses | Same attacks and tells. Duke and Sabine call help at 75/50/25% (Duke's help includes a thrower); Otto speeds up at 65%; Jett evades more often; Kowal starts the lights at 70% and returns to them sooner; Rook changes phase at 60% and his crates fall 25% more often. |
-| Max-level players | XP is ignored at level 20 as before; the shutter bonus still pays cash. |
+| Max-level players | XP is ignored at level 30 (20 before 1.5); the shutter bonus still pays cash. |
 | Tunables | `game/data/tuning.json` > `ngplus`. |
 
 **Not measured:** how New Game+ feels or how long it takes. The bot was not run in New Game+, and the cap at
-cycle 3 is arithmetic (the player's damage stops growing at level 20 and the food caps), not a playtest result.
+cycle 3 is arithmetic (the player's damage stops growing at level 30 and the food caps), not a playtest result.
+The 1.5 level cap raise means a long-running player now out-levels New Game+ cycle 3 by more than before; not
+re-measured.

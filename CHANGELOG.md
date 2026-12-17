@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.5.0-rc1 (2026-12-17): room to grow (level 30, six new techniques, the courier board)
+First step of the longer-game plan. Not published yet: the play link still serves 1.4.0-rc4.
+- **Level cap 30** (was 20). Same XP curve and the same gains per level. Enemies can now be tier 7 and 8 (HP x3.5
+  and x4.0, power x2.5 and x2.75); the story never uses them, only the courier ambushes below and New Game+.
+- **Six level-gated techniques.** Their manuals are on the shelves from the start, locked with an "LV N" tag until
+  Nico reaches the level:
+  - Benny's: **Triple Kick** (L16, $120: Kick, Kick, Kick; the third kick launches), **Hurricane Kick** (L19, $150:
+    hold Guard + Jump; five spinning hits in front and behind), **Reversal Throw** (L23, $190: Kick right after a
+    perfect guard; tosses the attacker over your shoulder into the crowd).
+  - Hollis Books: **Sliding Tackle** (L17, $130: Guard while running; a low slide that trips a line),
+    **Back Breaker** (L21, $170: Kick while carrying; the impact floors anyone close), **Dragon Uppercut** (L26,
+    $240: hold Punch about a second, release; invincible rising uppercut).
+  - Nico has new spin-kick, slide and uppercut animations for them.
+- **Weapon mastery 7** (was 5): two more steps at 450 and 650 kills per family.
+- **Workbench tiers 4 and 5** on all four lines ($180 to $310 each), unlocked at levels 18 and 24. Everything on the
+  workbench now costs $3,035 (was $1,045).
+- **Bellwether Courier rush jobs**, a repeatable side job from Teddy at the Market Gate after "Return to Sender":
+  - Pick one of three addresses (near, middle, far; only streets you have already walked). Run the parcel there on
+    foot against a clock of 30 s plus 20 s per street. Buses are refused during a job.
+  - Each street on the way has a 40% chance of an ambush (once per street per run) and the drop is always
+    contested by 3 or 4 fighters. Ambushers follow Nico's level, up to tier 8 at level 30, and never fall below the
+    street's own tier.
+  - Gold, silver or bronze depends on how much of the clock is left (30% or more for gold, 12% for silver). Pay
+    scales with the distance, the rating and Nico's level (5% to 15% of a level's XP per run, plus cash).
+  - Arriving late or being knocked out loses the parcel; you can take another job straight away.
+  - Ranks: Runner (3 deliveries, a cap), Express (8 deliveries and 3 golds, a satchel), Lightning (15 deliveries
+    and 8 golds, a jacket). Each rank's gear is new.
+  - The clock stops while paused, in conversations and during room transitions. A save made mid-run resumes it.
+- Saves from 1.4 load unchanged (tested by the old-save suite). Quest counters now reload as whole numbers, which
+  also makes save/load round trips compare equal.
 ## 1.4.0-rc4 (2026-12-16): every menu in the new style, lists you can drag
 - **Lists scroll from anywhere on touch screens.** A finger that lands on a card (a setting, a dish, a stat, a
   technique) now drags the list; before, only the thin gaps between cards scrolled it. A drag never presses the

@@ -57,5 +57,11 @@ Menus: arrows/WASD or D-pad/stick to move, **Enter/Space/J/E** or **A** to confi
 | Quick Hands | Automatic: instant pickups; Guard catches thrown objects | Hollis Books (after Act I) |
 | Giant Swing | While carrying an enemy, Punch | Hollis Books (Act II) |
 | Thunder Slam | In the air, Guard | Hollis Books (after Otto) |
+| Triple Kick | Kick, Kick, Kick | Benny's (level 16) |
+| Sliding Tackle | While running, Guard | Hollis Books (level 17) |
+| Hurricane Kick | Hold Guard + Jump | Benny's (level 19) |
+| Back Breaker | While carrying an enemy, Kick | Hollis Books (level 21) |
+| Reversal Throw | Kick right after a perfect guard | Benny's (level 23) |
+| Dragon Uppercut | Hold Punch ~1 s, release | Hollis Books (level 26) |
 
 No technique needs more than one held button plus one press, so all of them work on keyboard, controller and touch.

@@ -44,16 +44,17 @@ and gang bosses with something to say.
 - Ten fighting manuals to buy and master, from the Rising Kick to the secret Oath Breaker.
 
 **Grow like an RPG**
-- Levels 1–20 with clear stat gains and a stat point each level (or let it auto-balance).
+- Levels 1–30 with clear stat gains and a stat point each level (or let it auto-balance).
+- Sixteen fighting techniques; the last six unlock as you level.
 - 29 foods and medicines. Diner pancakes, Fong's ramen, Gus's clam chowder. Some give small permanent boosts.
-- Weapon mastery and Mara's workbench upgrades.
+- Weapon mastery and Mara's five-tier workbench upgrades.
 
 **A neighborhood worth saving**
 - Six districts and an abandoned subway: Old Quarter, Canal Market, Ironworks Yard, Neon Mile, the Underline,
   Floodgate Road and Rook's Warehouse.
 - Seven boss fights with readable patterns, including a lights-out tunnel brawl and a two-phase finale.
 - A complete story with funny, heartfelt dialogue, a real ending, credits and postgame free roam.
-- Ten side jobs: find a runaway terrier, escort a nervous bookseller, rescue a muralist's wall, unrig a fishmonger's
+- Eleven side jobs: run rush parcels across town against the clock, find a runaway terrier, escort a nervous bookseller, rescue a muralist's wall, unrig a fishmonger's
   scale, win the Alley Cat Cup...
 - Benny's nine-bout fight ladder with a six-year champion to dethrone, and New Game+ for tougher streets.
 

@@ -1,10 +1,10 @@
-# Known Issues & Limitations (1.4.0-rc4)
+# Known Issues & Limitations (1.5.0-rc1)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
 run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.md`).
 
 ## Release gates still open
-- **Human playtest not performed.** Nobody has played 1.4.0-rc4, or any version, start to finish. A five-person
+- **Human playtest not performed.** Nobody has played 1.5.0-rc1, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot
   takes 47 to 52 in-game minutes without shopping (it was 56 in 1.3; this pass removed some repeated street
   fights on purpose). This is the reason for the `-rc` label.
@@ -30,6 +30,21 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **Menu drag-scrolling has only been tested in emulation.** A finger that starts on a card now scrolls the list
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
+
+## 1.5.0-rc1 (progression step)
+- **Not published.** 1.5.0-rc1 is only on the `claude/progression` branch. `main`, the `release-builds` zips and the
+  play link at https://outerheavenx.github.io/backsteet-oath/ are still 1.4.0-rc4.
+- **Levels 21–30, tiers 7–8 and the courier board are unbalanced guesses.** They are tested for correctness
+  (unlocks, clock, pause, save/load, ratings, pay, ranks, failure, ambush tiers), but the autoplay bot does not
+  run courier jobs and nobody has played them. The clock lengths, the 40% ambush chance, the pay and how fast
+  levels 20–30 come are first estimates.
+- **The story does not yet reach level 16**, where the first new technique unlocks (the bot ends the story at
+  about level 14). Until the later roadmap steps add more story, the new techniques and workbench tiers 4–5 are
+  reached through courier runs, Benny's ladder and New Game+.
+- **One intermittent test check.** In one of seven opening-suite runs during this step, "the deck's PUNCH button
+  lands a punch" failed; every later run passed, including the final one. Not diagnosed; it looks like a timing
+  race in the test rather than in the game, but that is not proven.
+- The new spin-kick, slide and uppercut animations exist only for Nico.
 
 ## Visual limitations (honest ceiling)
 - All art is procedural vector illustration from this project's generators, not hand-painted.

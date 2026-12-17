@@ -4,7 +4,7 @@ An original 2D belt-scrolling action RPG set in Bellwether, a fictional late-198
 Walk the streets with depth, punch, kick and jump, grab whatever's lying around, buy food and fighting
 manuals, level up, and take your neighborhood back from the man in the gray coat.
 
-**Version:** 1.4.0-rc4 (1.4 gameplay polish, touch controls that stay out of the fight, modern menus you can drag on touch screens; tested by automated play; no human playtest yet). See `docs/polish/CHANGES.md`.
+**Version:** 1.5.0-rc1 (level 30, six new techniques and the courier board on top of 1.4's polish, touch controls and modern menus; tested by automated play; no human playtest yet). The published play link still serves 1.4.0-rc4. See `docs/polish/CHANGES.md`.
 **Engine:** Godot **4.7.2-stable** (official build), GDScript, Compatibility renderer (WebGL 2 / OpenGL 3.3)
 **Platforms:** Web (HTML5, itch.io), Linux x86_64 (Steam Deck native), Windows x86_64 (built, not run-tested)
 
@@ -18,10 +18,11 @@ manuals, level up, and take your neighborhood back from the man in the gray coat
 - Six connected districts plus the Underline subway: 23 street/arena rooms and 10 interiors, story-gated shortcuts and a River Line bus.
 - Belt-scroller combat: ground plane + jump height, lane-aware hitboxes, combos, finishers, guard + perfect
   guard, running attacks, jump attacks, carry/throw dizzy enemies, 16 weapons in 6 behavior families.
-- RPG layer: levels 1–20, five stats with a stat point per level (balanced auto-spend by default), 29 food and
-  medicine items with capped permanent boosts, 10 purchasable techniques, weapon mastery, workbench upgrades.
+- RPG layer: levels 1–30, five stats with a stat point per level (balanced auto-spend by default), 29 food and
+  medicine items with capped permanent boosts, 16 purchasable techniques (six unlock at levels 16–26), weapon
+  mastery to rank 7, five workbench tiers.
 - Seven bosses (Duke, the Pike sisters, Otto, Jett, Ruth Kowal, Captain Holt, Victor Rook with two phases) plus a story
-  duel and a mini-boss; ten side jobs; Benny's nine-bout ladder; New Game+; finished dialogue, ending, credits and
+  duel and a mini-boss; eleven side jobs, including repeatable courier rush jobs; Benny's nine-bout ladder; New Game+; finished dialogue, ending, credits and
   postgame free roam.
 - 3 save slots with backup and corruption recovery, JSON export/import, keyboard/controller rebinding,
   touch controls, accessibility options (text size and speed, shake/flash, Relaxed difficulty).

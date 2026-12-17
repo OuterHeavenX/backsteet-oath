@@ -8,11 +8,11 @@
 | Bosses | ≥6 | Duke (chain), Pike sisters (duo), Otto (heavy), Jett (acrobat; plus Act I duel), Ruth Kowal (shovel; lights-out phase, 1.2), Capt. Holt (squad captain), Victor Rook (2 phases); mini-boss Sgt. Mott; optional champion Mae Okafor (Rec Center ladder, 1.2) |
 | Enemy archetypes | 6 | brawler, flanker, blocker, heavy, weapon fighter, thrower × 6 gangs (Chain Dogs, Wharf Rats, Yard Boys, Neon Saints, Gray Jackets, the Moles) |
 | NPCs with a purpose | ≥12 | Dot, Mara, Eli, Benny, Hollis, Fong, Hank, Marv, Rosa, Gus, Teddy, Lacey, Pip, Big Mo, Mrs. Alvarez, Officer Price, Ines, Otis, Kiki, Sal, Mae (+ ambient neighbors) |
-| Side quests | 6 | 10: Biscuit (find + follower), Tools (named target), Long Way Round (escort), Settle the Score (investigation + choice), Alley Cat Cup (timed challenge, repeatable), Return to Sender (collectibles), Static on the Line (named target), Last Train Home (hidden item), Wet Paint (two-crew defence), Heavy Thumb (3 named targets across districts); plus Benny's nine-bout ladder (repeatable) and New Game+ |
+| Side quests | 6 | 11: Biscuit (find + follower), Tools (named target), Long Way Round (escort), Settle the Score (investigation + choice), Alley Cat Cup (timed challenge, repeatable), Return to Sender (collectibles), Static on the Line (named target), Last Train Home (hidden item), Wet Paint (two-crew defence), Heavy Thumb (3 named targets across districts), Rush Delivery (timed courier runs with ambushes and ranks, repeatable, 1.5); plus Benny's nine-bout ladder (repeatable) and New Game+ |
 | Shops / services | ≥8 | 6 food shops, 2 manual shops, Mara's workbench upgrades, Benny's respec, River Line bus |
 | Weapons | 12 variants / 6 families | 17 variants: short (wrench, baton), long (bat, pipe, broom, shovel), chain (chain, belt), light (newspaper, spatula), throwable (bottle, brick, fish), heavy (crate, trash can, tire, road sign) |
-| Fighting manuals | 10 | Shoulder Charge, Rising Kick, Heel Drop, Rapid Fists, Spin Sweep, Guard Counter, Giant Swing, Quick Hands, Thunder Slam, Oath Breaker |
+| Fighting manuals | 10 | 16: Shoulder Charge, Rising Kick, Heel Drop, Rapid Fists, Spin Sweep, Guard Counter, Giant Swing, Quick Hands, Thunder Slam, Oath Breaker; level-gated (1.5): Triple Kick, Sliding Tackle, Hurricane Kick, Back Breaker, Reversal Throw, Dragon Uppercut |
 | Food items | 18 | 24 food + 5 medicine |
 | Music | district + boss + hub + ending | 13 loops + 2 jingles (Underline added in 1.2) |
 | SFX | full list | 63 |
-| Levels | 1–20 | XP curve `40·L^1.5+20`; bot reaches ~L10–12 |
+| Levels | 1–20 | 1–30 (1.5). XP curve `40·L^1.5+20`; bot reaches ~L10–12 in the story |

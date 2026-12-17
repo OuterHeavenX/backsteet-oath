@@ -3,7 +3,8 @@
 All values come from `game/data/*.json`. Ticks are 1/60 s.
 
 ## Player growth
-- XP to next level: `round(40·L^1.5 + 20)` → L1→2 60, L5→6 467, L10→11 1285, L13→14 1895.
+- Level cap 30. XP to next level: `round(40·L^1.5 + 20)` → L1→2 60, L5→6 467, L10→11 1285, L13→14 1895,
+  L20→21 3598, L29→30 6267.
 - Per level: +7 HP, +1 ATK, +1 DEF, +0.5 AGI, +0.5 TEC, +1 stat point (+6 HP when spent on HP). Balanced
   auto-spend cycles ATK→DEF→TEC→AGI→HP (on by default).
 - Base L1: HP 60, ATK 5, DEF 4, AGI 5, TEC 5. Food caps: HP +30, other stats +8 each.
@@ -23,14 +24,17 @@ All values come from `game/data/*.json`. Ticks are 1/60 s.
 | Setback + Floodgate (5) | 9 → 12 | 4 | Holt 600 HP + 2 summons |
 | Warehouse (6) | 12 → 14 | 4 | Rook 900 HP, phase 2 at 50% |
 
-## Enemy scaling (multipliers by tier 1–6)
-| | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|---|
-| HP | 1.0 | 1.35 | 1.75 | 2.15 | 2.6 | 3.0 |
-| Power | 1.0 | 1.25 | 1.5 | 1.75 | 2.0 | 2.25 |
-| DEF | 2 | 4 | 6 | 8 | 10 | 12 |
-| XP | 1.0 | 1.6 | 2.3 | 3.0 | 3.8 | 4.6 |
-| Cash | 1.0 | 1.5 | 2.0 | 2.6 | 3.2 | 3.8 |
+## Enemy scaling (multipliers by tier 1–8)
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| HP | 1.0 | 1.35 | 1.75 | 2.15 | 2.6 | 3.0 | 3.5 | 4.0 |
+| Power | 1.0 | 1.25 | 1.5 | 1.75 | 2.0 | 2.25 | 2.5 | 2.75 |
+| DEF | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 |
+| XP | 1.0 | 1.6 | 2.3 | 3.0 | 3.8 | 4.6 | 5.5 | 6.5 |
+| Cash | 1.0 | 1.5 | 2.0 | 2.6 | 3.2 | 3.8 | 4.5 | 5.2 |
+
+Story districts use tiers 1–6 (New Game+ adds one, capped at 6). Tiers 7–8 appear only in courier ambushes, whose
+tier is `2 + (level − 6) / 4`, between the street's own tier and 8.
 
 Archetype base HP / XP: brawler 40/9, flanker 32/9, blocker 52/12, heavy 95/18, weapon 46/12, thrower 30/10.
 At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights). Room population cap: 6 (5 on Relaxed).
@@ -40,8 +44,10 @@ At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights
   Cup rematches at $25 each.
 - Food: $2–$15 (heal 12–110). Medicine: bandage $10, tonic $25 (full), vitamin pack $30 (+3 max HP),
   smelling salts $15 (auto-revive).
-- Manuals: $40–$150, total **$655** for all ten (one is also an escort reward).
-- Workbench: four lines × three tiers, about $1,045 for everything. Tiers 2 and 3 unlock in Acts II and III.
+- Manuals: $40–$240, total **$1,705** for all sixteen (one is also an escort reward). The six newest need levels
+  16–26 before they can be bought.
+- Workbench: four lines × five tiers, $3,035 for everything. Tiers 2 and 3 unlock in Acts II and III, tiers 4
+  and 5 at levels 18 and 24.
 - Respec $25 (after Act I). Bus fare $2. Defeat penalty: 20% of carried cash, max $40.
 - Result: essentials and most manuals are affordable from normal play. No farming is required.
 
