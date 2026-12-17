@@ -51,20 +51,25 @@ func talk(room: Node, npc: NPC) -> bool:
 		"pell":
 			await _pell(room, npc)
 			return true
+		"kiki":
+			return await _kiki(room, npc)
+		"hank", "marv", "gus", "otis":
+			return await _paint_fetch(npc)
 	return false
 
 func on_event(room: Node, id: String) -> bool:
 	match id:
 		"dn_backdoor": await _diner_backdoor(room)
 		"dn_brawl": await _diner_brawl(room)
+		"pt_wall1", "pt_wall2", "pt_wall3", "pt_wall4": await _paint_wall(room, "paint" + id.right(1))
 		_: return false
 	return true
 
 func on_wave_clear(_room: Node, _wid: String) -> void:
 	pass
 
-func on_room_enter(_room: Node) -> void:
-	pass
+func on_room_enter(room: Node) -> void:
+	_paint_room_enter(room)
 
 ## Ground pickups that count toward a chain step. Returns true when the key was one of ours.
 func on_key_item(id: String) -> bool:
@@ -90,6 +95,10 @@ func step_suffix(qid: String, s: int) -> String:
 		"diner2":
 			if s == 0:
 				return " (%d/3)" % _flyers()
+		"paint1", "paint2", "paint3", "paint4":
+			var done := _paint_pct(qid)
+			if s == 1 and done > 0.0:
+				return " (mural %d%%)" % int(done * 100.0)
 	return ""
 
 ## Safe rooms normally send a knocked-out Nico back to the last street; a chain fight inside one retries in place.
@@ -99,6 +108,9 @@ func retry_ok(room: Node) -> bool:
 func on_defeat_reset(retrying: bool = false) -> void:
 	if world and world.hud:
 		world.hud.set_timer("")
+	# Knocked out at one of Kiki's walls: what she has painted stays painted (quest data), and the wall picks up
+	# from there the next time Nico walks up to it.
+	paint_running = ""
 	# Knocked out in the dinner rush and waking up at the hub: the night is lost, but Dot asks again whenever Nico is
 	# ready (her "failed" branch). Otherwise the brawl would restart every time he walked into the diner.
 	if not retrying and Quests.is_active("diner4"):
@@ -283,3 +295,274 @@ func _diner_brawl(room: Node) -> void:
 	Quests.complete("diner4")
 	room.set_cutscene(false)
 	Story.busy = false
+
+# ============================================================================ Bellwether in Colour (Kiki)
+## Each wall (tools/art2/env/murals_chain.py, in world units): where the mural starts and how wide it is, the
+## street's own tier, and the crew that comes to stop her.
+const PAINT := {
+	"paint1": {"room": "iy_foundry", "l": 1175.0, "w": 180.0, "tier": 3, "item": "furnace_orange",
+		"crew": ["yard_brawler", "yard_weapon", "yard_flanker", "yard_thrower"]},
+	"paint2": {"room": "nm_arcade", "l": 940.0, "w": 315.0, "tier": 4, "item": "uv_lamps",
+		"crew": ["saints_flanker", "saints_brawler", "saints_weapon", "saints_thrower"]},
+	"paint3": {"room": "fr_dockgate", "l": 640.0, "w": 360.0, "tier": 5, "item": "marine_paint",
+		"crew": ["grays_blocker", "grays_brawler", "grays_thrower", "grays_weapon"]},
+	"paint4": {"room": "ul_station", "l": 611.0, "w": 219.0, "tier": 5, "item": "line_photo",
+		"crew": ["moles_brawler", "moles_flanker", "moles_heavy", "moles_weapon"]},
+}
+const PAINT_ORDER := ["paint1", "paint2", "paint3", "paint4"]
+## Who hands Nico each wall's paint (or, for the last wall, a photo).
+const PAINT_FETCH := {"hank": "paint1", "marv": "paint2", "gus": "paint3", "otis": "paint4"}
+const PAINT_SECONDS := 45.0      # one wall, painted without a single interruption
+const PAINT_GUARD := 70.0        # anyone from the crew this close to Kiki stops her brush
+const PAINT_CROWD := 3           # this many of them on their feet and she slows to half speed
+const PAINT_MAX_ALIVE := 4
+const PAINT_Y := 232.0
+const PAINT_LAG := [0.0, 0.07, 0.03, 0.11, 0.05, 0.13, 0.02, 0.09]   # a ragged, brushed edge, strip by strip
+var paint_running := ""
+
+func _kiki(_room: Node, _npc: NPC) -> bool:
+	for qid in PAINT_ORDER:
+		if Quests.is_active(qid):
+			await _say(qid + ("_ready" if Quests.step(qid) >= 1 else "_wait"))
+			return true
+	for qid in PAINT_ORDER:
+		if Quests.available(qid):
+			await _say(qid + "_offer")
+			Quests.start(qid)
+			return true
+	return false      # Wet Paint and her usual chat (Story._kiki)
+
+func _paint_fetch(npc: NPC) -> bool:
+	var qid: String = PAINT_FETCH[npc.npc_id]
+	if not Quests.is_active(qid) or Quests.step(qid) >= 1:
+		return false
+	if npc.npc_id == "marv" and Quests.is_active("score") and not GameState.has_key("arcade_log"):
+		return false      # the high-score case asks Marv first; the lamps are there next time
+	await _say(qid + "_fetch")
+	GameState.give_key(str(PAINT[qid].item))
+	Quests.set_step(qid, 1)
+	# Otis is on the same platform as the last wall: Kiki comes down the stairs to meet Nico there
+	var room: Node = npc.room
+	if _valid(room) and room.room_id == str(PAINT[qid].room) and room.find_npc("kiki") == null:
+		var k: NPC = room.spawn_npc("kiki", "kiki", Vector2(room.cam_right() + 30.0, PAINT_Y), {"mode": "idle", "talk": false, "facing": -1})
+		_stroll(room, k, _paint_x(qid, _paint_pct(qid)))
+	return true
+
+## How much of a wall is painted (0..1). Kept in the quest's data as per-mille, since saves store whole numbers.
+func _paint_pct(qid: String) -> float:
+	var q: Dictionary = GameState.quests.get(qid, {})
+	var d: Dictionary = q.get("data", {})
+	return clampf(float(d.get("paint", 0)) / 1000.0, 0.0, 1.0)
+
+func _paint_store(qid: String, pct: float) -> void:
+	if GameState.quests.has(qid):
+		if not GameState.quests[qid].has("data"):
+			GameState.quests[qid]["data"] = {}
+		GameState.quests[qid].data["paint"] = int(round(pct * 1000.0))
+
+func _paint_x(qid: String, pct: float) -> float:
+	var c: Dictionary = PAINT[qid]
+	return float(c.l) + 18.0 + (float(c.w) - 36.0) * pct
+
+## Kiki is already at the wall, with her rollers, when Nico arrives with the paint; a wall begun earlier shows as far
+## as she got.
+func _paint_room_enter(room: Node) -> void:
+	for qid in PAINT_ORDER:
+		if room.room_id != str(PAINT[qid].room) or not Quests.is_active(qid) or Quests.step(qid) < 1:
+			continue
+		var pct := _paint_pct(qid)
+		if room.find_npc("kiki") == null:
+			room.spawn_npc("kiki", "kiki", Vector2(_paint_x(qid, pct), PAINT_Y), {"mode": "idle", "talk": false, "facing": -1})
+		if pct > 0.0:
+			_paint_reveal(room, qid, pct)
+
+## The unfinished mural is drawn as eight strips, each uncovered from the left a little ahead of or behind the others,
+## so the wet edge looks brushed rather than wiped. The strips live on the mural's own layer.
+func _paint_strips(room: Node, qid: String) -> Array:
+	if room == null or room.vis == null:
+		return []
+	for L in room.vis.layers:
+		if str(L.get("name", "")) != "mural_" + qid:
+			continue
+		var node: Node2D = L.node
+		if node.has_meta("strips"):
+			return node.get_meta("strips")
+		if node.get_child_count() == 0:
+			return []
+		var spr := node.get_child(node.get_child_count() - 1) as Sprite2D
+		if spr == null or spr.texture == null:
+			return []
+		var th := float(spr.texture.get_height())
+		var strips: Array = []
+		for i in PAINT_LAG.size():
+			var y0 := floorf(th * i / PAINT_LAG.size())
+			var y1 := floorf(th * (i + 1) / PAINT_LAG.size())
+			var st := Sprite2D.new()
+			st.texture = spr.texture
+			st.centered = false
+			st.scale = spr.scale
+			st.region_enabled = true
+			st.region_rect = Rect2(0, y0, 0, y1 - y0)
+			st.position = spr.position + Vector2(0, y0 * spr.scale.y)
+			st.visible = false
+			st.set_meta("lag", PAINT_LAG[i])
+			node.add_child(st)
+			strips.append(st)
+		spr.visible = false
+		node.visible = true
+		node.set_meta("strips", strips)
+		node.set_meta("mural", spr)
+		return strips
+	return []
+
+func _paint_reveal(room: Node, qid: String, pct: float) -> void:
+	for st in _paint_strips(room, qid):
+		if not is_instance_valid(st):
+			continue
+		var tw := float(st.texture.get_width())
+		var w := clampf(pct * 1.15 - float(st.get_meta("lag")), 0.0, 1.0) * tw
+		st.visible = w >= 1.0
+		st.region_rect = Rect2(0, st.region_rect.position.y, w, st.region_rect.size.y)
+
+## The finished wall: the strips go and the mural layer shows as any later visit builds it (quest:paintN=done).
+func _paint_finish_art(room: Node, qid: String) -> void:
+	for L in room.vis.layers:
+		if str(L.get("name", "")) != "mural_" + qid:
+			continue
+		var node: Node2D = L.node
+		if node.has_meta("strips"):
+			for st in node.get_meta("strips"):
+				if is_instance_valid(st):
+					st.queue_free()
+			var spr = node.get_meta("mural")
+			if is_instance_valid(spr):
+				spr.visible = true
+			node.remove_meta("strips")
+			node.remove_meta("mural")
+	room.vis.refresh_state()
+
+## Hold the wall: Kiki paints her way along it while the district's crew comes in from both sides. Anyone from the
+## crew near her stops the brush (taggers walk straight to the wall until Nico hits them), and a crowd slows her down.
+## The work is saved as it goes, so a knockout costs the fight, not the paint.
+func _paint_wall(room: Node, qid: String) -> void:
+	var cfg: Dictionary = PAINT[qid]
+	Story.busy = true
+	while _valid(room) and room.combat_active():
+		await get_tree().physics_frame      # a street wave already on its feet is finished first
+	if not _valid(room) or not Quests.is_active(qid) or Quests.step(qid) < 1:
+		Story.busy = false
+		return
+	for wv in room.enc.get("waves", []):
+		room.waves_done[wv.id] = true       # this visit, the street belongs to the painting
+	var pct := _paint_pct(qid)
+	var kiki: NPC = room.find_npc("kiki")
+	if kiki == null:
+		kiki = room.spawn_npc("kiki", "kiki", Vector2(_paint_x(qid, pct), PAINT_Y), {"mode": "idle", "talk": false, "facing": -1})
+	kiki.talkable = false
+	room.set_cutscene(true)
+	room.player.facing = 1 if kiki.position.x > room.player.position.x else -1
+	await _say(qid + "_start" if pct <= 0.0 else "paint_wall_back")
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	room.lock_exits(true, "Kiki's still painting!")
+	_paint_reveal(room, qid, pct)
+	paint_running = qid
+	if world and world.hud:
+		world.hud.set_timer("MURAL %d%%" % int(pct * 100.0))
+	var crew: Array = cfg.crew
+	var tier := fight_tier(room, int(cfg.tier))
+	var spawned := 0
+	var next_spawn := 0.6
+	var side := 1
+	var flagged := {}
+	var dt := 1.0 / 60.0
+	while pct < 1.0:
+		await get_tree().physics_frame
+		if not _valid(room) or paint_running != qid:
+			return
+		dt = get_physics_process_delta_time()
+		# the crew
+		next_spawn -= dt
+		if next_spawn <= 0.0 and room.enemies_alive() < PAINT_MAX_ALIVE:
+			var e: Enemy = Story._spawn_from_side(room, str(crew[spawned % crew.size()]), side, {"tier": tier})
+			if spawned % 3 == 0:
+				e.seek_spot = Vector2(kiki.position.x + 26.0 * side, PAINT_Y + 8.0)
+			spawned += 1
+			side = -side
+			next_spawn = 4.5 if pct < 0.5 else 3.5
+			if spawned == 1:
+				next_spawn = 0.8      # open with two of them
+		# the brush
+		var near := false
+		var alive := 0
+		for a in room.actors:
+			if not (a is Enemy) or a.dead or a.team != Actor.TEAM_ENEMY:
+				continue
+			alive += 1
+			var en := a as Enemy
+			if en.seek_spot != Vector2.INF:
+				en.seek_spot = Vector2(kiki.position.x + 26.0 * signf(en.seek_spot.x - kiki.position.x + 0.01), PAINT_Y + 8.0)
+			if absf(en.position.x - kiki.position.x) < PAINT_GUARD and absf(en.position.y - kiki.position.y) < 40.0:
+				near = true
+				if not flagged.has(en.get_instance_id()):
+					flagged[en.get_instance_id()] = true
+					room.float_text(en.position + Vector2(0, -56), "On the wall!", UIKit.CREAM)
+		var rate := 1.0 / PAINT_SECONDS
+		var note := ""
+		if near:
+			rate = 0.0
+			note = "  -  get them off Kiki!"
+		elif alive >= PAINT_CROWD:
+			rate *= 0.5
+			note = "  -  too many of them!"
+		pct = minf(1.0, pct + rate * dt)
+		_paint_store(qid, pct)
+		_paint_reveal(room, qid, pct)
+		kiki.position.x = move_toward(kiki.position.x, _paint_x(qid, pct), 0.6)
+		kiki.facing = 1
+		if world and world.hud:
+			world.hud.set_timer("MURAL %d%%%s" % [int(pct * 100.0), note])
+	# done painting: the ones still here are just a fight now
+	paint_running = ""
+	if world and world.hud:
+		world.hud.set_timer("")
+	for a in room.actors:
+		if a is Enemy:
+			(a as Enemy).seek_spot = Vector2.INF
+	while _valid(room) and room.enemies_alive() > 0:
+		await get_tree().physics_frame
+	if not _valid(room):
+		return
+	room.lock_exits(false)
+	if not await _wait(room, 0.6):
+		return
+	room.set_cutscene(true)
+	if qid == "paint4":
+		var otis: NPC = room.find_npc("otis")
+		if otis != null:
+			await _stroll(room, otis, kiki.position.x - 70.0)
+	if not _valid(room):
+		return
+	await _say(qid + "_done")
+	if not _valid(room):
+		return
+	GameState.take_key(str(cfg.item))
+	Quests.complete(qid)
+	_paint_finish_art(room, qid)
+	room.set_cutscene(false)
+	if is_instance_valid(kiki):
+		Story._walk_off(room, kiki, Vector2(room.cam_right() + 40.0, kiki.position.y))
+	Story.busy = false
+	world.autosave()
+
+## A short walk for an NPC who stays in the room afterwards.
+func _stroll(room: Node, a: Actor, x: float) -> void:
+	var guard := 0
+	while _valid(room) and is_instance_valid(a) and absf(a.position.x - x) > 3.0 and guard < 600:
+		var d := signf(x - a.position.x)
+		a.position.x += d * 1.2
+		a.facing = int(d)
+		a._update_visual()
+		guard += 1
+		await get_tree().physics_frame

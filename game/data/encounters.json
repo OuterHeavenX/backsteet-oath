@@ -1422,6 +1422,13 @@
      "x": 1000,
      "y": 310
     }
+   ],
+   "events": [
+    {
+     "id": "pt_wall1",
+     "at": 1100,
+     "requires": "quest:paint1=step1"
+    }
    ]
   },
   "nm_marquee": {
@@ -1666,6 +1673,13 @@
      "weapon": "road_sign",
      "x": 1420,
      "y": 296
+    }
+   ],
+   "events": [
+    {
+     "id": "pt_wall2",
+     "at": 960,
+     "requires": "quest:paint2=step1"
     }
    ]
   },
@@ -2096,6 +2110,13 @@
      "x": 700,
      "y": 300
     }
+   ],
+   "events": [
+    {
+     "id": "pt_wall3",
+     "at": 700,
+     "requires": "quest:paint3=step1"
+    }
    ]
   },
   "rw_dock": {
@@ -2398,6 +2419,11 @@
      "id": "ul_enter",
      "at": 150,
      "requires": "stage==underline & !ul_entered"
+    },
+    {
+     "id": "pt_wall4",
+     "at": 600,
+     "requires": "quest:paint4=step1"
     }
    ],
    "waves": [

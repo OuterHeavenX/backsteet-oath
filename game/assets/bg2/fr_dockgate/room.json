@@ -39,6 +39,17 @@
    "parallax": 1.0,
    "y": 0,
    "repeat": false
+  },
+  {
+   "name": "mural_paint3",
+   "files": [
+    "spacer_1280.png",
+    "mural_paint3.png"
+   ],
+   "parallax": 1.0,
+   "y": 100.0,
+   "repeat": false,
+   "requires": "quest:paint3=done"
   }
  ],
  "fg": [

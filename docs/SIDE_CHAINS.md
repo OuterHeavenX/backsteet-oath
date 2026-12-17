@@ -29,16 +29,30 @@ Greyline money behind it. Its regional manager, **Gil Vance**, wants the Lucky S
 
 ## Bellwether in Colour (Kiki)
 After Wet Paint, Kiki wants a wall in every district. Each part: fetch one thing Kiki needs from a local, then hold
-the street while she paints. **The paint meter** fills over about 45 seconds while the local crew keeps arriving
-from both ends. If Nico is knocked out, the wall stays half done and he can try again. A finished mural stays in
-the street from then on.
+the street while she paints (`chains.gd`, `_paint_wall`). Kiki is already waiting at the wall when Nico brings the
+paint; walking up to it starts the job and locks the street.
 
-| Part | Wall | Fetch | Crew |
-|---|---|---|---|
-| 1. Iron Mural | Bay 2 at the Foundry Yard | Furnace-orange pigment from Hank's canteen | Yard Boys |
-| 2. Neon Mural | The Saints' tag wall on Arcade Row | UV lamps from Marv at the Starlight | Neon Saints |
-| 3. Flood Mural | Greyline's warehouse at Dock Gate | Marine paint from Gus at the bait shop | Gray Jackets |
-| 4. Underground Mural | A bay at Kessler St. Station | An old photo of the line from Otis | Moles |
+- **The paint meter** (HUD: `MURAL n%`) fills over 45 seconds of clean work while the district's crew keeps
+  arriving from both ends, one every 4.5 seconds (3.5 after the halfway mark), at most four on their feet.
+- Anyone from the crew within 70 px of Kiki stops the brush ("get them off Kiki!"). Every third arrival is a
+  **tagger** who walks straight to the wall and stays there until Nico hits him; after that he fights like the rest.
+- Three or more of them standing slows her to half speed ("too many of them!").
+- The mural appears on the wall strip by strip, left to right, as she paints, and Kiki moves along the wet edge.
+- Progress is kept in the quest's data (`paint`, per-mille). If Nico is knocked out, the wall stays as far as she
+  got and the job stays active; walking back up to it picks up from there. The journal shows `(mural n%)`.
+- When the meter is full the rest of the crew is just a fight; then Kiki names the mural, pays, and moves on.
+  A finished mural stays in the street from then on (layer `mural_paintN`, `"requires": "quest:paintN=done"`).
+- Crews use the street's own tier, or one below Nico's level band if he has outgrown it (`Chains.fight_tier`).
+
+| Part | Opens after | Wall | Fetch | Crew | Reward |
+|---|---|---|---|---|---|
+| 1. Iron Hearts | Wet Paint, Otto | Bay 2 at the Foundry Yard | Furnace orange from Hank's canteen | Yard Boys | $70, 200 XP |
+| 2. Never Sleeps | Part 1, Jett | The Saints' tag wall on Arcade Row | Glow Golf UV lamps from Marv at the Starlight | Neon Saints | $90, 260 XP |
+| 3. Not For Sale | Part 2, Sabine | Greyline's PRIVATE PROPERTY hoarding at Dock Gate | Marine paint from Gus at the bait shop | Gray Jackets | $110, 320 XP |
+| 4. Still Running | Part 3 (and Kowal) | The CLOSED bay at Kessler St. Station | Otis's photo of Car 4, 1962 | Moles | $160, 450 XP, Kiki's Paint Jacket (ATK +2, DEF +2, AGI +1) |
+
+Marv answers the high-score case first if it is open. Otis hands over his photo on the same platform as the last
+wall, so Kiki walks down to meet Nico there, and Otis comes over to see the finished train.
 
 ## The Last Run (Otis)
 Otis ran the Kessler Street line for forty years. Number 9 is still in the siding, and he wants to take her out one

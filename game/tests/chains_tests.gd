@@ -176,6 +176,11 @@ func _ready() -> void:
 	await test_diner4()
 	await test_diner4_knockout()
 	await test_diner_overlays()
+	test_paint_data()
+	await test_paint_offer()
+	await test_paint_wall()
+	await test_paint_knockout()
+	await test_paint_walls_2_to_4()
 	await test_old_saves()
 	print("CHAINS TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
@@ -448,3 +453,236 @@ func test_old_saves() -> void:
 			check(Quests.state(q) == "inactive", "%s: %s has not started" % [name, q])
 		check(not GameState.has_flag("brightside_open"), "%s: the Bell Mart is still boarded up" % name)
 		check(Quests.available("diner1") == GameState.check("boss_duke & stage>=market"), "%s: Supply Line is offered once past Duke" % name)
+		for q in ["paint1", "paint2", "paint3", "paint4"]:
+			check(Quests.state(q) == "inactive", "%s: %s has not started" % [name, q])
+		check(Quests.available("paint1") == GameState.check("quest:mural=done & boss_otto"), "%s: Iron Hearts is offered after Wet Paint and Otto" % name)
+
+# ================================================================ Bellwether in Colour (Kiki)
+const PAINT_ROOMS := {"paint1": "iy_foundry", "paint2": "nm_arcade", "paint3": "fr_dockgate", "paint4": "ul_station"}
+const PAINT_AT := {"paint1": 1120.0, "paint2": 980.0, "paint3": 720.0, "paint4": 620.0}
+
+func _kiki_flags() -> Array:
+	return ["intro_seen", "intro_done", "met_mara", "boss_duke", "met_jett", "boss_pikes", "act1_done", "act2_started", "rescued_gus",
+		"boss_otto", "arcade_backroom", "boss_jett", "setback_seen", "setback_fought", "act3_started", "ul_entered", "ul_mid_seen",
+		"kowal_intro_seen", "boss_kowal", "alliance", "boss_sabine", "tess_met", "tess_list_done", "tess_neon_done", "tess_roof_done",
+		"tess_raid_done", "mural_seen", "dot_meal_done"]
+
+func _set_boss(b: String) -> void:
+	GameState.set_flag("boss_" + b)
+	GameState.bosses[b] = true
+
+func test_paint_data() -> void:
+	for q in PAINT_ROOMS:
+		check(Content.quests.has(q) and str(Content.quests[q].get("giver", "")) == "kiki", "%s is one of Kiki's jobs" % q)
+		check(Content.quests.get(q, {}).get("steps", []).size() == 2, "%s: get the paint, hold the wall" % q)
+		check(not _event(PAINT_ROOMS[q], "pt_wall" + q.right(1)).is_empty(), "%s: Kiki's wall is in %s" % [q, PAINT_ROOMS[q]])
+		check(Content.items.has(str(Chains.PAINT[q].item)), "%s: %s is an item" % [q, Chains.PAINT[q].item])
+		check(Content.lines(q + "_offer").size() > 0 and Content.lines(q + "_fetch").size() > 0 and Content.lines(q + "_done").size() > 0,
+			"%s: offer, fetch and finish lines" % q)
+	check(str(Content.items.get("paint_jacket", {}).get("kind", "")) == "gear", "Kiki's Paint Jacket is gear")
+	check(str(Content.quests.paint4.reward.get("gear", "")) == "paint_jacket", "the last wall pays the jacket")
+	GameState.reset_new_game()
+	check(not Quests.available("paint1"), "no Bellwether in Colour before Wet Paint")
+	GameState.quests["mural"] = {"state": "done", "step": 0, "data": {}}
+	check(not Quests.available("paint1"), "Iron Hearts waits for Otto")
+	_set_boss("otto")
+	check(Quests.available("paint1") and not Quests.available("paint2"), "Iron Hearts first")
+	GameState.quests["paint1"] = {"state": "done", "step": 1, "data": {}}
+	check(not Quests.available("paint2"), "Never Sleeps waits for Jett")
+	_set_boss("jett")
+	check(Quests.available("paint2"), "then Never Sleeps")
+	GameState.quests["paint2"] = {"state": "done", "step": 1, "data": {}}
+	_set_boss("kowal")
+	check(not Quests.available("paint3"), "Not For Sale waits for Sabine")
+	_set_boss("sabine")
+	check(Quests.available("paint3"), "then Not For Sale")
+	GameState.quests["paint3"] = {"state": "done", "step": 1, "data": {}}
+	check(Quests.available("paint4"), "then Still Running")
+	GameState.quests["paint4"] = {"state": "active", "step": 1, "data": {"paint": 420}}
+	check(Quests.step_text("paint4").ends_with("(mural 42%)"), "the journal shows how far the wall got: " + Quests.step_text("paint4"))
+
+func test_paint_offer() -> void:
+	await start_world(at("cm_gate", "west", _kiki_flags(), "warehouse", [], {"mural": ["done"]}))
+	await talk("kiki")
+	await until(idle, 1500)
+	check(Quests.is_active("paint1") and Quests.step("paint1") == 0, "Kiki wants a wall in every district: Iron Hearts")
+	await talk("kiki")
+	await until(idle, 900)
+	check(Quests.step("paint1") == 0 and not GameState.has_key("furnace_orange"), "she sends Nico to Hank for the paint")
+	await start_world(at("int_canteen", "south", _kiki_flags(), "warehouse", [], {"mural": ["done"], "paint1": ["active", 0]}))
+	await talk("hank")
+	await until(idle, 1500)
+	check(GameState.has_key("furnace_orange") and Quests.step("paint1") == 1, "Hank's furnace orange")
+	await talk("hank")
+	check(await until(func(): return w.dialogue.active and w.dialogue.choosing, 900), "after that, Hank's counter as usual")
+	await answer(3)
+	await close_menus()
+	await until(idle, 600)
+	# Marv: the high-score case gets his attention first
+	var q2 := {"mural": ["done"], "paint1": ["done"], "paint2": ["active", 0], "score": ["active", 0]}
+	await start_world(at("int_arcade", "south", _kiki_flags(), "warehouse", [], q2))
+	await talk("marv")
+	await until(idle, 1500)
+	check(GameState.has_key("arcade_log") and not GameState.has_key("uv_lamps"), "Marv answers the high-score case first")
+	await talk("marv")
+	await until(idle, 1500)
+	check(GameState.has_key("uv_lamps") and Quests.step("paint2") == 1, "then hands over the Glow Golf lamps")
+	var q3 := {"mural": ["done"], "paint1": ["done"], "paint2": ["done"], "paint3": ["active", 0]}
+	await start_world(at("int_bait", "south", _kiki_flags(), "warehouse", [], q3))
+	await talk("gus")
+	await until(idle, 1500)
+	check(GameState.has_key("marine_paint") and Quests.step("paint3") == 1, "Gus's marine paint")
+	var q4 := {"mural": ["done"], "paint1": ["done"], "paint2": ["done"], "paint3": ["done"], "paint4": ["active", 0]}
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", [], q4))
+	room().player.position = Vector2(400, 290)
+	check(room().find_npc("kiki") == null, "no Kiki on the platform before Otis's photo")
+	await talk("otis")
+	await until(idle, 1500)
+	check(GameState.has_key("line_photo") and Quests.step("paint4") == 1, "Otis's photo from 1962")
+	var k: NPC = room().find_npc("kiki")
+	check(k != null and k.position.x > room().cam_right() - 40.0, "Kiki comes down to meet Nico, from off-screen")
+	check(await until(func(): return k != null and is_instance_valid(k) and absf(k.position.x - Chains._paint_x("paint4", 0.0)) < 4.0, 900),
+		"and walks to the CLOSED bay")
+
+## The unfinished mural's strips, shown as far as Kiki got.
+func _strips_shown(qid: String) -> bool:
+	for L in room().vis.layers:
+		if str(L.get("name", "")) == "mural_" + qid:
+			var node: Node2D = L.node
+			if not node.visible or not node.has_meta("strips"):
+				return false
+			for st in node.get_meta("strips"):
+				if is_instance_valid(st) and st.visible:
+					return true
+	return false
+
+func _clear_waves() -> void:
+	for wv in room().enc.get("waves", []):
+		room().waves_done[wv.id] = true
+
+func _taggers() -> Array:
+	return enemies().filter(func(e): return e.seek_spot != Vector2.INF)
+
+func test_paint_wall() -> void:
+	var q := {"mural": ["done"], "paint1": ["active", 1]}
+	await start_world(at("iy_foundry", "west", _kiki_flags(), "warehouse", ["furnace_orange"], q))
+	var kiki: NPC = room().find_npc("kiki")
+	check(kiki != null and absf(kiki.position.x - Chains._paint_x("paint1", 0.0)) < 4.0, "Kiki waits at Bay 2 with her rollers")
+	check(has_gate("mural_paint1") and not gate_visible("mural_paint1"), "Bay 2 is still bare")
+	_clear_waves()
+	var cash := GameState.cash
+	room().player.position = Vector2(PAINT_AT.paint1, 290)
+	check(await until(func(): return Chains.paint_running == "paint1", 1500), "Kiki starts painting")
+	check(room().exits_locked, "nobody leaves while she paints")
+	check(w.hud.timer_label.text.begins_with("MURAL"), "the HUD shows the mural meter: " + w.hud.timer_label.text)
+	check(await until(func(): return not _taggers().is_empty(), 300), "the first of the Yard Boys heads straight for the wall")
+	var tg: Enemy = _taggers()[0] if not _taggers().is_empty() else null
+	check(tg != null and tg.tier >= 3, "the Foundry crew is at least tier 3")
+	check(await until(func(): return tg != null and is_instance_valid(tg) and tg.seek_spot != Vector2.INF and tg.position.distance_to(tg.seek_spot) < 8.0, 1200),
+		"left alone, the tagger walks right up to Kiki")
+	await frames(2)
+	var p0 := Chains._paint_pct("paint1")
+	await frames(90)
+	check(is_equal_approx(Chains._paint_pct("paint1"), p0), "with a tagger at the wall, the brush stops (%.3f)" % p0)
+	check("Kiki" in w.hud.timer_label.text, "and the meter says why: " + w.hud.timer_label.text)
+	tg.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60}, 0.0, 1, false)
+	check(tg.seek_spot == Vector2.INF, "a hit pulls the tagger off the wall; now he fights Nico")
+	check(await fight_until(func(): return Quests.state("paint1") == "done", 7000), "Kiki finishes Iron Hearts")
+	await until(idle, 2400)
+	check(not GameState.has_key("furnace_orange"), "the paint is on the wall now")
+	check(gate_visible("mural_paint1"), "IRON HEARTS is on Bay 2")
+	check(not _strips_shown("paint1"), "the half-painted strips are gone")
+	check(not room().exits_locked and w.hud.timer_label.text == "", "exits open, meter gone")
+	check(GameState.cash >= cash + 70, "Kiki pays $70")
+	check(await until(func(): return room().find_npc("kiki") == null, 900), "Kiki heads off to the next district")
+	save_roundtrip()
+	check(Quests.state("paint1") == "done", "the wall survives a save")
+	await start_world(at("iy_foundry", "west", _kiki_flags(), "warehouse", [], {"mural": ["done"], "paint1": ["done"]}))
+	check(gate_visible("mural_paint1") and room().find_npc("kiki") == null, "a later visit: the mural, and no Kiki")
+
+func _kill_free() -> void:
+	for e in enemies():
+		if not e.hold:
+			e.min_hp = 0
+			e.hp = 0
+			e.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 100, "launch": 120}, 0.0, 1, false)
+
+func test_paint_knockout() -> void:
+	var q := {"mural": ["done"], "paint1": ["active", 1]}
+	await start_world(at("iy_foundry", "west", _kiki_flags(), "warehouse", ["furnace_orange"], q))
+	_clear_waves()
+	room().player.position = Vector2(PAINT_AT.paint1, 290)
+	await until(func(): return Chains.paint_running == "paint1", 1500)
+	# nobody up: full speed
+	for i in 30:
+		_kill_free()
+		await frames(1)
+	var a0 := Chains._paint_pct("paint1")
+	for i in 120:
+		_kill_free()
+		await frames(1)
+	var clean := Chains._paint_pct("paint1") - a0
+	check(clean > 0.035 and clean < 0.055, "a clear street paints at full speed (%.3f in 2 s)" % clean)
+	# three of them up, none near her: half speed
+	var held: Array = []
+	for i in 3:
+		var e: Enemy = room().spawn_enemy("yard_brawler", Vector2(980.0 - i * 24.0, 300.0 - i * 10.0), {"tier": 3})
+		e.hold = true
+		held.append(e)
+	var b0 := Chains._paint_pct("paint1")
+	for i in 120:
+		_kill_free()
+		await frames(1)
+	var crowd := Chains._paint_pct("paint1") - b0
+	check(crowd > clean * 0.35 and crowd < clean * 0.65, "a crowd slows her to half speed (%.3f)" % crowd)
+	check("too many" in w.hud.timer_label.text, "and the meter says so: " + w.hud.timer_label.text)
+	for e in held:
+		e.hold = false
+	# knocked out at the wall, getting up right there
+	var kept := Chains._paint_pct("paint1")
+	w.retry_here(0)
+	await frames(90)
+	check(Quests.is_active("paint1") and Quests.step("paint1") == 1, "a knockout does not end the job")
+	check(Chains.paint_running == "" and w.hud.timer_label.text == "", "the meter stops")
+	check(absf(Chains._paint_pct("paint1") - kept) < 0.02, "what she painted stays painted (%.2f)" % kept)
+	check(room().find_npc("kiki") != null, "Kiki is still at Bay 2")
+	check(_strips_shown("paint1"), "the wall shows as far as she got")
+	check(Quests.step_text("paint1").contains("mural"), "the journal too: " + Quests.step_text("paint1"))
+	_clear_waves()
+	room().player.position = Vector2(PAINT_AT.paint1, 290)
+	check(await until(func(): return Chains.paint_running == "paint1", 1500), "walking back up starts take two")
+	check(Chains._paint_pct("paint1") >= kept - 0.02, "from where she left off")
+	# waking up at the hub instead: the job and the paint are both still there
+	GameState.hub_room = "int_diner"
+	w.respawn_at_hub(0)
+	await frames(120)
+	check(Quests.is_active("paint1") and Chains._paint_pct("paint1") >= kept - 0.02, "waking up at the hub keeps the job and the paint")
+	check(not Story.busy and Chains.paint_running == "", "and nothing is left running")
+
+func test_paint_walls_2_to_4() -> void:
+	var done := {"mural": ["done"]}
+	for q in ["paint2", "paint3", "paint4"]:
+		var qs := done.duplicate()
+		qs[q] = ["active", 1]
+		var item := str(Chains.PAINT[q].item)
+		await start_world(func():
+			at(PAINT_ROOMS[q], "west", _kiki_flags(), "warehouse", [item], qs).call()
+			GameState.quests[q].data["paint"] = 900)
+		check(room().find_npc("kiki") != null, "%s: Kiki is at the wall" % q)
+		check(_strips_shown(q), "%s: the wall shows the 90%% she already painted" % q)
+		_clear_waves()
+		room().player.position = Vector2(PAINT_AT[q], 290)
+		check(await until(func(): return Chains.paint_running == q, 1500), "%s: she picks up where she left off" % q)
+		if q == "paint4":
+			check(room().find_npc("otis") != null, "Otis is on the platform")
+		check(await fight_until(func(): return Quests.state(q) == "done", 5000), "%s: the wall is finished" % q)
+		await until(idle, 2400)
+		check(gate_visible("mural_" + q) and not GameState.has_key(item), "%s: the mural is up" % q)
+		if q == "paint4":
+			var otis: NPC = room().find_npc("otis")
+			check(otis != null and absf(otis.position.x - (Chains._paint_x("paint4", 1.0) - 70.0)) < 6.0, "Otis comes down the platform to see it")
+			check("paint_jacket" in GameState.gear, "Kiki gives Nico her paint jacket")
+		done[q] = ["done"]
+	save_roundtrip()
+	for q in ["paint2", "paint3", "paint4"]:
+		check(Quests.state(q) == "done", "%s survives a save" % q)

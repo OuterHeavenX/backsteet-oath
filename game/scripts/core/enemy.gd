@@ -47,6 +47,7 @@ var stuck_t := 0
 var leash := false
 var hold := false                 # scripted: stand where you are and do not attack until released
 var protect: Enemy = null         # bodyguard: while waiting, stand between the target and this ally
+var seek_spot := Vector2.INF      # scripted: walk to this spot and stay there (a tagger at Kiki's wall) until hit
 
 func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 	enemy_id = id
@@ -185,6 +186,16 @@ func think() -> void:
 		return
 	if entering:
 		_enter_screen()
+		return
+	if seek_spot != Vector2.INF:
+		if token:
+			_release_token()
+		pending_attack = ""
+		intent = "approach"
+		if position.distance_to(seek_spot) > 5.0:
+			_move_toward(seek_spot, ai_speed)
+		else:
+			vel = vel.move_toward(Vector2.ZERO, 600 * DT)
 		return
 	if leash and not room.on_screen(self, -10):
 		_move_toward(Vector2(clampf(position.x, room.cam_left() + 30, room.cam_right() - 30), position.y), ai_speed)
@@ -482,6 +493,7 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 	super.take_damage_and_react(attacker, d, raw, dir, force)
 	pending_attack = ""
 	hold = false
+	seek_spot = Vector2.INF
 	if arche_id == "blocker" and state == "knockdown" and attacker and attacker.team == TEAM_PLAYER and room:
 		room.tutor_event("guard_broken")
 	if token and state in ["knockdown"]:

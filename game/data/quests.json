@@ -248,6 +248,67 @@
     "gear": "spoon_jacket"
    },
    "reward_text": "$150, Lucky Spoon Jacket (DEF +3, HP +15), 400 XP. The Victory Stack joins Dot's menu."
+  },
+  "paint1": {
+   "name": "Bellwether in Colour: Iron Hearts",
+   "giver": "kiki",
+   "requires": "quest:mural=done & boss_otto",
+   "desc": "Kiki wants a wall in every district. This one: Bay 2 at the Foundry Yard.",
+   "steps": [
+    "Get Furnace Orange from Hank at Hank's canteen in the Ironworks.",
+    "Meet Kiki at Bay 2 at the Foundry Yard and hold off the Yard Boys while she paints."
+   ],
+   "reward": {
+    "cash": 70,
+    "xp": 200
+   },
+   "reward_text": "$70, 200 XP"
+  },
+  "paint2": {
+   "name": "Bellwether in Colour: Never Sleeps",
+   "giver": "kiki",
+   "requires": "quest:paint1=done & boss_jett",
+   "desc": "Kiki wants a wall in every district. This one: the Saints' tag wall on Arcade Row.",
+   "steps": [
+    "Get UV lamps from Marv at the Starlight Arcade.",
+    "Meet Kiki at the Saints' tag wall on Arcade Row and hold off the Neon Saints while she paints."
+   ],
+   "reward": {
+    "cash": 90,
+    "xp": 260
+   },
+   "reward_text": "$90, 260 XP"
+  },
+  "paint3": {
+   "name": "Bellwether in Colour: Not For Sale",
+   "giver": "kiki",
+   "requires": "quest:paint2=done & boss_sabine",
+   "desc": "Kiki wants a wall in every district. This one: Greyline's sign at Dock Gate.",
+   "steps": [
+    "Get marine paint from Gus at the bait shop.",
+    "Meet Kiki at Greyline's sign at Dock Gate and hold off the Gray Jackets while she paints."
+   ],
+   "reward": {
+    "cash": 110,
+    "xp": 320
+   },
+   "reward_text": "$110, 320 XP"
+  },
+  "paint4": {
+   "name": "Bellwether in Colour: Still Running",
+   "giver": "kiki",
+   "requires": "quest:paint3=done & boss_kowal",
+   "desc": "Kiki wants a wall in every district. This one: the CLOSED bay at Kessler St. Station.",
+   "steps": [
+    "Get a photo of the old line from Otis at Kessler St. Station.",
+    "Meet Kiki at the CLOSED bay at Kessler St. Station and hold off the Moles while she paints."
+   ],
+   "reward": {
+    "cash": 160,
+    "xp": 450,
+    "gear": "paint_jacket"
+   },
+   "reward_text": "$160, Kiki's Paint Jacket (ATK +2, DEF +2, AGI +1), 450 XP"
   }
  }
 }

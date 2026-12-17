@@ -888,6 +888,10 @@ def write_ledger(built):
         "- `oq_brickrow` gets `brightside_open.png` and `brightside_shut.png` (`brightside_front.py`), the old Bell Mart",
         '  block as the Brightside Grill during the Diner War: `"requires": "brightside_open", "unless": "brightside_closed"`',
         '  and `"requires": "brightside_closed"`. `gen_env2.py` re-runs it whenever it regenerates `oq_brickrow`.',
+        "- `iy_foundry`, `nm_arcade`, `fr_dockgate` and `ul_station` each get one of Kiki's district murals",
+        '  (`murals_chain.py`, side-quest chain "Bellwether in Colour"): `mural_paint1..4.png` with a spacer, each',
+        '  layer `"requires": "quest:paintN=done"`. `gen_env2.py` re-runs it for whichever of the four it regenerates;',
+        '  see docs/assets/MURALS_CHAIN.md.',
         '',
         '## Built',
     ]
@@ -956,6 +960,14 @@ def main():
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'brightside_front.py')],
                        check=True)
         print('re-applied the oq_brickrow Brightside Grill layers (tools/art2/env/brightside_front.py)')
+    walls = {'iy_foundry': 'paint1', 'nm_arcade': 'paint2', 'fr_dockgate': 'paint3', 'ul_station': 'paint4'}
+    redo = [walls[r] for r in walls if r in ids]
+    if redo:
+        # Kiki's district murals (side-quest chain "Bellwether in Colour"): one story-gated layer per wall
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'murals_chain.py'),
+                        '--only', ','.join(redo)], check=True)
+        print("re-applied Kiki's chain murals (tools/art2/env/murals_chain.py): " + ', '.join(redo))
 
 
 if __name__ == '__main__':

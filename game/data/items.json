@@ -491,6 +491,41 @@
    },
    "desc": "DEF +3, HP +15. Dot's jacket from opening day, fifty years ago."
   },
+  "furnace_orange": {
+   "name": "Furnace Orange",
+   "kind": "key",
+   "icon": "paint_tins",
+   "desc": "Two tins of Hank's crane-hook paint. For Kiki's wall at Bay 2."
+  },
+  "uv_lamps": {
+   "name": "UV Lamps",
+   "kind": "key",
+   "icon": "uv_lamps",
+   "desc": "Three blacklights from Glow Golf (1984-1991). For Kiki's wall on Arcade Row."
+  },
+  "marine_paint": {
+   "name": "Marine Paint",
+   "kind": "key",
+   "icon": "marine_paint",
+   "desc": "Two-part hull paint from Gus. Salt-proof. For Greyline's sign at Dock Gate."
+  },
+  "line_photo": {
+   "name": "Otis's Photo",
+   "kind": "key",
+   "icon": "line_photo",
+   "desc": "Otis in 1962, on Car 4 of the Line 4. Maroon and cream. He is waving."
+  },
+  "paint_jacket": {
+   "name": "Kiki's Paint Jacket",
+   "kind": "gear",
+   "icon": "paint_jacket",
+   "bonus": {
+    "atk": 2,
+    "def": 2,
+    "agi": 1
+   },
+   "desc": "ATK +2, DEF +2, AGI +1. Every colour in Bellwether is on it somewhere."
+  },
   "courier_sneakers": {
    "name": "Courier Sneakers",
    "kind": "gear",

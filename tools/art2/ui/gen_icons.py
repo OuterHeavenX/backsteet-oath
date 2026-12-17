@@ -1659,9 +1659,100 @@ def _():
     return fin(it)
 
 
+@icon('paint_tins')
+def _():
+    """Bellwether in Colour: two tins of Hank's furnace-orange crane paint, one open with a drip."""
+    it = new()
+    L = it.L
+    for (x0, y0, lid) in ((14, 12, False), (4, 15, True)):
+        body = np.clip(L.rect(x0, y0 + 2, x0 + 14, y0 + 14) + L.ellipse(x0 + 7, y0 + 14, 7, 2.2), 0, 1)
+        it.part(body, hx('#c8ccd8'), li=WHITE)
+        L.fill(L.rect(x0, y0 + 5, x0 + 14, y0 + 11) * body, hx('#ff7a1a'))
+        L.fill(L.stroke([(x0 + 2, y0 + 8), (x0 + 9, y0 + 8)], 0.6) * body, hx('#fff0c8'))
+        top = L.ellipse(x0 + 7, y0 + 2, 7, 2.2)
+        it.part(top, hx('#ff8a2a') if lid else hx('#a8acb8'))
+        if lid:
+            L.fill(L.ellipse(x0 + 7, y0 + 2, 5.2, 1.4), hx('#ff9a3a'))
+            drip = np.clip(L.rect(x0 + 1, y0 + 2, x0 + 3, y0 + 9) + L.circle(x0 + 2, y0 + 9, 1.2), 0, 1)
+            L.fill(drip, hx('#ff7a1a'))
+    return fin(it)
+
+
+@icon('uv_lamps')
+def _():
+    """Bellwether in Colour: blacklight tubes from Glow Golf, glowing violet."""
+    it = new()
+    L = it.L
+    for k, x in enumerate((7, 14, 21)):
+        y0 = 6 + (k % 2) * 3
+        glow = L.rect(x - 3.5, y0 - 1, x + 3.5, 27, r=3)
+        L.fill(glow, hx('#9a4aff'), 0.35)
+        tube = L.rect(x - 1.8, y0, x + 1.8, 25, r=1.6)
+        it.part(tube, hx('#c890ff'), li=hx('#f4e0ff'))
+        for yy in (y0, 25):
+            cap = L.rect(x - 2.4, yy - 1.4, x + 2.4, yy + 1.4, r=0.6)
+            it.part(cap, hx('#4a4a58'), contour=False)
+    return fin(it)
+
+
+@icon('marine_paint')
+def _():
+    """Bellwether in Colour: a can of two-part marine hull paint, an anchor on the label, and a brush."""
+    it = new()
+    L = it.L
+    body = np.clip(L.rect(6, 9, 22, 27) + L.ellipse(14, 27, 8, 2.4), 0, 1)
+    it.part(body, hx('#c8302e'), li=hx('#ff7a6a'))
+    lab = L.rect(6, 13, 22, 23)
+    L.fill(lab * body, hx('#f4ece0'))
+    L.fill(L.stroke([(14, 14.5), (14, 21.5)], 1.0), hx('#1e3a6a'))
+    L.fill(L.stroke(bez((10.5, 19), (14, 23.5), (17.5, 19)), 1.0), hx('#1e3a6a'))
+    L.fill(L.stroke([(11.5, 15.8), (16.5, 15.8)], 0.9), hx('#1e3a6a'))
+    top = L.ellipse(14, 9, 8, 2.4)
+    it.part(top, hx('#a8acb8'))
+    handle = L.stroke([(20, 4), (27, 17)], 2.0)
+    it.part(handle, hx('#c8904a'))
+    bristles = L.poly([(25.5, 15.5), (29, 14), (31, 20), (27.5, 21.5)])
+    it.part(bristles, hx('#2a9a9a'))
+    return fin(it)
+
+
+@icon('line_photo')
+def _():
+    """Bellwether in Colour: Otis's 1962 photo of Car 4, sepia, with a white border and a bent corner."""
+    it = new()
+    L = it.L
+    card = L.poly(rot_pts([(4, 6), (28, 6), (28, 26), (4, 26)], -6, 16, 16))
+    it.part(card, hx('#f4ecd8'), sh_off=0.8)
+    pic = L.poly(rot_pts([(6.5, 8.5), (25.5, 8.5), (25.5, 21.5), (6.5, 21.5)], -6, 16, 16))
+    L.fill(pic, hx('#b8946a'))
+    L.fill(L.poly(rot_pts([(9, 11), (22, 11), (22, 21.5), (9, 21.5)], -6, 16, 16)), hx('#6a3a2a'))
+    L.fill(L.poly(rot_pts([(10.5, 12.5), (20.5, 12.5), (20.5, 16.5), (10.5, 16.5)], -6, 16, 16)), hx('#e8d8b0'))
+    for x in (12, 19):
+        L.fill(L.circle(*rot_pts([(x, 19.5)], -6, 16, 16)[0], 1.2), hx('#fff0c0'))
+    L.fill(L.circle(*rot_pts([(14, 14.4)], -6, 16, 16)[0], 1.3), hx('#4a2a1c'))
+    L.fill(L.poly(rot_pts([(25, 22), (28, 22), (28, 25.5)], -6, 16, 16)), hx('#d8ccb0'))
+    return fin(it)
+
+
+@icon('paint_jacket')
+def _():
+    """Bellwether in Colour reward: Kiki's paint-spattered denim jacket."""
+    it = new()
+
+    def em(L):
+        rs = np.random.default_rng(5)
+        for c in ('#ff4ab0', '#ffd23a', '#3ae8ff', '#ff7a1a', '#9aff4a', '#f4f0e8', '#c890ff', '#ff4ab0', '#3ae8ff'):
+            x, y = 7 + rs.random() * 18, 9 + rs.random() * 15
+            L.fill(L.circle(x, y, 0.8 + rs.random() * 1.0), hx(c))
+        L.fill(L.stroke(bez((8, 20), (12, 17), (15, 21)), 0.8), hx('#ff4ab0'))
+    jacket(it, hx('#3a5a9a'), hx('#e8d8b0'), em)
+    return fin(it)
+
+
 EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps', 'bellwether_cap', 'express_satchel', 'lightning_jacket',
              'window_list', 'transmitter_tube', 'rosie_deed', 'rosie_mixtape',
-             'coffee_sack', 'egg_basket', 'flyer_stack', 'pell_envelope', 'spoon_jacket', 'victory_stack']
+             'coffee_sack', 'egg_basket', 'flyer_stack', 'pell_envelope', 'spoon_jacket', 'victory_stack',
+             'paint_tins', 'uv_lamps', 'marine_paint', 'line_photo', 'paint_jacket']
 
 
 def main(ids=None):

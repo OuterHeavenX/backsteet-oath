@@ -3917,6 +3917,366 @@
     "neutral",
     "I'm merely observing. Observation is the soul of inspection."
    ]
+  ],
+  "paint1_offer": [
+   [
+    "kiki",
+    "happy",
+    "Okay, so. One wall was a warm-up. I want a wall in every district. Bellwether, in colour, end to end."
+   ],
+   [
+    "kiki",
+    "neutral",
+    "First stop: Bay 2 at the Foundry Yard. Biggest blank wall in the city. Corrugated, too. The ripples will do half the shading."
+   ],
+   [
+    "kiki",
+    "sad",
+    "Problem one: I need a furnace orange that doesn't fade. Hank at the canteen mixes his own for the warning stripes."
+   ],
+   [
+    "kiki",
+    "angry",
+    "Problem two: the Yard Boys think every wall in the yard is theirs. They'll come at me the minute I open a can."
+   ],
+   [
+    "nico",
+    "happy",
+    "So I get the paint, then I stand between you and the Yard Boys."
+   ],
+   [
+    "kiki",
+    "happy",
+    "For about a minute. Maybe two. Art takes time, Nico."
+   ]
+  ],
+  "paint1_fetch": [
+   [
+    "hank",
+    "neutral",
+    "Furnace orange? For a mural? On Bay 2?"
+   ],
+   [
+    "hank",
+    "happy",
+    "...Forty years I've looked at that wall. Tell the kid to paint it loud."
+   ],
+   [
+    "hank",
+    "neutral",
+    "Here. Two tins. It's the stuff we put on the crane hooks. It'll outlast the crane."
+   ]
+  ],
+  "paint1_start": [
+   [
+    "kiki",
+    "happy",
+    "Furnace orange! Look at it, it's practically warm."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Somewhere down the yard, a wrench rings against a pipe. Then another."
+   ],
+   [
+    "kiki",
+    "neutral",
+    "That's them. Keep them off me and off the wall. If they crowd me, I stop."
+   ]
+  ],
+  "paint1_done": [
+   [
+    "kiki",
+    "happy",
+    "Done. IRON HEARTS. Hank's moustache is the best thing I've ever painted."
+   ],
+   [
+    "nico",
+    "surprised",
+    "It's... it's huge. You can probably see it from the bridge."
+   ],
+   [
+    "kiki",
+    "happy",
+    "That's the point. Neon Mile next. I'll find you."
+   ]
+  ],
+  "paint1_wait": [
+   [
+    "kiki",
+    "neutral",
+    "Hank's orange first. The canteen, in the Ironworks. Then Bay 2."
+   ]
+  ],
+  "paint1_ready": [
+   [
+    "kiki",
+    "happy",
+    "You got it? Meet me at Bay 2. Foundry Yard, east end. I'll bring the rollers."
+   ]
+  ],
+  "paint2_offer": [
+   [
+    "kiki",
+    "angry",
+    "The Saints sprayed their name over a whole wall on Arcade Row. Just SAINTS. Six letters, no idea."
+   ],
+   [
+    "kiki",
+    "happy",
+    "I want to paint the Neon Mile on it. The Starlight, the skyline, a sax player. And it has to glow."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Glow like neon?"
+   ],
+   [
+    "kiki",
+    "happy",
+    "Glow under UV. Marv has the lamps from the old blacklight mini-golf in the Starlight's back room."
+   ]
+  ],
+  "paint2_fetch": [
+   [
+    "marv",
+    "surprised",
+    "The blacklights? From Glow Golf? Kid, nobody's asked about Glow Golf since 1991."
+   ],
+   [
+    "marv",
+    "happy",
+    "Take 'em. Take all three. If anybody asks, the windmill hole was always rigged."
+   ]
+  ],
+  "paint2_start": [
+   [
+    "kiki",
+    "happy",
+    "UV lamps! Oh, this is going to be so loud."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "A Saint drops off a fire escape, then another. One of them is still holding a spray can."
+   ],
+   [
+    "kiki",
+    "neutral",
+    "Let's see them tag over THIS."
+   ]
+  ],
+  "paint2_done": [
+   [
+    "kiki",
+    "happy",
+    "STARLIGHT NEVER SLEEPS. Come back after midnight. It glows."
+   ],
+   [
+    "nico",
+    "happy",
+    "The Saints are going to hate it."
+   ],
+   [
+    "kiki",
+    "happy",
+    "The Saints are going to take pictures of it. You watch."
+   ]
+  ],
+  "paint2_wait": [
+   [
+    "kiki",
+    "neutral",
+    "Marv's UV lamps. He keeps them at the Starlight. Then the tag wall on Arcade Row."
+   ]
+  ],
+  "paint2_ready": [
+   [
+    "kiki",
+    "happy",
+    "Lamps? Perfect. Arcade Row, the wall with SAINTS on it. Not for long."
+   ]
+  ],
+  "paint3_offer": [
+   [
+    "kiki",
+    "angry",
+    "Have you seen Dock Gate? Greyline put up a sign the length of a warehouse. PRIVATE PROPERTY. On our waterfront."
+   ],
+   [
+    "kiki",
+    "happy",
+    "I want to paint over it. The bay, the lighthouse, a fishing boat. In letters you can read from the water."
+   ],
+   [
+    "kiki",
+    "sad",
+    "Normal paint peels off in a month down there. Salt eats it. Gus would know what doesn't peel."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Gus at the bait shop. On it."
+   ]
+  ],
+  "paint3_fetch": [
+   [
+    "gus",
+    "neutral",
+    "Marine paint. Two-part, the stuff that goes on hulls. Salt laughs at regular paint."
+   ],
+   [
+    "gus",
+    "happy",
+    "Over Greyline's sign, you say? I'll throw in a brush. And tell her to put a red boat in. Mine was red."
+   ]
+  ],
+  "paint3_start": [
+   [
+    "kiki",
+    "happy",
+    "Hull paint. It smells like a dock and it's never coming off. Perfect."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "The warehouse doors slide open. Gray Jackets file out in step, batons out."
+   ],
+   [
+    "kiki",
+    "neutral",
+    "They're drilled. They'll come in pairs. Don't let them reach the scaffold."
+   ]
+  ],
+  "paint3_done": [
+   [
+    "kiki",
+    "happy",
+    "BELLWETHER ISN'T FOR SALE. And Gus's red boat, right in the middle."
+   ],
+   [
+    "nico",
+    "happy",
+    "Greyline will have to look at it every morning."
+   ],
+   [
+    "kiki",
+    "happy",
+    "So will everyone on the water. One wall left. The one underground."
+   ]
+  ],
+  "paint3_wait": [
+   [
+    "kiki",
+    "neutral",
+    "Marine paint from Gus at the bait shop. Then Greyline's sign at Dock Gate."
+   ]
+  ],
+  "paint3_ready": [
+   [
+    "kiki",
+    "happy",
+    "Hull paint? Dock Gate, the big Greyline sign. Let's give them a view."
+   ]
+  ],
+  "paint4_offer": [
+   [
+    "kiki",
+    "neutral",
+    "Last one. Kessler Street Station. The bay with the CLOSED sign. Nobody's seen a train down there in fifty years."
+   ],
+   [
+    "kiki",
+    "sad",
+    "I want to paint the train coming out of the tunnel, like it never stopped. But I've never seen one. Not a real one."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Otis has. He worked that line for forty years."
+   ],
+   [
+    "kiki",
+    "happy",
+    "Then I need whatever Otis has. A photo. A drawing. Anything."
+   ]
+  ],
+  "paint4_fetch": [
+   [
+    "otis",
+    "surprised",
+    "A mural of the old Line 4? Down here?"
+   ],
+   [
+    "otis",
+    "sad",
+    "This is me in '62, on my first morning. Car 4. Look at that paint. Maroon and cream, like a good suit."
+   ],
+   [
+    "otis",
+    "happy",
+    "Tell your friend to paint me waving. I always waved. Folks liked it."
+   ]
+  ],
+  "paint4_start": [
+   [
+    "kiki",
+    "happy",
+    "Is that Otis? Look at his little cap! Okay. Okay, I can do this."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Down the tunnel, shovels scrape on concrete. The Moles don't like light, and Kiki brought a lot of it."
+   ],
+   [
+    "kiki",
+    "neutral",
+    "Last wall, Nico. Make it count."
+   ]
+  ],
+  "paint4_done": [
+   [
+    "narrator",
+    "neutral",
+    "Otis comes down the platform slowly. He stands in front of the wall for a long time."
+   ],
+   [
+    "otis",
+    "happy",
+    "STILL RUNNING. Ha. Look at that. She's even got the brass on the headlamps right."
+   ],
+   [
+    "kiki",
+    "happy",
+    "Four districts, four walls. Bellwether, in colour. I couldn't have held a single street without you."
+   ],
+   [
+    "kiki",
+    "happy",
+    "Here. My painting jacket. Every colour in this city is on it somewhere. You earned the sleeves."
+   ]
+  ],
+  "paint4_wait": [
+   [
+    "kiki",
+    "neutral",
+    "Something from Otis. He's at Kessler Street Station, on the platform. Then the CLOSED bay."
+   ]
+  ],
+  "paint4_ready": [
+   [
+    "kiki",
+    "happy",
+    "A photo of the real Line 4? Kessler Street, the CLOSED bay. I'll meet you down there."
+   ]
+  ],
+  "paint_wall_back": [
+   [
+    "kiki",
+    "neutral",
+    "Okay, take two. Keep them off me this time, yeah?"
+   ]
   ]
  },
  "npc": {

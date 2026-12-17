@@ -237,6 +237,149 @@ NPCS['int_diner'] = [OD([('id', 'pell'), ('x', 470), ('y', 258), ('mode', 'idle'
                          ('requires', 'quest:diner3=active')])]
 
 
+
+# ============================================================================ Bellwether in Colour (Kiki)
+LINES['paint1_offer'] = [
+    ['kiki', 'happy', "Okay, so. One wall was a warm-up. I want a wall in every district. Bellwether, in colour, end to end."],
+    ['kiki', 'neutral', "First stop: Bay 2 at the Foundry Yard. Biggest blank wall in the city. Corrugated, too. The ripples will do half the shading."],
+    ['kiki', 'sad', "Problem one: I need a furnace orange that doesn't fade. Hank at the canteen mixes his own for the warning stripes."],
+    ['kiki', 'angry', "Problem two: the Yard Boys think every wall in the yard is theirs. They'll come at me the minute I open a can."],
+    [N, 'happy', "So I get the paint, then I stand between you and the Yard Boys."],
+    ['kiki', 'happy', "For about a minute. Maybe two. Art takes time, Nico."],
+]
+LINES['paint1_fetch'] = [
+    ['hank', 'neutral', "Furnace orange? For a mural? On Bay 2?"],
+    ['hank', 'happy', "...Forty years I've looked at that wall. Tell the kid to paint it loud."],
+    ['hank', 'neutral', "Here. Two tins. It's the stuff we put on the crane hooks. It'll outlast the crane."],
+]
+LINES['paint1_start'] = [
+    ['kiki', 'happy', "Furnace orange! Look at it, it's practically warm."],
+    ['narrator', 'neutral', "Somewhere down the yard, a wrench rings against a pipe. Then another."],
+    ['kiki', 'neutral', "That's them. Keep them off me and off the wall. If they crowd me, I stop."],
+]
+LINES['paint1_done'] = [
+    ['kiki', 'happy', "Done. IRON HEARTS. Hank's moustache is the best thing I've ever painted."],
+    [N, 'surprised', "It's... it's huge. You can probably see it from the bridge."],
+    ['kiki', 'happy', "That's the point. Neon Mile next. I'll find you."],
+]
+LINES['paint1_wait'] = [['kiki', 'neutral', "Hank's orange first. The canteen, in the Ironworks. Then Bay 2."]]
+LINES['paint1_ready'] = [['kiki', 'happy', "You got it? Meet me at Bay 2. Foundry Yard, east end. I'll bring the rollers."]]
+
+LINES['paint2_offer'] = [
+    ['kiki', 'angry', "The Saints sprayed their name over a whole wall on Arcade Row. Just SAINTS. Six letters, no idea."],
+    ['kiki', 'happy', "I want to paint the Neon Mile on it. The Starlight, the skyline, a sax player. And it has to glow."],
+    [N, 'neutral', "Glow like neon?"],
+    ['kiki', 'happy', "Glow under UV. Marv has the lamps from the old blacklight mini-golf in the Starlight's back room."],
+]
+LINES['paint2_fetch'] = [
+    ['marv', 'surprised', "The blacklights? From Glow Golf? Kid, nobody's asked about Glow Golf since 1991."],
+    ['marv', 'happy', "Take 'em. Take all three. If anybody asks, the windmill hole was always rigged."],
+]
+LINES['paint2_start'] = [
+    ['kiki', 'happy', "UV lamps! Oh, this is going to be so loud."],
+    ['narrator', 'neutral', "A Saint drops off a fire escape, then another. One of them is still holding a spray can."],
+    ['kiki', 'neutral', "Let's see them tag over THIS."],
+]
+LINES['paint2_done'] = [
+    ['kiki', 'happy', "STARLIGHT NEVER SLEEPS. Come back after midnight. It glows."],
+    [N, 'happy', "The Saints are going to hate it."],
+    ['kiki', 'happy', "The Saints are going to take pictures of it. You watch."],
+]
+LINES['paint2_wait'] = [['kiki', 'neutral', "Marv's UV lamps. He keeps them at the Starlight. Then the tag wall on Arcade Row."]]
+LINES['paint2_ready'] = [['kiki', 'happy', "Lamps? Perfect. Arcade Row, the wall with SAINTS on it. Not for long."]]
+
+LINES['paint3_offer'] = [
+    ['kiki', 'angry', "Have you seen Dock Gate? Greyline put up a sign the length of a warehouse. PRIVATE PROPERTY. On our waterfront."],
+    ['kiki', 'happy', "I want to paint over it. The bay, the lighthouse, a fishing boat. In letters you can read from the water."],
+    ['kiki', 'sad', "Normal paint peels off in a month down there. Salt eats it. Gus would know what doesn't peel."],
+    [N, 'neutral', "Gus at the bait shop. On it."],
+]
+LINES['paint3_fetch'] = [
+    ['gus', 'neutral', "Marine paint. Two-part, the stuff that goes on hulls. Salt laughs at regular paint."],
+    ['gus', 'happy', "Over Greyline's sign, you say? I'll throw in a brush. And tell her to put a red boat in. Mine was red."],
+]
+LINES['paint3_start'] = [
+    ['kiki', 'happy', "Hull paint. It smells like a dock and it's never coming off. Perfect."],
+    ['narrator', 'neutral', "The warehouse doors slide open. Gray Jackets file out in step, batons out."],
+    ['kiki', 'neutral', "They're drilled. They'll come in pairs. Don't let them reach the scaffold."],
+]
+LINES['paint3_done'] = [
+    ['kiki', 'happy', "BELLWETHER ISN'T FOR SALE. And Gus's red boat, right in the middle."],
+    [N, 'happy', "Greyline will have to look at it every morning."],
+    ['kiki', 'happy', "So will everyone on the water. One wall left. The one underground."],
+]
+LINES['paint3_wait'] = [['kiki', 'neutral', "Marine paint from Gus at the bait shop. Then Greyline's sign at Dock Gate."]]
+LINES['paint3_ready'] = [['kiki', 'happy', "Hull paint? Dock Gate, the big Greyline sign. Let's give them a view."]]
+
+LINES['paint4_offer'] = [
+    ['kiki', 'neutral', "Last one. Kessler Street Station. The bay with the CLOSED sign. Nobody's seen a train down there in fifty years."],
+    ['kiki', 'sad', "I want to paint the train coming out of the tunnel, like it never stopped. But I've never seen one. Not a real one."],
+    [N, 'neutral', "Otis has. He worked that line for forty years."],
+    ['kiki', 'happy', "Then I need whatever Otis has. A photo. A drawing. Anything."],
+]
+LINES['paint4_fetch'] = [
+    ['otis', 'surprised', "A mural of the old Line 4? Down here?"],
+    ['otis', 'sad', "This is me in '62, on my first morning. Car 4. Look at that paint. Maroon and cream, like a good suit."],
+    ['otis', 'happy', "Tell your friend to paint me waving. I always waved. Folks liked it."],
+]
+LINES['paint4_start'] = [
+    ['kiki', 'happy', "Is that Otis? Look at his little cap! Okay. Okay, I can do this."],
+    ['narrator', 'neutral', "Down the tunnel, shovels scrape on concrete. The Moles don't like light, and Kiki brought a lot of it."],
+    ['kiki', 'neutral', "Last wall, Nico. Make it count."],
+]
+LINES['paint4_done'] = [
+    ['narrator', 'neutral', "Otis comes down the platform slowly. He stands in front of the wall for a long time."],
+    ['otis', 'happy', "STILL RUNNING. Ha. Look at that. She's even got the brass on the headlamps right."],
+    ['kiki', 'happy', "Four districts, four walls. Bellwether, in colour. I couldn't have held a single street without you."],
+    ['kiki', 'happy', "Here. My painting jacket. Every colour in this city is on it somewhere. You earned the sleeves."],
+]
+LINES['paint4_wait'] = [['kiki', 'neutral', "Something from Otis. He's at Kessler Street Station, on the platform. Then the CLOSED bay."]]
+LINES['paint4_ready'] = [['kiki', 'happy', "A photo of the real Line 4? Kessler Street, the CLOSED bay. I'll meet you down there."]]
+LINES['paint_wall_back'] = [['kiki', 'neutral', "Okay, take two. Keep them off me this time, yeah?"]]
+
+ITEMS['furnace_orange'] = OD([('name', 'Furnace Orange'), ('kind', 'key'), ('icon', 'paint_tins'),
+                              ('desc', "Two tins of Hank's crane-hook paint. For Kiki's wall at Bay 2.")])
+ITEMS['uv_lamps'] = OD([('name', 'UV Lamps'), ('kind', 'key'), ('icon', 'uv_lamps'),
+                        ('desc', "Three blacklights from Glow Golf (1984-1991). For Kiki's wall on Arcade Row.")])
+ITEMS['marine_paint'] = OD([('name', 'Marine Paint'), ('kind', 'key'), ('icon', 'marine_paint'),
+                            ('desc', "Two-part hull paint from Gus. Salt-proof. For Greyline's sign at Dock Gate.")])
+ITEMS['line_photo'] = OD([('name', "Otis's Photo"), ('kind', 'key'), ('icon', 'line_photo'),
+                          ('desc', "Otis in 1962, on Car 4 of the Line 4. Maroon and cream. He is waving.")])
+ITEMS['paint_jacket'] = OD([('name', "Kiki's Paint Jacket"), ('kind', 'gear'), ('icon', 'paint_jacket'),
+                            ('bonus', OD([('atk', 2), ('def', 2), ('agi', 1)])),
+                            ('desc', "ATK +2, DEF +2, AGI +1. Every colour in Bellwether is on it somewhere.")])
+
+PAINT = [
+    # qid, name, requires, fetch giver, item, where to get it, wall room, wall text, reward
+    ('paint1', 'Bellwether in Colour: Iron Hearts', 'quest:mural=done & boss_otto', 'Hank', 'Furnace Orange',
+     "Hank's canteen in the Ironworks", 'Bay 2 at the Foundry Yard', 'Yard Boys', (70, 200)),
+    ('paint2', 'Bellwether in Colour: Never Sleeps', 'quest:paint1=done & boss_jett', 'Marv', 'UV lamps',
+     "the Starlight Arcade", "the Saints' tag wall on Arcade Row", 'Neon Saints', (90, 260)),
+    ('paint3', "Bellwether in Colour: Not For Sale", 'quest:paint2=done & boss_sabine', 'Gus', 'marine paint',
+     'the bait shop', "Greyline's sign at Dock Gate", 'Gray Jackets', (110, 320)),
+    ('paint4', 'Bellwether in Colour: Still Running', 'quest:paint3=done & boss_kowal', 'Otis', 'a photo of the old line',
+     'Kessler St. Station', 'the CLOSED bay at Kessler St. Station', 'Moles', (160, 450)),
+]
+for qid, name, req, who, item, where, wall, crew, (cash, xp) in PAINT:
+    rw = OD([('cash', cash), ('xp', xp)])
+    rt = '$%d, %d XP' % (cash, xp)
+    if qid == 'paint4':
+        rw['gear'] = 'paint_jacket'
+        rt = "$%d, Kiki's Paint Jacket (ATK +2, DEF +2, AGI +1), %d XP" % (cash, xp)
+    QUESTS[qid] = OD([
+        ('name', name), ('giver', 'kiki'), ('requires', req),
+        ('desc', "Kiki wants a wall in every district. This one: %s." % wall),
+        ('steps', ["Get %s from %s at %s." % (item, who, where),
+                   "Meet Kiki at %s and hold off the %s while she paints." % (wall, crew)]),
+        ('reward', rw), ('reward_text', rt)])
+
+# The walls (tools/art2/env/murals_chain.py): Kiki meets Nico there once he has the paint.
+EVENTS['iy_foundry'] = [OD([('id', 'pt_wall1'), ('at', 1100), ('requires', 'quest:paint1=step1')])]
+EVENTS['nm_arcade'] = [OD([('id', 'pt_wall2'), ('at', 960), ('requires', 'quest:paint2=step1')])]
+EVENTS['fr_dockgate'] = [OD([('id', 'pt_wall3'), ('at', 700), ('requires', 'quest:paint3=step1')])]
+EVENTS['ul_station'] = [OD([('id', 'pt_wall4'), ('at', 600), ('requires', 'quest:paint4=step1')])]
+
+
 CREDITS = [("Gil Vance - regional manager, Brightside Grill", "Dot Kessler - Lucky Spoon Diner"),
            ("Inspector Pell - City Health (retired)", "Gil Vance - regional manager, Brightside Grill")]
 
