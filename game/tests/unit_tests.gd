@@ -53,7 +53,7 @@ func test_content() -> void:
 	for e in errs:
 		print("  content: ", e)
 	check(errs.is_empty(), "content cross-references valid (%d issues)" % errs.size())
-	check(Content.rooms.size() == 35, "35 rooms defined (30 + the Underline + Rosie's Records and roof)")
+	check(Content.rooms.size() == 36, "36 rooms defined (30 + the Underline + Rosie's Records and roof + Number 9)")
 	var ext := 0
 	for r in Content.rooms.values():
 		if r.kind == "exterior":
@@ -66,7 +66,7 @@ func test_content() -> void:
 			foods += 1
 	check(foods >= 18, "18+ foods (%d)" % foods)
 	check(Content.weapons.size() >= 12, "12+ weapons")
-	check(Content.quests.size() == 19, "19 side quests (11 jobs, the Diner War and Bellwether in Colour, docs/SIDE_CHAINS.md)")
+	check(Content.quests.size() == 23, "23 side quests (11 jobs, the Diner War, Bellwether in Colour and the Last Run, docs/SIDE_CHAINS.md)")
 	check(Content.enemies.bosses.size() >= 6, "6+ bosses")
 	for stage in Content.story.order:
 		check(Content.story.objectives.has(stage), "objective text for " + stage)

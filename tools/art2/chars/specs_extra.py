@@ -63,10 +63,16 @@ STORY2 = [
     CH('pell', body='slim', skin='light', hair='combover', hcol='gray', glasses='thick', face='neutral',
        shirt='white', sleeves='long', jacket=J('#c8b48a', collar='shirt'), pants='#c8b48a', shoes='brown',
        sstyle='dress', civilian=True, extras=('tie:#6a4a32',)),
+    # The Last Run: Rail Dog Lutz, who runs Greyline's last crew on the Underline (a boss, full fighter rig) in a
+    # long Greyline-grey coat and a railwayman's flat cap.
+    CH('lutz', body='heavy', skin='medium', hair='short', hcol='black', hat=('flatcap', 'charcoal'), fhair='beard',
+       fhcol='black', face='mean', marks=('scar',), shirt='#5a6470', sleeves='rolled',
+       jacket=J('#8a929c', kind='coat', length='long', collar='high'), pants='charcoal', gloves='black',
+       shoes='black', sstyle='boot', boss_scale=1.06),
 ]
 
 EXTRA = MOLES + STORY2
 EXTRA_BY_ID = {c['id']: c for c in EXTRA}
 EXTRA_GANGS = {'moles': 'The Moles'}
 EXTRA_GANG_PORTRAIT = {'moles': 'moles_weapon'}
-EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess', 'gil', 'pell']
+EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess', 'gil', 'pell', 'lutz']

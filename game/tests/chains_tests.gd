@@ -181,6 +181,13 @@ func _ready() -> void:
 	await test_paint_wall()
 	await test_paint_knockout()
 	await test_paint_walls_2_to_4()
+	await test_train_data()
+	await test_train1()
+	await test_train2()
+	await test_train3()
+	await test_train3_failures()
+	await test_train4()
+	await test_train_knockout()
 	await test_old_saves()
 	print("CHAINS TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
@@ -456,6 +463,9 @@ func test_old_saves() -> void:
 		for q in ["paint1", "paint2", "paint3", "paint4"]:
 			check(Quests.state(q) == "inactive", "%s: %s has not started" % [name, q])
 		check(Quests.available("paint1") == GameState.check("quest:mural=done & boss_otto"), "%s: Iron Hearts is offered after Wet Paint and Otto" % name)
+		for q in ["train1", "train2", "train3", "train4"]:
+			check(Quests.state(q) == "inactive", "%s: %s has not started" % [name, q])
+		check(Quests.available("train1") == GameState.check("quest:punch=done"), "%s: Dead Man's Handle is offered after Last Train Home" % name)
 
 # ================================================================ Bellwether in Colour (Kiki)
 const PAINT_ROOMS := {"paint1": "iy_foundry", "paint2": "nm_arcade", "paint3": "fr_dockgate", "paint4": "ul_station"}
@@ -686,3 +696,253 @@ func test_paint_walls_2_to_4() -> void:
 	save_roundtrip()
 	for q in ["paint2", "paint3", "paint4"]:
 		check(Quests.state(q) == "done", "%s survives a save" % q)
+
+# ================================================================ The Last Run (Otis)
+func _otis_q(extra: Dictionary) -> Dictionary:
+	var q := {"mural": ["done"], "punch": ["done"]}
+	q.merge(extra, true)
+	return q
+
+func _train_layer() -> Dictionary:
+	for L in room().vis.layers:
+		if str(L.get("name", "")) == "room_tunnel":
+			return L
+	return {}
+
+func test_train_data() -> void:
+	var prev := ""
+	for q in ["train1", "train2", "train3", "train4"]:
+		var d: Dictionary = Content.quests.get(q, {})
+		check(not d.is_empty() and str(d.get("giver", "")) == "otis", "%s is one of Otis's jobs" % q)
+		if prev != "":
+			check(str(d.get("requires", "")) == "quest:%s=done" % prev, "%s follows %s" % [q, prev])
+		prev = q
+	check(str(Content.quests.train1.requires) == "quest:punch=done", "the chain opens after Last Train Home")
+	check(str(Content.quests.train4.reward.get("gear", "")) == "motorman_gloves", "the last run pays Otis's gloves")
+	var g: Dictionary = Content.item("motorman_gloves")
+	check(str(g.get("kind", "")) == "gear" and int(g.bonus.get("atk", 0)) == 3 and int(g.bonus.get("agi", 0)) == 1, "Motorman's Gloves: ATK +3, AGI +1")
+	check(str(Content.item("deadman_handle").get("kind", "")) == "key", "the dead man's handle is a key item")
+	check(FileAccess.file_exists("res://assets/pickups2/deadman_handle.png"), "the handle has its own ground pickup art")
+	var b: Dictionary = Content.enemies.bosses.get("lutz", {})
+	check(str(b.get("script", "")) == "heavy" and str(b.get("sprite", "")) == "lutz", "Rail Dog Lutz fights as a heavy")
+	var rd: Dictionary = Content.room("ul_train")
+	check(bool(rd.get("scene", false)) and rd.get("exits", {}).is_empty() and rd.get("doors", []).is_empty(), "Number 9 is a scene-only room with no exits")
+	var reachable := false
+	for rid in Content.rooms:
+		for side in Content.rooms[rid].get("exits", {}):
+			if str(Content.rooms[rid].exits[side].get("to", "")) == "ul_train":
+				reachable = true
+		for dd in Content.rooms[rid].get("doors", []):
+			if str(dd.get("to", "")) == "ul_train":
+				reachable = true
+	check(not reachable, "no street or door leads onto Number 9")
+
+func test_train1() -> void:
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", [], _otis_q({})))
+	check(Quests.available("train1"), "Dead Man's Handle is on offer")
+	await talk("otis")
+	await until(idle, 900)
+	check(Quests.is_active("train1"), "Otis asks for his handle")
+	await talk("otis")
+	await until(idle, 900)
+	check(Quests.is_active("train1") and Quests.step("train1") == 0, "without the handle he just reminds Nico")
+	# Digger Vos in Service Tunnel 3
+	await start_world(at("ul_tunnel", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["active"]})))
+	room().player.position = Vector2(1330, 290)
+	check(await until(func(): return room().active_waves.has("tr_vos"), 600), "Digger Vos's crew comes out past the work cart")
+	await until(func(): return enemies().size() >= 3, 400)
+	var vos: Enemy = null
+	for e in enemies():
+		if e.display_name == "Digger Vos":
+			vos = e
+	check(vos != null and vos.drops.size() == 1 and str(vos.drops[0].get("key", "")) == "deadman_handle", "Digger Vos carries the handle")
+	check(room().exits_locked, "and the tunnel is locked while he's up")
+	await fight_until(func(): return enemies().is_empty() and not room().active_waves.has("tr_vos"), 2400)
+	await until(func(): return not key_pickups("deadman_handle").is_empty(), 120)
+	var pk: Array = key_pickups("deadman_handle")
+	check(pk.size() == 1, "the handle drops where he falls")
+	if pk.size() == 1:
+		room().player.position = pk[0].position
+	check(await until(func(): return GameState.has_key("deadman_handle"), 300), "Nico picks it up")
+	check(Quests.step_text("train1") != "", "the journal follows along")
+	# back to Otis
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", ["deadman_handle"], _otis_q({"train1": ["active"]})))
+	await talk("otis")
+	await until(idle, 900)
+	check(Quests.state("train1") == "done" and not GameState.has_key("deadman_handle"), "Otis takes his handle back")
+
+func test_train2() -> void:
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"]})))
+	await talk("otis")
+	await until(idle, 900)
+	check(Quests.is_active("train2") and Quests.step("train2") == 0, "Juice: Otis needs the line powered")
+	# Gus knows the panel
+	await start_world(at("int_bait", "south", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["active"]})))
+	await talk("gus")
+	await until(idle, 900)
+	check(Quests.step("train2") == 1, "Gus names breaker 4-C")
+	await close_menus()
+	check(w.top_menu() == null, "talking to Gus about the breaker does not open his shop")
+	# the copper crew at Switch House 4
+	await start_world(at("int_switch", "south", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["active", 1]})))
+	check(await until(func(): return not enemies().is_empty(), 900), "the copper crew is waiting in Switch House 4")
+	var named := true
+	for e in enemies():
+		named = named and e.display_name == "Copper Crew"
+	check(named, "they're the Copper Crew")
+	check(await fight_until(func(): return Quests.step("train2") == 2, 3000), "with them gone, Nico throws breaker 4-C")
+	await until(idle, 900)
+	check(not room().exits_locked, "the switch house opens up again")
+	# and tells Otis
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["active", 2]})))
+	await talk("otis")
+	await until(idle, 900)
+	check(Quests.state("train2") == "done", "Otis feels the rail come alive")
+
+func _escort() -> NPC:
+	var o: NPC = room().find_npc("otis")
+	return o if o != null and o.escort else null
+
+## Moves Nico (and Otis behind him) along the tunnel, clearing each fight on the way.
+func _walk_otis_to(x: float) -> void:
+	var o := _escort()
+	room().player.position = Vector2(x, 290)
+	if o:
+		o.position = Vector2(x - 30.0, 284)
+	await frames(10)
+
+func test_train3() -> void:
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["done"]})))
+	await talk("otis")
+	check(await answer(0), "Otis asks Nico to walk the line with him")
+	await until(idle, 900)
+	check(Quests.is_active("train3"), "Walk the Line is under way")
+	var o := _escort()
+	check(o != null and o.team == Actor.TEAM_PLAYER and o.follow_target == room().player, "Otis follows Nico as an escort")
+	w.change_room("ul_tunnel", "west")
+	await frames(60)
+	await until(func(): return room().room_id == "ul_tunnel" and not w.transitioning, 300)
+	check(_escort() != null, "he comes along into Service Tunnel 3")
+	check(room().waves_done.has("utr"), "the usual Mole patrol stays away on the walk")
+	for k in [[430.0, 1], [1010.0, 2], [1490.0, 3]]:
+		await _walk_otis_to(k[0])
+		check(await until(func(): return not enemies().is_empty(), 900), "stop %d: Moles come for Otis" % k[1])
+		if k[1] == 2:
+			check(_escort() != null and _escort().mode == "idle", "at the fallen tie he stops to shift it")
+		check(await fight_until(func(): return enemies().is_empty() and idle(), 2400), "stop %d: cleared" % k[1])
+		check(_escort() != null and _escort().mode == "follow", "stop %d: and he walks on" % k[1])
+		o = _escort()
+		if o:
+			o.hp = o.max_hp
+	await _walk_otis_to(1810.0)
+	check(await until(func(): return Quests.state("train3") == "done", 1500), "at the vault siding: there's Number 9")
+	await until(idle, 900)
+	check(await until(func(): return room().find_npc("otis") == null, 900), "Otis heads back to his platform")
+
+func test_train3_failures() -> void:
+	# Otis knocked down on the walk
+	await start_world(at("ul_tunnel", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["done"], "train3": ["active"]})))
+	var o := _escort()
+	check(o != null, "an escort Otis is with Nico on a walk in progress")
+	if o:
+		o.min_hp = 0
+		o.hp = 0
+		o.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60, "launch": 60}, 0.0, 1, false)
+	check(await until(func(): return Quests.state("train3") == "failed", 600), "Otis going down ends the walk")
+	await until(idle, 900)
+	check(room().find_npc("otis") == null, "and he goes home")
+	# he asks again from the platform
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["done"], "train3": ["failed"]})))
+	check(room().find_npc("otis") != null, "Otis is back on the platform")
+	await talk("otis")
+	check(await answer(0), "and asks to try again")
+	await until(idle, 900)
+	check(Quests.is_active("train3") and _escort() != null, "the walk starts over")
+	# leaving the line
+	w.change_room("nm_rooftops", "east")
+	await frames(60)
+	await until(func(): return room().room_id == "nm_rooftops" and not w.transitioning, 300)
+	check(Quests.state("train3") == "failed" and room().find_npc("otis") == null, "walking off the line sends Otis home")
+	# knocked out with him
+	await start_world(at("ul_tunnel", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["done"], "train3": ["active"]})))
+	GameState.hub_room = "int_diner"
+	w.respawn_at_hub(0)
+	await frames(120)
+	check(Quests.state("train3") == "failed", "a knockout on the walk ends it too")
+
+## Rides Number 9 to the end: walks Nico through the cars and clears each fight.
+func _ride(done: Callable, max_frames: int = 9000) -> bool:
+	var i := 0
+	while i < max_frames and not done.call():
+		if room().room_id == "ul_train" and not room().cutscene and not w.dialogue.active:
+			if enemies().is_empty():
+				room().player.position = Vector2(minf(room().player.position.x + 120.0, 1180.0), 290)
+			else:
+				kill_all()
+		await frames(5)
+		i += 5
+	return done.call()
+
+func test_train4() -> void:
+	var q := _otis_q({"train1": ["done"], "train2": ["done"], "train3": ["done"]})
+	await start_world(at("ul_station", "west", _kiki_flags(), "warehouse", [], q))
+	await talk("otis")
+	check(await answer(0), "Otis asks Nico aboard")
+	check(await until(func(): return room().room_id == "ul_train" and not w.transitioning, 600), "Number 9 leaves Kessler St. Station")
+	check(Quests.is_active("train4"), "The Last Run is under way")
+	await until(func(): return not room().cutscene and idle(), 900)
+	var cab: NPC = room().find_npc("otis")
+	check(cab != null and cab.position.x > 1380.0, "Otis drives from the cab")
+	var L := _train_layer()
+	check(not L.is_empty() and float(L.get("scroll", 0.0)) > 0.0, "the tunnel layer is marked to scroll")
+	if not L.is_empty():
+		var x0: float = (L.spr as Sprite2D).region_rect.position.x
+		await frames(20)
+		check(absf((L.spr as Sprite2D).region_rect.position.x - x0) > 1.0, "and the tunnel streams past the windows")
+	check(room().player.position.x < 60.0, "Nico boards at the back of the train")
+	# car by car
+	room().player.position = Vector2(130, 290)
+	check(await until(func(): return not enemies().is_empty(), 600), "car 1: the scrap crew comes through the gangway")
+	check(await _ride(func(): return room().boss_active), "cars 1 and 2 cleared, Lutz waits in car 3")
+	var lutz: Enemy = room().boss_actors[0] if not room().boss_actors.is_empty() else null
+	check(lutz != null and lutz.display_name == "Rail Dog Lutz", "Rail Dog Lutz")
+	if lutz:
+		var before := enemies().size()
+		lutz.hp = int(lutz.max_hp * 0.45)
+		await frames(10)
+		check(enemies().size() >= before + 2, "at half health he calls his crew off the roof")
+	check(await _ride(func(): return Quests.state("train4") == "done"), "Lutz goes down and the last run is done")
+	check("motorman_gloves" in GameState.gear, "Otis gives Nico his motorman's gloves")
+	check(await until(func(): return room().room_id == "ul_station" and not w.transitioning, 900), "Number 9 pulls back into Kessler St. Station")
+	await until(idle, 900)
+	# a night run
+	var cash := GameState.cash
+	await talk("otis")
+	check(await answer(0), "Otis offers a night run")
+	check(await until(func(): return room().room_id == "ul_train" and not w.transitioning, 600), "Number 9 goes out again")
+	var pay := 40 + 15 * Chains.fight_tier(room(), Chains.TRAIN_TIER)
+	check(await _ride(func(): return room().room_id == "ul_station" and not w.transitioning), "three crews later she's back")
+	check(int(GameState.stats.get("night_runs", 0)) == 1, "the night run is counted")
+	check(GameState.cash >= cash + pay, "and paid ($%d)" % pay)
+	check(not Chains.night_run, "and over")
+	save_roundtrip()
+	check(Quests.state("train4") == "done" and "motorman_gloves" in GameState.gear, "the last run survives a save")
+
+func test_train_knockout() -> void:
+	var q := _otis_q({"train1": ["done"], "train2": ["done"], "train3": ["done"], "train4": ["active"]})
+	await start_world(at("ul_train", "west", _kiki_flags(), "warehouse", [], q))
+	check(room().room_id == "ul_train" and room().find_npc("otis") != null, "a save made aboard starts the ride again")
+	await until(func(): return not room().cutscene and idle(), 900)
+	room().player.position = Vector2(130, 290)
+	await until(func(): return not enemies().is_empty(), 600)
+	w.retry_here(0)
+	await frames(120)
+	check(room().room_id == "ul_train" and Quests.is_active("train4"), "getting up aboard: the ride starts over")
+	check(room().player.position.x < 60.0 and enemies().is_empty(), "from the back of the train")
+	GameState.hub_room = "int_diner"
+	w.respawn_at_hub(0)
+	await frames(120)
+	check(Quests.is_active("train4") and not Story.busy, "waking up at the hub: the last run waits at the platform")
+	# an old save made aboard with no ride due steps off at the station
+	await start_world(at("ul_train", "west", _kiki_flags(), "warehouse", [], _otis_q({"train1": ["done"], "train2": ["done"], "train3": ["done"], "train4": ["done"]})))
+	check(await until(func(): return room().room_id == "ul_station" and not w.transitioning, 600), "with no ride due, Nico steps off at Kessler St.")

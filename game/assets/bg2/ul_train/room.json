@@ -1,0 +1,344 @@
+{
+ "room": "ul_train",
+ "width": 1440,
+ "density": 2,
+ "layers": [
+  {
+   "name": "room_tunnel",
+   "files": [
+    "tunnel_0.png"
+   ],
+   "parallax": 1.0,
+   "y": 56,
+   "repeat": true,
+   "scroll": 700
+  },
+  {
+   "name": "base",
+   "files": [
+    "base_0.png",
+    "base_1.png"
+   ],
+   "parallax": 1.0,
+   "y": 0,
+   "repeat": false
+  }
+ ],
+ "fg": [],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "ambient_color": "#fff0dc",
+ "rim": {
+  "color": "#ffe0b0",
+  "dir": [
+   0.2,
+   1.0
+  ],
+  "strength": 0.35
+ },
+ "glows": [
+  {
+   "x": 45.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 115.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 185.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 255.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 325.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 395.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 465.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 525.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 595.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 665.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 735.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 805.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 875.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 945.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 1005.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 1075.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 1145.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 1215.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 1285.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 1355.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 1425.0,
+   "y": 13,
+   "r": 48.6,
+   "color": "#fff2d6",
+   "energy": 0.26,
+   "flicker": "fluor",
+   "front": false
+  },
+  {
+   "x": 205.3,
+   "y": 10,
+   "r": 30,
+   "color": "#d8f0ea",
+   "energy": 0.25,
+   "flicker": "none",
+   "front": false
+  },
+  {
+   "x": 659.3,
+   "y": 10,
+   "r": 30,
+   "color": "#d8f0ea",
+   "energy": 0.25,
+   "flicker": "none",
+   "front": false
+  },
+  {
+   "x": 1057.0,
+   "y": 10,
+   "r": 30,
+   "color": "#d8f0ea",
+   "energy": 0.25,
+   "flicker": "none",
+   "front": false
+  }
+ ],
+ "ambient": [
+  {
+   "type": "dust_motes",
+   "x": 120.0,
+   "y": 40.0,
+   "w": 240,
+   "h": 160
+  },
+  {
+   "type": "dust_motes",
+   "x": 600.0,
+   "y": 40.0,
+   "w": 240,
+   "h": 160
+  },
+  {
+   "type": "dust_motes",
+   "x": 1080.0,
+   "y": 40.0,
+   "w": 240,
+   "h": 160
+  }
+ ],
+ "reflect": [
+  {
+   "rect": [
+    0.0,
+    232.0,
+    1440.0,
+    110.0
+   ],
+   "alpha": 0.06
+  }
+ ],
+ "cast_shadow": {
+  "dir": [
+   0.0,
+   0.2
+  ],
+  "alpha": 0.0
+ },
+ "haze": {
+  "color": "#c8a878",
+  "far": 0.04,
+  "mid": 0.02
+ },
+ "grade": {
+  "lift": "#100c0a",
+  "gain": "#fff2dc",
+  "saturation": 1.0,
+  "contrast": 1.04,
+  "vignette": 0.24
+ },
+ "life": [
+  {
+   "type": "shaft",
+   "x": 205.3,
+   "y": 12.0,
+   "w": 44.2,
+   "h": 200.0,
+   "angle": -2.5,
+   "color": "#cfe8e0",
+   "energy": 0.12
+  },
+  {
+   "type": "shaft",
+   "x": 659.3,
+   "y": 12.0,
+   "w": 44.2,
+   "h": 200.0,
+   "angle": 5.6,
+   "color": "#cfe8e0",
+   "energy": 0.12
+  },
+  {
+   "type": "shaft",
+   "x": 1057.0,
+   "y": 12.0,
+   "w": 44.2,
+   "h": 200.0,
+   "angle": 8.0,
+   "color": "#cfe8e0",
+   "energy": 0.12
+  }
+ ]
+}

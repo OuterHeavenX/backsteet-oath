@@ -254,7 +254,7 @@ func on_room_enter(room: Node) -> void:
 	if rid == str(j.dest):
 		await _drop(room)
 		return
-	if rd.get("kind", "") != "exterior" or rd.get("safe", false) or rid == HOME:
+	if rd.get("kind", "") != "exterior" or rd.get("safe", false) or rd.get("scene", false) or rid == HOME:
 		return
 	var seen: Array = j.get("seen", [])
 	if rid in seen:

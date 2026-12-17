@@ -526,6 +526,22 @@
    },
    "desc": "ATK +2, DEF +2, AGI +1. Every colour in Bellwether is on it somewhere."
   },
+  "deadman_handle": {
+   "name": "Dead Man's Handle",
+   "kind": "key",
+   "icon": "deadman_handle",
+   "desc": "Number 9's brass control handle. Worn bright where Otis's thumb sat for forty years."
+  },
+  "motorman_gloves": {
+   "name": "Motorman's Gloves",
+   "kind": "gear",
+   "icon": "motorman_gloves",
+   "bonus": {
+    "atk": 3,
+    "agi": 1
+   },
+   "desc": "ATK +3, AGI +1. Otis's gloves, shaped by forty years on the handle."
+  },
   "courier_sneakers": {
    "name": "Courier Sneakers",
    "kind": "gear",

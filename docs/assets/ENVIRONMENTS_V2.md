@@ -75,6 +75,10 @@ into the images; see THIRD_PARTY_NOTICES.md.
   (`murals_chain.py`, side-quest chain "Bellwether in Colour"): `mural_paint1..4.png` with a spacer, each
   layer `"requires": "quest:paintN=done"`. `gen_env2.py` re-runs it for whichever of the four it regenerates;
   see docs/assets/MURALS_CHAIN.md.
+- `ul_train` is Number 9 (`train.py`, side-quest chain "The Last Run"): facade `train_car` (three cars, the
+  last with the motorman's cab), ground `train_floor`, and a `room_tunnel` repeat layer behind the window
+  cut-outs with `"scroll": 700`, which room_visuals.gd slides on its own so the tunnel streams past. Its light
+  is its own (gen_env2.RCONF, life.ROOM_GRADE): warm car lights, not the Underline's green.
 
 ## Built
 - `cm_canalwalk`: 3840x720 tx base in 2 tile(s), 5 fg, 6 glows, 5 ambient; life: 1 birds, 1 pedestrians, 2 pigeons, 11 sway, 5 water
@@ -111,5 +115,6 @@ into the images; see THIRD_PARTY_NOTICES.md.
 - `rw_office`: 1920x720 tx base in 1 tile(s), 1 fg, 3 glows, 0 ambient; life: 4 window
 - `rw_storage`: 3840x720 tx base in 2 tile(s), 5 fg, 11 glows, 0 ambient; life: 5 shaft
 - `ul_station`: 3200x720 tx base in 2 tile(s), 4 fg, 14 glows, 9 ambient; life: 4 shaft, 1 sway, 4 water
+- `ul_train`: 2880x720 tx base in 2 tile(s), 0 fg, 24 glows, 3 ambient; life: 3 shaft
 - `ul_tunnel`: 3840x720 tx base in 2 tile(s), 5 fg, 15 glows, 17 ambient; life: 4 shaft, 4 water
 - `ul_vault`: 2240x720 tx base in 2 tile(s), 5 fg, 12 glows, 6 ambient; life: 2 shaft, 4 water

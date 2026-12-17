@@ -82,7 +82,7 @@ def mosaic_band(R, x, y, w, h, text, seed=0):
     kit.weather(cv, x, y, w, h, seed + 3, soot=0.2, blotch=0.25, streak=True)
 
 
-def retro_ad(R, x, y, w, h, kind, seed=0):
+def retro_ad(R, x, y, w, h, kind, seed=0, peel=True):
     cv = R.cv
     kit.proud_shadow(cv, x, y, w, h, 3.0, a=0.38)
     cv.rect(x - 2, y - 2, w + 4, h + 4, C('#5a5e5a'), ink=C('#141814'), iw=MAJOR)
@@ -101,7 +101,9 @@ def retro_ad(R, x, y, w, h, kind, seed=0):
         cv.vgrad(x, y, w, h, [C('#6aa0b0'), C('#2a5a6a')])
         cv.text('RIDE THE', 'cond', h * 0.12, x + w / 2, y + h * 0.3, C('#f4f0e8'), 'mm')
         cv.text('UNDERLINE', 'sign', h * 0.18, x + w / 2, y + h * 0.52, C('#f8d060'), 'mm')
-    kit.weather(cv, x, y, w, h, seed, soot=0.25, blotch=0.35, streak=True)
+    kit.weather(cv, x, y, w, h, seed, soot=0.25 if peel else 0.1, blotch=0.35 if peel else 0.12, streak=peel)
+    if not peel:
+        return      # kept up (inside Number 9): no torn strips
     # peeling: torn strips showing tile/backing
     rs = rng_of('peel', seed)
     for _ in range(2):

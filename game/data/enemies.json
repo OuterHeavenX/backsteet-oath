@@ -473,6 +473,19 @@
    "cash": 60,
    "tier": 2,
    "script": "mae"
+  },
+  "lutz": {
+   "name": "Rail Dog Lutz",
+   "title": "Greyline's Last Crew",
+   "sprite": "lutz",
+   "hp": 460,
+   "def": 6,
+   "power": 1.5,
+   "speed": 76,
+   "xp": 420,
+   "cash": 100,
+   "tier": 5,
+   "script": "heavy"
   }
  }
 }

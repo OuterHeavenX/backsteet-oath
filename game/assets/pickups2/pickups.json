@@ -115,5 +115,14 @@
   ],
   "frames": 1,
   "density": 2
+ },
+ "deadman_handle": {
+  "file": "res://assets/pickups2/deadman_handle.png",
+  "frame": [
+   24,
+   18
+  ],
+  "frames": 1,
+  "density": 2
  }
 }

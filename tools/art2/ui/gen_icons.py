@@ -1749,10 +1749,48 @@ def _():
     return fin(it)
 
 
+@icon('deadman_handle')
+def _():
+    """The Last Run: Number 9's brass dead man's handle, a lever on its round boss, the grip worn bright."""
+    it = new()
+    L = it.L
+    boss = L.circle(9, 22, 6.2)
+    it.part(boss, hx('#5a5e66'), li=hx('#c8ccd8'))
+    L.fill(L.circle(9, 22, 2.4), hx('#2a2c32'))
+    arm = L.stroke([(9, 22), (24, 8)], 3.0)
+    it.part(arm, hx('#b8862e'), li=hx('#f8d888'))
+    grip = L.ellipse(24.5, 7.5, 4.4, 3.4)
+    it.part(grip, hx('#d8a848'), li=hx('#fff0b0'))
+    L.fill(L.ellipse(23.4, 6.4, 1.8, 1.1), hx('#fff8d8'), 0.9)
+    L.fill(L.stroke([(12, 18.4), (21.5, 9.6)], 0.6), hx('#fff0b0'), 0.8)
+    it.spec(23.5, 6.5, 3, 0.6, 0.8)
+    return fin(it)
+
+
+@icon('motorman_gloves')
+def _():
+    """The Last Run reward: Otis's brown leather motorman's gloves, cuffs flared, one laid over the other."""
+    it = new()
+    L = it.L
+    for k, (dx, dy, col, li) in enumerate(((5, 2, '#6a3a1e', '#a8683a'), (0, 6, '#8a4e26', '#d08850'))):
+        palm = L.rect(6 + dx, 6 + dy, 17 + dx, 18 + dy, r=3)
+        fingers = np.clip(sum(L.rect(6.4 + dx + f * 2.8, 2 + dy + (1.2 if f in (0, 3) else 0), 8.6 + dx + f * 2.8, 10 + dy, r=1.1)
+                              for f in range(4)), 0, 1)
+        thumb = L.stroke([(16.5 + dx, 14 + dy), (20 + dx, 10.5 + dy)], 2.2)
+        cuff = L.poly([(5 + dx, 17 + dy), (18 + dx, 17 + dy), (20.5 + dx, 25 + dy), (2.5 + dx, 25 + dy)])
+        it.part(np.clip(palm + fingers + thumb, 0, 1), hx(col), li=hx(li))
+        it.part(cuff, hx(col), li=hx(li))
+        L.fill(L.stroke([(4 + dx, 21 + dy), (19.5 + dx, 21 + dy)], 0.6), hx('#3a1e0e'), 0.8)
+        L.fill(L.stroke([(8.5 + dx, 11 + dy), (15 + dx, 11 + dy)], 0.5), hx('#3a1e0e'), 0.6)
+    it.spec(10, 9, 3, 0.5, 0.6)
+    return fin(it)
+
+
 EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_belt', 'iron_wraps', 'bellwether_cap', 'express_satchel', 'lightning_jacket',
              'window_list', 'transmitter_tube', 'rosie_deed', 'rosie_mixtape',
              'coffee_sack', 'egg_basket', 'flyer_stack', 'pell_envelope', 'spoon_jacket', 'victory_stack',
-             'paint_tins', 'uv_lamps', 'marine_paint', 'line_photo', 'paint_jacket']
+             'paint_tins', 'uv_lamps', 'marine_paint', 'line_photo', 'paint_jacket',
+             'deadman_handle', 'motorman_gloves']
 
 
 def main(ids=None):

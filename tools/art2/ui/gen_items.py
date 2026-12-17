@@ -583,11 +583,23 @@ def p_flyer():
     return it.done(), 1
 
 
+def p_deadman_handle():
+    """The Last Run: Number 9's dead man's handle, brass, worn bright where Otis's thumb sat for forty years."""
+    it = Item(24, 18)
+    L = it.L
+    it.part(L.poly([(4, 12), (18, 6.5), (19.2, 8.6), (5.2, 14.2)]), hx('#b8862e'), sh_off=0.6)
+    it.part(L.poly([(2, 11), (5.5, 9.6), (7, 13.6), (3.5, 15)]), hx('#6a4a1e'), sh_off=0.6)
+    it.part(L.ellipse(19.5, 7.2, 3.2, 2.6), hx('#d8a848'), sh_off=0.6)
+    L.fill(L.ellipse(18.8, 6.4, 1.3, 0.9), hx('#fff0b0'))
+    it.line([(6, 12.4), (17, 7.9)], 0.5, hx('#f8d888'))
+    return it.done(), 1
+
+
 PICKUPS = {
     'bill': p_bill, 'cash_stack': p_cash_stack, 'coin': p_coin, 'heal_bun': p_heal_bun, 'key': p_key,
     'ledger': p_ledger, 'parcel': p_parcel, 'satchel': p_satchel, 'toolbox': p_toolbox,
     'radio': p_radio, 'conductor_punch': p_conductor_punch, 'scale_weight': p_scale_weight,
-    'flyer': p_flyer,
+    'flyer': p_flyer, 'deadman_handle': p_deadman_handle,
 }
 
 

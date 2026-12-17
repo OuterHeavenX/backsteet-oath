@@ -309,6 +309,66 @@
     "gear": "paint_jacket"
    },
    "reward_text": "$160, Kiki's Paint Jacket (ATK +2, DEF +2, AGI +1), 450 XP"
+  },
+  "train1": {
+   "name": "The Last Run: Dead Man's Handle",
+   "giver": "otis",
+   "requires": "quest:punch=done",
+   "desc": "Number 9 won't move without her dead man's handle, and a Mole called Digger Vos has it.",
+   "steps": [
+    "Take the dead man's handle from Digger Vos in Service Tunnel 3.",
+    "Bring the handle to Otis at Kessler St. Station."
+   ],
+   "reward": {
+    "cash": 90,
+    "xp": 260
+   },
+   "reward_text": "$90, 260 XP"
+  },
+  "train2": {
+   "name": "The Last Run: Juice",
+   "giver": "otis",
+   "requires": "quest:train1=done",
+   "desc": "Line 4's third rail is fed from Switch House 4, and somebody has to throw the breaker.",
+   "steps": [
+    "Ask Gus at the bait shop which breaker feeds Line 4.",
+    "Clear the copper thieves out of Switch House 4 and throw breaker 4-C.",
+    "Tell Otis the line is live."
+   ],
+   "reward": {
+    "cash": 110,
+    "xp": 300
+   },
+   "reward_text": "$110, 300 XP"
+  },
+  "train3": {
+   "name": "The Last Run: Walk the Line",
+   "giver": "otis",
+   "requires": "quest:train2=done",
+   "desc": "Otis wants to walk Service Tunnel 3 end to end before he puts a train on it.",
+   "steps": [
+    "Walk Otis east through Service Tunnel 3 to the vault siding. Keep him on his feet."
+   ],
+   "reward": {
+    "cash": 120,
+    "xp": 340
+   },
+   "reward_text": "$120, 340 XP"
+  },
+  "train4": {
+   "name": "The Last Run",
+   "giver": "otis",
+   "requires": "quest:train3=done",
+   "desc": "One last run for Number 9 before Greyline's scrap crew gets to her.",
+   "steps": [
+    "Ride Number 9 with Otis and fight Greyline's last crew through all three cars."
+   ],
+   "reward": {
+    "cash": 200,
+    "xp": 520,
+    "gear": "motorman_gloves"
+   },
+   "reward_text": "$200, Otis's Motorman's Gloves (ATK +3, AGI +1), 520 XP"
   }
  }
 }

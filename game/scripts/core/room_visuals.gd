@@ -57,7 +57,8 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 		bg_root.add_child(node)
 		var par := float(L.get("parallax", 1.0))
 		var rep := bool(L.get("repeat", false))
-		var entry := {"node": node, "parallax": par, "repeat": rep, "spr": null, "w_tx": 0.0, "y": float(L.get("y", 0)), "name": str(L.get("name", ""))}
+		var entry := {"node": node, "parallax": par, "repeat": rep, "spr": null, "w_tx": 0.0, "y": float(L.get("y", 0)), "name": str(L.get("name", "")),
+			"scroll": float(L.get("scroll", 0.0))}    # world units a second the layer slides on its own (a tunnel past a moving train)
 		if L.has("requires") or L.has("unless"):
 			# story-gated art is built hidden, so it can change while the room is on screen (refresh_state)
 			entry["gate"] = L
@@ -214,7 +215,10 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 			var dens := 1.0 / s.scale.x
 			node.position = Vector2(cam_left, 0)
 			s.position = Vector2(0, float(L.y))
-			s.region_rect = Rect2(cam_left * par * dens, 0, (view_w + 4.0) * dens, s.texture.get_height())
+			var off: float = cam_left * par * dens
+			if float(L.scroll) != 0.0 and float(L.w_tx) > 0.0:
+				off = fposmod(off + float(L.scroll) * t * dens, float(L.w_tx))
+			s.region_rect = Rect2(off, 0, (view_w + 4.0) * dens, s.texture.get_height())
 		else:
 			node.position = Vector2(cam_left * (1.0 - par), 0)
 	for F in fg:

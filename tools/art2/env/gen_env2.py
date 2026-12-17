@@ -42,7 +42,7 @@ import oq2, canal, interiors, records                                      # noq
 import fg2                                                                 # noqa: E402
 import realism                                                             # noqa: E402
 import life                                                                # noqa: E402
-for _mod in ('iron', 'neon', 'flood', 'ware', 'props3', 'under'):
+for _mod in ('iron', 'neon', 'flood', 'ware', 'props3', 'under', 'train'):
     try:
         __import__(_mod)
     except ImportError:
@@ -102,6 +102,13 @@ DCONF = {
                                  ground_far=(0.8, 0.88, 0.84), ground_near=(0.7, 0.78, 0.76)),
                       ambient=('#d0f0e0', 0.84), rim={"color": "#c8ffe0", "dir": [0.2, 1.0], "strength": 0.4},
                       cast={"dir": [0.0, 0.2], "alpha": 0.0}),
+}
+# A room that is lit unlike its district: Number 9's cars are warm fluorescent light inside the dark Underline.
+RCONF = {
+    'ul_train': dict(grade=dict(top=(1.0, 0.97, 0.9), mid=(0.98, 0.95, 0.9), base=(0.9, 0.88, 0.86),
+                                ground_far=(0.94, 0.92, 0.9), ground_near=(0.86, 0.84, 0.84)),
+                     ambient=('#fff0dc', 0.9), rim={"color": "#ffe0b0", "dir": [0.2, 1.0], "strength": 0.35},
+                     cast={"dir": [0.0, 0.2], "alpha": 0.0}),
 }
 # Interior grade (top, bottom) + ambient per room.
 ICONF = {
@@ -431,6 +438,7 @@ FG = {
     'ul_vault': [('fg_lamps', lambda: __import__('under').fg_lamp_cluster(), [(560, 110)], 1.12, False),
                  ('fg_pillar', lambda: __import__('under').fg_pillar_stub(), [(260, 384), (860, 384)], 1.28, True),
                  ('fg_cables', fg2.fg_cables, [(300, 56), (900, 56)], 1.1, False)],
+    'ul_train': [],      # no street foreground inside a train car
     'int_diner': [('fg_pendant', fg_pendant, [(150, 52), (520, 52)], 1.15, False),
                   ('fg_plant', fg_plant, [(612, 384)], 1.2, True)],
 }
@@ -511,7 +519,9 @@ def mid_chainlot():
     return cv
 
 
-ROOM_MID = {'oq_chainlot': [('mid', mid_chainlot, 0.6, 80)]}
+ROOM_MID = {'oq_chainlot': [('mid', mid_chainlot, 0.6, 80)],
+            # Number 9 (side-quest chain "The Last Run"): the tunnel behind the windows streams past on its own
+            'ul_train': [('tunnel', lambda: __import__('train').tunnel(), 1.0, 56, {"scroll": 700})]}
 ROOM_DISTRICT_LAYERS = {'oq_chainlot': ['sky', 'far'], 'cm_pier': ['sky', 'far'], 'iy_foundry': [],
                         'rw_storage': [], 'rw_office': [], 'rw_floor': [], 'nm_backalley': [],
                         'ul_station': [], 'ul_tunnel': [], 'ul_vault': []}
@@ -527,7 +537,7 @@ def build_room(rid, rooms, enc, props_meta):
         R.ambient_color = ic[2]
         R.ambient_level = ic[3]
     else:
-        dc = DCONF.get(R.district, DCONF['old_quarter'])
+        dc = RCONF.get(rid) or DCONF.get(R.district, DCONF['old_quarter'])
         R.ambient_color, R.ambient_level = dc['ambient']
         R.rim = dict(dc['rim'])
         R.cast_shadow = dict(dc['cast'])
@@ -573,7 +583,7 @@ def build_room(rid, rooms, enc, props_meta):
         ic = ICONF.get(rid, ((1.0, 0.97, 0.92), (0.86, 0.82, 0.86)))
         roommod.grade_interior(R, ic[0], ic[1])
     else:
-        roommod.grade_exterior(R, **DCONF.get(R.district, DCONF['old_quarter'])['grade'])
+        roommod.grade_exterior(R, **(RCONF.get(rid) or DCONF.get(R.district, DCONF['old_quarter']))['grade'])
         lamp_lights(R)
     img = R.cv.to_image(opaque=R.interior)
     print(f'  {rid}: drawn in {time.time() - t0:.1f}s')
@@ -596,12 +606,14 @@ def write_room(R, img, out_root):
             layers.append({"name": name, "files": [f'../_district/{R.district}_{name}.png'], "parallax": par,
                            "y": y, "repeat": True})
     haze_c = life.HAZE.get(R.district, life.HAZE['old_quarter'])['color']
-    for name, fn, par, y in ROOM_MID.get(R.id, []) + life.ROOM_LAYERS.get(R.id, []):
+    for spec in ROOM_MID.get(R.id, []) + life.ROOM_LAYERS.get(R.id, []):
+        name, fn, par, y = spec[:4]
+        extra = spec[4] if len(spec) > 4 else {}
         cv = fn()
         im = realism.atmos(cv.to_image(), haze_c, amount=round(0.28 * (1 - par), 3), desat=round(0.2 * (1 - par), 3),
                            sigma=round(max(0.0, 1.5 * (1 - par) - 0.1), 2), lift_ink=0.3)
         files = roommod.save_tiles(im, d, name)
-        layers.append({"name": f'room_{name}', "files": files, "parallax": par, "y": y, "repeat": True})
+        layers.append({"name": f'room_{name}', "files": files, "parallax": par, "y": y, "repeat": True, **extra})
     layers.append({"name": "base", "files": base_files, "parallax": 1.0, "y": 0, "repeat": False})
     fg = []
     if R.id in FG:
@@ -892,6 +904,10 @@ def write_ledger(built):
         '  (`murals_chain.py`, side-quest chain "Bellwether in Colour"): `mural_paint1..4.png` with a spacer, each',
         '  layer `"requires": "quest:paintN=done"`. `gen_env2.py` re-runs it for whichever of the four it regenerates;',
         '  see docs/assets/MURALS_CHAIN.md.',
+        "- `ul_train` is Number 9 (`train.py`, side-quest chain \"The Last Run\"): facade `train_car` (three cars, the",
+        "  last with the motorman's cab), ground `train_floor`, and a `room_tunnel` repeat layer behind the window",
+        '  cut-outs with `"scroll": 700`, which room_visuals.gd slides on its own so the tunnel streams past. Its light',
+        "  is its own (gen_env2.RCONF, life.ROOM_GRADE): warm car lights, not the Underline's green.",
         '',
         '## Built',
     ]

@@ -1317,6 +1317,11 @@
      "id": "switch_fight",
      "at": 0,
      "requires": "!rescued_gus & stage>=ironworks"
+    },
+    {
+     "id": "tr_switch",
+     "at": 0,
+     "requires": "quest:train2=step1"
     }
    ],
    "pickups": [
@@ -2402,7 +2407,8 @@
      "x": 430,
      "y": 232,
      "mode": "idle",
-     "requires": "stage>=floodgate"
+     "requires": "stage>=floodgate",
+     "hide_if": "quest:train3=active"
     },
     {
      "id": "line_inspector",
@@ -2522,6 +2528,26 @@
      "id": "ul_mid",
      "at": 820,
      "requires": "stage==underline & !ul_mid_seen"
+    },
+    {
+     "id": "tr_walk1",
+     "at": 420,
+     "requires": "quest:train3=active"
+    },
+    {
+     "id": "tr_walk2",
+     "at": 1000,
+     "requires": "quest:train3=active"
+    },
+    {
+     "id": "tr_walk3",
+     "at": 1480,
+     "requires": "quest:train3=active"
+    },
+    {
+     "id": "tr_end",
+     "at": 1800,
+     "requires": "quest:train3=active"
     }
    ],
    "waves": [
@@ -2605,6 +2631,34 @@
       ],
       [
        "moles_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "tr_vos",
+     "at": 1320,
+     "requires": "quest:train1=active & !has:deadman_handle",
+     "respawn": true,
+     "lock": true,
+     "lock_text": "Digger Vos swings a brass handle like a club!",
+     "enemies": [
+      {
+       "id": "moles_heavy",
+       "name": "Digger Vos",
+       "hp_mult": 1.8,
+       "drops": [
+        {
+         "key": "deadman_handle"
+        }
+       ]
+      },
+      [
+       "moles_brawler",
+       1
+      ],
+      [
+       "moles_weapon",
        1
       ]
      ]

@@ -53,7 +53,15 @@ func talk(room: Node, npc: NPC) -> bool:
 			return true
 		"kiki":
 			return await _kiki(room, npc)
-		"hank", "marv", "gus", "otis":
+		"otis":
+			return await _otis(room, npc)
+		"gus":
+			if Quests.is_active("train2") and Quests.step("train2") == 0:
+				await _say("train2_gus")
+				Quests.set_step("train2", 1)
+				return true
+			return await _paint_fetch(npc)
+		"hank", "marv":
 			return await _paint_fetch(npc)
 	return false
 
@@ -62,6 +70,9 @@ func on_event(room: Node, id: String) -> bool:
 		"dn_backdoor": await _diner_backdoor(room)
 		"dn_brawl": await _diner_brawl(room)
 		"pt_wall1", "pt_wall2", "pt_wall3", "pt_wall4": await _paint_wall(room, "paint" + id.right(1))
+		"tr_switch": await _train_switch(room)
+		"tr_walk1", "tr_walk2", "tr_walk3": await _train_walk(room, int(id.right(1)))
+		"tr_end": await _train_walk_end(room)
 		_: return false
 	return true
 
@@ -70,6 +81,7 @@ func on_wave_clear(_room: Node, _wid: String) -> void:
 
 func on_room_enter(room: Node) -> void:
 	_paint_room_enter(room)
+	_train_room_enter(room)
 
 ## Ground pickups that count toward a chain step. Returns true when the key was one of ours.
 func on_key_item(id: String) -> bool:
@@ -111,6 +123,12 @@ func on_defeat_reset(retrying: bool = false) -> void:
 	# Knocked out at one of Kiki's walls: what she has painted stays painted (quest data), and the wall picks up
 	# from there the next time Nico walks up to it.
 	paint_running = ""
+	# Knocked out on the walk: Otis goes back to his platform and asks again (as Mr. Hollis does). Knocked out on
+	# Number 9: a retry starts the ride again; waking at the hub leaves the last run waiting at the platform.
+	if Quests.is_active("train3"):
+		Quests.fail("train3")
+	if not retrying:
+		night_run = false
 	# Knocked out in the dinner rush and waking up at the hub: the night is lost, but Dot asks again whenever Nico is
 	# ready (her "failed" branch). Otherwise the brawl would restart every time he walked into the diner.
 	if not retrying and Quests.is_active("diner4"):
@@ -566,3 +584,359 @@ func _stroll(room: Node, a: Actor, x: float) -> void:
 		a._update_visual()
 		guard += 1
 		await get_tree().physics_frame
+
+# ============================================================================ The Last Run (Otis)
+## Number 9 (rooms.json ul_train) is a scene-only room: three cars with no exits, entered from Otis's platform.
+## The car fights start as Nico walks forward through each car; Otis drives from the cab at the far end.
+const TRAIN_ROOM := "ul_train"
+const TRAIN_HOME := "x:520"          # where Number 9 lets Nico off at Kessler St. Station
+const TRAIN_CARS := [120.0, 560.0, 1040.0]
+const TRAIN_CAB_X := 1405.0
+const TRAIN_TIER := 5
+var night_run := false               # a repeat ride after the last run, started from Otis's question
+
+func _otis(room: Node, npc: NPC) -> bool:
+	if npc.escort:
+		await _say("train3_walk")
+		return true
+	if Quests.is_active("paint4") and Quests.step("paint4") == 0:
+		return await _paint_fetch(npc)
+	if Quests.is_active("train1"):
+		if GameState.has_key("deadman_handle"):
+			await _say("train1_return")
+			GameState.take_key("deadman_handle")
+			Quests.complete("train1")
+		else:
+			await _say("train1_wait")
+		return true
+	if Quests.is_active("train2"):
+		match Quests.step("train2"):
+			0: await _say("train2_wait0")
+			1: await _say("train2_wait1")
+			_:
+				await _say("train2_return")
+				Quests.complete("train2")
+		return true
+	if Quests.available("train3") or Quests.state("train3") == "failed":
+		if Quests.state("train3") != "failed":
+			await _say("train3_offer")
+		var c: int = await world.ask(["otis", "neutral", "Walk the line with me?"], ["Let's walk", "Not yet"])
+		if c == 0 and _valid(room):
+			Quests.start("train3")
+			await _say("train3_start")
+			if _valid(room):
+				var pos: Vector2 = npc.position
+				room.remove_npc(npc)
+				_train_escort(room, pos)
+				world.hint("Walk Otis east through Service Tunnel 3. The Moles will go for him!", 7.0)
+		return true
+	if Quests.available("train4") or Quests.is_active("train4"):
+		if Quests.available("train4"):
+			await _say("train4_offer")
+		else:
+			await _say("train4_again")
+		var c: int = await world.ask(["otis", "happy", "Ride Number 9?"], ["All aboard", "Not yet"])
+		if c == 0 and _valid(room):
+			if not Quests.is_active("train4"):
+				Quests.start("train4")
+			await _say("train4_depart")
+			world.change_room(TRAIN_ROOM, "west")
+		return true
+	if Quests.state("train4") == "done":
+		await _say("night_offer")
+		var c: int = await world.ask(["otis", "neutral", "Night run?"], ["Night run", "Not tonight"])
+		if c == 0 and _valid(room):
+			night_run = true
+			await _say("night_depart")
+			world.change_room(TRAIN_ROOM, "west")
+		return true
+	for qid in ["train1", "train2"]:
+		if Quests.available(qid):
+			await _say(qid + "_offer")
+			Quests.start(qid)
+			return true
+	return false      # Last Train Home (the punch) and his usual chat
+
+func _train_escort(room: Node, pos: Vector2) -> NPC:
+	var o: NPC = room.spawn_npc("otis", "otis", room.clamp_ground(pos), {"mode": "follow", "escort": true,
+		"hp": 120 + 20 * fight_tier(room, TRAIN_TIER), "talk": true, "label": "Talk to Otis"})
+	o.follow_target = room.player
+	o.walk_speed = 66.0
+	return o
+
+## Otis on the line: he follows Nico through the station and the tunnel, and goes home from anywhere else.
+## Number 9: whichever ride is due starts as Nico boards; with none due (an old save made aboard), he steps off.
+func _train_room_enter(room: Node) -> void:
+	var rid: String = room.room_id
+	if Quests.is_active("train3"):
+		if rid in ["ul_station", "ul_tunnel"]:
+			var p: Player = room.player
+			_train_escort(room, p.position + Vector2(-30.0 * p.facing, -6.0))
+			for wv in room.enc.get("waves", []):
+				if bool(wv.get("respawn", false)):
+					room.waves_done[wv.id] = true    # this walk, the Moles come where Otis stops to look
+		else:
+			Quests.fail("train3")
+			_toast("Otis wouldn't leave the line and went back to the platform. Talk to him to try again.")
+	if rid != TRAIN_ROOM:
+		return
+	room.set_cutscene(true)          # set before the room's first autosave check
+	if Quests.is_active("train4"):
+		_train_run(room, false)
+	elif night_run and Quests.state("train4") == "done":
+		_train_run(room, true)
+	else:
+		_train_leave(room)
+
+func _train_leave(room: Node) -> void:
+	await get_tree().process_frame
+	if _valid(room):
+		world.change_room("ul_station", TRAIN_HOME)
+
+func escort_down(room: Node, n: NPC) -> bool:
+	if n.npc_id != "otis" or not Quests.is_active("train3"):
+		return false
+	Quests.fail("train3")
+	await _say("train3_fail")
+	if _valid(room) and is_instance_valid(n):
+		room.remove_npc(n)
+	return true
+
+func _train_switch(room: Node) -> void:
+	Story.busy = true
+	if not await _wait(room, 0.4):
+		return
+	room.set_cutscene(true)
+	await _say("train2_switch")
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	var t := fight_tier(room, 4)
+	var crew := []
+	for id in ["yard_brawler", "yard_heavy", "yard_weapon", "yard_flanker", "yard_thrower"]:
+		crew.append({"id": id, "tier": t, "name": "Copper Crew"})
+	if not await Story._fight(room, crew, "Not with the copper crew in here!", [1, 1, -1, 1, -1]):
+		return
+	if not await _wait(room, 0.6):
+		return
+	room.set_cutscene(true)
+	await room.walk_to(room.player, Vector2(640.0, room.walk_top + 6.0), 90.0)
+	if not _valid(room):
+		return
+	room.player.facing = 1
+	room.shake(4)
+	Audio.sfx("metal_clang")
+	await _say("train2_breaker")
+	if not _valid(room):
+		return
+	Quests.set_step("train2", 2)
+	room.set_cutscene(false)
+	Story.busy = false
+	world.autosave()
+
+const TRAIN_WALK_LINES := ["", "train3_moles1", "train3_moles2", "train3_moles3"]
+func _train_walk(room: Node, n: int) -> void:
+	var o: NPC = room.find_npc("otis")
+	if o == null or o.dead or not Quests.is_active("train3"):
+		return
+	Story.busy = true
+	while _valid(room) and room.combat_active():
+		await get_tree().physics_frame
+	if not _valid(room):
+		return
+	# Otis catches up first, so the stop happens where Nico can see him
+	room.set_cutscene(true)
+	if is_instance_valid(o) and not o.dead and absf(o.position.x - room.player.position.x) > 90.0:
+		await room.walk_to(o, room.clamp_ground(room.player.position + Vector2(-40.0, -4.0)), 120.0)
+		if not _valid(room):
+			return
+	await _say(TRAIN_WALK_LINES[n])
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	if not is_instance_valid(o) or o.dead:
+		Story.busy = false
+		return
+	var t := fight_tier(room, TRAIN_TIER)
+	var foes: Array = []
+	var sides: Array = [1]
+	match n:
+		1:
+			for id in ["moles_brawler", "moles_flanker", "moles_thrower"]:
+				foes.append({"id": id, "tier": t})
+			sides = [1, 1, -1]
+		2:
+			# he stops to shift a tie off the track, so for this one he can't keep behind Nico
+			o.mode = "idle"
+			for id in ["moles_weapon", "moles_flanker", "moles_brawler", "moles_heavy"]:
+				foes.append({"id": id, "tier": t})
+			sides = [-1, 1, -1, 1]
+		3:
+			for id in ["moles_blocker", "moles_heavy", "moles_flanker", "moles_thrower"]:
+				foes.append({"id": id, "tier": t})
+			sides = [1, -1, 1, 1]
+	var ok: bool = await Story._fight(room, foes, "Not with Otis out here on the track!", sides)
+	if not ok or not _valid(room):
+		return
+	if is_instance_valid(o) and not o.dead:
+		o.mode = "follow"
+		o.follow_target = room.player
+	Story.busy = false
+
+func _train_walk_end(room: Node) -> void:
+	var o: NPC = room.find_npc("otis")
+	if o == null or o.dead or not Quests.is_active("train3"):
+		return
+	Story.busy = true
+	var guard := 0
+	while _valid(room) and (room.combat_active() or (is_instance_valid(o) and absf(o.position.x - room.player.position.x) > 110.0 and guard < 480)):
+		guard += 1
+		await get_tree().physics_frame
+	if not _valid(room) or not is_instance_valid(o) or o.dead or not Quests.is_active("train3"):
+		Story.busy = false
+		return
+	room.set_cutscene(true)
+	o.mode = "idle"
+	o.facing = 1
+	room.player.facing = 1
+	await _say("train3_done")
+	if not _valid(room):
+		return
+	Quests.complete("train3")
+	room.set_cutscene(false)
+	if is_instance_valid(o):
+		Story._walk_off(room, o, Vector2(room.cam_left() - 40.0, o.position.y))
+	Story.busy = false
+	world.autosave()
+
+## A ride on Number 9. The story run ends with Rail Dog Lutz in the last car; a night run is three crews for pay.
+func _train_run(room: Node, night: bool) -> void:
+	var otis: NPC = room.spawn_npc("otis", "otis", Vector2(TRAIN_CAB_X, 250.0), {"mode": "idle", "talk": false, "facing": 1})
+	await get_tree().process_frame
+	if not _valid(room):
+		return
+	Story.busy = true
+	await _say("night_depart" if night else "train4_board")
+	if not _valid(room):
+		return
+	room.set_cutscene(false)
+	_train_lurch(room)
+	var t := fight_tier(room, TRAIN_TIER)
+	var crew := "Night Crew" if night else "Scrap Crew"
+	var lock := "Number 9's moving. The only way is through them!"
+	# car 1: they come up through the rear gangway
+	if not await _train_reach(room, TRAIN_CARS[0]):
+		return
+	var c1: Array = ["grays_brawler", "grays_weapon", "grays_flanker"] if not night else ["moles_brawler", "grays_flanker", "moles_weapon"]
+	if not await Story._fight(room, _train_foes(c1, t, crew), lock, [-1, 1, -1]):
+		return
+	# car 2
+	if not await _train_reach(room, TRAIN_CARS[1]):
+		return
+	if not night:
+		await _say("train4_car2")
+		if not _valid(room):
+			return
+	var c2: Array = ["grays_blocker", "grays_thrower", "moles_brawler", "grays_brawler"] if not night else ["grays_blocker", "moles_thrower", "grays_weapon", "moles_flanker"]
+	if not await Story._fight(room, _train_foes(c2, t, crew), lock, [1, -1, 1, -1]):
+		return
+	# car 3
+	if not await _train_reach(room, TRAIN_CARS[2]):
+		return
+	if night:
+		var c3: Array = _train_foes(["grays_heavy", "moles_heavy", "grays_thrower", "moles_brawler"], t, crew)
+		c3[0]["name"] = "Night Boss"
+		c3[0]["hp_mult"] = 1.6
+		if not await Story._fight(room, c3, lock, [1, -1, 1, -1]):
+			return
+	elif not await _train_lutz(room, t):
+		return
+	if not await _wait(room, 0.8):
+		return
+	room.set_cutscene(true)
+	Audio.sfx("bus_horn")
+	room.shake(3)
+	if night:
+		await _say("night_done")
+		if not _valid(room):
+			return
+		var pay := 40 + 15 * t
+		GameState.add_cash(pay)
+		GameState.stats["night_runs"] = int(GameState.stats.get("night_runs", 0)) + 1
+		_toast("Night run: +$%d" % pay, UIKit.MUSTARD)
+		night_run = false
+	else:
+		await _say("train4_done")
+		if not _valid(room):
+			return
+		Quests.complete("train4")
+	Story.busy = false
+	world.change_room("ul_station", TRAIN_HOME)
+
+func _train_foes(ids: Array, t: int, crew: String) -> Array:
+	var out: Array = []
+	for id in ids:
+		out.append({"id": id, "tier": t, "name": crew})
+	return out
+
+## Waits until Nico has walked up to a car's fight line.
+func _train_reach(room: Node, x: float) -> bool:
+	while _valid(room) and room.player.position.x < x:
+		await get_tree().physics_frame
+	return _valid(room)
+
+## Number 9 rides rough: a lurch every few seconds while the ride lasts.
+func _train_lurch(room: Node) -> void:
+	while _valid(room) and room.room_id == TRAIN_ROOM:
+		if not await _wait(room, randf_range(4.5, 8.0)):
+			return
+		if room.cutscene:
+			continue
+		room.shake(2)
+		Audio.sfx("metal_clang", -14.0)
+
+func _train_lutz(room: Node, t: int) -> bool:
+	room.set_cutscene(true)
+	var lpos := Vector2(1290.0, 262.0)
+	var npc: NPC = room.spawn_npc("lutz", "lutz", lpos, {"mode": "idle", "talk": false, "facing": -1})
+	room.focus_camera(1200.0)
+	await _say("train4_lutz")
+	if not _valid(room):
+		return false
+	room.release_camera()
+	if is_instance_valid(npc):
+		room.remove_npc(npc)
+	var lutz: Enemy = room.spawn_enemy("lutz", room.clamp_ground(lpos), {"hp_mult": boss_hp_mult(room, TRAIN_TIER)})
+	lutz.facing = -1
+	lutz.leash = true
+	room.set_cutscene(false)
+	Audio.play_music("boss", 0.5)
+	var helper: Enemy = Story._spawn_from_side(room, "grays_brawler", -1, {"tier": t, "name": "Scrap Crew"})
+	room.boss_actors = [lutz]
+	room.boss_active = true
+	world.boss_bar([lutz])
+	room.lock_exits(true, "Rail Dog Lutz is still standing!")
+	var list: Array = [lutz, helper]
+	var called := false
+	while _valid(room):
+		var alive := false
+		for e in list:
+			if is_instance_valid(e) and not e.dead:
+				alive = true
+		if not alive:
+			break
+		# half health: he calls the rest of his crew down off the roof, one from each end
+		if not called and is_instance_valid(lutz) and not lutz.dead and lutz.hp * 2 <= lutz.max_hp:
+			called = true
+			room.float_text(lutz.position + Vector2(0, -64), "Boys! Off the roof!", UIKit.CREAM)
+			list.append(Story._spawn_from_side(room, "grays_flanker", 1, {"tier": t, "name": "Scrap Crew"}))
+			list.append(Story._spawn_from_side(room, "grays_weapon", -1, {"tier": t, "name": "Scrap Crew"}))
+		await get_tree().physics_frame
+	if not _valid(room):
+		return false
+	room.boss_active = false
+	room.boss_actors.clear()
+	world.boss_bar(null)
+	room.lock_exits(false)
+	Audio.play_music("underline", 1.0)
+	return true

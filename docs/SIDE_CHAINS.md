@@ -55,15 +55,23 @@ Marv answers the high-score case first if it is open. Otis hands over his photo 
 wall, so Kiki walks down to meet Nico there, and Otis comes over to see the finished train.
 
 ## The Last Run (Otis)
-Otis ran the Kessler Street line for forty years. Number 9 is still in the siding, and he wants to take her out one
-last time.
+Otis ran the Kessler Street line for forty years. Greyline has a scrap order for Number 9, the last train on the
+line, sitting in the vault siding since '79. He wants to take her out once more before the scrappers come.
 
-| Part | What | Play |
-|---|---|---|
-| 1. Dead Man's Handle | Number 9 won't move without her control handle. | A Mole foreman, Digger Vos, carries it in Service Tunnel 3 (named, tougher). |
-| 2. Juice | The line needs power from Switch House 4 at the Ironworks. | Ask Gus which breaker, then fight off a Yard Boys copper crew in the switch house and throw it. |
-| 3. Walk the Line | Otis has to check the track himself. | Escort him the length of Service Tunnel 3; the Moles go for him. |
-| 4. The Last Run | Number 9 rolls. | A new room: three cars of a moving train, the tunnel streaming past the windows. Greyline's last crew boards; their boss, Rail Dog Lutz, waits in the front car. Afterwards Otis offers night runs (repeatable, scaled to Nico's level). |
+| Part | Opens after | Where | Play | Reward |
+|---|---|---|---|---|
+| 1. Dead Man's Handle | Last Train Home | Service Tunnel 3, past the work cart (x 1320) | Digger Vos (a named Mole heavy, 1.8x health) and two Moles; the handle drops where he falls. The fight comes back until Nico has it. | $90, 260 XP |
+| 2. Juice | Part 1 | The bait shop, then Switch House 4 | Gus spent two days tied up in that switch house and knows the panel: breaker 4-C. The Copper Crew (five Yard Boys) is stripping the wiring; clear them and throw the breaker. | $110, 300 XP |
+| 3. Walk the Line | Part 2 | Kessler St. Station to the east end of Service Tunnel 3 | Otis follows Nico as an escort (the Moles go for him). Three stops: Moles off the walkway, a tie across the track where Otis stops to shift it (he can't keep behind Nico for that one), and a last crew. He catches up before each stop. The usual tunnel patrols stay away on the walk. | $120, 340 XP |
+| 4. The Last Run | Part 3 | Number 9 (`ul_train`) | Three cars of a moving train. The tunnel streams past the windows and the car lurches every few seconds. A Gray Jacket crew in car 1, a mixed crew in car 2, and in car 3 Rail Dog Lutz (boss, heavy armour) with a helper; at half health he calls two more off the roof. Otis drives from the cab and lets Nico off at Kessler St. | $200, 520 XP, Otis's Motorman's Gloves (ATK +3, AGI +1) |
+
+**Night runs.** After the last run, Otis offers a night run whenever Nico talks to him: the same three cars with
+Greyline's leftovers (a Night Boss in car 3), paying $40 + $15 per tier, counted in `stats.night_runs`.
+
+**Failing and retrying.** If Otis goes down on the walk, or Nico leaves the station and the tunnel, or is knocked
+out, the walk ends and Otis asks again from his platform. Number 9 has no exits: getting up after a knockout aboard
+starts the ride from the back car; waking at the hub leaves the last run waiting at the platform. A save made aboard
+with no ride due steps off at Kessler St. Courier ambushes never happen aboard (the room is `"scene": true`).
 
 ## Cold Cases (Officer Price)
 After the ending, Price is a regular at the Lucky Spoon. Rook's ledger has payments going back twenty years, and
@@ -77,10 +85,10 @@ three of them match cases she never closed.
 | 4. The Gardener | All three cases paid the same fixer, Ambrose Fell, Greyline's old "community liaison". | His driver and muscle at Dock Gate, then Fell himself. **The choice:** call Price (he is arrested), give the files to Tess's show (everyone hears; he runs), or take his money and walk. Fell's last line points uptown, for Act IV. |
 
 ## Art
-- Characters: Gil Vance (boss), inspector Pell, Ambrose Fell; Digger Vos and Rail Dog Lutz reuse the Mole heavy
-  with their own names.
-- Places: Brightside's storefront over Bell Mart (shown while the war is on), four mural overlays, and the train
-  room (a new facade, with a scrolling tunnel layer behind the windows).
+- Characters: Gil Vance (boss), inspector Pell, Rail Dog Lutz (boss: long grey coat, flat cap, beard), Ambrose
+  Fell; Digger Vos is a Mole heavy with his own name.
+- Places: Brightside's storefront over Bell Mart (shown while the war is on), four mural overlays, and Number 9
+  (`tools/art2/env/train.py`: three maroon-and-cream cars, the tunnel a scrolling layer behind the windows).
 - Icons for the new key items and gear.
 
 ## Save compatibility

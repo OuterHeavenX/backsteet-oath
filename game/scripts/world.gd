@@ -171,6 +171,8 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 		autosave()
 
 func _ambient_for(rd: Dictionary) -> String:
+	if rd.has("ambient"):
+		return str(rd.ambient)      # a room that sounds like nowhere else in its district (Number 9)
 	if rd.get("kind", "") == "interior":
 		return ""
 	if rd.get("weather", "") == "rain":

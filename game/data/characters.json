@@ -235,6 +235,10 @@
   "pell": {
    "name": "Inspector Pell",
    "portrait": "pell"
+  },
+  "lutz": {
+   "name": "Rail Dog Lutz",
+   "portrait": "lutz"
   }
  }
 }

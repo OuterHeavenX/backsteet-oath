@@ -1888,6 +1888,8 @@ func _hollis(room: Node, npc: NPC) -> void:
 	await _shopkeeper(room, npc)
 
 func escort_down(room: Node, n: NPC) -> void:
+	if await Chains.escort_down(room, n):
+		return
 	if not Quests.is_active("escort"):
 		return
 	Quests.fail("escort")

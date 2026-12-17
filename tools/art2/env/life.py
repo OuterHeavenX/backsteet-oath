@@ -734,6 +734,9 @@ GRADE = {
     'warehouse': {"lift": "#0a110c", "gain": "#ecfff0", "saturation": 0.94, "contrast": 1.04, "vignette": 0.22},
     'underline': {"lift": "#06110c", "gain": "#e4fff0", "saturation": 0.92, "contrast": 1.05, "vignette": 0.28},
 }
+# Rooms lit unlike their district (gen_env2.RCONF): Number 9's warm car lights in the Underline.
+ROOM_HAZE = {'ul_train': {"color": "#c8a878", "far": 0.04, "mid": 0.02}}
+ROOM_GRADE = {'ul_train': {"lift": "#100c0a", "gain": "#fff2dc", "saturation": 1.0, "contrast": 1.04, "vignette": 0.24}}
 CLOUDS = {   # tint, alpha, count, y range, speed
     'old_quarter': ('#ffd6c0', 0.85, 5, [8, 62], [2.5, 6]),
     'canal_market': ('#ffffff', 0.92, 6, [6, 70], [3, 8]),
@@ -911,8 +914,8 @@ def assemble(R, js, d):
         tint, al, cnt, yr, sp = CLOUDS[dist]
         out['clouds'] = {"files": [f"../_life/cloud_{k}.png" for k in 'abcde'], "count": cnt, "y": yr, "speed": sp,
                          "parallax": 0.08, "tint": tint, "alpha": al}
-    out['haze'] = dict(HAZE.get(dist, HAZE['old_quarter']))
-    g = dict(GRADE.get(dist, GRADE['old_quarter']))
+    out['haze'] = dict(ROOM_HAZE.get(R.id) or HAZE.get(dist, HAZE['old_quarter']))
+    g = dict(ROOM_GRADE.get(R.id) or GRADE.get(dist, GRADE['old_quarter']))
     if R.interior:
         g['vignette'] = round(min(g['vignette'], 0.2), 2)
         g['contrast'] = round(min(g['contrast'], 1.04), 2)

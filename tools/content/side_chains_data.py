@@ -42,9 +42,10 @@ def insert_after(od, after_key, key, value):
 
 
 def put_list(lst, entry, key='id'):
-    """Replaces the entry with the same id in a list of dicts, or appends it."""
-    out = [x for x in lst if x.get(key) != entry.get(key)]
-    out.append(entry)
+    """Replaces the entry with the same id in a list of dicts (in place), or appends it."""
+    out = [entry if x.get(key) == entry.get(key) else x for x in lst]
+    if entry not in out:
+        out.append(entry)
     return out
 
 
@@ -379,9 +380,160 @@ EVENTS['nm_arcade'] = [OD([('id', 'pt_wall2'), ('at', 960), ('requires', 'quest:
 EVENTS['fr_dockgate'] = [OD([('id', 'pt_wall3'), ('at', 700), ('requires', 'quest:paint3=step1')])]
 EVENTS['ul_station'] = [OD([('id', 'pt_wall4'), ('at', 600), ('requires', 'quest:paint4=step1')])]
 
+# ============================================================================ The Last Run (Otis)
+LINES['train1_offer'] = [
+    ['otis', 'neutral', "Heard something from up top. Greyline's sending a scrap crew for Number 9 on Friday. Last train on the line. She's been sitting in the vault siding since '79."],
+    ['otis', 'sad', "Forty years I rode her. I'd like to take her out once more before they cut her up. Kessler Street to Floodgate and back. One last run."],
+    [N, 'surprised', "Does she still run?"],
+    ['otis', 'neutral', "She'll run. She won't move an inch without her dead man's handle, though. And a Mole called Digger Vos swings it round Tunnel 3 like a club."],
+    [N, 'happy', "Then I'll take it off him."],
+]
+LINES['train1_wait'] = [['otis', 'neutral', "Digger Vos. Big fella, out in Tunnel 3, past the work cart. Brass handle, about yay long."]]
+LINES['train1_return'] = [
+    ['otis', 'happy', "That's her handle. See the shine on the grip? That's my thumb. Forty years of it."],
+    ['otis', 'neutral', "Next problem's juice. The third rail's been dead since they shut the line. Let me think on it. Here, for your trouble."],
+]
+LINES['train2_offer'] = [
+    ['otis', 'neutral', "The rail's fed from Switch House 4, up the Ironworks spur. Somebody's got to throw the breaker for this line."],
+    ['otis', 'sad', "Trouble is, I never knew their panels. Gus might. They kept him tied up in that switch house for two days. He'll have read every label in the room."],
+    [N, 'neutral', "I'll ask Gus."],
+]
+LINES['train2_wait0'] = [['otis', 'neutral', "Ask Gus at the bait shop which breaker feeds Line 4. Then it's up to Switch House 4."]]
+LINES['train2_gus'] = [
+    ['gus', 'surprised', "The switch house? Two days I stared at that panel. I could draw it for you."],
+    ['gus', 'neutral', "Line 4's the big lever at the back. 4-C. Red handle, painted over twice. Somebody chalked a skull on it."],
+    ['gus', 'angry', "And watch yourself. Yard Boys have been in there stripping copper since Otto went down. They'll fight you for it."],
+]
+LINES['train2_wait1'] = [['otis', 'neutral', "Breaker 4-C, Gus says? Switch House 4, off the Ironworks spur."]]
+LINES['train2_switch'] = [
+    ['narrator', 'neutral', "Somebody's peeled the casing off half the panels. Coils of stripped copper are stacked by the door."],
+    ['narrator', 'neutral', "A Yard Boy looks up from the wire. Then four more do."],
+    [N, 'angry', "That copper runs a train. Put it down."],
+]
+LINES['train2_breaker'] = [
+    ['narrator', 'neutral', "Breaker 4-C takes both hands. It goes over with a bang, and somewhere far under the city, something starts to hum."],
+    [N, 'happy', "Line 4's live. Better tell Otis."],
+]
+LINES['train2_return'] = [
+    ['otis', 'happy', "I felt it come on. Hand on the platform rail, and there she was, humming. Like an old dog hearing the car pull up."],
+    ['otis', 'neutral', "Now somebody's got to walk the line. Fifty years of junk between here and the vault, and I'm not as quick as I was."],
+]
+LINES['train3_offer'] = [
+    ['otis', 'neutral', "I want to walk Tunnel 3 end to end before I put a train on it. Check every switch, every tie."],
+    ['otis', 'sad', "The Moles won't like it. And I'm seventy-eight, Nico. If they come at me, I won't be much use."],
+    [N, 'neutral', "Stay close. I'll handle the Moles."],
+]
+LINES['train3_start'] = [['otis', 'happy', "Right behind you. Not so fast, now."]]
+LINES['train3_walk'] = [['otis', 'neutral', "Keep going. East end of the tunnel, by the vault siding."]]
+LINES['train3_moles1'] = [['otis', 'surprised', "Headlamps! Up on the walkway!"]]
+LINES['train3_moles2'] = [['otis', 'angry', "There's a tie across the track here. Keep them off me while I shift it."]]
+LINES['train3_moles3'] = [['otis', 'neutral', "That'll be the last of them. Moles never did know when to quit."]]
+LINES['train3_fail'] = [['otis', 'sad', "Ow. All right, all right, that's enough walking for one day. I'll be on the platform when you want to try again."]]
+LINES['train3_left'] = [['otis', 'sad', "You went on without me? I'll head back to the platform. Come find me."]]
+LINES['train3_done'] = [
+    ['otis', 'happy', "There. Clear track, Kessler Street to the vault. And there she is, in the siding. Number 9."],
+    ['narrator', 'neutral', "Three maroon cars under fifty years of dust. The cab lamp is cracked. Otis puts his hand flat on her nose."],
+    ['otis', 'neutral', "Friday the scrappers come. So we ride before Friday. Meet me on the platform when you're ready."],
+]
+LINES['train4_offer'] = [
+    ['otis', 'happy', "She's dusted off, handle in, juice on. Number 9, ready at the platform."],
+    ['otis', 'neutral', "One more thing. Greyline heard. They sent their last crew down to cut her up early. A fella called Rail Dog Lutz and his boys."],
+    [N, 'angry', "Then they can buy a ticket."],
+    ['otis', 'happy', "Ha! Tickets, please. All aboard?"],
+]
+LINES['train4_again'] = [['otis', 'neutral', "She's still warm. Want to try her again?"]]
+LINES['train4_depart'] = [['otis', 'happy', "All aboard! Mind the gap!"]]
+LINES['train4_board'] = [
+    ['narrator', 'neutral', "Number 9 jerks, groans, and rolls. The tunnel lamps start sliding past the windows."],
+    ['otis', 'happy', "She's moving! Fifty years, and she's moving!"],
+    ['narrator', 'neutral', "Behind you, a gangway door bangs open."],
+]
+LINES['train4_car2'] = [['otis', 'angry', "That's Lutz's crew, coming up from the back! Keep them out of my cab!"]]
+LINES['train4_lutz'] = [
+    ['lutz', 'neutral', "Old man. I've got a work order says this train is scrap by morning."],
+    [N, 'angry', "Your work order's on the wrong train."],
+    ['lutz', 'happy', "Funny. I'll put that on your headstone."],
+]
+LINES['train4_done'] = [
+    ['narrator', 'neutral', "Number 9 comes out of the tunnel into Kessler Street with her horn going the whole way."],
+    ['otis', 'happy', "Kessler Street! End of the line! Mind the gap!"],
+    ['otis', 'sad', "That's it. That's my last run. Thank you, son. I mean it."],
+    ['otis', 'happy', "Here. My motorman's gloves. Forty years on that handle. They'll hold anything you grab."],
+    ['otis', 'neutral', "And Greyline can keep their scrap order. Number 9 stays right here. Any night you want to ride, she's ready."],
+]
+LINES['night_offer'] = [['otis', 'neutral', "Night run? Greyline's leftovers still try to jump her in the tunnel. Pays a little, and the view's free."]]
+LINES['night_depart'] = [['otis', 'happy', "All aboard!"]]
+LINES['night_done'] = [['otis', 'happy', "Another one in the book. Here's your cut."]]
+LINES['otis_train'] = [['otis', 'happy', "Number 9's on the platform every night. I polish the handle in the mornings. Habit."]]
+NPC_CHAT['otis'] = [OD([('if', 'quest:train4=done'), ('say', 'otis_train')]),
+                    OD([('if', 'quest:punch=done'), ('say', 'otis_post')]),
+                    OD([('if', 'boss_kowal'), ('say', 'otis_kowal')]), OD([('say', 'otis_chat')])]
+
+CHARACTERS['lutz'] = OD([('name', 'Rail Dog Lutz'), ('portrait', 'lutz')])
+
+ITEMS['deadman_handle'] = OD([('name', "Dead Man's Handle"), ('kind', 'key'), ('icon', 'deadman_handle'),
+                              ('desc', "Number 9's brass control handle. Worn bright where Otis's thumb sat for forty years.")])
+ITEMS['motorman_gloves'] = OD([('name', "Motorman's Gloves"), ('kind', 'gear'), ('icon', 'motorman_gloves'),
+                               ('bonus', OD([('atk', 3), ('agi', 1)])),
+                               ('desc', "ATK +3, AGI +1. Otis's gloves, shaped by forty years on the handle.")])
+
+TRAIN = [
+    ('train1', "The Last Run: Dead Man's Handle", 'quest:punch=done',
+     "Number 9 won't move without her dead man's handle, and a Mole called Digger Vos has it.",
+     ["Take the dead man's handle from Digger Vos in Service Tunnel 3.",
+      "Bring the handle to Otis at Kessler St. Station."], (90, 260)),
+    ('train2', 'The Last Run: Juice', 'quest:train1=done',
+     "Line 4's third rail is fed from Switch House 4, and somebody has to throw the breaker.",
+     ["Ask Gus at the bait shop which breaker feeds Line 4.",
+      "Clear the copper thieves out of Switch House 4 and throw breaker 4-C.",
+      "Tell Otis the line is live."], (110, 300)),
+    ('train3', 'The Last Run: Walk the Line', 'quest:train2=done',
+     "Otis wants to walk Service Tunnel 3 end to end before he puts a train on it.",
+     ["Walk Otis east through Service Tunnel 3 to the vault siding. Keep him on his feet."], (120, 340)),
+    ('train4', 'The Last Run', 'quest:train3=done',
+     "One last run for Number 9 before Greyline's scrap crew gets to her.",
+     ["Ride Number 9 with Otis and fight Greyline's last crew through all three cars."], (200, 520)),
+]
+for qid, name, req, desc, steps, (cash, xp) in TRAIN:
+    rw = OD([('cash', cash), ('xp', xp)])
+    rt = '$%d, %d XP' % (cash, xp)
+    if qid == 'train4':
+        rw['gear'] = 'motorman_gloves'
+        rt = "$%d, Otis's Motorman's Gloves (ATK +3, AGI +1), %d XP" % (cash, xp)
+    QUESTS[qid] = OD([('name', name), ('giver', 'otis'), ('requires', req), ('desc', desc),
+                      ('steps', steps), ('reward', rw), ('reward_text', rt)])
+
+BOSSES['lutz'] = OD([('name', 'Rail Dog Lutz'), ('title', "Greyline's Last Crew"), ('sprite', 'lutz'),
+                     ('hp', 460), ('def', 6), ('power', 1.5), ('speed', 76), ('xp', 420), ('cash', 100),
+                     ('tier', 5), ('script', 'heavy')])
+
+WAVES['ul_tunnel'] = [OD([
+    ('id', 'tr_vos'), ('at', 1320), ('requires', "quest:train1=active & !has:deadman_handle"), ('respawn', True),
+    ('lock', True), ('lock_text', "Digger Vos swings a brass handle like a club!"),
+    ('enemies', [OD([('id', 'moles_heavy'), ('name', 'Digger Vos'), ('hp_mult', 1.8),
+                     ('drops', [OD([('key', 'deadman_handle')])])]),
+                 ['moles_brawler', 1], ['moles_weapon', 1]])])]
+EVENTS['int_switch'] = [OD([('id', 'tr_switch'), ('at', 0), ('requires', 'quest:train2=step1')])]
+EVENTS['ul_tunnel'] = [OD([('id', 'tr_walk%d' % i), ('at', at), ('requires', 'quest:train3=active')])
+                       for i, at in ((1, 420), (2, 1000), (3, 1480))] + \
+                      [OD([('id', 'tr_end'), ('at', 1800), ('requires', 'quest:train3=active')])]
+# While Otis walks the line he is an escort beside Nico, so the platform Otis steps aside.
+NPCS['ul_station'] = [OD([('id', 'otis'), ('x', 430), ('y', 232), ('mode', 'idle'), ('requires', 'stage>=floodgate'),
+                          ('hide_if', 'quest:train3=active')])]
+
+# Number 9 (tools/art2/env/train.py): a scene-only room, entered from Otis's platform and never by an exit.
+ROOMS = OD()
+ROOMS['ul_train'] = OD([
+    ('name', 'Number 9'), ('district', 'underline'), ('kind', 'exterior'), ('width', 1440), ('theme', 'underline'),
+    ('music', 'underline'), ('ambient', 'industrial_loop'), ('scene', True), ('walk', [218, 344]),
+    ('facades', [OD([('x', 480 * i), ('w', 480), ('kind', 'train_car'), ('car', i + 1)]) for i in range(3)]),
+    ('ground', [OD([('x', 0), ('w', 1440), ('style', 'train_floor')])]),
+    ('doors', []), ('exits', OD()), ('props', [])])
+
 
 CREDITS = [("Gil Vance - regional manager, Brightside Grill", "Dot Kessler - Lucky Spoon Diner"),
-           ("Inspector Pell - City Health (retired)", "Gil Vance - regional manager, Brightside Grill")]
+           ("Inspector Pell - City Health (retired)", "Gil Vance - regional manager, Brightside Grill"),
+           ("Rail Dog Lutz - Greyline's last crew", "Inspector Pell - City Health (retired)")]
 
 
 # ============================================================================ apply
@@ -481,6 +633,17 @@ def apply_encounters():
     save('encounters', e)
 
 
+def apply_rooms():
+    """New rooms go in after the room they hang off; an existing entry keeps its art fields (facades and so on
+    are rewritten here too, since gen_env2 reads them from rooms.json)."""
+    r = load('rooms')
+    after = 'ul_vault'
+    for k, v in ROOMS.items():
+        r['rooms'] = insert_after(r['rooms'], after, k, v)
+        after = k
+    save('rooms', r)
+
+
 def apply_story():
     s = load('story')
     cast = s['credits']
@@ -500,5 +663,6 @@ if __name__ == '__main__':
     apply_enemies()
     apply_shops()
     apply_encounters()
+    apply_rooms()
     apply_story()
     print('side chain data applied')

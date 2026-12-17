@@ -2683,6 +2683,50 @@
      "y": 232
     }
    ]
+  },
+  "ul_train": {
+   "name": "Number 9",
+   "district": "underline",
+   "kind": "exterior",
+   "width": 1440,
+   "theme": "underline",
+   "music": "underline",
+   "ambient": "industrial_loop",
+   "scene": true,
+   "walk": [
+    218,
+    344
+   ],
+   "facades": [
+    {
+     "x": 0,
+     "w": 480,
+     "kind": "train_car",
+     "car": 1
+    },
+    {
+     "x": 480,
+     "w": 480,
+     "kind": "train_car",
+     "car": 2
+    },
+    {
+     "x": 960,
+     "w": 480,
+     "kind": "train_car",
+     "car": 3
+    }
+   ],
+   "ground": [
+    {
+     "x": 0,
+     "w": 1440,
+     "style": "train_floor"
+    }
+   ],
+   "doors": [],
+   "exits": {},
+   "props": []
   }
  }
 }
