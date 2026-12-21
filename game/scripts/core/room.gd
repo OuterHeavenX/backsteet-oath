@@ -1425,6 +1425,64 @@ func talk_to(n: Node) -> void:
 		player.facing = -n.facing
 		Story.talk(self, n)
 
+# ---------------------------------------------------------------- acting
+## Dialogue speakers who are somebody else in the room: Tess's radio voice is Tess when she is there to be seen, and
+## Sergeant Mott fights under his enemy id.
+const SPEAKS_AS := {"tess_radio": "tess", "mott": "sergeant"}
+
+## True while a scene or a conversation runs: everybody who only stands, stands at ease.
+func in_scene() -> bool:
+	return cutscene or (world != null and world.has_method("dialogue_active") and world.dialogue_active())
+
+## The person a dialogue line or a scene means by `id`: "nico" is the player, otherwise an NPC, a boss or an enemy with
+## that id. A gang's line ("dogs", "grays" ...) belongs to the first of that gang still standing, preferably on screen.
+## Null when nobody in the room fits (the narrator, a voice on the telephone).
+func actor_for(id: String) -> Actor:
+	if id == "" or id == "narrator":
+		return null
+	if id == "nico":
+		return player
+	id = SPEAKS_AS.get(id, id)
+	var best: Actor = null
+	var best_rank := 0
+	for a in actors:
+		if not is_instance_valid(a) or a == hazard_actor or a.state == "removed":
+			continue
+		var rank := 0
+		if a is NPC:
+			rank = 5 if a.npc_id == id else 0
+		elif a is Enemy:
+			if a.enemy_id == id or (a is Boss and a.boss_id == id):
+				rank = 5
+			elif a.enemy_id.begins_with(id + "_") and not a.dead:
+				rank = 3 if on_screen(a, 0) else 2
+		if rank == 0 and a != player and a.char_id == id:
+			rank = 1
+		if rank > best_rank:
+			best_rank = rank
+			best = a
+	return best
+
+var _speak_frame := -1
+var _speak_who: Actor = null
+
+## Whose line is being typed right now (null between lines). Worked out once per physics frame.
+func speaking_actor() -> Actor:
+	var f := Engine.get_physics_frames()
+	if f != _speak_frame:
+		_speak_frame = f
+		var box: Variant = world.get("dialogue") if world else null
+		_speak_who = actor_for(box.speaker) if box != null and box.is_talking() else null
+	return _speak_who if is_instance_valid(_speak_who) else null
+
+## How fast the speaker's hands go: an angry line is quicker, a sad one slower.
+func talk_pace() -> float:
+	var box: Variant = world.get("dialogue") if world else null
+	match box.emotion if box != null else "":
+		"angry", "surprised": return 1.45
+		"sad", "tender": return 0.7
+	return 1.0
+
 # ---------------------------------------------------------------- cutscene helpers
 func set_cutscene(on: bool) -> void:
 	cutscene = on

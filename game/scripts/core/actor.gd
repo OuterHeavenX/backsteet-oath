@@ -113,6 +113,7 @@ var refl: Sprite2D          # wet-ground reflection
 var cur_frame := 0          # global atlas frame
 var loop_t := 0.0           # frames elapsed in time-driven loops
 var cycle := 0.0            # cycles elapsed in stride-driven loops
+var breath_t := 0.0         # seconds spent holding a single relaxed frame
 var last_pos := Vector2.ZERO
 var land_t := 0
 var hurt_kind := "hurt_high"
@@ -860,14 +861,37 @@ func release_carried() -> void:
 	carry_t = 0
 
 # ---------------------------------------------------------------- visuals
+## Frame order of a speaker's gestures (into the four "talk" frames: 0 rest, 1 and 2 palm up, 3 a point): the hand stays
+## up through a sentence and drops at the end of a phrase instead of beating time.
+const TALK_BEAT := [1, 2, 2, 1, 3, 3, 1, 2, 1, 2, 3, 1, 0, 0]
+
 func play_anim(name: String) -> void:
 	if anim != name:
 		anim = name
 		anim_frame = 0
 		anim_t = 0
 
+## True while this person only stands around in a scene or a conversation: fists down. The answer is worked out again on
+## every tick, so a fighter's guard is back up on the first tick of the fight that follows.
+func at_ease() -> bool:
+	return room != null and room.in_scene()
+
+## True while this person's own line is being typed in the dialogue box.
+func is_speaking() -> bool:
+	return room != null and room.speaking_actor() == self
+
+## What somebody who is only standing shows: the guard in a fight, the relaxed "stand" in a scene, and the "talk"
+## gestures while they speak.
+func _stand_anim() -> Array:
+	if not at_ease() or not sheet.get("anims", {}).has("stand"):
+		return ["idle", "loop", 0]
+	if is_speaking():
+		return ["talk", "talk", room.talk_pace()]
+	return ["stand", "loop", 0]
+
 func _anim_for_state() -> Array:
-	# returns [anim_name, mode, value]; mode: "loop" (time), "stride" (distance), "fixed" (index), "progress" (0..1)
+	# returns [anim_name, mode, value]; mode: "loop" (time), "stride" (distance), "fixed" (index), "progress" (0..1),
+	# "talk" (the gesture beat of a speaker; value = pace)
 	if scripted_anim != "":
 		return [scripted_anim, "loop", 0]
 	match state:
@@ -876,12 +900,18 @@ func _anim_for_state() -> Array:
 				return ["carry", "loop", 0]
 			if land_t > 0 and SpriteLib.anim_def(sheet, "land").frames.size() > 0 and sheet.anims.has("land"):
 				return ["land", "progress", 1.0 - land_t / 8.0]
-			return ["idle", "loop", 0]
+			return _stand_anim()
+		"cutscene":
+			return _stand_anim()
 		"walk":
 			if carried_actor or is_carrying_heavy():
 				return ["carry_walk", "stride", 0]
+			if _held_still():
+				return _stand_anim()
 			return ["walk", "stride", 0]
 		"run":
+			if _held_still():
+				return _stand_anim()
 			return ["run", "stride", 0]
 		"carry":
 			return ["carry_walk", "stride", 0] if vel.length() >= 4 else ["carry", "loop", 0]
@@ -922,6 +952,11 @@ func _anim_for_state() -> Array:
 		"cower":
 			return ["cower", "loop", 0]
 	return ["idle", "loop", 0]
+
+## A scene that starts while somebody is on the move freezes them in mid-stride: they stand and listen instead of
+## walking on the spot.
+func _held_still() -> bool:
+	return frozen and at_ease() and position.distance_squared_to(last_pos) < 0.0025
 
 ## Telegraphed attacks rear back through the wind-up, lunge on contact and settle during recovery. It follows
 ## the attack's own tick phases, so the drawing always agrees with when the hit can land.
@@ -1064,6 +1099,9 @@ func _update_visual() -> void:
 			if name == "run" and int(cycle * 2.0) != half and room and Settings.effects_full() and FX.has_v2("dust_step"):
 				room.spawn_fx("dust_step", position + Vector2(-facing * 4, 0), 0.0, null, -1, -facing)
 			anim_frame = int(fposmod(cycle, 1.0) * n) % n
+		"talk":
+			loop_t += float(ad.get("fps", 6.0)) / 60.0 * float(pair[2])
+			anim_frame = mini(TALK_BEAT[int(loop_t) % TALK_BEAT.size()], n - 1)
 		_:
 			loop_t += float(ad.get("fps", 8.0)) / 60.0
 			anim_frame = int(loop_t) % n if ad.get("loop", true) else mini(int(loop_t), n - 1)
@@ -1074,7 +1112,11 @@ func _update_visual() -> void:
 	if state == "hurt" and hurt_kind == "hurt_back" and sheet.anims.has("hurt_back"):
 		vis_facing = -facing
 	visual.position = Vector2(0, -z)
-	visual.scale.x = float(vis_facing)
+	visual.scale = Vector2(float(vis_facing), 1.0)
+	if ad.get("still", false):
+		# a sheet without a drawn resting pose holds one relaxed frame: a slow breath keeps it from looking like a photograph
+		breath_t += 1.0 / 60.0
+		visual.scale.y = 1.0 + 0.009 * sin(breath_t * 2.1 + position.x * 0.17)
 	visual.rotation = _attack_lean() * float(vis_facing)
 	# contact shadow shrinks with height
 	var s := clampf(1.0 - z / 140.0, 0.45, 1.0)

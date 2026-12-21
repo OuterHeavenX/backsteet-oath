@@ -345,6 +345,13 @@ func _steer() -> void:
 		guard_hold = 40
 	_face_target()
 
+func _anim_for_state() -> Array:
+	if frozen and taunt_t > 0 and at_ease():
+		# a scene caught them in mid-taunt: the fist does not stay in the air for the whole conversation
+		taunt_t = 0
+		scripted_anim = ""
+	return super._anim_for_state()
+
 func _ranged_behavior() -> void:
 	var tp := target.position
 	var dx := position.x - tp.x

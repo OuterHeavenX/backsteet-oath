@@ -3,7 +3,7 @@ extends Actor
 ## Neighbors, shopkeepers, followers (Biscuit the dog, escorted Mr. Hollis) and the ally Jett.
 
 var npc_id := ""
-var mode := "idle"           # idle, wander, follow, cower, behind_counter, pass (ambient passer-by)
+var mode := "idle"           # idle, wander, follow, cower, behind_counter, pass (ambient passer-by), leave (a scene walks them off)
 var pass_dir := 1
 var pass_fade := 1.0
 var pass_last_x := 0.0
@@ -112,6 +112,10 @@ func think() -> void:
 			vel = vel.move_toward(Vector2.ZERO, 400 * DT)
 			if room and not room.combat_active() and state_t > 120:
 				mode = "wander" if home != Vector2.ZERO else "idle"
+
+## Townspeople and shopkeepers never put their fists up for nothing: they stand at ease whenever nobody is fighting.
+func at_ease() -> bool:
+	return super.at_ease() or (room != null and not room.combat_active())
 
 func _anim_for_state() -> Array:
 	if mode == "cower" and state in ["idle", "walk"]:

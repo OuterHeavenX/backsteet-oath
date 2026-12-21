@@ -24,6 +24,10 @@ var shown := 0.0
 var full_text := ""
 var active := false
 var choosing := false
+## Who says the line on screen ("" when no conversation is open) and how. The room reads these to let that person gesture.
+var speaker := ""
+var emotion := "neutral"
+var ask_talk := 0.0        # a question shows its whole text at once: seconds the speaker still gestures
 var choice_result := -1
 var skip_requested := false
 var advance_cd := 0.0
@@ -158,6 +162,7 @@ func ask(prompt_line: Array, options: Array) -> int:
 	_show_line()
 	shown = full_text.length()
 	text_label.visible_characters = -1
+	ask_talk = clampf(full_text.length() / maxf(Settings.text_cps(), 1.0), 0.6, 2.0)
 	for c in choice_box.get_children():
 		c.queue_free()
 	var btns: Array = []
@@ -184,8 +189,10 @@ func _show_line() -> void:
 		_end()
 		return
 	var line: Array = lines[idx]
-	var speaker: String = line[0]
+	speaker = line[0]
 	var emo: String = line[1] if line.size() > 1 else "neutral"
+	emotion = emo
+	ask_talk = 0.0
 	full_text = Story.format_text(line[2] if line.size() > 2 else "")
 	var ch: Dictionary = Content.characters.get(speaker, {})
 	name_label.text = ch.get("name", speaker.capitalize()) if speaker != "narrator" else ""
@@ -226,9 +233,14 @@ func _show_line() -> void:
 		"gamepad": hint.text = "(A) Next   (B) Skip"
 		_: hint.text = "%s or [Enter] Next   [Esc] Skip" % InputPrompts.tag("punch")
 
+## True while the current speaker is talking: their text is still being typed (or a question was just asked).
+func is_talking() -> bool:
+	return active and (ask_talk > 0.0 if choosing else shown < full_text.length())
+
 func _process(delta: float) -> void:
 	if not active:
 		return
+	ask_talk = maxf(0.0, ask_talk - delta)
 	if portrait_frame.visible:
 		var fw := portrait_frame.size.x
 		var px := panel.position.x + 8.0 if portrait_left else panel.position.x + panel.size.x - fw - 8.0
@@ -286,6 +298,9 @@ func _end() -> void:
 		return
 	active = false
 	choosing = false
+	speaker = ""
+	emotion = "neutral"
+	ask_talk = 0.0
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Audio.duck_music(false)
