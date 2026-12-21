@@ -1,7 +1,8 @@
 # Changelog
 
 ## 1.7.1-rc1 (2026-12-21): SKIP in the corner
-On `main`; not published yet: the play link and the zips are still 1.7.0-rc1.
+Published: the zips are on the `release-builds` branch and the play link https://outerheavenx.github.io/backsteet-oath/
+serves this build (checked byte for byte against the smoke-tested export).
 - **SKIP moved to the top-right corner of the screen.** It used to sit in the text box's footer, right next to
   "Tap to continue", so a thumb tapping through a conversation could end it by accident (reported on an iPad).
   The box itself now only continues the conversation; Esc / (B) still skip as before. Checked in the browser on an
