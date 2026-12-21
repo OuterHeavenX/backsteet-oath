@@ -4,6 +4,7 @@
   python make.py room oq_kettle                          quick look at the whole room (density 1)
   python make.py room oq_kettle --view 300 700 --d 2     closer look at x 300..700
   python make.py room oq_kettle --state rosie_open       the room in a story state
+  python make.py room bw_midway@night                    one of the room's complete pictures (MOODS: night, fair open, sunrise)
   python make.py room oq_kettle --final                  full quality, writes game/assets/bg2/oq_kettle
   python make.py room oq_kettle --post                   repeats the paint step on the last final render, writes the files
   python make.py layer old_quarter far [--final]         one skyline layer of a district ("all" = every layer)
@@ -79,7 +80,27 @@ def snap(box, den):
     return math.floor(box[0]), math.ceil(box[1]), math.floor(box[2]), math.ceil(box[3])
 
 
-def load_room(rid, state=None, props=True):
+def want(K, key, default=None):
+    """a setting of the room, the most particular one wins: this mood in the room file, this mood in the district file, the room file,
+    the district file. Dictionaries (LOOK, META, LIGHTMAP) are laid over each other"""
+    mood = lambda o: getattr(o, 'MOODS', {}).get(K.mood, {}) if K.mood else {}
+    found = [d for d in (vars(K.dist).get(key), vars(K.mod).get(key), mood(K.dist).get(key), mood(K.mod).get(key)) if d is not None]
+    if isinstance(default, dict):
+        return {k: v for d in found for k, v in d.items()}
+    return found[-1] if found else default
+
+
+def light_of(K):
+    """the function that lights this room in this mood (rooms import a function called light from the toolbox, that one does not count)"""
+    for o in (K.mod, K.dist):
+        fn = getattr(o, 'MOODS', {}).get(K.mood, {}).get('light') if K.mood else None
+        if fn:
+            return fn
+    own = vars(K.mod).get('light')
+    return own if getattr(own, '__module__', '') == K.mod.__name__ else K.dist.light
+
+
+def load_room(rid, state=None, props=True, mood=None):
     from scn import core
     mod = importlib.import_module('rooms.' + rid)
     with open(os.path.join(core.GAME, 'data', 'rooms.json')) as fh:
@@ -88,10 +109,11 @@ def load_room(rid, state=None, props=True):
     dist = importlib.import_module('district.' + getattr(mod, 'DISTRICT', data['district']))
     foot = getattr(mod, 'FOOT', 196. if rid.startswith('int_') else 214.)
     K = core.begin(rid, data['width'], foot, state)
-    K.data, K.dist, K.mod = data, dist, mod
-    K.look = dict(getattr(dist, 'LOOK', {}), **getattr(mod, 'LOOK', {}))
-    own = vars(mod).get('light')                            # rooms import a function of the same name from the toolbox
-    (own if getattr(own, '__module__', '') == mod.__name__ else dist.light)(K)
+    K.data, K.dist, K.mod, K.mood = data, dist, mod, mood
+    if mood and mood not in getattr(mod, 'MOODS', {}):
+        sys.exit(f'{rid} has no mood {mood!r}, only {list(getattr(mod, "MOODS", {}))}')
+    K.look = want(K, 'LOOK', {})
+    light_of(K)(K)
     mod.build(K)
     if props:
         from kit import props as kp
@@ -109,9 +131,11 @@ def span(K):
 def cmd_room(a):
     from PIL import Image
     from scn import core, geo, out, post
+    a.id, _, a.mood = a.id.partition('@')
+    a.mood = a.mood or None
     if a.final or a.post:
         return final_room(a)
-    K = load_room(a.id, a.state, not a.noprops)
+    K = load_room(a.id, a.state, not a.noprops, a.mood)
     say(f'built {len(core.bpy.data.objects)} objects')
     sx0, sx1 = span(K)
     x0, x1 = a.view or (sx0, sx1)
@@ -126,7 +150,7 @@ def cmd_room(a):
     with Slot():
         img, p = shoot(K, (x0, x1, y0, y1), a.d, a.spp)
     say('rendered')
-    lay = getattr(K.mod, 'LAYERS', getattr(K.dist, 'LAYERS', []))
+    lay = want(K, 'LAYERS', [])
     im = out.backdrop(lay, x0, x1, y0, y1, a.d, x0)
     im.alpha_composite(Image.fromarray(post.to8(img)))
     im = out.glows(im, [g for g in K.glows if not g.get('front')], x0, y0, a.d)
@@ -140,19 +164,20 @@ def cmd_room(a):
             i += 1
     if a.guides:
         out.guides(im, x0, y0, a.d, K.data.get('walk', (218, 344)))
-    f = os.path.join(OUT, a.o or f'{a.id}{"_" + a.state if a.state else ""}{"_%d" % x0 if a.view else ""}.png')
+    f = os.path.join(OUT, a.o or f'{a.id}{"@" + a.mood if a.mood else ""}{"_" + a.state if a.state else ""}{"_%d" % x0 if a.view else ""}.png')
     im.convert('RGB').save(f)
     say(f, im.size)
 
 
 def final_room(a):
-    """everything the game needs for one room"""
+    """everything the game needs for one room, or for one of its moods (a complete set of pictures in a folder of its own)"""
     from scn import core, geo, out, post
     den, spp = a.d if a.d != 1 else 3, a.spp        # 8 samples and the denoiser look the same as 16 (compared on a shop front)
-    folder = out.fresh_folder(os.path.join(core.CACHE, 'new', a.id))        # takes the place of the room's folder when all is done
+    who = a.id + ('@' + a.mood if a.mood else '')
+    folder = out.fresh_folder(os.path.join(core.CACHE, 'new', who))         # takes the place of the room's folder when all is done
     keep = os.path.join(core.CACHE, 'final')
     os.makedirs(keep, exist_ok=True)
-    exr = lambda n: os.path.join(keep, f'{a.id}__{n}.exr')
+    exr = lambda n: os.path.join(keep, f'{who}__{n}.exr')
 
     def take(K, name, box, look=None):
         if a.post and os.path.exists(exr(name)):
@@ -160,7 +185,7 @@ def final_room(a):
         with Slot():
             return shoot(K, box, den, spp, exr(name), look)
 
-    K = load_room(a.id)
+    K = load_room(a.id, mood=a.mood)
     sx0, sx1 = span(K)
     box = (sx0, sx1, out.Y0, out.Y1)
     geo.show_props(K, False)
@@ -168,9 +193,9 @@ def final_room(a):
     p = p or post.passes(exr('base'))
     say('base done', img.shape)
     files, size = out.tiles(img, folder, 'base')
-    light = dict(getattr(K.dist, 'LIGHTMAP', {}), **getattr(K.mod, 'LIGHTMAP', {}))
+    light = want(K, 'LIGHTMAP', {})
     out.light_png(p, den, sx0, out.Y0, K.W, K.look, os.path.join(folder, 'light.png'), walk=K.data.get('walk', (218, 344)), **light)
-    layers = [{k: v for k, v in L.items() if k not in ('look', 'painted', 'width', 'to', 'foot')} for L in getattr(K.mod, 'LAYERS', getattr(K.dist, 'LAYERS', []))]
+    layers = [{k: v for k, v in L.items() if k not in ('look', 'painted', 'width', 'to', 'foot', 'fn')} for L in want(K, 'LAYERS', [])]
     layers.append(dict(name='base', files=files, parallax=1.0, x=sx0, y=out.Y0, density=den, repeat=False))
 
     def cut(full, b):
@@ -279,9 +304,9 @@ def final_room(a):
     # ---- story states: requires / unless as in rooms.json; over = name of the state this one is painted on top of
     meta0 = dict(glows=list(K.glows), ambient=list(K.ambient), reflect=list(K.reflect), life=life)
     bare = lambda e: json.dumps({k: v for k, v in e.items() if k not in ('requires', 'unless')}, sort_keys=True)
-    states, fulls = getattr(K.mod, 'STATES', {}), {}
+    states, fulls = {n: st for n, st in want(K, 'STATES', {}).items() if a.mood in st.get('moods', (a.mood,))}, {}
     for name, st in states.items():
-        K2 = load_room(a.id, name)
+        K2 = load_room(a.id, name, mood=a.mood)
         geo.show_props(K2, False)
         over = st.get('over')
         r, full = patch(K2, 'state_' + name, st['region'], fulls.get(over, img))
@@ -309,12 +334,21 @@ def final_room(a):
         say('state', name)
     base_meta = {k: v for k, v in meta0.items() if k != 'life'}
     meta = dict(room=a.id, width=int(K.W), art=3, density=den, layers=layers, fg=fg, lightmap=dict(file='light.png', cell=8))
-    meta.update({k: v for k, v in dict(getattr(K.dist, 'META', {}), **getattr(K.mod, 'META', {})).items()})
+    meta.update(want(K, 'META', {}))
     meta.update(base_meta, props=props, life=life)
+    moods = [dict(name=n, **{k: m[k] for k in ('requires', 'unless') if k in m}) for n, m in getattr(K.mod, 'MOODS', {}).items()]
+    if moods and not a.mood:
+        meta['moods'] = moods
     out.dump(os.path.join(folder, 'room.json'), meta)
     total = sum(os.path.getsize(os.path.join(folder, f)) for f in os.listdir(folder) if f.endswith(('.webp', '.png')))
-    out.swap_room(folder, os.path.join(out.BG, a.id), keep=getattr(K.mod, 'KEEP', ()))
-    say(f'{a.id}: written, {total / 1024:.0f} KB')
+    out.swap_room(folder, os.path.join(out.BG, a.id, a.mood or ''), keep=getattr(K.mod, 'KEEP', ()))
+    main = os.path.join(out.BG, a.id, 'room.json')
+    if a.mood and os.path.exists(main):                     # the main picture knows the list of the others
+        with open(main) as fh:
+            old = json.load(fh)
+        if old.get('art') == 3 and old.get('moods') != moods:
+            out.dump(main, dict(old, moods=moods))
+    say(f'{who}: written, {total / 1024:.0f} KB')
 
 
 def cmd_api(a):
@@ -431,9 +465,14 @@ def cmd_layer(a):
     from PIL import Image
     from scn import core, out, post
     dist = importlib.import_module('district.' + a.id)
-    names = [L['name'] for L in dist.LAYERS] if a.name == 'all' else [a.name]
+    sets = [(None, dist.LAYERS)] + [(m, d['LAYERS']) for m, d in getattr(dist, 'MOODS', {}).items() if 'LAYERS' in d]
+    every = {}                                               # function name -> (mood, layer, all layers of that mood)
+    for m, lays in sets:
+        for L in lays:
+            every.setdefault(L.get('fn', L['name']), (m, L, lays))
+    names = list(every) if a.name == 'all' else [a.name]
     for n in names:
-        L = [L for L in dist.LAYERS if L['name'] == n][0]
+        mood, L, lays = every[n]
         den = L.get('density', 2) if a.final else a.d
         W = L['width']
         y0 = L.get('y', out.Y0)
@@ -443,7 +482,8 @@ def cmd_layer(a):
             img = fn(W, y0, y1, den)
         else:
             K = core.begin(f'{a.id}_{n}', W, L.get('foot', 214.))
-            K.look = dict(getattr(dist, 'LOOK', {}), **L.get('look', {}))
+            K.mood = mood
+            K.look = {**getattr(dist, 'LOOK', {}), **getattr(dist, 'MOODS', {}).get(mood, {}).get('LOOK', {}), **L.get('look', {})}
             fn(K)
             with Slot():
                 img, _ = shoot(K, (0, W, y0, y1), den, a.spp if not a.final else max(a.spp, 16))
@@ -451,7 +491,7 @@ def cmd_layer(a):
             size = out.save(img, os.path.join(out.BG, '_district', os.path.basename(L['file'])))
             say(n, img.shape, f'{size / 1024:.0f} KB')
         f = os.path.join(OUT, f'{a.id}_{n}.png')
-        bg = out.backdrop([M for M in dist.LAYERS if M.get('parallax', 0) < L.get('parallax', 0)], 0, W, y0, y1, den)
+        bg = out.backdrop([M for M in lays if M.get('parallax', 0) < L.get('parallax', 0)], 0, W, y0, y1, den)
         bg.alpha_composite(Image.fromarray(post.to8(img)))
         bg.convert('RGB').save(f)
         say(f)

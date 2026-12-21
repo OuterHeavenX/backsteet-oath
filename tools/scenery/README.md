@@ -99,6 +99,22 @@ painted on top of. Conditions are those of `GameState.check`: `a & b`, `a | b`, 
 Some layer names are used by the game's code (`rosie_open`, `brightside_open`, `brightside_shut`, `mural_tagged`, `mural_done`,
 `bridge_up`, `bridge_down`, `mural_paint1..4`): keep them.
 
+### Moods: another picture of the whole room
+
+When everything changes at once (night falls, the fair opens, the sun rises on the other side), a story state is not enough:
+
+```python
+def night(K): ...                                       # its own sun, sky and lamps
+MOODS = dict(night=dict(requires='a4_night', light=night, LOOK=dict(exposure=1.1), META=dict(rim=...)),
+             open=dict(requires='a4_lights_done', light=night, STATES=dict(...)))
+```
+
+`make.py room bw_midway@night --final` renders a complete second set of files into `game/assets/bg2/bw_midway/night/`; the game loads
+only the last mood in the list whose condition holds, and fades from one to the other when the story changes while somebody is there.
+`build` sees `K.mood`. A mood may bring its own `light`, `LOOK`, `META`, `LIGHTMAP`, `LAYERS`, `STATES`; what it does not name comes from the
+room, then from the district. A district file may have `MOODS` too (the same night for every street). A state with
+`moods=(None, 'night')` is painted in the main picture and at night, without `moods` in all of them.
+
 ## Rules of the picture
 
 1. **The fight comes first.** Between y 218 and 344 the ground is calm: large, soft shapes, low contrast, no saturated colours, no
@@ -149,5 +165,5 @@ sprites together, animated regions under 120 x 100 u, foreground pieces 2 to 5 p
 
 `--final` writes WebP masters (quality 95) and `room.json` with `"art": 3`. The engine reads it in `room_visuals.gd` and `room_life.gd`; fields that
 differ from the older rooms: layers, fg, life and props carry their own `density`; layers may start at `x`; glows, ambient, reflect, life and
-fg accept `requires` / `unless`; `props` maps an index in `rooms.json` to the prop's picture as this room lights it. On import Godot
+fg accept `requires` / `unless`; `moods` lists the folders with other complete pictures; `props` maps an index in `rooms.json` to the prop's picture as this room lights it. On import Godot
 stores the pictures as lossy WebP (.82), which is what ships.

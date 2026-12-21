@@ -85,6 +85,12 @@ func _use_room_picture(idx: int) -> void:
 			add_child(sh)
 			move_child(sh, 0)
 
+## The room changed its light (RoomVisuals moods): the picture painted for the new light takes the place of the old one.
+func new_light() -> void:
+	if baked and not broken:
+		_use_room_picture(index)
+	modulate = room.vis.prop_light(self)
+
 func is_solid() -> bool:
 	return not broken and footprint.y > 0.0
 

@@ -16,6 +16,10 @@ const BAKED := 3
 var room: Node2D
 var v2 := false
 var art := 2
+var mood := ""                 # which of the room's complete pictures is on screen ("" = the main one, else a folder of its own)
+var moods: Array = []          # room.json "moods": [{name, requires, unless}], the last one that fits the story is shown
+var _roots: Array = []         # the room's own holders [background, glows behind, glows in front, foreground]
+var _fading: Array = []        # [{nodes, t, secs}] the picture that is giving way to another
 var prop_art: Dictionary = {}  # index in rooms.json -> {file, x, y, density}: the prop as this room's light shows it
 var gated: Array = []          # [{node, gate}] everything that comes and goes with the story (refresh_state)
 var dir := ""
@@ -32,7 +36,9 @@ var t := 0.0
 var darkness := 1.0          # scene light multiplier (boss "lights out"); 1 = normal
 var _dark_target := 1.0
 var _dark_speed := 1.0
-var bg_root_ref: Node2D
+var bg_root_ref: Node2D        # holders of the present picture, inside _roots
+var glow_back_ref: Node2D
+var glow_front_ref: Node2D
 var life: RoomLife
 var fg_root_ref: Node2D
 var _rim_off := false          # PerfDebug "rim" (profiling only)
@@ -74,13 +80,95 @@ func paint_glow(g: Sprite2D, c: Color, energy: float) -> void:
 
 func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg_root: Node2D) -> bool:
 	room = r
-	bg_root_ref = bg_root
-	fg_root_ref = fg_root
+	_roots = [bg_root, glow_back, glow_front, fg_root]
 	dir = "res://assets/bg2/%s/" % room.room_id
 	var meta = JSON.parse_string(FileAccess.get_file_as_string(dir + "room.json")) if has_v2(room.room_id) else null
 	if typeof(meta) != TYPE_DICTIONARY:
 		return false
+	moods = meta.get("moods", [])
+	mood = _pick_mood()
+	if mood != "":
+		meta = _mood_meta(mood)
 	v2 = true
+	_build_picture(meta)
+	return true
+
+## The room as it looks at this point of the story: the last mood whose condition holds and whose pictures exist.
+func _pick_mood() -> String:
+	var res := ""
+	for m in moods:
+		if _visible_by_state(m) and FileAccess.file_exists("res://assets/bg2/%s/%s/room.json" % [room.room_id, m.name]):
+			res = str(m.name)
+	return res
+
+func _mood_meta(m: String) -> Dictionary:
+	dir = "res://assets/bg2/%s/" % room.room_id + (m + "/" if m != "" else "")
+	return JSON.parse_string(FileAccess.get_file_as_string(dir + "room.json"))
+
+## Loads the pictures of a mood ahead of time, one a frame, so the change itself does not stall (call it when the scene before it starts).
+func warm_mood(m: String) -> void:
+	var folder := "res://assets/bg2/%s/%s" % [room.room_id, m + "/" if m != "" else ""]
+	if not FileAccess.file_exists(folder + "room.json"):
+		return
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "room.json"))
+	for L in meta.get("layers", []):
+		if not _visible_by_state(L):
+			continue
+		for f in L.get("files", []):
+			SpriteLib.tex("res://assets/bg2/" + str(f).substr(3) if str(f).begins_with("../") else folder + str(f))
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+
+## Another picture of the whole room takes over (night falls, the lights of the fair come on): it appears under the old one, which
+## fades away in `secs`. Lights that follow somebody stay; props and people pick up the new light at once.
+func _change_mood(m: String, secs: float) -> void:
+	var was := dir
+	var group := CanvasGroup.new()         # the old picture fades as one, or its skyline would shine through its walls
+	_roots[0].add_child(group)
+	bg_root_ref.reparent(group)
+	var old: Array = [group, glow_back_ref, glow_front_ref, fg_root_ref]
+	for G in glows:
+		if G.has("follow"):
+			(G.spr as Node).reparent(_roots[2])
+	glows = glows.filter(func(G): return G.has("follow"))
+	if life:
+		life.leave()
+	_fading.append({"nodes": old, "layers": layers, "t": 0.0, "secs": maxf(secs, 0.01)})
+	layers = []
+	fg = []
+	gated = []
+	reflects = []
+	ambient_nodes = []
+	light_img = null
+	cast_shadow = {}
+	rim_default = {"color": Color(1.0, 0.8, 0.6), "dir": Vector2(-1.0, -0.35).normalized(), "strength": 0.0}
+	mood = m
+	_build_picture(_mood_meta(m))
+	for i in 4:
+		if is_instance_valid(_roots[i]):
+			_roots[i].move_child(old[i], -1)
+	SpriteLib.forget(was)
+	for p in room.props:
+		if is_instance_valid(p):
+			p.new_light()
+
+func _build_picture(meta: Dictionary) -> void:
+	var own: Array = []
+	for holder in _roots:
+		var n := Node2D.new()
+		holder.add_child(n)
+		own.append(n)
+	bg_root_ref = own[0]
+	glow_back_ref = own[1]
+	glow_front_ref = own[2]
+	fg_root_ref = own[3]
+	var bg_root: Node2D = own[0]
+	var glow_back: Node2D = own[1]
+	var glow_front: Node2D = own[2]
+	var fg_root: Node2D = own[3]
+	if darkness != 1.0:
+		_shade_roots()
 	art = int(meta.get("art", 2))
 	prop_art = meta.get("props", {})
 	var dens := float(meta.get("density", 2))
@@ -174,7 +262,6 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 	life = RoomLife.new()
 	room.add_child(life)
 	life.build(self, meta, bg_root, fg_root)
-	return true
 
 ## Optional story-state gating for layers/fg sprites ("requires" / "unless" use GameState.check syntax).
 func _visible_by_state(e: Dictionary) -> bool:
@@ -197,7 +284,12 @@ func _set_shown(node: CanvasItem, on: bool) -> void:
 
 ## Re-checks everything story-gated against the current state, for art that changes while the player is in the room
 ## (Kiki finishing her mural). A room built later reads the same conditions, so the two always agree.
-func refresh_state() -> void:
+## When another complete picture of the room is due (moods), it fades in over `secs`.
+func refresh_state(secs: float = 0.9) -> void:
+	var m := _pick_mood()
+	if m != mood:
+		_change_mood(m, secs)
+		return
 	for g in gated:
 		if is_instance_valid(g.node):
 			_set_shown(g.node, _visible_by_state(g.gate))
@@ -232,13 +324,20 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 	t += dt
 	if life:
 		life.update(cam_left, view_w, dt)
+	for F in _fading:
+		F.t += dt
+		var a := 1.0 - smoothstep(0.0, 1.0, float(F.t) / float(F.secs))
+		for n in F.nodes:
+			if n is CanvasGroup:
+				(n as Node2D).self_modulate.a = a
+			else:
+				(n as Node2D).modulate.a = a
+			if a <= 0.0:
+				(n as Node2D).queue_free()
+	_fading = _fading.filter(func(F): return float(F.t) < float(F.secs))
 	if darkness != _dark_target:
 		darkness = move_toward(darkness, _dark_target, dt / maxf(_dark_speed, 0.01))
-		var m := Color(darkness, darkness, darkness * 1.05)
-		if bg_root_ref:
-			bg_root_ref.modulate = m
-		if fg_root_ref:
-			fg_root_ref.modulate = m
+		_shade_roots()
 		for pr in room.props:
 			if is_instance_valid(pr):
 				pr.modulate = prop_light(pr)
@@ -253,19 +352,10 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 				(G.spr as Sprite2D).visible = false
 	var cam_c := cam_left + view_w * 0.5
 	for L in layers:
-		var par: float = L.parallax
-		var node: Node2D = L.node
-		if L.repeat and L.spr:
-			var s: Sprite2D = L.spr
-			var dens := 1.0 / s.scale.x
-			node.position = Vector2(cam_left, 0)
-			s.position = Vector2(0, float(L.y))
-			var off: float = cam_left * par * dens
-			if float(L.scroll) != 0.0 and float(L.w_tx) > 0.0:
-				off = fposmod(off + float(L.scroll) * t * dens, float(L.w_tx))
-			s.region_rect = Rect2(off, 0, (view_w + 4.0) * dens, s.texture.get_height())
-		else:
-			node.position = Vector2(cam_left * (1.0 - par), 0)
+		_place_layer(L, cam_left, view_w)
+	for F in _fading:
+		for L in F.layers:
+			_place_layer(L, cam_left, view_w)
 	for F in fg:
 		var s2: Sprite2D = F.spr
 		var x: float = cam_c + (float(F.x) - cam_c) * float(F.parallax)
@@ -304,6 +394,28 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 		if life and str(G.get("link", "")) != "":
 			k *= life.lamp(G.link)       # goes out together with the neon sign it belongs to
 		paint_glow(G.spr, G.color, float(G.energy) * k)
+
+func _shade_roots() -> void:
+	var m := Color(darkness, darkness, darkness * 1.05)
+	if bg_root_ref:
+		bg_root_ref.modulate = m
+	if fg_root_ref:
+		fg_root_ref.modulate = m
+
+func _place_layer(L: Dictionary, cam_left: float, view_w: float) -> void:
+	var par: float = L.parallax
+	var node: Node2D = L.node
+	if L.repeat and L.spr:
+		var s: Sprite2D = L.spr
+		var dens := 1.0 / s.scale.x
+		node.position = Vector2(cam_left, 0)
+		s.position = Vector2(0, float(L.y))
+		var off: float = cam_left * par * dens
+		if float(L.scroll) != 0.0 and float(L.w_tx) > 0.0:
+			off = fposmod(off + float(L.scroll) * t * dens, float(L.w_tx))
+		s.region_rect = Rect2(off, 0, (view_w + 4.0) * dens, s.texture.get_height())
+	else:
+		node.position = Vector2(cam_left * (1.0 - par), 0)
 
 ## Dims the whole room (backgrounds, props and actors through light_at) over `secs` seconds.
 func set_darkness(level: float, secs: float = 0.6) -> void:

@@ -87,6 +87,7 @@ class Set:
         s.glows, s.life, s.ambient, s.reflect, s.fg = [], [], [], [], []
         s.anims, s.sprites, s.flickers = [], [], []
         s.look = {}
+        s.mood = None         # name of one of the room's other complete pictures (MOODS), None = the main one
         s.props = {}          # index in rooms.json -> dict(objects, x, y, shared)
         s.collect = None      # list that receives every new object while set (see grab)
 

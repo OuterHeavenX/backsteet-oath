@@ -254,6 +254,14 @@ func build(v: RoomVisuals, m: Dictionary, bg_root: Node2D, fg_root: Node2D) -> v
 	if meta.has("grade") and full and Settings.post_fx and not PerfDebug.off("grade"):
 		_make_grade(meta.grade)
 
+## The room is about to show another complete picture: this one's moving parts hang on nodes that fade out and go by themselves.
+func leave() -> void:
+	if grade_layer:
+		grade_layer.queue_free()
+	if room.get_viewport().size_changed.is_connected(_fit_bloom):
+		room.get_viewport().size_changed.disconnect(_fit_bloom)
+	queue_free()
+
 # ------------------------------------------------------------------ atmosphere
 func _apply_haze() -> void:
 	var h: Dictionary = meta.get("haze", {})
@@ -809,8 +817,8 @@ func _make_shaft(e: Dictionary) -> void:
 	var col := Color(str(e.get("color", "#ffe0b0")))
 	var en := clampf(float(e.get("energy", 0.18)), 0.0, 0.3)
 	s.modulate = Color(col.r, col.g, col.b, en)
-	if vis.room.get("glow_front"):
-		vis.room.glow_front.add_child(s)
+	if vis.glow_front_ref:
+		vis.glow_front_ref.add_child(s)
 	else:
 		base_front.add_child(s)
 	vis.add_gate(s, e)

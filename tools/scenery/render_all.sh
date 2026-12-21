@@ -1,6 +1,7 @@
 #!/bin/bash
 # Renders rooms at full quality, one after the other (5 to 10 minutes each), and keeps going when one fails.
 #   PY=<python with bpy> bash tools/scenery/render_all.sh oq_kettle oq_brickrow ...      (no names: every file in rooms/)
+#   A room with other complete pictures: name them too, bw_midway bw_midway@night bw_midway@open
 # Afterwards: godot --headless --import in game/, then the unit tests.
 cd "$(dirname "$0")" || exit 1
 PY=${PY:-.venv/bin/python}

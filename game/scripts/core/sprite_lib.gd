@@ -43,6 +43,12 @@ static func clear_room_cache(district: String = "") -> void:
 		if p.contains("/sprites/chars/") or (p.contains("/bg2/") and (district == "" or not p.contains(skyline))):
 			_tex.erase(k)
 
+## Lets go of every picture in one folder (it stays in memory as long as something on screen still shows it).
+static func forget(folder: String) -> void:
+	for k in _tex.keys():
+		if str(k).begins_with(folder) and not str(k).substr(folder.length()).contains("/"):
+			_tex.erase(k)
+
 ## Normalised character sheet (v2 packed atlas or v1 grid):
 ## {v2, texture, scale, rects[Rect2 tx], offs[Vector2 tx], hand[[Vector2 u, deg, front]], head[Vector2 u],
 ##  anims{name: {frames, fps, loop, stride, contact}}, height}

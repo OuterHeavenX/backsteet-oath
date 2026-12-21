@@ -177,20 +177,32 @@ func test_assets_v2() -> void:
 			if r.begins_with("_"):
 				continue
 			check(Content.rooms.has(r), "bg2 room exists: " + r)
-			var rm = JSON.parse_string(FileAccess.get_file_as_string(bdir + r + "/room.json"))
-			check(typeof(rm) == TYPE_DICTIONARY, "bg2 room.json parses: " + r)
-			if typeof(rm) != TYPE_DICTIONARY:
+			var main = JSON.parse_string(FileAccess.get_file_as_string(bdir + r + "/room.json"))
+			check(typeof(main) == TYPE_DICTIONARY, "bg2 room.json parses: " + r)
+			if typeof(main) != TYPE_DICTIONARY:
 				continue
-			for L in rm.get("layers", []):
-				for f in L.get("files", []):
-					var path := str(f)
-					path = "res://assets/bg2/" + path.substr(3) if path.begins_with("../") else bdir + r + "/" + path
-					var t2: Texture2D = load(path) if ResourceLoader.exists(path) else null
-					check(t2 != null and t2.get_width() <= 2048 and t2.get_height() <= 2048, "bg2 tile ok: " + path)
-			for A in rm.get("ambient", []):
-				check(str(A.get("type", "")) in RoomVisuals.AMBIENT_TYPES, "bg2 ambient type known: %s %s" % [r, A.get("type", "")])
-			if int(rm.get("art", 2)) >= RoomVisuals.BAKED:
-				_check_baked_room(r, rm, bdir)
+			# a room can have several complete pictures (moods), each in a folder of its own
+			var sets: Array = [""]
+			for m in main.get("moods", []):
+				check(FileAccess.file_exists(bdir + r + "/%s/room.json" % m.name), "bg2 mood exists: %s/%s" % [r, m.name])
+				sets.append(str(m.name) + "/")
+			for sub in DirAccess.get_directories_at(bdir + r):
+				check(sub + "/" in sets, "bg2 mood is listed in room.json: %s/%s" % [r, sub])
+			for sub in sets:
+				var folder: String = bdir + r + "/" + sub
+				var rm = JSON.parse_string(FileAccess.get_file_as_string(folder + "room.json")) if FileAccess.file_exists(folder + "room.json") else null
+				if typeof(rm) != TYPE_DICTIONARY:
+					continue
+				for L in rm.get("layers", []):
+					for f in L.get("files", []):
+						var path := str(f)
+						path = "res://assets/bg2/" + path.substr(3) if path.begins_with("../") else folder + path
+						var t2: Texture2D = load(path) if ResourceLoader.exists(path) else null
+						check(t2 != null and t2.get_width() <= 2048 and t2.get_height() <= 2048, "bg2 tile ok: " + path)
+				for A in rm.get("ambient", []):
+					check(str(A.get("type", "")) in RoomVisuals.AMBIENT_TYPES, "bg2 ambient type known: %s %s" % [r, A.get("type", "")])
+				if int(rm.get("art", 2)) >= RoomVisuals.BAKED:
+					_check_baked_room(r, rm, folder)
 	log_lines.append("v2 characters checked: %d" % n_chars)
 
 ## Rooms made by tools/scenery: every picture exists, every prop has its own picture standing where the prop stands,
@@ -198,10 +210,10 @@ func test_assets_v2() -> void:
 const LIFE_TYPES := ["window", "sway", "water", "sign", "shaft", "pigeons", "pedestrians", "traffic", "train", "birds", "flicker", "anim", "spin", "drift"]
 const SHARED_PROPS := ["crate", "barrel", "fish_crate", "trash_can"]
 
-func _check_baked_room(r: String, rm: Dictionary, bdir: String) -> void:
+func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 	var problems: Array = []
 	var have := func(f: String) -> Texture2D:
-		var path := "res://assets/bg2/" + f.substr(3) if f.begins_with("../") else bdir + r + "/" + f
+		var path := "res://assets/bg2/" + f.substr(3) if f.begins_with("../") else folder + f
 		return load(path) if ResourceLoader.exists(path) else null
 	var gates: Array = []
 	var room_w := float(Content.rooms[r].get("width", 0)) if Content.rooms.has(r) else 0.0
@@ -239,7 +251,7 @@ func _check_baked_room(r: String, rm: Dictionary, bdir: String) -> void:
 				problems.append("animation sheet too small: " + str(e.file))
 	if moving > 60:
 		problems.append("%d moving parts" % moving)
-	gates.append_array(rm.get("glows", []) + rm.get("ambient", []) + rm.get("reflect", []))
+	gates.append_array(rm.get("glows", []) + rm.get("ambient", []) + rm.get("reflect", []) + rm.get("moods", []))
 	for g in gates:
 		for k in ["requires", "unless"]:
 			for term in str(g.get(k, "")).replace("|", "&").split("&"):

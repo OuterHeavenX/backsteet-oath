@@ -119,7 +119,7 @@ func _ready() -> void:
 					v.life.queue_free()
 				v.life = RoomLife.new()
 				w.room.add_child(v.life)
-				v.life.build(v, lm, w.room.bg_root, w.room.fg_root)
+				v.life.build(v, lm, v.bg_root_ref, v.fg_root_ref)
 			"bosshp":
 				for b in w.room.boss_actors:
 					if is_instance_valid(b):
@@ -143,6 +143,9 @@ func _ready() -> void:
 						a.hold = parts.size() < 2 or parts[1] != "off"
 			"flag":
 				GameState.set_flag(parts[1])
+			"refresh":
+				# refresh[:secs]  show what the story changed in the picture of this room (after flag / quest steps)
+				w.room.vis.refresh_state(float(parts[1]) if parts.size() > 1 else 0.9)
 			"quest":
 				# quest:<id>[:<state>[:<step>]]  set a side job's state mid-run (default: done)
 				GameState.quests[parts[1]] = {"state": parts[2] if parts.size() > 2 else "done", "step": int(parts[3]) if parts.size() > 3 else 0, "data": {}}
