@@ -31,6 +31,12 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
 
+## Unreleased (buying inside the shop, branch `claude/in-menu-buy`)
+- **Only tried in emulation** (Chromium with emulated touch, iPad Pro 11 and iPhone 14 landscape). How the Buy
+  button feels on a real iPad is not confirmed.
+- **Plain dishes still buy on one tap.** A dish that can't be taken out is eaten as soon as its row is pressed,
+  as before (it is refused, free, when it would do nothing). Only take-out dishes, the workbench and the refund ask.
+
 ## 1.7.1-rc1 (SKIP in the corner)
 - **Published.** 1.7.1-rc1's zips are on the `release-builds` branch and its web build is playable at
   https://outerheavenx.github.io/backsteet-oath/. The itch.io page has not been updated by this build.

@@ -105,6 +105,7 @@ func _ready() -> void:
 	test_guide_reflects_data()
 	await test_bench_matches_real_hits()
 	await test_shop_prices_and_manuals()
+	await test_buy_in_the_shop()
 	await test_status_menu()
 	await test_menu_taps_and_scroll()
 	if w and is_instance_valid(w):
@@ -492,6 +493,7 @@ func _price_round(discounted: bool) -> void:
 	m._buy_skill("rising", "")
 	await frames(6)
 	page = w.top_menu() as ManualPreviewMenu
+	check(page != null and m.visible, "rising %s: the shop stays on screen behind the manual preview" % tag)
 	page._buy()
 	await frames(8)
 	check(GameState.has_skill("rising") and cash - GameState.cash == shown, "rising %s: charged $%d, shown $%d" % [tag, cash - GameState.cash, shown])
@@ -507,9 +509,11 @@ func _price_round(discounted: bool) -> void:
 	m.lock_until = 0
 	m._buy_upgrade("grip")
 	await frames(6)
-	var confirm := w.top_menu() as ConfirmMenu
-	check(confirm != null and _shown(confirm.question) == shown, "grip %s: the confirmation quotes the row's price" % tag)
-	confirm._answer(true)
+	check(w.top_menu() == m and m.visible and GameState.cash == cash, "grip %s: the shop stays on screen while it asks, nothing charged yet" % tag)
+	var buy := _button(m, "Buy for")
+	check(buy != null and _shown(buy.text) == shown and _has_label(m.side.actions, "for $%d?" % shown), "grip %s: the question and Buy in the detail card quote the row's price" % tag)
+	m._ask_at -= 1000
+	buy.pressed.emit()
 	await frames(8)
 	check(GameState.upgrade_tier("grip") == 1 and cash - GameState.cash == shown, "grip %s: charged $%d, shown $%d" % [tag, cash - GameState.cash, shown])
 	var bench := Preview.Bench.new()
@@ -550,6 +554,140 @@ func test_shop_prices_and_manuals() -> void:
 	check(GameState.has_skill("retrieve") and w.tutor.state("skill_retrieve") == 0, "Quick Hands is learned without a reminder (nothing to press)")
 	w.close_all_menus()
 	await frames(2)
+
+## Buying asks inside the shop: the question and its buttons sit at the bottom of the detail card, the shop
+## never leaves the screen, and only Buy charges.
+func test_buy_in_the_shop() -> void:
+	GameState.cash = 900
+	GameState.upgrades = {}
+	GameState.set_flag("act1_done")
+	var m := await _open_shop("garage")
+	var row := _button(m, "Reinforced Links")
+	var price := _shown(row.text)
+	var before := state_bytes()
+	# a real tap on the row (through the screen stretch, as a finger would)
+	var at: Vector2 = get_viewport().get_final_transform() * (row.get_global_transform_with_canvas() * (row.size * 0.5))
+	m.lock_until = 0
+	_mouse(at, true)
+	await frames(1)
+	_mouse(at, false)
+	await frames(3)
+	var buy := _button(m, "Buy for")
+	check(w.top_menu() == m and m.visible and m._asking, "a tap on a workbench row asks inside the shop (no popup)")
+	check(buy != null and buy.has_focus() and m.side.actions.visible and m.side.is_ancestor_of(buy), "Buy is in the detail card and takes the focus")
+	check(_has_label(m.side.actions, "Upgrade Reinforced Links to tier 1 for $%d?" % price) and _has_label(m.side.actions, "You have $900"), "the question names the item, the tier, the price and your cash")
+	check(_button(m, "Cancel") != null, "with a Cancel beside it")
+	check(state_bytes() == before, "asking charged nothing")
+	# a second press straight away (a double tap, a held button) does not buy
+	buy.pressed.emit()
+	await frames(2)
+	check(state_bytes() == before and m._asking, "Buy ignores a press in its first moments")
+	# Cancel: nothing bought, the shop stays, focus back on the row
+	m._ask_at -= 1000
+	_button(m, "Cancel").pressed.emit()
+	await frames(2)
+	check(state_bytes() == before and w.top_menu() == m and not m._asking and not m.side.actions.visible, "Cancel takes the question down and charges nothing")
+	check(row.has_focus(), "focus goes back to the row")
+	# Back while asking only takes the question down
+	m.lock_until = 0
+	m._buy_upgrade("links")
+	await frames(2)
+	act("ui_cancel", true)
+	await frames(1)
+	act("ui_cancel", false)
+	await frames(2)
+	check(w.top_menu() == m and not m._asking and state_bytes() == before, "Back while asking keeps the shop open and charges nothing")
+	# choosing another row calls the question off
+	m.lock_until = 0
+	m._buy_upgrade("links")
+	await frames(2)
+	_button(m, "Pitching Arm").grab_focus()
+	await frames(2)
+	check(not m._asking and not m.side.actions.visible and state_bytes() == before, "moving to another row calls the question off")
+	# Buy: charged once, the shop stays open on the same row and says what happened
+	row = _button(m, "Reinforced Links")
+	row.grab_focus()
+	m.lock_until = 0
+	m._buy_upgrade("links")
+	await frames(2)
+	m._ask_at -= 1000
+	_button(m, "Buy for").pressed.emit()
+	await frames(8)
+	check(GameState.upgrade_tier("links") == 1 and GameState.cash == 900 - price, "Buy charges the quoted $%d once (cash %d)" % [price, GameState.cash])
+	check(w.top_menu() == m and m.visible and not m._asking, "the shop is still open after buying")
+	var f := get_viewport().gui_get_focus_owner()
+	check(f is Button and str(f.text).begins_with("Reinforced Links"), "focus is back on the bought row")
+	check(m.info.text.contains("Reinforced Links is tier 1 now"), "the detail card says what was bought")
+	check((m.cash_chip.get_child(0) as Label).text == "$%d" % GameState.cash, "the cash chip shows the new total")
+	# take-out food: eat now or take it to go, asked in the card
+	GameState.bag = []
+	GameState.hp = 10
+	m = await _open_shop("diner")
+	row = _button(m, "Diner Coffee")
+	row.grab_focus()
+	var cash := GameState.cash
+	var cprice := _shown(row.text)
+	m.lock_until = 0
+	m._buy_food("coffee")
+	await frames(2)
+	check(w.top_menu() == m and _button(m, "Eat it now") != null and _button(m, "Take it to go") != null, "take-out food asks eat-here or to-go inside the shop")
+	m._ask_at -= 1000
+	_button(m, "Take it to go").pressed.emit()
+	await frames(4)
+	check(GameState.bag == ["coffee"] and cash - GameState.cash == cprice and w.top_menu() == m, "to go: packed, charged once, shop still open")
+	# Benny's refund asks in the card too
+	GameState.alloc = {"hp": 1, "atk": 1, "def": 0, "agi": 0, "tec": 0}
+	m = await _open_shop("rec")
+	_button(m, "Refund stat points").grab_focus()
+	cash = GameState.cash
+	m.lock_until = 0
+	m._respec()
+	await frames(2)
+	check(w.top_menu() == m and _has_label(m.side.actions, "Refund 2 stat points"), "the refund asks inside the shop")
+	m._ask_at -= 1000
+	_button(m, "Refund for").pressed.emit()
+	await frames(4)
+	check(int(GameState.alloc.hp) == 0 and cash - GameState.cash == GameState.price_for("rec", int(Content.services.respec.price)), "Refund refunds and charges the quoted price")
+	# a manual preview opens over the shop, and the keys stay inside the preview
+	GameState.skills = []
+	_button(m, "Rising Kick").grab_focus()
+	m.lock_until = 0
+	m._buy_skill("rising", "")
+	await frames(6)
+	var page := w.top_menu() as ManualPreviewMenu
+	check(page != null and m.visible, "the manual preview shows over the shop, which stays on screen")
+	for a in ["ui_left", "ui_up", "ui_left", "ui_down", "ui_right", "ui_up", "ui_left"]:
+		act(a, true)
+		await frames(1)
+		act(a, false)
+		await frames(1)
+		var fo := get_viewport().gui_get_focus_owner()
+		if fo == null or not page.is_ancestor_of(fo):
+			check(false, "focus left the preview after %s (%s)" % [a, fo])
+			break
+	check(page.is_ancestor_of(get_viewport().gui_get_focus_owner()), "arrow keys never reach the shop behind the preview")
+	page.close()
+	await frames(4)
+	check(w.top_menu() == m and m.visible, "closing the preview leaves the shop as it was")
+	# a Yes/No question shows over the menu that asked it
+	w.close_all_menus()
+	await frames(2)
+	var pm := PauseMenu.new()
+	w.push_menu(pm)
+	await frames(3)
+	var q := ConfirmMenu.new()
+	q.over_parent = true
+	q.question = "Test?"
+	w.push_menu(q)
+	await frames(3)
+	check(pm.visible and w.top_menu() == q, "a confirmation shows over the menu that asked it")
+	q._answer(false)
+	await frames(3)
+	check(w.top_menu() == pm, "and answering it returns there")
+	w.close_all_menus()
+	await frames(2)
+	GameState.flags.erase("tip_skill_rising")
+	GameState.flags.erase("tipt_skill_rising")
 
 # ---------------------------------------------------------------- touch on menu lists
 func _mouse(pos: Vector2, down: bool) -> void:

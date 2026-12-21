@@ -60,6 +60,9 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		debug_fps = q != null and "bo_debug" in str(q)
+		# debug exports only (tools/webtest/shop_test.js): open this shop, with some cash, once the street is playable
+		if debug_fps and OS.is_debug_build() and "bo_shop=" in str(q):
+			_debug_shop = str(q).get_slice("bo_shop=", 1).get_slice("&", 0)
 	else:
 		debug_fps = "--bo-debug" in OS.get_cmdline_user_args()
 
@@ -67,6 +70,7 @@ var debug_fps := false
 var _fps_t := 0.0
 var _frame_max_ms := 0.0
 var _dbg_talk := false
+var _debug_shop := ""
 func _process(delta: float) -> void:
 	# count gameplay frames only: not paused, not mid-transition, and not the first second after a room loads
 	PerfStats.tick(delta, not get_tree().paused and room != null and not transitioning and not SceneFlow.busy and room.ticks > 60)
@@ -76,6 +80,10 @@ func _process(delta: float) -> void:
 	if talking != _dbg_talk:   # lets the web touch tests wait for a conversation instead of guessing with sleeps
 		_dbg_talk = talking
 		print("BO_TALK open" if talking else "BO_TALK closed")
+	if _debug_shop != "" and can_open_menu() and room.player and room.ticks > 60:
+		GameState.cash = maxi(GameState.cash, 200)
+		open_shop(_debug_shop)
+		_debug_shop = ""
 	_fps_t += delta
 	_frame_max_ms = maxf(_frame_max_ms, delta * 1000.0)
 	if _fps_t >= 5.0:
@@ -289,7 +297,9 @@ func phase_beat() -> void:
 func push_menu(m: Control) -> void:
 	if not menus.is_empty():
 		menus[-1].remember_focus()
-		menus[-1].visible = false
+		# a dialog over a menu (Menu.over_parent) leaves that menu on screen behind it
+		if not (m is Menu and m.over_parent):
+			menus[-1].visible = false
 	m.host = self
 	menus.append(m)
 	menu_layer.add_child(m)

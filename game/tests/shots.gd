@@ -55,6 +55,21 @@ func _ready() -> void:
 			"release": _act(parts[1], false)
 			"shot":
 				await _shot(parts[1])
+			"cash": GameState.cash = int(parts[1])
+			"shopask":
+				# shopask:<upgrade|food|respec|skill>:<id>:<row text prefix>: select a row and press it, as a tap would
+				var sm := w.top_menu() as ShopMenu
+				if sm:
+					for b in sm._all_buttons(sm):
+						if b is Button and str(b.text).begins_with(parts[3]):
+							b.grab_focus()
+							break
+					sm.lock_until = 0
+					match parts[1]:
+						"upgrade": sm._buy_upgrade(parts[2])
+						"food": sm._buy_food(parts[2])
+						"respec": sm._respec()
+						"skill": sm._buy_skill(parts[2], "")
 			"spawn":
 				var r = w.room
 				r.spawn_enemy(parts[1], r.player.position + Vector2(float(parts[2]), float(parts[3])))

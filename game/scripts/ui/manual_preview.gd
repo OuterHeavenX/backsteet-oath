@@ -86,6 +86,7 @@ func _buy() -> void:
 ## Shows the preview and returns true if the player pressed Buy. Nothing is charged here.
 static func ask(host_node: Node, sid: String, shop: String = "") -> bool:
 	var m := ManualPreviewMenu.new()
+	m.over_parent = true
 	m.skill_id = sid
 	m.shop_id = shop
 	host_node.push_menu(m)

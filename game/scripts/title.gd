@@ -172,7 +172,9 @@ func _close_menus() -> void:
 func push_menu(m: Control) -> void:
 	if not menus.is_empty():
 		menus[-1].remember_focus()
-		menus[-1].visible = false
+		# a dialog over a menu (Menu.over_parent) leaves that menu on screen behind it
+		if not (m is Menu and m.over_parent):
+			menus[-1].visible = false
 	m.host = self
 	menus.append(m)
 	menu_layer.add_child(m)

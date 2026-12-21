@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (branch `claude/in-menu-buy`): buying inside the shop
+Not on `main` and not published.
+- **Shops ask inside the shop.** Tapping something at Mara's workbench used to hide the shop and put a small
+  Yes/No box over the street. Now the question and a **Buy for $N** button (and Cancel) appear at the bottom of the
+  shop's detail card, the row being bought gets a stripe, and the shop stays on screen before and after. The same
+  goes for take-out food (Eat it now / Take it to go) and Benny's stat refund. Cancel, Back, or choosing another row
+  calls the question off without charging. Buy ignores a press in its first quarter second, so a double tap on a
+  row can't also buy.
+- **Dialogs stay over their menu.** The manual preview opens over the shop, and Yes/No questions (quit to title,
+  overwrite a slot, reset bindings) open over the menu that asked, instead of over the street. Only the top
+  dialog takes input.
+- Checked in the browser on an emulated iPad Pro 11 and iPhone 14 (landscape, real touch events): a tap on a
+  workbench row asks inside the shop, Cancel charges nothing, Buy charges once and the shop stays open
+  (`tools/webtest/shop_test.js`, which needs a debug web export; release builds ignore its `bo_shop` shortcut).
+
 ## 1.7.1-rc1 (2026-12-21): SKIP in the corner
 Published: the zips are on the `release-builds` branch and the play link https://outerheavenx.github.io/backsteet-oath/
 serves this build (checked byte for byte against the smoke-tested export).

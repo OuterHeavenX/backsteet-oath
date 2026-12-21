@@ -38,7 +38,11 @@ godot --headless --fixed-fps 60 res://tests/autoplay.tscn        # report: user:
 cd .. && python3 tools/package.py 1.4.0-rc4                      # exports + zips into release/
 SHOT_ROOM=oq_kettle SHOT_STEPS="wait:2;shot:x" tools/shots.sh /tmp/shots   # screenshots via Xvfb
 node tools/webtest/game_test.js http://127.0.0.1:8765/web/index.html?bo_debug=1 /tmp/out
+# shops by touch: needs a DEBUG web export (godot --headless --export-debug "Web" <dir>/index.html)
+node tools/webtest/shop_test.js "http://127.0.0.1:8781/index.html?bo_debug=1&bo_shop=garage" /tmp/out "iPad Pro 11 landscape"
 ```
+Shops ask before charging inside the shop's detail card (`ShopMenu._ask`), not in a popup. Dialogs pushed with
+`Menu.over_parent = true` (ConfirmMenu, ManualPreviewMenu) leave the menu below them on screen.
 Debug builds only: F1 overlay, F2 +XP, F3 next room, F4 spawn enemies, F5 heal, F6 delete slot 3 (`scripts/ui/debug_overlay.gd`).
 
 ## Visual upgrade (1.1)

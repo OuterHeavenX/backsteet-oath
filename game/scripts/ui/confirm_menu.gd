@@ -34,6 +34,7 @@ func close() -> void:
 
 static func ask(host_node: Node, q: String, destructive: bool = true) -> bool:
 	var m := ConfirmMenu.new()
+	m.over_parent = true
 	m.question = q
 	m.default_no = destructive
 	var result := [false]

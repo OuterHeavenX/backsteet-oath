@@ -769,13 +769,21 @@ class Detail extends PanelContainer:
 	var body: Label
 	var strong: Label
 	var hint: Label
+	var actions: VBoxContainer   # under the text, never scrolled away: an in-menu question and its buttons (empty = hidden)
 
 	func _init(w: float) -> void:
 		custom_minimum_size = Vector2(w, 0)
 		size_flags_vertical = Control.SIZE_EXPAND_FILL
 		set_color(UIKit.MUSTARD)
+		var outer := VBoxContainer.new()
+		outer.add_theme_constant_override("separation", 6)
+		add_child(outer)
 		var sc := SheetKit.Scroll.new(6, 2)
-		add_child(sc)
+		outer.add_child(sc)
+		actions = VBoxContainer.new()
+		actions.add_theme_constant_override("separation", 5)
+		actions.visible = false
+		outer.add_child(actions)
 		var v := sc.body
 		title = SheetKit.wrap("", 12.0, UIKit.MUSTARD)
 		title.add_theme_font_override("font", UIKit.font_big)

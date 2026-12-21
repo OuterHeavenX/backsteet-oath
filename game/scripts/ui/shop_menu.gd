@@ -18,6 +18,14 @@ var rows: VBoxContainer
 var _effects: Dictionary = {}      # item id -> the row's effect label (refreshed after a meal)
 var _focused := ""                 # item id of the focused food row
 
+## The purchase question lives at the bottom of the detail card (see _ask), not in a popup: the shop stays on
+## screen while you decide.
+signal _asked(choice: int)
+var _asking := false
+var _ask_from: Control             # the row that asked; focus goes back to it afterwards
+var _ask_at := 0                   # when the question appeared (presses in the first ARM_MS are ignored)
+const ARM_MS := 250
+
 static func effect_text(id: String) -> String:
 	var it: Dictionary = Content.item(id)
 	var parts: Array = []
@@ -39,6 +47,7 @@ func price_of(base: int) -> int:
 	return GameState.price_for(shop_id, base)
 
 func build() -> void:
+	_end_ask(-1, false)
 	shop = Content.shops.get(shop_id, {})
 	_effects.clear()
 	var keeper := Content.character_name(shop.get("keeper", ""))
@@ -81,11 +90,16 @@ func build() -> void:
 	leave.focus_entered.connect(_default_detail)
 	rows.add_child(leave)
 	buttons.append(leave)
+	for b in buttons:
+		# choosing another row calls off a question that was about the last one
+		b.focus_entered.connect(func(): _end_ask(-1, false))
 	_refresh_cash()
 	_default_detail()
 	first_focus = buttons[0] if not buttons.is_empty() else leave
 	if not InputPrompts.device_changed.is_connected(_on_device_changed):
 		InputPrompts.device_changed.connect(_on_device_changed)
+	_dbg("open %s cash=%d" % [shop_id, GameState.cash])
+	_dbg_layout()
 
 func _default_detail() -> void:
 	var t := {"food": "Exact prices and what each dish does. Some dishes add a small permanent boost, up to each stat's cap.",
@@ -116,6 +130,98 @@ func _locked() -> bool:
 		return true
 	lock_until = Time.get_ticks_msec() + 350
 	return false
+
+# ---------------------------------------------------------------- asking inside the shop
+## Ask before charging, inside the shop: the question and one button per option appear at the bottom of the
+## detail card, with Cancel last, and the first option takes the focus. Returns the option's index, or -1 when
+## the question is called off (Cancel, Back, or another row chosen). A press in the first ARM_MS does nothing,
+## so a double tap or a held button on the row can't also buy.
+func _ask(question: String, options: Array) -> int:
+	_end_ask(-1, false)
+	if side == null or not is_instance_valid(side):
+		return -1
+	_asking = true
+	_ask_from = get_viewport().gui_get_focus_owner()
+	_ask_at = Time.get_ticks_msec()
+	_mark_row(true)
+	_dbg("ask %s" % question)
+	_dbg_layout()
+	var v := UIKit.vbox(5)
+	v.add_child(SheetKit.wrap(question, 10.0, UIKit.CREAM))
+	var first: Control = null
+	for i in options.size():
+		var b := SheetKit.button(str(options[i]), func(): _pick(i), 0.0, UIKit.MUSTARD if i == 0 else Color(0, 0, 0, 0))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_child(b)
+		if first == null:
+			first = b
+	var cancel := SheetKit.button("Cancel", func(): _pick(-1))
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(cancel)
+	side.actions.add_child(SheetKit.panel_box(v, Color(UIKit.MUSTARD.r, UIKit.MUSTARD.g, UIKit.MUSTARD.b, 0.08)))
+	side.actions.visible = true
+	first.grab_focus()
+	return await _asked
+
+func _pick(i: int) -> void:
+	if Time.get_ticks_msec() - _ask_at < ARM_MS:
+		return
+	if i < 0:
+		Audio.sfx("ui_cancel", -6.0, 0.0)
+	_end_ask(i, true)
+
+## Take the question down and answer whoever asked. refocus: put the focus back on the row that asked.
+func _end_ask(choice: int, refocus: bool) -> void:
+	if not _asking:
+		return
+	_asking = false
+	if side != null and is_instance_valid(side):
+		for c in side.actions.get_children():
+			side.actions.remove_child(c)
+			c.queue_free()
+		side.actions.visible = false
+	_mark_row(false)
+	if refocus and is_instance_valid(_ask_from) and _ask_from.is_visible_in_tree():
+		_ask_from.grab_focus()
+	_ask_from = null
+	_dbg("answer %d cash=%d bag=%d" % [choice, GameState.cash, GameState.bag.size()])
+	_asked.emit(choice)
+
+## Web touch tests (?bo_debug=1) follow the shop through these lines.
+func _dbg(text: String) -> void:
+	if host and host.get("debug_fps"):
+		print("BO_SHOP " + text)
+
+## Where each button is on screen (game pixels), once laid out: the web tests tap these.
+func _dbg_layout() -> void:
+	if not (host and host.get("debug_fps")):
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	for b in _all_buttons(self):
+		if b is Button and b.is_visible_in_tree():
+			var c: Vector2 = b.get_global_transform_with_canvas() * (b.size * 0.5)
+			print("BO_SHOP at %d,%d %s" % [int(c.x), int(c.y), str(b.text).get_slice("  ", 0)])
+
+## The row being asked about keeps a stripe while the focus is on the question, so it is clear what Buy buys.
+func _mark_row(on: bool) -> void:
+	var card := _ask_from as SheetKit.Card
+	if card == null or not is_instance_valid(card) or not rows.is_ancestor_of(card):
+		return
+	card.accent = UIKit.MUSTARD if on else Color(0, 0, 0, 0)
+	card.fit()
+	card.queue_redraw()
+
+## Back while a question is up takes the question down; the shop stays open.
+func _unhandled_input(event: InputEvent) -> void:
+	if _asking and is_top() and (event.is_action_pressed("ui_cancel") or (event.is_action_pressed("pause") and not event.is_action_pressed("ui_accept"))):
+		get_viewport().set_input_as_handled()
+		Audio.sfx("ui_cancel", -6.0, 0.0)
+		_end_ask(-1, true)
+		return
+	super(event)
 
 # ---------------------------------------------------------------- food
 func _food_row(id: String) -> Button:
@@ -162,14 +268,9 @@ func _buy_food(id: String) -> void:
 		return
 	var choice := 0
 	if it.get("takeout", false):
-		var opts := ["Eat it now", "Take it to go (bag %d/%d)" % [GameState.bag.size(), Content.bag_size], "Never mind"]
-		var m := _ChoiceMenu.new()
-		m.question = "%s for $%d?" % [it.get("name", id), price]
-		m.options = opts
-		host.push_menu(m)
-		await m.closed
-		choice = m.result
-		if choice == 2 or choice < 0:
+		choice = await _ask("%s for $%d? You have $%d." % [it.get("name", id), price, GameState.cash],
+			["Eat it now  ($%d)" % price, "Take it to go  ($%d, bag %d/%d)" % [price, GameState.bag.size(), Content.bag_size]])
+		if choice < 0:
 			return
 		if choice == 1 and GameState.bag_full():
 			Audio.sfx("deny")
@@ -309,7 +410,7 @@ func _respec() -> void:
 		Audio.sfx("deny")
 		_msg("Not enough cash.")
 		return
-	var yes: bool = await ConfirmMenu.ask(host, "Refund %d stat points for $%d? Auto-spend will be turned off." % [spent, price], false)
+	var yes := await _ask("Refund %d stat points for $%d? Auto-spend will be turned off. You have $%d." % [spent, price, GameState.cash], ["Refund for $%d" % price]) == 0
 	if yes and GameState.cash >= price and GameState.spend(price):
 		GameState.respec()
 		GameState.auto_alloc = false
@@ -378,25 +479,12 @@ func _buy_upgrade(line: String) -> void:
 		Audio.sfx("deny")
 		_msg("Not enough cash. You need $%d." % price)
 		return
-	var yes: bool = await ConfirmMenu.ask(host, "Upgrade %s to tier %d for $%d?" % [u.name, tier + 1, price], false)
+	var yes := await _ask("Upgrade %s to tier %d for $%d? You have $%d." % [u.name, tier + 1, price, GameState.cash], ["Buy for $%d" % price]) == 0
 	if yes and GameState.upgrade_tier(line) == tier and GameState.cash >= price and GameState.spend(price):
 		Preview.upgrade(line)
 		Audio.sfx("purchase")
 		Audio.sfx("weapon_hit_metal", -6.0)
 		SaveService.save_game()
-		rebuild()
-
-## Simple multiple-choice popup.
-class _ChoiceMenu extends Menu:
-	var question := ""
-	var options: Array = []
-	var result := -1
-	func build() -> void:
-		var c := make_frame("", Vector2(280, 0))
-		c.add_child(SheetKit.wrap(question, 11.0, UIKit.CREAM))
-		c.add_child(UIKit.spacer(2))
-		for i in options.size():
-			var b := SheetKit.button(options[i], func(): result = i; close(), 260, UIKit.MUSTARD if i == 0 else Color(0, 0, 0, 0))
-			c.add_child(b)
-			if i == 0:
-				first_focus = b
+		await rebuild()
+		_msg("Mara fits the parts. %s is tier %d now." % [u.name, tier + 1])
+		_dbg("bought %s tier %d cash=%d" % [line, tier + 1, GameState.cash])

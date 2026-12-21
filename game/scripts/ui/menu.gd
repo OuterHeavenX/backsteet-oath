@@ -17,6 +17,9 @@ var list_scroll: SheetKit.Scroll   # make_sheet: the list
 var side: SheetKit.Detail          # make_sheet: the detail card (null without one)
 var _last_focus: Control
 var _faded := false
+## A dialog over the menu that opened it (a question, a manual preview): that menu stays on screen, dimmed,
+## instead of being hidden, so answering never seems to leave it. Only the top menu takes input.
+var over_parent := false
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,7 +31,7 @@ func _init() -> void:
 ## dialog card (questions, choices).
 func make_frame(title: String, min_size: Vector2 = Vector2(300, 200)) -> VBoxContainer:
 	dim = ColorRect.new()
-	dim.color = Color(0.02, 0.012, 0.035, 0.74)
+	dim.color = Color(0.02, 0.012, 0.035, 0.62 if over_parent else 0.74)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()
