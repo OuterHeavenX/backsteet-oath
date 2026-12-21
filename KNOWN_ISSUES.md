@@ -1,10 +1,10 @@
-# Known Issues & Limitations (1.7.1-rc1)
+# Known Issues & Limitations (1.7.2-rc1)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
 run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.md`).
 
 ## Release gates still open
-- **Human playtest not performed.** Nobody has played 1.7.1-rc1, or any version, start to finish. A five-person
+- **Human playtest not performed.** Nobody has played 1.7.2-rc1, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot
   takes 47 to 52 in-game minutes without shopping (it was 56 in 1.3; this pass removed some repeated street
   fights on purpose). This is the reason for the `-rc` label.
@@ -24,14 +24,15 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - **The new phone touch layout has only been tested in emulation** (Playwright touch on Pixel 7, iPhone 14 and
   iPad Pro 11 screen sizes). Thumb comfort on a real phone is unknown; *Settings → Touch layout → Over the street*
   brings back the previous layout.
-- **itch.io not updated by this build.** 1.7.1-rc1's zips are on the `release-builds` branch and its web build is
-  at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that branch). The itch.io page holds
-  whatever was last uploaded by hand.
+- **itch.io not updated by this build.** 1.7.2-rc1 is on `main`. The zips on the `release-builds` branch and the web
+  build at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that branch) are still
+  1.7.1-rc1. The itch.io page holds whatever was last uploaded by hand.
 - **Menu drag-scrolling has only been tested in emulation.** A finger that starts on a card now scrolls the list
   (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
   is unknown.
 
-## Unreleased (buying inside the shop, branch `claude/in-menu-buy`)
+## 1.7.2-rc1 (buying inside the shop)
+- **On `main`, not published.** The zips and the play link are still 1.7.1-rc1.
 - **Only tried in emulation** (Chromium with emulated touch, iPad Pro 11 and iPhone 14 landscape). How the Buy
   button feels on a real iPad is not confirmed.
 - **Plain dishes still buy on one tap.** A dish that can't be taken out is eaten as soon as its row is pressed,
@@ -39,7 +40,8 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 
 ## 1.7.1-rc1 (SKIP in the corner)
 - **Published.** 1.7.1-rc1's zips are on the `release-builds` branch and its web build is playable at
-  https://outerheavenx.github.io/backsteet-oath/. The itch.io page has not been updated by this build.
+  https://outerheavenx.github.io/backsteet-oath/. `main` has moved on to 1.7.2-rc1. The itch.io page has not been
+  updated by this build.
 - **The new SKIP position was only tried in emulation** (Chromium with emulated touch, iPad Pro 11 and iPhone 14
   landscape). Whether it is easy to reach, and out of the way, on a real iPad or phone is not confirmed.
 
