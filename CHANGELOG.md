@@ -1,7 +1,8 @@
 # Changelog
 
 ## 1.7.2-rc1 (2026-12-21): buying inside the shop
-On `main`; not published yet: the play link and the zips are still 1.7.1-rc1.
+Published: the zips are on the `release-builds` branch and the play link https://outerheavenx.github.io/backsteet-oath/
+serves this build (checked byte for byte against the smoke-tested export).
 - **Shops ask inside the shop.** Tapping something at Mara's workbench used to hide the shop and put a small
   Yes/No box over the street. Now the question and a **Buy for $N** button (and Cancel) appear at the bottom of the
   shop's detail card, the row being bought gets a stripe, and the shop stays on screen before and after. The same
