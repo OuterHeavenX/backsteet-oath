@@ -64,7 +64,7 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		arche_id = parts[1]
 		arche = E.archetypes[arche_id]
 		var g: Dictionary = E.gangs.get(gang, {})
-		setup_visual(id)
+		setup_visual(str(opts.get("sprite", id)))      # a named fighter can have a look of their own
 		max_hp = int(round(float(arche.hp) * Content.tier_mult("hp", tier)))
 		defense = Content.tier_mult("def", tier)
 		power_mult = Content.tier_mult("power", tier)

@@ -63,6 +63,7 @@ var hazards: Array = []           # pending falling crates: {pos, t_end}
 var work_lights: Array = []       # switchable lights (Kowal's vault)
 var crane: Dictionary = {}        # active crane hazard on a wave: {wave, zones, every, t, i, marks}
 var lights_contest := false       # true while lights can be put out and switched back on
+var arena := Vector2.ZERO         # x range the present fight is held in (set_arena), zero = the whole room
 
 # ---------------------------------------------------------------- build
 func build(id: String, spawn: String, w: Node) -> void:
@@ -623,6 +624,14 @@ func _target_cam_x() -> float:
 	if player == null:
 		return vw * 0.5
 	var tx := player.position.x
+	var lo := vw * 0.5
+	var hi := width - vw * 0.5
+	if arena != Vector2.ZERO:
+		lo = clampf(arena.x + vw * 0.5, lo, hi)
+		hi = clampf(arena.y - vw * 0.5, lo, hi)
+		if arena.y - arena.x < vw:
+			lo = clampf((arena.x + arena.y) * 0.5, vw * 0.5, width - vw * 0.5)
+			hi = lo
 	if zoom_hold > 0:
 		# In a fight, lean toward the enemies instead of swinging with every turn of the player.
 		var rng := Content.tune("camera", "threat_range", 300.0)
@@ -637,14 +646,28 @@ func _target_cam_x() -> float:
 			tx += clampf((sum / n - tx) * Content.tune("camera", "threat_bias", 0.3), -lim, lim)
 	else:
 		tx += player.facing * Content.tune("camera", "lead", 24.0)
-	return clampf(tx, vw * 0.5, width - vw * 0.5)
+	return clampf(tx, lo, hi)
+
+## Holds a fight in one part of the room: nobody walks out of it, nothing falls outside it, and the camera stays on it.
+## Whoever stands outside when it is set can still walk in.
+func set_arena(x0: float, x1: float) -> void:
+	arena = Vector2(maxf(x0, 0.0), minf(x1, width))
+
+func clear_arena() -> void:
+	arena = Vector2.ZERO
+
+func edge_west() -> float:
+	return arena.x if arena != Vector2.ZERO else 0.0
+
+func edge_east() -> float:
+	return arena.y if arena != Vector2.ZERO else width
 
 var cam_focus := -1.0
 func _update_camera(snap: bool) -> void:
 	# zoom first: the visible width decides how far the camera may travel
 	var zt := Content.tune("camera", "explore_zoom", 1.0)
 	if _combat_framing():
-		zt = Content.tune("camera", "combat_zoom", 1.16)
+		zt = float(data.get("fight_zoom", Content.tune("camera", "combat_zoom", 1.16)))    # 1.0 where the set must stay in view
 	if cutscene and Settings.cinematic_bars:
 		zt = maxf(zt, Content.tune("camera", "cutscene_zoom", 1.06))
 	var z := camera.zoom.x
@@ -727,10 +750,13 @@ func _update_guides() -> void:
 func move_actor(a: Actor, d: Vector2) -> Vector2:
 	var p := a.position
 	var hw := a.half_w * 0.7
-	var left := 6.0 + hw
-	var right := width - 6.0 - hw
+	var left := edge_west() + 6.0 + hw
+	var right := edge_east() - 6.0 - hw
 	var nx := p.x + d.x
-	if a == player and not exits_locked:
+	if arena != Vector2.ZERO:
+		left = minf(left, p.x)
+		right = maxf(right, p.x)
+	elif a == player and not exits_locked:
 		left = -12.0
 		right = width + 12.0
 	if a is Enemy and (a as Enemy).entering:
@@ -769,13 +795,13 @@ func point_blocked(p: Vector2, hw: float) -> bool:
 	return _blocked_box(p.x, p.y, hw, null)
 
 func clamp_ground(p: Vector2) -> Vector2:
-	var q := Vector2(clampf(p.x, 12.0, width - 12.0), clampf(p.y, walk_top + 2.0, walk_bot - 2.0))
+	var q := Vector2(clampf(p.x, edge_west() + 12.0, edge_east() - 12.0), clampf(p.y, walk_top + 2.0, walk_bot - 2.0))
 	if _blocked_box(q.x, q.y, 6.0, null):
 		# nudge to the nearest free spot so dropped items never land inside geometry
 		for r in [8, 16, 24, 36, 48, 64]:
 			for dir in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1)]:
 				var c: Vector2 = q + dir * r
-				c.x = clampf(c.x, 12.0, width - 12.0)
+				c.x = clampf(c.x, edge_west() + 12.0, edge_east() - 12.0)
 				c.y = clampf(c.y, walk_top + 2.0, walk_bot - 2.0)
 				if not _blocked_box(c.x, c.y, 6.0, null):
 					return c
@@ -893,15 +919,13 @@ func _update_waves() -> void:
 		return
 	for wv in enc.get("waves", []):
 		var wid: String = wv.id
-		if waves_done.has(wid) or active_waves.has(wid):
+		if waves_done.has(wid) or active_waves.has(wid) or wv.get("manual", false):
 			continue
 		if wv.has("requires") and not GameState.check(wv.requires):
 			continue
 		if wv.has("hide_if") and GameState.check(wv.hide_if):
 			continue
-		var at := float(wv.get("at", 0))
-		var trig := player.position.x >= at if not wv.get("from_east", false) else player.position.x <= at
-		if not trig:
+		if not _passed(wv):
 			continue
 		if _is_patrol(wv) and GameState.district_calm(district) == "clear":
 			waves_done[wid] = true
@@ -911,7 +935,7 @@ func _update_waves() -> void:
 	# boss_done / Story.busy: the boss flag is only saved after the defeat scene, so without this a second
 	# fight could start in the pause before that scene if the player stood past the trigger line.
 	if not bcfg.is_empty() and not boss_active and not boss_done and not Story.busy and not GameState.has_flag("boss_" + bcfg.id):
-		if (not bcfg.has("requires") or GameState.check(bcfg.requires)) and player.position.x >= float(bcfg.get("at", 0)) and _visible_enemies() == 0 and wave_queue.is_empty():
+		if (not bcfg.has("requires") or GameState.check(bcfg.requires)) and _passed(bcfg) and _visible_enemies() == 0 and wave_queue.is_empty():
 			# stragglers that wandered off-screen leave the arena instead of blocking the fight
 			for t in actors.duplicate():
 				if t is Enemy and t.team == Actor.TEAM_ENEMY and not t.dead:
@@ -919,6 +943,22 @@ func _update_waves() -> void:
 			active_waves.clear()
 			boss_active = true
 			Story.start_boss(self, bcfg)
+
+## Has Nico crossed the line `at`? Streets are walked eastward; "from_east" is for those he enters from the other end.
+func _passed(e: Dictionary) -> bool:
+	var at := float(e.get("at", 0))
+	return player.position.x <= at if e.get("from_east", false) else player.position.x >= at
+
+## Starts a wave marked "manual" (or any other one) from a scene; wait for its end with `await room.wave_over(id)`.
+func start_wave(wid: String) -> void:
+	var wv := _wave_def(wid)
+	if not wv.is_empty() and not active_waves.has(wid):
+		waves_done.erase(wid)
+		_start_wave(wv)
+
+func wave_over(wid: String) -> void:
+	while active_waves.has(wid):
+		await get_tree().physics_frame
 
 var fired_events: Dictionary = {}
 func _update_events() -> void:
@@ -932,8 +972,10 @@ func _update_events() -> void:
 			continue
 		if ev.has("hide_if") and GameState.check(ev.hide_if):
 			continue
-		if player.position.x < float(ev.get("at", 0)):
+		if not _passed(ev):
 			continue
+		if ev.get("calm", false) and (enemies_alive() > 0 or not wave_queue.is_empty()):
+			continue      # a quiet scene waits until the fight around it is over
 		fired_events[eid] = true
 		Story.on_event(self, eid)
 		return
@@ -1068,6 +1110,14 @@ func _update_crane() -> void:
 func _spawn_wave_enemy(def: Dictionary, wid: String, from: String) -> void:
 	var x: float
 	var entering := true
+	if def.has("x"):
+		# already there and busy with something (a man nailing up a door), instead of walking in
+		var o := def.duplicate()
+		o["wave"] = wid
+		var here := spawn_enemy(def.id, clamp_ground(Vector2(float(def.x), float(def.get("y", walk_top + 20.0)))), o)
+		if def.has("facing"):
+			here.facing = int(def.facing)
+		return
 	if from == "left":
 		x = cam_left() - 24.0
 		if x < 10.0:
