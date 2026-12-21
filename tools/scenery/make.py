@@ -1,0 +1,541 @@
+#!/usr/bin/env python
+"""Builds the scenery of Backstreet Oath.
+
+  python make.py room oq_kettle                          quick look at the whole room (density 1)
+  python make.py room oq_kettle --view 300 700 --d 2     closer look at x 300..700
+  python make.py room oq_kettle --state rosie_open       the room in a story state
+  python make.py room oq_kettle --final                  full quality, writes game/assets/bg2/oq_kettle
+  python make.py room oq_kettle --post                   repeats the paint step on the last final render, writes the files
+  python make.py layer old_quarter far [--final]         one skyline layer of a district ("all" = every layer)
+  python make.py props crate bench [--final]             shared prop sprites (no names = all of them)
+  python make.py clouds [--final]                        the white clouds that drift over every sky
+  python make.py sheet kit.arch windows doors            contact sheets of kit parts: functions sheet_<name>(K) in a module
+  python make.py api [kit.arch ..]                       every function a room file can use
+  python make.py lint rooms.oq_kettle                    misspelt names, without rendering
+
+Pictures for looking at land in tools/scenery/out/.
+"""
+import argparse
+import fcntl
+import importlib
+import json
+import math
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+OUT = os.environ.get('SCENERY_OUT', os.path.join(HERE, 'out'))
+os.makedirs(OUT, exist_ok=True)
+T0 = time.time()
+
+
+def say(*a):
+    print(f'[{time.time() - T0:6.1f}s]', *a, flush=True)
+
+
+class Slot:
+    """at most SCENERY_SLOTS renders at a time on this machine, the others wait their turn"""
+
+    def __init__(s, n=int(os.environ.get('SCENERY_SLOTS', 3))):
+        s.n = n
+
+    def __enter__(s):
+        from scn.core import CACHE
+        waited = False
+        while True:
+            for i in range(s.n):
+                s.f = open(os.path.join(CACHE, f'slot{i}.lock'), 'w')
+                try:
+                    fcntl.flock(s.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    return s
+                except BlockingIOError:
+                    s.f.close()
+            if not waited:
+                say('waiting for a free render slot')
+                waited = True
+            time.sleep(1.)
+
+    def __exit__(s, *a):
+        s.f.close()
+
+
+# ---------------------------------------------------------------------------------------------- rendering helpers
+def shoot(K, box, den, spp, name=None, look=None):
+    """renders the screen rectangle box = (x0, x1, y0, y1) and paints it; returns (rgba, passes)"""
+    from scn import core, post
+    path = name or os.path.join(core.CACHE, f'tmp_{os.getpid()}.exr')
+    core.camera(*box, den, spp)
+    core.render(path)
+    p = post.passes(path)
+    if not name:
+        os.remove(path)
+    return post.process(p, den, dict(K.look, **(look or {})), facade=120.), p
+
+
+def snap(box, den):
+    """grows a rectangle to whole units so patches line up with the base texel for texel"""
+    return math.floor(box[0]), math.ceil(box[1]), math.floor(box[2]), math.ceil(box[3])
+
+
+def load_room(rid, state=None, props=True):
+    from scn import core
+    mod = importlib.import_module('rooms.' + rid)
+    with open(os.path.join(core.GAME, 'data', 'rooms.json')) as fh:
+        rooms = json.load(fh)['rooms']
+    data = rooms.get(rid) or mod.DATA
+    dist = importlib.import_module('district.' + getattr(mod, 'DISTRICT', data['district']))
+    foot = getattr(mod, 'FOOT', 196. if rid.startswith('int_') else 214.)
+    K = core.begin(rid, data['width'], foot, state)
+    K.data, K.dist, K.mod = data, dist, mod
+    K.look = dict(getattr(dist, 'LOOK', {}), **getattr(mod, 'LOOK', {}))
+    own = vars(mod).get('light')                            # rooms import a function of the same name from the toolbox
+    (own if getattr(own, '__module__', '') == mod.__name__ else dist.light)(K)
+    mod.build(K)
+    if props:
+        from kit import props as kp
+        kp.place(K)
+    return K
+
+
+def span(K):
+    """painted width: narrow rooms get extra wall on both sides for wide screens"""
+    pad = getattr(K.mod, 'PAD', max(0, math.ceil((860 - K.W) / 2)))
+    return -pad, K.W + pad
+
+
+# ---------------------------------------------------------------------------------------------- commands
+def cmd_room(a):
+    from PIL import Image
+    from scn import core, geo, out, post
+    if a.final or a.post:
+        return final_room(a)
+    K = load_room(a.id, a.state, not a.noprops)
+    say(f'built {len(core.bpy.data.objects)} objects')
+    sx0, sx1 = span(K)
+    x0, x1 = a.view or (sx0, sx1)
+    y0, y1 = a.y or (out.Y0, out.Y1)
+    if not a.raw:
+        geo.show_props(K, True)
+        for q in K.sprites:                                 # things that move are separate pictures in the game
+            for o in q['objects']:
+                o.hide_render = False
+        for q in K.anims:
+            q['fn'](0)
+    with Slot():
+        img, p = shoot(K, (x0, x1, y0, y1), a.d, a.spp)
+    say('rendered')
+    lay = getattr(K.mod, 'LAYERS', getattr(K.dist, 'LAYERS', []))
+    im = out.backdrop(lay, x0, x1, y0, y1, a.d, x0)
+    im.alpha_composite(Image.fromarray(post.to8(img)))
+    im = out.glows(im, [g for g in K.glows if not g.get('front')], x0, y0, a.d)
+    if not a.nopeople:
+        step = max(170, (x1 - x0) / 5)
+        who = getattr(K.mod, 'PREVIEW', ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'tess'])
+        x, i = x0 + step * .5, 0
+        while x < x1 - 20:
+            out.actor(im, who[i % len(who)], x, (300, 246, 322, 262)[i % 4], x0, y0, a.d, 'idle', 0, i % 2 == 1)
+            x += step
+            i += 1
+    if a.guides:
+        out.guides(im, x0, y0, a.d, K.data.get('walk', (218, 344)))
+    f = os.path.join(OUT, a.o or f'{a.id}{"_" + a.state if a.state else ""}{"_%d" % x0 if a.view else ""}.png')
+    im.convert('RGB').save(f)
+    say(f, im.size)
+
+
+def final_room(a):
+    """everything the game needs for one room"""
+    from scn import core, geo, out, post
+    den, spp = a.d if a.d != 1 else 3, a.spp if a.spp != 8 else 16
+    folder = out.fresh_folder(os.path.join(core.CACHE, 'new', a.id))        # takes the place of the room's folder when all is done
+    keep = os.path.join(core.CACHE, 'final')
+    os.makedirs(keep, exist_ok=True)
+    exr = lambda n: os.path.join(keep, f'{a.id}__{n}.exr')
+
+    def take(K, name, box, look=None):
+        if a.post and os.path.exists(exr(name)):
+            return post.process(post.passes(exr(name)), den, dict(K.look, **(look or {})), facade=120.), None
+        with Slot():
+            return shoot(K, box, den, spp, exr(name), look)
+
+    K = load_room(a.id)
+    sx0, sx1 = span(K)
+    box = (sx0, sx1, out.Y0, out.Y1)
+    geo.show_props(K, False)
+    img, p = take(K, 'base', box)
+    p = p or post.passes(exr('base'))
+    say('base done', img.shape)
+    files, size = out.tiles(img, folder, 'base')
+    light = dict(getattr(K.dist, 'LIGHTMAP', {}), **getattr(K.mod, 'LIGHTMAP', {}))
+    out.light_png(p, den, sx0, out.Y0, K.W, K.look, os.path.join(folder, 'light.png'), walk=K.data.get('walk', (218, 344)), **light)
+    layers = [{k: v for k, v in L.items() if k not in ('look', 'painted', 'width', 'to', 'foot')} for L in getattr(K.mod, 'LAYERS', getattr(K.dist, 'LAYERS', []))]
+    layers.append(dict(name='base', files=files, parallax=1.0, x=sx0, y=out.Y0, density=den, repeat=False))
+
+    def cut(full, b):
+        return full[round((b[2] - out.Y0) * den):round((b[3] - out.Y0) * den), round((b[0] - sx0) * den):round((b[1] - sx0) * den)]
+
+    def clamp(region, pad=0):
+        b = snap((region[0] - pad, region[1] + pad, region[2] - pad, region[3] + pad), den)
+        return max(b[0], sx0), min(b[1], sx1), max(b[2], out.Y0), min(b[3], out.Y1)
+
+    PAD = 8         # units rendered around every patch: ink and bloom need neighbours, and light runs out there without an edge
+
+    def patch(K2, name, region, full, look=None):
+        """renders a region in its present condition; returns (dict(file, x, y) of what differs from `full`, the whole new picture)"""
+        b = clamp(region, PAD)
+        new, _ = take(K2, name, b, look)
+        fade = [PAD * den if inside else 0 for inside in (b[0] > sx0, b[1] < sx1, b[2] > out.Y0, b[3] < out.Y1)]
+        r = post.diff_patch(cut(full, b), new, den, fade=fade)
+        if r is None:
+            say('  nothing changes in', name)
+            return None, None
+        pic, (px, py, pw, ph), k = r
+        f = name + '.webp'
+        out.save(pic, os.path.join(folder, f))
+        after = full.copy()
+        old = cut(after, b)
+        old[:] = old * (1 - k[..., None]) + new * k[..., None]
+        return dict(file=f, x=round(b[0] + px / den, 3), y=round(b[2] + py / den, 3), density=den), after
+
+    made = {}               # name of the story state (None = the base) -> {name of the moving part: its entry in room.json}
+
+    def moving(K, full, life, gate, skip=()):
+        """lamps that fail, neon that blinks, things that move: small pictures over the base"""
+        n = [0, 0, 0]
+        mine = made.setdefault(K.state, {})
+        pre = f'{K.state}_' if K.state else ''
+        for q in K.flickers:
+            if q['name'] in skip:
+                continue
+            q['off']()
+            r, _ = patch(K, pre + 'off_' + q['name'], q['region'], full)
+            q['on']()
+            if r:
+                life.append(dict(type='flicker', name=q['name'], pattern=q['pattern'], **r, **q['more'], **gate))
+                mine[q['name']] = life[-1]
+                n[0] += 1
+        for q in K.anims:
+            if q['name'] in skip:
+                continue
+            cells, b = [], clamp(q['region'], 4)
+            for i in range(q['frames']):
+                q['fn'](i)
+                pic, _ = take(K, f'{pre}an_{q["name"]}_{i}', b)
+                cells.append(pic)
+            q['fn'](-1 if q['extra'] else 0)
+            life.append(dict(type='anim', **out.atlas(cells, cut(full, b), den, os.path.join(folder, f'{pre}an_{q["name"]}.webp'), b, extra=q['extra']), fps=q['fps'], **dict(gate, **q['more'])))
+            mine[q['name']] = life[-1]
+            n[1] += 1
+        for q in K.sprites:
+            if q['name'] in skip:
+                continue
+            undo = geo.only(q['objects'])
+            b = snap(geo.bounds(q['objects'], pad=2), den)
+            pic, _ = take(K, pre + 'sp_' + q['name'], b)
+            undo()
+            f = f'{pre}sp_{q["name"]}.webp'
+            out.save(pic, os.path.join(folder, f))
+            life.append(dict(type=q['type'], file=f, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **q['more'], **gate))
+            mine[q['name']] = life[-1]
+            n[2] += 1
+        say('%d flickers, %d animations, %d moving sprites' % tuple(n))
+
+    # ---- props lit by this room
+    props = {}
+    for i, q in sorted(K.props.items()):
+        if q.get('shared'):
+            continue
+        undo = geo.only(q['objects'])
+        b = snap(geo.bounds(q['objects'], pad=2), den)
+        pic, _ = take(K, f'prop{i}', b)
+        undo()
+        f = f'prop_{i}.webp'
+        size += out.save(pic, os.path.join(folder, f))
+        props[str(i)] = dict(file=f, x=round(b[0] - q['x'], 3), y=round(b[2] - q['y'], 3), density=den)
+    say(len(props), 'props')
+    # ---- foreground pieces, drawn in front of the fight
+    fg = []
+    for q in K.fg:
+        undo = geo.only(q['objects'])
+        b = snap(geo.bounds(q['objects'], pad=2), 2)
+        with Slot():
+            pic, _ = shoot(K, b, 2, spp, None, dict(exposure=K.look.get('exposure', 1.) * q.get('dark', .55), bloom=.2))
+        undo()
+        if q.get('soft'):
+            pic = post.soft(pic, q['soft'] * 2)
+        f = f'fg_{q["name"]}.webp'
+        size += out.save(pic, os.path.join(folder, f))
+        cx = (b[0] + b[1]) / 2
+        for x, y in q['at']:
+            e = dict(file=f, x=round(x + cx - q['ox'], 2), y=round(y + b[3] - q['oy'], 2), parallax=q['parallax'], fade=q['fade'], density=2)
+            e.update(q['gate'])
+            fg.append(e)
+    say(len(fg), 'foreground pieces')
+    life = list(K.life)
+    moving(K, img, life, {})
+    named = {q['name'] for q in K.flickers + K.anims + K.sprites}
+    # ---- story states: requires / unless as in rooms.json; over = name of the state this one is painted on top of
+    meta0 = dict(glows=list(K.glows), ambient=list(K.ambient), reflect=list(K.reflect), life=life)
+    bare = lambda e: json.dumps({k: v for k, v in e.items() if k not in ('requires', 'unless')}, sort_keys=True)
+    states, fulls = getattr(K.mod, 'STATES', {}), {}
+    for name, st in states.items():
+        K2 = load_room(a.id, name)
+        geo.show_props(K2, False)
+        over = st.get('over')
+        r, full = patch(K2, 'state_' + name, st['region'], fulls.get(over, img))
+        if r is None:
+            continue
+        fulls[name] = full
+        gate = {k: st[k] for k in ('requires', 'unless') if k in st}
+        under = {k: states[over][k] for k in ('requires', 'unless') if over and k in states[over]}
+        layers.append(dict(name=name, files=[r['file']], parallax=1.0, x=r['x'], y=r['y'], density=den, repeat=False, **gate))
+        for key, recs in (('glows', K2.glows), ('ambient', K2.ambient), ('reflect', K2.reflect), ('life', K2.life)):
+            old, now = meta0[key], [bare(e) for e in recs]
+            seen = [bare(o) for o in old if {k: o[k] for k in ('requires', 'unless') if k in o} in ({}, under)]
+            old.extend(dict(e, **gate) for e in recs if bare(e) not in seen)       # new in this state
+            for e in old:                                                          # gone in this state
+                mine = {k: e[k] for k in ('requires', 'unless') if k in e}
+                if 'file' not in e and mine in ({}, under) and bare(e) not in now and 'requires' in gate and 'unless' not in e:
+                    e['unless'] = gate['requires']
+        # moving parts of the picture underneath stop where this state looks different, and those it redraws itself take over
+        here = {q['name'] for q in K2.flickers + K2.anims + K2.sprites}
+        if 'requires' in gate:
+            gone = [e for part, e in made.get(None, {}).items() if part not in here] + (list(made.get(over, {}).values()) if over else [])
+            for e in gone:
+                e['unless'] = e['unless'] + ' | ' + gate['requires'] if 'unless' in e else gate['requires']
+        moving(K2, full, life, gate, named)
+        say('state', name)
+    base_meta = {k: v for k, v in meta0.items() if k != 'life'}
+    meta = dict(room=a.id, width=int(K.W), art=3, density=den, layers=layers, fg=fg, lightmap=dict(file='light.png', cell=8))
+    meta.update({k: v for k, v in dict(getattr(K.dist, 'META', {}), **getattr(K.mod, 'META', {})).items()})
+    meta.update(base_meta, props=props, life=life)
+    out.dump(os.path.join(folder, 'room.json'), meta)
+    total = sum(os.path.getsize(os.path.join(folder, f)) for f in os.listdir(folder) if f.endswith(('.webp', '.png')))
+    out.swap_room(folder, os.path.join(out.BG, a.id), keep=getattr(K.mod, 'KEEP', ()))
+    say(f'{a.id}: written, {total / 1024:.0f} KB')
+
+
+def cmd_api(a):
+    """prints every function a room file can use, with its arguments and what it does"""
+    import ast
+    mods = a.modules or ['scn.core', 'scn.geo', 'scn.shade', 'scn.rig', 'scn.skypaint', 'kit.arch', 'kit.street', 'kit.props', 'kit.skyline', 'kit.art2d'] + sorted(
+        'kit.' + f[:-3] for f in os.listdir(os.path.join(HERE, 'kit')) if f.endswith('.py') and f[:-3] not in ('arch', 'street', 'props', 'skyline', 'art2d', '__init__', 'swatches'))
+    for m in mods:
+        src = open(os.path.join(HERE, *m.split('.')) + '.py').read()
+        tree = ast.parse(src)
+        print(f'\n==== {m}: {(ast.get_docstring(tree) or "").strip()}')
+
+        def show(f, ind):
+            if f.name.startswith('_') and f.name != '__init__':
+                return
+            args = ast.unparse(f.args)
+            doc = ' '.join((ast.get_docstring(f) or '').split())
+            print(f'{ind}{f.name}({args})' + (f'  -- {doc}' if doc else ''))
+        for n in tree.body:
+            if isinstance(n, ast.FunctionDef):
+                show(n, '')
+            elif isinstance(n, ast.ClassDef):
+                doc = ' '.join((ast.get_docstring(n) or '').split())
+                print(f'class {n.name}' + (f'  -- {doc}' if doc else ''))
+                for q in n.body:
+                    if isinstance(q, ast.FunctionDef):
+                        show(q, '    .')
+            elif isinstance(n, ast.Assign) and n.lineno and all(isinstance(t, ast.Name) and t.id.isupper() for t in n.targets):
+                v = ast.unparse(n.value)
+                print(f'{", ".join(t.id for t in n.targets)} = {v if len(v) < 160 else v[:157] + "..."}')
+
+
+def cmd_lint(a):
+    """names that do not exist anywhere, found without rendering"""
+    import builtins
+    import symtable
+    bad = 0
+    for m in a.modules:
+        src = open(os.path.join(HERE, *m.split('.')) + '.py').read()
+        names = set(vars(importlib.import_module(m))) | set(dir(builtins))
+        todo = [symtable.symtable(src, m, 'exec')]
+        while todo:
+            t = todo.pop()
+            todo += t.get_children()
+            for q in t.get_symbols():
+                if q.is_referenced() and q.is_global() and q.get_name() not in names:
+                    print(f'{m}: {q.get_name()} is unknown (in {t.get_name()}, line {t.get_lineno()})')
+                    bad += 1
+    say('clean' if not bad else f'{bad} unknown names')
+    sys.exit(1 if bad else 0)
+
+
+def cmd_clouds(a):
+    """white clouds that drift over every sky; a room tints them (room.json "clouds": tint)"""
+    import numpy as np
+    from PIL import Image
+    from scn import out, post
+    from scn.skypaint import Sky
+    folder = os.path.join(out.GAME, 'assets', 'bg2', '_life') if a.final else os.path.join(HERE, 'out')
+    shapes = [('a', 250, 58, 3), ('b', 190, 40, 7), ('c', 120, 26, 11), ('d', 300, 46, 19), ('e', 160, 52, 23), ('f', 90, 18, 31)]
+    for name, w, h, seed in shapes:
+        W, y1, den = w * 1.5 + 60, h * 1.35 + 16, 2
+        pics = []
+        for bg in ('#000000', '#ffffff'):               # the same cloud on black and on white: the difference is its transparency
+            c = Sky(W, 0, y1, den, seed)
+            c.a[:] = post.rgbf(bg)
+            c.cloud(W / 2, h * 1.2 + 6, w, h, '#ffffff', '#b7b2cc', rim='#ffffff', deep='#8f8ab0', alpha=1.)
+            pics.append(c.a.copy())
+        al = np.clip(1 - (pics[1] - pics[0]).mean(-1), 0, 1)
+        rgb = np.where(al[..., None] > .004, pics[0] / np.maximum(al[..., None], .004), 1.)
+        im = np.concatenate([np.clip(rgb, 0, 1), al[..., None]], -1)
+        ys, xs = np.where(al > .01)
+        im = im[max(ys.min() - 1, 0):ys.max() + 2, max(xs.min() - 1, 0):xs.max() + 2]
+        if a.final:
+            out.save(im, os.path.join(folder, f'cloud2_{name}.webp'))
+        else:
+            Image.fromarray((im * 255 + .5).astype('uint8')).save(os.path.join(folder, f'cloud2_{name}.png'))
+        say(name, im.shape)
+
+
+def cmd_life(a):
+    """animals, cars and trains the game moves about (kit/life.py): frames side by side in _life/<name>.webp, density 3.
+    LIFE = {name: dict(fn=f(K, i), cell=(x0, x1, y0, y1), frames=n)}; the thing stands at x 0 with its feet or wheels on y 214 and
+    looks to the right"""
+    import numpy as np
+    from PIL import Image
+    from kit import life as kl
+    from scn import core, out, post, rig
+    base = importlib.import_module('district.old_quarter')
+    for name, e in kl.LIFE.items():
+        if a.names and name not in a.names:
+            continue
+        den, spp, cells = (3, max(a.spp, 16), []) if a.final else (a.d, a.spp, [])
+        for i in range(e.get('frames', 1)):
+            K = core.begin('life ' + name, 640, 214.)
+            K.look = dict(base.LOOK, **e.get('look', {}))
+            rig.sky('#8a92c0', '#d8bcb0', '#6c6070', 1.7)               # soft, slightly warm: every district can tint it
+            rig.sun((1.25, .92, -1.), 5., '#ffd2a0', 6.)
+            e['fn'](K, i)
+            with Slot():
+                img, _ = shoot(K, e['cell'], den, spp)
+            cells.append(img)
+        sheet = np.concatenate(cells, 1)
+        if a.final:
+            size = out.save(sheet, os.path.join(out.BG, '_life', name + '.webp'))
+            say(name, sheet.shape, f'{size / 1024:.0f} KB')
+        im = Image.new('RGBA', (sheet.shape[1], sheet.shape[0]), (112, 100, 140, 255))
+        im.alpha_composite(Image.fromarray(post.to8(sheet)))
+        im.convert('RGB').save(os.path.join(OUT, f'life_{name}.png'))
+        say(os.path.join(OUT, f'life_{name}.png'), im.size)
+
+
+def cmd_layer(a):
+    from PIL import Image
+    from scn import core, out, post
+    dist = importlib.import_module('district.' + a.id)
+    names = [L['name'] for L in dist.LAYERS] if a.name == 'all' else [a.name]
+    for n in names:
+        L = [L for L in dist.LAYERS if L['name'] == n][0]
+        den = L.get('density', 2) if a.final else a.d
+        W = L['width']
+        y0 = L.get('y', out.Y0)
+        y1 = L.get('to', out.Y1)
+        fn = getattr(dist, n)
+        if L.get('painted'):
+            img = fn(W, y0, y1, den)
+        else:
+            K = core.begin(f'{a.id}_{n}', W, L.get('foot', 214.))
+            K.look = dict(getattr(dist, 'LOOK', {}), **L.get('look', {}))
+            fn(K)
+            with Slot():
+                img, _ = shoot(K, (0, W, y0, y1), den, a.spp if not a.final else max(a.spp, 16))
+        if a.final:
+            size = out.save(img, os.path.join(out.BG, '_district', os.path.basename(L['file'])))
+            say(n, img.shape, f'{size / 1024:.0f} KB')
+        f = os.path.join(OUT, f'{a.id}_{n}.png')
+        bg = out.backdrop([M for M in dist.LAYERS if M.get('parallax', 0) < L.get('parallax', 0)], 0, W, y0, y1, den)
+        bg.alpha_composite(Image.fromarray(post.to8(img)))
+        bg.convert('RGB').save(f)
+        say(f)
+
+
+def cmd_props(a):
+    from kit import props as kp
+    kp.make(a, OUT, say, shoot, Slot)
+
+
+def cmd_sheet(a):
+    """contact sheets of a kit module: every function sheet_<name>(K). Optional attributes: fn.size = (width, y0, y1), fn.foot = 196.
+    (inside rooms), fn.district = 'canal_market', fn.light = f(K), fn.look = dict(...)"""
+    from PIL import Image
+    from scn import core, out, post
+    mod = importlib.import_module(a.id)
+    fns = [n for n in dir(mod) if n.startswith('sheet_') and (not a.names or n[6:] in a.names)]
+    for n in fns:
+        fn = getattr(mod, n)
+        W, y0, y1 = getattr(fn, 'size', (640, out.Y0, 360))
+        K = core.begin(n, W, getattr(fn, 'foot', 214.))
+        d = importlib.import_module('district.' + (a.district or getattr(fn, 'district', 'old_quarter')))
+        K.look = dict(getattr(d, 'LOOK', {}), **getattr(fn, 'look', {}))
+        K.dist, K.data, K.mod = d, dict(width=W, props=[]), mod
+        (getattr(fn, 'light', None) or d.light)(K)
+        fn(K)
+        x0, x1 = a.view or (0, W)
+        with Slot():
+            img, _ = shoot(K, (x0, x1, y0, y1), a.d, a.spp)
+        im = Image.new('RGBA', (img.shape[1], img.shape[0]), (112, 100, 140, 255))
+        im.alpha_composite(Image.fromarray(post.to8(img)))
+        if a.guides:
+            out.guides(im, x0, y0, a.d)
+        f = os.path.join(OUT, f'{a.id.replace(".", "_")}_{n[6:]}.png')
+        im.convert('RGB').save(f)
+        say(f, im.size)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+
+    def common(p):
+        p.add_argument('--d', type=float, default=1, help='texels per unit (1 quick, 2 clear, 3 final)')
+        p.add_argument('--spp', type=int, default=8, help='samples per texel')
+        p.add_argument('--final', action='store_true')
+        p.add_argument('--guides', action='store_true')
+        p.add_argument('--view', type=float, nargs=2)
+        p.add_argument('-o')
+    p = sub.add_parser('room')
+    p.add_argument('id')
+    p.add_argument('--state')
+    p.add_argument('--y', type=float, nargs=2)
+    p.add_argument('--post', action='store_true')
+    p.add_argument('--raw', action='store_true', help='base only, without the props')
+    p.add_argument('--noprops', action='store_true')
+    p.add_argument('--nopeople', action='store_true')
+    common(p)
+    p = sub.add_parser('layer')
+    p.add_argument('id')
+    p.add_argument('name')
+    common(p)
+    p = sub.add_parser('props')
+    p.add_argument('names', nargs='*')
+    common(p)
+    p = sub.add_parser('api')
+    p.add_argument('modules', nargs='*')
+    p = sub.add_parser('lint')
+    p.add_argument('modules', nargs='+')
+    p = sub.add_parser('clouds')
+    p.add_argument('--final', action='store_true')
+    p = sub.add_parser('life')
+    p.add_argument('names', nargs='*')
+    common(p)
+    p = sub.add_parser('sheet')
+    p.add_argument('id')
+    p.add_argument('names', nargs='*')
+    p.add_argument('--district')
+    common(p)
+    a = ap.parse_args()
+    if getattr(a, 'd', None) is not None and a.d == int(a.d):
+        a.d = int(a.d)
+    globals()['cmd_' + a.cmd](a)
+
+
+if __name__ == '__main__':
+    main()
