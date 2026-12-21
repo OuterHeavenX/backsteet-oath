@@ -20,6 +20,8 @@ const { chromium, devices } = require('playwright');
   const touch = async (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0], y: p[1], id: p[2] ?? i })) });
   const tap = async (gx, gy) => { const p = G(gx, gy); await touch('touchStart', [p]); await wait(70); await touch('touchEnd', []); await wait(300); };
   const shot = async n => page.screenshot({ path: `${out}/${n}.png` });
+  const talk = () => { const l = logs.filter(x => x.startsWith('BO_TALK')); return l.length ? l[l.length - 1] : ''; };
+  const waitFor = async (pred, ms) => { const t = Date.now(); while (Date.now() - t < ms && !pred()) await wait(200); return pred(); };
   await page.goto(url);
   const t0 = Date.now();
   while (Date.now() - t0 < 60000 && !logs.some(l => l.includes('Godot Engine'))) await wait(250);
@@ -29,14 +31,20 @@ const { chromium, devices } = require('playwright');
   await tap(gw / 2, gh / 2); await wait(1200);
   await shot('t02_menu');
   await tap(124, gh - 181); await wait(1200);                  // New Game (first button; the title menu sits bottom-left since 1.1)
-  await tap(gw / 2, gh / 2 - 26); await wait(7000);            // Slot 1
+  await tap(gw / 2, gh / 2 - 26);                              // Slot 1
+  await waitFor(() => talk() === 'BO_TALK open', 25000); await wait(800);
   await shot('t03_intro_dialogue');
   for (let i = 0; i < 4; i++) await tap(gw / 2, 200);          // tap the street to advance dialogue
   await shot('t04_dialogue_tapped');
   await wait(400);
-  // SKIP button: bottom-right of the dialogue panel (panel is 600 wide, centered, bottom of the 360-high playfield)
   const pfTop = (gh - 360 >= 72) ? 0 : Math.floor((gh - 360) / 2);
-  await tap(gw / 2 + 300 - 26, pfTop + 360 - 18); await wait(1500);
+  // where SKIP used to be (bottom-right of the text box): a tap there now only moves the talk on
+  await tap(gw / 2 + 300 - 26, pfTop + 360 - 18); await wait(800);
+  console.log('tap on the old SKIP spot keeps the talk going:', talk() === 'BO_TALK open' ? 'OK' : 'FAIL');
+  // SKIP button: the top-right corner of the screen (dialogue_box.gd SKIP_SIZE 64x24 at SKIP_MARGIN 12, 8)
+  await tap(gw - 12 - 32, Math.max(pfTop, 0) + 8 + 12);
+  console.log('SKIP in the corner ends the talk:', await waitFor(() => talk() === 'BO_TALK closed', 3000) ? 'OK' : 'FAIL');
+  await wait(1200);
   await shot('t05_after_skip');
   // fight a little with multi-touch: stick right + punch
   const docked = gh - 360 >= 72;

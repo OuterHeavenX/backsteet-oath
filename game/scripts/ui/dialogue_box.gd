@@ -7,6 +7,9 @@ signal finished
 signal line_advanced
 
 const EMOTIONS := {"neutral": 0, "happy": 1, "angry": 2, "surprised": 3, "sad": 4}
+## SKIP's size and its distance from the top-right corner of the screen (kept clear of rounded screen corners).
+const SKIP_SIZE := Vector2(64, 24)
+const SKIP_MARGIN := Vector2(12, 8)
 
 var panel: PanelContainer
 var portrait: TextureRect
@@ -119,13 +122,16 @@ func _ready() -> void:
 	hint = UIKit.label("", UIKit.DIM, 0, HORIZONTAL_ALIGNMENT_RIGHT)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(hint)
+	# SKIP sits in the top-right corner of the screen, well away from the text box, so a thumb tapping through a
+	# conversation can't end it by accident (it used to sit in the box's footer, next to "Tap to continue").
 	skip_btn = Button.new()
 	skip_btn.text = "SKIP >>"
 	skip_btn.focus_mode = Control.FOCUS_NONE
 	skip_btn.pressed.connect(func():
 		Audio.sfx("ui_cancel", -6.0, 0.0)
 		_end())
-	foot.add_child(skip_btn)
+	UIKit.place(skip_btn, Control.PRESET_TOP_RIGHT, -(SKIP_SIZE.x + SKIP_MARGIN.x), SKIP_MARGIN.y, SKIP_SIZE.x, SKIP_SIZE.y)
+	add_child(skip_btn)
 	gui_input.connect(_on_panel_input)
 
 func play(new_lines: Array) -> void:

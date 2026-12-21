@@ -12,7 +12,7 @@ func build() -> void:
 	var v := make_sheet("CONTROLS", 0.0, 680.0, 470.0)
 	if InputPrompts.kind == "touch" or Settings.touch_controls == "on":
 		v.add_child(SheetKit.section("Touch"))
-		v.add_child(SheetKit.panel_box(SheetKit.wrap("Left pad: move along the street and its depth; slide past the pad's ring (or double-tap) to run. PUNCH, KICK, JUMP and ACTION sit on the right, GUARD (hold) next to the pad. ACTION does what its label says: TALK, ENTER, PICK UP, LIFT, GRAB a dizzy foe, THROW. Tap the street or the text box to continue a conversation; SKIP ends it. BAG opens Status & Bag, PAUSE opens the menu. Settings > Touch layout puts the controls below the street or over it.", 9.5, UIKit.CREAM)))
+		v.add_child(SheetKit.panel_box(SheetKit.wrap("Left pad: move along the street and its depth; slide past the pad's ring (or double-tap) to run. PUNCH, KICK, JUMP and ACTION sit on the right, GUARD (hold) next to the pad. ACTION does what its label says: TALK, ENTER, PICK UP, LIFT, GRAB a dizzy foe, THROW. Tap the street or the text box to continue a conversation; SKIP (top right corner) ends it. BAG opens Status & Bag, PAUSE opens the menu. Settings > Touch layout puts the controls below the street or over it.", 9.5, UIKit.CREAM)))
 		v.add_child(UIKit.spacer(2))
 	v.add_child(SheetKit.section("Keyboard & controller"))
 	v.add_child(SheetKit.wrap("Select a binding and press the new key or controller button. Esc/B cancels. Movement: WASD or arrow keys, or left stick / D-pad.", 9.5, UIKit.DIM))

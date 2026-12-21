@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (branch `claude/skip-corner`)
+- **SKIP moved to the top-right corner of the screen.** It used to sit in the text box's footer, right next to
+  "Tap to continue", so a thumb tapping through a conversation could end it by accident (reported on an iPad).
+  The box itself now only continues the conversation; Esc / (B) still skip as before. Checked in the browser on an
+  emulated iPad and iPhone: a tap where SKIP used to be only moves the talk on, and a tap in the corner ends it.
+
 ## 1.7.0-rc1 (2026-12-17): four long side-quest chains
 Step 2 of the longer-game plan, second part. Sixteen new side jobs in four chains of four, one chain for each
 stretch of the game. Full design and mechanics: `docs/SIDE_CHAINS.md`. Published: zips on the `release-builds`

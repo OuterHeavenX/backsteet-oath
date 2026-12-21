@@ -53,9 +53,9 @@ const { chromium, devices } = require('playwright');
   await shot('p01_intro');
   // deck geometry (touch_controls.gd docked layout; world.gd: the deck is at least 120 tall, trimming the sky)
   const deck = Math.max(120, gh - 360), visH = gh - deck;
-  // conversations use the full screen on phones (the text box sits in the deck); its SKIP is bottom-right
-  const skipY = (gh - 360 < 120) ? gh - 18 : 360 - 18;
-  await skipTalk(gw / 2 + 300 - 26, skipY);
+  // SKIP is in the top-right corner of the screen (dialogue_box.gd SKIP_SIZE 64x24 at SKIP_MARGIN 12, 8); with the
+  // deck layout the conversation layer always starts at the top of the screen
+  await skipTalk(gw - 12 - 32, 8 + 12);
   await wait(1000);
   await shot('p02_fight_start');
   const perf0 = lastPerf();

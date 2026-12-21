@@ -56,7 +56,7 @@ const { chromium, devices } = require('playwright');
   await tap(gw / 2, gh / 2); await wait(1200);               // title: "press any key"
   await tap(124, gh - 181); await wait(1200);                // New Game
   await tap(gw / 2, gh / 2 - 26);                            // slot 1
-  await skipTalk(gw / 2 + 300 - 26, (gh - 360 < 120) ? gh - 18 : 360 - 18);
+  await skipTalk(gw - 12 - 32, 8 + 12);   // SKIP: top-right corner (dialogue_box.gd SKIP_SIZE / SKIP_MARGIN)
   await wait(1000);
   // touch deck (touch_controls.gd): BAG and PAUSE sit either side of the middle of the gap between GUARD and the diamond
   const deck = Math.max(120, gh - 360), cy = gh - deck + deck / 2;
