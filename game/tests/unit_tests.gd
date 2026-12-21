@@ -189,7 +189,87 @@ func test_assets_v2() -> void:
 					check(t2 != null and t2.get_width() <= 2048 and t2.get_height() <= 2048, "bg2 tile ok: " + path)
 			for A in rm.get("ambient", []):
 				check(str(A.get("type", "")) in RoomVisuals.AMBIENT_TYPES, "bg2 ambient type known: %s %s" % [r, A.get("type", "")])
+			if int(rm.get("art", 2)) >= RoomVisuals.BAKED:
+				_check_baked_room(r, rm, bdir)
 	log_lines.append("v2 characters checked: %d" % n_chars)
+
+## Rooms made by tools/scenery: every picture exists, every prop has its own picture standing where the prop stands,
+## story conditions name real stages, and the moving parts stay within what the engine draws cheaply.
+const LIFE_TYPES := ["window", "sway", "water", "sign", "shaft", "pigeons", "pedestrians", "traffic", "train", "birds", "flicker", "anim", "spin", "drift"]
+const SHARED_PROPS := ["crate", "barrel", "fish_crate", "trash_can"]
+
+func _check_baked_room(r: String, rm: Dictionary, bdir: String) -> void:
+	var problems: Array = []
+	var have := func(f: String) -> Texture2D:
+		var path := "res://assets/bg2/" + f.substr(3) if f.begins_with("../") else bdir + r + "/" + f
+		return load(path) if ResourceLoader.exists(path) else null
+	var gates: Array = []
+	var room_w := float(Content.rooms[r].get("width", 0)) if Content.rooms.has(r) else 0.0
+	if float(rm.get("width", 0)) != room_w:
+		problems.append("width %s, rooms.json says %s" % [rm.get("width", 0), room_w])
+	var base := false
+	for L in rm.get("layers", []):
+		gates.append(L)
+		if str(L.get("name", "")) == "base":
+			base = true
+			var w := 0.0
+			for f in L.files:
+				var t: Texture2D = have.call(str(f))
+				w += t.get_width() / float(L.get("density", 2)) if t else 0.0
+			if float(L.get("x", 0)) > 0.0 or float(L.get("x", 0)) + w < room_w or float(L.get("y", 0)) > 0.0:
+				problems.append("the base picture does not cover the room")
+	if not base:
+		problems.append("no base layer")
+	for e in rm.get("fg", []) + rm.get("life", []):
+		gates.append(e)
+		for f in ([e.file] if e.has("file") else []) + e.get("files", []):
+			if have.call(str(f)) == null:
+				problems.append("missing picture " + str(f))
+	var moving := 0
+	for e in rm.get("life", []):
+		var typ := str(e.get("type", ""))
+		if typ not in LIFE_TYPES:
+			problems.append("unknown life type " + typ)
+		if typ in ["flicker", "anim", "spin", "drift", "sway"]:
+			moving += 1
+		if typ == "anim":
+			var t: Texture2D = have.call(str(e.file))
+			var rows := ceili(float(e.frames) / float(e.cols))
+			if t and (t.get_width() < int(e.cols) * int(e.cell[0]) or t.get_height() < rows * int(e.cell[1])):
+				problems.append("animation sheet too small: " + str(e.file))
+	if moving > 60:
+		problems.append("%d moving parts" % moving)
+	gates.append_array(rm.get("glows", []) + rm.get("ambient", []) + rm.get("reflect", []))
+	for g in gates:
+		for k in ["requires", "unless"]:
+			for term in str(g.get(k, "")).replace("|", "&").split("&"):
+				var q := str(term).strip_edges().trim_prefix("!")
+				if q.begins_with("stage"):
+					var st := q.substr(5).replace("=", "").replace("<", "").replace(">", "").strip_edges()
+					if st not in Content.story.order:
+						problems.append("unknown stage in condition: " + str(g.get(k)))
+	var list: Array = Content.rooms[r].get("props", []) if Content.rooms.has(r) else []
+	var pics: Dictionary = rm.get("props", {})
+	for i in list.size():
+		var typ := str(list[i].type)
+		if typ in SHARED_PROPS:
+			continue
+		var own: Dictionary = pics.get(str(i), {})
+		var t: Texture2D = have.call(str(own.get("file", "?")))
+		if t == null:
+			problems.append("prop %d (%s) has no picture" % [i, typ])
+			continue
+		var d := float(own.get("density", 3))
+		var foot := float(own.get("y", 0)) + t.get_height() / d
+		var mid := float(own.get("x", 0)) + t.get_width() / d * 0.5
+		if foot < -6.0 or foot > 24.0 or absf(mid) > maxf(30.0, t.get_width() / d * 0.5):
+			problems.append("prop %d (%s) is drawn beside its place (foot %.0f, middle %.0f)" % [i, typ, foot, mid])
+	for k in pics:
+		if int(k) >= list.size():
+			problems.append("picture for a prop that does not exist: " + str(k))
+	for q in problems:
+		print("  scenery %s: %s" % [r, q])
+	check(problems.is_empty(), "baked scenery is complete: %s (%d problems)" % [r, problems.size()])
 
 func test_conditions() -> void:
 	GameState.reset_new_game()

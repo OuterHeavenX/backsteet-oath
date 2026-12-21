@@ -229,7 +229,7 @@ func _build_props() -> void:
 		var prop := Prop.new()
 		world_node.add_child(prop)
 		prop.setup(self, p.type, Vector2(float(p.x), float(p.y)), i, c)
-		prop.modulate = light_at(prop.position) if vis.v2 else prop_tint()
+		prop.modulate = vis.prop_light(prop) if vis.v2 else prop_tint()
 		props.append(prop)
 
 func _build_pickups() -> void:

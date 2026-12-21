@@ -8,8 +8,16 @@ const ADD_MAT_KEY := "add"
 const AMBIENT_TYPES := ["steam", "drip", "smoke", "sparks", "paper", "leaves", "pigeons", "water_shimmer", "fan",
 	"dust_motes", "embers"]
 
+## room.json "art": 3 marks scenery made by tools/scenery (its README.md describes the format): the light is part of the picture, so lamps
+## in the game only lay a soft veil over it (it can brighten but never burn out), props come lit by their own room, and every
+## layer, foreground piece and moving part brings its own density.
+const BAKED := 3
+
 var room: Node2D
 var v2 := false
+var art := 2
+var prop_art: Dictionary = {}  # index in rooms.json -> {file, x, y, density}: the prop as this room's light shows it
+var gated: Array = []          # [{node, gate}] everything that comes and goes with the story (refresh_state)
 var dir := ""
 var layers: Array = []        # [{node: Node2D, parallax: float, repeat: bool, spr: Sprite2D, w_tx: float}]
 var fg: Array = []            # [{spr: Sprite2D, x, y, parallax, fade, alpha}]
@@ -29,6 +37,7 @@ var life: RoomLife
 var fg_root_ref: Node2D
 var _rim_off := false          # PerfDebug "rim" (profiling only)
 static var _add_mat: CanvasItemMaterial
+static var _veil_mat: CanvasItemMaterial
 
 static func has_v2(room_id: String) -> bool:
 	return FileAccess.file_exists("res://assets/bg2/%s/room.json" % room_id)
@@ -39,6 +48,30 @@ static func add_material() -> CanvasItemMaterial:
 		_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	return _add_mat
 
+## Colours arrive multiplied by their strength: result = light + picture * (1 - light), a "screen" that cannot burn out.
+static func veil_material() -> CanvasItemMaterial:
+	if _veil_mat == null:
+		_veil_mat = CanvasItemMaterial.new()
+		_veil_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	return _veil_mat
+
+## A round light of radius `rad`, unlit until paint_glow gives it a colour.
+func new_glow(rad: float) -> Sprite2D:
+	var g := Sprite2D.new()
+	var veil := art >= BAKED
+	g.texture = SpriteLib.tex("res://assets/fx2/glow_soft_premul.png" if veil else "res://assets/fx2/glow_soft.png")
+	if g.texture == null:
+		g.texture = _fallback_glow()
+	g.material = veil_material() if veil else add_material()
+	g.scale = Vector2.ONE * (2.0 * rad / g.texture.get_width())
+	return g
+
+func paint_glow(g: Sprite2D, c: Color, energy: float) -> void:
+	if art >= BAKED:
+		g.modulate = Color(c.r * energy, c.g * energy, c.b * energy, maxf(c.r, maxf(c.g, c.b)) * energy)
+	else:
+		g.modulate = Color(c.r, c.g, c.b, energy)
+
 func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg_root: Node2D) -> bool:
 	room = r
 	bg_root_ref = bg_root
@@ -48,8 +81,9 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 	if typeof(meta) != TYPE_DICTIONARY:
 		return false
 	v2 = true
+	art = int(meta.get("art", 2))
+	prop_art = meta.get("props", {})
 	var dens := float(meta.get("density", 2))
-	var sc := 1.0 / dens
 	for L in meta.get("layers", []):
 		if PerfDebug.off("parallax") and str(L.get("name", "")) != "base":
 			continue
@@ -59,11 +93,10 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 		var rep := bool(L.get("repeat", false))
 		var entry := {"node": node, "parallax": par, "repeat": rep, "spr": null, "w_tx": 0.0, "y": float(L.get("y", 0)), "name": str(L.get("name", "")),
 			"scroll": float(L.get("scroll", 0.0))}    # world units a second the layer slides on its own (a tunnel past a moving train)
-		if L.has("requires") or L.has("unless"):
-			# story-gated art is built hidden, so it can change while the room is on screen (refresh_state)
-			entry["gate"] = L
-			node.visible = _visible_by_state(L)
-		var x_tx := 0.0
+		add_gate(node, L)      # story-gated art is built hidden, so it can change while the room is on screen
+		var ld := float(L.get("density", dens))
+		var sc := 1.0 / ld
+		var x_tx := float(L.get("x", 0.0)) * ld
 		for f in L.get("files", []):
 			var tex := SpriteLib.tex(_path(str(f)))
 			if tex == null:
@@ -82,7 +115,7 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 			node.add_child(s)
 		layers.append(entry)
 	for F in meta.get("fg", []):
-		if not _visible_by_state(F) or PerfDebug.off("fg"):
+		if PerfDebug.off("fg"):
 			continue
 		var tex2 := SpriteLib.tex(_path(str(F.get("file", ""))))
 		if tex2 == null:
@@ -90,11 +123,13 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 		var s2 := Sprite2D.new()
 		s2.texture = tex2
 		s2.centered = false
-		s2.scale = Vector2(sc, sc)
+		var fsc := 1.0 / float(F.get("density", dens))
+		s2.scale = Vector2(fsc, fsc)
 		s2.offset = Vector2(-tex2.get_width() / 2.0, -tex2.get_height())
 		fg_root.add_child(s2)
+		add_gate(s2, F)
 		fg.append({"spr": s2, "x": float(F.get("x", 0)), "y": float(F.get("y", 360)), "parallax": float(F.get("parallax", 1.2)),
-			"fade": bool(F.get("fade", true)), "alpha": 1.0, "w": tex2.get_width() * sc, "h": tex2.get_height() * sc})
+			"fade": bool(F.get("fade", true)), "alpha": 1.0, "w": tex2.get_width() * fsc, "h": tex2.get_height() * fsc})
 	var lm: Dictionary = meta.get("lightmap", {})
 	if lm.has("file") and not PerfDebug.off("lightmap"):
 		var ltex := SpriteLib.tex(_path(str(lm.file)))
@@ -115,16 +150,10 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 		cast_shadow = {"dir": Vector2(cd[0], cd[1]), "alpha": float(cs.get("alpha", 0.22))}
 	for R in (meta.get("reflect", []) if not PerfDebug.off("reflect") else []):
 		var rr: Array = R.get("rect", [0, 0, 0, 0])
-		reflects.append({"rect": Rect2(rr[0], rr[1], rr[2], rr[3]), "alpha": float(R.get("alpha", 0.18))})
-	var gtex := SpriteLib.tex("res://assets/fx2/glow_soft.png")
-	if gtex == null:
-		gtex = _fallback_glow()
+		reflects.append({"rect": Rect2(rr[0], rr[1], rr[2], rr[3]), "alpha": float(R.get("alpha", 0.18)), "gate": R})
 	for G in (meta.get("glows", []) if not PerfDebug.off("glows") else []):
-		var g := Sprite2D.new()
-		g.texture = gtex
-		g.material = add_material()
 		var rad := float(G.get("r", 40))
-		g.scale = Vector2.ONE * (2.0 * rad / gtex.get_width())
+		var g := new_glow(rad)
 		g.position = Vector2(float(G.get("x", 0)), float(G.get("y", 0)))
 		var col := Color(str(G.get("color", "#ffcc80")))
 		var front := bool(G.get("front", false))
@@ -132,11 +161,16 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 		if front:
 			en = minf(en, 0.25)
 		(glow_front if front else glow_back).add_child(g)
+		add_gate(g, G)
+		# rim = how strongly this lamp lights the edges of people near it (baked rooms: their glows are weaker than their lamps)
 		glows.append({"spr": g, "x": g.position.x, "y": g.position.y, "r": rad, "color": col, "energy": en,
+			"rim": float(G.get("rim", en)), "link": str(G.get("link", "")),
 			"flicker": str(G.get("flicker", "none")), "phase": randf() * 10.0, "front": front, "off_t": 0.0})
 	if Settings.effects_full() and not PerfDebug.off("ambient"):
 		for A in meta.get("ambient", []):
-			_make_ambient(A, glow_back, glow_front)
+			var p := _make_ambient(A, glow_back, glow_front)
+			if p:
+				add_gate(p, A)
 	life = RoomLife.new()
 	room.add_child(life)
 	life.build(self, meta, bg_root, fg_root)
@@ -150,12 +184,23 @@ func _visible_by_state(e: Dictionary) -> bool:
 		return false
 	return true
 
-## Re-checks story-gated layers against the current state, for art that changes while the player is in the room
+## Lets the story show or hide a node: `e` carries "requires" / "unless".
+func add_gate(node: CanvasItem, e: Dictionary) -> void:
+	if e.has("requires") or e.has("unless"):
+		gated.append({"node": node, "gate": e})
+		_set_shown(node, _visible_by_state(e))
+
+func _set_shown(node: CanvasItem, on: bool) -> void:
+	node.visible = on
+	if node is CPUParticles2D:
+		(node as CPUParticles2D).emitting = on
+
+## Re-checks everything story-gated against the current state, for art that changes while the player is in the room
 ## (Kiki finishing her mural). A room built later reads the same conditions, so the two always agree.
 func refresh_state() -> void:
-	for L in layers:
-		if L.has("gate"):
-			(L.node as Node2D).visible = _visible_by_state(L.gate)
+	for g in gated:
+		if is_instance_valid(g.node):
+			_set_shown(g.node, _visible_by_state(g.gate))
 
 func _path(f: String) -> String:
 	if f.begins_with("res://"):
@@ -196,7 +241,7 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 			fg_root_ref.modulate = m
 		for pr in room.props:
 			if is_instance_valid(pr):
-				pr.modulate = light_at(pr.position)
+				pr.modulate = prop_light(pr)
 	for G in glows:
 		if G.has("follow"):
 			var f = G.follow
@@ -256,8 +301,9 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 					k = 0.55 if fmod(t * 30.0, 2.0) < 1.0 else 1.0
 				elif randf() < dt * 0.05:
 					G.off_t = randf_range(0.15, 0.4)
-		var c: Color = G.color
-		(G.spr as Sprite2D).modulate = Color(c.r, c.g, c.b, float(G.energy) * k)
+		if life and str(G.get("link", "")) != "":
+			k *= life.lamp(G.link)       # goes out together with the neon sign it belongs to
+		paint_glow(G.spr, G.color, float(G.energy) * k)
 
 ## Dims the whole room (backgrounds, props and actors through light_at) over `secs` seconds.
 func set_darkness(level: float, secs: float = 0.6) -> void:
@@ -268,17 +314,11 @@ func set_darkness(level: float, secs: float = 0.6) -> void:
 func add_follow_light(node: Node2D, radius: float, col: Color, energy: float, offset: Vector2) -> void:
 	if PerfDebug.off("glows"):
 		return
-	var gtex := SpriteLib.tex("res://assets/fx2/glow_soft.png")
-	if gtex == null:
-		gtex = _fallback_glow()
-	var g := Sprite2D.new()
-	g.texture = gtex
-	g.material = add_material()
-	g.scale = Vector2.ONE * (2.0 * radius / gtex.get_width())
-	g.modulate = Color(col.r, col.g, col.b, energy)
+	var g := new_glow(radius)
+	paint_glow(g, col, energy)
 	var holder: Node = room.glow_front if room.get("glow_front") else room
 	holder.add_child(g)
-	glows.append({"spr": g, "x": node.position.x, "y": node.position.y, "r": radius, "color": col, "energy": energy,
+	glows.append({"spr": g, "x": node.position.x, "y": node.position.y, "r": radius, "color": col, "energy": energy, "rim": energy,
 		"flicker": "flame", "phase": randf() * 10.0, "front": false, "off_t": 0.0, "follow": node, "off": offset})
 
 # ------------------------------------------------------------------ queries used by actors and props
@@ -300,20 +340,26 @@ func light_at(p: Vector2) -> Color:
 	var k := 255.0 / 204.0 * darkness
 	return Color(c.r * k, c.g * k, c.b * k)
 
+## Props drawn for this room already carry its light; the shared ones (crates, bins) take it from the light map like people do.
+func prop_light(p: Prop) -> Color:
+	if p.baked:
+		return Color(darkness, darkness, minf(darkness * 1.05, 1.0))
+	return light_at(p.position)
+
 func rim_at(p: Vector2) -> Dictionary:
 	if _rim_off:
 		return rim_default
 	var best := 0.0
 	var res := rim_default
 	for G in glows:
-		if G.front:
+		if G.front or not (G.spr as Sprite2D).visible:
 			continue
 		var gp := Vector2(G.x, G.y)
 		var d := gp.distance_to(p)
 		var reach := float(G.r) * 1.5
 		if d >= reach:
 			continue
-		var score := float(G.energy) * (1.0 - d / reach)
+		var score := float(G.rim) * (1.0 - d / reach)
 		if score > best:
 			best = score
 			var dv := (p - gp)
@@ -327,15 +373,15 @@ func reflect_at(p: Vector2) -> float:
 	if not Settings.effects_full():
 		return 0.0
 	for R in reflects:
-		if (R.rect as Rect2).has_point(p):
+		if (R.rect as Rect2).has_point(p) and _visible_by_state(R.gate):
 			return float(R.alpha)
 	return 0.0
 
 # ------------------------------------------------------------------ ambient life
-func _make_ambient(A: Dictionary, back: Node2D, front: Node2D) -> void:
+func _make_ambient(A: Dictionary, back: Node2D, front: Node2D) -> CPUParticles2D:
 	var typ := str(A.get("type", ""))
 	if typ not in AMBIENT_TYPES or PerfDebug.off("ambient"):
-		return
+		return null
 	var p := CPUParticles2D.new()
 	p.position = Vector2(float(A.get("x", 0)), float(A.get("y", 0)))
 	var w := float(A.get("w", 8))
@@ -434,6 +480,7 @@ func _make_ambient(A: Dictionary, back: Node2D, front: Node2D) -> void:
 			back.add_child(p)
 	p.preprocess = p.lifetime
 	ambient_nodes.append(p)
+	return p
 
 func _ramp(a: Color, b: Color, c: Color) -> Gradient:
 	var g := Gradient.new()

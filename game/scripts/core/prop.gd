@@ -23,6 +23,7 @@ var depth_r := 4.0
 var z := 0.0
 var shake_t := 0
 var index := -1
+var baked := false      # drawn for this very spot by tools/scenery: carries the room's own light
 
 func setup(r: Node, t: String, pos: Vector2, idx: int, cont: Dictionary) -> void:
 	room = r
@@ -41,6 +42,7 @@ func setup(r: Node, t: String, pos: Vector2, idx: int, cont: Dictionary) -> void
 	var anchor: Array = info.anchor
 	spr.offset = -Vector2(float(anchor[0]), float(anchor[1])) / sc
 	add_child(spr)
+	_use_room_picture(idx)
 	# Collision always comes from the v1 gameplay footprint (art upgrades must not move it).
 	var fp: Array = meta.get("footprint", [tex.get_width() * sc - 4, 8])
 	footprint = Vector2(float(fp[0]), float(fp[1]))
@@ -57,6 +59,31 @@ func setup(r: Node, t: String, pos: Vector2, idx: int, cont: Dictionary) -> void
 	persist_key = "%s:prop%d" % [room.room_id, idx]
 	if contents.has("key") and GameState.is_collected(persist_key):
 		contents = {}
+
+## Rooms with baked light bring a picture of every fixed prop as it looks where it stands. Crates, barrels and bins get broken,
+## lifted and thrown, so they keep the shared picture and only gain a soft shadow under them.
+func _use_room_picture(idx: int) -> void:
+	var vis: RoomVisuals = room.get("vis")
+	if vis == null or vis.art < RoomVisuals.BAKED:
+		return
+	var own: Dictionary = vis.prop_art.get(str(idx), {})
+	var pic := SpriteLib.tex(vis._path(str(own.file))) if own.has("file") else null
+	if pic:
+		var d := float(own.get("density", 3))
+		spr.texture = pic
+		spr.scale = Vector2.ONE / d
+		spr.offset = Vector2(float(own.get("x", 0)), float(own.get("y", 0))) * d
+		baked = true
+	else:
+		var sh := Sprite2D.new()
+		sh.texture = SpriteLib.tex("res://assets/fx2/glow_soft.png")
+		if sh.texture:
+			var w := float(spr.texture.get_width()) * spr.scale.x
+			sh.scale = Vector2(w * 1.7, w * 0.62) / sh.texture.get_width()
+			sh.position = Vector2(w * 0.05, -2.0)
+			sh.modulate = Color(0.06, 0.02, 0.10, 0.85)
+			add_child(sh)
+			move_child(sh, 0)
 
 func is_solid() -> bool:
 	return not broken and footprint.y > 0.0

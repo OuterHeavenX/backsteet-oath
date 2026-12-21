@@ -4,7 +4,10 @@ extends Node2D
 ## stay in their holes; she puts lights out one at a time and the player can switch them back on.
 ## It is only room state: no collision, nothing saved, and no light state can block the fight from ending.
 
+const GLOW_COL := Color(1.0, 0.9, 0.6)
+
 var room: Node
+var vis: RoomVisuals
 var lit := true
 var spr: Sprite2D
 var glow: Sprite2D
@@ -25,24 +28,19 @@ func setup(r: Node, pos: Vector2) -> void:
 	var anchor: Array = info.anchor
 	spr.offset = -Vector2(float(anchor[0]), float(anchor[1])) / sc
 	add_child(spr)
-	var gtex := SpriteLib.tex("res://assets/fx2/glow_soft.png")
-	if gtex:
+	vis = room.get("vis")
+	if vis:
 		var top := float(info.texture.get_height()) * sc
-		pool = Sprite2D.new()
-		pool.texture = gtex
-		pool.material = RoomVisuals.add_material()
-		pool.scale = Vector2(240.0 / gtex.get_width(), 84.0 / gtex.get_height())
+		pool = vis.new_glow(120.0)
+		pool.scale.y *= 0.35
 		pool.position = Vector2(0, 26)
-		pool.modulate = Color(1.0, 0.86, 0.55, 0.42)
+		vis.paint_glow(pool, Color(1.0, 0.86, 0.55), 0.42)
 		pool.z_index = -8
 		add_child(pool)
-		glow = Sprite2D.new()
-		glow.texture = gtex
-		glow.material = RoomVisuals.add_material()
-		glow.scale = Vector2.ONE * (120.0 / gtex.get_width())
+		glow = vis.new_glow(60.0)
 		glow.position = Vector2(0, -top * 0.82)
-		glow.modulate = Color(1.0, 0.9, 0.6, 0.75)
 		add_child(glow)
+		vis.paint_glow(glow, GLOW_COL, 0.75)
 	set_lit(true)
 
 func set_lit(on: bool) -> void:
@@ -56,7 +54,7 @@ func set_lit(on: bool) -> void:
 func _process(dt: float) -> void:
 	t += dt
 	if lit and glow:
-		glow.modulate.a = 0.7 + 0.06 * sin(t * 9.0)
+		vis.paint_glow(glow, GLOW_COL, 0.7 + 0.06 * sin(t * 9.0))
 
 ## Soft ring while a dark light is close enough to be worth a look; brighter when Action would switch it on.
 func set_guide(near: bool, target: bool, blink: float) -> void:

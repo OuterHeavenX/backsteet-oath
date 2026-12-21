@@ -4,6 +4,8 @@ extends Node
 ## with passing silhouettes and TV flicker, distant pedestrians and traffic, trains, pigeons that scatter, birds,
 ## swaying cloth and signs, animated water, light shafts, neon sign animation, atmospheric haze and a colour grade.
 ## Purely visual. Effects: Reduced keeps only the cheap, static-feeling parts (windows, signs, sway, water).
+## Scenery from tools/scenery adds moving parts of its own: flicker (a lamp or neon sign going out: a small picture of the wall
+## without it), reel (a few drawn frames: people talking behind glass), spin (wheels, fans) and drift (boats, blimps).
 
 const HAZE_SHADER := """shader_type canvas_item;
 uniform vec4 haze : source_color = vec4(0.8, 0.7, 0.7, 1.0);
@@ -186,6 +188,12 @@ var lanes: Array = []          # [{node, parallax, kind, entry, timer, items:[]}
 var windows: Array = []        # [{root: Control, light: ColorRect, sil: Sprite2D, kind, lit, state, timer, sil_t}]
 var sways: Array = []          # [{spr, amp, speed, phase}]
 var shaders_t: Array = []      # ShaderMaterials that need `t`
+var patches: Array = []        # [{spr, pattern, name, a, ...}] lamps that go out
+var lamps: Dictionary = {}     # name -> how bright the lamp of that patch is right now (1 on .. 0 out)
+var reels: Array = []          # [{spr, cell, cols, order, fps, wait, t, pause, ...}] drawn animations
+var spins: Array = []          # [{spr, speed}]
+var drifts: Array = []         # [{spr, home, to, ...}]
+var hosts: Dictionary = {}     # parallax -> Node2D for moving parts that belong to a distant layer
 var pigeons: Array = []        # [{node, birds:[{spr, vel, flying, home}], x, y, timer}]
 var shafts: Array = []         # [{spr, base}]
 var grade_rect: ColorRect
@@ -200,7 +208,7 @@ const PASS_DISTRICTS := ["old_quarter", "canal_market", "neon_mile", "ironworks"
 const PASSERS := ["towna", "townb", "townc", "townd"]
 ## life entry type -> PerfDebug switch name (profiling only)
 const PROFILE_GROUP := {"window": "windows", "sway": "sway", "water": "water", "sign": "signs", "shaft": "shafts",
-	"pigeons": "pigeons", "pedestrians": "lanes", "traffic": "lanes", "train": "lanes", "birds": "lanes"}
+	"pigeons": "pigeons", "flicker": "signs", "anim": "sway", "spin": "sway", "drift": "sway", "pedestrians": "lanes", "traffic": "lanes", "train": "lanes", "birds": "lanes"}
 var _passers_on := true
 static var _haze_shader: Shader
 static var _shaders: Dictionary = {}
@@ -232,6 +240,10 @@ func build(v: RoomVisuals, m: Dictionary, bg_root: Node2D, fg_root: Node2D) -> v
 		match str(e.get("type", "")):
 			"window": _make_window(e)
 			"sway": _make_sway(e, fg_root)
+			"flicker": _make_flicker(e)
+			"anim": _make_reel(e)
+			"spin": _make_spin(e)
+			"drift": _make_drift(e)
 			"water": _make_water(e)
 			"sign": _make_sign(e)
 			"shaft":
@@ -342,7 +354,7 @@ func _make_clouds(c: Dictionary, bg_root: Node2D) -> void:
 			continue
 		var s := Sprite2D.new()
 		s.texture = tex
-		s.scale = Vector2.ONE * 0.5 * randf_range(0.8, 1.15)
+		s.scale = Vector2.ONE / float(c.get("density", 2)) * randf_range(0.8, 1.15)
 		s.modulate = tint
 		s.position = Vector2(randf() * span, randf_range(float(yr[0]), float(yr[1])))
 		lane.node.add_child(s)
@@ -362,6 +374,7 @@ func _make_lane(e: Dictionary, bg_root: Node2D) -> void:
 		mat.set_shader_parameter("amount", clampf(float(hz.get("mid", 0.12)) + 0.08, 0.0, 0.5))
 		lane.node.material = mat
 		lane.node.use_parent_material = false
+	vis.add_gate(lane.node, e)
 	lanes.append(lane)
 
 const WALKERS := ["towna", "townb", "townc", "townd", "ines", "otis", "sal", "hank", "marv", "pip", "rosa", "teddy"]
@@ -396,11 +409,12 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 			if tex == null:
 				return
 			var s2 := Sprite2D.new()
+			var ck := 1.0 / float(e.get("density", 2))
 			s2.texture = tex
 			s2.centered = false
 			s2.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
-			s2.scale = Vector2(0.5 * dir, 0.5)
-			s2.position = Vector2(x - dir * tex.get_width() * 0.25, float(e.get("y", 196)))
+			s2.scale = Vector2(ck * dir, ck)
+			s2.position = Vector2(x - dir * tex.get_width() * ck * 0.5, float(e.get("y", 196)))
 			lane.node.add_child(s2)
 			if e.get("lights", false):
 				var tw := float(tex.get_width())
@@ -416,13 +430,14 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 			s3.texture = tex2
 			s3.centered = false
 			s3.offset = Vector2(-tex2.get_width() / 2.0, -tex2.get_height())
-			var tk := 0.5 * float(e.get("scale", 1.0))
+			var tk := float(e.get("scale", 1.0)) / float(e.get("density", 2))
 			s3.scale = Vector2(tk * dir, tk)
 			s3.position = Vector2(x - dir * tex2.get_width() * tk * 0.5, float(e.get("y", 120)))
 			lane.node.add_child(s3)
 			lane.items.append({"spr": s3, "v": 130.0 * dir, "kind": "train"})
 		"birds":
-			var bt := SpriteLib.tex("res://assets/bg2/_life/bird.png")
+			var fresh := _animal(e, "bird")
+			var bt: Texture2D = fresh.tex
 			if bt == null:
 				return
 			var yr: Array = e.get("y", [20, 80])
@@ -431,22 +446,17 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 				var b := Sprite2D.new()
 				b.texture = bt
 				b.hframes = 4
-				b.scale = Vector2(0.5 * dir, 0.5) * randf_range(0.7, 1.0)
+				b.scale = Vector2(dir, 1) * randf_range(0.7, 1.0) / float(fresh.density)
 				b.position = Vector2(x - dir * i * randf_range(8, 16), y0 + randf_range(-8, 8))
-				b.modulate = Color(0.15, 0.12, 0.18, 0.75)
+				b.modulate = Color(str(e.get("tint", "#ffffff"))) if fresh.new else Color(0.15, 0.12, 0.18, 0.75)
 				lane.node.add_child(b)
 				lane.items.append({"spr": b, "v": randf_range(36.0, 48.0) * dir, "kind": "bird", "ph": randf() * 4.0})
 
 func _attach_glow(parent: Node2D, pos: Vector2, r: float, col: Color, en: float) -> void:
-	var g := Sprite2D.new()
-	var tex := SpriteLib.tex("res://assets/fx2/glow_soft.png")
-	if tex == null:
-		return
-	g.texture = tex
-	g.material = RoomVisuals.add_material()
+	var g := vis.new_glow(r)
 	g.position = pos   # local texel space of the parent sprite
-	g.scale = Vector2.ONE * (2.0 * r / tex.get_width()) / parent.scale.abs()
-	g.modulate = Color(col.r, col.g, col.b, en)
+	g.scale /= parent.scale.abs()
+	vis.paint_glow(g, col, en)
 	parent.add_child(g)
 
 # ------------------------------------------------------------------ windows
@@ -461,6 +471,7 @@ func _make_window(e: Dictionary) -> void:
 	root.clip_contents = true
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	base_front.add_child(root)
+	vis.add_gate(root, e)
 	var light := ColorRect.new()
 	light.size = rect.size
 	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -517,19 +528,219 @@ func _update_windows(dt: float) -> void:
 				W.sil_v = 0.0
 
 # ------------------------------------------------------------------ sway, water, signs, shafts
-func _make_sway(e: Dictionary, fg_root: Node2D) -> void:
+## Where a moving part lives: right on the back wall, in front of the fight, or on a distant layer (`parallax`).
+func _host(e: Dictionary, fg_root: Node2D = null) -> Node2D:
+	if e.get("front", false) and fg_root:
+		return fg_root
+	var par := float(e.get("parallax", 1.0))
+	if par == 1.0:
+		return base_front
+	if not hosts.has(par):
+		var n := Node2D.new()
+		_insert_at_parallax(vis.bg_root_ref, n, par)
+		hosts[par] = n
+	return hosts[par]
+
+## Sprites for one moving part: one, or on a distant layer that repeats every `repeat` units as many as the room can show.
+func _part(e: Dictionary, fg_root: Node2D = null) -> Array:
+	var out := []
 	var tex := SpriteLib.tex(vis._path(str(e.get("file", ""))))
 	if tex == null:
-		return
-	var s := Sprite2D.new()
-	s.texture = tex
-	s.centered = false
-	var pv: Array = e.get("pivot", [tex.get_width() / 2.0, 0])
-	s.offset = -Vector2(float(pv[0]), float(pv[1]))
-	s.scale = Vector2(0.5, 0.5)
-	s.position = Vector2(float(e.get("x", 0)), float(e.get("y", 0)))
-	(fg_root if e.get("front", false) else base_front).add_child(s)
-	sways.append({"spr": s, "amp": deg_to_rad(float(e.get("amp", 3.0))), "speed": float(e.get("speed", 1.0)), "ph": randf() * TAU})
+		return out
+	var d := float(e.get("density", 2))
+	var every := float(e.get("repeat", 0.0))
+	var n := 1
+	if every > 0.0:
+		n = int(ceilf((float(room.width) * float(e.get("parallax", 1.0)) + 900.0) / every)) + 1
+	for i in n:
+		var s := Sprite2D.new()
+		s.texture = tex
+		s.centered = false
+		if e.has("pivot"):
+			s.offset = -Vector2(float(e.pivot[0]), float(e.pivot[1]))
+		s.scale = Vector2.ONE / d
+		s.position = Vector2(float(e.get("x", 0)) + i * every, float(e.get("y", 0)))
+		_host(e, fg_root).add_child(s)
+		vis.add_gate(s, e)
+		out.append(s)
+	return out
+
+func _make_sway(e: Dictionary, fg_root: Node2D) -> void:
+	var ph := randf() * TAU
+	for s in _part(e, fg_root):
+		if not e.has("pivot"):
+			s.offset = Vector2(-s.texture.get_width() / 2.0, 0)
+		sways.append({"spr": s, "amp": deg_to_rad(float(e.get("amp", 3.0))), "speed": float(e.get("speed", 1.0)), "ph": ph})
+
+# ------------------------------------------------------------------ lamps that go out, drawn animations, wheels, boats
+## The picture shows the wall with this lamp out; it is faded in over the lit base whenever the lamp fails.
+## buzz: a tube that stutters now and then (every = [a, b] seconds) / blink: a sign (period, duty, phase) / chase: bulbs
+## running round a sign (step of steps, period) / slow: somebody switches a light (every) / tv: a television in a dark room.
+func _make_flicker(e: Dictionary) -> void:
+	var pattern := str(e.get("pattern", "buzz"))
+	var every: Array = e.get("every", [25.0, 70.0] if pattern == "slow" else [6.0, 20.0])
+	for s in _part(e):
+		s.modulate.a = 0.0
+		patches.append({"spr": s, "pattern": pattern, "name": str(e.get("name", "")), "a": 0.0, "off": false,
+			"every": every, "timer": randf_range(float(every[0]) * 0.3, float(every[1])), "burst": 0.0, "next": 0.0,
+			"period": float(e.get("period", 2.4)), "duty": float(e.get("duty", 0.7)), "phase": float(e.get("phase", 0.0)),
+			"step": int(e.get("step", 0)), "steps": maxi(1, int(e.get("steps", 1))), "ph": randf() * 10.0})
+
+## How bright the lamp of the flicker entry called `n` is right now, for the glow that belongs to it.
+func lamp(n: String) -> float:
+	return float(lamps.get(n, 1.0))
+
+func _update_patches(dt: float) -> void:
+	var calm := Settings.flash <= 0.0        # flashing turned off in the settings: signs cross-fade slowly, nothing stutters
+	for P in patches:
+		var target := 0.0
+		var rate := 30.0
+		match P.pattern:
+			"blink":
+				var per := maxf(P.period, 4.0) if calm else float(P.period)
+				target = 0.0 if fposmod(t / per + P.phase, 1.0) < P.duty else 1.0
+				rate = 1.5 if calm else 18.0
+			"chase":
+				if not calm:
+					target = 1.0 if int(fposmod(t / P.period, 1.0) * P.steps) % int(P.steps) == P.step else 0.0
+			"slow":
+				P.timer -= dt
+				if P.timer <= 0.0:
+					P.off = not P.off
+					P.timer = randf_range(float(P.every[0]), float(P.every[1]))
+				target = 1.0 if P.off else 0.0
+				rate = 6.0
+			"tv":
+				target = 0.35 if calm else clampf(0.4 + 0.3 * sin(t * 5.1 + P.ph) * sin(t * 1.7 + P.ph * 2.0) + (0.25 if fmod(t * 0.6 + P.ph, 1.0) < 0.12 else 0.0), 0.0, 0.9)
+				rate = 7.0
+			_:
+				if not calm:
+					P.timer -= dt
+					if P.timer <= 0.0:
+						P.timer = randf_range(float(P.every[0]), float(P.every[1]))
+						P.burst = randf_range(0.2, 0.7) if randf() < 0.75 else randf_range(0.9, 1.8)
+					if P.burst > 0.0:
+						P.burst -= dt
+						P.next -= dt
+						if P.next <= 0.0:
+							P.off = not P.off
+							P.next = randf_range(0.03, 0.12) if P.off else randf_range(0.02, 0.22)
+						target = (0.9 if P.off else 0.1) if P.burst > 0.0 else 0.0
+		P.a = move_toward(float(P.a), target, rate * dt)
+		(P.spr as Sprite2D).modulate.a = P.a
+		if P.name != "":
+			lamps[P.name] = 1.0 - float(P.a)
+
+func _make_reel(e: Dictionary) -> void:
+	var cell: Array = e.get("cell", [0, 0])
+	var n := maxi(1, int(e.get("frames", 1)))
+	var order: Array = range(n)
+	if str(e.get("mode", "loop")) == "pingpong":
+		for i in range(n - 2, 0, -1):
+			order.append(i)
+	var wait: Array = e.get("wait", [])
+	var start := 0.0 if e.get("sync", false) else randf()
+	for s in _part(e):
+		s.region_enabled = true
+		reels.append({"spr": s, "cw": float(cell[0]), "ch": float(cell[1]), "cols": maxi(1, int(e.get("cols", 1))), "order": order,
+			"fps": float(e.get("fps", 6.0)), "wait": wait, "t": start * order.size(), "at": -1, "runs": 0,
+			"pause": randf_range(0.0, float(wait[1])) if wait.size() == 2 else 0.0, "again": maxi(1, int(e.get("runs", 1)))})
+
+func _update_reels(dt: float) -> void:
+	for R in reels:
+		var i := 0
+		if R.pause > 0.0:
+			R.pause -= dt
+			R.t = 0.0
+		else:
+			R.t += dt * R.fps
+			var n: int = R.order.size()
+			if R.t >= n:
+				R.t = fmod(R.t, float(n))
+				R.runs += 1
+				if R.wait.size() == 2 and R.runs >= R.again:
+					R.runs = 0
+					R.pause = randf_range(float(R.wait[0]), float(R.wait[1]))
+			i = R.order[int(R.t) % n]
+		if i != R.at:
+			R.at = i
+			var s: Sprite2D = R.spr
+			s.region_rect = Rect2((i % int(R.cols)) * R.cw, (i / int(R.cols)) * R.ch, R.cw, R.ch)
+
+## Wheels and fans. The picture was taken from slightly above, so a wheel facing us is a little flat (`squash`): it is
+## stretched round, turned, and flattened again.
+func _make_spin(e: Dictionary) -> void:
+	var q := float(e.get("squash", 1.0))
+	for s in _part(e):
+		var axle := Node2D.new()
+		axle.position = s.position
+		axle.scale = Vector2(1.0, q)
+		s.get_parent().add_child(axle)
+		s.reparent(axle, false)
+		s.position = Vector2.ZERO
+		s.scale.y /= q
+		spins.append({"spr": s, "speed": deg_to_rad(float(e.get("speed", 20.0)))})
+		if e.has("hang"):              # gondolas: pictures that stay upright on the rim: [{file, r, count, x0, y0, density}]
+			_make_gondolas(e.hang, axle, s, q)
+
+func _make_gondolas(h: Dictionary, axle: Node2D, wheel: Sprite2D, q: float) -> void:
+	var files: Array = h.get("files", [])
+	var n := int(h.get("count", 8))
+	for i in n:
+		var tex := SpriteLib.tex(vis._path(str(files[i % files.size()]))) if not files.is_empty() else null
+		if tex == null:
+			return
+		var s := Sprite2D.new()
+		s.texture = tex
+		s.centered = false
+		var pv: Array = h.get("pivot", [tex.get_width() / 2.0, 0])
+		s.offset = -Vector2(float(pv[0]), float(pv[1]))
+		s.scale = Vector2.ONE / float(h.get("density", 2))
+		s.scale.y /= q
+		axle.add_child(s)
+		drifts.append({"spr": s, "wheel": wheel, "r": float(h.get("r", 60.0)), "at": TAU * i / n + deg_to_rad(float(h.get("phase", 0.0))),
+			"ph": randf() * TAU})
+
+## Boats, blimps, balloons: to = [dx, dy] and period (there and back) or speed with mode "pass" (across, then wait = [a, b]
+## seconds out of sight); bob = [units, seconds, degrees] on top of it.
+func _make_drift(e: Dictionary) -> void:
+	var to: Array = e.get("to", [0, 0])
+	var bob: Array = e.get("bob", [0, 4, 0])
+	var wait: Array = e.get("wait", [4, 12])
+	var ph := randf()
+	for s in _part(e):
+		drifts.append({"spr": s, "home": s.position, "to": Vector2(float(to[0]), float(to[1])), "pass": str(e.get("mode", "swing")) == "pass",
+			"period": maxf(0.1, float(e.get("period", 10.0))), "speed": float(e.get("speed", 12.0)), "bob": float(bob[0]), "bobt": maxf(0.1, float(bob[1])),
+			"tilt": deg_to_rad(float(bob[2])), "ph": ph * TAU, "k": ph, "pause": 0.0, "wait": wait, "scale0": s.scale})
+
+func _update_drifts(dt: float) -> void:
+	for S in spins:
+		(S.spr as Sprite2D).rotation = fposmod((S.spr as Sprite2D).rotation + S.speed * dt, TAU)
+	for D in drifts:
+		var s: Sprite2D = D.spr
+		if D.has("wheel"):
+			var a: float = D.at + (D.wheel as Sprite2D).rotation
+			s.position = Vector2(cos(a), sin(a)) * D.r
+			s.rotation = 0.06 * sin(t * 1.3 + D.ph)
+			continue
+		var p: Vector2 = D.home
+		if D.pass:
+			if D.pause > 0.0:
+				D.pause -= dt
+				s.modulate.a = 0.0
+				continue
+			var dist := maxf((D.to as Vector2).length(), 1.0)
+			D.k += D.speed * dt / dist
+			if D.k >= 1.0:
+				D.k = 0.0
+				D.pause = randf_range(float(D.wait[0]), float(D.wait[1]))
+			p += D.to * D.k
+			s.modulate.a = clampf(minf(D.k, 1.0 - D.k) * dist / 24.0, 0.0, 1.0)
+		else:
+			p += D.to * (0.5 - 0.5 * cos(t * TAU / D.period + D.ph))
+		p.y += D.bob * sin(t * TAU / D.bobt + D.ph)
+		s.position = p
+		s.rotation = D.tilt * sin(t * TAU / (D.bobt * 1.37) + D.ph)
 
 static var _noise_tex: NoiseTexture2D
 func _make_water(e: Dictionary) -> void:
@@ -556,6 +767,7 @@ func _make_water(e: Dictionary) -> void:
 	mat.set_shader_parameter("scale", Vector2(c.size.x / 160.0, maxf(1.0, c.size.y / 40.0)))
 	c.material = mat
 	base_front.add_child(c)
+	vis.add_gate(c, e)
 	shaders_t.append(mat)
 
 func _make_sign(e: Dictionary) -> void:
@@ -579,6 +791,7 @@ func _make_sign(e: Dictionary) -> void:
 	mat.set_shader_parameter("energy", 0.55 if Settings.flash > 0.0 else 0.3)
 	c.material = mat
 	sign_root.add_child(c)
+	vis.add_gate(c, e)
 	shaders_t.append(mat)
 
 func _make_shaft(e: Dictionary) -> void:
@@ -600,15 +813,29 @@ func _make_shaft(e: Dictionary) -> void:
 		vis.room.glow_front.add_child(s)
 	else:
 		base_front.add_child(s)
+	vis.add_gate(s, e)
 	shafts.append({"spr": s, "base": en, "ph": randf() * 10.0})
 	vis._make_ambient({"type": "dust_motes", "x": float(e.get("x", 0)), "y": float(e.get("y", 0)) + float(e.get("h", 240)) * 0.5,
 		"w": float(e.get("w", 90)) * 0.8, "h": float(e.get("h", 240)) * 0.8, "rate": 0.6}, base_front, base_front)
 
 # ------------------------------------------------------------------ pigeons
+## Animals: pigeon = 8 frames (2 standing, 2 pecking, 4 flying), bird = 4 frames flying. Rooms made by tools/scenery use the
+## pictures drawn for them; "file" names another animal with the same frames (gulls at the harbour).
+func _animal(e: Dictionary, kind: String) -> Dictionary:
+	if vis.art >= RoomVisuals.BAKED:
+		var tex := SpriteLib.tex(vis._path(str(e.get("file", "../_life/%s2.webp" % kind))))
+		if tex:
+			return {"tex": tex, "density": float(e.get("density", 3)), "new": true}
+	return {"tex": SpriteLib.tex("res://assets/bg2/_life/%s.png" % kind), "density": 2.0, "new": false}
+
 func _make_pigeons(e: Dictionary) -> void:
-	var tex := SpriteLib.tex("res://assets/bg2/_life/pigeon.png")
+	var animal := _animal(e, "pigeon")
+	var tex: Texture2D = animal.tex
 	if tex == null:
 		return
+	var perch := Node2D.new()
+	base_front.add_child(perch)
+	vis.add_gate(perch, e)
 	var flock := {"x": float(e.get("x", 0)), "y": float(e.get("y", 300)), "birds": [], "away": 0.0}
 	for i in int(e.get("count", 4)):
 		var s := Sprite2D.new()
@@ -616,10 +843,12 @@ func _make_pigeons(e: Dictionary) -> void:
 		s.hframes = 8
 		s.centered = false
 		s.offset = Vector2(-tex.get_width() / 16.0, -tex.get_height())
-		s.scale = Vector2(0.5 * (1 if randf() < 0.5 else -1), 0.5)
+		s.scale = Vector2(1 if randf() < 0.5 else -1, 1) / float(animal.density)
+		if animal.new:
+			s.modulate = Color(str(e.get("tint", "#ffffff"))).darkened(randf() * 0.18)
 		var home := Vector2(flock.x + randf_range(-22, 22), flock.y + randf_range(-6, 6))
 		s.position = home
-		base_front.add_child(s)
+		perch.add_child(s)
 		flock.birds.append({"spr": s, "home": home, "vel": Vector2.ZERO, "flying": false, "t": randf() * 3.0})
 	pigeons.append(flock)
 
@@ -709,7 +938,12 @@ func update(cam_left: float, view_w: float, dt: float) -> void:
 			if s2.position.x < lo - 300.0 or s2.position.x > hi + 300.0:
 				s2.queue_free()
 				L.items.erase(it)
+	for par in hosts:
+		(hosts[par] as Node2D).position.x = cam_left * (1.0 - float(par))
 	_update_windows(dt)
+	_update_patches(dt)
+	_update_reels(dt)
+	_update_drifts(dt)
 	for S in sways:
 		(S.spr as Sprite2D).rotation = S.amp * sin(t * S.speed + S.ph) + S.amp * 0.3 * sin(t * S.speed * 2.3 + S.ph)
 	for SH in shafts:
