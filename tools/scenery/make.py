@@ -148,7 +148,7 @@ def cmd_room(a):
 def final_room(a):
     """everything the game needs for one room"""
     from scn import core, geo, out, post
-    den, spp = a.d if a.d != 1 else 3, a.spp if a.spp != 8 else 16
+    den, spp = a.d if a.d != 1 else 3, a.spp        # 8 samples and the denoiser look the same as 16 (compared on a shop front)
     folder = out.fresh_folder(os.path.join(core.CACHE, 'new', a.id))        # takes the place of the room's folder when all is done
     keep = os.path.join(core.CACHE, 'final')
     os.makedirs(keep, exist_ok=True)

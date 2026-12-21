@@ -63,6 +63,9 @@ func _ready() -> void:
 		# debug exports only (tools/webtest/shop_test.js): open this shop, with some cash, once the street is playable
 		if debug_fps and OS.is_debug_build() and "bo_shop=" in str(q):
 			_debug_shop = str(q).get_slice("bo_shop=", 1).get_slice("&", 0)
+		# debug exports only (tools/webtest/rooms_test.js): walk through these rooms, a few seconds each
+		if debug_fps and OS.is_debug_build() and "bo_rooms=" in str(q):
+			_debug_rooms = str(q).get_slice("bo_rooms=", 1).get_slice("&", 0).split(",")
 	else:
 		debug_fps = "--bo-debug" in OS.get_cmdline_user_args()
 
@@ -71,6 +74,7 @@ var _fps_t := 0.0
 var _frame_max_ms := 0.0
 var _dbg_talk := false
 var _debug_shop := ""
+var _debug_rooms: PackedStringArray = []
 func _process(delta: float) -> void:
 	# count gameplay frames only: not paused, not mid-transition, and not the first second after a room loads
 	PerfStats.tick(delta, not get_tree().paused and room != null and not transitioning and not SceneFlow.busy and room.ticks > 60)
@@ -84,6 +88,10 @@ func _process(delta: float) -> void:
 		GameState.cash = maxi(GameState.cash, 200)
 		open_shop(_debug_shop)
 		_debug_shop = ""
+	if not _debug_rooms.is_empty() and room and room.player and room.ticks > 240 and not transitioning and not SceneFlow.busy and not talking:
+		var next := _debug_rooms[0]
+		_debug_rooms.remove_at(0)
+		change_room(next, "west")
 	_fps_t += delta
 	_frame_max_ms = maxf(_frame_max_ms, delta * 1000.0)
 	if _fps_t >= 5.0:
@@ -148,13 +156,14 @@ func on_level_up() -> void:
 
 # ---------------------------------------------------------------- rooms
 func _load_room(id: String, spawn: String, first: bool = false) -> void:
+	var t0 := Time.get_ticks_usec()
 	if room:
 		room.queue_free()
 		room = null
-	SpriteLib.clear_room_cache()
 	if not Content.rooms.has(id):
 		id = "oq_kettle"
 		spawn = "west"
+	SpriteLib.clear_room_cache(str(Content.room(id).get("district", "")))
 	GameState.room = id
 	GameState.spawn = spawn
 	GameState.enter_room(id)
@@ -163,6 +172,8 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	room_holder.add_child(r)
 	r.build(id, spawn, self)
 	room = r
+	if debug_fps:
+		print("BO_ROOM %s build_ms=%d tex_mb=%.1f" % [id, (Time.get_ticks_usec() - t0) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0])
 	var rd: Dictionary = Content.room(id)
 	if rd.get("hub", false):
 		GameState.hub_room = id

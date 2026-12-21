@@ -34,10 +34,13 @@ static func _read_json(path: String) -> Variant:
 	return v
 
 ## Frees per-room caches (character atlases, backgrounds) so texture memory stays bounded on the web.
-static func clear_room_cache() -> void:
+## `district` = where the next room lies: the skyline all its streets share stays loaded, which halves their loading time.
+static func clear_room_cache(district: String = "") -> void:
 	_chars.clear()
+	var skyline := "/bg2/_district/%s_" % district
 	for k in _tex.keys():
-		if str(k).contains("/bg2/") or str(k).contains("/sprites/chars/"):
+		var p := str(k)
+		if p.contains("/sprites/chars/") or (p.contains("/bg2/") and (district == "" or not p.contains(skyline))):
 			_tex.erase(k)
 
 ## Normalised character sheet (v2 packed atlas or v1 grid):

@@ -192,17 +192,20 @@ def seam(g, pts, w=.05, z=ROAD, mat=None):
         g.poly([a1, b1, b0, a0], m)
 
 
-def patch(K, u, y, w, h, c='#4a4252', z=ROAD, skew=.0):
-    """repair in the road: newer, smoother asphalt with a poured tar edge, never quite square"""
+def patch(K, u, y, w, h, c='#3d3547', z=ROAD, skew=.0):
+    """repair in the road: newer, darker asphalt whose poured tar edge melts into it, never quite square"""
     r, g = R(), G('patch noink flat')
     x0, x1, a, b = X(u - w / 2), X(u + w / 2), D(y + h / 2, z), D(y - h / 2, z)
     q = lambda k: r.uniform(-k, k)
     cs = [(x0 + q(.12), a + q(.06)), (x0 + (x1 - x0) * r.uniform(.3, .7), a + q(.08)), (x1 + q(.12), a + q(.06)), (x1 + skew + q(.10), b + q(.06)), (x0 + skew + q(.10), b + q(.06))]
     g.poly([(px, py, z + .003) for px, py in cs], asphalt(c, .12, .25, 0.))
-    seam(g, cs + [cs[0]], .055, z)
-    if r.random() < .7:                                      # the crack goes on
-        px, py = cs[r.randrange(5)]
-        seam(g, [(px, py), (px + q(.5), py + q(.5)), (px + r.choice([-1, 1]) * r.uniform(.8, 1.8), py + q(.9))], .04, z)
+    tar = flat('#352d3e', .85, .15)                          # near the colour of the repair: a dark edge on the road, not a drawn outline
+    seam(g, cs + [cs[0]], .13, z, tar)
+    if r.random() < .7:                                      # the crack goes on, away from the repair
+        k = r.randrange(2)
+        px, py = cs[2] if k else cs[0]
+        s_ = 1 if k else -1
+        seam(g, [(px, py), (px + s_ * r.uniform(.3, .6), py + q(.4)), (px + s_ * r.uniform(1., 2.), py + q(.8))], .05, z, tar)
     g.build()
 
 

@@ -1,0 +1,41 @@
+// Walks through rooms in the browser and reports what each one costs: time to build it, texture memory, frame rate.
+// Needs a DEBUG web export (release builds ignore the shortcut). Software WebGL: compare builds with each other, the
+// absolute numbers say nothing about a real tablet.
+// Usage: node tools/webtest/rooms_test.js "<url>" <outdir> room[,room...] ["<Playwright device>"]
+const { chromium, devices } = require('playwright');
+(async () => {
+  const [url, out, rooms] = process.argv.slice(2);
+  const devName = process.argv[5] || 'iPad Pro 11 landscape';
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await browser.newContext({ ...devices[devName] });
+  const page = await ctx.newPage();
+  const logs = [];
+  const list = rooms.split(',');
+  page.on('console', m => logs.push(m.text()));
+  page.on('pageerror', e => logs.push('pageerror: ' + e.message));
+  const wait = ms => page.waitForTimeout(ms);
+  const waitFor = async (pred, ms) => { const t = Date.now(); while (Date.now() - t < ms && !pred()) await wait(150); return pred(); };
+  const talk = () => { const l = logs.filter(x => x.startsWith('BO_TALK')); return l.length ? l[l.length - 1] : ''; };
+  await page.goto(`${url}?bo_debug=1&bo_rooms=${rooms}`);
+  const vp = page.viewportSize(), k = Math.min(vp.width / 640, vp.height / 360), gw = vp.width / k, gh = vp.height / k;
+  const tap = async (x, y) => { await page.touchscreen.tap(x * k, y * k); await wait(500); };
+  await waitFor(() => logs.some(l => l.includes('BO_MARK title_ready')), 60000);
+  await wait(500);
+  await tap(gw / 2, gh / 2); await wait(900);
+  await tap(124, gh - 181); await wait(900);                     // New Game
+  await tap(gw / 2, gh / 2 - 26);                                // Slot 1
+  await waitFor(() => talk() === 'BO_TALK open', 25000); await wait(500);
+  const top = gh - 360 >= 72 ? 0 : Math.floor((gh - 360) / 2);
+  for (let i = 0; i < 30 && talk() !== 'BO_TALK closed'; i++) { await tap(gw - 44, Math.max(top, 0) + 20); }
+  for (const r of list) {
+    const seen = () => logs.filter(l => l.startsWith(`BO_ROOM ${r} `)).length > (r === 'oq_kettle' ? 1 : 0);
+    if (!await waitFor(seen, 40000)) { console.log(r, 'NOT REACHED'); break; }
+    await wait(2600);
+    await page.screenshot({ path: `${out}/web_${r}.png` });
+    for (let i = 0; i < 12 && talk() === 'BO_TALK open'; i++) await tap(gw - 44, Math.max(top, 0) + 20);
+  }
+  const mem = await page.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1);
+  console.log(logs.filter(l => /^BO_ROOM|^BO_PERF/.test(l)).join('\n'));
+  console.log('js_heap_mb', mem, '| errors:', logs.filter(l => /rror/.test(l)).join(' / ') || 'none');
+  await browser.close();
+})();
