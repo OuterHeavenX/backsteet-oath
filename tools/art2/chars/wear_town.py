@@ -103,7 +103,7 @@ def span_skirt(F, mat, drop, flare, piping=None, flowers=False, folds=3):
             for off, col in piping:
                 g.line([lerp(p, w, off / max(6.0, math.hypot(p[0] - w[0], p[1] - w[1]))) for p in hem], 1.0, col, 1.0)
     if flowers:
-        flower_field(F, g, s.hip, (0.12, 0.99), rows=(-3.5, 14.5), cols=(-9.0, 9.0))
+        flower_field(F, g, s.hip, (0.12, 0.99), rows=(-3.5, 14.5), cols=(-15.0, 15.0))
     g.commit()
 
 
@@ -725,6 +725,8 @@ def odette_anims(A):
         for f in A[n]['frames']:
             f['lean'] += 7.0
             f['tilt'] = f['tilt'] - 2.0
+    for f in A['knockdown']['frames']:                               # room for the slippers when she lies down
+        f['bounds'] = (-20.0, -20.0, 17.0, 1.0)
     A['idle'] = dict(frames=[O(0.5 - 0.5 * math.cos(2 * math.pi * i / 6), blink=i == 4) for i in range(6)], fps=6, loop=True, vel=still)
     A['stand'] = dict(frames=[O(0.0), O(0.5), O(1.0), O(0.2, blink=True), O(0.5, tilt=-9.0, look=(0.9, -0.5), expr='listen')],
                       seq=[0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 3, 0, 1, 2, 2, 1, 0, 4, 4, 4, 4, 1], fps=5, loop=True, vel=still, drag=0.5)
@@ -744,8 +746,8 @@ def odette_anims(A):
                                  sit(0.3, expr='talk_b', hn=(7.0, -23.0), hand_n='relax', **ges)], fps=6, loop=True, vel=still, drag=0.4)
 
     def wave(x, y, a, **kw):
-        return O(0.4, **dict(dict(hn=(x, y), hand_n='open', eb_n='down', fist_ang_n=a, expr='happy', tilt=-8.0, near_arm_back=True), **kw))
-    A['wave'] = dict(frames=[wave(10.6, -29.0, -50.0, expr='smile', near_arm_back=False), wave(13.0, -37.4, -108.0), wave(14.4, -36.0, -80.0), wave(15.0, -34.2, -52.0)],
+        return O(0.4, **dict(dict(hn_at=('abs', x, y), hand_n='open', eb_n='down', fist_ang_n=a, expr='happy', tilt=-10.0, lean=6.0, near_arm_back=True), **kw))
+    A['wave'] = dict(frames=[wave(12.6, -25.0, -50.0, expr='smile', near_arm_back=False), wave(14.2, -33.4, -106.0), wave(15.4, -32.2, -78.0), wave(16.0, -30.4, -50.0)],
                      seq=[0, 1, 2, 3, 2, 1, 2, 3, 2], loop_from=1, fps=7, loop=True, vel=still)
 
     def water(ang, k, **kw):
