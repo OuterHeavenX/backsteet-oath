@@ -536,8 +536,8 @@
    "y": 139.0,
    "density": 3,
    "cell": [
-    113,
-    90
+    111,
+    89
    ],
    "cols": 4,
    "frames": 4,
@@ -691,6 +691,18 @@
    "pivot": [
     144,
     90
+   ],
+   "density": 3,
+   "unless": "quest:paint4=step1 | quest:paint4=done | quest:paint4=done | quest:paint4=step1"
+  },
+  {
+   "type": "still",
+   "file": "sp_petition.webp",
+   "x": 720,
+   "y": 132,
+   "pivot": [
+    309,
+    54
    ],
    "density": 3,
    "unless": "quest:paint4=step1 | quest:paint4=done | quest:paint4=done | quest:paint4=step1"

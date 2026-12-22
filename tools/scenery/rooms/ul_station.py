@@ -20,7 +20,7 @@ import contextlib
 import random
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from kit import art2d
 from kit import life
@@ -93,6 +93,80 @@ def closed_board(w=600, h=230):
     p.text('CLOSED', 'BebasNeue', 142, w / 2, 86, '#8a2a2c', w * .84)
     p.text('BY ORDER - 1971', 'BebasNeue', 56, w / 2, 188, '#2a3034', w * .80)
     return ul._enamel(p.done(), 5, .45)
+
+
+@ul.drawn
+def petition(left=True, k=10):
+    """SAVE LINE 4: a roll of names from September 1971, 200 units long. The Authority has stamped it. Somebody else tore it, and somebody put it back up.
+    left = the piece up to the tear; k = texels a unit; three units of shadow round it"""
+    r = random.Random(71)
+    w, h, m, cut = 200 * k, 26 * k, 3 * k, 121 * k
+    p = Image.new('RGBA', (w, h), '#ddd2b2')
+    d = ImageDraw.Draw(p)
+    for i, x in enumerate(range(0, w, 34 * k)):                                     # sheets glued end to end, not all from the same pad
+        d.rectangle((x, 0, x + 34 * k, h), fill=('#e0d5b6', '#d8ccaa', '#e4dabd', '#dcd2b6')[i % 4])
+        d.line((x, 0, x, h), fill='#b0a283', width=4)
+    font = lambda n, s: art2d.font(n, s)
+    d.text((34 * k, 9.6 * k), 'SAVE LINE 4', font=art2d.fit(d, 'SAVE LINE 4', 'AlfaSlabOne-Regular.ttf', 61 * k, 160), fill='#8a2a2c', anchor='mm')
+    d.text((34 * k, 20.6 * k), 'IF YOU RIDE IT, SIGN IT.', font=art2d.fit(d, 'IF YOU RIDE IT, SIGN IT.', 'BebasNeue-Regular.ttf', 59 * k, 66), fill='#2a3034', anchor='mm')
+    MARK, PEN, LOOP, NIB = 'PermanentMarker-Regular.ttf', 'RockSalt-Regular.ttf', 'Yellowtail-Regular.ttf', 'SedgwickAveDisplay-Regular.ttf'
+    BLUE, BLACK, PENCIL, GREEN = '#2c3f7a', '#2a2a30', '#6a6660', '#2f6a4a'
+    known = {(0, 0): ('Rosalind N.', LOOP, 64, BLUE), (0, 2): ('Benny', MARK, 52, BLACK), (1, 0): ('Dot', LOOP, 68, GREEN), (1, 1): ('O. Bell', NIB, 60, BLACK), (1, 3): ('Lou, all week', PEN, 34, PENCIL),
+             (3, 1): ('O. Bell', NIB, 60, BLACK)}
+    for c, x0 in enumerate((70 * k, 97 * k, 124 * k, 169 * k, 197 * k)):
+        for j in range(4):
+            y = (4.4 + j * 5.9) * k
+            d.line((x0, y + 2.3 * k, x0 + 24 * k, y + 2.3 * k), fill='#a89c80', width=3)
+            q = known.get((c, j))
+            if q:
+                t = Image.new('RGBA', (30 * k, 9 * k), (0, 0, 0, 0))
+                ImageDraw.Draw(t).text((8, 4.5 * k), q[0], font=font(q[1], q[2]), fill=q[3], anchor='lm')
+                p.alpha_composite(t.rotate(r.uniform(-2.5, 2.5), resample=Image.BICUBIC), (int(x0), int(y - 4.5 * k)))
+                continue
+            u, col, a = x0 + r.uniform(4, 26), r.choice((BLUE, BLACK, PENCIL, GREEN, BLUE)), r.uniform(9, 17)      # a name nobody can read, as most are
+            pts = [(u, y + 8), (u + 10, y - 22), (u + 18, y + 14)]
+            n = r.randrange(9, 17)
+            for i in range(n):
+                pts.append((u + 28 + i * r.uniform(9, 12), y + 6 + (a if i % 2 else -a * r.uniform(.5, 1.)) * (1 - .5 * i / n)))
+            d.line(pts, fill=col, width=5, joint='curve')
+            if r.random() < .5:
+                d.line((u, y + 20, pts[-1][0] + 20, y + 12), fill=col, width=4)
+    s = Image.new('RGBA', (47 * k, 19 * k), (0, 0, 0, 0))                           # the answer
+    q, red = ImageDraw.Draw(s), (170, 34, 34, 235)
+    q.rectangle((6, 6, 47 * k - 7, 19 * k - 7), outline=red, width=9)
+    q.text((23.5 * k, 5.9 * k), 'RECEIVED.', font=art2d.fit(q, 'RECEIVED.', 'BebasNeue-Regular.ttf', 40 * k, 92), fill=red, anchor='mm')
+    q.text((23.5 * k, 13.4 * k), 'NOT READ.', font=art2d.fit(q, 'NOT READ.', 'BebasNeue-Regular.ttf', 40 * k, 92), fill=red, anchor='mm')
+    s = s.rotate(6, expand=True, resample=Image.BICUBIC)
+    p.alpha_composite(s, (int(144.5 * k - s.width / 2), int(13 * k - s.height / 2)))
+    # torn right through, and the far end is gone
+    z = random.Random(8)
+    y, n = 0, 0
+    rip, end = [], []
+    while y < h + 20:
+        rip.append((cut + 1.1 * k * math.sin(y / 46.) + z.uniform(-.7, .7) * k + (y - h / 2) * .10, y))
+        end.append((w - 5 * k - (y / h) ** 1.6 * 14 * k + z.uniform(-1.4, 1.4) * k, y))
+        y += z.uniform(7, 17)
+    g = Image.new('L', p.size, 0)
+    f = ImageDraw.Draw(g)
+    f.polygon([(0, 0)] + rip + [(0, h)] if left else rip + end[::-1], fill=255)
+    for a in (rip, () if left else end):
+        if a:
+            d.line(a, fill='#f4eedd', width=13, joint='curve')
+    p.putalpha(g)
+    b = (0, 0, cut + 4 * k, h) if left else (cut - 4 * k, 0, w, h)
+    p = p.crop(b)
+    im = Image.new('RGBA', (p.width + 2 * m, h + 2 * m), (0, 0, 0, 0))
+    sh = Image.new('L', im.size, 0)
+    sh.paste(p.getchannel('A'), (m + 8, m + 13))
+    sh = sh.filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * .42))
+    im.paste((14, 24, 22, 255), (0, 0), sh)
+    im.putalpha(sh)
+    im.alpha_composite(p, (m, m))
+    d = ImageDraw.Draw(im)
+    for x in ((3, 62, 114) if left else (10, 52)):                                  # tape, from three rolls
+        x, y = m + x * k, m + z.uniform(-4, 8)
+        d.polygon([(x - 30, y - 16), (x + 26, y - 22), (x + 30, y + 14), (x - 26, y + 20)], fill=z.choice(('#c2ae78', '#b8a878', '#8a9a8c')))
+    return im
 
 
 @ul.drawn
@@ -475,6 +549,11 @@ def closed(K):
         g.build()
         geo.card(closed_board(), x, z, 3.1, 1.19, d - .012, .35, name='closed solid sharp')
     K.sprite('closed_board', 'still', 720, 98, o, unless='quest:paint4=step1 | quest:paint4=done')
+    with grab() as o:                                                                # under it, what the street thought of that. It hangs until Kiki needs the wall
+        d = 4.24
+        for left, u, y, r_ in ((True, 684.5, 132.6, 0.), (False, 778.5, 134.6, .030)):
+            geo.card(petition(left), X(u), Z(y, d), (131 if left else 89) / 28, 32 / 26.63, d, .9, rot=r_, name='petition sharp noink')
+    K.sprite('petition', 'still', 720, 132, o, unless='quest:paint4=step1 | quest:paint4=done')
 
 
 def kiki_kit(K):
@@ -492,6 +571,9 @@ def kiki_kit(K):
             g.box(x + .9 + a * .9 - .03, x + .9 + a * .9 + .02, f - .006 + dd, f + .004 + dd, .10, .25, flat(c, .3))
         g.rod((x + .74, f + .12, .02), (x + .60, f + .2, 1.55), .014, wood('#c89a60', .7), 6)
         g.lathe([(.05, -.14), (.05, .14)], x + .60, f + .19, 1.58, cloth('#e8b83a'), 12, 'x')
+        a, b = (x + .34, f + .03, .02), (x + .20, f + .13, 1.02)                     # the petition, rolled up with a rubber band. That one she keeps
+        at = lambda t: tuple(p + (q - p) * t for p, q in zip(a, b))
+        g.rod(a, b, .058, flat('#ddd2b2', .9), 14), g.rod(at(-.002), at(1.004), .030, flat('#8a7f64', .9), 10), g.rod(at(.50), at(.53), .062, flat('#b8322a', .6), 14)
         g.build()
 
 

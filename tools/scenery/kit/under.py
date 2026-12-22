@@ -1399,10 +1399,11 @@ def ticket(K, s, u, w=2.7, label='TICKETS', price='15c', note=('BACK IN', '5 MIN
             g.box(q - .26, q + .26, d - .145, d - .12, c0, c1, D_)
             g.box(q - .21, q + .21, d - .155, d - .145, c0 + .06, c1 - .06, W)
         g.box(x + sd * a - .09, x + sd * a + .09, d - .19, d, 0, 2.62, D_)
-        g.lathe([(.05, 0), (.09, .05), (.06, .12), (0, .20)], x + sd * a, d - .10, 2.92, B, 10)
+        g.lathe([(.05, 0), (.09, .05), (.06, .12), (0, .20)], x + sd * a, d - .10, 3.13, B, 10)
     g.box(x - hw, x + hw, d - .145, d - .12, .30, .92, D_)
     g.box(x - a - .12, x + a + .12, d - .26, d, 2.58, 2.70, D_)
-    g.box(x - a - .06, x + a + .06, d - .20, d, 2.70, 2.92, W)
+    g.box(x - a - .06, x + a + .06, d - .20, d, 2.70, 3.08, W)                # as high as the letters on it
+    g.box(x - a - .09, x + a + .09, d - .23, d, 3.08, 3.13, D_)
     g.box(x - a, x + a, d - .16, d - .11, 0, .16, D_)
     g.box(x - hw - .22, x + hw + .22, d - .44, d - .1, z0 - .07, z0, marble('#c8c4b4', scale=1.6, rough=.2))
     g.lathe([(.10, -.02), (.13, .004), (.11, .008)], x, d - .30, z0, B, 14)
@@ -1432,7 +1433,13 @@ def ticket(K, s, u, w=2.7, label='TICKETS', price='15c', note=('BACK IN', '5 MIN
         K.glow(u, SY(1.6, d), 36, '#ffc070', .15)
     if who:
         geo.person(who, x + .1, d + .7, 0., flip=r.random() < .5)
-    geo.text(label, x, 2.81, .17, gold(), 'Limelight-Regular.ttf', d - .21, .012, .002, width=w * .62, name='ticket sharp')
+    t = geo.text(label, x, 2.89, .17, gold(), 'Limelight-Regular.ttf', d - .21, .012, .002, width=w * .62, name='ticket sharp')
+    bpy.context.view_layer.update()
+    hs = [(t.matrix_world @ Vector(c)).z for c in t.bound_box]                # a font's middle is not the middle of its capitals
+    t.scale.y *= min(1., .29 / (max(hs) - min(hs)))
+    bpy.context.view_layer.update()
+    hs = [(t.matrix_world @ Vector(c)).z for c in t.bound_box]
+    t.location.z += 2.89 - (max(hs) + min(hs)) / 2
     if price:
         s_ = -1 if r.random() < .5 else 1
         geo.card(ul_enamel((price, 'EACH WAY'), '#8a2a2c', w=150, h=130, chips=.35), x + s_ * (hw + (a - hw) / 2), 1.86, .44, .38, d - .165, .3, name='price solid sharp')
