@@ -925,6 +925,8 @@ func _eli_found(room: Node) -> void:
 	eli.facing = -1
 	room.focus_camera(eli.position.x - 20.0)
 	room.impulse(Vector2(0, 1), 1.0)
+	Audio.sfx("metal_clang", -4.0)
+	room.vis.show_state("after")          # the cell stands open
 	var mara: NPC = room.spawn_npc("mara", "mara", Vector2(30, 300), {"mode": "idle", "talk": false})
 	await room.walk_to(mara, eli.position + Vector2(-20, 24), 110.0)
 	if not _valid(room):
