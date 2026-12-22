@@ -730,7 +730,7 @@ func receive_hit(attacker: Actor, d: Dictionary, raw: float, dir: int) -> String
 
 ## Does this person's sheet have a drawn pose of that name (and not only a stand-in)?
 func has_pose(pose: String) -> bool:
-	return sheet.get("anims", {}).has(pose)
+	return sheet.get("anims", {}).has("getup" if BEATEN.has(pose) else pose)
 
 func perfect_window() -> int:
 	return 8
@@ -884,6 +884,9 @@ func release_carried() -> void:
 const HANDS_BUSY := ["sit", "sit_talk", "wave", "lean", "lean_on", "laugh", "shy", "point_up", "cheer", "stroll", "stroll_hold",
 	"stroll_hold_back", "hold_hand", "hold_hand_back", "offer", "hold_prize", "phone", "headphones", "kneel_fix", "slump",
 	"eat", "gloves", "knock", "dust_off", "touch_cap", "pockets", "hold_sleeve", "climb", "lock_up"]
+## Somebody who has lost, without their weapon: still sitting where they fell, or already on one knee. Every fighter's sheet has
+## both, on the way back to their feet.
+const BEATEN := {"beaten": 0, "one_knee": 1}
 ## Whose sheet has the thing in every picture already: the game does not draw it a second time.
 const DRAWN_WITH := {"desk_blocker": "umbrella", "tuck": "umbrella"}
 
@@ -921,6 +924,8 @@ const STROLL_REST := {"stroll": "stand", "stroll_hold": "hold_hand", "stroll_hol
 ## A pose the way it is played. Whoever sits or stands and has a line to say talks with their hands while it is typed; a
 ## stroll keeps step with the ground and comes to rest when the walker stops.
 func _pose(pose: String) -> Array:
+	if BEATEN.has(pose):
+		return ["getup", "fixed", BEATEN[pose]]
 	if rest_t < 6 and float(SpriteLib.anim_def(sheet, pose).get("stride", 0.0)) > 0.0:
 		return [pose, "stride", 0]
 	pose = STROLL_REST.get(pose, pose)
@@ -1174,7 +1179,7 @@ func _update_visual() -> void:
 	_update_lighting()
 	# weapon attachment
 	if held != "" and weapon_spr.visible:
-		weapon_spr.self_modulate.a = 0.0 if anim in HANDS_BUSY or DRAWN_WITH.get(char_id, "") == held else 1.0
+		weapon_spr.self_modulate.a = 0.0 if anim in HANDS_BUSY or BEATEN.has(scripted_anim) or DRAWN_WITH.get(char_id, "") == held else 1.0
 		var hp_pt := hand_point()
 		var grip: Vector2 = weapon_spr.get_meta("grip", Vector2(3, 3))
 		if is_carrying_heavy():

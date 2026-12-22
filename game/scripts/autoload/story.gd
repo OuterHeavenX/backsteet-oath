@@ -402,6 +402,36 @@ func _boss_tip(id: String) -> void:
 	if text != "":
 		world.hint(text, 8.0)
 
+## How the bosses of the first three acts hear and say their last words: on the ground, or on one knee.
+const LOSERS := {"duke": "beaten", "pikes": "one_knee", "otto": "one_knee", "jett": "beaten", "sabine": "one_knee", "kowal": "beaten", "rook": "one_knee"}
+
+## Whoever is beaten has something to say. They get as far as `pose`, Nico walks up to them, and both are in the picture from the
+## first box on: 56 units apart, turned to each other, the camera between them. A second loser stays beside the first.
+func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
+	who = who.filter(func(a): return is_instance_valid(a))
+	var p: Actor = room.player
+	if who.is_empty() or not is_instance_valid(p):
+		return
+	var first: Actor = who[0]
+	var at := Vector2(clampf(first.position.x, 70.0, room.width - 70.0), clampf(first.position.y, 240.0, 268.0))
+	var side := -1.0 if p.position.x <= first.position.x else 1.0      # he comes from where he stood, unless a wall is there
+	if at.x + side * 56.0 < 30.0 or at.x + side * 56.0 > room.width - 30.0:
+		side = -side
+	var spot := at + Vector2(side * 56.0, 2.0)
+	room.focus_camera((at.x + spot.x) / 2.0)
+	for i in who.size():
+		var a: Actor = who[i]
+		a.scripted_anim = pose if a.has_pose(pose) else "dizzy"
+		a.set_meta("scripted_freeze", true)
+		a.frozen = true
+		a.facing = int(side)
+		var to := at - Vector2(side * 44.0 * i, -10.0 * i)
+		var tw := a.create_tween()
+		tw.tween_property(a, "position", to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await room.walk_to(p, spot, clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0))
+	if _valid(room) and is_instance_valid(p):
+		p.facing = -int(side)
+
 func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 	busy = true
 	for a in room.actors:
@@ -427,6 +457,10 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			b.set_meta("scripted_freeze", true)
 			b.frozen = true
 	room.set_cutscene(true)
+	if LOSERS.has(str(cfg.id)):
+		await _face_to_face(room, beaten, LOSERS[str(cfg.id)])
+		if not _valid(room):
+			return
 	match cfg.id:
 		"duke":
 			await _say("duke_defeat")
