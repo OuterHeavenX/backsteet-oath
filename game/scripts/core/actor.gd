@@ -886,7 +886,7 @@ func is_speaking() -> bool:
 ## What somebody who is only standing shows: the guard in a fight, the relaxed "stand" in a scene, and the "talk"
 ## gestures while they speak.
 func _stand_anim() -> Array:
-	if rest_pose != "":
+	if rest_pose != "" and not (rest_pose in ["lean", "lean_on"] and is_speaking()):      # nobody talks with their elbows on the counter
 		return _pose(rest_pose)
 	if not at_ease() or not sheet.get("anims", {}).has("stand"):
 		return ["idle", "loop", 0]

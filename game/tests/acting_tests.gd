@@ -86,6 +86,9 @@ func _ready() -> void:
 	await test_fight()
 	await test_speakers()
 	await test_poses()
+	await test_couple()
+	await test_notes()
+	await test_skips()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -160,7 +163,7 @@ func test_conversation() -> void:
 	var t := room().find_npc("tess")
 	check(t != null, "Tess is in her shop")
 	await frames(3)
-	check(t.anim == "stand", "a shopkeeper stands at ease when nobody fights (%s)" % t.anim)
+	check(t.anim == "lean_on", "a shopkeeper leans on her counter when nobody fights (%s)" % t.anim)
 	check(p.anim == "idle", "Nico keeps his guard while walking around (%s)" % p.anim)
 	w.say_lines([["nico", "neutral", "A line that is long enough to be typed for quite a few frames, and then some more of it so that the gesture has time to go round at least once before the end."],
 		["tess", "angry", "And an answer that is also long enough to be typed for quite a few frames."],
@@ -168,7 +171,7 @@ func test_conversation() -> void:
 	await frames(4)
 	check(w.dialogue.speaker == "nico" and w.dialogue.is_talking(), "the box knows who speaks")
 	check(room().speaking_actor() == p and p.anim == "talk", "Nico talks with his hands while his line is typed (%s)" % p.anim)
-	check(t.anim == "stand", "Tess listens")
+	check(t.anim == "lean_on", "Tess listens")
 	var seen := {}
 	for i in 60:
 		await frames(1)
@@ -189,7 +192,7 @@ func test_conversation() -> void:
 	w.dialogue.advance_cd = 0.0
 	w.dialogue._advance()
 	await frames(4)
-	check(w.dialogue.speaker == "narrator" and t.anim == "stand" and p.anim == "stand", "nobody talks over the narrator")
+	check(w.dialogue.speaker == "narrator" and t.anim == "lean_on" and p.anim == "stand", "nobody talks over the narrator")
 	await press("ui_cancel")
 	await frames(3)
 	check(not w.dialogue.active and p.anim == "idle", "after the conversation Nico has his guard back (%s)" % p.anim)
@@ -200,7 +203,7 @@ func test_conversation() -> void:
 	check(t.anim == "talk", "a question is asked with a gesture (%s)" % t.anim)
 	await until(func(): return not w.dialogue.is_talking(), 240)
 	await frames(2)
-	check(w.dialogue.choosing and t.anim == "stand", "and then she waits for the answer (%s)" % t.anim)
+	check(w.dialogue.choosing and t.anim == "lean_on", "and then she waits for the answer (%s)" % t.anim)
 	w.dialogue._choose(0)
 	await frames(2)
 
@@ -348,3 +351,187 @@ func test_poses() -> void:
 	var b := r.spawn_npc("eli", "eli", Vector2(325, 260), {"mode": "idle", "talk": false})
 	await frames(3)
 	check(a.anim == "stand" and b.anim == "stand" and absf(a.loop_t - b.loop_t) > 0.5, "neighbours do not breathe in step")
+
+# ---------------------------------------------------------------- two people in one picture
+func test_couple() -> void:
+	await start_world(at("oq_roof", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var t := r.spawn_npc("tess", "tess", Vector2(322, 290), {"mode": "idle", "talk": false, "facing": -1})
+	p.position = Vector2(300, 290)
+	r.set_cutscene(true)
+	var c := r.pair_start("nico", "tess", "dance")
+	check(c != null and c.char_id == "pair_nico_tess" and not c.visible and p.visible, "they first step together")
+	await frames(12)
+	check(c.visible and not p.visible and not t.visible and c.anim == "dance", "then one picture stands in for the two")
+	check(c.position == Vector2(311, 290) and c.visual.scale.x > 0.0 and c.shadow.visible, "half-way between them, with a shadow")
+	var lt: Color = r.light_at(c.position)
+	check((c.mat.get_shader_parameter("light_tint") as Vector3).is_equal_approx(Vector3(lt.r, lt.g, lt.b)), "in the light of the room")
+	check(absf(p.position.x - 302.8) < 0.1 and absf(t.position.x - 319.2) < 0.1 and p.facing == 1 and t.facing == -1, "the unseen two are where the picture shows them (%.1f %.1f)" % [p.position.x, t.position.x])
+	check(r.pair_start("nico", "tess", "kiss") == c, "the same couple goes on to something else")
+	await frames(2)
+	check(c.anim == "kiss" and absf(t.position.x - p.position.x - 19.2) < 0.1, "a kiss (%s)" % c.anim)
+	c.position += Vector2(40, 10)
+	await frames(2)
+	check(absf((p.position.x + t.position.x) * 0.5 - 351.0) < 0.1 and p.position.y == 300.0, "the two go where the couple goes")
+	r.pair_end()
+	check(r.couple == null and p.visible and t.visible, "both are back at once")
+	await frames(12)
+	check(not is_instance_valid(c) and absf(p.position.x - 340.0) < 0.1 and absf(t.position.x - 362.0) < 0.1, "and as far apart as before (%.1f %.1f)" % [p.position.x, t.position.x])
+	# mirrored, and with the names the other way round
+	p.position = Vector2(340, 290)
+	t.position = Vector2(318, 290)
+	c = r.pair_start("tess", "nico", "hug")
+	await frames(12)
+	check(c != null and c.one == p and c.visual.scale.x < 0.0 and p.position.x > t.position.x and p.facing == -1 and t.facing == 1, "Nico on the right: the picture is mirrored")
+	r.pair_start("nico", "tess", "shoulder")
+	await frames(2)
+	check(c.visual.scale.x > 0.0 and p.position.x > t.position.x and p.facing == 1 and t.facing == 1, "on a bench he keeps his side and both look the same way")
+	r.set_cutscene(false)
+	await frames(2)
+	check(r.couple == null and p.visible and t.visible and not is_instance_valid(c), "the end of the scene brings them back")
+	# begun while the player has control: a conversation in between does not part them
+	c = r.pair_start("nico", "tess", "dance")
+	await frames(12)
+	r.set_cutscene(true)
+	r.set_cutscene(false)
+	check(c != null and r.couple == c and c.visible, "a dance the player takes part in outlives a conversation")
+	r.act_end()
+	check(r.couple == null and p.visible and t.visible, "until act_end")
+	# whoever walks away or leaves the room lets go
+	r.set_cutscene(true)
+	c = r.pair_start("nico", "tess", "forehead")
+	await frames(12)
+	r.walk_to(t, Vector2(430, 290))
+	check(r.couple == null and p.visible and t.visible, "whoever is told to walk lets go")
+	await until(func(): return not t.get_meta("cutscene_active", false), 300)
+	c = await r.pair_meet("nico", "tess", "hug")
+	await frames(12)
+	check(c != null and c.visible and absf(c.position.x - (p.position.x + t.position.x) * 0.5) < 0.1, "they walk up to each other")
+	r.remove_npc(t)
+	check(r.couple == null and p.visible, "Nico is back when Tess leaves the room")
+	check(r.pair_start("nico", "tess", "dance") == null and p.visible, "no couple without her")
+	var m := r.spawn_npc("mara", "mara", Vector2(320, 290), {"mode": "idle", "talk": false})
+	check(r.pair_start("nico", "mara", "dance") == null and p.visible and m.visible, "nobody disappears for a picture that has not been drawn")
+	r.set_cutscene(false)
+
+# ---------------------------------------------------------------- acting notes in a line of dialogue
+func _face() -> int:
+	var at: AtlasTexture = w.dialogue.portrait.texture
+	return int(at.region.position.x / at.region.size.x)
+
+func _next_line() -> void:
+	w.dialogue.shown = w.dialogue.full_text.length()
+	w.dialogue.advance_cd = 0.0
+	w.dialogue._advance()
+	await frames(2)
+
+func test_notes() -> void:
+	await start_world(at("int_records", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var t := r.find_npc("tess")
+	var text := "A line that is long enough to be typed for quite a few frames."
+	await frames(2)
+	check(t.anim == "lean_on" and t.scripted_anim == "", "Tess leans on her counter when nothing is going on (%s)" % t.anim)
+	w.say_lines([["tess", "tender", text, {"act": {"tess": "laugh", "nico": ["sit", "-tess"]}}], ["nico", "neutral", text],
+		["tess", "neutral", text, {"act": {"nico+tess": "hug"}, "hold": 1.0}], ["mara", "tender", text]])
+	await frames(3)
+	check(t.anim == "laugh" and p.anim == "sit" and p.facing == -1, "a line's notes: she laughs, he sits with his back to her (%s, %s, %d)" % [t.anim, p.anim, p.facing])
+	check(_face() == 5, "the tender face (%d)" % _face())
+	await _next_line()
+	check(t.anim == "lean_on" and p.anim == "sit_talk", "a gesture ends with its line, a pose stays (%s, %s)" % [t.anim, p.anim])
+	await _next_line()
+	check(r.couple != null, "two names with a plus are a couple")
+	await _next_line()
+	check(_face() == 1, "whoever has no tender face looks happy (%d)" % _face())
+	await press("ui_cancel")
+	await frames(3)
+	_tidy("a skipped conversation")
+	check(DialogueBox._acting(["a", "b", "c"]).is_empty() and DialogueBox._acting(["a", "b", "c", {"hold": 1.0}]).is_empty(), "lines without notes")
+	# the notes in the data name people and poses that exist
+	for id in Content.dialogue:
+		for l in Content.dialogue[id]:
+			var notes := DialogueBox._acting(l)
+			for who in notes:
+				var pose := str(notes[who][0] if notes[who] is Array else notes[who])
+				var ids: PackedStringArray = str(who).split("+")
+				var s := SpriteLib.character("pair_" + "_".join(ids) if ids.size() == 2 else ids[0])
+				if pose != "" and not s.anims.has(pose):
+					check(false, "%s: nobody has drawn %s for %s" % [id, pose, who])
+
+# ---------------------------------------------------------------- skipping
+## Nobody sits in the street, is hidden or missing.
+func _tidy(what: String) -> void:
+	var r := room()
+	var bad: Array = []
+	for a in r.actors:
+		if a != r.hazard_actor and (a is Couple or not a.visible or a.scripted_anim != ""):
+			bad.append("%s %s" % [a.char_id, a.scripted_anim])
+	var y := r.player.position.y
+	check(bad.is_empty() and r.couple == null and r.player.visible and y >= r.walk_top and y <= r.walk_bot, "%s: everybody is themselves again %s" % [what, bad])
+
+## Waits for the next conversation, goes on to line n and skips the rest.
+func _skip_at(n: int) -> void:
+	await until(func(): return w.dialogue.active, 1200)
+	while w.dialogue.active and w.dialogue.idx < n:
+		await _next_line()
+	await frames(9)
+	await press("ui_cancel")
+	await frames(2)
+
+func _knock_out_all() -> void:
+	for e in room().actors.duplicate():
+		if e is Enemy and not e.dead and e.team == Actor.TEAM_ENEMY and e.hp > 0:
+			e.hp = 0
+			e.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 100, "launch": 120}, 0.0, 1, false)
+
+const LATE := ["intro_seen", "intro_done", "tutor_v2", "met_mara", "tess_met", "boss_duke", "tess_list_done", "met_jett", "boss_pikes", "act1_done",
+	"act2_started", "rescued_gus", "boss_otto", "arcade_backroom", "boss_jett", "setback_seen", "setback_fought", "act3_started", "tess_neon_done"]
+
+func test_skips() -> void:
+	var idle := func(): return not Story.busy and not w.dialogue.active and not room().cutscene
+	for n in [0, 2, 13]:
+		await start_world(at("int_records", "south", ["intro_seen", "intro_done", "tutor_v2", "met_mara", "tess_met", "boss_duke"], "tess_list"))
+		await _skip_at(n)
+		await until(idle, 900)
+		_tidy("the list, skipped at line %d" % n)
+		check(GameState.stage == "market" and room().find_npc("tess") != null, "the list, skipped at line %d: the story goes on" % n)
+	for n in [0, 3, 20, 21, 24]:
+		await start_world(at("int_records", "south", LATE, "tess_roof"))
+		await _skip_at(2)
+		await until(func(): return room().room_id == "oq_roof", 600)
+		await _skip_at(n)
+		await _skip_at(1)
+		await _skip_at(0)
+		await until(idle, 900)
+		_tidy("the roof, skipped at line %d" % n)
+		check(GameState.stage == "underline" and room().find_npc("tess") != null and room().find_npc("tess").position.y >= room().walk_top, "the roof, skipped at line %d: Tess can be talked to" % n)
+	for n in [2, 6, 11]:
+		await start_world(at("int_records", "south", LATE + ["tess_roof_done", "boss_kowal"], "tess_raid"))
+		await _skip_at(1)
+		check(await until(func(): return room().find_npc("tess") != null and room().find_npc("tess").anim == "headphones", 60), "Tess stays on the air during the fight")
+		for i in 60:
+			_knock_out_all()
+			await frames(10)
+			if w.dialogue.active:
+				break
+		await _skip_at(n)
+		await until(idle, 900)
+		_tidy("the raid, skipped at line %d" % n)
+		check(GameState.has_flag("tess_raid_done") and room().find_npc("tess") != null, "the raid, skipped at line %d: the story goes on" % n)
+	await start_world(at("oq_kettle", "door:diner", ["intro_seen", "intro_done", "tutor_v2", "met_mara", "boss_duke"], "market"))
+	room().player.position = Vector2(960, 290)
+	await _skip_at(3)
+	await until(idle, 900)
+	_tidy("the reunion")
+	await start_world(at("int_diner", "south", LATE + ["tess_roof_done", "tess_raid_done", "boss_rook", "game_complete"], "epilogue"))
+	Story._tess_epilogue()
+	await until(func(): return room().room_id == "oq_kettle", 600)
+	await until(func(): return w.dialogue.active, 600)
+	var bench := room().find_npc("tess")
+	await frames(3)
+	check(bench != null and bench.anim in ["sit", "sit_talk"], "Tess waits for the 6:15 on the bench")
+	await _skip_at(2)
+	await _skip_at(5)
+	check(bench.visible and room().player.visible and room().couple == null and room().player.scripted_anim != "shy", "the bus stop, skipped: both are there")

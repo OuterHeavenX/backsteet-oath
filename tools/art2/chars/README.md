@@ -1,0 +1,65 @@
+# People: quiet scenes
+
+How a sheet is built: the docstrings of `gen_chars2.py`, `poses.py`, `rig.py` and `pair.py`. This page is for whoever writes a scene. 1 unit (u) = 2 texels; a person is 48 u tall. The *anchor* is `actor.position`, the ground point; *in front* is the side they face.
+
+## Poses
+
+| name | who | pictures | what for | hands, seat, distance |
+|-|-|-|-|-|
+| `stand` | everybody | 6 | at ease; what people do in a conversation anyway | hands hang |
+| `sit` | all seven | 5 | bench, stool, stoop, lawn chair | seat 11 u above the anchor; hips 3.6 behind it, feet 3 to 8 in front |
+| `sit_talk` | all seven | 4 | comes by itself when somebody in `sit` has a line | as `sit` |
+| `wave`, `cheer` | all seven | 4 | hello; hooray | arm goes up once, then only the hand moves |
+| `phone` | all seven | 4 | on the telephone | the receiver and its cord are in the picture |
+| `lean` | Nico, Tess | 4 | back against a rail | rail 27 u high; feet 4 to 7 in front. At a shop counter: y = counter y + 1 |
+| `lean_on` | Nico, Tess | 4 | forearms on a rail or counter | 27 u high, hands 10 to 12 in front. In front of a counter y + 1, behind it y - 8 |
+| `laugh` | Nico, Tess | 4 | bends over laughing | |
+| `shy` | Nico, Tess | 4 | hand on the neck, looks down and back up | |
+| `look_up`, `point_up` | Nico, Tess | 3 | the lamps, the wheel, a red light on a mast | |
+| `offer` | Nico, Tess | 3 | holds something small out, or reads it | both hands 12 in front, 24 up |
+| `stroll` | Nico, Tess | 8 | hands in pockets; becomes `stand` when they stop | keeps step with the ground, 40 to 50 u/s |
+| `hold_hand`, `hold_hand_back` | Nico, Tess | 3 | holds the other one's hand in front / behind | hand 11 in front (behind), 18.6 up: facing each other both `hold_hand`, 22 u apart |
+| `stroll_hold`, `stroll_hold_back` | Nico, Tess | 8 | hand in hand; becomes `hold_hand`(`_back`) when they stop | same way, 22 u apart, same speed: the one behind `stroll_hold`, the one ahead `stroll_hold_back` |
+| `hold_prize` | Nico, Tess | 4 | arms round the plush walrus (nobody can walk with it) | the plush is in the picture |
+| `slump` | Nico, Tess | 3 | on the floor against a wall | wall 10 behind the anchor |
+| `headphones` | Tess | 4 | on the air | |
+| `kneel_fix` | Tess | 4 | works on a radio | the radio is in the picture, on the floor 11 to 24 in front |
+
+All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
+
+## The couple
+
+`assets/sprites/chars/pair_nico_tess.png/.json`, made by `gen_chars2.py --pair nico,tess`. The anchor is the ground point midway between them. `spots` in the JSON says where the two are in the picture.
+
+| name | pictures | apart | |
+|-|-|-|-|
+| `dance` | 8 | 16.4 u | a slow dance, 8 steps at 5 fps |
+| `hug` | 5 | 22.8 u | 1.25 s to come together, then holds and breathes |
+| `kiss` | 6 | 19.2 u | 1.6 s to lean in, then holds |
+| `forehead` | 3 | 17.6 u | foreheads together |
+| `shoulder` | 4 | 13.6 u | on a bench with its seat at 11 u, both look the same way, her head on his shoulder; he sits ahead of her |
+
+## In a scene
+
+    room.set_cutscene(true)
+    await room.walk_to(room.player, Vector2(300, 268))     # whoever is told to walk gets up and lets go first
+    room.act("tess", "sit", -1)                            # pose; look: 1, -1, "nico" (towards him), "-nico" (her back to him)
+    room.act("tess", "")                                   # back to herself
+    room.pair_start("nico", "tess", "dance")               # in place of the two, half-way between them (or at a Vector2)
+    room.pair_start("nico", "tess", "kiss")                # the same couple goes on to something else
+    room.couple.position += Vector2(1, 0)                  # the two go along, and so does the camera
+    room.pair_end()                                        # they step apart to the distance they had before
+    await room.pair_meet("nico", "tess", "hug")            # walk up to each other first, however far apart they are
+    room.set_cutscene(false)                               # ends every pose and the couple, also after a skip
+
+Begin a couple from 22 u apart (14 on a bench): the last bit is a quick step. What begins while the player has control (no cutscene) stays until `room.act_end()`. Somebody who always sits or leans gets it from the room: `"pose": "sit"` in the `npcs` row of `encounters.json` or in the options of `spawn_npc`.
+
+In `dialogue.json` a line can carry the acting, next to `hold` and `until`:
+
+    ["tess", "happy", "Ha... Nico, that's terrible.", {"act": {"tess": "laugh"}}]
+    ["nico", "tender", "Can I kiss you?", {"act": {"nico": ["stand", "tess"]}}]
+    ["narrator", "neutral", "...", {"act": {"nico+tess": "kiss"}}]          "" lets them go; ["shoulder", 356] puts the middle at x 356
+
+`wave`, `laugh`, `shy`, `look_up`, `point_up`, `cheer` and `offer` end with their line (repeat them to hold them longer); every other pose stays until the next one. Nobody has a seated laugh or a seated kiss: let them get up first.
+
+To look at it: `tools/shots.sh` steps `npc:tess:330:290`, `act:tess:sit:-1`, `pair:nico:tess:dance[:x:y]`, `pair`, `line:<n>`, `line:end`.
