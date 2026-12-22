@@ -450,9 +450,7 @@ func _the_line(room) -> bool:
 						told = true
 						says(room, "lobby_start", {"desk": a})
 		elif age == 70:
-			for a in room.actors:
-				if a is Enemy and a.wave_id == "a1":
-					a.hold = false
+			_at_ease(room)
 		if left(room, "a1") <= 1:
 			break
 		if out:
@@ -492,6 +490,7 @@ func _the_line(room) -> bool:
 			room.start_wave("hop")
 	if not valid(room):
 		return false
+	_at_ease(room)
 	_tess_jams(room)
 	room.close_wave("hop")
 	if out and is_instance_valid(hop) and not hop.dead:      # there is no bell left to run for
@@ -502,6 +501,12 @@ func _the_line(room) -> bool:
 		if room.enemies_alive() == 0 and room.wave_queue.is_empty() and _jam >= 2:
 			return true
 	return false
+
+## The line has formed up: they may fight.
+func _at_ease(room) -> void:
+	for a in room.actors:
+		if a is Enemy and a.wave_id == "a1" and a.has_meta("lined_up"):
+			a.hold = false
 
 ## The errand of the bellhop (encounters.json, wave `hop`): to the bell, and when it has rung, back to the hatch.
 func errand_ring(_room: Node, e: Enemy, event: String, _spot: int) -> void:

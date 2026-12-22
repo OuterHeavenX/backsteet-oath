@@ -30,6 +30,13 @@ func heard(id: String, i: int = -1) -> bool:
 			return false
 	return true
 
+## One blow for each: whoever is falling already is left to fall.
+func kill_all() -> void:
+	for e in enemies():
+		if e.hp > 0 or e.state != "knockdown":
+			e.hp = 0
+			e.take_damage_and_react(nico(), {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+
 func came(wid: String) -> int:
 	return men.get(wid, {}).size()
 
@@ -112,7 +119,8 @@ func _down() -> void:
 func _hit() -> void:
 	await fresh("up_lobby", "west")
 	await with_cake()
-	await walk(372)
+	await walk(340)
+	await put(374, 250)            # a guest is in front of him
 	await tap("kick")
 	check(await until(func(): return heard("cake_hit"), 90), "sir, with a cake in your arms")
 	check(has("a4_cake_done") and nico().held == "cake_box", "he still has it")
@@ -150,8 +158,26 @@ func at_line(opts: Dictionary = {}) -> void:
 	await fresh("up_lobby", "x:1000", ["a4_cake_done"], opts)
 	check(await until(func(): return came("a1") >= 1, 300), "the line forms")
 
+## The four of the line are felled as they come, until the switchboard is Tess's and nobody is left.
+func fell_line() -> void:
+	for i in 200:
+		if has("a4_bell_out") and enemies().is_empty() and room().wave_queue.is_empty():
+			break
+		kill_all()
+		await frames(10)
+	check(has("a4_bell_out"), "the switchboard is Tess's")
+
+## The men of the line stay where they are, so that a test can look at the bellhop alone.
+func hold_line() -> void:
+	await until(func(): return came("a1") == 4, 300)
+	await frames(80)
+	for e in enemies():
+		if e.wave_id == "a1":
+			e.hold = true
+
 func _bells() -> void:
 	await at_line({"level": 30})
+	await hold_line()
 	for i in 3:
 		check(await until(func(): return came("bell%d" % (i + 1)) == 2, 1500), "nobody stops him: bell %d brings two valets" % (i + 1))
 		await put(1000, 330)
@@ -166,13 +192,13 @@ func _bells() -> void:
 	check(came("hop") >= 3 and not enemies().any(func(e): return e.wave_id == "hop"), "no more bellhops")
 	await until(func(): return heard("a4_jam_nico"), 1200)
 	check(heard("a4_jam_nico"), "she didn't say his name")
-	await clear_wave("a1")
-	kill_all()
+	await fell_line()
 	check(await until(func(): return room().active_waves.has("tuck1"), 1500), "then Mr. Tuck")
 	check(boxes.has("a4_tuck") or has("a4_tuck_met"), "with his three lines")
 
 func _stops() -> void:
 	await at_line({"level": 30})
+	await hold_line()
 	for i in 3:
 		check(await until(func(): return enemies().any(func(e): return e.wave_id == "hop"), 1500), "a bellhop runs")
 		await frames(60)
@@ -190,11 +216,16 @@ func _stops() -> void:
 
 func _quick() -> void:
 	await at_line({"level": 30})
-	await frames(30)
-	kill_all()
-	check(await until(func(): return has("a4_bell_out"), 300), "one man left: the switchboard is Tess's")
+	await until(func(): return came("a1") == 4, 60)
+	var last: Enemy = enemies()[3]
+	for e in enemies():
+		if e != last:
+			e.hp = 0
+			e.take_damage_and_react(nico(), {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+	check(await until(func(): return has("a4_bell_out"), 90), "three at one blow: the switchboard is Tess's")
 	check(came("hop") == 0, "a quick player never sees the bellhop")
-	kill_all()
+	check(not last.hold and not last.dead, "and the last man does not stand there like a post")
+	await fell_line()
 	check(await until(func(): return room().active_waves.has("tuck1"), 2200), "Tuck does not wait for a bell nobody rang")
 	clean("Tuck")
 	check(room().exits_locked, "still locked")
@@ -202,7 +233,7 @@ func _quick() -> void:
 func _mine() -> void:
 	await at_line({"level": 30})
 	await until(func(): return came("a1") == 4, 200)
-	god = true
+	await frames(80)               # until they have formed up
 	for e in enemies():
 		e.max_hp = 4000
 		e.hp = 4000
@@ -311,9 +342,7 @@ func _retry() -> void:
 	men = {}
 	await walk(140)
 	check(await until(func(): return came("a1") >= 1, 400), "the line forms again")
-	kill_all()
-	await until(func(): return has("a4_bell_out"), 300)
-	kill_all()
+	await fell_line()
 	await until(func(): return came("tuck1") == 3, 2400)
 	await quiet_moment(300)
 	await lose()
@@ -338,8 +367,12 @@ func _closed() -> void:
 	men = {}
 	await walk(140)
 	check(await until(func(): return came("a1") >= 1, 400), "but the line")
-	kill_all()
-	check(await until(func(): return has("a4_bell_out"), 300), "the jam")
+	for i in 60:
+		kill_all()
+		await frames(5)
+		if has("a4_bell_out"):
+			break
+	check(has("a4_bell_out"), "the jam")
 	await close_and_load()
 	men = {}
 	check(has("a4_bell_out"), "saved with the first red lamp")
@@ -363,7 +396,8 @@ func _hub() -> void:
 	await lose(true)
 	check(room().room_id != "up_lobby" and GameState.stage == "a4_tower", "the way back to the hub")
 	clean("at the hub")
-	await start("up_lobby", "west", "a4_tower", ["-a4_lobby_clear", "a4_tuck_met", "-a4_lift_done"])
+	check(has("a4_bell_out") and has("a4_cake_done") and not has("a4_lobby_clear"), "the switchboard stays Tess's")
+	await start("up_lobby", "west", "a4_tower", ["a4_cake_done", "a4_bell_out", "a4_tuck_met", "-a4_lobby_clear", "-a4_lift_done"])
 	await walk(140)
 	check(await until(func(): return room().active_waves.has("tuck1"), 700), "and Tuck when he is back")
 
@@ -421,6 +455,7 @@ func _brisk() -> void:
 	check(r.men <= 5 and r.floors == 5, "quick hands meet five or fewer: %d" % r.men)
 	check(heard("lift_shut_1") and heard("lift_shut_2"), "they take the next one")
 	check(heard("lift_brisk") == (r.men < 5), "very brisk, when nobody got in at all")
+	await frames(40)
 	check(npc("desk") == null, "nobody is left standing in the doorway")
 	await arrived()
 	# hit while his finger is on it: the door stays open
