@@ -9,6 +9,7 @@ extends Act4Part
 ## Each of them begins from its room alone, so whoever closes the game sees at most the scene again that was running.
 
 const Things := preload("res://scripts/act4/date_things.gd")
+const Painted := preload("res://scripts/act4/stall_things.gd")
 const WHEEL := "bw_wheel"
 const STREET := "oq_kettle"
 const SONG := "walk_me_west"
@@ -136,6 +137,8 @@ func _dawn(room: Node) -> bool:
 	var names := _names()
 	var envelope := has("fell_paid")
 	open(room, 1310.0, 1.15)
+	if Breakfast.put(room):
+		room.focus_camera(1590.0, 1.15)      # the first light falls on the table; from there the picture goes to him, along with Tess
 	if not GameState.has_key("georgie_ticket"):
 		GameState.give_key("georgie_ticket")
 	flag("a4_dark", false)
@@ -156,10 +159,14 @@ func _dawn(room: Node) -> bool:
 	_as(g, ["slump", "cower"])
 	var clerk := person(room, "clerk", Vector2(1730, 262), {"facing": -1})
 	var eli := person(room, "eli", Vector2(1756, 262), {"facing": -1})
+	_in_hand(eli, "ledger", 0, Vector2(1, -21))
 	room._update_camera(true)
 	_sound(["gulls"], -12.0)
 	if SceneFlow.is_black():
 		await dark(false, 1.2)
+		if _skips == 0 and Breakfast.of(room) and not await wait(room, 1.1):
+			return false
+	room.focus_camera(1310.0, 1.15)
 	for i in 3:
 		_sound(["metal_clang"], -24.0, 0.12)
 		if not await wait(room, 0.32):
@@ -183,6 +190,8 @@ func _dawn(room: Node) -> bool:
 	# 2. The clerk, who has a stamp and an ink pad, and the fifth stamp of the plan
 	if not await _there(room, clerk, Vector2(1420, 262)) or not await _there(room, eli, Vector2(1446, 262)):
 		return false
+	_as(eli, ["talk"], -1)
+	_in_hand(eli, "ledger", 1, Vector2(10, -28))
 	if not await bubble(room, eli, _words("a4_dawn_clerk", 0)):
 		return false
 	var noted := _words("a4_dawn_clerk", 1)
@@ -191,6 +200,7 @@ func _dawn(room: Node) -> bool:
 	if not await wait(room, reading(noted) - 0.7):
 		return false
 	_as(clerk, ["stamp", "talk"])
+	_in_hand(eli, "ledger", 2, Vector2(10, -28))
 	if _skips == 0:
 		world.hud.show_stamps(StampCard.WORDS, short("hud a4_stamp_five"), 2.6)
 	var price := person(room, "price", Vector2(1690, 300), {"facing": -1})
@@ -199,6 +209,8 @@ func _dawn(room: Node) -> bool:
 	if not await wait(room, 2.7):
 		return false
 	pose(clerk, "")
+	pose(eli, "")
+	_in_hand(eli, "ledger", 0, Vector2(1, -21))
 
 	# 3. Nobody helps her and nobody stops her
 	if not await _step_down(room, g, Vector2(1200, 262)):
@@ -244,6 +256,8 @@ func _dawn(room: Node) -> bool:
 	if not await wait(room, 1.4):
 		return false
 	var dot := person(room, "dot", Vector2(1880, 268), {"facing": -1})
+	_in_hand(dot, "dots_plate", 0, Vector2(11, -21), true)
+	_in_hand(dot, "old_ticket")
 	room.focus_camera(1330.0, 1.1)
 	_slippers(room, dot)
 	_route(room, dot, [Vector2(1240, 268)], 92.0)
@@ -290,23 +304,32 @@ func _dawn(room: Node) -> bool:
 	_route(room, price, [Vector2(1300, 252), Vector2(1172, 256)], 74.0)
 	if not await wait(room, 2.0):
 		return false
+	_as(dot, ["offer"], -1)
+	_in_hand(dot, "dots_plate", -1)            # the pose has it
 	for i in 2:
 		_as(g, ["offer", "talk"])
+		_in_hand(dot, "two_coins", i, Vector2(12, -19.5))
 		_sound(["coin", "pickup"], -14.0, 0.0)
 		room.spawn_fx("coin_sparkle", Vector2(1230, 269), 27.0)
 		if not await wait(room, 0.8):
 			return false
 	pose(g, "")
 	_as(dot, ["write", "talk"], -1)
+	_in_hand(dot, "two_coins", -1)
+	_in_hand(dot, "old_ticket", 1, Vector2(11, -25))
 	if not await wait(room, 1.0):
 		return false
 	_as(dot, ["offer", "talk"])
 	_as(p, ["offer"], 1)
+	_in_hand(dot, "old_ticket", -1)
+	_in_hand(p, "old_ticket", 1, Vector2(13, -28))
 	_sound(["pickup"], -12.0)
 	if not await wait(room, 0.8):
 		return false
 	pose(dot, "")
 	pose(p, "")
+	_in_hand(p, "old_ticket", -1)
+	_in_hand(dot, "dots_plate", 0, Vector2(11, -21), true)
 	if not await _there(room, price, Vector2(1172, 256)):
 		return false
 	face(price, 1)
@@ -318,7 +341,7 @@ func _dawn(room: Node) -> bool:
 	room.focus_camera(1310.0, 1.15)
 	_route(room, dot, [Vector2(1720, 258)], 66.0)
 	_route(room, clerk, [Vector2(1740, 250)], 66.0)
-	_route(room, eli, [Vector2(1612, 236)], 66.0)
+	_route(room, eli, [Vector2(1598, 246)], 66.0)
 	_route(room, p, [Vector2(1300, 285)], 60.0)
 	if not await walk(room, t, Vector2(1322, 285), 60.0) or not await _there(room, p, Vector2(1300, 285)):
 		return false
@@ -430,10 +453,11 @@ func _lights_out(room, p: Player, t: NPC) -> bool:
 	return valid(room)
 
 # ---------------------------------------------------------------- the evening on Kettle Street
-## Who is out: where they stand when the two set out, which way they look, and what they are doing.
+## Who is out: where they stand when the two set out, which way they look, and what they are doing. Duke has a ladder beside him,
+## Mara her truck (x 584 to 745, on the road): whoever comes past it does so on the pavement.
 const NEIGHBOURS := {
 	"pip": [Vector2(1066, 238), -1, ""], "duke": [Vector2(870, 232), -1, ""], "alvarez": [Vector2(330, 262), 1, ""],
-	"biscuit": [Vector2(306, 268), 1, ""], "mara": [Vector2(660, 232), 1, ""], "dot": [Vector2(460, 231), 1, ""],
+	"biscuit": [Vector2(306, 268), 1, ""], "mara": [Vector2(568, 264), 1, ""], "dot": [Vector2(460, 231), 1, ""],
 	"birdie": [Vector2(24, 256), 1, "carry"]}
 const AT_HOME := ["towna", "townd", "oq_busrider", "oq_stoop"]
 const SONG_AT := {960.0: "a4_walk_1", 760.0: "a4_walk_2", 560.0: "a4_walk_3", 360.0: "a4_walk_4"}
@@ -500,7 +524,12 @@ func _street(room, after: bool) -> void:
 	if after:
 		for row in [["alvarez", 780.0], ["biscuit", 806.0], ["birdie", 720.0]]:
 			var n: NPC = room.find_npc(row[0])
-			n.position.x = row[1]
+			n.position = Vector2(row[1], 242)
+	Stand.put(room, "dukes_ladder", Vector2(889, 223))
+	Stand.put(room, "tow_truck", Vector2(664, 262), PackedVector2Array([Vector2(-74, 1), Vector2(74, 1), Vector2(150, -7), Vector2(186, -14), Vector2(178, -21), Vector2(120, -20), Vector2(70, -17), Vector2(-74, -14)]))
+	SeaBoard.put(room, after)
+	if after and SpriteLib.has_thing("sea_board"):
+		gone(room, "pip")                # he has run down to the sea
 
 ## The sun stands at the end of the street: the usual short shadows make way for long ones.
 func _low_sun(room) -> void:
@@ -593,8 +622,8 @@ func _meet(room, id: String, wave: Array) -> void:
 			_sound(["dog_bark"], -10.0)
 			if not await wait(room, 1.6):
 				return
-			_route(room, room.find_npc("biscuit"), [Vector2(806, 262)], 42.0)
-			_route(room, n, [Vector2(780, 256)], 40.0)
+			_route(room, room.find_npc("biscuit"), [Vector2(572, 246), Vector2(806, 244)], 42.0)
+			_route(room, n, [Vector2(548, 242), Vector2(780, 242)], 40.0)
 			return
 		"birdie":                # up from the gate with a crate of bulbs, going the other way
 			if not await walk(room, n, Vector2(256, 256), 54.0, "carry_walk") or not await _near(room, 350.0):
@@ -616,12 +645,40 @@ func _meet(room, id: String, wave: Array) -> void:
 	if id == "duke":
 		face(n, -1)
 		pose(room.find_npc("pip"), "")
+		_pip_runs(room)
 	elif id == "birdie":
 		if await wait(room, 1.2):
-			_route(room, n, [Vector2(720, 256)], 54.0, "carry_walk")
+			_route(room, n, [Vector2(500, 246), Vector2(720, 242)], 54.0, "carry_walk")
 
 func _near(room, x: float) -> bool:
 	return await until(room, func(): return room.player.position.x <= x)
+
+## Pip overtakes everybody on the pavement: the board at the gate still hangs on one nail. Then he is the first one at the sea.
+func _pip_runs(room) -> void:
+	var pip: NPC = room.find_npc("pip")
+	var board := SeaBoard.of(room)
+	if pip == null or board == null:
+		return
+	_in_hand(pip, "pips_hammer")
+	if not await walk(room, pip, Vector2(107, 228), 150.0, "run") or not await _near(room, 405.0):
+		return
+	face(pip, -1)
+	for i in 3:
+		_as(pip, ["swing", "punch_a"], -1)
+		if not await wait(room, 0.2):
+			return
+		board.knock(i == 2)
+		_sound(["clack", "crate_break"], -9.0 + i, 0.05)
+		if not await wait(room, 0.24):
+			return
+		pose(pip, "")
+	_as(pip, ["cheer"], -1)
+	if not await wait(room, 1.1):
+		return
+	pose(pip, "")
+	_in_hand(pip, "pips_hammer", -1)
+	if await walk(room, pip, Vector2(-30, 230), 150.0, "run"):
+		gone(room, "pip")
 
 # ---------------------------------------------------------------- the last picture
 ## Everything in there waits with valid() or wait(): while `_leave` is set they all say no, and the scene folds up by itself.
@@ -678,6 +735,8 @@ func a4_shadows(room: Node) -> void:
 	if not valid(room):
 		return
 	open(room)
+	if SeaBoard.put(room, true):
+		gone(room, "pip")
 	GameState.spawn = STOOP
 	save()
 	_skipper = Things.Skipper.new()
@@ -803,6 +862,156 @@ func _take_her_hand(room, p: Player, t: NPC) -> bool:
 		_as(p, ["sit"], -1)
 		_as(t, ["sit"], -1)
 	return true
+
+# ---------------------------------------------------------------- what stands about, and what goes from hand to hand
+## Puts something into somebody's hands or turns a page of what they have there; a `frame` below zero takes it away. `at` is
+## measured from the feet of somebody who looks to the right; without it the thing goes along with the hand.
+func _in_hand(who, what: String, frame: int = 0, at: Vector2 = Vector2.INF, behind: bool = false) -> void:
+	if who == null or not is_instance_valid(who) or not SpriteLib.has_thing(what):
+		return
+	var h: Held = null
+	for c in who.get_children():
+		if c is Held and c.id == what and not c.is_queued_for_deletion():
+			h = c
+	if frame < 0:
+		if h:
+			h.queue_free()
+		return
+	if h == null:
+		h = Held.new()
+		h.id = what
+		h.who = who
+		who.add_child(h)
+	h.frame = frame
+	h.at = at
+	h.show_behind_parent = behind        # no z_index: whoever walks past in front stays in front
+	h._process(0.0)
+
+class Held extends Node2D:
+	const FLIPS := ["pips_hammer"]       # everything else has something written on it, or looks the same from both sides
+	var id := ""
+	var who: Actor
+	var frame := 0
+	var at := Vector2.INF
+
+	func _process(_dt: float) -> void:
+		var f := float(who.facing)
+		var p := who.hand_point() if at == Vector2.INF else at
+		position = Vector2(p.x * f, p.y - who.z)
+		if id in FLIPS:
+			scale.x = f
+			rotation = deg_to_rad(who.hand_angle()) * f
+		queue_redraw()
+
+	func _draw() -> void:
+		Painted.Ink.draw(self, id, frame, Painted.Ink.UP, 0.5)
+
+## Something with a picture of its own that stands in the room; `dark` is its shadow. Null where there is no picture.
+class Stand extends Node2D:
+	var id := ""
+	var dark: PackedVector2Array
+
+	static func put(room, what: String, at: Vector2, shadow: PackedVector2Array = PackedVector2Array()) -> Stand:
+		if not SpriteLib.has_thing(what):
+			return null
+		var s := Stand.new()
+		s.id = what
+		s.dark = shadow
+		s.position = at
+		room.world_node.add_child(s)
+		return s
+
+	## A shadow on the ground, laid down three times, each a little wider: that makes its edge soft.
+	static func shade(on: CanvasItem, line: PackedVector2Array, c: Color) -> void:
+		for wider in [-1.6, 0.0, 1.6]:
+			for l in Geometry2D.offset_polygon(line, wider, Geometry2D.JOIN_ROUND):
+				on.draw_colored_polygon(l, Color(c, c.a / 3.0))
+
+	func _draw() -> void:
+		if not dark.is_empty():
+			shade(self, dark, Color(0.16, 0.06, 0.20, 0.30))
+		SpriteLib.draw_thing(self, id)
+
+## The table at the gate of the pier: everybody who carried a lamp has brought a cup. Its candle has burnt all night.
+class Breakfast extends Node2D:
+	const FLAME := Vector2(-12.8, -41.5)
+	const URN := Vector2(28.5, -46.0)
+	var clock := 0.0
+	var halo := Sprite2D.new()
+
+	static func of(room) -> Breakfast:
+		for c in room.world_node.get_children():
+			if c is Breakfast:
+				return c
+		return null
+
+	static func put(room) -> Breakfast:
+		if not SpriteLib.has_thing("breakfast"):
+			return null
+		var b := Breakfast.new()
+		b.position = Vector2(1666, 238)
+		b.halo.texture = Things.glow()
+		b.halo.material = Things.shine()
+		b.halo.position = FLAME
+		b.add_child(b.halo)
+		room.world_node.add_child(b)
+		return b
+
+	func _process(dt: float) -> void:
+		clock += dt
+		var k := 0.5 + 0.5 * sin(clock * 9.0) * sin(clock * 5.3)
+		halo.scale = Vector2.ONE * (0.62 + 0.05 * k)
+		halo.modulate = Color(1.0, 0.68, 0.30, 0.34 + 0.08 * k)
+		queue_redraw()
+
+	func _draw() -> void:
+		Stand.shade(self, PackedVector2Array([Vector2(-46, 0), Vector2(46, 0), Vector2(47, -4), Vector2(14, -10), Vector2(-84, -10), Vector2(-90, -8)]), Color(0.20, 0.08, 0.16, 0.30))
+		Painted.Ink.draw(self, "breakfast", int(clock * 3.0) % 4, Vector2.ZERO, 0.5)
+		for i in 4:                          # the urn has only just been filled again
+			var y := fposmod(clock * 5.0 + i * 5.0, 20.0)
+			draw_circle(URN + Vector2(sin(clock * 1.3 + i * 1.9 + y * 0.18) * (0.6 + y * 0.14), -y), 1.4 + y * 0.16, Color(1.0, 0.97, 0.93, 0.22 * minf(y / 4.0, 1.0) * (1.0 - y / 20.0)), true, -1.0, true)
+
+## TO THE SEA: two boards of the old fence at the pillar of the gate, on one nail until somebody drives in the second.
+class SeaBoard extends Node2D:
+	const NAIL := Vector2(0, -37.3)
+	var hang := 0.30
+	var speed := 0.0
+	var fast := false
+
+	static func of(room) -> SeaBoard:
+		for c in room.world_node.get_children():
+			if c is SeaBoard and not c.is_queued_for_deletion():
+				return c
+		return null
+
+	static func put(room, straight: bool) -> SeaBoard:
+		if not SpriteLib.has_thing("sea_board"):
+			return null
+		var b := of(room)
+		if b == null:
+			b = SeaBoard.new()
+			b.position = Vector2(59, 217)
+			room.world_node.add_child(b)
+		if straight:
+			b.fast = true
+			b.hang = 0.0
+		return b
+
+	func knock(last: bool) -> void:
+		speed += 0.05
+		fast = fast or last
+
+	func _physics_process(_dt: float) -> void:
+		var to := 0.0 if fast else 0.30
+		speed = (speed + (to - hang) * (0.16 if fast else 0.05)) * (0.72 if fast else 0.90)
+		hang += speed
+		queue_redraw()
+
+	func _draw() -> void:
+		SpriteLib.draw_thing(self, "sea_pots", 0, Vector2(15, 0))
+		draw_set_transform(NAIL, hang)
+		SpriteLib.draw_thing(self, "sea_board", 0, -NAIL)
+		draw_set_transform(Vector2.ZERO)
 
 ## One icon, a hand, with the button it means; the ring closes while the button is held.
 class Hand extends Node2D:

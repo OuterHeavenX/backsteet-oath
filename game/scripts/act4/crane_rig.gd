@@ -257,6 +257,10 @@ func _draw_chain() -> void:
 	for i in n:
 		var p := a.lerp(b, float(i) / n)
 		var q := a.lerp(b, float(i + 0.78) / n)
+		if SpriteLib.has_thing("chain_link"):    # flat, on its edge, flat ..
+			chain.draw_set_transform(p.lerp(q, 0.5), (b - a).angle())
+			SpriteLib.draw_thing(chain, "chain_link", i % 2, Vector2(0, 26.63))
+			continue
 		chain.draw_line(p, q, INK, 4.4 if i % 2 == 0 else 2.8, true)
 		chain.draw_line(p, q, STEEL.lightened(0.22), 2.4 if i % 2 == 0 else 1.2, true)
 
@@ -285,6 +289,13 @@ func _draw_marks() -> void:
 			marks.draw_line(CROSS + Vector2(26, -11), CROSS + Vector2(-26, 11), c, s[1], true)
 		marks.draw_polyline(_oval(CROSS, Vector2(40, 17)), Color(GOLD, k), 1.6, true)
 	if bat_at != Vector2.INF:
+		var it := SpriteLib.weapon_info("bat")
+		if it.texture:                       # upside down, as one leans a bat: the thick end on the planks
+			var way := Vector2(-7, 31)
+			marks.draw_set_transform(bat_at - way, way.angle(), Vector2.ONE * (way.length() / it.texture.get_width()))
+			marks.draw_texture(it.texture, Vector2(0, -it.texture.get_height() * 0.5))
+			marks.draw_set_transform(Vector2.ZERO)
+			return
 		marks.draw_line(bat_at, bat_at + Vector2(7, -31), INK, 5.0, true)
 		marks.draw_line(bat_at, bat_at + Vector2(7, -31), Color(0.72, 0.50, 0.28), 3.0, true)
 

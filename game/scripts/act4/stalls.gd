@@ -514,7 +514,7 @@ func _champion(room: Node) -> bool:
 
 ## Nobody plays with a walrus in his arms: it sits beside him and watches. Null when he has none.
 func _sits(room: Node, at: Vector2) -> Things.Plush:
-	return Things.Plush.put(room, at, 8.0) if room.player.rest_pose == "hold_prize" else null
+	return Things.Plush.put(room, at, Things.Plush.TALL * 0.5 - 0.5) if room.player.rest_pose == "hold_prize" else null
 
 ## Three misses: Birdie comes past, looks at the tower, looks at him, and taps the lever with one finger.
 func _lever(room: Node, s: Act4Stall) -> void:
