@@ -853,6 +853,9 @@ def boards(f, steps):
         """corners: top left, top right, bottom right, bottom left, from the neck base, y down."""
         a = math.radians(ln * (0.30 + 0.70 * k) + tilt)
         W = [add(s.neck_base, rot(c, a)) for c in corners]
+        low = max(p[1] for p in W) - 1.6                # when he ducks they stand on the floor and ride up on him
+        if low > 0:
+            W = [(x, y - min(low, 6.0)) for x, y in W]
         g = f.cv.group(occlude=0.3)
         wood = [add(p, rot(thick, a)) for p in W]
         g.fill(g.mask(polys=[[W[0], W[1], wood[1], wood[2], wood[3], W[3]], wood, W]), WOOD, shade=0.4, hi=0.0)
@@ -1545,7 +1548,7 @@ def roomy(body, anims):
                 s = rig.solve(p, b)
                 xs, ys = zip(s.head_c, s.hip, s.neck_base)
                 o = p.get('bounds') or (0.0, 0.0, 0.0, 0.0)
-                fr.append(dict(p, bounds=(min(min(xs) - 30.0, o[0]), min(min(ys) - 26.0, o[1]), max(max(xs) + 26.0, o[2]), max(5.0, o[3]))))
+                fr.append(dict(p, bounds=(min(min(xs) - 30.0, o[0]), min(min(ys) - 26.0, o[1]), max(max(xs) + 26.0, o[2]), max(9.0, o[3]))))
             A[name] = dict(an, frames=fr)
         return A
     return fn
