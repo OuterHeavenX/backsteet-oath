@@ -2,7 +2,8 @@
 
 Built like wear_strands.py and with its tools (QuickGroup, uv, limb, tint, band). Every hat is a function of a transform T, so the same
 hat sits on the head and lies in the hand (cap_off).
-Extra pose keys: furled / furled_f (angle of the shut umbrella in the near / far hand; True = the angle 'wang' of the pose, where the game
+Extra pose keys: weapon_behind (the thing the game puts into his hand is drawn behind the figure);
+furled / furled_f (angle of the shut umbrella in the near / far hand; True = the angle 'wang' of the pose, where the game
 shows a weapon), canopy (1 = the umbrella is open before him), hat_off (the hat is in the near hand; hat_ang turns it), bare_n / bare_f (that
 hand has taken its glove off), pull (a glove half off the far hand), desk_gift ('card', 'gloves'), plate (0..1: how full the spoon hand is),
 napkin (one is tucked into the collar), club (the golf club under the far arm)."""
@@ -1070,11 +1071,11 @@ def staff(who, hat=True, brolly=False):
         A['stand'] = seqs([st(0.0), st(0.5), st(1.0), st(0.4, blink=True), st(0.6, tilt=2.0, look=(1.0, 0.6)), st(0.8, hip=(-0.4, -18.9), toe_n=14.0, toe_f=18.0, tilt=-7.0)],
                           seq=[0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 3, 0, 1, 2, 5, 5, 0, 1, 2, 1, 4, 4, 4, 3, 1, 0])
         stiff = dict(HEELS, hip=(-0.4, -18.15), lean=0.5, tilt=-8.0, hn_at=('hip', 0.10, -2.6), hf_at=('hip', 0.45, -2.6), hand_n='relax', hand_f='relax', eb_n='back', eb_f='back',
-                     fist_ang_n=86.0, fist_ang_f=86.0, expr='composed', look=(1.0, -0.15), wang=-94.0)
+                     fist_ang_n=86.0, fist_ang_f=86.0, expr='composed', look=(1.0, -0.15), wang=-98.0, weapon_behind=True)
         if brolly:
-            stiff.update(furled=True, hand_n='fist', hn_at=('abs', 6.4, -24.6), fist_ang_n=None, eb_n='back', wang=90.0)
+            stiff.update(furled=True, weapon_behind=False, hand_n='fist', hn_at=('abs', 6.4, -24.6), fist_ang_n=None, eb_n='back', wang=90.0)
         A['attention'] = seqs([S(**dict(stiff, expr='awe', hip=(-0.4, -18.3))), S(**stiff), S(**dict(stiff, hip=(-0.4, -18.05), lean=0.9))], seq=[0, 1, 1, 2, 2, 1], loop_from=1, fps=5)
-        fold = dict(hand_n='relax', eb_n='down', hf_at=('hip', -1.05, 2.4), hand_f='relax', eb_f='back', wang=60.0)
+        fold = dict(hand_n='relax', eb_n='down', hf_at=('hip', -1.05, 2.4), hand_f='relax', eb_f='back', wang=164.0, weapon_behind=True)
         if brolly:
             fold.update(furled_f=150.0)
         A['bow'] = dict(frames=[
@@ -1086,7 +1087,7 @@ def staff(who, hat=True, brolly=False):
         A['victory'] = dict(A['bow'], fps=6)
         A['look_up'] = seqs([st(0.0, lean=-4.0, tilt=-21.0, look=(0.8, -1.0), expr='awe'), st(1.0, lean=-4.5, tilt=-22.5, look=(0.8, -1.0), expr='awe'),
                              st(0.6, lean=-3.6, tilt=-18.0, look=(0.3, -1.0), expr='smile')], seq=[0, 0, 0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 1, 1], fps=4)
-        rest = dict(HEELS, bounds=(-14.0, -62.0, 28.0, 1.0), hip=(-0.3, -18.0), hf_at=('hip', -1.05, 2.0), hand_f='relax', eb_f='back', wang=128.0, **beh)
+        rest = dict(HEELS, bounds=(-14.0, -62.0, 28.0, 1.0), hip=(-0.3, -18.0), hf_at=('hip', -1.05, 2.0), hand_f='relax', eb_f='back', wang=128.0, weapon_behind=True, **beh)
         if hat:
             A['cap_off'] = dict(frames=[
                 S(**dict(rest, lean=0.0, tilt=0.0, hn_at=('head', 0.95, -0.42), hand_n='relax', eb_n='down', fist_ang_n=-115.0, expr='composed')),
@@ -1162,10 +1163,10 @@ def with_umbrella(A, style, cane=False):
     A = carried(A, FIGHT, furled=True)
     A['knockdown'] = dict(A['knockdown'], frames=[dict(p, wang=w) for p, w in zip(A['knockdown']['frames'], (-28.0, 24.0, 6.0, 4.0, 5.0))])      # beside him on the floor
     A['getup'] = dict(A['getup'], frames=[dict(p, wang=w) for p, w in zip(A['getup']['frames'], (4.0, 32.0, 40.0, 26.0))])
-    o = dict(base, canopy=1, bounds=(-28.0, -60.0, 46.0, 1.0), hf=(13.0, -28.4), eb_n='down', eb_f='down', expr='effort')
+    o = dict(base, canopy=1, weapon_behind=True, bounds=(-28.0, -60.0, 46.0, 1.0), hf=(13.0, -28.4), eb_n='down', eb_f='down', expr='effort')
     A['guard'] = dict(A['guard'], frames=[P(**dict(o, hip=(-0.8, -16.4), lean=5.0, tilt=-3.0, hn=(7.6, -26.6), wang=-3.0)), P(**dict(o, hip=(-1.4, -15.6), lean=8.0, tilt=-5.0, hn=(8.0, -26.2), wang=-5.0))])
     for p in A['talk']['frames']:
-        p.update(hf_at=('abs', 9.4, -24.6), hand_f='fist', eb_f='down', furled_f=91.0, wang=128.0, act=True)
+        p.update(hf_at=('abs', 9.4, -24.6), hand_f='fist', eb_f='down', furled_f=91.0, wang=128.0, weapon_behind=True, act=True)
     return A
 
 
@@ -1175,8 +1176,10 @@ def umbrella_man(A):
 
 def caddy(A):
     A = staff('desk_weapon')(A)
-    for an in ('stand', 'look_up', 'bow'):                              # the club the game puts into his hand hangs down behind him
+    for an in ('stand', 'look_up'):                                     # the club the game puts into his hand hangs down behind him
         carried(A, (an,), wang=118.0)
+    for an in FIGHT:                                                    # and over the shoulder it is behind his head, not across his eyes
+        A[an] = dict(A[an], frames=[dict(p, weapon_behind=-128.0 < p['wang'] < -108.0) for p in A[an]['frames']])
 
     def w(x, y, a, **kw):
         return S(**dict(dict(hip=(0.0, -17.6), lean=2.0, tilt=8.0, hn=(x, y), hand_n='open', eb_n='down', fist_ang_n=a, hf=(5.0, -25.0), hand_f='fist', eb_f='back', club=True,
@@ -1205,9 +1208,11 @@ SOFA = 14.0
 def tuck(A):
     A = staff('tuck', hat=False)(A)
     A = with_umbrella(A, 'hero')
-    A['walk'] = dict(A['walk'], frames=[dict(p, lean=1.5, tilt=-5.0, twist=p['twist'] * 0.4, hf_at=('hip', -1.05, 2.0), hand_f='relax', eb_f='back', expr='composed', act=True,
+    fr, v = poses.cycle(8, 29.0, 0.64, 2.2, 1.5, 'hero', 'composed', base=poses.RELAX)          # measured steps: he glides, he does not stride
+    A['walk'] = dict(A['walk'], stride=29.0, vel=v)
+    A['walk'] = dict(A['walk'], frames=[dict(p, lean=1.5, tilt=-5.0, twist=p['twist'] * 0.4, furled=True, hf_at=('hip', -1.05, 2.0), hand_f='relax', eb_f='back', expr='composed', act=True,
                                              hn=(2.4 + 2.4 * math.sin(i * math.pi / 4), -20.0), eb_n='back', wang=126.0 - 10.0 * math.sin(i * math.pi / 4))
-                                        for i, p in enumerate(A['walk']['frames'])])
+                                        for i, p in enumerate(fr)])
     fr = []
     for i in range(6):                                                  # at rest, even in a fight: one hand behind him, one on the hook of the umbrella
         th = math.pi * i / 3
@@ -1224,6 +1229,9 @@ def tuck(A):
                               G(hip=(2.4, -14.2), lean=15.0, twist=-0.7, ptwist=-0.4, hn=(20.8, -29.2), eb_n='down', wang=1.0, fn=(11.6, 0.0), ff=(-8.6, 0.0), toe_f=26.0, expr='effort',
                                 hf=(-10.0, -30.0), eb_f='up'),
                               G(hip=(0.2, -16.8), lean=3.0, hn=(9.0, -27.0), wang=30.0, expr='composed', **back)], contact=2, fps=14, vel=[(-0.5, 0), (-0.6, 0), (3.0, 0), (0.4, 0), (-0.4, 0)])
+
+    for p in A['swing']['frames']:
+        p['bounds'] = (-30.0, -62.0, 56.0, 9.0)                         # the whole length of the umbrella at full stretch
 
     # on the white sofa, the napkin still in
     def sit(k, **kw):
