@@ -4,6 +4,9 @@ extends Node
 ## measures an efficient-player duration in game time. Run:
 ##   godot --headless --fixed-fps 60 res://tests/autoplay.tscn
 ## Writes a JSON report to user://autoplay_report.json (or $AUTOPLAY_REPORT).
+##   AUTOPLAY_SAVE=res://tests/fixtures/saves_1_7_2/save_rook.json   starts from that save instead of a new game
+##   AUTOPLAY_TO=act3_done     ends as soon as this flag is set (default: the end of the story, act4_done)
+##   AUTOPLAY_MINUTES=60       gives up after that much game time (default 150)
 
 const TARGETS := {
 	"intro": ["oq_kettle", 500.0],
@@ -23,6 +26,20 @@ const TARGETS := {
 	"dockgate": ["fr_dockgate", 1000.0],
 	"warehouse": ["rw_office", 520.0],
 	"rook": ["rw_floor", 600.0],
+	"a4_west": ["oq_kettle", 60.0],
+	"a4_pier": ["bw_carousel", 650.0],
+	"a4_uptown": ["up_lobby", 0.0],
+	"a4_fair": ["bw_midway", 640.0],
+	"a4_sunrise": ["bw_wheel", 500.0],
+}
+## Stages with several places in a row: the first row whose condition holds is where to go.
+const STEPS := {
+	"return_home": [["!setback_fought", "oq_brickrow", 700.0], ["", "int_garage", 0.0]],
+	"a4_tower": [["!a4_lobby_clear", "up_lobby", 1180.0], ["!a4_lift_done", "up_lift", 870.0], ["!boss_quill", "up_archive", 700.0], ["", "up_crown", 640.0]],
+	"a4_tell": [["!a4_told", "int_kitchen", 560.0], ["", "int_records", 560.0]],
+	"a4_date": [["!a4_arch_done", "bw_steps", 960.0], ["!a4_booth_done", "bw_midway", 1380.0], ["!a4_bottles_done", "bw_midway", 400.0],
+		["!a4_dance_done", "bw_carousel", 560.0], ["", "bw_gondola", 480.0]],
+	"a4_sunrise": [["a4_evening", "oq_kettle", 90.0], ["", "bw_wheel", 500.0]],
 }
 
 var w: Node = null
@@ -42,15 +59,27 @@ var done := false
 var max_frames := 60 * 60 * 150
 var notes: Array = []
 var stuck_events := 0
+var flag_log: Array = []          # when the story flags of bosses and of Act IV were set
+var known_flags: Dictionary = {}
+var goal_flag := "act4_done"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Audio.unlocked = true
 	Settings.difficulty = OS.get_environment("AUTOPLAY_DIFF") if OS.get_environment("AUTOPLAY_DIFF") != "" else "normal"
+	if OS.get_environment("AUTOPLAY_TO") != "":
+		goal_flag = OS.get_environment("AUTOPLAY_TO")
+	if OS.get_environment("AUTOPLAY_MINUTES") != "":
+		max_frames = int(float(OS.get_environment("AUTOPLAY_MINUTES")) * 3600.0)
 	GameState.reset_new_game()
 	Story.new_game()
 	Story.credits_return = "title"
 	SaveService.current_slot = 3
+	var from := OS.get_environment("AUTOPLAY_SAVE")
+	if from != "":
+		GameState.from_dict(JSON.parse_string(FileAccess.get_file_as_string(from)).data)
+		for f in GameState.flags:
+			known_flags[f] = true
 	w = load("res://scenes/world.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(w)
 
@@ -79,7 +108,7 @@ func _move(dir: Vector2) -> void:
 	var t := 0.25
 	if w and w.room and w.room.player and absf(dir.x) > t and dir.y == 0.0:
 		var p: Player = w.room.player
-		if absf(p.vel.x) < 5.0 and p.state in ["idle", "walk", "run"]:
+		if absf(p.position.x - last_pos.x) < 0.2 and p.state in ["idle", "walk", "run"]:        # a wall does not lower the speed, only the way made
 			blocked_t += 1
 		else:
 			blocked_t = maxi(0, blocked_t - 2)
@@ -112,9 +141,15 @@ func _physics_process(_d: float) -> void:
 	if frames > max_frames:
 		_finish("timeout")
 		return
-	if GameState.has_flag("game_complete") and Story.credits_return == "world":
+	if GameState.has_flag(goal_flag):
 		_finish("complete")
 		return
+	if frames % 30 == 0:
+		for f in GameState.flags:
+			if not known_flags.has(f):
+				known_flags[f] = true
+				if str(f).begins_with("a4_") or str(f).begins_with("boss_") or str(f).begins_with("act"):
+					flag_log.append([str(f), snappedf(frames / 60.0, 0.1)])
 	if w == null or not is_instance_valid(w) or not w.is_inside_tree():
 		return
 	if GameState.stage != last_stage:
@@ -148,7 +183,9 @@ func _physics_process(_d: float) -> void:
 		_release_all()
 		return
 	var target := _pick_enemy(room, p)
-	if target:
+	if _dodge(room, p):
+		counters.combat += 1
+	elif target:
 		counters.combat += 1
 		_fight(room, p, target)
 	else:
@@ -192,20 +229,45 @@ func _pick_enemy(room: Node, p: Player) -> Actor:
 			continue
 		if not room.on_screen(a, -20) and not room.exits_locked and not room.boss_active:
 			continue
+		if a.state in ["out", "bow"]:                 # lies there for the rest of the fight, or is taking a bow
+			continue
 		var d := absf(a.position.x - p.position.x) + absf(a.position.y - p.position.y) * 2.0
+		if a.is_boss:
+			d *= 0.6
 		if d < bd:
 			bd = d
 			best = a
 	return best
 
-func _fight(room: Node, p: Player, e: Actor) -> void:
-	# dodge falling crates
+## Steps out of every warned place on the ground (falling crates, lanes, rings) by the shortest way.
+func _dodge(room: Node, p: Player) -> bool:
 	for h in room.hazards:
 		var hp: Vector2 = h.pos
-		if absf(hp.x - p.position.x) < float(h.get("rx", 22.0)) + 8.0 and absf(hp.y - p.position.y) < float(h.get("ry", 14.0)) + 6.0:
-			_act("guard", false)
-			_move(Vector2(0, 1.0 if p.position.y < hp.y + 1 or p.position.y < room.walk_top + 30 else -1.0) if p.position.y > room.walk_top + 30 else Vector2(0, 1))
-			return
+		var rx := float(h.get("rx", 22.0)) + 8.0
+		var ry := float(h.get("ry", 14.0)) + 6.0
+		var dx := p.position.x - hp.x
+		var dy := p.position.y - hp.y
+		if absf(dx) >= rx or absf(dy) >= ry:
+			continue
+		var ways: Array = []          # [distance, direction] of the ways that end inside the room
+		if hp.y - ry > room.walk_top:
+			ways.append([ry + dy, Vector2(0, -1)])
+		if hp.y + ry < room.walk_bot:
+			ways.append([ry - dy, Vector2(0, 1)])
+		if hp.x - rx > 24.0:
+			ways.append([(rx + dx) * 0.8, Vector2(-1, 0)])
+		if hp.x + rx < room.width - 24.0:
+			ways.append([(rx - dx) * 0.8, Vector2(1, 0)])
+		if ways.is_empty():
+			continue
+		ways.sort_custom(func(a, b): return a[0] < b[0])
+		_act("guard", false)
+		_move(ways[0][1])
+		_set_axis("run", false)
+		return true
+	return false
+
+func _fight(room: Node, p: Player, e: Actor) -> void:
 	# defend against wind-ups aimed at us
 	for a in room.actors:
 		if a is Enemy and a.team == Actor.TEAM_ENEMY and not a.dead and a.state == "attack" and a.attack_phase() == 0:
@@ -268,12 +330,12 @@ func _navigate(room: Node, p: Player) -> void:
 	var stage := GameState.stage
 	var target_room := ""
 	var target_x := 0.0
-	if stage == "return_home":
-		if not GameState.has_flag("setback_fought"):
-			target_room = "oq_brickrow"
-			target_x = 700.0
-		else:
-			target_room = "int_garage"
+	if STEPS.has(stage):
+		for row in STEPS[stage]:
+			if row[0] == "" or GameState.check(row[0]):
+				target_room = row[1]
+				target_x = row[2]
+				break
 	elif TARGETS.has(stage):
 		target_room = TARGETS[stage][0]
 		target_x = TARGETS[stage][1]
@@ -355,7 +417,7 @@ func _finish(result: String) -> void:
 	var rep := {
 		"result": result, "game_seconds": snappedf(total, 0.1), "minutes": snappedf(total / 60.0, 0.01),
 		"deaths": deaths, "final_level": GameState.level, "cash": GameState.cash, "stage": GameState.stage,
-		"breakdown_seconds": {}, "stages": stage_log, "room_seconds": {}, "notes": notes, "stuck_events": stuck_events,
+		"breakdown_seconds": {}, "stages": stage_log, "room_seconds": {}, "flags": flag_log, "notes": notes, "stuck_events": stuck_events,
 		"enemies_defeated": int(GameState.stats.get("defeated", 0)), "difficulty": Settings.difficulty,
 		"engine": Engine.get_version_info().string,
 		"shop_mode": OS.get_environment("AUTOPLAY_SHOP"), "shop_spent": shop_spent, "food_bonus": GameState.food.duplicate()
@@ -383,7 +445,7 @@ func _bot_shop() -> void:
 	if mode == "" or mode == "none":
 		return
 	var budget := GameState.cash if mode == "all" else int(GameState.cash * 0.5)
-	var hubs := {"diner": "intro", "noodle": "market", "canteen": "ironworks", "snack": "neon", "bait": "floodgate"}
+	var hubs := {"diner": "intro", "noodle": "market", "canteen": "ironworks", "snack": "neon", "bait": "floodgate", "taffy": "a4_uptown", "staff": "a4_tower"}
 	var offers: Array = []
 	for shop_id in hubs:
 		if GameState.stage_index(GameState.stage) < GameState.stage_index(hubs[shop_id]):
