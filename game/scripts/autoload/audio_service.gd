@@ -98,7 +98,7 @@ func play_music(id: String, fade: float = 0.8) -> void:
 	_tween = create_tween().set_parallel(true)
 	if stream:
 		if stream is AudioStreamOggVorbis:
-			stream.loop = not id in ["victory", "defeat"]
+			stream.loop = not id in ["victory", "defeat", "tape"]
 		new_p.stream = stream
 		new_p.volume_db = -40.0
 		new_p.play()

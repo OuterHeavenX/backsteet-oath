@@ -103,13 +103,15 @@ func test_assets() -> void:
 			check(ResourceLoader.exists("res://assets/props/%s.png" % spr.substr(5)), "weapon prop art: " + id)
 		else:
 			check(ResourceLoader.exists("res://assets/weapons/%s.png" % spr) or ResourceLoader.exists("res://assets/weapons2/%s.png" % spr), "weapon art: " + id)
-	for m in ["title", "boss", "rook", "ending", "victory", "defeat", "setback"]:
+	for m in ["title", "boss", "rook", "ending", "victory", "defeat", "setback", "walk_me_west", "fair", "boardwalk", "uptown", "crane", "tape"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % m), "music: " + m)
 	var used_sfx := {}
 	for a in Content.attacks.values():
 		if a.has("sfx"):
 			used_sfx[a.sfx] = true
-	for s in ["punch_light", "whiff", "block", "perfect_guard", "fall", "land", "jump", "pickup", "cash", "cash_big", "purchase", "deny", "eat", "heal", "level_up", "throw", "bottle_break", "crate_break", "ui_move", "ui_confirm", "ui_cancel", "ui_open", "ui_close", "door", "dialogue_blip", "quest_update", "quest_complete", "boss_intro", "grab", "slam", "whistle", "crate_fall", "alarm", "dog_bark", "crowd_cheer", "countdown_tick", "bus_horn", "save", "guard_break", "rain_loop", "street_loop", "industrial_loop", "neon_buzz_loop"]:
+	for s in ["punch_light", "whiff", "block", "perfect_guard", "fall", "land", "jump", "pickup", "cash", "cash_big", "purchase", "deny", "eat", "heal", "level_up", "throw", "bottle_break", "crate_break", "ui_move", "ui_confirm", "ui_cancel", "ui_open", "ui_close", "door", "dialogue_blip", "quest_update", "quest_complete", "boss_intro", "grab", "slam", "whistle", "crate_fall", "alarm", "dog_bark", "crowd_cheer", "countdown_tick", "bus_horn", "save", "guard_break", "rain_loop", "street_loop", "industrial_loop", "neon_buzz_loop",
+		"surf", "gulls", "applause", "striker_bell", "ride_motor", "chain_rattle", "ball_thud", "lamp_on", "lamp_off", "organ_wheeze", "barrel_roll", "foghorn",
+		"desk_bell", "stamp", "intercom", "camera_flash", "paper_slide", "surf_loop", "fountain_loop", "wind_loop"]:
 		used_sfx[s] = true
 	for s in used_sfx:
 		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % s), "sfx: " + s)

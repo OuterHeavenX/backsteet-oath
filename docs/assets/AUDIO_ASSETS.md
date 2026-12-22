@@ -8,11 +8,11 @@ Rebuild everything with `python3 tools/audio/gen_audio.py` (Python 3 + numpy + f
 
 - Music: `game/assets/audio/music/<id>.ogg`, Ogg Vorbis q5, 44.1 kHz **stereo**.
 - SFX: `game/assets/audio/sfx/<id>.ogg`, Ogg Vorbis q5, 44.1 kHz **mono**.
-- Looping music is an exact whole number of bars; the file length *is* the loop. In Godot import the looping files with **Loop = on, Loop Offset = 0** (AudioStreamOggVorbis `loop = true`). `victory` and `defeat` are one-shots. The four `*_loop` SFX also loop with offset 0.
+- Looping music is an exact whole number of bars; the file length *is* the loop. In Godot import the looping files with **Loop = on, Loop Offset = 0** (AudioStreamOggVorbis `loop = true`). `victory`, `defeat` and `tape` are one-shots. The `*_loop` SFX also loop with offset 0.
 - Seamless loops: the arrangement is rendered past the loop end and the tail is wrapped onto the start; echo, room reverb, EQ and limiting are applied circularly, so the last sample flows into the first.
-- Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` -17, `setback`/`defeat` -18 for their quieter mood) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
+- Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and `walk_me_west` -17, `setback`/`defeat`/`tape` -18 for their quieter mood, `crane` -15.5) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
 
-Total size of all OGG files: **16.08 MB** (81 files).
+Total size of all OGG files: **23.37 MB** (107 files).
 
 ## Music
 
@@ -31,6 +31,12 @@ Total size of all OGG files: **16.08 MB** (81 files).
 | `rook` | `music/rook.ogg` | 75.43 s | yes | 44 | 140.00 | B harmonic minor | Dramatic final boss; bell toll intro, choir, timpani, Neapolitan riff break, layered climax | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `setback` | `music/setback.ogg` | 37.93 s | yes | 12 | 75.93 | G harmonic minor | Somber, tense workshop-attacked cue; heartbeat, ticking clock, flute over e-piano | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `ending` | `music/ending.ogg` | 79.82 s | yes | 32 | 96.22 | D major | Credits: triumphant title reprise, new warm credits melody, jazzy interlude, title bridge | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `walk_me_west` | `music/walk_me_west.ogg` | 94.29 s | yes | 44 | 84.00 | D major | Our song, the record from 1959: slow dance-hall waltz on the title theme; a singing lead, vibraphone, piano, upright bass and brushes, strings in the second verse, soft crackle | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `fair` | `music/fair.ogg` | 68.27 s | yes | 64 | 168.75 | D major | The same song whole and bright on the band organ of the lit pier; glockenspiel, oom-pah-pah, snare | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `boardwalk` | `music/boardwalk.ogg` | 68.57 s | yes | 48 | 126.00 | D minor | The same organ in the dark: sour pipes, two of them dead (F#5 "west", A5 "sea"), wind, sea and a limping pulse | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `uptown` | `music/uptown.ogg` | 68.67 s | yes | 32 | 111.83 | Eb major | The title theme taken over by a bank: too smooth strings and celesta over a clipped bossa | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `crane` | `music/crane.ogg` | 73.47 s | yes | 72 | 176.40 | D harmonic minor | The wrecking ball on the pier: grinding waltz in D minor with iron and chains; in the middle the song answers in D major | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `tape` | `music/tape.ogg` | 23.60 s | no | - | 84.00 | D major | One-shot, end of the tape: last line of the song, run-out groove, a quiet room, the click of the machine | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `victory` | `music/victory.ogg` | 3.95 s | no | - | 150.00 | C major | Short brass/pulse fanfare after a boss win | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `defeat` | `music/defeat.ogg` | 3.99 s | no | - | 120.27 | A minor | Short sad descending jingle | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 
@@ -102,6 +108,26 @@ BPM values are exact: the 16th-note is a whole number of samples (nominal tempo 
 | `tell_heavy` | `sfx/tell_heavy.ogg` | 0.300 s | no | Tell: slow heavy attack that can be guarded (one rising whoosh) | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `tell_unblock` | `sfx/tell_unblock.ogg` | 0.400 s | no | Tell: attack that cannot be guarded (low double thump with a growl) | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `tell_break` | `sfx/tell_break.ogg` | 0.320 s | no | Tell: guard-breaking attack (bright rising metallic ring) | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `surf` | `sfx/surf.ogg` | 3.600 s | no | One wave: rises, breaks, runs out over small stones | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `gulls` | `sfx/gulls.ogg` | 2.900 s | no | Gulls: three cries and a farther one | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `applause` | `sfx/applause.ogg` | 2.950 s | no | A small crowd that means it: about twenty people clapping, each in their own tempo | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `striker_bell` | `sfx/striker_bell.ogg` | 1.950 s | no | The bell at the top of the high striker | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `ride_motor` | `sfx/ride_motor.ogg` | 3.400 s | no | Old carousel starts to turn: relay, belt, gears picking up speed | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `chain_rattle` | `sfx/chain_rattle.ogg` | 1.150 s | no | Heavy chain rattles and settles | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `ball_thud` | `sfx/ball_thud.ogg` | 1.350 s | no | The wrecking ball hits a pier: enormous but short | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `lamp_on` | `sfx/lamp_on.ogg` | 1.250 s | no | A big old bulb comes on: clunk, filament, hum | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `lamp_off` | `sfx/lamp_off.ogg` | 0.300 s | no | A string of lamps goes out: one soft click | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `organ_wheeze` | `sfx/organ_wheeze.ogg` | 1.700 s | no | The band organ draws breath, the pipes slide up to pitch | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `barrel_roll` | `sfx/barrel_roll.ogg` | 1.500 s | no | A wooden barrel rolls past over planks | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `foghorn` | `sfx/foghorn.ogg` | 3.700 s | no | Foghorn, far away and warm, with echoes across the water | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `desk_bell` | `sfx/desk_bell.ogg` | 1.200 s | no | Hotel reception bell, one crisp tap | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `stamp` | `sfx/stamp.ogg` | 0.340 s | no | Rubber stamp on paper | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `intercom` | `sfx/intercom.ogg` | 1.450 s | no | Two polite notes from a lobby loudspeaker | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `camera_flash` | `sfx/camera_flash.ogg` | 1.100 s | no | Photo booth: shutter, flash bulb, charging whine | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `paper_slide` | `sfx/paper_slide.ogg` | 1.500 s | no | Rolling archive shelf stops hard, sheets of paper come down | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `surf_loop` | `sfx/surf_loop.ogg` | 12.000 s | yes | Seamless gentle sea under a pier: three unequal waves, water at the piles | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `fountain_loop` | `sfx/fountain_loop.ogg` | 10.000 s | yes | Seamless large fountain, a little too perfect: every jet exactly on time | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `wind_loop` | `sfx/wind_loop.ogg` | 10.000 s | yes | Seamless wind around the top of the wheel | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `rain_loop` | `sfx/rain_loop.ogg` | 10.000 s | yes | Seamless rain ambience loop with drips | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `street_loop` | `sfx/street_loop.ogg` | 10.000 s | yes | Seamless city ambience: distant traffic, murmur, passing cars | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `industrial_loop` | `sfx/industrial_loop.ogg` | 10.000 s | yes | Seamless factory ambience: hum, press thumps, steam, clinks | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
@@ -126,6 +152,12 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `rook` | music | -2.19 | -17.88 | -16.0 | 0.51 | 1377 |
 | `setback` | music | -6.07 | -19.28 | -18.0 | 0.10 | 601 |
 | `ending` | music | -3.40 | -18.23 | -16.0 | 0.80 | 1469 |
+| `walk_me_west` | music | -4.80 | -19.15 | -16.9 | 0.10 | 1458 |
+| `fair` | music | -2.54 | -18.74 | -16.0 | 0.52 | 1179 |
+| `boardwalk` | music | -2.31 | -17.56 | -16.0 | 0.09 | 1231 |
+| `uptown` | music | -2.91 | -18.25 | -16.0 | 0.22 | 1343 |
+| `crane` | music | -1.93 | -17.38 | -15.6 | 0.19 | 1307 |
+| `tape` | music | -7.10 | -23.88 | -15.4 | - | 315 |
 | `victory` | music | -4.33 | -19.80 | -14.0 | - | 71 |
 | `defeat` | music | -7.00 | -20.29 | -16.2 | - | 81 |
 | `punch_light` | sfx | -1.26 | -11.44 | -13.9 | - | 5 |
@@ -190,6 +222,26 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `tell_heavy` | sfx | -6.98 | -18.21 | -18.1 | - | 7 |
 | `tell_unblock` | sfx | -1.69 | -12.31 | -13.0 | - | 7 |
 | `tell_break` | sfx | -3.20 | -17.34 | -15.1 | - | 8 |
+| `surf` | sfx | -7.65 | -25.68 | -18.2 | - | 39 |
+| `gulls` | sfx | -14.41 | -29.14 | -21.1 | - | 29 |
+| `applause` | sfx | -3.47 | -21.54 | -17.2 | - | 36 |
+| `striker_bell` | sfx | -3.64 | -21.84 | -14.0 | - | 11 |
+| `ride_motor` | sfx | -7.51 | -17.96 | -16.0 | - | 35 |
+| `chain_rattle` | sfx | -3.32 | -21.29 | -15.1 | - | 16 |
+| `ball_thud` | sfx | -2.15 | -10.46 | -9.1 | - | 12 |
+| `lamp_on` | sfx | -4.96 | -19.90 | -17.0 | - | 9 |
+| `lamp_off` | sfx | -1.86 | -22.25 | -23.0 | - | 5 |
+| `organ_wheeze` | sfx | -6.96 | -22.87 | -18.2 | - | 21 |
+| `barrel_roll` | sfx | -2.41 | -18.67 | -14.1 | - | 18 |
+| `foghorn` | sfx | -10.48 | -22.31 | -19.0 | - | 20 |
+| `desk_bell` | sfx | -9.84 | -24.78 | -17.0 | - | 7 |
+| `stamp` | sfx | -2.14 | -12.72 | -14.0 | - | 7 |
+| `intercom` | sfx | -10.57 | -23.06 | -18.9 | - | 17 |
+| `camera_flash` | sfx | -2.52 | -20.03 | -15.1 | - | 8 |
+| `paper_slide` | sfx | -2.16 | -21.10 | -15.2 | - | 17 |
+| `surf_loop` | sfx | -8.97 | -27.48 | -27.2 | 0.12 | 119 |
+| `fountain_loop` | sfx | -14.52 | -29.46 | -27.2 | 0.35 | 99 |
+| `wind_loop` | sfx | -13.74 | -28.35 | -28.2 | 0.56 | 101 |
 | `rain_loop` | sfx | -15.28 | -29.26 | -26.2 | 0.27 | 105 |
 | `street_loop` | sfx | -12.60 | -27.44 | -27.2 | 0.03 | 102 |
 | `industrial_loop` | sfx | -9.07 | -24.15 | -25.1 | 0.20 | 102 |
