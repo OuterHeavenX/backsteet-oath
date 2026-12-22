@@ -87,7 +87,12 @@ func reload() -> void:
 	weapon_sprites = _load_optional("res://assets/weapons/weapons.json")
 	fx_meta = _load_optional("res://assets/fx/fx.json")
 	pickup_meta = _load_optional("res://assets/pickups/pickups.json")
-	map_meta = _load_optional("res://assets/ui/map.json")
+	map_meta = {}
+	var pins := _load_optional("res://assets/ui2/map.json")   # in texels of ui2/map.png
+	var den := float(pins.get("_meta", {}).get("density", 2))
+	for d in pins:
+		if d != "_meta":
+			map_meta[d] = [float(pins[d][0]) / den, float(pins[d][1]) / den]
 
 func _load(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
