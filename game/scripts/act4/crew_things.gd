@@ -301,11 +301,17 @@ class Coil extends Node2D:
 ## Ten feet of antenna on somebody's shoulder. It swings round when he turns: `turn` runs from 1 to -1 and back with him.
 class Rod extends Node2D:
 	const TIP := Vector2(-3.5, -72.0)      # the red lamp of the one that stands on her back
+	const TIPS := [Vector2(75.1, -8.8), Vector2(64.9, -20.5), Vector2(37.1, -28.7), Vector2(-0.2, -30.1), Vector2(-37.5, -28.7), Vector2(-65.0, -20.3), Vector2(-75.3, -8.7)]      # and in the seven views of the one on her shoulder
 	var who: Actor
 	var turn := 1.0
 	var upright := false         # carried up the wheel, on the back
 	var _t := 0.0
 	var _was := Vector2.ZERO
+	var _lamp := Node2D.new()    # apart, for it burns when everything else is dark
+
+	func _init() -> void:
+		add_child(_lamp)
+		_lamp.draw.connect(_shine)
 
 	static func put(a: Actor, up: bool = false) -> Rod:
 		var r := Rod.new()
@@ -324,16 +330,34 @@ class Rod extends Node2D:
 		var at := Vector2(who.position.x, who.position.y - who.z)          # it gives a little with every step
 		rotation = lerpf(rotation, 0.022 * sin(_t * 9.5) if at.distance_to(_was) > 0.05 else 0.0, minf(1.0, dt * 9.0))
 		_was = at
+		var d := lerpf(0.2, 1.0, _daylight())
+		self_modulate = Color(d, d, d)
 		queue_redraw()
+		_lamp.queue_redraw()
+
+	## 1 as a rule; next to nothing while the whole pier waits for its lamps.
+	func _daylight() -> float:
+		var vis = who.room.vis if who.room else null
+		return clampf(vis.darkness, 0.0, 1.0) if vis else 1.0
+
+	func _view() -> int:
+		return clampi(roundi((1.0 - turn) * 3.0), 0, 6)
+
+	## The lamp on its end: hardly noticed among all the others, the only one before they come on, and high up on the wheel it wants to be seen.
+	func _shine() -> void:
+		if who == null or not is_instance_valid(who) or not SpriteLib.has_thing("antenna_up" if upright else "antenna"):
+			return
+		var beat := 0.5 + 0.5 * sin(_t * 4.0)
+		var far := 1.0 if upright else lerpf(0.9, 0.3, _daylight())
+		var tip: Vector2 = TIP if upright else TIPS[_view()]
+		for r in [16.0, 6.0]:
+			_lamp.draw_texture_rect(Shine.glow(), Rect2(tip - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.0, 0.30, 0.22, (0.35 + 0.55 * beat) * far))
 
 	func _draw() -> void:
 		if upright:
-			if Painted.Ink.draw(self, "antenna_up", 0, UP, 0.6):           # and the lamp is on: somebody up there wants to be seen
-				var beat := 0.5 + 0.5 * sin(_t * 4.0)
-				for r in [16.0, 6.0]:
-					draw_texture_rect(Shine.glow(), Rect2(TIP - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.0, 0.30, 0.22, 0.35 + 0.55 * beat))
+			if Painted.Ink.draw(self, "antenna_up", 0, UP, 0.6):
 				return
-		elif Painted.Ink.draw(self, "antenna", clampi(roundi((1.0 - turn) * 3.0), 0, 6), UP, 0.6):
+		elif Painted.Ink.draw(self, "antenna", _view(), UP, 0.6):
 			return
 		var tip := Vector2(turn * 74.0, -9.0 - 8.0 * (1.0 - absf(turn)))
 		var tail := Vector2(-turn * 32.0, 3.0)
