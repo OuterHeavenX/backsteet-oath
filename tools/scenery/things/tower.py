@@ -174,6 +174,25 @@ def shelf(n):
             return x + a, y0 + q, z
         g.sheet(skin, 44, 60, m)
         g.box(x - HW + .02, x + HW - .02, y0 + .12, y0 + dp, .29, SH, dark)
+        # what it has been through: paint knocked off in the dent, creases around it, scratches from three sides, a patch with four rivets
+        bare, old, sh_ = flat('#9fb0a4', .4, .5, .2), flat('#7a4a2c', .8), 1 if ex > 0 else -1
+        for k, (q, m_) in enumerate(((.105, old), (.085, bare))):
+            g.poly([(x + ex + q * (1.1 + .35 * math.sin(t * 2.3 + n)) * math.cos(t * .571) * .62, y0 + .070 - .004 * k + .02 * abs(math.sin(t * .571)), ez + .03 + q * (1.1 + .3 * math.sin(t * 1.7 + n)) * math.sin(t * .571)) for t in range(11)], m_)
+        for t in (.5, 1.25, 2.2, 3.5, 4.4, 5.4):
+            l0, l1 = .125, .22 + .05 * math.sin(t * 5)
+            P0, P1 = (ex + l0 * math.cos(t) * .8, ez + l0 * math.sin(t)), (ex + l1 * math.cos(t) * .8, ez + l1 * math.sin(t))
+            if abs(P1[0]) < HW - .05:
+                g.tube([(x + P0[0], y0 + .022, P0[1]), (x + P1[0], y0 - .002, P1[1])], [.011, .004], ar.green(.42), 5)
+                g.tube([(x + P0[0] + .012, y0 + .022, P0[1] - .012), (x + P1[0] + .008, y0 - .002, P1[1] - .010)], [.010, .003], ar.green(-.35), 5)
+        for k in range(7):
+            q, zz, l = r.uniform(-.55, .2), r.choice((.40, .44, .47, 1.24, 1.27, .50)), r.uniform(.12, .38)
+            g.box(x + q, x + min(q + l, HW - .05), y0 - .003, y0 + .002, zz, zz + .008, bare)
+        px = x - sh_ * .40
+        g.box(px - .125, px + .125, y0 - .012, y0 + .01, .77, 1.09, ar.green(.34))
+        g.box(px - .125, px + .125, y0 - .014, y0 - .012, .765, .785, ar.green(-.2))
+        for q in (-.095, .095):
+            for zz in (.81, 1.05):
+                g.ball(px + q, y0 - .014, zz, .017, tin(), 8, ry=.010)
         for sd in (-1, 1):
             g.box(x + sd * HW - .035, x + sd * HW + .035, y0 - .03, y0 + .06, .18, SH, m3)
             for k in range(7):
@@ -392,7 +411,7 @@ def file_box(K, i):
             g.box(x + a - .035, x + a + .035, y0 - .034, y0 + dp, z - .09, z + .028, flat('#7a3a8a', .4))
             g.box(x + a - .035, x + a + .035, y0 - .008, y0, 0, z - .09, flat('#7a3a8a', .4))
         for k, (a, l, cc) in enumerate(((-.20, .27, '#f4ead0'), (-.06, .19, '#f0a0b4'), (.09, .29, '#a8d8c4'), (.24, .21, '#f4d070'))):
-            t, zz = -.16 + .11 * k, z - .02
+            t, zz = -.16 + .11 * k, z + .035
             e = lambda q, o=0.: (x + a + q * math.sin(t) + o * math.cos(t), y0 - .05 - .004 * k, zz - q * math.cos(t) + o * math.sin(t))
             g.ring(e(0.)[0], y0 - .05, e(0.)[2], .030, .052, y0 - .058, y0 - .042, gold(), 14)
             g.tube([e(.04), e(.17)], .015, gold(), 6)
