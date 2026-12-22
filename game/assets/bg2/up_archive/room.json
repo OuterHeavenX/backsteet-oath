@@ -63,6 +63,30 @@
    "density": 3,
    "repeat": false,
    "requires": "a4_line_dead"
+  },
+  {
+   "name": "night_w",
+   "files": [
+    "state_night_w.webp"
+   ],
+   "parallax": 1.0,
+   "x": 493.0,
+   "y": -19.0,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_bell_out & !act4_done"
+  },
+  {
+   "name": "night_e",
+   "files": [
+    "state_night_e.webp"
+   ],
+   "parallax": 1.0,
+   "x": 1000.333,
+   "y": -28.0,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_bell_out & !act4_done"
   }
  ],
  "fg": [
@@ -373,14 +397,14 @@
   {
    "type": "anim",
    "file": "an_roller.webp",
-   "x": 330.667,
-   "y": 107.667,
+   "x": 331.667,
+   "y": 108.667,
    "density": 3,
    "cell": [
-    260,
-    308
+    254,
+    302
    ],
-   "cols": 7,
+   "cols": 8,
    "frames": 11,
    "fps": 5,
    "mode": "pingpong",

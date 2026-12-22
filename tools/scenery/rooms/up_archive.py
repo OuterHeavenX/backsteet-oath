@@ -19,7 +19,8 @@ Small stories, from left to right
 * FORECAST: SNOW. LATER, SNOW. Where the tube is bandaged it really does, and under it stands the CLERK OF THE MONTH, made of paper.
 
 States: snow_deep (after the Paper Trail the drift at the shredder has grown), quill_done, stairs_open, line_dead (the desk without its telephone;
-the prop that brings the desk goes away with the telephone, so the room keeps one)."""
+the prop that brings the desk goes away with the telephone, so the room keeps one), night_w and night_e (Tess has the
+switchboard: it is as late in these windows as in those of the Atrium)."""
 import math
 import random
 
@@ -38,11 +39,14 @@ LOOK = dict(ins.LOOKS['cool'], exposure=1.22, sat=1.12, contrast=1.08, lift='#0a
 META = dict(rim=dict(color='#e2f4e4', dir=[-.3, .8], strength=.46), ambient='#c2d2dc', cast_shadow=dict(dir=[.12, .30], alpha=.15),
             grade=dict(lift='#070d16', gain='#f8fffa', saturation=1.02, contrast=1.03, vignette=.22))
 LIGHTMAP = dict(level=.88, floor=.62, tint=(.98, 1.02, 1.01))
+LATE = 'a4_bell_out & !act4_done'
 STATES = dict(
     snow_deep=dict(region=(924, 1006, 172, 222), requires='a4_paper_done'),
     quill_done=dict(region=(776, 850, 138, 218), requires='boss_quill'),
     stairs_open=dict(region=(1010, 1072, 136, 222), requires='boss_quill', over='snow_deep'),
     line_dead=dict(region=(850, 908, 176, 228), requires='a4_line_dead', over='quill_done'),
+    night_w=dict(region=(500, 650, -28, 104), requires=LATE),                     # the hour in the windows: after one, as down in the Atrium
+    night_e=dict(region=(1008, 1072, -28, 90), requires=LATE),
 )
 
 MARK, BEBAS, SLAB, PAC = 'PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'Pacifico-Regular.ttf'
@@ -265,12 +269,14 @@ def stamps_png(w=220, h=260):
 
 
 @art2d.cached
-def slit_png(seed, w=60, h=300):
-    """the evening, thirty-one floors up: cobalt, first stars, a last strip of apricot far below"""
+def slit_png(seed, late=False, w=60, h=300):
+    """the evening, thirty-one floors up: cobalt, first stars, a last strip of apricot far below. late: violet black, and the town has gone to bed"""
     r = random.Random(seed)
     im = Image.new('RGB', (w, h))
     d = ImageDraw.Draw(im)
     st = ((0, (18, 34, 104)), (.55, (44, 84, 176)), (.82, (120, 150, 206)), (.92, (238, 178, 140)), (1., (104, 96, 160)))
+    if late:
+        st = ((0, (15, 11, 40)), (.50, (30, 24, 74)), (.80, (54, 38, 102)), (.93, (92, 58, 116)), (1., (34, 26, 62)))
     for y in range(h):
         t = y / (h - 1)
         for (a, p), (b, q) in zip(st, st[1:]):
@@ -278,12 +284,12 @@ def slit_png(seed, w=60, h=300):
                 k = (t - a) / (b - a)
                 d.line((0, y, w, y), fill=tuple(int(p[i] + (q[i] - p[i]) * k) for i in range(3)))
                 break
-    for _ in range(9):
-        x, y = r.randrange(w), r.randrange(int(h * .55))
+    for _ in range(9 if not late else 15):
+        x, y = r.randrange(w), r.randrange(int(h * (.55 if not late else .72)))
         d.ellipse((x - 1, y - 1, x + 1, y + 1), fill='#f0f4ff')
-    for _ in range(26):
+    for _ in range(26 if not late else 9):
         x, y = r.randrange(w), h - r.randrange(18)
-        d.rectangle((x, y, x + 1, y + 1), fill='#ffdc90')
+        d.rectangle((x, y, x + 1, y + 1), fill='#ffdc90' if not late else '#c88a50')
     return im.convert('RGBA')
 
 
@@ -520,7 +526,8 @@ def shell(K):
     g.build()
     # the slits: evening, cold
     for i, (u, w, y1) in enumerate(((514, 9, 100), (575, 9, 100), (636, 9, 100), (1022, 8, 84), (1058, 8, 84))):
-        geo.card(slit_png(i), X(u), (Z(y1) + Z(-14)) / 2 - .1, .8, Z(-14) - Z(y1) + .5, y=.52, name='view noink flat').data.materials[0] = backdrop(slit_png(i), 1.05)
+        view = slit_png(i, K.state in ('night_w', 'night_e'))
+        geo.card(view, X(u), (Z(y1) + Z(-14)) / 2 - .1, .8, Z(-14) - Z(y1) + .5, y=.52, name='view noink flat').data.materials[0] = backdrop(view, 1.05)
         g = G('slit')
         for q in (-1, 1):
             g.box(X(u + q * w) - .03, X(u + q * w) + .03, -.02, .47, Z(y1), Z(-14), flat('#d8e0e0', .4))
