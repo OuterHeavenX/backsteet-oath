@@ -6,16 +6,18 @@ const WARM := Color(1.0, 0.82, 0.48)
 const WOOD := Color(0.60, 0.42, 0.26)
 const DARK := Color(0.16, 0.10, 0.12)
 
-static func glow() -> Texture2D:
-	var t := SpriteLib.tex("res://assets/fx2/glow_soft.png")
-	return t if t else RoomVisuals._fallback_glow()
+## What the things that shine have in common: a soft round light.
+class Shine extends Node2D:
+	static func glow() -> Texture2D:
+		var t := SpriteLib.tex("res://assets/fx2/glow_soft.png")
+		return t if t else RoomVisuals._fallback_glow()
 
-static func halo(on: Node2D, at: Vector2, r: Vector2, c: Color) -> void:
-	on.draw_texture_rect(glow(), Rect2(at - r, r * 2.0), false, c)
+	func halo(at: Vector2, r: Vector2, c: Color) -> void:
+		draw_texture_rect(glow(), Rect2(at - r, r * 2.0), false, c)
 
 ## A stretch of bulbs on its wire. run() lets them come on one after the other from `from_x`, out() puts them all out.
 ## `stay` = false: only the run is seen and fades again, because the room's own picture shows the lamps from then on.
-class Lamps extends Node2D:
+class Lamps extends Shine:
 	const EVERY := 16.0
 	const POST := 120.0
 	var x0 := 0.0
@@ -83,15 +85,15 @@ class Lamps extends Node2D:
 				var flash := 1.0 + 1.4 * maxf(0.0, 1.0 - since / 0.25)      # every bulb jumps a little when it comes on
 				var sag := fmod(x, POST) / POST
 				var at := Vector2(x, top + 34.0 * sag * (1.0 - sag))
-				halo(self, at, Vector2(13, 13) * sqrt(flash), Color(WARM, 0.34 * level * flash))
+				halo(at, Vector2(13, 13) * sqrt(flash), Color(WARM, 0.34 * level * flash))
 				draw_circle(at, 1.5, Color(1.0, 0.95, 0.8, level))
 				shown += 1.0
 			x += EVERY
 		var part := shown * EVERY / maxf(x1 - x0, 1.0)
-		halo(self, Vector2((x0 + x1) * 0.5, 262.0), Vector2((x1 - x0) * 0.62, 74.0), Color(WARM, 0.20 * level * part))
+		halo(Vector2((x0 + x1) * 0.5, 262.0), Vector2((x1 - x0) * 0.62, 74.0), Color(WARM, 0.20 * level * part))
 
 ## The breaker that is due: it glows, it hums, and at the edge of the picture an arrow says where it is.
-class Due extends Node2D:
+class Due extends Shine:
 	var room: Node
 	var at := Vector2.ZERO       # the middle of the box
 	var foot := Vector2.ZERO
@@ -114,8 +116,8 @@ class Due extends Node2D:
 	func _draw() -> void:
 		var beat := 0.5 + 0.5 * sin(t * 5.0)
 		if waiting:
-			halo(self, at, Vector2(34, 34) * (1.0 + 0.10 * beat), Color(1.0, 0.76, 0.30, 0.34 + 0.22 * beat))
-			halo(self, at, Vector2(13, 13), Color(1.0, 0.93, 0.70, 0.75))
+			halo(at, Vector2(34, 34) * (1.0 + 0.10 * beat), Color(1.0, 0.76, 0.30, 0.34 + 0.22 * beat))
+			halo(at, Vector2(13, 13), Color(1.0, 0.93, 0.70, 0.75))
 			var tip := at + Vector2(0, -24.0 - 3.0 * beat)
 			_chevron(tip, Vector2(0, 1), 1.0)
 			_ground(beat)
@@ -129,7 +131,7 @@ class Due extends Node2D:
 		if (waiting or finger > 0.0) and (at.x < west - 10.0 or at.x > east + 10.0):
 			var dir := -1.0 if at.x < west else 1.0
 			var edge := Vector2(west if dir < 0.0 else east, 206.0)
-			halo(self, edge, Vector2(20, 26), Color(1.0, 0.76, 0.30, 0.35 + 0.2 * beat))
+			halo(edge, Vector2(20, 26), Color(1.0, 0.76, 0.30, 0.35 + 0.2 * beat))
 			for i in 3:
 				var k := fposmod(t * 1.6 - i * 0.28, 1.0)
 				_chevron(edge + Vector2(-dir * 8.0 + dir * 7.0 * i, 0), Vector2(dir, 0), 0.35 + 0.65 * (1.0 - k))

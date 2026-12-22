@@ -89,7 +89,7 @@ func _hiring_lost() -> void:
 	await crew_at_the_arch(FAIR)
 	await walk(1165)
 	await until(func(): return enemies().size() == 4, 200)
-	var one := enemies()[0]
+	var one: Enemy = enemies()[0]
 	one.hp = 0
 	one.take_damage_and_react(nico(), {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
 	await until(func(): return timer() == "HIRED 1/4", 1500)
