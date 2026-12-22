@@ -102,7 +102,7 @@ def paper_png(kind, i=0, w=180, h=240):
         d.arc((w - 58, 184, w - 32, 210), 50, 310, fill='#f0b8a8', width=5)
     elif kind == 'licence':
         d.rectangle((7, 7, w - 8, h - 8), outline='#8a4a1c', width=5)
-        big('LICENCE', 34, 56, '#5a1e30')
+        big('LICENSE', 34, 56, '#5a1e30')
         x, y = 62, 98                                                      # a wheel, a lamp, some sea
         d.ellipse((x - 30, y - 30, x + 30, y + 30), outline=INK, width=5)
         for k in range(8):

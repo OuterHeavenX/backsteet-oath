@@ -940,7 +940,7 @@ def licences(K):
             for k in (.45, .8):
                 g.tube([(a + w - .02 - .22 * k, f - .005, z + h - .03), (a + w - .02 - .15 * k, f - .005, z + h - .02 - .15 * k), (a + w - .03, f - .005, z + h - .02 - .20 * k)], .0035, q, 3)
     g.build()
-    put(words_png((('LICENCES', BEBAS, '#f4dc98', 1.),), '#4a2a1c', 300, 74, '#c89a48'), (U(x0) + U(x1)) / 2, SY(zt + .20, -.03), 36, 8.2)
+    put(words_png((('LICENSES', BEBAS, '#f4dc98', 1.),), '#4a2a1c', 300, 74, '#c89a48'), (U(x0) + U(x1)) / 2, SY(zt + .20, -.03), 36, 8.2)
     # two hooks
     for u, s in ((826, 0), (842, 1)):
         put(words_png((('HARROW', BEBAS, '#2a2014', 1.), ('OR STONE', BEBAS, '#2a2014', 1.)), '#e4c67c', 150, 84, '#8a6428'), u, 143.4, 14, 7.6, glow=.18)
