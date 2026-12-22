@@ -1173,7 +1173,11 @@ def with_umbrella(A, style, cane=False):
 
 
 def umbrella_man(A):
-    return with_umbrella(staff('desk_blocker', brolly=True)(A), 'blocker')
+    A = with_umbrella(staff('desk_blocker', brolly=True)(A), 'blocker')
+    # walks and holds a big one over somebody else (tell.gd): the near hand up before him, nothing in the other. The stick is not in the picture: 12.2 in front
+    A['shelter'] = dict(A['walk'], frames=[dict(p, furled=False, hn=(12.2, -32.6), hand_n='fist', eb_n='down', fist_ang_n=-28.0, expr='composed', lean=2.0, twist=p['twist'] * 0.4)
+                                           for p in A['walk']['frames']])
+    return A
 
 
 def caddy(A):
@@ -1299,6 +1303,6 @@ def young_porter(A):
 wear.STYLE['tuck'] = 'hero'
 wear.ANIMS.update(desk_brawler=doorman, desk_flanker=staff('desk_flanker'), desk_blocker=ws.roomy('normal', umbrella_man), desk_heavy=staff('desk_heavy'), desk_weapon=caddy,
                   desk_thrower=waiter, tuck=ws.roomy('tall', tuck), porter=young_porter)
-for _n in ('attention', 'bow', 'cap_off', 'hammer', 'knock', 'dust_off', 'touch_cap', 'gloves', 'eat'):
+for _n in ('attention', 'shelter', 'bow', 'cap_off', 'hammer', 'knock', 'dust_off', 'touch_cap', 'gloves', 'eat'):
     if _n not in wear.ORDER:
         wear.ORDER.append(_n)

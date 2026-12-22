@@ -77,6 +77,7 @@ The Front Desk (`wear_desk.py`; the six = doorman `desk_brawler`, valet `_flanke
 | `eat` | Tuck | 4 | stands, soup plate in the far hand, spoon in the near one, napkin in the collar; closes his eyes after each spoonful | plate 10 to 16 in front, 30 up |
 | `gloves` | Tuck | 6, once | sits on the floor and pulls off his white gloves finger by finger, then bare hands on his knees; 5 s, the last part goes on breathing | on the floor, no seat; hips 6 behind, feet reach 17 in front |
 | `wave` | Tuck | 4 | from the wrist, as one waves to a departing car | hand 13 in front, 43 up |
+| `shelter` | umbrella man | 8 | walks and holds a big umbrella over somebody (the umbrella is not in the picture) | the stick 12 in front, fist 33 up |
 | `guard` | umbrella man, Tuck | 2 | the open umbrella, burgundy and cream, before him | reaches 30 in front, from 9 to 50 up |
 | `carry`, `carry_walk` | the young porter | 2, 6 | a box on both hands before him; the box is not in the picture | hands 12 in front, 23 up; stride 26 |
 
