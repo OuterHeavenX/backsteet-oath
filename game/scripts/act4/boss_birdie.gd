@@ -657,7 +657,8 @@ func _home_run() -> void:
 		tess_to = LEVER
 		_go("sit")
 		foot = false
-		_once("birdie_ours_hit")
+		count["birdie_ours_hit"] = 1
+		line("birdie_ours_hit")
 		return
 	line("birdie_ours_missed")
 	step = "over"
