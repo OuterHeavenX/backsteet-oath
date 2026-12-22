@@ -65,7 +65,7 @@ func _follow() -> void:
 	var r = who.room if spot == Vector2.INF else room
 	if r != null:       # stay readable at the edge of the screen
 		x = clampf(x, r.vis_left() + box.x * 0.5 + 4.0, maxf(r.vis_left() + box.x * 0.5 + 4.0, r.vis_left() + r.screen_width() - box.x * 0.5 - 4.0))
-	position = Vector2(x, who.position.y - who.z - who.cur_height() - 10.0 if spot == Vector2.INF else spot.y)
+	position = Vector2(x, who.position.y - who.z - who.cur_height() - who.overhead - 10.0 if spot == Vector2.INF else spot.y)
 	queue_redraw()
 
 func _draw() -> void:

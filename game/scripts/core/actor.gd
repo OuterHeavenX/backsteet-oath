@@ -80,6 +80,7 @@ var combo_hits := 0
 var spent_hits := 0            # blows after the last one: beaten in mid-air, he goes up a little less each time, then he falls
 var combo_timer := 0
 var lying := false
+var overhead := 0.0                 # how high something in the hands stands over the head: words in a bubble stay above it
 var heavy := false                  # nobody pushes it aside, they go round it (a trolley, Act IV)
 var dead := false
 var held := ""

@@ -43,6 +43,8 @@ func hold(who: Actor) -> void:
 	_let_go()
 	mode = HELD
 	holder = who
+	if who is Boss:
+		who.overhead = tall - 4.0
 
 ## A strong woman who stands there with a barrel over her head has her arms up there too.
 func _arms_up() -> void:
@@ -53,8 +55,10 @@ func _arms_up() -> void:
 		holder.scripted_anim = ""
 
 func _let_go() -> void:
-	if is_instance_valid(holder) and holder.scripted_anim == "hold":
-		holder.scripted_anim = ""
+	if is_instance_valid(holder):
+		holder.overhead = 0.0
+		if holder.scripted_anim == "hold":
+			holder.scripted_anim = ""
 	holder = null
 
 ## Out of the hands and down the lane, a little above the boards.
@@ -115,6 +119,11 @@ func _show() -> void:
 func smash() -> void:
 	if done:
 		return
+	_let_go()
 	Audio.sfx("crate_break")
 	room.spawn_debris("debris_wood", Vector2(position.x, position.y - z - tall * 0.4))
 	finish()
+
+## Whoever takes it away takes it out of her hands too.
+func _exit_tree() -> void:
+	_let_go()
