@@ -21,7 +21,13 @@ const LOOPS := ["idle", "walk", "run", "dizzy", "talk", "victory", "cower", "car
 const V1_TICKS := {"idle": 30, "walk": 8, "run": 5, "dizzy": 12, "talk": 14, "victory": 16, "cower": 6, "carry": 9}
 const ALIASES := {
 	"hurt": ["hurt_high"], "hurt_high": ["hurt"], "hurt_low": ["hurt"], "hurt_back": ["hurt_high", "hurt"],
-	"carry_walk": ["carry"], "land": [], "jump": ["idle"]
+	"carry_walk": ["carry"], "land": [], "jump": ["idle"],
+	# acting: a character whose sheet has no such pose stands at ease (or walks) instead of putting the fists up
+	"sit": ["stand"], "sit_talk": ["talk"], "wave": ["talk"], "lean": ["stand"], "lean_on": ["stand"], "laugh": ["talk"],
+	"shy": ["stand"], "look_up": ["stand"], "point_up": ["talk"], "cheer": ["victory"], "stroll": ["walk"],
+	"hold_hand": ["stand"], "hold_hand_back": ["stand"], "stroll_hold": ["walk"], "stroll_hold_back": ["walk"],
+	"offer": ["talk"], "hold_prize": ["stand"], "phone": ["talk"], "headphones": ["stand"], "kneel_fix": ["pickup"],
+	"slump": ["cower"]
 }
 
 static func _read_json(path: String) -> Variant:
@@ -51,7 +57,8 @@ static func forget(folder: String) -> void:
 
 ## Normalised character sheet (v2 packed atlas or v1 grid):
 ## {v2, texture, scale, rects[Rect2 tx], offs[Vector2 tx], hand[[Vector2 u, deg, front]], head[Vector2 u],
-##  anims{name: {frames, fps, loop, stride, contact}}, height}
+##  anims{name: {frames, fps, loop, stride, contact, loop_from}}, height}; the same frame may come back in an
+## animation, and the steps before loop_from are the way into a pose: they play once.
 static func character(id: String) -> Dictionary:
 	if _chars.has(id):
 		return _chars[id]
@@ -63,6 +70,9 @@ static func character(id: String) -> Dictionary:
 		data = _char_v1(id)
 	_chars[id] = data
 	return data
+
+static func has_sheet(id: String) -> bool:
+	return FileAccess.file_exists(CHAR2_DIR + id + ".json") and ResourceLoader.exists(CHAR2_DIR + id + ".png")
 
 static func _char_v2(id: String, meta: Dictionary) -> Dictionary:
 	var dens := float(meta.get("density", 2))
@@ -86,9 +96,25 @@ static func _char_v2(id: String, meta: Dictionary) -> Dictionary:
 		for i in a.get("frames", []):
 			fr.append(int(i))
 		anims[k] = {"frames": fr, "fps": float(a.get("fps", 10)), "loop": bool(a.get("loop", k in LOOPS)),
-			"stride": float(a.get("stride", 0.0)), "contact": int(a.get("contact", mini(1, fr.size() - 1)))}
+			"stride": float(a.get("stride", 0.0)), "contact": int(a.get("contact", mini(1, fr.size() - 1))),
+			"loop_from": clampi(int(a.get("loop_from", 0)), 0, maxi(fr.size() - 1, 0))}
+		if a.has("spots"):
+			anims[k]["spots"] = Vector2(float(a.spots[0]), float(a.spots[1]))      # two people in one picture: who is where
+	_add_stand(anims, hand)
 	return {"v2": true, "texture": load(CHAR2_DIR + id + ".png"), "scale": sc, "rects": rects, "offs": offs,
 		"hand": hand, "head": head, "anims": anims, "height": float(meta.get("height", 96)) * sc}
+
+## Everybody has a relaxed "stand". Sheets without a drawn one use what they have: townspeople's idle is relaxed already
+## (its hand hangs where the first talk frame's does), a fighter's idle is a guard, so the first talk frame stands in.
+static func _add_stand(anims: Dictionary, hand: Array) -> void:
+	if anims.has("stand") or not anims.has("talk") or not anims.has("idle"):
+		return
+	var rest := int(anims.talk.frames[0])
+	var idle := int(anims.idle.frames[0])
+	if idle < hand.size() and rest < hand.size() and (hand[idle][0] as Vector2).distance_to(hand[rest][0]) < 1.5:
+		anims["stand"] = anims.idle
+	else:
+		anims["stand"] = {"frames": PackedInt32Array([rest]), "fps": 1.0, "loop": true, "stride": 0.0, "contact": 0, "still": true}
 
 static func _char_v1(id: String) -> Dictionary:
 	var png := CHAR_DIR + id + ".png"

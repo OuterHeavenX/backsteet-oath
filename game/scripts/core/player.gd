@@ -670,6 +670,16 @@ func context_short() -> String:
 		return "THROW"
 	return ""
 
+## A pose a scene has left him in while he can move about gives way to whatever he does: a punch looks like a punch.
+func _anim_for_state() -> Array:
+	if scripted_anim == "" or not control_enabled or state in ["idle", "walk", "run"]:
+		return super._anim_for_state()
+	var pose := scripted_anim
+	scripted_anim = ""
+	var pair := super._anim_for_state()
+	scripted_anim = pose
+	return pair
+
 func current_context_text() -> String:
 	if room == null or not control_enabled:
 		return ""

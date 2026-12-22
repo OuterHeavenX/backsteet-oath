@@ -207,8 +207,12 @@ class Canvas:
     def group(self, **kw):
         return Group(self, **kw)
 
+    def own(self, ga):
+        """Told the coverage of every group that lands here (pair.py keeps track of who drew what)."""
+
     # finishing
-    def finish(self, outline_tx=2.0, rim=True, rim_tx=1.0):
+    def finish(self, outline_tx=2.0, rim=True, rim_tx=1.0, mirrored=None):
+        """mirrored: mask of the pixels of somebody who faces left; their back, and its rim light, is on the right."""
         A = self.a
         solid = A > 0.5
         m = Image.fromarray((solid * 255).astype(np.uint8))
@@ -236,6 +240,8 @@ class Canvas:
             k = int(round(rim_tx * self.tx))
             sh = _shift(solid.astype(np.float32), RIM_DIR * k)
             band = solid & (sh < 0.5)
+            if mirrored is not None:
+                band = np.where(mirrored, solid & (_shift(solid.astype(np.float32), RIM_DIR * (-k, k)) < 0.5), band)
             rc = np.array(RIM_COL, np.float32) / 255.0
             straight = self.col / np.maximum(A[..., None], 1e-4)
             mixc = straight * 0.72 + rc * 0.28 * (0.6 + 0.4 * straight.mean(axis=2, keepdims=True))
@@ -414,3 +420,4 @@ class Group:
         a = ga[..., None]
         cv.col = cv.col * (1 - a) + col * a
         cv.a = cv.a * (1 - ga) + ga
+        cv.own(ga)

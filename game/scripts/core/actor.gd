@@ -88,7 +88,10 @@ var carrier: Actor = null
 var carry_t := 0
 var thrower: Actor = null
 var frozen := false
-var scripted_anim := ""
+var scripted_anim := ""             # a pose or movement a scene asks for (Room.act); wins over everything else
+var led := Vector2.ZERO            # a scene's stroll: exactly this velocity, whatever their own legs would do (Room.walk_to)
+var stepping := false               # a couple moves them the last bit of the way (Couple): they walk it
+var rest_pose := ""                 # what somebody does who only waits, e.g. "sit" for a guest on a stool ("" = stand)
 var hurt_low := false
 var projectile_spawned := false
 var telegraph_t := 0
@@ -113,6 +116,8 @@ var refl: Sprite2D          # wet-ground reflection
 var cur_frame := 0          # global atlas frame
 var loop_t := 0.0           # frames elapsed in time-driven loops
 var cycle := 0.0            # cycles elapsed in stride-driven loops
+var breath_t := 0.0         # seconds spent holding a single relaxed frame
+var rest_t := 99            # ticks since this body last moved
 var last_pos := Vector2.ZERO
 var land_t := 0
 var hurt_kind := "hurt_high"
@@ -200,6 +205,7 @@ func _set_frame(f: int) -> void:
 	refl.offset = o
 
 var _shadow_base := 1.0
+var shadow_w := 1.0         # extra width of the contact shadow (two people in one picture)
 
 ## Room lighting: lightmap tint at the feet, rim light from the nearest glow, cast shadow and reflection.
 func _update_lighting() -> void:
@@ -268,6 +274,8 @@ func tick() -> void:
 		dizzy_meter = maxf(0.0, dizzy_meter - 0.35)
 	if telegraph_t > 0: telegraph_t -= 1
 	think()
+	if led != Vector2.ZERO:
+		vel = led
 	_state_update()
 	_physics_step()
 	_update_visual()
@@ -864,28 +872,76 @@ func release_carried() -> void:
 	carry_t = 0
 
 # ---------------------------------------------------------------- visuals
+## Poses that need the hands: whoever holds a pipe is not seen holding it meanwhile.
+const HANDS_BUSY := ["sit", "sit_talk", "wave", "lean", "lean_on", "laugh", "shy", "point_up", "cheer", "stroll", "stroll_hold",
+	"stroll_hold_back", "hold_hand", "hold_hand_back", "offer", "hold_prize", "phone", "headphones", "kneel_fix", "slump"]
+
+## Frame order of a speaker's gestures (into the four "talk" frames: 0 rest, 1 and 2 palm up, 3 a point): the hand stays
+## up through a sentence and drops at the end of a phrase instead of beating time.
+const TALK_BEAT := [1, 2, 2, 1, 3, 3, 1, 2, 1, 2, 3, 1, 0, 0]
+
 func play_anim(name: String) -> void:
 	if anim != name:
 		anim = name
 		anim_frame = 0
 		anim_t = 0
 
+## True while this person only stands around in a scene or a conversation: fists down. The answer is worked out again on
+## every tick, so a fighter's guard is back up on the first tick of the fight that follows.
+func at_ease() -> bool:
+	return room != null and room.in_scene()
+
+## True while this person's own line is being typed in the dialogue box.
+func is_speaking() -> bool:
+	return room != null and room.speaking_actor() == self
+
+## What somebody who is only standing shows: the guard in a fight, the relaxed "stand" in a scene, and the "talk"
+## gestures while they speak.
+func _stand_anim() -> Array:
+	if rest_pose != "" and not (rest_pose in ["lean", "lean_on"] and is_speaking()):      # nobody talks with their elbows on the counter
+		return _pose(rest_pose)
+	if not at_ease() or not sheet.get("anims", {}).has("stand"):
+		return ["idle", "loop", 0]
+	return _pose("stand")
+
+## What a scene's stroll turns into while the person is not moving.
+const STROLL_REST := {"stroll": "stand", "stroll_hold": "hold_hand", "stroll_hold_back": "hold_hand_back"}
+
+## A pose the way it is played. Whoever sits or stands and has a line to say talks with their hands while it is typed; a
+## stroll keeps step with the ground and comes to rest when the walker stops.
+func _pose(pose: String) -> Array:
+	if rest_t < 6 and float(SpriteLib.anim_def(sheet, pose).get("stride", 0.0)) > 0.0:
+		return [pose, "stride", 0]
+	pose = STROLL_REST.get(pose, pose)
+	if pose in ["sit", "stand"] and is_speaking():
+		return ["sit_talk" if pose == "sit" else "talk", "talk", room.talk_pace()]
+	return [pose, "loop", 0]
+
 func _anim_for_state() -> Array:
-	# returns [anim_name, mode, value]; mode: "loop" (time), "stride" (distance), "fixed" (index), "progress" (0..1)
+	# returns [anim_name, mode, value]; mode: "loop" (time), "stride" (distance), "fixed" (index), "progress" (0..1),
+	# "talk" (the gesture beat of a speaker; value = pace)
+	if stepping and scripted_anim in ["", "stand"]:
+		return ["walk", "stride", 0]
 	if scripted_anim != "":
-		return [scripted_anim, "loop", 0]
+		return _pose(scripted_anim)
 	match state:
 		"idle":
 			if carried_actor or is_carrying_heavy():
 				return ["carry", "loop", 0]
 			if land_t > 0 and SpriteLib.anim_def(sheet, "land").frames.size() > 0 and sheet.anims.has("land"):
 				return ["land", "progress", 1.0 - land_t / 8.0]
-			return ["idle", "loop", 0]
+			return _stand_anim()
+		"cutscene":
+			return _stand_anim()
 		"walk":
 			if carried_actor or is_carrying_heavy():
 				return ["carry_walk", "stride", 0]
+			if _held_still():
+				return _stand_anim()
 			return ["walk", "stride", 0]
 		"run":
+			if _held_still():
+				return _stand_anim()
 			return ["run", "stride", 0]
 		"carry":
 			return ["carry_walk", "stride", 0] if vel.length() >= 4 else ["carry", "loop", 0]
@@ -926,6 +982,11 @@ func _anim_for_state() -> Array:
 		"cower":
 			return ["cower", "loop", 0]
 	return ["idle", "loop", 0]
+
+## A scene that starts while somebody is on the move freezes them in mid-stride: they stand and listen instead of
+## walking on the spot.
+func _held_still() -> bool:
+	return frozen and at_ease() and position.distance_squared_to(last_pos) < 0.0025
 
 ## Telegraphed attacks rear back through the wind-up, lunge on contact and settle during recovery. It follows
 ## the attack's own tick phases, so the drawing always agrees with when the hit can land.
@@ -1046,13 +1107,15 @@ func _update_visual() -> void:
 	var n := maxi(1, frames.size())
 	if name != anim:
 		anim = name
-		loop_t = 0.0
+		# people who only stand or sit about do not breathe and blink in step with each other
+		loop_t = float(posmod(int(position.x), 11)) if name == "stand" or name == "sit" else 0.0
 		cycle = 0.0
 		anim_frame = 0
 	var moved := (position - last_pos).length()
 	last_pos = position
 	if moved > 40.0:
 		moved = 0.0
+	rest_t = 0 if moved > 0.05 else rest_t + 1
 	match mode:
 		"fixed":
 			anim_frame = clampi(int(pair[2]), 0, n - 1)
@@ -1068,9 +1131,15 @@ func _update_visual() -> void:
 			if name == "run" and int(cycle * 2.0) != half and room and Settings.effects_full() and FX.has_v2("dust_step"):
 				room.spawn_fx("dust_step", position + Vector2(-facing * 4, 0), 0.0, null, -1, -facing)
 			anim_frame = int(fposmod(cycle, 1.0) * n) % n
+		"talk":
+			loop_t += float(ad.get("fps", 6.0)) / 60.0 * float(pair[2])
+			anim_frame = mini(TALK_BEAT[int(loop_t) % TALK_BEAT.size()], n - 1)
 		_:
 			loop_t += float(ad.get("fps", 8.0)) / 60.0
-			anim_frame = int(loop_t) % n if ad.get("loop", true) else mini(int(loop_t), n - 1)
+			anim_frame = int(loop_t)
+			if anim_frame >= n:
+				var from := int(ad.get("loop_from", 0))
+				anim_frame = from + (anim_frame - n) % (n - from) if ad.get("loop", true) else n - 1
 	_set_frame(int(frames[anim_frame]) if frames.size() > 0 else 0)
 	if land_t > 0:
 		land_t -= 1
@@ -1078,15 +1147,20 @@ func _update_visual() -> void:
 	if state == "hurt" and hurt_kind == "hurt_back" and sheet.anims.has("hurt_back"):
 		vis_facing = -facing
 	visual.position = Vector2(0, -z)
-	visual.scale.x = float(vis_facing)
+	visual.scale = Vector2(float(vis_facing), 1.0)
+	if ad.get("still", false):
+		# a sheet without a drawn resting pose holds one relaxed frame: a slow breath keeps it from looking like a photograph
+		breath_t += 1.0 / 60.0
+		visual.scale.y = 1.0 + 0.009 * sin(breath_t * 2.1 + position.x * 0.17)
 	visual.rotation = _attack_lean() * float(vis_facing)
 	# contact shadow shrinks with height
 	var s := clampf(1.0 - z / 140.0, 0.45, 1.0)
-	shadow.scale = Vector2(s, s) * (1.25 if height > 50 else 1.0) * _shadow_base
+	shadow.scale = Vector2(s * shadow_w, s) * (1.25 if height > 50 else 1.0) * _shadow_base
 	shadow.visible = state != "removed"
 	_update_lighting()
 	# weapon attachment
 	if held != "" and weapon_spr.visible:
+		weapon_spr.self_modulate.a = 0.0 if anim in HANDS_BUSY else 1.0
 		var hp_pt := hand_point()
 		var grip: Vector2 = weapon_spr.get_meta("grip", Vector2(3, 3))
 		if is_carrying_heavy():

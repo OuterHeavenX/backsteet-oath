@@ -1,0 +1,684 @@
+extends Node
+## Acting: people stand at ease and talk with their hands in conversations, the poses made for scenes, the pictures of
+## two people together, and that a skipped scene leaves nobody in a pose, invisible or missing.
+## Run: godot --headless --fixed-fps 60 res://tests/acting_tests.tscn
+
+var w: Node
+var fails := 0
+var passes := 0
+
+func check(c: bool, n: String) -> void:
+	if c:
+		passes += 1
+	else:
+		fails += 1
+		print("FAIL: ", n)
+
+func act(a: String, on: bool) -> void:
+	var ev := InputEventAction.new()
+	ev.action = a
+	ev.pressed = on
+	ev.strength = 1.0 if on else 0.0
+	Input.parse_input_event(ev)
+
+func press(a: String) -> void:
+	act(a, true)
+	await frames(1)
+	act(a, false)
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+		if w and is_instance_valid(w) and w.room and w.room.player:
+			w.room.player.hp = w.room.player.max_hp
+			GameState.hp = GameState.max_hp()
+
+func until(cond: Callable, max_frames: int = 600) -> bool:
+	var i := 0
+	while i < max_frames:
+		if cond.call():
+			return true
+		await frames(1)
+		i += 1
+	return cond.call()
+
+func room() -> Room:
+	return w.room
+
+func start_world(setup: Callable) -> void:
+	if w and is_instance_valid(w):
+		w.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	for a in ["move_left", "move_right", "move_up", "move_down", "punch", "kick", "guard", "interact", "run", "jump", "ui_accept", "ui_cancel"]:
+		act(a, false)
+	get_tree().paused = false
+	GameState.reset_new_game()
+	Story.busy = false
+	setup.call()
+	w = load("res://scenes/world.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(w)
+	await get_tree().create_timer(1.0).timeout
+	await frames(10)
+
+func at(id: String, spawn: String, flags: Array, stage: String, keys: Array = []) -> Callable:
+	return func():
+		for f in flags:
+			GameState.set_flag(f)
+			if f.begins_with("boss_"):
+				GameState.bosses[f.substr(5)] = true
+		for k in keys:
+			GameState.give_key(k)
+		GameState.stage = stage
+		GameState.room = id
+		GameState.spawn = spawn
+
+const PAST_DUKE := ["intro_seen", "intro_done", "tutor_v2", "met_mara", "tess_met", "boss_duke", "tess_list_done"]
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Audio.unlocked = true
+	Settings.show_hints = true
+	Settings.difficulty = "normal"
+	test_sheets()
+	test_scene_anims()
+	await test_conversation()
+	await test_fight()
+	await test_speakers()
+	await test_poses()
+	await test_couple()
+	await test_notes()
+	await test_loose_ends()
+	await test_skips()
+	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
+	get_tree().quit(fails)
+
+# ---------------------------------------------------------------- sheets
+func _all_sheets() -> Array:
+	var out: Array = []
+	for f in ResourceLoader.list_directory("res://assets/sprites/chars/"):
+		if str(f).ends_with(".png"):
+			out.append(str(f).trim_suffix(".png"))
+	return out
+
+func test_sheets() -> void:
+	var ids := _all_sheets()
+	check(ids.size() > 70, "the character sheets are listed (%d)" % ids.size())
+	for id in ids:
+		if id == "biscuit" or id.begins_with("pair_"):
+			continue
+		var s := SpriteLib.character(id)
+		check(s.anims.has("stand"), "%s has a relaxed stand" % id)
+		if not s.anims.has("stand"):
+			continue
+		# the hand hangs down in a relaxed stand; a guard holds it up by the chin
+		var hand: Vector2 = s.hand[int(s.anims.stand.frames[0])][0]
+		check(hand.y > -26.0, "%s: the relaxed stand has its hands down (%.1f)" % [id, hand.y])
+		check(SpriteLib.anim_def(s, "no_such_pose") == s.anims.idle, "%s: an unknown animation falls back to idle" % id)
+		check(SpriteLib.anim_def(s, "sit").frames.size() > 0 and SpriteLib.anim_def(s, "lean") != s.anims.idle or s.anims.stand == s.anims.idle,
+			"%s: a pose it does not have falls back to standing at ease" % id)
+	var dog := SpriteLib.character("biscuit")
+	check(not dog.anims.has("stand") and SpriteLib.anim_def(dog, "stand") == dog.anims.idle, "Biscuit stands like a dog")
+
+## The poses made for quiet scenes (tools/art2/chars/README.md) and who has them.
+const EVERYDAY := ["stand", "sit", "sit_talk", "wave", "cheer", "phone"]
+const LOVERS := ["lean", "lean_on", "laugh", "shy", "look_up", "point_up", "stroll", "hold_hand", "hold_hand_back",
+	"stroll_hold", "stroll_hold_back", "offer", "hold_prize", "slump"]
+
+func test_scene_anims() -> void:
+	for id in ["nico", "tess", "mara", "eli", "dot", "kiki", "benny"]:
+		var s := SpriteLib.character(id)
+		var want: Array = EVERYDAY.duplicate()
+		if id in ["nico", "tess"]:
+			want.append_array(LOVERS)
+		if id == "tess":
+			want.append_array(["headphones", "kneel_fix"])
+		for a in want:
+			check(s.anims.has(a), "%s has %s" % [id, a])
+			if not s.anims.has(a):
+				continue
+			var ad: Dictionary = s.anims[a]
+			var drawn := {}
+			for f in ad.frames:
+				drawn[f] = true
+				if f < 0 or f >= s.rects.size():
+					check(false, "%s %s: frame %d is in the sheet" % [id, a, f])
+			check(drawn.size() >= 3 and ad.loop and ad.fps >= 4.0 and ad.fps <= 10.0, "%s %s is animated (%d pictures, %.0f fps)" % [id, a, drawn.size(), ad.fps])
+			check(ad.loop_from < ad.frames.size(), "%s %s comes back to one of its own steps" % [id, a])
+			check((ad.stride > 0.0) == a.begins_with("stroll"), "%s %s: only a stroll covers ground" % [id, a])
+			for f in ad.frames:
+				# everything stays on the ground point: something touches the floor in every picture
+				var bottom: float = s.offs[f].y + s.rects[f].size.y
+				if bottom < 0.0 or bottom > 12.0:
+					check(false, "%s %s: feet on the ground (%.0f)" % [id, a, bottom])
+					break
+		# the talk frame still sets the height, and whoever sits is a good deal smaller
+		check(absf(s.offs[int(s.anims.talk.frames[0])].y * s.scale + s.height) < 1.1, "%s: the first talk frame sets the height" % id)
+		var sit: int = s.anims.sit.frames[0]
+		check(-s.offs[sit].y * s.scale < s.height - 3.0, "%s is lower sitting than standing" % id)
+
+# ---------------------------------------------------------------- conversations
+func test_conversation() -> void:
+	await start_world(at("int_records", "south", PAST_DUKE, "market"))
+	var p := room().player
+	var t := room().find_npc("tess")
+	check(t != null, "Tess is in her shop")
+	await frames(3)
+	check(t.anim == "lean_on", "a shopkeeper leans on her counter when nobody fights (%s)" % t.anim)
+	check(p.anim == "idle", "Nico keeps his guard while walking around (%s)" % p.anim)
+	w.say_lines([["nico", "neutral", "A line that is long enough to be typed for quite a few frames, and then some more of it so that the gesture has time to go round at least once before the end."],
+		["tess", "angry", "And an answer that is also long enough to be typed for quite a few frames."],
+		["narrator", "neutral", "The needle finds the groove and neither of them says anything for a while."]])
+	await frames(4)
+	check(w.dialogue.speaker == "nico" and w.dialogue.is_talking(), "the box knows who speaks")
+	check(room().speaking_actor() == p and p.anim == "talk", "Nico talks with his hands while his line is typed (%s)" % p.anim)
+	check(t.anim == "lean_on", "Tess listens")
+	var seen := {}
+	for i in 60:
+		await frames(1)
+		seen[p.anim_frame] = true
+	check(seen.size() >= 3, "the gesture moves (%d different frames)" % seen.size())
+	w.dialogue.advance_cd = 0.0
+	await press("ui_accept")          # shows the rest of the line at once
+	await frames(3)
+	check(not w.dialogue.is_talking() and w.dialogue.active, "the line is complete")
+	check(p.anim == "stand" and room().speaking_actor() == null, "and rests once it is complete (%s)" % p.anim)
+	w.dialogue.advance_cd = 0.0
+	await press("ui_accept")
+	await frames(4)
+	check(w.dialogue.speaker == "tess" and t.anim == "talk" and p.anim == "stand", "then Tess talks and Nico listens")
+	check(room().talk_pace() > 1.0, "an angry line makes her hands quicker")
+	w.dialogue.advance_cd = 0.0
+	w.dialogue._advance()
+	w.dialogue.advance_cd = 0.0
+	w.dialogue._advance()
+	await frames(4)
+	check(w.dialogue.speaker == "narrator" and t.anim == "lean_on" and p.anim == "stand", "nobody talks over the narrator")
+	await press("ui_cancel")
+	await frames(3)
+	check(not w.dialogue.active and p.anim == "idle", "after the conversation Nico has his guard back (%s)" % p.anim)
+	check(w.dialogue.speaker == "", "nobody speaks when the box is closed")
+	# a question: the whole text is there at once, the speaker still moves for a moment
+	w.ask(["tess", "neutral", "Do you want to hear the rest of it?"], ["Yes", "No"])
+	await frames(4)
+	check(t.anim == "talk", "a question is asked with a gesture (%s)" % t.anim)
+	await until(func(): return not w.dialogue.is_talking(), 240)
+	await frames(2)
+	check(w.dialogue.choosing and t.anim == "lean_on", "and then she waits for the answer (%s)" % t.anim)
+	w.dialogue._choose(0)
+	await frames(2)
+
+func test_fight() -> void:
+	await start_world(at("oq_kettle", "door:diner", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	for a in r.actors.duplicate():
+		if a != p and a is NPC:
+			r.remove_npc(a)
+	r.set_cutscene(true)
+	p.position = Vector2(500, 290)
+	var ally := r.spawn_enemy("tess", Vector2(460, 280), {"ally": true})
+	var foe := r.spawn_enemy("dogs_brawler", Vector2(640, 290), {})
+	var town := r.spawn_npc("marv", "marv", Vector2(420, 250), {"mode": "cower", "talk": false})
+	var dog := r.spawn_npc("biscuit", "biscuit", Vector2(440, 300), {"mode": "idle", "talk": false})
+	await frames(4)
+	for a in [p, ally, foe]:
+		check(a.anim == "stand", "%s stands at ease in a scene (%s)" % [a.char_id, a.anim])
+	check(town.anim == "cower", "somebody who cowers goes on cowering (%s)" % town.anim)
+	check(dog.anim == "idle", "Biscuit is not made to stand like a person (%s)" % dog.anim)
+	ally.scripted_anim = "victory"
+	await frames(2)
+	check(ally.anim == "victory", "a scripted pose wins over the relaxed stand")
+	ally.scripted_anim = ""
+	foe.state = "walk"
+	await frames(2)
+	check(foe.anim == "stand", "somebody frozen in mid-stride does not walk on the spot (%s)" % foe.anim)
+	p.set_state("guard")
+	await frames(1)
+	p._update_visual()
+	check(p.anim == "guard", "a raised guard stays a guard (%s)" % p.anim)
+	p.set_state("idle")
+	foe.state = "idle"
+	await frames(2)
+	r.set_cutscene(false)
+	await frames(1)
+	await get_tree().physics_frame
+	for a in [p, ally, foe]:
+		check(a.anim != "stand" and a.anim != "talk", "%s is ready to fight on the first tick (%s)" % [a.char_id, a.anim])
+	# in a fight the neighbours' fighting sheets put their guard up again
+	var mara := r.spawn_npc("mara", "mara", Vector2(380, 240), {"mode": "idle", "talk": false})
+	await frames(3)
+	check(mara.anim == "idle", "Mara has her fists up while there is a fight on (%s)" % mara.anim)
+	r.remove_actor(foe)
+	await frames(3)
+	check(mara.anim == "stand", "and lowers them when it is over (%s)" % mara.anim)
+	# a taunt that a scene cuts short
+	var foe2 := r.spawn_enemy("dogs_brawler", Vector2(640, 290), {})
+	foe2.taunt_t = 40
+	foe2.scripted_anim = "victory"
+	r.set_cutscene(true)
+	await frames(3)
+	check(foe2.anim == "stand", "a taunt does not go on through a conversation (%s)" % foe2.anim)
+	r.remove_actor(foe2)
+	# walking off: feet move, and they do not leave backwards
+	r.set_cutscene(false)
+	mara.position = p.position + Vector2(-30, 0)
+	Story._walk_off(r, mara, Vector2(p.position.x - 200.0, mara.position.y))
+	await frames(6)
+	check(mara.anim == "walk" and mara.facing == -1 and mara.vis_facing == -1, "someone leaving walks, and looks where they go (%s %d)" % [mara.anim, mara.vis_facing])
+	check(await until(func(): return r.find_npc("mara") == null, 400), "and is gone at the end")
+
+func test_speakers() -> void:
+	await start_world(at("oq_kettle", "door:diner", PAST_DUKE, "market"))
+	var r := room()
+	r.set_cutscene(true)
+	r.player.position = Vector2(500, 290)
+	r._update_camera(true)
+	var far := r.spawn_enemy("dogs_brawler", Vector2(r.width - 40, 290), {})
+	var near := r.spawn_enemy("dogs_flanker", Vector2(560, 290), {})
+	var mott := r.spawn_enemy("sergeant", Vector2(600, 260), {})
+	var jett := r.spawn_enemy("jett_cm", Vector2(420, 260), {})
+	var t := r.spawn_npc("tess", "tess", Vector2(470, 250), {"mode": "idle", "talk": false})
+	await frames(3)
+	check(r.actor_for("nico") == r.player, "nico is the player")
+	check(r.actor_for("tess") == t, "an NPC by id")
+	check(r.actor_for("tess_radio") == t, "Tess's radio voice is Tess when she is in the room")
+	check(r.actor_for("mott") == mott, "Sergeant Mott by his enemy id")
+	check(r.actor_for("jett") == jett, "Jett of the Canal Walk is Jett")
+	check(r.actor_for("dogs") == near and near != far, "a gang's line goes to one of them on screen")
+	check(r.actor_for("saints") == null and r.actor_for("narrator") == null and r.actor_for("") == null, "nobody for a voice that is not here")
+	w.dialogue.play([["dogs", "angry", "A line that is long enough to be typed for quite a few frames."]])
+	await frames(4)
+	check(near.anim == "talk" and far.anim == "stand", "one Chain Dog talks, the other one listens (%s, %s)" % [near.anim, far.anim])
+	w.dialogue._end()
+	await frames(2)
+
+# ---------------------------------------------------------------- poses
+func test_poses() -> void:
+	await start_world(at("int_records", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var t := r.find_npc("tess")
+	r.set_cutscene(true)
+	t.scripted_anim = "sit"
+	await frames(3)
+	check(t.anim == "sit", "Tess sits (%s)" % t.anim)
+	w.say_lines([["tess", "neutral", "A line that is long enough to be typed for quite a few frames while she is sitting down."],
+		["nico", "neutral", "And an answer that is also long enough to be typed for quite a few frames."]])
+	await frames(4)
+	check(t.anim == "sit_talk", "whoever sits and speaks talks sitting (%s)" % t.anim)
+	w.dialogue.advance_cd = 0.0
+	w.dialogue._advance()
+	await frames(2)
+	check(t.anim == "sit", "and sits still again at the end of the line (%s)" % t.anim)
+	await press("ui_cancel")
+	await frames(2)
+	r.set_cutscene(true)
+	# the way into a pose plays once
+	p.scripted_anim = "wave"
+	await frames(2)
+	var first := p.anim_frame
+	var again := 0
+	for i in 200:
+		await frames(1)
+		if i > 20 and p.anim_frame == 0:
+			again += 1
+	check(p.anim == "wave" and first == 0 and again == 0, "a wave raises the arm once and then only the hand moves (%d %d)" % [first, again])
+	# strolling keeps step with the ground, and a stroller who stops stands
+	p.scripted_anim = "stroll"
+	p.position = Vector2(200, 280)
+	await frames(8)
+	check(p.anim == "stand", "a stroller who is not moving stands (%s)" % p.anim)
+	var used := {}
+	p.frozen = true
+	for i in 90:
+		p.position.x += 0.7
+		await frames(1)
+		used[p.anim_frame] = true
+	check(p.anim == "stroll" and used.size() == 8, "and strolls while moving (%s, %d steps)" % [p.anim, used.size()])
+	p.frozen = false
+	p.scripted_anim = "stroll_hold"
+	await frames(10)
+	check(p.anim == "hold_hand", "a couple that stops keeps holding hands (%s)" % p.anim)
+	p.scripted_anim = "no_such_pose"
+	await frames(2)
+	check(SpriteLib.anim_def(p.sheet, p.anim) == p.sheet.anims.idle and p.body.visible, "a pose nobody has drawn shows the idle, not a hole")
+	p.scripted_anim = ""
+	t.scripted_anim = ""
+	r.set_cutscene(false)
+	await frames(2)
+	# two people standing about do not blink in step
+	var a := r.spawn_npc("mara", "mara", Vector2(300, 260), {"mode": "idle", "talk": false})
+	var b := r.spawn_npc("eli", "eli", Vector2(325, 260), {"mode": "idle", "talk": false})
+	await frames(3)
+	check(a.anim == "stand" and b.anim == "stand" and absf(a.loop_t - b.loop_t) > 0.5, "neighbours do not breathe in step")
+
+# ---------------------------------------------------------------- two people in one picture
+func test_couple() -> void:
+	await start_world(at("oq_roof", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var t := r.spawn_npc("tess", "tess", Vector2(322, 290), {"mode": "idle", "talk": false, "facing": -1})
+	p.position = Vector2(300, 290)
+	r.set_cutscene(true)
+	var c := r.pair_start("nico", "tess", "dance")
+	check(c != null and c.char_id == "pair_nico_tess" and not c.visible and p.visible, "they first step together")
+	await frames(12)
+	check(c.visible and not p.visible and not t.visible and c.anim == "dance", "then one picture stands in for the two")
+	check(c.position == Vector2(311, 290) and c.visual.scale.x > 0.0 and c.shadow.visible, "half-way between them, with a shadow")
+	var lt: Color = r.light_at(c.position)
+	check((c.mat.get_shader_parameter("light_tint") as Vector3).is_equal_approx(Vector3(lt.r, lt.g, lt.b)), "in the light of the room")
+	check(absf(p.position.x - 302.8) < 0.1 and absf(t.position.x - 319.2) < 0.1 and p.facing == 1 and t.facing == -1, "the unseen two are where the picture shows them (%.1f %.1f)" % [p.position.x, t.position.x])
+	check(r.pair_start("nico", "tess", "kiss") == c, "the same couple goes on to something else")
+	await frames(2)
+	check(c.anim == "kiss" and absf(t.position.x - p.position.x - 19.2) < 0.1, "a kiss (%s)" % c.anim)
+	c.position += Vector2(40, 10)
+	await frames(2)
+	check(absf((p.position.x + t.position.x) * 0.5 - 351.0) < 0.1 and p.position.y == 300.0, "the two go where the couple goes")
+	r.pair_end()
+	check(r.couple == null and p.visible and t.visible, "both are back at once")
+	await frames(12)
+	check(not is_instance_valid(c) and absf(p.position.x - 340.0) < 0.1 and absf(t.position.x - 362.0) < 0.1, "and as far apart as before (%.1f %.1f)" % [p.position.x, t.position.x])
+	# mirrored, and with the names the other way round
+	p.position = Vector2(340, 290)
+	t.position = Vector2(318, 290)
+	c = r.pair_start("tess", "nico", "hug")
+	await frames(12)
+	check(c != null and c.one == p and c.visual.scale.x < 0.0 and p.position.x > t.position.x and p.facing == -1 and t.facing == 1, "Nico on the right: the picture is mirrored")
+	r.pair_start("nico", "tess", "shoulder")
+	await frames(2)
+	check(c.visual.scale.x > 0.0 and p.position.x > t.position.x and p.facing == 1 and t.facing == 1, "on a bench he keeps his side and both look the same way")
+	r.set_cutscene(false)
+	await frames(2)
+	check(r.couple == null and p.visible and t.visible and not is_instance_valid(c), "the end of the scene brings them back")
+	# begun while the player has control: a conversation in between does not part them
+	c = r.pair_start("nico", "tess", "dance")
+	await frames(12)
+	r.set_cutscene(true)
+	r.set_cutscene(false)
+	check(c != null and r.couple == c and c.visible, "a dance the player takes part in outlives a conversation")
+	r.act_end()
+	check(r.couple == null and p.visible and t.visible, "until act_end")
+	# whoever walks away or leaves the room lets go
+	r.set_cutscene(true)
+	c = r.pair_start("nico", "tess", "forehead")
+	await frames(12)
+	r.walk_to(t, Vector2(430, 290))
+	check(r.couple == null and p.visible and t.visible, "whoever is told to walk lets go")
+	await until(func(): return not t.get_meta("cutscene_active", false), 300)
+	c = await r.pair_meet("nico", "tess", "hug")
+	await frames(12)
+	check(c != null and c.visible and absf(c.position.x - (p.position.x + t.position.x) * 0.5) < 0.1, "they walk up to each other")
+	r.remove_npc(t)
+	check(r.couple == null and p.visible, "Nico is back when Tess leaves the room")
+	check(r.pair_start("nico", "tess", "dance") == null and p.visible, "no couple without her")
+	var m := r.spawn_npc("mara", "mara", Vector2(320, 290), {"mode": "idle", "talk": false})
+	check(r.pair_start("nico", "mara", "dance") == null and p.visible and m.visible, "nobody disappears for a picture that has not been drawn")
+	r.set_cutscene(false)
+
+# ---------------------------------------------------------------- acting notes in a line of dialogue
+func _face() -> int:
+	var at: AtlasTexture = w.dialogue.portrait.texture
+	return int(at.region.position.x / at.region.size.x)
+
+func _next_line() -> void:
+	w.dialogue.shown = w.dialogue.full_text.length()
+	w.dialogue.advance_cd = 0.0
+	w.dialogue._advance()
+	await frames(2)
+
+func test_notes() -> void:
+	await start_world(at("int_records", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var t := r.find_npc("tess")
+	var text := "A line that is long enough to be typed for quite a few frames."
+	await frames(2)
+	check(t.anim == "lean_on" and t.scripted_anim == "", "Tess leans on her counter when nothing is going on (%s)" % t.anim)
+	w.say_lines([["tess", "tender", text, {"act": {"tess": "laugh", "nico": ["sit", "-tess"]}}], ["nico", "neutral", text],
+		["tess", "neutral", text, {"act": {"nico+tess": "hug"}, "hold": 1.0}], ["mara", "tender", text]])
+	await frames(3)
+	check(t.anim == "laugh" and p.anim == "sit" and p.facing == -1, "a line's notes: she laughs, he sits with his back to her (%s, %s, %d)" % [t.anim, p.anim, p.facing])
+	check(_face() == 5, "the tender face (%d)" % _face())
+	await _next_line()
+	check(t.anim == "lean_on" and p.anim == "sit_talk", "a gesture ends with its line, a pose stays (%s, %s)" % [t.anim, p.anim])
+	await _next_line()
+	check(r.couple != null, "two names with a plus are a couple")
+	await _next_line()
+	check(_face() == 1, "whoever has no tender face looks happy (%d)" % _face())
+	await press("ui_cancel")
+	await frames(3)
+	_tidy("a skipped conversation")
+	check(DialogueBox._acting(["a", "b", "c"]).is_empty() and DialogueBox._acting(["a", "b", "c", {"hold": 1.0}]).is_empty(), "lines without notes")
+	# the notes in the data name people and poses that exist
+	var seen := 0
+	for id in Content.dialogue:
+		for l in Content.dialogue[id]:
+			var notes := DialogueBox._acting(l)
+			seen += notes.size()
+			for who in notes:
+				var pose := str(notes[who][0] if notes[who] is Array else notes[who])
+				var ids: PackedStringArray = str(who).split("+")
+				var s := SpriteLib.character("pair_" + "_".join(ids) if ids.size() == 2 else ids[0])
+				if pose != "" and not s.anims.has(pose):
+					check(false, "%s: nobody has drawn %s for %s" % [id, pose, who])
+	check(seen > 40, "acting notes in dialogue.json (%d)" % seen)
+
+# ---------------------------------------------------------------- what a scene can stumble over
+func test_loose_ends() -> void:
+	await start_world(at("oq_roof", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var text := "A line that is long enough to be typed for quite a few frames."
+	var t := r.spawn_npc("tess", "tess", Vector2(322, 290), {"mode": "idle", "talk": false, "facing": -1})
+	p.position = Vector2(300, 290)
+	# a pose begun while the player has control outlives a conversation that changes it
+	r.act("tess", "hold_hand", 1)
+	await frames(3)
+	check(t.anim == "hold_hand" and t.facing == 1, "she keeps looking where the scene has her look (%d)" % t.facing)
+	w.say_lines([["tess", "happy", text, {"act": {"tess": "laugh"}}], ["tess", "neutral", text], ["tess", "neutral", text, {"act": {"tess": "sit"}}]])
+	await frames(3)
+	check(t.anim == "laugh", "she laughs during her line (%s)" % t.anim)
+	await _next_line()
+	check(t.scripted_anim == "hold_hand", "and holds hands again after it (%s)" % t.scripted_anim)
+	await _next_line()
+	check(t.anim in ["sit", "sit_talk"], "a pose in the conversation (%s)" % t.anim)
+	await press("ui_cancel")
+	await frames(3)
+	check(not r.cutscene and t.scripted_anim == "hold_hand", "after the conversation it is as before (%s)" % t.scripted_anim)
+	w.say_lines([["tess", "happy", text, {"act": {"tess": "laugh"}}]])
+	await frames(3)
+	await press("ui_cancel")
+	await frames(3)
+	check(t.scripted_anim == "hold_hand", "skipped in the middle of a gesture too (%s)" % t.scripted_anim)
+	r.act_end()
+	check(t.scripted_anim == "", "until act_end")
+	# he can move about in such a pose: a punch looks like a punch
+	r.act("nico", "stroll", -1)
+	await frames(8)
+	check(p.anim == "stand", "a stroll at rest (%s)" % p.anim)
+	await press("punch")
+	await frames(3)
+	check(p.state == "attack" and p.anim != "stroll" and p.anim != "stand", "a punch is seen (%s, %s)" % [p.state, p.anim])
+	await until(func(): return p.state == "idle", 120)
+	r.act_end()
+	# no pipe in a hand that holds something else
+	p.equip_weapon("pipe", 5)
+	r.act("nico", "offer")
+	await frames(2)
+	check(p.held == "pipe" and p.weapon_spr.self_modulate.a == 0.0, "the pipe is out of sight while he hands something over")
+	r.act("nico", "")
+	await frames(2)
+	check(p.weapon_spr.self_modulate.a == 1.0, "and back in his hand afterwards")
+	p.position = Vector2(230, 290)
+	# half of a couple: no control over himself, a real step to get there, and nobody runs back to where they came from
+	var c := r.pair_start("nico", "tess", "dance")
+	await frames(6)
+	check(p.visible and p.anim == "walk" and t.anim == "walk" and not p.control_enabled, "they walk the last bit (%s, %s)" % [p.anim, t.anim])
+	await frames(24)
+	check(c.visible and not p.visible and not p.stepping, "and are one picture")
+	w.say_lines([["tess", "happy", text, {"act": {"nico+tess": "kiss"}}]])
+	await frames(3)
+	check(c.anim == "kiss" and r.couple == c, "a kiss in between (%s)" % c.anim)
+	await press("ui_cancel")
+	await frames(3)
+	check(r.couple == c and c.anim == "dance" and not p.control_enabled, "then they dance on, and he still has no control over himself (%s)" % c.anim)
+	r.pair_end()
+	await frames(30)
+	check(p.control_enabled and p.visible and t.visible and t.position.x - p.position.x <= 80.5 and not p.stepping, "he has it back; they stay near each other (%.0f)" % (t.position.x - p.position.x))
+	# hand in hand: at the same speed they stay as far apart as their hands are long, whoever leads
+	r.set_cutscene(true)
+	for lead in [t, p]:
+		var behind: Actor = p if lead == t else t
+		behind.position = Vector2(250, 290)
+		lead.position = Vector2(272, 290)
+		r.act(behind, "stroll_hold", 1)
+		r.act(lead, "stroll_hold_back", 1)
+		r.walk_to(behind, Vector2(350, 296), 45.0)
+		r.walk_to(lead, Vector2(372, 296), 45.0)
+		var far := 0.0
+		var steps := 0
+		var walked := true
+		while lead.get_meta("cutscene_active", false) and steps < 400:
+			await frames(1)
+			steps += 1
+			far = maxf(far, (lead.position - behind.position - Vector2(22, 0)).length())
+			walked = walked and (steps < 4 or steps > 100 or (lead.anim == "stroll_hold_back" and behind.anim == "stroll_hold"))
+		check(far < 1.0 and walked, "%s leads by the hand: at most %.1f units off (%d ticks)" % [lead.char_id, far, steps])
+		await frames(12)
+		check(lead.anim == "hold_hand_back" and behind.anim == "hold_hand", "standing they still hold hands (%s, %s)" % [lead.anim, behind.anim])
+		r.act(lead, "")
+		r.act(behind, "")
+	# the same in one call, from further apart, with a conversation on the way
+	p.position = Vector2(400, 290)
+	t.position = Vector2(340, 284)
+	r.walk_together("nico", "tess", Vector2(240, 292))
+	await until(func(): return t.scripted_anim == "stroll_hold_back", 200)
+	await frames(12)
+	check(p.scripted_anim == "stroll_hold" and p.facing == -1 and t.facing == -1, "to the left Tess leads (%s)" % p.scripted_anim)
+	w.say_lines([["tess", "happy", text, {"act": {"tess": "laugh"}}], ["nico", "tender", text], ["tess", "tender", text]])
+	await frames(4)
+	var stop := t.position
+	await frames(20)
+	check(t.anim == "laugh" and t.position == stop, "she stops to laugh")
+	await _next_line()
+	await frames(20)
+	check(t.anim == "stroll_hold_back" and p.anim == "stroll_hold" and t.position.x < stop.x - 10.0, "and they walk on (%s, %s)" % [t.anim, p.anim])
+	check((p.position - t.position - Vector2(22, 0)).length() < 0.1, "hand in hand (%.2f)" % (p.position.x - t.position.x))
+	await until(func(): return absf((p.position.x + t.position.x) * 0.5 - 240.0) < 0.1, 400)
+	await frames(12)
+	check(p.anim == "hold_hand" and t.anim == "hold_hand_back" and p.position.y == 292.0, "there they stand, still hand in hand (%s, %s)" % [p.anim, t.anim])
+	await press("ui_cancel")
+	r.walk_together("tess", "nico", Vector2(420, 290))
+	await frames(40)
+	r.set_cutscene(false)
+	await frames(3)
+	var here := p.position
+	await frames(20)
+	check(p.scripted_anim == "" and t.scripted_anim == "" and p.control_enabled and p.position.distance_to(here) < 1.0, "the end of the scene stops them")
+	t.position = Vector2(322, 290)
+	# the couple itself is cleared away, or one of the two is gone without a word
+	r.set_cutscene(true)
+	p.position = t.position - Vector2(22, 0)
+	c = r.pair_start("nico", "tess", "hug")
+	await frames(12)
+	r.remove_actor(c)
+	await frames(2)
+	check(r.couple == null and p.visible and t.visible and not is_instance_valid(c), "a couple that is cleared away gives both back")
+	c = r.pair_start("nico", "tess", "hug")
+	await frames(12)
+	r.actors.erase(t)
+	r.npcs.erase(t)
+	t.queue_free()
+	await frames(4)
+	check(r.couple == null and p.visible and not is_instance_valid(c), "Nico is seen again when his partner is gone")
+	check(r.act(t, "sit") == null and r.act("tess", "sit") == null, "nobody to put into a pose")
+	# who speaks: of two with the same name the one still standing; a taunt does not wipe out a scene's pose
+	var one := r.spawn_enemy("dogs_flanker", Vector2(330, 280))
+	var two := r.spawn_enemy("dogs_flanker", Vector2(360, 300))
+	one.dead = true
+	check(r.actor_for("dogs_flanker") == two and r.actor_for("dogs") == two, "the one still standing speaks")
+	two.taunt_t = 40
+	r.act(two, "slump")
+	await frames(3)
+	check(two.scripted_anim == "slump", "an enemy who was taunting keeps the pose a scene gives him (%s)" % two.scripted_anim)
+	r.remove_actor(one)
+	r.remove_actor(two)
+	r.set_cutscene(false)
+	_tidy("the loose ends")
+
+# ---------------------------------------------------------------- skipping
+## Nobody sits in the street, is hidden or missing.
+func _tidy(what: String) -> void:
+	var r := room()
+	var bad: Array = []
+	for a in r.actors:
+		if a != r.hazard_actor and (a is Couple or not a.visible or a.scripted_anim != ""):
+			bad.append("%s %s" % [a.char_id, a.scripted_anim])
+	var y := r.player.position.y
+	check(bad.is_empty() and r.couple == null and r.player.visible and y >= r.walk_top and y <= r.walk_bot, "%s: everybody is themselves again %s" % [what, bad])
+
+## Waits for the next conversation, goes on to line n and skips the rest.
+func _skip_at(n: int) -> void:
+	await until(func(): return w.dialogue.active, 1200)
+	while w.dialogue.active and w.dialogue.idx < n:
+		await _next_line()
+	await frames(9)
+	await press("ui_cancel")
+	await frames(2)
+
+func _knock_out_all() -> void:
+	for e in room().actors.duplicate():
+		if e is Enemy and not e.dead and e.team == Actor.TEAM_ENEMY and e.hp > 0:
+			e.hp = 0
+			e.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 100, "launch": 120}, 0.0, 1, false)
+
+const LATE := ["intro_seen", "intro_done", "tutor_v2", "met_mara", "tess_met", "boss_duke", "tess_list_done", "met_jett", "boss_pikes", "act1_done",
+	"act2_started", "rescued_gus", "boss_otto", "arcade_backroom", "boss_jett", "setback_seen", "setback_fought", "act3_started", "tess_neon_done"]
+
+func test_skips() -> void:
+	var idle := func(): return not Story.busy and not w.dialogue.active and not room().cutscene
+	for n in [0, 2, 13]:
+		await start_world(at("int_records", "south", ["intro_seen", "intro_done", "tutor_v2", "met_mara", "tess_met", "boss_duke"], "tess_list"))
+		await _skip_at(n)
+		await until(idle, 900)
+		_tidy("the list, skipped at line %d" % n)
+		check(GameState.stage == "market" and room().find_npc("tess") != null, "the list, skipped at line %d: the story goes on" % n)
+	for n in [0, 3, 20, 21, 24]:
+		await start_world(at("int_records", "south", LATE, "tess_roof"))
+		await _skip_at(2)
+		await until(func(): return room().room_id == "oq_roof", 600)
+		await _skip_at(n)
+		await _skip_at(1)
+		await _skip_at(0)
+		await until(idle, 900)
+		_tidy("the roof, skipped at line %d" % n)
+		check(GameState.stage == "underline" and room().find_npc("tess") != null and room().find_npc("tess").position.y >= room().walk_top, "the roof, skipped at line %d: Tess can be talked to" % n)
+	for n in [2, 6, 11]:
+		await start_world(at("int_records", "south", LATE + ["tess_roof_done", "boss_kowal"], "tess_raid"))
+		await _skip_at(1)
+		check(await until(func(): return room().find_npc("tess") != null and room().find_npc("tess").anim == "headphones", 60), "Tess stays on the air during the fight")
+		for i in 60:
+			_knock_out_all()
+			await frames(10)
+			if w.dialogue.active:
+				break
+		await _skip_at(n)
+		await until(idle, 900)
+		_tidy("the raid, skipped at line %d" % n)
+		check(GameState.has_flag("tess_raid_done") and room().find_npc("tess") != null, "the raid, skipped at line %d: the story goes on" % n)
+	await start_world(at("oq_kettle", "door:diner", ["intro_seen", "intro_done", "tutor_v2", "met_mara", "boss_duke"], "market"))
+	room().player.position = Vector2(960, 290)
+	await _skip_at(3)
+	await until(idle, 900)
+	_tidy("the reunion")
+	await start_world(at("int_diner", "south", LATE + ["tess_roof_done", "tess_raid_done", "boss_rook", "game_complete"], "epilogue"))
+	Story._tess_epilogue()
+	await until(func(): return room().room_id == "oq_kettle", 600)
+	await until(func(): return w.dialogue.active, 600)
+	var bench := room().find_npc("tess")
+	await frames(3)
+	check(bench != null and bench.anim in ["sit", "sit_talk"], "Tess waits for the 6:15 on the bench")
+	await _skip_at(2)
+	await _skip_at(5)
+	check(bench.visible and room().player.visible and room().couple == null and room().player.scripted_anim != "shy", "the bus stop, skipped: both are there")

@@ -2286,11 +2286,12 @@
    "npcs": [
     {
      "id": "tess",
-     "x": 400,
-     "y": 246,
+     "x": 382,
+     "y": 254,
      "mode": "behind_counter",
-     "facing": 1,
+     "facing": -1,
      "requires": "tess_met & !stage==tess_raid",
+     "pose": "lean_on",
      "hide_if": "stage==a4_west | stage==a4_pier | stage==a4_fair | stage==a4_date | stage==a4_sunrise"
     }
    ],

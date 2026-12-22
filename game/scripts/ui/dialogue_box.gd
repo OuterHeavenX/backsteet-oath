@@ -6,9 +6,11 @@ extends Control
 ## conversation began (words to a song). Tapping still goes on at once; whoever reads ahead finds the last line waiting.
 
 signal finished
+signal line_shown(notes: Dictionary)      # a line has come up; its acting notes ({} without any), see Room.direct
 signal line_advanced
 
-const EMOTIONS := {"neutral": 0, "happy": 1, "angry": 2, "surprised": 3, "sad": 4}
+const EMOTIONS := {"neutral": 0, "happy": 1, "angry": 2, "surprised": 3, "sad": 4, "tender": 5}
+const PLAINER := {"tender": "happy"}      # the face of somebody whose portrait does not have that one
 ## SKIP's size and its distance from the top-right corner of the screen (kept clear of rounded screen corners).
 const SKIP_SIZE := Vector2(64, 24)
 const SKIP_MARGIN := Vector2(12, 8)
@@ -26,6 +28,10 @@ var shown := 0.0
 var full_text := ""
 var active := false
 var choosing := false
+## Who says the line on screen ("" when no conversation is open) and how. The room reads these to let that person gesture.
+var speaker := ""
+var emotion := "neutral"
+var ask_talk := 0.0        # a question shows its whole text at once: seconds the speaker still gestures
 var choice_result := -1
 var skip_requested := false
 var advance_cd := 0.0
@@ -163,6 +169,7 @@ func ask(prompt_line: Array, options: Array) -> int:
 	_show_line()
 	shown = full_text.length()
 	text_label.visible_characters = -1
+	ask_talk = clampf(full_text.length() / maxf(Settings.text_cps(), 1.0), 0.6, 2.0)
 	for c in choice_box.get_children():
 		c.queue_free()
 	var btns: Array = []
@@ -189,8 +196,10 @@ func _show_line() -> void:
 		_end()
 		return
 	var line: Array = lines[idx]
-	var speaker: String = line[0]
+	speaker = line[0]
 	var emo: String = line[1] if line.size() > 1 else "neutral"
+	emotion = emo
+	ask_talk = 0.0
 	full_text = Story.format_text(line[2] if line.size() > 2 else "")
 	var ch: Dictionary = Content.characters.get(speaker, {})
 	name_label.text = ch.get("name", speaker.capitalize()) if speaker != "narrator" else ""
@@ -209,7 +218,7 @@ func _show_line() -> void:
 		at.atlas = ptex
 		var e := int(EMOTIONS.get(emo, 0))
 		if ptex.get_width() < (e + 1) * ps:
-			e = 0
+			e = int(EMOTIONS[PLAINER.get(emo, "neutral")])
 		at.region = Rect2(e * ps, 0, ps, ps)
 		portrait.texture = at
 		portrait.flip_h = not portrait_left
@@ -229,6 +238,7 @@ func _show_line() -> void:
 	full_t = 0.0
 	text_label.visible_characters = 0
 	advance_cd = 0.12
+	line_shown.emit(_acting(line))
 	match InputPrompts.kind:
 		"touch": hint.text = "Tap to continue"
 		"gamepad": hint.text = "(A) Next   (B) Skip"
@@ -236,8 +246,10 @@ func _show_line() -> void:
 	if not _timing().is_empty():
 		hint.text = ""
 
+## A line that turns by itself: {"hold": seconds after the last letter} or {"until": seconds since the box opened}. The
+## fourth part of a line may also hold "act" (poses) or "as" (the name plate); those lines wait for the player as usual.
 func _timing() -> Dictionary:
-	if idx < lines.size() and lines[idx].size() > 3 and lines[idx][3] is Dictionary:
+	if idx < lines.size() and lines[idx].size() > 3 and lines[idx][3] is Dictionary and (lines[idx][3].has("hold") or lines[idx][3].has("until")):
 		return lines[idx][3]
 	return {}
 
@@ -254,9 +266,19 @@ func _run_timing(delta: float) -> void:
 		advance_cd = 0.0
 		_advance()
 
+## What people do during a line: the entry "act" in the fourth part of the line, {"act": {"tess": "laugh"}}.
+static func _acting(line: Array) -> Dictionary:
+	var extra: Variant = line[3] if line.size() > 3 else null
+	return extra.get("act", {}) if extra is Dictionary else {}
+
+## True while the current speaker is talking: their text is still being typed (or a question was just asked).
+func is_talking() -> bool:
+	return active and (ask_talk > 0.0 if choosing else shown < full_text.length())
+
 func _process(delta: float) -> void:
 	if not active:
 		return
+	ask_talk = maxf(0.0, ask_talk - delta)
 	if portrait_frame.visible:
 		var fw := portrait_frame.size.x
 		var px := panel.position.x + 8.0 if portrait_left else panel.position.x + panel.size.x - fw - 8.0
@@ -316,6 +338,9 @@ func _end() -> void:
 		return
 	active = false
 	choosing = false
+	speaker = ""
+	emotion = "neutral"
+	ask_talk = 0.0
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Audio.duck_music(false)

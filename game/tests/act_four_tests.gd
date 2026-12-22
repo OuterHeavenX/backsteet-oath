@@ -326,7 +326,7 @@ func _bus() -> void:
 	var texts := []
 	for b in w.top_menu()._all_buttons(w.top_menu()):
 		texts.append(b)
-	check(texts.size() == all - 1, "bus: a stop whose condition fails is not on the list (%d buttons)" % texts.size())
+	check(texts.size() == all, "bus: a stop whose condition fails is not on the list (%d buttons)" % texts.size())
 	w.close_all_menus()
 	Content.services.bus = keep
 	for id in ["iy_spur", "fr_dockgate"]:

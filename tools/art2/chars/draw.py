@@ -159,6 +159,34 @@ def expression(look, expr, blink=False):
         e.update(eye='open', lid=0.0, sad=0.4, brow_ang=24, brow_lift=0.03, mouth='frown')
     elif expr == 'grin':
         e.update(mouth='grin_open', lid=0.1)
+    # ---- acting faces (poses.scene_anims, the pair pictures and the sixth portrait)
+    elif expr == 'easy':            # off duty: no fighting brow
+        e.update(lid=0.0, droop=0.13, brow_ang=max(ba, 5), brow_lift=bl + 0.025,
+                 mouth=mouth if mouth in ('smile', 'smirk') else 'line')
+    elif expr == 'composed':        # the face as it is, without the frown a determined one has at rest
+        e.update(lid=0.0, droop=0.10, brow_ang=max(ba, 3), brow_lift=bl + 0.03)
+    elif expr == 'wry':             # the same with one corner of the mouth up
+        e.update(lid=0.0, droop=0.13, brow_ang=max(ba, 3), brow_lift=bl + 0.03, mouth='smirk')
+    elif expr == 'tender':          # lowered lids, a small closed smile, a blush
+        e.update(lid=0.0, droop=0.34, brow_ang=13, brow_lift=0.03, mouth='soft', blush=0.55)
+    elif expr == 'bliss':           # eyes closed, smiling
+        e.update(eye='closed', lid=0.0, brow_ang=12, brow_lift=0.05, mouth='soft', blush=0.45)
+    elif expr == 'kiss':            # eyes closed, lips together
+        e.update(eye='closed', lid=0.0, brow_ang=14, brow_lift=0.05, mouth='lips', blush=0.6)
+    elif expr == 'shy':             # eyes on the floor (or up again: pose look), a crooked little smile
+        e.update(lid=0.0, droop=0.22, brow_ang=18, brow_lift=0.05, mouth='shy', blush=0.8)
+    elif expr == 'laugh':
+        e.update(eye='happy', lid=0.0, brow_ang=9, brow_lift=0.08, mouth='laugh', blush=0.25)
+    elif expr == 'awe':             # looking at something big: mouth a little open, brows up
+        e.update(lid=0.0, brow_ang=6, brow_lift=0.11, mouth='awe')
+    elif expr == 'tired':
+        e.update(lid=0.0, droop=0.5, brow_ang=15, brow_lift=0.0, mouth='line')
+    elif expr == 'breath':          # tired, breathing out
+        e.update(eye='closed', lid=0.0, brow_ang=17, brow_lift=0.01, mouth='open_small')
+    elif expr == 'busy':            # bent over a piece of work
+        e.update(lid=0.12, droop=0.16, brow_ang=-9, mouth='firm')
+    elif expr == 'listen':          # half an ear somewhere else, amused
+        e.update(lid=0.0, droop=0.3, brow_ang=6, brow_lift=0.05, mouth='smirk')
     if blink and e['eye'] == 'open':
         e['eye'] = 'closed'
     return e
@@ -208,34 +236,38 @@ class Frame:
         return (x / self.R, y / self.R)
 
     # ================================================================== full figure
-    def render(self):
+    def steps(self):
+        """The drawing order as [(name, function)]: back to front, every step one or more inked groups. The pair
+        pictures (pair.py) weave the steps of two people together; everybody else just runs them (render)."""
         s, L = self.s, self.L
         p = s.pose
-        self.back_hair()
-        self.tails(behind=True)
+        out = [('back_hair', self.back_hair), ('tails_b', lambda: self.tails(behind=True))]
         if not p['far_arm_front']:
-            self.arm('f')
+            out.append(('arm_f', lambda: self.arm('f')))
         if p.get('near_arm_under'):
-            self.arm('n')
-        self.leg('f')
+            out.append(('arm_n', lambda: self.arm('n')))
+        out.append(('leg_f', lambda: self.leg('f')))
         if L.dress is not None:
-            self.skirt(back=True)
-        self.lower_body()
+            out.append(('skirt_b', lambda: self.skirt(back=True)))
+        out.append(('lower', self.lower_body))
         if L.dress is not None:
-            self.skirt(back=False)
-        self.neck()
-        self.torso()
-        self.outerwear()
-        self.extras_front()
+            out.append(('skirt_f', lambda: self.skirt(back=False)))
+        out += [('neck', self.neck), ('torso', self.torso), ('outerwear', self.outerwear), ('extras', self.extras_front)]
         if p['far_arm_front']:
-            self.arm('f')
+            out.append(('arm_f', lambda: self.arm('f')))
         if p['near_arm_back']:
-            self.arm('n')
-        self.head()
-        self.tails(behind=False)
+            out.append(('arm_n', lambda: self.arm('n')))
+        out += [('head', self.head), ('tails_f', lambda: self.tails(behind=False))]
+        if p.get('prop'):
+            out.append(('prop', self.prop))
         if not p['near_arm_back'] and not p.get('near_arm_under'):
-            self.arm('n')
-        self.held_extras()
+            out.append(('arm_n', lambda: self.arm('n')))
+        out.append(('held', self.held_extras))
+        return out
+
+    def render(self):
+        for _, step in self.steps():
+            step()
 
     # ================================================================== legs
     def leg_geom(self, side):
@@ -489,8 +521,38 @@ class Frame:
         ring &= ~((hip_zone > 0.5) & (tz > 0.5))
         g.img_col[ring] = np.array(L.pants.ink if not skin_leg else L.skin.ink, np.float32) / 255.0
 
+    def skirt_lap(self, back, mat, waist_up, hem, inset=0.0):
+        """Seated cloth: over the lap, round the knee, a hem hanging in front of the shin."""
+        s, b = self.s, self.b
+        lw = b['limb']
+        hj, kn = (s.hj_f, s.knee_f) if back else (s.hj_n, s.knee_n)
+        d = norm(sub(kn, hj))
+        n = perp(d)
+        n = n if n[1] < 0 else mul(n, -1)
+        waist = add(s.hip, mul(s.up, waist_up))
+        rh, rk = 2.85 * lw + 0.7 - inset, 2.1 * lw + 0.7 - inset
+        k0 = add(kn, mul(d, rk * 0.9))
+        pts = [add(waist, mul(s.fwd, -(b['waist'] + 0.5) if not inset else -0.6)),
+               add(waist, mul(s.fwd, b['waist'] + b['belly'] * 0.6 + 0.4)),
+               add(add(hj, mul(n, rh * 0.98)), mul(d, 3.0)), add(kn, mul(n, rk)), add(k0, mul(n, rk * 0.35)),
+               (k0[0] + 0.2, k0[1] + hem), (kn[0] - 2.6 * lw, kn[1] + hem + 0.5)]
+        if not inset:
+            pts += [add(add(hj, mul(n, -rh * 0.95)), mul(d, 2.5)), add(hj, (-rh * 1.05, rh * 0.75)),
+                    add(s.hip, mul(s.pfwd, -(b['hip'] + 0.9)))]
+        else:
+            pts += [add(add(hj, mul(n, -rh * 0.1)), mul(d, 3.0))]
+        g = self.cv.group()
+        g.fill(g.mask(polys=[catmull(pts, True, 3)]), self._far(mat, True) if back else mat, shade=1.0, hi=0.35)
+        if not back:
+            a = add(add(hj, mul(n, rh * 0.2)), mul(d, 2.0))
+            g.line([a, add(kn, mul(n, rk * 0.25)), (k0[0] - 0.8, k0[1] + hem * 0.8)], 0.9, mat.shadow, 0.9)
+        g.commit()
+
     def skirt(self, back=False):
         L, s, b = self.L, self.s, self.b
+        if s.pose['seat'] is not None:
+            self.skirt_lap(back, L.dress, 4.0, 4.0)
+            return
         g = self.cv.group()
         waist = add(s.hip, mul(s.up, 4.0))
         kn_y = max(s.knee_n[1], s.knee_f[1]) + 1.2
@@ -721,6 +783,18 @@ class Frame:
 
     def apron(self):
         L, s, b = self.L, self.s, self.b
+        if s.pose['seat'] is not None:
+            self.skirt_lap(False, L.apron, 5.0, 2.4, inset=0.5)
+            g = self.cv.group()
+            top = add(add(s.neck_base, mul(s.up, -2.6)), mul(s.fwd, b['chest'] - 0.4))
+            lap = add(add(s.hip, mul(s.up, 3.4)), mul(s.fwd, b['waist'] + b['belly'] + 0.5))
+            bib = [top, add(top, mul(s.fwd, -4.2)), add(add(s.hip, mul(s.up, 3.4)), mul(s.fwd, -1.2)), lap]
+            g.fill(g.mask(polys=[catmull(bib, True, 3)]), L.apron, shade=0.9, hi=0.4)
+            o = add(s.hip, mul(s.up, 4.6))
+            g.line([add(o, mul(s.fwd, -b['waist'] - 0.6)), add(o, mul(s.fwd, b['waist'] + 0.6))], 0.9,
+                   L.apron.shadow, 1.0, clip_to_group=False)
+            g.commit()
+            return
         g = self.cv.group()
         kn_y = (s.knee_n[1] + s.knee_f[1]) * 0.5 + 0.6
         dx, dy = self.drag('hem', 0.6)
@@ -854,7 +928,31 @@ class Frame:
             g.fill(g.mask(polys=[seg_quad(a, c, rf + 0.55, rw + 0.55)]), self._far(L.guards, far), shade=0.6, hi=0.3)
             g.line([lerp(a, c, 0.5), lerp(a, c, 0.52)], 0.8, self._far(L.guards, far).shadow, 0.9)
         hm = self._far(L.glove, far) if L.glove is not None else skin
-        self.hand(g, wr, fist, hand, hm, lw, far)
+        if hand != 'pocket':
+            self.hand(g, wr, fist, hand, hm, lw, far)
+        g.commit()
+        if hand == 'pocket' and not far:
+            self.pocket(wr, fist, rw)
+
+    def pocket(self, wr, fist, rw):
+        """The near hand in the trouser pocket: the cloth closes over the wrist and bulges over the knuckles."""
+        L = self.L
+        pm = L.overalls if L.overalls is not None else (L.dress if L.dress is not None else L.pants)
+        d = norm(sub(fist, wr))
+        n = perp(d)
+        fr = self.b['fist']
+        w = rw + 0.35
+
+        def F(u, v):
+            return add(wr, add(mul(d, u), mul(n, v)))
+        edge = [F(-0.1, -w), F(0.2, 0.0), F(-0.1, w)]
+        blob = catmull([edge[0], edge[1], edge[2], F(fr * 0.9, fr * 1.1), F(fr * 1.9, fr * 0.75), F(fr * 2.2, 0.0),
+                        F(fr * 1.9, -fr * 0.75), F(fr * 0.9, -fr * 1.1)], True, 4)
+        g = self.cv.group(inner_line=False)
+        g.fill(g.mask(polys=[blob]), pm, shade=0.75, hi=0.45)
+        g.line([F(fr * 0.9, -fr * 1.05), F(fr * 1.9, -fr * 0.7), F(fr * 2.15, 0.0), F(fr * 1.9, fr * 0.7), F(fr * 0.9, fr * 1.05)],
+               0.7, pm.shadow, 0.8)
+        g.line(edge, 1.0, pm.ink, 1.0, clip_to_group=False)
         g.commit()
 
     def hand(self, g, wr, fist, kind, hm, lw, far):
@@ -926,11 +1024,30 @@ class Frame:
         self.front_hair()
         self.hat()
         self.glasses()
+        if self.s.pose.get('phones'):
+            self.phones_on()
+
+    def phones_on(self):
+        """The headphones from the neck, worn on the ears: near cup on the ear, the band over the hair."""
+        col = [e.partition(':')[2] for e in self.L.spec.get('extras', ()) if e.startswith('headphones')]
+        pad = Mat(cloth(col[0]).base if col and col[0] else (200, 60, 60))
+        top = {'curly': 1.46, 'short': 1.16}.get(self.L.spec.get('hair'), 1.3)
+        g = self.cv.group()
+        arc = catmull([(-0.30, 0.05), (-0.46, -0.55), (-0.38, -1.08), (-0.10, -top), (0.14, -top + 0.10)], False, 6)
+        g.fill(g.mask(polys=[self.HP(ribbon(arc, [0.10] * len(arc)))]), Mat((150, 150, 162), (92, 90, 104), (214, 214, 224)),
+               shade=0.25, hi=0.2)
+        g.commit()
+        g = self.cv.group()
+        g.fill(g.mask(polys=[self.H_ell(-0.28, 0.20, 0.34, 0.42, 6)]), pad, shade=0.4, hi=0.3)
+        g.fill(g.mask(polys=[self.H_ell(-0.31, 0.19, 0.22, 0.29, 6)]), Mat((58, 56, 68), (34, 32, 42), (130, 128, 144)),
+               shade=0.3, hi=0.3)
+        g.commit()
 
     # ---------------------------------------------------------------- face
     def face(self, g):
         L = self.L
         e = expression(L, self.s.pose['expr'], self.s.pose.get('blink', False))
+        e['look'], e['look_y'] = self.s.pose['look']
         if self.portrait:
             e = dict(e, **self.portrait_expr_override)
         eyes = [((0.33, 0.15), 0.20, 0.27, True), ((0.80, 0.13), 0.135, 0.26, False)]
@@ -985,7 +1102,7 @@ class Frame:
         # iris & pupil (looking forward)
         ir = 0.62 if kind != 'wide' else 0.42
         icx = cx + rx * 0.22 * e.get('look', 1.0)
-        icy = cy + ry * 0.08
+        icy = cy + ry * 0.08 + ry * 0.40 * e.get('look_y', 0.0)
         im = g.mask(polys=[self.H_ell(icx, icy, rx * ir * 1.05, ry * ir * 1.0)]) * wm
         g.paint_flat(im, L.iris)
         g.paint_flat(g.mask(polys=[self.H_ell(icx, icy + ry * 0.12, rx * ir * 0.9, ry * ir * 0.45)]) * im,
@@ -998,7 +1115,18 @@ class Frame:
         sad = e.get('sad', 0.0)
         inner = +1 if near else -1      # inner corner toward the nose (+x for near eye)
         top = cy - ry * sc
-        if lid > 0 or sad > 0:
+        droop = e.get('droop', 0.0)
+        if droop > 0:
+            # calm lowered lid: a soft arc across the eye, no slant (tender, shy, tired)
+            yl = top + ry * 2 * sc * droop
+            arc = [(cx - rx * 1.16, yl + ry * 0.10), (cx - rx * 0.4, yl - ry * 0.12), (cx + rx * 0.4, yl - ry * 0.12),
+                   (cx + rx * 1.16, yl + ry * 0.10)]
+            arc = catmull(arc, closed=False, steps=4)
+            lm = g.mask(polys=[self.HP(arc + [(cx + rx * 1.3, top - ry), (cx - rx * 1.3, top - ry)])]) * \
+                g.mask(polys=[self.H_ell(cx, cy, rx * 1.16, ry * 1.16)])
+            g.paint_flat(lm, lerp_c(L.skin.base, L.skin.shadow, 0.28))
+            g.line(self.HP(arc), lw * 1.25, ink)
+        elif lid > 0 or sad > 0:
             # polygon of skin above a slanted line
             yl_in = top + ry * 2 * sc * (lid * 0.95)
             yl_out = top + ry * 2 * sc * (lid * 0.35 + sad * 0.7)
@@ -1061,6 +1189,15 @@ class Frame:
             g.line(self.HP([(cx - w * 1.05, cy - 0.06), (cx - w * 0.2, cy + 0.04), (cx + w * 0.85, cy - 0.04)]), lw * 1.1, lip)
         elif k == 'smirk':
             g.line(self.HP([(cx - w * 1.05, cy - 0.07), (cx - w * 0.4, cy + 0.02), (cx + w * 0.8, cy + 0.01)]), lw * 1.1, lip)
+        elif k == 'soft':           # small closed smile, both corners up
+            g.line(self.HP(catmull([(cx - w * 0.95, cy - 0.055), (cx - w * 0.35, cy + 0.035), (cx + w * 0.3, cy + 0.03),
+                                    (cx + w * 0.8, cy - 0.045)], False, 4)), lw * 1.15, lip)
+        elif k == 'shy':            # one corner up, the other bitten in
+            g.line(self.HP(catmull([(cx - w * 0.9, cy - 0.05), (cx - w * 0.3, cy + 0.03), (cx + w * 0.25, cy + 0.0),
+                                    (cx + w * 0.7, cy + 0.015)], False, 4)), lw * 1.1, lip)
+        elif k == 'lips':           # closed and a little forward
+            g.line(self.HP([(cx + w * 0.1, cy - 0.005), (cx + w * 0.75, cy - 0.015)]), lw * 1.15, lip)
+            g.line(self.HP([(cx + w * 0.3, cy + 0.075), (cx + w * 0.65, cy + 0.07)]), lw * 0.6, L.skin.shadow, 0.9)
         elif k == 'wavy':
             pts = [(cx - w + i * w * 2 / 6, cy + (0.025 if i % 2 else -0.02)) for i in range(7)]
             g.line(self.HP(pts), lw, lip)
@@ -1074,8 +1211,10 @@ class Frame:
             g.paint_flat(m * g.mask(polys=[self.HP(catmull(box, True, 2))]), TEETH)
             g.line(self.HP([(cx - w * 1.05, cy + 0.005), (cx + w * 0.92, cy - 0.005)]), lw * 0.7, (150, 130, 130))
             g.line(self.HP(box + [box[0]]), lw * 0.9, lip)
-        elif k in ('shout', 'shout_small', 'grin_open', 'talk_wide'):
-            if k == 'shout':
+        elif k in ('shout', 'shout_small', 'grin_open', 'talk_wide', 'laugh'):
+            if k == 'laugh':
+                pts = [(cx - w * 1.2, cy - 0.10), (cx + w * 1.0, cy - 0.12), (cx + w * 0.72, cy + 0.17), (cx - w * 0.55, cy + 0.19)]
+            elif k == 'shout':
                 pts = [(cx - w * 1.1, cy - 0.08), (cx + w * 0.95, cy - 0.12), (cx + w * 0.8, cy + 0.2), (cx - w * 0.6, cy + 0.24)]
             elif k == 'shout_small':
                 pts = [(cx - w * 0.8, cy - 0.05), (cx + w * 0.8, cy - 0.08), (cx + w * 0.55, cy + 0.12), (cx - w * 0.45, cy + 0.14)]
@@ -1093,8 +1232,10 @@ class Frame:
             tg = g.mask(polys=[self.H_ell(cx - w * 0.05, cy + 0.17, w * 0.55, 0.07)]) * m
             g.paint_flat(tg, TONGUE)
             g.line(self.HP(sm + [sm[0]]), lw * 0.9, lip)
-        elif k in ('O', 'open_small', 'slack'):
+        elif k in ('O', 'open_small', 'slack', 'awe'):
             rx, ry = (0.075, 0.1) if k == 'O' else ((0.09, 0.055) if k == 'open_small' else (0.11, 0.07))
+            if k == 'awe':
+                rx, ry = 0.085, 0.07
             m = g.mask(polys=[self.H_ell(cx, cy + 0.02, rx, ry)])
             g.paint_flat(m, MOUTH_DARK)
             g.paint_flat(g.mask(polys=[self.H_ell(cx, cy + 0.02 + ry * 0.5, rx * 0.7, ry * 0.4)]) * m, TONGUE)
@@ -1441,6 +1582,8 @@ class Frame:
                 g.fill(m, Mat((226, 224, 214)), shade=0.4, hi=0.2)
                 g.line([add(c0, mul(fwd, -1.4)), add(c0, mul(fwd, 1.8))], 0.6, (160, 156, 150), 0.9)
                 g.commit()
+            elif name == 'headphones' and s.pose.get('phones'):
+                continue                                # on the ears instead, see phones_on()
             elif name == 'headphones':
                 # DJ headphones worn round the neck: the band hooks behind the neck, the near cup rests on the
                 # collarbone. Colour after ':' is the cup padding.
@@ -1518,6 +1661,140 @@ class Frame:
             g.fill(g.mask(polys=[catmull(pts, True, 3)]), sm, shade=0.9, hi=0.3)
             g.line([at(1.8, b['chest'] - 1.0), at(5.4, b['chest'] - 1.6)], 0.8, sm.shadow, 0.9)
             g.commit()
+
+    # ================================================================== props of the acting poses
+    def prop(self):
+        """Things a pose holds or works on (pose key 'prop'), drawn between the body and the near arm."""
+        for name in self.s.pose['prop']:
+            getattr(self, 'prop_' + name)()
+
+    def prop_card(self):
+        """What 'offer' holds out: a small flat pale thing (a letter, a tape, a list), between both hands."""
+        s = self.s
+        c = lerp(s.fist_n, s.fist_f, 0.5)
+        ang = math.radians(s.pose.get('prop_ang', -14.0))
+        c = add(c, rot((1.2, -1.5), ang))
+
+        def T(x, y):
+            return add(c, rot((x, y), ang))
+        g = self.cv.group()
+        g.fill(g.mask(polys=[[T(-2.7, -1.75), T(2.7, -1.75), T(2.7, 1.75), T(-2.7, 1.75)]]),
+               Mat((246, 238, 214), (206, 188, 168), (255, 252, 240)), shade=0.45, hi=0.25)
+        g.line([T(-1.8, -0.6), T(1.8, -0.6)], 0.8, (196, 88, 72), 0.95)
+        g.line([T(-1.8, 0.35), T(0.9, 0.35)], 0.6, (150, 140, 150), 0.9)
+        g.commit()
+
+    def prop_receiver(self):
+        """Black telephone receiver from the ear to the mouth: both ends stand clear of the hand that holds the middle. The
+        cord drops in front of the arm."""
+        s = self.s
+        a, c = self.H((-0.24, 0.16)), self.H((0.84, 1.00))      # ear cap, mouthpiece
+        d = norm(sub(c, a))
+        n = perp(d)                                             # away from the face: down and back
+        n = n if n[1] > 0 else mul(n, -1)
+        mat = Mat((58, 56, 74), (34, 32, 46), (136, 138, 162))
+        g = self.cv.group(inner_line=False)
+        e0 = add(c, mul(n, 1.0))
+        end = add(s.hip, (self.b['hip'] + 0.6, 1.0))
+        pts = catmull([e0, add(e0, (0.7, 4.0)), add(lerp(e0, end, 0.6), (1.8, 1.2)), end], False, 8)
+        g.line(pts, 2.6, mat.ink, 1.0, clip_to_group=False)
+        g.line(pts, 1.2, (150, 152, 172), 1.0, clip_to_group=False)
+        for i in range(1, len(pts) - 1, 2):                     # coils
+            g.dot(pts[i][0], pts[i][1], 0.3, (88, 88, 110))
+        g.commit()
+        g = self.cv.group()
+        grip = [add(a, mul(n, 0.6)), add(a, mul(n, 2.3)), add(lerp(a, c, 0.5), mul(n, 2.9)), add(c, mul(n, 2.3)), add(c, mul(n, 0.6)),
+                add(lerp(a, c, 0.74), mul(n, 1.1)), add(lerp(a, c, 0.26), mul(n, 1.1))]
+        caps = [catmull([add(e, add(mul(d, u), mul(n, v))) for u, v in ((-1.75, 0.0), (-1.5, 1.5), (0.0, 2.2), (1.5, 1.5), (1.75, 0.0), (0.0, -0.45))],
+                        True, 4) for e in (a, c)]
+        g.fill(g.mask(polys=[catmull(grip, True, 4)] + caps), mat, shade=0.5, hi=0.55)
+        g.commit()
+
+    def prop_plush(self):
+        """The fair's big prize: a seal pup in a sailor's cap, as large as the chest of whoever carries it."""
+        s = self.s
+        c = add(add(s.neck_base, mul(s.up, -8.4)), mul(s.fwd, self.b['chest'] + 2.4))
+        ang = math.radians(s.pose.get('prop_ang', 0.0) + s.lean * 0.6)
+        k = 0.9
+
+        def T(x, y):
+            return add(c, rot((x * k, y * k), ang))
+
+        def ell(x, y, rx, ry, a=0.0, n=24):
+            return [T(px, py) for px, py in ellipse_pts(x, y, rx, ry, math.radians(a), n=n)]
+        fur = Mat((152, 172, 204), (102, 116, 158), (194, 210, 232))
+        navy = (44, 62, 120)
+        g = self.cv.group()
+        # one long plump body: it narrows into the tail, which hangs down, swings forward and ends in two flippers
+        body = catmull([T(-3.4, -2.2), T(0.2, -3.6), T(3.9, -2.0), T(4.9, 1.6), T(4.0, 5.2), T(2.9, 7.4), T(3.3, 9.0),
+                        T(1.4, 9.4), T(-0.6, 7.9), T(-3.0, 5.4), T(-4.5, 1.8)], True, 5)
+        fluke = [catmull([T(1.5, 8.4), T(3.4, 7.7), T(6.4, 8.0), T(7.4, 9.3), T(5.0, 9.9), T(2.4, 9.8)], True, 4),
+                 catmull([T(1.2, 8.4), T(3.0, 8.8), T(4.4, 10.6), T(4.0, 12.4), T(2.2, 11.6), T(1.0, 10.0)], True, 4)]
+        g.fill(g.mask(polys=[body] + fluke), fur, shade=1.3, hi=0.5)
+        g.shade_region(g.mask(polys=[ell(1.2, 2.4, 2.3, 3.4, 4)]), (248, 247, 243), 0.95)
+        g.line([T(2.6, 9.0), T(5.6, 8.9)], 0.6, fur.shadow, 0.9)
+        g.line([T(2.0, 9.4), T(3.4, 11.4)], 0.6, fur.shadow, 0.9)
+        g.commit()
+        g = self.cv.group()                                     # neckerchief
+        g.fill(g.mask(polys=[[T(-3.2, -1.5), T(3.8, -1.5), T(3.4, 0.1), T(1.4, 0.6), T(0.9, 2.4), T(0.0, 0.6), T(-2.8, 0.0)]]),
+               Mat((206, 62, 62)), shade=0.4, hi=0.2)
+        g.commit()
+        g = self.cv.group()                                     # head
+        g.fill(g.mask(polys=[ell(0.5, -4.9, 4.9, 4.1)]), fur, shade=0.9, hi=0.45, light_dir=(0.5, -0.85))
+        for ex in (-1.9, 3.1):                                  # big wet eyes, wide apart
+            g.paint_flat(g.mask(polys=[ell(ex, -5.2, 0.95, 1.12)]), (28, 22, 34))
+            g.paint_flat(g.mask(polys=[ell(ex + 0.3, -5.65, 0.42, 0.45)]), (255, 255, 255))
+        for mx in (-0.5, 1.9):                                  # two fat cheeks: that is what makes it a seal
+            g.paint_flat(g.mask(polys=[ell(mx, -2.7, 1.62, 1.25)]), (252, 249, 240))
+        g.line([T(0.7, -3.2), T(0.7, -2.0)], 0.6, (120, 112, 128), 0.9)
+        g.paint_flat(g.mask(polys=[ell(0.7, -3.75, 0.85, 0.58)]), (44, 34, 46))
+        for sx, x0 in ((-1, -0.9), (1, 2.3)):                   # whiskers
+            for dy in (-0.35, 0.35):
+                g.line([T(x0, -3.0 + dy * 0.5), T(x0 + sx * 2.3, -3.1 + dy * 1.6)], 0.55, (128, 126, 148), 0.95)
+        g.commit()
+        g = self.cv.group()                                     # sailor's cap, a little small and a little askew
+        for i, dx in enumerate((-3.4, -4.3)):                   # ribbon ends behind the band
+            g.line([T(-2.6, -8.0), T(dx, -6.6 + i * 0.5), T(dx - 0.5, -5.0 + i * 0.4)], 1.1, navy, 1.0, clip_to_group=False)
+        crown = catmull([T(-3.0, -8.2), T(-3.7, -10.0), T(-0.6, -10.9), T(3.4, -10.3), T(3.2, -8.6)], True, 5)
+        g.fill(g.mask(polys=[crown]), Mat((248, 248, 246), (190, 196, 214), (255, 255, 255)), shade=0.8, hi=0.0)
+        g.fill(g.mask(polys=[[T(-3.1, -8.9), T(3.3, -9.1), T(3.4, -7.75), T(-3.0, -7.5)]]), Mat(navy), shade=0.3, hi=0.25)
+        g.dot(*T(0.0, -10.9), 0.62, (214, 60, 60))
+        g.commit()
+        g = self.cv.group()                                     # its far front flipper lies on the hand below it
+        g.fill(g.mask(polys=[ell(4.7, 1.2, 1.05, 2.5, -40)]), fur, shade=0.5, hi=0.3)
+        g.commit()
+
+    def prop_radio(self):
+        """An opened transmitter on the floor: case, dial, a valve glowing in it, the aerial."""
+        x0 = self.s.pose.get('prop_x', 12.0)
+        g = self.cv.group()
+        g.line([(x0 + 9.0, -6.6), (x0 + 12.4, -17.0)], 0.9, (190, 194, 206), 1.0, clip_to_group=False)
+        g.dot(x0 + 12.5, -17.2, 0.55, (216, 70, 60))
+        g.commit()
+        g = self.cv.group()
+        case = Mat((96, 104, 120), (58, 62, 82), (150, 160, 178))
+        g.fill(g.mask(polys=[[(x0, -7.6), (x0 + 11.0, -7.6), (x0 + 11.0, 0.0), (x0, 0.0)]]), case, shade=1.0, hi=0.5)
+        g.paint_flat(g.mask(polys=[[(x0 + 5.6, -6.2), (x0 + 10.0, -6.2), (x0 + 10.0, -3.6), (x0 + 5.6, -3.6)]]), (250, 214, 128))
+        g.line([(x0 + 7.4, -3.7), (x0 + 8.3, -5.9)], 0.7, (180, 50, 50))
+        for k in range(3):
+            g.dot(x0 + 6.4 + k * 1.5, -1.8, 0.62, (226, 222, 210))
+        g.paint_flat(g.mask(polys=[[(x0 + 0.9, -6.4), (x0 + 4.4, -6.4), (x0 + 4.4, -1.0), (x0 + 0.9, -1.0)]]), (34, 28, 42))
+        glow = 1.0 if self.s.pose.get('prop_on', True) else 0.35
+        g.paint_flat(g.mask(polys=[ellipse_pts(x0 + 2.6, -4.1, 0.9, 1.6, 0, 14)]), (255, 176, 84), glow)
+        g.paint_flat(g.mask(polys=[ellipse_pts(x0 + 2.6, -4.4, 0.45, 0.8, 0, 12)]), (255, 236, 190), glow)
+        g.commit()
+
+    def prop_driver(self):
+        """Screwdriver in the near hand."""
+        s = self.s
+        a = math.radians(s.pose.get('prop_ang', 60.0))
+        d = (math.cos(a), math.sin(a))
+        g = self.cv.group()
+        f = s.fist_n
+        g.line([add(f, mul(d, 1.0)), add(f, mul(d, 5.0))], 1.0, (206, 210, 222), 1.0, clip_to_group=False)
+        g.fill(g.mask(polys=[seg_quad(add(f, mul(d, -2.0)), add(f, mul(d, 1.4)), 0.62, 0.72)]), Mat((222, 84, 60)), shade=0.3,
+               hi=0.2)
+        g.commit()
 
     def held_extras(self):
         L, s = self.L, self.s

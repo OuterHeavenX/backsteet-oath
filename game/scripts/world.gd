@@ -31,6 +31,8 @@ func _ready() -> void:
 	ui_layer.add_child(hud)
 	dialogue = DialogueBox.new()
 	ui_layer.add_child(dialogue)
+	dialogue.line_shown.connect(_direct)
+	dialogue.finished.connect(_direct.bind({}))
 	touch = TouchControls.new()
 	touch.world = self
 	ui_layer.add_child(touch)
@@ -237,6 +239,10 @@ func is_sim_paused() -> bool:
 
 func dialogue_active() -> bool:
 	return dialogue.active
+
+func _direct(notes: Dictionary) -> void:
+	if is_instance_valid(room):
+		room.direct(notes)
 
 # ---------------------------------------------------------------- dialogue helpers
 func say(id: String) -> void:

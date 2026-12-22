@@ -3,7 +3,7 @@ extends Actor
 ## Neighbors, shopkeepers, followers (Biscuit the dog, escorted Mr. Hollis) and the ally Jett.
 
 var npc_id := ""
-var mode := "idle"           # idle, wander, follow, cower, behind_counter, pass (ambient passer-by)
+var mode := "idle"           # idle, wander, follow, cower, behind_counter, pass (ambient passer-by), leave (a scene walks them off)
 var pass_dir := 1
 var pass_fade := 1.0
 var pass_last_x := 0.0
@@ -31,6 +31,7 @@ func setup_npc(id: String, sprite_id: String, pos: Vector2, opts: Dictionary) ->
 	home = pos
 	display_name = Content.character_name(id)
 	mode = opts.get("mode", "idle")
+	rest_pose = opts.get("pose", "")
 	shop = opts.get("shop", "")
 	facing = int(opts.get("facing", -1))
 	talkable = opts.get("talk", true)
@@ -64,7 +65,7 @@ func think() -> void:
 	match mode:
 		"idle", "behind_counter":
 			vel = vel.move_toward(Vector2.ZERO, 400 * DT)
-			if room and room.player and absf(room.player.position.x - position.x) < 70 and mode == "idle":
+			if room and room.player and absf(room.player.position.x - position.x) < 70 and mode == "idle" and rest_pose == "" and scripted_anim == "":
 				facing = 1 if room.player.position.x > position.x else -1
 		"wander":
 			wander_t -= 1
@@ -169,6 +170,10 @@ func ready_to_bat() -> bool:
 func swing() -> void:
 	swing_t = 18
 	facing = bat_side
+
+## Townspeople and shopkeepers never put their fists up for nothing: they stand at ease whenever nobody is fighting.
+func at_ease() -> bool:
+	return super.at_ease() or (room != null and not room.combat_active())
 
 func _anim_for_state() -> Array:
 	if mode == "cower" and state in ["idle", "walk"]:

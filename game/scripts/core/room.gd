@@ -295,6 +295,10 @@ func add_actor(a: Actor) -> void:
 	actors.append(a)
 
 func remove_actor(a: Actor) -> void:
+	if couple != null and a == couple:      # somebody clears the room: the two come out of their picture
+		pair_end(true)
+		return
+	_part_from(a)
 	actors.erase(a)
 	tokens.erase(a)
 	if is_instance_valid(a):
@@ -575,8 +579,9 @@ func _physics_process(_delta: float) -> void:
 		player.poll_input()
 	_update_camera(false)
 	if world and world.is_sim_paused():
-		for a in actors:
-			a._update_visual()
+		for a in actors.duplicate():
+			if is_instance_valid(a):
+				a._update_visual()
 		return
 	if transition_cd > 0:
 		transition_cd -= 1
@@ -824,6 +829,8 @@ func move_actor(a: Actor, d: Vector2) -> Vector2:
 		right = width + 80.0
 	nx = clampf(nx, left, right)
 	var ny := clampf(p.y + d.y, walk_top, walk_bot)
+	if cutscene:      # a scene may seat somebody behind the walkable ground: they walk back out, they do not jump
+		ny = clampf(p.y + d.y, minf(walk_top, p.y), maxf(walk_bot, p.y))
 	if a.state == "thrown" or _blocked_box(p.x, p.y, hw, a):
 		return Vector2(nx, ny)  # never trap anything already overlapping geometry
 	if _blocked_box(nx, p.y, hw, a):
@@ -1595,29 +1602,314 @@ func talk_to(n: Node) -> void:
 		Story.use_prop(self, n)
 		return
 	if n is NPC:
-		n.facing = 1 if player.position.x > n.position.x else -1
-		player.facing = -n.facing
+		var side := 1 if player.position.x > n.position.x else -1
+		if n.rest_pose != "sit" and n.scripted_anim != "sit":      # whoever sits at a table stays turned to it
+			n.facing = side
+		player.facing = -side
 		Story.talk(self, n)
+
+# ---------------------------------------------------------------- acting
+## Dialogue speakers who are somebody else in the room: Tess's radio voice is Tess when she is there to be seen, and
+## Sergeant Mott fights under his enemy id.
+const SPEAKS_AS := {"tess_radio": "tess", "mott": "sergeant"}
+
+## True while a scene or a conversation runs: everybody who only stands, stands at ease.
+func in_scene() -> bool:
+	return cutscene or (world != null and world.has_method("dialogue_active") and world.dialogue_active())
+
+## The person a dialogue line or a scene means by `id`: "nico" is the player, otherwise an NPC, a boss or an enemy with
+## that id. A gang's line ("dogs", "grays" ...) belongs to the first of that gang still standing. Of two who fit equally
+## well, the one still standing and the one on screen comes first.
+## Null when nobody in the room fits (the narrator, a voice on the telephone).
+func actor_for(id: String) -> Actor:
+	if id == "" or id == "narrator":
+		return null
+	if id == "nico":
+		return player
+	id = SPEAKS_AS.get(id, id)
+	var best: Actor = null
+	var best_rank := 0
+	for a in actors:
+		if not is_instance_valid(a) or a == hazard_actor or a.state == "removed":
+			continue
+		var rank := 0
+		if a is NPC:
+			rank = 30 if a.npc_id == id else 0
+		elif a is Enemy:
+			if a.enemy_id == id or (a is Boss and a.boss_id == id):
+				rank = 30
+			elif a.enemy_id.begins_with(id + "_") and not a.dead:
+				rank = 20
+		if rank == 0 and a != player and a.char_id == id:
+			rank = 10
+		if rank > 0:
+			rank += (0 if a.dead else 2) + (1 if on_screen(a, 0) else 0)
+		if rank > best_rank:
+			best_rank = rank
+			best = a
+	return best
+
+var _speak_frame := -1
+var _speak_who: Actor = null
+
+## Whose line is being typed right now (null between lines). Worked out once per physics frame.
+func speaking_actor() -> Actor:
+	var f := Engine.get_physics_frames()
+	if f != _speak_frame:
+		_speak_frame = f
+		var box: Variant = world.get("dialogue") if world else null
+		_speak_who = actor_for(box.speaker) if box != null and box.is_talking() else null
+	return _speak_who if is_instance_valid(_speak_who) else null
+
+## How fast the speaker's hands go: an angry line is quicker, a sad one slower.
+func talk_pace() -> float:
+	var box: Variant = world.get("dialogue") if world else null
+	match box.emotion if box != null else "":
+		"angry", "surprised": return 1.45
+		"sad", "tender": return 0.7
+	return 1.0
+
+# ---------------------------------------------------------------- staging
+## What people do in a scene: act() puts somebody into a pose, pair_start() shows two people as one picture, and the acting
+## notes of a dialogue line (direct) do both. A scene need not tidy up. Whatever begins during a cutscene ends with it, so a
+## skipped one leaves nobody sitting in the street, hidden or missing. What begins while the player has control stays until
+## act_end(): a conversation in between may change it, and afterwards it is as before. A player who is half of a couple has
+## no control over himself meanwhile. Poses, seat heights and distances: tools/art2/chars/README.md.
+var couple: Couple = null
+var _leaving: Couple = null         # these two have let go and are still stepping apart
+var _posed: Dictionary = {}         # actor -> {"pose", "live": begun while the player had control, "under": the live pose below it}
+var _gestures: Dictionary = {}      # actor -> [pose, _posed entry] to go back to when the line on screen is over
+
+## Gestures belong to the line of dialogue that asks for them. Every other pose stays until the next one.
+const GESTURES := ["wave", "laugh", "shy", "look_up", "point_up", "cheer", "offer"]
+
+## Puts somebody into a pose: room.act("tess", "sit"). who: a character id or the Actor. look: 1 right, -1 left, "nico"
+## towards him, "-nico" with the back to him. The pose "" gives them back to themselves.
+func act(who: Variant, pose: String, look: Variant = 0) -> Actor:
+	if typeof(who) == TYPE_OBJECT and not is_instance_valid(who):
+		return null
+	var a: Actor = who if who is Actor else actor_for(str(who))
+	if a == null:
+		return null
+	_part_from(a)
+	var was: Dictionary = _posed.get(a, {})
+	var under := ""
+	if cutscene and not was.is_empty():
+		under = was.under if not was.live else (was.pose if a.scripted_anim == was.pose else "")
+	a.scripted_anim = pose
+	_posed[a] = {"pose": pose, "live": not cutscene, "under": under}
+	_gestures.erase(a)
+	if look is String or look is StringName:
+		var to := actor_for(str(look).trim_prefix("-"))
+		if to != null and absf(to.position.x - a.position.x) > 0.5:
+			a.facing = 1 if (to.position.x > a.position.x) != str(look).begins_with("-") else -1
+	elif int(look) != 0:
+		a.facing = signi(int(look))
+	return a
+
+## Ends every pose and the couple at once (only_scene: just those that began during a cutscene).
+func act_end(only_scene: bool = false) -> void:
+	_let_go()
+	if couple and not (only_scene and couple.live):
+		pair_end(true)
+	elif couple and couple.live_pose != "":
+		couple.show_pose(couple.live_pose)
+		couple.live_pose = ""
+	var stay := {}
+	for a in _posed:
+		if not is_instance_valid(a):
+			continue
+		var now: Dictionary = _posed[a]
+		if only_scene and now.live:
+			stay[a] = now
+		elif a.scripted_anim == now.pose:      # somebody told to walk off meanwhile walks on
+			a.scripted_anim = now.under if only_scene else ""
+			if a.scripted_anim != "":
+				stay[a] = {"pose": now.under, "live": true, "under": ""}
+	_posed = stay
+	_gestures.clear()
+
+## Shows two people as one picture ("dance", "hug", "kiss", "shoulder", "forehead") half-way between them, or at `at` (a
+## point on the ground). They should stand close already, 22 units apart (14 on a bench): the last bit is a quick step.
+## Called again with the same two it only changes what they do. Whoever is on the left stays on the left. The two go where
+## the couple goes, so move it as you like (position, walk_to). Null, and nobody is hidden, when one of them is not in the
+## room or nobody has drawn the two.
+func pair_start(id_a: String, id_b: String, pose: String, at: Vector2 = Vector2.INF) -> Couple:
+	var a := actor_for(id_a)
+	var b := actor_for(id_b)
+	if a == null or b == null or a == b:
+		return null
+	if couple and couple.has(a) and couple.has(b):
+		if at != Vector2.INF:
+			couple.position = at
+		if cutscene and couple.live and couple.live_pose == "":
+			couple.live_pose = couple.scripted_anim
+		couple.show_pose(pose)
+		return couple
+	pair_end(true)
+	_let_go()
+	if Couple.picture_of(a, b) == "":
+		var c := a      # one picture serves both orders of the names
+		a = b
+		b = c
+		if Couple.picture_of(a, b) == "":
+			return null
+	couple = Couple.new()
+	couple.live = not cutscene
+	couple.join(self, a, b, pose, at)
+	add_actor(couple)
+	if couple.has(player):
+		_player_control()
+	return couple
+
+## Brings the two back: they step apart to the distance they had before (at_once: without the step).
+func pair_end(at_once: bool = false) -> void:
+	if couple == null:
+		return
+	_let_go()
+	_leaving = couple
+	couple = null
+	if _leaving.has(player):
+		_player_control()
+	_leaving.part(at_once)
+
+## However far apart they are, the two first walk up to each other (or to `at`): await room.pair_meet("nico", "tess", "hug").
+func pair_meet(id_a: String, id_b: String, pose: String, at: Vector2 = Vector2.INF, speed: float = 60.0) -> Couple:
+	var a := actor_for(id_a)
+	var b := actor_for(id_b)
+	if a == null or b == null or a == b:
+		return null
+	var mid := at if at != Vector2.INF else (a.position + b.position) * 0.5
+	var gap := Vector2(-11.0 if a.position.x <= b.position.x else 11.0, 0.0)
+	if a == player or b == player:
+		player.control_enabled = false
+	walk_to(a, mid + gap, speed)
+	await walk_to(b, mid - gap, speed)
+	while is_instance_valid(a) and a.get_meta("cutscene_active", false):
+		await get_tree().physics_frame
+	var c: Couple = pair_start(id_a, id_b, pose, at) if is_instance_valid(a) and is_instance_valid(b) else null
+	_player_control()
+	return c
+
+## The two walk hand in hand until the middle between them is at `to`: await room.walk_together("nico", "tess", Vector2(480, 290)).
+## Whoever is ahead leads. Without await they talk on the way; for a gesture they stop, and walk on after it. When they are
+## there they stand hand in hand, until the next pose or the end of the scene. Mind the way: they do not walk round things.
+func walk_together(id_a: String, id_b: String, to: Vector2, speed: float = 45.0) -> void:
+	var a := actor_for(id_a)
+	var b := actor_for(id_b)
+	if a == null or b == null or a == b:
+		return
+	_part_from(a)
+	_part_from(b)
+	var mid := (a.position + b.position) * 0.5
+	var dir := 1 if to.x >= mid.x else -1
+	var ahead := a if (a.position.x - b.position.x) * dir >= 0.0 else b
+	var behind := b if ahead == a else a
+	var hand := Vector2(11.0 * dir, 0.0)
+	if a == player or b == player:
+		player.control_enabled = false
+	if ahead.position.distance_to(mid + hand) > 5.0:
+		walk_to(ahead, mid + hand, 60.0)
+		await walk_to(behind, mid - hand, 60.0)
+		while is_instance_valid(ahead) and ahead.get_meta("cutscene_active", false):
+			await get_tree().physics_frame
+	if is_instance_valid(ahead) and is_instance_valid(behind):
+		act(ahead, "stroll_hold_back", dir)
+		act(behind, "stroll_hold", dir)
+	var way := to - mid
+	var gone := 0.0
+	var reach := 0.0      # the first few ticks also bring the hands together
+	while is_instance_valid(ahead) and is_instance_valid(behind) and gone < way.length():
+		if ahead.scripted_anim == "stroll_hold_back" and behind.scripted_anim == "stroll_hold":
+			gone = minf(gone + speed / 60.0, way.length())
+			reach = minf(reach + 0.1, 1.0)
+			var at := mid + way.normalized() * gone
+			ahead.position = ahead.position.lerp(at + hand, reach)
+			behind.position = behind.position.lerp(at - hand, reach)
+		elif not _gestures.has(ahead) and not _gestures.has(behind):
+			break      # somebody has let go
+		await get_tree().physics_frame
+	_player_control()
+
+func _part_from(a: Actor) -> void:
+	if couple and couple.has(a):
+		pair_end(true)
+	if is_instance_valid(_leaving) and _leaving.has(a):
+		_let_go()
+
+func _let_go() -> void:
+	if is_instance_valid(_leaving) and not _leaving.is_queued_for_deletion():
+		_leaving.part(true)
+	_leaving = null
+
+## The acting notes of the dialogue line that has just come up, "act" in the fourth part of a line in dialogue.json:
+##   ["tess", "happy", "Ha... Nico, that's terrible.", {"act": {"tess": "laugh"}}]
+## A pose alone, or [pose, look] as in act(). Two names with a plus are a couple: {"nico+tess": "kiss"}, or
+## ["shoulder", x] with the middle of the picture at x; {"nico+tess": ""} lets them go again. A line without notes, and the
+## end of the conversation, end the gestures of the line before.
+func direct(notes: Dictionary) -> void:
+	for a in _gestures:
+		if is_instance_valid(a) and _posed.has(a) and a.scripted_anim == _posed[a].pose:
+			a.scripted_anim = _gestures[a][0]
+			if _gestures[a][1] == null:
+				_posed.erase(a)
+			else:
+				_posed[a] = _gestures[a][1]
+	_gestures.clear()
+	for who in notes:
+		var note: Array = notes[who] if notes[who] is Array else [notes[who]]
+		var pose := str(note[0])
+		var names := str(who).split("+")
+		if names.size() == 2:
+			if pose == "":
+				pair_end()
+				continue
+			var at := Vector2.INF
+			var one := actor_for(names[0])
+			if note.size() > 1 and one != null:
+				at = Vector2(float(note[1]), float(note[2]) if note.size() > 2 else one.position.y)
+			pair_start(names[0], names[1], pose, at)
+			continue
+		var a := actor_for(str(who))
+		if a == null:
+			continue
+		var before := [a.scripted_anim, _posed.get(a)]
+		act(a, pose, note[1] if note.size() > 1 else 0)
+		if pose in GESTURES:
+			_gestures[a] = before
 
 # ---------------------------------------------------------------- cutscene helpers
 func set_cutscene(on: bool) -> void:
 	cutscene = on
-	if player:
-		player.control_enabled = not on
-		if on:
-			player.vel = Vector2.ZERO
-			if player.state in ["walk", "run", "guard"]:
-				player.set_state("idle")
-		else:
-			player.lock_input(8)
+	if not on:
+		act_end(true)
+	_player_control()
+
+## The player has control over himself while no scene runs and he is not half of a couple's picture.
+func _player_control() -> void:
+	if not is_instance_valid(player):
+		return
+	player.control_enabled = not cutscene and not (couple != null and couple.has(player))
+	if player.control_enabled:
+		player.lock_input(8)
+	else:
+		player.vel = Vector2.ZERO
+		if player.state in ["walk", "run", "guard"]:
+			player.set_state("idle")
 
 func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
+	# whoever is told to walk lets go and gets up first; only a stroll can be walked in
+	_part_from(a)
+	if a.scripted_anim != "" and not a is Couple and float(SpriteLib.anim_def(a.sheet, a.scripted_anim).get("stride", 0.0)) <= 0.0:
+		a.scripted_anim = ""
 	a.set_meta("cutscene_active", true)
 	a.frozen = false
 	var guard := 0
 	while is_instance_valid(a) and a.position.distance_to(target) > 3.0 and guard < 600:
 		var d := (target - a.position).normalized()
 		a.vel = Vector2(d.x * speed, d.y * speed * 0.7)
+		# two who stroll hand in hand keep the same pace: the player brakes harder than a neighbour, which would part them
+		a.led = a.vel if Actor.STROLL_REST.has(a.scripted_anim) else Vector2.ZERO
 		if absf(d.x) > 0.1:
 			a.facing = 1 if d.x > 0 else -1
 		if a.state == "idle":
@@ -1626,6 +1918,7 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 		await get_tree().physics_frame
 	if is_instance_valid(a):
 		a.vel = Vector2.ZERO
+		a.led = Vector2.ZERO
 		a.set_state("idle")
 		a.set_meta("cutscene_active", false)
 		if a != player and cutscene:

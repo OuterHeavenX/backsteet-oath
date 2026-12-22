@@ -418,6 +418,14 @@ func _around(goal: Vector2) -> Vector2:
 		way = -way
 	return Vector2(goal.x, tp.y + way * 34.0)
 
+func _anim_for_state() -> Array:
+	if frozen and taunt_t > 0 and at_ease():
+		# a scene caught them in mid-taunt: the fist does not stay in the air for the whole conversation
+		taunt_t = 0
+		if scripted_anim == "victory":      # and not a pose the scene has given them
+			scripted_anim = ""
+	return super._anim_for_state()
+
 func _ranged_behavior() -> void:
 	var tp := target.position
 	var dx := position.x - tp.x

@@ -148,9 +148,17 @@ DEFAULT_POSE = dict(
     expr='fight', look=(1.0, 0.0), blink=False,
     near_arm_back=False, far_arm_front=False, near_leg_back=False, near_arm_under=False,
     lift_n=False, lift_f=False,                 # foot is airborne (not retargeted as planted)
-    fist_ang_n=None, fist_ang_f=None,
+    fist_ang_n=None, fist_ang_f=None,           # direction of the hand (deg, 0 = forward, 90 = down); None = forearm
     sway=(0.0, 0.0),                            # hair/cloth drag override add (u)
+    # ---- acting poses (poses.scene_anims); None / False = not used, the solver then works exactly as before
+    act=False,                                  # hands never leave the wrist, however far away their target is
+    seat=None,                                  # height of the seat (u, same for every body); hip[1] = offset from it
+    hn_at=None, hf_at=None,                     # hand tied to the body or the world instead of hn / hf, see anchor()
+    arm_n=None, arm_f=None,                     # foreshortened arm: (upper arm, forearm) length factors
 )
+
+SEAT_SINK = 1.4                                 # how far a sitter sinks into / overlaps the seat (u)
+THIGH_R = 2.85                                  # thigh radius for limb = 1 (draw.py leg())
 
 
 def P(**kw):
@@ -172,6 +180,9 @@ def solve(pose, b, retarget=True):
     arm_r = b['arm'] / (NORMAL['ua'] + NORMAL['fa'])
     hx, hy = pose['hip']
     s.hip = (hx * leg_r, hy * leg_r)
+    if pose['seat'] is not None:
+        # sitting: the underside of the thigh rests on the seat, whatever the length of the legs
+        s.hip = (hx * leg_r, -(pose['seat'] - SEAT_SINK) - THIGH_R * b['limb'] - 0.6 + hy * leg_r)
     lean = pose['lean']
     s.lean = lean
     up = ang_dir(lean)
@@ -212,6 +223,14 @@ def solve(pose, b, retarget=True):
     else:
         ref = s
 
+    # legs first: a hand may rest on a knee
+    s.ank_n, s.knee_n, s.foot_tn = _leg(pose, 'fn', 'toe_n', 'kb_n', 'lift_n', s.hj_n, ref.hj_n if ref is not s else None,
+                                        b, leg_r)
+    s.ank_f, s.knee_f, s.foot_tf = _leg(pose, 'ff', 'toe_f', 'kb_f', 'lift_f', s.hj_f, ref.hj_f if ref is not s else None,
+                                        b, leg_r)
+    s.toe_n = pose['toe_n']
+    s.toe_f = pose['toe_f']
+
     def hand_target(name, sh, ref_sh):
         tx, ty = pose[name]
         rel = sub((tx, ty), ref_sh)
@@ -219,30 +238,73 @@ def solve(pose, b, retarget=True):
 
     s.hand_tn = hand_target('hn', s.sh_n, ref.sh_n) if ref is not s else pose['hn']
     s.hand_tf = hand_target('hf', s.sh_f, ref.sh_f) if ref is not s else pose['hf']
+    if pose['hn_at'] is not None:
+        s.hand_tn = anchor(s, b, pose['hn_at'])
+    if pose['hf_at'] is not None:
+        s.hand_tf = anchor(s, b, pose['hf_at'])
     # arms: target is fist centre; wrist is fist centre pulled back along forearm
-    s.elb_n, s.wr_n = _arm(s.sh_n, s.hand_tn, b, pose['eb_n'])
-    s.elb_f, s.wr_f = _arm(s.sh_f, s.hand_tf, b, pose['eb_f'])
+    s.elb_n, s.wr_n = _arm(s.sh_n, s.hand_tn, b, pose['eb_n'], pose['fist_ang_n'], pose['arm_n'])
+    s.elb_f, s.wr_f = _arm(s.sh_f, s.hand_tf, b, pose['eb_f'], pose['fist_ang_f'], pose['arm_f'])
     s.fist_n = s.hand_tn
     s.fist_f = s.hand_tf
-    # legs
-    s.ank_n, s.knee_n, s.foot_tn = _leg(pose, 'fn', 'toe_n', 'kb_n', 'lift_n', s.hj_n, ref.hj_n if ref is not s else None,
-                                        b, leg_r)
-    s.ank_f, s.knee_f, s.foot_tf = _leg(pose, 'ff', 'toe_f', 'kb_f', 'lift_f', s.hj_f, ref.hj_f if ref is not s else None,
-                                        b, leg_r)
-    s.toe_n = pose['toe_n']
-    s.toe_f = pose['toe_f']
+    if pose['act']:                             # the hand hangs on the wrist the solver really reached
+        s.fist_n = _hand_from(s.wr_n, s.hand_tn, pose['fist_ang_n'], b)
+        s.fist_f = _hand_from(s.wr_f, s.hand_tf, pose['fist_ang_f'], b)
     return s
 
 
-def _arm(sh, fist, b, bend):
+def anchor(s, b, spec):
+    """Hand target tied to the solved body, so it fits every body type.
+
+    ('abs', x, y)            world units, the same for everybody (a rail, a partner's hand)
+    ('head', x, y)           head-local, in head radii (ear (-0.28, 0.22), mouth (0.64, 0.73))
+    ('chest', down, fwd)     from the neck base: down along the spine, forward from it (u of the normal body)
+    ('hip', fwd, up)         from the hip centre; fwd in half depths of the hip (1 = front of the belly side), up in u
+    ('thigh_n', t, off)      on a leg: t = 0 hip .. 1 knee, off = u above the cloth (also thigh_f, shin_n, shin_f)
+    """
+    kind = spec[0]
+    if kind == 'abs':
+        return (spec[1], spec[2])
+    if kind == 'head':
+        a = math.radians(s.head_ang)
+        x, y = spec[1] * b['R'], spec[2] * b['R']
+        return (s.head_c[0] + x * math.cos(a) - y * math.sin(a), s.head_c[1] + x * math.sin(a) + y * math.cos(a))
+    k = b['arm'] / (NORMAL['ua'] + NORMAL['fa'])
+    if kind == 'chest':
+        return add(add(s.neck_base, mul(s.up, -spec[1] * k)), mul(s.fwd, spec[2] * k))
+    if kind == 'hip':
+        return add(add(s.hip, mul(s.fwd, spec[1] * b['hip'])), mul(s.up, spec[2] * k))
+    part, side = kind.split('_')
+    top, bot = (('hj_', 'knee_') if part == 'thigh' else ('knee_', 'ank_'))
+    a, c = getattr(s, top + side), getattr(s, bot + side)
+    r = (THIGH_R + (2.1 - THIGH_R) * spec[1]) if part == 'thigh' else (2.1 + (1.55 - 2.1) * spec[1])
+    n = perp(norm(sub(a, c)))
+    if n[1] > 0 or (abs(n[1]) < 1e-6 and n[0] < 0):     # upper side of a thigh, front of an upright shin
+        n = mul(n, -1)
+    return add(lerp(a, c, spec[1]), mul(n, r * b['limb'] + spec[2]))
+
+
+def _hand_from(wr, target, ang, b):
+    a = math.radians(ang) if ang is not None else math.atan2(target[1] - wr[1], target[0] - wr[0])
+    return add(wr, mul((math.cos(a), math.sin(a)), b['fist'] * 0.8))
+
+
+def _arm(sh, fist, b, bend, ang=None, short=None):
+    ua, fa = b['ua'], b['fa']
+    if short is not None:
+        ua, fa = ua * short[0], fa * short[1]
     d = sub(fist, sh)
     L = length(d)
-    reach = b['ua'] + b['fa'] + b['fist'] * 0.8
+    reach = ua + fa + b['fist'] * 0.8
     if L > reach:
         fist = add(sh, mul(norm(d), reach))
     # wrist sits behind the fist centre along the shoulder->fist direction (refined after IK)
-    wr_guess = sub(fist, mul(norm(sub(fist, sh)), b['fist'] * 0.8))
-    elb, wr = ik2(sh, wr_guess, b['ua'], b['fa'], bend)
+    if ang is None:
+        wr_guess = sub(fist, mul(norm(sub(fist, sh)), b['fist'] * 0.8))
+    else:
+        a = math.radians(ang)
+        wr_guess = sub(fist, mul((math.cos(a), math.sin(a)), b['fist'] * 0.8))
+    elb, wr = ik2(sh, wr_guess, ua, fa, bend)
     # re-aim: wrist -> fist along forearm
     return elb, wr
 
