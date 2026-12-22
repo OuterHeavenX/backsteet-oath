@@ -1568,6 +1568,7 @@ func _check_exits() -> void:
 		return
 	var ex: Dictionary = data.get("exits", {})
 	var p := player.position
+	_say_why_not(ex, p)
 	var side := ""
 	if p.x < 2.0 and player.vel.x < -1.0:
 		side = "west"
@@ -1591,6 +1592,22 @@ func _check_exits() -> void:
 		return
 	transition_cd = 60
 	world.change_room(e.to, e.spawn, true)
+
+## A fight keeps him a step inside the street, so he never touches the exit. Whoever goes on walking against that edge for a moment
+## is told why it holds, and then has quiet for a while.
+var _push_t := 0
+func _say_why_not(ex: Dictionary, p: Vector2) -> void:
+	if _push_t < 0:
+		_push_t += 1
+		return
+	var way := "west" if player.move_input.x < -0.5 else ("east" if player.move_input.x > 0.5 else "")
+	var stop := 7.5 + player.half_w * 0.7
+	var held: bool = exits_locked and way != "" and ex.has(way) and player.state in ["idle", "walk", "run"] \
+			and (p.x <= stop if way == "west" else p.x >= width - stop)
+	_push_t = _push_t + 1 if held else 0
+	if _push_t >= 40:
+		_push_t = -900
+		world.toast(lock_reason if lock_reason != "" else "You can't leave yet!")
 
 func _bounce_back(msg: String) -> void:
 	player.position.x = clampf(player.position.x, 10, width - 10)

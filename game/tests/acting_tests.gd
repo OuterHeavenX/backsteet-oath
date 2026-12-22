@@ -86,6 +86,7 @@ func _ready() -> void:
 	await test_framing()
 	await test_bubbles()
 	await test_messages_wait()
+	await test_locked_edge()
 	await test_tips_leave()
 	await test_beaten_bosses()
 	await test_fight()
@@ -278,6 +279,28 @@ func test_messages_wait() -> void:
 	room().set_cutscene(false)
 	await frames(6)
 	check(h.levelup.visible, "it comes when Nico can move again")
+
+## A fight holds Nico a step inside the street: walking against that edge, he is told why, once.
+func test_locked_edge() -> void:
+	await start_world(at("oq_brickrow", "x:300", PAST_DUKE, "market"))
+	var h: Control = w.hud
+	var said := func() -> int: return h.toast_box.get_children().filter(func(p): return p.has_meta("said") and p.get_meta("said")[0] == "The street is not receiving.").size()
+	var r := room()
+	r.lock_exits(true, "The street is not receiving.")
+	r.player.position = Vector2(60, 300)
+	act("move_left", true)
+	await frames(24)
+	check(said.call() == 0 and room() == r, "nothing is said on the way there")
+	await until(func(): return said.call() > 0, 200)
+	check(said.call() == 1 and r.player.position.x > 6.0, "at the edge it is (x %.0f)" % r.player.position.x)
+	await frames(150)
+	check(said.call() <= 1 and h.toast_box.get_children().filter(func(p): return p.has_meta("born") and h._clock - p.get_meta("born") < 1.5).is_empty(), "and not again at once")
+	act("move_left", false)
+	r.lock_exits(false)
+	await frames(10)
+	act("move_left", true)
+	check(await until(func(): return room() != r and is_instance_valid(room()), 300), "afterwards the way is open")
+	act("move_left", false)
 
 ## What the screen says about the bottle, and for how long.
 func test_tips_leave() -> void:

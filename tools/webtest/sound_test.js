@@ -48,9 +48,13 @@ const { chromium, devices } = require('playwright');
   await page.evaluate(id => window.__GA.sample_set_pause(id, true), a.id);
   a = await song(); await wait(2000); b = await song();
   check(a.paused && Math.abs(b.at - a.at) < 0.01, `it stands still: ${JSON.stringify([a, b])}`);
-  await page.evaluate(id => window.__GA.sample_set_pause(id, false), a.id);
-  let c = await song(); await wait(1500); let d = await song();
-  check(Math.abs(c.at - b.at) < 0.1 && Math.abs(ahead(c, d)) < 0.05 && d.loop, `and goes on from there: ${JSON.stringify([b, c, d])}`);
+  let c = await page.evaluate(id => {
+    window.__GA.sample_set_pause(id, false);
+    const n = window.__GA.sampleNodes.get(id);
+    return { at: n.getPlaybackPosition(), now: window.__GA.ctx.currentTime, long: n._long };
+  }, a.id);
+  await wait(1500); let d = await song();
+  check(Math.abs(c.at - b.at) < 0.05 && Math.abs(ahead(c, d)) < 0.05 && d.loop, `and goes on from there: ${JSON.stringify([b, c, d])}`);
   // over the end: from half a second before it into the beginning, with the same source
   const over = await page.evaluate(async id => {
     const n = window.__GA.sampleNodes.get(id), nap = ms => new Promise(r => setTimeout(r, ms));
