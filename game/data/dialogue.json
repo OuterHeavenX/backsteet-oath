@@ -391,6 +391,53 @@
    ],
    [
     "nico",
+    "angry",
+    "Greyline. They've got a deed on Rosie's Records."
+   ],
+   [
+    "gus",
+    "angry",
+    "The company buying up every block from here to the river. Folks who won't sell get visits. Fires. Broken windows. Rail-side houses 'condemned.'"
+   ],
+   [
+    "gus",
+    "sad",
+    "Eli figured it out. He asked me to testify. Next thing I know, Otto's boys lock me in here so I won't talk."
+   ],
+   [
+    "gus",
+    "neutral",
+    "Otto keeps the payroll book in the foundry office. That's your proof. The foundry's at the east end of the Rail Spur. I'll unbolt the door for you."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Get somewhere safe, Gus."
+   ],
+   [
+    "gus",
+    "happy",
+    "My brother runs a bait shop out on Floodgate Road. I'll lie low there. Thank you, son."
+   ]
+  ],
+  "gus_rescue_plain": [
+   [
+    "gus",
+    "surprised",
+    "You're not one of Otto's boys. Who are you?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "Nico Vale. Eli Mercer's friend."
+   ],
+   [
+    "gus",
+    "sad",
+    "Eli... that kid. He delivered envelopes here every Friday. Cash. Payroll for Otto's crew, straight from Greyline Development."
+   ],
+   [
+    "nico",
     "surprised",
     "Greyline?"
    ],
@@ -690,7 +737,7 @@
    [
     "narrator",
     "neutral",
-    "Rook buttons his coat and walks out into the rain."
+    "Rook buttons his coat and walks out into the evening."
    ],
    [
     "mara",
@@ -2663,7 +2710,15 @@
    [
     "tess",
     "neutral",
-    "Nico Vale. Back from the dead. Did the city run out of sidewalk?"
+    "Nico Vale. Back from the dead. Did the city run out of sidewalk?",
+    {
+     "act": {
+      "tess": [
+       "bat",
+       "nico"
+      ]
+     }
+    }
    ],
    [
     "nico",
@@ -2732,7 +2787,7 @@
     {
      "act": {
       "tess": [
-       "stand",
+       "bat",
        "-nico"
       ]
      }
@@ -3277,7 +3332,7 @@
    [
     "tess",
     "sad",
-    "He took the shop anyway. Forged the deed the week she died. You gave up everything and he took it anyway."
+    "He took the shop anyway. Waved a deed at me she never signed. You gave up everything and he took it anyway."
    ],
    [
     "nico",
