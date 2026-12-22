@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Act IV, Kettle Street: the first moments in the diner and elsewhere, the hammers, the queue, and the fence in all its versions.
 
 const PARTS := ["act_three", "diner", "diner_left", "radio", "radio_closed", "street_save", "hammer", "nails_alone", "nails_lost", "tess_calls", "line", "line_near", "by_bus",
-	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "fence_skip", "closed", "skipped", "from_east", "rush_job", "quests", "modes"]
+	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "fence_skip", "closed", "skipped", "from_east", "rush_job", "quests", "modes", "neighbors"]
 const STREET := "oq_kettle"
 const DONE := ["a4_hammer_seen", "a4_nails_done"]
 const FRESH := ["-a4_west_seen", "-act3_done"]
@@ -276,6 +276,7 @@ func _nails_alone() -> void:
 		if west().nails.torn >= 3:
 			break
 	check(most >= 2, "nails_alone: notices go up (%d)" % most)
+	check(west().VOICES.all(func(v): return v[1].y < 180.0), "nails_alone: the street speaks from its windows, not over the heads of the men")
 	for n in 4:
 		if n <= most:
 			check(Act4Part.short("hud a4_nails", n) in heard, "nails_alone: the counter shows %d" % n)
@@ -329,6 +330,21 @@ func _nails_lost() -> void:
 	check(room().room_id == STREET and GameState.has_flag("a4_nails_done"), "nails_lost: the win was saved")
 	check(room().npcs.filter(func(n): return n.has_meta("line")).size() == 3, "nails_lost: the line stands by the fence")
 	check("line" in Story.objective_text(), "nails_lost: and the objective says so")
+
+## People walk by, but never two of the same look at once; and the boy from the stoop stays at home while the notices go up.
+func _neighbors() -> void:
+	await street("x:620", DONE)
+	check(npc("oq_stoop") == null, "neighbors: nobody on the stoop that evening")
+	var most := 0
+	var twins := 0
+	for i in 600:
+		await frames(10)
+		var looks: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.npc_id == "passerby" and room().on_screen(n, 0.0)).map(func(n): return n.char_id)
+		most = maxi(most, looks.size())
+		twins += int(looks.any(func(l): return looks.count(l) > 1))
+	check(most >= 2 and twins == 0, "neighbors: up to %d walk by, and no two look the same (%d times)" % [most, twins])
+	await start(STREET, "x:620", "a4_pier", DONE + ["a4_fence_open"])
+	check(npc("oq_stoop") != null, "neighbors: later he sits there again")
 
 func _tess_calls() -> void:
 	for met in [true, false]:
@@ -426,7 +442,12 @@ func _fence() -> void:
 	nico().equip_weapon("wood_bat", 5)
 	await clear_wave("a4_k2")
 	var stamped := [false, true]
+	var apart := [999.0, 0.0]            # how near to each other they stand with their hammers, and how far in depth
 	await until(func():
+		var t := npc("tess")
+		if t and nico().held == "mallet" and t.held == "mallet" and nico().scripted_anim != "walk" and t.scripted_anim != "walk":
+			apart[0] = minf(apart[0], absf(nico().position.x - t.position.x))
+			apart[1] = maxf(apart[1], absf(nico().position.y - t.position.y))
 		if w.hud.stamps.visible:
 			stamped[0] = true
 			stamped[1] = stamped[1] and w.hud.stamps.have.is_empty() and w.hud.stamps.fresh == ""
@@ -435,6 +456,7 @@ func _fence() -> void:
 	words("fence", ["a4_fence_pot", "a4_fence_law", "a4_got_order", "a4_fence_horse", "a4_fence_rook", "a4_got_note", "a4_fence_down_1", "a4_fence_down_2", "a4_fence_open"],
 		["a4_fence_cool_1", "a4_fence_cool_2", "a4_fence_list", "a4_got_list", "a4_fence_nomet_pot", "a4_fence_nomet"])
 	check(stamped[0] and stamped[1], "fence: the four stamps are dealt, all grey (%s)" % [stamped])
+	check(apart[0] >= 38.0 and apart[0] < 60.0 and apart[1] < 6.0, "fence: they pull it down side by side (%s)" % [apart])
 	after_the_fence("fence")
 	check(nico().held == "wood_bat" and nico().held_dur == 5, "fence: he has his bat back (%s %d)" % [nico().held, nico().held_dur])
 	check(room().world_node.get_children().filter(func(c): return c.get_script() != null and "west_things" in str(c.get_script().resource_path)).is_empty(), "fence: boards and light are gone")

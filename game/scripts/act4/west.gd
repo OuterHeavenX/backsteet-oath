@@ -21,8 +21,10 @@ const TESS_SPOT := Vector2(960, 238)
 const LINE := [Vector2(190, 282), Vector2(164, 282), Vector2(138, 282)]
 const LINE_BUS := [Vector2(330, 282), Vector2(356, 282), Vector2(382, 282)]      # he got off the bus where the line would stand
 const LINE_LOOKS := ["desk_brawler", "desk_blocker", "desk_brawler"]
-## The street answers from its doors and windows: [seconds, x, words]. The second row of the words is the Front Desk's.
-const VOICES := [[2.0, 700.0, "a4_nails_suds"], [6.0, 560.0, "a4_nails_henderson"], [11.0, 820.0, "a4_nails_abel"], [16.0, 930.0, "a4_nails_garage"]]
+## The street answers from its doors and windows: [seconds, where, words]. The second row of the words is the Front Desk's.
+## The woman between the dryers; a guest in the window of the Lucky Spoon; the lit window over the laundry; the alley beside it.
+const VOICES := [[2.3, Vector2(684, 152), "a4_nails_suds"], [6.0, Vector2(589, 163), "a4_nails_henderson"],
+	[11.0, Vector2(703, 88), "a4_nails_abel"], [16.0, Vector2(872, 165), "a4_nails_garage"]]
 ## Three hammers, each in its own time: [the ticks of its blows, how long the round is].
 const BEATS := [[[0, 34, 68, 102], 196], [[0, 27, 54], 151], [[0, 41, 82, 123, 146], 233]]
 ## Sounds that are still being made, and what stands in for them until then ("" = nothing does).
@@ -30,6 +32,9 @@ const SOUNDS := {"hammer": "weapon_hit_blunt", "hammer_far": "weapon_hit_blunt",
 	"paper": "ui_close", "door_bell": "door", "radio": "", "click": "ui_move", "gulls": ""}
 const TESS_OUT := ["a4_west", "a4_pier", "a4_fair", "a4_date", "a4_sunrise"]     # the stages in which she is not in her shop
 const AT_EASE := ["idle", "walk", "run", "guard"]
+## Where the two hammers lie, and where they stand with them: side by side, she a step nearer to the fence. [Nico's, Tess's]
+const HAMMERS := [Vector2(150, 264), Vector2(110, 266)]
+const AT_THE_FENCE := [Vector2(120, 264), Vector2(80, 266)]
 
 var opener: Node = null          # the world whose first moments are playing
 var on_air := false              # Tess is speaking on the radio, so she is not standing in the street
@@ -447,19 +452,19 @@ func _voices(room) -> void:
 		t = float(v[0])
 		if room.active_waves.has("a4_k2") or room.cutscene:
 			return
-		_voice(room, float(v[1]), Content.bubbles.get(v[2], []))
+		_voice(room, v[1], Content.bubbles.get(v[2], []))
 
-func _voice(room, x: float, rows: Array) -> void:
+func _voice(room, from: Vector2, rows: Array) -> void:
 	for i in rows.size():
 		var text := Story.format_text(str(rows[i][1]))
 		if i == 0:
-			room.call_from(Vector2(x, 205), text, reading(text))
+			room.call_from(from, text, reading(text))
 			continue
 		if not await wait(room, 1.5):
 			return
 		var man: Enemy = null
 		for a in room.actors:
-			if a is Enemy and not a.dead and a.errand.get("kind", "") == "nail" and (man == null or absf(a.position.x - x) < absf(man.position.x - x)):
+			if a is Enemy and not a.dead and a.errand.get("kind", "") == "nail" and (man == null or absf(a.position.x - from.x) < absf(man.position.x - from.x)):
 				man = a
 		if man:
 			room.call_out(man, text, reading(text))
@@ -771,9 +776,9 @@ func a4_fence_down(room) -> void:
 	Audio.stop_music(1.0)
 	room.focus_camera(240.0, 1.0)
 	for q in room.pickups.duplicate():        # nothing else lies where the two hammers lie
-		if is_instance_valid(q) and q.position.distance_to(Vector2(150, 280)) < 34.0:
-			q.position.x += 60.0
-	var hammers := [room.spawn_weapon_pickup("mallet", Vector2(150, 262), -1, 0.0), room.spawn_weapon_pickup("mallet", Vector2(150, 298), -1, 0.0)]
+		if is_instance_valid(q) and HAMMERS.any(func(at): return q.position.distance_to(at) < 34.0):
+			q.position.x += 100.0
+	var hammers := HAMMERS.map(func(at): return room.spawn_weapon_pickup("mallet", at, -1, 0.0))
 	var props: Array = []                     # what the scene puts into the street besides
 	var cut := [false]
 	var skipper := DateThings.Skipper.new()
@@ -800,7 +805,7 @@ func a4_fence_down(room) -> void:
 		for b in room.bubbles.duplicate():
 			if is_instance_valid(b):
 				b.queue_free()
-		p.position = Vector2(116, 262)
+		p.position = AT_THE_FENCE[0]
 		p.scripted_anim = ""
 		face(p, -1)
 		price.position = Vector2(210, 250)
@@ -827,8 +832,8 @@ func a4_fence_down(room) -> void:
 func _pull_it_down(room, tess: NPC, hammers: Array, props: Array, cut: Array) -> void:
 	var p: Player = room.player
 	var there := [false, false, false]
-	_with_hammer(room, p, 262.0, hammers[0], there, 0, cut)
-	_with_hammer(room, tess, 298.0, hammers[1], there, 1, cut)
+	_with_hammer(room, p, hammers[0], there, 0, cut)
+	_with_hammer(room, tess, hammers[1], there, 1, cut)
 	_beside(room, "a4_fence_down_1", there, 2)
 	await until(room, func(): return cut[0] or not false in there, 14.0)
 	if not valid(room) or cut[0]:
@@ -898,8 +903,9 @@ func _beside(room, id: String, done: Array, i: int) -> void:
 	done[i] = true
 
 ## On the way to the fence each of them picks a hammer up and turns it round.
-func _with_hammer(room, a: Actor, y: float, hammer: Pickup, there: Array, i: int, cut: Array) -> void:
-	if not await walk(room, a, Vector2(158, y), pace(a, Vector2(158, y), 2.8)) or cut[0]:
+func _with_hammer(room, a: Actor, hammer: Pickup, there: Array, i: int, cut: Array) -> void:
+	var at: Vector2 = HAMMERS[i] + Vector2(8, 0)
+	if not await walk(room, a, at, pace(a, at, 2.8)) or cut[0]:
 		return
 	pose(a, "pickup")
 	if not await wait(room, 0.35) or cut[0]:
@@ -909,7 +915,7 @@ func _with_hammer(room, a: Actor, y: float, hammer: Pickup, there: Array, i: int
 	a.equip_weapon("mallet")
 	sound("pickup", -8.0)
 	pose(a, "")
-	if not await walk(room, a, Vector2(116, y), 60.0):
+	if not await walk(room, a, AT_THE_FENCE[i], 60.0):
 		return
 	face(a, -1)
 	there[i] = true

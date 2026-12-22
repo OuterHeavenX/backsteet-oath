@@ -3,15 +3,18 @@ extends Act4Part
 ## tools/content/act4/text_uptown.py, the plan is docs/ACT_FOUR.md (3.4, and 5.2 numbers 4 to 7), how scenes are made is in
 ## README.md beside this file. What is drawn by code here (the light in the door, the other car, ..) is in velvet_things.gd.
 ##
-## up_velvet: TWO DAYS - three men in a line (v1) - the radio of No. 6 - the man with the papers (v2) - Odette (a4_nana)
+## oq_kettle: TWO DAYS, and Tess on Dot's radio: here the second evening begins (birdie.gd ends the first)
+## up_velvet: three men in a line (v1) - the radio of No. 6 - the man with the papers (v2) - Odette (a4_nana)
 ## up_incline: the ride with the other car (a4_ride)     up_plaza: the model (a4_model) - the fountain (p2) - the golfers (p3)
 
 const Things := preload("res://scripts/act4/velvet_things.gd")
 
 const RADIO := Vector2(500, 170)       # the open window of No. 6
+const DOTS_RADIO := 520.0              # in the window of the Lucky Spoon
 const DOOR := Vector2(1010, 219)       # the foot of Odette's plum door, No. 12
-const TEE_X := 1850.0                  # where the golfers stand
-const PAST_COLUMNS := 1740.0
+const TEE_X := 1700.0                  # where the golfers stand
+const OUT_OF_BOUNDS := 1590.0          # past this they fight
+const ELBOW_ROOM := 40.0               # nobody is beaten further into the last corner of the plaza: the picture ends there
 ## Ids of the far layers in the incline's picture, and how far each sinks from the bottom of the hill to the top.
 const SLOPE := {"gardens": 90.0, "roofs": 48.0, "skyline": 22.0}
 
@@ -25,6 +28,7 @@ var balls := 0              # golf balls, this visit
 
 func enter(room) -> void:
 	match str(room.room_id):
+		"oq_kettle": _kettle(room)
 		"up_velvet": _velvet(room)
 		"up_incline": _incline(room)
 		"up_plaza": _plaza(room)
@@ -126,6 +130,25 @@ func _standing(room, wid: String) -> Array:
 		men[i].facing = there[i].facing
 		room.remove_npc(there[i])
 	return men
+
+# ---------------------------------------------------------------- Kettle Street, two days later
+## Whoever comes out of Birdie's hall has seen the card on black. A save from before the evening ended there gets it when he walks
+## in here, or on Velvet Street if he never does. What she says first belongs to this street; No. 6 has the rest of it.
+func _kettle(room) -> void:
+	if GameState.stage != "a4_uptown":
+		return
+	if not has("a4_two_days_seen"):
+		flag("a4_two_days_seen")
+		_two_days(room)
+		if not await wait(room, 3.0):
+			return
+	if has("a4_radio_0") or has("a4_radio_1"):
+		return
+	if not await until(room, func(): return not room.cutscene and not Story.busy and not SceneFlow.is_black()) or not await wait(room, 0.6):
+		return
+	flag("a4_radio_0")
+	_sound("radio", -6.0)
+	await _on_air(room, "radio_spoon", DOTS_RADIO)
 
 # ---------------------------------------------------------------- Velvet Street
 func _velvet(room) -> void:
@@ -235,7 +258,8 @@ func _radio(room) -> void:
 		if not await until(room, func(): return free.call() and room.waves_done.has("v1") and room.player.position.x >= 420.0):
 			return
 		flag("a4_radio_1")
-		await _on_air(room, "radio_no6_1")
+		if has("a4_radio_0") or await _on_air(room, "radio_spoon"):      # he has not come by the Lucky Spoon: then here
+			await _on_air(room, "radio_no6_1")
 		if not valid(room):
 			return
 	if has("a4_radio_2"):
@@ -265,12 +289,12 @@ func _hush() -> void:
 	on_air = false
 
 ## Captions that come from the window: the further away he is, the fainter they get. True when all of it was said.
-func _on_air(room, id: String) -> bool:
+func _on_air(room, id: String, x: float = RADIO.x) -> bool:
 	on_air = true
 	for row in Content.captions.get(id, []):
 		world.hud.caption(Content.character_name(str(row[0])), Story.format_text(str(row[1])), float(row[2]))
 		for i in int(float(row[2]) * 60.0):
-			var k := clampf(1.05 - absf(room.player.position.x - RADIO.x) / 1900.0, 0.55, 1.0)
+			var k := clampf(1.05 - absf(room.player.position.x - x) / 1900.0, 0.55, 1.0)
 			for c in world.hud.caption_box.get_children():
 				c.modulate.a = k
 			if not await _ticks(room) or not on_air:
@@ -469,6 +493,7 @@ func _nana(room) -> void:
 	_bus_lamp(room)
 	unlock(room)
 	close(room)
+	world.hud.refresh_objective()
 	toast("velvet_bus", UIKit.MUSTARD)
 	if await wait(room, 1.6):
 		toast("velvet_on")
@@ -847,12 +872,13 @@ func _next_row(room, rects: Array, last: int) -> int:
 func _on_tee(e) -> bool:
 	return _up(e) and e.seek_spot != Vector2.INF
 
-## Two caddies at the foot of the tower. Each in turn steps into Nico's lane, the lane is marked, the ball rolls. Whoever gets
-## past the columns, or hits one of them from afar, has a fighter with a club before him.
+## Two caddies between the last columns. Each in turn steps into Nico's lane, the lane is marked, the ball rolls. Whoever gets
+## close to them, or hits one of them from afar, has a fighter with a club before him.
 func _golfers(room) -> void:
 	var men: Array = await _standing(room, "p3")
 	if men.is_empty():
 		return
+	_elbow_room(room)
 	for e in men:
 		e.seek_spot = e.position
 		_pose_first(e, ["touch_cap", "talk"])
@@ -860,7 +886,7 @@ func _golfers(room) -> void:
 	var every := int(num("golf", "every", 150.0))
 	var t := 0
 	while room.active_waves.has("p3"):
-		if room.player.position.x > PAST_COLUMNS and not room.player.dead:
+		if room.player.position.x > OUT_OF_BOUNDS and not room.player.dead:
 			await _out_of_bounds(room, men)
 			return
 		var tee := men.filter(_on_tee)
@@ -875,6 +901,17 @@ func _golfers(room) -> void:
 		if not await _ticks(room):
 			return
 		t += 1
+
+## The camera cannot follow to the very end: whoever is beaten into the last corner would be half out of the picture. On their own
+## feet they may go there.
+func _elbow_room(room) -> void:
+	while room.active_waves.has("p3"):
+		for a in room.actors:
+			if is_instance_valid(a) and a.position.x > room.width - ELBOW_ROOM and (a.lying or a.state in ["hurt", "knockdown", "dizzy", "getup"]):
+				a.position.x = maxf(a.position.x - 6.0, room.width - ELBOW_ROOM)
+				a.vel.x = minf(a.vel.x, 0.0)
+		if not await _ticks(room):
+			return
 
 func _drive(room, e, men: Array) -> void:
 	var y := clampf(room.player.position.y, room.walk_top + 10.0, room.walk_bot - 10.0)
@@ -936,7 +973,7 @@ func _ball_stops(room, y: float) -> float:
 
 ## A ball that nothing stops rolls out of the picture.
 func _off_the_course(room) -> float:
-	return maxf(room.cam_left() - 60.0, 1160.0)
+	return maxf(room.cam_left() - 60.0, 1010.0)
 
 func _out_of_bounds(room, men: Array) -> void:
 	var tee := men.filter(_on_tee)

@@ -213,9 +213,10 @@ SCENES['a4_hammer'] = [
 ]
 SCENES['a4_nails'] = [
     ('do', "Wave a4_k1, control on. HUD 'NOTICES 0/3', toast a4_goal_nails, then hint a4_hint_nails. The three men nail at the doors x 460, "
-           "700 and 1030 (240 undisturbed ticks a notice). The street answers from doors and windows, each voice once, a "
-           "bubble at the given x at y 205, with nobody to be seen: 2 s in at x 700, 6 s at x 560, 11 s at x 820, 16 s at x "
-           "930. The answer of the Front Desk comes 1.5 s later over the nearest man who is still nailing; if none is, it is "
+           "700 and 1030 (240 undisturbed ticks a notice). The street answers from doors and windows, each voice once: "
+           "2.3 s in the woman between the dryers (684, 152), 6 s a guest in the window of the Lucky Spoon (589, 163), 11 s the "
+           "lit window over the laundry (703, 88), 16 s the alley beside it (872, 165). None of them hangs over the pavement, or "
+           "the men with the hammers seem to say it. The answer of the Front Desk comes 1.5 s later over the nearest man who is still nailing; if none is, it is "
            "left out. The voices also run out if the fight is over sooner."),
     ('bubbles', 'a4_nails_suds'),
     ('bubbles', 'a4_nails_henderson'),
@@ -316,8 +317,8 @@ SCENES['a4_fence_nomet'] = [
 ]
 SCENES['a4_fence_down'] = [
     ('set', 'stage a4_pier'),
-    ('do', "The second half of both versions, 14 s, control off, no boxes. Two hammers lie at (150, 262) and (150, 298). Nico "
-           "walks to (116, 262), Tess to (116, 298); on the way each picks one up and turns it round to the claw. Price walks "
+    ('do', "The second half of both versions, 14 s, control off, no boxes. Two hammers lie at (150, 264) and (110, 266). Nico "
+           "walks to (120, 264), Tess to (80, 266), side by side; on the way each picks one up and turns it round to the claw. Price walks "
            "to (210, 250). Camera centre x 240, zoom 1.0. No music from here on."),
     ('bubbles', 'a4_fence_down_1'),
     ('do', "Nails squeal. The first board comes off (Nico), a hand of low sunlight falls along the "
@@ -380,7 +381,7 @@ LINES['a4_lady'] = [
     ['nico', NEU, "You knew her?"],
     ['georgina', NEU, "Slightly.", {'act': {'georgina': ['', 'nico']}}],
     ['tuck', NEU, "The car is waiting, madam."],
-    ['georgina', NEU, "Then it is doing its job."],
+    ['georgina', NEU, "Then it is doing its job.", {'act': {'georgina': ['', 'tuck']}}],
     ['georgina', NEU, "Mind the tide, young man. It doesn't stop for people."],
 ]
 NAMES['a4_lady'] = OD([('georgina', "The lady"), ('tuck', "The man with the umbrella")])
@@ -435,16 +436,17 @@ SCENES['a4_s1'] = [
 ]
 SCENES['a4_lady'] = [
     ('do', "Event at x 860 after s1, no fight on. She stands before the poster of the girl on the golden horse, (783, 238), grey "
-           "coat, white gloves, a small gold horse on her collar, looking up at it (look_up). Beside her (808, 242) a very "
-           "upright man holds an open umbrella over her; it is not raining. Control off. Nico stops at (850, 284), facing "
-           "west. Camera centre x 800, zoom 1.15. Music down to a third, surf."),
+           "coat, white gloves, a small gold horse on her collar, facing west, looking up at it (look_up). Beside her (808, 242) a "
+           "very upright man holds an umbrella; it is not raining. Control off. Nico walks past them and stops at (716, 284), "
+           "facing east, so that she has the poster and him before her. Camera centre x 800, zoom 1.15. Music down to a third, "
+           "surf."),
     ('do', "Nobody knows her yet: the name plates are those of NAMES, 'The lady' and 'The man with the umbrella'."),
     ('set', 'a4_lady_seen'),
     ('say', 'a4_lady'),
-    ('do', "She does not turn round before the third box. Before the last one she straightens a corner of "
-           "the poster with one gloved finger and looks past him, at the sign TO THE BEACH. Then she and the umbrella walk "
-           "east at 40 u/s in the lane y 246, past Nico, and out at x 1270; behind the houses a car door shuts, very softly. "
-           "Control on as soon as they are past him."),
+    ('do', "She takes her eyes off the poster on the third box, for him, and turns her back to both only for 'Then it is doing "
+           "its job.' Before the last one she straightens a corner of the poster with one gloved finger and looks past him, at "
+           "the sign TO THE BEACH. Then she and the umbrella walk east at 40 u/s in the lane y 246 and out at x 1270; behind "
+           "the houses a car door shuts, very softly. Control on as soon as they are 30 u past x 850."),
 ]
 
 # -------------------------------------------------------------------------------------------------------------- bw_under
@@ -700,7 +702,7 @@ BUBBLES['birdie_belt'] = [
 ]
 LINES['birdie_defeat_2'] = [
     ['tess', SUR, "That's my mother. She told me she sang in a choir."],
-    ['birdie', NEU, "Not in that jacket. She left it on a hook in '69. I kept the moths off."],
+    ['birdie', NEU, "Not in that jacket. She left it on a hook in '69. I kept the moths off.", {'act': {'tess': ['', 'birdie']}}],
 ]
 LINES['birdie_defeat_3'] = [
     ['birdie', NEU, "Last waltz of the night, that tune. We stopped playing it when the man who wrote it stopped coming."],
@@ -782,7 +784,8 @@ SCENES['birdie_defeat'] = [
            "a4_got_belt. Behind it, for the first time whole, the photograph (x 225, y 150 to 182): five men in white "
            "jackets and a girl in a rose satin one. State belt_off."),
     ('bubbles', 'birdie_belt'),
-    ('do', "Tess has not heard a word of that. She stands before the photograph. 2 s."),
+    ('do', "Tess has not heard a word of that. She stands right before the photograph, (226, 236), seen from behind. 2 s. She "
+           "turns round when Birdie answers."),
     ('say', 'birdie_defeat_2'),
     ('do', "Birdie reaches past the frame: on a hook hangs the jacket, rose satin, under tissue paper. She lays it over Tess's "
            "arms. Tess does not put it on; she holds it as if it could wake up (3 s, only the organ). Then she turns her head "
@@ -790,10 +793,13 @@ SCENES['birdie_defeat'] = [
     ('say', 'birdie_defeat_3'),
     ('do', "Birdie knocks on the lid of the organ, twice. Behind the frame a small print of the same photograph is stuck; she "
            "gives it to Nico (offer), the big one stays on the wall. Toast a4_got_photo. The stretch of lamps at her end of the "
-           "Midway comes on (state lamps_w there). Control on, exits "
-           "open, autosave, objective of stage a4_uptown. From now on Birdie stands at (1010, 238). Tess goes out east, the "
-           "jacket over her arm, the bubbles over their heads."),
+           "Midway comes on (state lamps_w there). From now on Birdie stands at (1010, 238). Tess goes out east, the jacket "
+           "over her arm, the bubbles over their heads."),
     ('bubbles', 'birdie_defeat_end'),
+    ('do', "Birdie goes to her organ, and that is the end of the evening: the picture goes dark, two knocks on the lid, a wheeze. On "
+           "black the card a4_two_days (text_uptown.py), 2.4 s. The second evening begins in front of the Lucky Spoon (door "
+           "x 460): control on, exits open, autosave, objective of stage a4_uptown, Tess on Dot's radio (SCENES a4_radio). "
+           "Whoever closes the game in the middle of this scene wakes up there too, and gets the card there."),
 ]
 
 # ------------------------------------------------------------------------------------------------------------- int_taffy

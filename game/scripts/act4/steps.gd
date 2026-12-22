@@ -267,11 +267,11 @@ func a4_lady(room: Node) -> void:
 	Audio.duck_music(true)
 	var two := _the_lady(room)
 	var lady: NPC = two[0]
-	# he comes from the east; if the fight has carried him past her, he stops on the other side
-	var side := 1 if room.player.position.x > 750.0 else -1
-	face(lady, -side)
+	# she looks at the girl on the poster, and he comes to stand on that side, whichever way he came: so she has both of them
+	# before her, and her car behind her. She turns to it once ("Then it is doing its job.")
+	face(lady, -1)
 	face(two[1], -1)
-	if not await _nico_to(room, Vector2(850.0 if side > 0 else 716.0, 284.0), -side):
+	if not await _nico_to(room, Vector2(716.0, 284.0), 1):
 		return
 	await until(room, func(): return not _voices, 7.0)      # the two behind the gate have the last word first
 	if not await wait(room, 0.7):

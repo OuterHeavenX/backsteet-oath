@@ -1117,7 +1117,12 @@ func _update_passersby(dt: float) -> void:
 	var x: float = room.cam_left() - 30.0 if dir > 0 else room.cam_right() + 30.0
 	x = clampf(x, 16.0, room.width - 16.0)
 	var y: float = room.walk_top + randf_range(3.0, 16.0)
-	var who: String = PASSERS[randi() % PASSERS.size()]
+	# nobody who is in the picture already: two of the same look like a copying error
+	var seen: Array = room.npcs.filter(func(o): return is_instance_valid(o) and room.on_screen(o, -40.0)).map(func(o): return o.char_id)
+	var others := PASSERS.filter(func(k): return not k in seen)
+	if others.is_empty():
+		return
+	var who: String = others[randi() % others.size()]
 	var n: NPC = room.spawn_npc("passerby", who, Vector2(x, y), {"mode": "pass", "talk": false, "facing": dir})
 	n.pass_dir = dir
 	n.walk_speed = randf_range(34.0, 46.0)

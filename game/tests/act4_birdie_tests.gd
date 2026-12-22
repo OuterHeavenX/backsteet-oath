@@ -386,17 +386,39 @@ func _defeat() -> void:
 	await until(func(): return w.dialogue.active, 1500)
 	check(npc("birdie") != null and birdie() == null, "defeat: she stands up as herself")
 	check(npc("birdie").position.distance_to(Vector2(470, 262)) < 4.0 and nico().position.distance_to(Vector2(520, 280)) < 4.0 and npc("tess").position.distance_to(Vector2(566, 262)) < 4.0, "defeat: the three stand together")
-	check(await quiet_moment(5400), "defeat: the scene ends")
-	check(nico().control_enabled and not room().exits_locked and not Story.busy, "defeat: he can go")
-	check(npc("birdie").position.distance_to(nico().position) < 60.0, "defeat: she stands beside him when she says goodbye")
-	await until(func(): return npc("tess") == null, 1500)
-	check(npc("tess") == null, "defeat: Tess has gone ahead")
-	await until(func(): return npc("birdie").talkable, 1500)
-	check(npc("birdie").position.distance_to(Vector2(1010, 238)) < 4.0, "defeat: Birdie is at her paint pots")
-	check(await talk("birdie"), "defeat: she can be spoken to")
-	await walk(1118.0)
-	await until(func(): return room() != null and room().room_id == "bw_midway", 600)
-	check(room().room_id == "bw_midway", "defeat: out to the Midway")
+	# the photograph: she looks at it, until Birdie has an answer
+	auto_dialogue = false
+	var her := {}
+	await until(func():
+		if w.dialogue.active:
+			her[str(w.dialogue.lines[w.dialogue.idx][2])] = [npc("tess").scripted_anim, npc("tess").facing, absf(npc("tess").position.x - 226.0)]
+			if room().ticks % 12 == 0:
+				tap("ui_accept")
+		return SceneFlow.is_black(), 9000)
+	auto_dialogue = true
+	var words: Array = Content.lines("birdie_defeat_2").map(func(l): return her.get(str(l[2]), []))
+	check(words[0].size() == 3 and words[0][0] == "back" and words[0][2] < 3.0, "defeat: Tess stands before the photograph and looks at it (%s)" % [words[0]])
+	check(words[1].size() == 3 and words[1][0] == "" and words[1][1] == 1, "defeat: and turns round for Birdie (%s)" % [words[1]])
+	check(npc("tess").position.x > room().cam_right(), "defeat: Tess has gone ahead (%d)" % npc("tess").position.x)
+	await _two_days("defeat")
+
+## Black, the card, and the next evening in front of the Lucky Spoon. Everything is there, nothing comes twice.
+func _two_days(what: String) -> void:
+	var on_black := {}
+	await until(func():
+		for c in w.get_children():
+			if c is CanvasLayer and c.layer > 120:
+				for l in c.find_children("*", "Label", true, false):
+					on_black[l.text] = on_black.get(l.text, false) or SceneFlow.is_black()
+		return room() != null and room().room_id == "oq_kettle" and not SceneFlow.is_black(), 9000)
+	check(on_black.get("TWO DAYS", false), "%s: TWO DAYS stands on black (%s)" % [what, on_black])
+	check(await quiet_moment(600) and room().room_id == "oq_kettle" and absf(nico().position.x - 460.0) < 20.0, "%s: then he stands in front of the Lucky Spoon (%s)" % [what, room().room_id])
+	check(nico().control_enabled and not room().exits_locked and not Story.busy, "%s: he can go" % what)
+	check(nico().hp == nico().max_hp, "%s: he has slept" % what)
+	check(GameState.has_flag("a4_two_days_seen") and "Marquee Strip" in Story.objective_text() and "bus" in Story.objective_text(), "%s: and knows where to (%s)" % [what, Story.objective_text()])
+	check(await until(func(): return GameState.has_flag("a4_radio_0"), 200) and w.hud.caption_box != null and w.hud.caption_box.get_child_count() > 0, "%s: Tess is on the air" % what)
+	check(not w.hud.card.visible, "%s: no second card" % what)
+	check(w.find_children("*", "CanvasLayer", false, false).all(func(c): return c.layer < 120), "%s: nothing is left over the picture" % what)
 
 ## Every box and every walk of the scene in one go, then in again from the Midway.
 func _skip() -> void:
@@ -404,8 +426,13 @@ func _skip() -> void:
 		return
 	_down()
 	await until(func(): return GameState.has_flag("boss_birdie"), 400)
-	check(await quiet_moment(6000), "skip: over")
-	await start("bw_carousel", "east", "a4_uptown")
+	await _two_days("skip")
+	await start("bw_carousel", "east", "a4_uptown", ["a4_two_days_seen"])
+	check(await talk("birdie"), "skip: she can be spoken to")
+	await walk(1118.0)
+	await until(func(): return room() != null and room().room_id == "bw_midway", 600)
+	check(room().room_id == "bw_midway", "skip: out to the Midway")
+	await start("bw_carousel", "east", "a4_uptown", ["a4_two_days_seen"])
 	check(birdie() == null and npc("birdie") != null and npc("birdie").position.distance_to(Vector2(1010, 238)) < 2.0, "skip: later she is at her paint pots")
 	await walk(500.0)
 	check(not room().boss_active and not room().exits_locked, "skip: no second fight")
@@ -451,7 +478,8 @@ func _closed() -> void:
 	await close_and_load()
 	check(GameState.stage == "a4_uptown" and "medal_belt" in GameState.gear and GameState.has_key("band_photo"), "closed: nothing is lost")
 	await frames(60)
-	check(not room().cutscene and not Story.busy and npc("birdie") != null, "closed: she is here and he can go")
+	check(room().room_id == "oq_kettle" and not room().cutscene and not Story.busy, "closed: he wakes up on Kettle Street and can go (%s)" % room().room_id)
+	check(w.hud.card.visible and w.hud.card_name == "TWO DAYS", "closed: and has the card there")
 
 # ---------------------------------------------------------------- int_taffy
 func _taffy() -> void:
