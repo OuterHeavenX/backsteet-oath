@@ -361,6 +361,13 @@ func _gate() -> void:
 
 func _double_play() -> void:
 	await _begin("bw_midway", "x:1000", GATE + ["a4_sheets_seen"])
+	check("carousel" in Story.objective_text(), "play: the objective of the Midway")
+	GameState.set_flag("a4_ladder_done", false)
+	check("ladder" in Story.objective_text(), "play: the objective of the beach")
+	GameState.set_flag("a4_late_seen", false)
+	check("stairs" in Story.objective_text(), "play: the objective of the steps")
+	GameState.set_flag("a4_late_seen")
+	GameState.set_flag("a4_ladder_done")
 	await frames(30)
 	for i in 4:
 		said.clear()
