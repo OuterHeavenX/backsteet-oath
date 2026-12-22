@@ -38,6 +38,19 @@
    "y": -28,
    "density": 3,
    "repeat": false
+  },
+  {
+   "name": "n_and_t",
+   "files": [
+    "state_n_and_t.webp"
+   ],
+   "parallax": 1.0,
+   "x": 471.0,
+   "y": 278.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_dance_done",
+   "entry": true
   }
  ],
  "fg": [
@@ -448,12 +461,12 @@
   {
    "type": "anim",
    "file": "an_flag_end.webp",
-   "x": 25.667,
-   "y": 61.333,
+   "x": 27.0,
+   "y": 62.333,
    "density": 3,
    "cell": [
-    157,
-    379
+    150,
+    376
    ],
    "cols": 6,
    "frames": 6,
@@ -466,7 +479,7 @@
    "y": 123.333,
    "density": 3,
    "cell": [
-    55,
+    53,
     257
    ],
    "cols": 4,
@@ -481,12 +494,12 @@
   {
    "type": "anim",
    "file": "an_gull.webp",
-   "x": 430.333,
-   "y": 164.667,
+   "x": 430.667,
+   "y": 165.333,
    "density": 3,
    "cell": [
-    55,
-    52
+    54,
+    50
    ],
    "cols": 4,
    "frames": 4,
@@ -499,12 +512,12 @@
   {
    "type": "anim",
    "file": "an_spray.webp",
-   "x": 15.667,
+   "x": 16.667,
    "y": 157.333,
    "density": 3,
    "cell": [
-    218,
-    183
+    212,
+    180
    ],
    "cols": 7,
    "frames": 7,
@@ -517,12 +530,12 @@
   {
    "type": "anim",
    "file": "an_wind.webp",
-   "x": 1705.667,
-   "y": 99.667,
+   "x": 1706.0,
+   "y": 100.333,
    "density": 3,
    "cell": [
-    106,
-    172
+    103,
+    170
    ],
    "cols": 5,
    "frames": 5,
@@ -575,7 +588,7 @@
   },
   {
    "type": "drift",
-   "file": "sp_gleam2.webp",
+   "file": "sp_gleam2_0.webp",
    "x": 1500.0,
    "y": 151,
    "pivot": [
