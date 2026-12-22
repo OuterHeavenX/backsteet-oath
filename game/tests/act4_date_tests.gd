@@ -367,6 +367,25 @@ func after_the_name(what: String) -> void:
 	await frames(10)
 	check(nico().rest_pose == "hold_prize", "%s: the walrus is under his arm again" % what)
 
+## The clock of the dance goes with the song that is heard, also after the picture stood still for a moment.
+func _song_clock() -> void:
+	var s: RefCounted = preload("res://scripts/act4/our_song.gd").new()
+	var real := [0.0]
+	s.ear = func(): return real[0]
+	var bars := 0
+	for i in 1200:
+		real[0] = i / 60.0 + (0.0 if i < 300 else 0.8)      # at 5 s the tablet stumbles for 0.8 s
+		bars += 1 if s.tick() else 0
+		if i == 290:
+			check(absf(s.at - real[0]) < 0.05, "clock: with the song (%.2f, %.2f)" % [s.at, real[0]])
+	check(absf(s.at - real[0]) < 0.1, "clock: with it again after a stumble (%.2f, %.2f)" % [s.at, real[0]])
+	check(bars == int(s.at / s.BAR) + 1, "clock: and no bar is left out (%d)" % bars)
+	s.ear = func(): return -1.0
+	var was: float = s.at
+	for i in 60:
+		s.tick()
+	check(absf(s.at - was - 1.0) < 0.01, "clock: without sound it counts the ticks")
+
 func _dance() -> void:
 	await to_the_floor()
 	var t0 := 0
@@ -390,6 +409,7 @@ func _dance() -> void:
 		check(heard(id), "dance: %s" % id)
 	check(not heard("a4_dance_dip") and not heard("a4_dance_twirl"), "dance: nothing about moves nobody made")
 	check(read.size() >= 3, "dance: the words of the song (%s)" % str(read))
+	_song_clock()
 	check(date()._bulbs.lit() == 12, "dance: all the bulbs in the end")
 	check(await watch(func(): return GameState.has_flag("a4_name_seen") and not Story.busy, 4200) >= 0, "dance: goes on into the name")
 	check(heard("a4_name_birdie") and heard("a4_name_token"), "dance: what Birdie has to say")
