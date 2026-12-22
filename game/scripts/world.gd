@@ -202,7 +202,13 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 
 ## What a scene in this room is going to play. A browser unpacks a song before the first note, for a good part of a second:
 ## better now, while the screen is black, than when a boss steps in or two people begin to dance.
-const SCENE_SONGS := {"bw_carousel": [["stage==a4_date & !a4_dance_done", "walk_me_west"]], "bw_gondola": [["stage==a4_date", "walk_me_west"]]}
+const SCENE_SONGS := {
+	"oq_kettle": [["stage==return_home", "setback"], ["stage==return_home", "boss"]],      # the empty street, and who waits there
+	"int_records": [["stage==tess_raid", "boss"], ["quest:harold4=active", "walk_me_west"]],
+	"bw_midway": [["stage==a4_fair", "fair"]],      # all lights at once
+	"bw_carousel": [["stage==a4_date & !a4_dance_done", "walk_me_west"]],
+	"bw_gondola": [["stage==a4_date", "walk_me_west"]],
+}
 func _songs_ahead(id: String) -> void:
 	var boss: Dictionary = Content.encounters.get(id, {}).get("boss", {})
 	if not boss.is_empty() and GameState.check(str(boss.get("requires", ""))):
