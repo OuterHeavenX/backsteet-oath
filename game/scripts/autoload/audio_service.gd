@@ -125,6 +125,11 @@ func stop_music(fade: float = 0.6) -> void:
 		_music_a.stop()
 		_music_b.stop())
 
+## The piece that is playing goes on from `secs` before its end: a scene that needs the last line of a song cuts to it.
+func cut_to_end(secs: float) -> void:
+	if _active_music and _active_music.playing and _active_music.stream:
+		_active_music.seek(maxf(0.0, _active_music.stream.get_length() - secs))
+
 func current_music() -> String:
 	return _current_music
 
@@ -162,6 +167,19 @@ func play_ambient(id: String, db: float = -10.0, fade: float = 0.0) -> void:
 		s.loop = true
 	_ambient.stream = s
 	_ambient.play()
+
+var _hush: Tween
+
+## The sound of the place goes down to nothing, or comes back: for a scene in which one pair of slippers is all there is to hear.
+func hush_ambient(on: bool, secs: float = 1.5) -> void:
+	if _hush and _hush.is_valid():
+		_hush.kill()
+	var db := -60.0 if on else -10.0
+	if secs <= 0.0:
+		_ambient.volume_db = db
+		return
+	_hush = create_tween()
+	_hush.tween_property(_ambient, "volume_db", db, secs)
 
 ## Plays a one-shot. Limits repeats of the same sound so crowds of hits never clip or stack.
 func has_sfx(id: String) -> bool:

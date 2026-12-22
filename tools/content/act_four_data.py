@@ -105,6 +105,9 @@ def story():
         s[k] = put_after(s[k], 'rook', p[k])
     s['notes'].update(d['notes'])
     s['districts'].update(d['districts'])
+    rest = [x for x in s['credits'] if x not in d['credits']]      # the new faces close the list of the cast
+    i = rest.index('#Special Thanks')
+    s['credits'] = rest[:i] + d['credits'] + rest[i:]
     save('story', s)
 
 

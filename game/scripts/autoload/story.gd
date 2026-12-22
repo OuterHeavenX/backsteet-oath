@@ -84,7 +84,8 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	Courier.on_room_enter(room)
 	Chains.on_room_enter(room)
 	Act4.on_room_enter(room)
-	if GameState.has_flag("act4_done") and not GameState.has_flag("postgame_welcomed") and room.room_id == "int_diner":
+	# (the very first time Dot has a word with him before that: act4/dawn.gd, a4_welcome)
+	if room.room_id == "int_diner" and GameState.check("act4_done & act4_welcomed & !postgame_welcomed"):
 		GameState.set_flag("postgame_welcomed")
 		await get_tree().create_timer(0.6, false).timeout
 		if _valid(room):
@@ -971,11 +972,13 @@ func _act_four() -> void:
 	world.hud.show_card("ACT IV", "WEST", UIKit.MUSTARD)
 	await SceneFlow.fade_in(1.0)
 
-## The cards after the last scene of the story, the numbers of the run, the credits.
-func ending_cards(lines: Array) -> void:
+## The cards after the last scene of the story, the numbers of the run, the credits. `over_room`: the room that is loaded is
+## the picture behind them, instead of the one of the title.
+func ending_cards(lines: Array, over_room: bool = false) -> void:
 	var overlay := _ending_backdrop()
 	world.ui_layer.add_child(overlay)
 	world.ui_layer.move_child(overlay, 0)
+	overlay.visible = not over_room
 	Audio.play_music("ending", 1.0)
 	await SceneFlow.fade_in(0.8)
 	await world.dialogue.play(lines)

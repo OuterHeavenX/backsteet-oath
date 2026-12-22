@@ -3,6 +3,7 @@ extends Node
 
 var _layer: CanvasLayer
 var _rect: ColorRect
+var _wipe: ShaderMaterial        # the pattern the dark comes and goes in; light only fades
 var busy := false
 const WIPE_SHADER := """shader_type canvas_item;
 uniform sampler2D mask : filter_linear;
@@ -33,10 +34,16 @@ func _ready() -> void:
 		m.shader = sh
 		m.set_shader_parameter("mask", mask)
 		_rect.material = m
+		_wipe = m
 	if LoadMarks.wanted():   # load-test timing markers (?bo_debug / -- --bo-debug only)
 		add_child(LoadMarks.new())
 
-func fade_out(t: float = 0.3) -> void:
+const DARK := Color(0.06, 0.04, 0.08)
+
+## `col` is another colour than the usual dark one: a scene that ends in light goes to white. fade_in opens out of the same colour.
+func fade_out(t: float = 0.3, col: Color = DARK) -> void:
+	_rect.color = Color(col, _rect.color.a)
+	_rect.material = _wipe if col == DARK else null
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tw := create_tween()
 	tw.tween_property(_rect, "color:a", 1.0, t)
