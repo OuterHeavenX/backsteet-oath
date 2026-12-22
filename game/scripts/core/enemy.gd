@@ -62,6 +62,7 @@ var errand_t := 0
 var errand_spot := Vector2.INF
 var errand_i := -1
 var errand_stuck := 0
+var errand_near := INF            # so close he has come to the spot already
 
 func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 	enemy_id = id
@@ -574,10 +575,13 @@ func _run_errand() -> void:
 	if position.distance_to(errand_spot) > 5.0:
 		scripted_anim = ""
 		errand_t = 0
-		errand_stuck = errand_stuck + 1 if vel.length() < 4.0 else 0
-		if errand_stuck < 90 or position.distance_to(errand_spot) > 40.0:
-			if errand_stuck > 40:      # somebody or something is in the way: go round
-				_move_toward(Vector2(errand_spot.x, position.y + (26.0 if (errand_stuck / 30) % 2 == 0 else -26.0)), float(errand.get("speed", ai_speed)))
+		var far := position.distance_to(errand_spot)
+		errand_stuck = 0 if far < errand_near - 0.2 else errand_stuck + 1      # counted by the way he makes: a table stops him, not his speed
+		errand_near = minf(errand_near, far)
+		if errand_stuck < 90 or far > 40.0:
+			if errand_stuck > 16:      # somebody or something is in the way: round it, towards us first, then along the wall
+				var side := 30.0 if ((errand_stuck - 16) / 45) % 2 == 0 else -30.0
+				_move_toward(position + Vector2(signf(errand_spot.x - position.x) * 12.0, side), float(errand.get("speed", ai_speed)))
 			else:
 				_move_toward(errand_spot, float(errand.get("speed", ai_speed)))
 			return
@@ -615,6 +619,7 @@ func _pick_errand_spot() -> bool:
 			best = position.distance_to(at)
 			errand_i = i
 			errand_spot = room.clamp_ground(at)
+			errand_near = INF
 	return best < INF
 
 func on_attack_end() -> void:

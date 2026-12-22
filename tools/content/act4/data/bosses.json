@@ -273,17 +273,24 @@
    "heal_you": 0.25,
    "napkin": 90
   },
+  "cake": {
+   "speed": 84,
+   "late": 3600
+  },
   "bell": {
    "snap": 150,
    "cooldown": 720,
    "radius": 320,
-   "max_calls": 3
+   "max_calls": 3,
+   "first": 240,
+   "every": 720
   },
   "lift": {
    "step_out": 40,
    "button": 30,
    "gap": 240,
-   "ride_back": 300
+   "ride_back": 300,
+   "wait": 50
   },
   "run": {
    "fast": 45,

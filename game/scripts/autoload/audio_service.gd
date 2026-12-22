@@ -14,6 +14,7 @@ var _active_music: AudioStreamPlayer
 var _current_music := ""
 var _ambient: AudioStreamPlayer
 var _current_ambient := ""
+var _ambient_tween: Tween
 var _pool: Array[AudioStreamPlayer] = []
 var _cache: Dictionary = {}
 var _last_play: Dictionary = {}
@@ -101,6 +102,7 @@ func play_music(id: String, fade: float = 0.8) -> void:
 			stream.loop = not id in ["victory", "defeat", "tape"]
 		new_p.stream = stream
 		new_p.volume_db = -40.0
+		new_p.pitch_scale = 1.0
 		new_p.play()
 		_tween.tween_property(new_p, "volume_db", 0.0, fade)
 	if old.playing:
@@ -131,12 +133,26 @@ func duck_music(on: bool) -> void:
 	if _active_music.playing:
 		create_tween().tween_property(_active_music, "volume_db", target, 0.25)
 
-func play_ambient(id: String) -> void:
-	if id == _current_ambient:
+## How fast the present piece is played, 1 = as written (a pianist in a hurry, Act IV). The next piece begins at 1 again.
+func music_speed(x: float) -> void:
+	_active_music.pitch_scale = maxf(x, 0.1)
+
+## `db`: how loud it is here (less behind a door). "" ends it, over `fade` seconds.
+func play_ambient(id: String, db: float = -10.0, fade: float = 0.0) -> void:
+	if _ambient_tween and _ambient_tween.is_valid():
+		_ambient_tween.kill()
+	if id != "":
+		_ambient.volume_db = db
+	if id == _current_ambient and (id == "" or _ambient.playing):
 		return
 	_current_ambient = id
 	if id == "":
-		_ambient.stop()
+		if fade > 0.0:
+			_ambient_tween = create_tween()
+			_ambient_tween.tween_property(_ambient, "volume_db", -50.0, fade)
+			_ambient_tween.tween_callback(_ambient.stop)
+		else:
+			_ambient.stop()
 		return
 	var s := _stream(SFX_DIR + id + ".ogg")
 	if s == null:
@@ -145,7 +161,6 @@ func play_ambient(id: String) -> void:
 	if s is AudioStreamOggVorbis:
 		s.loop = true
 	_ambient.stream = s
-	_ambient.volume_db = -10.0
 	_ambient.play()
 
 ## Plays a one-shot. Limits repeats of the same sound so crowds of hits never clip or stack.
