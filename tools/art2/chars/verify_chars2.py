@@ -17,7 +17,8 @@ import poses                                                          # noqa: E4
 bad = 0
 ids = sys.argv[1:] or sorted(f[:-5] for f in os.listdir(D) if f.endswith('.json'))
 RANGES = {'normal': (92, 100), 'slim': (92, 100), 'tall': (96, 108), 'heavy': (104, 116), 'big': (104, 120),
-          'kid': (76, 84), 'elder': (84, 100), 'ed': (104, 120)}         # ed = Little Ed, a wider 'big'
+          'kid': (76, 84), 'elder': (84, 100), 'ed': (104, 120),         # ed = Little Ed, a wider 'big'
+          'quill': (96, 108), 'twins': (104, 120), 'georgina': (84, 100), 'clerk': (76, 92)}   # as tall, big, elder; the clerk is meant to be small
 
 
 def body_height(cid):
@@ -73,7 +74,7 @@ for cid in ids:
     for k in scene:
         if k not in a:
             errs.append('missing ' + k)
-    if cid == 'biscuit':
+    if cid in ('biscuit', 'ball'):                                      # no person: no height, no fighter's minimum
         print('%-14s %3d frames %4dx%-4d height %3d %s' % (cid, n, W, H, js['height'], 'OK' if not errs else 'FAIL ' + '; '.join(errs[:6])))
         bad += bool(errs)
         continue
