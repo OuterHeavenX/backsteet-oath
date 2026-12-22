@@ -6,9 +6,9 @@
  "layers": [
   {
    "name": "shaft",
-   "file": "../up_lift/sp_shaft_a.webp",
+   "file": "../up_lift/sp_shaft_a_v0.webp",
    "files": [
-    "sp_shaft_a.webp"
+    "sp_shaft_a_v0.webp"
    ],
    "parallax": 0.985,
    "x": 638,
@@ -18,13 +18,37 @@
   },
   {
    "name": "shaft",
-   "file": "../up_lift/sp_shaft_b.webp",
+   "file": "../up_lift/sp_shaft_a_v1.webp",
    "files": [
-    "sp_shaft_b.webp"
+    "sp_shaft_a_v1.webp"
+   ],
+   "parallax": 0.985,
+   "x": 638,
+   "y": -104.0,
+   "density": 3,
+   "repeat": false
+  },
+  {
+   "name": "shaft",
+   "file": "../up_lift/sp_shaft_b_v0.webp",
+   "files": [
+    "sp_shaft_b_v0.webp"
    ],
    "parallax": 0.985,
    "x": 638,
    "y": -1810,
+   "density": 3,
+   "repeat": false
+  },
+  {
+   "name": "shaft",
+   "file": "../up_lift/sp_shaft_b_v1.webp",
+   "files": [
+    "sp_shaft_b_v1.webp"
+   ],
+   "parallax": 0.985,
+   "x": 638,
+   "y": -1128.0,
    "density": 3,
    "repeat": false
   },
@@ -366,7 +390,7 @@
   },
   {
    "type": "drift",
-   "file": "sp_shaft_a.webp",
+   "file": "sp_shaft_a_v0.webp",
    "x": 740,
    "y": 0,
    "pivot": [
@@ -382,7 +406,7 @@
   },
   {
    "type": "drift",
-   "file": "sp_shaft_b.webp",
+   "file": "sp_shaft_b_v0.webp",
    "x": 740,
    "y": 0,
    "pivot": [

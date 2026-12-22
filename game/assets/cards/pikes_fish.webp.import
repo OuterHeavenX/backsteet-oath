@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0cx7shvnbe52"
-path="res://.godot/imported/sp_shaft_b.webp-8fa149b7b14bed72e3bba36744f69e25.ctex"
+uid="uid://cm8auvlvkn1xy"
+path="res://.godot/imported/pikes_fish.webp-ef354aa8cb6c615cb048b3ceda648f2b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/up_lift/sp_shaft_b.webp"
-dest_files=["res://.godot/imported/sp_shaft_b.webp-8fa149b7b14bed72e3bba36744f69e25.ctex"]
+source_file="res://assets/cards/pikes_fish.webp"
+dest_files=["res://.godot/imported/pikes_fish.webp-ef354aa8cb6c615cb048b3ceda648f2b.ctex"]
 
 [params]
 

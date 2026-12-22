@@ -455,7 +455,7 @@ def final_room(a):
         moving(K2, full, life, gate, named)
         say('state', name)
     base_meta = {k: v for k, v in meta0.items() if k != 'life'}
-    meta = dict(room=a.id, width=int(K.W), art=3, density=den, layers=layers, fg=fg, lightmap=dict(file='light.png', cell=8))
+    meta = dict(room=a.id, width=int(K.W), art=3, density=den, layers=out.stack(layers, folder), fg=fg, lightmap=dict(file='light.png', cell=8))
     meta.update(want(K, 'META', {}))
     meta.update(base_meta, props=props, life=life)
     moods = [dict(name=n, **{k: m[k] for k in ('requires', 'unless') if k in m}) for n, m in getattr(K.mod, 'MOODS', {}).items()]

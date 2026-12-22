@@ -132,7 +132,8 @@ Some layer names are used by the game's code (`rosie_open`, `brightside_open`, `
 * The moving parts, glows and lamps of the base picture that stand inside a region go out while the state shows, if they are built differently in it. A lamp that looks the same but is lit
   differently in the state needs another name there, or it is skipped as "already in the main picture".
 * `unless='x'` instead of `requires='!x'` paints over the base picture without silencing what moves in it.
-* The picture of a wide state is cut into pieces of at most 2046 pixels by itself (`files` in `room.json`): older tablets cannot load anything wider than 2048.
+* The picture of a wide state is cut into pieces of at most 2046 pixels by itself (`files` in `room.json`): older tablets cannot load anything wider than 2048. A layer higher than
+  that (the 31 floors behind the windows of `up_lift`) becomes several layers of the same name, one above the other (`out.stack`).
 * Two states that can be on together must not overlap, or one names the other in `over`.
 
 ### Moods: another picture of the whole room

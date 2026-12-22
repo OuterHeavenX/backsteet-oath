@@ -105,8 +105,31 @@ def sprite(img, folder, name):
     big wheel does. Returns the (first) file name"""
     if img.shape[1] > TILE:
         return tiles(img, folder, name)[0][0]
+    if img.shape[0] > 2048:                                  # higher than a tile: one above the other, see stack()
+        for n, y in enumerate(range(0, img.shape[0], TILE)):
+            save(img[y:y + TILE], os.path.join(folder, f'{name}_v{n}.webp'))
+        return name + '_v0.webp'
     save(img, os.path.join(folder, name + '.webp'))
     return name + '.webp'
+
+
+def stack(layers, folder):
+    """A layer that shows a moving part higher than a tile (31 floors of a lift shaft) becomes several layers of the same name, one above the other:
+    the engine moves layers by their name, so they stay together"""
+    res = []
+    for L in layers:
+        name = os.path.splitext((L.get('files') or [''])[0])[0]
+        n, y = 0, L.get('y', 0)
+        while name and os.path.exists(os.path.join(folder, f'{name}_v{n}.webp')):
+            f = f'{name}_v{n}.webp'
+            with Image.open(os.path.join(folder, f)) as im:
+                high = im.size[1]
+            res.append(dict(L, file=f'../{L["file"].split("/")[-2]}/{f}' if '/' in L.get('file', '') else f, files=[f], y=round(y, 3)))
+            y += high / L['density']
+            n += 1
+        if n == 0:
+            res.append(L)
+    return res
 
 
 def atlas(cells, base, den, path, box, thr=.035, extra=False):

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc3dspm5dva5k"
-path="res://.godot/imported/sp_shaft_a.webp-c51b466f469e5e4603a9be42ef6bcb6b.ctex"
+uid="uid://cccfrb4jjr3cq"
+path="res://.godot/imported/sp_shaft_b_v0.webp-3491311f383cc1d652e36a0e389527d5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/up_lift/sp_shaft_a.webp"
-dest_files=["res://.godot/imported/sp_shaft_a.webp-c51b466f469e5e4603a9be42ef6bcb6b.ctex"]
+source_file="res://assets/bg2/up_lift/sp_shaft_b_v0.webp"
+dest_files=["res://.godot/imported/sp_shaft_b_v0.webp-3491311f383cc1d652e36a0e389527d5.ctex"]
 
 [params]
 
