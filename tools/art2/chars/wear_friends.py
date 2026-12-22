@@ -511,6 +511,10 @@ def dot(A):
                                       expr='smile', bounds=(0.0, -20.0, 23.0, 1.0)), **kw))
     A['offer'] = dict(frames=[offer(7.4, -20.6, lean=3.0, look=(1.0, 0.7), tilt=5.0), offer(10.9, -18.2), offer(10.9, -18.35, hip=(0.0, -17.85), tilt=-3.0, look=(1.0, -0.4))],
                       seq=[0, 1, 1, 1, 2, 2, 2], loop_from=1, fps=5, loop=True, vel=still, drag=0.5)
+
+    def up(k, **kw):                       # at a hammering above her own door, at a wheel
+        return S(**dict(dict(st, hip=(0.0, -17.6 - 0.3 * k), lean=-3.0 - 0.6 * k, tilt=-16.0 - k, look=(0.8, -1.0), expr='awe'), **kw))
+    A['look_up'] = dict(frames=[up(0.0), up(1.0), up(0.6, expr='smile', look=(0.3, -1.0), tilt=-12.0)], seq=UP_SEQ, fps=4, loop=True, vel=still, drag=0.4)
     return A
 
 
@@ -545,6 +549,8 @@ def neighbour(sit, own_sit, up, *names, up_names=()):
             d = dict(dict(hip=(0.2, -17.7 - 0.3 * k), lean=-4.0 - 0.6 * k, tilt=-19.0 - k, look=(0.8, -1.0), expr='awe', hn=(1.6, -17.2), hf=(-1.0, -17.4), fn=(2.8, 0.0), ff=(-2.8, 0.0)), **up)
             return Q(*up_names, **dict(d, **kw))
         A['sit'] = dict(frames=[s(0.0), s(1.0), s(0.4, blink=True), s(0.5, **own_sit)], seq=SIT_SEQ, fps=4, loop=True, vel=still, drag=0.5)
+        nod = sit.get('tilt', 0.0) + 9.0        # asleep where they sit, chin on the chest (the night before the crane)
+        A['doze'] = dict(frames=[s(0.0, blink=True, tilt=nod), s(1.0, blink=True, tilt=nod + 2.5)], seq=[0, 0, 0, 0, 1, 1, 1, 1], fps=3, loop=True, vel=still, drag=0.5)
         A['look_up'] = dict(frames=[u(0.0), u(1.0), u(0.6, expr='smile', look=(0.3, -1.0), tilt=-15.0)], seq=UP_SEQ, fps=4, loop=True, vel=still, drag=0.4)
         return A
     return fn
@@ -567,6 +573,6 @@ wear.ANIMS.update(
     # her shopping on her knees, an arm round it; a hand on her heart
     townd=neighbour(dict(lean=2.0, tilt=2.0, fn=(4.8, 0.0), ff=(6.4, 0.0), hn_at=('abs', 5.0, -16.6), hf_at=('abs', 7.2, -20.4), hand_n='open', hand_f='open', fist_ang_n=-4.0, eb_n='down', expr='smile'),
                     dict(tilt=8.0, look=(0.8, 0.9)), dict(hn_at=('chest', 5.2, 3.4), hand_n='open', eb_n='down', fist_ang_n=-20.0), 'lap_bag'))
-for _n in ('pockets', 'hold_sleeve', 'lock_up', 'notebook', 'write'):
+for _n in ('pockets', 'hold_sleeve', 'lock_up', 'notebook', 'write', 'doze'):
     if _n not in wear.ORDER:
         wear.ORDER.append(_n)

@@ -115,7 +115,7 @@ func _sleepers(room: Node) -> void:
 		var r: Array = PATRONS[i]
 		var n: NPC = room.spawn_npc("patron%d" % (i + 1), r[0], Vector2(r[1], r[2]), {"talk": false, "facing": 1 if i % 3 == 0 else -1})
 		if r[3] and n.has_pose("sit"):
-			n.rest_pose = "sit"
+			n.rest_pose = "doze" if n.has_pose("doze") else "sit"
 		else:
 			n.state = "knockdown"        # lies there
 			n.state_t = 60
@@ -124,7 +124,7 @@ func _sleepers(room: Node) -> void:
 		n.frozen = true
 		var w := Blanket.new()
 		w.wool = WOOL[i % WOOL.size()]
-		w.sits = n.rest_pose == "sit"
+		w.sits = n.rest_pose != ""
 		n.add_child(w)
 	var birdie: NPC = room.find_npc("birdie")
 	if birdie and birdie.has_pose("sleep"):

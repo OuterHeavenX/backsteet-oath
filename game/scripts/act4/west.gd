@@ -212,7 +212,7 @@ func _blows(room) -> void:
 		var t := posmod(beat + k * 37, int(bar[1]))
 		for at in bar[0]:
 			if t == at:
-				a.scripted_anim = "swing"
+				a.scripted_anim = "hammer" if a.has_pose("hammer") else "swing"       # both strike at the ninth tick
 				a.anim = ""                  # from its first picture again
 			elif t == at + 9:
 				var far := absf(a.position.x - room.player.position.x)
