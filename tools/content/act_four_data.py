@@ -69,7 +69,7 @@ def texts():
             out.setdefault('REPLACE', OD())[i] = v
         for i, plates in getattr(m, 'NAMES', {}).items():    # what stands on a name plate while the name is still a secret
             if i in m.LINES:
-                out['LINES'][i] = [list(r) + [{'as': plates[r[0]]}] if r[0] in plates and len(r) == 3 else r for r in m.LINES[i]]
+                out['LINES'][i] = [list(r[:3]) + [dict(r[3] if len(r) > 3 else {}, **{'as': plates[r[0]]})] if r[0] in plates else r for r in m.LINES[i]]
     return out
 
 

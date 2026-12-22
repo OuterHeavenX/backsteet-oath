@@ -558,10 +558,12 @@
      "lock": true,
      "lock_text": "Little Ed again. Bigger.",
      "enemies": [
-      [
-       "strands_heavy",
-       1
-      ],
+      {
+       "id": "strands_heavy",
+       "name": "Little Ed",
+       "x": 150,
+       "y": 232
+      },
       [
        "strands_brawler",
        2
@@ -695,18 +697,23 @@
    "pickups": [
     {
      "weapon": "milk_bottle",
-     "x": 940,
-     "y": 300
-    },
-    {
-     "weapon": "milk_bottle",
-     "x": 1060,
+     "x": 880,
      "y": 262
     },
     {
      "weapon": "milk_bottle",
-     "x": 1120,
-     "y": 326
+     "x": 930,
+     "y": 316
+    },
+    {
+     "weapon": "milk_bottle",
+     "x": 1080,
+     "y": 260
+    },
+    {
+     "weapon": "milk_bottle",
+     "x": 1130,
+     "y": 320
     },
     {
      "weapon": "milk_bottle",

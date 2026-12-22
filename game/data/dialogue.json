@@ -5484,7 +5484,15 @@
    [
     "tess",
     "angry",
-    "There are twenty-six letters, Nico. They're all free."
+    "There are twenty-six letters, Nico. They're all free.",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ]
   ],
   "a4_view_late": [
@@ -5506,19 +5514,43 @@
    [
     "nico",
     "sad",
-    "Even then she'd have read it first."
+    "Even then she'd have read it first.",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ]
   ],
   "a4_view_sea": [
    [
     "nico",
     "surprised",
-    "It's smaller."
+    "It's smaller.",
+    {
+     "act": {
+      "nico": [
+       "look_up",
+       -1
+      ]
+     }
+    }
    ],
    [
     "tess",
     "neutral",
-    "You're bigger. Don't get used to it."
+    "You're bigger. Don't get used to it.",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ]
   ],
   "a4_catchup_1": [
@@ -5559,7 +5591,15 @@
    [
     "tess",
     "surprised",
-    "That was YOU?"
+    "That was YOU?",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ]
   ],
   "a4_lady": [
@@ -5581,6 +5621,12 @@
     "neutral",
     "Slightly.",
     {
+     "act": {
+      "georgina": [
+       "",
+       "nico"
+      ]
+     },
      "as": "The lady"
     }
    ],
@@ -5676,12 +5722,28 @@
    [
     "tess",
     "angry",
-    "You could have told me that. I had a bat."
+    "You could have told me that. I had a bat.",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ],
    [
     "nico",
     "sad",
-    "That's why I didn't."
+    "That's why I didn't.",
+    {
+     "act": {
+      "nico": [
+       "shy",
+       "tess"
+      ]
+     }
+    }
    ]
   ],
   "a4_late_truth_2": [
@@ -5700,7 +5762,15 @@
    [
     "tess",
     "neutral",
-    "Two years of money orders. You couldn't put in a note?"
+    "Two years of money orders. You couldn't put in a note?",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ],
    [
     "nico",

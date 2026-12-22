@@ -23,6 +23,8 @@ var bat_side := 1
 var bat_turn := 0
 var bat_wait := 0            # she stays where she is while the throw is on its way
 var bat_spot := Vector2.INF
+var strikes := false         # "batter": whoever comes too close to her gets the bat too, now and then (no boss)
+var strike_cd := 60
 
 func setup_npc(id: String, sprite_id: String, pos: Vector2, opts: Dictionary) -> void:
 	npc_id = id
@@ -136,6 +138,9 @@ func _bat_along() -> void:
 		if swing_t <= 0:
 			scripted_anim = ""
 		return
+	strike_cd -= 1
+	if strikes and strike_cd <= 0 and bat_wait <= 0 and not batting() and _strike():
+		return
 	bat_turn = bat_turn + 1 if p.facing != bat_side else 0
 	if bat_turn > 18:              # he only looked round: she does not run to and fro
 		bat_side = p.facing
@@ -159,6 +164,24 @@ func _bat_along() -> void:
 	else:
 		vel = vel.move_toward(Vector2.ZERO, 700 * DT)
 		facing = bat_side
+
+## One blow at the nearest man within reach of the bat. It staggers him and costs him a tenth of his health.
+func _strike() -> bool:
+	var near: Actor = null
+	for a in room.actors:
+		if a is Enemy and a.team == TEAM_ENEMY and not a.is_boss and not a.dead and a.is_hittable() and a.state != "knockdown" \
+				and absf(a.position.y - position.y) < 12.0 and absf(a.position.x - position.x) < 38.0:
+			if near == null or absf(a.position.x - position.x) < absf(near.position.x - position.x):
+				near = a
+	if near == null:
+		return false
+	strike_cd = int(Content.tune("act4", "bat_every", 150.0))
+	var side := 1 if near.position.x >= position.x else -1
+	swing()
+	facing = side
+	near.receive_hit(self, {"power": 0.0, "kb": 120, "launch": 90, "hitstun": 30, "hitstop": 3, "shake": 1, "sfx": "weapon_hit_blunt", "fx": "hit_heavy"},
+		float(near.max_hp) * Content.tune("act4", "bat_share", 0.10) / near.defense_factor(), side)
+	return true
 
 ## Is there something in Nico's hands that is meant to be thrown?
 func batting() -> bool:

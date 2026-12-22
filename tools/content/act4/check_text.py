@@ -202,7 +202,7 @@ def main():
     keys = set(re.findall(r'"(\w+)"', re.search(r'TOKENS\b[^\[]*(\[.*?\])', keys, re.S).group(1))) | {'move'}
     for k in TALK + SHORT:
         for i, v in all_of[k].items():
-            for hole in sorted(set(re.findall(r'\{([^}]*)\}', str(v if isinstance(v, str) else [list(r) for r in v]))) - keys
+            for hole in sorted(set(re.findall(r'\{([^}]*)\}', str(v if isinstance(v, str) else [list(r)[:3] for r in v]))) - keys
                                - ({'n'} if k in SHORT else {'told'})):
                 say('spelling', '%s %s: nothing in the game fills in {%s}' % (k, i, hole))
     cards = [c for m in mods for c in getattr(m, 'CARDS', [])]

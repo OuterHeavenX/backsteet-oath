@@ -167,11 +167,13 @@ func bat(room, on: bool = true, at: Vector2 = Vector2.INF) -> NPC:
 		if t == null:
 			t = person(room, "tess", at if at != Vector2.INF else room.clamp_ground(room.player.position - Vector2(room.player.facing * 40.0, 0)))
 		t.mode = "batter"
+		t.walk_speed = 128.0      # an idle neighbour's 40 would leave her behind him
 		if t.held == "":
 			t.equip_weapon("bat")
 		room.batter = t
 	elif t:
 		t.mode = "idle"
+		t.walk_speed = 40.0
 		t.held = ""
 		t.weapon_spr.visible = false
 		if room.batter == t:
