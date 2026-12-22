@@ -3874,6 +3874,151 @@ def sfx_tin_hit():
     return b
 
 
+def sfx_shred():
+    """A sheet goes through the teeth of the big shredder."""
+    d = 0.9
+    b = buf(d)
+    m = S(0.78)
+    u = np.linspace(0, 1, m)
+    t = secs(m)
+    motor = filt(osc_saw(96 + 10 * np.sin(np.pi * u)) + 0.5 * osc_pulse(np.full(m, 193.0), 0.3), r_bp(80, 1400, 1))
+    teeth = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 47 * t))
+    rip = filt(_noise(m, 'shr'), r_bp(1400, 7500, 2)) * (0.35 + 0.65 * teeth)
+    env = np.clip(u / 0.06, 0, 1) * np.clip((1 - u) / 0.18, 0, 1)
+    place(b, 0, 0.42 * motor * env, 1.0)
+    place(b, 0.03, rip * env, 0.9)
+    place(b, 0.0, thump(0.12, 160, 80, 0.012, 0.03), 0.5)
+    return grit(b, 1.5)
+
+
+def sfx_bat_crack():
+    """An aluminium bat meets a ball: bright, hollow, and gone."""
+    b = buf(0.6)
+    place(b, 0, _metal(S(0.5), 1480, (1, 1.52, 2.27, 3.1), (1, 0.55, 0.35, 0.2), (0.12, 0.07, 0.04, 0.02), 'batc'), 0.7)
+    place(b, 0, crack(0.05, 1500, 9000, 0.005, 'batk'), 1.0)
+    place(b, 0, thump(0.12, 300, 140, 0.008, 0.03), 0.9)
+    return _room(grit(b, 1.8), 0.09, 0.02, 'batr')
+
+
+def sfx_bat_tap():
+    b = buf(0.26)
+    place(b, 0, _metal(S(0.2), 1240, (1, 1.52, 2.27), (1, 0.5, 0.3), (0.05, 0.03, 0.015), 'batt'), 0.7)
+    place(b, 0, wood_knock(0.1, 340, 'battw'), 0.6)
+    return b
+
+
+def sfx_plates():
+    """A rack of china plates goes down, one takes its time."""
+    d = 1.35
+    b = buf(d)
+    rng = rng_for('plates')
+    for k in range(6):
+        t0 = 0.045 * k + rng.uniform(0, 0.02)
+        f = rng.uniform(1500, 2500)
+        place(b, t0, bell_tone(f, 0.18, ((1, 1, 0.03), (2.4, 0.6, 0.018), (4.2, 0.3, 0.01))), rng.uniform(0.5, 0.9))
+        place(b, t0, crack(0.1, 1600, 9000, 0.014, 'plt%d' % k), 0.6)
+    place(b, 0.02, shards(0.7, 20, 'plts', 2000, 7000, 0.22), 0.7)
+    for k in range(9):                                              # the last one spins on its rim, faster and faster
+        t0 = 0.52 + 0.62 * (1 - 0.78 ** k)
+        place(b, t0, bell_tone(1830 + 14 * k, 0.09, ((1, 1, 0.02), (2.7, 0.4, 0.012))), 0.34 * 0.9 ** k)
+    return b
+
+
+def sfx_siren():
+    """The little hand siren of a stall: it wins, it winds down."""
+    d = 1.45
+    n = S(d)
+    u = np.linspace(0, 1, n)
+    f = 380 + 520 * np.sin(np.pi * np.clip(u * 1.15, 0, 1) ** 0.75)
+    y = filt(osc_pulse(f, 0.42) + 0.5 * osc_saw(f * 1.006), r_bp(350, 4200, 2))
+    y = y * np.clip(u / 0.05, 0, 1) * np.clip((1 - u) / 0.22, 0, 1)
+    return _room(grit(y, 1.3), 0.12, 0.012, 'sirr')
+
+
+def sfx_wood_knock():
+    b = buf(0.2)
+    place(b, 0, wood_knock(0.16, 300, 'wkn'), 1.0)
+    place(b, 0, thump(0.1, 180, 110, 0.008, 0.025), 0.4)
+    return b
+
+
+def sfx_coin():
+    b = _coin(2637, 3136, 0.05, 0.3)
+    place(b, 0, crack(0.012, 4000, 12000, 0.0012, 'cnk'), 0.3)
+    return b
+
+
+def sfx_slippers():
+    """Felt soles over a pavement, in no hurry."""
+    b = buf(0.3)
+    m = S(0.2)
+    u = np.linspace(0, 1, m)
+    place(b, 0, filt(_noise(m, 'slip'), r_bp(500, 3200, 1)) * np.sin(np.pi * u ** 0.7) ** 1.4, 1.0)
+    place(b, 0.14, thump(0.1, 150, 95, 0.012, 0.025), 0.5)
+    return b
+
+
+def sfx_cabin_creak():
+    """The gondola of the wheel sways on its bolt."""
+    b = buf(1.2)
+    place(b, 0, _squeal(0.5, lambda u: 330 + 130 * math.sin(math.pi * u), 'cbc', 600, 3400, 0.02, 'sine'), 0.8)
+    place(b, 0.6, _squeal(0.52, lambda u: 290 + 90 * math.sin(math.pi * u), 'cbd', 550, 3000, 0.02, 'sine'), 0.6)
+    place(b, 0.02, wood_knock(0.12, 190, 'cbk'), 0.25)
+    return _room(b, 0.12, 0.02, 'cbr')
+
+
+def sfx_cart():
+    """Two dodgems meet: rubber, then the frame rattles."""
+    b = buf(0.8)
+    place(b, 0, thump(0.3, 150, 62, 0.03, 0.09), 1.0)
+    place(b, 0.0, filt(_noise(S(0.2), 'crt'), r_bp(180, 1300, 1)) * np.exp(-secs(S(0.2)) / 0.04), 0.7)
+    for k, t0 in enumerate((0.05, 0.11, 0.2, 0.33)):
+        place(b, t0, _metal(S(0.16), 760 + 130 * k, (1, 1.43, 2.2), (1, 0.6, 0.3), (0.03, 0.02, 0.012), 'crt%d' % k), 0.4 * 0.72 ** k)
+    return grit(b, 1.4)
+
+
+def sfx_chain_rise():
+    """The crane winds its chain in: link after link over the wheel, a motor behind it."""
+    d = 1.4
+    n = S(d)
+    t = secs(n)
+    u = np.linspace(0, 1, n)
+    y = 0.3 * filt(osc_saw(52 + 16 * u) + 0.5 * osc_saw((52 + 16 * u) * 2.02), r_bp(40, 700, 1)) * np.clip(u / 0.08, 0, 1) * np.clip((1 - u) / 0.15, 0, 1)
+    k, t0 = 0, 0.04
+    while t0 < d - 0.14:
+        place(y, t0, _metal(S(0.12), 620 + 90 * (k % 3), (1, 1.61, 2.37, 3.6), (1, 0.6, 0.4, 0.2), (0.035, 0.024, 0.014, 0.008), 'chr%d' % (k % 4)), 0.55)
+        place(y, t0, thump(0.08, 190, 110, 0.008, 0.02), 0.4)
+        t0 += 0.094 - 0.02 * t0
+        k += 1
+    return grit(y, 1.5)
+
+
+def sfx_whoosh():
+    b = buf(0.42)
+    m = S(0.4)
+    u = np.linspace(0, 1, m)
+    lo = filt(_noise(m, 'wsh'), r_bp(300, 1300, 1)) * np.sin(np.pi * u) ** 2
+    hi = filt(_noise(m, 'wsi'), r_bp(1200, 4800, 1)) * np.sin(np.pi * u ** 1.6) ** 3
+    place(b, 0, lo + 0.6 * hi, 1.0)
+    return b
+
+
+def sfx_ours():
+    """The one word at the end: a rubber stamp the size of a street, and the band's chord behind it."""
+    d = 1.5
+    b = buf(d)
+    place(b, 0, thump(0.4, 170, 58, 0.03, 0.12), 1.0)
+    place(b, 0, wood_knock(0.16, 240, 'ourw'), 0.7)
+    place(b, 0.004, filt(_noise(S(0.12), 'ourp'), r_bp(700, 4200, 1)) * np.exp(-secs(S(0.12)) / 0.02), 0.6)
+    for k, f in enumerate((261.6, 392.0, 523.3, 659.3, 784.0, 1046.5)):   # C major, from the bottom up, bells on brass
+        m = S(d - 0.06 - 0.03 * k)
+        u = np.linspace(0, 1, m)
+        horn = filt(osc_saw(np.full(m, f)) + osc_saw(np.full(m, f * 1.004)), r_lp(min(5 * f, 3800))) * np.clip(u / 0.05, 0, 1) * (1 - u) ** 1.6
+        place(b, 0.05 + 0.03 * k, horn, 0.15)
+        place(b, 0.05 + 0.03 * k, bell_tone(f * 2, d - 0.1 - 0.03 * k, ((1, 1, 0.45), (2.0, 0.3, 0.2), (3.0, 0.12, 0.1))), 0.2)
+    return ring_out(b, 0.35)
+
+
 # ---- ambient loops (seamless: circular filtering, integer-cycle LFOs, wrapped events)
 def _loop_noise(n, key, *resps):
     return filt(_noise(n, key), *resps, circular=True)
@@ -4166,6 +4311,19 @@ SFX = [
     ('windows_off', sfx_windows_off, -21, 'Forty lamps go off in the same second'),
     ('bottle_clink', sfx_bottle_clink, -19, 'Milk bottles knock together'),
     ('tin_hit', sfx_tin_hit, -16, 'A tin duck falls over'),
+    ('shred', sfx_shred, -17, 'A sheet of paper goes through the shredder'),
+    ('bat_crack', sfx_bat_crack, -13, 'An aluminium bat meets a ball'),
+    ('bat_tap', sfx_bat_tap, -21, 'The bat taps the boards'),
+    ('plates', sfx_plates, -15, 'A rack of china plates goes down, the last one spins'),
+    ('siren', sfx_siren, -18, 'The hand siren of a fair stall: somebody has won'),
+    ('wood_knock', sfx_wood_knock, -19, 'A ladder is set down on boards'),
+    ('coin', sfx_coin, -21, 'A coin changes hands'),
+    ('slippers', sfx_slippers, -23, 'Felt slippers on a pavement'),
+    ('cabin_creak', sfx_cabin_creak, -23, 'A gondola of the wheel sways on its bolt'),
+    ('cart', sfx_cart, -15, 'Two dodgems bump into each other'),
+    ('chain_rise', sfx_chain_rise, -16, 'The crane winds its chain in'),
+    ('whoosh', sfx_whoosh, -20, 'Something light goes through the air'),
+    ('ours', sfx_ours, -14, 'A stamp the size of a street, and a warm chord'),
     ('surf_loop', sfx_surf_loop, -27, 'Seamless gentle sea under a pier: three unequal waves, water at the piles'),
     ('fountain_loop', sfx_fountain_loop, -27, 'Seamless large fountain, a little too perfect: every jet exactly on time'),
     ('wind_loop', sfx_wind_loop, -28, 'Seamless wind around the top of the wheel'),
