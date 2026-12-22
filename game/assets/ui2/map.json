@@ -1,34 +1,42 @@
 {
  "_meta": {
   "density": 2,
-  "doc": "District dot positions in texels of ui2/map.png (v1 coordinates x2)."
+  "doc": "District pins in texels of ui2/map.png."
  },
  "old_quarter": [
-  140,
-  224
+  196,
+  222
  ],
  "canal_market": [
-  296,
-  300
+  330,
+  304
  ],
  "ironworks": [
-  452,
+  470,
   196
  ],
  "neon_mile": [
-  600,
-  264
+  612,
+  266
  ],
  "floodgate": [
-  732,
-  336
+  738,
+  342
  ],
  "warehouse": [
-  860,
-  408
+  856,
+  414
  ],
  "underline": [
-  658,
-  406
+  664,
+  412
+ ],
+ "uptown": [
+  756,
+  134
+ ],
+ "boardwalk": [
+  78,
+  264
  ]
 }
