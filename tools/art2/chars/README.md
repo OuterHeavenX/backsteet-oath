@@ -45,7 +45,7 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 |-|-|-|-|-|
 | `stand` | the six, Birdie, Pepper | 5 | a fist on the hip; Little Ed his hands in front of him | |
 | `bow` | the six | 4, once | hat off, a wide sweep, folded at the hip; the last picture is held | the hat reaches 28 in front, hand 12 up; the mallet girl bows without a hat |
-| `hammer` | the six | 4 | nails something above the head; the mallet is in the picture | mallet head lands 11 in front, 52 up; feet stay |
+| `hammer` | the six; the three hired at the arch (`yard_brawler`, `yard_heavy`, `saints_flanker`) | 4 | nails something above the head; the mallet is in the picture | mallet head lands 11 in front, 52 up; feet stay |
 | `cheer`, `look_up` | the six, Birdie (`cheer` also Pepper) | 4, 3 | as Nico's | |
 | `offer` | the six, Birdie, Pepper | 3 | one hand held out: a ticket; juggler a ball, Little Ed a paper flower between two fingers, Birdie a small parcel in tissue paper, Pepper a taffy | hand 15 in front, 27 up; Little Ed 18 and 33, Birdie 17 and 30 |
 | `crawl` | barker | 4 | on all fours, the hat stays on | 42 long, 34 high with the hat; 30 to 40 u/s |

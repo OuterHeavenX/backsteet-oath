@@ -1554,6 +1554,14 @@ def roomy(body, anims):
     return fn
 
 
+def crew(A):
+    """Two of the Yard and one of the Saints, hired at the arch: they nail as the family does, with the family's mallets."""
+    A['hammer'] = hammer_pose()
+    return A
+
+
+wear.WEAR['mallet_hand'] = hands
+wear.ANIMS.update(yard_brawler=crew, yard_heavy=crew, saints_flanker=crew)
 wear.STYLE['birdie'] = 'heavy'
 wear.ANIMS.update(strands_brawler=barker, strands_flanker=roomy('slim', six('ticket')), strands_blocker=roomy('normal', board_man), strands_heavy=roomy('ed', little_ed),
                   strands_weapon=roomy('slim', six('ticket', hat=False)), strands_thrower=roomy('slim', six('ball')), birdie=roomy('birdie', birdie), pepper=roomy('slim', pepper))
