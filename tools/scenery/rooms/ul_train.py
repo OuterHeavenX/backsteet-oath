@@ -802,6 +802,7 @@ def front(K):
                 g.lathe([(.23, 0), (.22, .02), (.135, .04), (.13, .15), (.10, .19), (0, .18)], X(u + 6), d + .02, 1.14, cloth('#4a4438'), 20)
             else:
                 g.tube([(X(u) - .22, d, 1.10), (X(u) - .15, d, 1.42), (X(u) + .15, d, 1.42), (X(u) + .22, d, 1.10)], .025, wood('#8a6a40'), 8)
+            geo.light('AREA', (X(u) - 1.2, d - 2.2, 2.6), 60, '#ffdcae', 1.4, (math.radians(48), 0, math.radians(-24)), 1.1)     # or it is only a dark shape
             g.build()
         K.front(name, [(u, y)], o, parallax=1.2, dark=.5)
     with grab() as o:                                                         # what the crew has already taken out of her
@@ -813,6 +814,7 @@ def front(K):
             g.tube([(X(712) + k * .5, d, .9), (X(708) + k * .56, d, 1.34 + .1 * (k % 2))], .045, brass(), 8)
         n = 26
         g.tube([(X(742) + .24 * math.cos(2 * math.pi * k / n), d - .02, 1.16 + .24 * math.sin(2 * math.pi * k / n)) for k in range(n + 1)], .03, flat('#c8bca0'), 7)
+        geo.light('AREA', (X(726) - 1.0, d - 2.0, 2.4), 60, '#ffe2bc', 1.1, (math.radians(48), 0, math.radians(-24)), 1.1)
         g.build()
     K.front('scrap', [(726, 380)], o, parallax=1.24, dark=.42)
 

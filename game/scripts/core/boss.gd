@@ -126,7 +126,9 @@ func boss_update() -> void:
 					if room.world and room.world.has_method("phase_beat"):
 						room.world.phase_beat()
 					if room.vis:
-						room.vis.add_follow_light(self, 90.0, Color(1.0, 0.78, 0.45), 0.55, Vector2(10, -40))
+						# the lantern lights the floor and whoever comes near; the small one is the lamp on her helmet
+						room.vis.add_follow_light(self, 118.0, Color(1.0, 0.80, 0.50), 0.5, Vector2(0, -8), true)
+						room.vis.add_follow_light(self, 24.0, Color(1.0, 0.86, 0.58), 0.5, Vector2(6, -47))
 					if room.work_lights.is_empty():
 						# no lights in this room (older data): the original single blackout and summon
 						if room.vis:
