@@ -167,6 +167,9 @@ func _ready() -> void:
 					w.room.pair_start(parts[1], parts[2], parts[3], Vector2(float(parts[4]), float(parts[5])) if parts.size() > 5 else Vector2.INF)
 				else:
 					w.room.pair_end()
+			"together":
+				# together:<a>:<b>:<x>:<y>[:<speed>]  two people walk hand in hand (Room.walk_together); the steps go on meanwhile
+				w.room.walk_together(parts[1], parts[2], Vector2(float(parts[3]), float(parts[4])), float(parts[5]) if parts.size() > 5 else 45.0)
 			"line":
 				# line:<n>  waits for the next conversation if none is open and goes on to its line n (from 0); line:end closes it
 				var limit := Time.get_ticks_msec() + 15000

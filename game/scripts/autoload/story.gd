@@ -1054,7 +1054,7 @@ func _tess_list(room: Node) -> void:
 	if not _valid(room):
 		return
 	var t: NPC = room.find_npc("tess")
-	var spot := Vector2(t.position.x - 44, 264) if t else Vector2(356, 264)
+	var spot := Vector2(t.position.x - 34, 264) if t else Vector2(348, 264)      # within reach across the counter
 	if t:
 		t.facing = -1
 	await room.walk_to(room.player, spot, 85.0)
@@ -1131,7 +1131,7 @@ func _tess_roof(room: Node) -> void:
 	if not _valid(room):
 		return
 	var t: NPC = room.find_npc("tess")
-	var spot := Vector2(t.position.x - 44, 264) if t else Vector2(356, 264)
+	var spot := Vector2(t.position.x - 34, 264) if t else Vector2(348, 264)      # within reach across the counter
 	if t:
 		t.facing = -1
 	await room.walk_to(room.player, spot, 85.0)

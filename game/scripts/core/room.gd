@@ -1821,7 +1821,7 @@ func walk_together(id_a: String, id_b: String, to: Vector2, speed: float = 45.0)
 	var reach := 0.0      # the first few ticks also bring the hands together
 	while is_instance_valid(ahead) and is_instance_valid(behind) and gone < way.length():
 		if ahead.scripted_anim == "stroll_hold_back" and behind.scripted_anim == "stroll_hold":
-			gone = minf(gone + speed / 60.0, way.length())
+			gone = minf(gone + maxf(speed, 5.0) / 60.0, way.length())
 			reach = minf(reach + 0.1, 1.0)
 			var at := mid + way.normalized() * gone
 			ahead.position = ahead.position.lerp(at + hand, reach)
@@ -1905,7 +1905,8 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 	a.set_meta("cutscene_active", true)
 	a.frozen = false
 	var guard := 0
-	while is_instance_valid(a) and a.position.distance_to(target) > 3.0 and guard < 600:
+	var patience := maxi(600, int(a.position.distance_to(target) / maxf(speed, 1.0) * 120.0))      # a long slow stroll takes its time
+	while is_instance_valid(a) and a.position.distance_to(target) > 3.0 and guard < patience:
 		var d := (target - a.position).normalized()
 		a.vel = Vector2(d.x * speed, d.y * speed * 0.7)
 		# two who stroll hand in hand keep the same pace: the player brakes harder than a neighbour, which would part them

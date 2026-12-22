@@ -71,4 +71,4 @@ In `dialogue.json` a line can carry the acting, next to `hold` and `until`:
 
 `wave`, `laugh`, `shy`, `look_up`, `point_up`, `cheer` and `offer` end with their line (repeat them to hold them longer); every other pose stays until the next one. Nobody has a seated laugh or a seated kiss: let them get up first.
 
-To look at it: `tools/shots.sh` steps `npc:tess:330:290`, `act:tess:sit:-1`, `pair:nico:tess:dance[:x:y]`, `pair`, `line:<n>`, `line:end`.
+To look at it: `tools/shots.sh` steps `npc:tess:330:290`, `act:tess:sit:-1`, `pair:nico:tess:dance[:x:y]`, `pair`, `together:nico:tess:<x>:<y>`, `line:<n>`, `line:end`.
