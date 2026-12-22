@@ -582,7 +582,7 @@ func _record() -> void:
 	check(await quiet_moment(1200), "record: comes to an end")
 	check("the_record" in GameState.gear, "record: the record is his")
 	check(nico().control_enabled and not Story.busy, "record: he can go")
-	check(not await Act4.talk(room(), npc("tess")), "record: only once")
+	check(not await date().talk_tess(room(), npc("tess")), "record: only once")          # what she says next belongs to the jobs of the pier
 
 # ---------------------------------------------------------------- the whole evening, on foot
 func _evening() -> void:
