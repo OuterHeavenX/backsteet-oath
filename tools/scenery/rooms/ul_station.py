@@ -2,7 +2,7 @@
 
 THE PICTURE: a drowned green station with an empty wall in its middle. On the left the street falls down the stairs as cold light, on the
 right the line runs away into a black mouth with one red lamp; between them long tiled bays over a track pit, and in the third bay
-nothing at all but old tiles and a board that says CLOSED. That wall is waiting for Kiki (quest paint4, painted by another tool).
+nothing at all but old tiles and a board that says CLOSED. That wall is waiting for Kiki (quest paint4, state mural_paint4, kit/murals.py).
 
 THE LIGHT: no hour. Blue daylight from the stairs and from one grating, tired tubes, and the few warm lamps the Moles hang up themselves:
 the ticket window behind its curtain, a caged bulb here and there, the telephone booth that has become a post office.
@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw
 
 from kit import art2d
 from kit import life
+from kit import murals as mu
 from kit import street as st
 from kit import subway as sb
 from kit import under as ul
@@ -35,6 +36,7 @@ STATES = dict(
     eli_gone_a=dict(region=(292, 328, 134, 192), requires='boss_rook'),                    # Eli is home
     nine_home=dict(region=(346, 598, 40, 324), requires='quest:train4=done'),              # "Number 9's on the platform every night"
     nine_days=dict(region=(1026, 1088, 110, 156), requires='quest:train4=done'),          # their slate: DAYS SINCE THE LAST TRAIN, 0
+    mural_paint4=dict(region=(603, 838, 38, 314), requires='quest:paint4=done'),           # STILL RUNNING
     kiki_kit=dict(region=(882, 936, 146, 232), requires='quest:paint4=step1'),             # she has taken the board down and brought her rollers
     moles_gone=dict(region=(1128, 1372, 82, 312), requires='boss_kowal'),                  # "The Moles packed up their lamps and went"
 )
@@ -438,6 +440,9 @@ def wall(K):
     s.ad(1398, 90, 'first', 1.45, torn=1)
     s.conduit([(1140, 42), (1140, 60)], .02)
     s.done(46)
+    if K.state == 'mural_paint4':
+        w = (*MURAL, 46, 146)
+        mu.spread(w, 4.3, mu.coat(s.tile, mu.still_running(), w, 4.3, .45, '#a9b49f', .22))
     # the bay that waits: a little more light, the same from end to end
     m = (MURAL[0] + MURAL[1]) / 2
     lamp('AREA', (X(m), .9, Z(20, .9)), 90, '#dcebd8', 7.6, size_y=.5, at=(X(m), 4.3, Z(120, 4.3)))
@@ -458,7 +463,7 @@ def days(K):
 
 def closed(K):
     """hangs on the bay until Kiki takes it down; a picture of its own, so the tiles under it are whole"""
-    if K.state == 'kiki_kit':
+    if K.state in ('kiki_kit', 'mural_paint4'):
         return
     with grab() as o:
         x, z, d = X(720), Z(98, 4.3), 4.16

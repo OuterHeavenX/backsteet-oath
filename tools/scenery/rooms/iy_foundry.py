@@ -13,7 +13,7 @@ Stories on the walls
 * Otto's cabin: KNOCK. WAIT. LEAVE. Behind the glass the red payroll book, a safe and one geranium he waters with an oil can. Hank wants his plates back.
 * Chalk on the floor where the boss likes to fight: OTTO 3, NEW GUY 0.
 
-The wall x 1175 to 1355, y 50 to 198 stays bare: the mural of quest paint1 is painted over it by another tool."""
+The wall x 1175 to 1355, y 50 to 198 stays bare until Kiki has painted IRON HEARTS on it (quest paint1, state mural_paint1, kit/murals.py)."""
 import math
 import random
 
@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from kit import art2d
 from kit import life
+from kit import murals as mu
 from kit import street as st
 from kit import works as wk
 from kit.arch import *
@@ -32,6 +33,7 @@ STATES = dict(
     booth_free=dict(region=(906, 1006, 92, 176), requires='boss_otto'),             # the payroll book is gone, the safe stands open, GATE shows green
     gate_open=dict(region=(1391, 1452, 92, 316), requires='boss_otto'),             # the shutter is up: wet street, pink light
     kiki_kit=dict(region=(1354, 1383, 176, 226), requires='quest:paint1=step1'),    # Hank's orange, rollers, a radio
+    mural_paint1=dict(region=(1167, 1354, 42, 238), requires='quest:paint1=done'),  # IRON HEARTS
 )
 LAYERS = []                                                                         # one hall, no sky
 LOOK = dict(exposure=1.16, white=5.8, sat=1.12, contrast=1.09, lift='#0a0c1a', gain='#fdf6ee', shadow_tint='#28407a', light_tint='#ffb068', tint=.13, bloom=.55, bloom_at=1.15,
@@ -591,6 +593,8 @@ def bay2(K):
     zj = Z(44)
     wk.skin(g, x0, x1, (-.002, up + .03), (-.002, zj), clean, .16, .042, holes=hole)
     wk.skin(g, x0, x1, (-.012, zj - .05), (-.012, zt), wk.tin('#5e6c80', .4, .7, 2.3, v0=zj), .16, .042)
+    if K.state == 'mural_paint1':
+        iron_hearts(clean)
     # the crane: Hank's furnace orange on the hook
     keep = wk.hook
     wk.hook = lambda *a, **k: keep(*a, **dict(k, color='#f0641c'))
@@ -635,6 +639,14 @@ def bay2(K):
         wk.links(g, [(x + sd * .4, -.43, z + .42), (x + sd * .4, -.43, z + 1.1)], .04)
     g.build()
     gate(K)
+
+
+def iron_hearts(sheet):
+    """Kiki's mural, rolled over the ribs: the same sheets once more, 4 mm in front, from the 21st rib on"""
+    g, x = G('mural sharp flat'), X(1078) + 21 * .16
+    paint_ = mu.coat(sheet, mu.iron_hearts(), (MURAL[0], MURAL[1], 50, 198), 0., .35, '#66738a', .5)
+    wk.skin(g, x, x + 41 * .16, (-.006, Z(199)), (-.006, Z(49)), paint_, .16, .042)
+    g.build()
 
 
 def gate(K):

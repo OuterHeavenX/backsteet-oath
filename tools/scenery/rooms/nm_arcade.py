@@ -17,7 +17,7 @@ Small stories
 import math
 import random
 
-from kit import art2d, neon as ne, props as kp, street as st, vehicles as ve
+from kit import art2d, murals as mu, neon as ne, props as kp, street as st, vehicles as ve
 from kit.arch import *
 from scn import geo
 from scn.all import *
@@ -27,6 +27,7 @@ PREVIEW = ['nico', 'saints_flanker', 'townb', 'saints_blocker', 'tess', 'saints_
 STATES = dict(
     eli_gone_a=dict(region=(906, 938, 164, 204), requires='boss_rook'),           # Eli is home: nobody needs the posters any more
     eli_gone_b=dict(region=(194, 216, 158, 196), requires='boss_rook'),
+    mural_paint2=dict(region=(938, 1263, 122, 300), requires='quest:paint2=done'),   # STARLIGHT NEVER SLEEPS
 )
 BEB, BUN, RIG, ALF, MARK = 'BebasNeue-Regular.ttf', 'Bungee-Regular.ttf', 'Righteous-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'PermanentMarker-Regular.ttf'
 PINK, CYAN, YEL, VIO = ne.MAGENTA, ne.CYAN, ne.YELLOW, ne.VIOLET
@@ -501,7 +502,13 @@ def highhouse(K):
         q.ball(X(u), -.42, Z(125.6, -.42), .045, emit('#ffd8a8', 10, 3.), 9)
     q.build()
     # six letters, no idea
-    card(art2d.graffiti('SAINTS', 'throw', ('#5a9aff', '#6a4ae0', '#1c1430'), 3), X(1156), Z(187), 10.0, 2.65, y=-.014, glow=.10, name='card')
+    if K.state == 'mural_paint2':                                                  # Kiki's answer. It glows
+        wall = (940, 1255, 130, 205)
+        mu.spread(wall, 0., mu.coat(BR, mu.starlight(), wall, 0., .7, '#744c58', .5, mu.starlight('glow'), 1.3, .60, (.34, .118)))
+        for u, c in ((996, PINK), (1106, CYAN), (1206, '#ffc060')):
+            K.glow(u, 172, 62, c, .13, requires='quest:paint2=done')
+    else:
+        card(art2d.graffiti('SAINTS', 'throw', ('#5a9aff', '#6a4ae0', '#1c1430'), 3), X(1156), Z(187), 10.0, 2.65, y=-.014, glow=.10, name='card')
     # bills in layers, the newest on top
     M = art2d.bill((('MORALES', ALF, 40, 14, CREAM), ('FOR', BEB, 34, 66, '#ffd05a'), ('MAYOR', ALF, 50, 200, CREAM), ), '#2a4a8a', 200, 280, CREAM, ('star', 55, 98, 145, 188), (CREAM, '#c8302e'))
     for p, u, y, rot, fd in ((art2d.poster('fight'), 910, 194, .05, .35), (art2d.poster('dance'), 929, 160, -.05, .3), (M, 911, 166, .02, .12), (art2d.poster('gig'), 931, 197, -.07, .4)):

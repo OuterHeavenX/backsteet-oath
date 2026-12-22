@@ -9,7 +9,7 @@ the tower, US 3 FENCE 0; the hoarding (ARTIST HAS NOT SEEN BELLWETHER) with the 
 fishermen's co-op that keeps coming back through Greyline's paint; BEWARE OF THE DOG and the dog; the patrol rota on which every night
 is HOLT; the gate, and what stands behind it once it is open.
 
-The hoarding x 640 to 1000, y 85 to 195 is flat and evenly lit: the mural of quest paint3 is painted over it by another tool.
+The hoarding x 640 to 1000, y 85 to 195 is flat and evenly lit: Kiki paints her answer over it (quest paint3, state mural_paint3, kit/murals.py).
 Nothing solid stands in front of these lines."""
 import random
 
@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 
 from district import floodgate
 from kit import life
+from kit import murals as mu
 from kit import skyworks as sw
 from kit import street as st
 from kit import vehicles as vh
@@ -30,8 +31,9 @@ META = dict(floodgate.META, cast_shadow=dict(dir=[0., .2], alpha=0.))
 GATE = (1330, 1440, 60, 268)
 STATES = dict(
     eli_gone_a=dict(region=(230, 262, 170, 212), requires='boss_rook'),             # Eli is home: nobody needs the poster any more
-    fells_car=dict(region=(446, 632, 160, 246), requires='quest:case4=active'),     # "His driver can't be far."
+    fells_car=dict(region=(446, 632, 160, 246), requires='quest:case4=active', entry=True),     # "His driver can't be far." (and he does not vanish while Fell looks on)
     kiki_kit=dict(region=(996, 1052, 160, 234), requires='quest:paint3=step1'),    # Gus's hull paint, a roller, his brush
+    mural_paint3=dict(region=(632, 996, 77, 330), requires='quest:paint3=done'),    # BELLWETHER ISN'T FOR SALE
     gate_open=dict(region=GATE, requires='boss_sabine'),                            # Captain Holt no longer carries the key
 )
 SLAB, CAPS, HAND = 'AlfaSlabOne-Regular.ttf', 'BebasNeue-Regular.ttf', 'PermanentMarker-Regular.ttf'
@@ -364,7 +366,7 @@ def promise_wall(K):
         g.tube([(x, .15, z1 * .7), (x, 1.5, 0)], .04, W, 5)
     g.box(x1 - .02, x1 + .07, -.05, .14, 0, z1, W)
     g.build()
-    card(promise(), (x0 + x1) / 2, z1 / 2, x1 - x0, z1, y=-.004, rough=.7, glow=.30, name='card sharp')
+    card(mu.not_for_sale(promise()) if K.state == 'mural_paint3' else promise(), (x0 + x1) / 2, z1 / 2, x1 - x0, z1, y=-.004, rough=.7, glow=.30, name='card sharp')
     # even light: two long soft lamps that nobody sees
     light('AREA', ((x0 + x1) / 2, -3.4, 5.6), 250, '#e4f0f2', x1 - x0, (math.radians(56), 0, 0), 1.2)
     # gulls like it: something to sit on
