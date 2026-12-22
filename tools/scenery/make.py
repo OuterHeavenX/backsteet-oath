@@ -140,6 +140,10 @@ def cmd_room(a):
     sx0, sx1 = span(K)
     x0, x1 = a.view or (sx0, sx1)
     y0, y1 = a.y or (out.Y0, out.Y1)
+    if a.front:
+        for q in K.fg:                                      # pieces in front of the fight, where they were built (not darkened, no parallax)
+            for o in q['objects']:
+                o.hide_render = False
     if not a.raw:
         geo.show_props(K, True)
         for q in K.sprites:                                 # things that move are separate pictures in the game
@@ -548,6 +552,7 @@ def main():
     p.add_argument('--post', action='store_true')
     p.add_argument('--raw', action='store_true', help='base only, without the props')
     p.add_argument('--noprops', action='store_true')
+    p.add_argument('--front', action='store_true', help='also shows the foreground pieces (K.front)')
     p.add_argument('--nopeople', action='store_true')
     common(p)
     p = sub.add_parser('layer')

@@ -106,7 +106,7 @@ def mid(K):
     sp.quay(q, X(512), K.rng, .62, y=7.5)
     q.build()
     st = sk.Strip(K, 4, .62)
-    row = [(31, 62, 44, 'bell', '#e2a84e', {}), (90, 56, 58, 'step', '#c8705a', {}), (156, 76, 66, 'eaves', '#ecdcb4', {}), (222, 56, 36, 'neck', '#8fae88', dict(hoist='sofa', shop=False)),
+    row = [(31, 62, 44, 'bell', '#e2a84e', {}), (90, 56, 58, 'step', '#c8705a', {}), (156, 76, 66, 'eaves', '#ecdcb4', {}), (222, 56, 36, 'neck', '#8fae88', dict(hoist='barrel', shop=False)),
            (612, 58, 60, 'spout', '#d9785e', {}), (668, 54, 42, 'step', '#e8c48c', {}), (722, 54, 70, 'flat', '#7fa8a6', {}),
            (898, 56, 50, 'bell', '#dcb09a', dict(hoist='piano')), (950, 48, 66, 'eaves', '#b9574a', {}), (999, 50, 38, 'step', '#a9b98c', {})]
     for x, w, top, kind, c, o in row:

@@ -1176,10 +1176,18 @@ GLOWS = {'lamp_post': (0, 71, 30, '#ffd27a', .22, 'none'), 'lamp_sodium': (10, 8
          'floodlight': (0, 84, 38, '#e8f4ff', .22, 'fluor'), 'neon_post': (0, 70, 24, '#ff4ab0', .22, 'neon')}
 
 
+UNSEEN = {'look_spot'}          # a place to press ACTION at; what one looks at there belongs to the room
+
+
 def place(K):
     """all props of the room, standing where rooms.json puts them. K.mod.FLOOR_Z(x, y) may lift them (road, steps)"""
     lift = getattr(K.mod, 'FLOOR_Z', None)
     for i, p in enumerate(K.data.get('props', [])):
+        if p['type'] in UNSEEN:
+            continue
+        if 'p_' + p['type'] not in globals():
+            print(f'  WARNING no model for prop type {p["type"]!r} at x {p["x"]}: left out (add p_{p["type"]} to kit/props.py)', flush=True)
+            continue
         z = lift(p['x'], p['y']) if lift else 0.
         o = build(p['type'], X(p['x']), D(p['y'], z), p)
         if z:

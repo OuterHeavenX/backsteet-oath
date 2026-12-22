@@ -67,6 +67,7 @@ def lin(c):
 
 
 def hexmix(a, b, t):
+    t = min(1., max(0., t))
     pa = [int(a.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
     pb = [int(b.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]
     return '#%02x%02x%02x' % tuple(round(x + (y - x) * t) for x, y in zip(pa, pb))

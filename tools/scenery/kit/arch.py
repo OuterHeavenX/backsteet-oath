@@ -366,8 +366,7 @@ class Face:
         if transom:
             g.box(x - hw, x + hw, d + .06, d + .16, z + h, z + h + .06, fm)
             g.quad(x - hw, x + hw, z + h + .06, top, d + .12, glass(refl=.1, dirt=.03))
-            if lit:
-                g.quad(x - hw, x + hw, z + h - .2, top + .1, d + .5, emit(glow, 2.4, 1.6))
+            g.quad(x - hw, x + hw, z + h - .2, top + .1, d + .5, emit(glow, 2.4, 1.6) if lit else paint('#1a1622', .9, .1, 0.))
         zt = z + h
         if style in ('panel', 'plank'):
             g.box(x - hw, x + hw, yy, yy + .05, z, zt, m)
