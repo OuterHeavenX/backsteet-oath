@@ -3,7 +3,7 @@ extends Act4Part
 ## tools/content/act4/text_*.py, the plan is docs/ACT_FOUR.md, how scenes are made is in README.md beside this file.
 ## What she does in the fight is in boss_birdie.gd.
 ##
-## Cousin Pepper's kitchen needs nothing here: her row of CHAT and her shop are data.
+## Cousin Pepper's kitchen: her row of CHAT, then her shop. The rest of it is data.
 
 const LEVER := Vector2(760, 238)
 const HER_PLACE := Vector2(1010, 238)      # by the paint pots, from now on (encounters.json)
@@ -23,6 +23,14 @@ func enter(room: Node) -> void:
 func defeat(_room: Node, _retrying: bool) -> void:
 	if GameState.stage == "a4_pier" and not has("boss_birdie"):
 		flag("a4_carousel", false)
+
+# ---------------------------------------------------------------- the taffy kitchen
+## She says what she thinks of him and sells to him all the same, in the middle of a fight with her family too.
+func talk_pepper(room: Node, npc: NPC) -> bool:
+	await Story._chat(npc)
+	if valid(room):
+		await world.open_shop(npc.shop)
+	return true
 
 # ---------------------------------------------------------------- before the fight
 func intro_birdie(room: Node, bosses: Array) -> void:

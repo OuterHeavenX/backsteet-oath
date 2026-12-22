@@ -16,6 +16,7 @@ const G := "birdie"
 const LEVER := Vector2(760, 238)       # Tess stands here, nobody attacks her
 const ARENA := Vector2(40, 1080)
 const GRACE := 2.0                     # units he may stand outside the painted lane
+const REACH := 8.0                     # and as many when he holds his hands out for it
 
 var mode := "stalk"
 var step := ""               # inside a game: hop, roll, wind, fly, hands, back
@@ -135,6 +136,11 @@ func clear() -> void:
 func tick() -> bool:
 	clock += 1
 	if nico() == null or nico().dead:
+		return true
+	if b.hp <= 0:                  # she is falling, perhaps in the middle of a game
+		if mode != "down":
+			beaten()
+		nico().invuln = maxi(nico().invuln, 3)
 		return true
 	_tess_moves()
 	if mode != "stalk":
@@ -335,7 +341,7 @@ func _lane_for(y: float) -> float:
 	var top: float = room.walk_top + h
 	if mode == "pair" and tess != null:
 		top = maxf(top, tess.position.y + h * 2.0 + 4.0)
-	return clampf(y, top, room.walk_bot - h)
+	return clampf(y, top, room.walk_bot - h - 4.0)       # there is always a way out, along the near edge too
 
 func _mark(y: float, look: String) -> LaneHazard:
 	var h := num(G, "lane", 14.0)
@@ -371,9 +377,9 @@ func _throw() -> void:
 		lane.arrow = Vector2(way, 0)
 	barrel.fly(way, lane_y, speed)
 
-## Is he standing in this lane, with his feet on the floor?
-func _in_lane(y: float) -> bool:
-	return absf(nico().position.y - y) <= num(G, "lane", 14.0) + GRACE
+## Is he standing in this lane?
+func _in_lane(y: float, grace: float = GRACE) -> bool:
+	return absf(nico().position.y - y) <= num(G, "lane", 14.0) + grace
 
 func _to_him() -> void:
 	var p := nico()
@@ -381,7 +387,7 @@ func _to_him() -> void:
 	if ahead < -70.0 or barrel.position.x < ARENA.x or barrel.position.x > ARENA.y:
 		_past()
 		return
-	if not _in_lane(lane_y) or ahead < -14.0 or not p.is_hittable():
+	if not _in_lane(lane_y, REACH if p.state == "guard" else GRACE) or ahead < -14.0 or not p.is_hittable():
 		return
 	var touch := p.half_w + 9.0
 	var ticks_left := (ahead - touch) / maxf(speed, 1.0) * 60.0

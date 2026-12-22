@@ -199,12 +199,18 @@ func _pick_enemy(room: Node, p: Player) -> Actor:
 	return best
 
 func _fight(room: Node, p: Player, e: Actor) -> void:
-	# dodge falling crates
+	# out of marked ground (falling crates, lanes) by the nearer edge, or by the other one where there is a wall
 	for h in room.hazards:
 		var hp: Vector2 = h.pos
-		if absf(hp.x - p.position.x) < float(h.get("rx", 22.0)) + 8.0 and absf(hp.y - p.position.y) < float(h.get("ry", 14.0)) + 6.0:
+		var ry := float(h.get("ry", 14.0)) + 6.0
+		if absf(hp.x - p.position.x) < float(h.get("rx", 22.0)) + 8.0 and absf(hp.y - p.position.y) < ry:
 			_act("guard", false)
-			_move(Vector2(0, 1.0 if p.position.y < hp.y + 1 or p.position.y < room.walk_top + 30 else -1.0) if p.position.y > room.walk_top + 30 else Vector2(0, 1))
+			var way := 1.0 if p.position.y >= hp.y else -1.0
+			if hp.y + ry > room.walk_bot:
+				way = -1.0
+			elif hp.y - ry < room.walk_top:
+				way = 1.0
+			_move(Vector2(0, way))
 			return
 	# defend against wind-ups aimed at us
 	for a in room.actors:

@@ -3,12 +3,13 @@ extends "res://tests/act4_base.gd"
 ## The fights print how long they took and what they cost (NOTE): 75 to 110 s is the aim.
 
 const PARTS := ["intro", "rally", "blow", "dodge", "lanes", "ours", "punch", "kick", "punch_relaxed", "kick_relaxed", "plain",
-	"strong", "defeat", "skip", "lose_again", "closed", "taffy"]
+	"plain_relaxed", "bot", "strong", "again_plus", "defeat", "skip", "lose_again", "closed", "taffy"]
 const PIER := ["a4_view_seen", "a4_lady_seen", "a4_late_seen", "a4_ladder_seen", "a4_ladder_done", "bw_gate_open"]
 
 var lost := 0.0                  # health lost in the fight, in full bars
 var trace := ""                  # what she did when, and her health then
 var returned := 0                # barrels that were sent back
+var cost := {}                   # what cost him how much of a full bar
 
 func birdie() -> Boss:
 	for a in room().actors:
@@ -24,10 +25,20 @@ func _face_her(flags: Array = [], opts: Dictionary = {}) -> bool:
 	await start("bw_carousel", "east", "a4_pier", PIER + flags, opts)
 	lost = 0.0
 	returned = 0
+	cost = {}
 	await walk(690.0)
 	var on := await until(func(): return room().boss_active and birdie() != null and birdie().brain_on, 1500)
 	check(on, "the fight begins")
+	if on:
+		nico().damaged.connect(_count_loss)
 	return on
+
+func _count_loss(_who: Actor, dmg: int) -> void:
+	var b := birdie()
+	var part := float(dmg) / nico().max_hp
+	var by: String = "barrel" if b == null or b.brain.mode != "stalk" else b.atk_id
+	lost += part
+	cost[by] = snappedf(float(cost.get(by, 0.0)) + part, 0.01)
 
 func _share(part: float) -> void:
 	birdie().hp = int(birdie().max_hp * part)
@@ -218,14 +229,14 @@ func _ours() -> void:
 # ---------------------------------------------------------------- whole fights
 ## Plays like somebody who knows one button: walks up, presses it five times a second, steps out of nothing, and needs a
 ## moment to look whenever she does something else. `rally`: he knocks the barrels back and goes into the ring.
-func _box(button: String, rally: bool, secs: float = 260.0) -> float:
+## `clumsy`: that part of all games he only watches.
+func _box(button: String, rally: bool, clumsy: float = 0.0, secs: float = 260.0) -> float:
 	var n := 0
-	var full := float(nico().max_hp)
-	nico().damaged.connect(func(_a, dmg): lost += dmg / full)
 	var br = brain()
 	var was := 0
 	var mode := ""
 	var look := 0
+	var miss := false
 	trace = ""
 	while n < secs * 60.0 and birdie() != null and not birdie().dead:
 		n += 1
@@ -236,16 +247,17 @@ func _box(button: String, rally: bool, secs: float = 260.0) -> float:
 		if br.mode != mode and br.mode != "stalk":
 			trace += " %s@%d:%d%%" % [br.mode, n / 60, int(100.0 * b.hp / b.max_hp)]
 			look = 24
+			miss = randf() < clumsy
 		mode = br.mode
 		look = maxi(look - 1, 0)
 		was = br.sent
 		var d := b.position - p.position
 		var go := Vector2.ZERO
 		var hit := false
-		if rally and br.mode in ["toss", "pair"] and br.step in ["wind", "fly", "back", "roll"] and br.barrel != null and not br.barrel.done:
+		if rally and not miss and br.mode in ["toss", "pair"] and br.step in ["wind", "fly", "back", "roll"] and br.barrel != null and not br.barrel.done:
 			go.y = signf(br.lane_y - p.position.y) if absf(br.lane_y - p.position.y) > 5.0 else 0.0
 			hit = br.step == "fly" and absf(br.barrel.position.x - p.position.x) < 44.0 + br.speed * 0.1
-		elif rally and br.mode == "ours" and is_instance_valid(br.ring):
+		elif rally and not miss and br.mode == "ours" and is_instance_valid(br.ring):
 			var c: Vector2 = br.ring.position - p.position
 			go = Vector2(signf(c.x) if absf(c.x) > 8.0 else 0.0, signf(c.y) if absf(c.y) > 4.0 else 0.0)
 			hit = br.ring.t >= br.ring.warn - 5
@@ -273,8 +285,8 @@ func _box(button: String, rally: bool, secs: float = 260.0) -> float:
 func _whole(what: String, button: String, rally: bool, opts: Dictionary = {}, flags: Array = [], low: float = 45.0, high: float = 170.0) -> void:
 	if not await _face_her(flags, opts):
 		return
-	var secs := await _box(button, rally)
-	print("NOTE %s: %d s, %d barrels sent back, %.1f lives, %d health, level %d |%s" % [what, int(secs), returned, lost, birdie().max_hp if birdie() else 0, GameState.level, trace])
+	var secs := await _box(button, rally, float(OS.get_environment("CLUMSY")))
+	print("NOTE %s: %d s, %d barrels sent back, %.1f lives %s, %d health, level %d |%s" % [what, int(secs), returned, lost, cost, birdie().max_hp if birdie() else 0, GameState.level, trace])
 	check(birdie() == null or birdie().dead or GameState.has_flag("boss_birdie"), "%s: she is beaten" % what)
 	check(secs >= low and secs <= high, "%s: %d s" % [what, int(secs)])
 	await until(func(): return GameState.has_flag("boss_birdie"), 400)
@@ -296,8 +308,46 @@ func _kick_relaxed() -> void:
 func _plain() -> void:
 	await _whole("plain punches", "punch", false)
 
+func _plain_relaxed() -> void:
+	await _whole("plain punches, Relaxed", "punch", false, {"relaxed": true})
+
 func _strong() -> void:
 	await _whole("level 26", "punch", true, {"level": 26}, ["a4_band2"], 40.0, 200.0)
+
+## New Game+: two barrels from the start, Tess calls them before the music plays.
+func _again_plus() -> void:
+	await _whole("New Game+ 2", "punch", true, {"level": 24, "ng": 1}, ["a4_band2"], 40.0, 220.0)
+	check(trace.contains("pair") and trace.find("pair") < trace.find("music"), "again_plus: pairs before the music")
+
+## The campaign's bot with his real health: he only walks, punches, guards and steps out of marks (tests/autoplay.gd).
+func _bot() -> void:
+	for relaxed in [false, true]:
+		if not await _face_her([], {"relaxed": relaxed}):
+			return
+		var bot = load("res://tests/autoplay.gd").new()
+		bot.w = w
+		god = false
+		var low := 1.0
+		var n := 0
+		while n < 60 * 260 and birdie() != null and not birdie().dead and not nico().dead:
+			n += 1
+			bot.frames += 1
+			for q in bot.queue.duplicate():
+				if bot.frames >= int(q[0]):
+					bot._act(q[1], q[2])
+					bot.queue.erase(q)
+			var e: Actor = bot._pick_enemy(room(), nico())
+			if e and nico().control_enabled:
+				bot._fight(room(), nico(), e)
+			await frames(1)
+			low = minf(low, float(nico().hp) / nico().max_hp)
+		var she: Boss = birdie()
+		print("NOTE bot%s: %d s, he had %d%% at worst %s, she %d%%" % [", Relaxed" if relaxed else "", n / 60, int(low * 100), cost, int(100.0 * she.hp / she.max_hp) if she else 0])
+		check(not nico().dead and (she == null or she.dead), "bot: he wins%s" % (" on Relaxed" if relaxed else ""))
+		god = true
+		bot._release_all()
+		bot.free()
+		hands_off()
 
 # ---------------------------------------------------------------- afterwards
 func _down() -> void:
@@ -396,8 +446,7 @@ func _taffy() -> void:
 		check(said == Content.lines("a4_pepper_peace" if peace else "a4_pepper_enemy")[0][2], "taffy: %s" % said)
 		auto_dialogue = true
 		check(await until(func(): return w.top_menu() != null, 600), "taffy: then she sells")
-		w.close_all_menus()
-		get_tree().paused = false
-		await quiet_moment()
+		w.top_menu().close()
+		check(await quiet_moment(), "taffy: and lets him go")
 		await use("kids_photo")
 		check(await quiet_moment(), "taffy: the photographs")
