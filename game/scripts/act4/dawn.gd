@@ -606,8 +606,7 @@ func _stroll(room, p: Player, t: NPC) -> bool:
 	if is_instance_valid(_skipper):
 		_skipper.queue_free()
 	_skipper = null
-	var early := _leave
-	_leave = false                        # it ends the walk, not the scene (see valid)
+	var early := await _let_go()          # it ends the walk, not the scene
 	if is_instance_valid(p):
 		p.led = Vector2.ZERO
 		p.set_calm({})
@@ -623,6 +622,10 @@ func _stroll(room, p: Player, t: NPC) -> bool:
 					b.queue_free()
 			p.position = Vector2(150, LANE)
 			t.position = Vector2(150 + ARM, LANE)
+			for id in NEIGHBOURS:             # nobody goes on waving, or walking on the spot
+				var n: NPC = room.find_npc(id)
+				if n:
+					n.scripted_anim = NEIGHBOURS[id][2]
 			_passed(room)
 			room.focus_camera(90.0)
 			room._update_camera(true)
@@ -713,6 +716,16 @@ func _pip_runs(room) -> void:
 func valid(room) -> bool:
 	return not _leave and super(room)
 
+## True when it has been pressed. The flag stands long enough for everybody who is on his way or waits for the two to see it:
+## whoever wakes up after it has fallen would go on, into the last picture.
+func _let_go() -> bool:
+	var early := _leave
+	if early:
+		for i in 2:
+			await get_tree().physics_frame
+	_leave = false
+	return early
+
 func wait(room, sec: float) -> bool:
 	if _skipper == null:
 		return await super(room, sec)
@@ -773,8 +786,7 @@ func a4_shadows(room: Node) -> void:
 	_skipper.pressed.connect(func(): _leave = true)
 	room.add_child(_skipper)
 	await _last_picture(room)
-	var early := _leave
-	_leave = false
+	var early := await _let_go()
 	if _skipper and is_instance_valid(_skipper):
 		_skipper.queue_free()
 	_skipper = null

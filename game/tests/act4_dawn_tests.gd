@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## The end of Act IV (scripts/act4/dawn.gd): sunrise on the pier, the evening on Kettle Street, the last picture, the cards.
 
-const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "walk_skipped", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
+const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "walk_skipped", "walk_cut", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
 	"closed_cards", "table", "photographs", "welcome", "again",
 	"sunrise_skipped", "sunrise_hurried", "welcome_busy"]
 const DAWN := ["a4_four_seen", "boss_georgina"]
@@ -231,6 +231,20 @@ func _walk_skipped() -> void:
 	check(npc("birdie").position.x > 240.0 and room().bubbles.all(func(b): return not is_instance_valid(b) or b.is_queued_for_deletion()), "walk_skipped: Birdie has passed them, and nobody goes on talking")
 	check(await until(func(): return nico().scripted_anim == "sit" and npc("tess").scripted_anim == "sit" and not SceneFlow.is_black(), 900), "walk_skipped: they sit down, and one can see it")
 	check(nico().calm.is_empty() and nico().led == Vector2.ZERO and not d._leave and not GameState.has_flag("act4_done"), "walk_skipped: the last picture is not skipped with it")
+
+## Skipped while Alvarez and the dog are on their way to them: they do not come into the last picture afterwards.
+func _walk_cut() -> void:
+	await evening()
+	check(await hands(), "walk_cut: the stick is his")
+	act("move_left", true)
+	check(await until(func(): return npc("alvarez").position.x > 360.0, 900), "walk_cut: Alvarez has set out")
+	act("move_left", false)
+	dawn()._skipper.pressed.emit()
+	check(await until(func(): return nico().position.x < 151.0, 120), "walk_cut: they are at the bus stop")
+	check(await until(func(): return nico().scripted_anim == "sit" and not SceneFlow.is_black(), 900), "walk_cut: they sit down")
+	await frames(420)
+	check(npc("alvarez").position.x == 780.0 and npc("biscuit").position.x == 806.0 and npc("birdie").position.x == 720.0, "walk_cut: who has passed them stays behind them (%d %d %d)" % [npc("alvarez").position.x, npc("biscuit").position.x, npc("birdie").position.x])
+	check(["alvarez", "duke", "mara", "dot"].all(func(id): return npc(id).scripted_anim == "") and npc("birdie").scripted_anim == "carry", "walk_cut: nobody waves or walks on the spot")
 
 func _closed_walk() -> void:
 	await evening()
