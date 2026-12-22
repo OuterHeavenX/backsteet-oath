@@ -16,6 +16,8 @@ const COUNTER := Vector2(465, 156)          # the window with the number
 
 var vis: RoomVisuals = null
 var level := 1.0               # where the lift is; between two floors it is a fraction
+var home: Node2D = null        # the leaves to the Atrium: they open on the ground floor and nowhere else
+var _lit := -1                 # the 31 over the other door: 1 = it burns, 0 = dark
 var _shaft := false
 var _from := 1.0
 var _to := 1.0
@@ -25,10 +27,26 @@ var _of := 0
 func _ready() -> void:
 	_shaft = vis != null and vis.layers.any(func(L): return L.name == "shaft")
 	_fall()
+	_signs()
 
 func _fall() -> void:
 	if _shaft and is_instance_valid(vis):
 		vis.set_rise(["shaft"], (level - 1.0) * FLOOR_U)
+
+## What the picture says about the place of the lift: the lit 31 burns only while it stands there, and between two floors nobody
+## looks into the Atrium.
+func _signs() -> void:
+	if is_instance_valid(home) and level > 1.2 and home._to > 0.0:
+		home.slide(0.0)
+	var on := int(level > TOP_FLOOR - 0.2)
+	if on == _lit or not is_instance_valid(vis) or vis.life == null:
+		return
+	for P in vis.life.patches:
+		if P.name == "thirtyone":            # it stutters when it comes on, as such tubes do
+			P.merge({"pattern": "buzz", "off": false, "timer": 12.0, "burst": 0.7} if on else {"pattern": "slow", "off": true, "timer": INF}, true)
+			if _lit < 0:
+				P.merge({"a": 1.0 - on, "burst": 0.0}, true)
+	_lit = on
 
 func go(to: float, ticks: int) -> void:
 	_from = level
@@ -37,6 +55,7 @@ func go(to: float, ticks: int) -> void:
 	_of = maxi(ticks, 1)
 
 func _physics_process(_dt: float) -> void:
+	_signs()
 	if _t >= _of:
 		return
 	_t += 1

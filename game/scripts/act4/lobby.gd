@@ -860,16 +860,38 @@ func _tuck_at_his_desk(room) -> void:
 # ---------------------------------------------------------------- the lift
 func _enter_lift(room: Node) -> void:
 	var done := has("a4_lift_done")
-	_way_out = lift_door(room, HOME_DOOR, false)
+	var below: bool = not done or room.player.position.x < 400.0       # it stands where he gets in
+	_way_out = lift_door(room, HOME_DOOR, done and below)
 	_way_out.hall = 0
-	_door = lift_door(room, FLOOR_DOOR, done, GREEN if done else Color(1.0, 0.86, 0.62))
+	_door = lift_door(room, FLOOR_DOOR, not below, GREEN if done else Color(1.0, 0.86, 0.62))
 	_door.hall = FLOORS.size() + 1
 	_ride = Ride.new()
 	_ride.vis = room.vis
-	_ride.level = Ride.TOP_FLOOR if done else 1.0
+	_ride.home = _way_out
+	_ride.level = 1.0 if below else Ride.TOP_FLOOR
 	room.glow_back.add_child(_ride)
+	if done:
+		_goes_with_him(room)
 	if done and figure(room, "walter") and GameState.stage != "a4_tell":
 		_plays()
+
+## Once the ride with the four halts is over it is a lift like any other: it goes to the door he walks up to, and only that one opens.
+func _goes_with_him(room: Node) -> void:
+	while await tick(room):
+		var x: float = room.player.position.x
+		var up: bool = x > 700.0 and _ride.level < 2.0
+		if room.exits_locked or room.cutscene or not (up or (x < 230.0 and _ride.level > Ride.TOP_FLOOR - 1.0)):
+			continue
+		(_way_out if up else _door).slide(0.0)
+		Audio.sfx("door", -8.0)
+		if not await ticks(room, 14):
+			return
+		_ride.go(Ride.TOP_FLOOR if up else 1.0, 66)
+		if not await ticks(room, 66):
+			return
+		ding()
+		room.impulse(Vector2(0, 1), 40.0)
+		(_door if up else _way_out).slide(1.0)
 
 ## His piano alone, when there is a piece of that name; until then the whole band.
 func _plays() -> void:
@@ -914,6 +936,7 @@ func a4_lift(room: Node) -> void:
 	_door.light = GREEN
 	_door.hall = FLOORS.size() + 1
 	_door.slide(1.0, 0.6)
+	_goes_with_him(room)
 	await says(room, "lift_31")
 
 func _rise_to(room, to: float, n: int) -> bool:
