@@ -181,7 +181,9 @@ func a4_four(room: Node) -> void:
 
 ## On the way west, at the end of the Midway: something very low, far out. Both stop for a second.
 func _horn(room: Node) -> void:
-	if horn_heard:
+	if horn_heard or has("georgina_intro_seen"):
+		return
+	if not await until(room, func(): return room.player.position.x > 440.0):      # who comes back from the west has heard it
 		return
 	if not await until(room, func(): return room.player.position.x <= 420.0 and not Story.busy and not room.cutscene and room.player.state in ["idle", "walk", "run"]):
 		return
@@ -360,6 +362,7 @@ func play_ball(room: Node) -> void:
 
 ## The ball swings out to sea for the second time. What is left of the Front Desk lies down; Tess goes to work.
 func second_over(room: Node, tuck) -> void:
+	room.wave_queue = room.wave_queue.filter(func(q): return str(q[2]) != "w1")      # nobody comes late
 	for a in room.actors.duplicate():
 		if a is Enemy and not (a is Boss) and not a.dead and a.team == Actor.TEAM_ENEMY:
 			a.hp = 0
@@ -580,6 +583,8 @@ func beaten_georgina(room: Node) -> void:
 	open(room, 1470.0, 1.0)
 	GameState.spawn = "x:1300"
 	save()
+	var risen: bool = world.hud.levelup.visible      # a new level is told after the scene, not in front of it
+	world.hud.levelup.visible = false
 	if ball:
 		ball.set_meta("scripted_freeze", true)
 		ball.frozen = true
@@ -631,9 +636,12 @@ func beaten_georgina(room: Node) -> void:
 	room.fired_events["a4_dawn"] = true      # it is played from here, not a second time by the room
 	if Act4.wants("a4_dawn"):
 		await Act4.on_event(room, "a4_dawn")
-		return
-	close(room)
-	music("")
+	else:
+		close(room)
+		music("")
+	if risen and world and world.hud:
+		world.hud.levelup.visible = true
+		world.hud.levelup_t = 3.2
 
 ## One second of white. The room changes under it; it goes away by itself.
 func _white(room: Node) -> bool:
@@ -666,6 +674,8 @@ func _clear(room: Node, ball) -> void:
 	if mark:
 		mark.queue_free()
 	room.token_cap = -1
+	room.wave_queue.clear()
+	room.active_waves.clear()
 	room.clear_lane_hazards()
 	room.clear_arena()
 	room.lock_exits(false)

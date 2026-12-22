@@ -239,7 +239,7 @@
    "sweep_warn": 70,
    "sweep_speed": 420,
    "sweep": 0.1,
-   "men": 0.45,
+   "men": 0.3,
    "jam": [
     180,
     250

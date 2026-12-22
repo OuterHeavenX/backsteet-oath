@@ -57,7 +57,9 @@ var sooner := false
 var barked := false
 var out := 0                   # the string that has been put out: only one at a time, and the row waits for it
 var out_t := 0
+var held_t := 0                # what is left of the pause while they try again
 var outs := 0
+var spared := false            # one string at most goes out between two addresses, or the row would never end
 var audience: Array = []       # the men who have stopped working
 # the gold cross
 var cross_t := 0
@@ -569,7 +571,7 @@ func _roll() -> void:
 	since += 1
 	if out > 0:
 		out_t -= 1
-	if step != "wait" or out == 0:
+	if step != "wait" or out == 0 or roll_t > 30:       # the pause goes on while a string is dark, the next address does not come
 		roll_t -= 1
 	match step:
 		"wait":
@@ -588,6 +590,7 @@ func _roll() -> void:
 			if roll_t <= 0:
 				step = "answer"
 				barked = false
+				spared = false
 				since = 0
 				roll_t = _speak(next, rows(next)[1], 2.4)
 				part.lamp(room, next, true)
@@ -611,9 +614,7 @@ func _roll() -> void:
 		"again":
 			if roll_t <= 0:
 				step = "wait"
-				roll_t = maxi(roll_t, held_t)
-
-var held_t := 0                # what was left of the pause when a string went out
+				roll_t = maxi(held_t, 30)
 
 func _speak(n: int, r: Array, least: float) -> int:
 	var secs := clampf(Act4Part.reading(str(r[1])), least, 4.6)
@@ -640,11 +641,11 @@ func _what_comes_of(n: int) -> void:
 ## A ball that comes down under a lit string puts it out.
 func _string_hit(x: float) -> void:
 	var n := int(ceil((rig.STRING_EAST - x) / rig.STRING_W))
-	if n < 1 or n > 12 or out > 0 or not lamp_on(n):
+	if n < 1 or n > 12 or out > 0 or spared or not lamp_on(n):
 		return
+	spared = true
 	out = n
 	out_t = int(val("again", 150.0))
-	held_t = roll_t
 	part.lamp(room, n, false)
 	room.spawn_debris("debris_glass", Vector2(x, 160))
 	lines.append(Content.bubbles["a4_crane_out"][outs % 3])

@@ -84,6 +84,7 @@ func _process(dt: float) -> void:
 		tip_x = lerpf(tip_x, clampf(ball.position.x, cab_x - 300.0, cab_x + 300.0), 1.0 - pow(0.02, dt))
 		if not searching:
 			spot = ball.position
+	front.position.y = HER_Y + 1.0 + bend * 8.0
 	queue_redraw()
 	for n in [front, marks, above, chain]:
 		if n != null and is_instance_valid(n):

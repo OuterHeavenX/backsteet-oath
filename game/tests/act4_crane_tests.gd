@@ -233,21 +233,24 @@ func _sweep() -> void:
 	check(b.hp < before, "sweep: it can be hit there")
 	strike(4000)
 	# the queue
-	await until(func(): return room().actors.any(func(a): return a is Enemy and a.named == "Mr. Tuck" and not a.entering), 600)
-	check(brain().tuck != null, "sweep: Mr. Tuck is here")
+	check(await until(func(): return brain().tuck != null and not brain().tuck.entering, 900), "sweep: Mr. Tuck is here")
 	check(await until(func(): return brain().said.has("a4_tuck_line"), 400), "sweep: he wants a straight line")
-	var men: Array = enemies().filter(func(a): return not (a is Boss))
-	check(men.size() == 4, "sweep: with three men (%d)" % men.size())
 	check(await until(func(): return mode() == "aim", 1200), "sweep: the next strip")
+	var men: Array = enemies().filter(func(a): return not (a is Boss))
+	check(men.size() >= 3, "sweep: his men are with him (%d)" % men.size())
 	for a in men:
-		a.position = Vector2(clampf(nico().position.x + 60 + 26 * men.find(a), 500, 1420), brain().lane)
+		a.hp = a.max_hp
+		a.set_state("idle")
+		a.position = Vector2(clampf(nico().position.x + 60 + 26 * men.find(a), 500, 1420), brain().lane + 14)
+	await frames(30)
+	check(men.all(func(a): return absf(a.position.y - brain().lane) < 3.0), "sweep: they stand in the red lane, in a line")
 	var hp := men.map(func(a): return a.hp)
 	await until(func(): return mode() != "aim" and mode() != "cross", 400)
 	var fell := 0
 	for i in men.size():
 		if not is_instance_valid(men[i]) or men[i].hp < hp[i]:
 			fell += 1
-	check(fell >= 3, "sweep: the ball goes through the queue (%d of 4)" % fell)
+	check(fell == men.size(), "sweep: the ball goes through the queue (%d of %d)" % [fell, men.size()])
 	check(await until(func(): return brain().said.has("a4_tuck_swept"), 200), "sweep: perhaps not quite so straight")
 	# a bottle, and the end
 	nico().equip_weapon("milk_bottle")
