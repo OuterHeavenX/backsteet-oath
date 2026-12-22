@@ -124,6 +124,7 @@ LINES['a4_antenna'] = [
     [N, 'neutral', "In case of what?"],
     [T, 'happy', "Ten o'clock. Under the arch. I'll be the one who's early."],
 ]
+TOASTS['a4_bus_date'] = "The driver looks at Tess, looks at you, and shuts the door. Not tonight."
 TOASTS['a4_date_first'] = "Ten o'clock, under the arch. That's one whole fair from here."
 SCENES['a4_antenna'] = [
     ('set', 'stage a4_date'),

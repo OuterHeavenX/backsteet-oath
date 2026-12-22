@@ -206,6 +206,13 @@ func think() -> void:
 		return
 	if room == null:
 		return
+	if hp <= 0 and not is_boss and not hold:
+		# no health left and on his feet again (he wriggled out of a grip, a scene moved him): nobody could hit him any more
+		_release_token()
+		set_state("knockdown")
+		z = maxf(z, 0.5)
+		vz = 90.0
+		return
 	if hold:
 		# a held fighter must not sit on an attack token, or nobody else could attack
 		if token:
@@ -330,6 +337,7 @@ func _steer() -> void:
 	var dx := position.x - tp.x
 	if absf(dx) > 2.0:
 		side = 1 if dx > 0 else -1
+	side = _open_side(side)
 	if taunt_t > 0:
 		taunt_t -= 1
 		vel = vel.move_toward(Vector2.ZERO, 600 * DT)
@@ -346,7 +354,7 @@ func _steer() -> void:
 		var rng := _attack_range(pending_attack)
 		var want_side := side
 		if flank and target.facing == -side and absf(dx) < 140:
-			want_side = -target.facing  # slip behind the target
+			want_side = _open_side(-target.facing)  # slip behind the target, unless he has the wall at his back
 		elif queues:
 			want_side = room.manners.side_for(self)
 		var desired := Vector2(tp.x + want_side * (rng.x + rng.y) * 0.5, tp.y)
@@ -410,6 +418,13 @@ func _steer() -> void:
 		set_state("guard")
 		guard_hold = 40
 	_face_target()
+
+## Side `s` of the target, or the other one if a wall is so close there that nobody fits in between. Without this two people
+## in the same corner stood in one spot for ever: one of them wanted to get away from the other, straight through the wall.
+func _open_side(s: int) -> int:
+	var west: float = target.position.x - room.edge_west()
+	var east: float = room.edge_east() - target.position.x
+	return -s if (west if s < 0 else east) < 30.0 and (east if s < 0 else west) > 60.0 else s
 
 ## Whoever has to get to the other side of his target walks round it, not through it.
 func _around(goal: Vector2) -> Vector2:
@@ -478,6 +493,7 @@ func _ranged_behavior() -> void:
 			react_t -= 1
 			if react_t <= 0:
 				pending_attack = ""
+				stuck_t = 0
 				_launch_attack("e_throw")
 			return
 	elif adx < 40:
@@ -486,6 +502,10 @@ func _ranged_behavior() -> void:
 		pending_attack = ""
 		_launch_attack(a)
 		return
+	stuck_t += 1
+	if stuck_t > 150:          # no room for a throw, he is cornered: something else, then (close by that is his fists)
+		stuck_t = 0
+		pending_attack = choose_attack()
 	_move_toward(desired, ai_speed)
 
 func _launch_attack(id: String) -> void:
@@ -646,6 +666,30 @@ func _enter_screen() -> void:
 		facing = -1
 	else:
 		entering = false
+
+## Nothing has happened in this fight for a long time (Room._watch_standstill): he forgets what he was about to do, and if he is
+## not in the picture he comes in again, from the other side.
+func start_afresh() -> void:
+	if dead or hold or is_boss or not errand.is_empty():
+		return
+	_release_token()
+	intent = "approach"
+	pending_attack = ""
+	decide_cd = 0
+	stuck_t = 0
+	taunt_t = 0
+	seek_spot = Vector2.INF
+	protect = null
+	scripted_anim = ""
+	if room.on_screen(self, 0.0) and not entering:
+		return
+	var x: float = room.cam_left() - 24.0 if position.x > room.cam_x else room.cam_right() + 24.0
+	if x < room.edge_west() + 10.0 or x > room.edge_east() - 10.0:
+		x = room.cam_right() + 24.0 if x < room.edge_west() + 10.0 else room.cam_left() - 24.0
+	x = clampf(x, room.edge_west() + 10.0, room.edge_east() - 10.0)
+	position = Vector2(x, room.free_y(x))
+	z = 0.0
+	entering = not room.on_screen(self, 20.0)
 
 func _move_toward(p: Vector2, sp: float) -> void:
 	var to := p - position

@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -149,3 +149,81 @@ func _epilogue() -> void:
 	check(Audio.current_music() != "ending", "with the diner's music (%s)" % Audio.current_music())
 	await close_and_load()
 	check(GameState.stage == "a4_west", "and the save goes on there")
+
+## Nico with his back to the wall and somebody beside him in the same corner: he has to come out of it and go on fighting.
+func _corner() -> void:
+	await start("oq_brickrow", "x:700", "act2", [], {"level": 20})
+	for place in [["the west end", 12.0], ["the east end", room().width - 12.0]]:
+		for id in ["strands_thrower", "dogs_thrower", "dogs_flanker", "dogs_brawler"]:
+			nico().position = Vector2(place[1], 250.0)
+			nico().z = 0.0
+			nico().set_state("idle")
+			nico().facing = 1 if place[1] < 100.0 else -1
+			room()._update_camera(true)
+			var e := dummy(place[1], 264.0, id)
+			e.hold = false
+			e.react = 6
+			e.token = true
+			e.intent = "attack"
+			e.pending_attack = "e_throw" if e.ranged else "e_jab"
+			var t := 0
+			var blows := 0
+			var far := 0.0
+			var was := ""
+			while t < 900 and blows < 2:
+				await frames(1)
+				t += 1
+				nico().hp = nico().max_hp
+				nico().position = Vector2(place[1], 250.0)
+				if e.state == "attack" and was != "attack":
+					blows += 1
+				was = e.state
+				far = maxf(far, absf(e.position.x - place[1]))
+			print("NOTE corner %s %s: %d ticks, %d blows, %.0f u away" % [place[0], id, t, blows, far])
+			check(blows >= 2, "%s, %s: he comes out of the corner and attacks (%d in %d ticks)" % [place[0], id, blows, t])
+			room().remove_actor(e)
+			await frames(2)
+
+## Whatever goes wrong with the last man of a wave: the wave comes to its end.
+func _standstill() -> void:
+	await start("oq_brickrow", "x:700", "act2", [], {"level": 20})
+	var r := room()
+	var e := dummy(760, 280, "dogs_brawler")
+	e.hold = false
+	e.wave_id = "test"
+	r.active_waves["test"] = true
+	r.wave_alive["test"] = 1
+	# no health left, and back on his feet
+	e.set_state("carried")
+	e.hp = 0
+	e.set_state("idle")
+	var ok := await until(func(): return r.waves_done.has("test"), 400)
+	check(ok, "a man without health lies down and is counted")
+	# somebody who cannot reach Nico: a wall right through the street
+	r.waves_done.erase("test")
+	r.patience = 240
+	e = dummy(r.cam_right() + 60.0, 280, "dogs_brawler")
+	e.hold = false
+	e.ai_speed = 0.0
+	e.wave_id = "test"
+	r.active_waves["test"] = true
+	r.wave_alive["test"] = 1
+	await frames(200)
+	check(not r.on_screen(e, 0.0), "at first he is out of the picture")
+	e.ai_speed = 90.0
+	var wall := Rect2(r.cam_right() + 10.0, 150, 12, 260)
+	r.blockers.append(wall)
+	ok = await until(func(): return is_instance_valid(e) and r.on_screen(e, 24.0) and not e.entering, 900)
+	check(ok, "after a while without a blow he comes in from the other side (%s)" % [e.position])
+	r.blockers.erase(wall)
+	# and a fight that goes on is left alone
+	r._still_since = r.ticks
+	r._still_sum = 0
+	e.intent = "attack"
+	e.pending_attack = "e_jab"
+	for i in 8:
+		e.hp -= 1
+		await frames(40)
+	check(r.ticks - r._still_since < 120, "while blows fall nobody starts afresh")
+	r.remove_actor(e)
+	r.active_waves.erase("test")

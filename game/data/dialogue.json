@@ -6529,7 +6529,7 @@
    [
     "tess",
     "neutral",
-    "That's me. T, every birthday, till I was fourteen. Now look under it."
+    "That's me. T, every birthday, till I was fourteen. Now look at the other side."
    ],
    [
     "nico",
@@ -12567,6 +12567,7 @@
   "lock up_archive stairs": "PRIVATE. The lettering is very sure of itself.",
   "lock up_crown a4_crown": "\"Do stay a moment longer, Mr. Vale.\"",
   "a4_breaker": "The breaker is glowing. ACTION, or just hit it.",
+  "a4_bus_date": "The driver looks at Tess, looks at you, and shuts the door. Not tonight.",
   "a4_date_first": "Ten o'clock, under the arch. That's one whole fair from here.",
   "a4_booth_keys": "PUNCH, KICK or JUMP for a pose. Or don't.",
   "a4_booth_got": "Photo Strip. A keepsake.",

@@ -687,7 +687,7 @@ SCENES['a4_tell_here'] = [
 ]
 
 LINES['a4_frame_1'] = [
-    ['tess', 'neutral', "That's me. T, every birthday, till I was fourteen. Now look under it."],
+    ['tess', 'neutral', "That's me. T, every birthday, till I was fourteen. Now look at the other side."],
     ['nico', 'surprised', "G. 1933 to '39."],
     ['tess', 'neutral', "I thought it was a boy called Gee. I was jealous of him."],
     ['nico', 'neutral', "Not Gee. G.C."],

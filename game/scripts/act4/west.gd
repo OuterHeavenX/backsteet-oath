@@ -10,6 +10,7 @@ extends Act4Part
 ##   a4_fence_open                      closed in the last scene: all of it is his already, only the stage has to follow
 
 const Things := preload("res://scripts/act4/west_things.gd")
+const DateThings := preload("res://scripts/act4/date_things.gd")      # the SKIP button for scenes without a text box
 const STREET := "oq_kettle"
 const DOORS := [460.0, 700.0, 1030.0]            # where a notice goes up: Dot's, the laundry's, Rosie's
 const NOTICE_Y := 172.0
@@ -756,6 +757,7 @@ func _price_steps_up(room) -> bool:
 	return true
 
 # ---------------------------------------------------------------- a4_fence_down
+## Half a minute without a text box: SKIP goes straight to the open street.
 func a4_fence_down(room) -> void:
 	GameState.set_stage("a4_pier")            # quietly: the new objective comes up when there is something to see
 	save()
@@ -771,67 +773,48 @@ func a4_fence_down(room) -> void:
 		if is_instance_valid(q) and q.position.distance_to(Vector2(150, 280)) < 34.0:
 			q.position.x += 60.0
 	var hammers := [room.spawn_weapon_pickup("mallet", Vector2(150, 262), -1, 0.0), room.spawn_weapon_pickup("mallet", Vector2(150, 298), -1, 0.0)]
+	var props: Array = []                     # what the scene puts into the street besides
+	var cut := [false]
+	var skipper := DateThings.Skipper.new()
+	skipper.quiet = true
+	skipper.room = room
+	skipper.pressed.connect(func(): cut[0] = true)
+	room.add_child(skipper)
 	walk(room, price, Vector2(210, 250), 60.0)
-	var there := [false, false, false]
-	_with_hammer(room, p, 262.0, hammers[0], there, 0)
-	_with_hammer(room, tess, 298.0, hammers[1], there, 1)
-	_beside(room, "a4_fence_down_1", there, 2)
-	if not await until(room, func(): return not false in there, 14.0) and not valid(room):
+	await _pull_it_down(room, tess, hammers, props, cut)
+	if not valid(room):
 		return
-	var sun := Things.LowSun.new()
-	sun.position = Vector2(0, room.walk_top + 0.5)
-	room.world_node.add_child(sun)
-	var boards: Array = []
-	for k in 3:
-		for a in [[p], [tess], [p, tess]][k]:
-			pose(a, "swing")
-			a.anim = ""
-		sound("nail_squeal", -4.0, 0.15)
-		if not await wait(room, 0.35):
+	skipper.queue_free()
+	if cut[0]:
+		await SceneFlow.fade_out(0.3)
+		if not valid(room):
+			SceneFlow.fade_in(0.3)
 			return
-		var b := Things.Board.new()
-		b.position = Vector2(0, room.walk_top + 2.0 + k)
-		b.from = Vector2(46.0 - k * 10.0, -52.0)
-		b.to = Vector2(74.0 + k * 8.0, -30.0)      # upright against the wall, where the picture has the stack afterwards
-		b.turn_to = PI * 0.5 + 0.10 - k * 0.05
-		room.world_node.add_child(b)
-		boards.append(b)
-		sun.to = (k + 1) / 3.0
-		if k == 0:
-			dot_comes_out(room)
-		if not await wait(room, 0.45):
-			return
-		sound("board", -7.0)
-		room.spawn_fx("dust", Vector2(80, room.walk_top + 14.0), 0.0)
-		pose(p, "")
-		pose(tess, "")
-		if k < 2 and not await wait(room, 0.8):
-			return
-	world.hud.screen_flash(0.35)
-	room.vis.refresh_state(1.2)               # the arch, the steps, the sea; the boards lie in the picture now
-	for b in boards:
-		if is_instance_valid(b):
-			b.queue_free()
-	sun.out = true
-	var gulls := Things.Gulls.new()
-	gulls.position = Vector2(20, room.walk_top)
-	room.fx_root.add_child(gulls)
-	sound("gulls", -4.0)
-	if not await wait(room, 1.2):
-		return
-	if not await bubbles(room, "a4_fence_down_2"):
-		return
-	if not await wait(room, 2.0):
-		return
-	tess.equip_weapon("bat")
-	if not await walk(room, tess, Vector2(20, 268), 60.0):
-		return
+		for h in hammers:
+			if is_instance_valid(h):
+				room.remove_pickup(h)
+		for q in props:
+			if is_instance_valid(q):
+				q.queue_free()
+		for b in room.bubbles.duplicate():
+			if is_instance_valid(b):
+				b.queue_free()
+		p.position = Vector2(116, 262)
+		p.scripted_anim = ""
+		face(p, -1)
+		price.position = Vector2(210, 250)
+		dot_comes_out(room)
+		room.vis.refresh_state(0.0)
 	gone(room, "tess")
 	room.act_end()
 	p.held = ""
 	p.weapon_spr.visible = false
 	if had[0] != "":
 		p.equip_weapon(had[0], had[1])
+	if cut[0]:
+		await SceneFlow.fade_in(0.4)
+		if not valid(room):
+			return
 	room.lock_exits(false)
 	close(room)
 	Audio.duck_music(false)
@@ -839,17 +822,85 @@ func a4_fence_down(room) -> void:
 	stage("a4_pier")
 	toast("a4_fence_open", UIKit.MUSTARD)
 
+## Comes back when the last board is down and Tess has gone through, or at once when `cut` is set.
+func _pull_it_down(room, tess: NPC, hammers: Array, props: Array, cut: Array) -> void:
+	var p: Player = room.player
+	var there := [false, false, false]
+	_with_hammer(room, p, 262.0, hammers[0], there, 0, cut)
+	_with_hammer(room, tess, 298.0, hammers[1], there, 1, cut)
+	_beside(room, "a4_fence_down_1", there, 2)
+	await until(room, func(): return cut[0] or not false in there, 14.0)
+	if not valid(room) or cut[0]:
+		return
+	var sun := Things.LowSun.new()
+	sun.position = Vector2(0, room.walk_top + 0.5)
+	room.world_node.add_child(sun)
+	props.append(sun)
+	for k in 3:
+		for a in [[p], [tess], [p, tess]][k]:
+			pose(a, "swing")
+			a.anim = ""
+		sound("nail_squeal", -4.0, 0.15)
+		if not await _unless_cut(room, 0.35, cut):
+			return
+		var b := Things.Board.new()
+		b.position = Vector2(0, room.walk_top + 2.0 + k)
+		b.from = Vector2(46.0 - k * 10.0, -52.0)
+		b.to = Vector2(74.0 + k * 8.0, -30.0)      # upright against the wall, where the picture has the stack afterwards
+		b.turn_to = PI * 0.5 + 0.10 - k * 0.05
+		room.world_node.add_child(b)
+		props.append(b)
+		sun.to = (k + 1) / 3.0
+		if k == 0:
+			dot_comes_out(room)
+		if not await _unless_cut(room, 0.45, cut):
+			return
+		sound("board", -7.0)
+		room.spawn_fx("dust", Vector2(80, room.walk_top + 14.0), 0.0)
+		pose(p, "")
+		pose(tess, "")
+		if k < 2 and not await _unless_cut(room, 0.8, cut):
+			return
+	world.hud.screen_flash(0.35)
+	room.vis.refresh_state(1.2)               # the arch, the steps, the sea; the boards lie in the picture now
+	for b in props:
+		if is_instance_valid(b) and b != sun:
+			b.queue_free()
+	sun.out = true
+	var gulls := Things.Gulls.new()
+	gulls.position = Vector2(20, room.walk_top)
+	room.fx_root.add_child(gulls)
+	sound("gulls", -4.0)
+	if not await _unless_cut(room, 1.2, cut):
+		return
+	for row in Content.bubbles.get("a4_fence_down_2", []):
+		if not cut[0] and not await bubble(room, str(row[0]), str(row[1])):
+			return
+	if not await _unless_cut(room, 2.0, cut):
+		return
+	tess.equip_weapon("bat")
+	var out := [false]
+	(func():
+		await walk(room, tess, Vector2(20, 268), 60.0)
+		out[0] = true).call()
+	await until(room, func(): return cut[0] or out[0], 14.0)
+
+## A pause that SKIP ends. False: the room is gone, or he has skipped.
+func _unless_cut(room, secs: float, cut: Array) -> bool:
+	await until(room, func(): return cut[0], secs)
+	return valid(room) and not cut[0]
+
 ## Bubbles that run beside a scene, with a tick in `done` when the last one is gone.
 func _beside(room, id: String, done: Array, i: int) -> void:
 	await bubbles(room, id)
 	done[i] = true
 
 ## On the way to the fence each of them picks a hammer up and turns it round.
-func _with_hammer(room, a: Actor, y: float, hammer: Pickup, there: Array, i: int) -> void:
-	if not await walk(room, a, Vector2(158, y), pace(a, Vector2(158, y), 2.8)):
+func _with_hammer(room, a: Actor, y: float, hammer: Pickup, there: Array, i: int, cut: Array) -> void:
+	if not await walk(room, a, Vector2(158, y), pace(a, Vector2(158, y), 2.8)) or cut[0]:
 		return
 	pose(a, "pickup")
-	if not await wait(room, 0.35):
+	if not await wait(room, 0.35) or cut[0]:
 		return
 	if is_instance_valid(hammer):
 		room.remove_pickup(hammer)

@@ -339,6 +339,19 @@ func _bus() -> void:
 	w.close_all_menus()
 	for id in ["iy_spur", "fr_dockgate"]:
 		Content.services.bus.stops.erase(id)
+	# not in the middle of the date: the way to the street is shut too
+	for st in [["a4_date", "bw_steps", false], ["a4_fair", "bw_steps", true], ["a4_date", "oq_kettle", true]]:
+		await start_world(at(st[1], "x:200", ALL + ["bw_gate_open"], st[0]))
+		w.open_bus()
+		await frames(4)
+		check((w.top_menu() != null) == st[2], "bus: %s in stage %s: %s" % [st[1], st[0], "runs" if st[2] else "not tonight"])
+		w.close_all_menus()
+	# and whoever has a job to do tonight may leave it until morning: the journal says so
+	Quests.start("harold1")
+	GameState.stage = "a4_date"
+	check(Quests.step_text("harold1").ends_with("It can wait until morning."), "the journal: tonight the jobs rest (%s)" % Quests.step_text("harold1"))
+	GameState.stage = "a4_fair"
+	check(not "morning" in Quests.step_text("harold1"), "the journal: and before that they do not")
 
 # ------------------------------------------------------------------------------------------------ the gangs' manners
 ## Gangs with the rules of Act IV and somebody else's clothes.

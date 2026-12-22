@@ -65,7 +65,7 @@
   "a4_tower boss_quill": "You have the licence. The door marked PRIVATE is open.",
   "a4_tell": "Tell Tess. Now. There's a phone in the staff kitchen.",
   "a4_tell a4_told": "Tess has to look at something, at the back of the shop.",
-  "a4_fair": "The deadline is sunrise. Open the pier: meet Tess and the Strands on the Midway.",
+  "a4_fair": "The deadline is sunrise. Open the pier. The strike crew is taking down the arch on Seagate Steps.",
   "a4_fair a4_crew_done": "Light the pier: three breakers along the Midway, from the gate westward.",
   "a4_date": "The pier is open. Tess is under the arch on Seagate Steps. Don't be late.",
   "a4_date a4_arch_done": "Walk the fair with Tess. The photo booth stands between the dodgems and the ducks.",
@@ -74,6 +74,7 @@
   "a4_date a4_dance_done": "The wheel, out on Wheel Pier. Two seats.",
   "a4_sunrise": "Keep the pier lit until the sun comes up.",
   "a4_sunrise boss_georgina": "The sun is up. Walk down Kettle Street.",
+  "epilogue act4_done": "The pier is open. Walk it with Tess, and see who else has work for you.",
   "epilogue": "Bellwether is safe. Finish side jobs, try the Alley Cat Cup, enjoy the neighborhood.",
   "underline": "Take the Underline: down the Neon Mile rooftops' fire escape and through the old subway under the river to Floodgate.",
   "tess_raid": "Gray Jackets are raiding Tess's station! Take the bus from Floodgate Bridge to Kettle Street."
@@ -111,6 +112,7 @@
   "a4_date a4_dance_done": "Through the carousel hall and out over the water. Everything else is open all night.",
   "a4_sunrise": "Two hours to go. Coffee is on the Midway. Georgina Crane is at the end of the pier with a wrecking ball.",
   "a4_sunrise boss_georgina": "No hurry.",
+  "epilogue act4_done": "Tess is at Rosie's Records and waits under the arch on Tuesdays. Harold on the Midway, Odette on Velvet Street and Mags in the Plaza kitchen have work. The Alley Cat Cup can be replayed for cash.",
   "epilogue": "Thanks for playing! Everyone is back in their old spots. The Alley Cat Cup can be replayed for cash.",
   "underline": "The fire escape at the east end of the Neon Mile rooftops drops into Kessler St. Station. Follow the tunnels east. A tunnel crew called the Moles guards Greyline's cargo.",
   "tess_raid": "Climb the service ladder at the east end of the vault to Floodgate Bridge and take the bus home. Rosie's Records is on Kettle Street."

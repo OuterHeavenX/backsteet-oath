@@ -1001,6 +1001,7 @@ func _update_waves() -> void:
 				_drop_in(next[1], next[2], drop)
 			else:
 				_spawn_wave_enemy(next[1], next[2], next[3])
+	_watch_standstill()
 	if ticks < 70 or player == null:
 		return
 	if player.position.distance_to(spawn_point) < 50 and ticks < 300:
@@ -1033,6 +1034,28 @@ func _update_waves() -> void:
 			active_waves.clear()
 			boss_active = true
 			Story.start_boss(self, bcfg)
+
+## A wave has to end, whatever goes wrong: if nobody has won or lost anything for a long while (a man behind a crate, two in one
+## corner), whoever is left of it starts afresh.
+var patience := 2400
+var _still_since := 0
+var _still_sum := 0
+func _watch_standstill() -> void:
+	if ticks % 30 != 0:
+		return
+	var sum := int(player.hp) if player != null else 0
+	if not active_waves.is_empty() and not Story.busy:
+		for a in actors:
+			if a is Enemy and a.wave_id != "" and not a.dead:
+				sum += 100000 + int(a.hp)
+	if active_waves.is_empty() or Story.busy or sum != _still_sum:
+		_still_sum = sum
+		_still_since = ticks
+	elif ticks - _still_since >= patience:
+		_still_since = ticks
+		for a in actors:
+			if a is Enemy and a.wave_id != "" and active_waves.has(a.wave_id):
+				a.start_afresh()
 
 ## Has Nico crossed the line `at`? Streets are walked eastward; "from_east" is for those he enters from the other end.
 func _passed(e: Dictionary) -> bool:

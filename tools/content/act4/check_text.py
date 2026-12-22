@@ -49,6 +49,7 @@ LATECOMER = {'has:organ_roll', 'fell_paid', 'quest:case2=done', 'quest:case3=don
 LATE_SWAP = {'a4_fence': 'a4_fence_nomet', 'a4_view': 'a4_catchup', 'a4_late': 'a4_late_truth'}
 
 EXPLAINED = {
+    'TOASTS a4_bus_date': 'world.gd open_bus(): somebody wants to take the bus in the middle of the date',
     # what a message says (a part of it): why it may stay
     'a4_fence has up to 12 boxes': 'nine as a rule; more for a save that missed the roof or has no window list',
     'a4_fence_nomet has up to 11 boxes': 'the same: her first scene, and Price hands over the list',

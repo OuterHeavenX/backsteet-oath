@@ -331,6 +331,8 @@ func _fight(room: Node, p: Player, e: Actor) -> void:
 	var dx2 := e.position.x - p.position.x
 	var dy2 := e.position.y - p.position.y
 	var side := -signf(dx2) if dx2 != 0 else -1.0
+	if e.position.x + side * 22.0 < room.edge_west() + 13.0 or e.position.x + side * 22.0 > room.edge_east() - 13.0:
+		side = -side                 # he stands in the corner: from the open side
 	var want_x := e.position.x + side * 22.0
 	var mv := Vector2.ZERO
 	if absf(dy2) > 3.0:

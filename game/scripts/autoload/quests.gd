@@ -39,7 +39,7 @@ func step_text(qid: String) -> String:
 	var t: String = steps[clampi(s, 0, steps.size() - 1)] if not steps.is_empty() else ""
 	if qid == "parcels" and s == 0:
 		t += " (%d/3)" % int(GameState.key_items.get("parcel", 0))
-	return t + Chains.step_suffix(qid, s)
+	return t + Chains.step_suffix(qid, s) + (" It can wait until morning." if GameState.quiet_streets() else "")
 
 func start(qid: String) -> void:
 	GameState.quests[qid] = {"state": "active", "step": 0, "data": {}}

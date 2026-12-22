@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Act IV, Kettle Street: the first moments in the diner and elsewhere, the hammers, the queue, and the fence in all its versions.
 
 const PARTS := ["act_three", "diner", "diner_left", "radio", "radio_closed", "street_save", "hammer", "nails_alone", "nails_lost", "tess_calls", "line", "line_near", "by_bus",
-	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "closed", "skipped", "from_east", "rush_job", "quests", "modes"]
+	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "fence_skip", "closed", "skipped", "from_east", "rush_job", "quests", "modes"]
 const STREET := "oq_kettle"
 const DONE := ["a4_hammer_seen", "a4_nails_done"]
 const FRESH := ["-a4_west_seen", "-act3_done"]
@@ -541,6 +541,35 @@ func _skipped() -> void:
 	check(came("a4_got_order") and came("a4_got_note"), "skipped: he is told what he got")
 	await out_west("skipped")
 	skip_boxes = false
+
+## Half a minute of hammers without a text box: SKIP leaves the same street behind, whenever it comes.
+func _fence_skip() -> void:
+	for after in [20, 200, 420, 700, 1100]:
+		heard.clear()
+		await at_fence()
+		nico().equip_weapon("wood_bat", 5)
+		check(await until(func(): return GameState.stage == "a4_pier" and _skip_button() != null, 9000), "fence_skip %d: SKIP is there" % after)
+		await frames(after)
+		var b := _skip_button()
+		var t0 := room().ticks
+		if b != null:
+			b.pressed.emit()
+			b.pressed.emit()
+		check(await until(func(): return not Story.busy and not room().cutscene, 9000), "fence_skip %d: it is over" % after)
+		check(b == null or room().ticks - t0 < 240, "fence_skip %d: soon (%d ticks)" % [after, room().ticks - t0])
+		await frames(150)
+		after_the_fence("fence_skip %d" % after)
+		check(nico().held == "wood_bat" and nico().held_dur == 5, "fence_skip %d: he has his bat back (%s %d)" % [after, nico().held, nico().held_dur])
+		check(room().world_node.get_children().filter(func(c): return c.get_script() != null and "west_things" in str(c.get_script().resource_path)).is_empty(), "fence_skip %d: boards and light are gone" % after)
+		check(room().pickups.filter(func(q): return is_instance_valid(q) and str(q.get("weapon_id")) == "mallet").is_empty() and _skip_button() == null, "fence_skip %d: no hammer lies about, no button either" % after)
+		check(not SceneFlow.is_black() and SceneFlow._rect.color.a < 0.05, "fence_skip %d: the light is on" % after)
+	await out_west("fence_skip")
+
+func _skip_button() -> Node:
+	for c in room().get_children():
+		if c is CanvasLayer and c.has_signal("pressed") and not c.is_queued_for_deletion():
+			return c
+	return null
 
 ## On foot from Brickrow Lane, past Rosie's.
 func _from_east() -> void:
