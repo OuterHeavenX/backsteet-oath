@@ -47,6 +47,15 @@ func _ready() -> void:
 		var parts := s.split(":")
 		match parts[0]:
 			"wait": await get_tree().create_timer(float(parts[1])).timeout
+			"until", "do":
+				# until:<expression> waits until it holds (20 s at most), do:<expression> runs it once; both know room, player and boss
+				var ex := Expression.new()
+				ex.parse(s.substr(parts[0].length() + 1), ["room", "player", "boss"])
+				for k in (1200 if parts[0] == "until" else 1):
+					var them: Array = w.room.boss_actors
+					if ex.execute([w.room, w.room.player, them[0] if not them.is_empty() else null], null, false):
+						break
+					await get_tree().physics_frame
 			"press":
 				_act(parts[1], true)
 				await get_tree().create_timer(float(parts[2]) if parts.size() > 2 else 0.05).timeout

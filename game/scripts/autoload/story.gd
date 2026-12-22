@@ -313,9 +313,14 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 	if bosses.size() == 2:
 		bosses[0].partner = bosses[1]
 		bosses[1].partner = bosses[0]
-	room.lock_exits(true, "No running now!")
+	room.lock_exits(true, cfg.get("lock_text", "No running now!"))
 	var seen_flag: String = cfg.id + "_intro_seen"
-	if not GameState.has_flag(seen_flag):
+	if Act4.wants("intro_" + str(cfg.id)):       # a scene of its own, also for the second try
+		await Act4.boss_intro(room, str(cfg.id), bosses)
+		if not _valid(room):
+			return
+		GameState.set_flag(seen_flag)
+	elif not GameState.has_flag(seen_flag):
 		room.set_cutscene(true)
 		Audio.sfx("boss_intro")
 		room.focus_camera((p.position.x + bx) * 0.5)

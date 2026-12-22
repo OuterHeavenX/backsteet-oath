@@ -735,6 +735,10 @@ func _update_camera(snap: bool) -> void:
 		zt = maxf(zt, Content.tune("camera", "cutscene_zoom", 1.06))
 	if cam_zoom > 0.0:
 		zt = cam_zoom
+		# a phone trims the top of the picture already: a close-up must not take the heads off whoever stands at the back
+		var seen: float = world.playfield_visible_h() if world and world.has_method("playfield_visible_h") else float(VIEW_H)
+		if seen < float(VIEW_H):
+			zt = minf(zt, maxf(1.0, seen / 212.0))
 	var z := camera.zoom.x
 	if snap:
 		z = zt
