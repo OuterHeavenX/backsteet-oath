@@ -452,6 +452,22 @@ def only(objs):
     return undo
 
 
+def only_prop(K, i):
+    """only() for the prop number i. Another state of the same thing at the same place (the booth with the guard and without him) is
+    then not there at all: two walls in one plane take each other's light away, and both are black"""
+    q = K.props[i]
+    twins = [o for j, r in K.props.items() if j != i and abs(r['x'] - q['x']) < 8 and abs(r['y'] - q['y']) < 4 for o in r['objects'] if not o.hide_render]
+    undo = only(q['objects'])
+    for o in twins:
+        o.hide_render = True
+
+    def back():
+        undo()
+        for o in twins:
+            o.hide_render = False
+    return back
+
+
 def bounds(objs, pad=1.):
     """screen rectangle (x0, x1, y0, y1) in units that the objects cover"""
     import numpy as np

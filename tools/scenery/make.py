@@ -193,7 +193,8 @@ def cmd_room(a):
 
 
 def some_parts(a):
-    """moving parts (K.sprite) and foreground pieces (K.front) of a room that is already finished, drawn anew by name; everything else in its folder stays"""
+    """moving parts (K.sprite), foreground pieces (K.front) and props (prop_<number in rooms.json>) of a room that is already finished, drawn anew by name;
+    everything else in its folder stays"""
     from scn import core, geo, out, post
     den, folder = a.d if a.d != 1 else 3, os.path.join(core.GAME, 'assets', 'bg2', a.id, a.mood or '')
     f = os.path.join(folder, 'room.json')
@@ -227,6 +228,18 @@ def some_parts(a):
             else:
                 data['life'][i] = e
         say(n, pic.shape)
+    for i, q in sorted(K.props.items()):
+        if f'prop_{i}' not in left:
+            continue
+        left.discard(f'prop_{i}')
+        undo = geo.only_prop(K, i)
+        b = snap(geo.bounds(q['objects'], pad=2), den)
+        with Slot():
+            pic, _ = shoot(K, b, den, a.spp)
+        undo()
+        out.save(pic, os.path.join(folder, f'prop_{i}.webp'))
+        data['props'][str(i)] = dict(file=f'prop_{i}.webp', x=round(b[0] - q['x'], 3), y=round(b[2] - q['y'], 3), density=den)
+        say(f'prop_{i}', pic.shape)
     with open(f, 'w') as fh:
         json.dump(data, fh, indent=1)
     if left:
@@ -394,7 +407,7 @@ def final_room(a):
     for i, q in sorted(K.props.items()):
         if q.get('shared'):
             continue
-        undo = geo.only(q['objects'])
+        undo = geo.only_prop(K, i)
         b = snap(geo.bounds(q['objects'], pad=2), den)
         pic, _ = take(K, f'prop{i}', b)
         undo()

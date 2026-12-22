@@ -754,6 +754,7 @@ def roof(K, f):
 
 def front(K):
     I, y = wk.struct('#4a4854', .5), 392
+    shine = lambda x, d, k: geo.light('AREA', (x - 1., d - 2.1, 2.5), k, '#ffc8a0', 1.2, (math.radians(48), 0, math.radians(-24)), 1.1)     # so that they are more than dark shapes
     with grab() as o:                                                                            # half a cog that waits for its ship
         g, x, d = G('fg cog'), X(640), D(y)
         z = -.15
@@ -765,6 +766,7 @@ def front(K):
             a = k * math.pi / 3 + .3
             wk._bar(g, (x, z), (x + .95 * math.cos(a), z + .95 * math.sin(a)), d + .05, d + .17, .14, I)
         g.lathe([(.24, -.04), (.24, .26), (0, .26)], x, d, z, I, 20, 'y')
+        shine(x, d, 70)
         g.build()
     K.front('cog', [(640, y)], o, parallax=1.22, soft=.5, dark=.42)
     with grab() as o:                                                                            # moulding boxes and tongs
@@ -772,6 +774,7 @@ def front(K):
         wk.moulds(g, 226, y, 2, (.0, .0), w=1.3, h=.8, power=0)
         for sd in (-1, 1):
             g.tube([(x + sd * .10 + .3, d + .1, .80), (x - sd * .03 + .5, d + .1, 1.25), (x + sd * .22 + .75, d + .1, 1.95)], .03, iron(), 7)
+        shine(x, d, 60)
         g.build()
     K.front('mould', [(226, y)], o, parallax=1.22, soft=.5, dark=.42)
     with grab() as o:                                                                            # a chain hoist under the roof
@@ -802,6 +805,7 @@ def front(K):
             a = q.uniform(-.74, .74)
             g.rbox(x + a, d + q.uniform(-.4, .3), .56 + .30 * (1 - abs(a)) * q.random(), .24, .2, .18, q.uniform(0, 3), flat('#3a3640', .8))
         g.tube([(x + .7, d - .4, .5), (x + 1.7, d - .4, .84)], .04, wood('#8a6a48'), 8)
+        shine(x, d, 60)
         g.build()
     K.front('coke', [(1306, y)], o, parallax=1.24, soft=.5, dark=.42)
 
