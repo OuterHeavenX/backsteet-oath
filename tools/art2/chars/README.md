@@ -71,7 +71,7 @@ Old friends (`wear_friends.py`; Tess = `tess` and `tess_fair`):
 | `write` | Dot | 6 | the pencil from behind her ear (once), two lines on the order pad, a look over it, again | pad 9 in front, 26 up |
 | `offer` | Dot | 3 | an empty diner plate, flat on one hand | plate 5 to 19 in front, its top 19 to 20 up: what is put on it (a coin, a cup) goes to 12 in front, 20 up |
 | `cheer` | Pip | 5 | both fists up, jumps on the spot, 0.6 s a jump | feet 11 off the ground, fists 41 up |
-| `sit` | `towna` to `townd` | 4 | the jogger with his elbows on his knees; the clerk with the case on his lap; the boy slumped, fists in his pouch; the lady with an arm round her shopping | seat 14 up, hips 3 behind the anchor, feet 4 to 9 in front |
+| `sit` | `towna` to `townd` | 4 | the jogger with his elbows on his knees; the clerk with the case on his lap; the boy slumped, fists in his pouch; the lady with an arm round her shopping | seat 11 up, hips 3 behind the anchor, feet 4 to 9 in front |
 | `look_up` | `towna` to `townd` | 3 | shades his eyes; a hand at the tie; hands in the pouch; a hand on her heart | |
 
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
