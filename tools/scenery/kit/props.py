@@ -1158,6 +1158,10 @@ def p_training_dummy(g, x, d, p):
 
 
 # ================================================================================================= placing and shared pictures
+from .props_a4 import NEW, UNSEEN
+from .props_a4 import *      # the solid things of Act IV: more p_<type> functions, and UNSEEN
+
+
 def build(kind, x, d, p=None):
     """models one prop; returns its objects"""
     fn = globals().get('p_' + kind)
@@ -1174,9 +1178,6 @@ def build(kind, x, d, p=None):
 # edges of people passing by; the light itself is already in the picture, so the discs stay faint
 GLOWS = {'lamp_post': (0, 71, 30, '#ffd27a', .22, 'none'), 'lamp_sodium': (10, 84, 34, '#ffb050', .24, 'none'),
          'floodlight': (0, 84, 38, '#e8f4ff', .22, 'fluor'), 'neon_post': (0, 70, 24, '#ff4ab0', .22, 'neon')}
-
-
-UNSEEN = {'look_spot'}          # a place to press ACTION at; what one looks at there belongs to the room
 
 
 def place(K):
@@ -1216,6 +1217,13 @@ def make(a, OUT, say, shoot, Slot):
     den = 3 if a.final else (a.d if a.d != 1 else 2)
     cells = []
     for n in names:
+        if n in UNSEEN:                      # nothing to see: a tiny empty picture
+            if a.final:
+                Image.new('RGBA', (6, 6)).save(os.path.join(here, 'props2', n + '.png'))
+                Image.new('RGBA', (2, 2)).save(os.path.join(here, 'props', n + '.png'))
+                v1[n]['anchor'] = [1, 2]
+                v2[n] = dict(anchor=[1, 2], footprint=v1[n]['footprint'], density=3, file=f'res://assets/props2/{n}.png')
+            continue
         K = core.begin('prop_' + n, 200, 100.)
         K.look, K.data = dict(NEUTRAL), {}
         rig.sky('#c8d4ea', '#e8e4e0', '#8a8490', 1.0)
@@ -1232,8 +1240,17 @@ def make(a, OUT, say, shoot, Slot):
         if a.final:
             im.save(os.path.join(here, 'props2', n + '.png'), optimize=True)
             v2[n] = dict(anchor=[-x0, 100 - y0], footprint=v1[n]['footprint'], density=den, file=f'res://assets/props2/{n}.png') if n in v1 else v2.get(n)
+            if n in NEW:                     # the old set of pictures (rooms with old art, the unit tests) gets a small copy
+                im.resize((x1 - x0, y1 - y0), Image.LANCZOS).save(os.path.join(here, 'props', n + '.png'), optimize=True)
+                v1[n]['anchor'] = [-x0, 100 - y0]
         say(n, im.size)
     if a.final:
+        with open(os.path.join(here, 'props', 'props.json')) as f:
+            old = f.read()
+        ind = len(old.split('\n')[1]) - len(old.split('\n')[1].lstrip()) if '\n' in old.strip() else None
+        with open(os.path.join(here, 'props', 'props.json'), 'w') as f:
+            json.dump(v1, f, indent=ind, sort_keys=True)
+            f.write('\n' if old.endswith('\n') else '')
         with open(path2, 'w') as f:
             json.dump(v2, f, indent=1, sort_keys=True)
             f.write('\n')
