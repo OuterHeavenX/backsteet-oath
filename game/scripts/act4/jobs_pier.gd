@@ -258,6 +258,7 @@ func _lay_card(room: Node) -> void:
 	if (int(Chains._qdata("harold1").get("cards", 0)) >> int(row[0])) & 1:
 		return
 	_card = Mine.Lost.new()
+	_card.n = int(row[0])
 	_card.position = row[1]
 	room.world_node.add_child(_card)
 	_spot = _answers(room, row[1], "harold_card")
@@ -311,6 +312,7 @@ func _five_back(room: Node, prop: Prop) -> void:
 	var wide: float = prop.spr.scale.x
 	for i in 5:
 		var c := Mine.Lost.new()
+		c.given = true
 		c.position = p.position + Vector2(9 * p.facing, 1)
 		c.z_index = 3
 		room.world_node.add_child(c)
@@ -821,7 +823,7 @@ func _on_the_air(room: Node) -> void:
 	face(p, -1)
 	lift.pose_of(p, ["lean_wall", "stand"])
 	var phone := Mine.Lines.new()
-	phone.position = Vector2(428, 222)
+	phone.position = Vector2(425, 237)                # on the counter, between the till and the bell
 	phone.z_index = 2
 	shop.world_node.add_child(phone)
 	await dark(false, 0.9)
@@ -849,7 +851,7 @@ func _on_the_air(room: Node) -> void:
 	if not await walk(shop, p, Vector2(470, 290), 90.0) or not await walk(shop, w, Vector2(436, 290), 90.0) or not await _for_small_notes(shop, w):
 		return
 	if is_instance_valid(phone):
-		phone.queue_free()
+		phone.on = 0                                   # nobody is holding any more; the telephone stays where it is
 	t.position.x = 382.0
 	t.rest_pose = "lean_on"
 	t.scripted_anim = ""
@@ -867,6 +869,7 @@ func _the_waltz(room: Node, w: NPC, pages: bool, last: Callable = Callable()) ->
 	var rows: Array = Content.captions.get("a4_song", [])
 	var skips: int = run._skips
 	var glint = null
+	var page = null
 	var line := 0
 	var hand := 0
 	var nodded := false
@@ -878,6 +881,11 @@ func _the_waltz(room: Node, w: NPC, pages: bool, last: Callable = Callable()) ->
 		glint.position = Vector2(893, 238)
 		room.world_node.add_child(glint)
 		glint.position.y -= 34.0
+		if SpriteLib.has_thing("waltz_page"):    # the book has a stand of its own, between the two of them; the corner of the leaf flashes
+			page = Mine.Page.new()
+			page.position = Vector2(897, 194)
+			room.world_node.add_child(page)
+			glint.position = page.position + Vector2(8, -6)
 	song.begin(0.0, 0.2)
 	while song.at < SONG_ENDS and run._skips == skips:
 		if not await run.one(room):
@@ -908,15 +916,21 @@ func _the_waltz(room: Node, w: NPC, pages: bool, last: Callable = Callable()) ->
 			hand = 26
 			p.calm["pose"] = "offer" if p.has_pose("offer") else ""
 			run._sound(["page_turn", "paper_slide"], -7.0)
+			if is_instance_valid(page):
+				page.turn()
 		elif nodded and glint.left <= 0:
 			nodded = false
 			w.lean = -0.12 * w.facing
 			run._sound(["page_turn", "paper_slide"], -14.0)
+			if is_instance_valid(page):
+				page.turn()
 	run._in_time = false
 	if last.is_valid():
 		last.call()
 	if is_instance_valid(glint):
 		glint.queue_free()
+	if is_instance_valid(page):
+		page.queue_free()
 	w.lean = 0.0
 	world.hud.caption("", "", 0.0)
 	Audio.stop_music(0.5)

@@ -249,20 +249,29 @@ func _one(room: Node, who: String, to: Vector2, left: Array) -> void:
 		await walk(room, a, to, v, "run" if v > 125.0 else "walk")
 	left[0] -= 1
 
-## The rose satin jacket over Tess's arm. Drawn here, because nobody has a picture of it: she never wears it tonight.
+## The rose satin jacket over Tess's arm. A thing of its own (tools/scenery/things/pier.py): she never wears it tonight.
 class Jacket extends Node2D:
+	const Painted := preload("res://scripts/act4/stall_things.gd")
 	var who: Actor
+	var _was := 0.0
+	var _t := 0.0
 
 	static func over(a: Actor) -> void:
 		var j := Jacket.new()
 		j.who = a
 		a.add_child(j)
 
-	func _process(_dt: float) -> void:
+	func _process(dt: float) -> void:
 		position = Vector2(who.facing * 9.0, -who.z - 24.0)
 		scale.x = float(who.facing)
+		var goes := absf(who.position.x - _was) > 0.05          # satin swings with every step
+		_was = who.position.x
+		_t = _t + dt if goes else 0.0
+		rotation = lerpf(rotation, scale.x * (0.05 + 0.08 * sin(_t * 9.0)) if goes else 0.0, minf(1.0, dt * 10.0))
 
 	func _draw() -> void:
+		if Painted.Ink.draw(self, "rose_jacket", 0, Painted.Ink.UP, 0.6):
+			return
 		var rose := Color(0.85, 0.42, 0.55)
 		draw_colored_polygon(PackedVector2Array([Vector2(-7, -3), Vector2(6, -4), Vector2(8, 1), Vector2(6, 13), Vector2(-1, 15), Vector2(-6, 11)]), rose.darkened(0.45))
 		draw_colored_polygon(PackedVector2Array([Vector2(-6, -2), Vector2(5, -3), Vector2(7, 1), Vector2(5, 12), Vector2(-1, 14), Vector2(-5, 10)]), rose)
