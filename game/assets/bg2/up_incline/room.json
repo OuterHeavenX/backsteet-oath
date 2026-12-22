@@ -1,0 +1,742 @@
+{
+ "room": "up_incline",
+ "width": 960,
+ "art": 3,
+ "density": 3,
+ "layers": [
+  {
+   "name": "sky",
+   "file": "../_district/uptown_sky_blue.webp",
+   "files": [
+    "../_district/uptown_sky_blue.webp"
+   ],
+   "parallax": 0.05,
+   "y": -52,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "skyline",
+   "file": "../_district/uptown_city_below.webp",
+   "files": [
+    "../_district/uptown_city_below.webp"
+   ],
+   "parallax": 0.12,
+   "y": -74,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "tower",
+   "file": "../_district/uptown_tower.webp",
+   "files": [
+    "../_district/uptown_tower.webp"
+   ],
+   "parallax": 0.18,
+   "y": -13,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "roofs",
+   "file": "../_district/uptown_roofs.webp",
+   "files": [
+    "../_district/uptown_roofs.webp"
+   ],
+   "parallax": 0.4,
+   "y": 42,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "gardens",
+   "file": "../_district/uptown_gardens.webp",
+   "files": [
+    "../_district/uptown_gardens.webp"
+   ],
+   "parallax": 0.62,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
+   "repeat": false
+  }
+ ],
+ "fg": [
+  {
+   "file": "fg_hatboxes.webp",
+   "x": 205.0,
+   "y": 383.5,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_bucket.webp",
+   "x": 560.0,
+   "y": 390.0,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_palm.webp",
+   "x": 923.0,
+   "y": 376.5,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#cfe0ff",
+  "dir": [
+   -0.4,
+   0.6
+  ],
+  "strength": 0.46
+ },
+ "ambient": [
+  {
+   "type": "steam",
+   "x": 797,
+   "y": 176,
+   "w": 6,
+   "h": 4,
+   "rate": 1.4
+  },
+  {
+   "type": "leaves",
+   "x": 480,
+   "y": 150,
+   "w": 900,
+   "h": 60,
+   "rate": 0.35
+  }
+ ],
+ "cast_shadow": {
+  "dir": [
+   0.12,
+   0.28
+  ],
+  "alpha": 0.14
+ },
+ "grade": {
+  "lift": "#060a18",
+  "gain": "#f6f9ff",
+  "saturation": 1.0,
+  "contrast": 1.04,
+  "vignette": 0.24
+ },
+ "glows": [
+  {
+   "x": 105,
+   "y": 126.5,
+   "r": 74,
+   "color": "#ffc880",
+   "energy": 0.18,
+   "flicker": "none"
+  },
+  {
+   "x": 235,
+   "y": 126.5,
+   "r": 74,
+   "color": "#ffc880",
+   "energy": 0.18,
+   "flicker": "none"
+  },
+  {
+   "x": 365,
+   "y": 126.5,
+   "r": 74,
+   "color": "#ffc880",
+   "energy": 0.18,
+   "flicker": "none"
+  },
+  {
+   "x": 495,
+   "y": 126.5,
+   "r": 74,
+   "color": "#ffc880",
+   "energy": 0.18,
+   "flicker": "none"
+  },
+  {
+   "x": 625,
+   "y": 126.5,
+   "r": 50,
+   "color": "#ffc880",
+   "energy": 0.11,
+   "flicker": "flicker"
+  },
+  {
+   "x": 755,
+   "y": 126.5,
+   "r": 50,
+   "color": "#ffc880",
+   "energy": 0.11,
+   "flicker": "none"
+  },
+  {
+   "x": 866,
+   "y": 172,
+   "r": 40,
+   "color": "#ffe0b0",
+   "energy": 0.14,
+   "flicker": "none"
+  },
+  {
+   "x": 690,
+   "y": 60,
+   "r": 120,
+   "color": "#a8c4ff",
+   "energy": 0.08,
+   "flicker": "none"
+  }
+ ],
+ "reflect": [],
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -23,
+   "y": -19,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -22,
+   "y": -30,
+   "density": 3
+  }
+ },
+ "life": [
+  {
+   "type": "anim",
+   "file": "an_fringe1.webp",
+   "x": 38.0,
+   "y": 97.0,
+   "density": 3,
+   "cell": [
+    403,
+    85
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 3.7
+  },
+  {
+   "type": "anim",
+   "file": "an_fringe2.webp",
+   "x": 168.0,
+   "y": 96.667,
+   "density": 3,
+   "cell": [
+    403,
+    86
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 4.2
+  },
+  {
+   "type": "anim",
+   "file": "an_fringe3.webp",
+   "x": 298.0,
+   "y": 97.667,
+   "density": 3,
+   "cell": [
+    403,
+    83
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 3.2
+  },
+  {
+   "type": "anim",
+   "file": "an_fringe4.webp",
+   "x": 428.0,
+   "y": 97.0,
+   "density": 3,
+   "cell": [
+    403,
+    85
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 3.7
+  },
+  {
+   "type": "anim",
+   "file": "an_fringe5.webp",
+   "x": 558.0,
+   "y": 96.667,
+   "density": 3,
+   "cell": [
+    403,
+    86
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 4.2
+  },
+  {
+   "type": "anim",
+   "file": "an_fringe6.webp",
+   "x": 688.0,
+   "y": 97.0,
+   "density": 3,
+   "cell": [
+    403,
+    85
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 3.2
+  },
+  {
+   "type": "anim",
+   "file": "an_fringe7.webp",
+   "x": 818.0,
+   "y": 96.667,
+   "density": 3,
+   "cell": [
+    403,
+    86
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 3.7
+  },
+  {
+   "type": "anim",
+   "file": "an_catblink.webp",
+   "x": 559.333,
+   "y": 41.0,
+   "density": 3,
+   "cell": [
+    51,
+    37
+   ],
+   "cols": 2,
+   "frames": 2,
+   "fps": 5,
+   "wait": [
+    2.5,
+    7.0
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_chicks.webp",
+   "x": 692.0,
+   "y": 81.333,
+   "density": 3,
+   "cell": [
+    67,
+    53
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 4,
+   "wait": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "type": "sway",
+   "file": "sp_bellcord.webp",
+   "x": 881.8,
+   "y": 102.2,
+   "pivot": [
+    11.4,
+    6.6
+   ],
+   "density": 3,
+   "amp": 3.4,
+   "speed": 0.7
+  },
+  {
+   "type": "sway",
+   "file": "sp_cattail.webp",
+   "x": 553,
+   "y": 55.24,
+   "pivot": [
+    33,
+    9.7
+   ],
+   "density": 3,
+   "amp": 7,
+   "speed": 0.42
+  },
+  {
+   "type": "drift",
+   "file": "sp_balloon.webp",
+   "x": 776,
+   "y": 46,
+   "pivot": [
+    30,
+    36
+   ],
+   "density": 3,
+   "to": [
+    5,
+    -4
+   ],
+   "period": 11,
+   "bob": [
+    3.5,
+    5.2,
+    4
+   ]
+  },
+  {
+   "type": "sway",
+   "file": "sp_lantern0.webp",
+   "x": 105,
+   "y": 115.31,
+   "pivot": [
+    18,
+    6.9
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.55
+  },
+  {
+   "type": "sway",
+   "file": "sp_lantern1.webp",
+   "x": 235,
+   "y": 115.31,
+   "pivot": [
+    18,
+    6.9
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.6200000000000001
+  },
+  {
+   "type": "sway",
+   "file": "sp_lantern2.webp",
+   "x": 365,
+   "y": 115.31,
+   "pivot": [
+    18,
+    6.9
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.6900000000000001
+  },
+  {
+   "type": "sway",
+   "file": "sp_lantern3.webp",
+   "x": 495,
+   "y": 115.31,
+   "pivot": [
+    18,
+    6.9
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.55
+  },
+  {
+   "type": "sway",
+   "file": "sp_lantern4.webp",
+   "x": 625,
+   "y": 115.31,
+   "pivot": [
+    15,
+    6.9
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.6200000000000001
+  },
+  {
+   "type": "sway",
+   "file": "sp_lantern5.webp",
+   "x": 755,
+   "y": 115.31,
+   "pivot": [
+    15,
+    6.9
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.6900000000000001
+  },
+  {
+   "type": "sway",
+   "file": "sp_strap0.webp",
+   "x": 74,
+   "y": 114.34,
+   "pivot": [
+    18,
+    7.0
+   ],
+   "density": 3,
+   "amp": 3.6,
+   "speed": 0.5
+  },
+  {
+   "type": "sway",
+   "file": "sp_strap1.webp",
+   "x": 268,
+   "y": 114.34,
+   "pivot": [
+    18,
+    7.0
+   ],
+   "density": 3,
+   "amp": 3.6,
+   "speed": 0.56
+  },
+  {
+   "type": "sway",
+   "file": "sp_strap2.webp",
+   "x": 462,
+   "y": 114.34,
+   "pivot": [
+    18,
+    7.0
+   ],
+   "density": 3,
+   "amp": 3.6,
+   "speed": 0.62
+  },
+  {
+   "type": "sway",
+   "file": "sp_strap3.webp",
+   "x": 590,
+   "y": 114.34,
+   "pivot": [
+    18,
+    7.0
+   ],
+   "density": 3,
+   "amp": 3.6,
+   "speed": 0.6799999999999999
+  },
+  {
+   "type": "sway",
+   "file": "sp_strap4.webp",
+   "x": 662,
+   "y": 114.34,
+   "pivot": [
+    18,
+    7.0
+   ],
+   "density": 3,
+   "amp": 3.6,
+   "speed": 0.5
+  },
+  {
+   "type": "sway",
+   "file": "sp_nextstop.webp",
+   "x": 139,
+   "y": 114.78,
+   "pivot": [
+    81,
+    8.3
+   ],
+   "density": 3,
+   "amp": 1.6,
+   "speed": 0.44
+  },
+  {
+   "type": "sway",
+   "file": "sp_freetag.webp",
+   "x": 771,
+   "y": 188.68,
+   "pivot": [
+    48,
+    8.0
+   ],
+   "density": 3,
+   "amp": 2.2,
+   "speed": 0.6
+  },
+  {
+   "type": "sway",
+   "file": "sp_pyjama.webp",
+   "x": 730,
+   "y": 125.05,
+   "pivot": [
+    45,
+    6.2
+   ],
+   "density": 3,
+   "parallax": 0.62,
+   "amp": 3.2,
+   "speed": 0.6
+  },
+  {
+   "type": "sway",
+   "file": "sp_pyjamalegs.webp",
+   "x": 757,
+   "y": 126.32,
+   "pivot": [
+    24,
+    7.0
+   ],
+   "density": 3,
+   "parallax": 0.62,
+   "amp": 4.0,
+   "speed": 0.72
+  },
+  {
+   "type": "sway",
+   "file": "sp_socks.webp",
+   "x": 781,
+   "y": 123.03,
+   "pivot": [
+    33,
+    12.1
+   ],
+   "density": 3,
+   "parallax": 0.62,
+   "amp": 5.0,
+   "speed": 0.85
+  },
+  {
+   "type": "still",
+   "file": "sp_peacock.webp",
+   "x": 703.24,
+   "y": 32.93,
+   "pivot": [
+    3.7,
+    5.8
+   ],
+   "density": 3,
+   "parallax": 0.62
+  },
+  {
+   "type": "still",
+   "file": "sp_garland.webp",
+   "x": 16.87,
+   "y": 60.7,
+   "pivot": [
+    5.6,
+    5.1
+   ],
+   "density": 3,
+   "parallax": 0.62
+  },
+  {
+   "type": "still",
+   "file": "sp_aerial2.webp",
+   "x": 511.61,
+   "y": 73.08,
+   "pivot": [
+    4.8,
+    3.2
+   ],
+   "density": 3,
+   "parallax": 0.4
+  },
+  {
+   "type": "sway",
+   "file": "sp_rooftail.webp",
+   "x": 218,
+   "y": 90,
+   "pivot": [
+    9,
+    30
+   ],
+   "density": 3,
+   "parallax": 0.4,
+   "amp": 9,
+   "speed": 0.5
+  },
+  {
+   "type": "still",
+   "file": "sp_wall1.webp",
+   "x": 166.0,
+   "y": 114.84,
+   "pivot": [
+    3.0,
+    5.5
+   ],
+   "density": 3,
+   "parallax": 0.62
+  },
+  {
+   "type": "still",
+   "file": "sp_wall2.webp",
+   "x": 374.0,
+   "y": 119.86,
+   "pivot": [
+    3.0,
+    5.6
+   ],
+   "density": 3,
+   "parallax": 0.62
+  },
+  {
+   "type": "still",
+   "file": "sp_wall4.webp",
+   "x": 704.38,
+   "y": 117.91,
+   "pivot": [
+    4.2,
+    5.7
+   ],
+   "density": 3,
+   "parallax": 0.62
+  },
+  {
+   "type": "still",
+   "file": "sp_wall3.webp",
+   "x": 544.44,
+   "y": 115.17,
+   "pivot": [
+    4.3,
+    3.5
+   ],
+   "density": 3,
+   "parallax": 0.62
+  },
+  {
+   "type": "still",
+   "file": "sp_ridge1.webp",
+   "x": 87.61,
+   "y": 69.67,
+   "pivot": [
+    4.8,
+    5.0
+   ],
+   "density": 3,
+   "parallax": 0.4
+  },
+  {
+   "type": "still",
+   "file": "sp_crescent.webp",
+   "x": 706,
+   "y": 8,
+   "pivot": [
+    132,
+    129
+   ],
+   "density": 3,
+   "parallax": 0.05
+  }
+ ]
+}

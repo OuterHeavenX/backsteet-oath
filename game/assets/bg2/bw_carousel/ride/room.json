@@ -55,7 +55,7 @@
   {
    "file": "fg_trestle.webp",
    "x": 150.0,
-   "y": 389,
+   "y": 369.0,
    "parallax": 1.18,
    "fade": true,
    "density": 2
@@ -63,7 +63,7 @@
   {
    "file": "fg_spare.webp",
    "x": 690.0,
-   "y": 386,
+   "y": 366.65,
    "parallax": 1.18,
    "fade": true,
    "density": 2

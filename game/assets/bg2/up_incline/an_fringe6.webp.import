@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5t4kqbhfk7ky"
-path="res://.godot/imported/fg_orchid.webp-351baffcbdba71647473caedc59b1f5b.ctex"
+uid="uid://be0nybh4bthba"
+path="res://.godot/imported/an_fringe6.webp-e162d6deb457b74dbe9a12d21054fdfb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/up_lobby/fg_orchid.webp"
-dest_files=["res://.godot/imported/fg_orchid.webp-351baffcbdba71647473caedc59b1f5b.ctex"]
+source_file="res://assets/bg2/up_incline/an_fringe6.webp"
+dest_files=["res://.godot/imported/an_fringe6.webp-e162d6deb457b74dbe9a12d21054fdfb.ctex"]
 
 [params]
 

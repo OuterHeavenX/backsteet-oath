@@ -45,7 +45,7 @@
   {
    "file": "fg_pots.webp",
    "x": 611.0,
-   "y": 401,
+   "y": 392.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -53,7 +53,7 @@
   {
    "file": "fg_aerial.webp",
    "x": 238.0,
-   "y": 421,
+   "y": 408.0,
    "parallax": 1.25,
    "fade": true,
    "density": 2

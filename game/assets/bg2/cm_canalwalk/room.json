@@ -79,7 +79,7 @@
   {
    "file": "fg_piles_a.webp",
    "x": 113.5,
-   "y": 409,
+   "y": 392.0,
    "parallax": 1.22,
    "fade": true,
    "density": 2
@@ -87,7 +87,7 @@
   {
    "file": "fg_reeds.webp",
    "x": 631.0,
-   "y": 395,
+   "y": 387.5,
    "parallax": 1.25,
    "fade": true,
    "density": 2
@@ -95,7 +95,7 @@
   {
    "file": "fg_piles_b.webp",
    "x": 1010.0,
-   "y": 409,
+   "y": 375.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -103,7 +103,7 @@
   {
    "file": "fg_pots.webp",
    "x": 1374.0,
-   "y": 411,
+   "y": 392.0,
    "parallax": 1.24,
    "fade": true,
    "density": 2
@@ -111,7 +111,7 @@
   {
    "file": "fg_bow.webp",
    "x": 1583.5,
-   "y": 397,
+   "y": 381.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -119,7 +119,7 @@
   {
    "file": "fg_plants.webp",
    "x": 1834.0,
-   "y": 411,
+   "y": 388.5,
    "parallax": 1.22,
    "fade": true,
    "density": 2

@@ -668,11 +668,6 @@ def front(K):
             g.tube([(X(18), d, 1.8), (X(18) + L * .4 * math.sin(t), d, 1.8 + L * .7), (X(18) + L * math.sin(t), d, 1.8 + L * math.cos(t) * .95)], [.03, .022, .008], ink, 5)
         g.build()
     K.front('vase', [(18, 396)], o, parallax=1.2, soft=.6)
-    with grab() as o:                                             # the back of a second sofa: also empty
-        g = G('fg sofa')
-        g.sheet(lambda u, v: (X(520) + 5.2 * (u - .5), d - .2 * math.sin(math.pi * v), -.6 + 1.25 * v + .10 * math.sin(math.pi * u) ** .3 * v), 24, 6, ink)
-        g.build()
-    K.front('sofa_back', [(520, 398)], o, parallax=1.2, soft=.6)
     with grab() as o:                                             # the edge of a column
         g = G('fg column')
         g.box(X(952), X(1000), d, d + .5, -3, 18, ink)

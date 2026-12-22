@@ -91,7 +91,7 @@
   {
    "file": "fg_post.webp",
    "x": 243.5,
-   "y": 388,
+   "y": 386.0,
    "parallax": 1.3,
    "fade": true,
    "density": 2
@@ -99,7 +99,7 @@
   {
    "file": "fg_rubble.webp",
    "x": 718.0,
-   "y": 410,
+   "y": 380.5,
    "parallax": 1.25,
    "fade": true,
    "density": 2
@@ -107,7 +107,7 @@
   {
    "file": "fg_trolley.webp",
    "x": 1179.0,
-   "y": 389,
+   "y": 368.12,
    "parallax": 1.25,
    "fade": true,
    "density": 2
@@ -115,7 +115,7 @@
   {
    "file": "fg_plants.webp",
    "x": 1010.5,
-   "y": 398,
+   "y": 367.12,
    "parallax": 1.3,
    "fade": true,
    "density": 2

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjsrnx1k1x833"
-path="res://.godot/imported/fg_orchid.webp-a145c9f4f84fbbb8a7dc8338f5b90450.ctex"
+uid="uid://kqc4hkk7smin"
+path="res://.godot/imported/sp_crescent.webp-86f4e986ef7e3a50ad31d255b9ed6922.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/up_lobby/late/fg_orchid.webp"
-dest_files=["res://.godot/imported/fg_orchid.webp-a145c9f4f84fbbb8a7dc8338f5b90450.ctex"]
+source_file="res://assets/bg2/up_incline/sp_crescent.webp"
+dest_files=["res://.godot/imported/sp_crescent.webp-86f4e986ef7e3a50ad31d255b9ed6922.ctex"]
 
 [params]
 

@@ -55,7 +55,7 @@
   {
    "file": "fg_ropes.webp",
    "x": 330.0,
-   "y": 390,
+   "y": 386.5,
    "parallax": 1.22,
    "fade": true,
    "density": 2
@@ -63,7 +63,7 @@
   {
    "file": "fg_deckchair.webp",
    "x": 690.0,
-   "y": 393,
+   "y": 368.5,
    "parallax": 1.26,
    "fade": true,
    "density": 2
@@ -71,7 +71,7 @@
   {
    "file": "fg_urn.webp",
    "x": 1091.0,
-   "y": 397,
+   "y": 378.0,
    "parallax": 1.28,
    "fade": true,
    "density": 2

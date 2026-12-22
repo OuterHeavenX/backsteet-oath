@@ -158,7 +158,7 @@
   {
    "file": "fg_tyres.webp",
    "x": 826.0,
-   "y": 391,
+   "y": 366.77,
    "parallax": 1.25,
    "fade": true,
    "density": 2
@@ -182,7 +182,7 @@
   {
    "file": "fg_meter.webp",
    "x": 1010.0,
-   "y": 387,
+   "y": 370.5,
    "parallax": 1.3,
    "fade": true,
    "density": 2
@@ -190,7 +190,7 @@
   {
    "file": "fg_meter.webp",
    "x": 1240.0,
-   "y": 387,
+   "y": 370.5,
    "parallax": 1.3,
    "fade": true,
    "density": 2
@@ -198,7 +198,7 @@
   {
    "file": "fg_plants.webp",
    "x": 18.5,
-   "y": 394,
+   "y": 368.0,
    "parallax": 1.3,
    "fade": true,
    "density": 2
@@ -206,7 +206,7 @@
   {
    "file": "fg_rail.webp",
    "x": 1699.5,
-   "y": 395,
+   "y": 367.98,
    "parallax": 1.3,
    "fade": true,
    "density": 2

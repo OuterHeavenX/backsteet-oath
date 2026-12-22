@@ -211,6 +211,7 @@ var _shadow_base := 1.0
 var lean := 0.0             # a scene tips them over on their feet (radians, + = to the right): a dip, a head on a shoulder
 var spin := 0.0             # ... or turns them on the spot (radians, a full twirl = TAU)
 var shadow_w := 1.0         # extra width of the contact shadow (two people in one picture)
+var no_shadow := false     # stands on something painted that has its own shadow in the picture
 
 ## Room lighting: lightmap tint at the feet, rim light from the nearest glow, cast shadow and reflection.
 func _update_lighting() -> void:
@@ -1169,7 +1170,7 @@ func _update_visual() -> void:
 	# contact shadow shrinks with height
 	var s := clampf(1.0 - z / 140.0, 0.45, 1.0)
 	shadow.scale = Vector2(s * shadow_w, s) * (1.25 if height > 50 else 1.0) * _shadow_base
-	shadow.visible = state != "removed"
+	shadow.visible = state != "removed" and not no_shadow
 	_update_lighting()
 	# weapon attachment
 	if held != "" and weapon_spr.visible:

@@ -648,7 +648,7 @@ func _garden_wall(room) -> void:
 	_beyond(room, painted).add_child(wall)
 	var dog: NPC = room.spawn_npc("garden_dog", "biscuit", Vector2(x + 18.0, 189), {"talk": false})
 	dog.visual.visible = not painted
-	dog.shadow.visible = not painted
+	dog.no_shadow = painted
 	var step := (x - goal) / 300.0
 	var said := false
 	while wall.position.x > goal:
@@ -681,7 +681,7 @@ func _other_car(room) -> void:
 	for i in 5:
 		staff.append(room.spawn_npc("car_waiter", "desk_thrower", Vector2(-300, 150), {"talk": false, "facing": -1}))
 		staff[i].visual.visible = not painted
-		staff[i].shadow.visible = not painted
+		staff[i].no_shadow = painted
 	var x0: float = room.cam_right() + 160.0
 	var x1: float = room.cam_left() - 170.0
 	var n := int(num("ride", "pass", 6.0) * 60.0)

@@ -1047,12 +1047,6 @@ def upstairs(K):
 def front(K):
     d = D(396)
     dk, au = flat('#1a1e34', .5), flat('#6a5a3c', .4)
-    with grab() as o:                                                # an orchid. The same orchid
-        g = G('fg orchid')
-        orchid(g, X(470), d, 0., True)
-        g.v[:] = [(X(470) + (p[0] - X(470)) * 2.6, d + (p[1] - d) * 2.6, p[2] * 2.6 - .1) for p in g.v]
-        g.build()
-    K.front('orchid', [(470, 396)], o, parallax=1.2, soft=.5)
     with grab() as o:                                                # two rope posts
         g = G('fg rope')
         for u in (1000, 1090):

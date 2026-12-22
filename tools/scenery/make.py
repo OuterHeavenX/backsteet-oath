@@ -218,7 +218,7 @@ def some_parts(a):
         n = out.sprite(pic, folder, f'{"fg" if near else "sp"}_{q["name"]}')
         if near:
             data['fg'] = [e for e in data['fg'] if e['file'] != n] + [
-                dict(file=n, x=round(x + (b[0] + b[1]) / 2 - q['ox'], 2), y=round(y + b[3] - q['oy'], 2), parallax=q['parallax'], fade=q['fade'], density=2, **q['gate']) for x, y in q['at']]
+                dict(file=n, x=round(x + (b[0] + b[1]) / 2 - q['ox'], 2), y=out.front_y(round(y + b[3] - q['oy'], 2), pic, 2), parallax=q['parallax'], fade=q['fade'], density=2, **q['gate']) for x, y in q['at']]
         else:
             e = dict(type=q['type'], file=n, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **q['more'])
             i = next((i for i, o in enumerate(data['life']) if o.get('file') == n), None)
@@ -416,7 +416,7 @@ def final_room(a):
         size += out.save(pic, os.path.join(folder, f))
         cx = (b[0] + b[1]) / 2
         for x, y in q['at']:
-            e = dict(file=f, x=round(x + cx - q['ox'], 2), y=round(y + b[3] - q['oy'], 2), parallax=q['parallax'], fade=q['fade'], density=2)
+            e = dict(file=f, x=round(x + cx - q['ox'], 2), y=out.front_y(round(y + b[3] - q['oy'], 2), pic, 2), parallax=q['parallax'], fade=q['fade'], density=2)
             e.update(q['gate'])
             fg.append(e)
     say(len(fg), 'foreground pieces')

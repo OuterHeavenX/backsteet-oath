@@ -201,7 +201,7 @@
   {
    "file": "fg_rail.webp",
    "x": 155.0,
-   "y": 408,
+   "y": 398.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -209,7 +209,7 @@
   {
    "file": "fg_rail.webp",
    "x": 615.0,
-   "y": 410,
+   "y": 398.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -217,7 +217,7 @@
   {
    "file": "fg_rail.webp",
    "x": 1105.0,
-   "y": 408,
+   "y": 398.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -225,7 +225,7 @@
   {
    "file": "fg_rail.webp",
    "x": 1515.0,
-   "y": 410,
+   "y": 398.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -233,7 +233,7 @@
   {
    "file": "fg_rail.webp",
    "x": 1895.0,
-   "y": 408,
+   "y": 398.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -241,7 +241,7 @@
   {
    "file": "fg_post.webp",
    "x": 349.0,
-   "y": 409,
+   "y": 366.95,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -249,7 +249,7 @@
   {
    "file": "fg_post.webp",
    "x": 1281.0,
-   "y": 409,
+   "y": 366.95,
    "parallax": 1.2,
    "fade": true,
    "density": 2

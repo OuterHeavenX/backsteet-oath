@@ -113,6 +113,23 @@ def sprite(img, folder, name):
     return name + '.webp'
 
 
+def front_y(y, pic, den, edge=360.):
+    """`y` (lower edge of the picture) for a piece in front of the fight. When only its rim would look into a 16:9 picture (0..360) it reads as a hole in the
+    ground: such a piece moves up until most of it shows (railings and broad solid things less), but never so far that its foot comes into the picture"""
+    a = np.asarray(pic)[..., 3]
+    a = a > (.24 if a.dtype.kind == 'f' else 60)
+    rows, cols = np.where(a.any(1))[0], np.where(a.any(0))[0]
+    if not len(rows):
+        return y
+    top, foot = y - (a.shape[0] - rows[0]) / den, y - (a.shape[0] - 1 - rows[-1]) / den
+    if foot < edge:                                          # hangs into the picture from above, or stands in it
+        return y
+    high, wide = foot - top, (cols[-1] - cols[0]) / den
+    solid = a[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1].mean() > .7
+    want = min(22. if wide > 150 else 32., (.5 if solid and wide > 70 else .85) * high)
+    return round(float(y - min(max(0., want - (edge - top)), max(0., foot - edge - 1))), 2)
+
+
 def stack(layers, folder):
     """A layer that shows a moving part higher than a tile (31 floors of a lift shaft) becomes several layers of the same name, one above the other:
     the engine moves layers by their name, so they stay together"""
