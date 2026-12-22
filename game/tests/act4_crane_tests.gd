@@ -109,6 +109,16 @@ func _skip() -> void:
 			break
 		await tap("ui_accept", 1)
 	check(room().boss_active and nico().control_enabled and nico().scripted_anim == "", "skip: tapped through, the fight runs")
+	# and with the skip button
+	for row in [["bw_midway", "x:1240", ["-a4_four_seen"]], ["bw_wheel", "x:700", ["a4_four_seen"]]]:
+		await start(row[0], row[1], DAWN, row[2])
+		if row[0] == "bw_wheel":
+			act("move_left", true)
+		check(await until(func(): return w.dialogue.active, 900), "skip: %s talks" % row[0])
+		act("move_left", false)
+		await tap("ui_cancel", 2)
+		check(await until(func(): return not room().cutscene and not w.dialogue.active and nico().control_enabled, 240), "skip: %s goes on at once" % row[0])
+	auto_dialogue = true
 
 # ---------------------------------------------------------------- phase 1
 func _drop() -> void:
@@ -365,10 +375,15 @@ func _eleven() -> void:
 	god = true
 	await _after("eleven")
 
+## The fight's own end, and the scene of the morning behind it as soon as there is one: that one leads on to the street.
+func _over() -> bool:
+	return await until(func(): return room() != null and nico() != null and (room().room_id != "bw_wheel" or
+		(not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black())), 15000)
+
 ## After the fight nothing of it is left, and he is free (or the next builder's scene plays).
 func _after(who: String) -> void:
 	check(GameState.room == "bw_wheel" and GameState.spawn == "x:1300", "%s: saved at x 1300 (%s)" % [who, GameState.spawn])
-	check(await quiet_moment(3600), "%s: the end comes to an end" % who)
+	check(await _over(), "%s: the end comes to an end" % who)
 	if room().room_id != "bw_wheel":
 		return
 	check(not room().boss_active and not room().exits_locked and room().arena == Vector2.ZERO and room().token_cap == -1, "%s: nothing is locked" % who)
@@ -388,7 +403,7 @@ func _alone() -> void:
 	await put(1000, 330)
 	check(await until(func(): return GameState.has_flag("boss_georgina"), 3000), "alone: whoever does not see the cross wins too")
 	print("alone: after ", snappedf((room().ticks - t0) / 60.0, 0.1), " s")
-	await quiet_moment(3600)
+	await _over()
 
 # ---------------------------------------------------------------- losing
 func _retry1() -> void:
@@ -446,7 +461,7 @@ func _load() -> void:
 
 func _morning() -> void:
 	await start("bw_wheel", "x:1300", DAWN, ["a4_four_seen", "boss_georgina"])
-	check(await quiet_moment(6000), "morning: whoever comes back after the fight is not stuck")
+	check(await _over(), "morning: whoever comes back after the fight is not stuck")
 
 func _numbers() -> void:
 	await begin(1, [], {"relaxed": true})

@@ -26,6 +26,8 @@ func enter(room: Node) -> void:
 		return
 	if room.room_id == "bw_midway":
 		_sleepers(room)
+		if not has("a4_four_seen"):
+			_at_the_urn(room)               # they stand there already when the picture comes back
 	if has("a4_four_seen") and not has("a4_ball_p3") and room.room_id in BOARDWALK:
 		_beside_him(room)
 		if room.room_id == "bw_midway":
@@ -127,6 +129,18 @@ func _sleepers(room: Node) -> void:
 	if birdie and birdie.has_pose("sleep"):
 		birdie.rest_pose = "sleep"           # arms folded, on her feet
 
+## Dot has her back to them, Tess has hers already, in both hands.
+func _at_the_urn(room: Node) -> void:
+	room.player.position = Vector2(1240, 285)
+	face(room.player, 1)
+	var tess := person(room, "tess", Vector2(1262, 270), {"talk": false, "facing": 1})
+	tess.mode = "idle"
+	Cup.give(tess)
+	pose(tess, "offer")
+	var dot := person(room, "dot", Vector2(1290, 238), {"facing": 1})
+	dot.talkable = false
+	face(dot, 1)
+
 ## Coffee. The first half of the date (or an old save) leaves the screen black: it is this scene that opens its eyes.
 func a4_four(room: Node) -> void:
 	var p: Player = room.player
@@ -134,17 +148,11 @@ func a4_four(room: Node) -> void:
 	horn_heard = false
 	open(room, 1265.0, 1.15)
 	_at_ease(p)
-	p.position = Vector2(1240, 285)
-	face(p, 1)
-	var tess := person(room, "tess", Vector2(1262, 270), {"talk": false, "facing": 1})
-	tess.mode = "idle"
-	var dot := person(room, "dot", Vector2(1290, 238), {"facing": -1})
-	dot.talkable = false
-	face(dot, 1)
+	_at_the_urn(room)
+	var tess := figure(room, "tess")
+	var dot := figure(room, "dot")
 	save()
 	Audio.duck_music(true)
-	Cup.give(tess)
-	pose(tess, "offer")
 	if SceneFlow.is_black():
 		await dark(false, 1.6)
 	if not await wait(room, 0.7):
@@ -639,9 +647,17 @@ func beaten_georgina(room: Node) -> void:
 	else:
 		close(room)
 		music("")
-	if risen and world and world.hud:
-		world.hud.levelup.visible = true
-		world.hud.levelup_t = 3.2
+	if risen:
+		_tell_level()
+
+## As soon as he is free again, wherever that is.
+func _tell_level() -> void:
+	var w = world
+	while is_instance_valid(w) and (w.room == null or Story.busy or w.room.cutscene or w.dialogue.active or SceneFlow.is_black()):
+		await get_tree().create_timer(0.5).timeout
+	if is_instance_valid(w):
+		w.hud.levelup.visible = true
+		w.hud.levelup_t = 3.2
 
 ## One second of white. The room changes under it; it goes away by itself.
 func _white(room: Node) -> bool:
@@ -655,7 +671,7 @@ func _white(room: Node) -> bool:
 	world.add_child(layer)
 	var tw := layer.create_tween()
 	tw.tween_property(r, "color:a", 1.0, 0.25 if Settings.flash > 0.5 else 0.8)
-	tw.tween_interval(1.0)
+	tw.tween_interval(1.7 if Act4.wants("a4_dawn") else 1.0)        # dawn.gd goes on in white, it needs a moment to get there
 	tw.tween_property(r, "color:a", 0.0, 1.2)
 	tw.tween_callback(layer.queue_free)
 	return await wait(room, 0.9)
