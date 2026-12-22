@@ -556,6 +556,10 @@ func start_roll(ticks: int) -> void:
 	for n in range(1, 13):
 		if lamp_on(n):
 			next = n + 1
+	if next > 12:                    # he went down under the gold cross: straight back to it
+		part.all_lit(room)
+		last_stand()
+		return
 	for n in range(1, next):
 		if not lamp_on(n):
 			out = n

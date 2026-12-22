@@ -546,12 +546,9 @@ func eleven(room: Node, brain) -> void:
 		sound(["lamp_on", "perfect_guard"], -9.0)
 		if not await wait(room, 0.13):
 			return
-	rig.turning = deg_to_rad(LIT_WHEEL)
-	if room.vis and room.vis.life:
-		room.vis.life.set_spin("wheel", LIT_WHEEL, 3.0)
+	all_lit(room)
 	sound(["ride_motor"], -6.0)
 	stamps("LIT", 3.0)
-	Audio.play_music(_in_major(), 0.3)
 	if not await wait(room, 1.6):
 		return
 	her_pose("lamps")
@@ -559,6 +556,16 @@ func eleven(room: Node, brain) -> void:
 		return
 	her_pose("lever")                        # because that is what she came for
 	brain.last_stand()
+
+## Twelve strings, the wheel turns, music.
+func all_lit(room: Node) -> void:
+	rig.spokes = 12
+	rig.turning = deg_to_rad(LIT_WHEEL)
+	if room.vis and room.vis.life:
+		room.vis.life.set_spin("wheel", LIT_WHEEL, 3.0)
+	bulbs()
+	Audio.duck_music(false)
+	Audio.play_music(_in_major(), 0.3)
 
 ## The crane's own music in major, should the act ever get it; until then the fair's: the whole pier plays again.
 func _in_major() -> String:

@@ -5,7 +5,7 @@ extends "res://tests/act4_base.gd"
 
 ## bot_campaign16 is the level a player has at this point; bot_* otherwise play at level 14, the lowest the act is made for.
 const PARTS := ["four", "horn", "intro", "skip", "drop", "pause", "clock", "sweep", "bell", "dark", "roll", "out", "eleven", "alone",
-	"retry1", "retry2", "retry3", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_campaign16", "bot_relaxed"]
+	"retry1", "retry2", "retry3", "retry4", "closed", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_campaign16", "bot_relaxed"]
 const DAWN := "a4_sunrise"
 
 func brain():
@@ -441,6 +441,33 @@ func _retry3() -> void:
 	await close_and_load()
 	check(await until(func(): return room().boss_active and brain() != null and brain().rolling, 300), "retry3: a restart goes on there too")
 	check(lamps() >= 2, "retry3: with the strings of the last save (%d)" % lamps())
+
+## Down under the gold cross: straight back to it.
+func _retry4() -> void:
+	var lit := []
+	for i in range(1, 13):
+		lit.append("a4_lamp%d" % i)
+	await begin(3, lit)
+	check(await until(func(): return brain().phase == 4 and mode() == "follow", 300), "retry4: the last ring at once")
+	check(rig().cross and rig().spokes == 12 and w.hud.bulbs_want == 12, "retry4: with all the lamps on")
+	await lose()
+	check(await until(func(): return brain() != null and brain().phase == 4 and rig().cross, 300), "retry4: and again after a defeat")
+	await put(1440, 281)
+	check(await until(func(): return GameState.has_flag("boss_georgina"), 1500), "retry4: and it can be won from there")
+
+## The game is closed while the wheel winds the crane in: everything is decided by then.
+func _closed() -> void:
+	var lit := []
+	for i in range(1, 13):
+		lit.append("a4_lamp%d" % i)
+	await begin(3, lit)
+	await put(1440, 281)
+	check(await until(func(): return GameState.has_flag("boss_georgina"), 1500), "closed: she is beaten")
+	await frames(120)
+	await close_and_load()
+	check(room().room_id == "bw_wheel" and GameState.has_flag("boss_georgina") and not GameState.has_flag("a4_dark") and lamps() == 12, "closed: it stays decided")
+	check(brain() == null and not w.hud.bulbs.visible, "closed: the fight does not come back")
+	check(await _over(), "closed: and nobody is stuck")
 
 func _hub() -> void:
 	await begin(3, ["a4_lamp1", "a4_lamp2"])
