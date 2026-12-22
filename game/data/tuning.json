@@ -43,7 +43,7 @@
   "jett_evade": 0.5
  },
  "act4": {
-  "_doc": "Act IV. relaxed_timer: every warning and every stun of a machine is this much longer on Relaxed. band: how strong the save was when the act began (level below the first number, up to the second, from the second on), three values each: extra attackers, boss health, length of the warnings, extra tier, quicker reactions. queue_*: the Front Desk's line (distance, how far a falling man reaches, share of health the fall costs). announce, bow: ticks. play_*: Double Play, a throw that Tess hits on (how far ahead she stands, how wide her lane is, speed, damage).",
+  "_doc": "Act IV. relaxed_timer: every warning and every stun of a machine is this much longer on Relaxed. band: how strong the save was when the act began (level below the first number, up to the second, from the second on), three values each: extra attackers, boss health (New Game+ takes the larger of the two), length of the warnings, extra tier, quicker reactions, more guarding, number of queues. queue_*: the Front Desk's line (distance, how far a falling man reaches, power of the fall); poke_every: ticks between two pokes of the second man. announce, bow: ticks. play_*: Double Play, a throw that Tess hits on (how far ahead she stands, how wide her lane is, speed, damage).",
   "relaxed_timer": 1.35,
   "band": {
    "level": [18, 23],
@@ -51,11 +51,11 @@
    "boss_hp": [1.0, 1.2, 1.45],
    "warn": [1.0, 1.0, 0.8],
    "tier": [0, 0, 1],
-   "react": [0, 1, 0]
+   "react": [0, 5, 5], "guard": [0, 0.15, 0.15], "queue_heads": [1, 2, 2]
   },
   "queue_gap": 26,
   "queue_topple": 34,
-  "queue_hurt": 0.05,
+  "queue_power": 12, "poke_every": 150,
   "announce": 26,
   "bow": 20,
   "play_lead": 70,

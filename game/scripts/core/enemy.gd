@@ -90,7 +90,7 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		cash_range = [int(round(cr[0] * cm)), int(round(cr[1] * cm))]
 		ai_speed = float(arche.speed) * (1.0 + 0.03 * (tier - 1))
 		react = maxi(6, int(arche.react) - (tier - 1) - (int(GameState.band_value("react", 0.0)) if banded() else 0))
-		guard_chance = float(arche.get("guard", 0.1))
+		guard_chance = float(arche.get("guard", 0.1)) + (GameState.band_value("guard", 0.0) if banded() else 0.0)
 		aggression = float(arche.get("aggression", 0.5))
 		keep = float(arche.get("keep", 80))
 		attack_list = arche.get("attacks", [])
@@ -123,7 +123,10 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		display_name = named
 	if GameState.ng_cycle > 0:
 		var bossy := is_boss
-		max_hp = int(round(max_hp * GameState.ng_mult("boss_hp" if bossy else "hp")))
+		var more := GameState.ng_mult("boss_hp" if bossy else "hp")
+		if bossy and E.bosses[id].get("band", false):
+			more = maxf(1.0, more / GameState.band_value("boss_hp", 1.0))      # the larger of the two, never both
+		max_hp = int(round(max_hp * more))
 		power_mult *= GameState.ng_mult("boss_power" if bossy else "power")
 		xp_reward = int(round(xp_reward * GameState.ng_mult("reward")))
 		cash_range = [int(round(cash_range[0] * GameState.ng_mult("reward"))), int(round(cash_range[1] * GameState.ng_mult("reward")))]
@@ -173,7 +176,7 @@ func _setup_boss(id: String, b: Dictionary) -> void:
 
 ## Act IV: these fighters take into account how strong the save was when the act began (GameState.band_value).
 func banded() -> bool:
-	return gang in ["desk", "strands"] or (room != null and room.district in ["uptown", "boardwalk"])
+	return gang in ["desk", "strands"] or (room != null and str(room.get("district")) in ["uptown", "boardwalk"])
 
 # ---------------------------------------------------------------- AI
 func think() -> void:
@@ -336,6 +339,8 @@ func _steer() -> void:
 		var want_side := side
 		if flank and target.facing == -side and absf(dx) < 140:
 			want_side = -target.facing  # slip behind the target
+		elif queues:
+			want_side = room.manners.side_for(self)
 		var desired := Vector2(tp.x + want_side * (rng.x + rng.y) * 0.5, tp.y)
 		var d: Dictionary = Content.attack(pending_attack)
 		var depth_ok := absf(position.y - tp.y) <= float(d.get("depth", 8)) - 1.0
@@ -352,7 +357,7 @@ func _steer() -> void:
 				pending_attack = ""
 				_launch_attack(a)
 			return
-		_move_toward(desired, ai_speed * (1.15 if flank else 1.0))
+		_move_toward(_around(desired) if queues else desired, ai_speed * (1.15 if flank else 1.0))
 		stuck_t += 1
 		if stuck_t > 240:
 			stuck_t = 0
@@ -365,7 +370,7 @@ func _steer() -> void:
 			# in line: one step behind the man in front, politely
 			var spot: Vector2 = room.manners.spot(self)
 			if position.distance_to(spot) > 4.0:
-				_move_toward(spot, ai_speed * 1.1)
+				_move_toward(_around(spot), ai_speed * 1.1)
 			else:
 				vel = vel.move_toward(Vector2.ZERO, 900 * DT)
 				if has_pose("stand"):
@@ -375,7 +380,7 @@ func _steer() -> void:
 		lane_offset = 0.0
 	# waiting: hold a lane at a distance, on our current side, spread out from friends
 	var hold := (keep if not queues else minf(keep, 60.0)) + (20.0 if drilled else 0.0)
-	var desired_w := Vector2(tp.x + side * hold, tp.y + lane_offset)
+	var desired_w := Vector2(tp.x + (room.manners.side_for(self) if queues else side) * hold, tp.y + lane_offset)
 	if protect != null and is_instance_valid(protect) and not protect.dead:
 		# cover the ally: stand on their lane, a step toward the target, with the guard up when it gets close
 		var toward := signf(tp.x - protect.position.x)
@@ -390,11 +395,21 @@ func _steer() -> void:
 			return
 	if drilled and room.count_team_near(self, 160) >= 2:
 		desired_w.x = tp.x + side * hold * 0.8
-	_move_toward(desired_w, ai_speed * 0.7)
+	_move_toward(_around(desired_w) if queues else desired_w, ai_speed * 0.7)
 	if guard_chance > 0.4 and absf(dx) < 90 and randf() < 0.02:
 		set_state("guard")
 		guard_hold = 40
 	_face_target()
+
+## Whoever has to get to the other side of his target walks round it, not through it.
+func _around(goal: Vector2) -> Vector2:
+	var tp := target.position
+	if signf(goal.x - tp.x) == signf(position.x - tp.x) or absf(position.x - tp.x) > 120.0:
+		return goal
+	var way := 1.0 if position.y >= tp.y else -1.0
+	if absf(room.clamp_ground(Vector2(tp.x, tp.y + way * 34.0)).y - tp.y) < 28.0:
+		way = -way
+	return Vector2(goal.x, tp.y + way * 34.0)
 
 func _ranged_behavior() -> void:
 	var tp := target.position
@@ -657,7 +672,7 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 			errand_spot = Vector2.INF
 			errand_i = -1
 		Story.on_errand(room, self, was, "broken", i)
-	if queues and room and state == "knockdown" and team == TEAM_ENEMY:
+	if queues and room and state == "knockdown" and team == TEAM_ENEMY and (d.get("bowls", false) or d.get("thrown", false)):
 		room.manners.struck(self, dir, attacker)
 	if arche_id == "blocker" and state == "knockdown" and attacker and attacker.team == TEAM_PLAYER and room:
 		room.tutor_event("guard_broken")

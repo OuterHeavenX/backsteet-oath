@@ -1,5 +1,5 @@
 {
- "_doc": "Ticks at 60/s. x=[min,max] forward reach from attacker x; z=[min,max] height band relative to attacker z; depth=max |dy| to hit. stat: atk or tec scaling. kb = knockback speed px/s, launch = upward speed for knockdowns. cancel: buttons -> next attack allowed after cancel_from tick.",
+ "_doc": "Ticks at 60/s. x=[min,max] forward reach from attacker x; z=[min,max] height band relative to attacker z; depth=max |dy| to hit. stat: atk or tec scaling. kb = knockback speed px/s, launch = upward speed for knockdowns. cancel: buttons -> next attack allowed after cancel_from tick. bowls = a blow that travels: whoever it knocks down takes along the men close behind him in a queue (Manners).",
  "player": {
   "punch_a": {
    "anim": "punch_a",
@@ -182,7 +182,8 @@
    "sfx": "kick_heavy",
    "air": true,
    "dizzy": 12,
-   "hitstop": 5
+   "hitstop": 5,
+   "bowls": true
   },
   "jump_punch": {
    "anim": "jump_punch",
@@ -229,7 +230,8 @@
    "sfx": "punch_heavy",
    "dizzy": 14,
    "hitstop": 5,
-   "shake": 1
+   "shake": 1,
+   "bowls": true
   },
   "dropkick": {
    "anim": "dropkick",
@@ -256,7 +258,8 @@
    "dizzy": 14,
    "hitstop": 6,
    "shake": 2,
-   "fx": "hit_heavy"
+   "fx": "hit_heavy",
+   "bowls": true
   },
   "shoulder": {
    "anim": "run_punch",
@@ -288,7 +291,8 @@
    "dizzy": 18,
    "hitstop": 6,
    "shake": 2,
-   "fx": "hit_heavy"
+   "fx": "hit_heavy",
+   "bowls": true
   },
   "rising_kick": {
    "anim": "rising_kick",
@@ -404,7 +408,8 @@
    "dizzy": 25,
    "hitstop": 8,
    "shake": 3,
-   "fx": "hit_heavy"
+   "fx": "hit_heavy",
+   "bowls": true
   },
   "slam_land": {
    "anim": "slam",
@@ -465,7 +470,8 @@
    "dizzy": 40,
    "hitstop": 10,
    "shake": 5,
-   "fx": "hit_heavy"
+   "fx": "hit_heavy",
+   "bowls": true
   },
   "giant_spin": {
    "anim": "carry",
@@ -510,7 +516,8 @@
    "sfx": "fall",
    "hitstop": 6,
    "shake": 2,
-   "fx": "hit_heavy"
+   "fx": "hit_heavy",
+   "bowls": true
   },
   "kick_b": {
    "anim": "kick_c",
@@ -593,7 +600,8 @@
    "hitstop": 5,
    "shake": 1,
    "dizzy": 14,
-   "sfx": "kick_heavy"
+   "sfx": "kick_heavy",
+   "bowls": true
   },
   "hurricane_kick": {
    "anim": "spin_kick",
@@ -1725,6 +1733,27 @@
    "telegraph": true,
    "hitstop": 6,
    "shake": 2
+  },
+  "e_poke": {
+   "anim": "swing",
+   "startup": 18,
+   "active": 4,
+   "recovery": 20,
+   "power": 6,
+   "x": [
+    14,
+    62
+   ],
+   "z": [
+    12,
+    42
+   ],
+   "depth": 9,
+   "hitstun": 18,
+   "kb": 70,
+   "sfx": "weapon_hit_blunt",
+   "telegraph": true,
+   "hitstop": 3
   }
  }
 }

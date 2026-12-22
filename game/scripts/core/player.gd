@@ -113,12 +113,55 @@ func held_action(a: String) -> bool:
 	return control_enabled and Input.is_action_pressed(a) and not need_release.has(a)
 
 # ---------------------------------------------------------------- think
+## A quiet stretch of the story in which the player still steers: {"pose": "stroll_hold", "speed": 70} walks in a pose,
+## {"pose": "sit", "speed": 0} only sits there. Nobody punches, kicks, jumps or runs; ACTION works as always unless
+## "act" is false. Buttons named in "keys" stay in the buffer for the scene, which asks for them with consume(). {} ends it.
+var calm: Dictionary = {}
+
+func set_calm(c: Dictionary) -> void:
+	calm = c
+	scripted_anim = ""
+	buf.clear()
+	charging = false
+	charge_btn = ""
+	if c.is_empty():
+		return
+	if held != "" and c.get("drop", true):
+		drop_weapon()
+	if state in ["run", "guard", "carry"]:
+		set_state("idle")
+
+func _calm_control() -> void:
+	var sp := float(calm.get("speed", 0.0))
+	vel = vel.move_toward(Vector2(move_input.x * sp, move_input.y * sp * depth_mult), 900 * DT)
+	if sp > 0.0 and absf(move_input.x) > 0.2:
+		facing = 1 if move_input.x > 0 else -1
+	scripted_anim = str(calm.get("pose", ""))
+	for a in buf.keys():
+		if a != "interact" and not a in calm.get("keys", []):
+			buf.erase(a)
+	if not calm.get("act", true):
+		return
+	if move_input.y < -0.6 and room and room.door_at(self) != {}:
+		door_push += 1
+		if door_push > 6:
+			door_push = 0
+			room.try_door(room.door_at(self))
+			return
+	else:
+		door_push = 0
+	if consume("interact"):
+		_interact()
+
 func think() -> void:
 	if perfect_counter_t > 0:
 		perfect_counter_t -= 1
 	if not control_enabled or dead:
 		if state in ["idle", "walk", "run"]:
 			vel = vel.move_toward(Vector2.ZERO, 1200 * DT)
+		return
+	if not calm.is_empty() and state in ["idle", "walk", "run", "carry", "guard"]:
+		_calm_control()
 		return
 	match state:
 		"idle", "walk", "run", "carry":
