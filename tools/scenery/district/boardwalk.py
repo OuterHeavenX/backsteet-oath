@@ -9,8 +9,6 @@ Kettle Street, and the stars turn round the pole in between. The painting is don
 from scn import core, geo, rig
 from scn.all import *
 
-NIGHTS = ('night', 'dark', 'dawn')
-
 
 # ---------------------------------------------------------------------------------------------- light
 SUN = (1.30, .74, -.86)                                       # dusk: low from the left, long shadows to the right
@@ -24,7 +22,7 @@ def _line(K):
 def dusk(K, k=1., key=1.):
     """the last quarter of an hour of the sun: warm and low from the left, violet sky in the shadows. key = the sun alone"""
     rig.sky('#7a78d0', '#e8a8b0', '#7a5a74', 1.02 * k)
-    rig.sun(SUN, 7.6 * k * key, '#ffa662', 1.4, _line(K), getattr(K.mod, 'SUNLIT', ()))
+    rig.sun(SUN, 7.0 * k * key, '#ffae70', 1.4, _line(K), getattr(K.mod, 'SUNLIT', ()))
 
 
 def night(K, k=1., key=1., wash=('#ffc476', '#ffb060', '#ffd89a', '#ff9a8a')):
@@ -34,23 +32,23 @@ def night(K, k=1., key=1., wash=('#ffc476', '#ffb060', '#ffd89a', '#ff9a8a')):
     rig.sun((.35, .80, -1.), .85 * k, '#8e9cff', 9.)
     n = max(1, round(K.W / 320))
     for i in range(n):
-        o = geo.light('AREA', (X(K.W * (i + .5) / n), -9.5, 6.5), 430 * k * key, wash[i % len(wash)], 6., size_y=3.)
-        geo.aim(o, (X(K.W * (i + .5) / n), -1.2, .6))
+        o = geo.light('AREA', (X(K.W * (i + .5) / n), -9.5, 6.5), 640 * k * key, wash[i % len(wash)], 6., size_y=3.)
+        geo.aim(o, (X(K.W * (i + .5) / n), -2.6, .3))
         o.visible_glossy = False
 
 
 def dark(K, k=1., key=1.):
     """four in the morning, no lamp anywhere: starlight from above and behind that draws cold edges, and just enough blue on the planks for a red
     ring. Lamps of the room (strings that come back one by one) look twice as warm in it. key = the starlight alone"""
-    rig.sky('#4a66c8', '#5a74b8', '#1c2444', .62 * k)
-    rig.sun((.18, -.42, -1.), 1.5 * k * key, '#9ab8ff', 14.)
-    rig.sun((-.30, .85, -1.), .55 * k * key, '#8aa0ea', 14.)
+    rig.sky('#4a66c8', '#5a74b8', '#1c2444', .36 * k)
+    rig.sun((.18, -.42, -1.), 1.05 * k * key, '#9ab8ff', 14.)
+    rig.sun((-.30, .85, -1.), .34 * k * key, '#8aa0ea', 14.)
 
 
 def dawn(K, k=1., key=1.):
     """the first sun, low from the right, where it has never been: pale gold, long blue shadows to the left, everything washed. key = the sun alone"""
     rig.sky('#9ac4d8', '#f0d4cc', '#8088a0', 1.18 * k)
-    rig.sun(RISE, 6.6 * k * key, '#ffd6a0', 1.6, _line(K), getattr(K.mod, 'SUNLIT', ()))
+    rig.sun(RISE, 7.8 * k * key, '#ffd8a4', 1.6, _line(K), getattr(K.mod, 'SUNLIT', ()))
 
 
 # ---------------------------------------------------------------------------------------------- what lies behind the rooms
@@ -76,7 +74,7 @@ def _hour(h):
     return d
 
 
-EVERY = {h: _hour(h) for h in ('dusk',) + NIGHTS}
+EVERY = dict(dusk=_hour('dusk'), night=_hour('night'), dark=_hour('dark'), dawn=_hour('dawn'))
 
 
 def pick(hour, *names, place='steps', hub=None, r=55, still=True):
@@ -96,7 +94,7 @@ def pick(hour, *names, place='steps', hub=None, r=55, still=True):
         else:                                                 # the picture of the midway, shifted and scaled
             (hx, hy), R = PLACES['midway']
             q = r / R
-            out.append(dict(EVERY[hour][what + '_midway'], repeat=False, density=2 / q, x=round(hub[0] - hx * q, 2), y=round(hub[1] - (hy + 28) * q, 2)))
+            out.append(dict(EVERY[hour][what + '_midway'], repeat=False, width=round(1024 * q), density=2 / q, x=round(hub[0] - hx * q, 2), y=round(hub[1] - (hy + 28) * q, 2)))
     return out
 
 
@@ -132,7 +130,8 @@ HOURS = dict(
         LAYERS=pick('dawn', 'sea', 'coast', 'wheel')))
 LOOK, META, LIGHTMAP, LAYERS, light = (HOURS['dusk'][q] for q in ('LOOK', 'META', 'LIGHTMAP', 'LAYERS', 'light'))
 # only so that `make.py layer boardwalk all` paints every picture there is (rooms take HOURS and pick)
-MOODS = {h + '_layers': dict(LAYERS=list(EVERY[h].values())) for h in ('dusk',) + NIGHTS}
+MOODS = dict(all_dusk=dict(LAYERS=list(EVERY['dusk'].values())), all_night=dict(LAYERS=list(EVERY['night'].values())),
+             all_dark=dict(LAYERS=list(EVERY['dark'].values())), all_dawn=dict(LAYERS=list(EVERY['dawn'].values())))
 
 
 def __getattr__(name):

@@ -192,12 +192,14 @@ def backdrop(layers, x0, x1, y0, y1, den, view_left=None):
         t = Image.open(f).convert('RGBA')
         k = den * L['width'] / t.width if L.get('width') else den / L.get('density', 2)
         t = t.resize((max(1, round(t.width * k)), max(1, round(t.height * k))), Image.LANCZOS)
-        off = round(vl * L.get('parallax', 0) * den) % t.width
         y = round((L.get('y', 0) - y0) * den)
-        x = -off + round((vl - x0) * den) % t.width - t.width
+        if L.get('repeat', True):
+            x, step = -(round(vl * L.get('parallax', 0) * den) % t.width) + round((vl - x0) * den) % t.width - t.width, t.width
+        else:                                                    # a single picture, such as the far wheel, stands at its own x
+            x, step = round((L.get('x', 0) - vl * L.get('parallax', 0) + vl - x0) * den), W + t.width
         while x < W:
             im.alpha_composite(t, (max(x, 0), max(y, 0)), (max(-x, 0), max(-y, 0))) if x + t.width > 0 and y + t.height > 0 else None
-            x += t.width
+            x += step
     return im
 
 

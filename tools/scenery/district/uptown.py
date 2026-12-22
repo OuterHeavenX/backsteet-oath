@@ -6,7 +6,8 @@
     MOODS = dict(late=dict(uptown.HOURS['late'], requires='a4_bell_out & !act4_done', LAYERS=uptown.pick('late', 'sky', 'city_below', 'cloud')))
 
 The horizon lies at screen line HORIZON (112), the shore at 137, the city runs down from there; the edge of a plaza at 214 hides its near end.
-The black gap, the pier, juts out at x PIER of the layer city_below. Velvet Street wants sky, tower, hill. TRACK = the two ends of the incline on the
+The black gap, the pier, juts out at x PIER of the layer city_below. Velvet Street wants sky, tower, hill. The ride on the incline has two more: `roofs` (.40) and `gardens` (.62), three terraces
+one above the other, so they can slide up or down by 90 units and always show something else. TRACK = the two ends of the incline on the
 layer `hill`: kit.marble.far_cars(K) sends the two little lit cars along it."""
 import math
 import random
@@ -19,7 +20,7 @@ from scn.skypaint import Sky, fractal, pnoise, smooth
 from kit import skyline as sk, skyport as sp, skyworks as sw
 
 HORIZON, SHORE, PIER = 112., 137., 560.
-TRACK = ((640., 172.), (470., 46.))                           # lower and upper end of the incline on the layer `hill`
+TRACK = ((664., 184.), (480., 74.))                           # lower and upper end of the incline on the layer `hill`
 
 SUN = (.42, .86, -1.)                                         # the high cold sky at the left: soft, hardly a direction
 LOOK = dict(exposure=1.10, white=6., sat=1.10, contrast=1.09, lift='#080d20', gain='#f4f8ff',
@@ -35,9 +36,9 @@ LATE_MAP = dict(level=.74, floor=.62, tint=(1.03, .98, 1.02))
 
 def light(K, k=1., key=1.):
     """blue hour: cobalt from above, a cold soft front light so that faces read, nothing warm: that comes from windows. k = all, key = front alone"""
-    rig.sky('#2e52b4', '#8ea2d0', '#3c4568', .74 * k)
-    sun(SUN, 1.25 * k, '#b4ccff', 14.)
-    _front(K, 300 * k * key, '#d4e0ff')
+    rig.sky('#3c5cac', '#b0b8cc', '#4a4c60', .56 * k)
+    sun(SUN, 1.5 * k, '#cfdcff', 9.)
+    _front(K, 300 * k * key, '#f2f0f6')
 
 
 def light_late(K, k=1., key=1.):
@@ -72,7 +73,9 @@ HOURS = dict(
         _layer('city_below', .12, painted=True),
         _layer('tower', .18, '#4a6cb0', exposure=1.04, haze=.16, haze_from=-3., haze_to=16., ink_a=.45, paint=.6, bloom=.55),
         _layer('hill', .26, '#3c5ca6', exposure=1.10, haze=.40, haze_from=0., haze_to=20., ink_a=.50, paint=.65, bloom=.5),
-        _layer('cloud', .36, painted=True)]),
+        _layer('cloud', .36, painted=True),
+        _layer('roofs', .40, '#4464ac', exposure=1.08, haze=.30, haze_from=-3., haze_to=12., ink_a=.55, paint=.6, bloom=.5),
+        _layer('gardens', .62, '#2c4a90', exposure=1.10, haze=.10, haze_from=-3., haze_to=12., ink_a=.75, bloom=.5)]),
     late=dict(light=light_late, LOOK=LATE_LOOK, META=LATE_META, LIGHTMAP=LATE_MAP, LAYERS=[
         _layer('sky', .05, fn='sky_late', painted=True),
         _layer('city_below', .12, fn='city_late', painted=True),
@@ -84,7 +87,8 @@ MOODS = dict(late=HOURS['late'])                              # `make.py layer u
 
 
 def pick(hour='blue', *names):
-    """the layers of an hour a room wants: pick('blue', 'sky', 'tower', 'hill'). Names: sky (or sky_blue, sky_late), city_below, tower, hill, cloud"""
+    """the layers of an hour a room wants: pick('blue', 'sky', 'tower', 'hill'). Names: sky (or sky_blue, sky_late), city_below, tower, hill, cloud; blue
+    alone has roofs and gardens (for the incline)"""
     if hour not in HOURS:
         hour, names = 'blue', (hour,) + names
     n = {'sky' if q.startswith('sky') else q for q in names}
@@ -384,7 +388,7 @@ def tower_late(K):
 def _crest(x):
     """screen line of the hill's top at x of the layer: a table mountain with two shoulders"""
     x = x % 1024
-    pts = [(0, 134), (90, 118), (190, 92), (300, 66), (400, 44), (560, 40), (660, 62), (760, 88), (860, 112), (950, 130), (1024, 134)]
+    pts = [(0, 138), (90, 126), (190, 108), (300, 88), (400, 72), (560, 68), (660, 82), (760, 102), (860, 120), (950, 134), (1024, 138)]
     for (a, p), (b, q) in zip(pts, pts[1:]):
         if a <= x <= b:
             t = (x - a) / (b - a)
@@ -454,7 +458,7 @@ def _hill(K, late=False):
                         c = (a + b) / 2
                         g.box(a, b, d, d + 5., z - 7, z, wall, top=lawn)
                         g.box(a - .03, b + .03, d - .05, d + .06, z - .02, z + .06, cap)
-                        g.box(a + .1, b - .1, d - .16, d - .01, z - 2.6, z - hh, hedge)
+                        g.box(a + .1, b - .1, d - .16, d - .01, z - 7, z - hh, hedge)
                         if kind == 'villa':
                             _villa(g, c + cx, random.Random(sd), .3, d + .9, z, ww, r.uniform(.5, .5) + (sd % 5) * .04, .5 if not late else .12, late)
                         elif kind == 'pool':
@@ -497,3 +501,29 @@ def hill(K):
 
 def hill_late(K):
     _hill(K, True)
+
+
+# ---------------------------------------------------------------------------------------------- other people's gardens (the ride)
+def roofs(K):
+    """slate roofs and chimneys of the villas half way up, attic windows, a weathercock, cypresses between them"""
+    from kit import marble
+    _air(K)
+    st = sk.Strip(K, 41, .55)
+    for y0, d in ((66, 9.), (150, 5.), (238, 1.)):
+        st.row(marble.villa_roof, (84, 150), gaps=.35, gap=(12, 30), y=d, base=y0)
+        st.at(512, marble.terrace, y=d + 1.4, w=1024, base=y0 + 8, depth=5., wall=False)
+    st.build()
+
+
+def gardens(K):
+    """what the summer car goes past at arm's length: garden walls and on them a table laid for two, a gardener asleep, a dog that cannot believe it, a
+    swimming pool with one shoe, washing that nobody was meant to see, a kitchen window. Three terraces, foot lines 100, 192 and 284"""
+    from kit import marble
+    _air(K)
+    st = sk.Strip(K, 19, .85)
+    kinds = [('table', 'topiary', 'kitchen', 'pool', 'swing', 'washing'), ('dog', 'table', 'pool', 'gardener', 'washing', 'kitchen'), ('pool', 'gardener', 'topiary', 'dog', 'kitchen', 'table')]
+    for j, (y0, d) in enumerate(((100, 8.), (192, 4.), (284, 0.))):
+        st.at(512, marble.terrace, y=d, w=1024, base=y0)
+        for i in range(6):
+            st.at((i + .5) * 1024 / 6 + (j * 47) % 80, marble.garden, y=d, base=y0, w=1024 / 6 - 14, kind=kinds[j][i])
+    st.build()
