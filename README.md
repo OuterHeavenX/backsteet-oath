@@ -23,7 +23,8 @@ Tested by automated play; no human playtest yet). Play it in the browser: https:
 - Inked, cel-shaded characters: a fully animated cast of 92, with poses for talking, sitting, dancing and leaning on a railing.
 - Eight connected districts plus the Underline subway: 38 streets, arenas and scene sets and 13 interiors, story-gated shortcuts and a River Line bus.
 - Belt-scroller combat: ground plane + jump height, lane-aware hitboxes, combos, finishers, guard + perfect
-  guard, running attacks, jump attacks, carry/throw dizzy enemies, 25 weapons in 6 behavior families, eight gangs with manners of their own.
+  guard, running attacks, jump attacks, carry/throw dizzy enemies, 25 weapons in 6 behavior families, eight gangs (the two
+  new ones queue politely, or announce their tricks).
 - RPG layer: levels 1–30, five stats with a stat point per level (balanced auto-spend by default), 40 food and
   medicine items with capped permanent boosts, 16 purchasable techniques (six unlock at levels 16–26), weapon
   mastery to rank 7, five workbench tiers, 22 pieces of gear.
@@ -35,7 +36,8 @@ Tested by automated play; no human playtest yet). Play it in the browser: https:
   touch controls, accessibility options (text size and speed, shake/flash, Relaxed difficulty).
 
 ## Play
-- **Web:** open `index.html` from the web zip on any static web server (itch.io: upload the zip as an HTML game).
+- **Web:** open `index.html` from the web zip on any static web server (itch.io: upload the zip as an HTML game). Keep all its
+  files together: `later1.pck` to `later3.pck` hold the later districts and are fetched while you play.
 - **Phones and tablets (browser):** landscape, touch controls appear automatically. Tablets get a control deck under the street.
 - **Linux / Steam Deck:** unzip, run `./start.sh` (or `BackstreetOath.x86_64`). See [STEAM_DECK.md](STEAM_DECK.md).
 - **Windows:** unzip, run `BackstreetOath.exe`.
