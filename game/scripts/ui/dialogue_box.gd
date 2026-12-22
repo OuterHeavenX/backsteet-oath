@@ -179,6 +179,8 @@ func ask(prompt_line: Array, options: Array) -> int:
 		btns.append(b)
 	hint.text = ""
 	await get_tree().process_frame
+	if not choosing:                 # answered within this one frame: the buttons are gone, and `finished` has been called
+		return choice_result
 	if not btns.is_empty():
 		btns[0].grab_focus()
 	await finished
