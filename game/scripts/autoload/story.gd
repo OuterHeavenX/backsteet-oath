@@ -77,6 +77,25 @@ func _say(id: String) -> void:
 	if not is_instance_valid(world) or world.room == null or world.room.get_instance_id() != here:
 		await over_for_good
 
+## A conversation in parts, because something happens in between: its lines from `from` up to, not including, `to`. False when somebody
+## pressed SKIP: then the rest is not said either. (One part follows the other without the box closing in between.)
+func _say_part(id: String, from: int, to: int = 9999) -> bool:
+	var here: Node = world.room
+	if here == null:
+		await over_for_good
+	await world.say_lines(Content.lines(id).slice(from, to))
+	if not _valid(here):
+		await over_for_good
+	return world.dialogue.idx >= world.dialogue.lines.size()
+
+## Where in a conversation these words are said.
+func _line_of(id: String, words: String) -> int:
+	var lines: Array = Content.lines(id)
+	for i in lines.size():
+		if words in str(lines[i][2]):
+			return i
+	return lines.size()
+
 func _set_stage(s: String) -> void:
 	GameState.set_stage(s)
 	if world:
@@ -1061,6 +1080,8 @@ const TESS_SHOP_X := 1030.0
 const TESS_BOOTH := Vector2(196, 238)
 const TESS_DINER_SEAT := Vector2(102, 250)      # the right-hand bench of the booth, facing the table
 const TESS_BUS_STOP := Vector2(176, 246)
+const TESS_ON_ROOF := "stage==underline & tess_roof_done"      # she broadcasts from up there until the Gray Jackets come (encounters.json)
+const KETTLE_THINGS := "res://scripts/core/kettle_things.gd"      # the bus, the morning, the card on the counter
 const TESS_BUS_BENCH := Vector2(150, 223)
 ## Rosie's two lawn chairs (painted at the back wall of the roof): the ground point of whoever sits in one.
 const ROOF_CHAIRS := [Vector2(330, 214), Vector2(362, 214)]
@@ -1337,13 +1358,46 @@ func _tess_epilogue() -> void:
 	street.player.facing = -1
 	var t: NPC = street.spawn_npc("tess", "tess", TESS_BUS_BENCH, {"mode": "idle", "talk": false, "facing": 1})
 	street.act(t, "sit")            # on the bench where she once waited with two suitcases
-	street.focus_camera(TESS_BUS_STOP.x + 140)
+	street.focus_camera(TESS_BUS_STOP.x + 142, 1.25)
+	var bus: Node2D = load(KETTLE_THINGS).Bus.new()
+	bus.sheet = load(KETTLE_THINGS).Morning.over(street)
+	street.world_node.add_child(bus)
+	bus.visible = false
 	Audio.play_music("ending", 1.0)
 	await SceneFlow.fade_in(1.0)
-	await world.dialogue.play(Content.lines("tess_epilogue").slice(0, 4))
-	Audio.sfx("bus_horn")
-	await world.dialogue.play(Content.lines("tess_epilogue").slice(4))
+	if not _valid(street):
+		await over_for_good
+	await _the_6_15(street, bus)
 	await get_tree().create_timer(0.8).timeout
+
+## What they say and what the bus does, each in its time: its lamps come round the corner, it rolls in while she says what she has here,
+## stands with its door open, and when it has passed them both are still there. SKIP leaves the bus where it is and ends the scene.
+func _the_6_15(street: Node, bus: Node2D) -> void:
+	const ID := "tess_epilogue"
+	var corner := _line_of(ID, "turns the corner")
+	var stop := _line_of(ID, "hisses to a stop")
+	var away := _line_of(ID, "pulls away")
+	if not await _say_part(ID, 0, corner):
+		return
+	Audio.sfx("bus_horn")
+	bus.visible = true
+	bus.approach(street, 358.0)
+	if not await _say_part(ID, corner, stop - 1):
+		return
+	bus.roll_in()
+	if not await _say_part(ID, stop - 1, stop):
+		return
+	while _valid(street) and not bus.stands:
+		await get_tree().process_frame
+	bus.open_door(true)
+	if not await _say_part(ID, stop, away):
+		return
+	bus.pull_away()
+	if not await _say_part(ID, away, away + 1):
+		return
+	while _valid(street) and not bus.gone and bus.position.x + bus.TAIL > TESS_BUS_BENCH.x - 24.0:
+		await get_tree().process_frame
+	await _say_part(ID, away + 1)
 
 ## The ending cards play over the street of the title picture, dimmed: with the sea behind it once the pier burns.
 func _ending_backdrop() -> Control:
