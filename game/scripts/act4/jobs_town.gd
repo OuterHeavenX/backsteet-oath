@@ -116,7 +116,11 @@ func count_velvet1(step: int) -> String:
 	return " (%d/4)" % _bits_set(_kept("velvet1", "lamps")) if step == 0 else ""
 
 func count_velvet2(step: int) -> String:
-	return " (%d/3)" % _bits_set(_kept("velvet2", "mail")) if step == 0 else ""
+	if step != 0:
+		return ""
+	var bits := _kept("velvet2", "mail")
+	var left: Array = MAIL.keys().filter(func(id): return bits != 0 and not bits & int(MAIL[id].bit)).map(func(id): return Content.character_name(id))
+	return " (%d/3)%s" % [_bits_set(bits), " Not yet: %s." % ", ".join(left) if not left.is_empty() else ""]
 
 func count_velvet3(step: int) -> String:
 	var inn := _kept("velvet3", "in")

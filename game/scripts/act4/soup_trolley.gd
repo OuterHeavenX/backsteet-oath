@@ -76,7 +76,7 @@ func _update_visual() -> void:
 	queue_redraw()
 
 func receive_hit(_attacker: Actor, _d: Dictionary, _raw: float, dir: int) -> String:
-	if over or _safe > 0 or not going or room.cutscene:
+	if over or _safe > 0 or not going or room.cutscene or room.player == null or room.player.hp <= 0:      # with him down it is over anyway
 		return "miss"
 	_safe = 42
 	_side = float(dir) if dir != 0 else 1.0
