@@ -3315,7 +3315,7 @@
      "y": 228,
      "talk": "line",
      "label": "PROPERTY LINE",
-     "hide_if": "quest:velvet4=done"
+     "hide_if": "quest:velvet3=done"
     },
     {
      "type": "planter",

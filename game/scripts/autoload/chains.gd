@@ -16,7 +16,10 @@ func _valid(room) -> bool:
 func _wait(room, sec: float) -> bool:
 	return await Story._wait(room, sec)
 
+## Five texts of the Cold Cases have a second version for whoever plays them after the last act: "<id>_after".
 func _say(id: String) -> void:
+	if id.begins_with("case") and GameState.has_flag("act4_done") and Content.dialogue.has(id + "_after"):
+		id += "_after"
 	await Story._say(id)
 
 func _toast(msg: String, col: Color = UIKit.CREAM) -> void:
@@ -137,7 +140,23 @@ func step_suffix(qid: String, s: int) -> String:
 			var done := _paint_pct(qid)
 			if s == 1 and done > 0.0:
 				return " (mural %d%%)" % int(done * 100.0)
+		"velvet1":
+			if s == 0:
+				return " (%d/4)" % _bits_set(int(_qdata(qid).get("lamps", 0)))
+		"velvet2":
+			if s == 0:
+				return " (%d/3)" % _bits_set(int(_qdata(qid).get("mail", 0)))
+		"velvet3":
+			if s == 0 and int(_qdata(qid).get("in", 0)) > 0:
+				return " (%d%%)" % int(int(_qdata(qid).get("in", 0)) / 10.0)
 	return ""
+
+func _bits_set(bits: int) -> int:
+	var n := 0
+	while bits > 0:
+		n += bits & 1
+		bits >>= 1
+	return n
 
 ## Safe rooms normally send a knocked-out Nico back to the last street; a chain fight inside one retries in place.
 func retry_ok(room: Node) -> bool:

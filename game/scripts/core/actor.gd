@@ -79,6 +79,7 @@ var dizzy_meter := 0.0
 var combo_hits := 0
 var combo_timer := 0
 var lying := false
+var heavy := false                  # nobody pushes it aside, they go round it (a trolley, Act IV)
 var dead := false
 var held := ""
 var held_dur := 0

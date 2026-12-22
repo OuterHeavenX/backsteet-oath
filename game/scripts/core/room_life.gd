@@ -527,6 +527,14 @@ func start_same(every: float) -> void:
 		if every <= 0.0 and W.kind == "same":
 			W.kind = "home"
 
+## `n` of the windows that switch together go their own way from now on, the ones nearest to `x` first (one lamp, one window).
+func stray(n: int, x: float) -> void:
+	var same: Array = windows.filter(func(W): return W.kind == "same")
+	var far := func(W) -> float: return absf(W.root.position.x + W.w * 0.5 - x)
+	same.sort_custom(func(a, b): return far.call(a) < far.call(b))
+	for W in same.slice(0, n):
+		W.kind = "home"
+
 func _update_windows(dt: float) -> void:
 	var out := same_every > 0.0 and fmod(t - same_from, same_every) < 0.5
 	for W in windows:

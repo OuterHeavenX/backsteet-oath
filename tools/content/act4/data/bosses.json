@@ -372,6 +372,26 @@
   "serve": {
    "again": 240
   },
+  "van": {
+   "seconds": [
+    48,
+    40
+   ],
+   "near": 40,
+   "men": [
+    4,
+    3
+   ]
+  },
+  "trolley": {
+   "speed": 38,
+   "near": 90,
+   "blow": [
+    0.2,
+    0.13
+   ],
+   "pot": 0.85
+  },
   "ride": {
    "dog": 12,
    "other": 35,
