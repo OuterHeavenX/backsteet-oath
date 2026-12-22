@@ -178,7 +178,7 @@ SCENES['a4_model'] = [
     ('say', 'a4_model_1'),
     ('do', "Nico bends down until his face is level with the ramp. It is as long as his thumb. He stays there a moment."),
     ('say', 'a4_model_2'),
-    ('do', "Mara goes west with her toolbox, out of the picture at x 28. At the pavilion's end, x 690, she stops at a small "
+    ('do', "Mara goes west with her toolbox, out of the picture at x 28. At the pavilion's end, x 310, she stops at a small "
            "brass valve, gives it half a turn without looking and walks on. The fountain coughs once. (Only a joke; it "
            "explains why the jets misbehave in p2.) Control."),
 ]

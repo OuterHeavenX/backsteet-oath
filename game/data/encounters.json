@@ -3691,14 +3691,24 @@
      "lock": true,
      "lock_text": "\"Residents only, sir.\"",
      "enemies": [
-      [
-       "desk_brawler",
-       2
-      ],
-      [
-       "desk_flanker",
-       1
-      ]
+      {
+       "id": "desk_brawler",
+       "x": 520,
+       "y": 250,
+       "facing": -1
+      },
+      {
+       "id": "desk_flanker",
+       "x": 520,
+       "y": 280,
+       "facing": -1
+      },
+      {
+       "id": "desk_brawler",
+       "x": 520,
+       "y": 310,
+       "facing": -1
+      }
      ]
     },
     {
@@ -3708,8 +3718,17 @@
      "lock": true,
      "lock_text": "He's walking to Odette's door!",
      "on_clear": true,
-     "say": "\"Papers for the lady at number twelve.\"",
      "enemies": [
+      {
+       "id": "desk_blocker",
+       "protects": "desk_brawler",
+       "from": "left"
+      },
+      {
+       "id": "desk_blocker",
+       "protects": "desk_brawler",
+       "from": "left"
+      },
       {
        "id": "desk_brawler",
        "name": "Process Server",
@@ -3723,24 +3742,18 @@
           232
          ]
         ]
-       }
+       },
+       "from": "left"
       },
       {
-       "id": "desk_blocker",
-       "protects": "desk_brawler"
+       "id": "desk_thrower",
+       "from": "right"
       },
       {
-       "id": "desk_blocker",
-       "protects": "desk_brawler"
-      },
-      [
-       "desk_thrower",
-       1
-      ],
-      [
-       "desk_weapon",
-       1
-      ]
+       "id": "desk_weapon",
+       "weapon": "golf_club",
+       "from": "right"
+      }
      ]
     },
     {
@@ -3789,37 +3802,50 @@
      "id": "i1",
      "manual": true,
      "enemies": [
-      [
-       "desk_brawler",
-       2
-      ],
-      [
-       "desk_flanker",
-       1
-      ],
-      [
-       "desk_blocker",
-       1
-      ]
-     ]
+      {
+       "id": "desk_brawler",
+       "x": 700,
+       "y": 222
+      },
+      {
+       "id": "desk_brawler",
+       "x": 700,
+       "y": 222
+      },
+      {
+       "id": "desk_flanker",
+       "x": 700,
+       "y": 222
+      },
+      {
+       "id": "desk_blocker",
+       "x": 700,
+       "y": 222
+      }
+     ],
+     "gap": 36
     },
     {
      "id": "i2",
      "manual": true,
      "enemies": [
-      [
-       "desk_brawler",
-       1
-      ],
-      [
-       "desk_heavy",
-       1
-      ],
-      [
-       "desk_thrower",
-       1
-      ]
-     ]
+      {
+       "id": "desk_brawler",
+       "x": 500,
+       "y": 222
+      },
+      {
+       "id": "desk_heavy",
+       "x": 450,
+       "y": 222
+      },
+      {
+       "id": "desk_thrower",
+       "x": 550,
+       "y": 222
+      }
+     ],
+     "gap": 30
     }
    ],
    "events": [
@@ -3877,12 +3903,14 @@
       {
        "id": "desk_weapon",
        "x": 1850,
-       "y": 246
+       "y": 246,
+       "weapon": "golf_club"
       },
       {
        "id": "desk_weapon",
        "x": 1850,
-       "y": 322
+       "y": 322,
+       "weapon": "golf_club"
       },
       [
        "desk_brawler",
