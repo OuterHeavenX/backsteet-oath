@@ -3,7 +3,7 @@ extends "res://tests/act4_base.gd"
 ## before and after the act; and whether everybody and everything in the rooms of Act IV has words at every stage.
 
 const PARTS := ["lamps", "lamps_lost", "letters", "van", "van_lost", "brass", "brass_shut", "trolley", "tipped", "trolley_left", "quiet",
-	"easy", "again", "windows", "cases_before", "cases_after", "cases_ends", "things", "people"]
+	"easy", "again", "windows", "cases_before", "cases_after", "cases_ends", "journal", "things", "people"]
 const DONE := {"state": "done", "step": 0, "data": {}}
 
 var said: Array = []             # every text that came up, in this order: boxes, bubbles over heads, messages
@@ -650,6 +650,21 @@ func _cases_ends() -> void:
 			check(await beat_fell(func(): return Quests.state("case4") == "done"), "cases_ends: %s, %s" % [id, after])
 			await quiet_moment()
 			heard([id + ("_after" if after else "")], "cases_ends")
+
+## The journal: what to do next and what it pays, for every job of the act and at every step.
+func _journal() -> void:
+	await start("up_velvet", "x:960", "a4_fair")
+	for q in ["harold1", "harold2", "harold3", "harold4", "velvet1", "velvet2", "velvet3", "velvet4", "trolley", "tuesday"]:
+		GameState.quests[q] = {"state": "active", "step": 0, "data": {}}
+		for step in Quests.get_def(q).get("steps", []).size():
+			GameState.quests[q].step = step
+			check(Quests.step_text(q).length() > 8, "journal: %s, step %d (%s)" % [q, step, Quests.step_text(q)])
+		check(Quests.reward_text(q) != "", "journal: %s pays (%s)" % [q, Quests.reward_text(q)])
+	check("$80" in Quests.reward_text("trolley") and "2" in Quests.reward_text("trolley"), "journal: the two soups (%s)" % Quests.reward_text("trolley"))
+	check(Quests.reward_text("velvet4").contains(str(Content.gear.nana_cardigan.name)), "journal: the cardigan (%s)" % Quests.reward_text("velvet4"))
+	w.menu_stack.open("journal")
+	await frames(20)
+	check(w.menu_stack.is_open(), "journal: it opens with all of them")
 
 # ================================================================ words for everybody, at every stage
 ## Every state of the act a player can be in: stage by stage, with the flags of that stage one after the other.
