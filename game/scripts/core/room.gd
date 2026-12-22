@@ -519,12 +519,13 @@ func float_text(pos: Vector2, text: String, col: Color = Color.WHITE) -> void:
 	f.position = pos
 	fx_root.add_child(f)
 
-## A short line in a bubble over a fighter's head. At most two bubbles at once; a new one replaces the speaker's old one.
+## A short line in a bubble over a fighter's head. At most three bubbles at once; a new one replaces the speaker's old one.
 func call_out(who: Actor, text: String, secs: float = 1.2, col: Color = Color(0.99, 0.97, 0.90)) -> void:
 	bubbles = bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion())
 	for b in bubbles:
 		if b.who == who:
 			b.queue_free()
+	bubbles = bubbles.filter(func(b): return not b.is_queued_for_deletion())
 	if bubbles.size() >= 3 or text == "":
 		return
 	var c := CallBubble.new()
