@@ -1492,7 +1492,8 @@ def birdie(A):
                               G(hip=(0.8, -15.6), lean=13.0, tilt=8.0, hn=(9.4, -24.4), hf=(9.0, -29.0), eb_n='fwd', eb_f='fwd', expr='bliss', fn=(7.0, 0.0), fist_ang_n=170.0,
                                 fist_ang_f=175.0, **wide)],
                       contact=2, fps=6, loop=False, vel=[(-0.5, 0), (1.5, 0), (0.5, 0)])
-    up = [dict(hn=(-9.5, -47.0), hf=(9.0, -52.0), eb_n='back', eb_f='fwd', arm_n=(1.0, 1.05)), dict(hn=(-6.0, -49.5), hf=(12.5, -51.5), eb_n='back', eb_f='fwd', arm_n=(1.0, 1.05))]
+    up = [dict(hn=(-11.5, -42.0), hf=(9.0, -52.0), eb_n='back', eb_f='fwd', near_arm_back=False),
+          dict(hn=(-9.5, -44.5), hf=(12.5, -50.5), eb_n='back', eb_f='fwd', near_arm_back=False)]
     A['throw'] = dict(A['throw'], frames=[dict(f, **u) for f, u in zip(A['throw']['frames'], up)] + A['throw']['frames'][2:])
     A['hold'] = dict(A['carry_walk'], frames=[A['throw']['frames'][1], G(**dict(dict(A['throw']['frames'][1]), hip=(-0.5, -16.8), expr='grin'))], fps=3, loop=True,
                      vel=[(0, 0.2), (0, -0.2)])
