@@ -16,6 +16,7 @@ const NOTICE_Y := 172.0
 const TEAR_AFTER := 600                          # ticks until Dot has seen enough of a notice
 const DOT_SPOT := Vector2(430, 234)
 const DOT_DOOR := Vector2(460, 228)
+const TESS_SPOT := Vector2(960, 238)
 const LINE := [Vector2(190, 282), Vector2(164, 282), Vector2(138, 282)]
 const LINE_BUS := [Vector2(330, 282), Vector2(356, 282), Vector2(382, 282)]      # he got off the bus where the line would stand
 const LINE_LOOKS := ["desk_brawler", "desk_blocker", "desk_brawler"]
@@ -30,6 +31,7 @@ const TESS_OUT := ["a4_west", "a4_pier", "a4_fair", "a4_date", "a4_sunrise"]    
 const AT_EASE := ["idle", "walk", "run", "guard"]
 
 var opener: Node = null          # the world whose first moments are playing
+var on_air := false              # Tess is speaking on the radio, so she is not standing in the street
 var nails: Dictionary = {}       # the fight at the doors: room, men, up (notices), torn, broken, over
 var beat := 0
 var soft := false                # the hammers go on under a conversation
@@ -45,9 +47,15 @@ func enter(room: Node) -> void:
 		stage("a4_pier")
 		return
 	if not has("a4_west_seen"):
+		on_air = room.room_id != "int_diner"
 		_opening()
 	if room.room_id != STREET:
 		return
+	var tess: NPC = room.find_npc("tess")
+	if tess and on_air:
+		room.remove_npc(tess)
+	elif tess:
+		tess.equip_weapon("bat")
 	if has("a4_nails_done"):
 		if not _line_beaten():
 			_line_up(room)
@@ -79,8 +87,19 @@ func _opening() -> void:
 		return
 	opener = w
 	await _first_moments(w)
+	on_air = false
 	if is_instance_valid(w) and is_opening():
 		opener = null
+		_tess_comes_out(w.room)
+
+## Off the air and out of her door, with the bat.
+func _tess_comes_out(room) -> void:
+	if not valid(room) or room.room_id != STREET or not has("tess_met") or has("a4_fence_open") or room.find_npc("tess") != null:
+		return
+	var tess := person(room, "tess", Vector2(1016, room.walk_top + 6.0), {"facing": -1})
+	tess.equip_weapon("bat")
+	if await walk(room, tess, TESS_SPOT, 60.0):
+		face(tess, -1)
 
 func _still(w) -> bool:
 	return is_instance_valid(w) and Story.world == w and GameState.stage == "a4_west" and is_instance_valid(w.room)
@@ -250,9 +269,10 @@ func say_with(room, id: String, cues: Dictionary) -> bool:
 func pace(a: Actor, to: Vector2, secs: float = 2.6) -> float:
 	return clampf(a.position.distance_to(to) / secs, 80.0, 170.0)
 
-## His feet are on the ground and nobody is holding him: a scene may take over.
+## His feet are on the ground and nobody is holding him: a scene may take over (and after three seconds it does anyway).
 func _at_ease(room) -> bool:
-	return await until(room, func(): return room.player.dead or room.player.state in AT_EASE, 3.0) and not room.player.dead
+	await until(room, func(): return room.player.dead or room.player.state in AT_EASE, 3.0)
+	return valid(room) and not room.player.dead
 
 ## The ones who only stood there become the fighters of wave `wid`, each in his place and in the same tick. Returns the fighters.
 func _swap(room, stand_ins: Array, wid: String, n: int) -> Array:
@@ -352,10 +372,12 @@ func a4_nails(room) -> void:
 	flag("a4_nails_done")
 	save()
 	_line_up(room)
+	my.talk = true                   # Dot has the last word before the next fight begins
 	if not await wait(room, 0.7):
 		return
 	if not await bubbles(room, "a4_nails_end"):
 		return
+	my.talk = false
 	if not room.active_waves.has("a4_k2") and not room.cutscene:
 		toast("a4_goal_fence", UIKit.MUSTARD)
 
@@ -490,7 +512,7 @@ func _into_line(room, n: NPC, at: Vector2, after: float) -> void:
 			n.facing = dir
 
 func a4_k2(room) -> void:
-	while valid(room) and (not _idle(world) or room.combat_active()):
+	while valid(room) and (not _idle(world) or room.combat_active() or (nails.get("room") == room and nails.get("talk", false))):
 		await get_tree().physics_frame
 	if not valid(room):
 		return
@@ -507,7 +529,11 @@ func a4_k2(room) -> void:
 		if not valid(room):
 			return
 		save()                       # the fight counts from here on, also when the scene is closed in the middle
-	if not await wait(room, 0.8) or not await _at_ease(room):
+	if not await wait(room, 0.8):
+		return
+	while valid(room) and (room.combat_active() or not _idle(world)):      # a rush job that ends here: its thieves come first
+		await get_tree().physics_frame
+	if not await _at_ease(room):
 		return
 	if has("tess_met"):
 		await a4_fence(room)
