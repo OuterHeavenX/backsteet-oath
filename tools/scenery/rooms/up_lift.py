@@ -1087,16 +1087,6 @@ def front(K):
         g.box(x - .34, x + .34, d + .02, d + .5, -2., 1.06, wal(shade(WAL, -.3)))      # on a stand that runs out of the picture
         g.build()
     K.front('palm', [(24, 396)], o, parallax=1.2, soft=.5)
-    with grab() as o:                                                 # the back of a chair
-        g = G('fg chair')
-        x = X(540)
-        pts = [(x + .80 * math.cos(t), .46 + .72 * abs(math.sin(t)) ** .7) for t in (math.pi * i / 24 for i in range(25))]
-        g.slab([(x - .80, 0)][:0] + [(x + .80, 0)] + pts + [(x - .80, 0)], d, d + .2, cloth('#5a2048'))
-        g.tube([(p[0], d - .02, p[1]) for p in pts], .05, au(-.1), 8)
-        g.shift(0, 0, .55)
-        g.box(x - .80, x + .80, d, d + .2, -2., .56, cloth('#5a2048'))
-        g.build()
-    K.front('chair', [(540, 398)], o, parallax=1.2, soft=.5)
     with grab() as o:                                                 # curtain and tassel
         g = G('fg swag')
         x = X(925)
