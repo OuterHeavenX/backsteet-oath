@@ -133,6 +133,8 @@ def cmd_room(a):
     from scn import core, geo, out, post
     a.id, _, a.mood = a.id.partition('@')
     a.mood = a.mood or None
+    if a.parts:
+        return some_parts(a)
     if a.final or a.post:
         return final_room(a)
     K = load_room(a.id, a.state, not a.noprops, a.mood)
@@ -180,6 +182,48 @@ def cmd_room(a):
     f = os.path.join(OUT, a.o or f'{a.id}{"@" + a.mood if a.mood else ""}{"_" + a.state if a.state else ""}{"_%d" % boxes[0][0] if a.view or a.looks else ""}.png')
     im.convert('RGB').save(f)
     say(f, im.size)
+
+
+def some_parts(a):
+    """moving parts (K.sprite) and foreground pieces (K.front) of a room that is already finished, drawn anew by name; everything else in its folder stays"""
+    from scn import core, geo, out, post
+    den, folder = a.d if a.d != 1 else 3, os.path.join(core.GAME, 'assets', 'bg2', a.id, a.mood or '')
+    f = os.path.join(folder, 'room.json')
+    with open(f) as fh:
+        data = json.load(fh)
+    K = load_room(a.id, mood=a.mood)
+    geo.show_props(K, False)
+    left = set(a.parts.split(','))
+    for q in K.sprites + K.fg:
+        if q['name'] not in left:
+            continue
+        left.discard(q['name'])
+        near = 'at' in q
+        d = 2 if near else den
+        undo = geo.only(q['objects'])
+        b = snap(geo.bounds(q['objects'], pad=2), d)
+        with Slot():
+            pic, _ = shoot(K, b, d, a.spp, None, dict(exposure=K.look.get('exposure', 1.) * q.get('dark', .55), bloom=.2) if near else None)
+        undo()
+        if q.get('soft'):
+            pic = post.soft(pic, q['soft'] * 2)
+        n = f'{"fg" if near else "sp"}_{q["name"]}.webp'
+        out.save(pic, os.path.join(folder, n))
+        if near:
+            data['fg'] = [e for e in data['fg'] if e['file'] != n] + [
+                dict(file=n, x=round(x + (b[0] + b[1]) / 2 - q['ox'], 2), y=round(y + b[3] - q['oy'], 2), parallax=q['parallax'], fade=q['fade'], density=2, **q['gate']) for x, y in q['at']]
+        else:
+            e = dict(type=q['type'], file=n, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **q['more'])
+            i = next((i for i, o in enumerate(data['life']) if o.get('file') == n), None)
+            if i is None:
+                data['life'].append(e)
+            else:
+                data['life'][i] = e
+        say(n, pic.shape)
+    with open(f, 'w') as fh:
+        json.dump(data, fh, indent=1)
+    if left:
+        sys.exit('no such part: ' + ', '.join(sorted(left)))
 
 
 def final_room(a):
@@ -566,6 +610,7 @@ def main():
     p.add_argument('--raw', action='store_true', help='base only, without the props')
     p.add_argument('--noprops', action='store_true')
     p.add_argument('--front', action='store_true', help='also shows the foreground pieces (K.front)')
+    p.add_argument('--parts', help='with --final: only these moving or foreground parts of a finished room, by name: barge_cab,rail')
     p.add_argument('--nopeople', action='store_true')
     common(p)
     p = sub.add_parser('layer')

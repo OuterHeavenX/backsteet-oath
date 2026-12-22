@@ -64,6 +64,7 @@ var audience: Array = []       # the men who have stopped working
 # the gold cross
 var cross_t := 0
 var last := false              # the ring that stands on the cross
+var struck := 0                # ticks since a blow, counted down: sparks
 
 # ---------------------------------------------------------------- what the body asks
 func setup() -> void:
@@ -90,6 +91,8 @@ func hurt(_attacker: Actor, _d: Dictionary, raw: float) -> float:
 
 func was_hit(_attacker: Actor, _d: Dictionary) -> void:
 	hits += 1
+	struck = 15
+	b.anim = ""                          # the sparks begin again with every blow
 	_put(at, 0.0)
 
 # ---------------------------------------------------------------- numbers
@@ -132,6 +135,23 @@ func _go(m: String) -> void:
 	mode = m
 	clock = 0
 
+## Which of its pictures the ball shows (tools/art2/chars/ball.py). In a scene the scene says so.
+func _look() -> void:
+	var pose := ""
+	struck = maxi(struck - 1, 0)
+	match mode:
+		"red":
+			var left := ring.warn - ring.t if ring != null and is_instance_valid(ring) else FALL + 1
+			pose = "slam" if left <= 5 else "fall" if left <= FALL else ""        # the second picture of "slam" is the blow itself
+		"stuck":
+			pose = "stuck_hit" if struck > 0 else "slam" if clock < 16 and b.anim == "slam" else "stuck"
+		"lift":
+			pose = "lift" if clock < 32 else ""
+		"cross", "swing":
+			pose = "sweep"
+			b.facing = way                       # the streaks are behind it
+	b.scripted_anim = pose if b.has_pose(pose) else ""
+
 func tick() -> bool:
 	clock += 1
 	var p := nico()
@@ -166,21 +186,22 @@ func tick() -> bool:
 		_listen()
 	if mode != "scene":
 		_drive()
+		_look()
 	return false
 
-## The cab stays between 150 and 250 units from Nico, on the side the ball comes from.
+## The cab stays about 200 units from Nico, on the side the ball comes from, where nothing on the pier hides her.
 func _drive() -> void:
 	var x := nico().position.x
 	if mode in ["aim", "cross"]:
-		rig.cab_to = clampf(x - way * 200.0, 70.0, 1850.0)
+		rig.cab_to = rig.clear_view(x - way * 200.0, x)
 		return
 	if last:
-		rig.cab_to = 1240.0
+		rig.cab_to = rig.HOME
 		return
-	var d: float = rig.cab_x - x
-	if absf(d) > 250.0 or absf(d) < 150.0:
+	var d: float = rig.cab_to - x
+	if absf(d) > 300.0 or absf(d) < 96.0:
 		var side := -1.0 if x > 280.0 else 1.0
-		rig.cab_to = clampf(x + side * 200.0, 70.0, 1850.0)
+		rig.cab_to = rig.clear_view(x + side * 200.0, x)
 
 # ---------------------------------------------------------------- words
 ## One of the BUBBLES of the script, all of its lines, only once in a fight. They come as soon as nothing is red.

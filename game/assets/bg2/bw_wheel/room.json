@@ -82,22 +82,6 @@
    "density": 2
   },
   {
-   "file": "fg_lamp.webp",
-   "x": 676.0,
-   "y": 404,
-   "parallax": 1.25,
-   "fade": true,
-   "density": 2
-  },
-  {
-   "file": "fg_lamp.webp",
-   "x": 1905.0,
-   "y": 404,
-   "parallax": 1.25,
-   "fade": true,
-   "density": 2
-  },
-  {
    "file": "fg_post.webp",
    "x": 349.0,
    "y": 409,
@@ -337,7 +321,8 @@
    ],
    "speed": 12,
    "tint": "#9ac0e8",
-   "alpha": 0.26
+   "alpha": 0.26,
+   "parallax": 0.9992
   },
   {
    "type": "flicker",

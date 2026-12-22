@@ -304,7 +304,7 @@ def on_the_water(K):
     ss.afloat(K, 'barge', 384, 157.5, 'night' if on else 'dusk', size=26, to=(5, 0), period=70, requires='stage>=a4_fair', unless='act4_done')
     if on:
         ss.turn(K, 'night', 'steps', speed=4)
-    wt.live_water(K, 80, 616, 153, 181, 'night' if on else 'evening')
+    wt.live_water(K, 80, 616, 153, 181, 'night' if on else 'evening', shimmer=False, behind=True)
 
 
 # ================================================================================================= the ticket house, x 620 to 800

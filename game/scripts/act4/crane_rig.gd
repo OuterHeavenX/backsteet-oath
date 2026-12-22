@@ -23,6 +23,10 @@ const FRAME_AT := Vector2(58.8, 80.0)
 const STEEL := Color(0.30, 0.31, 0.36)
 const INK := Color(0.06, 0.05, 0.08)
 const GOLD := Color(0.98, 0.80, 0.30)
+const HOME := 1216.0                     # where the cab stands when the wheel winds the arm in
+## Where nothing painted on the pier (boards, lamp posts, bandstand, booth) hides the lady in her cab: [from, to] for its middle
+const CLEAR := [Vector2(130, 160), Vector2(240, 285), Vector2(438, 536), Vector2(564, 663), Vector2(689, 719), Vector2(1196, 1232), Vector2(1260, 1296),
+	Vector2(1498, 1550), Vector2(1768, 1802), Vector2(1828, 1850)]
 const WARM := Color(1.0, 0.80, 0.45)
 
 var room: Node
@@ -160,6 +164,17 @@ func _process(dt: float) -> void:
 	for n in [front, marks, above, chain, wires]:
 		if n != null and is_instance_valid(n):
 			n.queue_redraw()
+
+## The place nearest to `x` at which she can be seen, and not right over `him`: the ball hangs there.
+static func clear_view(x: float, him: float) -> float:
+	var best := x
+	var far := INF
+	for c in CLEAR:
+		for q in [clampf(x, c.x, c.y), c.x, c.y]:
+			if absf(q - him) >= 96.0 and absf(q - x) < far:
+				best = q
+				far = absf(q - x)
+	return best
 
 ## The upper end of the chain.
 func tip() -> Vector2:

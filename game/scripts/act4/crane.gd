@@ -294,7 +294,7 @@ func intro_georgina(room: Node, bosses: Array) -> void:
 	Audio.stop_music(1.2)
 	sound(["foghorn", "bus_horn"], -2.0)
 	rig.cab_x = -330.0
-	rig.cab_to = 300.0
+	rig.cab_to = 262.0                     # between two lamp posts
 	rig.speed = 190.0
 	sound(["creak", "ride_motor"], -6.0)
 	if not await _gather(room, [["nico", Vector2(520, 285)], ["tess", Vector2(560, 270)]]):
@@ -302,10 +302,10 @@ func intro_georgina(room: Node, bosses: Array) -> void:
 	for who in [p, tess]:
 		face(who, -1)
 		pose(who, "look_up")
-	if not await until(room, func(): return rig.cab_x > 298.0, 6.0):
+	if not await until(room, func(): return rig.cab_x > 260.0, 6.0):
 		if not valid(room):
 			return
-	rig.cab_x = 300.0
+	rig.cab_x = 262.0
 	rig.speed = 140.0
 	sound(["creak", "metal_clang"], -10.0)
 	her_pose("lean")                       # one elbow on the sill, as if she had stopped to ask the way
@@ -335,7 +335,7 @@ func a4_crane_again(room: Node) -> void:
 	var ball: Boss = room.spawn_enemy("georgina", Vector2(p.position.x, 285), {})
 	_hide(ball)
 	rig_for(room, ball)
-	rig.cab_x = p.position.x - 230.0
+	rig.cab_x = Rig.clear_view(p.position.x - 230.0, p.position.x)
 	rig.cab_to = rig.cab_x
 	Audio.play_music("crane", 0.4)
 	room.begin_boss_fight(room.enc.get("boss", {}), [ball])
@@ -433,6 +433,7 @@ func lights_out(room: Node, brain) -> void:
 	for i in 19:
 		ball.position = box
 		ball.z = 260.0 * (1.0 - pow(i / 18.0, 2.0))
+		pose(ball, "slam" if i >= 14 else "fall")
 		if not await _frame(room):
 			return
 	brain.at = box
@@ -604,8 +605,9 @@ func beaten_georgina(room: Node) -> void:
 		ball.set_meta("scripted_freeze", true)
 		ball.frozen = true
 		ball.visible = true
+		pose(ball, "idle")                   # it hangs in the spokes and has left the planks behind
 	rig.searching = false
-	rig.cab_to = 1240.0
+	rig.cab_to = Rig.HOME
 	room.shake(6)
 	var eli := person(room, "eli", Vector2(1612, 236), {"facing": -1})
 	face(eli, -1)
@@ -728,8 +730,8 @@ func _wreck(room: Node) -> void:
 	w.name = "CraneWreck"
 	room.add_child(w)
 	w.setup(room, null, null)
-	w.cab_x = 1240.0
-	w.cab_to = 1240.0
+	w.cab_x = Rig.HOME
+	w.cab_to = Rig.HOME
 	w.bend = 1.0
 
 # ---------------------------------------------------------------- the desk bell on the pier

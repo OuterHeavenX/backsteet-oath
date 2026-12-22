@@ -149,13 +149,6 @@
  ],
  "ambient": [
   {
-   "type": "water_shimmer",
-   "x": 80,
-   "y": 153,
-   "w": 536,
-   "h": 28
-  },
-  {
    "type": "smoke",
    "x": 1236,
    "y": -13.9,
@@ -223,7 +216,8 @@
    ],
    "speed": 12,
    "tint": "#ffcf98",
-   "alpha": 0.34
+   "alpha": 0.34,
+   "parallax": 0.9992
   },
   {
    "type": "birds",

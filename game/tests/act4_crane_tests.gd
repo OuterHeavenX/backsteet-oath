@@ -88,7 +88,7 @@ func _intro() -> void:
 	check(await until(func(): return room().cutscene, 240), "intro: she comes at x 560")
 	act("move_left", false)
 	check(await until(func(): return w.dialogue.active, 900), "intro: she talks")
-	check(absf(rig().cab_x - 300.0) < 3.0, "intro: the cab stands at x 300")
+	check(absf(rig().cab_x - 262.0) < 3.0, "intro: the cab stands between two lamp posts, at x 262")
 	check(room().actor_for("georgina") is NPC, "intro: the lady talks, not the ball")
 	check(absf(nico().position.x - 520.0) < 3.0 and absf(npc("tess").position.x - 560.0) < 3.0, "intro: they stand and look up")
 	check(await until(func(): return not room().cutscene and room().boss_active, 1200), "intro: the fight begins")

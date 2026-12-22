@@ -35,6 +35,7 @@ from kit import water as wt
 from kit.arch import *
 from scn import core, geo, rig
 from scn.all import *
+from scn.shade import Sh, cached
 
 FINAL = '--final' in sys.argv or '--post' in sys.argv or bool(os.environ.get('WHEEL_PARTS'))
 DEN = 3.                                                        # texels per unit of the final pictures (make.py: 3, or --d)
@@ -407,6 +408,23 @@ def hull_name(v=3):
 DOORS = [('#c8483c', '14'), ('#3f7f90', '9'), ('#d8a03c', '22'), ('#4f8a5c', '3'), ('#7a5a90', '17'), ('#efe4cc', '5'), ('#c86a80', '30'), ('#3a5a8a', '11')]
 
 
+@cached
+def sheen(c='#dfe8ff', a=.05, band=.13):
+    """the pane of a cut-out picture: even, with two slanting streaks of light. Real glass leaves grain in a picture that is see-through"""
+    s = Sh('sheen')
+    p = s.xyz(s.pos())
+    u = s.sub(p[0], s.mul(p[2], .42))
+    f = s.fract(s.mul(u, .62))
+    k = s.add(s.mul(s.smooth(f, .30, .36), s.smooth(f, .58, .52)), s.mul(s.mul(s.smooth(f, .64, .67), s.smooth(f, .74, .71)), .7))
+    e, t, m = s.n('ShaderNodeEmission', {'Color': lin(c), 'Strength': .8}), s.n('ShaderNodeBsdfTransparent'), s.n('ShaderNodeMixShader')
+    s.set(m.inputs[0], s.add(a, s.mul(k, band)))
+    for i, q in ((1, t), (2, e)):
+        s.t.links.new(q.outputs[0], m.inputs[i])
+    s.t.links.new(m.outputs[0], s.out.inputs[0])
+    s.m.cycles.emission_sampling = 'NONE'
+    return s.m
+
+
 def barge(K, u, y=232, d0=3.2, lit=True, tilt=0., arm=True):
     """the salvage barge, middle of the glass cab at u, waterline at y: a hold full of front doors at the stern, the cab (y 125 to 200), the crane before it.
     returns (hull with the back of the cab, front of the cab, arm): she stands between the first two"""
@@ -491,7 +509,7 @@ def barge(K, u, y=232, d0=3.2, lit=True, tilt=0., arm=True):
             g.box(a - .035, a + .035, .10, .17, z + .66, z + 2.63, cr)
         g.box(-1.62, 1.62, .105, .165, z + 2.10, z + 2.15, cr)
         g.box(-1.5, -.2, .085, .10, z + .16, z + .44, paint('#7a3230', .5, .6, .6))
-        g.quad(-1.60, 1.60, z + .68, z + 2.60, .14, glass('#c8dce0', .05, dirt=.02))
+        g.quad(-1.60, 1.60, z + .68, z + 2.60, .14, sheen())
         g.lathe([(.0, -.26), (.20, -.22), (.23, .20), (.20, .22)], -.95, .6, z + 3.04, iron(), 14, 'y')               # the searchlight on the roof
         g.tube([(-.95, .6, z + 2.8), (-.95, .6, z + 2.9)], .05, iron(), 6)
         g.lathe([(0, -.02), (.18, -.02), (.18, 0)], -.95, .36, z + 3.04, emit('#fff0c8', 10, 2.6) if lit else flat('#a8b0b8', .15), 14, 'y')
@@ -1089,9 +1107,6 @@ def near(K):
         g.build()
     K.front('rail', [(60, 404), (520, 406), (1010, 404), (1420, 406), (1800, 404)], o, dark=.42)
     with grab() as o:
-        pr.lamp(K, 676, 400, h=13.6, arms=True)
-    K.front('lamp', [(676, 400), (1905, 400)], o, parallax=1.25, dark=.36)
-    with grab() as o:
         pr.mooring(K, 330, 402, hat=2)
         g = G('coil')
         wt.rope_coil(g, X(352), D(404), 0, .34, 4)
@@ -1125,10 +1140,10 @@ def build(K):
     if fair(K):                                                 # far out, all day; when the near one comes, this one is gone
         ss.afloat(K, 'barge', 300, 157, 'night', size=24, to=(24, 0), period=120, name='far_barge', unless='stage==a4_sunrise | act4_done')
         K.add_ambient('paper', 1200, 290, w=700, rate=.25)
-        wt.live_water(K, 40, 590, 154, 180, 'night', shimmer=False)
+        wt.live_water(K, 40, 590, 154, 180, 'night', shimmer=False, behind=True)
     elif up:
         K.add_life('birds', y=[20, 110], rate=.16)
         K.add_ambient('paper', 900, 300, w=700, rate=.12)
-        wt.live_water(K, 40, 590, 154, 180, 'evening', shimmer=False)
+        wt.live_water(K, 40, 590, 154, 180, 'evening', shimmer=False, behind=True)
     else:
-        wt.live_water(K, 40, 590, 154, 180, 'night', shimmer=False)
+        wt.live_water(K, 40, 590, 154, 180, 'night', shimmer=False, behind=True)

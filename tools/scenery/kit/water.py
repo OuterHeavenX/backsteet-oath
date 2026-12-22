@@ -178,11 +178,12 @@ def surface(K, u0, u1, y0, y1, kind='canal', z=-.8, live=True, path=None, **k):
     return o
 
 
-def live_water(K, u0, u1, y0, y1, kind='canal', shimmer=True):
-    """the engine's moving glints and shimmer over painted water. They are drawn over the picture, so keep the rectangle off quays, railings and piles"""
+def live_water(K, u0, u1, y0, y1, kind='canal', shimmer=True, behind=False):
+    """the engine's moving glints and shimmer over painted water. They are drawn over the picture, so keep the rectangle off quays, railings and piles;
+    behind=True for a sea that belongs to a distant layer: the glints lie behind the whole picture of the room and everything that moves before it"""
     q = KINDS[kind]
     u0, u1 = max(0, u0), min(K.W, u1)
-    K.add_life('water', rect=[round(u0, 1), round(y0, 1), round(u1 - u0, 1), round(y1 - y0, 1)], speed=16 if kind == 'storm' else 12, tint=q['tint'], alpha=q['alpha'])
+    K.add_life('water', rect=[round(u0, 1), round(y0, 1), round(u1 - u0, 1), round(y1 - y0, 1)], speed=16 if kind == 'storm' else 12, tint=q['tint'], alpha=q['alpha'], **(dict(parallax=.9992) if behind else {}))
     if shimmer and kind != 'storm':
         K.add_ambient('water_shimmer', u0, y0, w=round(u1 - u0, 1), h=round(y1 - y0, 1))
 
