@@ -59,7 +59,7 @@ def span_skirt(F, mat, drop, flare, piping=None, flowers=False, folds=3):
         pts.append(add(s.hj_n, (-1.0, 2.9 * lw)))
     rk, hems = 2.1 * lw + 0.8, []
     for kn in (s.knee_n, s.knee_f):
-        pts += ellipse_pts(kn[0], kn[1], rk, rk, 0, 10)
+        pts += [q for q in ellipse_pts(kn[0], kn[1], rk, rk, 0, 12) if (q[0] - kn[0]) * down[0] + (q[1] - kn[1]) * down[1] < drop - 0.7]
         seated = s.pose['seat'] is not None
         for sg in (-1, 1):
             wide = rk + (fl if sg < 0 else fl * 0.8) * (0.25 if seated else 1.0)
@@ -110,22 +110,22 @@ def span_skirt(F, mat, drop, flare, piping=None, flowers=False, folds=3):
 def flower_field(F, g, o, up, rows, cols, step=3.0):
     """Small flowers all over the cloth of a group: five petals look like a dot with a heart at this size."""
     cols_ = [((255, 244, 214), (240, 150, 40)), ((255, 138, 152), (255, 236, 150)), ((255, 214, 92), (206, 84, 60))]
-    i = 0
-    y = rows[0]
-    r = 0
+    dots = {}
+    y, r, i = rows[0], 0, 0
     while y < rows[1]:
         x = cols[0] + (1.5 if r % 2 else 0.0)
         while x < cols[1]:
             c = add(o, (x, y))
             pet, heart = cols_[(i * 2 + r) % 3]
-            for a in range(4):
-                g.dot(c[0] + 0.5 * math.cos(a * math.pi / 2), c[1] + 0.5 * math.sin(a * math.pi / 2), 0.46, pet, clip_to_group=True)
-            g.dot(c[0], c[1], 0.34, heart, clip_to_group=True)
-            g.dot(c[0] + 1.3, c[1] + 0.9, 0.3, (36, 116, 104), clip_to_group=True)
+            dots.setdefault((0, pet), []).extend((c[0] + 0.5 * math.cos(a * math.pi / 2), c[1] + 0.5 * math.sin(a * math.pi / 2), 0.46) for a in range(4))
+            dots.setdefault((1, heart), []).append((c[0], c[1], 0.34))
+            dots.setdefault((0, (36, 116, 104)), []).append((c[0] + 1.3, c[1] + 0.9, 0.3))
             x += step
             i += 1
         y += step * 0.86
         r += 1
+    for (_, col), cs in sorted(dots.items()):                       # one mask per colour
+        g.shade_region(g.mask(circles=cs), col)
 
 
 SCRIPT = [[(-1.0, -0.55), (-0.86, -1.0), (-0.72, -0.8), (-0.86, 0.1), (-1.0, 0.48), (-0.66, 0.4)],
@@ -219,6 +219,8 @@ def band_sleeves(F, steps):
             q = q if q[1] < 0 else mul(q, -1)
             p0, p1 = add(lerp(sh, el, 0.1), mul(q, 0.7 * lw)), add(lerp(sh, el, 0.75), mul(q, 0.6 * lw))
             g.line([p0, p1], 1.3, (255, 190, 200), 0.95, clip_to_group=False)
+            m = add(sh, mul(up1, 0.9))                              # piping round the armhole
+            g.line([add(m, mul(perp(up1), -2.2 * lw)), add(add(m, mul(up1, 0.4)), (0, 0)), add(m, mul(perp(up1), 2.2 * lw))], 1.0, CREAM.base, 1.0, clip_to_group=False)
             g.commit()
     out = []
     for name, fn in steps:
@@ -496,12 +498,16 @@ def coat_homeknit(F, J, jm):
     m = m * (1 - g.mask(polys=[cut]))
     g.fill(m, jm, shade=1.2, hi=0.5)
     T = b['torso']
+    vs, vl = [], []
     for r in range(8):                                              # stitches: rows of little Vs
         u = 1.6 + r * 1.75
         for c in range(6):
             p = add(add(N, mul(up, -u)), mul(fwd, -b['back'] - 0.2 + c * 1.75))
-            g.line([add(p, mul(up, 0.35)), add(p, add(mul(fwd, 0.45), mul(up, -0.35))), add(p, add(mul(fwd, 0.9), mul(up, 0.35)))], 0.7,
-                   jm.shadow if c % 2 else jm.light, 0.75)
+            for q in ((0.0, 0.35), (0.45, -0.35), (0.9, 0.35)):
+                (vs if c % 2 else vl).append(seg_quad(add(p, mul(up, 0.35)) if q[0] < 0.5 else add(p, add(mul(fwd, 0.9), mul(up, 0.35))),
+                                                      add(p, add(mul(fwd, 0.45), mul(up, -0.35))), 0.16, 0.16))
+    g.shade_region(g.mask(polys=vs), jm.shadow, 0.8)
+    g.shade_region(g.mask(polys=vl), jm.light, 0.8)
     band = g.mask(polys=[F.halfplane(add(low, mul(up, 1.7)), mul(up, -1))])
     g.fill(band * (g.img_a > 0.5), jm.darker(0.1), shade=0.5, hi=0.0)
     for c in range(8):                                              # rib
@@ -534,6 +540,28 @@ def coat_homeknit(F, J, jm):
     g.commit()
 
 
+def knit_sleeves(F, steps):
+    """The stitches go on down the sleeve, and round the cuff there is a rib."""
+    def knit():
+        s, lw, jm = F.s, F.b['limb'], F.L.jmat
+        g = F.cv.group(inner_line=False)
+        dark_, light = [], []
+        for a, c, n in ((s.sh_n, s.elb_n, 5), (s.elb_n, s.wr_n, 4)):
+            d = norm(sub(c, a))
+            q = perp(d)
+            for i in range(n):
+                p = lerp(a, c, (i + 0.3) / n * 0.86)
+                for k in (-1.1, 0.0, 1.1):
+                    m = add(p, mul(q, k * lw))
+                    o = light if k == 0.0 else dark_
+                    o.append(seg_quad(add(m, add(mul(q, -0.45), mul(d, -0.35))), add(m, mul(d, 0.35)), 0.15, 0.15))
+                    o.append(seg_quad(add(m, add(mul(q, 0.45), mul(d, -0.35))), add(m, mul(d, 0.35)), 0.15, 0.15))
+        g.paint_flat(g.mask(polys=dark_), jm.shadow, 0.85)
+        g.paint_flat(g.mask(polys=light), jm.light, 0.85)
+        g.commit()
+    return after(steps, 'arm_n', ('knit_n', knit))
+
+
 def flower_dress(F, steps):
     mat = cloth(F.L.spec['shirt'])
 
@@ -554,22 +582,22 @@ def loose_bun(F, steps):
     """The spare knitting needle that holds the bun, the strands that got away, the chain of the glasses."""
     def bun():
         g = F.cv.group()
-        g.line(F.HP([(-1.52, -1.18), (-0.36, -0.52)]), 3.0, (70, 44, 66), 1.0, clip_to_group=False)
-        g.line(F.HP([(-1.52, -1.18), (-0.36, -0.52)]), 1.5, (92, 206, 196), 1.0, clip_to_group=False)
-        g.fill(g.mask(polys=[F.H_ell(-1.56, -1.2, 0.13, 0.13)]), Mat((240, 90, 90)), shade=0.1, hi=0.05)
+        g.line(F.HP([(-1.36, -1.17), (-0.38, -0.50)]), 3.0, (70, 44, 66), 1.0, clip_to_group=False)
+        g.line(F.HP([(-1.36, -1.17), (-0.38, -0.50)]), 1.5, (92, 206, 196), 1.0, clip_to_group=False)
+        g.fill(g.mask(polys=[F.H_ell(-1.37, -1.18, 0.13, 0.13)]), Mat((240, 90, 90)), shade=0.1, hi=0.05)
         g.commit()
         hm = F.L.hair
         g = F.cv.group()
         g.fill(g.mask(polys=[F.H_ell(-0.92, -0.86, 0.48, 0.45)]), hm, shade=0.5, hi=0.25)      # over the middle of the needle
-        for a, r in ((0.3, 0.26), (2.4, 0.22), (4.4, 0.16)):
-            g.line(F.HP(ellipse_pts(-0.9, -0.82, r, r * 0.9, a, 14, a0=0.0, a1=3.4)), 0.8, hm.shadow, 0.95)
+        for a, r in ((0.2, 0.3), (3.0, 0.15)):
+            g.line(F.HP(ellipse_pts(-0.92, -0.86, r, r * 0.9, a, 12, a0=0.0, a1=2.3)), 0.8, hm.shadow, 0.95)
         g.commit()
         g = F.cv.group(inner_line=False)
-        for st in ([(-0.92, 0.1), (-1.08, 0.36), (-1.0, 0.62)], [(-0.7, 0.2), (-0.78, 0.5), (-0.62, 0.7)], [(0.2, -0.5), (0.34, -0.3), (0.26, -0.1)],
-                   [(-1.2, -0.6), (-1.36, -0.44), (-1.3, -0.2)]):
-            p = F.HP(catmull(st, False, 5))
-            g.line(p, 2.2, hm.ink, 0.95, clip_to_group=False)
-            g.line(p, 1.1, hm.base, 1.0, clip_to_group=False)
+        for st in ([(-0.86, 0.2), (-1.08, 0.42), (-1.1, 0.74)], [(-0.62, 0.36), (-0.7, 0.6), (-0.56, 0.8)], [(-1.2, -0.5), (-1.4, -0.36), (-1.42, -0.1)]):
+            p = catmull(st, False, 5)[:-1]
+            for grow, col in ((0.045, hm.ink), (0.0, hm.base)):
+                ws = [0.075 * (1 - 0.8 * q / (len(p) - 1.0)) + grow for q in range(len(p))]
+                g.paint_flat(g.mask(polys=[F.HP(ribbon(p, ws))]), col)
         g.commit()
         g = F.cv.group(inner_line=False)                                                        # the chain
         pts = F.HP([(-0.26, 0.16), (-0.42, 0.5), (-0.5, 0.86)]) + [add(F.s.neck_base, add(mul(F.s.fwd, -1.6), mul(F.s.up, 0.2)))]
@@ -740,7 +768,7 @@ def odette_anims(A):
                               O(0.0, lean=17.0, tilt=5.0, hip=(-0.8, -16.0), **lau)], seq=[0, 1, 0, 1, 2, 3, 2, 3, 2, 1], fps=8, loop=True, vel=still, drag=0.6)
 
     def peek(k, **kw):
-        return O(0.0, **dict(dict(hip=(-2.0 + 2.0 * k, -16.8), lean=12.0 + 7.0 * k, tilt=-10.0 - 4.0 * k, hn=(12.0, -23.0), hf=(12.6, -28.0), hand_n='open', hand_f='open', eb_n='down',
+        return O(0.0, **dict(dict(hip=(-2.0 + 2.0 * k, -16.8), lean=12.0 + 7.0 * k, tilt=-10.0 - 4.0 * k, hn_at=('abs', 11.4 + 1.4 * k, -22.0), hf_at=('abs', 11.8 + 1.4 * k, -26.4), hand_n='open', hand_f='open', eb_n='down',
                                   eb_f='down', fist_ang_n=-60.0, fist_ang_f=-60.0, fn=(1.8, 0.0), ff=(-3.6, 0.0), toe_f=18.0 * k, look=(1.0, 0.0)), **kw))
     A['peek'] = dict(frames=[peek(0.0, expr='listen'), peek(1.0, expr='surprised'), peek(0.9, expr='wry')], seq=[0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2], loop_from=5, fps=5,
                      loop=True, vel=still, drag=0.4)
@@ -760,15 +788,13 @@ def _mane(d):
     a, b_ = d[0] * k, d[1] * k
     return [(ellipse_pts(-0.3, -0.3, 0.94, 0.8, 0, 40), {}),
             front((0.66, -0.7), (0.5, -1.16), (0.0, -1.3), (-0.62, -1.28), (-1.16, -1.22), (-0.9, -0.98), (-0.3, -0.92), (0.2, -0.66)),
-            lock((-0.2, -1.04), (-0.9, -1.12), (-1.52 + a, -0.86 + b_), (-1.12, -0.74), (-0.5, -0.66)),
-            lock((-0.5, -0.76), (-1.1, -0.74), (-1.72 + a, -0.36 + b_), (-1.2, -0.34), (-0.6, -0.36)),
-            lock((-0.6, -0.4), (-1.12, -0.32), (-1.74 + a, 0.18 + b_), (-1.2, 0.12), (-0.62, 0.02)),
-            lock((-0.62, -0.1), (-1.08, 0.02), (-1.6 + a, 0.74 + b_), (-1.0, 0.62), (-0.52, 0.36)),
-            lock((-0.5, 0.06), (-0.8, 0.3), (-1.08 + a, 1.06 + b_), (-0.6, 0.86), (-0.36, 0.3))]
+            lock((-0.2, -1.04), (-0.8, -1.06), (-1.26, -0.72), (-1.36 + a, -0.2 + b_), (-1.0, -0.4), (-0.5, -0.66)),
+            lock((-0.5, -0.6), (-1.0, -0.42), (-1.3, 0.0), (-1.42 + a, 0.56 + b_), (-0.98, 0.3), (-0.56, -0.1)),
+            lock((-0.5, -0.2), (-0.86, 0.08), (-1.06, 0.5), (-1.38 + a, 1.02 + b_), (-0.76, 0.94), (-0.34, 0.3))]
 
 
 draw.CUSTOM_FRONT['mane'] = _mane
-draw.CUSTOM_BACK['mane'] = lambda d: [[(-1.0, 0.0), (-1.42 + d[0] * 0.4, 1.12 + d[1] * 0.4), (-0.9, 1.0), (-0.3, 0.9), (-0.3, 0.1)]]
+draw.CUSTOM_BACK['mane'] = lambda d: [[(-1.0, 0.0), (-1.24 + d[0] * 0.4, 1.0 + d[1] * 0.4), (-0.8, 1.0), (-0.3, 0.9), (-0.3, 0.1)]]
 _shapes = draw.V1.hair_shapes
 draw.V1.hair_shapes = lambda st: ([], [], -0.62, False) if st == 'mane' else _shapes(st)
 
@@ -856,6 +882,16 @@ def long_fingers(F, steps):
     """A pianist's hands: the fingers go on where other people's stop."""
     def more(sd):
         s = F.s
+        if sd == 'n':                                               # the shoulder seam, sewn again in the wrong colour
+            d = norm(sub(s.elb_n, s.sh_n))
+            q, lw = perp(d), F.b['limb']
+            g = F.cv.group(inner_line=False)
+            p = add(s.sh_n, mul(d, 1.0))
+            g.line([add(p, mul(q, -1.9 * lw)), add(p, add(mul(q, 1.9 * lw), mul(d, 0.3)))], 0.9, F.L.jmat.shadow, 1.0, clip_to_group=False)
+            for k in (-1.4, -0.7, 0.0, 0.7, 1.4):
+                m = add(p, mul(q, k * lw))
+                g.line([add(m, mul(d, -0.4)), add(m, mul(d, 0.5))], 0.7, (240, 214, 150), 1.0, clip_to_group=False)
+            g.commit()
         kind = s.pose['hand_' + sd]
         if kind not in ('open', 'relax'):
             return
@@ -885,10 +921,8 @@ def pencil_moustache(F, steps):
     def draw_it():
         g = F.cv.group(inner_line=False)
         hm = F.L.hair
-        for st in ([(0.68, 0.63), (0.55, 0.68), (0.42, 0.76)], [(0.74, 0.63), (0.88, 0.66), (0.99, 0.7)]):
-            p = F.HP(catmull(st, False, 4))
-            g.line(p, 2.1, (150, 110, 104), 1.0, clip_to_group=False)
-            g.line(p, 1.3, (255, 252, 246), 1.0, clip_to_group=False)
+        lip = [(0.40, 0.75), (0.54, 0.66), (0.70, 0.615), (0.80, 0.62), (0.93, 0.665), (0.90, 0.70), (0.78, 0.672), (0.68, 0.675), (0.55, 0.725)]
+        g.paint_flat(g.mask(polys=[F.HP(catmull(lip, True, 4))]) * (F.cv.a > 0.5), (112, 92, 118))
         for x, w in ((0.32, 0.17), (0.8, 0.11)):                    # nineteen years of the same four floors under his eyes
             g.line(F.HP(catmull([(x - w, 0.40), (x, 0.45), (x + w, 0.40)], False, 4)), 0.8, F.L.skin.shadow, 0.95, clip_to_group=False)
         g.commit()
@@ -1193,7 +1227,7 @@ def harold(exprs):
 # ============================================================================= tables
 
 wear.COATS.update(lamplight=coat_lamplight, homeknit=coat_homeknit, tails=coat_tails)
-wear.WEAR.update(swing_skirt=swing_skirt, band_sleeves=band_sleeves, hair_clip=hair_clip, back_view=back_view, flower_dress=flower_dress, loose_bun=loose_bun,
+wear.WEAR.update(knit_sleeves=knit_sleeves, swing_skirt=swing_skirt, band_sleeves=band_sleeves, hair_clip=hair_clip, back_view=back_view, flower_dress=flower_dress, loose_bun=loose_bun,
                  slippers=slippers, waistcoat=waistcoat, long_fingers=long_fingers, pencil_moustache=pencil_moustache, piano_stool=piano_stool, kitchen_chair=kitchen_chair)
 wear.ANIMS.update(tess=tess_anims, tess_fair=tess_anims, odette=odette_anims, walter=walter_anims)
 wear.PORTRAIT['harold'] = harold
