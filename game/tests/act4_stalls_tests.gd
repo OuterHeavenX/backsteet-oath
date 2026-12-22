@@ -4,7 +4,7 @@ extends "res://tests/act4_base.gd"
 ## the end, and the suite notes how long each of them takes.
 
 const PARTS := ["normal", "clumsy", "idle", "relaxed", "watch", "leave", "closed", "from_west", "live", "hands", "striker", "lever", "striker_away",
-	"ducks", "ducks_miss", "alone", "gabby", "sunrise", "after", "companion", "new_game_plus"]
+	"ducks", "ducks_miss", "alone", "gabby", "sunrise", "after", "companion", "new_game_plus", "skipped"]
 const DATE := ["a4_arch_done", "a4_booth_done"]
 
 func stalls() -> Node:
@@ -527,3 +527,25 @@ func _new_game_plus() -> void:
 	GameState.give_gear("walrus_plush")
 	await bottles("normal")
 	check(GameState.gear.count("walrus_plush") == 1, "new_game_plus: one walrus")
+
+## On a touch screen there are no buttons in a scene: SKIP takes the siren, and the walrus on its way from the hook.
+func _skipped() -> void:
+	await evening()
+	auto_dialogue = false
+	Act4.parts["stalls"]._bottles(room())
+	check(await until(func(): return w.dialogue.choosing or (w.dialogue.active and w.dialogue.lines.size() == 1), 400), "skipped: he is asked")
+	w.dialogue._choose(1)                    # he would rather watch
+	check(await until(func(): return not w.dialogue.active and room().cutscene, 60), "skipped: she bats")
+	await frames(20)
+	await tap("ui_cancel")
+	await tap("ui_cancel")
+	check(await until(func(): return w.dialogue.active, 30), "skipped: SKIP leads to the next box")
+	w.dialogue._end()
+	await frames(20)
+	await tap("ui_cancel")
+	await tap("ui_cancel")
+	check(await until(func(): return w.dialogue.active, 30), "skipped: and to the one after")
+	w.dialogue._end()
+	auto_dialogue = true
+	check(await quiet_moment(120), "skipped: over")
+	prize_given("skipped")

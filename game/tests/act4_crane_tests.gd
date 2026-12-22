@@ -5,7 +5,7 @@ extends "res://tests/act4_base.gd"
 
 ## bot_campaign16 is the level a player has at this point; bot_* otherwise play at level 14, the lowest the act is made for.
 const PARTS := ["four", "horn", "intro", "skip", "drop", "pause", "clock", "sweep", "bell", "dark", "roll", "out", "eleven", "alone",
-	"retry1", "retry2", "retry3", "retry4", "closed", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_campaign16", "bot_relaxed"]
+	"retry1", "retry2", "retry3", "retry4", "closed", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_campaign16", "bot_relaxed", "wound", "phone"]
 const DAWN := "a4_sunrise"
 
 func brain():
@@ -685,3 +685,54 @@ func _bot_campaign16() -> void:
 
 func _bot_relaxed() -> void:
 	await _bot("bot_relaxed", "punch", {"relaxed": true})
+
+## The wheel winds the crane in for eight seconds without a word: SKIP leads to the morning, and from there to the first box.
+func _wound() -> void:
+	var lit := ["a4_four_seen", "georgina_intro_seen", "a4_ball_p2", "a4_ball_p3", "a4_dark"]
+	for i in 12:
+		lit.append("a4_lamp%d" % (i + 1))
+	await start("bw_wheel", "x:1400", DAWN, lit)
+	await until(func(): return room().boss_active, 300)
+	await put(1440, 281)
+	check(await until(func(): return GameState.has_flag("boss_georgina"), 1500), "wound: she is beaten")
+	var fight := room()
+	await frames(40)
+	check(fight.cutscene and not w.dialogue.active, "wound: the wheel turns")
+	await tap("ui_cancel")
+	await tap("ui_cancel")
+	check(await until(func(): return room() != null and room() != fight and Story.busy and room().cutscene, 260), "wound: the sun is up at once")
+	check(GameState.has_flag("boss_georgina") and lamps() == 12 and not GameState.has_flag("a4_dark") and npc("price") == null, "wound: everything is decided, and the morning begins at its beginning")
+
+## On a phone the sky is cut off and Nico's plate lies where her cab is: what she says is on the screen all the same.
+func _phone() -> void:
+	var was := [Settings.touch_controls, Settings.touch_layout, InputPrompts.kind]
+	Settings.touch_controls = "on"
+	Settings.touch_layout = "deck"
+	InputPrompts.kind = "touch"
+	Settings.changed.emit()
+	var size := get_tree().root.size
+	get_tree().root.size = Vector2i(1560, 720)
+	await begin()
+	check(w.playfield_top() < 0.0, "phone: the sky is cut off")
+	var her := npc("georgina")
+	for scene in [false, true]:
+		room().set_cutscene(scene)
+		await frames(40)
+		her.position.x = room().cam_left() + 60.0
+		room().call_out(her, "A dark pier is a closed pier. You are quite alone out there, Mr. Vale.", 3.0)
+		room().call_from(Vector2(room().cam_right() - 120.0, 64), "Stand on it!", 3.0)
+		await frames(20)
+		var up := room().bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion() and (b.who == her or b.who == null))
+		check(up.size() == 2, "phone: two voices (%d)" % up.size())
+		for b in up:
+			var at: Transform2D = b.get_global_transform_with_canvas()
+			var top: float = at.origin.y - b.box.y * at.get_scale().y
+			var over: Control = w.hud.bar_top if scene else w.hud.plate
+			var low: float = over.get_global_rect().end.y if scene or b.who == her else 0.0
+			check(top >= low, "phone: '%s' is not hidden (%s, %.0f under %.0f)" % [b._label.text.left(12), "scene" if scene else "fight", top, low])
+	room().set_cutscene(false)
+	Settings.touch_controls = was[0]
+	Settings.touch_layout = was[1]
+	InputPrompts.kind = was[2]
+	get_tree().root.size = size
+	Settings.changed.emit()

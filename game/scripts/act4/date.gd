@@ -372,7 +372,7 @@ func _walk_talk(room: Node) -> void:
 		if absf(x - row[1]) < 60.0 and absf(hers - row[1]) < 60.0:
 			_fair_due[row[0]] = true         # also while they are still talking about the last thing
 			next = row[0]
-		elif _fair_due.has(row[0]) and absf(x - row[1]) < 160.0 and next == "":
+		elif _fair_due.has(row[0]) and absf(x - row[1]) < 230.0 and next == "":
 			next = row[0]
 	if next != "" and not _fair_on and not _later:
 		_exchange(room, next)
@@ -408,6 +408,15 @@ func _exchange(room: Node, id: String) -> void:
 		slate.want = 0.0
 	if valid(room):
 		_fair_on = false
+
+## A scene has begun and they are still talking: it lets them finish. Whoever walks on without a stop is at the bottles before
+## the taffy is through.
+func hear_out(room: Node) -> bool:
+	_hearing = true
+	await until(room, func(): return not _fair_on, 5.0)
+	if valid(room):
+		_hearing = false
+	return valid(room)
 
 func _by_the_sleeve(room: Node) -> void:
 	_beside.gap = 13.0
@@ -454,11 +463,8 @@ func _booth(room: Node) -> void:
 	_begin(room)
 	open(room, BOOTH.x, 1.1)
 	room.focus_camera(BOOTH.x, 1.1, 215.0)
-	_hearing = true
-	await until(room, func(): return not _fair_on, 5.0)
-	if not valid(room):
+	if not await hear_out(room):
 		return
-	_hearing = false
 	var p: Player = room.player
 	var t := _her(room)
 	var flip := figure(room, "strand_tumbler")       # he holds the curtain and looks discreetly at the sky

@@ -3,7 +3,7 @@ extends "res://tests/act4_base.gd"
 ## the record. What the player may do wrong counts as much as what they do right: they skip, walk off, wait, close the game.
 
 const PARTS := ["arch", "beside", "doors", "chat", "fair", "booth", "booth_posed", "booth_later", "booth_waits", "dance", "dance_moves", "dance_short",
-	"dance_skipped", "name_again", "gondola", "gondola_hand", "gondola_skipped", "gondola_closed", "off_the_wheel", "record", "evening"]
+	"dance_skipped", "name_again", "gondola", "gondola_hand", "gondola_skipped", "gondola_closed", "off_the_wheel", "record", "evening", "all_the_way"]
 const ARCH := ["a4_arch_done"]
 const BOOTH := ["a4_arch_done", "a4_booth_done"]
 const BOTTLES := ["a4_arch_done", "a4_booth_done", "a4_bottles_done"]
@@ -582,7 +582,12 @@ func _record() -> void:
 	check(await quiet_moment(1200), "record: comes to an end")
 	check("the_record" in GameState.gear, "record: the record is his")
 	check(nico().control_enabled and not Story.busy, "record: he can go")
-	check(not await date().talk_tess(room(), npc("tess")), "record: only once")          # what she says next belongs to the jobs of the pier
+	auto_dialogue = false                    # she may have something else to say by now (Harold's jobs), but not this
+	Act4.talk(room(), npc("tess"))
+	await frames(90)
+	check(not w.dialogue.active or w.dialogue.lines[0][2] != Content.lines("a4_record")[0][2], "record: only once")
+	w.dialogue._end()
+	auto_dialogue = true
 
 # ---------------------------------------------------------------- the whole evening, on foot
 func _evening() -> void:
@@ -606,3 +611,22 @@ func _evening() -> void:
 	act("move_up", false)
 	check(await until(func(): return room() != null and room().room_id == "bw_midway" and not Story.busy, 9000), "evening: the wheel")
 	in_the_morning("evening")
+
+## Whoever simply walks on from the booth to the bottles hears all three, the last one to its end.
+func _all_the_way() -> void:
+	await start("bw_midway", "x:1370", "a4_date", ["a4_arch_done", "a4_booth_done", "a4_fair_gate", "a4_fair_dodgems"])
+	await quiet_moment()
+	var seen := []
+	act("move_left", true)
+	for i in 2400:
+		await frames(1)
+		for b in room().bubbles:
+			if is_instance_valid(b) and not b._label.text in seen:
+				seen.append(b._label.text)
+		if GameState.has_flag("a4_bottles_done"):
+			break
+	act("move_left", false)
+	check(GameState.has_flag("a4_bottles_done"), "all_the_way: Cousin Gabby asks")
+	for id in ["a4_fair_ducks", "a4_fair_harold", "a4_fair_taffy"]:
+		for r in Content.bubbles[id]:
+			check(CallBubble.broken(Story.format_text(str(r[1]))) in seen, "all_the_way: %s, '%s'" % [id, r[1]])

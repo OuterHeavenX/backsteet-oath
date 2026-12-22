@@ -26,10 +26,13 @@ func valid(room) -> bool:
 func wait(room, sec: float) -> bool:
 	return await Story._wait(room, sec)
 
-## Waits until `cond` holds; false when the room went away or `limit` seconds passed (0 = no limit).
+## Waits until `cond` holds; false when the room went away or `limit` seconds passed (0 = no limit). A menu holds it.
 func until(room, cond: Callable, limit: float = 0.0) -> bool:
 	var t := 0
 	while valid(room):
+		if get_tree().paused:
+			await get_tree().physics_frame
+			continue
 		if cond.call():
 			return true
 		t += 1
@@ -162,6 +165,9 @@ func walk(room, who, to: Vector2, speed: float = 70.0, anim: String = "walk") ->
 	a.scripted_anim = anim
 	var guard := 0
 	while valid(room) and is_instance_valid(a) and a.position.distance_to(to) > speed / 60.0 and guard < 1200:
+		if get_tree().paused:
+			await get_tree().physics_frame
+			continue
 		var d := (to - a.position).normalized()
 		if absf(d.x) > 0.1:
 			a.facing = int(signf(d.x))
