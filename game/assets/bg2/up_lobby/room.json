@@ -481,7 +481,7 @@
      "r": 0.1,
      "phase": 0,
      "swing": 0,
-     "density": 2
+     "density": 3
     }
    ]
   },
@@ -507,7 +507,7 @@
      "r": 0.1,
      "phase": 180,
      "swing": 0,
-     "density": 2
+     "density": 3
     }
    ]
   },
@@ -565,7 +565,7 @@
      "r": 0.1,
      "phase": 0,
      "swing": 0,
-     "density": 2
+     "density": 3
     }
    ]
   },
@@ -591,7 +591,7 @@
      "r": 0.1,
      "phase": 180,
      "swing": 0,
-     "density": 2
+     "density": 3
     }
    ]
   },
@@ -649,7 +649,7 @@
      "r": 0.1,
      "phase": 0,
      "swing": 0,
-     "density": 2
+     "density": 3
     }
    ]
   },
@@ -675,7 +675,7 @@
      "r": 0.1,
      "phase": 180,
      "swing": 0,
-     "density": 2
+     "density": 3
     }
    ]
   },

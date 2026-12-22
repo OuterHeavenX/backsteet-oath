@@ -181,6 +181,7 @@ func hold_line() -> void:
 func _bells() -> void:
 	await at_line({"level": 30})
 	await hold_line()
+	await put(1000, 330)      # out of the bellhop's way: if one of the four stands on his path, he goes round him towards us
 	for i in 3:
 		var rung := await until(func(): return came("bell%d" % (i + 1)) == 2, 1500)
 		check(rung, "nobody stops him: bell %d brings two valets (%s)" % [i + 1, "" if rung else str([Act4.parts["lobby"]._run_end, room().wave_queue.size(),

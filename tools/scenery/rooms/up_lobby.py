@@ -811,7 +811,7 @@ def lifts(K):
             with grab() as o:
                 geo.card(paper_png((), (0, 0, 0, 0), 8, 8), x, Z(120, -.4), .15, .15, y=-.4, name='winch noink flat')
             K.sprite(f'winch_{n}{i}', 'spin', u, round(y, 2), o, speed=round(360 / period, 3), squash=round(A / r, 2), turn=round(a0, 2),
-                     hang=[dict(files=[f'sp_{n}{i}.webp'], count=1, r=r, phase=ph, swing=0, density=2)])
+                     hang=[dict(files=[f'sp_{n}{i}.webp'], count=1, r=r, phase=ph, swing=0, density=3)])
 
 
 def shine(path, k=1.):
