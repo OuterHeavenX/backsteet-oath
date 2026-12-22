@@ -12,7 +12,7 @@ Usage:
   python3 tools/art2/chars/gen_chars2.py --all
   python3 tools/art2/chars/gen_chars2.py --portraits nico,dot   (portraits only)
   python3 tools/art2/chars/gen_chars2.py --pair nico,tess       (a couple in one picture: dance, hug, kiss ... pair.py)
-  python3 tools/art2/chars/gen_chars2.py --only nico --redraw phone,wave   (a few animations again, the rest stays)
+  python3 tools/art2/chars/gen_chars2.py --only nico --redraw phone,wave   (a few animations again or for the first time, the rest stays)
 """
 import argparse
 import json
@@ -245,18 +245,42 @@ def anim_entry(a, drawn):
 
 
 def _reuse(cid, jobs, redraw):
-    """The pictures already in the packed sheet, for a rebuild that only redraws some animations (--redraw):
-    {(name, index): (image, meta)}; empty when the sheet was packed from other tables."""
+    """The pictures already in the packed sheet, for a rebuild that only draws some animations (--redraw), also new ones:
+    ({(name, index): (image, meta)}, the palette of the sheet); an animation with another number of pictures than before is drawn."""
     p = os.path.join(OUT_SPR, cid)
     if not redraw or not os.path.exists(p + '.json'):
-        return {}
+        return {}, None
     js = json.load(open(p + '.json'))
-    if len(js['frames']) != len(jobs):
-        print('%s: other pictures than before, everything is drawn again' % cid)
-        return {}
-    im = Image.open(p + '.png').convert('RGBA')
-    return {(n, i): (im.crop((x, y, x + w, y + h)), dict(ox=ox, oy=oy, hand=hand, head=head))
-            for (_, n, i), (x, y, w, h, ox, oy), hand, head in zip(jobs, js['frames'], js['hand'], js['head']) if n not in redraw}
+    src = Image.open(p + '.png')
+    im, done = src.convert('RGBA'), {}
+    for n in dict.fromkeys(j[1] for j in jobs):
+        old = sorted(set(js['anims'][n]['frames'])) if n in js['anims'] and n not in redraw else []
+        if len(old) != sum(j[1] == n for j in jobs):
+            if n not in redraw:
+                print('%s: %s is not in the sheet like this, drawn' % (cid, n))
+            continue
+        for i, k in enumerate(old):
+            x, y, w, h, ox, oy = js['frames'][k]
+            done[n, i] = (im.crop((x, y, x + w, y + h)), dict(ox=ox, oy=oy, hand=js['hand'][k], head=js['head'][k]))
+    return done, np.unique(np.asarray(im).reshape(-1, 4), axis=0) if src.mode == 'P' else None
+
+
+def _in_palette(atlas, pal):
+    """The atlas in the colours the sheet had: pictures taken over stay the same to the bit, new ones get the nearest colours."""
+    a = np.asarray(atlas)
+    cols, inv = np.unique(a.reshape(-1, 4), axis=0, return_inverse=True)
+    pre = lambda c: np.concatenate([c[:, :3] * (c[:, 3:] / 255.0), c[:, 3:]], axis=1)
+    dist = lambda B: np.concatenate([((A[i:i + 4096, None] - B[None]) ** 2).sum(-1) for i in range(0, len(A), 4096)])
+    A, count = pre(cols.astype(float)), np.bincount(inv.reshape(-1))
+    while len(pal) < 256:                       # places the sheet left empty go to the new colours that are missed most
+        miss = dist(pre(pal.astype(float))).min(1) * count
+        if miss.max() <= 0:
+            break
+        pal = np.concatenate([pal, cols[miss.argmax()][None]])
+    near = dist(pre(pal.astype(float))).argmin(1)
+    out = Image.fromarray(near[inv.reshape(-1)].reshape(a.shape[:2]).astype(np.uint8), 'P')
+    out.putpalette(pal.astype(np.uint8).tobytes(), 'RGBA')
+    return out
 
 
 def build_character(cid, pool, preview=None, redraw=()):
@@ -267,7 +291,7 @@ def build_character(cid, pool, preview=None, redraw=()):
     civ = bool(spec.get('civilian'))
     names = [n for n in FIGHTER_ORDER if n in A]
     jobs = [(cid, n, i) for n in names for i in range(len(A[n]['frames']))]
-    done = _reuse(cid, jobs, redraw)
+    done, pal = _reuse(cid, jobs, redraw)
     for (name, idx, data, size, meta) in pool.map(render_frame, [j for j in jobs if j[1:] not in done], chunksize=2):
         done[name, idx] = (Image.frombytes('RGBA', size, data), meta)
     frames, metas, anim_frames = [], [], {n: [] for n in names}
@@ -313,6 +337,8 @@ def build_character(cid, pool, preview=None, redraw=()):
         'anims': anims,
     }
     os.makedirs(OUT_SPR, exist_ok=True)
+    if pal is not None and len(pal) <= 256:
+        atlas = _in_palette(atlas, pal)
     atlas.save(os.path.join(OUT_SPR, cid + '.png'), optimize=True)
     with open(os.path.join(OUT_SPR, cid + '.json'), 'w') as fh:
         json.dump(js, fh, separators=(',', ':'))
