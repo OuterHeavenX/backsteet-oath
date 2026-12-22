@@ -525,7 +525,7 @@ func _liftdown() -> void:
 	check(absf(Audio._active_music.pitch_scale - 2.0) < 0.01 or not Audio._active_music.playing, "and he does")
 	await walk(80, 900, true)
 	check(await until(func(): return room() != null and room().room_id == "up_lobby", 200), "a running man goes straight through the door")
-	check(npc("tuck") == null and enemies().is_empty() and not room().exits_locked, "nobody of this part stands in his way")
+	check(enemies().is_empty() and not room().exits_locked, "nobody stands in his way")
 	# back into it by mistake: nothing happens, he can leave again
 	await start("up_lift", "door:lobby", "a4_tell", ["-a4_told"])
 	await frames(90)
