@@ -148,11 +148,13 @@ func duck_music(on: bool) -> void:
 func music_speed(x: float) -> void:
 	_active_music.pitch_scale = maxf(x, 0.1)
 
-## What a scene did to the music (its pace, standing still) ends with the room, also when the scene was cut short.
+## What a scene did to the music (its pace, standing still, playing low) ends with the room, also when the scene was cut short.
 func settle() -> void:
 	hold_music(false)
 	if _current_music != "":
 		_active_music.pitch_scale = 1.0
+		if not (_tween and _tween.is_running()):      # it is neither coming nor going
+			duck_music(false)
 
 ## `db`: how loud it is here (less behind a door). "" ends it, over `fade` seconds.
 func play_ambient(id: String, db: float = -10.0, fade: float = 0.0) -> void:

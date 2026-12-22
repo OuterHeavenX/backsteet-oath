@@ -22,8 +22,8 @@ const HOLD := 24                 # ticks GUARD is held until he has her hand
 
 var _day: Node                   # Wheel Pier with the sun up: a4_dawn plays in this one only
 var _began: Node                 # the room whose scene is running, so that none begins twice
-var _skipper: Node               # the SKIP button: of the sunrise, and of the last picture
-var _leave := false              # it has been pressed in the last picture: the scene folds up
+var _skipper: Node               # the SKIP button: of the sunrise, of the way west and of the last picture
+var _leave := false              # it has been pressed on the way or in the last picture: the scene folds up
 var _skips := 0                  # how often something was skipped in a row at sunrise: up to the next box, the second time to the end
 
 func enter(room: Node) -> void:
@@ -522,14 +522,18 @@ func _street(room, after: bool) -> void:
 		n.home = n.position
 		n.scripted_anim = row[2]
 	if after:
-		for row in [["alvarez", 780.0], ["biscuit", 806.0], ["birdie", 720.0]]:
-			var n: NPC = room.find_npc(row[0])
-			n.position = Vector2(row[1], 242)
+		_passed(room)
 	Stand.put(room, "dukes_ladder", Vector2(889, 223))
 	Stand.put(room, "tow_truck", Vector2(664, 262), PackedVector2Array([Vector2(-74, 1), Vector2(74, 1), Vector2(150, -7), Vector2(186, -14), Vector2(178, -21), Vector2(120, -20), Vector2(70, -17), Vector2(-74, -14)]))
 	SeaBoard.put(room, after)
 	if after and SpriteLib.has_thing("sea_board"):
 		gone(room, "pip")                # he has run down to the sea
+
+## Whoever crosses their way is where he goes afterwards.
+func _passed(room) -> void:
+	for row in [["alvarez", 780.0], ["biscuit", 806.0], ["birdie", 720.0]]:
+		var n: NPC = room.find_npc(row[0])
+		n.position = Vector2(row[1], 242)
 
 ## The sun stands at the end of the street: the usual short shadows make way for long ones.
 func _low_sun(room) -> void:
@@ -539,12 +543,17 @@ func _low_sun(room) -> void:
 			LongShadow.cast(room, a, 14.0 if a == room.player else (34.0 if a == room.find_npc("tess") else 22.0))
 
 ## The stick to the west walks them, letting go of it stops them, and that is all right. Nothing else does anything, but the
-## menus open as always. True when they have come to the old bus stop.
+## menus open as always. Whoever knows the way holds GUARD (or taps SKIP): then they are there. True when they have come to the old bus stop.
 func _stroll(room, p: Player, t: NPC) -> bool:
 	room.set_cutscene(false)
 	p.set_calm({"speed": 0.0, "pose": "stroll_hold_back", "act": false, "keys": ["interact"]})
 	p.facing = -1
 	_as(t, ["stroll_hold"], -1)
+	_skipper = Things.Skipper.new()
+	_skipper.quiet = true
+	_skipper.room = room
+	_skipper.pressed.connect(func(): _leave = true)
+	room.add_child(_skipper)
 	var song := SONG_AT.keys()
 	var people := MEET_AT.keys()
 	var wave := [0]              # ticks until he waves back; below zero while he does
@@ -552,7 +561,7 @@ func _stroll(room, p: Player, t: NPC) -> bool:
 	var east := false
 	var up := 0
 	var told := 0
-	while valid(room) and p.position.x > 150.0:
+	while valid(room) and p.position.x > 150.0 and not _leave:
 		await get_tree().physics_frame
 		if get_tree().paused or not valid(room):
 			continue
@@ -594,11 +603,30 @@ func _stroll(room, p: Player, t: NPC) -> bool:
 		if (p.consume("interact") or up > 8) and told == 0 and _way_out(room, p.position.x):
 			told = 100
 			toast("lock oq_kettle a4_walk")
+	if is_instance_valid(_skipper):
+		_skipper.queue_free()
+	_skipper = null
+	var early := _leave
+	_leave = false                        # it ends the walk, not the scene (see valid)
 	if is_instance_valid(p):
 		p.led = Vector2.ZERO
 		p.set_calm({})
 	if is_instance_valid(t):
 		t.led = Vector2.ZERO
+	if early and valid(room):             # the rest of the way, in the dark
+		open(room)
+		await dark(true, 0.4)
+		if valid(room):
+			world.hud.caption("", "", 0.0)
+			for b in room.bubbles:
+				if is_instance_valid(b):
+					b.queue_free()
+			p.position = Vector2(150, LANE)
+			t.position = Vector2(150 + ARM, LANE)
+			_passed(room)
+			room.focus_camera(90.0)
+			room._update_camera(true)
+			await dark(false, 0.6)
 	return valid(room)
 
 ## A door or the bus within reach?

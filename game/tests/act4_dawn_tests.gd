@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## The end of Act IV (scripts/act4/dawn.gd): sunrise on the pier, the evening on Kettle Street, the last picture, the cards.
 
-const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
+const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "walk_skipped", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
 	"closed_cards", "table", "photographs", "welcome", "again",
 	"sunrise_skipped", "sunrise_hurried", "welcome_busy"]
 const DAWN := ["a4_four_seen", "boss_georgina"]
@@ -212,6 +212,25 @@ func _other_way() -> void:
 	await frames(60)
 	act("move_left", false)
 	check(nico().position.x < 965.0, "other_way: west goes on")
+
+## Whoever has walked it before holds GUARD (or taps the button): the rest of the way passes in the dark.
+func _walk_skipped() -> void:
+	await evening()
+	check(await hands(), "walk_skipped: the stick is his")
+	var d: Node = dawn()
+	act("move_left", true)
+	await frames(200)
+	act("move_left", false)
+	check(d._skipper != null and nico().position.x < 900.0 and nico().position.x > 800.0, "walk_skipped: he has met Duke (%d)" % nico().position.x)
+	act("guard", true)
+	await frames(30)
+	check(not room().cutscene, "walk_skipped: a short press does nothing")
+	check(await until(func(): return room().cutscene, 60), "walk_skipped: held for three quarters of a second it does")
+	act("guard", false)
+	check(await until(func(): return nico().position.x < 151.0, 120), "walk_skipped: they are at the bus stop")
+	check(npc("birdie").position.x > 240.0 and room().bubbles.all(func(b): return not is_instance_valid(b) or b.is_queued_for_deletion()), "walk_skipped: Birdie has passed them, and nobody goes on talking")
+	check(await until(func(): return nico().scripted_anim == "sit" and npc("tess").scripted_anim == "sit" and not SceneFlow.is_black(), 900), "walk_skipped: they sit down, and one can see it")
+	check(nico().calm.is_empty() and nico().led == Vector2.ZERO and not d._leave and not GameState.has_flag("act4_done"), "walk_skipped: the last picture is not skipped with it")
 
 func _closed_walk() -> void:
 	await evening()
