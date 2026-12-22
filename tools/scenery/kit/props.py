@@ -977,8 +977,8 @@ def p_jukebox(g, x, d, p):
 
 
 def p_arcade_cabinet(g, x, d, p):
-    r = R()
-    name, c, s_ = r.choice([('STAR RUN', '#ff4fb0', 0), ('RIVER RAID', '#4ae0a0', 1), ('ROBO KID', '#ffb030', 2), ('NIGHT CAB', '#5a9aff', 3), ('MOON DIG', '#c878ff', 4)])
+    u = int(round(x * 28))                    # the five of the Starlight (x 220, 250, 280, 700, 730) all play something else
+    name, c, s_ = [('STAR RUN', '#ff4fb0', 0), ('EEL PATROL', '#4ae0a0', 1), ('TIN KID', '#ffb030', 2), ('NIGHT CAB', '#5a9aff', 3), ('MOON DIG', '#c878ff', 4)][(u // 30 + 2 * (u // 500)) % 5]
     m = paint('#2a2142', .35, .15, .3)
     w, dp = .36, .72
     prof = [(d + dp, 0), (d + .05, 0), (d + .05, .80), (d - .06, .88), (d - .02, .96), (d + .20, 1.02), (d + .32, 1.44), (d + .10, 1.56), (d + .10, 1.80), (d + dp, 1.84)]
