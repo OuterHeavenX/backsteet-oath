@@ -577,6 +577,14 @@ func test_loose_ends() -> void:
 	await frames(20)
 	check(p.scripted_anim == "" and t.scripted_anim == "" and p.control_enabled and p.position.distance_to(here) < 1.0, "the end of the scene stops them")
 	t.position = Vector2(322, 290)
+	# a slow stroll may take longer than ten seconds
+	r.set_cutscene(true)
+	p.position = Vector2(80, 290)
+	r.act("nico", "stroll", 1)
+	r.walk_to(p, Vector2(260, 290), 14.0)
+	await until(func(): return not p.get_meta("cutscene_active", false), 1500)
+	check(p.position.distance_to(Vector2(260, 290)) < 4.0, "a slow stroll arrives (%.0f)" % p.position.x)
+	r.set_cutscene(false)
 	# the couple itself is cleared away, or one of the two is gone without a word
 	r.set_cutscene(true)
 	p.position = t.position - Vector2(22, 0)
