@@ -2,7 +2,8 @@ extends "res://tests/act4_base.gd"
 ## The end of Act IV (scripts/act4/dawn.gd): sunrise on the pier, the evening on Kettle Street, the last picture, the cards.
 
 const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
-	"closed_cards", "table", "welcome", "again"]
+	"closed_cards", "table", "welcome", "again",
+	"sunrise_skipped", "sunrise_hurried", "welcome_busy"]
 const DAWN := ["a4_four_seen", "boss_georgina"]
 const EVENING := ["a4_four_seen", "boss_georgina", "a4_evening"]
 
@@ -392,3 +393,52 @@ func _again() -> void:
 	SaveService.save_game()
 	await close_and_load()
 	check(room() != null and nico() != null, "again: and can be played")
+
+# ---------------------------------------------------------------- for somebody who sees it the second time
+## The first press shows the button, the second one is the button.
+func skip() -> void:
+	await tap("ui_cancel")
+	await tap("ui_cancel")
+
+func _sunrise_skipped() -> void:
+	said.clear()
+	await start("bw_wheel", "x:1300", "a4_sunrise", DAWN)
+	check(await until(func(): return Story.busy and room().cutscene and not SceneFlow.is_black(), 200), "sunrise_skipped: it runs")
+	await skip()
+	check(await until(func(): return w.dialogue.active, 200), "sunrise_skipped: SKIP leads to the first box")
+	check(came("a4_dawn_1") and lamps() == 12, "sunrise_skipped: and not past it")
+	check(npc("tess").position.distance_to(Vector2(1262, 276)) < 2.0, "sunrise_skipped: everybody is where the box finds them")
+	w.dialogue._end()
+	check(await to_street(240), "sunrise_skipped: that one skipped too, and it is evening")
+	check(GameState.has_flag("a4_evening") and lamps() == 0 and GameState.key_items.get("georgie_ticket", 0) == 1, "sunrise_skipped: with everything the sunrise leaves behind")
+	check(await hands(), "sunrise_skipped: the stick is his")
+
+func _sunrise_hurried() -> void:
+	said.clear()
+	await start("bw_wheel", "x:1300", "a4_sunrise", DAWN)
+	check(await until(func(): return Story.busy and room().cutscene and not SceneFlow.is_black(), 200), "sunrise_hurried: it runs")
+	await skip()
+	check(await until(func(): return came("a4_dawn_2"), 1500), "sunrise_hurried: the boxes are read")
+	var dot_walks := await until(func(): return npc("dot") != null and npc("dot").position.x < 1800.0 and npc("dot").position.x > 1700.0, 600)
+	check(dot_walks, "sunrise_hurried: whoever reads on sees the rest at its own pace")
+	check(await to_street(), "sunrise_hurried: to the street")
+	heard(["a4_dawn_1", "a4_dawn_names", "a4_dawn_2", "a4_dawn_3", "a4_dawn_rights", "a4_dawn_bed"], "sunrise_hurried")
+
+## He opens the menu in the first seconds: Dot waits until it is shut.
+func _welcome_busy() -> void:
+	said.clear()
+	await start("int_diner", "south", "epilogue", ["postgame_welcomed"])
+	check(await until(func(): return not Story.busy and not room().cutscene and not SceneFlow.is_black(), 300), "welcome_busy: he has come in")
+	w.open_pause()
+	await frames(500)
+	check(w.top_menu() != null and not w.dialogue.active and not came("a4_welcome"), "welcome_busy: nobody talks into the menu")
+	w.close_all_menus()
+	get_tree().paused = false
+	await frames(5)
+	auto_dialogue = false
+	w.say("a4_post_juggler")
+	await frames(420)
+	check(not came("a4_welcome"), "welcome_busy: nor into somebody else's words")
+	auto_dialogue = true
+	check(await until(func(): return came("a4_welcome"), 900), "welcome_busy: then she says it")
+	await quiet_moment()

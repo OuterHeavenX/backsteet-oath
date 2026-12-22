@@ -21,8 +21,9 @@ const HOLD := 24                 # ticks GUARD is held until he has her hand
 
 var _day: Node                   # Wheel Pier with the sun up: a4_dawn plays in this one only
 var _began: Node                 # the room whose scene is running, so that none begins twice
-var _skipper: Node               # the SKIP button of the last picture
-var _leave := false              # it has been pressed
+var _skipper: Node               # the SKIP button: of the sunrise, and of the last picture
+var _leave := false              # it has been pressed in the last picture: the scene folds up
+var _skips := 0                  # how often something was skipped in a row at sunrise: up to the next box, the second time to the end
 
 func enter(room: Node) -> void:
 	if room.room_id == WHEEL and GameState.check("boss_georgina & !a4_evening"):
@@ -49,6 +50,8 @@ func _as(a, poses: Array, look: int = 0) -> void:
 
 ## The first of these sounds that has been recorded.
 func _sound(ids: Array, db: float = 0.0, vary: float = 0.04) -> void:
+	if _skips > 0:
+		return
 	for id in ids:
 		if Audio.has_sfx(id):
 			Audio.sfx(id, db, vary)
@@ -93,7 +96,20 @@ func a4_dawn(room: Node) -> void:
 	_began = room
 	if room != _day:
 		await _sun_up(room)
-	elif await _dawn(room):
+	else:
+		_skips = 0
+		_skipper = Things.Skipper.new()
+		_skipper.quiet = true
+		_skipper.room = room
+		_skipper.pressed.connect(func(): _skips += 1)
+		room.add_child(_skipper)
+		var done := await _dawn(room)
+		if is_instance_valid(_skipper):
+			_skipper.queue_free()
+		_skipper = null
+		_skips = 0
+		if not done:
+			return
 		Audio.stop_music(0.2)      # the song begins again on the street
 		flag("a4_evening")
 		await go(STREET, "x:1000", 0.05)
@@ -170,11 +186,13 @@ func _dawn(room: Node) -> bool:
 	if not await bubble(room, eli, _words("a4_dawn_clerk", 0)):
 		return false
 	var noted := _words("a4_dawn_clerk", 1)
-	room.call_out(clerk, noted, reading(noted))
+	if _skips == 0:
+		room.call_out(clerk, noted, reading(noted))
 	if not await wait(room, reading(noted) - 0.7):
 		return false
 	_as(clerk, ["stamp", "talk"])
-	world.hud.show_stamps(StampCard.WORDS, short("hud a4_stamp_five"), 2.6)
+	if _skips == 0:
+		world.hud.show_stamps(StampCard.WORDS, short("hud a4_stamp_five"), 2.6)
 	var price := person(room, "price", Vector2(1690, 300), {"facing": -1})
 	var first := _extra(room, "officer_a", "officer", "townb", Vector2(1718, 312))
 	var last := _extra(room, "officer_b", "officer", "townd", Vector2(1740, 300))
@@ -315,12 +333,15 @@ func _step_down(room, who: Actor, to: Vector2) -> bool:
 	var high := who.z
 	who.scripted_anim = "walk"
 	for i in 44:
+		if _skips > 0:
+			break
 		var k := (i + 1) / 44.0
 		who.position = from.lerp(to, k)
 		who.z = high * (1.0 - k * k)
 		await get_tree().physics_frame
 		if not valid(room):
 			return false
+	who.position = to
 	who.z = 0.0
 	who.scripted_anim = ""
 	_sound(["footstep_a"], -10.0)
@@ -393,16 +414,18 @@ func _lights_out(room, p: Player, t: NPC) -> bool:
 			3:
 				_as(t, ["hold_sleeve", "hold_hand"], -1)
 			4:
-				room.call_out(t, _words("a4_dawn_bed", 0), 3.6)
+				if _skips == 0:
+					room.call_out(t, _words("a4_dawn_bed", 0), 3.6)
 		if not await wait(room, 0.4):
 			return false
 	pose(t, "")
 	if not await wait(room, 0.8):
 		return false
-	music(SONG, 0.6)
+	if _skips == 0:
+		music(SONG, 0.6)
 	if not await wait(room, 3.0):
 		return false
-	await dark(true, 2.0)
+	await dark(true, 2.0 if _skips == 0 else 0.6)
 	return valid(room)
 
 # ---------------------------------------------------------------- the evening on Kettle Street
@@ -600,18 +623,54 @@ func _near(room, x: float) -> bool:
 	return await until(room, func(): return room.player.position.x <= x)
 
 # ---------------------------------------------------------------- the last picture
-## Everything in here waits with valid() or wait(): while `_leave` is set they all say no, and the scene folds up by itself.
+## Everything in there waits with valid() or wait(): while `_leave` is set they all say no, and the scene folds up by itself.
 func valid(room) -> bool:
 	return not _leave and super(room)
 
 func wait(room, sec: float) -> bool:
 	if _skipper == null:
 		return await super(room, sec)
-	var t := int(sec * 60.0)
+	var t := maxi(int(sec * 60.0), 1)
 	while t > 0 and valid(room):
 		await get_tree().physics_frame
+		if _skips > 0:                 # (at least one tick: somebody may be counting steps)
+			break
 		if not get_tree().paused:
 			t -= 1
+	return valid(room)
+
+## At sunrise SKIP goes on to the next box: whoever is on his way is there, and nobody says anything over heads.
+func walk(room, who, to: Vector2, speed: float = 70.0, anim: String = "walk") -> bool:
+	var a: Actor = who if who is Actor else (figure(room, str(who)) if valid(room) else null)
+	if a == null or not is_instance_valid(a):
+		return valid(room)
+	var was := a.scripted_anim
+	a.scripted_anim = anim
+	while valid(room) and is_instance_valid(a) and _skips == 0 and a.position.distance_to(to) > speed / 60.0:
+		if not get_tree().paused:
+			var d := (to - a.position).normalized()
+			if absf(d.x) > 0.1:
+				a.facing = int(signf(d.x))
+			a.position += d * speed / 60.0
+		await get_tree().physics_frame
+	if valid(room) and is_instance_valid(a):
+		a.position = to
+		a.scripted_anim = was
+	return valid(room)
+
+func bubble(room, who, text: String, secs: float = 0.0) -> bool:
+	if _skips > 0:
+		return valid(room)
+	return await super(room, who, text, secs)
+
+## A conversation that is skipped takes the pictures up to the next one along, and the second one in a row all the rest.
+func say(room, id: String) -> bool:
+	if room != _day or _skipper == null:
+		return await super(room, id)
+	if _skips < 2 and valid(room):
+		await super(room, id)
+		if valid(room):
+			_skips = _skips + 1 if world.dialogue.idx < world.dialogue.lines.size() else 0
 	return valid(room)
 
 func a4_shadows(room: Node) -> void:
@@ -827,6 +886,8 @@ func a4_welcome(room: Node) -> void:
 		return
 	var from: Vector2 = room.player.position
 	await until(room, func(): return room.player.position.distance_to(from) > 24.0, 6.0)
+	# he may have spoken to somebody else or sat down to eat meanwhile
+	await until(room, func(): return not Story.busy and not room.cutscene and not world.dialogue_active() and world.top_menu() == null)
 	if not valid(room) or has("act4_welcomed"):
 		return
 	var more := not has("postgame_welcomed")

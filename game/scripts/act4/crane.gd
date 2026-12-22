@@ -7,6 +7,7 @@ extends Act4Part
 ## Flags: a4_four_seen, a4_ball_p2, a4_ball_p3, a4_dark, a4_lamp1 to a4_lamp12, boss_georgina.
 
 const Rig := preload("res://scripts/act4/crane_rig.gd")
+const DateThings := preload("res://scripts/act4/date_things.gd")
 const BOARDWALK := ["bw_midway", "bw_carousel", "bw_wheel"]
 const LIT_WHEEL := 7.0                    # degrees a second, once all twelve have answered
 const RAIL_X := 645.0                     # Tess waits here with her bat, at the bandstand
@@ -609,6 +610,12 @@ func beaten_georgina(room: Node) -> void:
 	room.shake(6)
 	var eli := person(room, "eli", Vector2(1612, 236), {"facing": -1})
 	face(eli, -1)
+	var skipper := DateThings.Skipper.new()  # the winding takes eight seconds, and nobody speaks in a box before the sun is up
+	skipper.quiet = true
+	skipper.room = room
+	var enough := [false]
+	skipper.pressed.connect(func(): enough[0] = true)
+	room.add_child(skipper)
 	pose(eli, "cower")                       # he shuts his eyes and throws the lever
 	if not await wait(room, 0.7):
 		return
@@ -622,6 +629,8 @@ func beaten_georgina(room: Node) -> void:
 	her_pose("lean")
 	# the chain goes round the hub like wool, and the arm has to follow it down to the deck
 	for i in 300:
+		if enough[0]:
+			break
 		var k := (i + 1) / 300.0
 		if ball and is_instance_valid(ball):
 			ball.position = Rig.CROSS + Vector2(60.0 * k, 0)
@@ -639,12 +648,13 @@ func beaten_georgina(room: Node) -> void:
 	room.shake(8)
 	room.spawn_fx("dust", Vector2(1150, 300), 0.0)
 	room.spawn_fx("dust", Vector2(1158, 250), 0.0)
-	if not await wait(room, 0.8):
+	if not await wait(room, 0.1 if enough[0] else 0.8):
 		return
 	Audio.stop_music(0.4)
 	Audio.play_ambient("")
-	if not await wait(room, 0.7):
+	if not await wait(room, 0.1 if enough[0] else 0.7):
 		return
+	skipper.queue_free()
 	if not await _white(room):
 		return
 	_clear(room, ball)

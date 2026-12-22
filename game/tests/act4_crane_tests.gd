@@ -5,7 +5,7 @@ extends "res://tests/act4_base.gd"
 
 ## bot_campaign16 is the level a player has at this point; bot_* otherwise play at level 14, the lowest the act is made for.
 const PARTS := ["four", "horn", "intro", "skip", "drop", "pause", "clock", "sweep", "bell", "dark", "roll", "out", "eleven", "alone",
-	"retry1", "retry2", "retry3", "retry4", "closed", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_campaign16", "bot_relaxed"]
+	"retry1", "retry2", "retry3", "retry4", "closed", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_campaign16", "bot_relaxed", "wound"]
 const DAWN := "a4_sunrise"
 
 func brain():
@@ -685,3 +685,20 @@ func _bot_campaign16() -> void:
 
 func _bot_relaxed() -> void:
 	await _bot("bot_relaxed", "punch", {"relaxed": true})
+
+## The wheel winds the crane in for eight seconds without a word: SKIP leads to the morning, and from there to the first box.
+func _wound() -> void:
+	var lit := ["a4_four_seen", "georgina_intro_seen", "a4_ball_p2", "a4_ball_p3", "a4_dark"]
+	for i in 12:
+		lit.append("a4_lamp%d" % (i + 1))
+	await start("bw_wheel", "x:1400", DAWN, lit)
+	await until(func(): return room().boss_active, 300)
+	await put(1440, 281)
+	check(await until(func(): return GameState.has_flag("boss_georgina"), 1500), "wound: she is beaten")
+	var fight := room()
+	await frames(40)
+	check(fight.cutscene and not w.dialogue.active, "wound: the wheel turns")
+	await tap("ui_cancel")
+	await tap("ui_cancel")
+	check(await until(func(): return room() != null and room() != fight and Story.busy and room().cutscene, 260), "wound: the sun is up at once")
+	check(GameState.has_flag("boss_georgina") and lamps() == 12 and not GameState.has_flag("a4_dark") and npc("price") == null, "wound: everything is decided, and the morning begins at its beginning")

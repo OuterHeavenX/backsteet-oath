@@ -4,6 +4,7 @@ extends Act4Part
 ## Act4Stall (stall.gd), what is drawn by hand is in stall_things.gd, the numbers are tuning.json act4.stalls.
 
 const Things := preload("res://scripts/act4/stall_things.gd")
+const DateThings := preload("res://scripts/act4/date_things.gd")
 
 const LANES := [250.0, 285.0, 320.0]
 const RACK_X := 215.0
@@ -20,6 +21,7 @@ const POND := Vector2(1242, 256)
 
 var racks: Array = []
 var plate := {}                            # Tess at the plate: lane, set (ticks since she stands ready), swing, since, stops
+var hurry := false                         # SKIP: on to the next box
 var tower: Things.Light
 var pond: Things.Ducks
 
@@ -55,7 +57,7 @@ func _she_watches(room: Node) -> NPC:
 ## A moment of a scene that a press cuts short.
 func _beat(room, secs: float) -> bool:
 	var n := 0
-	while n < int(secs * 60.0):
+	while n < int(secs * 60.0) and not hurry:
 		await get_tree().physics_frame
 		if not valid(room):
 			return false
@@ -70,7 +72,7 @@ func _beat(room, secs: float) -> bool:
 func _lines(room, id: String, who: Dictionary) -> bool:
 	for row in Content.bubbles.get(id, []):
 		var a = who.get(str(row[0]))
-		if a == null or not is_instance_valid(a):
+		if hurry or a == null or not is_instance_valid(a):
 			continue
 		var words := Story.format_text(str(row[1]))
 		room.call_out(a, words, reading(words))
@@ -85,7 +87,7 @@ func _places(room, cast: Array, speed: float = 115.0) -> bool:
 		var there := true
 		for c in cast:
 			there = Act4Stall.go(c[0], c[1], speed) and there
-		if there:
+		if there or hurry:
 			break
 		await get_tree().physics_frame
 		if not valid(room):
@@ -144,6 +146,12 @@ func _bottles(room: Node) -> void:
 	if not valid(room):
 		return
 	open(room, 330.0, 1.0)
+	hurry = false
+	var skipper := DateThings.Skipper.new()  # a touch screen has no buttons now that could cut a moment short
+	skipper.quiet = true
+	skipper.room = room
+	skipper.pressed.connect(func(): hurry = true)
+	room.add_child(skipper)
 	match how:
 		"won": await _siren(room, gabby)
 		"time", "fight": await _scared(room, gabby, tess)
@@ -152,6 +160,8 @@ func _bottles(room: Node) -> void:
 		for r in racks:
 			r.fold()
 		racks = []
+		skipper.queue_free()
+		hurry = false
 		Act4Stall.give_back(note)
 		if came:                             # from here on she walks beside him
 			tess.follow_target = nico
@@ -302,7 +312,9 @@ func _watch(room: Node, gabby: NPC, tess: NPC) -> bool:
 	Things.Clatter.make(["siren", "alarm"])
 	if not await _beat(room, 0.7):
 		return false
-	return await say(room, "a4_strikes_skip")
+	var on := await say(room, "a4_strikes_skip")
+	hurry = false
+	return on
 
 ## One ball up, a crack, and where it went. False when a press cut it short.
 func _toss(room: Node, tess: NPC, i: int) -> bool:
@@ -314,7 +326,7 @@ func _toss(room: Node, tess: NPC, i: int) -> bool:
 		await get_tree().physics_frame
 		if not valid(room):
 			return false
-		if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("punch"):
+		if hurry or Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("punch"):
 			b.queue_free()
 			pose(tess, "")
 			return false
@@ -383,9 +395,14 @@ func _hand_on(room: Node, plush: Things.Plush, to: Vector2, up: float, secs: flo
 		await get_tree().physics_frame
 		if not valid(room):
 			return
+		if hurry:
+			break
 		var k := smoothstep(0.0, 1.0, (i + 1) / float(n))
 		plush.position = from.lerp(to, k)
 		plush.skin.position.y = -lerpf(high, up, k)
+	if hurry:
+		plush.position = to
+		plush.skin.position.y = -up
 
 # ================================================================ the high striker
 ## What sort of blow it is: 0 any, 1 the end of a chain, 2 a heavy move out of a manual. The better the blow, the more of the
