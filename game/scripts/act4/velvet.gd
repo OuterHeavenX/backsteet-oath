@@ -10,8 +10,9 @@ const Things := preload("res://scripts/act4/velvet_things.gd")
 
 const RADIO := Vector2(500, 170)       # the open window of No. 6
 const DOOR := Vector2(1010, 219)       # the foot of Odette's plum door, No. 12
-const TEE_X := 1850.0                  # where the golfers stand
-const PAST_COLUMNS := 1740.0
+const TEE_X := 1700.0                  # where the golfers stand
+const OUT_OF_BOUNDS := 1590.0          # past this they fight
+const ELBOW_ROOM := 40.0               # nobody is beaten further into the last corner of the plaza: the picture ends there
 ## Ids of the far layers in the incline's picture, and how far each sinks from the bottom of the hill to the top.
 const SLOPE := {"gardens": 90.0, "roofs": 48.0, "skyline": 22.0}
 
@@ -847,12 +848,13 @@ func _next_row(room, rects: Array, last: int) -> int:
 func _on_tee(e) -> bool:
 	return _up(e) and e.seek_spot != Vector2.INF
 
-## Two caddies at the foot of the tower. Each in turn steps into Nico's lane, the lane is marked, the ball rolls. Whoever gets
-## past the columns, or hits one of them from afar, has a fighter with a club before him.
+## Two caddies between the last columns. Each in turn steps into Nico's lane, the lane is marked, the ball rolls. Whoever gets
+## close to them, or hits one of them from afar, has a fighter with a club before him.
 func _golfers(room) -> void:
 	var men: Array = await _standing(room, "p3")
 	if men.is_empty():
 		return
+	_elbow_room(room)
 	for e in men:
 		e.seek_spot = e.position
 		_pose_first(e, ["touch_cap", "talk"])
@@ -860,7 +862,7 @@ func _golfers(room) -> void:
 	var every := int(num("golf", "every", 150.0))
 	var t := 0
 	while room.active_waves.has("p3"):
-		if room.player.position.x > PAST_COLUMNS and not room.player.dead:
+		if room.player.position.x > OUT_OF_BOUNDS and not room.player.dead:
 			await _out_of_bounds(room, men)
 			return
 		var tee := men.filter(_on_tee)
@@ -875,6 +877,17 @@ func _golfers(room) -> void:
 		if not await _ticks(room):
 			return
 		t += 1
+
+## The camera cannot follow to the very end: whoever is beaten into the last corner would be half out of the picture. On their own
+## feet they may go there.
+func _elbow_room(room) -> void:
+	while room.active_waves.has("p3"):
+		for a in room.actors:
+			if is_instance_valid(a) and a.position.x > room.width - ELBOW_ROOM and (a.lying or a.state in ["hurt", "knockdown", "dizzy", "getup"]):
+				a.position.x = maxf(a.position.x - 6.0, room.width - ELBOW_ROOM)
+				a.vel.x = minf(a.vel.x, 0.0)
+		if not await _ticks(room):
+			return
 
 func _drive(room, e, men: Array) -> void:
 	var y := clampf(room.player.position.y, room.walk_top + 10.0, room.walk_bot - 10.0)
@@ -936,7 +949,7 @@ func _ball_stops(room, y: float) -> float:
 
 ## A ball that nothing stops rolls out of the picture.
 func _off_the_course(room) -> float:
-	return maxf(room.cam_left() - 60.0, 1160.0)
+	return maxf(room.cam_left() - 60.0, 1010.0)
 
 func _out_of_bounds(room, men: Array) -> void:
 	var tee := men.filter(_on_tee)

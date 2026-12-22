@@ -487,13 +487,13 @@ func _jets() -> void:
 	clean("jets")
 
 func _golf() -> void:
-	await start("up_plaza", "x:1470", UP, TOP + ["a4_model_seen"])
+	await start("up_plaza", "x:1320", UP, TOP + ["a4_model_seen"])
 	waves(["p2"])
 	var there: Array = room().npcs.filter(func(n): return n.npc_id == "desk")
-	check(there.size() == 2 and there.all(func(n): return absf(n.position.x - 1850.0) < 1.0), "golf: two caddies stand at the foot of the tower")
+	check(there.size() == 2 and there.all(func(n): return absf(n.position.x - 1700.0) < 1.0), "golf: two caddies stand between the last columns")
 	listen()
-	await put(1540, 284)
-	await walk(1562)
+	await put(1390, 284)
+	await walk(1412)
 	await hear(200, func(): return heard("p3_start"))
 	check(heard("p3_start") and men("p3").size() >= 2, "golf: might we play through")
 	for e in men("p3"):
@@ -503,13 +503,13 @@ func _golf() -> void:
 	for e in men("p3"):
 		if e.seek_spot == Vector2.INF:
 			e.hold = true
-			e.position = Vector2(1300, 250)
+			e.position = Vector2(1150, 250)
 	# in the middle nothing stops the ball
 	god = false
 	nico().hp = nico().max_hp
 	await hear(600, func(): return not room().lane_hazards.is_empty())
 	var h: LaneHazard = room().lane_hazards[0]
-	check(h.warn == 70 and h.arrow.x < 0.0 and h.position.x - h.half.x < 1300.0, "golf: the lane is marked, all the way west (%d)" % (h.position.x - h.half.x))
+	check(h.warn == 70 and h.arrow.x < 0.0 and h.position.x - h.half.x < 1150.0, "golf: the lane is marked, all the way west (%d)" % (h.position.x - h.half.x))
 	check(absf(h.position.y - nico().position.y) < 12.0, "golf: his lane")
 	await hear(400, func(): return nico().hp < nico().max_hp)
 	var lost := float(nico().max_hp - nico().hp) / nico().max_hp
@@ -520,12 +520,12 @@ func _golf() -> void:
 	# behind a column he is safe
 	nico().hp = nico().max_hp
 	await until(func(): return nico().state == "idle", 200)
-	await put(1600, 248)
+	await put(1450, 248)
 	await until(func(): return room().lane_hazards.is_empty(), 400)
 	for i in 2:
 		await until(func(): return not room().lane_hazards.is_empty(), 400)
 		h = room().lane_hazards[0]
-		check(h.position.x - h.half.x > 1660.0, "golf: the first column stops it (%d)" % (h.position.x - h.half.x))
+		check(h.position.x - h.half.x > 1610.0, "golf: the first column stops it (%d)" % (h.position.x - h.half.x))
 		await over(h)
 	check(nico().hp == nico().max_hp, "golf: behind a column he is safe")
 	god = true
@@ -557,13 +557,13 @@ func _column() -> void:
 		check(on_the_spot < 60 * lined, "column: nobody walks against its foot (%d ticks)" % on_the_spot)
 
 func _golf_past() -> void:
-	await start("up_plaza", "x:1470", UP, TOP + ["a4_model_seen"])
+	await start("up_plaza", "x:1320", UP, TOP + ["a4_model_seen"])
 	waves(["p2"])
 	listen()
-	await put(1550, 284)
-	await walk(1562)
+	await put(1400, 284)
+	await walk(1412)
 	await until(func(): return men("p3").size() == 4, 300)
-	await put(1744, 284)
+	await put(1594, 284)
 	await hear(60, func(): return heard("p3_past"))
 	check(heard("p3_past"), "golf_past: sir is out of bounds")
 	await hear(200)
@@ -571,6 +571,23 @@ func _golf_past() -> void:
 	var n: int = part().balls
 	await hear(400)
 	check(part().balls == n and room().lane_hazards.is_empty(), "golf_past: and nobody plays on")
+	# the last corner: whoever is beaten towards it stays in the picture, and Nico with him
+	var far := 0.0
+	var k := 0
+	for a in men("p3") + [nico()]:
+		if a is Enemy:
+			a.hold = true
+		a.position = Vector2(1850, 246 + k * 17)
+		a.take_damage_and_react(room().hazard_actor if a is Player else nico(), {"knockdown": true, "kb": 260, "launch": 160}, 1.0, 1, false)
+		k += 1
+	for i in 150:
+		await frames(1)
+		for a in men("p3") + [nico()]:
+			if not a.state in ["idle", "walk"]:        # on their own feet they may go there
+				far = maxf(far, a.position.x)
+	check(k > 2 and far > 1870.0 and far <= room().width - 34.0, "golf_past: nobody is beaten into the last corner (%d of them, %d)" % [k, far])
+	for e in men("p3"):
+		e.hold = false
 	check(await clear_wave("p3"), "golf_past: p3 can be won")
 	clean("golf_past")
 	await walk(1900)
@@ -586,14 +603,14 @@ func _lost_on_the_way() -> void:
 	await until(func(): return men("v2").size() >= 3, 300)
 	await lose()
 	check(absf(nico().position.x - 700.0) < 30.0 and not room().exits_locked, "lost: Velvet Street, before the second fight")
-	await start("up_plaza", "x:1540", UP, TOP + ["a4_model_seen"])
+	await start("up_plaza", "x:1390", UP, TOP + ["a4_model_seen"])
 	waves(["p2"])
-	await walk(1562)
+	await walk(1412)
 	await until(func(): return men("p3").size() >= 2, 300)
 	await lose()
 	check(absf(nico().position.x - 1150.0) < 30.0, "lost: the plaza, after the fountain")
 	check(room().npcs.filter(func(n): return n.npc_id == "desk").size() == 2, "lost: the caddies are back in their places")
-	await walk(1562)
+	await walk(1412)
 	check(await clear_wave("p3"), "lost: p3 can still be won")
 	await start("up_plaza", "x:900", UP, TOP + ["a4_model_seen"])
 	await walk(1004)
@@ -620,9 +637,9 @@ func _strong() -> void:
 	check(room().lane_hazards[0].warn == 58, "strong: shorter rings (%d)" % room().lane_hazards[0].warn)
 	await to_the_top()
 	check(has("a4_ride_done"), "strong: the ride in New Game+")
-	await start("up_plaza", "x:1500", UP, TOP + ["a4_model_seen", "a4_band2"], {"level": 30, "ng": 2})
+	await start("up_plaza", "x:1350", UP, TOP + ["a4_model_seen", "a4_band2"], {"level": 30, "ng": 2})
 	waves(["p2"])
-	await walk(1562)
+	await walk(1412)
 	await frames(500)
 	check(part().balls > 0, "strong: they play golf in New Game+ too")
 	check(await clear_wave("p3"), "strong: p3 in New Game+")
@@ -639,9 +656,9 @@ func _relaxed() -> void:
 	await walk(1004)
 	await until(func(): return part().rows_blown == 1, 400)
 	check(room().lane_hazards[0].warn == 95, "relaxed: longer shimmer (%d)" % room().lane_hazards[0].warn)
-	await start("up_plaza", "x:1500", UP, TOP + ["a4_model_seen"], {"relaxed": true})
+	await start("up_plaza", "x:1350", UP, TOP + ["a4_model_seen"], {"relaxed": true})
 	waves(["p2"])
-	await walk(1562)
+	await walk(1412)
 	await until(func(): return not room().lane_hazards.is_empty(), 600)
 	check(room().lane_hazards[0].warn == 95 and part().balls == 1, "relaxed: more time before the ball (%d)" % room().lane_hazards[0].warn)
 

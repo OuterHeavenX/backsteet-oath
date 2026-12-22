@@ -1152,21 +1152,21 @@
     },
     {
      "id": "p3",
-     "at": 1560,
+     "at": 1410,
      "requires": "stage==a4_uptown",
      "lock": true,
      "lock_text": "\"The House is not receiving, sir.\"",
      "enemies": [
       {
        "id": "desk_weapon",
-       "x": 1850,
-       "y": 246,
+       "x": 1700,
+       "y": 264,
        "weapon": "golf_club"
       },
       {
        "id": "desk_weapon",
-       "x": 1850,
-       "y": 322,
+       "x": 1700,
+       "y": 304,
        "weapon": "golf_club"
       },
       [

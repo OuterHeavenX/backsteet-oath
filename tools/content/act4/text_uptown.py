@@ -123,6 +123,7 @@ BUBBLES['ride_start'] = [
     ['desk', "Guests to the front, staff to the rear. And sir is...?"],
     ['nico', "A parcel."],
     ['desk', "Parcels travel outside, sir."],
+    ['desk', "Sunset is included, sir. Guests get the long one."],
 ]
 BUBBLES['ride_dog'] = [['nico', "Evening."]]
 BUBBLES['ride_other_car'] = [
@@ -187,10 +188,10 @@ SCENES['p2'] = [
     ('bubbles', 'p2_start'),
 ]
 SCENES['p3'] = [
-    ('do', "Wave p3, x 1560. Two caddies stand at the foot of the tower, (1850, 246) and (1850, 322), and touch their caps. "
+    ('do', "Wave p3, x 1410. Two caddies stand between the last columns, (1700, 264) and (1700, 304), and touch their caps. "
            "The first ball comes 150 ticks later, with the toast plaza_golf. 'Fore.' is always said after the ball has passed. "
-           "When Nico is past "
-           "x 1740 for the first time, the nearer caddy says p3_past and fights with his club."),
+           "When Nico is past x 1590 for the first time, the nearer caddy says p3_past and fights with his club. Nobody is "
+           "driven closer than 40 u to the end of the plaza: the camera cannot follow there."),
     ('bubbles', 'p3_start'),
     ('bubbles', 'p3_past'),
 ]
