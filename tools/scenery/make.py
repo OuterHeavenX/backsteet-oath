@@ -324,6 +324,11 @@ def final_room(a):
             return
         now = listing.of(K)
         if a.redo and 'auto' in a.redo.split():
+            if K.state and not os.path.exists(lst(K)) and not os.path.exists(exr('state_' + K.state)):
+                say(f'{K.state}: a new state, drawn as a whole')
+                notes[K.state] = given, []
+                done.append((lst(K), now))
+                return
             if not os.path.exists(lst(K)):
                 sys.exit(f'{who}: no list of the set as it was; write one with the older version of its files: make.py listing {who}')
             boxes, parts, lamps = listing.compare(listing.load(lst(K)), now)
