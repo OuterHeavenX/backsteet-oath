@@ -9,7 +9,7 @@ extends Act4Part
 const Rig := preload("res://scripts/act4/crane_rig.gd")
 const BOARDWALK := ["bw_midway", "bw_carousel", "bw_wheel"]
 const LIT_WHEEL := 7.0                    # degrees a second, once all twelve have answered
-const RAIL_X := 700.0                     # Tess waits here with her bat, at the bandstand
+const RAIL_X := 645.0                     # Tess waits here with her bat, at the bandstand
 
 var rig: Node2D
 var words: RollWords
@@ -266,6 +266,7 @@ func from_the_wheel(room, id: String) -> void:
 func intro_georgina(room: Node, bosses: Array) -> void:
 	var ball: Boss = bosses[0]
 	var p: Player = room.player
+	room.fired_events["a4_crane_again"] = true     # that one is for whoever comes in with a4_ball_p2, not for this fight's second phase
 	_hide(ball)
 	rig_for(room, ball)
 	var tess := _beside_him(room)
@@ -315,7 +316,12 @@ func intro_georgina(room: Node, bosses: Array) -> void:
 
 ## After a defeat in phase 2 or 3: at once, in the phase reached, no boxes.
 func a4_crane_again(room: Node) -> void:
+	if room.boss_active:
+		return
 	var p: Player = room.player
+	var range_x := Vector2(920, 1880) if has("a4_ball_p3") else Vector2(480, 1440)
+	if p.position.x < range_x.x + 20.0 or p.position.x > range_x.y - 20.0:
+		p.position = Vector2(1400 if has("a4_ball_p3") else 960, 285)      # saved by hand somewhere else on the pier
 	var ball: Boss = room.spawn_enemy("georgina", Vector2(p.position.x, 285), {})
 	_hide(ball)
 	rig_for(room, ball)
@@ -323,10 +329,10 @@ func a4_crane_again(room: Node) -> void:
 	rig.cab_to = rig.cab_x
 	Audio.play_music("crane", 0.4)
 	room.begin_boss_fight(room.enc.get("boss", {}), [ball])
-	if has("a4_ball_p3"):
+	if has("a4_dark"):
 		_lamps_out(room, 0.01)
 		Audio.duck_music(true)
-	else:
+	elif not has("a4_ball_p3"):
 		_beside_him(room).talkable = false
 	ball.brain.says("a4_crane_again")
 
@@ -435,12 +441,10 @@ func lights_out(room: Node, brain) -> void:
 		return
 	face(p, 1)
 	close(room)
-	brain._go("lift")                      # it goes up again, and she looks for him
-	brain.phase = 3
-	if not await wait(room, reading(str(r[1])) - 1.0):
+	brain._go("still")                     # the ball hangs over the pier, and she looks for him
+	if not await wait(room, reading(str(r[1])) - 0.6):
 		return
 	# one loudspeaker is still alive: it hangs on Otto's lead
-	brain._go("still")
 	sound(["radio_static", "ui_open"], -4.0)
 	if not await wait(room, 0.6):
 		return
@@ -803,7 +807,7 @@ class RollWords extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		left = secs
 		x = hud.bulbs.size.x * 0.5 + 14.0 * (n - 6.5)
-		box = UIKit.vbox(-3)
+		box = UIKit.vbox(-1)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(UIKit.outlined(UIKit.label(who, UIKit.MUSTARD, 9, HORIZONTAL_ALIGNMENT_CENTER), 4))
 		var l := UIKit.outlined(UIKit.wrap_label(text, W, UIKit.CREAM), 5)
@@ -812,7 +816,7 @@ class RollWords extends Control:
 			l.add_theme_font_size_override("font_size", UIKit.base_size() + 9)
 		box.add_child(l)
 		add_child(box)
-		box.position = Vector2(x - W * 0.5, 13)
+		box.position = Vector2(x - W * 0.5, 14)
 		box.size = Vector2(W, 0)
 		queue_redraw()
 

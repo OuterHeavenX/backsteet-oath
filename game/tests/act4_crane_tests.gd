@@ -3,8 +3,9 @@ extends "res://tests/act4_base.gd"
 ## The parts bot_* play the whole fight as a player with one button does, or as the campaign's bot does: they measure whether it can
 ## be won and how long it takes.
 
+## bot_campaign16 is the level a player has at this point; bot_* otherwise play at level 14, the lowest the act is made for.
 const PARTS := ["four", "horn", "intro", "skip", "drop", "pause", "clock", "sweep", "bell", "dark", "roll", "out", "eleven", "alone",
-	"retry1", "retry2", "retry3", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_relaxed"]
+	"retry1", "retry2", "retry3", "hub", "load", "morning", "numbers", "bot_punch", "bot_kick", "bot_campaign", "bot_campaign16", "bot_relaxed"]
 const DAWN := "a4_sunrise"
 
 func brain():
@@ -127,7 +128,7 @@ func _drop() -> void:
 	check(await until_mode("stuck", 90), "drop: it lands")
 	await frames(8)
 	check(nico().hp == hp0, "drop: a step to the side is enough")
-	check(b.position.distance_to(where) < 1.0 and b.z == 0.0 and room().token_cap == -1, "drop: it sticks where the ring was")
+	check(b.position.distance_to(where) < 1.0 and b.z == 0.0 and room().token_cap == 1, "drop: it sticks where the ring was")
 	check(b.is_hittable(), "drop: now it can be hit")
 	# with his own hands
 	nico().position = where + Vector2(-26, 2)
@@ -157,6 +158,7 @@ func _drop() -> void:
 	check(b.hp == int(ceil(b.max_hp * 0.5)), "drop: phase 1 ends at half its health (%d)" % b.hp)
 	await put(300, 285)
 	check(await until_mode("wait", 400), "drop: the ball goes out to sea")
+	check(room().actors.filter(func(a): return a is Boss).size() == 1, "drop: there is one ball, also in phase 2")
 	check(GameState.has_flag("a4_ball_p2") and rig().east and brain().phase == 2, "drop: phase 2, an arrow east")
 	check(room().arena.x <= 40.0 + 480.0 and room().arena.y == 1440.0, "drop: the way east is open (%s)" % room().arena)
 	# he does not come: the ring comes for him
@@ -416,7 +418,8 @@ func _retry3() -> void:
 	var t0 := room().ticks
 	check(await until(func(): return lamps() == 3, 600), "retry3: the next number")
 	check(room().ticks - t0 < 330, "retry3: after three seconds (%d ticks)" % (room().ticks - t0))
-	# the game is closed here
+	# saved by hand and closed here
+	SaveService.save_game(SaveService.current_slot)
 	await close_and_load()
 	check(await until(func(): return room().boss_active and brain() != null and brain().rolling, 300), "retry3: a restart goes on there too")
 	check(lamps() >= 2, "retry3: with the strings of the last save (%d)" % lamps())
@@ -509,6 +512,23 @@ func target(all: bool) -> Actor:
 			best = a
 	return best
 
+## The campaign's bot blocks most of the wind-ups it sees coming.
+func guards(p: Player) -> bool:
+	for a in enemies():
+		if a.state == "attack" and a.attack_phase() == 0:
+			var dx: float = p.position.x - a.position.x
+			if absf(dx) >= 80 or absf(p.position.y - a.position.y) >= 26:
+				continue
+			if a.atk.get("unblockable", false):
+				steer(Vector2(signf(dx), 1.0 if p.position.y < 290 else -1.0))
+				return true
+			if signf(dx) == float(a.facing) and randf() < 0.85:
+				steer(Vector2(signf(-dx), 0) if signf(-dx) != float(p.facing) and absf(dx) > 2 else Vector2.ZERO)
+				act("guard", true)
+				return true
+	act("guard", false)
+	return p.state == "guard"
+
 ## Plays until the fight is won or lost. how: "punch", "kick" (a player with one button who sees which way the arrow points) or
 ## "campaign" (the bot of the campaign: it goes for the ball in the air as well, and it blocks).
 func fight(how: String, limit: int = 26000) -> Dictionary:
@@ -517,8 +537,10 @@ func fight(how: String, limit: int = 26000) -> Dictionary:
 	god = false
 	var r := room()
 	var t0 := r.ticks
-	var log := {"phases": {}, "low": 999, "falls": 0}
+	var log := {"phases": {}, "low": 999, "falls": 0, "lost": {}}
 	var was := ""
+	var trail: Array = []
+	var hp := nico().hp
 	for i in limit:
 		await frames(1)
 		if room() != r or nico() == null or GameState.has_flag("boss_georgina"):
@@ -527,9 +549,24 @@ func fight(how: String, limit: int = 26000) -> Dictionary:
 		if p.dead or w.top_menu() != null:
 			break
 		var b = brain()
+		if b != null and b.ring != null and is_instance_valid(b.ring) and i % 5 == 0:
+			trail.append("%d:%s %.0f,%.0f %s" % [b.ring.t, str(b.mode)[0], p.position.x, p.position.y, p.state + ("" if p.control_enabled else "!") + ("*" if r.cutscene else "")])
+			if trail.size() > 16:
+				trail.pop_front()
 		if b != null and not log.phases.has(b.phase):
 			log.phases[b.phase] = snappedf((r.ticks - t0) / 60.0, 0.1)
 		log.low = mini(log.low, p.hp)
+		if p.hp < hp and b != null:              # where his health goes: the phase, who did it, how much
+			var by := p.last_attacker
+			var key := "%d %s" % [b.phase, by.arche_id if by is Enemy and not (by is Boss) else "ball"]
+			if OS.get_environment("CRANE_LOG") != "" and key.ends_with("ball"):
+				print("  hit t=%d phase %d %s ball %s he %s %s, before %s, marks %s, its own %s" % [r.ticks - t0, b.phase, b.mode, b.at, p.position, p.state, was,
+					r.lane_hazards.map(func(h): return [h.t, h.warn, h.position]), axis])
+				print("     ", trail)
+			if not log.lost.has(key):
+				log.lost[key] = []
+			log.lost[key].append(hp - p.hp)
+		hp = p.hp
 		if p.state == "knockdown" and was != "knockdown":
 			log.falls += 1
 		was = p.state
@@ -537,9 +574,11 @@ func fight(how: String, limit: int = 26000) -> Dictionary:
 		if r.cutscene or not p.control_enabled:
 			steer(Vector2.ZERO)
 			continue
-		if i % 40 == 20 and how == "campaign":
-			act("guard", false)
 		if dodge():
+			if how == "campaign":
+				act("guard", false)
+			continue
+		if how == "campaign" and guards(p):
 			continue
 		var e := target(how == "campaign")
 		if e == null:
@@ -565,11 +604,11 @@ func fight(how: String, limit: int = 26000) -> Dictionary:
 				steer(Vector2(signf(d.x), 0))
 				continue
 			combo += 1
-			var key := "kick" if how == "kick" or (how == "campaign" and combo % 4 == 0) else "punch"
-			act(key, true)
+			var button := "kick" if how == "kick" or (how == "campaign" and combo % 4 == 0) else "punch"
+			act(button, true)
 			await frames(2)
-			act(key, false)
-			cd = 20 if key == "kick" else 7
+			act(button, false)
+			cd = 20 if button == "kick" else 7
 	hands_off()
 	axis.clear()
 	log.secs = snappedf((r.ticks - t0) / 60.0, 0.1) if is_instance_valid(r) else -1.0
@@ -581,7 +620,7 @@ func _bot(who: String, how: String, opts: Dictionary) -> void:
 	await begin(1, [], opts)
 	var full := nico().max_hp
 	var res: Dictionary = await fight(how)
-	print("%s: %s in %s s, phases at %s, lowest health %d of %d, falls %d, strings %d" % [who, "won" if res.won else "LOST", res.secs, res.phases, res.low, full, res.falls, lamps()])
+	print("%s: %s in %s s, phases at %s, lowest health %d of %d, falls %d, strings %d, lost %s" % [who, "won" if res.won else "LOST", res.secs, res.phases, res.low, full, res.falls, lamps(), res.lost])
 	check(res.won, "%s: the fight can be won" % who)
 	check(not res.won or res.secs < 330.0, "%s: in reasonable time (%s s)" % [who, res.secs])
 	if res.won:
@@ -595,6 +634,9 @@ func _bot_kick() -> void:
 
 func _bot_campaign() -> void:
 	await _bot("bot_campaign", "campaign", {})
+
+func _bot_campaign16() -> void:
+	await _bot("bot_campaign16", "campaign", {"level": 16})
 
 func _bot_relaxed() -> void:
 	await _bot("bot_relaxed", "punch", {"relaxed": true})

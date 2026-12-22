@@ -41,6 +41,7 @@ var lane := 281.0
 var front_was := 0.0
 var jam_x := 0.0
 var tuck: Enemy
+var queue: Array = []          # his men, standing in the red lane
 # what she has to say: never while a mark is red, and no mark turns red while she says it
 var lines: Array = []
 var quiet_until := 0
@@ -57,6 +58,7 @@ var barked := false
 var out := 0                   # the string that has been put out: only one at a time, and the row waits for it
 var out_t := 0
 var outs := 0
+var audience: Array = []       # the men who have stopped working
 # the gold cross
 var cross_t := 0
 var last := false              # the ring that stands on the cross
@@ -203,9 +205,9 @@ func _talk() -> void:
 func _must_wait() -> bool:
 	return talking() or nico().state in ["hurt", "knockdown", "getup", "dizzy"]
 
-## While a mark is red no man starts an attack.
+## While a mark is red no man starts an attack. At other times it is one of them after the other: the ball is the opponent here.
 func _hush(on: bool) -> void:
-	room.token_cap = 0 if on else -1
+	room.token_cap = 0 if on else 1
 	if not on:
 		return
 	for a in _men():
@@ -227,6 +229,9 @@ func _wait() -> void:
 	_put(Vector2(ARENAS[phase].x + 170.0, 285), AWAY)
 	if inside():
 		_begin_phase()
+	elif not rig.east:                   # somebody who has saved west of it by hand
+		rig.east = true
+		part.toast("a4_hint_east", UIKit.MUSTARD)
 	elif clock >= 300 and not _must_wait():
 		outside = true
 		_begin_ring()
@@ -293,14 +298,12 @@ func _next() -> void:
 func _begin_ring() -> void:
 	var lock := maxi(int(val("lock", 54.0)), int(val("lock_min", 48.0)))
 	var warn := int(val("follow", 54.0)) + lock
-	var p := nico().position
+	var to: Node2D = part.cross_mark(room) if _by_herself() else nico()
 	var from := Vector2(at.x, clampf(at.y, room.walk_top + 8.0, room.walk_bot - 8.0))
-	if from.distance_to(p) > 110.0:
-		from = p + (from - p).normalized() * 110.0
-	ring = LaneHazard.ring(room, from, Vector2(val("rx", 36.0), val("ry", 15.0)), {"warn": [warn, warn], "lock": lock, "follow": nico(),
+	if from.distance_to(to.position) > 110.0:
+		from = to.position + (from - to.position).normalized() * 110.0
+	ring = LaneHazard.ring(room, from, Vector2(val("rx", 36.0), val("ry", 15.0)), {"warn": [warn, warn], "lock": lock, "follow": to,
 		"share": val("drop", 0.14), "skip": [b], "on_catch": _caught})
-	if phase == 4 and cross_t >= int(val("alone", 25.0) * 60.0):
-		ring.follow = part.cross_mark(room)
 	part.sound(["chain_rise", "chain_rattle"], -8.0)
 	_go("follow")
 
@@ -311,18 +314,26 @@ func _drop() -> void:
 		return
 	var left := ring.warn - ring.t
 	if mode == "follow":
-		if left <= ring.lock and _must_wait():
+		if left <= ring.lock and (_must_wait() or (_by_herself() and not _on_cross(ring.position))):
 			ring.t = ring.warn - ring.lock - 1        # the next tick would turn it red
 		elif ring.hot():
 			_go("red")
 			part.sound(["chain_rise", "crate_fall"], -3.0)
+			if not _by_herself():
+				# never right under him: the shorter way out is always the one to the open side of the street
+				var mid: float = (room.walk_top + room.walk_bot) * 0.5
+				ring.position.y = nico().position.y + (-3.5 if nico().position.y < mid else 3.5)
+				ring._entry.pos = ring.position
 			if phase == 4 and _on_cross(ring.position):
 				last = true
 				ring.position = CROSS
 				ring._entry.pos = CROSS
 				nico().min_hp = 1                      # the last one cannot cost him the fight
-	if mode == "red":
+	if mode == "red" or phase >= 3:          # in the dark they leave him alone as long as a ring is on the ground at all
 		_hush(true)
+	if mode == "red":
+		if left > FALL and nico().state in ["hurt", "knockdown", "getup", "dizzy"]:
+			ring.t -= 1                      # nobody has to get up under it
 	var h := HIGH + 5.0 * sin(clock * 0.12)
 	if mode == "red":
 		h += minf(clock, 20) * 0.6
@@ -380,6 +391,8 @@ func _open(ticks: int) -> void:
 
 func _stuck() -> void:
 	_put(at, 0.0)
+	if phase == 3:
+		_hush(clock < 40)            # in the dark the first moment of an opening belongs to him
 	if hits > 0 and b.hp <= b.min_hp and capped < 0:
 		capped = clock
 	if clock >= open_t or (capped >= 0 and clock >= capped + 26):
@@ -451,9 +464,11 @@ func _sweep() -> void:
 	if strip == null or not is_instance_valid(strip) or strip.over_now:
 		strip = null
 		_hush(false)
+		_line_over()
 		_pause(26, true)                 # and back again
 		return
 	_hush(true)
+	_line_up()
 	var start := strip.position.x - strip.half.x if way > 0 else strip.position.x + strip.half.x
 	if mode == "aim":
 		if nico().state in ["knockdown", "getup"] and strip.t < strip.warn:
@@ -474,7 +489,27 @@ func _sweep() -> void:
 		strip.cancel()
 		strip = null
 		_hush(false)
+		_line_over()
 		_go("swing")
+
+## "A straight line, gentlemen. Straighter." Whoever stands near him goes on standing in his old lane, however red it is.
+func _line_up() -> void:
+	for a in _men():
+		if a.entering or absf(a.position.x - nico().position.x) > 280.0 or not a.state in ["idle", "walk", "run", "guard"]:
+			continue
+		if not a in queue:
+			queue.append(a)
+		a.hold = true
+		a.vel = Vector2.ZERO
+		a.scripted_anim = "walk" if absf(a.position.y - lane) > 2.0 else ""
+		a.position.y = move_toward(a.position.y, lane, 0.9)
+
+func _line_over() -> void:
+	for a in queue:
+		if is_instance_valid(a):
+			a.hold = false
+			a.scripted_anim = ""
+	queue.clear()
 
 func _into_the_rail() -> void:
 	var k := clampf(clock / 12.0, 0.0, 1.0)
@@ -631,18 +666,21 @@ func _eleven() -> void:
 	_go("still")
 	part.eleven(room, self)
 
-## The men from the Front Desk stand and listen, one of them with his cap in his hand. They do not work past midnight.
+## The men from the Front Desk stand and listen, one of them with his cap in his hand. They do not work past midnight: from now on
+## they are bystanders, nobody hits them and they hit nobody.
 func _listen() -> void:
-	room.token_cap = 0
-	var cap := true
 	for a in _men():
-		a.hold = true
-		if a.state in ["idle", "walk", "run", "guard"]:
+		if a.state in ["idle", "walk", "run", "guard", "attack"] and a.z <= 0.0:
+			a.pending_attack = ""
+			a._release_token()
+			a.team = Actor.TEAM_NEUTRAL
+			a.set_state("idle")
+			audience.append(a)
+	for a in audience:
+		if is_instance_valid(a) and not a.dead:
+			a.hold = true
 			a.vel = Vector2.ZERO
-			if a.state != "idle":
-				a.set_state("idle")
-			a.scripted_anim = "cap_off" if cap and a.has_pose("cap_off") else ("stand" if a.has_pose("stand") else "")
-			cap = false
+			a.scripted_anim = "cap_off" if a == audience[0] and a.has_pose("cap_off") else ("stand" if a.has_pose("stand") else "")
 
 # ---------------------------------------------------------------- the gold cross
 func last_stand() -> void:
@@ -658,8 +696,12 @@ func _last_stand() -> void:
 	cross_t += 1
 	if cross_t == int(val("call", 8.0) * 60.0) and not _on_cross(nico().position):
 		part.from_the_wheel(room, "a4_crane_stand")
-	if cross_t == int(val("alone", 25.0) * 60.0) and mode == "follow" and ring != null:
+	if _by_herself() and mode == "follow" and ring != null:
 		ring.follow = part.cross_mark(room)
+
+## Whoever does not see the cross, or cannot get there: after a while she aims at the wheel by herself.
+func _by_herself() -> bool:
+	return phase == 4 and cross_t >= int(val("alone", 25.0) * 60.0)
 
 func _on_cross(p: Vector2) -> bool:
 	var d := p - CROSS
