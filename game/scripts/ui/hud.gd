@@ -326,8 +326,11 @@ func _process(delta: float) -> void:
 		bulbs_lit = move_toward(bulbs_lit, float(bulbs_want), delta * 3.0)
 		bulbs.queue_redraw()
 	var toast_y := 102.0 if stamps.visible else (46.0 + bulbs_words + 14.0 * timer_sub.text.count("\n") if bulbs.visible or timer_sub.text != "" else 34.0)
-	if hint_panel.visible:
-		toast_y = hint_panel.offset_top + hint_panel.size.y + 3.0
+	if hint_panel.visible:      # it stands below whatever hangs under the clock: the stamps, the lamps and the words of those who light them
+		var hint_y := maxf(60.0, toast_y)
+		if hint_panel.position.y != hint_y:
+			hint_panel.position.y = hint_y
+		toast_y = hint_y + hint_panel.size.y + 3.0
 	if toast_box.offset_top != toast_y:
 		toast_box.offset_top = toast_y
 		toast_box.offset_bottom = toast_y
