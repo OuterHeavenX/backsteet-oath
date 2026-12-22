@@ -316,11 +316,11 @@
   {
    "type": "anim",
    "file": "an_passenger.webp",
-   "x": 158.667,
+   "x": 159.0,
    "y": 151.0,
    "density": 3,
    "cell": [
-    86,
+    85,
     158
    ],
    "cols": 4,
@@ -335,11 +335,11 @@
   {
    "type": "anim",
    "file": "an_cook.webp",
-   "x": 1176.333,
+   "x": 1176.667,
    "y": 154.0,
    "density": 3,
    "cell": [
-    97,
+    93,
     83
    ],
    "cols": 4,
@@ -359,7 +359,7 @@
    "density": 3,
    "cell": [
     97,
-    89
+    87
    ],
    "cols": 4,
    "frames": 4,
@@ -390,6 +390,76 @@
    "density": 3,
    "amp": -7,
    "speed": 0.27
+  },
+  {
+   "type": "drift",
+   "file": "sp_pier_lit.webp",
+   "x": 561.0,
+   "y": 122.0,
+   "pivot": [
+    288.0,
+    132.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "to": [
+    0,
+    0
+   ]
+  },
+  {
+   "type": "spin",
+   "file": "sp_pier_rim.webp",
+   "x": 607.54,
+   "y": 111.16,
+   "pivot": [
+    55.6,
+    54.5
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "speed": 4.5,
+   "squash": 1.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink0.webp",
+   "x": 567.0,
+   "y": 134.0,
+   "pivot": [
+    222.0,
+    72.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "pattern": "blink",
+   "period": 3.4,
+   "duty": 0.55,
+   "phase": 0.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink1.webp",
+   "x": 567.0,
+   "y": 134.0,
+   "pivot": [
+    222.0,
+    72.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "pattern": "blink",
+   "period": 4.7,
+   "duty": 0.55,
+   "phase": 0.3
   }
  ]
 }
