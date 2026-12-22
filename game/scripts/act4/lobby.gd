@@ -100,14 +100,32 @@ func says(room, id: String, who: Dictionary = {}) -> bool:
 		var k := str(row[0])
 		if who.has(k) and not is_instance_valid(who[k]):
 			return valid(room)
-		if not await bubble(room, who[k] if who.has(k) else k, str(row[1])):
+		if not await speak(room, who[k] if who.has(k) else k, str(row[1])):
 			return false
 	return valid(room)
+
+## A bubble, but only when there is a place for it: three fit on the screen, and a fourth would be swallowed.
+func speak(room, who, text: String, secs: float = 0.0) -> bool:
+	for i in 240:
+		if not valid(room):
+			return false
+		var up: Array = room.bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion())
+		var him = who if who is Actor else figure(room, str(who))
+		if up.size() < 3 or up.any(func(b): return b.who == him):
+			break
+		await get_tree().physics_frame
+	return await bubble(room, who if not who is Object or is_instance_valid(who) else "", text, secs)
+
+## Everybody stops talking.
+func hush(room) -> void:
+	for b in room.bubbles:
+		if is_instance_valid(b):
+			b.queue_free()
 
 ## One line of BUBBLES[id].
 func one(room, id: String, i: int, who, secs: float = 0.0) -> bool:
 	var row: Array = Content.bubbles.get(id, [])[i]
-	return await bubble(room, who if is_instance_valid(who) else str(row[0]), str(row[1]), secs)
+	return await speak(room, who if is_instance_valid(who) else str(row[0]), str(row[1]), secs)
 
 ## The first of these sounds that exists: the right one, or what stands in for it.
 func sound(ids: Array, db: float = 0.0) -> void:
@@ -253,6 +271,8 @@ func a4_cake(room: Node) -> void:
 	_porter_trots(room, porter, "cake_again" if again else "a4_cake")
 	var how := await _carry(room)
 	_cake = false
+	if how != "":
+		hush(room)
 	if how == "cake_there":
 		await _cake_arrives(room)
 	elif how != "":
@@ -273,7 +293,7 @@ func _porter_trots(room, porter: NPC, id: String) -> void:
 	for row in Content.bubbles.get(id, []):
 		if not _cake or not is_instance_valid(porter):
 			break
-		if not await bubble(room, str(row[0]), str(row[1])):
+		if not await speak(room, str(row[0]), str(row[1])):
 			return
 	_hurry_off(porter, -1)
 

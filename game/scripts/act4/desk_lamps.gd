@@ -9,6 +9,7 @@ const RED := Color(1.0, 0.20, 0.15)
 
 var red := 0.0                 # so many have turned, from the left
 var blink := false
+var dead := false              # the room's lights ask this of whatever they follow
 var _per_tick := 0.0
 var _t := 0.0
 

@@ -13,7 +13,7 @@ func _physics_process(_d: float) -> void:
 		return
 	for b in room().bubbles:
 		if is_instance_valid(b):
-			said[_plain(b.text)] = true
+			said[_plain(b._label.text)] = true
 	for a in room().actors:
 		if is_instance_valid(a) and a is Enemy and a.wave_id != "":
 			if not men.has(a.wave_id):
