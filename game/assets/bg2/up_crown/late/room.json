@@ -1,0 +1,470 @@
+{
+ "room": "up_crown",
+ "width": 960,
+ "art": 3,
+ "density": 3,
+ "layers": [
+  {
+   "name": "sky",
+   "file": "../_district/uptown_sky_late.webp",
+   "files": [
+    "../_district/uptown_sky_late.webp"
+   ],
+   "parallax": 0.05,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "city_below",
+   "file": "../_district/uptown_city_late.webp",
+   "files": [
+    "../_district/uptown_city_late.webp",
+    "../_district/uptown_city_late.webp"
+   ],
+   "parallax": 0.12,
+   "y": -28,
+   "density": 2,
+   "repeat": false,
+   "x": -217.0
+  },
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
+   "repeat": false
+  },
+  {
+   "name": "tired",
+   "files": [
+    "state_tired.webp"
+   ],
+   "parallax": 1.0,
+   "x": 400.333,
+   "y": 128.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "fell_arrested | fell_exposed"
+  }
+ ],
+ "fg": [
+  {
+   "file": "fg_vase.webp",
+   "x": 23.5,
+   "y": 417.0,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_column.webp",
+   "x": 976.0,
+   "y": 478.0,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#c8b8ff",
+  "dir": [
+   0.7,
+   0.5
+  ],
+  "strength": 0.5
+ },
+ "ambient": [
+  {
+   "type": "steam",
+   "x": 866,
+   "y": 197.2,
+   "w": 20,
+   "h": 4,
+   "rate": 3
+  },
+  {
+   "type": "dust_motes",
+   "x": 660,
+   "y": 90,
+   "w": 80,
+   "h": 130,
+   "rate": 3
+  }
+ ],
+ "cast_shadow": {
+  "dir": [
+   -0.22,
+   0.22
+  ],
+  "alpha": 0.14
+ },
+ "grade": {
+  "lift": "#0a0716",
+  "gain": "#fbf4ff",
+  "saturation": 0.98,
+  "contrast": 1.05,
+  "vignette": 0.32
+ },
+ "glows": [
+  {
+   "x": 904,
+   "y": 141.3,
+   "r": 40,
+   "color": "#ff4034",
+   "energy": 0.14,
+   "flicker": "none",
+   "link": "roof"
+  },
+  {
+   "x": 700,
+   "y": 196,
+   "r": 62,
+   "color": "#ffd49a",
+   "energy": 0.14,
+   "flicker": "none"
+  },
+  {
+   "x": 820,
+   "y": 170,
+   "r": 120,
+   "color": "#8a78f0",
+   "energy": 0.08,
+   "flicker": "none"
+  },
+  {
+   "x": 560,
+   "y": 170,
+   "r": 100,
+   "color": "#8a78f0",
+   "energy": 0.064,
+   "flicker": "none"
+  }
+ ],
+ "reflect": [],
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -24,
+   "y": -53,
+   "density": 3
+  }
+ },
+ "life": [
+  {
+   "type": "flicker",
+   "name": "house0",
+   "pattern": "slow",
+   "file": "off_house0.webp",
+   "x": 183.333,
+   "y": 130.333,
+   "density": 3,
+   "every": [
+    9,
+    24
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "house1",
+   "pattern": "slow",
+   "file": "off_house1.webp",
+   "x": 244.333,
+   "y": 130.333,
+   "density": 3,
+   "every": [
+    13,
+    29
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "house2",
+   "pattern": "slow",
+   "file": "off_house2.webp",
+   "x": 226.333,
+   "y": 153.333,
+   "density": 3,
+   "every": [
+    17,
+    34
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "aerial",
+   "pattern": "blink",
+   "file": "off_aerial.webp",
+   "x": 288.667,
+   "y": 140.333,
+   "density": 3,
+   "period": 2.6,
+   "duty": 0.45
+  },
+  {
+   "type": "flicker",
+   "name": "roof",
+   "pattern": "blink",
+   "file": "off_roof.webp",
+   "x": 852.333,
+   "y": 111.0,
+   "density": 3,
+   "period": 2.6,
+   "duty": 0.5,
+   "phase": 0.5
+  },
+  {
+   "type": "sway",
+   "file": "sp_roof_gull.webp",
+   "x": 622,
+   "y": 171.13,
+   "pivot": [
+    36,
+    45.4
+   ],
+   "density": 3,
+   "amp": 1.6,
+   "speed": 0.5,
+   "parallax": 0.9999
+  },
+  {
+   "type": "sway",
+   "file": "sp_curtain0.webp",
+   "x": 499.0,
+   "y": 16,
+   "pivot": [
+    39.0,
+    9
+   ],
+   "density": 3,
+   "amp": 0.5,
+   "speed": 0.35
+  },
+  {
+   "type": "sway",
+   "file": "sp_curtain1.webp",
+   "x": 508.5,
+   "y": 16,
+   "pivot": [
+    37.5,
+    9
+   ],
+   "density": 3,
+   "amp": 0.9,
+   "speed": 0.44999999999999996
+  },
+  {
+   "type": "drift",
+   "file": "sp_reflection.webp",
+   "x": 700,
+   "y": 196.87,
+   "pivot": [
+    72,
+    146.6
+   ],
+   "density": 3,
+   "to": [
+    0,
+    0
+   ],
+   "unless": "act4_done"
+  },
+  {
+   "type": "drift",
+   "file": "sp_pier_lit.webp",
+   "x": 344.0,
+   "y": 122.0,
+   "pivot": [
+    285.0,
+    132.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "to": [
+    0,
+    0
+   ]
+  },
+  {
+   "type": "spin",
+   "file": "sp_pier_rim.webp",
+   "x": 390.54,
+   "y": 111.16,
+   "pivot": [
+    55.6,
+    54.5
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "speed": 4.5,
+   "squash": 1.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink0.webp",
+   "x": 350.0,
+   "y": 134.0,
+   "pivot": [
+    219.0,
+    72.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "pattern": "blink",
+   "period": 3.4,
+   "duty": 0.55,
+   "phase": 0.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink1.webp",
+   "x": 350.0,
+   "y": 134.0,
+   "pivot": [
+    219.0,
+    72.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "pattern": "blink",
+   "period": 4.7,
+   "duty": 0.55,
+   "phase": 0.3
+  },
+  {
+   "type": "flicker",
+   "file": "sp_rosie.webp",
+   "x": 281.0,
+   "y": 151,
+   "pivot": [
+    27.0,
+    27
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "pattern": "blink",
+   "period": 2.6,
+   "duty": 0.5
+  },
+  {
+   "type": "drift",
+   "file": "sp_cars0.webp",
+   "x": 208.0,
+   "y": 154,
+   "pivot": [
+    12.0,
+    39
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "to": [
+    -4,
+    26
+   ],
+   "period": 17
+  },
+  {
+   "type": "drift",
+   "file": "sp_cars1.webp",
+   "x": 204.0,
+   "y": 154,
+   "pivot": [
+    12.0,
+    39
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "to": [
+    4,
+    -26
+   ],
+   "period": 21
+  },
+  {
+   "type": "drift",
+   "file": "sp_cars2.webp",
+   "x": 480.0,
+   "y": 154,
+   "pivot": [
+    12.0,
+    39
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "to": [
+    4,
+    26
+   ],
+   "period": 19
+  },
+  {
+   "type": "drift",
+   "file": "sp_cars3.webp",
+   "x": 485.0,
+   "y": 154,
+   "pivot": [
+    12.0,
+    39
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "to": [
+    -4,
+    -26
+   ],
+   "period": 23
+  },
+  {
+   "type": "drift",
+   "file": "sp_ferry.webp",
+   "x": 423.0,
+   "y": 121,
+   "pivot": [
+    18.0,
+    18
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "to": [
+    -90,
+    0
+   ],
+   "period": 120,
+   "bob": [
+    0.3,
+    4,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_plane.webp",
+   "x": 560.0,
+   "y": 62,
+   "pivot": [
+    15.0,
+    15
+   ],
+   "density": 3,
+   "parallax": 0.05,
+   "to": [
+    -190,
+    12
+   ],
+   "period": 64
+  }
+ ]
+}
