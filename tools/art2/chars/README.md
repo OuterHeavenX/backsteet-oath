@@ -81,6 +81,7 @@ The Front Desk (`wear_desk.py`; the six = doorman `desk_brawler`, valet `_flanke
 | `carry`, `carry_walk` | the young porter | 2, 6 | a box on both hands before him; the box is not in the picture | hands 12 in front, 23 up; stride 26 |
 
 Pose key `weapon_behind`: what the game puts into the hand is drawn behind the figure in this picture (a club over the shoulder, a shut umbrella behind an open one).
+
 Old friends (`wear_friends.py`; Tess = `tess` and `tess_fair`):
 
 | name | who | pictures | what for | hands, seat, distance |
