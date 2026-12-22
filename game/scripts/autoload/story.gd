@@ -1010,10 +1010,11 @@ func ending_cards(lines: Array, over_room: bool = false) -> void:
 	if photos:
 		await photos.light_out()
 		photos.queue_free()
-	overlay.queue_free()
+	overlay.visible = true              # the town stands behind the numbers; it goes with the world, on the way to the credits
 	GameState.hp = GameState.max_hp()
 	SaveService.save_game()
 	credits_return = "world"
+	SceneFlow.fade_in(0.6)              # and light: the dark sheet lies over every menu and would take each touch
 	await world.show_run_summary()
 	busy = false
 	SceneFlow.goto("res://scenes/credits.tscn", 1.0)

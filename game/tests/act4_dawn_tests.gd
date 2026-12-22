@@ -295,6 +295,7 @@ func _last_picture() -> void:
 	check(w.dialogue.lines.size() == rows.size() and rows.size() >= 14, "last_picture: %d cards" % rows.size())
 	auto_dialogue = true
 	check(await until(func(): return w.top_menu() is RunSummaryMenu, 3000), "last_picture: the numbers of the run")
+	check(await until(light, 90), "last_picture: in the light, and a finger can press the button")
 	check(rows.all(func(r): return Story.format_text(str(r[2])) in said), "last_picture: every card was shown")
 	w.top_menu().close()
 	await frames(20)
@@ -304,6 +305,10 @@ func _last_picture() -> void:
 	check(room().room_id == "int_diner" and nico().hp == GameState.max_hp(), "last_picture: in the diner, in good health")
 	check(await until(func(): return came("postgame_welcome"), 900), "last_picture: and is welcomed")
 	SceneFlow.busy = false
+
+## The dark sheet over everything has gone: it would swallow each touch, whatever menu is open under it.
+func light() -> bool:
+	return SceneFlow._rect.color.a < 0.01 and SceneFlow._rect.mouse_filter == Control.MOUSE_FILTER_IGNORE
 
 ## Whoever has seen it before may leave: one press shows SKIP, the second one takes it.
 func _last_skipped() -> void:
@@ -334,6 +339,7 @@ func _last_skipped() -> void:
 		check(room().room_id == "bw_gondola" and not came("a4_ours"), "last_skipped: the picture does not go on behind the cards")
 		auto_dialogue = true
 		check(await until(func(): return w.top_menu() is RunSummaryMenu, 3000), "last_skipped: the numbers of the run")
+		check(await until(light, 90), "last_skipped: in the light, and a finger can press the button")
 		w.top_menu().close()
 		await frames(20)
 	SceneFlow.busy = false

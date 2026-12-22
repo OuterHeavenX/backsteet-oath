@@ -1,7 +1,7 @@
 class_name RunSummaryMenu
 extends Menu
-## End-of-game card shown after the ending, before the credits: how the run went and how the game ran on this
-## device. Designed to be screenshotted and sent back as a playtest report.
+## End-of-game card shown after the ending, before the credits: how the run went. Whoever has switched on the FPS counter or
+## the playtest notes also reads how the game ran on this device, to screenshot and send back as a playtest report.
 
 func _init() -> void:
 	super._init()
@@ -9,7 +9,8 @@ func _init() -> void:
 
 func build() -> void:
 	var c := make_frame("THE OATH IS KEPT", Vector2(500, 0))
-	c.add_child(SheetKit.wrap("Run summary: take a screenshot of this card to share your playtest.", 9.5, UIKit.DIM))
+	var report := Settings.show_fps or Settings.playtest_log
+	c.add_child(SheetKit.wrap("Run summary: take a screenshot of this card to share your playtest." if report else "Everything Nico Vale delivered, in numbers.", 9.5, UIKit.DIM))
 	var st: Dictionary = GameState.stats
 	var quests_done := 0
 	for qid in GameState.quests:
@@ -38,8 +39,9 @@ func build() -> void:
 		["Version", SaveService.GAME_VERSION],
 	]
 	c.add_child(_tiles("The run", run, UIKit.MUSTARD))
-	c.add_child(_tiles("Performance", perf, UIKit.XPC))
-	c.add_child(SheetKit.wrap(PerfStats.device_line(), 8.5, UIKit.DIM))
+	if report:
+		c.add_child(_tiles("Performance", perf, UIKit.XPC))
+		c.add_child(SheetKit.wrap(PerfStats.device_line(), 8.5, UIKit.DIM))
 	var row := UIKit.hbox(6)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	if Settings.playtest_log and not Playtest.lines().is_empty():
