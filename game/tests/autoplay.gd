@@ -188,6 +188,7 @@ func _physics_process(_d: float) -> void:
 	if p == null or p.dead:
 		_release_all()
 		return
+	_watch_fight(room, p)
 	var target := _pick_enemy(room, p)
 	if _dodge(room, p):
 		counters.combat += 1
@@ -210,6 +211,28 @@ func _physics_process(_d: float) -> void:
 		still = 0
 		_tap("jump")
 		_move(Vector2(randf_range(-1, 1), randf_range(-1, 1)))
+
+## A wave that does not end is the worst thing that can happen to a player: the ways are locked and nobody is left to hit.
+## After two minutes the bot says who is still counted and what he is doing, then once a minute, five times at most.
+var fight_t := 0
+var fight_id := ""
+func _watch_fight(room: Node, p: Player) -> void:
+	var id := str(room.active_waves.keys()) if not room.active_waves.is_empty() else ""
+	if id == "" or id != fight_id:
+		fight_id = id
+		fight_t = 0
+		return
+	fight_t += 1
+	if fight_t < 7200 or fight_t % 3600 != 0 or fight_t > 7200 + 5 * 3600:
+		return
+	notes.append("fight of %d s in %s: %s" % [fight_t / 60, room.room_id, id])
+	print("[bot] LONG FIGHT %d s in %s %s alive=%s queue=%s dropping=%d hazards=%s tokens=%d cam=%d..%d nico=%s hp=%d state=%s held=%s busy=%s cutscene=%s" % [fight_t / 60, room.room_id, id,
+		str(room.wave_alive), str(room.wave_queue), room.dropping, str(room.hazards), room.tokens.size(), int(room.cam_left()), int(room.cam_right()), str(p.position.round()), p.hp, p.state, p.held, str(Story.busy), str(room.cutscene)])
+	for a in room.actors:
+		if a is Enemy:
+			print("[bot]   %s %s wave=%s at %s z=%.1f vz=%.1f state=%s/%d hp=%d spent=%d lying=%s dead=%s frozen=%s invuln=%d team=%d hold=%s entering=%s landing=%s leash=%s spot=%s errand=%s intent=%s pending=%s token=%s calling=%d bow=%d anim=%s vel=%s counted=%s" % [
+				a.enemy_id, a.name, a.wave_id, str(a.position.round()), a.z, a.vz, a.state, a.state_t, a.hp, a.spent_hits, str(a.lying), str(a.dead), str(a.frozen), a.invuln, a.team, str(a.hold), str(a.entering), str(a.landing),
+				str(a.leash), str(a.seek_spot), str(a.errand), a.intent, a.pending_attack, str(a.token), a.calling, a.bow_t, a.scripted_anim, str(a.vel.round()), str(a.counted)])
 
 ## AUTOPLAY_KEEP=<folder>: a save of every stage the bot reaches, so that a later run can start there (AUTOPLAY_SAVE).
 func _keep() -> void:

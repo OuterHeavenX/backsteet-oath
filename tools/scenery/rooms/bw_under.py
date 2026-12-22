@@ -5,7 +5,7 @@ PICTURE  A black ceiling whose boards grow wider as they come over our heads, bl
          underneath, in another hand, LATE. The broadest beam of the whole evening falls through a missing board exactly there.
 LIGHT    Main picture: dusk. The sun comes through the gaps of the boards from the left: a painted mask (gaps) hangs high above the set, so the stripes on piles, boat, crates
          and sand are real light. Sharp and strong on the piles, wide and quiet on the sand where people fight. Violet shade, a copper edge from the sea behind.
-         State `bulbs` (a4_lights_done): the fair is lit upstairs. The same gaps now let amber, rose, mint and white fall through, the sea behind is the night sea with
+         Mood `bulbs` (a4_lights_done): the fair is lit upstairs. The same gaps now let amber, rose, mint and white fall through, the sea behind is the night sea with
          the reflections of the bulbs. It covers the whole room, because the sky in the slit and the light on every pile change with it.
 STORIES  Left to right: outfall No. 7 of the harbour wall (THE SEA IS NOT A BIN. B.S.) with two eyes in it that blink; the ladder (TO THE FAIR. ONE AT A TIME. I COUNT.); the pile where Otto, Bea,
          Sam and the CAT were measured, and the cat itself, who has not grown; a swing for whoever is next; a lost straw hat, FOUND, and underneath, later: STILL.; a kite in the beams; thirty
@@ -44,11 +44,10 @@ GX0, GX1, GY0, GY1, GK = -24., 62., -26., -.9, 24               # and covers thi
 LOOK = dict(HOURS['dusk']['LOOK'], exposure=1.10, bloom=.46)
 LIGHTMAP = dict(level=.90, floor=.68, tint=(1.03, .985, 1.02))
 LAYERS = pick('dusk', 'sea')
-STATES = dict(bulbs=dict(region=(0, 1440, -28, 388), requires='a4_lights_done'))
 
 
 def bulbs(K):
-    return 'bulbs' in (K.state, K.mood)                          # a state, as the plan wants it; the same picture also works as a mood, should people and props have to follow
+    return K.mood == 'bulbs'                                     # the open fair overhead: another complete picture, because people, crates and every pile stand in its light
 
 
 # ================================================================================================= light
@@ -951,6 +950,6 @@ def build(K):
     rubbish(K)
     alive(K)
     front(K)
-    if K.state == 'bulbs':                                       # the tool keeps moving parts of the same name from the main picture: here they all stand in other light
-        for q in K.flickers + K.anims + K.sprites:
-            q['name'] += '_lit'
+
+
+MOODS = dict(bulbs=dict(requires='a4_lights_done', **dict(HOURS['night'], light=light, LOOK=dict(HOURS['night']['LOOK'], exposure=1.14, bloom=.52), LAYERS=pick('night', 'sea'))))
