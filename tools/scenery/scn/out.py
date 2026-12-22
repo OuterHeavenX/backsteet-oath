@@ -100,6 +100,15 @@ def tiles(img, folder, name):
     return files, size
 
 
+def sprite(img, folder, name):
+    """a moving part as <name>.webp. One wider than a tile is cut into <name>_0.webp, <name>_1.webp ..: only a layer can show it then (`files`), as the town below the
+    big wheel does. Returns the (first) file name"""
+    if img.shape[1] > TILE:
+        return tiles(img, folder, name)[0][0]
+    save(img, os.path.join(folder, name + '.webp'))
+    return name + '.webp'
+
+
 def atlas(cells, base, den, path, box, thr=.035, extra=False):
     """packs the frames of an animated patch into one picture, cropped to what moves (extra: to what the base does not show).
     Returns the entry for room.json"""

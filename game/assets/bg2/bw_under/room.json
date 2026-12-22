@@ -1,0 +1,615 @@
+{
+ "room": "bw_under",
+ "width": 1440,
+ "art": 3,
+ "density": 3,
+ "layers": [
+  {
+   "name": "sea_dusk",
+   "file": "../_district/boardwalk_sea_dusk.webp",
+   "files": [
+    "../_district/boardwalk_sea_dusk.webp"
+   ],
+   "parallax": 0.05,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp",
+    "base_2.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
+   "repeat": false
+  }
+ ],
+ "fg": [
+  {
+   "file": "fg_pile_a.webp",
+   "x": 228.5,
+   "y": 397,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_a.webp",
+   "x": 1008.5,
+   "y": 397,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b.webp",
+   "x": 612.5,
+   "y": 397,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b.webp",
+   "x": 1332.5,
+   "y": 397,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#ffb070",
+  "dir": [
+   -0.8,
+   0.3
+  ],
+  "strength": 0.5
+ },
+ "cast_shadow": {
+  "dir": [
+   1.589,
+   0.28
+  ],
+  "alpha": 0.24
+ },
+ "grade": {
+  "lift": "#0c0714",
+  "gain": "#fff6ea",
+  "saturation": 1.05,
+  "contrast": 1.04,
+  "vignette": 0.16
+ },
+ "glows": [
+  {
+   "x": 120,
+   "y": 184,
+   "r": 52,
+   "color": "#ffd49a",
+   "energy": 0.2,
+   "flicker": "none"
+  },
+  {
+   "x": 700,
+   "y": 165,
+   "r": 40,
+   "color": "#ffd8a0",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 1112,
+   "y": 150,
+   "r": 30,
+   "color": "#ffb060",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 330,
+   "y": 160,
+   "r": 30,
+   "color": "#ffc890",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 1052,
+   "y": 176,
+   "r": 44,
+   "color": "#ffc890",
+   "energy": 0.09,
+   "flicker": "none"
+  }
+ ],
+ "ambient": [
+  {
+   "type": "drip",
+   "x": 38,
+   "y": 200,
+   "rate": 0.12
+  },
+  {
+   "type": "drip",
+   "x": 276,
+   "y": 140,
+   "rate": 0.12
+  },
+  {
+   "type": "drip",
+   "x": 640,
+   "y": 138,
+   "rate": 0.12
+  },
+  {
+   "type": "drip",
+   "x": 1180,
+   "y": 138,
+   "rate": 0.12
+  },
+  {
+   "type": "dust_motes",
+   "x": 640,
+   "y": 130,
+   "w": 130,
+   "h": 90
+  },
+  {
+   "type": "dust_motes",
+   "x": 290,
+   "y": 130,
+   "w": 200,
+   "h": 90
+  },
+  {
+   "type": "dust_motes",
+   "x": 1180,
+   "y": 130,
+   "w": 170,
+   "h": 90
+  }
+ ],
+ "reflect": [],
+ "props": {},
+ "life": [
+  {
+   "type": "water",
+   "rect": [
+    769,
+    158,
+    382,
+    26
+   ],
+   "tint": "#ffd8a8",
+   "alpha": 0.22
+  },
+  {
+   "type": "birds",
+   "y": [
+    140,
+    150
+   ],
+   "rate": 0.05,
+   "tint": "#5a3a5a"
+  },
+  {
+   "type": "flicker",
+   "name": "eyes",
+   "pattern": "blink",
+   "file": "off_eyes.webp",
+   "x": 20.333,
+   "y": 168.333,
+   "density": 3,
+   "period": 4.7,
+   "duty": 0.9,
+   "phase": 0.2
+  },
+  {
+   "type": "flicker",
+   "name": "coins_0",
+   "pattern": "blink",
+   "file": "off_coins_0.webp",
+   "x": 408.333,
+   "y": 203.333,
+   "density": 3,
+   "period": 2.6,
+   "duty": 0.22,
+   "phase": 0.0
+  },
+  {
+   "type": "flicker",
+   "name": "coins_1",
+   "pattern": "blink",
+   "file": "off_coins_1.webp",
+   "x": 380.333,
+   "y": 205.333,
+   "density": 3,
+   "period": 3.3,
+   "duty": 0.22,
+   "phase": 0.3
+  },
+  {
+   "type": "flicker",
+   "name": "coins_2",
+   "pattern": "blink",
+   "file": "off_coins_2.webp",
+   "x": 374.667,
+   "y": 201.333,
+   "density": 3,
+   "period": 4.0,
+   "duty": 0.22,
+   "phase": 0.6
+  },
+  {
+   "type": "flicker",
+   "name": "lantern",
+   "pattern": "buzz",
+   "file": "off_lantern.webp",
+   "x": 1070.333,
+   "y": 116.333,
+   "density": 3,
+   "every": [
+    3,
+    9
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_cat_tail.webp",
+   "x": 212.333,
+   "y": 200.667,
+   "density": 3,
+   "cell": [
+    39,
+    53
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 6,
+   "mode": "pingpong",
+   "wait": [
+    1.5,
+    5.0
+   ],
+   "runs": 2
+  },
+  {
+   "type": "anim",
+   "file": "an_coin.webp",
+   "x": 397.0,
+   "y": 132.667,
+   "density": 3,
+   "cell": [
+    42,
+    263
+   ],
+   "cols": 10,
+   "frames": 10,
+   "fps": 14,
+   "wait": [
+    4.0,
+    11.0
+   ],
+   "runs": 1
+  },
+  {
+   "type": "anim",
+   "file": "an_nest.webp",
+   "x": 520.667,
+   "y": 120.667,
+   "density": 3,
+   "cell": [
+    68,
+    50
+   ],
+   "cols": 2,
+   "frames": 2,
+   "fps": 7,
+   "wait": [
+    2.0,
+    6.0
+   ],
+   "runs": 5
+  },
+  {
+   "type": "anim",
+   "file": "an_lobster.webp",
+   "x": 1032.333,
+   "y": 161.0,
+   "density": 3,
+   "cell": [
+    52,
+    67
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 7,
+   "mode": "pingpong",
+   "wait": [
+    3.0,
+    8.0
+   ],
+   "runs": 3
+  },
+  {
+   "type": "anim",
+   "file": "an_ripple_a.webp",
+   "x": 978.667,
+   "y": 110.0,
+   "density": 3,
+   "cell": [
+    248,
+    57
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 5
+  },
+  {
+   "type": "anim",
+   "file": "an_ripple_b.webp",
+   "x": 1108.0,
+   "y": 109.333,
+   "density": 3,
+   "cell": [
+    123,
+    57
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 5
+  },
+  {
+   "type": "anim",
+   "file": "an_feet_a.webp",
+   "x": 216.0,
+   "y": 105.667,
+   "density": 3,
+   "cell": [
+    277,
+    65
+   ],
+   "cols": 7,
+   "frames": 10,
+   "fps": 6,
+   "wait": [
+    4.0,
+    11.0
+   ],
+   "runs": 1
+  },
+  {
+   "type": "anim",
+   "file": "an_feet_b.webp",
+   "x": 486.667,
+   "y": 105.667,
+   "density": 3,
+   "cell": [
+    270,
+    65
+   ],
+   "cols": 7,
+   "frames": 10,
+   "fps": 6,
+   "wait": [
+    3.0,
+    9.0
+   ],
+   "runs": 1
+  },
+  {
+   "type": "anim",
+   "file": "an_feet_c.webp",
+   "x": 1189.0,
+   "y": 108.333,
+   "density": 3,
+   "cell": [
+    308,
+    55
+   ],
+   "cols": 6,
+   "frames": 10,
+   "fps": 6,
+   "wait": [
+    6.0,
+    14.0
+   ],
+   "runs": 1
+  },
+  {
+   "type": "sway",
+   "file": "sp_swing.webp",
+   "x": 262,
+   "y": 110,
+   "pivot": [
+    39,
+    9
+   ],
+   "density": 3,
+   "amp": 2.2,
+   "speed": 0.42
+  },
+  {
+   "type": "sway",
+   "file": "sp_kite.webp",
+   "x": 398.98,
+   "y": 104.15,
+   "pivot": [
+    23.9,
+    6.5
+   ],
+   "density": 3,
+   "amp": 9.0,
+   "speed": 0.55
+  },
+  {
+   "type": "sway",
+   "file": "sp_mobile.webp",
+   "x": 872,
+   "y": 126,
+   "pivot": [
+    54,
+    9
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.7
+  },
+  {
+   "type": "drift",
+   "file": "sp_trawler.webp",
+   "x": 905,
+   "y": 157,
+   "pivot": [
+    63,
+    93
+   ],
+   "density": 3,
+   "to": [
+    70,
+    0
+   ],
+   "period": 110,
+   "bob": [
+    0.5,
+    5,
+    1.2
+   ],
+   "parallax": 0.05
+  },
+  {
+   "type": "drift",
+   "file": "sp_sails.webp",
+   "x": 1080,
+   "y": 153,
+   "pivot": [
+    30,
+    45
+   ],
+   "density": 3,
+   "to": [
+    -34,
+    0
+   ],
+   "period": 80,
+   "bob": [
+    0.5,
+    5,
+    1.2
+   ],
+   "parallax": 0.05
+  },
+  {
+   "type": "sway",
+   "file": "sp_socks.webp",
+   "x": 1188,
+   "y": 150,
+   "pivot": [
+    21,
+    9
+   ],
+   "density": 3,
+   "amp": 4.0,
+   "speed": 0.8
+  },
+  {
+   "type": "drift",
+   "file": "sp_beam_0.webp",
+   "x": 262.56,
+   "y": 184.0,
+   "pivot": [
+    139.7,
+    162.0
+   ],
+   "density": 3,
+   "to": [
+    6,
+    0
+   ],
+   "period": 9.0,
+   "bob": [
+    0,
+    6,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_beam_1.webp",
+   "x": 522.56,
+   "y": 184.0,
+   "pivot": [
+    142.7,
+    162.0
+   ],
+   "density": 3,
+   "to": [
+    6,
+    0
+   ],
+   "period": 11.0,
+   "bob": [
+    0,
+    6,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_beam_2.webp",
+   "x": 892.56,
+   "y": 184.0,
+   "pivot": [
+    142.7,
+    162.0
+   ],
+   "density": 3,
+   "to": [
+    6,
+    0
+   ],
+   "period": 10.0,
+   "bob": [
+    0,
+    6,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_beam_3.webp",
+   "x": 1172.56,
+   "y": 184.0,
+   "pivot": [
+    142.7,
+    162.0
+   ],
+   "density": 3,
+   "to": [
+    6,
+    0
+   ],
+   "period": 12.0,
+   "bob": [
+    0,
+    6,
+    0
+   ]
+  }
+ ],
+ "moods": [
+  {
+   "name": "bulbs",
+   "requires": "a4_lights_done"
+  }
+ ]
+}

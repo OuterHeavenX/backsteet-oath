@@ -90,10 +90,10 @@ func _process(delta: float) -> void:
 		GameState.cash = maxi(GameState.cash, 200)
 		open_shop(_debug_shop)
 		_debug_shop = ""
-	if not _debug_rooms.is_empty() and room and room.player and room.ticks > 240 and not transitioning and not SceneFlow.busy and not talking:
+	if not _debug_rooms.is_empty() and room and room.player and room.ticks > 240 and not room.cutscene and not transitioning and not SceneFlow.busy and not talking:
 		var next := _debug_rooms[0]
 		_debug_rooms.remove_at(0)
-		change_room(next, "west")
+		change_room(next.trim_suffix("~"), "west", next.ends_with("~"))      # "cm_gate~": as through an exit, where he may stay if nothing arrives
 	_fps_t += delta
 	_frame_max_ms = maxf(_frame_max_ms, delta * 1000.0)
 	if _fps_t >= 5.0:

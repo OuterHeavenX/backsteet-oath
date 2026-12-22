@@ -299,9 +299,10 @@ func test_things() -> void:
 		var e: Dictionary = list[id]
 		var t := SpriteLib.tex(SpriteLib.THING_DIR + id + ".webp")
 		check(t != null and t.get_width() == int(e.w) * int(e.frames) and t.get_height() == int(e.h), "thing %s has its picture" % id)
-		var stem := str(id).get_slice("_", 0) if str(id).count("_") == 0 else str(id).left(str(id).rfind("_"))
-		check(('"%s"' % id) in code or ('"' + stem + '_%') in code, "thing %s is used by a scene" % id)
-	for m in RegEx.create_from_string("(?:draw_thing\\(\\w+, |has_thing\\(|SpriteLib\\.thing\\()\"([a-z0-9_]+)\"").search_all(code):
+		var plain := str(id).trim_suffix("_late")          # the same thing in the light after hours
+		var stem := plain.left(plain.rfind("_")) if "_" in plain else plain
+		check(['"%s"' % plain, '"%s"' % stem, '"%s_%%' % stem, '"%s_" +' % stem].any(func(s): return s in code), "thing %s is used by a scene" % id)
+	for m in RegEx.create_from_string("(?:draw_thing\\(\\w+, |has_thing\\(|SpriteLib\\.thing\\()\"([a-z0-9_]*[a-z0-9])\"").search_all(code):
 		check(list.has(m.get_string(1)), "a scene asks for the thing %s: there is one" % m.get_string(1))
 
 func test_conditions() -> void:

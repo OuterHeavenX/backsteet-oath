@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b038nnx8fbb2v"
-path="res://.godot/imported/sp_city.webp-ef2c64771dd93bd8baafc011a8ca207d.ctex"
+uid="uid://dw64n0gwbgtnk"
+path="res://.godot/imported/an_cat_tail.webp-0b68931a07a9cbe24432752943f0a13e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/bw_gondola/sp_city.webp"
-dest_files=["res://.godot/imported/sp_city.webp-ef2c64771dd93bd8baafc011a8ca207d.ctex"]
+source_file="res://assets/bg2/bw_under/an_cat_tail.webp"
+dest_files=["res://.godot/imported/an_cat_tail.webp-0b68931a07a9cbe24432752943f0a13e.ctex"]
 
 [params]
 

@@ -16,7 +16,7 @@ STORIES  From left to right on the map: the sea and nothing on it; Lamplight Pie
 STATES   Districts light up one by one, but not as regions: the town sinks 60 units while the wheel turns (`rise(["city"], 60)`), so its lights hang on the same
          parallax (.12) as pictures of their own with `requires` (DISTRICTS below). Previews: LIT=old,neon make.py room bw_gondola shows only these; LIT= shows a dark town, RISE=60 the town as it lies when the cabin is at the top.
          `top_stop` (act4_done): only then can somebody walk about up here. An iron gallery on both sides of the cabin, duckboards, a gate at door `off` (x 60).
-FOR THE GAME  layer `city` = sp_city.webp (parallax .12). In `wide` the star of bulbs in the middle is the spin sprite "wheel" (set_spin); rim and gondolas stand still.
+FOR THE GAME  layer `city` = sp_city_0 and _1.webp (parallax .12). In `wide` the star of bulbs in the middle is the spin sprite "wheel" (set_spin); rim and gondolas stand still.
          Previews show the town where a normal screen shows it with the camera at x 480 (layer x + 141)."""
 import hashlib
 import math
@@ -67,7 +67,7 @@ def light_wide(K):
 LOOK = dict(HOURS['night']['LOOK'], exposure=1.12)
 META = dict(HOURS['night']['META'], rim=dict(color='#ffcf90', dir=[-.1, .95], strength=.46))
 LIGHTMAP = dict(level=.90, floor=.74, tint=(1.05, 1., .95))
-LAYERS = [dict(name='city', file='../bw_gondola/sp_city.webp', files=['../bw_gondola/sp_city.webp'], parallax=PAR, x=-14, y=-94, density=DEN, repeat=False)]
+LAYERS = [dict(name='city', file='../bw_gondola/sp_city_0.webp', files=['../bw_gondola/sp_city_0.webp', '../bw_gondola/sp_city_1.webp'], parallax=PAR, x=-14, y=-94, density=DEN, repeat=False)]
 STATES = dict(top_stop=dict(region=(0, 960, 130, 388), requires='act4_done', moods=(None,)))
 MOODS = dict(wide=dict(requires='a4_wide', light=light_wide, LOOK=dict(HOURS['night']['LOOK'], exposure=1.0, bloom=.35), META=HOURS['night']['META'],
                        LIGHTMAP=dict(level=.8, floor=.7), LAYERS=[], STATES={}))

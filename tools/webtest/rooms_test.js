@@ -2,6 +2,8 @@
 // Needs a DEBUG web export (release builds ignore the shortcut). Software WebGL: compare builds with each other, the
 // absolute numbers say nothing about a real tablet.
 // Usage: node tools/webtest/rooms_test.js "<url>" <outdir> room[,room...] ["<Playwright device>"]
+// "cm_gate~" goes there as through an exit: with BLOCK_PACK the test then takes the offer to stay where he is, looks whether the
+// game goes on in the old street, and does not wait for the room.
 const { chromium, devices } = require('playwright');
 (async () => {
   const [url, out, rooms] = process.argv.slice(2);
@@ -32,8 +34,20 @@ const { chromium, devices } = require('playwright');
   await waitFor(() => talk() === 'BO_TALK open', 25000); await wait(500);
   const top = gh - 360 >= 72 ? 0 : Math.floor((gh - 360) / 2);
   for (let i = 0; i < 30 && talk() !== 'BO_TALK closed'; i++) { await tap(gw - 44, Math.max(top, 0) + 20); }
-  if (block) { await wait(6000); await page.screenshot({ path: `${out}/web_waiting.png` }); }
+  if (block && await waitFor(() => logs.some(l => l.includes('BO_MARK pack_wait')), 60000)) {
+    await wait(1500); await page.screenshot({ path: `${out}/web_waiting.png` });
+  }
   for (const r of list) {
+    if (r.endsWith('~') && block) {
+      if (!await waitFor(() => logs.some(l => l.includes('BO_MARK pack_offer')), 60000)) { console.log(r, 'NO OFFER TO STAY'); break; }
+      await wait(600); await page.screenshot({ path: `${out}/web_offer.png` });
+      await tap(gw / 2, gh / 2 + 20); await wait(1500);
+      const n = logs.length;
+      await page.keyboard.down('d'); await wait(12000); await page.keyboard.up('d');
+      await page.screenshot({ path: `${out}/web_stayed.png` });
+      console.log('stayed:', logs.slice(n).filter(l => l.startsWith('BO_PERF')).join(' | ') || 'NO SIGN OF LIFE');
+      continue;
+    }
     const seen = () => logs.filter(l => l.startsWith(`BO_ROOM ${r} `)).length > (r === 'oq_kettle' ? 1 : 0);
     if (!await waitFor(seen, 40000)) { console.log(r, 'NOT REACHED'); break; }
     await wait(2600);

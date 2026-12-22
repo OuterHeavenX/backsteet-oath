@@ -133,6 +133,7 @@ func need(room_id: String, may_stay: bool = false) -> bool:
 	_waiting += 1
 	_stay = false
 	_screen.visible = true
+	LoadMarks.note("pack_wait")
 	get_tree().paused = true
 	var quiet := 0.0
 	var had := 0
@@ -156,6 +157,7 @@ func _offer(on: bool) -> void:
 		_button.visible = on
 		if on:
 			_button.grab_focus()
+			LoadMarks.note("pack_offer")
 
 func _build_screen() -> void:
 	if _screen:

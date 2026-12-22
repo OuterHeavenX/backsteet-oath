@@ -43,8 +43,9 @@ class Sketch extends "res://scripts/act4/crew_things.gd".Shine:
 
 	## The soft shadow under a painted thing: the cut-out has none.
 	func shade(c: Vector2, r: Vector2, a: float = 0.32) -> void:
-		for i in 4:
-			oval(c, r * (1.0 - 0.13 * i), Color(0.05, 0.03, 0.11, a * 0.36))
+		var n := 16 if r.x > 40.0 else 8       # a wide one would show its rings
+		for i in n:
+			oval(c, r * (1.0 - 0.52 * i / n), Color(0.05, 0.03, 0.11, a * 1.44 / n))
 
 	## A breath of steam.
 	func puff(c: Vector2, r: float, a: float) -> void:
@@ -52,8 +53,9 @@ class Sketch extends "res://scripts/act4/crew_things.gd".Shine:
 
 	func oval(c: Vector2, r: Vector2, col: Color) -> void:
 		var pts := PackedVector2Array()
-		for i in 22:
-			pts.append(c + Vector2(cos(TAU * i / 22.0) * r.x, sin(TAU * i / 22.0) * r.y))
+		var n := 40 if r.x > 40.0 else 22
+		for i in n:
+			pts.append(c + Vector2(cos(TAU * i / n) * r.x, sin(TAU * i / n) * r.y))
 		draw_colored_polygon(pts, col)
 
 	func box(x0: float, y0: float, x1: float, y1: float, col: Color) -> void:

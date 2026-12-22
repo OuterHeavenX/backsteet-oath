@@ -6,9 +6,10 @@
  "layers": [
   {
    "name": "city",
-   "file": "../bw_gondola/sp_city.webp",
+   "file": "../bw_gondola/sp_city_0.webp",
    "files": [
-    "../bw_gondola/sp_city.webp"
+    "../bw_gondola/sp_city_0.webp",
+    "../bw_gondola/sp_city_1.webp"
    ],
    "parallax": 0.12,
    "x": -16,
@@ -153,7 +154,7 @@
  "life": [
   {
    "type": "drift",
-   "file": "sp_city.webp",
+   "file": "sp_city_0.webp",
    "x": 480,
    "y": 0,
    "pivot": [

@@ -215,8 +215,7 @@ def some_parts(a):
         undo()
         if q.get('soft'):
             pic = post.soft(pic, q['soft'] * 2)
-        n = f'{"fg" if near else "sp"}_{q["name"]}.webp'
-        out.save(pic, os.path.join(folder, n))
+        n = out.sprite(pic, folder, f'{"fg" if near else "sp"}_{q["name"]}')
         if near:
             data['fg'] = [e for e in data['fg'] if e['file'] != n] + [
                 dict(file=n, x=round(x + (b[0] + b[1]) / 2 - q['ox'], 2), y=round(y + b[3] - q['oy'], 2), parallax=q['parallax'], fade=q['fade'], density=2, **q['gate']) for x, y in q['at']]
@@ -384,8 +383,7 @@ def final_room(a):
             b = snap(geo.bounds(q['objects'], pad=2), den)
             pic, _ = take(K, pre + 'sp_' + q['name'], b)
             undo()
-            f = f'{pre}sp_{q["name"]}.webp'
-            out.save(pic, os.path.join(folder, f))
+            f = out.sprite(pic, folder, f'{pre}sp_{q["name"]}')
             life.append(dict(type=q['type'], file=f, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **q['more'], **gate))
             mine[q['name']] = life[-1]
             n[2] += 1
