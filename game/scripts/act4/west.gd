@@ -529,8 +529,8 @@ func a4_k2(room) -> void:
 		if not valid(room):
 			return
 		save()                       # the fight counts from here on, also when the scene is closed in the middle
-	if not await wait(room, 0.8):
-		return
+	# in a scene the beaten stay lying where they are: so it waits until the last one is gone, about two seconds
+	await until(room, func(): return not room.actors.any(func(a): return is_instance_valid(a) and a is Enemy and a.dead), 3.0)
 	while valid(room) and (room.combat_active() or not _idle(world)):      # a rush job that ends here: its thieves come first
 		await get_tree().physics_frame
 	if not await _at_ease(room):
@@ -788,9 +788,10 @@ func a4_fence_down(room) -> void:
 		if not await wait(room, 0.35):
 			return
 		var b := Things.Board.new()
-		b.position = Vector2(0, room.walk_top + 14.0 + k * 3.0)
+		b.position = Vector2(0, room.walk_top + 2.0 + k)
 		b.from = Vector2(46.0 - k * 10.0, -52.0)
-		b.to = Vector2(78.0 + k * 3.0, -4.0 - k * 7.0)
+		b.to = Vector2(74.0 + k * 8.0, -30.0)      # upright against the wall, where the picture has the stack afterwards
+		b.turn_to = PI * 0.5 + 0.10 - k * 0.05
 		room.world_node.add_child(b)
 		boards.append(b)
 		sun.to = (k + 1) / 3.0

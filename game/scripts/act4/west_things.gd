@@ -50,7 +50,7 @@ class Notice extends Node2D:
 
 ## A board: it leans off the fence at `from` and comes to rest on the stack at `to` (its middle, seen from the node).
 class Board extends Node2D:
-	const LONG := 74.0
+	const LONG := 60.0
 	const WIDE := 8.0
 	var from := Vector2(40, -60)
 	var to := Vector2(80, -8)
@@ -72,7 +72,7 @@ class Board extends Node2D:
 		draw_rect(r.grow(1.0), Color(0.13, 0.08, 0.12))
 		draw_rect(r, Color(0.36, 0.23, 0.20))
 		draw_rect(Rect2(r.position, Vector2(LONG, 2.0)), Color(0.80, 0.48, 0.27))        # the sun is on its edge
-		for x in [-30.0, 30.0]:
+		for x in [-24.0, 24.0]:
 			draw_circle(Vector2(x, 0.5), 1.1, Color(0.16, 0.11, 0.14), true, -1.0, true)
 
 ## The sun behind the fence: a hand of light along the street, wider with every board. `to` is how much of it there is.
@@ -99,7 +99,7 @@ class LowSun extends Node2D:
 		var near := Color(1.0, 0.62, 0.26, 0.30 * strength)
 		var far := Color(1.0, 0.45, 0.20, 0.0)
 		var open := 34.0 * strength
-		var x := 46.0
+		var x := 10.0            # there the fence stands across the road
 		# on the ground, and a softer one on the house fronts
 		draw_polygon(PackedVector2Array([Vector2(x, 46.0 - open * 0.5), Vector2(reach, 6.0), Vector2(reach, 126.0), Vector2(x, 46.0 + open)]),
 			PackedColorArray([near, far, far, near]))

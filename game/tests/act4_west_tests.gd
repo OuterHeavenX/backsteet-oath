@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## Act IV, Kettle Street: the first moments in the diner and elsewhere, the hammers, the queue, and the fence in all its versions.
 
-const PARTS := ["act_three", "diner", "diner_left", "radio", "street_save", "hammer", "nails_alone", "nails_lost", "tess_calls", "line", "line_near",
+const PARTS := ["act_three", "diner", "diner_left", "radio", "street_save", "hammer", "nails_alone", "nails_lost", "tess_calls", "line", "line_near", "by_bus",
 	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "closed", "skipped", "from_east", "rush_job", "quests", "modes"]
 const STREET := "oq_kettle"
 const DONE := ["a4_hammer_seen", "a4_nails_done"]
@@ -380,6 +380,28 @@ func _line_near() -> void:
 	await fence_opens("line_near")
 	after_the_fence("line_near")
 
+## The bus stops where the line would stand: the hammers come first all the same, and the line forms east of him.
+func _by_bus() -> void:
+	await street("x:150")
+	check(await until(func(): return came("a4_hammer"), 1800), "by_bus: the men speak to him")
+	check(absf(nico().position.x - 520.0) < 3.0, "by_bus: he has walked up to them")
+	check(await fighting("a4_k1"), "by_bus: the hammers")
+	await clear_wave("a4_k1")
+	await until(func(): return came("a4_nails_end"), 600)
+	await frames(200)
+	# he goes for a ride and comes back
+	w.change_room("cm_gate", "x:500")
+	await until(func(): return room() != null and room().room_id == "cm_gate", 300)
+	await frames(60)
+	w.change_room(STREET, "x:150")
+	await until(func(): return room() != null and room().room_id == STREET, 300)
+	check(await fighting("a4_k2", 900), "by_bus: the line")
+	for e in men("a4_k2").slice(0, 3):
+		check(e.position.x > nico().position.x + 60.0, "by_bus: they stand east of him (%s)" % e.position)
+	await clear_wave("a4_k2")
+	await fence_opens("by_bus")
+	after_the_fence("by_bus")
+
 # ---------------------------------------------------------------- the fence
 func _fence() -> void:
 	await street("x:430", DONE)
@@ -508,7 +530,7 @@ func _skipped() -> void:
 ## On foot from Brickrow Lane, past Rosie's.
 func _from_east() -> void:
 	heard.clear()
-	await start("oq_brickrow", "x:200", "a4_west", ["quest"])
+	await start("oq_brickrow", "x:200", "a4_west")
 	await walk(-10, 2400)
 	await until(func(): return room() != null and room().room_id == STREET, 600)
 	await frames(60)
