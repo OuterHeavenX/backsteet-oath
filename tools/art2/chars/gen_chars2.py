@@ -431,8 +431,8 @@ def build_pair(who, pool, preview=None):
     for f, p in zip(frames, pos):
         atlas.alpha_composite(f, p)
     anims = {n: dict(anim_entry(A[n], anim_frames[n]), spots=list(A[n]['spots'])) for n in names}
-    for k in ('idle', 'walk'):                  # every sheet has these two; nobody walks in an embrace
-        anims[k] = dict(anims[names[0]])
+    anims['idle'] = dict(anims[names[0]])       # every sheet has these two; nobody walks in an embrace
+    anims['walk'] = dict(anims['idle'], stride=30.0)
     js = {'id': cid, 'version': 2, 'density': DEN, 'height': int(-metas[0]['oy'] - 1), 'pair': list(who),
           'frames': [[p[0], p[1], f.size[0], f.size[1], m['ox'], m['oy']] for f, p, m in zip(frames, pos, metas)],
           'hand': [[0, -40, 0, 1] for _ in frames], 'head': [m['head'] for m in metas], 'anims': anims}
