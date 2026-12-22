@@ -1,4 +1,27 @@
 {
+ "blanket_lie": {"w": 170, "h": 63, "ox": 105.0, "oy": 49.0, "den": 4, "frames": 5},
+ "blanket_sit": {"w": 124, "h": 126, "ox": 55.0, "oy": 108.0, "den": 4, "frames": 5},
+ "breakfast": {"w": 349, "h": 206, "ox": 174.0, "oy": 194.0, "den": 3, "frames": 4},
+ "chain_link": {"w": 68, "h": 33, "ox": 34.0, "oy": 176.0, "den": 6, "frames": 2},
+ "champion_slate": {"w": 165, "h": 149, "ox": 83.0, "oy": 245.0, "den": 4, "frames": 1},
+ "dots_plate": {"w": 80, "h": 54, "ox": 40.0, "oy": 189.0, "den": 6, "frames": 1},
+ "duck_pond": {"w": 530, "h": 72, "ox": 265.0, "oy": 164.0, "den": 3, "frames": 1},
+ "duck_waves": {"w": 535, "h": 50, "ox": 268.0, "oy": 144.0, "den": 3, "frames": 1},
+ "dukes_ladder": {"w": 200, "h": 241, "ox": 26.0, "oy": 236.0, "den": 3, "frames": 1},
  "garden_wall": {"w": 676, "h": 252, "ox": 338.0, "oy": 250.0, "den": 3, "frames": 2},
- "tram": {"w": 856, "h": 385, "ox": 428.0, "oy": 313.0, "den": 3, "frames": 1}
+ "gift_foil": {"w": 113, "h": 57, "ox": 56.0, "oy": 135.0, "den": 4, "frames": 1},
+ "gift_spanner": {"w": 116, "h": 35, "ox": 61.0, "oy": 124.0, "den": 4, "frames": 1},
+ "ledger": {"w": 126, "h": 93, "ox": 63.0, "oy": 202.0, "den": 6, "frames": 3},
+ "old_ticket": {"w": 49, "h": 62, "ox": 24.0, "oy": 191.0, "den": 6, "frames": 2},
+ "paper_cup": {"w": 50, "h": 69, "ox": 25.0, "oy": 196.0, "den": 6, "frames": 1},
+ "pips_hammer": {"w": 76, "h": 47, "ox": 12.0, "oy": 187.0, "den": 6, "frames": 1},
+ "plate_rack": {"w": 164, "h": 117, "ox": 81.0, "oy": 108.0, "den": 4, "frames": 1},
+ "rack_plate": {"w": 63, "h": 61, "ox": 31.0, "oy": 190.0, "den": 6, "frames": 8},
+ "sea_board": {"w": 160, "h": 102, "ox": 17.0, "oy": 161.0, "den": 4, "frames": 1},
+ "sea_pots": {"w": 152, "h": 188, "ox": 61.0, "oy": 177.0, "den": 4, "frames": 1},
+ "tin_duck": {"w": 100, "h": 104, "ox": 48.0, "oy": 210.0, "den": 4, "frames": 5},
+ "tow_truck": {"w": 538, "h": 225, "ox": 256.0, "oy": 226.0, "den": 3, "frames": 1},
+ "tram": {"w": 856, "h": 385, "ox": 428.0, "oy": 313.0, "den": 3, "frames": 1},
+ "two_coins": {"w": 57, "h": 28, "ox": 28.0, "oy": 173.0, "den": 6, "frames": 2},
+ "walrus": {"w": 145, "h": 143, "ox": 71.0, "oy": 123.0, "den": 6, "frames": 2}
 }

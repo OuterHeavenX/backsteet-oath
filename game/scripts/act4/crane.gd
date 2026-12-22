@@ -6,6 +6,7 @@ extends Act4Part
 ##
 ## Flags: a4_four_seen, a4_ball_p2, a4_ball_p3, a4_dark, a4_lamp1 to a4_lamp12, boss_georgina.
 
+const Painted := preload("res://scripts/act4/stall_things.gd")
 const Rig := preload("res://scripts/act4/crane_rig.gd")
 const DateThings := preload("res://scripts/act4/date_things.gd")
 const BOARDWALK := ["bw_midway", "bw_carousel", "bw_wheel"]
@@ -763,7 +764,7 @@ func use_wheel_bell(room: Node, prop: Node) -> void:
 				bubbles(room, "a4_tuck_bell", {"tuck": a})
 			return
 
-# ================================================================ things drawn here because nobody has a picture of them
+# ================================================================ cups, blankets, what comes flying (pictures: tools/scenery/things/fair.py)
 ## A paper cup in both hands.
 class Cup extends Node2D:
 	var who: Actor
@@ -774,7 +775,6 @@ class Cup extends Node2D:
 		var c := Cup.new()
 		c.name = "PaperCup"
 		c.who = a
-		c.z_index = 1
 		a.add_child(c)
 		return c
 
@@ -790,12 +790,13 @@ class Cup extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_colored_polygon(PackedVector2Array([Vector2(-3.4, -4.6), Vector2(3.4, -4.6), Vector2(2.6, 4.4), Vector2(-2.6, 4.4)]), Color(0.10, 0.07, 0.10))
-		draw_colored_polygon(PackedVector2Array([Vector2(-2.7, -4.0), Vector2(2.7, -4.0), Vector2(2.0, 3.8), Vector2(-2.0, 3.8)]), Color(0.95, 0.91, 0.82))
-		draw_rect(Rect2(-2.5, -1.4, 5.0, 2.6), Color(0.72, 0.24, 0.20))
-		for i in 2:
-			var y := fposmod(clock * 7.0 + i * 6.0, 12.0)
-			draw_circle(Vector2(sin(clock * 2.0 + i * 2.0) * 1.6, -6.0 - y), 1.6, Color(1, 1, 1, 0.28 * (1.0 - y / 12.0)), true, -1.0, true)
+		if not Painted.Ink.draw(self, "paper_cup", 0, Painted.Ink.UP, 0.7):
+			draw_colored_polygon(PackedVector2Array([Vector2(-3.4, -4.6), Vector2(3.4, -4.6), Vector2(2.6, 4.4), Vector2(-2.6, 4.4)]), Color(0.10, 0.07, 0.10))
+			draw_colored_polygon(PackedVector2Array([Vector2(-2.7, -4.0), Vector2(2.7, -4.0), Vector2(2.0, 3.8), Vector2(-2.0, 3.8)]), Color(0.95, 0.91, 0.82))
+			draw_rect(Rect2(-2.5, -1.4, 5.0, 2.6), Color(0.72, 0.24, 0.20))
+		for i in 3:                          # steam: it widens as it goes
+			var y := fposmod(clock * 6.0 + i * 5.0, 15.0)
+			draw_circle(Vector2(sin(clock * 1.7 + i * 2.1 + y * 0.2) * (0.6 + y * 0.12), -6.0 - y), 1.1 + y * 0.13, Color(1.0, 0.96, 0.92, 0.26 * minf(y / 3.0, 1.0) * (1.0 - y / 15.0)), true, -1.0, true)
 
 ## A blanket over somebody who lies or sits there. It breathes.
 class Blanket extends Node2D:
@@ -813,6 +814,11 @@ class Blanket extends Node2D:
 	func _draw() -> void:
 		var up := 1.0 + 0.7 * sin(clock * 1.5)
 		var f := float((get_parent() as Actor).facing)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(f, 1.0 + 0.035 * sin(clock * 1.5)))
+		var painted := Painted.Ink.draw(self, "blanket_sit" if sits else "blanket_lie", maxi(WOOL.find(wool), 0), Vector2.ZERO, 0.7)
+		draw_set_transform(Vector2.ZERO)
+		if painted:
+			return
 		var pts: PackedVector2Array
 		if sits:
 			pts = PackedVector2Array([Vector2(-10 * f, 0), Vector2(-11 * f, -19 - up), Vector2(-3 * f, -25 - up), Vector2(7 * f, -17), Vector2(12 * f, -8), Vector2(13 * f, 1)])
@@ -829,6 +835,8 @@ class Gift extends Node2D:
 	var foil := true
 
 	func _draw() -> void:
+		if Painted.Ink.draw(self, "gift_foil" if foil else "gift_spanner", 0, Painted.Ink.UP):
+			return
 		var ink := Color(0.07, 0.05, 0.09)
 		if foil:
 			draw_rect(Rect2(-10, -6, 20, 12), ink)

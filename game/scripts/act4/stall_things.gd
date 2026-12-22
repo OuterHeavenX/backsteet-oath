@@ -1,6 +1,7 @@
 extends RefCounted
 ## What moves at the stalls and is not in the painted room: racks of plates, balls, tin ducks, the light on the striker's
 ## tower and the name on its board, paper stars, the walrus. Everything draws itself and stands still while the game is paused.
+## The pictures come out of tools/scenery/things/fair.py; what is drawn with lines and circles below them is for whoever has none.
 
 const INK := Color(0.07, 0.05, 0.09)
 const WOOD := Color(0.45, 0.28, 0.18)
@@ -17,6 +18,17 @@ class Clatter:
 			if Audio.has_sfx(id):
 				Audio.sfx(id, db)
 				return
+
+## A painted thing seen among people gets the line they have around them: its own shape in ink, eight times, then itself.
+class Ink:
+	const UP := Vector2(0, 26.63)        # what hangs at its middle was photographed one metre above its foot
+
+	static func draw(on: CanvasItem, id: String, frame: int = 0, at: Vector2 = Vector2.ZERO, wide: float = 0.8) -> bool:
+		if not SpriteLib.has_thing(id):
+			return false
+		for i in 8:
+			SpriteLib.draw_thing(on, id, frame, at + Vector2.from_angle(TAU * i / 8.0) * wide, INK)
+		return SpriteLib.draw_thing(on, id, frame, at)
 
 # ================================================================ the bottle stall
 ## A folding rack with eight plates, standing in a lane. When the last plate has gone it claps up again with eight new ones.
@@ -85,9 +97,11 @@ class Rack extends Node2D:
 		var s: float = maxf(f[1], 0.0)
 		return _spot(f[0]) + Vector2(f[2] * s, 0.14 * s * s)
 
-	func _dish(at: Vector2, turn: float = 0.0) -> void:
+	func _dish(i: int, at: Vector2, turn: float = 0.0) -> void:
 		var squeeze := absf(cos(turn))
 		draw_set_transform(at * Vector2(1, rise), 0.0, Vector2(maxf(squeeze, 0.18), maxf(rise, 0.05)))
+		if Ink.draw(self, "rack_plate", (i * 3 + int(position.y / 35.0)) % 8, Ink.UP, 0.5):      # every rack has them in another order
+			return
 		draw_circle(Vector2.ZERO, 4.9, INK)
 		draw_circle(Vector2.ZERO, 4.3, CHINA)
 		draw_arc(Vector2.ZERO, 2.9, 0.0, TAU, 16, BLUE, 0.8, true)
@@ -96,17 +110,18 @@ class Rack extends Node2D:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
 		draw_circle(Vector2.ZERO, 21.0, Color(INK, 0.35))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, maxf(rise, 0.05)))
-		for x in [-18.0, 18.0]:
-			draw_line(Vector2(x, 0), Vector2(x, -24), INK, 3.6)
-			draw_line(Vector2(x, -0.6), Vector2(x, -23.4), WOOD, 2.2)
-		for y in [-2.8, -13.8]:
-			draw_rect(Rect2(-19.5, y - 0.8, 39.0, 3.4), INK)
-			draw_rect(Rect2(-19.0, y - 0.3, 38.0, 2.4), WOOD_LIGHT)
+		if not Ink.draw(self, "plate_rack", 0, Vector2.ZERO, 0.5):
+			for x in [-18.0, 18.0]:
+				draw_line(Vector2(x, 0), Vector2(x, -24), INK, 3.6)
+				draw_line(Vector2(x, -0.6), Vector2(x, -23.4), WOOD, 2.2)
+			for y in [-2.8, -13.8]:
+				draw_rect(Rect2(-19.5, y - 0.8, 39.0, 3.4), INK)
+				draw_rect(Rect2(-19.0, y - 0.3, 38.0, 2.4), WOOD_LIGHT)
 		for i in plates.size():
 			if plates[i]:
-				_dish(_spot(i))
+				_dish(i, _spot(i))
 		for f in falling:
-			_dish(_way(f), float(f[1]) * 0.35)
+			_dish(f[0], _way(f), float(f[1]) * 0.35)
 		draw_set_transform(Vector2.ZERO)
 
 ## A baseball in the air. The stall moves it with step(), so it waits when the stall waits. Not the engine's projectile: this
@@ -185,28 +200,60 @@ class Stars extends Node2D:
 				pts.append(b[0] + Vector2(cos(a), sin(a) * maxf(absf(cos(b[2])), 0.3)) * float(b[3]) * (1.0 if k % 2 == 0 else 0.45))
 			draw_colored_polygon(pts, b[4])
 
+## The line around a Sprite2D that shows a painted thing. A child of it.
+class Rim extends Node2D:
+	func _init() -> void:
+		show_behind_parent = true
+
+	func _draw() -> void:
+		var s: Sprite2D = get_parent()
+		var r := s.region_rect
+		for i in 8:
+			draw_texture_rect_region(s.texture, Rect2(Vector2.from_angle(TAU * i / 8.0) * 0.8 / absf(s.scale.x) - r.size * 0.5, r.size), r, INK)
+
 ## The walrus on its way from hand to hand: `position` is where somebody stands, `up` how high they hold it.
 class Plush extends Node2D:
+	const TALL := 20.0
 	var skin := Sprite2D.new()
 
 	static func put(r: Node, at: Vector2, up: float) -> Plush:
 		var p := Plush.new()
 		p.position = at
-		dress(p.skin, 17.0)
+		dress(p.skin, TALL)
 		p.skin.position.y = -up
 		p.add_child(p.skin)
 		r.world_node.add_child(p)
 		return p
 
-	static func dress(s: Sprite2D, tall: float) -> void:
+	func _draw() -> void:
+		if skin.position.y > -14.0:          # it sits on the boards
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
+			draw_circle(Vector2.ZERO, 11.0, Color(INK, 0.32))
+			draw_set_transform(Vector2.ZERO)
+
+	## `view` 0 = from the front, 1 = on somebody's arm, looking to the right.
+	static func dress(s: Sprite2D, tall: float, view: int = 0) -> void:
+		var t := SpriteLib.thing("walrus")
+		if not t.is_empty():
+			s.texture = t.tex
+			s.region_enabled = true
+			s.region_rect = Rect2(view * t.w, 0, t.w, t.h)
+			s.scale = Vector2.ONE * (tall / float(t.h))
+			s.add_child(Rim.new())
+			return
 		s.texture = SpriteLib.icon("walrus_plush")
 		s.scale = Vector2.ONE * (tall / maxf(s.texture.get_height(), 1.0))
 
-## The walrus for the rest of the evening. While Nico stands he has it in both arms (his pose "hold_prize", the picture has the
-## walrus in it); on his feet it rides at his side. His rest_pose is the switch: whoever needs his arms sets it to "" and
-## back to "hold_prize" afterwards.
+## The walrus for the rest of the evening. While Nico stands he has it in both arms (his pose "hold_prize"); on his feet it rides
+## at his side. His rest_pose is the switch: whoever needs his arms sets it to "" and back to "hold_prize" afterwards.
 class Carried extends Sprite2D:
 	const ON_FOOT := ["walk", "run", "jump", "land", "stroll"]
+	# The picture of that pose has a small one in it. The big one goes over it and his near arm once more over that: the arm
+	# out of his own picture, cut along this line (from his feet, while his hand is at HAND).
+	const HAND := Vector2(8.1, -22.85)
+	const ARM := [Vector2(-3.0, -33.4), Vector2(-1.2, -34.0), Vector2(1.2, -33.6), Vector2(2.5, -31.0), Vector2(2.5, -25.3), Vector2(6.3, -25.2),
+		Vector2(9.0, -25.2), Vector2(11.0, -24.6), Vector2(11.0, -22.4), Vector2(9.7, -21.3), Vector2(7.6, -20.9), Vector2(5.8, -20.6),
+		Vector2(0.5, -20.7), Vector2(-1.7, -21.4), Vector2(-3.0, -24.0)]
 	var who: Actor
 
 	static func give(a: Actor) -> void:
@@ -216,14 +263,32 @@ class Carried extends Sprite2D:
 				return
 		var s := Carried.new()
 		s.who = a
-		Plush.dress(s, 15.0)
+		Plush.dress(s, Plush.TALL, 1)
 		s.visible = false
 		a.add_child(s)
 
 	func _process(_d: float) -> void:
-		visible = who.rest_pose == "hold_prize" and who.anim in ON_FOOT and who.held == ""
-		flip_h = who.facing < 0
-		position = Vector2(who.facing * 6.0, -24.0 - who.z)
+		var hugs := who.anim == "hold_prize" and SpriteLib.has_thing("walrus")
+		visible = who.rest_pose == "hold_prize" and who.held == "" and (hugs or who.anim in ON_FOOT)
+		var at := Vector2(9.2, -27.0) + who.hand_point() - HAND if hugs else Vector2(8.0, -24.0)
+		scale.x = absf(scale.x) * who.facing
+		rotation = 0.17 * who.facing if hugs else 0.0
+		position = Vector2(who.facing * at.x, at.y - who.z)
+		queue_redraw()
+
+	func _draw() -> void:
+		if who == null or who.anim != "hold_prize" or not SpriteLib.has_thing("walrus"):
+			return
+		var b := who.body
+		var line := PackedVector2Array()
+		var uv := PackedVector2Array()
+		for v in ARM:
+			var p: Vector2 = (v + who.hand_point() - HAND) / b.scale.x
+			line.append(p)
+			uv.append((b.region_rect.position + p - b.offset) / b.texture.get_size())
+		draw_set_transform_matrix(transform.affine_inverse() * who.visual.transform * b.transform)
+		draw_colored_polygon(line, who.visual.modulate * b.modulate, uv, b.texture)
+		draw_set_transform(Vector2.ZERO)
 
 # ================================================================ the high striker
 ## The light that runs up and down the tower. `good` is how much of the top rings the bell, for the blow he is making.
@@ -299,6 +364,8 @@ class Board extends Node2D:
 		r.add_child(b)
 
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "champion_slate", 0, Vector2(0, 42)):
+			return
 		draw_rect(Rect2(-20, -9, 40, 17), INK)
 		draw_rect(Rect2(-19, -8, 38, 15), WOOD)
 		draw_rect(Rect2(-17, -6, 34, 11), Color(0.13, 0.17, 0.16))
@@ -354,7 +421,28 @@ class Ducks extends Node2D:
 					Clatter.make(["tin_hit", "metal_clang"], -18.0)
 		queue_redraw()
 
+	const POND := Vector2(1214, 205)     # the foot of the pictures of the pond; its waterline is 35 above that
+	const REEDS := 1300.0                # here they turn round: farther right Cousin Oops leans on his counter
+
+	## Between the two boards with the waves on them: over the painted row of the stall, which stands still for this one.
+	func _painted() -> void:
+		SpriteLib.draw_thing(self, "duck_pond", 0, POND)
+		for i in count():
+			var x := x_of(i)
+			var seen := clampf(minf(x - FROM, REEDS - x) / 10.0, 0.0, 1.0)
+			if seen <= 0.0:
+				continue
+			var down := clampf(float(flat.get(i, 0)) / 7.0, 0.0, 1.0)
+			var bob := (y_of(i) - HEIGHT) * 0.4
+			draw_set_transform(Vector2(x, 168.5 + bob + 2.0 * down), 0.05 * cos(x * 0.075), Vector2(1.0, lerpf(1.0, 0.24, down)))
+			SpriteLib.draw_thing(self, "tin_duck", i % 5, Vector2(0, 35), Color(1, 1, 1, seen))
+		draw_set_transform(Vector2.ZERO)
+		SpriteLib.draw_thing(self, "duck_waves", 0, POND)
+
 	func _draw() -> void:
+		if SpriteLib.has_thing("tin_duck"):
+			_painted()
+			return
 		draw_line(Vector2(FROM - 6, HEIGHT + 13), Vector2(TO + 6, HEIGHT + 13), Color(INK, 0.7), 4.0)
 		for i in count():
 			var x := x_of(i)
