@@ -300,22 +300,36 @@
       {
        "id": "yard_brawler",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 1020,
+       "y": 270,
+       "facing": -1,
+       "weapon": "pipe"
       },
       {
        "id": "yard_brawler",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 950,
+       "y": 310,
+       "facing": -1,
+       "weapon": "pipe"
       },
       {
        "id": "yard_heavy",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 905,
+       "y": 285,
+       "facing": -1
       },
       {
        "id": "saints_flanker",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 1060,
+       "y": 246,
+       "facing": 1
       }
      ],
      "on_clear": true
