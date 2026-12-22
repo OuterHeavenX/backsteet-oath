@@ -1,197 +1,702 @@
 {
  "room": "int_noodle",
  "width": 640,
- "density": 2,
+ "art": 3,
+ "density": 3,
  "layers": [
+  {
+   "name": "sky",
+   "file": "../_district/canal_market_sky.webp",
+   "files": [
+    "../_district/canal_market_sky.webp"
+   ],
+   "parallax": 0.05,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "far",
+   "file": "../_district/canal_market_far.webp",
+   "files": [
+    "../_district/canal_market_far.webp"
+   ],
+   "parallax": 0.2,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid2",
+   "file": "../_district/canal_market_mid2.webp",
+   "files": [
+    "../_district/canal_market_mid2.webp"
+   ],
+   "parallax": 0.4,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid",
+   "file": "../_district/canal_market_mid.webp",
+   "files": [
+    "../_district/canal_market_mid.webp"
+   ],
+   "parallax": 0.62,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
   {
    "name": "base",
    "files": [
-    "base_0.png"
+    "base_0.webp",
+    "base_1.webp"
    ],
    "parallax": 1.0,
-   "y": 0,
+   "x": -110,
+   "y": -28,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "eli_gone_a",
+   "files": [
+    "state_eli_gone_a.webp"
+   ],
+   "parallax": 1.0,
+   "x": 105.333,
+   "y": 110.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_rook"
   }
  ],
  "fg": [
   {
-   "file": "fg_shade.png",
-   "x": 192.0,
-   "y": 52.0,
-   "parallax": 1.15,
-   "fade": false
+   "file": "fg_jar.webp",
+   "x": 569.0,
+   "y": 397,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
   },
   {
-   "file": "fg_shade.png",
-   "x": 480.0,
-   "y": 52.0,
+   "file": "fg_lantern.webp",
+   "x": 206.0,
+   "y": 32,
    "parallax": 1.15,
-   "fade": false
+   "fade": true,
+   "density": 2
   }
  ],
  "lightmap": {
   "file": "light.png",
   "cell": 8
  },
- "ambient_color": "#ffe8d0",
  "rim": {
-  "color": "#ffd8a8",
+  "color": "#ffc27a",
+  "dir": [
+   0.4,
+   0.8
+  ],
+  "strength": 0.42
+ },
+ "cast_shadow": {
   "dir": [
    0.3,
-   1.0
+   0.3
   ],
-  "strength": 0.3
+  "alpha": 0.16
+ },
+ "grade": {
+  "lift": "#0e0810",
+  "gain": "#fff8ec",
+  "saturation": 1.03,
+  "contrast": 1.02,
+  "vignette": 0.2
+ },
+ "clouds": {
+  "files": [
+   "../_life/cloud2_a.webp",
+   "../_life/cloud2_b.webp",
+   "../_life/cloud2_c.webp",
+   "../_life/cloud2_d.webp",
+   "../_life/cloud2_e.webp",
+   "../_life/cloud2_f.webp"
+  ],
+  "density": 2,
+  "count": 6,
+  "y": [
+   4,
+   66
+  ],
+  "speed": [
+   2.5,
+   6.0
+  ],
+  "parallax": 0.08,
+  "tint": "#fff8ec",
+  "alpha": 0.9
  },
  "glows": [
   {
-   "x": 55.0,
-   "y": 85.0,
-   "r": 40.0,
-   "color": "#e8f0d8",
-   "energy": 0.22,
+   "x": 150,
+   "y": 170.4,
+   "r": 30,
+   "color": "#8af0e0",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 292.0,
+   "y": 163.5,
+   "r": 40,
+   "color": "#ff9a48",
+   "energy": 0.16,
+   "flicker": "flame"
+  },
+  {
+   "x": 292,
+   "y": 150,
+   "r": 60,
+   "color": "#ffb45a",
+   "energy": 0.2,
+   "flicker": "flame",
+   "rim": 0.4
+  },
+  {
+   "x": 385,
+   "y": 128,
+   "r": 66,
+   "color": "#ffd890",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 186,
+   "y": 104,
+   "r": 40,
+   "color": "#ec7047",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 258,
+   "y": 98,
+   "r": 40,
+   "color": "#ec7047",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 334,
+   "y": 98,
+   "r": 40,
+   "color": "#ec7047",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 441,
+   "y": 104,
+   "r": 40,
+   "color": "#ec7047",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 186,
+   "y": 104,
+   "r": 26,
+   "color": "#ff8a4a",
+   "energy": 0.16,
+   "flicker": "flame"
+  },
+  {
+   "x": 441,
+   "y": 104,
+   "r": 26,
+   "color": "#ff8a4a",
+   "energy": 0.16,
+   "flicker": "flame"
+  },
+  {
+   "x": 477.8,
+   "y": 166,
+   "r": 26,
+   "color": "#ffb050",
+   "energy": 0.16,
    "flicker": "none",
-   "front": false
+   "link": "oil"
   },
   {
-   "x": 120,
-   "y": 40,
+   "x": 604,
+   "y": 160,
    "r": 26,
-   "color": "#ff8a5a",
-   "energy": 0.4,
-   "flicker": "flame",
-   "front": false
-  },
-  {
-   "x": 210,
-   "y": 40,
-   "r": 26,
-   "color": "#ff8a5a",
-   "energy": 0.4,
-   "flicker": "flame",
-   "front": false
-  },
-  {
-   "x": 300,
-   "y": 40,
-   "r": 26,
-   "color": "#ff8a5a",
-   "energy": 0.4,
-   "flicker": "flame",
-   "front": false
-  },
-  {
-   "x": 390,
-   "y": 40,
-   "r": 26,
-   "color": "#ff8a5a",
-   "energy": 0.4,
-   "flicker": "flame",
-   "front": false
-  },
-  {
-   "x": 480,
-   "y": 40,
-   "r": 26,
-   "color": "#ff8a5a",
-   "energy": 0.4,
-   "flicker": "flame",
-   "front": false
-  },
-  {
-   "x": 570,
-   "y": 40,
-   "r": 26,
-   "color": "#ff8a5a",
-   "energy": 0.4,
-   "flicker": "flame",
-   "front": false
-  },
-  {
-   "x": 310.0,
-   "y": 91.0,
-   "r": 120,
    "color": "#ffc880",
-   "energy": 0.25,
-   "flicker": "none",
-   "front": false
+   "energy": 0.15,
+   "flicker": "none"
+  },
+  {
+   "x": 130,
+   "y": 56,
+   "r": 40,
+   "color": "#ec7047",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 454,
+   "y": 66,
+   "r": 40,
+   "color": "#f1aa47",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 562,
+   "y": 78,
+   "r": 40,
+   "color": "#ec7047",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 130,
+   "y": 56,
+   "r": 30,
+   "color": "#ff8a4a",
+   "energy": 0.18,
+   "flicker": "flame"
+  },
+  {
+   "x": 454,
+   "y": 66,
+   "r": 28,
+   "color": "#ffb04a",
+   "energy": 0.16,
+   "flicker": "flame"
+  },
+  {
+   "x": 66,
+   "y": 104,
+   "r": 46,
+   "color": "#e8f0dc",
+   "energy": 0.14,
+   "flicker": "none"
   }
  ],
  "ambient": [
   {
    "type": "steam",
-   "x": 224.0,
-   "y": 104.0,
-   "rate": 0.4
+   "x": 272.0,
+   "y": 152.3,
+   "rate": 1.6
   },
   {
    "type": "steam",
-   "x": 266.0,
-   "y": 104.0,
-   "rate": 0.4
+   "x": 312.0,
+   "y": 152.3,
+   "rate": 1.6
   },
   {
    "type": "steam",
-   "x": 308.0,
-   "y": 104.0,
-   "rate": 0.4
+   "x": 203.4,
+   "y": 153.1,
+   "rate": 1.1
   },
   {
    "type": "steam",
-   "x": 350.0,
-   "y": 104.0,
-   "rate": 0.4
+   "x": 218.0,
+   "y": 147.5,
+   "rate": 1.1
   },
   {
    "type": "steam",
-   "x": 392.0,
-   "y": 104.0,
-   "rate": 0.4
+   "x": 232.6,
+   "y": 155.7,
+   "rate": 2.0
+  },
+  {
+   "type": "steam",
+   "x": 418.0,
+   "y": 150.4,
+   "rate": 0.7
+  },
+  {
+   "type": "steam",
+   "x": 272,
+   "y": 146,
+   "w": 20,
+   "h": 8,
+   "rate": 2.2
+  },
+  {
+   "type": "steam",
+   "x": 314,
+   "y": 146,
+   "w": 20,
+   "h": 8,
+   "rate": 2.2
+  },
+  {
+   "type": "steam",
+   "x": 218,
+   "y": 146,
+   "w": 20,
+   "h": 8,
+   "rate": 1.2
+  },
+  {
+   "type": "steam",
+   "x": 418,
+   "y": 146,
+   "w": 20,
+   "h": 8,
+   "rate": 1.2
+  },
+  {
+   "type": "smoke",
+   "x": 497.9,
+   "y": 164,
+   "w": 3,
+   "h": 3,
+   "rate": 0.5
+  },
+  {
+   "type": "smoke",
+   "x": 592.5,
+   "y": 116.1,
+   "rate": 0.35
+  },
+  {
+   "type": "water_shimmer",
+   "x": 66,
+   "y": 124,
+   "w": 60,
+   "h": 24,
+   "rate": 1.6
+  },
+  {
+   "type": "dust_motes",
+   "x": 60,
+   "y": 170,
+   "w": 110,
+   "h": 110,
+   "rate": 1.0
+  },
+  {
+   "type": "steam",
+   "x": 328.2,
+   "y": 229.3
   }
  ],
  "reflect": [
   {
    "rect": [
-    0.0,
-    236.0,
-    640.0,
-    124.0
+    0,
+    236,
+    640,
+    124
    ],
    "alpha": 0.08
   }
  ],
- "haze": {
-  "color": "#f0e0b0",
-  "far": 0.06,
-  "mid": 0.03
- },
- "grade": {
-  "lift": "#06100f",
-  "gain": "#fff3d8",
-  "saturation": 1.05,
-  "contrast": 1.04,
-  "vignette": 0.16
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -83,
+   "y": -39,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -8,
+   "y": -25,
+   "density": 3
+  },
+  "2": {
+   "file": "prop_2.webp",
+   "x": -8,
+   "y": -25,
+   "density": 3
+  }
  },
  "life": [
   {
-   "type": "window",
-   "rect": [
-    31,
-    61,
-    48,
-    48
-   ],
-   "kind": "shop",
-   "lit": true
+   "type": "shaft",
+   "x": 66.0,
+   "y": 87.2,
+   "w": 79.8,
+   "h": 182.8,
+   "angle": 9,
+   "color": "#fff0d0",
+   "energy": 0.12
   },
   {
-   "type": "shaft",
-   "x": 55.0,
-   "y": 61,
-   "w": 60.0,
-   "h": 257,
-   "angle": -8.0,
-   "color": "#fff0c8",
-   "energy": 0.14
+   "type": "flicker",
+   "name": "oil",
+   "pattern": "buzz",
+   "file": "off_oil.webp",
+   "x": 454.333,
+   "y": 122.333,
+   "density": 3,
+   "every": [
+    2.5,
+    7
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_sacks_cat.webp",
+   "x": 43.667,
+   "y": 166.0,
+   "density": 3,
+   "cell": [
+    71,
+    54
+   ],
+   "cols": 14,
+   "frames": 14,
+   "fps": 3
+  },
+  {
+   "type": "anim",
+   "file": "an_tank.webp",
+   "x": 128.667,
+   "y": 155.667,
+   "density": 3,
+   "cell": [
+    142,
+    84
+   ],
+   "cols": 14,
+   "frames": 16,
+   "fps": 5
+  },
+  {
+   "type": "anim",
+   "file": "an_wok.webp",
+   "x": 256.333,
+   "y": 151.667,
+   "density": 3,
+   "cell": [
+    214,
+    59
+   ],
+   "cols": 5,
+   "frames": 5,
+   "fps": 9
+  },
+  {
+   "type": "anim",
+   "file": "an_cook.webp",
+   "x": 277.0,
+   "y": 119.0,
+   "density": 3,
+   "cell": [
+    106,
+    119
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4.0,
+   "mode": "loop",
+   "wait": [
+    2,
+    5
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_lucky2.webp",
+   "x": 388.333,
+   "y": 157.667,
+   "density": 3,
+   "cell": [
+    52,
+    60
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4,
+   "wait": [
+    3,
+    8
+   ],
+   "runs": 1
+  },
+  {
+   "type": "anim",
+   "file": "an_lucky.webp",
+   "x": 593.0,
+   "y": 107.0,
+   "density": 3,
+   "cell": [
+    58,
+    65
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4
+  },
+  {
+   "type": "sway",
+   "file": "sp_tablet.webp",
+   "x": 135.45,
+   "y": 72,
+   "pivot": [
+    16.4,
+    6
+   ],
+   "density": 3,
+   "amp": 1.2,
+   "speed": 0.5
+  },
+  {
+   "type": "sway",
+   "file": "sp_ducks.webp",
+   "x": 221.0,
+   "y": 94,
+   "pivot": [
+    81.0,
+    6
+   ],
+   "density": 3,
+   "amp": 0.5,
+   "speed": 0.4
+  },
+  {
+   "type": "sway",
+   "file": "sp_ticket1.webp",
+   "x": 353.43,
+   "y": 130.41,
+   "pivot": [
+    19.3,
+    10.2
+   ],
+   "density": 3,
+   "amp": 4.0,
+   "speed": 1.3
+  },
+  {
+   "type": "sway",
+   "file": "sp_ticket4.webp",
+   "x": 404.86,
+   "y": 130.47,
+   "pivot": [
+    17.6,
+    10.4
+   ],
+   "density": 3,
+   "amp": 3.2,
+   "speed": 1.9000000000000001
+  },
+  {
+   "type": "sway",
+   "file": "sp_eave0.webp",
+   "x": 186,
+   "y": -46.0,
+   "pivot": [
+    27,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.8,
+   "speed": 0.9
+  },
+  {
+   "type": "sway",
+   "file": "sp_eave1.webp",
+   "x": 258,
+   "y": -46.0,
+   "pivot": [
+    24,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.8,
+   "speed": 0.9
+  },
+  {
+   "type": "sway",
+   "file": "sp_eave2.webp",
+   "x": 334,
+   "y": -46.0,
+   "pivot": [
+    24,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.8,
+   "speed": 0.9
+  },
+  {
+   "type": "sway",
+   "file": "sp_eave3.webp",
+   "x": 441,
+   "y": -46.0,
+   "pivot": [
+    27,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.8,
+   "speed": 0.9
+  },
+  {
+   "type": "sway",
+   "file": "sp_dragon.webp",
+   "x": 577,
+   "y": -30,
+   "pivot": [
+    84,
+    96
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.45
+  },
+  {
+   "type": "sway",
+   "file": "sp_lant0.webp",
+   "x": 130,
+   "y": -46.0,
+   "pivot": [
+    33,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.8,
+   "speed": 0.9
+  },
+  {
+   "type": "sway",
+   "file": "sp_lant1.webp",
+   "x": 454,
+   "y": -46.0,
+   "pivot": [
+    30,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.8,
+   "speed": 0.9
+  },
+  {
+   "type": "sway",
+   "file": "sp_lant2.webp",
+   "x": 562,
+   "y": -46.0,
+   "pivot": [
+    24,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.8,
+   "speed": 0.9
   }
  ]
 }
