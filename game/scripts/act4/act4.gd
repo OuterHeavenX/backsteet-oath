@@ -4,7 +4,7 @@ extends Node
 ## one file per evening; whichever part has a function of the right name gets the call:
 ##
 ##   an event `a4_view` in encounters.json     func a4_view(room)
-##   a cleared wave `s1`                       func clear_s1(room)
+##   a cleared wave `s1`                       func clear_s1(room)              only in rooms of the boardwalk and of uptown
 ##   a boss fight `birdie` begins              func intro_birdie(room, bosses)   every time, a second try too; optional
 ##   a beaten boss `birdie`                    func beaten_birdie(room)        the bosses' brains are boss_<script>.gd
 ##   a person spoken to                        func talk_tuck(room, npc) -> bool     (true = done, no other talk)
@@ -52,6 +52,11 @@ func _part(f: String) -> Act4Part:
 func wants(f: String) -> bool:
 	return _part(f) != null
 
+## The places of this act. Waves have short names ("s1", "st1"), and the first three acts have waves of the same names:
+## whoever is beaten in the Bonded Storage is none of the act's business.
+func owns(room: Node) -> bool:
+	return room != null and str(room.district) in ["boardwalk", "uptown"]
+
 func _call(f: String, args: Array) -> bool:
 	var p := _part(f)
 	if p == null:
@@ -64,7 +69,8 @@ func on_event(room: Node, id: String) -> bool:
 	return await _call(id, [room])
 
 func on_wave_clear(room: Node, wid: String) -> void:
-	await _call("clear_" + wid, [room])
+	if owns(room):
+		await _call("clear_" + wid, [room])
 
 ## The scene before a boss fight: she stands there already, the exits are locked, the fight begins when it returns.
 func boss_intro(room: Node, id: String, bosses: Array) -> void:

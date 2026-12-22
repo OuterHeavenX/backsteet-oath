@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture", "lights_out", "edges"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture", "lights_out", "edges", "same_names"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -365,6 +365,32 @@ func _lights_out() -> void:
 
 ## A scene that begins while its street is already being left ends with that street. On the web the next district can be a long time
 ## coming; whatever the scene did after its talk would call people who no longer exist.
+## The first three acts have waves called "s1" and "st1" as well: nothing of the last evening happens there.
+func _same_names() -> void:
+	var ours := {}
+	for id in Content.rooms:
+		if Content.room(id).district in ["boardwalk", "uptown"]:
+			for wv in Content.encounters.get(id, {}).get("waves", []):
+				ours[str(wv.id)] = id
+	var twice := 0
+	for id in Content.rooms:
+		if Content.room(id).district in ["boardwalk", "uptown"]:
+			continue
+		for wv in Content.encounters.get(id, {}).get("waves", []):
+			if not (ours.has(str(wv.id)) and Act4.wants("clear_" + str(wv.id))):
+				continue
+			twice += 1
+			await start(id, "west", "warehouse", flags_until("dockgate"))
+			var before := GameState.flags.keys().filter(func(f): return str(f).begins_with("a4_"))
+			room().waves_done.clear()
+			var people: int = room().npcs.size()
+			room()._wave_complete(str(wv.id))
+			await Act4.on_wave_clear(room(), str(wv.id))
+			await frames(30)
+			check(GameState.flags.keys().filter(func(f): return str(f).begins_with("a4_")) == before, "same_names: %s of %s sets no flag of Act IV" % [wv.id, id])
+			check(not w.dialogue.active and room().npcs.size() == people, "same_names: nobody of Act IV comes to %s" % id)
+	check(twice >= 2, "same_names: %d waves share a name" % twice)
+
 func _cut_short() -> void:
 	await start("oq_brickrow", "x:700", "act2", [], {"level": 5})
 	auto_dialogue = false
