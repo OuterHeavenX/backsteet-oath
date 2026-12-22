@@ -60,8 +60,8 @@ Nobody can walk around `a4_nana_met` (end of the locked wave `v2`), `a4_model_se
 "objectives":{
  "a4_west":"Somebody is hammering on Kettle Street. Step outside the Lucky Spoon and see.",
  "a4_pier":"Go through the fence at the west end of Kettle Street and find whoever still lives on the pier.",
- "a4_uptown":"The pier's licence is at Greyline. Take Velvet Street, off the Marquee Strip, up to the Plaza.",
- "a4_tower":"Find the pier's licence in Greyline's records, on Floor 31.",
+ "a4_uptown":"The pier's license is at Greyline. Take Velvet Street, off the Marquee Strip, up to the Plaza.",
+ "a4_tower":"Find the pier's license in Greyline's records, on Floor 31.",
  "a4_tell":"Tell Tess. Now. There's a phone in the staff kitchen.",
  "a4_fair":"The deadline is sunrise. Open the pier: meet Tess and the Strands on the Midway.",
  "a4_date":"The pier is open. Tess is under the arch on Seagate Steps. Don't be late.",
@@ -71,9 +71,9 @@ Nobody can walk around `a4_nana_met` (end of the locked wave `v2`), `a4_model_se
  "a4_west":"The Front Desk is nailing papers to doors. Walk west along the street and stop them.",
  "a4_pier":"The gate is locked. There are stairs to the beach on Seagate Steps, and a ladder up from under the boards.",
  "a4_uptown":"The brass gate is at the east end of the Marquee Strip, past the lounge. The bus stops there.",
- "a4_tower":"Atrium, lift, Floor 31. The staff will be very polite about it.",
+ "a4_tower":"Atrium, elevator, Floor 31. The staff will be very polite about it.",
  "a4_tell":"Floor 31's phone went through the shredder. The only other outside line is in the staff kitchen: the door DELIVERIES, on the plaza.",
- "a4_fair":"It must be licensed, open, lit and have patrons when the sun comes up. The licence is in your jacket. Three to go. Nobody can close you before sunrise.",
+ "a4_fair":"It must be licensed, open, lit and have patrons when the sun comes up. The license is in your jacket. Three to go. Nobody can close you before sunrise.",
  "a4_date":"Walk with her: the photo booth, the bottle stall, the carousel, then the wheel. Everything else is optional and open all night.",
  "a4_sunrise":"Two hours to go. Coffee is on the Midway. Georgina Crane is at the end of the pier with a wrecking ball."
 }}
@@ -808,7 +808,7 @@ About 190 text boxes on the main path, and about as many bubbles, captions and r
 |Scene|Who, boxes|What it does|Lines that must survive|
 |-|-|-|-|
 |`a4_hammer`|gloved man, Dot, Nico; 6|the order, politely|"Your building closes at sunrise on the first. Do mind the step." "I've minded that step for fifty years."|
-|`a4_fence`|Dot, Tess, Price, Nico; 9|Dot goes in before anybody says the initials. Tess reads the by-law, the four stamps. Price on G.C. and on Rook, his note. The nails come out in bubbles|"I'll put a pot on, hon."; "Forty-one G.C.s. One is a racehorse." "What did the horse say?" "He wants a lawyer."; "Greyline holds the lease on Benny's. One word from Rook and the gym's a car park." "So he asked for a pencil."; *You keep walking east, Nico. Ask what's west.*; bubbles, Dot with the pot: "Nine years I've had that sunset second-hand." "I stopped seeing that fence." "That's what it was for."|
+|`a4_fence`|Dot, Tess, Price, Nico; 9|Dot goes in before anybody says the initials. Tess reads the by-law, the four stamps. Price on G.C. and on Rook, his note. The nails come out in bubbles|"I'll put a pot on, hon."; "Forty-one G.C.s. One is a racehorse." "What did the horse say?" "He wants a lawyer."; "Greyline holds the lease on Benny's. One word from Rook and the gym's a parking lot." "So he asked for a pencil."; *You keep walking east, Nico. Ask what's west.*; bubbles, Dot with the pot: "Nine years I've had that sunset second-hand." "I stopped seeing that fence." "That's what it was for."|
 |`a4_view`|Tess, Nico; 5|daily life first, then the sea|with `tess_raid_done`: "You filed all of it under J." "It's jazz."; without: "You still walk like you're late." "I am late."; both: "It's smaller." "You're bigger. Don't get used to it."|
 |`a4_lady`|Georgina, Nico, Tuck; 6|after `s1`: the villain, unknown, beside her own poster|"She had her own horse, you know. That girl." "You knew her?" "Slightly."; "Mind the tide, young man. It doesn't stop for people."|
 |`a4_late`|Tess, Nico; 8|carving, tape, promise|"You were. Forty minutes." "I was fourteen." "You were consistent."; "Next time somebody offers you a deal about me, I hear it first."|
@@ -822,13 +822,13 @@ About 190 text boxes on the main path, and about as many bubbles, captions and r
 |`quill_defeat`|Quill, Nico; Tess rings in on Quill's telephone; 9|the licence is not under L. It is under C: A. CRANE & DAUGHTER, 1928, *and whoever keeps the lamps after them*. Stamp one|"You shook my hand at my mother's funeral." "I shake everyone's hand. It's billable."; "The deed you gave me says December. The one in your tunnel says February. She'd been dead three weeks." "We like to have a spare."|
 |`a4_missing`|Price, on the same telephone; bubbles|her station, and the end of the telephone (below)|"There's a shelf up there marked MISSING. What's the handwriting like?" "Angry." "That's my handwriting. That's my whole year."; "Vale, whatever you do, don't go up tho-"|
 |`a4_crown`|Georgina, Nico; 6 at the sofa, then he walks along the glass, 8 at the horse (x 640)|who she is, what she wants, the bargain, no choice box|"People say you can't go home again. Of course you can. You make an offer."; "You've kept one secret for her own good. You're good at it." "That was Rook." "Victor carried it. The wording was mine."; "I left on that bus too, lady. I came back. You know what it cost me? Bus fare."; one line for Fell: arrested "Ambrose did the flowers. He's away.", exposed "...until your girl read him out on the radio.", paid "He says you can be reasoned with.", no case "Ambrose does the flowers."|
-|`a4_phone`|Tess, Nico; 8, three variants, +3 with `fell_paid`|he tells her everything, using the real time `{told}`|"How long have you known?" "{told}. I ran." "...Personal best." (slow: "That's not two years." "No."); "And there's a man in the lift who plays our song." "...Say that one again."; `fell_paid`: "One more. I took six hundred dollars from Fell. Before the fence." "...That one's late." "Give it to Ray's wife."|
+|`a4_phone`|Tess, Nico; 8, three variants, +3 with `fell_paid`|he tells her everything, using the real time `{told}`|"How long have you known?" "{told}. I ran." "...Personal best." (slow: "That's not two years." "No."); "And there's a man in the elevator who plays our song." "...Say that one again."; `fell_paid`: "One more. I took six hundred dollars from Fell. Before the fence." "...That one's late." "Give it to Ray's wife."|
 |`a4_frame`|Tess, Dot, Nico; 8|G. 1933-39 under T. 1969-79. Dot hears the initials for the first time|"I thought it was a boy called Gee. I was jealous of him." "That's Georgie Crane. She had pancakes the morning she left." "You KNEW?" "Nobody asked me, hon. You asked a policewoman."; "...She wants my house because it's hers."; "We've got till sunrise on the first. If you've got errands, run them. Then come and open a fair."|
 |`a4_otto`|Otto, Nico; 3, the rest in the fight (5.2, no. 13)|the crew is hired. Stamp two|"I'd have paid thirteen."|
 |`a4_antenna`|Tess, Nico; 7|reach, and why there will be a roll call. Stamp three|"That's ninety feet." "That's why it's called an antenna. On the floor it's a stick."; "Half the windows on Duke's list are empty now. So I've filled them. Otto ran one lead from the street to the pier. Just in case."; "Ten o'clock. Under the arch. I'll be the one who's early."|
 |`a4_rook_call`|Rook, Tess; captions|his one call|"I'd like to dedicate one." "Name?" "No." "...They only give you one phone call in there." "Yes."; "It's for the kid in the corner. Chin down." "...Hands up." "And?" "He knows the rest."|
 |`a4_arch`|Tess, Nico; 7|the date begins. Stamp four|"You're early." "Forty minutes."; "The law says 'patrons'. Plural. You're one, I'm one. Legally, that's a date."|
-|`a4_name`|Birdie, Tess, Nico; 10|the title, the lie, her mother|"It has a name." "...I went east." "You went *east*. You're going to be unbearable about it."; Birdie "She sang it for ten years. Then he got in a lift and didn't get out. She told people it was a choir so nobody would ask her to sing it."; "Is he my-" "No. Your father was a drummer. He was worse."; "She never told me she was good."; "W. Moss. Nico. The LIFT." "After sunrise." "Both of us."|
+|`a4_name`|Birdie, Tess, Nico; 10|the title, the lie, her mother|"It has a name." "...I went east." "You went *east*. You're going to be unbearable about it."; Birdie "She sang it for ten years. Then he got in an elevator and didn't get out. She told people it was a choir so nobody would ask her to sing it."; "Is he my-" "No. Your father was a drummer. He was worse."; "She never told me she was good."; "W. Moss. Nico. The ELEVATOR." "After sunrise." "Both of us."|
 |`a4_gondola`|Tess, Nico; 16|the hand, the words, the kiss|"Which window's mine?" "The one that's on." "I used to look for it from the city." "You can't see it from the city." "No. I checked."; "I've got one more delivery. It's two years late." "Is it a radio tube?" (without `tess_roof_done`: "Is it a postcard?") "No." "A money order?" "I love you. That's the whole package."|
 |`a4_four`|Dot, Tess, Nico; 5|the long night: `bw_midway`, spawn `x:1240` beside Dot's urn, denim, coffee, a full heal, an autosave|"It's four in the morning and nobody's gone home, hon."; "Eli says they count if they're asleep." "Do they?" "They're very committed patrons."; "Two hours. Then we're a street."; west of x 420 a horn, far out: "That's not a gull."|
 |`georgina_*`|intro 4, the rest bubbles and captions|section 6.3|the six captions at eleven strings|
@@ -853,7 +853,7 @@ The shipped talk rows change at `boss_rook`, so without new ones the old cast ta
 |`jett`|"Nana says they send her flowers. She sends them back. With notes."|"You met Nana? Did she feed you? No? She's deciding."|"I'm sitting in somebody's window tonight. Tess said bring a lamp. Don't ask me."|
 |`benny`|"Victor's keeping his mouth shut for this roof. First time he ever did."|"Read that note again, kid. He was always better with a pencil."|"Twenty kids, one fair, no ring. I'm bringing ice."|
 |`price`|"Forty-one G.C.s, kid. I'm on twenty-six."|"If you get upstairs, look for a shelf with my files on it."|"I'm off duty till sunrise. Then I'm really not."|
-|`alvarez`|"Biscuit bit a man in gloves. The man apologised to Biscuit."|"Biscuit won't walk past that gate. He sits down and looks at the sea."|"I'm taking my knitting to Kettle Street tonight. I'm not allowed to say why."|
+|`alvarez`|"Biscuit bit a man in gloves. The man apologized to Biscuit."|"Biscuit won't walk past that gate. He sits down and looks at the sea."|"I'm taking my knitting to Kettle Street tonight. I'm not allowed to say why."|
 |`gus`|"They said Greyline was finished. Finished what?"|"Low water at ten. That pier's got legs like a heron."|"I'm bringing the boat round. Fish don't sleep either."|
 
 After the ending: Tess "I play it at three. All of it."; Benny and Price keep their shipped rows, Price's booth line now on `act3_done | game_complete`.
@@ -974,7 +974,7 @@ One real chain per district (four parts, two fights, a choice) and two small job
 "quests":{
  "harold1":{"name":"Harold Knows","giver":"harold","requires":"boss_birdie & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise","desc":"Five of the walrus's fortune cards blew away.","steps":["Find five cards: under the boards, at the carousel, on Velvet Street, on the plaza, in the staff kitchen.","Give the cards back to Harold."],"reward":{"cash":60,"xp":300}},
  "harold2":{"name":"Fresh Ink","giver":"harold","requires":"quest:harold1=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise","desc":"Harold is out of purple ink. Only Greyline's mail room still buys it.","steps":["Take the ink ribbon from the Mail Room Manager on Greyline Plaza.","Bring the ribbon to Harold."],"reward":{"cash":90,"xp":380}},
- "harold3":{"name":"Going Down","giver":"tess","requires":"act4_done","desc":"W. Moss is the pianist in Greyline's lift. He has been going up and down for nineteen years.","steps":["Ride Greyline's lift with Tess and fetch Walter Moss.","Bring Walter to the band organ at the carousel."],"reward":{"cash":120,"xp":600}},
+ "harold3":{"name":"Going Down","giver":"tess","requires":"act4_done","desc":"W. Moss is the pianist in Greyline's elevator. He has been going up and down for nineteen years.","steps":["Ride Greyline's elevator with Tess and fetch Walter Moss.","Bring Walter to the band organ at the carousel."],"reward":{"cash":120,"xp":600}},
  "harold4":{"name":"Words and Music","giver":"walter","requires":"quest:harold3=done","desc":"Walter wrote the waltz for Rosie Navarro when she was nineteen. Nobody has heard him play it since 1969.","steps":["Decide where Walter plays it: at the organ, or live on Tess's show."],"reward":{"cash":150,"xp":700,"gear":"harold_monocle"}},
  "velvet1":{"name":"Somebody's Home","giver":"odette","requires":"a4_nana_met & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise","desc":"Forty empty windows switch in the same second. Odette wants four to look lived in.","steps":["Put Odette's lamps in four windows on Velvet Street.","Tell Odette the lamps are lit."],"reward":{"cash":80,"xp":320}},
  "velvet2":{"name":"Change of Address","giver":"odette","requires":"quest:velvet1=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise","desc":"Three families were moved off Velvet Street. Odette has kept their mail.","steps":["Deliver the letters: Mr. Osei, Yard Canteen; Mrs. Lind, Benny's; Mr. Baptiste, Starlight Arcade.","Tell Odette they're coming home."],"reward":{"cash":90,"xp":380}},
@@ -1088,7 +1088,7 @@ Not flags: `{told}` is a number kept in `stats.a4_told` (seconds) and printed as
 "notes":{
  "a4_order":"An Order of Clearance: at sunrise on the first the city closes Kettle Street. It leads nowhere, says By-law Nine.",
  "a4_plan":"Licensed, open, lit, patrons. If the pier is all four at that sunrise, Kettle Street leads somewhere.",
- "a4_licence":"The licence was filed under C: A. CRANE & DAUGHTER, 1928, and whoever keeps the lamps after them.",
+ "a4_licence":"The license was filed under C: A. CRANE & DAUGHTER, 1928, and whoever keeps the lamps after them.",
  "a4_gc":"G.C. is Georgina Crane. She was born at 41 Kettle Street.",
  "a4_song":"Our song has a name. Walk Me West. Words and music, W. Moss. Rosie Navarro sang it every night until 1969.",
  "a4_ending":"Kettle Street leads to the sea."
