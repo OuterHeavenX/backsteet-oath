@@ -66,6 +66,7 @@ EXPLAINED = {
     'SCENES a4_strikes sets': 'the first box is the question; the flag comes before the first ball',
     'SCENES a4_gondola sets a4_wide': 'only which picture is shown', 'SCENES a4_crane sets': 'set in the fight',
     'SCENES a4_shadows sets': 'after the closing image (9.3)',
+    'a4_tonight_seen': 'the card TONIGHT: on the black after the door frame; an older save has it at the arch (crew.gd)',
     '"If I say your name on the air': 'shipped long ago; this act only answers it',
     '"stand here, press ACTION"': 'not spoken: says what a ring on the floor means',
 }

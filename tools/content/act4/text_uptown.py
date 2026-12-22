@@ -702,15 +702,18 @@ LINES['a4_frame_2'] = [
 LINES['a4_frame_3'] = [
     ['tess', 'sad', "...She wants my house because it's hers."],
     ['nico', 'neutral', "Yours goes higher."],
-    ['tess', 'neutral', "They can't close us before sunrise. If you've got errands, run them. Then come and open a fair."],
+    ['tess', 'neutral', "We've got till sunrise on the first. If you've got errands, run them. Then come and open a fair."],
 ]
+HUD['a4_next_evening'] = "THE NEXT EVENING"      # on the black, over a4_fair, TONIGHT
+BUBBLES['a4_wake'] = [['nico', "...I slept through Wednesday."]]
 SCENES['a4_frame'] = [
     ('do', "int_records at night, the shop dark, one lamp at the back. Tess is not behind the counter: she stands at (590, 240) "
            "by the frame of the back door, x 588, denim, a torch in her hand, facing the wood. Nico has control and walks "
            "there; event at x 560. Flag and note first."),
     ('set', 'a4_frame_seen'), ('set', 'note a4_gc'), ('set', 'stage a4_fair'),
     ('do', "Control off. Nico at (556, 246), facing east. Camera on x 570, close. The torch shows pencil marks: T. 1969 to '79, "
-           "up to her shoulder; under them, under old paint, G. 1933 to '39, up to her elbow."),
+           "up to her shoulder; under them, under old paint, G. 1933 to '39, up to her elbow. For the first two boxes both look at "
+           "the wood, and the marks are shown large in a round picture."),
     ('say', 'a4_frame_1'),
     ('do', "Light from the street: Dot has come in through the front, x 85, a plate under foil in her hand (she sent one "
            "sandwich, she brings the second). She walks to (516, 262) and reads the marks past them, without her glasses."),
@@ -718,7 +721,11 @@ SCENES['a4_frame'] = [
     ('do', "Nobody says anything. Tess puts her thumb on the lowest G. It is as high as a counter."),
     ('say', 'a4_frame_3'),
     ('do', "On 'Yours goes higher' he has the flat of his hand on the topmost T; she looks at the hand, not at him. Dot puts "
-           "the plate on the counter, x 400, and goes. Autosave, control."),
+           "the plate on the counter, x 400, and goes. They hold each other, and the picture goes dark. On the black HUD "
+           "a4_next_evening and a4_fair (which is then not said again at the arch); autosave. The light comes back with a low sun: he "
+           "wakes in the armchair, x 500, she has gone ahead."),
+    ('set', 'a4_tonight_seen'),
+    ('bubbles', 'a4_wake'),
 ]
 
 # ---------------------------------------------------------------- side jobs: Velvet Street

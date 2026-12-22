@@ -6578,7 +6578,7 @@
    [
     "tess",
     "neutral",
-    "They can't close us before sunrise. If you've got errands, run them. Then come and open a fair."
+    "We've got till sunrise on the first. If you've got errands, run them. Then come and open a fair."
    ]
   ],
   "velvet1_offer": [
@@ -10772,6 +10772,12 @@
    [
     "mags",
     "I heard nothing. Eat something on the way."
+   ]
+  ],
+  "a4_wake": [
+   [
+    "nico",
+    "...I slept through Wednesday."
    ]
   ],
   "velvet1_fight": [
