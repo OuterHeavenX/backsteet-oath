@@ -3644,6 +3644,48 @@ def sfx_car_pass():
     return b
 
 
+def _diesel(t, f, key):
+    """an old bus engine under its floor: firing order, loose panels"""
+    n = len(t)
+    beat = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR))
+    y = filt(osc_saw(f) + 0.7 * osc_pulse(f * 2.0, 0.3) + 0.35 * osc_saw(f * 3.02), r_bp(45, 900, 1))
+    return 0.8 * y + 0.10 * filt(_noise(n, key), r_bp(900, 3000, 1)) * beat
+
+
+def sfx_bus_arrive():
+    """The 6:15 comes down the street, takes its foot off, the brakes sing, and it stands there shaking."""
+    d = 5.2
+    t = secs(S(d))
+    speed = np.interp(t, (0, 1.4, 4.2, d), (1.0, 0.9, 0.0, 0.0))
+    y = _diesel(t, 25 + 24 * speed, 'busa') + 0.5 * filt(_noise(len(t), 'bust'), r_bp(180, 1300, 1)) * speed
+    y *= np.interp(t, (0, 3.0, 4.2, 4.5, d), (0.10, 1.0, 0.60, 0.42, 0.0))
+    q = S(1.0)
+    squeal = filt(osc_saw(sweep_curve(q, 1180, 820) * (1 + 0.006 * np.sin(2 * np.pi * 23 * secs(q)))), r_bp(700, 3000, 2))
+    place(y, 3.15, squeal * np.sin(np.pi * np.linspace(0, 1, q)) ** 2, 0.07)
+    return grit(y, 1.1)
+
+
+def sfx_bus_door():
+    """Air out of the brakes, then the two leaves of the door fold away."""
+    b = buf(1.25)
+    q = S(0.7)
+    t = secs(q)
+    place(b, 0, filt(_noise(q, 'busd'), r_bp(1500, 7000, 1)) * np.minimum(t / 0.02, 1) * np.exp(-t / 0.20), 0.55)
+    place(b, 0.42, thump(0.16, 190, 90, 0.012, 0.04) + 0.4 * fit(crack(0.05, 500, 2600, 0.006, 'busl'), S(0.16)), 0.8)
+    place(b, 0.60, thump(0.18, 150, 70, 0.012, 0.05) + 0.4 * fit(crack(0.05, 400, 2200, 0.006, 'busm'), S(0.18)), 1.0)
+    return b
+
+
+def sfx_bus_leave():
+    """First gear, and it goes without anybody."""
+    d = 4.6
+    t = secs(S(d))
+    f = np.interp(t, (0, 0.35, 1.9, 2.15, 3.8, d), (25, 31, 56, 36, 54, 57))      # it changes up once
+    y = _diesel(t, f, 'busg') + 0.4 * filt(_noise(len(t), 'busw'), r_bp(180, 1300, 1)) * np.interp(t, (0, 3.0, d), (0, 1, 1))
+    y *= np.interp(t, (0, 0.3, 1.2, 2.4, d), (0.0, 0.7, 1.0, 0.75, 0.0))
+    return grit(y, 1.1)
+
+
 def sfx_click():
     b = buf(0.09)
     place(b, 0, crack(0.02, 1900, 7000, 0.0025, 'clk'), 0.8)
@@ -4300,6 +4342,9 @@ SFX = [
     ('car_bell', sfx_car_bell, -19, 'The conductor rings twice'),
     ('car_jerk', sfx_car_jerk, -14, 'The incline car starts with a jerk'),
     ('car_pass', sfx_car_pass, -16, 'The other car goes by'),
+    ('bus_arrive', sfx_bus_arrive, -17, 'The 6:15 comes down Kettle Street and stops'),
+    ('bus_door', sfx_bus_door, -19, 'Its door folds open, or shut'),
+    ('bus_leave', sfx_bus_leave, -17, 'It pulls away without anybody'),
     ('click', sfx_click, -24, 'A small switch'),
     ('lock_click', sfx_lock_click, -20, 'A lock turns'),
     ('clack', sfx_clack, -20, 'Wood on wood, small'),
@@ -4347,7 +4392,7 @@ SFX = [
 ]
 SFX_LOOPS = {'rain_loop', 'street_loop', 'industrial_loop', 'neon_buzz_loop', 'surf_loop', 'fountain_loop', 'wind_loop'}
 # one-shots may last 1.5 s; these need longer by their nature (seconds)
-SFX_LONG = {'boss_intro': 3.0, 'crowd_cheer': 3.0, 'alarm': 3.0, 'surf': 3.6, 'gulls': 2.9, 'applause': 3.0,
+SFX_LONG = {'bus_arrive': 5.2, 'bus_leave': 4.6, 'boss_intro': 3.0, 'crowd_cheer': 3.0, 'alarm': 3.0, 'surf': 3.6, 'gulls': 2.9, 'applause': 3.0,
             'striker_bell': 2.0, 'ride_motor': 3.4, 'organ_wheeze': 1.7, 'foghorn': 3.7,
             'tape_runout': 13.4}
 

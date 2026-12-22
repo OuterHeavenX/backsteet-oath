@@ -328,9 +328,10 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 func test_things() -> void:
 	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SpriteLib.THING_DIR + "things.json"))
 	var code := ""
-	for f in DirAccess.get_files_at("res://scripts/act4"):
-		if f.ends_with(".gd"):
-			code += FileAccess.get_file_as_string("res://scripts/act4/" + f)
+	for dir in ["res://scripts/act4/", "res://scripts/core/"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd"):
+				code += FileAccess.get_file_as_string(dir + f)
 	for id in list:
 		var e: Dictionary = list[id]
 		var t := SpriteLib.tex(SpriteLib.THING_DIR + id + ".webp")

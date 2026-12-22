@@ -81,6 +81,25 @@ func _say(id: String) -> void:
 	if not is_instance_valid(world) or world.room == null or world.room.get_instance_id() != here:
 		await over_for_good
 
+## A conversation in parts, because something happens in between: its lines from `from` up to, not including, `to`. False when somebody
+## pressed SKIP: then the rest is not said either. (One part follows the other without the box closing in between.)
+func _say_part(id: String, from: int, to: int = 9999) -> bool:
+	var here: Node = world.room
+	if here == null:
+		await over_for_good
+	await world.say_lines(Content.lines(id).slice(from, to))
+	if not _valid(here):
+		await over_for_good
+	return world.dialogue.idx >= world.dialogue.lines.size()
+
+## Where in a conversation these words are said.
+func _line_of(id: String, words: String) -> int:
+	var lines: Array = Content.lines(id)
+	for i in lines.size():
+		if words in str(lines[i][2]):
+			return i
+	return lines.size()
+
 func _set_stage(s: String) -> void:
 	GameState.set_stage(s)
 	if world:
@@ -99,6 +118,13 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	Courier.on_room_enter(room)
 	Chains.on_room_enter(room)
 	Act4.on_room_enter(room)
+	if room.room_id == "rw_office" and not GameState.has_flag("found_eli"):
+		room.vis.show_state("after")      # they have dragged him out already: the cell behind him stands open
+	if room.room_id == "int_records" and GameState.check(TESS_ON_ROOF):
+		var card: Node2D = load(KETTLE_THINGS).Upstairs.new()
+		card.position = Vector2(372, 263)      # on the counter
+		room.world_node.add_child(card)
+		card.modulate = room.light_at(Vector2(372, 240)) if not SpriteLib.has_thing("upstairs") else Color.WHITE
 	# (the very first time Dot has a word with him before that: act4/dawn.gd, a4_welcome)
 	if room.room_id == "int_diner" and GameState.check("act4_done & act4_welcomed & !postgame_welcomed"):
 		GameState.set_flag("postgame_welcomed")
@@ -873,6 +899,7 @@ func _alliance(room: Node) -> void:
 		GameState.set_flag("alliance_seen")
 	if not _valid(room):
 		return
+	world.hud.refresh_objective()      # they have met: now it is about the bridge
 	room.set_cutscene(false)
 	Audio.play_music("boss", 0.4)
 	var waves := [
@@ -900,18 +927,31 @@ func _alliance(room: Node) -> void:
 	busy = false
 	world.autosave()
 
+## She waits until nobody else is in the street (encounters.json, "calm"): what she has to say is not for Gray Jackets.
 func _price_meet(room: Node) -> void:
 	var price: NPC = room.find_npc("price")
+	var p: Player = room.player
+	busy = true
 	room.set_cutscene(true)
-	if price:
-		await room.walk_to(room.player, price.position + Vector2(-40, 8), 80.0)
-		room.player.facing = 1
-	if not _valid(room):
+	if not await _wait(room, 0.5):
 		return
+	if price and is_instance_valid(p):
+		var side := -1 if p.position.x <= price.position.x else 1
+		if absf(price.position.x - p.position.x) > 150.0:      # the fight has carried him away from her: she comes after him
+			var out: float = room.cam_right() + 24.0 if side < 0 else room.cam_left() - 24.0
+			price.position.x = minf(price.position.x, out) if side < 0 else maxf(price.position.x, out)
+			await room.walk_to(price, Vector2(p.position.x - side * 46.0, clampf(p.position.y - 6.0, 230.0, 268.0)), 130.0)
+		else:
+			await room.walk_to(p, price.position + Vector2(side * 44.0, 8), 80.0)
+		if not _valid(room):
+			return
+		p.facing = -side
+		price.facing = side
 	await _say("price_meet")
 	GameState.set_flag("met_price")
 	_note("ledger_needed")
 	room.set_cutscene(false)
+	busy = false
 
 func _mara_arrives(room: Node) -> void:
 	busy = true
@@ -964,9 +1004,6 @@ func _eli_found(room: Node) -> void:
 	eli.set_state("idle")
 	eli.facing = -1
 	room.focus_camera(eli.position.x - 20.0)
-	room.impulse(Vector2(0, 1), 1.0)
-	Audio.sfx("metal_clang", -4.0)
-	room.vis.show_state("after")          # the cell stands open
 	var mara: NPC = room.spawn_npc("mara", "mara", Vector2(30, 300), {"mode": "idle", "talk": false})
 	await room.walk_to(mara, eli.position + Vector2(-20, 24), 110.0)
 	if not _valid(room):
@@ -990,7 +1027,16 @@ func _eli_found(room: Node) -> void:
 
 # ---------------------------------------------------------------- ending
 func _rook_ending(room: Node) -> void:
-	await _say("rook_defeat")
+	var burst := _line_of("rook_defeat", "burst through the door")
+	if await _say_part("rook_defeat", 0, burst):
+		var came := _burst_in(room)
+		if await _say_part("rook_defeat", burst, burst + 1):
+			var t := 0
+			while _valid(room) and t < 150 and came.any(func(c): return is_instance_valid(c[0]) and c[0].position.distance_to(c[1]) > 4.0):
+				t += 1
+				await get_tree().physics_frame
+			if _valid(room):
+				await _say_part("rook_defeat", burst + 1)
 	if not _valid(room):
 		return
 	GameState.defeat_boss("rook")
@@ -1004,12 +1050,50 @@ func _rook_ending(room: Node) -> void:
 	var diner: Node = world.room
 	diner.set_cutscene(true)
 	_seat_ending_guests(diner)
+	diner.player.position = ENDING_NICO
+	diner.player.facing = 1
+	var jett: NPC = diner.find_npc("jett")
+	if jett:
+		jett.position.y = ENDING_NICO.y
+		jett.home = jett.position
 	await SceneFlow.fade_in(0.8)
 	await world.dialogue.play(ending_diner_lines())
 	await get_tree().create_timer(0.8).timeout
 	if GameState.has_flag("tess_raid_done"):
 		await _tess_epilogue()
 	await _act_four()
+
+## Price, Mara and Eli come running from the office. Price goes to the free side of Rook; the other two stop a few steps from Nico, Mara
+## ahead, or behind Price when Nico stands with his back to the hall. Returns [[who, where to], ..].
+func _burst_in(room: Node) -> Array:
+	var p: Actor = room.player
+	var him := p.position + Vector2(56.0 if p.position.x < room.width - 90.0 else -56.0, 0)
+	for a in room.actors:
+		if a is Boss:
+			him = a.position
+	var side := -1.0 if p.position.x <= him.x else 1.0      # where Nico is, seen from Rook
+	var price := Vector2(him.x - side * 42.0, him.y - 5.0)
+	var row := minf(price.x, p.position.x)                  # they come from the west and stop west of everybody
+	var dir := -1.0
+	if row - 90.0 < 26.0:                                   # no floor there: past them, and round
+		row = maxf(price.x, p.position.x)
+		dir = 1.0
+	var spots := {"price": price, "mara": Vector2(row + dir * 48.0, p.position.y + 3.0), "eli": Vector2(row + dir * 82.0, p.position.y - 7.0)}
+	Audio.sfx("door_slam")
+	room.shake(2.0)
+	var out: Array = []
+	for id in spots:
+		var to: Vector2 = spots[id]
+		to.y = clampf(to.y, room.walk_top + 8.0, 276.0)
+		var n: NPC = room.spawn_npc(id, id, Vector2(maxf(room.cam_left(), 0.0) - 26.0 - 30.0 * out.size(), to.y - 8.0), {"mode": "idle", "talk": false, "facing": 1})
+		out.append([n, to])
+		_run_in(room, n, to, int(signf(him.x - to.x)))
+	return out
+
+func _run_in(room: Node, n: NPC, to: Vector2, look: int) -> void:
+	await room.walk_to(n, to, maxf(185.0, n.position.distance_to(to) / 2.2))      # all of them are there before anybody speaks
+	if _valid(room) and is_instance_valid(n):
+		n.facing = look
 
 ## Rook is beaten, the diner was full, the 6:15 has gone. Somebody is hammering outside: the story goes on.
 func _act_four() -> void:
@@ -1065,6 +1149,8 @@ const TESS_SHOP_X := 1030.0
 const TESS_BOOTH := Vector2(196, 238)
 const TESS_DINER_SEAT := Vector2(102, 250)      # the right-hand bench of the booth, facing the table
 const TESS_BUS_STOP := Vector2(176, 246)
+const TESS_ON_ROOF := "stage==underline & tess_roof_done"      # she broadcasts from up there until the Gray Jackets come (encounters.json)
+const KETTLE_THINGS := "res://scripts/core/kettle_things.gd"      # the bus, the morning, the card on the counter
 const TESS_BUS_BENCH := Vector2(150, 223)
 ## Rosie's two lawn chairs (painted at the back wall of the roof): the ground point of whoever sits in one.
 const ROOF_CHAIRS := [Vector2(330, 214), Vector2(362, 214)]
@@ -1288,9 +1374,13 @@ func _tess_raid(room: Node) -> void:
 	await _wait(room, 0.5)
 	if not _valid(room):
 		return
-	await _say("tess_raid_pre")
+	if GameState.has_flag("tess_raid_seen"):      # he is back for a second try, and they have not stopped talking either
+		await _say_part("tess_raid_pre", _line_of("tess_raid_pre", "cut that wire"))
+	else:
+		await _say("tess_raid_pre")
 	if not _valid(room):
 		return
+	GameState.set_flag("tess_raid_seen")
 	room.set_cutscene(false)
 	Audio.play_music("boss", 0.5)
 	room.boss_actors = [mott]
@@ -1311,7 +1401,12 @@ func _tess_raid(room: Node) -> void:
 	if not _valid(room):
 		return
 	p.facing = -1
-	await _say("tess_raid_after")
+	var switch := _line_of("tess_raid_after", "ON AIR")
+	var on := await _say_part("tess_raid_after", 0, switch)
+	room.vis.show_state("on_air")
+	if on:
+		Audio.sfx("lamp_on")
+		await _say_part("tess_raid_after", switch)
 	if not _valid(room):
 		return
 	GameState.take_key("rosie_deed")
@@ -1341,13 +1436,46 @@ func _tess_epilogue() -> void:
 	street.player.facing = -1
 	var t: NPC = street.spawn_npc("tess", "tess", TESS_BUS_BENCH, {"mode": "idle", "talk": false, "facing": 1})
 	street.act(t, "sit")            # on the bench where she once waited with two suitcases
-	street.focus_camera(TESS_BUS_STOP.x + 140)
+	street.focus_camera(TESS_BUS_STOP.x + 142, 1.25)
+	var bus: Node2D = load(KETTLE_THINGS).Bus.new()
+	bus.sheet = load(KETTLE_THINGS).Morning.over(street)
+	street.world_node.add_child(bus)
+	bus.visible = false
 	Audio.play_music("ending", 1.0)
 	await SceneFlow.fade_in(1.0)
-	await world.dialogue.play(Content.lines("tess_epilogue").slice(0, 4))
-	Audio.sfx("bus_horn")
-	await world.dialogue.play(Content.lines("tess_epilogue").slice(4))
+	if not _valid(street):
+		await over_for_good
+	await _the_6_15(street, bus)
 	await get_tree().create_timer(0.8).timeout
+
+## What they say and what the bus does, each in its time: its lamps come round the corner, it rolls in while she says what she has here,
+## stands with its door open, and when it has passed them both are still there. SKIP leaves the bus where it is and ends the scene.
+func _the_6_15(street: Node, bus: Node2D) -> void:
+	const ID := "tess_epilogue"
+	var corner := _line_of(ID, "turns the corner")
+	var stop := _line_of(ID, "hisses to a stop")
+	var away := _line_of(ID, "pulls away")
+	if not await _say_part(ID, 0, corner):
+		return
+	Audio.sfx("bus_horn")
+	bus.visible = true
+	bus.approach(street, 358.0)
+	if not await _say_part(ID, corner, stop - 1):
+		return
+	bus.roll_in()
+	if not await _say_part(ID, stop - 1, stop):
+		return
+	while _valid(street) and not bus.stands:
+		await get_tree().process_frame
+	bus.open_door(true)
+	if not await _say_part(ID, stop, away):
+		return
+	bus.pull_away()
+	if not await _say_part(ID, away, away + 1):
+		return
+	while _valid(street) and not bus.gone and bus.position.x + bus.TAIL > TESS_BUS_BENCH.x - 24.0:
+		await get_tree().process_frame
+	await _say_part(ID, away + 1)
 
 ## The ending cards play over the street of the title picture, dimmed: with the sea behind it once the pier burns.
 func _ending_backdrop() -> Control:
@@ -1368,6 +1496,7 @@ func _ending_backdrop() -> Control:
 ## the scene stays short; with no side jobs done the scene plays exactly as written.
 const ENDING_FAVOURS := ["dog", "radio", "mural", "escort", "weights", "punch", "parcels", "score", "cup"]
 const ENDING_GUEST_CAP := 3
+const ENDING_NICO := Vector2(330, 262)         # beside Mara and Eli, with the counter and Dot before him
 const ENDING_SEATS := [Vector2(286, 304), Vector2(452, 316), Vector2(366, 330)]
 const ENDING_COMPANIONS := {"alvarez": "biscuit"}
 

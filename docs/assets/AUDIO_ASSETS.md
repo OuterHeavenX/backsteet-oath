@@ -143,6 +143,9 @@ BPM values are exact: the 16th-note is a whole number of samples (nominal tempo 
 | `car_bell` | `sfx/car_bell.ogg` | 1.300 s | no | The conductor rings twice | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `car_jerk` | `sfx/car_jerk.ogg` | 0.800 s | no | The incline car starts with a jerk | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `car_pass` | `sfx/car_pass.ogg` | 1.450 s | no | The other car goes by | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bus_arrive` | `sfx/bus_arrive.ogg` | 5.200 s | no | The 6:15 comes down Kettle Street and stops | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bus_door` | `sfx/bus_door.ogg` | 1.250 s | no | Its door folds open, or shut | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bus_leave` | `sfx/bus_leave.ogg` | 4.600 s | no | It pulls away without anybody | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `click` | `sfx/click.ogg` | 0.090 s | no | A small switch | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `lock_click` | `sfx/lock_click.ogg` | 0.240 s | no | A lock turns | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `clack` | `sfx/clack.ogg` | 0.140 s | no | Wood on wood, small | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
@@ -312,6 +315,9 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `car_bell` | sfx | -9.94 | -25.01 | -19.0 | - | 8 |
 | `car_jerk` | sfx | -2.47 | -14.71 | -14.0 | - | 10 |
 | `car_pass` | sfx | -5.01 | -22.53 | -16.2 | - | 18 |
+| `bus_arrive` | sfx | -7.89 | -17.97 | -17.1 | - | 61 |
+| `bus_door` | sfx | -6.57 | -23.16 | -19.2 | - | 12 |
+| `bus_leave` | sfx | -8.92 | -18.62 | -17.1 | - | 50 |
 | `click` | sfx | -2.38 | -21.28 | -24.3 | - | 5 |
 | `lock_click` | sfx | -1.79 | -19.47 | -20.4 | - | 6 |
 | `clack` | sfx | -1.98 | -17.29 | -20.1 | - | 5 |

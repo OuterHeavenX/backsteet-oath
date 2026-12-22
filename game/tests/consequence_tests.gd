@@ -345,6 +345,7 @@ func test_night_kit() -> void:
 	# radio done: Mara brings the kit in when Eli is found
 	await start_world(story("warehouse", ALL_BOSSES, "rw_office", ["radio"]))
 	check(kit_pickup() == null, "no kit in the office before Eli is found")
+	check(room().vis.gated.any(func(g): return g.name == "after" and bool(g.on)), "they have dragged him out: the cell stands open and empty at once")
 	await _run_eli_scene()
 	check(GameState.has_flag("found_eli") and GameState.stage == "rook" and not room().cutscene, "the scene still ends with the story moved on")
 	check(kit_pickup() != null, "with the radio returned, the night crew's kit is left in the office")
