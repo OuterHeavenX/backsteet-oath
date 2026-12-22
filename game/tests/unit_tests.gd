@@ -206,7 +206,31 @@ func test_assets_v2() -> void:
 					check(str(A.get("type", "")) in RoomVisuals.AMBIENT_TYPES, "bg2 ambient type known: %s %s" % [r, A.get("type", "")])
 				if int(rm.get("art", 2)) >= RoomVisuals.BAKED:
 					_check_baked_room(r, rm, folder)
+		_check_leftovers(bdir)
 	log_lines.append("v2 characters checked: %d" % n_chars)
+
+## A picture of the scenery that no room names would only make the download longer. (Asked once every room has its new picture.)
+func _check_leftovers(bdir: String) -> void:
+	var named := {}
+	var find := RegEx.create_from_string("\"([^\"]+\\.(?:png|webp))\"")
+	var there: Array = []
+	var see := func(folder: String) -> void:
+		for f in DirAccess.get_files_at(folder):
+			if f.get_extension() in ["png", "webp"]:
+				there.append(folder + f)
+	for r in Content.rooms:
+		var folder: String = bdir + r + "/"
+		var main = JSON.parse_string(FileAccess.get_file_as_string(folder + "room.json"))
+		if int(main.get("art", 2)) < RoomVisuals.BAKED:
+			return
+		for sub in [""] + main.get("moods", []).map(func(m): return str(m.name) + "/"):
+			for m in find.search_all(FileAccess.get_file_as_string(folder + sub + "room.json")):
+				var f := m.get_string(1)
+				named[bdir + f.substr(3) if f.begins_with("../") else folder + sub + f] = true
+			see.call(folder + sub)
+	see.call(bdir + "_district/")
+	var left := there.filter(func(f): return not named.has(f))
+	check(there.size() > 1000 and left.is_empty(), "every picture of the scenery is shown somewhere, not so: %s" % ", ".join(left.slice(0, 8)))
 
 ## Rooms made by tools/scenery: every picture exists, every prop has its own picture standing where the prop stands,
 ## story conditions name real stages, and the moving parts stay within what the engine draws cheaply.

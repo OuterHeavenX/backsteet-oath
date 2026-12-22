@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crqxx7wykwtjl"
-path="res://.godot/imported/fg_cables.png-727e38c35c3f0c810fb9e426b7dfe879.ctex"
+uid="uid://dhvu0gfm2bphs"
+path="res://.godot/imported/an_clerk.webp-26f5ee251468da62e97818ebd2f287a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/nm_backalley/fg_cables.png"
-dest_files=["res://.godot/imported/fg_cables.png-727e38c35c3f0c810fb9e426b7dfe879.ctex"]
+source_file="res://assets/bg2/nm_backalley/an_clerk.webp"
+dest_files=["res://.godot/imported/an_clerk.webp-26f5ee251468da62e97818ebd2f287a2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

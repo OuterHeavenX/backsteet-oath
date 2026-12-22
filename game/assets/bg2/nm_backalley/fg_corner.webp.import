@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4ol5tsmh3wdw"
-path="res://.godot/imported/fg_blade.png-e145df860f46ea0c5e61df018890c3cd.ctex"
+uid="uid://dsonfgjxowqbf"
+path="res://.godot/imported/fg_corner.webp-c9fef4cf46ddb238f6d78cfec63065b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/nm_backalley/fg_blade.png"
-dest_files=["res://.godot/imported/fg_blade.png-e145df860f46ea0c5e61df018890c3cd.ctex"]
+source_file="res://assets/bg2/nm_backalley/fg_corner.webp"
+dest_files=["res://.godot/imported/fg_corner.webp-c9fef4cf46ddb238f6d78cfec63065b9.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
