@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci2oxplju5184"
-path="res://.godot/imported/sway_flag_flood.png-1293989b14afa51b90bd78d0199b15aa.ctex"
+uid="uid://c3tj5v6r5g7h1"
+path="res://.godot/imported/off_port.webp-ce88d1f493aca3373ff356d67147c33e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/fr_pumpstation/sway_flag_flood.png"
-dest_files=["res://.godot/imported/sway_flag_flood.png-1293989b14afa51b90bd78d0199b15aa.ctex"]
+source_file="res://assets/bg2/fr_pumpstation/off_port.webp"
+dest_files=["res://.godot/imported/off_port.webp-ce88d1f493aca3373ff356d67147c33e.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

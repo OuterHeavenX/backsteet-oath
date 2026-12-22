@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://db66p8r8u5xyh"
-path="res://.godot/imported/fg_jersey.png-1c11fc71efd10a47a6a661e8205bcce5.ctex"
+uid="uid://cndyhq4einlv6"
+path="res://.godot/imported/an_clerk.webp-c1ec029a81deab4932b0fe73e96185b7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/fr_pumpstation/fg_jersey.png"
-dest_files=["res://.godot/imported/fg_jersey.png-1c11fc71efd10a47a6a661e8205bcce5.ctex"]
+source_file="res://assets/bg2/fr_pumpstation/an_clerk.webp"
+dest_files=["res://.godot/imported/an_clerk.webp-c1ec029a81deab4932b0fe73e96185b7.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

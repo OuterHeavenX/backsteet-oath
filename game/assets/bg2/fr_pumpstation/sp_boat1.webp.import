@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqt8cmc2u8gal"
-path="res://.godot/imported/base_0.png-7a6ab7df9b501c21680afbe04ffd06b1.ctex"
+uid="uid://ycvv0unsrsuf"
+path="res://.godot/imported/sp_boat1.webp-5a9b48d41ba4be7bd854a731854db698.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/fr_pumpstation/base_0.png"
-dest_files=["res://.godot/imported/base_0.png-7a6ab7df9b501c21680afbe04ffd06b1.ctex"]
+source_file="res://assets/bg2/fr_pumpstation/sp_boat1.webp"
+dest_files=["res://.godot/imported/sp_boat1.webp-5a9b48d41ba4be7bd854a731854db698.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
