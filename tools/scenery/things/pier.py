@@ -15,7 +15,9 @@ card_*          five of them, blown away: under kelp, under a hoof, in a mailbox
 treat_lemon, treat_waffle (up)   five frames from whole to gone; the tusks were extra and come last
 phone_lines     six lines at Rosie's; the lamps on them belong to the script
 rose_jacket (up)   satin, tissue paper, a bag of lavender: somebody kept the moths off
-waltz_page (up)    the music on Walter's organ: 0 open, 1, 2, 3 a leaf being turned"""
+waltz_page (up)    the music on Walter's organ: 0 open, 1, 2, 3 a leaf being turned
+walter_piano    Rosie's upright: 0 open, with the waltz and two candles, 1 closed. Its keys lie 21 units up, 12 to 16 in front of a seated Walter
+walter_console  the key desk of the carousel organ, with the hose that gives it breath; 1 under its dust sheet, as long as Walter is somewhere else"""
 import contextlib
 import math
 import random
@@ -1038,6 +1040,286 @@ def waltz_page(K, i):
     key(x, y, z, 22, '#fff0dc', .6)
 
 
+def _keys(g, a0, a1, z, y0, y1, n, white='#fff2d8', black='#2a2230'):
+    """a row of keys: a0 .. a1 from the case to the player, n white ones side by side; the black ones come in twos and threes"""
+    w = (y1 - y0) / n
+    for k in range(n):
+        g.box(a0, a1 - .004 * (k % 3 == 1), y0 + w * k + .003, y0 + w * (k + 1) - .003, z - .035, z, flat(white if k % 5 else '#f2e0bc', .35))
+    for k in range(1, n):
+        if k % 7 not in (0, 3):
+            y = y0 + w * k
+            g.box(a0, a0 + (a1 - a0) * .62, y - w * .27, y + w * .27, z, z + .026, flat(black, .3))
+
+
+def _case(g, back, front, bed, top, half, wall, m, desk=.86):
+    """a cheek on either side: the shape of an upright seen from its end"""
+    p = [(back, 0), (front, 0), (front, .50), (bed - .07, .55), (bed, .61), (bed, .785), (bed - .05, .825), (front + .09, desk - .02), (front + .03, desk + .06), (front, top), (back, top)]
+    for s in (-1, 1):
+        a, b = sorted((s * half, s * (half - wall)))
+        g.slab(p, a, b, m)
+
+
+def walter_piano(K, i):
+    """Rosie's own upright, a quarter turned towards us. 0: the lid is up, the waltz lies on the desk. 1: closed again, until Tuesday"""
+    half, back, front, bed, top = .60, -.40, .03, .40, 1.20
+    dark, warm, gold = wood('#7a3a22', .35, .32, .4, along='z'), wood('#a4552c', .3, .30, .35, along='z'), brass()
+    with moved(T(X(K.u), D(K.y)) @ turn(math.radians(-25))):
+        g = G('piano')
+        _case(g, back, front, bed, top, half, .055, dark)
+        g.box(back - .02, back + .04, -half + .05, half - .05, .05, top, dark)
+        g.box(front - .05, front - .02, -half + .05, half - .05, .10, .56, warm)                    # below the keys
+        g.box(front - .02, front - .006, -half + .16, half - .16, .18, .48, dark)
+        g.box(back - .03, bed + .02, -half - .025, half + .025, 0, .085, dark)                      # the plinth
+        for s in (-1, 1):                                                                          # turned legs in front, castors of brass
+            g.lathe([(.040, 0), (.062, .03), (.036, .08), (.050, .16), (.058, .28), (.040, .38), (.062, .43), (.062, .47)], bed - .06, s * (half - .045), .085, warm, 14)
+            g.ball(bed - .05, s * (half - .045), .028, .034, gold, 10)
+        for s, r in ((-.09, .0), (.09, .035)):                                                      # the left pedal has been down since 1969
+            g.tube([(front - .02, s, .115), (front + .13, s, .105 - r), (front + .22, s, .100 - r)], [.020, .024, .034], gold, 8)
+        g.box(front - .03, bed, -half + .05, half - .05, .585, .655, warm)                           # the key bed and its rail
+        g.box(bed - .035, bed + .004, -half + .055, half - .055, .60, .705, dark)
+        g.build()
+        g = G('keys sharp')
+        if i == 0:
+            _keys(g, front + .06, bed - .035, .735, -half + .13, half - .13, 17)
+        for s in (-1, 1):
+            g.box(front + .05, bed - .03, *sorted((s * (half - .055), s * (half - .13))), .655, .765, dark)
+        g.build()
+        g = G('front of it')
+        if i:                                                                                      # the lid over the keys, and what stands on it
+            g.sheet(lambda u, v: (front + .03 + .34 * u, (v - .5) * (2 * half - .12), .80 - .035 * u * u), 8, 2, warm)
+            g.box(bed - .038, bed - .020, -half + .06, half - .06, .70, .77, warm)
+        else:
+            g.sheet(lambda u, v: (front + .035 + .025 * u, (v - .5) * (2 * half - .12), .80 + .20 * u), 3, 2, warm)
+        g.box(front - .045, front - .02, -half + .05, half - .05, .82, top, dark)                   # above the keys: red silk behind a gilt lattice
+        g.box(front - .02, front - .012, -half + .12, half - .12, .92, top - .06, cloth('#b8343a'))
+        for k in range(9):
+            q = -half + .12 + (2 * half - .24) * k / 8
+            g.box(front - .014, front - .002, q - .009, q + .009, .92, top - .06, gold)
+        for z in (.915, top - .062):
+            g.box(front - .014, front + .002, -half + .11, half - .11, z, z + .016, gold)
+        g.box(back - .045, front + .035, -half - .035, half + .035, top, top + .038, warm)           # the lid, with a lip
+        g.box(back - .055, front + .05, -half - .045, half + .045, top + .038, top + .055, dark)
+        g.build()
+        g = G('near cheek')                                                                        # the panel on the side that everybody sees
+        y = -half - .004
+        for a, b, c, d in ((back + .06, front - .05, .17, .185), (back + .06, front - .05, 1.06, 1.075), (back + .06, back + .075, .17, 1.075), (front - .065, front - .05, .17, 1.075)):
+            g.box(a, b, y - .008, y + .01, c, d, gold)
+        g.box(back + .075, front - .065, y - .002, y + .01, .185, 1.06, warm)
+        g.build()
+        rose_(-.185, y - .012, .62, .115)
+        g = G('on top')
+        z = top + .055
+        g.lathe([(.085, 0), (.085, .012), (.030, .03), (.018, .10), (.018, .20)], -.18, half - .16, z, gold, 16)     # a lamp with a green shade
+        g.lathe([(.02, .0), (.115, -.085), (.118, -.10)], -.18, half - .16, z + .31, emit('#7fd6a0', 1.3, 1.1), 18)
+        g.lathe([(.05, 0), (.062, .03), (.050, .10), (.034, .15), (.040, .165)], -.20, -half + .15, z, paint('#3f8fa8', .3, .1, .1), 14)          # one flower in a vase
+        g.tube([(-.20, -half + .15, z + .14), (-.19, -half + .14, z + .26), (-.15, -half + .12, z + .34)], .008, flat('#5a8a4a'), 5)
+        for k in range(9):
+            a = k * 2 * math.pi / 9
+            g.ball(-.15 + .042 * math.cos(a), -half + .11, z + .35 + .042 * math.sin(a), .024, flat('#fff6ec' if k % 2 else '#ffe4ea', .8), 6)
+        g.ball(-.15, -half + .09, z + .35, .022, flat('#f0b020', .7), 6)
+        for k, c in enumerate(('#c8443c', '#e8c060', '#3c6a9a', '#f0e2c8', '#7a3a68')):               # records without a home
+            g.rbox(-.19 + .012 * (k % 2), .02 + .01 * k, z + .010 + .020 * k, .27, .27, .018, .12 * k - .2, cloth(c))
+        g.build()
+        if i == 0:                                                                                 # the desk and the waltz
+            g = G('desk')
+            g.box(front - .01, front + .075, -.30, .30, .885, .900, gold)
+            g.build()
+            for s, png in ((-1, thing_pier_music(0, True)), (1, thing_pier_music(1))):
+                leaf_(png, lambda u, v, s=s: (front + .060 - .045 * v - .02 * math.sin(math.pi * u), (.27 * (u - 1) if s < 0 else .27 * u), .90 + .335 * v), 8, 5, '#fff0d4', glow=.34)
+            for s in (-1, 1):                                                                      # two arms with a candle each: tonight they are lit
+                g = G('candle')
+                y = s * .42
+                g.tube([(front, y, 1.02), (front + .08, y, .985), (front + .13, y, 1.02)], .011, gold, 7)
+                g.lathe([(.034, 0), (.040, .012), (.018, .02)], front + .13, y, 1.02, gold, 10)
+                g.lathe([(.015, 0), (.015, .085), (0, .088)], front + .13, y, 1.035, flat('#fff6e0', .6), 8)
+                g.ball(front + .13, y, 1.150, .017, emit('#ffd890', 5., 4.), 8, rz=.036)
+                g.build()
+                light('POINT', (front + .15, y, 1.16), 5, '#ffb868', .06)
+        light('POINT', (-.10, half - .16, z + .16), 6, '#ffe0a0', .08)
+    key(X(K.u), D(K.y), .9, 50, '#ffe0c0', .9)
+
+
+@art2d.cached
+def thing_pier_rose(n=220):
+    """a rose painted on wood by somebody who had one free afternoon"""
+    im = Image.new('RGBA', (n, n * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.line([(110, 430), (104, 330), (112, 230), (110, 150)], fill='#4c7a3a', width=9)
+    for y, s in ((330, -1), (270, 1), (380, 1)):
+        d.polygon([(110, y), (110 + s * 34, y - 34), (110 + s * 78, y - 30), (110 + s * 46, y + 2)], fill='#5f9446')
+        d.line([(110, y), (110 + s * 70, y - 28)], fill='#3c6430', width=4)
+    r = random.Random(3)
+    for k, (q, c) in enumerate(((78, '#a8283c'), (66, '#c8344a'), (52, '#dc4a5c'), (38, '#ec6a74'), (22, '#f69a94'), (9, '#8a1c30'))):
+        x, y = 110 + r.uniform(-5, 5), 96 + r.uniform(-4, 4)
+        for a in range(5):
+            b = a * 72 + k * 31
+            u, v = x + q * .36 * math.cos(math.radians(b)), y + q * .36 * math.sin(math.radians(b))
+            d.ellipse((u - q * .62, v - q * .62, u + q * .62, v + q * .62), fill=c)
+    for a, b in ((40, 200), (176, 236), (60, 28), (170, 40)):
+        d.ellipse((a - 7, b - 7, a + 7, b + 7), fill='#f0c860')
+    return im
+
+
+def rose_(x, y, z, w):
+    leaf_(thing_pier_rose(), lambda u, v: (x + (u - .5) * w * 2, y, z + (v - .5) * w * 4), 2, 2, '#a4552c')
+
+
+def walter_console(K, i):
+    """the key desk of the NIGHTINGALE: two rows of keys, twelve stops, bulbs, and the left pedal sticks. 1: nineteen years under a dust sheet"""
+    half, back, front, bed, top = .60, -.36, .03, .42, 1.12
+    cream, red, blue, gold = paint('#f6e4c0', .35, .15, .2), paint('#c4323a', .3, .15, .2), paint('#2c5a86', .35, .15, .2), brass()
+    if i:
+        _asleep(K, half, back, front, bed, top, blue, gold)
+        return _breath(K, gold)
+    with moved(T(X(K.u), D(K.y)) @ turn(math.radians(-25))):
+        g = G('console')
+        _case(g, back, front, bed, top, half, .06, cream)
+        g.box(back - .02, back + .04, -half + .05, half - .05, .05, top, cream)
+        g.box(front - .05, front - .02, -half + .05, half - .05, .10, .56, red)
+        for k in range(5):
+            q = -half + .17 + (2 * half - .34) * k / 4
+            g.box(front - .02, front - .008, q - .012, q + .012, .16, .52, gold)
+        g.box(back - .04, bed + .02, -half - .03, half + .03, 0, .10, blue)
+        g.box(back - .045, bed + .025, -half - .035, half + .035, .095, .115, gold)
+        for s in (-1, 1):
+            g.lathe([(.050, 0), (.066, .03), (.038, .07), (.046, .20), (.060, .32), (.040, .38), (.064, .43)], bed - .06, s * (half - .05), .115, gold, 14)
+        for s, r in ((-.19, .05), (.19, .0)):                                                       # two treadles; the left one sticks
+            g.sheet(lambda u, v, s=s, r=r: (front + .02 + .36 * u, s + (v - .5) * .27, .235 - r - .10 * u + r * .6 * u), 4, 3, flat('#4a3038', .8))
+            g.box(front + .36, front + .385, s - .14, s + .14, .110 - r * .3, .150 - r * .3, gold)
+        g.box(front - .03, bed, -half + .05, half - .05, .585, .660, red)
+        g.box(bed - .03, bed + .006, -half + .055, half - .055, .60, .705, cream)
+        g.build()
+        g = G('keys sharp')
+        _keys(g, front + .13, bed - .03, .735, -half + .14, half - .14, 17)                           # below: the tune
+        _keys(g, front - .02, front + .155, .815, -half + .14, half - .14, 17, '#ffe2b0', '#a02c34')  # above: what the horses hear
+        for s in (-1, 1):                                                                          # stops left and right of them
+            a, b = sorted((s * (half - .055), s * (half - .14)))
+            g.box(front - .02, bed - .02, a, b, .655, .775, cream)
+            g.box(front - .02, front + .15, a, b, .775, .855, cream)
+        g.build()
+        g = G('stops')
+        g.box(front - .045, front - .02, -half + .06, half - .06, .82, top, blue)
+        g.box(front - .02, front - .012, -half + .08, half - .08, .875, .885, gold)
+        for k in range(12):
+            y, z = -half + .13 + (2 * half - .26) * (k % 6) / 5, .935 + .085 * (k // 6)
+            g.tube([(front - .02, y, z), (front + (.055 if k not in (3, 8) else .025), y, z)], .010, gold, 6)
+            g.ball(front + (.065 if k not in (3, 8) else .035), y, z, .029, flat(('#fff4dc', '#ffcf5a', '#ff7a6a')[(k + k // 6) % 3], .35), 10)
+        g.box(back - .05, front + .05, -half - .04, half + .04, top, top + .045, red)
+        g.box(back - .06, front + .06, -half - .05, half + .05, top + .045, top + .062, gold)
+        for k in range(7):                                                                         # bulbs along its brow
+            y = -half - .01 + (2 * half + .02) * k / 6
+            g.lathe([(.022, 0), (.022, .02)], front + .035, y, top + .062, gold, 8)
+            g.ball(front + .035, y, top + .103, .030, emit('#ffdf9a', 3.4, 2.6), 10)
+        for k in range(4):
+            a = back + .02 + (front - back - .06) * k / 3
+            g.lathe([(.022, 0), (.022, .02)], a, -half - .03, top + .062, gold, 8)
+            g.ball(a, -half - .03, top + .103, .030, emit('#ffdf9a', 3.4, 2.6), 10)
+        g.build()
+        g = G('near cheek')
+        y = -half - .004
+        for a, b, c, d in ((back + .05, front - .04, .20, .218), (back + .05, front - .04, 1.00, 1.018), (back + .05, back + .068, .20, 1.018), (front - .058, front - .04, .20, 1.018)):
+            g.box(a, b, y - .010, y + .01, c, d, gold)
+        g.box(back + .068, front - .058, y - .002, y + .01, .218, 1.00, blue)
+        g.build()
+        leaf_(thing_pier_bird(), lambda u, v: (-.165 + (u - .5) * .27, y - .012, .62 + (v - .5) * .60), 2, 2, '#2c5a86')
+        light('POINT', (front + .20, 0, top + .16), 7, '#ffc880', .3)
+    _breath(K, gold)
+
+
+def _asleep(K, half, back, front, bed, top, blue, gold):
+    """somebody put a sheet over it, and a card on the sheet, and has never sold it"""
+    with moved(T(X(K.u), D(K.y)) @ turn(math.radians(-25))):
+        g = G('feet of it')
+        g.box(back - .04, bed + .02, -half - .03, half + .03, 0, .10, blue)
+        g.box(back - .045, bed + .025, -half - .035, half + .035, .095, .115, gold)
+        g.build()
+        g = G('sheet')
+        cl = cloth('#e9dcc6')
+        lid, low = (back - .07, front + .07, half + .06), (back - .08, bed + .05, half + .075)      # where it bears, above and below
+
+        def rim(q, b):                                                                             # once round a rectangle, against the clock from the back corner near us
+            a0, a1, h = b
+            way = [(a0, -h), (a1, -h), (a1, h), (a0, h), (a0, -h)]
+            sides = [abs(p1[0] - p0[0]) + abs(p1[1] - p0[1]) for p0, p1 in zip(way, way[1:])]
+            s = q * sum(sides)
+            for (p0, p1), l in zip(zip(way, way[1:]), sides):
+                if s <= l + 1e-9:
+                    return p0[0] + (p1[0] - p0[0]) * s / l, p0[1] + (p1[1] - p0[1]) * s / l
+                s -= l
+            return way[-1]
+
+        def fall(u, v):
+            z = top + .10 - v * (top - .02 + .035 * math.sin(u * 44) + .03 * math.sin(u * 17 + 1))
+            t = max(0., min(1., (top + .06 - z) / .34))
+            t = t * t * (3 - 2 * t)
+            (ax, ay), (bx, by) = rim(u, lid), rim(u, low)
+            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+            cx, cy = (low[0] + low[1]) / 2, 0.
+            f = v * v * (.030 * math.sin(u * 63 + 2 * math.sin(v * 3)) + .022 * math.sin(u * 101 + 4 * v))
+            r = math.hypot(x - cx, y - cy) or 1.
+            return x + (x - cx) / r * (f + .02 * v), y + (y - cy) / r * (f + .02 * v), z
+        g.sheet(fall, 150, 26, cl)
+        g.sheet(lambda u, v: (lid[0] + (lid[1] - lid[0]) * u, -lid[2] + 2 * lid[2] * v, top + .098 + .018 * math.sin(v * 38) * math.sin(math.pi * u)), 10, 40, cl)
+        g.tube([(lid[0] + .02, -lid[2] - .01, top - .10)] + [(low[1] + .035, -low[2] + 2 * low[2] * k / 9, .60 + .02 * math.sin(k * 2.1)) for k in range(10)], .014, flat('#c8a264', .9), 6)     # a rope once round
+        g.build()
+        leaf_(thing_pier_asleep(), lambda u, v: (back + .02 + .43 * u, -low[2] - .075, .66 + .24 * v - .03 * u), 3, 2, '#e8dcc0', glow=.10)
+        g = G('pegs')
+        for q in (.06, .40):
+            g.box(back + q - .010, back + q + .016, -low[2] - .095, -low[2] - .07, .86, .93, wood('#c89458'))
+        g.build()
+
+
+@art2d.cached
+def thing_pier_asleep(w=300, h=168):
+    im = Image.new('RGB', (w, h), '#fff3d4')
+    d = ImageDraw.Draw(im)
+    d.rectangle((5, 5, w - 6, h - 6), outline='#c4323a', width=7)
+    mid(d, 'ASLEEP.', SLAB, 66, w / 2, 24, '#7a2430', 260)
+    mid(d, 'SO DON\'T.  B.', MARK, 38, w / 2, 104, '#2c5a86', 250)
+    return im
+
+
+def _breath(K, gold):
+    """its breath comes from the big one behind it"""
+    h = G('hose')
+    x, y = X(K.u), D(K.y)
+    way = [(x - .34, y + .12, .60), (x - .56, y + .22, .58), (x - .74, y + .48, .40), (x - .80, y + .86, .22), (x - .80, y + 1.28, .20), (x - .76, y + 1.68, .27), (x - .72, y + 1.98, .40)]
+    h.tube(way, .085, cloth('#6a4436'), 12)
+    for (ax, ay, az), (bx, by, bz) in zip(way, way[1:]):
+        for k in range(3):
+            q = (k + .5) / 3
+            c, e = Vector((ax, ay, az)).lerp(Vector((bx, by, bz)), q), (Vector((bx, by, bz)) - Vector((ax, ay, az))).normalized() * .014
+            h.tube([tuple(c - e), tuple(c + e)], .098, gold, 12)
+    h.lathe([(.11, 0), (.17, .01), (.17, .05), (.10, .06)], x - .72, y + 1.98, .40, gold, 18, 'y')
+    h.build()
+    key(x, y, .9, 46, '#ffe0c0', .9)
+
+
+@art2d.cached
+def thing_pier_bird(w=230, h=510):
+    """the nightingale of the NIGHTINGALE, in gold leaf"""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    gold, lit, dark = '#f0c050', '#ffe6a0', '#b07a28'
+    d.arc((30, 250, 200, 480), 200, 20, fill=gold, width=10)
+    for k in range(6):
+        a = math.radians(205 + 26 * k)
+        x, y = 115 + 85 * math.cos(a), 365 + 115 * math.sin(a)
+        d.ellipse((x - 14, y - 9, x + 14, y + 9), fill=dark if k % 2 else gold)
+    d.polygon([(40, 250), (120, 212), (96, 262)], fill=dark)                       # tail
+    d.ellipse((66, 150, 176, 256), fill=gold)                                      # body
+    d.ellipse((120, 96, 190, 166), fill=gold)                                      # head
+    d.polygon([(182, 112), (222, 96), (186, 130)], fill=lit)                       # its open beak
+    d.polygon([(184, 128), (214, 140), (178, 146)], fill=lit)
+    d.ellipse((150, 116, 164, 130), fill='#2a2230')
+    d.pieslice((60, 140, 150, 236), 20, 200, fill=dark)
+    d.arc((70, 150, 146, 226), 30, 190, fill=lit, width=5)
+    for x, y in ((60, 80), (112, 40), (196, 56)):                                  # three notes
+        d.ellipse((x - 13, y - 9, x + 13, y + 9), fill=lit)
+        d.line([(x + 11, y), (x + 11, y - 44)], fill=lit, width=6)
+    return im
+
+
 SMALL, SOFT = dict(ink_w=1.05, ink_a=.92), dict(ink_w=.85, ink_a=.88)
 STREET, STEPS, FAIR = dict(room='oq_kettle'), dict(room='bw_steps'), dict(room='bw_midway@open')
 THINGS = dict(
@@ -1062,4 +1344,6 @@ THINGS = dict(
     treat_waffle=dict(FAIR, look=SMALL, fn=treat_waffle, u=125, y=242, cell=(-11, 11, -44, -16), frames=5, den=6),
     phone_lines=dict(room='int_records', look=SOFT, fn=phone_lines, u=425, y=237, cell=(-16, 16, -18, 5), den=6),
     rose_jacket=dict(room='bw_carousel', look=dict(ink_w=.70, ink_a=.90, paint=.25), fn=rose_jacket, u=230, y=240, cell=(-14, 14, -36, -2), den=6),
-    waltz_page=dict(room='bw_carousel', look=SOFT, fn=waltz_page, u=893, y=238, cell=(-14, 14, -38, 20), frames=4, den=6))
+    waltz_page=dict(room='bw_carousel', look=SOFT, fn=waltz_page, u=893, y=238, cell=(-14, 14, -38, 20), frames=4, den=6),
+    walter_piano=dict(room='int_records', look=SOFT, fn=walter_piano, u=279, y=258, cell=(-26, 26, -56, 10), frames=2, den=4),
+    walter_console=dict(room='bw_carousel', look=SOFT, fn=walter_console, u=857, y=232, cell=(-34, 26, -50, 12), frames=2, den=4))

@@ -34,6 +34,9 @@ const NO_FLOOR := 15.5                       # between two floors
 const PIANIST := Vector2(290, 238)
 const BENCH_END := Vector2(316, 238)
 const ORGAN := Vector2(880, 236)
+const DESK := Vector2(857, 232)              # the keys of the organ, left of whoever plays it
+const ROSIES := Vector2(279, 258)            # Rosie's piano, and the stool in front of it
+const AT_ROSIES := Vector2(302, 264)
 const BOX := Vector2(760, 238)               # the ticket box of the carousel
 const ARCH := Vector2(960, 238)
 const NODS := [9, 17, 25, 33, 39]            # in these bars Walter wants the page turned
@@ -80,10 +83,13 @@ func enter(room: Node) -> void:
 	if Quests.is_active("harold2") and Quests.step("harold2") == 0 and GameState.has_key("ink_ribbon"):
 		Quests.set_step("harold2", 1)       # he had it in his hand when he ran out of the room
 	_lay_card(room)
+	if id == "bw_carousel":                   # nineteen years under a sheet; since he is back he sits at it all day
+		_organ(room)
 	if not has("act4_done"):
 		return
 	if id == "int_records" and has("walter_air"):
 		_telephone(room)
+		Mine.Keys.put(room, "walter_piano", ROSIES, true)
 	if id == "bw_gondola":
 		_climb_in(room)
 	elif Quests.is_active("harold3"):
@@ -708,6 +714,7 @@ func harold3_home(room: Node) -> void:
 	face(p, 1)
 	var w := person(room, "walter", ORGAN, {"facing": 1, "talk": true})
 	w.home = ORGAN
+	_organ(room, true)
 	var b := person(room, "birdie", Vector2(930, 240), {"facing": -1, "talk": true})
 	b.facing = -1
 	lift.pose_of(b, ["arms_folded", "guard", "stand"])
@@ -719,7 +726,7 @@ func harold3_home(room: Node) -> void:
 		return
 	b.scripted_anim = ""
 	b.home = Vector2(1010, 238)
-	w.facing = -1
+	_organ(room)
 	music("", 1.5)
 	run._over(room)
 	_homing = false
@@ -760,6 +767,7 @@ func _for_the_street(room: Node) -> void:
 	var p: Player = room.player
 	var w := person(room, "walter", ORGAN, {"facing": -1})
 	w.facing = -1
+	_organ(room)
 	lift.pose_of(w, ["play", "stand"])
 	var t := _her(room, Vector2(840, 285), 1)
 	t.talkable = false
@@ -820,7 +828,8 @@ func _on_the_air(room: Node) -> void:
 	t.position.x = 400.0
 	t.facing = -1
 	lift.pose_of(t, ["headphones", "lean_on"])
-	var w := person(shop, "walter", Vector2(300, 238), {"facing": -1, "pose": "sit"})
+	var w := person(shop, "walter", AT_ROSIES, {"facing": -1, "pose": "sit"})
+	var piano: Mine.Keys = Mine.Keys.put(shop, "walter_piano", ROSIES, false)
 	p.position = Vector2(551, 238)
 	face(p, -1)
 	lift.pose_of(p, ["lean_wall", "stand"])
@@ -847,6 +856,8 @@ func _on_the_air(room: Node) -> void:
 	w.rest_pose = ""
 	pose(w, "")
 	pose(p, "")
+	piano.still = true
+	run._sound(["wood_knock", "ui_move"], -14.0)
 	if not await walk(shop, p, Vector2(470, 290), 90.0) or not await walk(shop, w, Vector2(436, 290), 90.0) or not await _for_small_notes(shop, w):
 		return
 	if is_instance_valid(phone):
@@ -859,6 +870,15 @@ func _on_the_air(room: Node) -> void:
 	if await walk(shop, w, Vector2(85, 316), 70.0):   # back to his organ
 		Audio.sfx("door_bell", -8.0)
 		gone(shop, "walter")
+
+## The keys of the organ: under a sheet until Walter comes home. Since then he plays whenever nobody talks to him.
+func _organ(room: Node, awake := false) -> void:
+	var back := awake or Quests.state("harold3") == "done"
+	Mine.Keys.put(room, "walter_console", DESK, not back)
+	var w: NPC = room.find_npc("walter")
+	if w != null and Quests.state("harold3") == "done":
+		w.rest_pose = "play"
+		w.facing = -1
 
 ## Six lines for the callers, on the counter between the till and the bell. It has stood there ever since that night.
 func _telephone(shop: Node) -> Mine.Lines:
@@ -965,6 +985,8 @@ func _for_small_notes(room: Node, w: NPC) -> bool:
 	if is_instance_valid(glass):
 		glass.queue_free()
 	pose(w, "")
+	if w.rest_pose == "play":
+		w.facing = -1
 	return true
 
 # ================================================================ Same Time Tuesday

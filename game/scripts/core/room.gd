@@ -1650,7 +1650,13 @@ func talk_to(n: Node) -> void:
 		if n.rest_pose != "sit" and n.scripted_anim != "sit":      # whoever sits at a table stays turned to it
 			n.facing = side
 		player.facing = -side
-		Story.talk(self, n)
+		if n.rest_pose != "play":
+			Story.talk(self, n)
+			return
+		n.scripted_anim = "stand"                                   # whoever plays the piano gets up for that
+		await Story.talk(self, n)
+		if is_instance_valid(n) and n.scripted_anim == "stand":
+			n.scripted_anim = ""
 
 # ---------------------------------------------------------------- acting
 ## Dialogue speakers who are somebody else in the room: Tess's radio voice is Tess when she is there to be seen, and

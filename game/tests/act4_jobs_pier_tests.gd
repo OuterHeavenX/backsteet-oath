@@ -399,6 +399,21 @@ func _organ() -> void:
 	await clean("organ")
 	check(npc("dot") == null and npc("walter") != null, "organ: everybody has gone home")
 	check(not await jobs().talk_walter(room(), npc("walter")), "organ: after that he only chats")
+	await frames(20)
+	check(keys("walter_console") != null and not keys("walter_console").still and npc("walter").rest_pose == "play" and npc("walter").facing == -1
+			and npc("walter").scripted_anim == "", "organ: he sits at the keys again")
+	room().talk_to(npc("walter"))
+	check(await until(func(): return w.dialogue.active, 200) and npc("walter").scripted_anim == "stand", "organ: he gets up to talk")
+	await quiet_moment()
+	await frames(20)
+	check(npc("walter").scripted_anim == "" and npc("walter").facing == -1, "organ: and goes back to them")
+
+## The instrument that stands in this room.
+func keys(what: String) -> Node:
+	for n in room().world_node.get_children():
+		if is_instance_of(n, jobs().Mine.Keys) and n.what == what:
+			return n
+	return null
 
 func has_flag(f: String) -> bool:
 	return GameState.has_flag(f)
@@ -412,11 +427,13 @@ func _air() -> void:
 	answer = 0
 	check(has_flag("walter_air") and not has_flag("walter_organ"), "air: on the air")
 	check(npc("walter") != null and npc("tess") != null, "air: both are there")
+	check(keys("walter_piano") != null and not keys("walter_piano").still and npc("walter").position.x > keys("walter_piano").position.x, "air: he sits at Rosie's piano")
 	await frames(1200)
 	await skip_now()
 	check(await ended(played, 9000), "air: to the last line")
 	check(heard("harold4_air_1") and heard("harold4_air_2") and heard("harold4_done"), "air: every line lit")
 	check(Quests.state("harold4") == "done" and "harold_monocle" in GameState.gear, "air: the monocle is his")
+	check(keys("walter_piano") != null and keys("walter_piano").still, "air: its lid is down")
 	await clean("air")
 	check(room().room_id == "int_records", "air: he is in the shop")
 	check(await until(func(): return npc("walter") == null, 900), "air: Walter goes back to his organ")

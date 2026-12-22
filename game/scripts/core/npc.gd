@@ -69,6 +69,8 @@ func think() -> void:
 			vel = vel.move_toward(Vector2.ZERO, 400 * DT)
 			if room and room.player and absf(room.player.position.x - position.x) < 70 and mode == "idle" and rest_pose == "" and scripted_anim == "":
 				facing = 1 if room.player.position.x > position.x else -1
+			elif rest_pose == "play" and scripted_anim == "":
+				facing = -1                        # the keys are on the left of everybody who plays
 		"wander":
 			wander_t -= 1
 			if wander_t <= 0:

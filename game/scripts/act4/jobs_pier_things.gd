@@ -172,6 +172,38 @@ class Page extends Node2D:
 	func _draw() -> void:
 		Painted.Ink.draw(self, "waltz_page", 0 if _over < 0.0 else 1 + mini(int(_over * 3.0), 2), UP, 0.4)
 
+## What Walter plays on. "walter_piano": Rosie's upright (`still` = its lid is down). "walter_console": the key desk of the
+## carousel organ (`still` = under its dust sheet). It is solid; the keys are on its right, so whoever plays sits there and looks left.
+class Keys extends Node2D:
+	const FOOT := {"walter_piano": Rect2(-13, -6, 28, 10), "walter_console": Rect2(-13, -6, 28, 10)}
+	var what := "walter_piano"
+	var still := false:
+		set(v):
+			still = v
+			queue_redraw()
+
+	static func put(room: Node, which: String, at: Vector2, is_still: bool) -> Keys:
+		for n in room.world_node.get_children():
+			if n is Keys and n.what == which:
+				n.still = is_still
+				return n
+		var k := Keys.new()
+		k.what = which
+		k.still = is_still
+		k.position = at
+		room.world_node.add_child(k)
+		var foot: Rect2 = FOOT[which]
+		room.blockers.append(Rect2(at + foot.position, foot.size))
+		return k
+
+	func _draw() -> void:
+		draw_texture_rect(SpriteLib.tex("res://assets/fx2/glow_soft.png"), Rect2(-25, -10, 52, 18), false, Color(0.05, 0.0, 0.1, 0.55))
+		if SpriteLib.draw_thing(self, what, 1 if still else 0):
+			return
+		draw_rect(Rect2(-13, -36, 16, 36), Color(0.42, 0.22, 0.14))
+		draw_rect(Rect2(3, -22, 12, 5), Color(0.96, 0.9, 0.78) if not still else Color(0.42, 0.22, 0.14))
+		draw_rect(Rect2(11, -17, 3, 17), Color(0.34, 0.17, 0.11))
+
 ## The buttons on the telephone at Rosie's, one lamp for every line.
 class Lines extends Node2D:
 	var on := 0:
