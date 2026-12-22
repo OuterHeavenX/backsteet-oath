@@ -71,14 +71,17 @@ def save(img, path, q=QUALITY, lossless=False):
             a = a[..., :3]
         img = Image.fromarray(a)
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = f'{path}.{os.getpid()}'          # whoever reads the old picture at this moment (a preview, the game) goes on reading it
     if path.endswith('.webp'):
         if lossless:
-            img.save(path, 'WEBP', lossless=True, quality=100, method=6)
+            img.save(tmp, 'WEBP', lossless=True, quality=100, method=6)
         else:
-            img.save(path, 'WEBP', quality=q, method=6, alpha_quality=100)
+            img.save(tmp, 'WEBP', quality=q, method=6, alpha_quality=100)
+        os.replace(tmp, path)
         write_import(path, 0 if lossless else 1)
     else:
-        img.save(path, optimize=True)
+        img.save(tmp, 'PNG', optimize=True)
+        os.replace(tmp, path)
         write_import(path, 0)
     return os.path.getsize(path)
 
