@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## Act IV, evening 2, first half: Velvet Street, the ride up the hill, the plaza. See scripts/act4/velvet.gd.
 
-const PARTS := ["line", "line_hit", "server", "server_hit", "nana", "nana_closed", "nana_late", "radio", "ride", "ride_slow", "ride_lost",
+const PARTS := ["line", "line_hit", "lamps", "server", "server_hit", "nana", "nana_closed", "nana_late", "skipped", "radio", "ride", "ride_slow", "ride_lost",
 	"ride_closed", "ride_ko", "model", "model_closed", "jets", "golf", "golf_past", "lost_on_the_way", "strong", "relaxed", "through", "later"]
 const UP := "a4_uptown"
 const RIDE := ["a4_nana_met", "a4_two_days_seen", "a4_radio_1", "a4_radio_2"]
@@ -50,6 +50,11 @@ func ear() -> void:
 			said.append(str(b._label.text).replace("\n", " "))
 	if part().door != null and is_instance_valid(part().door):
 		wide = maxf(wide, part().door.open)
+
+## Waits until a mark on the ground is gone.
+func over(h: LaneHazard) -> void:
+	var id := h.get_instance_id()
+	await until(func(): return not is_instance_id_valid(id), 600)
 
 func hear(n: int, stop: Callable = func(): return false) -> bool:
 	for i in n:
@@ -108,6 +113,18 @@ func _line_hit() -> void:
 	check(await clear_wave("v1"), "line_hit: over before the talk is")
 	await frames(700)
 	clean("line_hit")
+
+## The stand-in picture of the street has no lamp of its own: this one is put up for the test.
+func _lamps() -> void:
+	await start("up_velvet", "west", UP, ["a4_two_days_seen"])
+	var g := {"spr": room().vis.new_glow(40.0), "x": 244.0, "y": 130.0, "r": 40.0, "color": Color.WHITE, "energy": 0.5, "rim": 0.5, "link": "",
+		"flicker": "none", "phase": 0.0, "front": true, "off_t": 0.0}
+	room().glow_front.add_child(g.spr)
+	room().vis.glows.append(g)
+	part()._lamps_come_on(room())
+	check(float(g.energy) == 0.0, "lamps: still off when he comes in")
+	await frames(130)
+	check(absf(float(g.energy) - 0.5) < 0.001, "lamps: and on a moment later")
 
 func _server() -> void:
 	await start("up_velvet", "x:830", UP, ["a4_two_days_seen", "a4_radio_1"])
@@ -175,6 +192,9 @@ func _nana() -> void:
 	await _to_nana(true)
 	check(has("a4_nana_met") and room().cutscene and room().exits_locked, "nana: the flag first, then the scene")
 	check(GameState.bus_stops.has("up_velvet"), "nana: the bus stops here")
+	listen()
+	await hear(1500, func(): return w.dialogue.active or part().door.open > 0.0)
+	check(heard("v2_down") and room().ticks > part().last_words, "nana: the man with the papers has said his line before her door opens")
 	await until(func(): return w.dialogue.active, 1500)
 	var o := npc("odette")
 	check(o != null and o.position.distance_to(Vector2(1010, 236)) < 3.0 and o.facing == -1, "nana: she stands on her stoop")
@@ -230,6 +250,24 @@ func _nana_late() -> void:
 	check(await quiet_moment(), "nana_late: and it ends")
 	clean("nana_late")
 
+## SKIP in the first box of a conversation, or the whole scene watched without a word.
+func _skipped() -> void:
+	for id in ["nana", "model"]:
+		if id == "nana":
+			await _to_nana(true)
+		else:
+			await start("up_plaza", "west", UP, TOP)
+			auto_dialogue = false
+			await walk(404)
+		for i in 2:
+			check(await until(func(): return w.dialogue.active, 1500), "skipped: %s, box %d" % [id, i])
+			await frames(2)
+			w.dialogue._end()
+			await frames(2)
+		check(await quiet_moment(), "skipped: %s ends" % id)
+		clean("skipped %s" % id)
+	auto_dialogue = true
+
 func _radio() -> void:
 	await start("up_velvet", "x:380", UP, ["a4_two_days_seen"])
 	waves(["v1", "v2"])
@@ -250,6 +288,18 @@ func _radio() -> void:
 	await hear(600, func(): return heard("radio_no6_out"))
 	check(has("a4_radio_2") and heard("radio_no6_out"), "radio: just what?")
 	clean("radio")
+	# whoever runs on up the hill leaves her voice in the window, and hears those words another time
+	await start("up_velvet", "x:1200", UP, RIDE + ["-a4_radio_2"])
+	waves(["v1", "v2"])
+	await walk(1245)
+	await frames(30)
+	box = w.hud.caption_box
+	check(box != null and box.get_child_count() > 0, "radio: on the air again")
+	await put(1745)
+	act("move_right", true)
+	await until(func(): return room() != null and room().room_id == "up_incline", 600)
+	act("move_right", false)
+	check(box.get_child_count() == 0 and not has("a4_radio_2"), "radio: not on the hill")
 
 # ---------------------------------------------------------------- the ride
 ## Fells everybody until the car has arrived. Returns the ticks it took.
@@ -309,6 +359,7 @@ func _ride_slow() -> void:
 	check(heard("ride_dog"), "ride_slow: evening, dog")
 	check(await hear(1700, func(): return room().active_waves.has("i2")), "ride_slow: after 35 seconds car two comes anyway")
 	check(room().active_waves.has("i1"), "ride_slow: with the first four still there")
+	check(await hear(600, func(): return heard("ride_other_car")), "ride_slow: they say so")
 	await to_the_top(3000)
 	await frames(200)
 	check(has("a4_ride_done"), "ride_slow: it arrives")
@@ -416,7 +467,7 @@ func _jets() -> void:
 	e.position = h.position
 	nico().position = h.position + Vector2(-90, 0)
 	var full: int = e.hp
-	await until(func(): return not is_instance_valid(h), 200)
+	await over(h)
 	check(e.hp < full and absf(float(full - e.hp) / e.max_hp - 0.06) < 0.02, "jets: they throw up whoever stands there, 6%% (%d of %d)" % [full - e.hp, e.max_hp])
 	check(nico().hp == nico().max_hp, "jets: and nobody beside it")
 	var seen := {}
@@ -473,7 +524,7 @@ func _golf() -> void:
 		await until(func(): return not room().lane_hazards.is_empty(), 400)
 		h = room().lane_hazards[0]
 		check(h.position.x - h.half.x > 1660.0, "golf: the first column stops it (%d)" % (h.position.x - h.half.x))
-		await until(func(): return not is_instance_valid(h), 600)
+		await over(h)
 	check(nico().hp == nico().max_hp, "golf: behind a column he is safe")
 	god = true
 
@@ -560,6 +611,11 @@ func _relaxed() -> void:
 	await walk(1004)
 	await until(func(): return part().rows_blown == 1, 400)
 	check(room().lane_hazards[0].warn == 95, "relaxed: longer shimmer (%d)" % room().lane_hazards[0].warn)
+	await start("up_plaza", "x:1500", UP, TOP + ["a4_model_seen"], {"relaxed": true})
+	waves(["p2"])
+	await walk(1562)
+	await until(func(): return not room().lane_hazards.is_empty(), 600)
+	check(room().lane_hazards[0].warn == 95 and part().balls == 1, "relaxed: more time before the ball (%d)" % room().lane_hazards[0].warn)
 
 ## From the brass gate to the tower on foot, all boxes tapped away.
 func _through() -> void:

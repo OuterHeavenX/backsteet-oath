@@ -151,10 +151,12 @@ class Spout extends Node2D:
 			draw_circle(Vector2(x, -h), 7.0 * k + 1.0, Color(0.94, 0.99, 1.0, 0.62 * k), true, -1.0, true)
 			draw_circle(Vector2(x, 0), 9.0 * k + 1.0, Color(0.80, 0.94, 1.0, 0.30 * k), true, -1.0, true)
 
-## A golf ball: it lies on the tee while the lane is marked, then rolls with the front of the mark until x = `stop`.
+## A golf ball: it lies on the tee while the lane is marked, then rolls with the front of the mark until x = `stop`. `tock` is
+## the sound with which a column stops it.
 class Ball extends Node2D:
 	var mark: LaneHazard
 	var stop := 0.0
+	var tock := ""
 	var tee := 0.0
 	var turn := 0.0
 
@@ -165,6 +167,9 @@ class Ball extends Node2D:
 		var x := tee
 		if mark.t > mark.warn:
 			x = clampf(mark.front_x(), stop + 5.0, tee)
+			if x <= stop + 5.0 and tock != "":
+				Audio.sfx(tock, -14.0)
+				tock = ""
 		turn += (position.x - x) * 0.2
 		position = Vector2(x, mark.position.y)
 		queue_redraw()

@@ -17,6 +17,7 @@ const SLOPE := {"gardens": 90.0, "roofs": 48.0, "skyline": 22.0}
 
 var door: Node2D            # Things.Door of this visit
 var serves := 0             # how often he has knocked at it
+var on_air := false         # the radio of No. 6 is talking
 var last_words := 0         # until this tick of the room the process server is still saying something
 var trays := 0              # rings under the other car, this ride
 var rows_blown := 0         # rows of the fountain that have been marked, this visit
@@ -55,16 +56,33 @@ func _ticks(room, n: int = 1) -> bool:
 func _up(e) -> bool:
 	return is_instance_valid(e) and not e.dead
 
-## A sound that may not be there yet; `other` is the nearest one there is.
-func _sound(id: String, other: String = "", db: float = 0.0) -> void:
-	if Audio.has_sfx(id):
-		Audio.sfx(id, db)
-	elif other != "":
-		Audio.sfx(other, db)
+## The first sound there is of these ids: its own one, or the nearest until that is made.
+func _sound(ids: String, db: float = 0.0) -> void:
+	Audio.sfx(_first_sound(ids), db)
+
+func _first_sound(ids: String) -> String:
+	for id in ids.split(" "):
+		if Audio.has_sfx(id):
+			return id
+	return ""
+
+## While somebody says a line of the story the gang keeps its set phrases to itself: they would cut him short.
+func bubble(room, who, text: String, secs: float = 0.0) -> bool:
+	if valid(room):
+		room.manners.chat_cd = maxi(room.manners.chat_cd, int((secs if secs > 0.0 else reading(text)) * 60.0))
+	return await super.bubble(room, who, text, secs)
 
 func _row(id: String, i: int) -> String:
 	var rows: Array = Content.bubbles.get(id, [])
 	return str(rows[i][1]) if i < rows.size() else ""
+
+## Somebody of a wave who can be seen: he says the line.
+func _one_of(room, wid: String):
+	var men: Array = room.actors.filter(func(a): return a is Enemy and a.wave_id == wid and not a.dead)
+	for e in men:
+		if room.on_screen(e, -10):
+			return e
+	return men[0] if not men.is_empty() else null
 
 func _pace(a: Actor, to: Vector2) -> float:
 	return clampf(a.position.distance_to(to) / 2.2, 70.0, 170.0)
@@ -128,17 +146,35 @@ func _velvet(room) -> void:
 	if not has("a4_two_days_seen"):
 		flag("a4_two_days_seen")
 		_two_days(room)
-	if not room.waves_done.has("v1"):
-		_line_of_three(room)
-	if not room.waves_done.has("v2"):
-		_process_server(room)
-	elif not met:
-		_nana_waits(room)
+		_lamps_come_on(room)
+	if GameState.stage == "a4_uptown":
+		if not room.waves_done.has("v1"):
+			_line_of_three(room)
+		if not room.waves_done.has("v2"):
+			_process_server(room)
+		elif not met:
+			_nana_waits(room)
 	_radio(room)
 
 func _two_days(room) -> void:
 	if await wait(room, 0.4):
 		card(short("hud a4_two_days"))
+
+## Early evening: the street lamps come on while he walks in, the windows are on already.
+func _lamps_come_on(room) -> void:
+	var lamps: Array = []
+	for g in room.vis.glows if room.vis else []:
+		if room.props.any(func(p): return p.type == "lamp_post" and absf(p.position.x - float(g.x)) < 20.0):
+			lamps.append([g, float(g.energy)])
+			g.energy = 0.0
+	if lamps.is_empty() or not await _ticks(room, 80):
+		return
+	_sound("lamp_on", -8.0)
+	for i in 30:
+		for l in lamps:
+			l[0].energy = float(l[1]) * (i + 1) / 30.0
+		if not await _ticks(room):
+			return
 
 ## Three men across the pavement, very polite. Nico has his hands free all the time; whoever is hit does not wait for the end.
 func _line_of_three(room) -> void:
@@ -199,7 +235,8 @@ func _radio(room) -> void:
 		if not await until(room, func(): return free.call() and room.waves_done.has("v1") and room.player.position.x >= 420.0):
 			return
 		flag("a4_radio_1")
-		if not await _on_air(room, "radio_no6_1"):
+		await _on_air(room, "radio_no6_1")
+		if not valid(room):
 			return
 	if has("a4_radio_2"):
 		return
@@ -208,7 +245,7 @@ func _radio(room) -> void:
 	if not await _on_air(room, "radio_no6_2"):
 		return
 	flag("a4_radio_2")                          # whoever runs on to the hill before her last word hears it another time
-	_sound("radio_static", "", -4.0)
+	_sound("radio_static", -4.0 - 22.0 * clampf((room.player.position.x - 1300.0) / 150.0, 0.0, 1.0))      # gone by x 1450
 	var p: Player = room.player
 	var stands: bool = p.control_enabled and p.state == "idle" and p.vel.length() < 2.0
 	var was := p.facing
@@ -218,16 +255,27 @@ func _radio(room) -> void:
 	if stands and valid(room) and p.state == "idle":
 		p.facing = was
 
-## Captions that come from the window: the further away he is, the fainter they get.
+## Whoever leaves the street leaves her voice in the window.
+func leave(_room) -> void:
+	_hush()
+
+func _hush() -> void:
+	if on_air and world:
+		world.hud.caption("", "", 0.0)
+	on_air = false
+
+## Captions that come from the window: the further away he is, the fainter they get. True when all of it was said.
 func _on_air(room, id: String) -> bool:
+	on_air = true
 	for row in Content.captions.get(id, []):
 		world.hud.caption(Content.character_name(str(row[0])), Story.format_text(str(row[1])), float(row[2]))
 		for i in int(float(row[2]) * 60.0):
 			var k := clampf(1.05 - absf(room.player.position.x - RADIO.x) / 1900.0, 0.55, 1.0)
 			for c in world.hud.caption_box.get_children():
 				c.modulate.a = k
-			if not await _ticks(room):
+			if not await _ticks(room) or not on_air:
 				return false
+	on_air = false
 	return true
 
 # ---------------------------------------------------------------- the man with the papers
@@ -270,13 +318,13 @@ func _knocks(room, e) -> void:
 	var id := "v2_door_%d" % mini(serves, 4)
 	for i in 3:
 		_pose_first(e, ["knock", "punch_a"])
-		_sound("knock", "block", -14.0)
+		_sound("knock block", -14.0)
 		if not await _served_in_peace(room, e, 8):
 			return
 		e.scripted_anim = ""
 		if not await _served_in_peace(room, e, 9):
 			return
-	_sound("door_creak", "door", -8.0)
+	_sound("door_creak door", -8.0)
 	door.swing(0.25, 0.22)
 	for row in Content.bubbles.get(id, []):
 		var text := str(row[1])
@@ -287,7 +335,7 @@ func _knocks(room, e) -> void:
 		if not await _served_in_peace(room, e, int(reading(text) * 60.0) + 8):
 			return
 	door.swing(0.0, 0.07)
-	_sound("door_slam", "door", 0.0)
+	_sound("door_slam slam", -4.0)
 	room.shake(1)
 	_pose_first(e, ["hurt_low"])
 	for i in 20:
@@ -306,7 +354,7 @@ func _served_in_peace(room, e, n: int) -> bool:
 		if not _up(e) or not e.hold:
 			if door.open > 0.0:
 				door.swing(0.0, 0.07)
-				_sound("door_slam", "door", -4.0)
+				_sound("door_slam slam", -8.0)
 			if _up(e):
 				_cools_down(room, e)
 			return false
@@ -356,7 +404,10 @@ func _nana(room) -> void:
 	lock(room, "up_velvet a4_nana")
 	open(room, 1000.0)
 	room.clear_lane_hazards()
+	_hush()
 	var p: Player = room.player
+	if not await _ticks(room, 2):                     # when the man with the papers was the last one: let him have his line first
+		return
 	await until(room, func(): return p.state in ["idle", "walk", "run", "carry"], 3.0)
 	if not valid(room):
 		return
@@ -368,10 +419,10 @@ func _nana(room) -> void:
 	come.call()
 	await until(room, func(): return room.ticks > last_words)
 	for i in 3:                                       # three locks, one after the other
-		_sound("lock_click", "ui_move", -2.0)
+		_sound("lock_click lamp_off ui_move", -2.0)
 		if not await wait(room, 0.3):
 			return
-	_sound("door_creak", "door", -4.0)
+	_sound("door_creak door", -4.0)
 	door.swing(1.0, 0.5)
 	var o := person(room, "odette", Vector2(1010, 221), {"facing": -1, "talk": true})
 	o.modulate.a = 0.0
@@ -383,11 +434,15 @@ func _nana(room) -> void:
 		return
 	# He has stopped with one shoe on the brass line where it bends round her stoop. She looks at the shoe.
 	p.facing = 1
+	_pose_first(o, ["look_down"])
 	if not await wait(room, 0.75):
 		return
 	if not await _step_back(room, p, Vector2(957, 267)):
 		return
-	if not await wait(room, 0.5):
+	if not await wait(room, 0.25):
+		return
+	o.scripted_anim = ""
+	if not await wait(room, 0.25):
 		return
 	if not await say(room, "a4_nana_1"):
 		return
@@ -396,9 +451,12 @@ func _nana(room) -> void:
 	if not await wait(room, 0.35):
 		return
 	_white_windows(room)
-	_sound("windows_switch", "ui_move", -8.0)
+	_sound("windows_off lamp_off ui_move", -4.0)
 	_pose_first(p, ["look_up"])
-	if not await wait(room, 1.3):
+	if not await wait(room, 0.5):
+		return
+	_sound("windows_on lamp_on", -10.0)
+	if not await wait(room, 0.8):
 		return
 	p.scripted_anim = ""
 	p.facing = 1
@@ -436,10 +494,11 @@ func _waters(room, o: NPC) -> void:
 	if await wait(room, 4.0) and is_instance_valid(o) and o.scripted_anim == was:
 		o.scripted_anim = ""
 
-## All windows of the white houses go out and on again in the same second, now and every eight seconds from now on.
+## All windows of the white houses go out and on again in the same second, now and every eight seconds from now on. Once Odette's
+## lamps stand in four of them (velvet1) each has an evening of its own.
 func _white_windows(room) -> void:
-	if room.vis and room.vis.life and not GameState.check("quest:velvet1=done"):
-		room.vis.life.start_same(8.0)
+	if room.vis and room.vis.life:
+		room.vis.life.start_same(0.0 if GameState.check("quest:velvet1=done") else 8.0)
 
 func _bus_lamp(room) -> void:
 	if room.vis == null or not room.vis.v2:
@@ -467,7 +526,7 @@ func a4_ride(room) -> void:
 		room.world_node.add_child(g)
 		g.create_tween().tween_property(g, "shut", 1.0, 0.45)
 		gates.append(g)
-	_sound("gate_fold", "metal_clang", -6.0)
+	_sound("gate_fold chain_rattle metal_clang", -6.0)
 	if not await _ticks(room, 36):
 		return
 	await _bell(room, 2)
@@ -509,7 +568,7 @@ func a4_ride(room) -> void:
 	_lean(room, 1.0)
 	if not await _ticks(room, 24):
 		return
-	_sound("gate_fold", "metal_clang", -6.0)
+	_sound("gate_fold chain_rattle metal_clang", -6.0)
 	for g in gates:
 		var tw: Tween = g.create_tween()
 		tw.tween_property(g, "shut", 0.0, 0.45)
@@ -534,13 +593,13 @@ func _come_aboard(room, wid: String) -> void:
 
 func _bell(room, n: int) -> void:
 	for i in n:
-		_sound("car_bell", "metal_clang", -9.0)
+		_sound("car_bell desk_bell metal_clang", -6.0)
 		if not await _ticks(room, 20):
 			return
 
 ## The car starts or stops with a jerk: everybody leans for 12 ticks (-1 = west).
 func _lean(room, dir: float) -> void:
-	_sound("car_jerk", "land", -2.0)
+	_sound("car_jerk land", -2.0)
 	room.impulse(Vector2(dir, 0), 4.0)
 	for i in 12:
 		var k := sin(PI * (i + 1) / 12.0) * 0.13 * dir
@@ -582,14 +641,14 @@ func _garden_wall(room) -> void:
 	var goal: float = room.cam_left() - 150.0
 	wall.position = Vector2(x, 214)
 	room.world_node.add_child(wall)
-	var dog: NPC = room.spawn_npc("garden_dog", "biscuit", Vector2(x + 18.0, 199), {"talk": false})
+	var dog: NPC = room.spawn_npc("garden_dog", "biscuit", Vector2(x + 18.0, 189), {"talk": false})
 	var step := (x - goal) / 300.0
 	var said := false
 	while wall.position.x > goal:
 		if not await _ticks(room):
 			return
 		wall.position.x -= step
-		dog.position = Vector2(wall.position.x + 18.0, 199)
+		dog.position = Vector2(wall.position.x + 18.0, 189)
 		var p: Player = room.player
 		dog.facing = 1 if p.position.x > dog.position.x else -1
 		if not said and absf(p.position.x - dog.position.x) < 90.0 and not p.dead and p.state in ["idle", "walk", "run", "guard", "attack", "carry"]:
@@ -623,7 +682,7 @@ func _other_car(room) -> void:
 			staff[i].position = at + Vector2(-92 + i * 46, 0)
 			staff[i].facing = -1
 	place.call(0.0)
-	_sound("car_pass", "", -4.0)
+	_sound("car_pass ride_motor", -6.0)
 	for t in n:
 		if not await _ticks(room):
 			return
@@ -641,13 +700,12 @@ func _other_car(room) -> void:
 	for s in staff:
 		room.remove_npc(s)
 
+## The first who has found a place on this side says it: there may still be a crowd here.
 func _changing_cars(room) -> void:
-	if not await _ticks(room, 45):
-		return
-	for a in room.actors:
-		if a is Enemy and a.wave_id == "i2" and not a.dead:
-			bubble(room, a, _row("ride_other_car", 1))
-			return
+	if await _ticks(room, 45) and await until(room, func(): return _one_of(room, "i2") != null or room.waves_done.has("i2")):
+		var one = _one_of(room, "i2")
+		if one:
+			bubble(room, one, _row("ride_other_car", 1))
 
 ## Five rings on the floor. The first one is where he stands, so he has to move; the others are where he might go.
 func _cloches(room, staff: Array) -> void:
@@ -659,7 +717,7 @@ func _cloches(room, staff: Array) -> void:
 		trays += 1
 		var from = staff[(i * 2 + 1) % staff.size()]
 		Things.Toss.new().throw(room, h, (from.position if is_instance_valid(from) else at) + Vector2(0, -44))
-		_sound("whiff", "", -8.0)
+		_sound("whiff", -8.0)
 		if not await _ticks(room, int(num("ride", "every", 40.0))):
 			return
 
@@ -703,7 +761,7 @@ func a4_model(room) -> void:
 	if not await walk(room, m, Vector2(310, 238), 105.0):
 		return
 	_pose_first(m, ["pickup"])
-	_sound("valve", "ui_move", -2.0)
+	_sound("valve ui_move", -2.0)
 	if not await wait(room, 0.45):
 		return
 	m.scripted_anim = ""
@@ -719,7 +777,7 @@ func _cough(room) -> void:
 	s.xs = [800.0, 820.0, 840.0]
 	s.position = Vector2(0, 270)
 	room.world_node.add_child(s)
-	_sound("fountain_cough", "splash", -8.0)
+	_sound("fountain_cough splash", -8.0)
 
 func _machine(room, id: String) -> Dictionary:
 	for m in room.enc.get("machines", []):
@@ -736,7 +794,9 @@ func _fountain(room) -> void:
 			return
 	if not await _ticks(room, 30):
 		return
-	bubble(room, "desk", _row("p2_start", 0))
+	var one = _one_of(room, wid)
+	if one:
+		bubble(room, one, _row("p2_start", 0))
 	if not await _ticks(room, 60):
 		return
 	var rects: Array = m.get("rects", [])
@@ -747,7 +807,7 @@ func _fountain(room) -> void:
 		var h := LaneHazard.strip(room, Rect2(float(r[0]), float(r[2]), float(r[1] - r[0]), float(r[3] - r[2])),
 			{"warn": m.get("warn", 70), "active": int(m.get("active", 24)), "act": "launch", "share": float(m.get("take", 0.06)), "look": "water",
 			"sfx": str(m.get("sfx", "splash"))})
-		_sound("jet_shimmer", "", -8.0)
+		_sound("jet_shimmer", -8.0)
 		for y in [264.0, 291.0, 318.0]:
 			var s := Things.Spout.new()
 			s.mark = h
@@ -786,26 +846,24 @@ func _golfers(room) -> void:
 		e.seek_spot = e.position
 		_pose_first(e, ["touch_cap", "talk"])
 	bubble(room, men[0], _row("p3_start", 0))
-	if not await _ticks(room, 50):
-		return
-	for e in men:
-		if _on_tee(e):
-			e.scripted_anim = ""
 	var every := int(num("golf", "every", 150.0))
-	if not await _ticks(room, every - 50):
-		return
+	var t := 0
 	while room.active_waves.has("p3"):
+		if room.player.position.x > PAST_COLUMNS and not room.player.dead:
+			await _out_of_bounds(room, men)
+			return
 		var tee := men.filter(_on_tee)
 		if tee.is_empty():
 			return
-		_drive(room, tee[balls % tee.size()], men)
-		balls += 1
-		for i in every:
-			if room.player.position.x > PAST_COLUMNS and not room.player.dead:
-				await _out_of_bounds(room, men)
-				return
-			if not await _ticks(room):
-				return
+		if t == 50:
+			for e in tee:
+				e.scripted_anim = ""
+		if t >= every and t % every == 0:
+			balls += 1
+			_drive(room, tee[(balls - 1) % tee.size()], men)
+		if not await _ticks(room):
+			return
+		t += 1
 
 func _drive(room, e, men: Array) -> void:
 	var y := clampf(room.player.position.y, room.walk_top + 10.0, room.walk_bot - 10.0)
@@ -824,12 +882,13 @@ func _drive(room, e, men: Array) -> void:
 	var stop := _ball_stops(room, y)
 	var h := LaneHazard.strip(room, Rect2(stop, y - 11.0, TEE_X - 18.0 - stop, 22.0), {"warn": num("golf", "warn", 70.0),
 		"share": num("golf", "take", 0.07), "front": num("golf", "speed", 260.0), "arrow": Vector2.LEFT, "skip": men,
-		"sfx": "golf_hit" if Audio.has_sfx("golf_hit") else "weapon_hit_blunt"})
+		"sfx": _first_sound("golf_hit weapon_hit_blunt")})
 	if balls == 1:
 		toast("plaza_golf")
 	var ball := Things.Ball.new()
 	ball.mark = h
 	ball.stop = stop
+	ball.tock = _first_sound("ball_stops block") if stop > _off_the_course(room) else ""
 	ball.tee = TEE_X - 18.0
 	ball.position = Vector2(ball.tee, y)
 	room.world_node.add_child(ball)
@@ -847,7 +906,6 @@ func _drive(room, e, men: Array) -> void:
 			break
 		if not await _ticks(room):
 			return
-	_sound("ball_stops", "", -6.0)
 	if _up(e) and not e.lying:
 		if _on_tee(e):
 			e.scripted_anim = ""
@@ -857,13 +915,17 @@ func _drive(room, e, men: Array) -> void:
 func _fore() -> String:
 	return str(Content.enemies.get("gangs", {}).get("desk", {}).get("says", {}).get("weapon", [""])[0])
 
-## How far a ball rolls west along this depth: to the first column in its way. The middle has none.
+## How far a ball rolls west along this depth: to the first column in its way. The middle has none. A column stops whatever
+## touches it, so a man who stands beside its foot is covered as well.
 func _ball_stops(room, y: float) -> float:
 	var x := TEE_X - 40.0
-	var west := maxf(room.cam_left() - 60.0, 1160.0)
-	while x > west and not room.point_blocked(Vector2(x, y), 6.0):
+	while x > _off_the_course(room) and not [-9.0, 0.0, 9.0].any(func(d): return room.point_blocked(Vector2(x, y + d), 6.0)):
 		x -= 4.0
 	return x
+
+## A ball that nothing stops rolls out of the picture.
+func _off_the_course(room) -> float:
+	return maxf(room.cam_left() - 60.0, 1160.0)
 
 func _out_of_bounds(room, men: Array) -> void:
 	var tee := men.filter(_on_tee)

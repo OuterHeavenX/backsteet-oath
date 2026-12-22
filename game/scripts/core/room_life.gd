@@ -505,12 +505,15 @@ func _make_window(e: Dictionary) -> void:
 		"timer": randf_range(4.0, 20.0), "sil_x": -999.0, "sil_v": 0.0, "w": rect.size.x, "h": rect.size.y, "ph": randf() * 10.0})
 
 ## Windows of the kind "same" (the white houses of Velvet Street) never do anything by themselves: from now on all of them go out
-## and on again within the same second, every `every` seconds.
+## and on again within the same second, every `every` seconds. 0 = never again: each of them has an evening of its own, as at home.
 var same_every := 0.0
 var same_from := 0.0
 func start_same(every: float) -> void:
 	same_every = every
 	same_from = t
+	for W in windows:
+		if every <= 0.0 and W.kind == "same":
+			W.kind = "home"
 
 func _update_windows(dt: float) -> void:
 	var out := same_every > 0.0 and fmod(t - same_from, same_every) < 0.5
