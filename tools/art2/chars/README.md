@@ -58,6 +58,22 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 | `slam`, `carry` | Birdie | 3 | her clap; her hug (`e_grab` plays `carry`) | |
 | `laugh`, `wave` | Birdie, Pepper | 4 | | |
 
+Old friends (`wear_friends.py`; Tess = `tess` and `tess_fair`):
+
+| name | who | pictures | what for | hands, seat, distance |
+|-|-|-|-|-|
+| `pockets` | Nico | 4 | both hands in the pockets of his jacket, weight on one leg; looks at his shoe and lifts its toe | |
+| `hold_sleeve` | Nico | 3 | somebody BEHIND him has him by the cuff: the arm goes back, the hand hangs from it; a glance back now and then | cuff 8 behind, 25 up. Not for holding somebody ahead of him: that is `hold_hand` |
+| `hold_sleeve` | Tess | 3 | the cuff of the man in front of her between thumb and forefinger; she looks away, half a smile, then at him | fingers 14 in front, 26 up. Behind Nico in `hold_sleeve`, both looking the same way: 22 u apart. Also face to face, 22 u, when he stands in `guard` |
+| `climb` | Nico | 4 | up a ladder, his back to us; same measures and rhythm as Tess's, so they can climb one behind the other | rails 18 to 19 u apart, feet on rungs 0 and 7 up; the ladder is not in the picture; move him up yourself. Not for a single post: the hands are too far apart |
+| `lock_up` | Tess | 6, once, 0.73 s | the key into a lock behind her, round, click (0.36 s), out, hand into her pocket: that is held | lock 15 to 16 behind the anchor, 21 up; stand her that far from the door with her back to it |
+| `notebook` | Price | 8 | opens her pocket book, writes three words, looks up, snaps it shut (2.2 s), rests; round after 4.8 s | book 10 in front, 28 up |
+| `write` | Dot | 6 | the pencil from behind her ear (once), two lines on the order pad, a look over it, again | pad 9 in front, 26 up |
+| `offer` | Dot | 3 | an empty diner plate, flat on one hand | plate 6 to 19 in front, its top 20 up: what is put on it (a coin, a cup) goes to 12 in front, 20 up |
+| `cheer` | Pip | 5 | both fists up, jumps on the spot, 0.6 s a jump | feet 9 off the ground, fists 50 up |
+| `sit` | `towna` to `townd` | 4 | the jogger with his elbows on his knees; the clerk with the case on his lap; the boy slumped, fists in his pouch; the lady with an arm round her shopping | seat 14 up, hips 3 behind the anchor, feet 4 to 9 in front |
+| `look_up` | `towna` to `townd` | 3 | shades his eyes; a hand at the tie; hands in the pouch; a hand on her heart | |
+
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 
 ## The couple
