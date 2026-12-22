@@ -2,6 +2,7 @@ extends RefCounted
 ## Things the date needs and no room picture and no sheet has: the strip from the photo booth, its curtain and the shoes below it,
 ## the light on the dance floor, the rows of bulbs, the brass plate of the organ roll, two hands over a plush walrus, the wheel
 ## from the sea, a barge that switches on its lights. Used by date.gd. strip() is for everybody who wants to show the photo.
+## Most of them have a picture by now (tools/scenery/things/date.py); what is drawn here with lines and boxes is what is left when one is missing.
 
 static var _glow: Texture2D
 static func glow() -> Texture2D:
@@ -46,6 +47,8 @@ class Curtain extends Node2D:
 	const W := 15.0           # half the opening
 	const TOP := -51.0
 	const HEM := -11.0
+	const LEFT := -17.5       # the painted booth: its opening is the left half, the other half is the machine
+	const WIDE := 17.0
 	var shut := 0.0           # 0 open .. 1 closed
 	var want := 1.0
 	var push := [0.0, 0.0]    # an elbow on the left, on the right
@@ -53,8 +56,21 @@ class Curtain extends Node2D:
 	var feet: Array = []      # [Sprite2D, Sprite2D]
 	var lift := [0.0, 0.0]    # his feet, hers: how high they are
 	var _light: Sprite2D
+	var _through: Sprite2D    # what of the flash comes through the cloth
+	var _gap: Control         # below the hem: nothing of a shoe is to be seen above it or beside the opening
+	var _painted := false
 
 	func setup(him: Actor, her: Actor) -> void:
+		_painted = SpriteLib.has_thing("booth_curtain")
+		var under: Node = self
+		if _painted:
+			_gap = Control.new()
+			_gap.position = Vector2(LEFT, HEM - 0.4)
+			_gap.size = Vector2(WIDE, 0.4 - HEM)
+			_gap.clip_contents = true
+			_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_gap)
+			under = _gap
 		for a in [him, her]:
 			var s := Sprite2D.new()
 			var rects: Array = a.sheet.get("rects", [])
@@ -70,7 +86,7 @@ class Curtain extends Node2D:
 				s.offset = Vector2(a.sheet.offs[f].x, -cut)
 				s.scale = Vector2(sc, sc)
 			s.visible = false
-			add_child(s)
+			under.add_child(s)
 			feet.append(s)
 		_light = Sprite2D.new()
 		_light.texture = load("res://scripts/act4/date_things.gd").glow()
@@ -79,13 +95,19 @@ class Curtain extends Node2D:
 		_light.scale = Vector2(1.7, 0.8)
 		_light.modulate = Color(1, 1, 1, 0)
 		add_child(_light)
+		if _painted:
+			_light.position.x = LEFT + WIDE * 0.5
+			_through = _light.duplicate()
+			_through.position = Vector2(LEFT + WIDE * 0.5, -30)
+			_through.scale = Vector2(0.62, 1.25)
+			add_child(_through)
 
 	## Where the four shoes are: x of his and of hers, and which way they point.
 	func stand(his_x: float, his_way: int, her_x: float, her_way: int) -> void:
 		for i in 2:
 			var s: Sprite2D = feet[i]
 			s.visible = true
-			s.position.x = [his_x, her_x][i]
+			s.position.x = [his_x, her_x][i] * (0.42 if _painted else 1.0) + (WIDE * 0.5 if _painted else 0.0)
 			s.scale.x = absf(s.scale.x) * [his_way, her_way][i]
 
 	func _process(delta: float) -> void:
@@ -94,12 +116,23 @@ class Curtain extends Node2D:
 		for i in 2:
 			push[i] = move_toward(push[i], 0.0, delta * 1.6)
 			if i < feet.size():
-				feet[i].position.y = -1.0 - lift[i]
+				feet[i].position.y = (-3.0 - _gap.position.y if _painted else -1.0) - lift[i]
 		if _light:
 			_light.modulate.a = flash * maxf(Settings.flash, 0.25)
+		if _painted:
+			_through.modulate.a = _light.modulate.a * 0.55 * shut
+			_gap.visible = want > 0.0 or shut > 0.5     # they are out again
 		queue_redraw()
 
 	func _draw() -> void:
+		if _painted:
+			if shut > 0.02:       # it hangs on the left; what has not been pulled across yet stands there in folds
+				var most := maxf(push[0], push[1])
+				var f := 0 if most < 0.2 else (1 if push[0] >= push[1] else 3) + (1 if most > 0.6 else 0)
+				draw_set_transform(Vector2(LEFT, 0), 0.0, Vector2(lerpf(0.42, 1.0, shut), 1.0))
+				SpriteLib.draw_thing(self, "booth_curtain", f, Vector2(-LEFT, 0))
+				draw_set_transform(Vector2.ZERO)
+			return
 		var inside := Color(0.10, 0.07, 0.12).lerp(Color(1, 0.98, 0.92), flash * maxf(Settings.flash, 0.3))
 		draw_rect(Rect2(-W, HEM - 1.0, W * 2.0, -HEM + 1.0), inside)
 		if shut <= 0.02:
@@ -133,6 +166,7 @@ class Strip extends Control:
 	var photo := "llll"
 	var thumb := -1           # a thumb is held beside this picture
 	var _paper: Control
+	var _gloss: Control       # dust, a scratch, somebody's finger: on the pictures, not in them
 	var _hand: Control
 
 	func _init() -> void:
@@ -144,15 +178,23 @@ class Strip extends Control:
 		var sh := Shader.new()
 		sh.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV) * COLOR;\n\tfloat g = dot(c.rgb, vec3(0.32, 0.56, 0.12));\n\tCOLOR = vec4(mix(vec3(0.10, 0.08, 0.10), vec3(1.0, 0.97, 0.90), smoothstep(0.02, 0.95, g)), c.a);\n}\n"
 		var m := ShaderMaterial.new()
+		var painted := SpriteLib.has_thing("strip_l")
+		if painted:               # a print from a machine: grain, corners that the flash did not reach, warm paper
+			sh.code = "shader_type canvas_item;\nvarying vec2 at;\nvoid vertex() {\n\tat = VERTEX;\n}\nfloat dice(vec2 p) {\n\treturn fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);\n}\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV) * COLOR;\n\tfloat g = dot(c.rgb, vec3(0.32, 0.56, 0.12));\n\tvec2 d = (at - vec2(46.0, 27.0)) / vec2(64.0, 44.0);\n\tg *= 1.05 - 0.40 * dot(d, d);\n\tg += (dice(floor(at * 5.0)) - 0.5) * 0.06;\n\tCOLOR = vec4(mix(vec3(0.085, 0.065, 0.085), vec3(1.0, 0.975, 0.91), smoothstep(0.01, 0.97, g)), c.a);\n}\n"
 		m.shader = sh
 		_paper = Control.new()
-		_paper.material = m
+		if not SpriteLib.has_thing("strip_paper"):
+			_paper.material = m
 		_paper.size = size
 		_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_paper.draw.connect(_draw_paper)
 		add_child(_paper)
 		for i in 4:
 			_picture(i, photo[i] if i < photo.length() else "l", m)
+		_gloss = Control.new()
+		_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_gloss.draw.connect(func(): SpriteLib.draw_thing(_gloss, "strip_gloss"))
+		add_child(_gloss)
 		_hand = Control.new()
 		_hand.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_hand.draw.connect(_draw_hand)
@@ -162,11 +204,19 @@ class Strip extends Control:
 		thumb = i
 		if _hand:
 			_hand.queue_redraw()
+			if is_inside_tree():
+				_hand.position = Vector2(30, 14)
+				_hand.modulate.a = 0.0
+				var tw := create_tween().set_parallel(true)
+				tw.tween_property(_hand, "position", Vector2.ZERO, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(_hand, "modulate:a", 1.0, 0.12)
 
 	func _cell(i: int) -> Rect2:
 		return Rect2(Vector2(EDGE, EDGE + i * (CELL.y + EDGE)), CELL)
 
 	func _draw_paper() -> void:
+		if SpriteLib.draw_thing(_paper, "strip_paper"):
+			return
 		_paper.draw_rect(Rect2(Vector2.ZERO, size), Color(0.97, 0.97, 0.97))
 		for i in 4:
 			_paper.draw_rect(_cell(i), Color(0.42, 0.42, 0.42))
@@ -185,8 +235,12 @@ class Strip extends Control:
 		p.draw.connect(func(): _draw_picture(p, i, kind))
 		c.add_child(p)
 
-	## She is on the left and looks at the lens (to the right), and so does he, unless he looks at her.
+	## She is on the left and looks at the lens (to the right), and so does he, unless he looks at her. Every place on the strip has its
+	## own picture of that; whoever strikes the same pose again is not printed twice.
 	func _draw_picture(ci: Control, i: int, kind: String) -> void:
+		var pose := kind if kind in ["p", "k", "j"] else "l"
+		if SpriteLib.draw_thing(ci, "strip_" + pose, i if pose == "l" else photo.left(i).count(pose), Vector2(CELL.x * 0.5, CELL.y)):
+			return
 		for k in 7:           # the curtain behind them
 			ci.draw_rect(Rect2(k * 14.0, 0, 7.0, CELL.y), Color(0.52, 0.52, 0.52))
 		var her_face: int = {"p": 1, "k": 3, "j": 3}.get(kind, [1, 0, 1, 1][i])
@@ -239,6 +293,8 @@ class Strip extends Control:
 		if thumb < 0:
 			return
 		var at := Vector2(size.x - 5.0, _cell(thumb).get_center().y + 8.0)
+		if SpriteLib.draw_thing(_hand, "strip_thumb", 0, at):
+			return
 		var pts := PackedVector2Array([Vector2(30, 14), Vector2(8, 9), Vector2(-7, 4), Vector2(-10, -2), Vector2(-6, -7), Vector2(6, -7), Vector2(30, -9)])
 		for i in pts.size():
 			pts[i] += at
@@ -262,6 +318,8 @@ class Slate extends Node2D:
 	func _draw() -> void:
 		var y := (1.0 - up) * 14.0
 		var a := up
+		if SpriteLib.draw_thing(self, "fair_slate", 0, Vector2(0, 17.0 + y), Color(1, 1, 1, a)):       # its picture was taken 18 units up in the window
+			return
 		draw_rect(Rect2(-13, -20 + y, 26, 19), Color(0.36, 0.22, 0.14, a))
 		draw_rect(Rect2(-11, -18 + y, 22, 15), Color(0.10, 0.12, 0.13, a))
 		var chalk := Color(0.95, 0.95, 0.90, a)
@@ -395,6 +453,8 @@ class SongLine extends HBoxContainer:
 ## The rusty lid of the organ, half a hundredweight of iron, carried like a tray.
 class Lid extends Node2D:
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "organ_lid", 0, Vector2(0, 34)):
+			return
 		var pts := PackedVector2Array([Vector2(-15, -5), Vector2(15, -5), Vector2(16, 4), Vector2(-16, 4)])
 		draw_colored_polygon(pts, Color(0.42, 0.27, 0.20))
 		pts.append(pts[0])
@@ -410,6 +470,10 @@ class Plate extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		if SpriteLib.has_thing("organ_plate"):
+			draw_texture_rect(load("res://scripts/act4/date_things.gd").glow(), Rect2(-110, -90, 520, 330), false, Color(0.05, 0.02, 0.08, 0.85))
+			SpriteLib.draw_thing(self, "organ_plate", 0, Vector2(150, 150))
+			return
 		draw_rect(Rect2(-6, -6, 312, 162), Color(0.08, 0.06, 0.08, 0.92))
 		# the paper on its roll, with the holes that are the song
 		draw_rect(Rect2(10, 72, 280, 74), Color(0.86, 0.79, 0.62))
@@ -451,6 +515,12 @@ class Hands extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		if SpriteLib.has_thing("arm_his"):      # a drawing for every step of the way from the lap to the walrus
+			if his > 0.0:
+				SpriteLib.draw_thing(self, "arm_his", clampi(int(his * 8.0), 0, 7))
+			if hers > 0.0:
+				SpriteLib.draw_thing(self, "arm_cloth" if cloth else "arm_hers", clampi(int(hers * 8.0), 0, 7))
+			return
 		var meet := Vector2(0, -21)
 		if his > 0.0:
 			_arm(a, a.lerp(meet + Vector2(-1.5, 0), smoothstep(0.0, 1.0, his)), Color(0.86, 0.66, 0.24), Color(0.85, 0.62, 0.47))
@@ -573,6 +643,8 @@ class FromTheSea extends Node2D:
 				if l > 0.0:
 					draw_texture_rect(t, Rect2(at - Vector2(9, 9), Vector2(18, 18)), false, Color(1.0, 0.80, 0.42, 0.75 * l))
 				draw_circle(at, 1.6, Color(1.0, 0.93, 0.74, 0.25 + 0.75 * l))
+		if SpriteLib.draw_thing(self, "wheel_two", roundi(one * 4.0), Vector2(0, -R + 11.0)):
+			return
 		var dark := Color(0.07, 0.05, 0.09)
 		for s in [-1.0, 1.0]:
 			var x: float = s * lerpf(3.6, 0.9, smoothstep(0.0, 1.0, one))
@@ -583,15 +655,22 @@ class FromTheSea extends Node2D:
 class Barge extends Node2D:
 	var lamps := 0
 	var _lit: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+	var _hull: Node2D         # was there all the time; the more lamps, the more of it can be made out
 
 	func _ready() -> void:
 		z_index = -7
 		material = CanvasItemMaterial.new()
 		(material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_hull = Node2D.new()
+		_hull.show_behind_parent = true
+		_hull.modulate.a = 0.0
+		_hull.draw.connect(func(): SpriteLib.draw_thing(_hull, "night_barge", 0, Vector2(0, 3)))
+		add_child(_hull)
 
 	func _process(delta: float) -> void:
 		for i in _lit.size():
 			_lit[i] = move_toward(_lit[i], 1.0 if i < lamps else 0.0, delta * 4.0)
+		_hull.modulate.a = move_toward(_hull.modulate.a, 0.45 + 0.55 * lamps / 7.0, delta * 0.8)
 		queue_redraw()
 
 	func _draw() -> void:
