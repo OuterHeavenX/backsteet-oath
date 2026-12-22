@@ -3235,14 +3235,20 @@ def _swell(n, rise, hold, fall):
     return np.clip(t / rise, 0, 1) ** 1.6 * np.exp(-np.maximum(t - rise - hold, 0) / fall)
 
 
+def ring_out(y, d=0.3):
+    """Let a bell or a hum die away instead of being cut off."""
+    n = len(y)
+    return y * np.clip((n - np.arange(n)) / S(d), 0, 1) ** 1.5
+
+
 def sfx_surf():
     d = 3.6
     n = S(d)
     t = secs(n)
-    body = filt(_noise(n, 'surf1'), r_bp(90, 900, 1)) * _swell(n, 0.75, 0.15, 0.5)
-    crest = filt(_noise(n, 'surf2'), r_bp(700, 5000, 1)) * _swell(n, 0.95, 0.2, 0.55)
-    foam = tv_filter(_noise(n, 'surf3'), lambda tt, f: r_bp(1500 + 900 * tt, 5000 + 1500 * tt, 1)(f)) * _swell(n, 1.3, 0.35, 0.8)
-    y = 1.3 * body + 0.8 * crest + 0.55 * foam
+    body = filt(_noise(n, 'surf1'), r_bp(110, 620, 2)) * _swell(n, 0.8, 0.12, 0.42)
+    crest = filt(_noise(n, 'surf2'), r_bp(500, 2300, 2)) * _swell(n, 1.0, 0.12, 0.4)
+    foam = tv_filter(_noise(n, 'surf3'), lambda tt, f: r_bp(1300 + 700 * tt, 3300 + 700 * tt, 2)(f)) * _swell(n, 1.35, 0.25, 0.75)
+    y = 3.2 * body + 1.15 * crest + 0.42 * foam
     rng = rng_for('pebbles')
     for k in range(60):         # small stones follow the water out
         t0 = rng.uniform(1.5, 3.2)
@@ -3271,15 +3277,15 @@ def sfx_applause():
     b = buf(d)
     rng = rng_for('applause')
     for who in range(22):
-        beat, f = rng.uniform(0.19, 0.29), rng.uniform(750, 1900)
+        beat, f = rng.uniform(0.19, 0.29), rng.uniform(700, 1500)
         t0, stop, loud = rng.uniform(0.0, 0.45), rng.uniform(1.7, 2.8), rng.uniform(0.35, 1.0)
         n = S(0.07)
-        hand = filt(_noise(n, 'hand%d' % who), r_bp(f * 0.7, f * 1.9, 1)) * np.exp(-secs(n) / rng.uniform(0.007, 0.016))
+        hand = filt(_noise(n, 'hand%d' % who), r_bp(f * 0.75, f * 1.7, 2)) * np.exp(-secs(n) / rng.uniform(0.006, 0.013))
         while t0 < stop:
             fall = min(1.0, (stop - t0) / 0.7)
             place(b, t0, hand, loud * (0.35 + 0.65 * fall) * rng.uniform(0.75, 1.0))
             t0 += beat * rng.uniform(0.92, 1.08)
-    ir = np.exp(-secs(S(0.18)) / 0.045) * _noise(S(0.18), 'appl_room') * 0.05
+    ir = np.exp(-secs(S(0.18)) / 0.045) * _noise(S(0.18), 'appl_room') * 0.025
     return b + fit(conv(b, ir), len(b))
 
 
@@ -3291,7 +3297,7 @@ def sfx_striker_bell():
     place(b, 0.004, bell_tone(1046.5, d - 0.01, ((1, 0.8, 0.75), (2.0, 1.0, 0.6), (2.41, 0.5, 0.4), (3.0, 0.35, 0.3), (4.17, 0.3, 0.16),
                                                  (5.43, 0.18, 0.08))), 0.7)
     place(b, 0.004, bell_tone(1049.8, d - 0.01, ((1, 0.8, 0.7), (2.0, 0.6, 0.5))), 0.35)
-    return b
+    return ring_out(b, 0.5)
 
 
 def sfx_ride_motor():
@@ -3309,7 +3315,7 @@ def sfx_ride_motor():
     squeal = filt(osc_saw(sweep_curve(sq, 900, 1350) * (1 + 0.01 * np.sin(2 * np.pi * 19 * secs(sq)))), r_bp(800, 3500, 2))
     place(y, 0.3, squeal * np.sin(np.pi * np.linspace(0, 1, sq)) ** 1.5, 0.12)
     place(y, 0, thump(0.3, 130, 55, 0.02, 0.07) + 0.6 * fit(crack(0.05, 900, 5000, 0.006, 'relay'), S(0.3)), 0.9)
-    return grit(y, 1.2) * np.clip((d - t) / 0.7, 0, 1)
+    return ring_out(grit(y, 1.2), 0.9)
 
 
 def sfx_chain_rattle():
@@ -3329,12 +3335,12 @@ def sfx_chain_rattle():
 def sfx_ball_thud():
     """Two tons of iron against an oak pile: enormous, but over at once."""
     d = 1.35
-    b = impact(d, 120, 31, 0.05, 0.26, 140, 2400, 0.03, 'ball', 2.6, 0.8, 1.0)
-    place(b, 0.0, _metal(S(0.7), 148, (1, 2.32, 4.25, 6.1), (1, 0.6, 0.35, 0.2), (0.22, 0.14, 0.08, 0.05), 'ballring'), 0.22)
+    b = impact(d, 170, 36, 0.045, 0.2, 180, 2600, 0.045, 'ball', 3.2, 1.7, 0.6)
+    place(b, 0.0, _metal(S(0.7), 148, (1, 2.32, 4.25, 6.1), (1, 0.6, 0.35, 0.2), (0.26, 0.17, 0.1, 0.06), 'ballring'), 0.6)
     rng = rng_for('splinter')
     for k in range(14):
-        place(b, rng.uniform(0.03, 0.45), wood_knock(0.08, rng.uniform(260, 900), 'spl%d' % (k % 4)), rng.uniform(0.08, 0.3))
-    return b * np.clip((d - secs(len(b))) / 0.4, 0, 1)
+        place(b, rng.uniform(0.03, 0.45), wood_knock(0.08, rng.uniform(260, 900), 'spl%d' % (k % 4)), rng.uniform(0.25, 0.7))
+    return grit(b, 2.6) * np.clip((d - secs(len(b))) / 0.45, 0, 1)
 
 
 def sfx_lamp_on():
@@ -3346,7 +3352,7 @@ def sfx_lamp_on():
     b += 0.2 * hum * np.clip((t - 0.03) / 0.25, 0, 1) * np.exp(-np.maximum(t - 0.35, 0) / 0.3) * (1 + 0.25 * np.sin(2 * np.pi * 13 * t) * np.exp(-t / 0.2))
     place(b, 0, thump(0.16, 210, 95, 0.015, 0.035) + 0.7 * fit(crack(0.05, 1000, 5500, 0.005, 'lampsw'), S(0.16)), 1.0)
     place(b, 0.045, bell_tone(3350, 0.5, ((1, 1, 0.12), (1.52, 0.4, 0.06))), 0.09)          # the filament
-    return grit(b, 1.8)
+    return ring_out(grit(b, 1.8), 0.35)
 
 
 def sfx_lamp_off():
@@ -3370,7 +3376,7 @@ def sfx_organ_wheeze():
         pipe = sum(a * np.sin(2 * np.pi * h * ph) for h, a in ((1, 1), (2, 0.5), (3, 0.35), (4, 0.2), (5, 0.1)))
         y += 0.16 * pipe * np.clip((t - 0.2 - 0.05 * k) / 0.35, 0, 1) * np.clip((d - 0.1 - 0.08 * k - t) / 0.5, 0, 1) ** 1.4
     place(y, 0.02, wood_knock(0.12, 210, 'pallet'), 0.35)
-    return y
+    return ring_out(y, 0.3)
 
 
 def sfx_barrel_roll():
@@ -3396,7 +3402,7 @@ def sfx_foghorn():
     t = secs(n)
     env = np.clip(t / 0.5, 0, 1) ** 1.3 * np.clip((2.35 - t) / 0.5, 0, 1)
     f = 87.3 * 2.0 ** ((-0.5 * np.exp(-t / 0.25) - 0.35 * np.clip((t - 1.9) / 0.45, 0, 1)) / 12.0)
-    y = filt(osc_saw(f) + 0.7 * osc_saw(f * 1.498) + 0.4 * osc_saw(f * 2.003), r_lp(420, 2), r_peak(230, 5, 1.2)) * env
+    y = filt(osc_saw(f) + 0.7 * osc_saw(f * 1.498) + 0.4 * osc_saw(f * 2.003), r_lp(620, 2), r_peak(300, 5, 1.4)) * env
     far = buf(d)
     for dl, g, lp in ((0.0, 1.0, 900), (0.38, 0.35, 500), (0.81, 0.2, 380), (1.3, 0.11, 300)):       # across the water
         place(far, dl, filt(y, r_lp(lp, 1)), g)
@@ -3410,7 +3416,7 @@ def sfx_desk_bell():
     place(b, 0.002, bell_tone(2349.3, 1.2, ((1, 1, 0.42), (2.72, 0.35, 0.16), (5.2, 0.12, 0.05))), 0.7)
     place(b, 0.002, bell_tone(2356.0, 1.2, ((1, 1, 0.38),)), 0.25)
     place(b, 0.055, crack(0.02, 1200, 4000, 0.003, 'deskp'), 0.12)
-    return b
+    return ring_out(b[:S(1.2)], 0.4)
 
 
 def sfx_stamp():
@@ -3432,7 +3438,7 @@ def sfx_intercom():
     speaker = filt(b, r_bp(420, 3200, 2), r_peak(1100, 4, 1.0))
     lobby = np.exp(-secs(S(0.5)) / 0.13) * _noise(S(0.5), 'lobby') * 0.012
     speaker += fit(conv(speaker, lobby), len(speaker))
-    return speaker + 0.006 * filt(_noise(len(b), 'spkhiss'), r_bp(600, 3000, 1)) * np.clip((d - secs(len(b))) / 0.3, 0, 1)
+    return ring_out(speaker + 0.006 * filt(_noise(len(b), 'spkhiss'), r_bp(600, 3000, 1)), 0.35)
 
 
 def sfx_camera_flash():
@@ -3457,7 +3463,7 @@ def sfx_paper_slide():
     for k in range(46):                 # sheets come down one over the other
         t0 = 0.55 + abs(rng.normal(0, 0.3))
         m = S(rng.uniform(0.03, 0.11))
-        sheet = filt(_noise(m, 'sheet%d' % (k % 9)), r_bp(1300, 6500, 1)) * np.sin(np.pi * np.linspace(0, 1, m)) ** 2
+        sheet = filt(_noise(m, 'sheet%d' % (k % 9)), r_bp(1200, 5200, 2)) * np.sin(np.pi * np.linspace(0, 1, m)) ** 2
         place(y, min(t0, d - 0.13), sheet, rng.uniform(0.1, 0.42))
     return y * np.clip((d - t) / 0.25, 0, 1)
 
@@ -3557,9 +3563,9 @@ def sfx_surf_loop():
     for t0, g in ((0.6, 1.0), (4.9, 0.65), (8.3, 0.85)):
         place_wrap(wave, S(t0), _swell(S(7.0), 1.5, 0.3, 1.3), g)
         place_wrap(foam, S(t0 + 1.0), _swell(S(7.0), 0.9, 0.2, 1.1), g)
-    y = 0.75 * _loop_noise(n, 'sl1', r_bp(60, 420, 1)) * (0.35 + 0.65 * wave)
-    y += 0.55 * _loop_noise(n, 'sl2', r_bp(350, 2200, 1)) * (0.12 + 0.88 * wave)
-    y += 0.4 * _loop_noise(n, 'sl3', r_bp(1800, 7000, 1)) * (0.05 + 0.95 * foam)
+    y = 1.0 * _loop_noise(n, 'sl1', r_bp(80, 480, 2)) * (0.3 + 0.7 * wave)
+    y += 0.62 * _loop_noise(n, 'sl2', r_bp(380, 1700, 2)) * (0.05 + 0.95 * wave ** 1.4)
+    y += 0.24 * _loop_noise(n, 'sl3', r_bp(1500, 4200, 2)) * (0.03 + 0.97 * foam ** 1.3)
     rng = rng_for('piles')
     for k in range(16):
         m = S(0.12)
@@ -3573,8 +3579,8 @@ def sfx_fountain_loop():
     d = 10.0
     n = S(d)
     pulse = np.clip(0.5 + 0.9 * _lfo(n, 8), 0, 1)               # one jet every 1.25 s
-    y = 0.5 * _loop_noise(n, 'fo1', r_bp(500, 8000, 1), r_peak(2600, 3, 1.5)) * (0.72 + 0.28 * pulse)
-    y += 0.5 * _loop_noise(n, 'fo2', r_bp(160, 1100, 1)) * (0.8 + 0.2 * pulse)
+    y = 0.5 * _loop_noise(n, 'fo1', r_bp(600, 4600, 2), r_peak(2000, 4, 1.4)) * (0.55 + 0.45 * pulse)
+    y += 0.5 * _loop_noise(n, 'fo2', r_bp(180, 1000, 2)) * (0.75 + 0.25 * pulse)
     rng = rng_for('fountain')
     for k in range(8):
         for j in range(26):             # the jet falls back into the basin
