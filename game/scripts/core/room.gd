@@ -61,6 +61,10 @@ var max_alive := 6
 var token_cap := -1               # scripted override for simultaneous attackers (-1 = difficulty default)
 var hazards: Array = []           # places to keep away from: {pos, t_end} of a falling crate; LaneHazard adds half sizes rx, ry
 var lane_hazards: Array = []      # the LaneHazards of this moment, ticked by the room
+var manners := Manners.new(self)  # gangs with rules of their own: the queue of the Front Desk
+var bubbles: Array = []           # CallBubbles on the screen
+var batter: NPC = null            # Tess with her bat: throws that pass her are hit on (NPC mode "batter")
+var errand_done: Dictionary = {}  # "<kind>:<index of the spot>" of every errand an enemy finished here
 var work_lights: Array = []       # switchable lights (Kowal's vault)
 var crane: Dictionary = {}        # active crane hazard on a wave: {wave, zones, every, t, i, marks}
 var lights_contest := false       # true while lights can be put out and switched back on
@@ -340,6 +344,8 @@ func find_npc(id: String) -> NPC:
 
 func remove_npc(n: NPC) -> void:
 	npcs.erase(n)
+	if batter == n:
+		batter = null
 	remove_actor(n)
 
 func spawn_weapon_pickup(id: String, pos: Vector2, dur: int, pop: float) -> Pickup:
@@ -507,6 +513,19 @@ func float_text(pos: Vector2, text: String, col: Color = Color.WHITE) -> void:
 	f.position = pos
 	fx_root.add_child(f)
 
+## A short line in a bubble over a fighter's head. At most two bubbles at once; a new one replaces the speaker's old one.
+func call_out(who: Actor, text: String, secs: float = 1.2, col: Color = Color(0.99, 0.97, 0.90)) -> void:
+	bubbles = bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion())
+	for b in bubbles:
+		if b.who == who:
+			b.queue_free()
+	if bubbles.size() >= 3 or text == "":
+		return
+	var c := CallBubble.new()
+	fx_root.add_child(c)
+	c.setup(who, text, int(secs * 60.0), col)
+	bubbles.append(c)
+
 func do_hitstop(n: int) -> void:
 	hitstop = maxi(hitstop, n)
 
@@ -539,6 +558,8 @@ func _physics_process(_delta: float) -> void:
 		hitstop -= 1
 		return
 	_clean_tokens()
+	if not cutscene:
+		manners.tick()
 	if not hazards.is_empty():
 		hazards = hazards.filter(func(h): return int(h.t_end) > ticks)
 	for a in actors.duplicate():
@@ -855,6 +876,8 @@ func notify_attack(attacker: Actor) -> void:
 
 func request_token(e: Enemy) -> bool:
 	var cap := 1 if Settings.difficulty == "relaxed" else 2
+	if cap > 1 and e.banded():
+		cap += int(GameState.band_value("tokens", 0.0))      # Act IV against a strong save: more hands, not more skin
 	if boss_active:
 		cap = 1
 	if token_cap >= 0:
@@ -1052,6 +1075,8 @@ func ngplus_wave(list: Array) -> Array:
 		add = "blocker"
 	elif not kinds.has("flanker"):
 		add = "flanker"
+	if district in ["uptown", "boardwalk"] and not _room_uses("%s_%s" % [gang, add]):
+		add = "brawler"        # these rooms carry six kinds of fighters at most: no sheet that is not loaded anyway
 	var extra := {"id": "%s_%s" % [gang, add]}
 	if add == "blocker" and kinds.has("thrower"):
 		extra["protects"] = "%s_thrower" % gang
@@ -1062,6 +1087,13 @@ func ngplus_wave(list: Array) -> Array:
 				x["id"] = "%s_weapon" % gang
 				break
 	return out
+
+func _room_uses(id: String) -> bool:
+	for wv in enc.get("waves", []):
+		for e in wv.get("enemies", []):
+			if str(e[0] if typeof(e) == TYPE_ARRAY else e.id) == id:
+				return true
+	return false
 
 # A crane that keeps dropping crates on marked floor spots while a wave lasts. The spots are fixed and take
 # turns, so it is machinery either side can use: bait a heavy onto a mark, or get caught on one yourself.

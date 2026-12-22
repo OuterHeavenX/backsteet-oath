@@ -65,6 +65,13 @@ def build(K):
 * Words in an object's name switch things: `noink` no outline (foliage, wires, litter), `sharp` small lettering stays crisp,
   `flat` casts no shadow (decals; `card` and `floor_card` set it themselves).
 * `card(path, ...)` hangs a picture. `kit.art2d` draws posters, labels, menu boards, murals, graffiti, road words.
+* `backdrop(path, k)` is a painted view that brings its own light (what a window or a gap between two houses shows).
+* The kits, each with sample sheets (`make.py sheet kit.<name>`, `make.py api kit.<name>`): `arch` walls, windows, doors, shops, roofs; `street` pavement, road,
+  litter, puddles; `props` everything `rooms.json` can place; `art2d` painted pictures; `inside` shells and furniture of closed rooms; `shopfit` what makes a
+  diner, garage, gym, record shop, noodle bar, bookshop, canteen, signal box, arcade, pharmacy, bait shop, office; `vehicles` cars, trucks, buses, trains; `water` canal, sea,
+  boats, bridges, stalls, storm; `works` factories, furnaces, containers, fences; `under` subway, tunnels, vault; `subway` the train from inside; `neon` signs, cinema, night
+  shops; `skyline`, `skyport`, `skyworks` everything on horizons; `seagate` the gate, the sea and the funfair wheel; `life` animals and traffic.
+* Pictures drawn by code (`card`, posters, painted views) are kept in `.cache/` under a key that includes the source of the function, so a changed drawing is drawn again.
 
 ### Things that live
 
@@ -112,7 +119,8 @@ MOODS = dict(night=dict(requires='a4_night', light=night, LOOK=dict(exposure=1.1
 `make.py room bw_midway@night --final` renders a complete second set of files into `game/assets/bg2/bw_midway/night/`; the game loads
 only the last mood in the list whose condition holds, and fades from one to the other when the story changes while somebody is there.
 `build` sees `K.mood`. A mood may bring its own `light`, `LOOK`, `META`, `LIGHTMAP`, `LAYERS`, `STATES`; what it does not name comes from the
-room, then from the district. A district file may have `MOODS` too (the same night for every street). A state with
+room, then from the district. In `LIGHTMAP=dict(level=.., floor=.., tint=..)` `floor` is how dark people may get in the shade (.47 by day, about .7 when a whole
+room is dark). A district file may have `MOODS` too (the same night for every street). A state with
 `moods=(None, 'night')` is painted in the main picture and at night, without `moods` in all of them.
 
 ## Rules of the picture

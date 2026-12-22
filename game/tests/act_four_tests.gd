@@ -108,6 +108,11 @@ func _ready() -> void:
 	await _props_and_music()
 	await _bosses()
 	await _bus()
+	await _queue()
+	await _shows()
+	await _errands()
+	await _bands()
+	await _double_play()
 	print("ACT FOUR TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(1 if fails else 0)
 
@@ -338,3 +343,227 @@ func _bus() -> void:
 	w.close_all_menus()
 	for id in ["iy_spur", "fr_dockgate"]:
 		Content.services.bus.stops.erase(id)
+
+# ------------------------------------------------------------------------------------------------ the gangs' manners
+## Gangs with the rules of Act IV and somebody else's clothes.
+func _gangs() -> void:
+	if not Content.enemies.gangs.has("desk"):
+		Content.enemies.gangs["desk"] = {"name": "The Front Desk", "weapons": ["bat"], "throw": "bottle", "queue": true, "next": ["Next, please."], "says": {"brawler": ["Allow me, sir."]}}
+	if not Content.enemies.gangs.has("strands"):
+		Content.enemies.gangs["strands"] = {"name": "The Strands", "weapons": ["bat"], "throw": "bottle", "announce": true, "calls": {"any": ["Ladies and gentlemen!"]}}
+
+func fighter(id: String, x: float, y: float, opts: Dictionary = {}) -> Enemy:
+	var o := {"tier": 7, "sprite": "grays_brawler"}
+	o.merge(opts, true)
+	return room().spawn_enemy(id, Vector2(x, y), o)
+
+func _queue() -> void:
+	_gangs()
+	var keep := quiet("cm_canalwalk")
+	await start_world(at("cm_canalwalk", "x:700", ALL, "epilogue"))
+	var r := room()
+	var p := nico()
+	p.position = r.clamp_ground(Vector2(700, 290))
+	var men: Array = []
+	for i in 4:
+		men.append(fighter("desk_brawler", 880 + i * 30, 262 + i * 14))
+	men.append(fighter("desk_flanker", 1010, 330))
+	check(men[0].queues and not men[4].queues, "queue: the valet does not stand in line")
+	var together := 0
+	var most := 0
+	var seen := 0
+	for i in 260:
+		await frames(1)
+		var att := men.filter(func(e): return e.state == "attack").size()
+		most = maxi(most, att)
+		if i > 150 and r.manners.line.size() == 4:
+			seen += 1
+			var first: Enemy = r.manners.line[0]
+			var ok := true
+			for k in range(1, 4):
+				var m: Enemy = r.manners.line[k]
+				if absf(m.position.y - first.position.y) > 14.0 or absf(absf(m.position.x - first.position.x) - 26.0 * k) > 24.0:
+					ok = false
+			together += 1 if ok else 0
+	check(seen > 20 and together > seen / 3, "queue: they stand in line behind the first man (%d of %d ticks)" % [together, seen])
+	check(most <= 2, "queue: never more than two attack (%d)" % most)
+	# a bowling alley: knock down the first and the rest go over one after the other
+	for e in men:
+		e.hold = true
+	await frames(30)
+	for i in 4:
+		men[i].position = r.clamp_ground(Vector2(800 + 26 * i, 290))
+		men[i].set_state("idle")
+		men[i].invuln = 0
+	men[4].position = r.clamp_ground(Vector2(1100, 330))
+	await frames(2)
+	var hp0: int = men[3].hp
+	men[0].receive_hit(p, {"knockdown": true, "kb": 100, "launch": 110, "sfx": "punch_heavy"}, 5.0, 1)
+	var downs: Array = [-1, -1, -1, -1]
+	for i in 40:
+		await frames(1)
+		for k in 4:
+			if downs[k] < 0 and men[k].state == "knockdown":
+				downs[k] = i
+	check(downs[0] >= 0 and downs[1] > downs[0] and downs[2] > downs[1] and downs[3] > downs[2], "queue: the line topples like dominoes %s" % [downs])
+	check(men[4].state != "knockdown" and men[3].hp < hp0, "queue: only those behind him, and it hurts a little")
+	# something thrown bowls the first one over although a bottle alone never would
+	for e in men:
+		e.hold = true
+	await until(func(): return men.all(func(e): return e.state == "idle" and e.invuln <= 0), 300)
+	for i in 4:
+		men[i].position = r.clamp_ground(Vector2(860 + 26 * i, 290))
+	p.position = r.clamp_ground(Vector2(740, 290))
+	p.facing = 1
+	p.equip_weapon("bottle")
+	p.throw_held()
+	check(await until(func(): return men[2].state == "knockdown", 90), "queue: a bottle thrown at the first fells the line")
+	# the head goes down for good: the next steps up
+	for e in men:
+		e.hold = false
+	await until(func(): return r.manners.line.size() >= 3, 300)
+	if r.manners.line.size() >= 2:
+		var head: Enemy = r.manners.line[0]
+		head.position.x = p.position.x + 160.0
+		head.queues = false        # he leaves without falling into the others
+		head.hp = 0
+		head.take_damage_and_react(p, {"knockdown": true, "kb": 60, "launch": 100}, 0.0, -1, false)
+		await frames(8)
+		check(r.manners.line.size() > 0 and r.manners.line[0] != head and (r.manners.line[0].keen > 0 or r.manners.line[0].token), "queue: the next one steps up")
+	Content.encounters["cm_canalwalk"] = keep
+
+func _shows() -> void:
+	_gangs()
+	var keep := quiet("cm_canalwalk")
+	await start_world(at("cm_canalwalk", "x:700", ALL, "epilogue"))
+	var r := room()
+	var p := nico()
+	p.position = r.clamp_ground(Vector2(700, 290))
+	var e := fighter("strands_brawler", 730, 290)
+	check(e.announces, "show: the Strands announce")
+	var called := -1
+	var struck := -1
+	var bow := 0
+	var guarded := false
+	for i in 900:
+		await frames(1)
+		if called < 0 and e.calling > 0:
+			called = i
+			check(r.bubbles.size() > 0, "show: the call is in a bubble")
+			await frames(1)
+		if called >= 0 and struck < 0 and e.state == "attack":
+			struck = i
+		if e.bow_t > 0:
+			bow += 1
+			guarded = guarded or e.state == "guard"
+		elif bow > 0:
+			break
+		p.position = r.clamp_ground(Vector2(700, 290))
+	check(called >= 0 and struck - called >= 20, "show: the move comes a moment after the call (%d, %d)" % [called, struck])
+	check(bow >= 18 and bow <= 22 and not guarded, "show: a bow of 20 ticks after a hit (%d)" % bow)
+	# a hit in the middle of the announcement ends it
+	e.calling = 20
+	e.call_for = "e_jab"
+	e.receive_hit(p, {"kb": 40, "sfx": "punch_light"}, 2.0, 1)
+	check(e.calling == 0 and e.call_for == "", "show: a hit ends the announcement")
+	Content.encounters["cm_canalwalk"] = keep
+
+func _errands() -> void:
+	_gangs()
+	var keep := quiet("cm_canalwalk")
+	await start_world(at("cm_canalwalk", "x:300", ALL, "epilogue"))
+	var r := room()
+	var p := nico()
+	p.position = r.clamp_ground(Vector2(300, 330))
+	var log: Array = []
+	Story.errand_calls["test_nail"] = func(_room, _e, event, i): log.append([event, i])
+	var job := {"kind": "test_nail", "ticks": 60, "again": true, "spots": [[520, 240], [620, 240], [720, 240]]}
+	var a := fighter("desk_brawler", 560, 250, {"errand": job})
+	var b := fighter("desk_brawler", 700, 250, {"errand": job})
+	await frames(5)
+	check(a.errand_i != b.errand_i and a.errand_i >= 0, "errand: each takes a place of his own (%d, %d)" % [a.errand_i, b.errand_i])
+	check(await until(func(): return log.size() >= 2, 400), "errand: they get it done")
+	check(await until(func(): return log.size() >= 3 and a.errand.is_empty() and b.errand.is_empty(), 600), "errand: all three places, then they join the fight (%s)" % [log])
+	check(log.all(func(l): return l[0] == "done"), "errand: nobody was disturbed")
+	r.errand_done.clear()
+	log.clear()
+	var c := fighter("desk_brawler", 900, 250, {"errand": {"kind": "test_nail", "ticks": 200, "spots": [[900, 240]]}})
+	await frames(40)
+	c.receive_hit(p, {"kb": 40, "sfx": "punch_light"}, 2.0, 1)
+	check(c.errand.is_empty() and log.size() == 1 and log[0][0] == "broken", "errand: one hit stops him")
+	var d := fighter("desk_brawler", 940, 250, {"errand": {"kind": "test_nail", "ticks": 200, "keep": true, "spots": [[940, 240]]}})
+	await frames(40)
+	d.receive_hit(p, {"kb": 40, "sfx": "punch_light"}, 2.0, 1)
+	check(not d.errand.is_empty() and d.errand_t == 0, "errand: a stubborn one starts over")
+	Story.errand_calls.erase("test_nail")
+	Content.encounters["cm_canalwalk"] = keep
+
+func _bands() -> void:
+	_gangs()
+	var keep := quiet("cm_canalwalk")
+	var hp: Array = []
+	var react: Array = []
+	var cap: Array = []
+	for band in 3:
+		var flags: Array = ALL.duplicate()
+		if band > 0:
+			flags.append("a4_band%d" % band)
+		await start_world(at("cm_canalwalk", "x:300", flags, "epilogue"))
+		var r := room()
+		var men: Array = []
+		for i in 5:
+			men.append(fighter("desk_flanker", 900 + i * 40, 250 + i * 12))
+			men[-1].hold = true
+		hp.append(men[0].max_hp)
+		react.append(men[0].react)
+		cap.append(men.filter(func(e): return r.request_token(e)).size())
+		r.tokens.clear()
+		if band == 2:
+			Settings.difficulty = "relaxed"
+			check(men.filter(func(e): return r.request_token(e)).size() == 1, "band: Relaxed ignores the third attacker")
+			r.tokens.clear()
+			Settings.difficulty = "normal"
+			var old := r.spawn_enemy("dogs_brawler", Vector2(1000, 300), {"tier": 3})
+			check(not old.banded() and old.tier == 3, "band: the old gangs stay as they are")
+	check(cap == [2, 3, 3], "band: two attackers, or three (%s)" % [cap])
+	check(hp[0] == hp[1] and hp[2] > hp[0], "band: more health only in the second (%s)" % [hp])
+	check(react[1] <= react[0] and react[2] <= react[0], "band: quicker reactions (%s)" % [react])
+	Content.encounters["cm_canalwalk"] = keep
+
+func _double_play() -> void:
+	var keep := quiet("cm_canalwalk")
+	await start_world(at("cm_canalwalk", "x:500", ALL, "epilogue"))
+	var r := room()
+	var p := nico()
+	p.position = r.clamp_ground(Vector2(500, 290))
+	p.facing = 1
+	var tess: NPC = r.spawn_npc("tess", "tess", Vector2(450, 300), {"mode": "batter", "talk": false})
+	tess.equip_weapon("bat")
+	r.batter = tess
+	await frames(60)
+	check(tess.position.x < p.position.x, "double play: she keeps a step behind him")
+	p.equip_weapon("bottle")
+	check(await until(func(): return absf(tess.position.x - 570.0) < 8.0 and absf(tess.position.y - 290.0) < 8.0, 240), "double play: she steps in front of him when he has something to throw (%s)" % tess.position)
+	var a := dummy(720, 290)
+	var b := dummy(790, 294)
+	var c := dummy(760, 330)
+	await frames(4)
+	p.throw_held()
+	var best := 0.0
+	for i in 60:
+		await frames(1)
+		for pr in r.projectiles:
+			best = maxf(best, absf(pr.vx))
+	check(best > 380.0, "double play: the throw flies on faster (%.0f)" % best)
+	check(a.state in ["knockdown", "getup"] and b.state in ["knockdown", "getup"], "double play: everybody in the lane goes down (%s %s)" % [a.state, b.state])
+	check(c.state == "idle", "double play: nobody outside it")
+	r.batter = null
+	p.equip_weapon("bottle")
+	var d := dummy(640, 290)
+	await until(func(): return a.state == "idle", 200)
+	tess.position = Vector2(560, 290)
+	var before: int = d.hp
+	p.throw_held()
+	await frames(40)
+	check(d.hp < before and d.state != "knockdown", "double play: without her a throw is a throw")
+	Content.encounters["cm_canalwalk"] = keep

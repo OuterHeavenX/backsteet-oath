@@ -42,6 +42,27 @@
   "rook_crate_cd": 0.75,
   "jett_evade": 0.5
  },
+ "act4": {
+  "_doc": "Act IV. relaxed_timer: every warning and every stun of a machine is this much longer on Relaxed. band: how strong the save was when the act began (level below the first number, up to the second, from the second on), three values each: extra attackers, boss health, length of the warnings, extra tier, quicker reactions. queue_*: the Front Desk's line (distance, how far a falling man reaches, share of health the fall costs). announce, bow: ticks. play_*: Double Play, a throw that Tess hits on (how far ahead she stands, how wide her lane is, speed, damage).",
+  "relaxed_timer": 1.35,
+  "band": {
+   "level": [18, 23],
+   "tokens": [0, 1, 1],
+   "boss_hp": [1.0, 1.2, 1.45],
+   "warn": [1.0, 1.0, 0.8],
+   "tier": [0, 0, 1],
+   "react": [0, 1, 0]
+  },
+  "queue_gap": 26,
+  "queue_topple": 34,
+  "queue_hurt": 0.05,
+  "announce": 26,
+  "bow": 20,
+  "play_lead": 70,
+  "play_lane": 14,
+  "play_flight": 1.6,
+  "play_power": 1.5
+ },
  "touch": {
   "_doc": "Minimum height of the touch control deck in logical px. Screens with less spare height than this (phones) trim the top of the picture to make it; tablets with more use all of their spare height.",
   "phone_deck": 120

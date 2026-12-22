@@ -713,6 +713,10 @@ func receive_hit(attacker: Actor, d: Dictionary, raw: float, dir: int) -> String
 	take_damage_and_react(attacker, d, raw, dir, false)
 	return "hit"
 
+## Does this person's sheet have a drawn pose of that name (and not only a stand-in)?
+func has_pose(pose: String) -> bool:
+	return sheet.get("anims", {}).has(pose)
+
 func perfect_window() -> int:
 	return 8
 

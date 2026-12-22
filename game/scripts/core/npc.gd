@@ -18,6 +18,11 @@ var follow_gap := 34.0
 var escort := false
 var bark_t := 0
 var label_override := ""
+var swing_t := 0             # "batter": ticks left of the swing
+var bat_side := 1
+var bat_turn := 0
+var bat_wait := 0            # she stays where she is while the throw is on its way
+var bat_spot := Vector2.INF
 
 func setup_npc(id: String, sprite_id: String, pos: Vector2, opts: Dictionary) -> void:
 	npc_id = id
@@ -38,6 +43,8 @@ func setup_npc(id: String, sprite_id: String, pos: Vector2, opts: Dictionary) ->
 		walk_speed = 110.0
 	if mode == "follow":
 		walk_speed = 95.0 if id != "biscuit" else 120.0
+	if mode == "batter":
+		walk_speed = 128.0
 	if opts.get("escort", false):
 		escort = true
 		team = TEAM_PLAYER
@@ -89,6 +96,8 @@ func think() -> void:
 				if bark_t <= 0:
 					bark_t = randi_range(240, 600)
 					Audio.sfx("dog_bark", -8.0)
+		"batter":
+			_bat_along()
 		"pass":
 			# ambient passer-by: strolls across, hurries off when a fight starts, leaves off-screen
 			var hurry: bool = room != null and room.combat_active()
@@ -112,6 +121,54 @@ func think() -> void:
 			vel = vel.move_toward(Vector2.ZERO, 400 * DT)
 			if room and not room.combat_active() and state_t > 120:
 				mode = "wander" if home != Vector2.ZERO else "idle"
+
+## Tess and her bat. She keeps a step behind Nico; as soon as he holds something to throw she stands ahead of him in his
+## lane and taps the bat. Set `room.batter` to her, and every throw that passes her becomes a Double Play (Projectile).
+func _bat_along() -> void:
+	if room == null or room.player == null:
+		return
+	var p: Player = room.player
+	if swing_t > 0:
+		swing_t -= 1
+		vel = Vector2.ZERO
+		scripted_anim = "swing" if has_pose("swing") else "attack_a" if has_pose("attack_a") else ""
+		if swing_t <= 0:
+			scripted_anim = ""
+		return
+	bat_turn = bat_turn + 1 if p.facing != bat_side else 0
+	if bat_turn > 18:              # he only looked round: she does not run to and fro
+		bat_side = p.facing
+		bat_turn = 0
+	var goal := p.position + Vector2(-bat_side * 40.0, 7.0)
+	if batting():
+		goal = p.position + Vector2(bat_side * Content.tune("act4", "play_lead", 70.0), 0.0)
+		bat_spot = goal
+		bat_wait = 45
+	elif bat_wait > 0:
+		bat_wait -= 1
+		goal = bat_spot
+	goal = room.clamp_ground(Vector2(clampf(goal.x, room.edge_west() + 14.0, room.edge_east() - 14.0), goal.y))
+	var to := goal - position
+	if to.length() > 5.0:
+		var sp := walk_speed * (1.5 if to.length() > 70.0 else 1.0)
+		var d := to.normalized()
+		vel = vel.move_toward(Vector2(d.x * sp, d.y * sp * 0.8), 700 * DT)
+		if absf(vel.x) > 8.0:
+			facing = 1 if vel.x > 0 else -1
+	else:
+		vel = vel.move_toward(Vector2.ZERO, 700 * DT)
+		facing = bat_side
+
+## Is there something in Nico's hands that is meant to be thrown?
+func batting() -> bool:
+	return room != null and room.player != null and room.player.held != "" and Content.weapon(room.player.held).get("family", "") in ["throwable", "heavy"]
+
+func ready_to_bat() -> bool:
+	return mode == "batter" and swing_t <= 0 and not frozen
+
+func swing() -> void:
+	swing_t = 18
+	facing = bat_side
 
 func _anim_for_state() -> Array:
 	if mode == "cower" and state in ["idle", "walk"]:

@@ -58,16 +58,20 @@ exactly these. "Poster" = Eli's MISSING poster: always its own small state `eli_
   underpass to Market Gate), `ball_court` on `boss_duke` (new net, fresh chalk lines, children's jackets as goal posts), poster.
 * **oq_roof** (640) *The whole city as a map of lights.* Night. Greyline tower and boardwalk wheel both allowed here, far apart. Rosie's
   transmitter glows, two lawn chairs, a string of bulbs. Calm behind the two heads (x 250 to 420, y 180 to 270). Signature:
-  "T + N '86" scratched into the parapet. This is the most tender picture of the game.
+  "T + N '86" scratched into the parapet. This is the most tender picture of the game. States: `wheel_lit` on `a4_lights_done` (the wheel is
+  a dark ring against the sea until then), `crown_dark` on `act4_done` (the tower's white crown goes out).
 * **int_diner** (640) *Supper at Dot's.* A long warm room, kitchen pass with order wheel, the street in the window. Seats where
-  people sit in the story (see sheet). Signature: PIE FIXES MOST THINGS, grade A certificate. State: poster.
+  people sit in the story (see sheet). Signature: PIE FIXES MOST THINGS, grade A certificate. States: poster; `reserved` on `act4_done`: a small
+  hand-written card RESERVED (SUNDAYS) on table three, x 80.
 * **int_garage** (640) *A workshop that knows two brothers.* Car on the lift, painted tool outlines with one missing. States: `ransacked` on
   `stage==return_home`, `partners` on `game_complete | act3_done`, poster. Signature: NO SMOKING. THAT MEANS YOU, ELI.
 * **int_rec** (640) *A gym that is also a parish hall.* Sun shafts with dust through high wired windows onto the ring. Banner NOBODY FIGHTS
   ALONE. Signature: a ball stuck in a truss for eleven years with a note under it.
 * **int_records** (640) *Rosie's whole life, alphabetically.* Booth with a window, listening corner, fairy lights up the stairs. States: `on_air` on
   `tess_raid_done | stage>=floodgate` (lamp lit, red light on the ceiling), `raid` on `stage==tess_raid` (rack down, panes
-  broken, black shards). Signature: a request note "FOR N." by the booth window.
+  broken, black shards). Signature: a request note "FOR N." by the booth window. The frame of the roof door (x 588) carries a child's pencil marks:
+  on the right T. 1969 to 79, on the left lower and much older ones, G. 1933 to 39 (nobody explains them until Act IV). State `mark_n` on
+  `act4_done`: a third, fresh and crooked: N., 1988.
 
 ### Canal Market
 
@@ -79,7 +83,8 @@ exactly these. "Poster" = Eli's MISSING poster: always its own small state `eli_
   One emptied house with FUTURE HOME OF CANAL COURT.
 * **cm_pier** (1440) *The end of the land.* Fish hall of iron and glass left, open sea in the middle, drawbridge right: `bridge_up` unless
   `boss_pikes`, `bridge_down` on `boss_pikes` (api; both cover the same rectangle, the lamp belongs to them). Ironworks across the water,
-  the boardwalk wheel on the horizon. Signature: a gull stealing a fish head. HOLLIS door at x 200.
+  the boardwalk wheel on the horizon (`kit/seagate.py` has it): dark, and `wheel_lit` on `a4_lights_done`. Signature: a gull stealing a fish head. HOLLIS
+  door at x 200.
 * **int_noodle** (640) *Red and gold steam.* Round window with the canal, noodles drying, ducks, tea tins. Signature: the scorched old noodle cart kept
   like a relic.
 * **int_books** (640) *A canyon of books.* Green lamps, a rolling ladder, one beam of dust. Signature: THE MILL CLOSED. WE DID NOT.
@@ -101,13 +106,15 @@ exactly these. "Poster" = Eli's MISSING poster: always its own small state `eli_
 ### Neon Mile
 
 * **nm_marquee** (1760) *Bulbs that run.* The ORPHEUM's canopy and blade sign, SPARKY'S TV with a wall of sets that all play (Tess's scene, x 848 to 972), pizza, pharmacy cross, LOUNGE.
-  Signature: marquee with crooked letters and the ladder still standing there. State: poster.
+  Signature: marquee with crooked letters and the ladder still standing there. State: poster. Act IV: a **brass gate** at x 1690 in the last, elegant
+  apartment block (a door 36 u wide): soft white light and a clipped hedge behind the bars, a plate RESIDENTS ONLY at y 140 to 152, under it scratched into the
+  stone "Says who?". It is there from the start and shut; state `velvet_open` on `stage>=a4_uptown` (one wing open).
 * **nm_arcade** (1600) *A street that wants your coins.* STARLIGHT ARCADE as a light box, the alley a black gap, HOTEL ARDENT with a dead letter, fire escapes; the one at the east end (x 1536 to
   1590) has its ladder down. `mural_paint2` (api, on `quest:paint2=done`). Signature: taken TVs in the pawn window with SPARKY'S labels. State: poster.
 * **nm_backalley** (640) *A ring made of headlights.* Crowd behind the fence, bets on a window sill, a hand-painted banner, steam. Opaque, no sky. Signature: NO BLADES. NO BATS. NO CRYING.
   and three alley cats.
 * **nm_rooftops** (1600) *Above the noise.* The DRINK FIZZ billboard seen with its scaffolding and light spill, skylights glowing from below, a pigeon loft (GRANDMA'S BIRDS), the street far below
-  in the gaps; Greyline tower uptown. Huts stand ON the roof. Fire-escape head at the east edge. Signature: CITY WATER - NOT FOR DIVING.
+  in the gaps; Greyline tower uptown with its lit crown (`crown_dark` on `act4_done`). Huts stand ON the roof. Fire-escape head at the east edge. Signature: CITY WATER - NOT FOR DIVING.
 * **int_arcade** (800) *Dark carpet, bright screens.* Every screen plays a different invented game. Back-room door at x 640 to 684 (`backroom` on `arcade_backroom`: ajar, counting table).
   Signature: a bear for 50,000 tickets.
 * **int_pharmacy** (640) *White light at three in the morning.* Drawers to the ceiling, show globes, magenta rain in the side window. State: poster. Signature: a scale that prints YOUR WEIGHT AND FORTUNE.

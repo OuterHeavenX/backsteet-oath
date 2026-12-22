@@ -331,6 +331,15 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 ## Everything else a prop says is a conversation of that name.
 var prop_uses: Dictionary = {}
 
+## What comes of an enemy's errand (a notice nailed up, a bell rung): its kind -> Callable(room, enemy, event, index of the spot).
+## event is "done", or "broken" when somebody hit him first.
+var errand_calls: Dictionary = {}
+
+func on_errand(room: Node, e: Enemy, err: Dictionary, event: String, i: int) -> void:
+	var kind := str(err.get("kind", ""))
+	if errand_calls.has(kind):
+		errand_calls[kind].call(room, e, event, i)
+
 func use_prop(room: Node, pr: Prop) -> void:
 	if busy or world.dialogue.active:
 		return

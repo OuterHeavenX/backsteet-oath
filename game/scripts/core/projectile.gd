@@ -24,6 +24,9 @@ var done := false
 var spr: Sprite2D
 var shadow: Sprite2D
 var knockdown := false
+var flat := false            # keeps its height: hit on by a bat
+var pierce := false          # goes through everybody in its lane
+var bat_side := 0.0          # on which side of it the batter stood at the last tick
 
 func setup(r: Node, owner_a: Actor, id: String, from: Vector2, hz: float, dir: int, dur: int, power: float) -> void:
 	room = r
@@ -69,7 +72,9 @@ func tick() -> void:
 	life += 1
 	position.x += vx * Actor.DT
 	position.y += vy * Actor.DT
-	if kind == "roll" and z <= 0.0:
+	if flat:
+		spr.rotation += signf(vx) * 0.6
+	elif kind == "roll" and z <= 0.0:
 		z = 0.0
 		spr.rotation += signf(vx) * 0.25
 	else:
@@ -80,11 +85,17 @@ func tick() -> void:
 	position.y = clampf(position.y, room.walk_top, room.walk_bot)
 	spr.position = Vector2(0, -z - 4)
 	shadow.position = Vector2(0, 0)
+	if room.batter != null and not pierce and not lob and team == Actor.TEAM_PLAYER:
+		_meet_batter()
 	if not lob or z < 16.0:
 		_check_hits()
 	if done:
 		return
 	var out: bool = position.x < -20 or position.x > room.width + 20
+	if flat:
+		if out or life > 400 or position.x < room.vis_left() - 60.0 or position.x > room.vis_left() + room.screen_width() + 60.0:
+			finish()
+		return
 	if kind == "roll" and (room.point_blocked(position, 6.0) or position.x < 4 or position.x > room.width - 4):
 		_land()
 		return
@@ -94,6 +105,32 @@ func tick() -> void:
 		return
 	if out or life > 400:
 		finish()
+
+## Double Play: a throw that passes Tess is hit on. It flies level through the whole lane, faster and harder, and floors
+## everybody it meets.
+func _meet_batter() -> void:
+	var b = room.batter
+	if not is_instance_valid(b) or b.dead or not b.ready_to_bat():
+		return
+	var side := signf(b.position.x - position.x)
+	var passed := bat_side != 0.0 and side != bat_side      # both of them move, so compare sides and not places
+	bat_side = side
+	if not passed or absf(b.position.y - position.y) > Content.tune("act4", "play_lane", 14.0):
+		return
+	pierce = true
+	flat = true
+	knockdown = true
+	vx *= Content.tune("act4", "play_flight", 1.6)
+	raw *= Content.tune("act4", "play_power", 1.5)
+	vz = 0.0
+	z = 22.0
+	hit.clear()
+	b.swing()
+	Audio.sfx("weapon_hit_blunt", 2.0, 0.0)
+	room.spawn_fx("hit_heavy", Vector2(position.x, position.y - z), 0.0)
+	room.float_text(b.position + Vector2(0, -66), "DOUBLE PLAY!", Color(1.0, 0.86, 0.35))
+	room.do_hitstop(5)
+	room.impulse(Vector2(signf(vx), 0), 1.6)
 
 func _check_hits() -> void:
 	for t in room.actors:
@@ -118,10 +155,10 @@ func _check_hits() -> void:
 		# Heavy objects (crates, trash cans, tires, bricks) thrown by the player smash through a raised guard.
 		var d := {"power": raw, "kb": 160 if knockdown else 90, "launch": 140, "hitstun": 26, "knockdown": knockdown, "depth": 10,
 			"sfx": "weapon_hit_blunt", "fx": "hit_heavy" if knockdown else "hit_spark", "hitstop": 5, "shake": 1, "dizzy": 12,
-			"guard_break": knockdown and team == Actor.TEAM_PLAYER, "weapon": weapon_id}
+			"guard_break": knockdown and team == Actor.TEAM_PLAYER, "weapon": weapon_id, "thrown": true}
 		var attacker: Actor = owner_actor if owner_actor and is_instance_valid(owner_actor) else room.hazard_actor
 		var res: String = t.receive_hit(attacker, d, raw, 1 if vx > 0 else -1)
-		if res == "miss":
+		if res == "miss" or pierce:
 			continue
 		match kind:
 			"break":

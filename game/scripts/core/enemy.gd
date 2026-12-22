@@ -49,6 +49,19 @@ var hold := false                 # scripted: stand where you are and do not att
 var protect: Enemy = null         # bodyguard: while waiting, stand between the target and this ally
 var seek_spot := Vector2.INF      # scripted: walk to this spot and stay there (a tagger at Kiki's wall) until hit
 
+# Act IV manners and errands (see Manners)
+var queues := false               # stands in line behind the first man of the gang
+var announces := false            # calls every move before it comes, bows when it lands
+var keen := 0                     # ticks in which he takes the next chance to attack
+var calling := 0                  # ticks until the announced move starts
+var call_for := ""
+var bow_t := 0
+var errand: Dictionary = {}       # busy with something until somebody hits him, see _run_errand()
+var errand_t := 0
+var errand_spot := Vector2.INF
+var errand_i := -1
+var errand_stuck := 0
+
 func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 	enemy_id = id
 	# districts top out at tier 6 (New Game+ adds one, still capped at 6); content that asks for a higher tier
@@ -66,6 +79,9 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		var g: Dictionary = E.gangs.get(gang, {})
 		setup_visual(str(opts.get("sprite", id)))      # a named fighter can have a look of their own
 		max_hp = int(round(float(arche.hp) * Content.tier_mult("hp", tier)))
+		if banded():
+			tier = mini(tier + int(GameState.band_value("tier", 0.0)), Content.max_tier())
+			max_hp = int(round(float(arche.hp) * Content.tier_mult("hp", tier)))
 		defense = Content.tier_mult("def", tier)
 		power_mult = Content.tier_mult("power", tier)
 		xp_reward = int(round(float(arche.xp) * Content.tier_mult("xp", tier)))
@@ -73,7 +89,7 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		var cm := Content.tier_mult("cash", tier)
 		cash_range = [int(round(cr[0] * cm)), int(round(cr[1] * cm))]
 		ai_speed = float(arche.speed) * (1.0 + 0.03 * (tier - 1))
-		react = maxi(6, int(arche.react) - (tier - 1))
+		react = maxi(6, int(arche.react) - (tier - 1) - (int(GameState.band_value("react", 0.0)) if banded() else 0))
 		guard_chance = float(arche.get("guard", 0.1))
 		aggression = float(arche.get("aggression", 0.5))
 		keep = float(arche.get("keep", 80))
@@ -86,6 +102,8 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		height = float(arche.get("height", 46))
 		acrobat = g.get("acrobat", false)
 		drilled = g.get("drilled", false)
+		queues = g.get("queue", false) and not flank and not ranged
+		announces = g.get("announce", false)
 		throw_item = g.get("throw", "bottle")
 		display_name = g.get("name", gang.capitalize())
 		if arche_id == "heavy":
@@ -110,6 +128,7 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		xp_reward = int(round(xp_reward * GameState.ng_mult("reward")))
 		cash_range = [int(round(cash_range[0] * GameState.ng_mult("reward"))), int(round(cash_range[1] * GameState.ng_mult("reward")))]
 		hp = max_hp
+	errand = opts.get("errand", {}).duplicate()
 	drops = opts.get("drops", [])
 	wave_id = opts.get("wave", "")
 	ally = opts.get("ally", false)
@@ -131,6 +150,8 @@ func _setup_boss(id: String, b: Dictionary) -> void:
 	max_hp = int(b.hp)
 	if Settings.difficulty == "relaxed":
 		max_hp = int(max_hp * 0.85)
+	if b.get("band", false):
+		max_hp = int(round(max_hp * GameState.band_value("boss_hp", 1.0)))
 	defense = float(b.get("def", 0))
 	power_mult = float(b.get("power", 1.0))
 	xp_reward = int(b.get("xp", 100))
@@ -149,6 +170,10 @@ func _setup_boss(id: String, b: Dictionary) -> void:
 	getup_invuln = 30
 	if b.has("weapon"):
 		equip_weapon(b.weapon)
+
+## Act IV: these fighters take into account how strong the save was when the act began (GameState.band_value).
+func banded() -> bool:
+	return gang in ["desk", "strands"] or (room != null and room.district in ["uptown", "boardwalk"])
 
 # ---------------------------------------------------------------- AI
 func think() -> void:
@@ -197,6 +222,14 @@ func think() -> void:
 		else:
 			vel = vel.move_toward(Vector2.ZERO, 600 * DT)
 		return
+	if not errand.is_empty():
+		_run_errand()
+		return
+	if bow_t > 0 or calling > 0:
+		_perform()
+		return
+	if keen > 0:
+		keen -= 1
 	if leash and not room.on_screen(self, -10):
 		_move_toward(Vector2(clampf(position.x, room.cam_left() + 30, room.cam_right() - 30), position.y), ai_speed)
 		return
@@ -223,7 +256,11 @@ func _decide() -> void:
 	if token:
 		intent = "attack"
 		return
-	if randf() < aggression and room.request_token(self):
+	if queues and room.manners.place(self) > 0:
+		intent = "wait"          # it is not his turn yet
+		pending_attack = ""
+		return
+	if (keen > 0 or randf() < aggression) and room.request_token(self):
 		token = true
 		intent = "attack"
 		pending_attack = choose_attack()
@@ -322,8 +359,22 @@ func _steer() -> void:
 			_release_token()
 			intent = "wait"
 		return
+	if queues:
+		var place: int = room.manners.place(self)
+		if place > 0:
+			# in line: one step behind the man in front, politely
+			var spot: Vector2 = room.manners.spot(self)
+			if position.distance_to(spot) > 4.0:
+				_move_toward(spot, ai_speed * 1.1)
+			else:
+				vel = vel.move_toward(Vector2.ZERO, 900 * DT)
+				if has_pose("stand"):
+					scripted_anim = "stand"
+			_face_target()
+			return
+		lane_offset = 0.0
 	# waiting: hold a lane at a distance, on our current side, spread out from friends
-	var hold := keep + (20.0 if drilled else 0.0)
+	var hold := (keep if not queues else minf(keep, 60.0)) + (20.0 if drilled else 0.0)
 	var desired_w := Vector2(tp.x + side * hold, tp.y + lane_offset)
 	if protect != null and is_instance_valid(protect) and not protect.dead:
 		# cover the ally: stand on their lane, a step toward the target, with the guard up when it gets close
@@ -376,7 +427,19 @@ func _launch_attack(id: String) -> void:
 	var d: Dictionary = Content.attack(id)
 	if d.is_empty():
 		return
+	if announces and call_for != id:
+		# "Ladies and gentlemen: my elbow!" - the move comes when the sentence is out
+		call_for = id
+		calling = int(Content.tune("act4", "announce", 26.0))
+		var calls: Dictionary = Content.enemies.get("gangs", {}).get(gang, {}).get("calls", {})
+		var words: Array = calls.get(id, calls.get("any", []))
+		if not words.is_empty():
+			room.call_out(self, str(words[randi() % words.size()]), 1.0)
+		return
+	call_for = ""
 	start_attack(id)
+	if gang != "" and not announces and team == TEAM_ENEMY:
+		room.manners.say(self, "says", 0.35)
 	cooldowns[id] = 40 + int(d.get("recovery", 20))
 	if d.get("telegraph", false) and team == TEAM_ENEMY:
 		# each kind of tell has its own cue; plain heavy attacks only announce the slow ones
@@ -393,7 +456,89 @@ func _launch_attack(id: String) -> void:
 		z = 0.5
 		vel.x = facing * 150.0
 
+## The two pauses of a performer: the call before the move, and the bow after one that landed. Both are open to anybody.
+func _perform() -> void:
+	vel = vel.move_toward(Vector2.ZERO, 900 * DT)
+	if bow_t > 0:
+		bow_t -= 1
+		scripted_anim = "bow" if has_pose("bow") else "victory"
+		if bow_t <= 0:
+			scripted_anim = ""
+		return
+	calling -= 1
+	_face_target()
+	scripted_anim = "announce" if has_pose("announce") else "victory"
+	if calling <= 0:
+		scripted_anim = ""
+		_launch_attack(call_for)
+
+func take_bow() -> void:
+	if announces and not dead:
+		bow_t = int(Content.tune("act4", "bow", 20.0))
+		guard_hold = 0
+
+## Somebody with a job to do: {"kind": "nail", "ticks": 240, "spots": [[460, 232], ..], "speed": 90, "anim": "hammer",
+## "again": true, "keep": true}. He walks to the nearest spot nobody else works at, needs `ticks` undisturbed ticks there,
+## then Story.on_errand(room, self, "done"). With "again" he goes on to the next spot, otherwise he joins the fight.
+## A hit ends the errand (Story.on_errand(.., "broken")), with "keep" he only has to start over.
+func _run_errand() -> void:
+	if token:
+		_release_token()
+	pending_attack = ""
+	intent = "approach"
+	if errand_spot == Vector2.INF and not _pick_errand_spot():
+		errand = {}
+		scripted_anim = ""
+		return
+	if position.distance_to(errand_spot) > 5.0:
+		scripted_anim = ""
+		errand_t = 0
+		errand_stuck = errand_stuck + 1 if vel.length() < 4.0 else 0
+		if errand_stuck < 90 or position.distance_to(errand_spot) > 40.0:
+			if errand_stuck > 40:      # somebody or something is in the way: go round
+				_move_toward(Vector2(errand_spot.x, position.y + (26.0 if (errand_stuck / 30) % 2 == 0 else -26.0)), float(errand.get("speed", ai_speed)))
+			else:
+				_move_toward(errand_spot, float(errand.get("speed", ai_speed)))
+			return
+	errand_stuck = 0
+	vel = vel.move_toward(Vector2.ZERO, 900 * DT)
+	if errand.has("facing"):
+		facing = int(errand.facing)
+	var act := str(errand.get("anim", ""))
+	if act != "":
+		scripted_anim = act if has_pose(act) else "attack_a" if has_pose("attack_a") else ""
+	errand_t += 1
+	if errand_t < int(errand.get("ticks", 1)):
+		return
+	var done := errand.duplicate()
+	var i := errand_i
+	errand_t = 0
+	errand_spot = Vector2.INF
+	errand_i = -1
+	scripted_anim = ""
+	room.errand_done["%s:%d" % [done.get("kind", ""), i]] = true
+	if not done.get("again", false):
+		errand = {}
+	Story.on_errand(room, self, done, "done", i)
+
+func _pick_errand_spot() -> bool:
+	var spots: Array = errand.get("spots", [])
+	var best := INF
+	for i in spots.size():
+		if room.errand_done.has("%s:%d" % [errand.get("kind", ""), i]):
+			continue
+		if room.actors.any(func(a): return a is Enemy and a != self and not a.dead and a.errand_i == i and a.errand.get("kind", "") == errand.get("kind", "")):
+			continue
+		var at := Vector2(float(spots[i][0]), float(spots[i][1]))
+		if position.distance_to(at) < best:
+			best = position.distance_to(at)
+			errand_i = i
+			errand_spot = room.clamp_ground(at)
+	return best < INF
+
 func on_attack_end() -> void:
+	if announces and atk_targets > 0:
+		take_bow()
 	_release_token()
 	if acrobat and randf() < 0.3 and not is_boss:
 		vel.x = -facing * 140.0
@@ -450,6 +595,8 @@ func notice_attack(attacker: Actor) -> void:
 		return
 	if absf(attacker.position.x - position.x) > 70 or absf(attacker.position.y - position.y) > 16:
 		return
+	if bow_t > 0 or calling > 0 or not errand.is_empty():
+		return
 	var front := signf(attacker.position.x - position.x) == float(facing)
 	if not front:
 		return
@@ -490,10 +637,28 @@ func spawn_projectile() -> void:
 	room.spawn_projectile(self, item, Vector2(position.x + facing * 10, position.y), z + 30.0, facing, 1)
 
 func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int, force: bool) -> void:
+	if queues and d.get("thrown", false) and not d.get("knockdown", false):
+		d = d.duplicate()
+		d["knockdown"] = true          # anything thrown into the line bowls it over
 	super.take_damage_and_react(attacker, d, raw, dir, force)
 	pending_attack = ""
 	hold = false
 	seek_spot = Vector2.INF
+	calling = 0
+	call_for = ""
+	bow_t = 0
+	scripted_anim = ""
+	if not errand.is_empty():
+		var was := errand
+		var i := errand_i
+		errand_t = 0
+		if not was.get("keep", false):
+			errand = {}
+			errand_spot = Vector2.INF
+			errand_i = -1
+		Story.on_errand(room, self, was, "broken", i)
+	if queues and room and state == "knockdown" and team == TEAM_ENEMY:
+		room.manners.struck(self, dir, attacker)
 	if arche_id == "blocker" and state == "knockdown" and attacker and attacker.team == TEAM_PLAYER and room:
 		room.tutor_event("guard_broken")
 	if token and state in ["knockdown"]:
