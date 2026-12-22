@@ -23,7 +23,6 @@ var _talking := false         # bubbles of a piece are on: the next piece waits 
 var _voices := false          # the two behind the gate
 var _calls := 0               # how often he has picked up something to throw
 var _plays := 0               # Double Plays so far
-var _sheets_at := 0           # how far the talk about Wes has come
 var _fell := Vector2.INF      # where the last barker of m2 was
 
 # ---------------------------------------------------------------- the three rooms
@@ -31,10 +30,9 @@ func enter(room: Node) -> void:
 	_hush()
 	_voices = false
 	tide = null
-	if not has("a4_late_seen"):       # another evening: a new game, another save
+	if not has("a4_ladder_seen"):     # the lesson is still to come: a new game, another save
 		_calls = 0
 		_plays = 0
-		_sheets_at = 0
 	match str(room.room_id):
 		"bw_steps": _enter_steps(room)
 		"bw_under": _enter_under(room)
@@ -94,6 +92,7 @@ func _enter_under(room) -> void:
 	if t and not has("a4_late_seen"):
 		t.rest_pose = "lean_on" if has("tess_roof_done") else "offer"
 		t.facing = 1
+		_bat_at_the_pile(room)
 	if not room.waves_done.has("u1"):
 		_u1(room)
 	if not room.waves_done.has("u2"):
@@ -227,9 +226,7 @@ func _s1(room) -> void:
 		await get_tree().physics_frame
 	if not valid(room):
 		return
-	for m in _men(room, "s1"):
-		m.hold = false
-		m.seek_spot = Vector2.INF
+	_let_go(room, "s1")
 	_banter(room, "a4_s1")
 	while valid(room) and room.active_waves.has("s1"):
 		if _men(room, "s1").any(func(m): return m.bow_t > 0):
@@ -240,15 +237,14 @@ func _s1(room) -> void:
 func clear_s1(room: Node) -> void:
 	_hush()
 	_voices = true
-	var mine := _chatter
 	if not has("a4_lady_seen"):
 		_the_lady(room)
-	if await wait(room, 0.6):
-		for row in Content.bubbles.get("a4_s1_end", []):
-			if not await voice(room, Vector2(40, 200), str(row[1])):
-				return
-	if mine == _chatter:
-		_voices = false
+	if not await wait(room, 0.6):
+		return
+	for row in Content.bubbles.get("a4_s1_end", []):
+		if not await voice(room, Vector2(40, 200), str(row[1])):
+			return
+	_voices = false
 
 ## She is there when he turns round after the fight, and he has not seen her come. [the lady, the man with the umbrella]
 func _the_lady(room) -> Array:
@@ -264,8 +260,7 @@ func _the_lady(room) -> Array:
 	return two
 
 func a4_lady(room: Node) -> void:
-	await until(room, func(): return not _voices, 8.0)
-	if not valid(room):
+	if not await _fight_is_over(room, "s1"):
 		return
 	flag("a4_lady_seen")
 	_begin(room, 800.0, 1.15)
@@ -276,7 +271,10 @@ func a4_lady(room: Node) -> void:
 	var side := 1 if room.player.position.x > 750.0 else -1
 	face(lady, -side)
 	face(two[1], -1)
-	if not await _nico_to(room, Vector2(850.0 if side > 0 else 716.0, 284.0), -side) or not await wait(room, 0.7):
+	if not await _nico_to(room, Vector2(850.0 if side > 0 else 716.0, 284.0), -side):
+		return
+	await until(room, func(): return not _voices, 7.0)      # the two behind the gate have the last word first
+	if not await wait(room, 0.7):
 		return
 	if not await _say_some(room, "a4_lady", 0, 5):
 		return
@@ -318,6 +316,8 @@ func _u1(room) -> void:
 
 ## The carving. Two people, one word, and everything they do not say about it.
 func a4_late(room: Node) -> void:
+	if not await _fight_is_over(room, "u1"):
+		return
 	if not has("tess_roof_done"):
 		await a4_late_truth(room)
 		return
@@ -424,7 +424,23 @@ func a4_late_truth(room: Node) -> void:
 	_takes_the_bat(room)
 	await _banter(room, "a4_late_go")
 
+## Her bat stands against the wide pile, on the far side of her, until she takes it.
+func _bat_at_the_pile(room) -> void:
+	var info := SpriteLib.weapon_info("bat")
+	var s := Sprite2D.new()
+	s.name = "BatAtThePile"
+	s.texture = info.texture
+	s.scale = Vector2(info.scale, info.scale)
+	s.centered = false
+	s.offset = Vector2(0, -info.texture.get_height() * 0.5)
+	s.rotation_degrees = -78.0
+	s.position = Vector2(672, 238)
+	room.world_node.add_child(s)
+
 func _takes_the_bat(room) -> void:
+	var s: Node = room.world_node.get_node_or_null("BatAtThePile")
+	if s:
+		s.queue_free()
 	_beside(room)
 	Audio.sfx("pickup", -4.0)
 	toast("a4_tess_ally", UIKit.MUSTARD)
@@ -447,11 +463,8 @@ func _u2(room) -> void:
 		return
 	ed.hold = true
 	ed.facing = 1
-	await until(room, func(): return not is_instance_valid(ed) or ed.dead or room.on_screen(ed, -14.0), 4.0)
-	var free := func():
-		if is_instance_valid(ed):
-			ed.hold = false
-	await _banter(room, "a4_u2", free)
+	await until(room, func(): return not _men(room, "u2").any(func(m): return m.hold and not room.on_screen(m, -14.0)), 4.0)
+	await _banter(room, "a4_u2", _let_go.bind(room, "u2"))
 
 # ---------------------------------------------------------------- the Midway
 ## Up the ladder: a street under dust sheets, and then the family.
@@ -598,20 +611,23 @@ func _ladder_late(room) -> void:
 	if await until(room, func(): return room.ticks > 40 and not SceneFlow.is_black(), 8.0):
 		await clear_m1(room)
 
-## On the way to the organ: who is Wes? A fight in between only interrupts it, and so does another room.
+## On the way to the organ: who is Wes? A fight in between only interrupts it, and so do another room and a closed game:
+## how far they have come is in the save.
 func _sheets(room) -> void:
 	var id := "a4_sheets" if has("tess_roof_done") else "a4_sheets_tape"
 	var rows: Array = Content.bubbles.get(id, [])
 	if not await wait(room, 1.0):
 		return
-	while _sheets_at < rows.size():
+	while int(GameState.stats.get("a4_sheets", 0)) < rows.size():
 		if not await until(room, func(): return not (room.combat_active() or room.cutscene or _talking or Story.busy or room.active_waves.has("m2"))):
 			return
-		var row: Array = rows[_sheets_at]
+		var at := int(GameState.stats.get("a4_sheets", 0))
+		var row: Array = rows[at]
 		if not await bubble(room, _who(room, str(row[0])), str(row[1]), 2.0):
 			return
-		_sheets_at += 1
+		GameState.stats["a4_sheets"] = at + 1
 	flag("a4_sheets_seen")
+	GameState.stats.erase("a4_sheets")
 
 ## Wave m2: Little Ed again, out of the glass porch.
 func _m2(room) -> void:
@@ -624,10 +640,7 @@ func _m2(room) -> void:
 		ed.modulate.a = 0.0
 		ed.create_tween().tween_property(ed, "modulate:a", 1.0, 0.35)
 		ed.seek_spot = Vector2(178, 250)
-	var free := func():
-		if is_instance_valid(ed):
-			ed.seek_spot = Vector2.INF
-	_banter(room, "a4_m2", free)
+	_banter(room, "a4_m2", _let_go.bind(room, "m2"))
 	while valid(room) and room.active_waves.has("m2"):
 		for m in room.actors:
 			if is_instance_valid(m) and m is Enemy and m.wave_id == "m2" and m.enemy_id == "strands_brawler":
@@ -637,6 +650,8 @@ func _m2(room) -> void:
 ## The last barker gets into the porch on his hands and knees, and a warm voice answers from inside.
 func clear_m2(room: Node) -> void:
 	_hush()
+	_talking = true               # who is Wes? has to wait for these two
+	var mine := _chatter
 	if not await wait(room, 1.0):
 		return
 	var at: Vector2 = room.clamp_ground(_fell if _fell != Vector2.INF else Vector2(190, 250))
@@ -648,6 +663,8 @@ func clear_m2(room: Node) -> void:
 	var rows: Array = Content.bubbles.get("a4_m2_end", [])
 	if rows.size() > 1 and await bubble(room, b, str(rows[0][1])):
 		await voice(room, Vector2(40, 190), str(rows[1][1]))
+	if mine == _chatter:
+		_talking = false
 
 func _crawl_home(room, b, from: Vector2) -> void:
 	if await _send(room, b, Vector2(60, 230), clampf((from.x - 60.0) / 4.5, 26.0, 95.0), "crawl" if b.has_pose("crawl") else "dizzy") and is_instance_valid(b):
@@ -706,10 +723,16 @@ func _quip(room, id: String, i: int, batting: bool = false) -> void:
 		room.call_out(a, Story.format_text(str(rows[i][1])), reading(str(rows[i][1])))
 
 # ---------------------------------------------------------------- tools of this part
-## A scene begins: nothing of what was still being said goes on over it.
+## A scene begins: nothing of what was still being said goes on over it. Everybody stands still in a scene, and so would the
+## men on the floor: they leave now.
 func _begin(room, x: float, zoom: float = 0.0) -> void:
 	_hush()
 	open(room, x, zoom)
+	for a in room.actors:
+		if is_instance_valid(a) and a is Enemy and a.dead:
+			var tw: Tween = a.create_tween()
+			tw.tween_property(a, "modulate:a", 0.0, 0.5)
+			tw.tween_callback(room.remove_actor.bind(a))
 
 func _hush() -> void:
 	_chatter += 1
@@ -766,6 +789,18 @@ func _tess(room, at: Vector2, look: int) -> NPC:
 ## Whoever of a wave still stands.
 func _men(room, wid: String) -> Array:
 	return room.actors.filter(func(a): return is_instance_valid(a) and a is Enemy and a.wave_id == wid and not a.dead)
+
+## Whoever was held back or sent somewhere for a few words is free to fight.
+func _let_go(room, wid: String) -> void:
+	if valid(room):
+		for m in _men(room, wid):
+			m.hold = false
+			m.seek_spot = Vector2.INF
+
+## A quiet scene can be called while the last man is still falling. It waits until the fight counts as over, and the ways
+## are open again.
+func _fight_is_over(room, wid: String) -> bool:
+	return await until(room, func(): return room.waves_done.has(wid))
 
 func _ed(room, wid: String) -> Enemy:
 	var found := func():

@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Act IV from the fence to the big ticket: Seagate Steps, the beach under the boards, the Midway.
 
 const PARTS := ["first_sight", "catchup", "steps_fight", "lady", "tide", "under", "late", "late_truth", "ladder_man", "midway", "gate",
-	"double_play", "porch", "beside", "defeat", "closed_game", "through", "through_cold"]
+	"double_play", "porch", "beside", "defeat", "closed_game", "through", "through_cold", "skipped", "lost", "other_side"]
 ## A save that missed the roof, and one that never met Tess before the fence.
 const NO_ROOF := ["-tess_roof_done", "-tess_truth_told"]
 const NO_ROOF_NO_RAID := ["-tess_roof_done", "-tess_truth_told", "-tess_raid_done"]
@@ -18,7 +18,7 @@ func _physics_process(_d: float) -> void:
 	for b in room().bubbles:
 		if is_instance_valid(b) and not b.has_meta("noted"):
 			b.set_meta("noted", true)
-			said.append(b._label.text)
+			said.append(b._label.text.replace("\n", " "))      # long ones are broken into rows
 	if w.dialogue.active:
 		var row := [w.dialogue.name_label.text, w.dialogue.full_text]
 		if told.is_empty() or told[-1] != row:
@@ -29,6 +29,9 @@ func _words(id: String) -> Array:
 
 func _heard(id: String) -> bool:
 	return _words(id).all(func(t): return said.has(t))
+
+func _missing(id: String) -> String:
+	return str(_words(id).filter(func(t): return not said.has(t)))
 
 func _tess() -> NPC:
 	return npc("tess")
@@ -82,6 +85,7 @@ func _first_sight() -> void:
 		check(_tess().talkable, "first sight: she can be spoken to there")
 		told.clear()
 		await talk("tess")
+		await quiet_moment()
 		check(told.size() == 1 and "stair to the beach" in str(told[0][1]), "first sight: she knows the way %s" % str(told))
 	# whoever stands still hears the music after eight seconds
 	await _begin("bw_steps", "east")
@@ -345,7 +349,7 @@ func _gate() -> void:
 			await walk(426, 900, true)
 			await until(func(): return room().active_waves.has("m2"), 60)
 			await clear_wave("m2")
-			check(await until(func(): return _heard(id), 1500), "gate: who is Wes, the rest after the fight")
+			check(await until(func(): return _heard(id), 1500), "gate: who is Wes, the rest after the fight; missing %s of %s" % [_missing(id), said])
 		await frames(140)
 		check(has_flag("a4_sheets_seen"), "gate: once")
 	# the way back to the steps is open, and she comes along
@@ -455,9 +459,9 @@ func _defeat() -> void:
 	check(room().room_id == "bw_under" and nico().position.x > 600.0 and nico().position.x < 800.0, "defeat: he gets up beside the carving (%.0f)" % nico().position.x)
 	await frames(30)
 	check(_tess() != null and _tess().mode == "batter", "defeat: Tess is there")
+	said.clear()
 	await walk(470)
 	check(await until(func(): return room().active_waves.has("u2"), 400), "defeat: and the fight starts again")
-	said.clear()
 	check(await until(func(): return _heard("a4_u2"), 900), "defeat: with what they say")
 	# he goes down together with the last of m1: the gate still opens
 	await _begin("bw_midway", "door:ladder", LADDER)
@@ -558,3 +562,108 @@ func _through() -> void:
 func _through_cold() -> void:
 	await _way(NEVER_MET, FEW_KEYS, "never met")
 	check(has_flag("tess_truth_told") and GameState.check("gear:rosie_mixtape"), "never met: the truth is told, and he has the tape")
+
+# ---------------------------------------------------------------- impatient, beaten, or from the wrong side
+## Lets a scene run while every conversation is skipped the moment it opens.
+func _skipping(max_frames: int = 3000) -> bool:
+	auto_dialogue = false
+	var ok := await until(func():
+		if w.dialogue.active:
+			w.dialogue._end()
+		return not Story.busy, max_frames)
+	auto_dialogue = true
+	return ok
+
+func _skipped() -> void:
+	for flags in [[], NEVER_MET]:
+		var cold: bool = not flags.is_empty()
+		await _begin("bw_steps", "east", flags, {"keys": FEW_KEYS if cold else KEYS})
+		await frames(30)
+		await walk(1178)
+		await until(func(): return Story.busy, 60)
+		check(await _skipping(), "skipped: the view ends")
+		_all_free("skipped view")
+		check(nico().position.distance_to(Vector2(1100, 266)) < 20.0 and _tess().position.x < 1080.0, "skipped: both stand where the houses end")
+		await _begin("bw_under", "x:860", LADY + flags, {"keys": FEW_KEYS if cold else KEYS})
+		room().waves_done["u1"] = true
+		await walk(756)
+		await until(func(): return Story.busy, 60)
+		check(await _skipping(), "skipped: the carving ends")
+		_all_free("skipped carving")
+		check(has_flag("a4_late_seen") and has_flag("tess_truth_told") and GameState.check("gear:rosie_mixtape") == cold, "skipped: flags and tape are his all the same")
+		check(await until(func(): return _tess().mode == "batter" and _tess().scripted_anim == "", 900), "skipped: she has the bat and no pose left")
+		check(room().world_node.get_node_or_null("BatAtThePile") == null, "skipped: there is one bat")
+	await _begin("bw_steps", "x:960", VIEWED)
+	await frames(300)
+	await walk(890)
+	await put(300, 226)              # at the stair to the beach already, and in a hurry
+	await clear_wave("s1")
+	await tap("interact")
+	await frames(30)
+	check(room().room_id == "bw_steps" and Story.busy, "skipped: nobody slips away before the lady has spoken")
+	check(await _skipping(), "skipped: the lady ends")
+	_all_free("skipped lady")
+	await _begin("bw_midway", "door:ladder", LADDER)
+	await until(func(): return room().active_waves.has("m1"), 400)
+	await clear_wave("m1")
+	await until(func(): return Story.busy, 30)
+	check(await _skipping(), "skipped: the gate scene ends")
+	_all_free("skipped gate")
+	check(has_flag("bw_gate_open") and has_flag("a4_ladder_done"), "skipped: the gate is open")
+
+func _lost() -> void:
+	await _begin("bw_steps", "east", VIEWED)
+	await frames(300)
+	await walk(896)
+	await until(func(): return room().active_waves.has("s1"), 200)
+	await frames(200)
+	await lose()
+	check(room().room_id == "bw_steps" and nico().position.x > 1200.0, "lost: he gets up at the fence")
+	check(not room().exits_locked and not Story.busy, "lost: and nothing is shut")
+	check(_tess() != null and _tess().position.distance_to(Vector2(90, 240)) < 4.0, "lost: Tess is at the gate")
+	said.clear()
+	await walk(896)
+	check(await until(func(): return _heard("a4_s1"), 1500), "lost: they say it all again")
+	check(await clear_wave("s1"), "lost: and this time they go down")
+	await _begin("bw_midway", "door:ladder", GATE + ["a4_sheets_seen"])
+	await frames(300)
+	await walk(426, 900, true)
+	await until(func(): return room().active_waves.has("m2"), 200)
+	await frames(120)
+	await lose()
+	check(room().room_id == "bw_midway" and _tess() != null and _tess().mode == "batter", "lost: at the porch, and she is there")
+	await walk(426, 900, true)
+	check(await until(func(): return room().active_waves.has("m2"), 200), "lost: Little Ed comes again")
+	check(await clear_wave("m2"), "lost: and goes down")
+	# back to the diner in the middle of the family meeting, and up the ladder again
+	await _begin("bw_midway", "door:ladder", LADDER)
+	await until(func(): return room().active_waves.has("m1"), 400)
+	await frames(60)
+	await lose(true)
+	check(room().district != "boardwalk" and not Story.busy, "lost: back at the hub (%s)" % room().room_id)
+	check(npc("tess") == null or npc("tess").mode != "batter", "lost: without a bat behind him")
+	await w._load_room("bw_midway", "door:ladder")
+	await frames(20)
+	check(await until(func(): return room().active_waves.has("m1"), 500), "lost: the family has waited")
+	check(_tess() != null and _tess().mode == "batter", "lost: and so has she")
+
+## From the ladder side, when all is done down there; and the water at the end of the room.
+func _other_side() -> void:
+	await _begin("bw_under", "door:ladder", GATE + ["a4_sheets_seen"])
+	await frames(400)
+	check(room().active_waves.is_empty() and enemies().is_empty() and not Story.busy, "other side: nobody is left under the boards")
+	check(_tess() != null and _tess().mode == "batter", "other side: she has come down with him")
+	await put(1420, 330)
+	var t: Node2D = Act4.parts["steps"].tide
+	await until(func(): return t.t < 0, 400)
+	t.come_in()
+	await until(func(): return t.t < 0, 400)
+	check(room().room_id == "bw_under" and nico().position.x <= room().width, "other side: the water carries nobody out of the room (%.0f)" % nico().position.x)
+	await walk(1470, 300)
+	check(await until(func(): return room() != null and room().room_id == "bw_steps", 300), "other side: up the stair")
+	await quiet_moment(300)
+	check(_tess() != null and _tess().mode == "batter" and room().active_waves.is_empty(), "other side: with her, and no fight")
+	await walk(-20, 900, true)
+	check(await until(func(): return room() != null and room().room_id == "bw_midway", 400), "other side: through the gate from outside")
+	await quiet_moment(300)
+	check(_tess() != null and _tess().mode == "batter" and nico().position.x > 1700.0, "other side: on the Midway together")
