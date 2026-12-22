@@ -42,6 +42,7 @@ func _ready() -> void:
 	test_quests()
 	test_progression_graph()
 	test_act_four_limits()
+	test_songs_in_memory()
 	await test_combat_geometry()
 	Story.busy = false
 	print("UNIT TESTS: %d passed, %d failed" % [passes, fails])
@@ -544,6 +545,15 @@ func _reachable(from: String) -> Dictionary:
 				seen[n] = true
 				q.append(n)
 	return seen
+
+## The browser keeps three songs unpacked, the ones heard last.
+func test_songs_in_memory() -> void:
+	var a: Array[String] = ["title", "old_quarter", "safe_hub", "boss"]
+	check(Audio.oldest_songs(a, 2) == ["title", "old_quarter"], "songs: the oldest go first")
+	check(Audio.oldest_songs(a, 4).is_empty() and Audio.oldest_songs(a, 9).is_empty(), "songs: a few may stay")
+	for id in preload("res://scripts/world.gd").SCENE_SONGS:
+		for row in preload("res://scripts/world.gd").SCENE_SONGS[id]:
+			check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % row[1]) and Content.rooms.has(id), "songs: %s of %s" % [row[1], id])
 
 ## What docs/ACT_FOUR.md (section 15) promises and the numbers alone can prove.
 const CALLED_IN := {"bw_midway": {"l1": "a4_fair", "l2": "a4_fair", "l3": "a4_fair"}}      # waves that a scene starts, by the stage it plays in

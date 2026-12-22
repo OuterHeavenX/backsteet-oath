@@ -94,6 +94,8 @@ func play_music(id: String, fade: float = 0.8) -> void:
 		_current_music = ""
 		return
 	var stream := _stream(MUSIC_DIR + id + ".ogg")
+	if stream:
+		_make_room_for(id)
 	_current_music = id
 	var old := _active_music
 	var new_p := _music_b if old == _music_a else _music_a
@@ -105,7 +107,7 @@ func play_music(id: String, fade: float = 0.8) -> void:
 	_tween = create_tween().set_parallel(true)
 	if stream:
 		if stream is AudioStreamOggVorbis:
-			stream.loop = not id in ["victory", "defeat"]
+			stream.loop = not id in JINGLES
 		new_p.stream = stream
 		new_p.volume_db = -40.0
 		new_p.pitch_scale = 1.0
@@ -115,6 +117,45 @@ func play_music(id: String, fade: float = 0.8) -> void:
 		_tween.tween_property(old, "volume_db", -40.0, fade)
 		_tween.chain().tween_callback(old.stop)
 	_active_music = new_p
+
+# ---- a browser plays a piece from memory, unpacked: 25 to 36 MB each, all 21 together half a gigabyte. The engine (4.7) never lets
+# go of one, and scripts cannot ask it to; its own store can be reached though, from the place where JavaScriptBridge.eval runs.
+const SONGS_IN_MEMORY := 3
+const JINGLES := ["victory", "defeat"]      # four seconds each: they stay
+var _songs: Array[String] = []        # the pieces in memory, the last heard at the end
+
+func _make_room_for(id: String) -> void:
+	if not OS.has_feature("web") or id in JINGLES:
+		return
+	_songs.erase(id)
+	for old in oldest_songs(_songs, SONGS_IN_MEMORY - 1):
+		var s: AudioStream = _cache.get(MUSIC_DIR + old + ".ogg")
+		if s == null or (_music_a.playing and _music_a.stream == s) or (_music_b.playing and _music_b.stream == s):
+			continue
+		_songs.erase(old)
+		JavaScriptBridge.eval("(function(){try{var s=GodotAudio.Sample.getSampleOrNull('%d');if(s)s.clear();}catch(e){}})()" % s.get_instance_id(), false)
+	_songs.append(id)
+
+## The names in front of the last `keep` of them.
+static func oldest_songs(songs: Array[String], keep: int) -> Array[String]:
+	return songs.slice(0, maxi(songs.size() - keep, 0))
+
+## Unpacks a piece that is going to be needed (a boss's), while the screen is black: in a browser this takes a good part of a second.
+func prepare_music(id: String) -> void:
+	if not OS.has_feature("web") or not unlocked or id == "" or id in _songs:
+		return
+	var s := _stream(MUSIC_DIR + id + ".ogg")
+	if s and s.can_be_sampled() and not AudioServer.is_stream_registered_as_sample(s):
+		_make_room_for(id)
+		if s is AudioStreamOggVorbis:
+			s.loop = not id in JINGLES
+		AudioServer.register_stream_as_sample(s)
+
+## For the browser tests: how many sounds the page holds unpacked, and how many MB that is.
+func in_memory() -> String:
+	if not OS.has_feature("web"):
+		return "-"
+	return str(JavaScriptBridge.eval("(function(){try{var n=0,b=0;GodotAudio.samples.forEach(function(s){n++;if(s._audioBuffer)b+=s._audioBuffer.length*8;});return n+'/'+Math.round(b/1048576)+'MB';}catch(e){return String(e);}})()", false))
 
 func stop_music(fade: float = 0.6) -> void:
 	_current_music = ""

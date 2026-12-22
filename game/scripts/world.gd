@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 		var fps := Engine.get_frames_per_second()
 		var en := room.enemies_alive() if room else 0
 		var pp: Vector2 = room.player.position if room and room.player else Vector2.ZERO
-		print("BO_PERF fps=%d worst_frame_ms=%.1f room=%s enemies=%d actors=%d player=%d,%d state=%s touch=%s song=%.2f" % [fps, _frame_max_ms, room.room_id if room else "-", en, room.actors.size() if room else 0, int(pp.x), int(pp.y), room.player.state if room and room.player else "-", str(touch.visible), Audio.music_at()])
+		print("BO_PERF fps=%d worst_frame_ms=%.1f room=%s enemies=%d actors=%d player=%d,%d state=%s touch=%s song=%.2f sounds=%s" % [fps, _frame_max_ms, room.room_id if room else "-", en, room.actors.size() if room else 0, int(pp.x), int(pp.y), room.player.state if room and room.player else "-", str(touch.visible), Audio.music_at(), Audio.in_memory()])
 		_fps_t = 0.0
 		_frame_max_ms = 0.0
 
@@ -190,6 +190,7 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 		GameState.bus_stops[id] = true
 	Audio.settle()
 	play_room_music(0.8)
+	_songs_ahead(id)
 	Audio.play_ambient(_ambient_for(rd))
 	hud.set_bosses([])
 	hud.set_timer("")      # no counter (cup, ladder, shutter, lights) outlives the room it belonged to
@@ -198,6 +199,17 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	await Story.on_room_enter(room, first)
 	if is_instance_valid(room) and room.room_id == id and not room.cutscene and not room.combat_active():
 		autosave()
+
+## What a scene in this room is going to play. A browser unpacks a song before the first note, for a good part of a second:
+## better now, while the screen is black, than when a boss steps in or two people begin to dance.
+const SCENE_SONGS := {"bw_carousel": [["stage==a4_date & !a4_dance_done", "walk_me_west"]], "bw_gondola": [["stage==a4_date", "walk_me_west"]]}
+func _songs_ahead(id: String) -> void:
+	var boss: Dictionary = Content.encounters.get(id, {}).get("boss", {})
+	if not boss.is_empty() and GameState.check(str(boss.get("requires", ""))):
+		Audio.prepare_music(str(boss.get("music", "boss")))
+	for row in SCENE_SONGS.get(id, []):
+		if GameState.check(row[0]):
+			Audio.prepare_music(row[1])
 
 ## The music of the present room. rooms.json "music_if": [[condition, track], ...], the first that holds wins; an empty name is silence.
 func play_room_music(fade: float = 0.8) -> void:
