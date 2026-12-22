@@ -206,6 +206,15 @@ func man(room, wid: String) -> Enemy:
 func left(room, wid: String) -> int:
 	return int(room.wave_alive.get(wid, 0)) if room.active_waves.has(wid) else 0
 
+## Who comes with a wave in this round of the game, for those of them who stand there before it begins: New Game+ adds one man
+## and gives another a club.
+func faces(room, wid: String) -> Array:
+	var out := []
+	for e in room._wave_def(wid).get("enemies", []):
+		for i in (int(e[1]) if e is Array else 1):
+			out.append({"id": e[0]} if e is Array else e)
+	return room.ngplus_wave(out) if GameState.ng_cycle > 0 else out
+
 ## A wave begins, and whoever of these people is on the screen is one of its men from now on, on the very spot. The others
 ## come in from the side as usual.
 func swap_in(room, wid: String, people: Array) -> void:
@@ -255,8 +264,10 @@ func _enter_lobby(room: Node) -> void:
 	if has("a4_lobby_clear"):
 		_tuck_at_his_desk(room)
 	elif not has("a4_bell_out"):
+		var sheets: Array = faces(room, "a1").map(func(e): return str(e.id))
 		for s in STAFF:
-			_staff.append(room.spawn_npc("desk", s[0], s[1], {"talk": false, "facing": -1}))
+			var i := sheets.find(s[0])
+			_staff.append(room.spawn_npc("desk", sheets.pop_at(maxi(i, 0)), s[1], {"talk": false, "facing": -1}))
 		if not has("a4_cake_done"):
 			for g in GUESTS:
 				_guests.append(room.spawn_npc(g[0], g[0], g[1], {"talk": false, "facing": 1}))
@@ -675,8 +686,9 @@ func _tuck_comes(room) -> bool:
 	var tuck := person(room, "tuck", Vector2(GUEST_LIFT, 219), {"facing": -1})
 	tuck.equip_weapon("umbrella")
 	var men: Array = [tuck]
+	var sheets := faces(room, "tuck1")
 	for i in 2:
-		men.append(room.spawn_npc("desk", "desk_brawler", Vector2(GUEST_LIFT + 12.0 * (i * 2 - 1), 219), {"talk": false, "facing": -1}))
+		men.append(room.spawn_npc("desk", str(sheets[i + 1].id), Vector2(GUEST_LIFT + 12.0 * (i * 2 - 1), 219), {"talk": false, "facing": -1}))
 	if not await beat(room, 0.6):
 		return false
 	for i in 2:
@@ -904,9 +916,7 @@ func _floor(room, no: int, wid: String, brisk: bool) -> int:
 	var walter := figure(room, "walter")
 	says(room, "lift_" + wid, {"walter": walter} if walter else {})
 	var row: Array = []           # they stand in the doorway already
-	var men: Array = room._wave_def(wid).get("enemies", [])
-	if GameState.ng_cycle > 0:
-		men = room.ngplus_wave(men)
+	var men := faces(room, wid)
 	for i in men.size():
 		row.append(room.spawn_npc("desk", str(men[i].id), Vector2(FLOOR_DOOR + (i - (men.size() - 1) * 0.5) * 17.0, 219), {"talk": false, "facing": -1}))
 	for i in int(num("lift", "wait", 50.0)):

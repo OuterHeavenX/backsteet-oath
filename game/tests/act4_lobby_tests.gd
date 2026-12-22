@@ -6,11 +6,15 @@ const PARTS := ["arrive", "thrown", "down", "hit", "late", "away", "bells", "sto
 
 var said := {}                    # every bubble that was over somebody's head, without its line breaks
 var men := {}                     # wave id -> {instance id: true} of everybody who came
-var spare := 0
+var _seen_room: Room = null
 
 func _physics_process(_d: float) -> void:
 	if room() == null:
 		return
+	if room() != _seen_room:          # both lists are about the present room
+		_seen_room = room()
+		said = {}
+		men = {}
 	for b in room().bubbles:
 		if is_instance_valid(b):
 			said[_plain(b._label.text)] = true
@@ -44,8 +48,6 @@ func has(f: String) -> bool:
 	return GameState.has_flag(f)
 
 func fresh(id: String, spawn: String, flags: Array = [], opts: Dictionary = {}) -> void:
-	said = {}
-	men = {}
 	await start(id, spawn, "a4_tower", ["-a4_cake_done", "-a4_lobby_clear", "-a4_bell_out", "-a4_lift_done"] + flags, opts)
 
 ## Walks in until the porter has put the box into his arms.
@@ -180,7 +182,9 @@ func _bells() -> void:
 	await at_line({"level": 30})
 	await hold_line()
 	for i in 3:
-		check(await until(func(): return came("bell%d" % (i + 1)) == 2, 1500), "nobody stops him: bell %d brings two valets" % (i + 1))
+		var rung := await until(func(): return came("bell%d" % (i + 1)) == 2, 1500)
+		check(rung, "nobody stops him: bell %d brings two valets (%s)" % [i + 1, "" if rung else str([Act4.parts["lobby"]._run_end, room().wave_queue.size(),
+			enemies().map(func(e): return [e.wave_id, e.position.round(), e.state, e.errand.get("kind", ""), e.errand_stuck])])])
 		await put(1000, 330)
 		for e in enemies():
 			if e.wave_id.begins_with("bell"):
@@ -502,7 +506,6 @@ func _liftretry() -> void:
 func _liftdown() -> void:
 	said = {}
 	await start("up_lift", "door:archive", "a4_tell", ["-a4_told"])
-	var t0 := Time.get_ticks_msec()
 	check(await until(func(): return room().cutscene, 60), "down, sir?")
 	var n := 0
 	while room().cutscene and n < 900:
@@ -519,11 +522,13 @@ func _liftdown() -> void:
 	await start("up_lift", "door:lobby", "a4_tell", ["-a4_told"])
 	await frames(90)
 	check(not room().cutscene and not room().exits_locked, "from the wrong side the lift just stands there")
-	spare = Time.get_ticks_msec() - t0
 
 func _strong() -> void:
 	for o in [{"ng": 2, "level": 30}, {"relaxed": true}]:
 		await at_line(o)
+		await frames(20)
+		var kept := enemies().filter(func(e): return [790.0, 1108.0, 1288.0].any(func(x): return absf(e.position.x - x) < 4.0)).size()
+		check(kept >= 2, "whoever stood there politely is one of the line: %d %s" % [kept, o])
 		await frames(120)
 		kill_all()
 		await until(func(): return has("a4_bell_out"), 300)
@@ -531,6 +536,7 @@ func _strong() -> void:
 			kill_all()
 			await frames(20)
 		check(await until(func(): return came("tuck1") >= 3, 2400), "Tuck comes %s" % [o])
+		check(enemies().filter(func(e): return e.wave_id == "tuck1" and absf(e.position.y - 280.0) < 14.0 and e.position.x < 1170.0).size() >= 3, "with both his men %s" % [o])
 		await quiet_moment(300)
 		await clear_wave("tuck1")
 		check(await until(func(): return has("a4_lobby_clear"), 300), "and goes %s" % [o])
