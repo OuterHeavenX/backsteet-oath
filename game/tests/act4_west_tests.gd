@@ -276,6 +276,7 @@ func _nails_alone() -> void:
 		if west().nails.torn >= 3:
 			break
 	check(most >= 2, "nails_alone: notices go up (%d)" % most)
+	check(west().VOICES.all(func(v): return v[1].y < 180.0), "nails_alone: the street speaks from its windows, not over the heads of the men")
 	for n in 4:
 		if n <= most:
 			check(Act4Part.short("hud a4_nails", n) in heard, "nails_alone: the counter shows %d" % n)
@@ -426,7 +427,12 @@ func _fence() -> void:
 	nico().equip_weapon("wood_bat", 5)
 	await clear_wave("a4_k2")
 	var stamped := [false, true]
+	var apart := [999.0, 0.0]            # how near to each other they stand with their hammers, and how far in depth
 	await until(func():
+		var t := npc("tess")
+		if t and nico().held == "mallet" and t.held == "mallet" and nico().scripted_anim != "walk" and t.scripted_anim != "walk":
+			apart[0] = minf(apart[0], absf(nico().position.x - t.position.x))
+			apart[1] = maxf(apart[1], absf(nico().position.y - t.position.y))
 		if w.hud.stamps.visible:
 			stamped[0] = true
 			stamped[1] = stamped[1] and w.hud.stamps.have.is_empty() and w.hud.stamps.fresh == ""
@@ -435,6 +441,7 @@ func _fence() -> void:
 	words("fence", ["a4_fence_pot", "a4_fence_law", "a4_got_order", "a4_fence_horse", "a4_fence_rook", "a4_got_note", "a4_fence_down_1", "a4_fence_down_2", "a4_fence_open"],
 		["a4_fence_cool_1", "a4_fence_cool_2", "a4_fence_list", "a4_got_list", "a4_fence_nomet_pot", "a4_fence_nomet"])
 	check(stamped[0] and stamped[1], "fence: the four stamps are dealt, all grey (%s)" % [stamped])
+	check(apart[0] >= 38.0 and apart[0] < 60.0 and apart[1] < 6.0, "fence: they pull it down side by side (%s)" % [apart])
 	after_the_fence("fence")
 	check(nico().held == "wood_bat" and nico().held_dur == 5, "fence: he has his bat back (%s %d)" % [nico().held, nico().held_dur])
 	check(room().world_node.get_children().filter(func(c): return c.get_script() != null and "west_things" in str(c.get_script().resource_path)).is_empty(), "fence: boards and light are gone")

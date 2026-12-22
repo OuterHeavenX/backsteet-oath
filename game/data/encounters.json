@@ -42,7 +42,8 @@
      "x": 770,
      "y": 234,
      "mode": "idle",
-     "requires": "boss_duke"
+     "requires": "boss_duke",
+     "hide_if": "stage==a4_west"
     },
     {
      "id": "dot",

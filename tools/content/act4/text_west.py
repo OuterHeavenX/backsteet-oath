@@ -213,9 +213,10 @@ SCENES['a4_hammer'] = [
 ]
 SCENES['a4_nails'] = [
     ('do', "Wave a4_k1, control on. HUD 'NOTICES 0/3', toast a4_goal_nails, then hint a4_hint_nails. The three men nail at the doors x 460, "
-           "700 and 1030 (240 undisturbed ticks a notice). The street answers from doors and windows, each voice once, a "
-           "bubble at the given x at y 205, with nobody to be seen: 2 s in at x 700, 6 s at x 560, 11 s at x 820, 16 s at x "
-           "930. The answer of the Front Desk comes 1.5 s later over the nearest man who is still nailing; if none is, it is "
+           "700 and 1030 (240 undisturbed ticks a notice). The street answers from doors and windows, each voice once: "
+           "2.3 s in the woman between the dryers (684, 152), 6 s a guest in the window of the Lucky Spoon (589, 163), 11 s the "
+           "lit window over the laundry (703, 88), 16 s the alley beside it (872, 165). None of them hangs over the pavement, or "
+           "the men with the hammers seem to say it. The answer of the Front Desk comes 1.5 s later over the nearest man who is still nailing; if none is, it is "
            "left out. The voices also run out if the fight is over sooner."),
     ('bubbles', 'a4_nails_suds'),
     ('bubbles', 'a4_nails_henderson'),
@@ -316,8 +317,8 @@ SCENES['a4_fence_nomet'] = [
 ]
 SCENES['a4_fence_down'] = [
     ('set', 'stage a4_pier'),
-    ('do', "The second half of both versions, 14 s, control off, no boxes. Two hammers lie at (150, 262) and (150, 298). Nico "
-           "walks to (116, 262), Tess to (116, 298); on the way each picks one up and turns it round to the claw. Price walks "
+    ('do', "The second half of both versions, 14 s, control off, no boxes. Two hammers lie at (150, 264) and (110, 266). Nico "
+           "walks to (120, 264), Tess to (80, 266), side by side; on the way each picks one up and turns it round to the claw. Price walks "
            "to (210, 250). Camera centre x 240, zoom 1.0. No music from here on."),
     ('bubbles', 'a4_fence_down_1'),
     ('do', "Nails squeal. The first board comes off (Nico), a hand of low sunlight falls along the "

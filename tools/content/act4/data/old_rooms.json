@@ -14,6 +14,9 @@
    },
    "oq_busrider": {
     "hide_if": "stage==a4_west"
+   },
+   "oq_stoop": {
+    "hide_if": "stage==a4_west"
    }
   },
   "music_if": [
