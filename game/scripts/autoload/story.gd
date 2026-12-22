@@ -568,8 +568,6 @@ func _say_with(room: Node, id: String, cues: Dictionary) -> void:
 	for cue in left.values():
 		cue.call()
 
-## 12:40 at night on the same pier: the sisters have gone home, one stall still has its lamp and its radio on, and Nico is up.
-## It ends in the light of the next day, at the same stall.
 const NIGHT := Color(0.55, 0.7, 1.25)
 const NIGHT_LAMPS := [[Vector2(361, 170), 74.0, 0.3], [Vector2(520, 150), 44.0, 0.85], [Vector2(572, 52), 40.0, 0.8]]
 const NIGHT_STALL := Rect2(326, 138, 71, 52)      # the kippers, and whoever sells them
@@ -592,6 +590,8 @@ func _lit_window(room: Node, r: Rect2, col: Color) -> Sprite2D:
 				return w
 	return null
 
+## 12:40 at night on the same pier: the sisters have gone home, one stall still has its lamp and its radio on, and Nico is up.
+## It ends in the light of the next day, at the same stall.
 func _radio_night(room: Node, gang: Array) -> void:
 	await SceneFlow.fade_out(0.7)
 	if not _valid(room):
@@ -928,7 +928,7 @@ func _garage_smoke(room: Node) -> void:
 	if room.room_id != "oq_brickrow" or GameState.stage != "return_home" or not room.vis.v2:
 		return
 	for c in [[552.0, 5.0], [758.0, 3.0]]:
-		var s: CPUParticles2D = room.vis._make_ambient({"type": "smoke", "x": c[0], "y": 134, "w": 20, "h": 4, "rate": c[1]},
+		var s: CPUParticles2D = room.vis._make_ambient({"type": "smoke", "x": c[0], "y": 134, "w": 20, "h": 4, "rate": c[1] if Settings.effects_full() else c[1] * 0.5},
 			room.vis.glow_back_ref, room.vis.glow_back_ref)
 		if s == null:
 			return
@@ -1002,6 +1002,16 @@ func _setback_arrive(room: Node) -> void:
 	busy = false
 	world.autosave()
 
+## Rook leaves while the line about it is read: what Mara and Nico say then, they say without him.
+func _rook_goes(room: Node, rook: NPC) -> void:
+	if not _valid(room) or not is_instance_valid(rook):
+		return
+	await room.walk_to(rook, Vector2(60, room.walk_bot - 2), 70.0)
+	if _valid(room) and is_instance_valid(rook):
+		room.remove_npc(rook)
+		if room.cutscene:
+			room.player.facing = 1
+
 func _setback_garage(room: Node) -> void:
 	busy = true
 	Audio.play_music("setback", 0.6)
@@ -1022,12 +1032,9 @@ func _setback_garage(room: Node) -> void:
 	if not _valid(room):
 		return
 	room.player.facing = -1
-	await _say("rook_garage")
+	await _say_with(room, "rook_garage", {8: _rook_goes.bind(room, rook)})
 	if not _valid(room):
 		return
-	await room.walk_to(rook, Vector2(60, room.walk_bot - 2), 60.0)
-	if _valid(room) and is_instance_valid(rook):
-		room.remove_npc(rook)
 	GameState.give_key("cassette")
 	await _say("underline_plan")
 	if not _valid(room):
@@ -1327,7 +1334,9 @@ func _tess_reunion(room: Node) -> void:
 		return
 	_note("tess")
 	t.weapon_spr.visible = true      # she takes it in with her
-	await room.walk_to(t, Vector2(TESS_SHOP_X, 226), 50.0)
+	var door := Vector2(TESS_SHOP_X, 219)
+	t.create_tween().tween_property(t, "modulate:a", 0.0, 0.25).set_delay(t.position.distance_to(door) / 80.0)
+	await room.walk_to(t, door, 50.0)
 	if _valid(room) and is_instance_valid(t):
 		room.remove_npc(t)
 	if not _valid(room):

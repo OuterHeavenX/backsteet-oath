@@ -169,6 +169,9 @@ func test_data() -> void:
 			var sp := str(l[0])
 			check(sp == "narrator" or Content.characters.has(sp), "speaker %s in %s is a character" % [sp, id])
 	check(Content.lines("tess_raid_street").is_empty(), "the draft raid line is gone")
+	check(not Content.lines("tess_roof").any(func(l): return "week she died" in str(l[2])), "the date on the deed is first read in Kowal's vault")
+	check("Rosie's Records" in str(Content.lines("gus_rescue")[3][2]) and str(Content.lines("gus_rescue_plain")[3][2]) == "Greyline?" \
+		and Content.lines("gus_rescue").size() == Content.lines("gus_rescue_plain").size(), "Nico knows Greyline from Tess, or asks who that is")
 	for k in ["window_list", "transmitter_tube", "rosie_deed", "rosie_mixtape"]:
 		check(Content.items.has(k), "item " + k)
 	check(Content.items.rosie_mixtape.kind == "gear", "Rosie's Mixtape is gear")
