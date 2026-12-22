@@ -2,6 +2,8 @@
 
 The picture: a pale painted hall with a dark green foot. The last sun falls through four high wired windows, four slanting shafts
 full of dust, and the strongest of them lands on the boxing ring at the right, under the banner NOBODY FIGHTS ALONE.
+The windows are holes in the picture: behind them stand the evening sky and the roofs of the quarter (LAYERS), a River Line train passes
+now and then, and the black edge of the viaduct, with what somebody has painted on it for Benny, belongs to the room again.
 The light: gold from the upper left; the far corners are plum; one warm hole in the middle, the soup hatch behind Benny.
 
 Small stories on the walls, from left to right
@@ -16,12 +18,14 @@ import random
 
 from PIL import Image, ImageDraw, ImageFilter
 
+from district import old_quarter
 from kit import art2d
 from kit import inside as ins
 from kit import shopfit as sf
 from kit.arch import *
 from scn import geo
 from scn.all import *
+from scn.shade import Sh, cached
 
 FOOT = 196.
 PREVIEW = ['nico', 'townb', 'benny', 'towna', 'mae', 'dogs_brawler']
@@ -30,6 +34,9 @@ META = dict(rim=dict(color='#ffd090', dir=[1., .35], strength=.42), cast_shadow=
             grade=dict(lift='#0c0a14', gain='#fffaf0', saturation=1.02, contrast=1.02, vignette=.18))
 LIGHTMAP = dict(level=.90, floor=.58, tint=(1.03, 1., .95))
 STATES = dict(eli_gone_a=dict(region=(112, 178, 116, 204), requires='boss_rook'))
+
+SKY, ROOFS = old_quarter.LAYERS[0], old_quarter.LAYERS[2]
+LAYERS = [SKY, dict(ROOFS, y=ROOFS['y'] + 30, to=ROOFS['to'] + 30)]                 # roofs so low that only a water tower and the bakery's sign look in
 
 MARK, BEBAS, SLAB, RYE = 'PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'Rye-Regular.ttf'
 WINDOWS = (76, 232, 388, 544)
@@ -69,7 +76,7 @@ def beam_png(slant=.62, w=300, h=420, a=150):
     g = Image.new('L', (1, h))
     for y in range(h):
         t = y / h
-        g.putpixel((0, y), int(a * min(1., .25 + t / .36) * (1 - max(0., t - .3) / .7) ** .9))
+        g.putpixel((0, y), int(a * min(1., max(.07, (t - .24) / .20)) * (1 - max(0., t - .3) / .7) ** .9))      # it begins under the glass: the view stays clear
     from PIL import ImageChops
     out = Image.new('RGBA', (w, h), '#ffd890')
     out.putalpha(ImageChops.multiply(im, g.resize((w, h))))
@@ -149,12 +156,94 @@ def put(path, u, y, w, h, out=.03, rot=0., glow=.12, name='card'):
 
 
 # ================================================================================================= the hall
+@cached
+def dusty(c='#ecd2b4', a=.07, band=.10):
+    """an old pane of wire glass in a picture that is see-through: even, with two slanting streaks of light and a soft net of wire (real glass, and rods
+    thinner than a pixel, would leave grain)"""
+    s = Sh('dusty')
+    p = s.xyz(s.pos())
+    f = s.fract(s.mul(s.sub(p[0], s.mul(p[2], .42)), .40))
+    k = s.add(s.mul(s.smooth(f, .30, .37), s.smooth(f, .57, .50)), s.mul(s.mul(s.smooth(f, .63, .66), s.smooth(f, .74, .71)), .7))
+    w = lambda v: s.smooth(s.fract(s.mul(v, 1 / .30)), .045, .03)                       # wire, .30 m from one to the next
+    net = s.ma('MAXIMUM', w(s.add(p[0], p[2])), w(s.sub(p[0], p[2])))
+    e, t, m = s.n('ShaderNodeEmission', {'Strength': .9}), s.n('ShaderNodeBsdfTransparent'), s.n('ShaderNodeMixShader')
+    s.set(e.inputs[0], s.mix(net, lin(c), lin('#4a4456')))
+    s.set(m.inputs[0], s.add(s.add(a, s.mul(k, band)), s.mul(net, .34)))
+    for i, q in ((1, t), (2, e)):
+        s.t.links.new(q.outputs[0], m.inputs[i])
+    s.t.links.new(m.outputs[0], s.out.inputs[0])
+    s.m.cycles.emission_sampling = 'NONE'
+    return s.m
+
+
+def wire_glass(u0, u1, y0, y1):
+    g = G('pane noink flat')
+    g.quad(X(u0), X(u1), Z(y1), Z(y0), .16, dusty())
+    g.build()
+
+
+def viaduct():
+    """the River Line runs behind the lane, at the height of the windows: its parapet, its telegraph wires, its signal, all black against the light
+    (unlit, and without a shadow: the sun of these windows is a lamp behind them)"""
+    with grab() as o:
+        _viaduct()
+    for q in o:
+        q.visible_shadow = False
+
+
+def _viaduct():
+    d, ink, edge = 2.4, emit('#231a30', .8), emit('#5c4458', .8)
+    z = Z(84, d)
+    g = G('viaduct noink')
+    g.box(X(-20), X(660), d, d + .5, Z(112, d), z, ink)
+    g.box(X(-20), X(660), d - .06, d + .56, z, z + .10, emit('#33253c', .8))                             # coping stones, their joints, the last sun along them
+    g.box(X(-20), X(660), d - .07, d - .06, z + .055, z + .10, emit('#d08a70', .7))
+    k = X(-20)
+    while k < X(660):
+        g.box(k, k + .035, d - .08, d - .07, z, z + .10, ink)
+        k += 1.40
+    for u in (256, 564):                                                          # telegraph poles, shorter than their neighbours in the street
+        g.tube([(X(u), d + .2, z), (X(u), d + .2, Z(43, d))], .045, ink, 7)
+        for y, w in ((47, .52), (52, .40)):
+            g.box(X(u) - w, X(u) + w, d + .16, d + .24, Z(y, d) - .035, Z(y, d) + .035, ink)
+            for q in (-.9, -.4, .4, .9):
+                g.box(X(u) + q * w - .022, X(u) + q * w + .022, d + .17, d + .23, Z(y, d) + .035, Z(y, d) + .12, edge)
+    x = X(420)                                                                    # a signal: the line is clear
+    g.tube([(x, d + .2, z), (x, d + .2, Z(58, d))], .04, ink, 7)
+    g.box(x - .15, x + .15, d + .10, d + .28, Z(68, d), Z(57, d), ink)
+    g.ball(x, d + .09, Z(65, d), .075, emit('#5af0a0', 9, 3.4), 10)
+    g.ball(x, d + .09, Z(60, d), .075, emit('#5a1f2a', .8), 10)
+    g.build()
+    w = G('wires noink')
+    for y in (46.4, 47.6, 52.2):
+        for a, b in ((-60, 256), (256, 564), (564, 700)):
+            w.wire((X(a), d + .2, Z(y, d) + .1), (X(b), d + .2, Z(y, d) + .1), .16 if y < 50 else .22, .011)
+    w.build()
+    b = G('sparrows noink')                                                       # on the lowest wire, all of them but one looking at the ring
+    for u, s in ((356, 1), (360.8, 1), (367, -1), (372.6, 1), (384, 1)):
+        x, q = X(u), Z(51.2, d) - .14
+        b.ball(x, d + .2, q + .075, .085, ink, 9, rz=.07)
+        b.ball(x + .06 * s, d + .19, q + .155, .048, ink, 8)
+        b.poly([(x - .05 * s, d + .19, q + .09), (x - .20 * s, d + .19, q + .02), (x - .05 * s, d + .19, q + .04)][::s], ink)
+    b.build()
+    for t, u, side in (('HI', 230.2, 'RIGHT'), ('BENNY', 234.2, 'LEFT')):            # a sash bar stands between the two words
+        text(t, X(u), Z(89.4, d), .212, emit('#efe4d6', .8), font=MARK, y=d - .012, ext=.001, bev=0, name='t noink', align=side)
+
+
 def shell(K):
     wall = brick('#cbb890', '#bda880', '#a89878', grime=.75, bump=.5, tone=.12)
     up = brick('#c2ae8c', '#b09c7c', '#94866e', grime=.85, bump=.5, tone=.14)
     r = ins.Room(K, wall=wall, upper=up, dado='planks', dado_c='#2f5a4c', dado_y=162, trim='#6a3c28', rail='wood', rail_y=111, post='pilaster')
     for i, u in enumerate(WINDOWS):
-        r.window(u, 38, 86, 58, 'street_dusk', style='steel', cols=4, rows=3, wire=True, sill=((), 'bottle', 'plant', 'cat')[i] or 'cactus', beam=1.0 if i != 3 else 1.5)
+        with grab() as o:
+            r.window(u, 38, 86, 58, 'street_dusk', style='steel', cols=4, rows=3, wire=True, sill=((), 'bottle', 'plant', 'cat')[i] or 'cactus', beam=1.0 if i != 3 else 1.5)
+        for q in [q for q in o if q.name.startswith(('view', 'pane'))]:                     # no painted street, no real glass: one looks out
+            o.remove(q)
+            bpy.data.objects.remove(q)
+    with aside(1):
+        for u in WINDOWS:
+            wire_glass(u - 43, u + 43, 38, 96)
+        viaduct()
     s = r.opening(342, 430, 124, 160, 'kitchen', name='hatch', who='townc', power=.8)
     r.truss(24, 'steel', h=1.45, d=-1.1)
     r.done()
@@ -334,3 +423,4 @@ def build(K):
     K.glow(300, 280, 80, '#ffd090', .08, rim=.4)
     for u in (120, 300, 560):
         K.add_ambient('dust_motes', u, 150, w=130, h=150, rate=1.6)
+    K.add_life('train', y=87, file='../_life/train2_el.webp', density=3, interval=[18, 38], parallax=.92, scale=.62)       # past all four windows, its wheels behind the parapet

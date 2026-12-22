@@ -1405,6 +1405,7 @@ func _tess_reunion(room: Node) -> void:
 		if not await _wait(room, 0.6):
 			return
 	room.set_cutscene(true)
+	GameState.set_flag("tess_out")      # she comes out to him: nobody stands in the window until she is back inside
 	GameState.set_flag("tess_met")
 	room.vis.refresh_state()      # the shutter goes up
 	var t: NPC = room.spawn_npc("tess", "tess", Vector2(TESS_SHOP_X + (0.0 if early else 36.0), 230 if early else 238), {"mode": "idle", "talk": false, "facing": -1})
@@ -1431,6 +1432,8 @@ func _tess_reunion(room: Node) -> void:
 		room.remove_npc(t)
 	if not _valid(room):
 		return
+	GameState.set_flag("tess_out", false)
+	room.vis.refresh_state()      # and there she is at work again
 	room.set_cutscene(false)
 	busy = false
 	world.autosave()

@@ -316,11 +316,11 @@
    "type": "anim",
    "file": "an_onair_deck.webp",
    "x": 154.0,
-   "y": 174.667,
+   "y": 175.0,
    "density": 3,
    "cell": [
     27,
-    27
+    25
    ],
    "cols": 8,
    "frames": 8,
@@ -330,12 +330,12 @@
   {
    "type": "anim",
    "file": "an_reels.webp",
-   "x": 267.0,
-   "y": 153.667,
+   "x": 267.333,
+   "y": 154.333,
    "density": 3,
    "cell": [
-    102,
-    79
+    99,
+    76
    ],
    "cols": 6,
    "frames": 6,
@@ -364,12 +364,12 @@
   {
    "type": "anim",
    "file": "an_listener_deck.webp",
-   "x": 523.667,
-   "y": 185.667,
+   "x": 524.0,
+   "y": 186.333,
    "density": 3,
    "cell": [
-    52,
-    35
+    48,
+    32
    ],
    "cols": 8,
    "frames": 8,
@@ -378,12 +378,12 @@
   {
    "type": "anim",
    "file": "an_listener.webp",
-   "x": 501.667,
-   "y": 164.667,
+   "x": 502.667,
+   "y": 165.667,
    "density": 3,
    "cell": [
-    107,
-    191
+    101,
+    185
    ],
    "cols": 6,
    "frames": 6,

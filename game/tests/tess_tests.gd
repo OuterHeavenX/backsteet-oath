@@ -117,6 +117,13 @@ func gate_visible(layer: String) -> bool:
 			return (L.node as Node2D).visible
 	return false
 
+## Tess as she is painted behind the glass of her shop
+func in_window() -> bool:
+	for g in room().vis.gated:
+		if str(g.gate.get("file", "")).ends_with("an_tess.webp"):
+			return (g.node as CanvasItem).visible
+	return false
+
 func has_gate(layer: String) -> bool:
 	for L in room().vis.layers:
 		if str(L.get("name", "")) == layer:
@@ -197,12 +204,14 @@ func test_data() -> void:
 # ---------------------------------------------------------------- Act I: the reunion
 func test_reunion() -> void:
 	await start_world(at("oq_kettle", "door:diner", ["intro_seen", "intro_done", "tutor_v2"], "find_mara"))
-	check(has_gate("rosie_open") and not gate_visible("rosie_open"), "Rosie's is boarded up before Nico meets Tess")
+	check(has_gate("rosie_open") and not gate_visible("rosie_open"), "Rosie's shutters are down before Nico meets Tess")
 	check(not GameState.check(str(Content.room("oq_kettle").doors[1].get("requires", ""))), "Rosie's door is locked before the reunion")
 	room().player.position = Vector2(960, 290)
 	check(await until(func(): return enemies().size() >= 2, 400), "two Chain Dogs at Rosie's window")
 	check(await fight_until(func(): return GameState.has_flag("tess_met")), "the reunion plays once the Dogs are down")
+	check(room().find_npc("tess") != null and not in_window(), "she stands in the street, so nobody stands in her window")
 	await until(idle, 2400)
+	check(in_window(), "back inside, she is in the window again")
 	check(GameState.has_flag("tess_met") and "tess" in GameState.notes, "tess_met and her journal note")
 	check(gate_visible("rosie_open"), "the shutter is up on screen as soon as Tess comes out")
 	check(room().find_npc("tess") == null, "Tess goes back inside")
@@ -219,6 +228,7 @@ func test_reunion_late() -> void:
 	check(enemies().is_empty(), "no Chain Dogs after Duke")
 	await until(idle, 2400)
 	check(GameState.has_flag("tess_met") and gate_visible("rosie_open"), "late reunion: met, shop open")
+	check(in_window(), "late reunion: she is back at work behind the glass")
 
 # ---------------------------------------------------------------- the list
 func test_list() -> void:

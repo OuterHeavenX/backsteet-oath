@@ -58,7 +58,7 @@ D0 = (480, 578, 122)                                                            
 def shell(K):
     dice(K, 1)
     r = ins.Room(K, wall=brick('#b09484', '#94786a', '#c4b4a4', whitewash=.55, grime=.75), dado='paint', dado_c='#3f6468', dado_y=161, rail='steel', rail_y=112, post='column', trim='#54464a', top=-44)
-    r.window(529, 26, 146, 73, 'street_dusk', style='steel', cols=7, rows=4, sill='bottle', name='west', beam=1.7)
+    r.window(529, 26, 146, 73, 'brickrow', style='steel', cols=7, rows=4, sill='bottle', name='west', beam=1.7)
     r.gallery(104, -140, 424, y0=38, depth=2.0, rail='iron', stuff=['crates', 'bike', 'moose', 'crates', 'chairs', 'boat', 'crates', 'dummy', 'wheel', 'trunk', 'trunk', 'crates', 'bike'], name='loft', power=190, back=wood('#86705e', .55, .6, .7, 1., 'z', .4))
     r.truss(16, 'steel', stuff=True)
     door(K, r)
@@ -117,9 +117,9 @@ def door(K, r):
     p = G('pane noink flat')
     p.quad(x0 + .1, x1 - .1, za, zb, .08, glass(refl=.05, dirt=.25))
     p.build()
-    ins.view('street_dusk', x0, x1, za, zb, 1.2, horizon=SY(za, 0) + 5)
+    ins.view('brickrow', x0, x1, za, zb, 1.2, horizon=SY(za, 0) + 5)
     if bent:
-        ins.view('street_dusk', x0, x1, .02, 1.52, 1.0, horizon=SY(.42, 0))
+        ins.view('brickrow', x0, x1, .02, 1.52, 1.0, horizon=SY(.42, 0))
         q = G('outside')
         q.quadz(x0, x1, .0, 1.0, .012, flat('#7a6460', .9))
         q.build()
@@ -461,3 +461,6 @@ def build(K):
     K.glow(529, 200, 60, '#ffb070', .12)
     K.add_ambient('dust_motes', 460, 60, w=140, h=170)
     K.add_ambient('smoke', 540, 150, rate=1.2, requires=_RAID)
+    if K.state:                                             # what has a condition of its own is noted down once, with the empty picture: make.py would add it again for every state
+        for q in (K.glows, K.ambient):
+            q[:] = [e for e in q if 'requires' not in e and 'unless' not in e]

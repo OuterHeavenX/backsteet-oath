@@ -30,7 +30,6 @@ const BEATS := [[[0, 34, 68, 102], 196], [[0, 27, 54], 151], [[0, 41, 82, 123, 1
 ## Sounds that are still being made, and what stands in for them until then ("" = nothing does).
 const SOUNDS := {"hammer": "weapon_hit_blunt", "hammer_far": "weapon_hit_blunt", "nail": "ui_move", "nail_squeal": "guard_break", "board": "crate_break",
 	"paper": "ui_close", "door_bell": "door", "radio": "", "click": "ui_move", "gulls": ""}
-const TESS_OUT := ["a4_west", "a4_pier", "a4_fair", "a4_date", "a4_sunrise"]     # the stages in which she is not in her shop
 const AT_EASE := ["idle", "walk", "run", "guard"]
 ## Where the two hammers lie, and where they stand with them: side by side, she a step nearer to the fence. [Nico's, Tess's]
 const HAMMERS := [Vector2(150, 264), Vector2(110, 266)]
@@ -77,13 +76,20 @@ func defeat(_room: Node, _retrying: bool) -> void:
 func retry_oq_kettle() -> String:
 	return "door:diner" if GameState.stage == "a4_west" else ""
 
-## The picture of Rosie's window shows Tess at work, unless the flag tess_out says that she is somewhere else.
+## The picture of Rosie's window shows Tess at work exactly when she stands in the shop as a person of the game (encounters.json), unless the
+## flag tess_out says that she is somewhere else. A scene that has her outside for a moment sets it itself (Story._tess_reunion).
 func _tess_is_out(room: Node) -> void:
-	var out: bool = has("tess_met") and (GameState.stage in TESS_OUT or Quests.is_active("harold3"))      # or on the way to the lift with him
+	var out: bool = has("tess_met") and not _tess_is_in()
 	if has("tess_out") != out:
 		flag("tess_out", out)
 		if room.room_id == STREET:
 			room.vis.refresh_state()
+
+func _tess_is_in() -> bool:
+	for n in Content.encounters.get("int_records", {}).get("npcs", []):
+		if str(n.id) == "tess" and GameState.check(str(n.get("requires", ""))) and not (n.has("hide_if") and GameState.check(str(n.hide_if))):
+			return true
+	return false
 
 # ---------------------------------------------------------------- the first moments of the act
 func is_opening() -> bool:

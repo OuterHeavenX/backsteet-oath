@@ -81,7 +81,7 @@ def ceiling(K, y=48):
 def shell(K):
     z0 = ceiling(K)
     r = ins.Room(K, wall=tiles('#d2dfc4', .30, .15, '#a8b498', .25, .5), dado=None, dado_y=161, rail=None, post=None, trim='#c8ccd2', top=44, skirt=.17)
-    r.window(97, 58, 98, 88, 'street_dusk', style='shop', cols=2, frame='#c23a34', blind=.16, curtains='short', cc='#d8584a', label='LUCKY|SPOON', lc='#f0c060', sill='pie', name='street')
+    r.window(97, 58, 98, 88, 'kettle_spoon', style='shop', cols=2, frame='#c23a34', blind=.16, curtains='short', cc='#d8584a', label='LUCKY|SPOON', lc='#f0c060', sill='pie', name='street')
     sf.kitchen_pass(K, 330, 452, 96, 147, wall=r, cook='townc', dress=5, name='pass')
     r.door(606, style='swing', color='#2f7f78', sign='KITCHEN', name='swing')
     # tufted red vinyl up to y 161, a chequered belt above it, chrome lines

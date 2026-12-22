@@ -24,8 +24,8 @@ from scn.all import *
 
 PREVIEW = ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'duke', 'townc', 'dogs_brawler', 'townd']
 STATES = dict(
-    eli_gone_lot=dict(region=(241, 263, 148, 186), requires='boss_rook'),
-    ball_court=dict(region=(290, 760, 86, 300), requires='boss_duke', entry=True),             # "It is a ball court again": net, lines, jackets, a score
+    ball_court=dict(region=(178, 760, 86, 300), requires='boss_duke', entry=True),             # "It is a ball court again": net, lines, jackets, a stand
+    eli_gone_lot=dict(region=(241, 263, 148, 186), requires='boss_rook'),                      # after ball_court: its place on the wall lies inside that one
     gate_open=dict(region=(1298, 1440, 100, 300), requires='boss_duke'),           # the leaves folded back, Market Gate behind the tunnel
 )
 # the skyline stands low here: no tenements close by, only roofs far off, and above them nothing but evening
@@ -35,6 +35,13 @@ def _low(**down):
 
 
 LAYERS = _low(sky=0, far=52, mid2=70)
+
+
+def AWAY(K):
+    """the wreck (prop 2) stood in the middle of the court; the children have it at the edge now, as their stand (prop 8)"""
+    return (2,) if K.state == 'ball_court' else (8,)
+
+
 SUNLIT = [(470, 640, 252, 300), (700, 800, 262, 326), (905, 1090, 246, 296), (60, 190, 286, 330), (1180, 1290, 300, 336)]
 RED, CREAM, BLUE = '#b8382e', '#efe4cc', '#3a5a86'
 
@@ -567,7 +574,7 @@ def wire(K):
     w.picture(art2d.label('greyline', '#eceeee', '#5a6876', 'PoiretOne-Regular.ttf', 260, 90), 412, 173, .62, .22, 0., fade=.05)
     w.picture(art2d.board(('TOUCH MY WASHING', 'AND I CALL', 'YOUR MOTHER', 'MRS. A.'), '#f0e8d0', '#b03028', '#3a2a34', 260, 170), 856, 170, 1.0, .64, .04, fade=.08)
     if court:
-        w.picture(art2d.board(('TODAY', 'KIDS 21', 'DUKE 4'), '#b08a58', '#fff4dc', '#2a2024', 220, 160, 'PermanentMarker-Regular.ttf'), 532, 166, .80, .58, -.05, fade=.05)
+        w.picture(art2d.board(('TODAY', 'KIDS', 'VS. DUKE'), '#b08a58', '#fff4dc', '#2a2024', 220, 160, 'PermanentMarker-Regular.ttf'), 532, 166, .80, .58, -.05, fade=.05)     # the score is on the car
     w.g.build()
     wk.caught(K, 'kite', 868, 118, 'kite', -.12, 1.)
     wk.caught(K, 'bag', 590, 119, 'bag', -.12, 1.)
@@ -936,6 +943,19 @@ def strip(g, pts, w, m, z=.005):
         g.poly([(a[0] - nx, a[1] - ny, z), (b[0] - nx, b[1] - ny, z), (b[0] + nx, b[1] + ny, z), (a[0] + nx, a[1] + ny, z)], m)
 
 
+@art2d.cached
+def lava(v=1):
+    """the oil the wreck has left behind, and what it is in the game"""
+    im = Image.new('L', (560, 300), 0)
+    d = ImageDraw.Draw(im)
+    for k in range(2):
+        d.ellipse((40 + k * 5, 12 + k * 4, 500 - k * 6, 170 - k * 3), outline=255, width=5)
+    d.text((176, 232), 'LAVA', font=art2d.font('PermanentMarker-Regular.ttf', 100), fill=255, anchor='mm')
+    out = Image.new('RGBA', im.size, '#f2c8ac')                 # pale: nobody may take it for a warning of the game
+    out.putalpha(art2d._rough(im, 'lava', 3, 40, 150).point(lambda v: int(v * .56)))
+    return out
+
+
 def court_lines(K, u=470.):
     fresh = K.state == 'ball_court'
     m = paint('#f4efe4', .9, .28, .2, under='#8a7c78') if fresh else paint('#a89a90', .9, .95, .6, under='#83766f')
@@ -952,6 +972,12 @@ def court_lines(K, u=470.):
     g.build()
     if fresh:
         geo.floor_card(art2d.chalk('sun', '#ffd27a'), X(u - 96), D(236), X(26), D(229) - D(243), .006, name='chalk noink flat')
+        q = G('brick marks noink flat')                              # four dry places where its bricks stood
+        for a in (-1.0, 1.0):
+            for y in (225.5, 236.5):
+                q.quadz(X(600) + a - .22, X(600) + a + .22, D(y) - .17, D(y) + .17, .003, flat('#a3968f', .95))
+        q.build()
+        geo.floor_card(lava(), X(602), D(247), X(92), D(236) - D(258), .007, name='chalk noink flat')
 
 
 def ground(K):

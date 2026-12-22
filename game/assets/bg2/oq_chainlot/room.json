@@ -51,6 +51,19 @@
    "repeat": false
   },
   {
+   "name": "ball_court",
+   "files": [
+    "state_ball_court.webp"
+   ],
+   "parallax": 1.0,
+   "x": 170.333,
+   "y": 78.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_duke",
+   "entry": true
+  },
+  {
    "name": "eli_gone_lot",
    "files": [
     "state_eli_gone_lot.webp"
@@ -61,19 +74,6 @@
    "density": 3,
    "repeat": false,
    "requires": "boss_rook"
-  },
-  {
-   "name": "ball_court",
-   "files": [
-    "state_ball_court.webp"
-   ],
-   "parallax": 1.0,
-   "x": 282.333,
-   "y": 78.333,
-   "density": 3,
-   "repeat": false,
-   "requires": "boss_duke",
-   "entry": true
   },
   {
    "name": "gate_open",
@@ -311,6 +311,12 @@
    "x": -18,
    "y": -19,
    "density": 3
+  },
+  "8": {
+   "file": "prop_8.webp",
+   "x": -51,
+   "y": -70,
+   "density": 3
   }
  },
  "life": [
@@ -431,7 +437,7 @@
    "y": 171.333,
    "density": 3,
    "cell": [
-    95,
+    93,
     91
    ],
    "cols": 5,
@@ -442,11 +448,11 @@
    "type": "anim",
    "file": "an_card player.webp",
    "x": 1089.0,
-   "y": 146.667,
+   "y": 147.333,
    "density": 3,
    "cell": [
-    87,
-    92
+    84,
+    89
    ],
    "cols": 4,
    "frames": 4,
