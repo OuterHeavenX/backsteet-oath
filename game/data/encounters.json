@@ -3997,7 +3997,8 @@
           670,
           264
          ]
-        ]
+        ],
+        "speed": 150
        }
       }
      ]
@@ -4006,30 +4007,48 @@
      "id": "bell1",
      "manual": true,
      "enemies": [
-      [
-       "desk_flanker",
-       2
-      ]
+      {
+       "id": "desk_flanker",
+       "x": 900,
+       "y": 222
+      },
+      {
+       "id": "desk_flanker",
+       "x": 1040,
+       "y": 222
+      }
      ]
     },
     {
      "id": "bell2",
      "manual": true,
      "enemies": [
-      [
-       "desk_flanker",
-       2
-      ]
+      {
+       "id": "desk_flanker",
+       "x": 900,
+       "y": 222
+      },
+      {
+       "id": "desk_flanker",
+       "x": 1040,
+       "y": 222
+      }
      ]
     },
     {
      "id": "bell3",
      "manual": true,
      "enemies": [
-      [
-       "desk_flanker",
-       2
-      ]
+      {
+       "id": "desk_flanker",
+       "x": 900,
+       "y": 222
+      },
+      {
+       "id": "desk_flanker",
+       "x": 1040,
+       "y": 222
+      }
      ]
     },
     {
@@ -4080,7 +4099,9 @@
      "x": 290,
      "y": 238,
      "mode": "idle",
-     "hide_if": "quest:harold3=done"
+     "hide_if": "quest:harold3=done",
+     "facing": -1,
+     "pose": "sit"
     }
    ],
    "waves": [

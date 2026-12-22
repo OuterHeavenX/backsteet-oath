@@ -100,6 +100,7 @@ func play_music(id: String, fade: float = 0.8) -> void:
 		if stream is AudioStreamOggVorbis:
 			stream.loop = not id in ["victory", "defeat"]
 		new_p.stream = stream
+		new_p.pitch_scale = 1.0
 		new_p.volume_db = -40.0
 		new_p.play()
 		_tween.tween_property(new_p, "volume_db", 0.0, fade)
@@ -130,6 +131,10 @@ func duck_music(on: bool) -> void:
 	var target := -8.0 if on else 0.0
 	if _active_music.playing:
 		create_tween().tween_property(_active_music, "volume_db", target, 0.25)
+
+## How fast the present piece is played, 1 = as written (a pianist in a hurry, Act IV). The next piece begins at 1 again.
+func music_speed(x: float) -> void:
+	_active_music.pitch_scale = maxf(x, 0.1)
 
 func play_ambient(id: String) -> void:
 	if id == _current_ambient:
