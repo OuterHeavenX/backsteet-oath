@@ -104,9 +104,10 @@ func _release_all() -> void:
 
 var blocked_t := 0
 var detour := 0.0
+var detour_t := 0
 func _move(dir: Vector2) -> void:
 	var t := 0.25
-	if w and w.room and w.room.player and absf(dir.x) > t and dir.y == 0.0:
+	if w and w.room and w.room.player and absf(dir.x) > t:
 		var p: Player = w.room.player
 		if absf(p.position.x - last_pos.x) < 0.2 and p.state in ["idle", "walk", "run"]:        # a wall does not lower the speed, only the way made
 			blocked_t += 1
@@ -115,10 +116,14 @@ func _move(dir: Vector2) -> void:
 		if blocked_t > 12 and detour == 0.0:
 			var mid: float = (w.room.walk_top + w.room.walk_bot) * 0.5
 			detour = 1.0 if p.position.y < mid else -1.0
+			detour_t = 0
 		if detour != 0.0:
 			dir.y = detour
+			detour_t += 1
 			if blocked_t <= 0:
 				detour = 0.0
+			elif detour_t % 100 == 0:        # no way round on this side: try the other
+				detour = -detour
 	else:
 		detour = 0.0
 	_set_axis("move_right", dir.x > t)
@@ -157,6 +162,7 @@ func _physics_process(_d: float) -> void:
 		stage_log.append({"stage": GameState.stage, "t": snappedf(frames / 60.0, 0.1), "level": GameState.level, "deaths": deaths})
 		print("[bot] t=%.1f stage=%s lvl=%d cash=%d deaths=%d" % [frames / 60.0, GameState.stage, GameState.level, GameState.cash, deaths])
 		last_stage = GameState.stage
+		_keep()
 	var room: Node = w.room
 	if room == null or w.transitioning:
 		counters.loading += 1
@@ -204,6 +210,16 @@ func _physics_process(_d: float) -> void:
 		still = 0
 		_tap("jump")
 		_move(Vector2(randf_range(-1, 1), randf_range(-1, 1)))
+
+## AUTOPLAY_KEEP=<folder>: a save of every stage the bot reaches, so that a later run can start there (AUTOPLAY_SAVE).
+func _keep() -> void:
+	var folder := OS.get_environment("AUTOPLAY_KEEP")
+	if folder == "" or frames < 2:
+		return
+	DirAccess.make_dir_recursive_absolute(folder)
+	var f := FileAccess.open(folder.path_join("%s.json" % GameState.stage), FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"data": GameState.to_dict()}))
 
 func _release_movement() -> void:
 	for a in ["move_left", "move_right", "move_up", "move_down", "guard", "run"]:
