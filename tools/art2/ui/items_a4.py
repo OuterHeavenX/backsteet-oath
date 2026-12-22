@@ -8,16 +8,19 @@ BURGUNDY, BRASS, SILVER = hx('#8a2438'), hx('#d8a848'), hx('#c4ccd8')
 
 
 def w_umbrella():
+    """furled, burgundy and cream like the one the umbrella man opens (chars/wear_desk.py), with a golden crook"""
     it = Item(66, 14)
     L = it.L
-    it.part(L.poly([(18, 7), (24, 3.2), (52, 5.4), (56, 7), (52, 8.6), (24, 10.8)]), BURGUNDY)        # the furled cloth
-    for y0, y1 in ((4.6, 6.2), (7, 7), (9.4, 7.8)):
-        it.line([(23, y0), (54, y1)], 0.6, mix(BURGUNDY, INK, .5))
-    it.part(L.rect(30, 3.8, 33, 10.2), BRASS)
-    it.part(L.rect(55.5, 6.2, 63, 7.8), SILVER)
-    it.part(L.rect(12, 5.6, 19, 8.4, r=.6), hx('#6a4426'))
+    cloth = L.poly([(18, 7), (24, 3.0), (52, 5.4), (56, 7), (52, 8.6), (24, 11.0)])
+    it.part(cloth, BURGUNDY)
+    for x in range(22, 56, 8):                                                                       # the stripes run round it
+        L.fill(L.poly([(x, 2), (x + 4, 2), (x + 7.4, 12), (x + 3.4, 12)]) * cloth, hx('#f2e4cc'), 1.)
+    for y0, y1 in ((4.6, 6.2), (9.4, 7.8)):
+        it.line([(23, y0), (54, y1)], 0.5, mix(BURGUNDY, INK, .55))
+    it.part(L.rect(55.5, 6.2, 63, 7.8), BRASS)
+    it.part(L.rect(12, 5.8, 19, 8.2, r=.6), BRASS)
     hook = L.stroke(bez((13, 7), (3, 6.4), (2.6, 11.6)), 2.6)                                         # the crook
-    it.part(hook, hx('#7a5230'))
+    it.part(hook, hx('#d98a3a'))
     it.spec(34, 5.2, 6, .5, .5)
     return it.done(), (13, 7), (63, 7)
 

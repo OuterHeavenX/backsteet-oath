@@ -3,8 +3,6 @@
   "desk": {
    "name": "The Front Desk",
    "weapons": [
-    "golf_club",
-    "umbrella",
     "golf_club"
    ],
    "throw": "cloche",
