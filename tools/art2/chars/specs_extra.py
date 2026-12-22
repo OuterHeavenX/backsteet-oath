@@ -81,3 +81,12 @@ EXTRA_BY_ID = {c['id']: c for c in EXTRA}
 EXTRA_GANGS = {'moles': 'The Moles'}
 EXTRA_GANG_PORTRAIT = {'moles': 'moles_weapon'}
 EXTRA_PORTRAITS = ['kowal', 'mae', 'ines', 'otis', 'kiki', 'sal', 'moles', 'tess', 'gil', 'pell', 'lutz', 'fell']
+
+import wear                                 # noqa: E402  the people of specs_<part>.py
+
+for _m in wear.specs():
+    EXTRA = EXTRA + list(getattr(_m, 'EXTRA', []))
+    EXTRA_GANGS.update(getattr(_m, 'EXTRA_GANGS', {}))
+    EXTRA_GANG_PORTRAIT.update(getattr(_m, 'EXTRA_GANG_PORTRAIT', {}))
+    EXTRA_PORTRAITS += list(getattr(_m, 'EXTRA_PORTRAITS', []))
+EXTRA_BY_ID = {c['id']: c for c in EXTRA}

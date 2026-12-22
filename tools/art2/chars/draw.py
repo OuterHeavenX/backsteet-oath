@@ -11,6 +11,7 @@ import numpy as np
 
 from raster import Mat, lerp_c, hexc, ellipse_pts, catmull, seg_quad, ribbon, rot, shade_of, light_of
 from rig import add, sub, mul, norm, perp, length, lerp
+import wear
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 V1_PATH = os.path.join(HERE, '..', '..', 'art', 'gen_characters.py')
@@ -263,6 +264,8 @@ class Frame:
         if not p['near_arm_back'] and not p.get('near_arm_under'):
             out.append(('arm_n', lambda: self.arm('n')))
         out.append(('held', self.held_extras))
+        for name in L.spec.get('wear', ()):
+            out = wear.WEAR[name](self, out) or out
         return out
 
     def render(self):
@@ -667,6 +670,9 @@ class Frame:
         J = L.jacket
         kind = J['kind']
         jm = L.jmat
+        if kind in wear.COATS:
+            wear.COATS[kind](self, J, jm)
+            return
         g = self.cv.group(occlude=0.3)
         length_drop = {'waist': 0.4, 'hip': 1.6, 'long': 0.0}.get(J.get('length', 'waist'), 0.4)
         if kind in ('vest', 'safety'):
@@ -1440,6 +1446,9 @@ class Frame:
             return
         kind, col = L.spec['hat']
         hm = cloth(col)
+        if kind in wear.HATS:
+            wear.HATS[kind](self, hm)
+            return
         g = self.cv.group()
         if kind == 'bucket':
             # soft floppy fabric bucket hat: rounded crown + drooping brim (no hard-hat ridge, no lamp)

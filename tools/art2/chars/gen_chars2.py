@@ -32,6 +32,7 @@ from raster import Canvas                # noqa: E402
 from rig import body_for, solve, NORMAL  # noqa: E402
 from draw import Frame, Look, V1         # noqa: E402
 import poses                             # noqa: E402
+import wear                              # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 OUT_SPR = os.path.join(ROOT, 'game', 'assets', 'sprites', 'chars')
@@ -84,6 +85,12 @@ SIG = {'duke': 'duke', 'otto': 'otto', 'grays_heavy': 'sergeant', 'jett': 'jett'
        'sabine': 'sabine', 'rook': 'rook', 'rook_p2': 'rook_p2', 'kowal': 'kowal', 'mae': 'mae'}
 
 
+wear.load()                              # what single groups of people wear and do (wear.py)
+STORY_STYLE.update(wear.STYLE)
+SIG.update(wear.SIG)
+FIGHTER_ORDER += wear.ORDER
+
+
 def style_for(cid):
     if '_' in cid and cid.split('_', 1)[0] in GANGS:
         return GANG_STYLE.get(cid.split('_', 1)[1], 'brawler')
@@ -104,6 +111,8 @@ def anims_for(spec):
         A = poses.fighter_anims(style_for(who), SIG.get(who), techniques=who == 'nico')
     if who in poses.FULL_CAST + poses.SMALL_CAST:
         A.update(poses.scene_anims(who))
+    if spec['id'] in wear.ANIMS:
+        A = wear.ANIMS[spec['id']](A) or A
     return A
 
 
@@ -530,7 +539,7 @@ def build_portraits(ids):
     import portrait
     for cid in ids:
         src = GANG_PORTRAIT.get(cid, cid)          # gang portraits (dogs, rats ...) use their v1 model
-        strip = portrait.render(spec_for(src), portrait_exprs(cid))
+        strip = wear.PORTRAIT[cid](portrait_exprs(cid)) if cid in wear.PORTRAIT else portrait.render(spec_for(src), portrait_exprs(cid))
         strip.save(os.path.join(OUT_POR, cid + '.png'), optimize=True)
         print('portrait', cid, strip.size)
 
