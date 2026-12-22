@@ -492,14 +492,14 @@ def bounds(objs, pad=1.):
 
 def show_props(K, seen):
     """seen=True: preview with everything in place. False: base picture, where props are separate sprites:
-    fixed ones leave only their shadow, breakable and liftable ones are not there at all"""
+    fixed ones leave only their shadow, breakable and liftable ones, and those that stand somewhere else in this state (AWAY), are not there at all"""
     for q in K.props.values():
         for o in q['objects']:
             if o.type == 'LIGHT':
                 o.hide_render = False
             else:
-                o.visible_camera = seen
-                o.hide_render = (not seen) and bool(q.get('shared'))
+                o.visible_camera = seen and not q.get('away')
+                o.hide_render = bool(q.get('away')) or (not seen) and bool(q.get('shared'))
 
 
 def switch(objs):

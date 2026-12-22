@@ -357,7 +357,8 @@
     {
      "type": "car_wreck",
      "x": 600,
-     "y": 238
+     "y": 238,
+     "hide_if": "boss_duke"
     },
     {
      "type": "crate",
@@ -383,6 +384,13 @@
      "type": "trash_can",
      "x": 742,
      "y": 226
+    },
+    {
+     "type": "car_wreck",
+     "x": 238,
+     "y": 238,
+     "stand": true,
+     "requires": "boss_duke"
     }
    ]
   },

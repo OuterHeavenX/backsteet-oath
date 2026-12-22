@@ -8,6 +8,8 @@ import json
 import math
 import os
 
+from PIL import Image, ImageDraw
+
 from scn import core, geo
 from scn.all import *
 from . import art2d, arch
@@ -333,10 +335,35 @@ def p_car_parked(g, x, d, p):
     car(g, x, d, p.get('color', '#2f55a0'))
 
 
+@art2d.cached
+def _score(v=1):
+    """chalk on two doors: the number big, the name beside it"""
+    im = Image.new('L', (528, 144), 0)
+    d = ImageDraw.Draw(im)
+    for x, who, n in ((8, 'KIDS', '21'), (288, 'DUKE', '4')):
+        d.text((x, 40), who, font=art2d.font('PermanentMarker-Regular.ttf', 60), fill=245)
+        d.text((x + (146 if n == '21' else 164), -26), n, font=art2d.font('PermanentMarker-Regular.ttf', 136), fill=255)
+    im = art2d._rough(im, 'score', 3, 14, 100)
+    out = Image.new('RGBA', im.size, '#f6f0e4')
+    out.putalpha(im)
+    return out
+
+
+def _grandstand(g, x, d):
+    """the wreck when the children have it: the score in chalk on its doors, a cushion on the roof and one on the boot, a pennant"""
+    geo.card(_score(), x + .02, .652, 1.30, .355, y=d + .004, glow=.12, name='card sharp')
+    for cx, cy, z, w, l, m in ((x + .16, d + .62, 1.262, .60, .66, cloth('#c23c38', '#f2e6cc', .13)), (x + 1.16, d + .40, .862, .50, .46, cloth('#3a6aa8', '#dfe6ee', .11))):
+        g.sheet(lambda u, v: (cx + (u - .5) * w, cy + (v - .5) * l, z + .125 * ((1 - (2 * u - 1) ** 4) * (1 - (2 * v - 1) ** 4)) ** .5), 14, 14, m)
+    g.tube([(x - .10, d + 1.30, 1.2), (x - .15, d + 1.30, 2.10)], .013, wood('#a87a4a'), 6)
+    g.poly([(x - .15, d + 1.29, 2.09), (x - .66, d + 1.24, 1.91), (x - .13, d + 1.29, 1.77)], cloth('#e0b23a'))
+
+
 def p_car_wreck(g, x, d, p):
-    car(g, x, d, '#9a6a44', blocks=True)
+    car(g, x, d, '#9a6a44', blocks=True, flip=-1 if p.get('stand') else 1)
+    if p.get('stand'):
+        _grandstand(g, x, d)
     r = R()
-    for a, b, c in ((-.62, .98, .12), (.34, 1.02, .10)):
+    for a, b, c in ((-.62, .98, .12), (.34, 1.02, .10)) if not p.get('stand') else ((.52, .98, .12), (-.40, 1.02, .10)):
         for k in range(7):
             t = k * .9
             g.poly([(x + a, d + .105, b), (x + a + c * 2 * math.cos(t), d + .105, b + c * math.sin(t)), (x + a + c * 1.6 * math.cos(t + .06), d + .105, b + c * math.sin(t + .06))], flat('#c8d4d8', .3))
@@ -1193,8 +1220,10 @@ GLOWS = {'lamp_post': (0, 71, 30, '#ffd27a', .22, 'none'), 'lamp_sodium': (10, 8
 
 
 def place(K):
-    """all props of the room, standing where rooms.json puts them. K.mod.FLOOR_Z(x, y) may lift them (road, steps)"""
+    """all props of the room, standing where rooms.json puts them. K.mod.FLOOR_Z(x, y) may lift them (road, steps); K.mod.AWAY(K) names the
+    numbers of those that are not there in this state: each has its own picture all the same, but leaves no shadow in this one"""
     lift = getattr(K.mod, 'FLOOR_Z', None)
+    away = K.mod.AWAY(K) if hasattr(K.mod, 'AWAY') else ()
     for i, p in enumerate(K.data.get('props', [])):
         if p['type'] in UNSEEN:
             continue
@@ -1206,7 +1235,7 @@ def place(K):
         if z:
             for q in o:
                 q.location.z += z
-        K.props[i] = dict(objects=o, x=p['x'], y=p['y'], shared=p['type'] in SHARED)
+        K.props[i] = dict(objects=o, x=p['x'], y=p['y'], shared=p['type'] in SHARED, away=i in away)
         if p['type'] in GLOWS:
             dx, h, r, c, e, fl = GLOWS[p['type']]
             K.glow(p['x'] + dx, p['y'] - h, r, c, e, fl, rim=.6)
