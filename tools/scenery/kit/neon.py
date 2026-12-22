@@ -38,6 +38,7 @@ LOOK = dict(exposure=1.12, white=6.5, sat=1.14, contrast=1.07, lift='#0b0a20', g
 _V = 1                                       # change it when a drawing below changes (pictures are kept in .cache)
 _BEB, _BUN, _RIG, _ALF, _LOB, _YEL, _PAC, _MARK = ('BebasNeue-Regular.ttf', 'Bungee-Regular.ttf', 'Righteous-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'Lobster-Regular.ttf',
                                                    'Yellowtail-Regular.ttf', 'Pacifico-Regular.ttf', 'PermanentMarker-Regular.ttf')
+_SHR = 'Shrikhand-Regular.ttf'                               # its Z cannot be taken for a 2
 
 
 # ================================================================================================= night light and wet ground
@@ -4068,7 +4069,7 @@ def _fizzface(w=1320, h=380):
     q.polygon([(62, 16), (108, 16), (110, 92), (150, 168), (152, 396), (140, 412), (30, 412), (18, 396), (20, 168), (60, 92)], fill='#2f8a6a', outline='#163e3a')
     q.polygon([(70, 24), (82, 24), (82, 96), (48, 170), (46, 390), (32, 384), (32, 172), (70, 94)], fill='#8ae0b0')
     q.rectangle((20, 214, 152, 306), fill='#f6e6c8')
-    q.text((86, 260), 'FIZZ', font=art2d.font(_PAC, 52), fill='#c8203a', anchor='mm')
+    q.text((86, 260), 'FIZZ', font=art2d.font(_SHR, 48), fill='#c8203a', anchor='mm')
     q.rectangle((56, 8, 114, 26), fill='#e8d8a8', outline='#163e3a', width=3)
     b = b.rotate(16, Image.BICUBIC, True)
     b = b.resize((int(b.width * .86 * h / 420), int(b.height * .86 * h / 420)), Image.LANCZOS)
@@ -4116,9 +4117,14 @@ def fizzboard(K, u0, u1, y0=42, y1=104, d=.62, over='Drink', title='FIZZ', sub='
     card(_fizzface(), (a + b) / 2, z, w, h, y=d + .008, glow=.42, rough=.6, name='card sharp')
     script(K, over, u0 + (u1 - u0) * .40, SY(z + h * .33, d), h * .19, WARM, _PAC, d, .07, back='letters', power=0, buzz=None, glow=0., name=nm + 'over')
     x = u0 + (u1 - u0) * .59
-    fo = art2d.font(_PAC, 110)
-    script(K, title, x, SY(z - h * .04, d), h * .40, WARM, _PAC, d, .09, back='letters', power=0, dead=dead, buzz=(9, 26), glow=0., name=nm, r=.034)
-    script(K, sub, x, SY(z - h * .37, d), h * .13, YELLOW, _BEB, d, .07, back='letters', power=0, buzz=None, glow=0., name=nm + 'sub')
+    fo, lh = art2d.font(_SHR, 110), h * .38                      # each letter by itself: outlined, a bent tube would make a 2 of every Z
+    k = lh / (fo.getbbox('Z')[3] - fo.getbbox('Z')[1])
+    q = X(x) - (fo.getlength(title) * k + .12 * (len(title) - 1)) / 2
+    for i, ch in enumerate(title):
+        lw = fo.getlength(ch) * k
+        word(K, ch, U(q + lw / 2), SY(z - h * .04, d), lh, WARM, _SHR, '#8a1f38', d=d, out=.10, power=0, buzz=(9, 26) if i == 0 else None, glow=0., name=nm + str(i or ''), lit=i not in dead)
+        q += lw + .12
+    script(K, sub, x, SY(z - h * .37, d), h * .13, YELLOW, _RIG, d, .07, back='letters', power=0, buzz=None, glow=0., name=nm + 'sub')
     gr = []
     for j in range(4):                                       # bubbles from the neck of the bottle
         with grab() as o:
