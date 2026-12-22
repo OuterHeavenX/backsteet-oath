@@ -159,7 +159,7 @@ func _lights() -> void:
 		var s := _soft(Color(str(l[3])), float(l[2]))
 		s.position = Vector2(float(l[0]), float(l[1]))
 		near.add_child(s)
-		glows.append({"node": s, "kind": str(l[4]), "a": 0.42, "p": _rng.randf() * 6.0})
+		glows.append({"node": s, "kind": str(l[4]), "a": 0.16 if str(l[4]) == "buzz" else 0.42, "p": _rng.randf() * 6.0})      # buzz: a small sign that wants to be read
 	var sun := _soft(Color(1.0, 0.72, 0.38), 230.0)
 	sun.position = Vector2(_num("sun", 0), _num("sun", 1))
 	near.add_child(sun)

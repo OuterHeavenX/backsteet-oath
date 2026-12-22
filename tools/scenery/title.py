@@ -281,7 +281,7 @@ def feast(K):
     r = random.Random(9)
     cols = ['#e8463c', '#f4e4c4', '#3a86c0', '#f0b83a', '#4aa678']
     g = G('feast lines noink')
-    for j, (x, z0, z1) in enumerate(((31., 5.8, 6.2), (38.5, 6.2, 5.8), (46.5, 6.0, 6.3))):
+    for j, (x, z0, z1) in enumerate(((31., 5.8, 6.2), (38.5, 6.2, 5.8), (46.5, 6.0, 7.3))):      # the last one passes above the sign ROOMS
         a, b = (x, -.1, z0), (x + r.uniform(-.8, .8), FAR + .1, z1)
         n, sag = 22, 1.15
         P = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - sag * 4 * t * (1 - t)) for t in (i / n for i in range(n + 1))]

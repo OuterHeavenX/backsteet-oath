@@ -856,6 +856,7 @@ func _enter_lift(room: Node) -> void:
 	_way_out = lift_door(room, HOME_DOOR, false)
 	_door = lift_door(room, FLOOR_DOOR, done, GREEN if done else Color(1.0, 0.86, 0.62))
 	_ride = Ride.new()
+	_ride.vis = room.vis
 	_ride.level = Ride.TOP_FLOOR if done else 1.0
 	room.glow_back.add_child(_ride)
 	if done and figure(room, "walter") and GameState.stage != "a4_tell":

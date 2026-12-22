@@ -428,6 +428,14 @@ func rise(names: Array, dy: float, secs: float) -> void:
 			L["rise_t"] = 0.0
 			L["rise_secs"] = maxf(secs, 0.01)
 
+## The same without a time of its own: these layers stand `y` units lower than painted, with everything that lives on them.
+func set_rise(names: Array, y: float) -> void:
+	for L in layers:
+		if L.name in names:
+			L["rise"] = y
+			if life and life.hosts.has(L.parallax):
+				(life.hosts[L.parallax] as Node2D).position.y = y
+
 func _run_rise(dt: float) -> void:
 	for L in layers:
 		if not L.has("rise_to"):

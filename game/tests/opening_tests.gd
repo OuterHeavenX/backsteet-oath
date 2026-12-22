@@ -658,7 +658,15 @@ func test_combat_camera() -> void:
 	check(offscreen_attacks == 0, "no attack starts outside the framed view (%d did)" % offscreen_attacks)
 	# after the fight the camera eases back out
 	_clear_enemies()
-	await frames(int(Content.tune("camera", "hold_seconds", 2.5) * 60.0) + 200)
+	var quiet := 0
+	for i in 3000:
+		if r.enemies_alive() > 0 or not r.wave_queue.is_empty():      # a blow can throw him into the next wave of the street
+			_clear_enemies()
+			quiet = 0
+		quiet += 1
+		if quiet > int(Content.tune("camera", "hold_seconds", 2.5) * 60.0) + 200:
+			break
+		await frames(1)
 	check(absf(r.camera.zoom.x - 1.0) < 0.01, "the camera eases back out after the fight (%.3f)" % r.camera.zoom.x)
 	# the Wide setting keeps the 1.3 framing
 	Settings.combat_camera = "wide"
