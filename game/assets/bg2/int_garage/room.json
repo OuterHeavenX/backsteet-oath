@@ -268,34 +268,6 @@
    "y": 150,
    "rate": 1.2,
    "requires": "stage==return_home"
-  },
-  {
-   "type": "smoke",
-   "x": 540,
-   "y": 150,
-   "rate": 1.2,
-   "requires": "stage==return_home"
-  },
-  {
-   "type": "smoke",
-   "x": 540,
-   "y": 150,
-   "rate": 1.2,
-   "requires": "stage==return_home"
-  },
-  {
-   "type": "smoke",
-   "x": 540,
-   "y": 150,
-   "rate": 1.2,
-   "requires": "boss_rook"
-  },
-  {
-   "type": "smoke",
-   "x": 540,
-   "y": 150,
-   "rate": 1.2,
-   "requires": "game_complete | act3_done"
   }
  ],
  "reflect": [],
@@ -346,12 +318,12 @@
   {
    "type": "anim",
    "file": "an_passing.webp",
-   "x": 478.333,
-   "y": 134.0,
+   "x": 479.333,
+   "y": 134.333,
    "density": 3,
    "cell": [
-    304,
-    67
+    298,
+    66
    ],
    "cols": 6,
    "frames": 10,
@@ -365,12 +337,12 @@
   {
    "type": "anim",
    "file": "an_compressor.webp",
-   "x": 431.0,
-   "y": 170.333,
+   "x": 431.333,
+   "y": 170.667,
    "density": 3,
    "cell": [
-    48,
-    50
+    46,
+    48
    ],
    "cols": 3,
    "frames": 3,
