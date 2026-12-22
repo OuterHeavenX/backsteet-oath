@@ -682,9 +682,10 @@ func a4_fence_nomet(room) -> void:
 		return
 	face(p, 1)
 	var paper := Things.Notice.new()          # it lies under his left shoe
-	paper.position = Vector2(366, 288)
+	paper.lies = SpriteLib.has_thing("order_lies")
+	paper.position = Vector2(368, 285.6) if paper.lies else Vector2(366, 288)
 	paper.lift = 1.0
-	paper.scale = Vector2(1.0, 0.5)
+	paper.scale = Vector2.ONE if paper.lies else Vector2(1.0, 0.5)
 	room.world_node.add_child(paper)
 	sound("door")                             # the shutter of Rosie's
 	var tess := _tess_from(room, 640.0)
@@ -844,6 +845,7 @@ func _pull_it_down(room, tess: NPC, hammers: Array, props: Array, cut: Array) ->
 		if not await _unless_cut(room, 0.35, cut):
 			return
 		var b := Things.Board.new()
+		b.which = k
 		b.position = Vector2(0, room.walk_top + 2.0 + k)
 		b.from = Vector2(46.0 - k * 10.0, -52.0)
 		b.to = Vector2(74.0 + k * 8.0, -30.0)      # upright against the wall, where the picture has the stack afterwards
@@ -862,10 +864,10 @@ func _pull_it_down(room, tess: NPC, hammers: Array, props: Array, cut: Array) ->
 		if k < 2 and not await _unless_cut(room, 0.8, cut):
 			return
 	world.hud.screen_flash(0.35)
-	room.vis.refresh_state(1.2)               # the arch, the steps, the sea; the boards lie in the picture now
+	room.vis.refresh_state(1.2)               # the arch, the steps, the sea; the boards stand in the picture from now on
 	for b in props:
 		if is_instance_valid(b) and b != sun:
-			b.queue_free()
+			b.hand_over(1.3 if SpriteLib.has_thing("fence_board") else 0.0)
 	sun.out = true
 	var gulls := Things.Gulls.new()
 	gulls.position = Vector2(20, room.walk_top)

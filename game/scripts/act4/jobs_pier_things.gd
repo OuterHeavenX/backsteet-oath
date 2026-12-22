@@ -1,6 +1,10 @@
 extends RefCounted
-## What the side jobs of the pier have to show: Harold's cards, a glint on a page of music, the lamps of Rosie's telephone,
-## something to eat in somebody's hand. Drawn here, because each of it is small and seen for a moment only.
+## What the side jobs of the pier have to show: Harold's cards, a page of music and the glint on it, the lamps of Rosie's
+## telephone, something to eat in somebody's hand. The pictures come out of tools/scenery/things/pier.py; what is drawn with
+## lines and boxes below them is for whoever has none.
+
+const Painted := preload("res://scripts/act4/stall_things.gd")
+const UP := Vector2(0, 26.63)        # what hangs or is held was photographed one metre above its foot
 
 const PAPER := Color(0.86, 0.79, 0.93)
 const EDGE := Color(0.47, 0.32, 0.62)
@@ -38,6 +42,13 @@ class Card extends Control:
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			l.position = Vector2(14, 10)
 			l.size = SIZE - Vector2(28, 20)
+			if SpriteLib.has_thing("fortune_card"):       # beside the portrait of the one who knows, as large as it fits
+				l.position = Vector2(56, 12)
+				l.size = Vector2(120, 78)
+				var px := 14
+				while px > 9 and UIKit.font_bold.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, l.size.x, px).y > l.size.y:
+					px -= 1
+				l.add_theme_font_size_override("font_size", px)
 			add_child(l)
 
 	func come(from: Vector2, to: Vector2) -> void:
@@ -61,6 +72,12 @@ class Card extends Control:
 		tw.tween_callback(queue_free)
 
 	func _draw() -> void:
+		if SpriteLib.has_thing("fortune_card"):
+			var n := 2 if blank else 0 if _words != "" else 1
+			for i in 5:                                   # its shadow: itself, five times, softer to the rim
+				SpriteLib.draw_thing(self, "fortune_card", n, Vector2(95, 104) + Vector2(2, 3) + Vector2.from_angle(i * TAU / 5.0) * 2.0, Color(0.05, 0.02, 0.08, 0.11))
+			SpriteLib.draw_thing(self, "fortune_card", n, Vector2(95, 104))
+			return
 		draw_rect(Rect2(Vector2(3, 4), SIZE), Color(0, 0, 0, 0.35))
 		draw_rect(Rect2(Vector2.ZERO, SIZE), PAPER)
 		draw_rect(Rect2(Vector2(4, 4), SIZE - Vector2(8, 8)), EDGE, false, 1.6)
@@ -77,8 +94,13 @@ class Card extends Control:
 				pts.append(Vector2(x + 2.0 * float(i % 2), 44.0 + row * 17.0 - (5.0 if (i * 7 + row * 3) % 5 < 2 else 1.5) * float(i % 2)))
 			draw_polyline(pts, INK, 1.5, true)
 
-## A card of his that has blown away: small, tilted, with a glint now and then.
+## A card of his that has blown away: small, tilted, with a glint now and then. `n` = which of the five, each lies where its
+## words say it does; `given` = it is in somebody's hand.
 class Lost extends Node2D:
+	const WHERE := ["card_down", "card_round", "card_up", "card_wet", "card_soup"]
+	const SHINE := [Vector2(6, -8), Vector2(-8, -4), Vector2(3, -39), Vector2(5, -5), Vector2(-8, -5)]
+	var n := 0
+	var given := false
 	var _t := 0
 
 	func _physics_process(_dt: float) -> void:
@@ -87,6 +109,16 @@ class Lost extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
+		if given and Painted.Ink.draw(self, "card_hand", 0, UP, 0.5):
+			return
+		if not given and SpriteLib.has_thing(WHERE[n]):
+			if n in [0, 1, 4]:
+				draw_texture_rect(SpriteLib.tex("res://assets/fx2/glow_soft.png"), Rect2(-13, -7, 28, 14), false, Color(0.05, 0.03, 0.08, 0.5))
+			Painted.Ink.draw(self, WHERE[n], 0, Vector2.ZERO, 0.5)
+			var g := fmod(_t / 110.0, 1.0)
+			if g < 0.22:
+				Star.on(self, SHINE[n], 7.0 * sin(g / 0.22 * PI), Color(1, 0.96, 0.8, 0.95))
+			return
 		draw_set_transform(Vector2.ZERO, -0.24, Vector2(1.0, 0.72))
 		draw_rect(Rect2(-6.4, -5.4, 13.4, 9.4), Color(0, 0, 0, 0.35))
 		draw_rect(Rect2(-7, -6, 13, 9), PAPER)
@@ -123,9 +155,29 @@ class Glint extends Node2D:
 		if left > 0:
 			Star.on(self, Vector2.ZERO, 7.0 + 3.0 * sin(_t * 0.25), Color(1, 0.94, 0.66))
 
+## The music on Walter's organ. turn(): a leaf goes over, whoever's finger it was.
+class Page extends Node2D:
+	var _over := -1.0
+
+	func turn() -> void:
+		_over = 0.0
+
+	func _process(dt: float) -> void:
+		if _over >= 0.0:
+			_over += dt / 0.42
+			if _over >= 1.0:
+				_over = -1.0
+			queue_redraw()
+
+	func _draw() -> void:
+		Painted.Ink.draw(self, "waltz_page", 0 if _over < 0.0 else 1 + mini(int(_over * 3.0), 2), UP, 0.4)
+
 ## The buttons on the telephone at Rosie's, one lamp for every line.
 class Lines extends Node2D:
-	var on := 0
+	var on := 0:
+		set(v):
+			on = v
+			queue_redraw()
 	var _t := 0
 
 	func _physics_process(_dt: float) -> void:
@@ -134,6 +186,13 @@ class Lines extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "phone_lines"):
+			for i in on:                                  # each on its own button
+				if (_t / 14 + i * 2) % 3 != 0:
+					var key := Vector2(-6.8 + 2.72 * i, -3.8)
+					draw_texture_rect(SpriteLib.tex("res://assets/fx2/glow_soft.png"), Rect2(key - Vector2(5, 5), Vector2(10, 10)), false, Color(1.0, 0.62, 0.22, 0.75))
+					draw_circle(key, 1.15, Color(1.0, 0.88, 0.55), true, -1.0, true)
+			return
 		for i in on:
 			var lit := (_t / 14 + i * 2) % 3 != 0
 			var at := Vector2(i * 5.0 - 12.5, 0)
@@ -150,6 +209,11 @@ class Treat extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
+		var bitten := clampi(roundi((1.0 - left) * 4.3), 0, 4)
+		if what == "lemon" and Painted.Ink.draw(self, "treat_lemon", bitten, UP, 0.5):
+			return
+		if what != "lemon" and Painted.Ink.draw(self, "treat_waffle", bitten, UP, 0.5):       # the tusks go last
+			return
 		if what == "lemon":
 			draw_circle(Vector2(0, -4.0), 3.6 * left, Color(0.98, 0.93, 0.5))
 			draw_colored_polygon(PackedVector2Array([Vector2(-3.4, -4), Vector2(3.4, -4), Vector2(2.0, 3), Vector2(-2.0, 3)]), Color(0.95, 0.95, 0.98))

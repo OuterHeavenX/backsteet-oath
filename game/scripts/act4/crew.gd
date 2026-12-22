@@ -155,7 +155,7 @@ func _hiring(room: Node, foes: Array) -> void:
 		return
 	var otto := person(room, "otto", Vector2(970, 219), {"facing": 1})
 	otto.mode = "hired"
-	Things.Clip.put(otto)
+	crew.clip = Things.Clip.put(otto)
 	_count_men()
 	_line(room)
 	walk(room, otto, DESK, 26.0)
@@ -184,6 +184,8 @@ func _hiring(room: Node, foes: Array) -> void:
 
 func _count_men() -> void:
 	world.hud.set_timer(short("hud a4_hired", int(crew.get("hired", 0))))
+	if is_instance_valid(crew.get("clip")):
+		crew.clip.ticks = int(crew.get("hired", 0))
 
 ## The place of number `i` in the queue in front of Otto.
 func _place(i: int) -> Vector2:
@@ -606,6 +608,7 @@ func _the_fair_opens(room: Node) -> bool:
 	for s in STRETCH + [[0.0, 480.0]]:
 		var l: Things.Lamps = Things.Lamps.put(room, s[0], s[1], true, true)
 		l.stay = false
+		l.open = true
 		rows.append(l)
 	room.vis.set_darkness(0.10, 0.01)
 	var wheels: Array = room.vis.life.spins if room.vis.life else []
@@ -700,6 +703,8 @@ func _alone(room: Node) -> void:
 	person(room, "pepper", Vector2(815, room.walk_top + 1.0), {"facing": 1})
 	var otto: NPC = room.find_npc("otto")
 	var clip: Things.Clip = Things.Clip.put(otto) if otto else null
+	if clip:
+		clip.late = true
 	var nico: Player = room.player
 	if not has("a4_call_heard"):
 		nico.set_calm({"speed": Content.tune("act4", "stroll", 45.0), "pose": "stroll"})
