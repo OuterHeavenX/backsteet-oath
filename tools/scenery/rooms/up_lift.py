@@ -288,15 +288,15 @@ def wheel_card_png(w=240, h=160):
 
 @art2d.cached
 def pane_light_png(w=720, h=320):
-    """what the three windows let fall on the carpet"""
+    """what the three windows let fall on the carpet: one yellow bulb hangs out there, behind the right-hand one"""
     a = Image.new('L', (w, h), 0)
     d = ImageDraw.Draw(a)
     for i in range(3):
         x = 150 + i * 200
-        d.polygon([(x, 10), (x + 150, 10), (x + 110, h - 20), (x - 60, h - 20)], fill=84)
+        d.polygon([(x, 10), (x + 150, 10), (x + 110, h - 20), (x - 60, h - 20)], fill=(14, 28, 58)[i])
     q = Image.linear_gradient('L').resize((w, h)).point(lambda v: 255 - int(v * .85))
     from PIL import ImageChops
-    im = Image.new('RGBA', (w, h), '#8c90cc')
+    im = Image.new('RGBA', (w, h), '#e8ac5c')
     im.putalpha(ImageChops.multiply(a, q).filter(ImageFilter.GaussianBlur(9)))
     return im
 
@@ -787,7 +787,7 @@ def windows(K):
     # cold light from out there, on sill and carpet
     for c in WINDOWS:
         geo.light('AREA', (X(c), -.02, Z(150)), 16, '#a8c4ff', 1.3, (math.radians(-62), 0, 0), 2.0)
-    K.glow(740, 156, 52, '#a8c0ff', .09)
+    K.glow(786, 150, 42, '#ffcf8c', .08)
 
 
 # ================================================================================================= the right end
