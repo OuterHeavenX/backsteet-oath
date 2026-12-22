@@ -1552,7 +1552,7 @@ func _check_exits() -> void:
 		_bounce_back(e.get("locked_text", "The way is blocked."))
 		return
 	transition_cd = 60
-	world.change_room(e.to, e.spawn)
+	world.change_room(e.to, e.spawn, true)
 
 func _bounce_back(msg: String) -> void:
 	player.position.x = clampf(player.position.x, 10, width - 10)
@@ -1585,7 +1585,7 @@ func try_door(d: Dictionary) -> void:
 	transition_cd = 60
 	Audio.sfx("door")
 	tutor_event("door")
-	world.change_room(d.to, d.get("spawn", "south"))
+	world.change_room(d.to, d.get("spawn", "south"), true)
 
 func find_context(p: Player) -> Dictionary:
 	var best: Dictionary = {}

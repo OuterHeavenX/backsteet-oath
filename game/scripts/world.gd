@@ -215,20 +215,33 @@ func _ambient_for(rd: Dictionary) -> String:
 		"uptown", "boardwalk": return ""      # an outdoor room here names its own sound; the others are indoors
 	return "street_loop"
 
-func change_room(id: String, spawn: String) -> void:
+## `may_stay`: nothing depends on this change (an exit, a door, the bus): without a connection the player may stay where he is.
+func change_room(id: String, spawn: String, may_stay: bool = false) -> bool:
 	if transitioning:
-		return
+		return false
 	transitioning = true
 	if room and room.player:
 		room.player.control_enabled = false
 		GameState.hp = room.player.hp
 	await SceneFlow.fade_out(0.22)
-	await Packs.need(id)
+	if not await Packs.need(id, may_stay):
+		transitioning = false
+		if room and room.player:
+			room.player.control_enabled = true
+			room._bounce_back("The next district has not arrived yet.")
+		await SceneFlow.fade_in(0.22)
+		return false
 	Story.on_room_exit(room)
 	_load_room(id, spawn)
 	await get_tree().process_frame
 	transitioning = false
 	await SceneFlow.fade_in(0.22)
+	return true
+
+## The bus. Whoever does not get there gets the fare back.
+func ride(stop: String, spawn: String, fare: int) -> void:
+	if not await change_room(stop, spawn, true):
+		GameState.cash += fare
 
 func autosave() -> void:
 	if room and room.player:

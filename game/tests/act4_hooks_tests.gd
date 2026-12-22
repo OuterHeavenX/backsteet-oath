@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -227,3 +227,36 @@ func _standstill() -> void:
 	check(r.ticks - r._still_since < 120, "while blows fall nobody starts afresh")
 	r.remove_actor(e)
 	r.active_waves.erase("test")
+
+## The web version without a connection: the second file does not come. Nico may stay where he is, by an exit and on the bus.
+func _offline() -> void:
+	await start("oq_brickrow", "east", "act2", [], {"level": 5, "cash": 100})
+	Packs.packs = [{"file": "none.pck", "size": 100, "rooms": ["cm_gate"], "state": "loading", "got": 0, "pause": 0.0}]
+	Packs.patience = 0.3
+	var before: String = room().room_id
+	w.change_room("cm_gate", "west", true)
+	check(await until(func(): return Packs._button != null and Packs._button.visible, 600), "offline: after a while he may stay")
+	check(Packs._screen.visible and get_tree().paused and SceneFlow.is_black(), "offline: until then the street stands still behind the dark")
+	Packs._button.pressed.emit()
+	check(await until(func(): return not w.transitioning and not SceneFlow.is_black() and nico().control_enabled, 200), "offline: he has the controls again")
+	check(room().room_id == before and not get_tree().paused and not Packs._screen.visible, "offline: in the street he came from")
+	var x: float = nico().position.x
+	check(x >= 10.0 and x <= room().width - 10.0, "offline: a step away from the exit (%d)" % x)
+	var cash := GameState.cash
+	GameState.cash -= 5
+	w.ride("cm_gate", "x:300", 5)
+	await until(func(): return Packs._button.visible, 600)
+	Packs._button.pressed.emit()
+	await until(func(): return not w.transitioning and GameState.cash == cash, 200)
+	check(GameState.cash == cash, "offline: the fare is back ($%d)" % GameState.cash)
+	# two scenes wait for the same file, then it comes
+	w.change_room("cm_gate", "west", true)
+	await until(func(): return Packs._screen.visible, 200)
+	var other := []
+	(func(): other.append(await Packs.need("cm_gate"))).call()
+	await frames(3)
+	Packs.packs[0].state = "ready"
+	check(await until(func(): return room().room_id == "cm_gate" and not SceneFlow.is_black(), 400), "offline: the file has come, on he goes")
+	check(other == [true] and not get_tree().paused and not Packs._screen.visible and nico().control_enabled, "offline: nothing is left standing")
+	Packs.packs = []
+	Packs.patience = 8.0

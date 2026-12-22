@@ -12,7 +12,12 @@ var _screen: CanvasLayer
 var _text: Label
 var _bar: ColorRect
 var _back: ColorRect
+var _button: Button
 var _t := 0.0
+var patience := 8.0          # seconds without a new byte until the way back is offered
+var _waiting := 0            # how many scenes stand still for a file
+var _was_paused := false
+var _stay := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -95,20 +100,41 @@ func _process(delta: float) -> void:
 	if not open:
 		set_process(false)
 
-## Call it while the screen is black: returns at once if the room's pictures are here, otherwise shows how far they are.
-func need(room_id: String) -> void:
+## Call it while the screen is black: returns true at once if the room's pictures are here, otherwise shows how far they are.
+## `may_stay`: when nothing has come in for a while, offer to stay where one is. false = the player took the offer, the room
+## must not change.
+func need(room_id: String, may_stay: bool = false) -> bool:
 	if missing(room_id).is_empty():
-		return
+		return true
 	start()
 	_build_screen()
+	if _waiting == 0:
+		_was_paused = get_tree().paused       # the room behind the screen stands still: no fighter may hit a player who sees nothing
+	_waiting += 1
+	_stay = false
 	_screen.visible = true
-	var was := get_tree().paused       # the room behind the screen stands still: no fighter may hit a player who sees nothing
 	get_tree().paused = true
-	while not missing(room_id).is_empty():
-		_draw(missing(room_id))
+	var quiet := 0.0
+	var had := 0
+	while not (missing(room_id).is_empty() or _stay):
+		var p := missing(room_id)
+		quiet = 0.0 if int(p.got) > had else quiet + get_process_delta_time()
+		had = int(p.got)
+		_offer(may_stay and quiet > patience)
+		_draw(p)
 		await get_tree().process_frame
-	get_tree().paused = was
-	_screen.visible = false
+	_offer(false)
+	_waiting -= 1
+	if _waiting == 0:
+		get_tree().paused = _was_paused
+		_screen.visible = false
+	return missing(room_id).is_empty()
+
+func _offer(on: bool) -> void:
+	if _button.visible != on:
+		_button.visible = on
+		if on:
+			_button.grab_focus()
 
 func _build_screen() -> void:
 	if _screen:
@@ -132,6 +158,11 @@ func _build_screen() -> void:
 	_bar = ColorRect.new()
 	_bar.color = UIKit.MUSTARD
 	_back.add_child(_bar)
+	_button = UIKit.button("Stay here for now", func(): _stay = true)
+	_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_button.visible = false
+	v.add_child(_button)
 
 func _draw(p: Dictionary = {}) -> void:
 	if p.is_empty():

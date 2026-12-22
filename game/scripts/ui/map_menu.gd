@@ -151,7 +151,7 @@ func _ride(stop: String) -> void:
 	Audio.sfx("bus_horn")
 	var w = host
 	w.close_all_menus()
-	w.change_room(stop, "x:%d" % _stop_x(stop))
+	w.ride(stop, "x:%d" % _stop_x(stop), price)
 
 func _stop_x(stop: String) -> int:
 	for p in Content.room(stop).get("props", []):

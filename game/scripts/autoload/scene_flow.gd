@@ -67,8 +67,8 @@ func goto(scene_path: String, t: float = 0.35) -> void:
 		return
 	busy = true
 	await fade_out(t)
-	if scene_path.ends_with("world.tscn"):
-		await Packs.need(GameState.room)
+	if scene_path.ends_with("world.tscn") and not await Packs.need(GameState.room, true):
+		scene_path = "res://scenes/title.tscn"       # no connection, and the player does not want to wait for it
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene_path)
 	await get_tree().process_frame
