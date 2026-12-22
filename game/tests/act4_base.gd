@@ -200,17 +200,20 @@ func walk(x: float, max_frames: int = 1500, run: bool = false) -> bool:
 	var r := room()
 	var last := nico().position.x
 	var side := false
+	var held := false            # a scene held him since the last look: standing still is not being stuck
 	for i in max_frames:
 		await frames(1)
 		if room() != r or nico() == null or (nico().position.x >= x) == (dir == "move_right"):
 			break
+		held = held or r.cutscene or Story.busy or not nico().control_enabled
 		if i % 30 == 29:
-			if absf(nico().position.x - last) < 4.0 and not r.cutscene and not Story.busy:
+			if absf(nico().position.x - last) < 4.0 and not held:
 				side = not side
 				act("move_down" if side else "move_up", true)
 				await frames(24)
 				act("move_down" if side else "move_up", false)
 			last = nico().position.x
+			held = false
 	act(dir, false)
 	act("run", false)
 	return room() != r or (nico() != null and absf(nico().position.x - x) < 30.0)
