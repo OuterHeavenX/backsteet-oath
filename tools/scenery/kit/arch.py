@@ -11,10 +11,12 @@ x and y are screen units on that wall; sizes named in metres say so. Everything 
 comes out the same.
 """
 import math
+import random
 
 import bpy
 
 from scn import core, geo
+from scn import shade as _shade
 from scn.all import *
 from . import art2d
 
@@ -23,6 +25,23 @@ BLACK = '#1c1a22'
 
 def R():
     return core.K.rng
+
+
+class aside:
+    """for new pieces in the middle of an old set: they get dice, material numbers and materials of their own, so that whatever is built after them stays
+    exactly as it was and `--redo auto` draws only the new pieces (seed 1..99)"""
+    def __init__(s, seed):
+        s.seed = seed
+
+    def __enter__(s):
+        s.old, s.idx, s.made = core.K.rng, _shade.Sh.idx, dict(_shade._cache)
+        core.K.rng, _shade.Sh.idx = random.Random(s.seed), 20000 + s.seed * 100
+        return core.K.rng
+
+    def __exit__(s, *a):
+        core.K.rng, _shade.Sh.idx = s.old, s.idx
+        _shade._cache.clear()
+        _shade._cache.update(s.made)
 
 
 def pot():

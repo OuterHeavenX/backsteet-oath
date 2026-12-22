@@ -3,6 +3,8 @@ brownstones, the Lucky Spoon diner under its roof sign, the laundromat, the alle
 the pawn shop, the Kettle Arms."""
 import random
 
+from PIL import Image, ImageDraw
+
 from kit import seagate as sg
 from kit import street as st
 from kit.arch import *
@@ -138,6 +140,7 @@ def brownstones(K):
     # notices
     w = Face(94, 300, 40, name='bills')
     w.picture(art2d.poster('lostcat'), 234.6, 163, .34, .48, -.04, fade=.25)
+    flat('#1e4a6a', .71)                                    # a sign hung here once: its material keeps the numbers of all later ones (see kit.arch.aside)
 
 
 # ================================================================================================= the Lucky Spoon, x 304..616
@@ -559,7 +562,7 @@ def alley(K):
 
 # ================================================================================================= Rosie's Records, x 900..1160
 def rosie(K):
-    """shut: plywood, shutter, dirt. State rosie_open: Tess has the lights on. State rosie_raid: the Gray Jackets were here"""
+    """shut: three roller shutters, posters, the mark of a brick. State rosie_open: Tess has the lights on. State rosie_raid: the Gray Jackets were here"""
     is_open = K.state in ('rosie_open', 'rosie_raid') or bool(K.mood)
     raid = K.state == 'rosie_raid'
     u0, u1 = 900, 1160
@@ -601,6 +604,9 @@ def rosie(K):
     g.lathe([(0, -.02), (.10, -.02), (.10, -.024), (.28, -.02), (.30, 0)], X(922), -.25, Z(112), flat('#18141c', .25), 28, 'y')
     g.lathe([(0, -.03), (.10, -.026)], X(922), -.25, Z(112), paint('#c5302c'), 20, 'y')
     fronts = ((912, 1011), (1052, 1147))
+    for a, b in fronts:                                     # the boxes the shutters roll into, over both windows
+        g.box(X(a) - .05, X(b) + .05, -.17, .02, Z(127.4), Z(122.2), GR)
+        g.box(X(a) - .05, X(b) + .05, -.185, -.17, Z(127.4), Z(126.6), GR)
     if is_open:
         for i, u in enumerate((940, 990, 1070, 1130)):
             gooseneck(g, X(u), 0, Z(99), '#ffe2b0', 46)
@@ -627,22 +633,113 @@ def rosie(K):
     K.rng = old
 
 
+SLAT, BAR = .105, .13                                       # height of a slat, of the bar at the foot of a shutter
+
+
+@art2d.cached
+def painted_record(size=2.36, z0=.44, n=560, v=1):
+    """what Rosie had painted on the big shutter: a record, worn by thirty years of rolling up. size, z0 = metres on the shutter, so that the slats show"""
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    d, c = ImageDraw.Draw(im), n / 2
+    d.ellipse((4, 4, n - 4, n - 4), fill='#2b2638')
+    for q in (.90, .80, .71, .62, .53):
+        d.ellipse((c - c * q, c - c * q, c + c * q, c + c * q), outline='#4c4560', width=4)
+    for a in (28, 208):                                      # the shine of the grooves
+        d.pieslice((14, 14, n - 14, n - 14), a, a + 26, fill='#5b5473')
+    d.ellipse((c - c * .37, c - c * .37, c + c * .37, c + c * .37), fill='#c8402f')
+    d.ellipse((c - c * .33, c - c * .33, c + c * .33, c + c * .33), outline='#f0c878', width=5)
+    f = art2d.font('AlfaSlabOne-Regular.ttf', 52)
+    d.text((c, c - c * .165), "ROSIE'S", font=f, fill='#ffe9bc', anchor='mm')
+    d.text((c, c + c * .175), '33 1/3', font=art2d.font('BebasNeue-Regular.ttf', 44), fill='#ffe9bc', anchor='mm')
+    d.ellipse((c - 9, c - 9, c + 9, c + 9), fill='#1a1622')
+    k, lines = 0, Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    cut = ImageDraw.Draw(lines)
+    while k * SLAT < size + SLAT:                            # the edges of the slats run through the paint
+        y = n - (BAR + k * SLAT - z0) / size * n
+        if 0 < y < n:
+            cut.line((0, y, n, y), fill=(18, 13, 26, 150), width=5)
+            cut.line((0, y - 6, n, y - 6), fill=(190, 180, 205, 90), width=2)
+        k += 1
+    im.alpha_composite(lines)
+    r = random.Random(12)
+    m = Image.new('L', (n, n), 0)
+    ImageDraw.Draw(m).ellipse((4, 4, n - 4, n - 4), fill=255)
+    m = art2d._rough(m, 'record', 9, 34, 96)
+    q = ImageDraw.Draw(m)
+    for _ in range(26):                                      # scratches run with the slats
+        x, y = r.uniform(0, n), r.uniform(0, n)
+        q.line((x, y, x + r.uniform(20, 130), y + r.uniform(-2, 2)), fill=0, width=r.choice((1, 2, 3)))
+    im.putalpha(Image.composite(m, Image.new('L', (n, n), 0), im.getchannel('A').point(lambda v: 255 if v else 0)))
+    return im
+
+
+def shutter(g, a, b, dent=None):
+    """a roller shutter, down to the pavement: slats, rails, a bar with its lock. dent = (x, y) where a brick has hit it: one slat has come out"""
+    xa, xb, zt = X(a), X(b), Z(126.8)
+    M, S_ = paint('#8c9896', .42, .28, .8, under='#75462f'), steel()
+    dx, dz = (X(dent[0]), Z(dent[1])) if dent else (0, 0)
+    n = int((zt - BAR) / SLAT) + 1
+    for k in range(n):
+        za = BAR + k * SLAT
+        near = round((za - dz) / SLAT) if dent else 9        # 0 = the slat that was hit: its lower edge has jumped up, the one below hangs
+
+        def skin(u, v):
+            x, z = xa + .05 + (xb - xa - .1) * u, za + SLAT * .97 * v
+            y = .050 - .030 * math.sin(math.pi * v) ** .8
+            if dent:
+                y += .070 * math.exp(-((x - dx) / .26) ** 2 - ((z - dz) / .20) ** 2)
+            if near in (0, -1):
+                s = math.exp(-abs((x - dx + .04) / .36) ** 2.4)
+                z += .066 * s * (1 - v) if near == 0 else -.060 * s * v
+                y -= .035 * s * (1 - v) if near == 0 else 0
+            return x, y, min(z, zt)
+        g.sheet(skin, 30 if dent else 1, 4, M)
+    for x in (xa, xb - .06):
+        g.box(x, x + .06, -.045, .10, 0, zt, S_)
+    g.box(xa + .06, xb - .06, -.012, .05, .015, BAR - .01, metal('#6f7a7c', .4, .4, .7))
+    xm = (xa + xb) / 2
+    g.tube([(xm - .16, -.012, .075), (xm - .14, -.05, .075), (xm + .14, -.05, .075), (xm + .16, -.012, .075)], .012, S_, 6)
+    g.box(xb - .34, xb - .24, -.045, -.012, .02, .12, brass())
+    g.quad(xa, xb, 0, zt, .16, flat('#16121e', .9))
+
+
+@art2d.cached
+def brick_mark(v=1):
+    """red dust where the brick has struck, and the scratches it has left on its way down"""
+    im = Image.new('L', (300, 260), 0)
+    d, r = ImageDraw.Draw(im), random.Random(3)
+    d.polygon([(78, 60), (206, 38), (236, 104), (150, 132), (90, 118)], fill=255)
+    for _ in range(26):
+        a, q = r.uniform(0, 6.283), r.uniform(50, 124)
+        d.line((150 + 40 * math.cos(a), 88 + 26 * math.sin(a), 150 + q * math.cos(a), 88 + q * .7 * math.sin(a)), fill=r.randrange(90, 220), width=r.choice((2, 3, 5)))
+    for x in (112, 150, 171, 196):
+        d.line((x, 110, x + r.uniform(-8, 14), 250 - r.uniform(0, 60)), fill=150, width=4)
+    out = Image.new('RGBA', im.size, '#a04c38')
+    out.putalpha(art2d._rough(im, 'brick', 4, 60, 170).point(lambda v: int(v * .88)))
+    return out
+
+
 def shop_shut(K, f, fronts, GR):
     g, r = f.g, R()
-    for a, b in fronts:
-        f.hole(a, b, 126, 210)
-        n = 5 if b - a > 96 else 5
-        w = (b - a) / n
-        for i in range(n):                                  # sheets of plywood, no two the same colour
-            ua, ub = a + i * w, a + (i + 1) * w - .5
-            g.box(X(ua), X(ub), -.02 - .012 * (i % 2), .04, Z(211) + r.uniform(0, .04), Z(125.5) - r.uniform(0, .05), wood(r.choice(['#b08a5a', '#a88050', '#9a7448', '#b89462']), .8, .85, .9, .5, 'z'))
-            for q in (.12, .5, .88):
-                for sd in (.08, .92):
-                    g.ball(X(ua) + (X(ub) - X(ua)) * sd, -.036, Z(210) + (Z(126) - Z(210)) * q, .012, iron(), 6)
+    dent = 989, 178
+    for _ in range(10):                                     # sheets of plywood hung here once: nobody sees them any more, but the dice and the
+        r.uniform(0, .04), r.uniform(0, .05)                # numbers of the materials behind them must fall as they did, or the whole street changes
+        wood(r.choice(['#b08a5a', '#a88050', '#9a7448', '#b89462']), .8, .85, .9, .5, 'z'), iron()
+    with aside(1) as r1:
+        for a, b in fronts:
+            f.hole(a, b, 126)
+            shutter(g, a, b, dent if a < 1000 else None)
+        f.picture(painted_record(), 1099.5, SY(.44 + 1.18), 2.36, 2.36, out=-.008, fade=.0, name='card')
+        f.picture(brick_mark(), dent[0] - 1, dent[1] - 2.4, .58, .50, .1, out=.0, name='card noink')
+        q = G('crumbs noink')
+        for k in range(9):
+            x, d, s = X(dent[0]) + r1.uniform(-.34, .30), -.10 - r1.uniform(0, .22), r1.uniform(.018, .042)
+            q.box(x - s, x + s, d - s * .7, d + s * .7, 0, s * 1.3, flat(r1.choice(('#a85844', '#8c4838', '#b87058')), .9))
+        q.build()
     f.door(1030, w=.96, h=2.42, style='roller', color='#8a8e94', transom=0, frame='#2f6a4c')
     g.box(X(1030) - .05, X(1030) + .05, .02, .06, .22, .32, brass())                # padlock
     g.ring(X(1030), 0, .32, .035, .05, .03, .05, steel(), 14, 0, math.pi)
-    P = lambda n, u, y, h=.52, rot=0.: f.picture(art2d.poster(n), u, y, h * .714, h, rot, fade=.22, out=.05)
+    P = lambda n, u, y, h=.52, rot=0.: f.picture(art2d.poster(n), u, y, h * .714, h, rot, fade=.22, out=.0)
     P('gig', 924, 150, .62, .03)
     P('dance', 943, 147, .56, -.02)
     P('notice', 963, 158, .56, .02)
@@ -653,9 +750,9 @@ def shop_shut(K, f, fronts, GR):
     P('sale', 1098, 141, .5, .05)
     P('union', 1137, 142, .58, -.02)
     f.picture(art2d.graffiti('DOGS', 'throw', ('#e8584a', '#b02a30', '#1c1420'), 2), 1031, 186, 1.02, .52, .02, out=-.09, name='card')
-    f.picture(art2d.graffiti('CHAIN DOGS', 'tag', ('#c83a34', '#000', '#000'), 4), 1108, 190, 2.2, .62, .03, out=.06, name='card')
-    f.picture(art2d.graffiti('RIP DISCO', 'tag', ('#2a2430', '#000', '#000'), 5), 966, 196, 1.6, .5, -.03, out=.06, name='card')
-    f.picture(art2d.label('CLOSED', '#d8d0c0', '#8a2a28'), 924, 178, .52, .22, .06, out=.06)
+    f.picture(art2d.graffiti('CHAIN DOGS', 'tag', ('#c83a34', '#000', '#000'), 4), 1108, 192, 2.2, .62, .03, out=.012, name='card')
+    f.picture(art2d.graffiti('RIP DISCO', 'tag', ('#2a2430', '#000', '#000'), 5), 987, 197.5, 1.5, .5, -.03, out=.012, name='card')
+    f.picture(art2d.label('CLOSED', '#d8d0c0', '#8a2a28'), 924, 178, .52, .22, .06, out=.012)
     g2 = G('shut foot')
     st.boxes(g2, 1140, 218.4, 2)
     st.bags(g2, 910, 218.6, 3)
@@ -694,6 +791,10 @@ def shop_open(K, f, fronts, GR, raid):
             geo.light('AREA', ((s.x0 + s.x1) / 2, .36, s.z1 - .3), 60, '#ffd098', 2.6, (math.radians(20), 0, 0), .2)
         else:
             geo.light('AREA', ((s.x0 + s.x1) / 2, 1.1, s.z1 - .05), 60, '#ff9a60', 1.2, (0, 0, 0), .8)
+        with aside(2):                                      # the shutter is up: its bar, its handle
+            g.box(X(a) + .02, X(b) - .02, -.06, -.02, Z(129.2), Z(127.4), metal('#6f7a7c', .4, .4, .7))
+            xm = (X(a) + X(b)) / 2
+            g.tube([(xm - .16, -.06, Z(128.4)), (xm - .14, -.10, Z(128.4)), (xm + .14, -.10, Z(128.4)), (xm + .16, -.06, Z(128.4))], .012, steel(), 6)
     if not raid:
         with grab() as o:                                   # two short lines beside the lamp post, so that nothing stands in front of them
             x = X(986)
@@ -884,7 +985,7 @@ def kettle_arms(K):
     b.done()
     w = Face(1318, 1600, 8, d=-.05, name='w')
     w.picture(art2d.label('NO LOITERING  NO BALL GAMES', '#e8e4d8', '#8a2a28', w=300), 1449, 150, .62, .20)
-    w.picture(art2d.poster('fair'), 1449, 168, .36, .50, .02, fade=.1)
+    w.picture(art2d.poster('fair'), 1449, 168, .36, .50, .02, fade=.35)          # SUMMER '79: nine years of sun
     w.picture(art2d.poster('greyline'), 1518, 158, .40, .56, -.02, fade=.05)
     w.picture(art2d.graffiti('NOT FOR SALE', 'roller', ('#e8e0d0', '#000', '#000'), 8), 1562, 196, 1.5, .42, .02, fade=.05)
     w.picture(art2d.graffiti('CD', 'tag', ('#5ac8e8', '#000', '#000'), 9), 1482, 199, .8, .36, .04)
