@@ -152,6 +152,10 @@ def encounters():
                         val = n[k] + ' | ' + val
                     if k != 'hide_if' or val not in str(n.get(k, '')):
                         n[k] = val
+        for wid, c in ch.get('waves', {}).items():      # a quest's fight that has to wait while the act is played in its street
+            hit = [w for w in t.get('waves', []) if w['id'] == wid and not w.get(MARK)]
+            assert hit, '%s has no wave %s' % (rid, wid)
+            hit[0].update(c)
         for v in ch.get('events', []):
             hit = [x for x in t.get('events', []) if x['id'] == v['id'] and not x.get(MARK)]
             if hit:
