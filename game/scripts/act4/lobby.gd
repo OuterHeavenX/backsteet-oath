@@ -90,8 +90,22 @@ func beat(room, secs: float) -> bool:
 	for i in int(secs * 60.0):
 		if not await tick(room):
 			return false
-		if i > 12 and ["ui_accept", "interact", "punch"].any(func(a): return Input.is_action_just_pressed(a)):
+		if i > 12 and tapped():
 			break
+	return valid(room)
+
+func tapped() -> bool:
+	return ["ui_accept", "interact", "punch"].any(func(a): return Input.is_action_just_pressed(a))
+
+## Captions under a fight. Once nobody is left to fight, a tap takes the next line.
+func broadcast(room, id: String) -> bool:
+	for row in Content.captions.get(id, []):
+		world.hud.caption(Content.character_name(str(row[0])), Story.format_text(str(row[1])), float(row[2]))
+		for i in int(float(row[2]) * 60.0):
+			if not await tick(room):
+				return false
+			if i > 20 and room.enemies_alive() == 0 and tapped():
+				break
 	return valid(room)
 
 ## Like bubbles(), for people who may be gone before they have finished.
@@ -234,6 +248,8 @@ func _enter_lobby(room: Node) -> void:
 	if GameState.check(LATE):
 		_lights_out(room, 0.01)
 		_lamps.all_red()
+	else:
+		Audio.play_ambient("fountain_loop", -22.0)      # through the revolving doors
 	if GameState.stage != "a4_tower":
 		return
 	if has("a4_lobby_clear"):
@@ -550,7 +566,12 @@ func _tess_jams(room) -> void:
 	_lamps.turn_red(1.5)
 	_lights_out(room, 1.4)
 	Audio.duck_music(true)
-	if not await captions(room, "a4_jam"):
+	Audio.play_ambient("", 0.0, 1.5)             # the fountain outside dies away
+	sound(["lamp_off"], -4.0)
+	if not await ticks(room, 50):
+		return
+	sound(["intercom"], -6.0)
+	if not await broadcast(room, "a4_jam"):
 		return
 	var p: Player = room.player
 	if p.state in ["idle", "walk", "run"] and not room.actors.any(func(a): return a is Enemy and not a.dead and near(a, p, 80.0, 30.0)):
@@ -558,7 +579,7 @@ func _tess_jams(room) -> void:
 	if not await says(room, "a4_jam_nico"):
 		return
 	_jam = 2
-	if not await captions(room, "a4_jam_hold"):
+	if not await broadcast(room, "a4_jam_hold"):
 		return
 	_lamps.blink = true
 	toast("bell_yours")
@@ -808,6 +829,9 @@ func _tuck_at_his_desk(room) -> void:
 	t.held = ""
 	t.weapon_spr.visible = false
 	pose_of(t, ["gloves", "slump", "sit", "cower"])
+	for k in room.pickups.duplicate():           # the one he lost in the fight is this one
+		if is_instance_valid(k) and k.weapon_id == "umbrella":
+			room.remove_pickup(k)
 	room.spawn_weapon_pickup("umbrella", Vector2(610, 272), -1, 0.0)
 
 # ---------------------------------------------------------------- the lift
@@ -836,9 +860,11 @@ func a4_lift(room: Node) -> void:
 		if not await beat(room, 0.6):
 			return
 		_plays()
-		room.walk_to(p, Vector2(300, 270), 66.0)
-		if not await until(room, func(): return p.position.distance_to(Vector2(300, 270)) < 5.0, 6.0) and not valid(room):
+		var at := Vector2(336, 270)       # beside Walter's stool, not in front of it
+		room.walk_to(p, at, 66.0)
+		if not await until(room, func(): return p.position.distance_to(at) < 5.0, 6.0) and not valid(room):
 			return
+		turn_to(p, figure(room, "walter"))
 		if not await beat(room, 2.4) or not await say(room, "a4_lift"):      # four bars in all
 			return
 		close(room)
@@ -879,10 +905,14 @@ func _floor(room, no: int, wid: String, brisk: bool) -> int:
 	says(room, "lift_" + wid, {"walter": walter} if walter else {})
 	var row: Array = []           # they stand in the doorway already
 	var men: Array = room._wave_def(wid).get("enemies", [])
+	if GameState.ng_cycle > 0:
+		men = room.ngplus_wave(men)
 	for i in men.size():
 		row.append(room.spawn_npc("desk", str(men[i].id), Vector2(FLOOR_DOOR + (i - (men.size() - 1) * 0.5) * 17.0, 219), {"talk": false, "facing": -1}))
-	if not await ticks(room, int(num("lift", "wait", 50.0))):
-		return -1
+	for i in int(num("lift", "wait", 50.0)):
+		_watch_the_door(room)
+		if not await tick(room):
+			return -1
 	Audio.sfx("door", -4.0)
 	_door.slide(1.0, 0.33)
 	_ajar = true
@@ -890,12 +920,12 @@ func _floor(room, no: int, wid: String, brisk: bool) -> int:
 	var t0: int = room.ticks
 	var from := 20 + int(num("lift", "step_out", 40.0))
 	var begun := false
-	var inside := 0
-	var out := 0
+	var out := men.size()         # so many stay outside
 	var last := 0
 	while not _shut:
 		if not await tick(room):
 			return -1
+		_watch_the_door(room)
 		var t: int = room.ticks - t0
 		if not begun:
 			if t >= from:
@@ -911,11 +941,8 @@ func _floor(room, no: int, wid: String, brisk: bool) -> int:
 				break
 	_ajar = false
 	if begun:
-		inside = left(room, wid)
 		out = room.close_wave(wid)
-		inside = maxi(inside - out, _came_in(room, wid))
-	else:
-		out = men.size()
+	room.release_camera()
 	_shut_out(room, row, out, no)
 	if out == men.size() and brisk:
 		if not await ticks(room, 70):
@@ -929,10 +956,12 @@ func _floor(room, no: int, wid: String, brisk: bool) -> int:
 		_turns_the_page(room, walter)
 	if not await ticks(room, maxi(int(num("lift", "gap", 240.0)) - 150, 1)):
 		return -1
-	return 0 if out == men.size() else maxi(inside, 1)
+	return men.size() - out
 
-func _came_in(room, wid: String) -> int:
-	return room.actors.filter(func(a): return a is Enemy and a.wave_id == wid).size()
+## The picture takes in the door that is about to open, as far as Nico stays in it.
+func _watch_the_door(room) -> void:
+	var x: float = room.player.position.x
+	room.focus_camera(clampf(600.0, x - 270.0, x + 270.0))
 
 ## The leaves close on whoever did not get in; one of them says so through the gap, bowing.
 func _shut_out(room, row: Array, n: int, no: int) -> void:
@@ -957,7 +986,7 @@ func _turns_the_page(room, walter) -> void:
 		return
 	if room.actors.any(func(a): return a is Enemy and a.state == "knockdown" and near(a, walter, 90.0, 60.0)):
 		walter.set_meta("page", true)
-		sound(["page_turn"], -6.0)
+		sound(["page_turn", "paper_slide"], -6.0)
 		pose_of(walter, ["page", "talk"])
 		if await ticks(room, 40) and is_instance_valid(walter):
 			walter.scripted_anim = ""

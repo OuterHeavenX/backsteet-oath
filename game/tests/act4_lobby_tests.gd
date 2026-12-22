@@ -61,6 +61,7 @@ func _arrive() -> void:
 	said = {}
 	await start("up_lobby", "west", "a4_uptown", [], {"cash": 100})
 	check(GameState.stage == "a4_tower", "the first step into the Atrium is the stage a4_tower")
+	check(Audio._current_ambient == "fountain_loop", "the fountain is heard through the doors")
 	check(not room().exits_locked and enemies().is_empty(), "everybody is polite")
 	await with_cake()
 	check(has("a4_cake_offered") and not has("a4_cake_done"), "offered, not done")
@@ -188,6 +189,7 @@ func _bells() -> void:
 	check(heard("bell_run_1") and heard("bell_run_2") and heard("bell_run_3") and heard("bell_rung"), "he announces each of them")
 	check(await until(func(): return has("a4_bell_out"), 900), "after the third Tess has the switchboard")
 	check(room().active_waves.has("a1"), "the fight goes on under it")
+	check(Audio._current_ambient == "", "the fountain is off")
 	await frames(60 * 6)
 	check(came("hop") >= 3 and not enemies().any(func(e): return e.wave_id == "hop"), "no more bellhops")
 	await until(func(): return heard("a4_jam_nico"), 1200)
@@ -226,7 +228,13 @@ func _quick() -> void:
 	check(came("hop") == 0, "a quick player never sees the bellhop")
 	check(not last.hold and not last.dead, "and the last man does not stand there like a post")
 	await fell_line()
-	check(await until(func(): return room().active_waves.has("tuck1"), 2200), "Tuck does not wait for a bell nobody rang")
+	var t0: int = room().ticks
+	for i in 90:                   # nobody is left: a tap takes the next thing she says
+		if room().active_waves.has("tuck1"):
+			break
+		await tap("punch")
+		await frames(20)
+	check(room().active_waves.has("tuck1") and room().ticks - t0 < 1000, "Tuck does not wait for a bell nobody rang: %.1f s" % ((room().ticks - t0) / 60.0))
 	clean("Tuck")
 	check(room().exits_locked, "still locked")
 
@@ -300,6 +308,7 @@ func finish_tuck() -> void:
 	check(await until(func(): return npc("tuck") != null and nico().control_enabled and not room().exits_locked, 400), "he sits at his desk, the doors are open")
 	clean("after Tuck")
 	check(absf(npc("tuck").position.x - 640) < 2 and tuck() == null, "there is only one of him")
+	check(room().pickups.filter(func(k): return k.weapon_id == "umbrella").size() == 1, "and of his umbrella")
 	await until(func(): return heard("tuck_gloves"), 900)
 	check(heard("tuck_down") and heard("tuck_gloves"), "the other lift, and the gloves")
 	await put(1180, 224)
@@ -404,15 +413,21 @@ func _hub() -> void:
 # ---------------------------------------------------------------- the lift
 ## Rides to the top; `press`: on which floors he presses CLOSE as soon as it does something.
 func ride(press: Array) -> Dictionary:
-	var out := {"men": 0, "floors": 0, "outside": 0}
+	var out := {"men": 0, "floors": 0, "unseen": 0}      # unseen: doors that opened outside the picture
 	var part = Act4.parts["lobby"]
 	for f in ["f4", "f8", "f12", "f20", "f27"]:
+		if f in press:
+			await until(func(): return absf(part._ride.level - int(f.substr(1))) < 0.01, 1600)      # he waits at the button
+			await put(620, 236)
 		if not await until(func(): return part._ajar, 1600):
 			check(false, "the door opens on " + f)
 			return out
 		out.floors += 1
+		if not f in press:
+			await frames(40)
+		if nico().position.x > 320.0 and room().cam_right() < 890.0:
+			out.unseen += 1
 		if f in press:
-			await put(620, 236)
 			await use("lift_button")
 			check(await until(func(): return part._shut, 60), "CLOSE shuts it on " + f)
 		else:
@@ -440,6 +455,8 @@ func _lift() -> void:
 	check(not Act4.parts["lobby"]._shut and not room().cutscene, "between two floors the button is something to read")
 	var r := await ride([])
 	check(r.men == 14, "slow hands meet fourteen: %d" % r.men)
+	check(r.unseen == 0, "the picture takes in every door that opens")
+	check(room().cam_focus < 0.0, "and lets go of it afterwards")
 	check(heard("lift_f4") and heard("lift_hint") and heard("lift_f27"), "he calls the floors and explains the button")
 	check(not heard("lift_brisk") and not heard("lift_shut_1"), "nobody was shut out")
 	await arrived()
@@ -520,4 +537,5 @@ func _strong() -> void:
 	await at_lift({"ng": 2, "level": 30})
 	var r := await ride(["f8"])
 	check(r.men >= 14, "New Game+: one more a floor: %d" % r.men)
+	check(came("f8") == 0 and heard("lift_brisk"), "and quick hands leave them all outside")
 	await arrived()
