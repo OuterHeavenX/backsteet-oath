@@ -49,6 +49,8 @@ func enter(room: Node) -> void:
 	if not has("a4_west_seen"):
 		on_air = room.room_id != "int_diner"
 		_opening()
+	elif not is_opening():
+		on_air = false               # the game was closed while she was speaking
 	if room.room_id != STREET:
 		return
 	var tess: NPC = room.find_npc("tess")
@@ -357,7 +359,7 @@ func a4_nails(room) -> void:
 	_voices(room)
 	_dot_and_the_paper(room, my)
 	_tess_calls(room, my)
-	_later(room, 3.0, func():
+	_later(room, 1.2, func():           # the first notice is up after four seconds
 		if not my.over:
 			hint("a4_hint_nails"))
 	await room.wave_over("a4_k1")

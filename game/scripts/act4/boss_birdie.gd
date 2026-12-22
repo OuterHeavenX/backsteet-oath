@@ -334,7 +334,7 @@ func _mark_his() -> void:
 	lane = _mark(lane_y, "his" if mode == "pair" else "gold")
 	line("birdie_yours" if mode == "pair" else "birdie_toss")
 	if mode == "toss":
-		_hint("birdie_hint_catch")
+		_hint("birdie_hint_catch", not count.has("birdie_caught"))
 
 ## His lane goes through him; when there are two, never closer to Tess's than one lane's width.
 func _lane_for(y: float) -> float:
@@ -598,7 +598,7 @@ func _open_ring() -> void:
 		"active": 999, "look": "gold", "cue": "close", "warn_sfx": "tell_unblock"})
 	tess_to = room.clamp_ground(c + Vector2(15.0 * signf(from.x - c.x + 0.01), -5.0))
 	line("birdie_ours")
-	_hint("birdie_hint_ours")
+	_hint("birdie_hint_ours", not count.has("birdie_ours_hit"))
 	b.facing = 1 if c.x > b.position.x else -1
 	b.start_attack("birdie_toss")
 
@@ -657,7 +657,7 @@ func _home_run() -> void:
 		tess_to = LEVER
 		_go("sit")
 		foot = false
-		line("birdie_ours_hit")
+		_once("birdie_ours_hit")
 		return
 	line("birdie_ours_missed")
 	step = "over"
@@ -732,7 +732,8 @@ func _second_time(id: String) -> bool:
 	count[id] = int(count.get(id, 0)) + 1
 	return int(count[id]) % 2 == 1
 
-func _hint(id: String) -> void:
+## `again`: he has not done it yet, so it is said up to three times (the first barrel is there before anybody has read it).
+func _hint(id: String, again: bool = false) -> void:
 	count[id] = int(count.get(id, 0)) + 1
-	if count[id] == 1 and world:
+	if (count[id] == 1 or again and count[id] <= 3) and world:
 		world.hint(Act4Part.short(id), 7.0)
