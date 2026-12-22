@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpjb76f1esegp"
-path="res://.godot/imported/state_lamp12.webp-87784b25ff12edbbfcedc038ba754b77.ctex"
+uid="uid://fk4pi5dhoc6r"
+path="res://.godot/imported/state_lamp12_1.webp-a0e401cd1cb661ac346eeb8666233686.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/bw_wheel/dark/state_lamp12.webp"
-dest_files=["res://.godot/imported/state_lamp12.webp-87784b25ff12edbbfcedc038ba754b77.ctex"]
+source_file="res://assets/bg2/bw_wheel/dark/state_lamp12_1.webp"
+dest_files=["res://.godot/imported/state_lamp12_1.webp-a0e401cd1cb661ac346eeb8666233686.ctex"]
 
 [params]
 

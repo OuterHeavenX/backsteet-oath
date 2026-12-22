@@ -189,6 +189,15 @@ func _ready() -> void:
 			"npc":
 				# npc:<id>:<x>:<y>  somebody who only stands there
 				w.room.spawn_npc(parts[1], parts[1], Vector2(float(parts[2]), float(parts[3])), {"mode": "idle", "talk": false})
+			"thing":
+				# thing:<script in act4>:<Class or ->:<x>:<y>[:<prop>=<value>,..]  one thing of a scene, without the scene, in the light the scenes give it
+				var made = load("res://scripts/act4/%s.gd" % parts[1])
+				var put: Node2D = made.new() if parts[2] == "-" else made.get_script_constant_map()[parts[2]].new()
+				for kv in (parts[5].split(",", false) if parts.size() > 5 else []):
+					put.set(kv.get_slice("=", 0), str_to_var(kv.get_slice("=", 1)))
+				put.position = Vector2(float(parts[3]), float(parts[4]))
+				put.modulate = w.room.light_at(put.position)
+				w.room.world_node.add_child(put)
 			"act":
 				# act:<who>:<pose>[:<look>]  a pose for a scene (Room.act); look: 1, -1, "nico", "-nico"
 				w.room.act(parts[1], parts[2], (int(parts[3]) if parts[3].is_valid_int() else parts[3]) if parts.size() > 3 else 0)

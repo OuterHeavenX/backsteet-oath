@@ -1,14 +1,15 @@
 extends Node
 ## The web version comes in several files: index.pck (the game with the first districts) and later1.pck, later2.pck, ..
 ## (pictures, music and people of the other districts). They are fetched in the background, one after the other, as soon as
-## the title screen stands, so the game starts as fast as before and no file gets too big for its host. Exports for computers
-## are one file; this script then does nothing. tools/export_web.py builds the files and writes what is in them to
-## data/web_packs.json.
+## the title screen stands, so the game starts as fast as before and no file gets too big for its host. The last act is big and
+## far away: its file waits until a story (or a saved one) has come near it. Exports for computers are one file; this script then
+## does nothing. tools/export_web.py builds the files and writes what is in them to data/web_packs.json.
 
 const LIST := "res://data/web_packs.json"
 const RETRY := 4.0
 
-var packs: Array = []        # [{file, size, key, rooms, stage, state: "waiting" | "loading" | "ready", got, pause, wanted}]
+var packs: Array = []        # [{file, size, key, rooms, stage, fetch, state: "waiting" | "loading" | "ready", got, pause, wanted}]
+var _saved: Array = []       # the stages of the saved games, looked up whenever the title screen comes up
 var _screen: CanvasLayer
 var _text: Label
 var _bar: ColorRect
@@ -30,7 +31,7 @@ func _ready() -> void:
 		return
 	for p in d.get("packs", []):
 		packs.append({"file": str(p.file), "size": int(p.get("size", 0)), "key": str(p.get("key", "")), "rooms": p.get("rooms", []),
-			"stage": str(p.get("stage", "")), "state": "waiting", "got": 0, "pause": 0.0, "wanted": false})
+			"stage": str(p.get("stage", "")), "fetch": str(p.get("fetch", "")), "state": "waiting", "got": 0, "pause": 0.0, "wanted": false})
 
 ## The file this room cannot do without and that has not arrived yet; {} = the room can be shown. From a file's `stage` on
 ## its people walk about everywhere.
@@ -42,14 +43,22 @@ func missing(room_id: String) -> Dictionary:
 
 ## Begins to fetch what is missing, the nearest district first. Called by the title screen; calling it again does no harm.
 func start() -> void:
+	if packs.is_empty():
+		return
+	_saved = range(1, SaveService.SLOTS + 1).filter(SaveService.has_save).map(func(i): return str(SaveService.slot_info(i).get("stage", "")))
 	_next()
-	set_process(not packs.is_empty())
+	set_process(true)
+
+## Is it time for this file? Those with a `fetch` stage wait until this story or a saved one has come so far.
+func due(p: Dictionary) -> bool:
+	var from := str(p.get("fetch", ""))
+	return from == "" or GameState.check("stage>=" + from) or _saved.any(func(s): return GameState.stage_index(s) >= GameState.stage_index(from))
 
 ## One file after the other; one that somebody is waiting for does not queue.
 func _next() -> void:
 	var busy := packs.any(func(p): return p.state == "loading")
 	for p in packs:
-		if p.state == "waiting" and p.pause <= 0.0 and (not busy or p.get("wanted", false)):
+		if p.state == "waiting" and p.pause <= 0.0 and (p.get("wanted", false) or (not busy and due(p))):
 			_fetch(p)
 			busy = true
 
@@ -97,7 +106,7 @@ func _process(delta: float) -> void:
 					p.state = "ready"
 					SpriteLib.forget_missing()
 					Audio.forget_missing()
-					LoadMarks.note("pack_ready" if packs.all(func(q): return q.state == "ready") else "pack_part")
+					LoadMarks.note("pack_ready" if packs.all(func(q): return q.state == "ready" or not due(q)) else "pack_part")
 				else:
 					s[0] = "failed"
 			if s[0] == "failed":

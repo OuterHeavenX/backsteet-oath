@@ -186,7 +186,8 @@
   {
    "name": "lamp12",
    "files": [
-    "state_lamp12.webp"
+    "state_lamp12_0.webp",
+    "state_lamp12_1.webp"
    ],
    "parallax": 1.0,
    "x": 992.333,

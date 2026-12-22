@@ -32,6 +32,7 @@ func _ready() -> void:
 	test_content()
 	test_assets()
 	test_assets_v2()
+	test_things()
 	test_conditions()
 	test_stats()
 	test_food_caps()
@@ -158,7 +159,7 @@ func test_assets_v2() -> void:
 				if anims[a].has("contact"):
 					check(int(anims[a].contact) >= 0 and int(anims[a].contact) < fr.size(), "v2 %s %s contact in range" % [id, a])
 			for a in ["punch_a", "punch_b", "kick", "swing"]:
-				if anims.has(a):
+				if anims.has(a) and id != "ball":       # Georgina's wrecking ball is swung, it does not swing at anybody
 					check(int(anims[a].get("contact", 0)) >= 1, "v2 %s %s has an anticipation frame" % [id, a])
 			for a in ["walk", "run"]:
 				if anims.has(a):
@@ -286,6 +287,22 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 	for q in problems:
 		print("  scenery %s: %s" % [r, q])
 	check(problems.is_empty(), "baked scenery is complete: %s (%d problems)" % [r, problems.size()])
+
+## Single things of the scenes (tools/scenery/things): what a script asks for is there, and nothing is there that no script asks for.
+func test_things() -> void:
+	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SpriteLib.THING_DIR + "things.json"))
+	var code := ""
+	for f in DirAccess.get_files_at("res://scripts/act4"):
+		if f.ends_with(".gd"):
+			code += FileAccess.get_file_as_string("res://scripts/act4/" + f)
+	for id in list:
+		var e: Dictionary = list[id]
+		var t := SpriteLib.tex(SpriteLib.THING_DIR + id + ".webp")
+		check(t != null and t.get_width() == int(e.w) * int(e.frames) and t.get_height() == int(e.h), "thing %s has its picture" % id)
+		var stem := str(id).get_slice("_", 0) if str(id).count("_") == 0 else str(id).left(str(id).rfind("_"))
+		check(('"%s"' % id) in code or ('"' + stem + '_%') in code, "thing %s is used by a scene" % id)
+	for m in RegEx.create_from_string("(?:draw_thing\\(\\w+, |has_thing\\(|SpriteLib\\.thing\\()\"([a-z0-9_]+)\"").search_all(code):
+		check(list.has(m.get_string(1)), "a scene asks for the thing %s: there is one" % m.get_string(1))
 
 func test_conditions() -> void:
 	GameState.reset_new_game()

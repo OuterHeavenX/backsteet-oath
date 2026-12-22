@@ -186,6 +186,10 @@ static func thing(id: String) -> Dictionary:
 	var t: Texture2D = tex(THING_DIR + id + ".webp")
 	return every[id].merged({"tex": t}) if t else {}
 
+## Its picture has the light of its room in it already: a thing that has one needs no room.light_at().
+static func has_thing(id: String) -> bool:
+	return not thing(id).is_empty()
+
 ## Draws it from inside a _draw(), its foot at `at`. false = there is no picture, whoever asked draws it with lines and boxes.
 static func draw_thing(on: CanvasItem, id: String, frame: int = 0, at: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> bool:
 	var t := thing(id)

@@ -20,17 +20,17 @@ PRESETS = os.path.join(GAME, "export_presets.cfg")
 LIST = os.path.join(GAME, "data", "web_packs.json")
 LIMIT = 100e6
 # What comes later. `also`: files under game/assets that nobody sees or hears before (the campaign bot checks it, see
-# tests/autoplay.gd); `from`: from this stage on every room needs the file.
+# tests/autoplay.gd); `stage`: from this stage on every room needs the file; `fetch`: it is not worth fetching before this stage.
 PACKS = [
     dict(file="later1.pck", districts=["ironworks", "neon_mile"], also=["audio/music/ironworks.ogg", "audio/music/neon_mile.ogg"]),
     dict(file="later2.pck", districts=["floodgate", "warehouse", "underline"],
          also=["audio/music/%s.ogg" % m for m in ("floodgate", "warehouse", "underline", "rook")]),
-    dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", also=[
+    dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", fetch="floodgate", also=[
         "audio/music/%s.ogg" % m for m in ("boardwalk", "fair", "uptown", "crane", "walk_me_west", "walk_me_west_piano")] + [
         "sprites/chars/%s.png" % c for c in ("desk_*", "strands_*", "ball", "birdie", "clerk", "georgina", "mags", "odette", "pepper",
                                              "porter", "quill", "tess_fair", "pair_nico_tess_fair", "tuck", "twins", "walter")] + [
         "portraits2/%s.png" % c for c in ("birdie", "desk", "georgina", "harold", "mags", "odette", "pepper", "quill", "strands",
-                                          "tape", "tess_fair", "tuck", "twins", "walter")] + ["cards/*.webp"]),
+                                          "tape", "tess_fair", "tuck", "twins", "walter")] + ["cards/*.webp", "bg2/_things/*.webp"]),
 ]
 
 def split():
@@ -56,7 +56,7 @@ def split():
             if not hit:
                 raise SystemExit("nothing is called " + pat)
             files += ["assets/" + f for f in hit]
-        out.append(dict(file=p["file"], stage=p.get("stage", ""), rooms=rs, files=files, folders=["assets/bg2/%s/*" % r for r in rs]))
+        out.append(dict(file=p["file"], stage=p.get("stage", ""), fetch=p.get("fetch", ""), rooms=rs, files=files, folders=["assets/bg2/%s/*" % r for r in rs]))
     return out
 
 def godot(*args):
@@ -90,7 +90,7 @@ def export(out, debug=False, one_file=False):
         for i, p in enumerate(packs):
             f = os.path.join(out, p["file"])
             godot("--export-pack", "WebLater%d" % i, f)
-            rows.append(dict(file=p["file"], size=os.path.getsize(f), key=hashlib.md5(open(f, "rb").read()).hexdigest()[:10], rooms=p["rooms"], stage=p["stage"]))
+            rows.append(dict(file=p["file"], size=os.path.getsize(f), key=hashlib.md5(open(f, "rb").read()).hexdigest()[:10], rooms=p["rooms"], stage=p["stage"], fetch=p["fetch"]))
         json.dump({"packs": rows}, open(LIST, "w"))
         godot(kind, "Web", os.path.join(out, "index.html"))
     finally:

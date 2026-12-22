@@ -1,6 +1,6 @@
 """iy_foundry - Foundry Floor. THE MOUTH.
 
-Picture: a furnace as wide as a house fills the middle of the hall. She is called LITTLE IDA, somebody has painted teeth on her door, and
+Picture: a furnace as wide as a house fills the middle of the hall. She is called LITTLE IDA, somebody has welded teeth to her mouth (one of them is gold), and
 everything else is cut out of the dark by her light. Left the old brick bay with two arches into a second, darker casting hall; right the
 foreman's cabin on its legs, then Bay 2: one clean wall of ribbed steel (Kiki's, later) and the back gate to the Neon Mile.
 Light: the fire, low and orange, from the middle to both sides. Against it cold dusk: through the high windows, the west door, the fan.
@@ -8,6 +8,7 @@ Light: the fire, low and orange, from the middle to both sides. Against it cold 
 Stories on the walls
 * The thermocouple dial, as big as a cartwheel, does not know degrees. It is lettered HER MOOD: SWEET, CROSS, HUNGRY, RUN.
 * The slate beside her is headed WEATHER: MON HOT, TUE HOT, WED HOT, THU HOT. Under it the night shift dries its socks and fries two eggs on a shovel.
+* A ginger cat sleeps in an upturned helmet on the pattern rack, under the poster SHE BITES.
 * Hardly a brass tally left on the board of the night shift, and Greyline has nailed HOURS SUSPENDED across it.
 * Otto's cabin: KNOCK. WAIT. LEAVE. Behind the glass the red payroll book, a safe and one geranium he waters with an oil can. Hank wants his plates back.
 * Chalk on the floor where the boss likes to fight: OTTO 3, NEW GUY 0.
@@ -154,7 +155,7 @@ def dusk(w=300, h=420, v=2):
 
 
 @art2d.cached
-def mile(w=300, h=460, v=2):
+def mile(w=300, h=460, v=4):
     """what the back gate shows: the first lamps of the Neon Mile, in the wet"""
     im = Image.new('RGB', (w, h), '#1c1236')
     d = ImageDraw.Draw(im)
@@ -165,21 +166,21 @@ def mile(w=300, h=460, v=2):
         d.rectangle((x0, y, x1, h), fill=c)
         for k in range(40):
             a, b = x0 + 10 + (k % 5) * 17, y + 16 + (k // 5) * 30
-            if a + 8 < x1 and (k * 7 + x0) % 5 < 2:
+            if a + 8 < x1 and b < 222 and (k * 7 + x0) % 5 < 2:
                 d.rectangle((a, b, a + 8, b + 13), fill=('#ffb868', '#6ad0e0', '#d86aa8')[(k + x0) % 3])
     glow = Image.new('RGB', (w, h), 0)
     e = ImageDraw.Draw(glow)
-    e.rounded_rectangle((18, 214, 70, 330), 8, outline='#ff4aa8', width=9)
-    e.text((44, 272), 'BAR', font=F('Righteous-Regular.ttf', 28), fill='#ffd0ea', anchor='mm')
-    e.rounded_rectangle((108, 250, 226, 290), 10, outline='#3adcf0', width=8)
-    e.text((167, 270), 'PIZZA', font=F('Righteous-Regular.ttf', 32), fill='#fff0b0', anchor='mm')
+    e.rounded_rectangle((38, 262, 102, 312), 8, outline='#ff4aa8', width=7)
+    e.text((70, 287), 'BAR', font=F('Righteous-Regular.ttf', 30), fill='#ffd0ea', anchor='mm')
+    e.rounded_rectangle((114, 296, 188, 342), 10, outline='#3adcf0', width=7)
+    e.text((151, 319), 'EATS', font=F('Righteous-Regular.ttf', 30), fill='#fff0b0', anchor='mm')
     e.ellipse((246, 180, 292, 226), outline='#ffd040', width=9)
     from PIL import ImageChops
     im = ImageChops.add(im, glow.filter(ImageFilter.GaussianBlur(12)))
     im = ImageChops.add(im, glow)
     d = ImageDraw.Draw(im)
     d.rectangle((0, 366, w, h), fill='#1c1430')
-    for x, c in ((44, (150, 40, 100)), (167, (40, 120, 140)), (269, (140, 110, 40))):
+    for x, c in ((71, (150, 40, 100)), (148, (40, 120, 140)), (269, (140, 110, 40))):
         for k in range(12):
             q = 26 - k * 1.6
             d.line((x - q, 372 + k * 7, x + q, 372 + k * 7), fill=tuple(int(v * (1 - k / 13)) for v in c), width=3)
@@ -187,7 +188,7 @@ def mile(w=300, h=460, v=2):
 
 
 @art2d.cached
-def mood(label, value, red, words, face, needle, v=3):
+def mood(label, value, red, words, face, needle, v=4):
     """a dial that knows four words"""
     n = 520
     im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
@@ -199,8 +200,8 @@ def mood(label, value, red, words, face, needle, v=3):
     for k in range(21):
         a, big = A(k / 20), k % 5 == 0
         d.line((*P(a, 178 if big else 196), *P(a, 224)), fill='#1c1a22', width=13 if big else 6)
-    for t, x, y, col in (('SWEET', 172, 300, '#2a5a4a'), ('CROSS', 190, 188, '#1c1a22'), ('HUNGRY', 334, 188, '#a8481c'), ('RUN', 356, 300, '#c8302e')):
-        d.text((x, y), t, font=art2d.fit(d, t, 'BarlowCondensed-Bold.ttf', 132, 72), fill=col, anchor='mm')
+    for t, x, y, col in (('SWEET', 146, 292, '#1e5a44'), ('CROSS', 164, 172, '#1c1a22'), ('HUNGRY', 358, 172, '#8a3208'), ('RUN', 374, 292, '#c8302e')):
+        d.text((x, y), t, font=art2d.fit(d, t, 'BarlowCondensed-Bold.ttf', 116, 72), fill=col, anchor='mm')
     d.text((c, 402), 'LITTLE IDA', font=F('BarlowCondensed-Bold.ttf', 44), fill='#1c1a22', anchor='mm')
     d.ellipse((c - 24, c - 24, c + 24, c + 24), fill='#1c1a22')
     return im
@@ -271,7 +272,7 @@ def far_hall(K):
         g.box(X(250 + i * 16), X(262 + i * 16), 3.7, 4.2, 0, .34, wk.struct('#3c3640', .7))
         g.lathe([(.07, 0), (0, .005)], X(256 + i * 16), 3.95, .345, wk.hot((.9, .74, .6, .45, .3)[i], .2, i), 10)
     g.build()
-    living('rodman', 'townc', x, y, 0, anim='idle', n=4, fps=3, clip=(150, 221, 120, 186), tint='#4a3a44', glow=.10, dress=4, flip=True)
+    living('rodman', 'townc', x, y, 0, anim='idle', n=4, fps=3, clip=(150, 221, 120, 186), tint='#c8a898', glow=.34, dress=4, flip=True)
     K.add_ambient('embers', 230, 150, w=130, rate=.35)
 
 
@@ -298,7 +299,7 @@ def west_door(K, f):
     g.box(xw[0] - .03, xw[1] + .03, 1.14, 1.40, .58, .80, I)
     g.lathe([(.20, -.05), (.20, 0), (.07, .02), (.07, .34)], X(17), .80, .69, steel(), 20, 'y')
     geo.text('BIW 14', X(12), 2.10, .27, paint('#e8dcc0', .7, .5, .5, under='#7e4436'), 'BebasNeue-Regular.ttf', y=1.294, ext=.002, bev=0, name='text sharp')
-    geo.text('RETURN EMPTY', X(12), 1.36, .15, paint('#e8dcc0', .7, .5, .5, under='#7e4436'), 'BebasNeue-Regular.ttf', y=1.294, ext=.002, bev=0, name='text sharp', width=.86)
+    geo.text('RETURN EMPTY', X(14.5), 1.36, .15, paint('#e8dcc0', .7, .5, .5, under='#7e4436'), 'BebasNeue-Regular.ttf', y=1.294, ext=.002, bev=0, name='text sharp', width=.76)
     g.box(X(-14), X(39), -.10, .02, Z(92), Z(92) + .16, wk.struct('#4c5a68'))
     g.box(X(-14), X(96), -.20, -.10, Z(90) + .16, Z(90) + .26, steel())
     wk.leaf_door(g, X(40), X(90), Z(95), -.16, '#3c6a68', 'rib', '1', 0)
@@ -325,7 +326,7 @@ def left(K, f):
     wk.runway(g, -10, 552, 24, posts=COLS, label='SWL 20 T')
     wk.truss(g, -10, 552, -22, 1.05, -.2, 'warren')
     for i, (u, w) in enumerate(((92, 26), (185, 30), (285, 27))):
-        wk.skylight(K, g, u - w, u + w, 45, 67, shaft=(.05, 0, .07)[i], power=(70, 60, 70)[i], bake=(.05, .03, .06)[i], broken=.16)
+        wk.skylight(K, g, u - w, u + w, 45, 67, shaft=(.05, 0, 0)[i], power=(70, 60, 70)[i], bake=(.05, .03, .06)[i], broken=.16)
     wk.pipe(g, [(92, 126), (92, 77), (346, 77), (346, 118)], .115, -.30, color='#5e7266', band='#c8302e')
     wk.valve(g, 92, 131, .17, -.50, tag=('DRIPS', 'SINCE 79'))
     wk.leak(K, g, 92, 104, -.30, 'drip', r=.115)
@@ -338,6 +339,23 @@ def left(K, f):
     f.picture(paper((('HOURS', SLAB, 60, 66), ('SUSPENDED', SLAB, 60, 122), ('until further notice', 'BarlowCondensed-Bold.ttf', 24, 162))), 115, 183, .80, .50, -.10, out=.075)
     # between the arches and the moulds: patterns, the poster, the fan
     wk.patterns(g, 345, 405, 184, 214.5, letters='BIW')
+    # a helmet, upside down, and who has moved into it: near enough to the moulds to be warm
+    z = Z(184, -.4) + .03
+    g.box(X(343.5), X(406.5), -.44, 0, z - .04, z, wood('#6a5038', .7, .8, .8))
+    x, y = X(357), -.42
+    g.lathe([(.10, 0), (.17, .05), (.205, .16), (.25, .165), (.25, .18), (.195, .18), (.15, .07), (0, .05)], x, y + .22, z, paint('#e0b030', .3, .3, .5), 22)
+    fur = flat('#c8783a', .95)
+    g.ball(x, y + .22, z + .19, .165, fur, 16, rz=.10)
+    hx, hy, hz = x - .12, y + .06, z + .30                                                       # asleep, chin on the rim
+    g.ball(hx, hy, hz, .098, fur, 14, rz=.085)
+    for sd in (-1, 1):
+        g.poly([(hx + sd * .095, hy - .03, hz + .03), (hx + sd * .015, hy - .03, hz + .075), (hx + sd * .085, hy - .03, hz + .165)][::-sd], fur)
+        g.box(hx + sd * .045 - .022, hx + sd * .045 + .022, hy - .104, hy - .09, hz + .004, hz + .016, flat('#2a1a18'))
+    g.ball(hx, hy - .075, hz - .03, .040, flat('#f4e6d0', .95), 10, rz=.028)
+    for k in range(3):
+        g.tube([(x + .02 + k * .05, y + .10, z + .285 - k * .012), (x + .03 + k * .05, y + .055, z + .23 - k * .01)], .012, flat('#8a4420', .95), 5)
+    g.tube([(x + .13, y + .10, z + .22), (x + .20, y + .04, z + .14), (x + .19, y + .02, z + .02), (x + .14, y + .02, z - .06)], [.034, .032, .028, .02], fur, 8)
+    g.lathe([(.06, 0), (.06, .13), (.045, .13)], X(398), -.2, z, paint('#c84a3a', .3, .3, .3), 12)
     f.picture(bites(), 379, 155, .80, 1.0, .03)
     f.lamp(379, 131, 'gooseneck', '#ffd8a0', 60)
     # moulds, tools
@@ -348,6 +366,10 @@ def left(K, f):
     g.build()
     wk.fan(K, 'fan', 379, 74, .72, lit='#8fb4e4', power=80, speed=50)
     wk.runner(K, 'iron', [(552, 1.30), (526, 1.16), (500, 1.05)], d=-.08, fall=.50)
+    for q in K.anims:                                                                            # the kit measures a runner that flows to the left backwards
+        if q['name'].startswith('iron'):
+            a, b, c, e = q['region']
+            q['region'] = (min(a, b) - 6, max(a, b) + 2, c, e)
     wk.ladle(K, 'ladle', 499, 88, 30, tip=56, side=-1, pour=201, d=-.30, power=120)
     wk.chain(K, 'chainleft', 160, 40, 108, d=-.6, n=2)
     life.alive(K, 'pigeon', 'pigeon', 256, 24, d=-.3)
@@ -359,26 +381,52 @@ def left(K, f):
 # ================================================================================================= the middle: LITTLE IDA
 def ida(K, f):
     u0, u1, yf = 548, 892, -.51
-    wk.furnace(K, 'fire', u0, u1, 30, wall=f, label='LITTLE IDA', mood=False, warn=False, power=640)
+    wk.furnace(K, 'fire', u0, u1, 30, wall=f, label=None, mood=False, warn=False, power=640)
     g, r, I = G('ida'), random.Random(11), struct_()
+    z = Z(97, yf - .20)
+    g.box(X(720) - .92, X(720) + .92, yf - .215, yf - .19, z - .27, z + .27, paint('#241f28', .5, .3, .4, under='#8a7a70'))
+    geo.text('LITTLE IDA', X(720), z + .08, .25, paint('#f2dcb0', .5, .15, .2), SLAB, y=yf - .22, ext=.004, bev=0, name='text sharp', width=1.62)
+    geo.text('SAY GOOD MORNING TO HER', X(720), z - .15, .13, paint('#f2dcb0', .5, .1, .2), 'BebasNeue-Regular.ttf', y=yf - .22, ext=.002, bev=0, name='text sharp', width=1.5)
     # teeth: plate offcuts, white paint and somebody's lunch break, welded under the lifting door
     zt = 4.35
     zd, y, xm = zt + .04 - .10 * (zt - .42), yf - .19, X(720)
     tooth = paint('#f0e8d6', .5, .35, .6, under='#6a5a56')
-    n = 10
-    for i in range(n):
-        w = 4.1 / n
-        x, h = xm - 2.05 + (i + .5) * w, r.uniform(.36, .44) + (.16 if i in (1, 8) else 0)
-        g.slab([(x - w * .49, zd + .10), (x + r.uniform(-.04, .04), zd - h), (x + w * .49, zd + .10)], y - .02, y, tooth)
+    gold = paint('#ffc22e', .25, .05, .1, coat=.6)
+    px = xm - 2.06
+    for i, (w, h) in enumerate(((.40, .30), (.50, .56), (.42, .40), (.54, .50), (.44, .38), (.50, .46), (.42, .42), (.50, .60), (.40, .32))):     # one of them is gold
+        t = px + w * (.5 + r.uniform(-.08, .08))
+        g.slab([(px + .012, zd + .10), (px + .03, zd - h * .42), (t - .05, zd - h), (t + .04, zd - h), (px + w - .03, zd - h * .42), (px + w - .012, zd + .10)], y - .02, y, gold if i == 6 else tooth)
+        px += w
+    px = xm - 1.94                                                                               # and the lower jaw, on the sill
+    for i, (w, h) in enumerate(((.40, .40), (.46, .26), (.42, .30), (.46, .24), (.40, .28), (.46, .25), (.42, .29), (.44, .27), (.42, .42))):
+        t = px + w * (.5 + r.uniform(-.08, .08))
+        g.slab([(px + .012, .40), (px + w - .012, .40), (px + w - .03, .42 + h * .5), (t + .04, .42 + h), (t - .05, .42 + h), (px + .03, .42 + h * .5)], yf - .145, yf - .125, tooth)
+        px += w
     g.box(xm - 2.1, xm + 2.1, y - .035, y, zd + .08, zd + .17, I)
     # HER MOOD
     x = X(600)
     g.box(x - 1.0, x + 1.0, yf - .05, yf, Z(159, yf), Z(97, yf), wk.plate('#4a4650', 2., 1.6, .16, .5, .6))
     keep, wk._gauge = wk._gauge, mood
     try:
-        wk.gauge(g, 600, 126, .84, '', .66, d=yf - .05, red=.8, K=K, name='mood', stub=False)
+        wk.gauge(g, 600, 126, .84, '', .66, d=yf - .05, red=.8, stub=False)
     finally:
         wk._gauge = keep
+    needles, zm, ym = [], Z(126, yf - .05), yf - .165                                             # it wanders, and now and then she loses her temper
+    for v in (.64, .655, .63, .67, .70, .78, .86, .80, .72):
+        t = math.radians(-135 + 270 * v)
+        dx, dz = math.sin(t), math.cos(t)
+        with grab() as o:
+            q = G('needle')
+            q.poly([(x - dx * .12 - dz * .045, ym, zm - dz * .12 + dx * .045), (x - dx * .12 + dz * .045, ym, zm - dz * .12 - dx * .045), (x + dx * .36, ym, zm + dz * .36)][::-1], flat('#b0221c', .5))
+            q.lathe([(.075, -.012), (.075, 0), (0, -.02)], x, ym, zm, steel(), 14, 'y')
+            q.build()
+        needles.append(o)
+
+    def pose(i):
+        for j, o in enumerate(needles):
+            for t in o:
+                t.hide_render = j != i
+    K.anim('mood', (575, 625, 101, 151), len(needles), 7, pose, wait=[.5, 3.5])
     z = Z(166, yf)
     g.box(x - .98, x + .98, yf - .055, yf, z - .19, z + .19, paint('#7a2420', .4, .35, .5, under='#b0a090'))
     geo.text('HER MOOD', x, z, .25, paint('#f6e6bc', .4, .1, .2), 'Bungee-Regular.ttf', y=yf - .06, ext=.004, bev=0, name='text sharp', width=1.76)
@@ -415,21 +463,9 @@ def ida(K, f):
     for u, dd in ((824, .2), (832, .13)):
         g.lathe([(.10, 0), (.115, .012), (.06, .022), (0, .024)], X(u), yf - dd, z + .03, flat('#fbf6ec', .4), 14)
         g.ball(X(u), yf - dd - .01, z + .055, .042, flat('#ffb21e', .2), 10, rz=.03)
-    geo.light('POINT', (X(838), yf - .75, z + .55), 14, '#ffd0a0', .08)
+    geo.light('POINT', (X(838), yf - .75, z + .55), 34, '#ffd0a0', .08)
     g.lathe([(.055, 0), (.055, .10), (.04, .10)], X(855), yf - .2, z, paint('#3a6aa8', .3, .3, .3), 12)       # and coffee
     K.add_ambient('steam', 829, 192, rate=.7)
-    # a helmet, upside down, and who has moved into it
-    y, x, z = D(218.6), X(882), .40
-    g.box(x - .30, x + .30, y, y + .44, 0, z, wood('#7e6248', .7, .8, .9))
-    for q in (.13, .27):
-        g.box(x - .31, x + .31, y - .012, y, q - .012, q + .012, flat('#241c22'))
-    g.lathe([(.10, 0), (.17, .05), (.205, .16), (.25, .165), (.25, .18), (.195, .18), (.15, .07), (0, .05)], x, y + .22, z, paint('#e0b030', .3, .3, .5), 22)
-    fur = flat('#c8783a', .95)
-    g.ball(x, y + .22, z + .19, .165, fur, 16, rz=.10)
-    g.ball(x - .11, y + .12, z + .235, .072, fur, 12)
-    for sd in (-1, 1):
-        g.poly([(x - .11 + sd * .062, y + .10, z + .265), (x - .11 + sd * .012, y + .10, z + .295), (x - .11 + sd * .052, y + .10, z + .345)], fur)
-    g.tube([(x + .13, y + .10, z + .22), (x + .20, y + .04, z + .14), (x + .19, y + .02, z + .02), (x + .14, y + .02, z - .06)], [.034, .032, .028, .02], fur, 8)
     # sill things: a rake, slag on the plates before her
     g.tube([(X(655), yf - .16, .10), (X(640), yf - .20, 2.3)], .022, iron(), 6)
     for k in range(9):
@@ -510,8 +546,9 @@ def cabin(K):
         q.build()
     if not free:
         K.flicker('gatelamp', (U(x + .24) - 9, U(x + .24) + 9, 98, 114), o, 'blink', period=1.9, duty=.62)
-    living('foreman', 'townb', x0 + .66 * (x1 - x0), yf + .60, z0 - .10, anim='talk', clip=(u0 + 2, u1 - 2, SY(zt, yf - lean) + 1, SY(zs, yf) - 1), wait=[4, 11], dress=3, flip=True,
-           gate=dict(unless='boss_otto'))
+    if not free:
+        living('foreman', 'townb', x0 + .66 * (x1 - x0), yf + .60, z0 - .10, anim='talk', clip=(u0 + 2, u1 - 2, SY(zt, yf - lean) + 1, SY(zs, yf) - 1), wait=[4, 11], dress=3, flip=True,
+               gate=dict(unless='boss_otto'))
     geo.light('POINT', (x0 + 1.9, yf + .42, zt - .20), 46, '#ffd08a', .14)
     # legs under the wall side, braces to the front
     for x in (x0 + .14, x1 - .14):
@@ -520,7 +557,6 @@ def cabin(K):
             g.box(x - .13, x + .13, yy - .12, yy + .12, 0, .04, fr)
         g.box(x - .062, x + .062, -.53, -.518, .04, 1.1, wk.hazard())
         g.tube([(x, -.50, z0 - .62), (x, yf + .06, z0 - .14)], .045, fr, 6)
-    wk._bar(g, (x0 + .16, z0 - .2), (x1 - .16, .5), d - .11, d - .09, .05, fr)
     # under it: coats, and the plates that belong to the canteen
     wk.aprons(g, 940, 184, 3, 13)
     px, py = X(976), D(217.5)
@@ -536,7 +572,7 @@ def cabin(K):
     g.box(x1, X(1012), yf + .10, d, z0 - .06, z0, wk.struct('#4c5a68'))
     wk.stair(g, 1011, SY(z0, 0) + .5, 1, d=-.10, w=.42, slope=1.18)
     wk.whistle(K, g, 1056, 112, -.25, steam=.3)
-    wk.notice(g, 'hat', 1026, 136, .70)
+    wk.notice(g, 'hat', 1031, 121, .74)
     wk.buckets(g, 1056, 160, 2)
     g.build()
     K.glow(955, 134, 60, '#ffd08a', .13)
@@ -563,8 +599,8 @@ def bay2(K):
     finally:
         wk.hook = keep
     wk.runway(g, 1078, 1452, 28, posts=(1078, 1162, 1378))
-    for i, u in enumerate((1078, 1162, 1378)):
-        wk.column(g, u, 24, 'plate', no='B' + str(i + 1), w=.40)
+    for u in (1078, 1162, 1378):
+        wk.column(g, u, 24, 'plate', w=.40)
     # finished goods with their labels, x 1088..1150
     I, C = wk.struct('#4a4650', .6), metal('#5c5a64', .5, .45, .5)
     a, b, y = X(1090), X(1152), -.44
@@ -604,6 +640,7 @@ def bay2(K):
 def gate(K):
     """the back gate: shut until somebody throws the switch in the cabin"""
     is_open = K.state == 'gate_open'
+    K.glow(1424, 176, 60, '#ff5ab0', .22, requires='boss_otto')
     g = G('back gate')
     a, b, zt = X(1396), X(1456), Z(110)
     fr = wk.struct('#46525f', .4)
@@ -626,7 +663,6 @@ def gate(K):
         g.tube([(X(1406), -.10, zt - .42), (X(1406), -.10, .9)], .012, steel(), 5)
         geo.light('AREA', ((a + b) / 2, .6, 1.8), 190, '#ff5ab0', 1.4, (math.radians(-70), 0, 0), 2.2)
         geo.light('POINT', ((a + b) / 2, 3.0, 1.6), 90, '#46d8f0', .4)
-        K.glow(1424, 176, 60, '#ff5ab0', .22, requires='boss_otto')
     else:
         g.box(X(1416) - .11, X(1416) + .11, -.14, -.09, .22, .44, brass())
         g.tube([(X(1416) - .07, -.115, .44), (X(1416) - .07, -.115, .56), (X(1416) + .07, -.115, .56), (X(1416) + .07, -.115, .44)], .018, steel(), 6)
@@ -668,7 +704,7 @@ def ground(K):
     for y in (ya, yb):                                                                           # the track of the ladle bogie
         g.box(X(590), X(1160), y - .11, y + .11, .001, .004, flat('#2c2830', .9))
         g.box(X(590), X(1160), y - .035, y + .035, .002, .010, I)
-    for u, y, w, h in ((352, 290, 66, 15), (934, 318, 72, 16), (1262, 262, 78, 14), (70, 306, 60, 15)):        # tread plates
+    for u, y, w, h in ((352, 290, 66, 15), (934, 318, 72, 16), (1206, 304, 78, 14), (70, 306, 60, 15)):        # tread plates
         g.box(X(u - w / 2), X(u + w / 2), D(y + h / 2), D(y - h / 2), .0, .006, paint('#68636c', .6, .5, .7, under='#7a7680'))
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -683,7 +719,9 @@ def ground(K):
         st.splat(K, u, y, w, h, '#5a525c', 3 + i, z=0., rough=.45)
     st.puddle(K, 100, 225, 40, 8, z=0., alpha=.2, tint='#3a4666')
     geo.floor_card(score(), X(930), D(276), X(74), D(264) - D(288), .008, rough=.95, name='score noink flat')
-    st.litter(K, 340, 1390, 22, ('wall',), low=False)
+    st.words(K, 'KEEP CLEAR', 1262, 251, 84, 10, '#a08a50', z=0.)
+    wk.lane(K, 1376, 1346, 239, w=2.2, color='#b48e34', wear=.7, y1=352)
+    st.litter(K, 340, 1150, 18, ('wall',), low=False)
 
 
 def roof(K, f):
@@ -697,6 +735,9 @@ def roof(K, f):
     wk.tray(g, 906, 1078, 86, drops=((1020, 150),))
     g.build()
     wk.striplight(K, 'tube', 1040, 98, 1.3, -.7, 60, '#dcecff', .5, buzz=[3, 9])
+    for q in K.flickers:                                                                         # keep its patch clear of the cabin, which has a state of its own
+        if q['name'] == 'tube':
+            q['region'] = (1016, *q['region'][1:])
 
 
 def front(K):
@@ -723,13 +764,15 @@ def front(K):
     K.front('mould', [(226, y)], o, parallax=1.22, soft=.5, dark=.42)
     with grab() as o:                                                                            # a chain hoist under the roof
         g, x, d = G('fg hoist'), X(1040), D(352)
-        z = Z(26, d)
-        for k in range(8):
-            g.ring(x, 0, z + .62 + k * .21, .055, .10, d - .02, d + .02, steel(), 10)
-        g.box(x - .24, x + .24, d - .12, d + .12, z + .06, z + .54, paint('#d0a22c', .4, .4, .5))
-        g.tube([(x + a * 1.9, d, z + b * 1.9) for a, b in ((0, .04), (0, -.06), (.11, -.16), (.04, -.28), (-.10, -.24), (-.12, -.14))], .055, steel(), 8)
+        z = Z(44, d)
+        for k in range(12):
+            g.ring(x, 0, z + .84 + k * .23, .06, .115, d - .02, d + .02, steel(), 10)
+        g.box(x - .36, x + .36, d - .16, d + .16, z + .06, z + .76, paint('#d0a22c', .4, .4, .5))
+        g.lathe([(.24, -.19), (.24, -.15)], x, d, z + .42, I, 20, 'y')
+        g.lathe([(.24, -.19), (0, -.19)], x, d, z + .42, I, 20, 'y')
+        g.tube([(x + a * 2.6, d, z + b * 2.6) for a, b in ((0, .04), (0, -.06), (.11, -.16), (.04, -.28), (-.10, -.24), (-.12, -.14))], .085, steel(), 8)
         g.build()
-    K.front('hoist', [(1040, 26)], o, parallax=1.16, soft=.5, dark=.42)
+    K.front('hoist', [(1040, 44)], o, parallax=1.16, soft=.5, dark=.42)
     with grab() as o:                                                                            # a steam pipe that turns down and back up
         g, d = G('fg pipe'), D(352)
         m = paint('#5e6a72', .5, .5, .7, under=wk.RUSTY)

@@ -34,10 +34,10 @@ from scn.all import *
 
 PREVIEW = ['nico', 'yard_brawler', 'townb', 'yard_heavy', 'tess', 'yard_brawler']
 STATES = dict(
-    tunnel_chained=dict(region=(1744, 1876, 92, 262), unless='boss_otto'),            # "Otto's crew chained the tunnel."
-    switch_dark=dict(region=(1036, 1264, 18, 270), unless='rescued_gus'),             # they hold Gus here: cabin dark, window boarded
-    foundry_bolted=dict(region=(1878, 1920, 100, 250), unless='rescued_gus'),         # "The foundry doors are bolted."
-    eli_gone_a=dict(region=(604, 622, 134, 164), requires='boss_rook'),               # Eli is home
+    tunnel_chained=dict(region=(1744, 1876, 92, 262), requires='!boss_otto'),            # "Otto's crew chained the tunnel."
+    switch_dark=dict(region=(1036, 1264, 18, 270), requires='!rescued_gus'),             # they hold Gus here: cabin dark, window boarded
+    foundry_bolted=dict(region=(1878, 1920, 100, 250), requires='!rescued_gus'),         # "The foundry doors are bolted."
+    eli_gone_a=dict(region=(599, 618, 142, 167), requires='boss_rook'),               # Eli is home
 )
 SUNLIT = [(716, 1010, 262, 300), (1262, 1300, 256, 330), (330, 396, 268, 318)]
 
@@ -57,7 +57,7 @@ def own(K, seed):
 # ================================================================================================= flat pictures of this room
 @art2d.cached
 def words_png(lines, bg='#e9e2d0', fg='#23222c', font_='BebasNeue-Regular.ttf', w=360, h=140, edge=None, v=2):
-    """a plate or a board: lines = words, or (words, colour, share of the height)"""
+    """a plate or a board: lines = words, or (words, colour, share of the height[, font])"""
     im = Image.new('RGBA', (w, h), bg)
     d = ImageDraw.Draw(im)
     if edge:
@@ -65,9 +65,9 @@ def words_png(lines, bg='#e9e2d0', fg='#23222c', font_='BebasNeue-Regular.ttf', 
     rows = [(q, fg, 1.) if isinstance(q, str) else q for q in lines]
     m = h * .10
     tot, y = sum(r[2] for r in rows), m
-    for t, c, k in rows:
+    for t, c, k, *fo in rows:
         hh = (h - 2 * m) * k / tot
-        f = art2d.fit(d, t, font_, w * .88, int(hh * 1.02))
+        f = art2d.fit(d, t, fo[0] if fo else font_, w * .88, int(hh * 1.02))
         d.text((w / 2, y + hh / 2), t, font=f, fill=c, anchor='mm')
         y += hh
     return im
@@ -150,6 +150,21 @@ def paws_png(v=2):
     return im
 
 
+@art2d.cached
+def glove_png(v=2):
+    """one left glove"""
+    im = Image.new('RGBA', (220, 180), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c, k = '#c89a4a', '#8a6430'
+    for x, y, a, b in ((92, 26, 118, 96), (118, 16, 144, 96), (144, 24, 170, 96), (170, 44, 192, 100)):
+        d.rounded_rectangle((x, y, a, b), 12, fill=c, outline=k, width=4)
+    d.line((94, 116, 52, 76), fill=k, width=34)
+    d.line((94, 116, 54, 78), fill=c, width=26)
+    d.rounded_rectangle((88, 78, 194, 136), 14, fill=c)
+    d.rectangle((94, 134, 188, 166), fill='#b8402e', outline=k, width=4)
+    return im
+
+
 def plate(lines, u, y, w, h, d=-.02, rot=0., **k):
     """an enamel plate or a hand-painted board: centre on screen, size in units"""
     return geo.card(words_png(lines, w=int(w * 9), h=int(h * 9), **k), X(u), Z(y, d), X(w), X(h) / core_ct(), y=d, rot=rot, name='card sharp')
@@ -177,7 +192,7 @@ def ribbon(g, pts, off, w, z, mat):
 
 def sunk_track(g, pts, r, step=.58):
     """rails and sleepers trodden into the ash: nothing stands up, people fight on it"""
-    rail, flange = metal('#8f929c', .30, .25, .4), flat('#4b474e', .95)
+    rail, flange = metal('#8f929c', .50, .25, .4), flat('#4b474e', .95)
     slp = [flat(c, .95) for c in ('#66606a', '#6b656c', '#625c66', '#6f6a70')]
     run = 0.
     for a, b in zip(pts, pts[1:]):
@@ -227,10 +242,19 @@ def ground(K):
         g.box(X(u) + .02, X(u + w) - .02, D(351), D(346), -.1, .05 + r.uniform(0, .02), wood(r.choice(('#4a4248', '#524648', '#443e46')), .8, .95, .8))
         u += w
     g.build()
-    for u, y, w, h in ((640, 262, 46, 8), (1206, 334, 54, 9), (352, 332, 40, 8), (1672, 330, 38, 7), (930, 330, 30, 6), (70, 262, 34, 6)):
+    for u, y, w, h in ((640, 262, 46, 8), (1206, 334, 54, 9), (1672, 330, 38, 7), (930, 330, 30, 6)):
         st.puddle(K, u, y, w, h, z=0., alpha=.18, tint='#2c3448')
     for i, (u, y, w) in enumerate(((180, 236, 40), (226, 262, 22), (1330, 262, 30), (1470, 330, 34), (800, 268, 26), (1096, 262, 24))):
         st.splat(K, u, y, w, w * .24, color='#35323c', i=i, z=.002)
+    # old ash, old spills: large and quiet
+    for i, (u, y, w, h, c) in enumerate(((110, 246, 150, 15, '#6c6872'), (520, 322, 220, 17, '#6a6670'), (590, 246, 170, 12, '#868088'), (900, 252, 200, 14, '#6a6670'), (1150, 244, 130, 10, '#847e84'),
+                                         (1360, 326, 230, 18, '#6c6872'), (1700, 262, 150, 15, '#6a6670'), (300, 270, 190, 13, '#847e86'), (1010, 324, 160, 14, '#868088'), (1830, 330, 180, 14, '#6c6872'))):
+        st.splat(K, u, y, w, h, color=c, i=i % 5, z=.001, rough=.95)
+    # what the lit windows lay on the ash
+    for u, p in ((455, 46), (550, 70), (651, 46)):
+        light('SPOT', (X(u), -.5, 3.1), p * 7., '#ffb868', .25, (math.radians(-28), 0, 0), spot=74)
+    # the glove the canteen's notice board is asking for
+    geo.floor_card(glove_png(), X(1236), D(299), .50, 1.55, .02, name='floor noink flat')
     # dog prints and a chewed ball: somebody waits for trains here
     geo.floor_card(paws_png(), X(1588), D(247), 2.3, 1.7, .005, name='floor noink flat')
     g = G('ball')
@@ -254,7 +278,7 @@ def engine_shed(K):
     wk.panes(f, 34, 98, 56, 44, broken=.2, e=.9)
     wk.panes(f, 306, 100, 58, 40, e=1.25)
     wk.panes(f, 374, 100, 50, 40, broken=.25, e=.5)
-    wk.wallname(f, 'SHED 5', 165, 73, .52, wear=.2)
+    wk.wallname(f, 'SHED 5', 360, 84, .44, wear=.15, w=2.2)
     f.pitched(36, drops=(-10, 262))
     wk.lantern(K, f.g, 92, 236, 18, 35, d=d + 1.6, smoke=2)
     wk.flue(K, f.g, 344, 48, d=d + 1.1, h=1.9, smoke=.5)
@@ -279,15 +303,19 @@ def engine_shed(K):
     plate((('SHE CAN GO.', '#f0e8d4', 1.), ('THE TREE STAYS.', '#a8dca0', 1.)), 233, SY(.77, -.07), 53, 17, d=-.068, bg='#2c3844', font_='PermanentMarker-Regular.ttf')
     wk.watercrane(K, 'watercrane', 44, 216.5, h=3.2)
     # somebody who tells her about the day; stands behind the rail, not in the yard
-    living('fitter', 'townc', X(288), 1.9, .05, 'talk', 4, 3, wait=[2, 7], dress=3, flip=True, glow=.5)
-    light('POINT', (X(272), 1.0, 2.6), 46, '#ffc27a', .15)
+    living('fitter', 'townc', X(284), 1.9, .05, 'talk', 4, 3, wait=[2, 7], dress=1, flip=True, glow=.5)
+    with grab() as o:
+        light('POINT', (X(272), 1.0, 2.6), 46, '#ffc27a', .15)
+        q = G('road bulb')
+        q.ball(X(272), 1.0, 3.06, .06, emit('#ffd9a0', 8, 3.2), 10)
+        q.build()
+    K.flicker('road_lamp', (222, 322, 134, 224), o, 'buzz', every=[8, 19])
     g = G('road lamp')
     x = X(272)
     g.tube([(x, 3.6, 3.5), (x, 1.0, 3.5), (x, 1.0, 3.2)], .025, iron(), 6)
     g.lathe([(.05, .12), (.21, 0), (.19, 0), (.04, .10)], x, 1.0, 3.08, paint('#3e5a56', .4, .4, .4), 18)
-    g.ball(x, 1.0, 3.06, .06, emit('#ffd9a0', 8, 3.2), 10)
     g.build()
-    K.glow(272, 156, 46, '#ffc27a', .14)
+    K.glow(272, 156, 46, '#ffc27a', .14, link='road_lamp')
     K.glow(166, 140, 74, '#ffb060', .14)
 
 
@@ -349,9 +377,20 @@ def canteen(K):
         f.g.box(X(u - 34), X(u + 34), -.09, .02, Z(184), Z(181.3), stone('#a89a8c'))
     f.door(550, w=.98, h=2.05, style='glass', color='#2f7050', frame='#285e46', lit=True, transom=.0, glow='#ffcf90')
     wk.canopy(f, 530, 570, 150, out=.62, drop=.14, color='#3f6a56', lamps=1, power=60)
-    f.sign(422, 678, 115, 131, 'YARD CANTEEN', bg='#235a44', fg='#fbefcf', rim='#c8a050', depth=.18, fit=.74, style='raised', glow=.7)
-    for u in (440, 505, 595, 660):
-        gooseneck(f.g, X(u), 0., Z(110), power=26, cap='#2f6a4c')
+    f.g.box(X(421), X(679), -.12, .0, Z(132), Z(114.5), paint('#1f5a42', .35, .2, .4))
+    for a, b, c, e in ((421, 679, 132.8, 131.4), (421, 679, 115.2, 113.8), (420, 422, 132.8, 113.8), (678, 680, 132.8, 113.8)):
+        f.g.box(X(a), X(b), -.15, .0, Z(c), Z(e), brass())
+    text('YARD CANTEEN', X(550), Z(123.2), .36, emit('#ffe9b8', 2., 1.45), 'Bungee-Regular.ttf', y=-.135, ext=.012, bev=0, name='text sharp', width=5.6)
+    for sd in (-1, 1):                                                    # a cup at each end
+        x, z = X(550 + sd * 104), Z(127.6)
+        f.g.slab([(x - .10, z), (x + .10, z), (x + .14, z + .26), (x - .14, z + .26)], -.14, -.125, emit('#ffe9b8', 2., 1.3))
+        f.g.ring(x + sd * .16, 0, z + .14, .05, .085, -.14, -.125, emit('#ffe9b8', 2., 1.3), 14)
+    for u in (440, 550, 660):
+        gooseneck(f.g, X(u), 0., Z(110), power=24, cap='#2f6a4c')
+    for sd in (-1, 1):                                                    # door stones
+        f.g.box(*sorted((X(550) + sd * .47, X(550) + sd * .70)), -.075, .05, 0, .40, stone('#a89a8c'))
+    f.g.box(X(550) - .62, X(550) + .62, -.30, .10, 0, .09, stone('#9a9088'))
+    plate((('OPEN', '#f4ead0', 1.), ('ALL SHIFTS', '#ffd76a', .7)), 550, 176, 17, 11, d=-.004, bg='#285a48')
     # low slate roof
     ys, zs, yb, zb = -.34, Z(110, -.34) - .02, 2.6, Z(80, 2.6)
     f.g.prism([(ys, zs), (yb, zb), (yb, zb - .2), (ys, zs - .10)], X(394), X(706), tiles('#4d596c', .30, .24, '#343a4a', .5, .7, .5, .25))
@@ -363,44 +402,46 @@ def canteen(K):
     chimney(f.g, 452, 90, 1.5, .85, 1.35, 3, smoke=True)
     roofvent(f.g, 520, 96, 1.2, 'turbine')
     # notices
-    f.g.box(X(580), X(622), -.05, .0, Z(166), Z(137), wood('#7a5a42', .6, .6, .5))
-    plate((('IRONWORKERS LOCAL 9', '#f4ead0', 1.),), 601, 140.4, 40, 6, d=-.056, bg='#7a2a26')
+    f.g.box(X(580), X(617), -.05, .0, Z(166), Z(137), wood('#7a5a42', .6, .6, .5))
+    plate((('IRONWORKERS LOCAL 9', '#f4ead0', 1.),), 598.5, 140.4, 35, 6, d=-.056, bg='#7a2a26')
     f.picture(art2d.label('MEETING', '#e8dcb0', '#23222c'), 590, 149, .56, .24, .03, out=.058)
     f.picture(words_png(('LOST: ONE', 'LEFT GLOVE', 'SENTIMENTAL'), bg='#d8e0e4', w=180, h=130, font_='PermanentMarker-Regular.ttf'), 590, 158.5, .52, .34, -.04, out=.058)
     if K.state != 'eli_gone_a':
-        f.picture(art2d.poster('missing'), 612, 152.5, .50, .70, -.02, out=.06, fade=.05)
+        f.picture(art2d.poster('missing'), 608.5, 154, .50, .70, -.02, out=.06, fade=.05)
     f.done()
-    plate((('TEA', '#f8eed0', 1.3), ('20c', '#ffd76a', 1.)), 577, 160, 13, 14, bg='#285a48', edge='#e8d8a0')
-    o = geo.card(sheet_png(), X(601), Z(183, -.05), 1.40, .76, y=-.05, rot=-.02, name='card sharp')
+    plate((('TEA', '#f8eed0', 1.3), ('20c', '#ffd76a', 1.)), 521, 160, 18, 18, bg='#285a48', edge='#e8d8a0')
+    o = geo.card(sheet_png(), X(596), Z(184, -.05), 1.24, .70, y=-.05, rot=-.02, name='card sharp')
     g = G('sheet string')
-    for q in (-.68, .66):
-        g.ball(X(601) + q, -.06, Z(170), .022, iron(), 8)
+    for q in (-.58, .56):
+        g.ball(X(596) + q, -.06, Z(170), .022, iron(), 8)
     # the bench of sleepers and the game that nobody clears away
     tw = wood('#6b5648', .7, .8, .75)
     for u in (430, 478):
         g.box(X(u) - .14, X(u) + .14, -.42, -.06, 0, .30, tw)
     g.box(X(422), X(486), -.46, -.24, .30, .44, tw)
     g.box(X(422), X(486), -.22, -.03, .30, .44, tw)
-    bx, bz = X(452), .44
-    g.box(bx - .36, bx + .36, -.45, -.05, bz, bz + .05, wood('#4a3024', .5))
+    bx, bz = X(446), .44
+    g.box(bx - .52, bx + .52, -.46, -.04, bz, bz + .05, wood('#4a3024', .5))
     lt, dk = flat('#d8c8a0', .6), flat('#5a3a2c', .6)
     for i in range(8):
         for j in range(4):
-            g.quadz(bx - .32 + i * .08, bx - .24 + i * .08, -.43 + j * .09, -.34 + j * .09, bz + .054, lt if (i + j) % 2 else dk)
-    st_, rs = metal('#c6ccd4', .25, .05, .2), metal('#b8623a', .5, .5, .4)
+            g.quadz(bx - .48 + i * .12, bx - .36 + i * .12, -.43 + j * .09, -.34 + j * .09, bz + .054, lt if (i + j) % 2 else dk)
+    st_, rs = flat('#e4e8ec', .3, .8), flat('#d8662e', .5, .5)
     for i, (a, b, h) in enumerate(((0, 0, .15), (0, 2, .24), (1, 1, .13), (2, 3, .13), (2, 0, .20), (3, 1, .13), (4, 2, .13), (5, 0, .19), (5, 3, .13), (6, 1, .14), (7, 2, .25), (7, 0, .15))):
         m = st_ if a < 3.5 else rs
-        x, y = bx - .28 + a * .08, -.385 + b * .09
-        g.lathe([(0, 0), (.036, 0), (.036, .035), (.018, .045), (.018, h - .04), (.034, h - .04), (.034, h), (0, h)], x, y, bz + .055, m, 6)
-    for u in (430, 474):                                                  # two mugs, cold for a long time
+        x, y, h = bx - .42 + a * .12, -.385 + b * .09, h * 1.45
+        g.lathe([(0, 0), (.052, 0), (.052, .05), (.026, .06), (.026, h - .06), (.048, h - .06), (.048, h), (0, h)], x, y, bz + .055, m, 6)
+    for u in (426, 466):                                                  # two mugs, cold for a long time
         g.lathe([(0, 0), (.05, 0), (.05, .11), (.043, .11), (.043, .09), (0, .09)], X(u), -.28, .44, paint(('#e8e4d8', '#4a78a0')[u > 450], .3), 14)
+    st.cat(g, 477, -.24, .44, '#c8783a', flip=True)                       # the only one who is still thinking about it
     g.build()
-    plate((('RAY TO MOVE.', '#f4ead0', 1.), ('HANDS OFF.', '#ffb09a', .8)), 454, 191, 44, 13, d=-.03, bg='#33404a', font_='PermanentMarker-Regular.ttf')
+    light('SPOT', (X(447), -.9, Z(168)), 34, '#ffd9a0', .1, (math.radians(35), 0, 0), spot=62)
+    plate((('RAY TO MOVE.', '#f4ead0', 1.), ('HANDS OFF.', '#ffb09a', .8)), 508, 194, 36, 14, d=-.03, bg='#33404a', font_='PermanentMarker-Regular.ttf')
     f2 = Face(400, 700, 110, name='canteen lamps')
     # stores at the kitchen end
     g = f2.g
     st.crates(g, 690, 217.5, 3, ('#4a8a5a', '#c84a3a', '#3a6aa8'), fill='bottles')
-    st.cat(g, 512, -.2, 0, '#c8783a')
+
     g.lathe([(0, 0), (.13, 0), (.16, .34), (.15, .34), (.12, .03), (0, .03)], X(524), -.16, 0, paint('#c8b030', .5, .6, .5), 16)
     g.build()
     teapot(K)
@@ -447,19 +488,19 @@ def hopper(K, u, y, color='#4f5d6e', number='2207', load='coal', L=5.7, chalk='c
         g.box(a - .1, a + .1, .145, .165, .73, .75, ir)
     # the heap
     c = {'coal': ('#23222a', '#2e2d38', '#1c1b22'), 'ore': ('#7a3e2e', '#8a4a34', '#6a3428')}[load]
-    ms = [flat(q, .7, .5) for q in c]
+    ms = [flat(core.shade(q, -.35), .8, .3) for q in c]
     hh = lambda a, b: z1 - .04 + .52 * max(0, 1 - (a / (L / 2)) ** 2) * max(0, 1 - ((b - W / 2) / (W / 2)) ** 2) ** .5 * (1 + .18 * math.sin(a * 3.1))
     g.sheet(lambda q, t: ((q - .5) * (L - .1), .05 + t * (W - .1), hh((q - .5) * L, t * W)), 26, 10, ms[0])
-    for _ in range(170):
+    for _ in range(330):
         a, b = r.uniform(a0 + .15, a1 - .15), r.uniform(.12, W * .8)
-        g.ball(a, b, hh(a, b) + .02, r.uniform(.04, .12), r.choice(ms), 5)
+        g.ball(a, b, hh(a, b) + .01, r.uniform(.025, .075), r.choice(ms), 4)
     ob = v.done()
     sx = lambda a, b, z: v.scr(a, b, z)
-    for t, a, z, h, w in ((word, -L * .27, 2.36, .30, .95), (number, -L * .27, 2.0, .20, .8)):
+    for t, a, z, h, w in ((word, -L * .30, 2.42, .26, .62), (number, L * .30, 2.42, .22, .60)):
         p = v.at(a, -.02, z)
         text(t, p[0], p[2], h, flat('#d8d2c4', .9), 'BebasNeue-Regular.ttf', y=p[1] - .0, ext=.001, bev=0, name='text sharp flat', width=w)
     if chalk:
-        p = v.at(L * .22, -.02, 2.3)
+        p = v.at(-L * .05, -.02, 2.36)
         geo.card(vh.veh_chalk(chalk), p[0], p[2], .5, .5, y=p[1], name='card sharp')
     return v
 
@@ -534,17 +575,19 @@ def wagons(K):
     y = 192
     vh.track(K, 690, 1320, y, wall=None, ballast='#5a5860', weeds=16)
     hopper(K, 797, y, '#4d6076', '2207', 'coal', name='hopper a', wall=None)
-    vh.boxcar(K, 996, y, color='#8a4634', door='open', inside='library', L=7.6, number='54046', wall=None, power=60)
+    v = vh.boxcar(K, 996, y, color='#8a4634', face=-1, door='open', inside='library', L=7.6, number='54046', wall=None, power=60)
     hopper(K, 1204, y, '#7a4438', '2231', 'ore', chalk='fish', name='hopper b', wall=None)
+    p = v.at(.33, .38, 1.24)                                              # the librarian, in the chair
+    living('librarian', 'townd', p[0], p[1], p[2], 'sit', 4, 2.4, clip=(971, 1023, 112, 188), wait=[3, 9], dress=4, glow=.5)
     g = G('yard things')
     # steps of a crate and a plank to the library, a lamp, the rules
     st.crates(g, 1022, 214.5, 1, ('#7a5a3a',))
     wk.wheelsets(g, 742, 217, 3, .44, chalk=('SINGS FLAT', None, 'OK'))
     wk.railstack(g, 905, 217, 3.0, 3, 3)
-    for u in (1010, 1044):
+    for u in (1002, 1038):
         g.box(X(u) - .03, X(u) + .03, .28, .33, 0, 1.36, wood('#7a6048', .7, .8, .6))
     g.build()
-    plate((('LENDING LIBRARY', '#f4ead0', 1.), ('BRING THEM BACK DRY', '#ffd890', .72)), 1027, SY(1.10, .26), 48, 15, d=.26, bg='#2f4a5c')
+    plate((('LENDING LIBRARY', '#f4ead0', 1.), ('BRING THEM BACK DRY', '#ffd890', .72)), 1020, SY(1.10, .26), 48, 15, d=.26, bg='#2f4a5c')
     g = G('scrap sign')
     g.box(X(700) - .02, X(700) + .03, .02, .06, 0, 2.3, metal('#6a7078', .5, .5, .5))
     g.build()
@@ -586,10 +629,13 @@ def switch_house(K):
             g.slab([(X(1094) + k * .1, .02), (X(1094) + k * .1 + .16, .02), (X(1100) + k * .12 + .16, 1.0), (X(1100) + k * .12, 1.0)], -.16 - k * .035, -.13 - k * .035, wood(('#a8825a', '#b08a5e', '#987450')[k % 3], .5, .6, .5))
         plate((('GUS WAS HERE', '#26242e', 1.), ('TWO DAYS', '#b02a22', .8)), 1190, 164, 32, 15, bg='#d8d0bc', font_='PermanentMarker-Regular.ttf', rot=.04)
     # a slot for letters, used once a week
-    g.box(X(1163), X(1175), -.03, .0, Z(181), Z(177), brass())
-    g.box(X(1165), X(1173), -.034, -.028, Z(179.6), Z(178.4), flat('#14121a'))
-    plate((('FRIDAYS', '#f4ead0', 1.),), 1169, 172.5, 13, 5.5, bg='#5a2a2a')
-    wk.buckets(g, 1196, 184, 2)
+    g.box(X(1171), X(1187), -.03, .0, Z(188.5), Z(183.5), brass())
+    g.box(X(1173.5), X(1184.5), -.034, -.028, Z(186.8), Z(185.2), flat('#14121a'))
+    plate((('FRIDAYS', '#f4ead0', 1.),), 1179, 178.5, 20, 7, bg='#5a2a2a')
+    wk.buckets(g, 1203, 184, 2)
+    for sd in (-1, 1):
+        g.box(*sorted((X(1150) + sd * .47, X(1150) + sd * .72)), -.075, .05, 0, .50, stone('#a89a8a'))
+    g.box(X(1150) - .62, X(1150) + .62, -.30, .10, 0, .09, stone('#9a9088'))
     wk.tannoy(g, 1210, 142, n=1)
     f.band(119.5, .08, .05)
     g.box(X(1098), X(1202), -.07, .0, Z(119.0), Z(106.5), paint('#efe9da', .4, .2, .5))
@@ -614,19 +660,28 @@ def switch_house(K):
     q.build()
     zf = zc + .16
     c = Face(c0, c1, 52, wood('#b9b49e', .7, .6, .6, tone=.2), base=zf, trim=paint('#5a3034', .5), name='cabin')
-    s = c.shop(c0 + 7, c1 - 7, 62, 88, mull=[c0 + 7 + i * 31 for i in range(1, 6)], frame='#e4dcc6', depth=2.5, wall='#7a8a80' if not dark_ else '#3a444c', zf=zf, headroom=.12)
+    s = c.shop(c0 + 7, c1 - 7, 59, 91, mull=[c0 + 7 + i * 31 for i in range(1, 6)], frame='#e4dcc6', depth=1.15, wall='#b89a6a' if not dark_ else '#3a444c', zf=zf, headroom=.10)
     if not dark_:
-        s.fill(70, '#ffdca8')
-        s.pendants((X(1096), X(1150), X(1204)), 1.3, .30, 58, shade_='#2f6a4c')
+        s.fill(95, '#ffdca8')
+        s.lamps(120, '#ffc880')
+        for u in (1088, 1150, 1212):
+            c.g.lathe([(.03, .13), (.17, .0), (.15, .0), (.02, .11)], X(u), .75, zf + 1.24, paint('#2f6a4c', .4), 16)
+            c.g.ball(X(u), .75, zf + 1.23, .055, emit('#ffe2a8', 6, 3.), 10)
     else:
-        light('AREA', (X(1150), 1.6, s.z1 - .2), 14, '#7ab8b0', 3.2, (0, 0, 0), .5)
+        light('AREA', (X(1150), .8, s.z1 - .06), 9, '#7ab8b0', 3.2, (0, 0, 0), .4)
     g = c.g
-    geo.card(panel_png(), X(1150), zf + 1.62 - .2, 5.0, .95, y=s.y1 - .04, glow=.35 if dark_ else .55, name='card sharp')
+    geo.card(panel_png(), X(1150), zf + .66, 5.4, .72, y=s.y1 - .04, glow=.55 if dark_ else .5, name='card sharp')
+    for j, (u, zz, cc, per) in enumerate(((1102, .80, '#ff4a34', 2.3), (1171, .62, '#ffc848', 3.1), (1206, .80, '#4ae07a', 4.3))):       # lamps of the diagram that change
+        with grab() as o:
+            q = G('panel lamp %d' % j)
+            q.lathe([(0, -.03), (.055, 0)], X(u), s.y1 - .06, zf + zz, emit(cc, 9, 4.), 12, 'y')
+            q.build()
+        K.flicker('panel%d%s' % (j, '_dark' if dark_ else ''), (u - 5, u + 5, 58, 92), o, 'blink', period=per, duty=.6, phase=j * .3)
     cols = ('#c83a2c', '#2f5a9c', '#c83a2c', '#e0b040', '#2a2a32', '#c83a2c', '#e8e4d8', '#2f5a9c')
-    g.box(X(1072), X(1228), .75, 1.05, zf, zf + .22, metal('#3a4048', .5, .3, .5))
+    g.box(X(1072), X(1228), .48, .72, zf, zf + .16, metal('#3a4048', .5, .3, .5))
     for i in range(24):                                                   # the levers: red signals, blue locks, black points; three are pulled
         x, pull = X(1076 + i * 6.4), i in (4, 11, 17)
-        a, b = (x, .9, zf + .2), (x, .9 - (.35 if pull else 0), zf + (.98 if pull else 1.12))
+        a, b = (x, .6, zf + .14), (x, .6 - (.26 if pull else 0), zf + (.70 if pull else .86))
         g.tube([a, tuple(a[k] + (b[k] - a[k]) * .72 for k in range(3))], .024, flat(cols[i % 8], .5), 7)
         g.tube([tuple(a[k] + (b[k] - a[k]) * .72 for k in range(3)), b], .024, metal('#dfe4ea', .2, 0., .1), 7)
     c.band(91, .12, .07, u0=c0 - 2, u1=c1 + 2)
@@ -657,15 +712,31 @@ def switch_house(K):
     if not dark_:
         K.add_ambient('smoke', U(x), SY(Z(36, .8) + .95, .8), w=3, h=3, rate=.4)
     q = G('cabin ladder')
-    wk.ladder(q, 1257, 98, None, d=.1, cage=False)
+    wk.ladder(q, 1257, 98, None, d=.1, cage=False, color='#66707a')
     q.build()
     K.rng = old
     if not dark_:
-        K.glow(1150, 76, 74, '#ffe0a0', .14, unless='!rescued_gus')
-        K.glow(1150, 168, 40, '#ffd090', .14, rim=.4, unless='!rescued_gus')
+        K.glow(1150, 76, 74, '#ffe0a0', .14)
+        K.glow(1150, 168, 40, '#ffd090', .14, rim=.4)
     else:
         K.glow(1108, 156, 24, '#ffb860', .12)
         K.glow(1150, 78, 40, '#7ab8b0', .08)
+
+
+def small_life(K):
+    """things that sway, blink and buzz, spread over the whole yard"""
+    # a lantern under the gantry
+    d, x = 5.0, X(836)
+    with grab() as o:
+        q = G('gantry lantern')
+        q.tube([(x, d, Z(74, d)), (x, d, Z(84, d))], .012, iron(), 5)
+        q.lathe([(0, .30), (.05, .28), (.11, .2), (.11, .18), (.02, .18)], x, d, Z(94, d), iron(), 12)
+        q.lathe([(0, .0), (.075, .0), (.085, .18), (0, .18)], x, d, Z(94, d), emit('#ffc070', 8, 3.), 12)
+        q.build()
+    K.sprite('gantry_lantern', 'sway', 836, 74, o, amp=5, speed=.7)
+    K.glow(836, 92, 26, '#ffc070', .14)
+    # red lamp over the wheel shop's door while iron hangs on the hook
+    wk.beacon(K, 'hot_beacon', 1556, 100, d=-.12, color='#ff8a30', mode='steady', power=16, r=.06)
 
 
 def beside_switch(K):
@@ -707,11 +778,11 @@ def wheel_shop(K):
     wk.wallname(f, 'BELLWETHER IRON & STEEL CO.', 1500, 72.5, .40, wear=.22, w=11.2)
     wk.wallname(f, 'WHEEL SHOP', 1500, 88, .42, color='#d8b070', wear=.35)
     # high windows, no two alike
-    wk.niche(f, 1328, 86, 34, 'window', base=1.95, power=0, e=1.25)
-    wk.niche(f, 1374, 86, 34, 'window', base=1.95, power=0, e=.55, lit='#c86a3a')
-    wk.niche(f, 1420, 86, 34, 'brick', base=1.95)
-    wk.niche(f, 1586, 98, 34, 'window', base=1.95, power=0, e=.8, lit='#e08a4a')
-    wk.niche(f, 1632, 86, 34, 'window', base=1.95, power=0, e=1.35)
+    wk.niche(f, 1325, 90, 28, 'window', base=1.95, power=0, e=1.25)
+    wk.niche(f, 1374, 90, 28, 'window', base=1.95, power=0, e=.55, lit='#c86a3a')
+    wk.niche(f, 1423, 90, 28, 'brick', base=1.95)
+    wk.niche(f, 1583, 104, 28, 'window', base=2.45, power=0, e=.8, lit='#e08a4a')
+    wk.niche(f, 1636, 92, 28, 'window', base=2.45, power=0, e=1.35)
     # the open bay: a tyre at red heat on its way to the wheel
     a, b, zt = X(1454), X(1546), Z(102)
     g.box(a - .12, b + .12, -.10, .0, zt, zt + .20, struct_())
@@ -737,16 +808,18 @@ def wheel_shop(K):
     living('smith', 'townc', X(1532), 1.55, .02, 'talk', 4, 3, clip=(1508, 1546, 150, 212), wait=[3, 8], dress=2, flip=True, glow=.35)
     wk.sparks(K, 1500, 172, r=16, n=14, rate=.35, d=.7, live=True)
     K.glow(1500, 150, 80, '#ff8038', .24, flicker='flame', rim=.8)
+    for i, u in enumerate((1470, 1487)):                                  # finished ones, cold and in a row
+        wk.wheelset(g, u, r=.40, d=2.75 - i * .12, z=0., spoked=i == 1)
     # pipes with their lagging, a leak
     wk.pipe(g, [(1296, 176), (1398, 176), (1398, 160), (1446, 160)], .11, d=-.16, color='#6a7a80', lagged=True)
     wk.pipe(g, [(1296, 187), (1440, 187), (1440, 214)], .07, d=-.14, color='#7a4a3a')
     wk.leak(K, g, 1352, 176, d=-.16, r=.11, rag=True)
     wk.gauge(g, 1318, 166, .15, label='WHY', value=.9)
-    wk.notice(g, 'n', 1424, 176, .62, kind='caution', lines=('HOT WHEELS', 'DO NOT SIT'))
+    plate((('CAUTION', '#26242e', 1.), ('HOT WHEELS', '#26242e', 1.), ('NOT A BENCH', '#a82a22', .9)), 1420, 199, 34, 19, d=-.03, bg='#e0b040', edge='#26242e')
     # the company has bought it. The shop has not noticed.
     g.box(X(1562), X(1610), -.10, -.02, Z(188), Z(152), wood('#8a7a68', .5, .5, .5))
-    plate((('greyline development', '#e8e6ea', .55), ('SOLD', '#ffffff', 1.5), ('ALL WHEELS MUST STOP', '#c8ccd8', .5)), 1586, 170, 46, 34, d=-.105, bg='#56607a')
-    plate((('NOT TONIGHT', '#b02a22', 1.),), 1592, 184, 34, 8, d=-.112, bg='#e6dcc4', font_='PermanentMarker-Regular.ttf', rot=.07)
+    plate((('greyline', '#e8e6ea', .75, 'Barlow-SemiBold.ttf'), ('SOLD', '#ffffff', 1.5), ('ALL WHEELS MUST STOP', '#c8ccd8', .5)), 1586, 170, 46, 34, d=-.105, bg='#56607a')
+    plate((('NOT TONIGHT', '#b02a22', 1.),), 1594, 185.5, 34, 8, d=-.112, bg='#e6dcc4', font_='PermanentMarker-Regular.ttf', rot=.07)
     # lockers of the old crew; one is open and empty
     lk = ('#5a7280', '#647a72', '#5a7280')
     w = .40
@@ -769,10 +842,10 @@ def wheel_shop(K):
             g.box(x0 + w - .08, x0 + w - .05, -.35, -.32, .92, 1.06, steel())
     for t, i in (('LOU', 0), ('HANK', 1), ('RAY', 2), ('DOT', 3)):
         if i == 2:
-            geo.card(words_png((t,), bg='#efe6d0', w=140, h=70), X(1622) + w * 2.47, 1.99, .36, .17, y=-.10, name='card sharp')
+            geo.card(words_png((t,), bg='#efe6d0', w=140, h=80), X(1622) + w * 2.47, 2.02, .42, .24, y=-.10, name='card sharp')
         else:
-            geo.card(words_png((t,), bg='#d8d0bc', w=140, h=70, font_='PermanentMarker-Regular.ttf'), X(1622) + w * (i + .47), 1.36, .30, .15, y=-.327, name='card sharp')
-    f.lamp(1642, 150, 'gooseneck', power=52)
+            geo.card(words_png((t,), bg='#d8d0bc', w=140, h=70, font_='PermanentMarker-Regular.ttf'), X(1622) + w * (i + .47), 1.36, .35, .20, y=-.327, name='card sharp')
+    light('SPOT', (X(1648), -1.3, 3.2), 90, '#ffdca8', .15, (math.radians(32), 0, 0), spot=50)
     f.vent(1676, 128, .6, .5)
     f.coping(62)
     f.roof(1.9)
@@ -800,6 +873,11 @@ def tunnel(K):
     f = Face(1700, 1980, 70, stone('#8b8680', blocks=(.95, .48), grime=1.), trim=stone('#a39c92'), name='tunnel wall')
     g = f.g
     wk.niche(f, 1810, 102, 84, 'tunnel', power=0, rings=2)
+    g.box(X(1772), X(1848), .5, 4.3, .0, .032, wk.cinder('#6e686c', (), .5))                 # ash up to the rails, or the sleepers read as a stair
+    for sd in (-1, 1):
+        q = G('tunnel rail noink')
+        q.box(X(1810) + sd * .72 - .055, X(1810) + sd * .72 + .055, -.06, 4.2, .0, .105, flat('#a3a0aa', .7, .3))
+        q.build()
     # soot over the arch, moss on the shady side
     f.picture(art2d.stain(3, 'soot'), 1810, 92, 3.2, 1.5, fade=.25)
     f.picture(art2d.stain(1, 'moss'), 1744, 196, 1.5, 1.2, fade=.2)
@@ -823,10 +901,10 @@ def tunnel(K):
     q.box(X(1700), X(1980), .0, 2.4, z1 - .5, z1 - .42, m)
     q.build()
     q = G('bank noink')                                                   # the embankment behind it
-    q.prism([(.3, z1 - .4), (3.2, z1 - .4), (3.2, z1 + .20), (1.6, z1 + .10)], X(1700), X(1980), gravel('#4a5650'))
+    q.prism([(.3, z1 - .4), (3.2, z1 - .4), (3.2, z1 + .20), (1.6, z1 + .10)], X(1700), X(1980), flat('#38483e', 1.))
     r = random.Random(16)
-    for i in range(34):                                                   # brambles along the ore road
-        q.leaves(X(1704 + i * 8.2), r.uniform(.5, 2.6), z1 - .05, r.uniform(.3, .55), r.uniform(.2, .62), leaf(*r.choice((('#3f5a4c', '#6a8054'), ('#4a5a48', '#8a8450'), ('#38504a', '#56704e')))), 34, .075)
+    for i in range(60):                                                   # brambles along the ore road
+        q.leaves(X(1700 + (i * 37 % 280)), r.uniform(.4, 2.5), z1 - .05, r.uniform(.35, .65), r.uniform(.15, .5), leaf(*r.choice((('#3f5e4c', '#5f7a54'), ('#445c4a', '#7a8050'), ('#38544a', '#56704e')))), 46, .10)
     q.build()
     q = G('ore road')                                                     # its fence, a telegraph pole, a lamp at danger
     fw = wood('#5a5058', .7, .8, .7)
@@ -861,7 +939,7 @@ def tunnel(K):
     text('RAIL TUNNEL', X(1810), Z(89.2, -.18), .30, flat('#f2e8cc', .6), 'BebasNeue-Regular.ttf', y=-.185, ext=.006, bev=0, name='text sharp', width=2.35)
     plate((('GAUGE', '#26242e', 1.), ('12 FT 6', '#26242e', 1.)), 1745, 146, 24, 14, bg='#e4dcc8', edge='#26242e')
     plate((('NO WALKING', '#f4ead0', 1.), ('ON THE TRACK', '#f4ead0', 1.), ('SEE OVER', '#ffd070', .8)), 1745, 165, 30, 18, bg='#8a2c28', edge='#f0e0c0')
-    geo.card(art2d.graffiti('DOGS', 'tag', ('#c84a3a', '#e84a7a', '#1c1420'), 3), X(1722), Z(188, -.17), .62, .34, y=-.17, name='card sharp')
+    geo.card(art2d.graffiti('DOGS', 'tag', ('#e8dcd0', '#e84a7a', '#1c1420'), 3), X(1722), Z(190, -.17), .85, .46, y=-.17, name='card sharp')
     # work lamps on a string: they go in with you, every third one lit
     zc = Z(102)
     g = G('lamp string')
@@ -880,7 +958,7 @@ def tunnel(K):
                 q.build()
                 light('POINT', (p[0], p[1] - .05, p[2] - .3), 34, '#ffb868', .06)
             if i == 2:
-                K.flicker('tunnel_bulb', (1770, 1850, 106, 226), o, 'buzz', every=[5, 13])
+                K.flicker('tunnel_bulb' + ('_shut' if K.state == 'tunnel_chained' else ''), (1770, 1850, 106, 226), o, 'buzz', every=[5, 13])
     g.build()
     # the tunnel breathes
     c = geo.card(mist_png(), X(1810), Z(198, -.1), 2.8, 1.25, y=-.10, glow=.35, name='card noink flat mist')
@@ -929,15 +1007,15 @@ def foundry_end(K):
         g.ring(x0 + .55, 0, 1.55, .06, .085, -.50, -.47, steel(), 14, 0, math.pi)
         g.box(x0 + .44, x0 + .66, -.52, -.44, 1.34, 1.56, brass())
     else:
-        g.box(x0, x1, -.29, -.27, .04, z1, wk.hallglow('#d8602a', .9, 0., z1 * 1.1))
+        g.box(x0, x1, -.32, -.305, .04, z1, wk.hallglow('#d2602e', 1.25, 0., z1 * 1.3))
         dk = flat('#2a1c24', .9)
-        g.box(x0, x1, -.285, -.275, .02, .32, dk)                         # against the glow: a ladle on its hook, a man's helmet on a post
-        g.slab([(X(1903), 1.05), (X(1919), 1.05), (X(1922), 1.85), (X(1900), 1.85)], -.30, -.292, dk)
-        g.tube([(X(1901), -.30, 1.8), (X(1911), -.30, 2.5), (X(1921), -.30, 1.8)], .025, dk, 5)
-        g.tube([(X(1911), -.30, 2.5), (X(1911), -.30, z1)], .03, dk, 5)
+        g.box(x0, x1, -.33, -.322, .02, .32, dk)                         # against the glow: a ladle on its hook, a man's helmet on a post
+        g.slab([(X(1903), 1.05), (X(1919), 1.05), (X(1922), 1.85), (X(1900), 1.85)], -.34, -.332, dk)
+        g.tube([(X(1901), -.34, 1.8), (X(1911), -.34, 2.5), (X(1921), -.34, 1.8)], .025, dk, 5)
+        g.tube([(X(1911), -.34, 2.5), (X(1911), -.34, z1)], .03, dk, 5)
         g.box(x0 - .16, x0 + .14, -.38, -.33, .04, z1, m)
         light('AREA', (X(1908), -.5, 1.4), 40, '#ff7a34', 1., (math.radians(-60), 0, 0), 1.6)
-        K.glow(1908, 170, 44, '#ff8038', .16, rim=.5, unless='!rescued_gus')
+        K.glow(1908, 170, 44, '#ff8038', .16, rim=.5)
     g.build()
     plate((('FOUNDRY', '#f4ead0', 1.),), 1903, 111, 32, 9, d=-.44, bg='#7a2a26')
     K.rng = old
@@ -954,41 +1032,42 @@ def overhead(K):
 def front(K):
     with grab() as o:                                                     # a pair of wheels waiting for their wagon
         g = G('fg wheels')
-        wk.wheelset(g, 226, 398, r=.95, d=D(398), spoked=True)
-        wk.wheelset(g, 296, 398, r=.95, d=D(398) + .2, spoked=False)
+        wk.wheelset(g, 218, 400, r=1.25, d=D(400), spoked=True)
+        wk.wheelset(g, 304, 400, r=1.15, d=D(400) + .2, spoked=False)
         g.build()
     K.front('wheels', [(260, 384), (1420, 384)], o, parallax=1.25)
     with grab() as o:                                                     # heads of a stack of rails
         g = G('fg rails')
         r = random.Random(2)
-        for j in range(3):
+        for j in range(6):
             for i in range(9 - j):
                 x, z = X(716 + i * 11 + j * 5.5), j * .30
-                g.box(x - .15, x + .15, D(392), D(392) + 2.4, z, z + .05, metal('#7a4a36', .6, .8, .6))
-                g.box(x - .025, x + .025, D(392), D(392) + 2.4, z + .05, z + .20, metal('#7a4a36', .6, .8, .6))
-                g.box(x - .075, x + .075, D(392), D(392) + 2.4, z + .20, z + .27, metal('#aab0ba', .3, .3, .4))
+                g.box(x - .15, x + .15, D(392), D(392) + .45, z, z + .05, flat('#8a5238', .9))
+                g.box(x - .025, x + .025, D(392), D(392) + .45, z + .05, z + .20, flat('#8a5238', .9))
+                g.box(x - .075, x + .075, D(392), D(392) + .45, z + .20, z + .27, flat('#d8c8a4', .8))
         g.build()
     K.front('railheads', [(760, 384), (1660, 384)], o, parallax=1.25)
     with grab() as o:                                                     # a ground frame of levers with a lantern hung on it
         g = G('fg levers')
         d = D(396)
-        g.box(X(1066), X(1134), d - .1, d + .2, .0, .5, metal('#46505c', .5, .5, .6))
+        g.box(X(1066), X(1134), d - .1, d + .2, .0, 1.05, metal('#46505c', .5, .5, .6))
         for i in range(6):
             x, t = X(1072 + i * 11), (.0, .25, .0, .0, .25, .0)[i]
-            g.tube([(x, d, .4), (x + t, d, 1.15)], .035, flat(('#b83a2c', '#2f5a9c', '#b83a2c', '#d8a83a', '#2a2a32', '#b83a2c')[i], .5), 8)
-            g.tube([(x + t, d, 1.15), (x + t * 1.35, d, 1.5)], .032, metal('#c8ced6', .25, .05, .2), 8)
-        g.lathe([(0, 0), (.13, 0), (.13, .05), (.10, .07), (.10, .26), (.13, .28), (.06, .38), (0, .40)], X(1150), d, .5, metal('#7a5a3a', .4, .4, .5), 16)
-        g.lathe([(.104, .08), (.104, .25)], X(1150), d, .5, emit('#ffb860', 4, 2.2), 16)
-        g.box(X(1140), X(1160), d - .2, d + .2, 0, .5, wood('#5a4a40'))
+            g.tube([(x, d, .95), (x + t, d, 1.75)], .04, flat(('#b83a2c', '#2f5a9c', '#b83a2c', '#d8a83a', '#2a2a32', '#b83a2c')[i], .5), 8)
+            g.tube([(x + t, d, 1.75), (x + t * 1.35, d, 2.15)], .036, metal('#c8ced6', .25, .05, .2), 8)
+        g.lathe([(0, 0), (.13, 0), (.13, .05), (.10, .07), (.10, .26), (.13, .28), (.06, .38), (0, .40)], X(1150), d, 1.2, metal('#7a5a3a', .4, .4, .5), 16)
+        g.lathe([(.104, .08), (.104, .25)], X(1150), d, 1.2, emit('#ffb860', 4, 2.2), 16)
+        g.box(X(1140), X(1160), d - .2, d + .2, 0, 1.2, wood('#5a4a40'))
         g.build()
     K.front('levers', [(1110, 384)], o, parallax=1.3)
     with grab() as o:                                                     # a buffer beam
         g = G('fg buffer')
         d = D(400)
-        g.box(X(486), X(566), d, d + .3, .62, 1.05, paint('#a83a2c', .5, .5, .7))
-        for u in (502, 550):
-            g.lathe([(.10, 0), (.10, -.3), (.27, -.32), (.28, -.37), (0, -.40)], X(u), d, .84, iron(), 26, 'y')
-        g.box(X(522), X(530), d - .1, d, .70, .95, iron())
+        g.box(X(480), X(572), d, d + .3, 1.25, 1.85, paint('#a83a2c', .5, .5, .7))
+        for u in (492, 560):
+            g.box(X(u) - .16, X(u) + .16, d + .3, d + .6, 0, 1.95, wood('#5a4a42', .8, .8, .8))
+            g.lathe([(.12, 0), (.12, -.3), (.34, -.32), (.35, -.38), (0, -.42)], X(u) + (.25 if u < 520 else -.25), d, 1.55, iron(), 26, 'y')
+        g.box(X(521), X(531), d - .1, d, 1.35, 1.72, iron())
         g.build()
     K.front('buffer', [(526, 384), (1880, 384)], o, parallax=1.25)
 
@@ -1001,6 +1080,7 @@ def build(K):
     gantry(K)
     switch_house(K)
     beside_switch(K)
+    small_life(K)
     wheel_shop(K)
     tunnel(K)
     foundry_end(K)

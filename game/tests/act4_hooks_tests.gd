@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -260,3 +260,26 @@ func _offline() -> void:
 	check(other == [true] and not get_tree().paused and not Packs._screen.visible and nico().control_enabled, "offline: nothing is left standing")
 	Packs.packs = []
 	Packs.patience = 8.0
+
+## The last act's file is big: it is only fetched once this story, or a saved one, has come near it, or somebody stands before it.
+func _far_file() -> void:
+	await start("oq_brickrow", "east", "act2", [], {"level": 5, "cash": 100})
+	var near := {"file": "near.pck", "size": 1, "rooms": ["iy_gate"], "stage": "", "fetch": "", "state": "waiting", "got": 0, "pause": 0.0}
+	var far := {"file": "far.pck", "size": 1, "rooms": ["bw_steps"], "stage": "a4_west", "fetch": "floodgate", "state": "waiting", "got": 0, "pause": 0.0}
+	Packs.packs = [near, far]
+	Packs._saved = []
+	for s in [["market", false], ["tess_raid", false], ["floodgate", true], ["rook", true], ["a4_west", true], ["epilogue", true]]:
+		GameState.stage = s[0]
+		check(Packs.due(far) == s[1], "far file: at %s it is %s" % [s[0], "fetched" if s[1] else "left alone"])
+		check(Packs.due(near), "far file: the next districts come at once (%s)" % s[0])
+	GameState.stage = "market"
+	check(Packs.missing("oq_kettle").is_empty(), "far file: Kettle Street does not wait for it")
+	check(Packs.missing("bw_steps") == far, "far file: the pier does")
+	Packs._saved = ["market", "rook"]
+	check(Packs.due(far), "far file: another saved game has come as far as Rook")
+	Packs._saved = ["market", ""]
+	check(not Packs.due(far), "far file: none of the saved games has come near it")
+	near.state = "loading"
+	Packs._next()
+	check(far.state == "waiting", "far file: one after the other")
+	Packs.packs = []

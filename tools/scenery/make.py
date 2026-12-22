@@ -338,11 +338,15 @@ def final_room(a):
             return None, None
         pic, (px, py, pw, ph), k = r
         f = name + '.webp'
-        out.save(pic, os.path.join(folder, f))
+        wide = {}
+        if name.startswith('state_') and pw > out.TILE:                   # the picture of a whole street half: in pieces, like the base
+            wide = dict(files=out.tiles(pic, folder, name)[0])
+        else:
+            out.save(pic, os.path.join(folder, f))
         after = full.copy()
         old = cut(after, b)
         old[:] = old * (1 - k[..., None]) + new * k[..., None]
-        return dict(file=f, x=round(b[0] + px / den, 3), y=round(b[2] + py / den, 3), density=den), after
+        return dict(file=f, x=round(b[0] + px / den, 3), y=round(b[2] + py / den, 3), density=den, **wide), after
 
     made = {}               # name of the story state (None = the base) -> {name of the moving part: its entry in room.json}
 
@@ -435,7 +439,7 @@ def final_room(a):
         fulls[name] = full
         gate = {k: st[k] for k in ('requires', 'unless') if k in st}
         under = {k: states[over][k] for k in ('requires', 'unless') if over and k in states[over]}
-        layers.append(dict(name=name, files=[r['file']], parallax=1.0, x=r['x'], y=r['y'], density=den, repeat=False, **gate))
+        layers.append(dict(name=name, files=r.get('files') or [r['file']], parallax=1.0, x=r['x'], y=r['y'], density=den, repeat=False, **gate))
         for key, recs in (('glows', K2.glows), ('ambient', K2.ambient), ('reflect', K2.reflect), ('life', K2.life)):
             old, now = meta0[key], [bare(e) for e in recs]
             seen = [bare(o) for o in old if {k: o[k] for k in ('requires', 'unless') if k in o} in ({}, under)]
