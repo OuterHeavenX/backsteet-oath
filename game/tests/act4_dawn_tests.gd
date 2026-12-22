@@ -99,6 +99,11 @@ func _after_fight() -> void:
 	check(GameState.key_items.get("georgie_ticket", 0) == 1, "after_fight: he has the ticket before the first word")
 	check(nico().position.distance_to(Vector2(1300, 285)) < 2.0, "after_fight: Nico stands where he was")
 	check(Audio.current_music() == "", "after_fight: no music (%s)" % Audio.current_music())
+	# the two coins: the plate lies free between the two who have known each other for forty-nine years
+	check(await until(func(): return npc("price") != null and came("a4_dawn_price"), 4000), "after_fight: Price has come")
+	check(npc("price").position.x - npc("tess").position.x > 90.0 and npc("clerk").position.x > npc("price").position.x + 30.0, "after_fight: her words lie over nobody (%.0f %.0f %.0f)" % [npc("tess").position.x, npc("price").position.x, npc("clerk").position.x])
+	check(await until(func(): return npc("dot") != null and npc("dot").scripted_anim == "offer", 6000), "after_fight: Dot holds out her plate")
+	check(nico().position.x < npc("georgina").position.x - 15.0 and npc("dot").position.x > npc("georgina").position.x + 30.0, "after_fight: and nobody stands in front of it (%.0f %.0f %.0f)" % [nico().position.x, npc("georgina").position.x, npc("dot").position.x])
 	check(await until(func(): return lamps() < 12, 8000), "after_fight: the strings go out")
 	check(npc("georgina") == null and npc("price") == null and npc("officer_a") == null and npc("officer_b") == null, "after_fight: the four have gone")
 	check(absf(npc("tess").position.x - nico().position.x - 22.0) < 2.0, "after_fight: Tess is beside him again")
@@ -244,7 +249,7 @@ func _walk_cut() -> void:
 	check(await until(func(): return nico().scripted_anim == "sit" and not SceneFlow.is_black(), 900), "walk_cut: they sit down")
 	await frames(420)
 	check(npc("alvarez").position.x == 780.0 and npc("biscuit").position.x == 806.0 and npc("birdie").position.x == 720.0, "walk_cut: who has passed them stays behind them (%d %d %d)" % [npc("alvarez").position.x, npc("biscuit").position.x, npc("birdie").position.x])
-	check(["alvarez", "duke", "mara", "dot"].all(func(id): return npc(id).scripted_anim == "") and npc("birdie").scripted_anim == "carry", "walk_cut: nobody waves or walks on the spot")
+	check(["alvarez", "duke", "mara", "dot"].all(func(id): return npc(id) == null or npc(id).scripted_anim == "") and npc("birdie").scripted_anim == "carry", "walk_cut: nobody waves or walks on the spot")
 
 func _closed_walk() -> void:
 	await evening()
@@ -269,6 +274,7 @@ func _last_picture() -> void:
 	SceneFlow.busy = true            # the credits are another scene of the game: they would take this one away
 	await evening("x:150", ["a4_walk_seen"])
 	check(await until(func(): return came("a4_shadows_1"), 1500), "last_picture: the first words")
+	check(nico().scripted_anim == "sit" and npc("tess").scripted_anim == "sit" and absf(npc("tess").position.y - nico().position.y) < 1.0, "last_picture: they sit, both of them (%s)" % npc("tess").scripted_anim)
 	auto_dialogue = false            # somebody who takes his time
 	await frames(1500)
 	check(Audio.current_music() == "", "last_picture: the song does not start over (%s)" % Audio.current_music())
@@ -284,6 +290,8 @@ func _last_picture() -> void:
 	await frames(90)
 	var seen: Array = shadows().filter(func(s): return s._a > 0.05 and s.who.position.x < 200.0)
 	check(seen.size() == 1, "last_picture: their two shadows are one (%d)" % seen.size())
+	check(room().camera.zoom.x > 1.6 and npc("dot") == null, "last_picture: close to the two, and nobody looks on (%.2f)" % room().camera.zoom.x)
+	check(seen.is_empty() or (seen[0].who.position.x + seen[0].reach < room().cam_x + room().view_width() * 0.5 and seen[0].reach > 150.0), "last_picture: both heads of the shadow are in the picture")
 	auto_dialogue = false
 	check(await until(func(): return w.dialogue.active, 900), "last_picture: the cards")
 	var d := saved()

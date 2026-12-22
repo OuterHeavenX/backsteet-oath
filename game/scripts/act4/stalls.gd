@@ -22,11 +22,13 @@ const POND := Vector2(1242, 256)
 var racks: Array = []
 var plate := {}                            # Tess at the plate: lane, set (ticks since she stands ready), swing, since, stops
 var hurry := false                         # SKIP: on to the next box
+var owed := false                          # the walrus is his, but it still hangs on its hook
 var tower: Things.Light
 var pond: Things.Ducks
 
 func enter(room: Node) -> void:
 	racks = []
+	owed = false
 	if GameState.stage == "a4_date" and has("a4_bottles_done"):
 		Things.Carried.give(room.player)     # he carries the walrus until the evening is over
 	if room.room_id != "bw_midway":
@@ -124,6 +126,7 @@ func talk_strand_barker(room: Node, _npc: NPC) -> bool:
 	return true
 
 func _bottles(room: Node) -> void:
+	owed = true
 	flag("a4_bottles_done")                  # before the first box: whatever is skipped, the walrus is his
 	GameState.give_gear("walrus_plush")
 	var nico: Player = room.player
@@ -379,6 +382,7 @@ func _prize(room: Node, gabby: NPC, tess: NPC) -> bool:
 	plush.queue_free()
 	Audio.sfx("pickup")
 	Things.Carried.give(nico)
+	owed = false
 	# she pats its head and then, after a moment, his
 	for i in 2:
 		pose(tess, "")

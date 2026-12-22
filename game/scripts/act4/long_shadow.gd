@@ -7,12 +7,25 @@ extends Sprite2D
 const SHADER := """shader_type canvas_item;
 uniform float alpha = 0.3;
 uniform float tall = 106.0;
+uniform float near = 1.0;       // how wide it is at the feet, 1 = as wide as at the head
+uniform vec4 cell;              // the piece of the sheet, in UV; the middle of the figure is the middle of it
+uniform float fade = 0.55;      // what is left of the darkness at the head
 varying float far;
 void vertex() {
 	far = clamp(-VERTEX.y / tall, 0.0, 1.0);
 }
 void fragment() {
-	COLOR = vec4(0.06, 0.03, 0.10, COLOR.a * alpha * mix(1.0, 0.55, far));
+	float x = ((UV.x - cell.x) / cell.z - 0.5) / mix(near, 1.0, far) + 0.5;
+	float a = 0.0;
+	if (abs(x - 0.5) < 0.5) {
+		vec2 p = vec2(cell.x + x * cell.z, UV.y);
+		a = texture(TEXTURE, p).a;
+		if (near < 1.0) {       // the bodies are one dark thing, without the small gaps between their arms
+			vec2 g = TEXTURE_PIXEL_SIZE * 5.0 * (1.0 - smoothstep(0.35, 0.6, far));
+			a = max(a, max(max(texture(TEXTURE, p + vec2(g.x, 0.0)).a, texture(TEXTURE, p - vec2(g.x, 0.0)).a), max(texture(TEXTURE, p + vec2(0.0, g.y)).a, texture(TEXTURE, p - vec2(0.0, g.y)).a)));
+		}
+	}
+	COLOR = vec4(0.06, 0.03, 0.10, a * alpha * mix(1.0, fade, far));
 }
 """
 static var _shader: Shader
@@ -22,6 +35,8 @@ var reach := 930.0          # from the feet to the head, along the street
 var slope := 20.0           # how much nearer to us the head lies than the feet
 var depth := 0.55           # what is left of the figure's width when it lies on the ground
 var strength := 0.34
+var near := 1.0             # the feet end, as a part of that width: a wide head on a shadow that begins under its owner
+var fade := 0.55
 var _a := 0.0
 var _tall := 0.0
 
@@ -60,3 +75,8 @@ func _process(dt: float) -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("alpha", _a)
 	m.set_shader_parameter("tall", _tall)
+	m.set_shader_parameter("near", near)
+	m.set_shader_parameter("fade", fade)
+	if texture:
+		var full := texture.get_size()
+		m.set_shader_parameter("cell", Vector4(region_rect.position.x / full.x, region_rect.position.y / full.y, region_rect.size.x / full.x, region_rect.size.y / full.y))

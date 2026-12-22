@@ -5,6 +5,7 @@ extends "res://tests/act4_base.gd"
 const PARTS := ["arch", "beside", "doors", "chat", "fair", "booth", "booth_posed", "booth_later", "booth_waits", "dance", "dance_moves", "dance_short",
 	"dance_skipped", "name_again", "gondola", "gondola_hand", "gondola_skipped", "gondola_closed", "off_the_wheel", "record", "evening", "all_the_way"]
 const ARCH := ["a4_arch_done"]
+const DateThings := preload("res://scripts/act4/date_things.gd")
 const BOOTH := ["a4_arch_done", "a4_booth_done"]
 const BOTTLES := ["a4_arch_done", "a4_booth_done", "a4_bottles_done"]
 const DANCED := ["a4_arch_done", "a4_booth_done", "a4_bottles_done", "a4_dance_done", "a4_name_seen"]
@@ -260,6 +261,7 @@ func _booth() -> void:
 	act("move_left", true)
 	check(await asked(1500), "booth: the booth asks")
 	act("move_left", false)
+	check(nico().position.y <= 250.0 and tess().position.y <= 250.0, "booth: they stand above the box with the answers (%.0f, %.0f)" % [nico().position.y, tess().position.y])
 	check(await watch(func(): return GameState.has_flag("a4_booth_done"), 600) >= 0, "booth: in they go")
 	await watch(func(): return not room().cutscene, 600)
 	check(not nico().visible and not tess().visible, "booth: behind the curtain")
@@ -355,6 +357,13 @@ func to_the_floor() -> void:
 	act("move_left", true)
 	check(await asked(1200), "dance: he is asked")
 	act("move_left", false)
+	check(nico().position.y <= 252.0 and tess().position.y <= 254.0 and room().cam_level < 0.0, "dance: they stand above the box with the answers (%.0f, %.0f)" % [nico().position.y, tess().position.y])
+	var guests: Array = room().npcs.filter(func(g): return is_instance_valid(g) and g.npc_id.begins_with("guest_"))
+	var lines := {}
+	for g in guests:
+		lines[int(g.position.y)] = true
+	check(guests.size() >= 12 and lines.size() >= 6, "dance: people stand about, not in a row (%d of them in %d depths)" % [guests.size(), lines.size()])
+	check(guests.filter(func(g): return g.rest_pose == "dance").size() == 2, "dance: two couples dance already")
 	check(date()._boxed != null and nico().rest_pose != "hold_prize", "dance: the walrus has a seat")
 
 func after_the_name(what: String) -> void:
@@ -391,30 +400,52 @@ func _dance() -> void:
 	var t0 := 0
 	check(await watch(func(): return not room().cutscene and Story.busy, 900) >= 0, "dance: the light waits")
 	# he does nothing at all: she fetches him, and they dance
+	await frames(5)
+	check(date()._skipper._btn.offset_top > 40.0, "dance: SKIP does not lie over the objective (%.0f)" % date()._skipper._btn.offset_top)
 	check(await watch(func(): return heard("a4_dance_fetch"), 700) >= 0, "dance: she fetches him")
 	check(await watch(func(): return not nico().control_enabled and Story.busy, 400) >= 0, "dance: she has him")
 	var x0 := INF
 	var x1 := -INF
 	var n := 0
+	var laughs := 0             # ticks in which she laughs, and he stands still beside her and not in front of her
+	var pushing := false
+	var dark := 0.0             # how far the light has ever been from the two
+	var last := nico().position
 	while not GameState.has_flag("a4_dance_done") and n < 4200:
 		await frames(1)
 		note()
 		n += 1
 		x0 = minf(x0, tess().position.x)
 		x1 = maxf(x1, tess().position.x)
+		if n > 60 and room().couple != null:
+			for c in room().get_children():
+				if c is DateThings.Spot and c.want > 0.0:
+					dark = maxf(dark, c.position.distance_to(room().couple.position))
+		var now: bool = tess().scripted_anim == "laugh" and room().couple == null
+		if now != pushing:
+			pushing = now
+			act("move_right", pushing)                    # whoever is still pushing the stick does not walk out of it
+		if now and nico().position.distance_to(last) < 1.0 and absf(nico().position.x - tess().position.x) > 9.0 and nico().position.distance_to(tess().position) < 40.0:
+			laughs += 1
+		last = nico().position
+	act("move_right", false)
 	check(GameState.has_flag("a4_dance_done"), "dance: standing about is also a dance (%d ticks)" % n)
 	check(n > 2400 and n < 3600, "dance: it lasts as long as the song (%d ticks)" % n)
+	check(dark < 14.0, "dance: the light stays on them (%.1f away at most)" % dark)
+	check(laughs > 60, "dance: she laughs, and he stays (%d ticks)" % laughs)
 	check(x0 < 450.0 and x1 > 670.0, "dance: across the whole floor (%.0f to %.0f)" % [x0, x1])
 	for id in ["a4_dance_feet", "a4_dance_terrible", "a4_dance_west", "a4_dance_guy"]:
 		check(heard(id), "dance: %s" % id)
 	check(not heard("a4_dance_dip") and not heard("a4_dance_twirl"), "dance: nothing about moves nobody made")
 	check(read.size() >= 3, "dance: the words of the song (%s)" % str(read))
 	_song_clock()
+	check("Walk me ...., where the street runs out," in read and not "Walk me west, where the street runs out," in read, "dance: he hears it as he has always heard it")
 	check(date()._bulbs.lit() == 12, "dance: all the bulbs in the end")
 	check(await watch(func(): return GameState.has_flag("a4_name_seen") and not Story.busy, 4200) >= 0, "dance: goes on into the name")
 	check(heard("a4_name_birdie") and heard("a4_name_token"), "dance: what Birdie has to say")
 	await after_the_name("dance")
 	check(await until(func(): return npc("guest_4") == null, 1500), "dance: people climb on the ride")
+	check(npc("guest_3") != null and npc("guest_3").scripted_anim == "" and absf(npc("guest_3").lean) < 0.01, "dance: and one couple dances on")
 
 func _dance_moves() -> void:
 	await to_the_floor()
@@ -518,22 +549,25 @@ func in_the_morning(what: String) -> void:
 func _gondola() -> void:
 	await at_the_top()
 	var a := nico()
-	check(a.position.distance_to(Vector2(440, 246)) < 4.0 and tess().position.distance_to(Vector2(500, 246)) < 4.0, "gondola: both sit from the first picture on")
+	var apart: float = tess().position.x - a.position.x
+	check(a.scripted_anim == "sit" and tess().scripted_anim == "sit" and absf(apart - 34.0) < 3.0, "gondola: both sit from the first picture on, close enough for a hand (%.1f)" % apart)
+	check(is_instance_valid(date()._boxed) and date()._boxed.position.x > tess().position.x + 20.0, "gondola: the walrus has her other side")
 	var wide := 0
 	var n := 0
-	var loose := 0              # ticks in which her painted arm does not begin at her shoulder (5.4 beside her middle, behind her knees)
+	var held := 0               # ticks in which the two of them are one picture, hand in hand
+	var near := 0.0             # how close the picture from the sea comes to the one gondola
 	while n < 9000 and (room() == null or room().room_id == "bw_gondola"):
 		await frames(1)
 		note()
 		n += 1
-		for c in (room().world_node.get_children() if room() else []):
-			if c.get("cloth") != null and c.get("want") != null and c.visible and c.hers > 0.5 and c.want[1] > 0.5 and tess():
-				var shoulder: float = tess().position.x - 5.4 * tess().facing
-				loose += 1 if absf(shoulder - c.position.x - (12.6 if c.cloth else 24.6)) > 1.5 else 0
+		if room() and room().couple != null and room().couple.scripted_anim.begins_with("hands"):
+			held += 1
 		if GameState.has_flag("a4_wide"):
 			wide += 1
+			near = maxf(near, room().camera.zoom.x)
 	check(heard("a4_gondola_hand"), "gondola: she takes his hand herself")
-	check(loose < 12, "gondola: her arm grows out of her shoulder (%d ticks beside it)" % loose)
+	check(held > 600, "gondola: from then on nobody lets go (%d ticks)" % held)
+	check(near > 1.8, "gondola: the picture goes up to the two in the top gondola (%.2f)" % near)
 	check(wide > 900 and wide < 1300, "gondola: the picture from the sea (%d ticks)" % wide)
 	for row in Content.captions.a4_gondola_song + Content.captions.a4_gondola_below:
 		check(str(row[1]) in read, "gondola: %s" % row[1])
@@ -548,6 +582,7 @@ func _gondola_hand() -> void:
 	act("guard", true)
 	await frames(26)
 	act("guard", false)
+	check(await until(func(): return room().couple != null and room().couple.scripted_anim == "hands_his", 60), "gondola_hand: he takes it, in a picture of the two")
 	await watch(func(): return w.dialogue.active, 600)
 	check(not heard("a4_gondola_hand"), "gondola_hand: he took hers, nobody says anything")
 	check(await until(func(): return room() != null and room().room_id == "bw_midway" and not Story.busy, 9000), "gondola_hand: to the end")
@@ -584,7 +619,11 @@ func _gondola_closed() -> void:
 	await until(func(): return w.dialogue.active, 2400)
 	await frames(60)
 	await close_and_load()
-	check(room() != null and GameState.stage == "a4_date" and not GameState.has_flag("a4_date_done"), "gondola_closed: nothing is lost")
+	# (whoever wakes up in the gondola is in the scene again after a few ticks: what counts is what has been saved)
+	var now := GameState.to_dict()
+	SaveService.load_game(SaveService.current_slot)
+	check(room() != null and GameState.stage == "a4_date" and not GameState.has_flag("a4_date_done"), "gondola_closed: nothing is lost (%s, %s)" % [GameState.room, GameState.stage])
+	GameState.from_dict(now)
 	if room().room_id != "bw_gondola":
 		w.change_room("bw_gondola", "x:480")
 		await until(func(): return room() != null and room().room_id == "bw_gondola", 600)

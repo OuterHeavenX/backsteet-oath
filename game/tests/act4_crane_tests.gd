@@ -93,7 +93,12 @@ func _intro() -> void:
 	check(absf(nico().position.x - 520.0) < 3.0 and absf(npc("tess").position.x - 560.0) < 3.0, "intro: they stand and look up")
 	check(await until(func(): return not room().cutscene and room().boss_active, 1200), "intro: the fight begins")
 	check(room().exits_locked and room().lock_reason == "If you leave, so do the lamps.", "intro: the way out is shut, in her words (%s)" % room().lock_reason)
-	check(await until(func(): return mode() == "follow", 60), "intro: the first ring is on the ground")
+	var over := 0
+	while mode() != "follow" and over < 400:
+		check(room().hazards.is_empty() or w.hud.card_t <= 0.0, "intro: no ring under her name")
+		await frames(1)
+		over += 1
+	check(mode() == "follow" and w.hud.card_t <= 0.0, "intro: her name has gone, the first ring is on the ground (%d ticks)" % over)
 	check(room().hazards.size() == 1, "intro: whoever plays by the marks can see it")
 	check(GameState.has_flag("georgina_intro_seen") and Audio.current_music() == "crane", "intro: seen, and her music plays (%s)" % Audio.current_music())
 	check(room().arena == Vector2(40, 1000), "intro: the first range (%s)" % room().arena)
@@ -198,6 +203,7 @@ func _pause() -> void:
 
 func _clock() -> void:
 	await begin()
+	await until_mode("follow", 300)          # the clock starts when her name has gone
 	var b: Boss = brain().b
 	brain().phase_t = 75 * 60 - 200
 	check(await until(func(): return brain().phase == 2, 900), "clock: after 75 seconds she has enough of phase 1")
@@ -301,6 +307,10 @@ func _dark() -> void:
 	god = true
 	check(w.hud.bulbs.visible and w.hud.bulbs_total == 12 and w.hud.bulbs_want == 0, "dark: twelve dark bulbs")
 	check(room().arena == Vector2(920, 1880), "dark: the last range")
+	await put(934, 285)
+	await frames(90)
+	var west: float = room().cam_x - room().view_width() * 0.5
+	check(west < 860.0, "dark: nobody fights at the edge of the picture (it begins at %.0f)" % west)
 	check(await until(func(): return lamps() == 1, 900), "dark: number eight is occupied")
 
 func _roll() -> void:
@@ -360,8 +370,10 @@ func _eleven() -> void:
 	nico().hp = hp0
 	await walk(1300, 200)
 	check(nico().control_enabled, "eleven: he can walk about")
+	check(not w.hud.prompt_label.is_visible_in_tree(), "eleven: nothing asks him to ring a bell now")
 	check(await until(func(): return lamps() == 12, 1500), "eleven: number forty-one")
 	check(await until(func(): return brain().phase == 4, 900), "eleven: one last ring")
+	check(w.hud.prompt_label.visible, "eleven: and the prompts are back")
 	check(nico().hp == hp0, "eleven: nothing has touched him")
 	check(rig().cross and rig().spokes == 12, "eleven: the whole wheel, and a gold cross")
 	god = true
@@ -412,8 +424,23 @@ func _retry1() -> void:
 	await lose()
 	check(room().room_id == "bw_wheel" and absf(nico().position.x - 700.0) < 30.0 and not room().boss_active, "retry1: back in front of her (%s)" % nico().position)
 	boxes.clear()
-	await walk(550)
-	check(await until(func(): return room().boss_active and mode() == "follow", 200), "retry1: it starts again")
+	var word: String = Content.bubbles["a4_crane_again"][0][1]
+	var under := 0
+	var named := false
+	w._carded.clear()                        # as on another day: her name comes again
+	act("move_left", true)
+	for i in 900:
+		await frames(1)
+		if room().boss_active:
+			act("move_left", false)
+		if w.hud.card_t > 0.0 and room().bubbles.any(func(b): return is_instance_valid(b) and b._label.text.replace("\n", " ") == word):
+			under += 1
+		named = named or w.hud.card_t > 0.0
+		if named and w.hud.card_t <= 0.0 and mode() == "follow":
+			break
+	act("move_left", false)
+	check(room().boss_active and mode() == "follow", "retry1: it starts again")
+	check(under == 0, "retry1: her first word does not stand under her name (%d ticks)" % under)
 	check(not w.dialogue.active and not room().cutscene and brain().said.has("a4_crane_again"), "retry1: no boxes, one line")
 
 func _retry2() -> void:

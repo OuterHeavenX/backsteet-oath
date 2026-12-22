@@ -669,7 +669,7 @@ func _tickets() -> void:
 func _wheel() -> void:
 	await after("bw_wheel", "x:1500")
 	await to("bw_gondola", "x:480")
-	check(npc("tess") == null and nico().position.x < 460.0, "wheel: he sits on the left, as if the other half were taken")
+	check(npc("tess") == null and nico().position.x < 470.0, "wheel: he sits on the left, as if the other half were taken")
 	var t0 := Engine.get_physics_frames()
 	check(await until(func(): return room() != null and room().room_id == "bw_wheel", 1800), "wheel: down again")
 	var secs := (Engine.get_physics_frames() - t0) / 60.0

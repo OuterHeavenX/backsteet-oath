@@ -6,6 +6,7 @@ extends "res://tests/act4_base.gd"
 const PARTS := ["normal", "clumsy", "idle", "relaxed", "watch", "leave", "closed", "from_west", "live", "hands", "striker", "lever", "striker_away",
 	"ducks", "ducks_miss", "alone", "gabby", "sunrise", "after", "companion", "new_game_plus", "skipped"]
 const DATE := ["a4_arch_done", "a4_booth_done"]
+const Painted := preload("res://scripts/act4/stall_things.gd")
 
 func stalls() -> Node:
 	return Act4.parts.stalls
@@ -162,8 +163,11 @@ func _watch() -> void:
 	act("move_left", true)
 	var said := {}
 	var empty := false
+	var both := 0                # ticks with one walrus on its way to him and another one in his arms
 	for i in 2400:
 		await frames(1)
+		if nico().rest_pose == "hold_prize" and room().world_node.get_children().any(func(c): return c is Painted.Plush and not c.is_queued_for_deletion()):
+			both += 1
 		if room().cutscene:
 			act("move_left", false)
 		if playing():
@@ -173,6 +177,7 @@ func _watch() -> void:
 			break
 	check(not said.has("play"), "watch: he does not have to throw")
 	check(empty, "watch: all three racks are empty")
+	check(both == 0, "watch: there is only one walrus (%d ticks with two)" % both)
 	check(dollars() == money, "watch: no prize money for watching")
 	print("NOTE bottles, watched: %.1f s with everything" % since(t0))
 	await frames(10)

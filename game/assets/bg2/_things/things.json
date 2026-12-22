@@ -1,9 +1,6 @@
 {
  "antenna": {"w": 466, "h": 178, "ox": 233.0, "oy": 188.0, "den": 3, "frames": 7},
  "antenna_up": {"w": 86, "h": 340, "ox": 37.0, "oy": 303.0, "den": 3, "frames": 1},
- "arm_cloth": {"w": 181, "h": 124, "ox": 57.6, "oy": 202.0, "den": 6, "frames": 8},
- "arm_hers": {"w": 179, "h": 120, "ox": 2.6, "oy": 195.0, "den": 6, "frames": 8},
- "arm_his": {"w": 180, "h": 120, "ox": 170.4, "oy": 200.0, "den": 6, "frames": 8},
  "blanket_lie": {"w": 170, "h": 63, "ox": 105.0, "oy": 49.0, "den": 4, "frames": 5},
  "blanket_sit": {"w": 124, "h": 126, "ox": 55.0, "oy": 108.0, "den": 4, "frames": 5},
  "booth_curtain": {"w": 74, "h": 168, "ox": 73.0, "oy": 214.0, "den": 4, "frames": 5},
@@ -29,6 +26,7 @@
  "dial_needle": {"w": 149, "h": 30, "ox": 36.0, "oy": 173.0, "den": 6, "frames": 1},
  "door_marks": {"w": 900, "h": 432, "ox": 450.0, "oy": 468.0, "den": 9, "frames": 1},
  "door_twelve": {"w": 84, "h": 165, "ox": 42.0, "oy": 165.0, "den": 3, "frames": 5},
+ "dots_change": {"w": 460, "h": 399, "ox": 230.0, "oy": 220.0, "den": 3, "frames": 2},
  "dots_plate": {"w": 80, "h": 54, "ox": 40.0, "oy": 189.0, "den": 6, "frames": 1},
  "duck_pond": {"w": 530, "h": 72, "ox": 265.0, "oy": 164.0, "den": 3, "frames": 1},
  "duck_waves": {"w": 535, "h": 50, "ox": 268.0, "oy": 144.0, "den": 3, "frames": 1},

@@ -29,7 +29,7 @@ PACKS = [
     dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", fetch="floodgate", also=[
         "audio/music/%s.ogg" % m for m in ("boardwalk", "fair", "uptown", "crane", "walk_me_west", "walk_me_west_piano")] + [
         "sprites/chars/%s.png" % c for c in ("desk_*", "strands_*", "ball", "birdie", "clerk", "georgina", "mags", "odette", "pepper",
-                                             "porter", "quill", "tess_fair", "pair_nico_tess_fair", "tuck", "twins", "walter")] + [
+                                             "porter", "quill", "tess_fair", "pair_nico_tess_fair", "pair_town*", "tuck", "twins", "walter")] + [
         "portraits2/%s.png" % c for c in ("birdie", "desk", "georgina", "harold", "mags", "odette", "pepper", "quill", "strands",
                                           "tape", "tess_fair", "tuck", "twins", "walter")] + ["cards/*.webp", "bg2/_things/*.webp"]),
 ]

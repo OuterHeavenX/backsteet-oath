@@ -17,6 +17,7 @@ const AWAY := 330.0            # out of the picture
 const FALL := 14               # ticks from up there to the planks
 const RAIL_Y := 234.0          # where the rail catches it
 const CROSS := Vector2(1440, 281)
+const WEST := 84.0             # so much of the pier can be seen beyond the western end of the last range
 const ARENAS := [Vector2(40, 1000), Vector2(40, 1000), Vector2(480, 1440), Vector2(920, 1880), Vector2(920, 1880)]
 
 var part: Node                 # crane.gd
@@ -166,6 +167,7 @@ func tick() -> bool:
 			l[1].call()
 	_talk()
 	_watch()
+	_see_west()
 	if phase <= 2 and not mode in ["wait", "away", "scene"]:
 		phase_t += 1
 	match mode:
@@ -217,7 +219,7 @@ func talking() -> bool:
 	return room.ticks < quiet_until or not lines.is_empty()
 
 func _talk() -> void:
-	if lines.is_empty() or room.ticks < quiet_until or red():
+	if lines.is_empty() or room.ticks < quiet_until or red() or room.world.hud.card_t > 0.0:      # not under her own name
 		return
 	var r: Array = lines.pop_front()
 	var secs := Act4Part.reading(str(r[1]))
@@ -243,6 +245,13 @@ func _hush(on: bool) -> void:
 func _men() -> Array:
 	return room.actors.filter(func(a): return a is Enemy and a != b and not a.dead and a.team == Actor.TEAM_ENEMY)
 
+## In the dark he is told to lead the ring west: there the picture shows a piece of the pier beyond the end of the range, and nobody
+## fights at its edge. A scene has the camera for itself.
+func _see_west() -> void:
+	if phase < 3 or mode == "scene" or room.cutscene or room.cam_zoom > 0.0:
+		return
+	room.cam_focus = room._target_cam_x() - WEST * clampf(1.0 - (nico().position.x - ARENAS[phase].x) / 320.0, 0.0, 1.0)
+
 # ---------------------------------------------------------------- the phases
 func inside() -> bool:
 	return phase == 1 or nico().position.x >= ARENAS[phase].x + 18.0
@@ -250,6 +259,8 @@ func inside() -> bool:
 ## Between two phases the ball hangs out over the sea until he has come east. Whoever does not come gets the ring where he is.
 func _wait() -> void:
 	_put(Vector2(ARENAS[phase].x + 170.0, 285), AWAY)
+	if phase == 1 and room.world.hud.card_t > 0.0:      # first her name, then her first word, then the ring
+		return
 	if inside():
 		_begin_phase()
 	elif not rig.east:                   # somebody who has saved west of it by hand

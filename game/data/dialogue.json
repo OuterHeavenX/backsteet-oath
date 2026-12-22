@@ -7238,7 +7238,7 @@
    ],
    [
     "tess_fair",
-    "neutral",
+    "tender",
     "The law says 'patrons'. Plural. You're one, I'm one. Legally, that's a date."
    ],
    [
@@ -7494,7 +7494,7 @@
   "a4_gondola_night": [
    [
     "tess_fair",
-    "neutral",
+    "tender",
     "I'm going to need a microphone for this. Give me a night."
    ],
    [
@@ -7644,7 +7644,7 @@
   "a4_shadows_2": [
    [
     "tess",
-    "neutral",
+    "tender",
     "I love you. I wanted to say it once without a microphone."
    ],
    [
@@ -12048,6 +12048,28 @@
    [
     "narrator",
     "Walk me west, where the street runs out,",
+    10.0
+   ],
+   [
+    "narrator",
+    "Where the lamps lean down to the sea.",
+    10.0
+   ],
+   [
+    "narrator",
+    "If you're early, don't hang about.",
+    10.0
+   ],
+   [
+    "narrator",
+    "If you're late, walk west to me.",
+    10.0
+   ]
+  ],
+  "a4_song_heard": [
+   [
+    "narrator",
+    "Walk me ...., where the street runs out,",
     10.0
    ],
    [

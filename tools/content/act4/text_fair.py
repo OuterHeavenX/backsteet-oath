@@ -182,7 +182,7 @@ LINES['a4_arch'] = [
     [N, 'surprised', "You're wearing it."],
     [F, 'neutral', "It's Mom's. It still smells like the pier. Yours smells like a bus."],
     [N, 'neutral', "This IS the clean one."],
-    [F, 'neutral', "The law says 'patrons'. Plural. You're one, I'm one. Legally, that's a date."],
+    [F, 'tender', "The law says 'patrons'. Plural. You're one, I'm one. Legally, that's a date."],
     [N, 'happy', "That's the most legal I've ever been."],
 ]
 SCENES['a4_arch'] = [
@@ -405,6 +405,12 @@ CAPTIONS['a4_song'] = [
     ['narrator', "If you're early, don't hang about.", 10.0],
     ['narrator', "If you're late, walk west to me.", 10.0],
 ]
+CAPTIONS['a4_song_heard'] = [                 # the dance: as he hears it. He finds out about the missing word in the last line
+    ['narrator', "Walk me ...., where the street runs out,", 10.0],
+    ['narrator', "Where the lamps lean down to the sea.", 10.0],
+    ['narrator', "If you're early, don't hang about.", 10.0],
+    ['narrator', "If you're late, walk west to me.", 10.0],
+]
 CAPTIONS['a4_song_short'] = [
     ['narrator', "If you're early, don't hang about.", 7.0],
     ['narrator', "If you're late, walk west to me.", 8.0],
@@ -445,8 +451,9 @@ SCENES['a4_dance'] = [
     ('do', "From here the light carries them in a slow figure of eight over x 420-700, y 250-325, 26 u/s. The stick only turns and leans "
            "them. On the first beat of each bar the floor pulses: PUNCH or KICK then is a dip (dance_dip), JUMP a twirl (dance_twirl), and "
            "each one lights another row of bulbs. Nothing is counted. Pressing nothing for 40 s is also a dance. The song's words stand "
-           "at the foot of the picture, one line every 10 s:"),
-    ('captions', 'a4_song'),
+           "at the foot of the picture, one line every 10 s. In the first one the place of the word that the scratch has eaten stays "
+           "empty (a4_song is the whole text, for Walter's waltz):"),
+    ('captions', 'a4_song_heard'),
     ('do', "At second 4, he looks down at his shoes:"),
     ('bubbles', 'a4_dance_feet'),
     ('do', "At second 14, after \"Where the lamps lean down to the sea.\" has stood for a while. 1.2 s between the second and the third:"),
@@ -540,23 +547,23 @@ CAPTIONS['a4_gondola_below'] = [
     ['eli', "I've never operated anything correctly in my life. You're welcome.", 4.2],
 ]
 LINES['a4_gondola_night'] = [
-    [F, 'neutral', "I'm going to need a microphone for this. Give me a night."],
+    [F, 'tender', "I'm going to need a microphone for this. Give me a night."],
     [N, 'happy', "Take your time. I'm early, for once."],
 ]
 SCENES['a4_gondola'] = [
     ('set', 'a4_date_done'),
     ('set', 'stage a4_sunrise'),
-    ('do', "Shot 1, 10 s. Picture `cabin`. Both on the bench (sit): Nico (440, 246), Tess (500, 246), the walrus between them, facing the "
-           "sea. The cabin sways, the city sinks 60 u: first the noise of the fair goes, then the music, thinner and thinner, then there is "
+    ('do', "Shot 1, 10 s. Picture `cabin`. Both on the bench (sit): Nico (463, 246), Tess (497, 246), the walrus on her other side, by the "
+           "window, all three facing the sea. The cabin sways, the city sinks 60 u: first the noise of the fair goes, then the music, thinner and thinner, then there is "
            "only wind. Below them every district they know, each the size of a hand. Nobody speaks. She puts her sleeve to the glass and "
            "rubs a hole in the mist, and looks through it. No input is read yet."),
     ('do', "Shot 2. Still climbing, slower. Neither looks at the other; both look down at Kettle Street. On \"The one that's on.\" the red "
            "lamp on Rosie's roof, the size of a pinhead, is the only red one in the picture."),
     ('say', 'a4_gondola_window'),
     ('do', "She turns her head and looks at him for the length of a breath. He goes on looking at the lamp."),
-    ('do', "Shot 3. Live pose mode, one icon, a hand, over the walrus: hold GUARD for 20 ticks and he takes her hand (hold_hand). Nobody "
+    ('do', "Shot 3. Live pose mode, one icon, a hand, over the two of them: hold GUARD for 20 ticks and he takes her hand (pair pictures hands..). Nobody "
            "says anything then; she looks at the two hands, and out of the window again, and does not let go. After 6 s without it she "
-           "reaches across the walrus, takes his hand herself, and says:"),
+           "takes his hand herself, and says:"),
     ('bubbles', 'a4_gondola_hand'),
     ('do', "Shot 4. The top is close, the wheel slows. 2 s of wind."),
     ('say', 'a4_gondola_delivery'),
@@ -568,8 +575,8 @@ SCENES['a4_gondola'] = [
     ('say', 'a4_gondola_sign'),
     ('do', "Shot 5. He turns to her on the bench, all of him, for the first time since they got in."),
     ('say', 'a4_gondola_ask'),
-    ('do', "Without taking her eyes off him she picks up the walrus and puts it down on her other side, by the window. Then she takes "
-           "hold of his jacket, the clean one, with one hand. Cut before anything else happens."),
+    ('do', "Without taking her eyes off him she gives the walrus a push, and it looks out of the window. Then she takes hold of his "
+           "jacket, the clean one, with one hand. Cut before anything else happens."),
     ('set', 'a4_wide'),
     ('do', "Shot 6, 11 s. Picture `wide`: the lit wheel from the sea, centre (480, 235). One gondola at the very top with two small dark "
            "shapes in it. Music `walk_me_west` from the third line. After 3 s the two shapes are one. The bulbs run once around the rim, "
@@ -813,9 +820,10 @@ SCENES['a4_dawn'] = [
            "the officers, who move aside, an empty plate in one hand, the way one brings a bill, and an old ticket with a hole in it in the "
            "other. She stops at (1240, 268), an arm's length from Georgina. Her steps are the only sound."),
     ('say', 'a4_dawn_3'),
-    ('do', "Shot 6. Nobody moves. Then Nico goes through his pockets, the left one, the right one, the jacket; walks to (1216, 282) and "
-           "holds out a dime and a nickel, to Georgina, not to Dot (pose offer). She takes them. She looks at them for 2 s. She puts them on "
-           "Dot's plate: one coin; the other. Dot writes across the ticket and gives it to Nico; it was his money. Price has come up on the "
+    ('do', "Shot 6. Nobody moves. Then Nico goes through his pockets, the left one, the right one, the jacket; walks round to her "
+           "other side, (1178, 284), and holds out a dime and a nickel, to Georgina, not to Dot (pose offer). She takes them. She looks at "
+           "them for 2 s. She puts them on Dot's plate, which nobody hides: one coin; then the plate, large, for a second, and the other. "
+           "Dot writes across the ticket and gives it to Nico; it was his money. Price has come up on the "
            "other side, no handcuffs."),
     ('bubbles', 'a4_dawn_rights'),
     ('do', "Price and Georgina walk off east between the two officers, not fast. At the doors, x 1880, Georgina stops and looks back. Dot "
@@ -880,7 +888,7 @@ CAPTIONS['a4_tape'] = [
     ['narrator', "Click.", 1.6],
 ]
 LINES['a4_shadows_2'] = [
-    [T, 'neutral', "I love you. I wanted to say it once without a microphone."],
+    [T, 'tender', "I love you. I wanted to say it once without a microphone."],
     [T, 'happy', "You're in my light."],
     [N, 'happy', "YOUR light?"],
 ]
