@@ -381,7 +381,7 @@ LINES['a4_lady'] = [
     ['nico', NEU, "You knew her?"],
     ['georgina', NEU, "Slightly.", {'act': {'georgina': ['', 'nico']}}],
     ['tuck', NEU, "The car is waiting, madam."],
-    ['georgina', NEU, "Then it is doing its job."],
+    ['georgina', NEU, "Then it is doing its job.", {'act': {'georgina': ['', 'tuck']}}],
     ['georgina', NEU, "Mind the tide, young man. It doesn't stop for people."],
 ]
 NAMES['a4_lady'] = OD([('georgina', "The lady"), ('tuck', "The man with the umbrella")])
@@ -436,16 +436,17 @@ SCENES['a4_s1'] = [
 ]
 SCENES['a4_lady'] = [
     ('do', "Event at x 860 after s1, no fight on. She stands before the poster of the girl on the golden horse, (783, 238), grey "
-           "coat, white gloves, a small gold horse on her collar, looking up at it (look_up). Beside her (808, 242) a very "
-           "upright man holds an open umbrella over her; it is not raining. Control off. Nico stops at (850, 284), facing "
-           "west. Camera centre x 800, zoom 1.15. Music down to a third, surf."),
+           "coat, white gloves, a small gold horse on her collar, facing west, looking up at it (look_up). Beside her (808, 242) a "
+           "very upright man holds an umbrella; it is not raining. Control off. Nico walks past them and stops at (716, 284), "
+           "facing east, so that she has the poster and him before her. Camera centre x 800, zoom 1.15. Music down to a third, "
+           "surf."),
     ('do', "Nobody knows her yet: the name plates are those of NAMES, 'The lady' and 'The man with the umbrella'."),
     ('set', 'a4_lady_seen'),
     ('say', 'a4_lady'),
-    ('do', "She does not turn round before the third box. Before the last one she straightens a corner of "
-           "the poster with one gloved finger and looks past him, at the sign TO THE BEACH. Then she and the umbrella walk "
-           "east at 40 u/s in the lane y 246, past Nico, and out at x 1270; behind the houses a car door shuts, very softly. "
-           "Control on as soon as they are past him."),
+    ('do', "She takes her eyes off the poster on the third box, for him, and turns her back to both only for 'Then it is doing "
+           "its job.' Before the last one she straightens a corner of the poster with one gloved finger and looks past him, at "
+           "the sign TO THE BEACH. Then she and the umbrella walk east at 40 u/s in the lane y 246 and out at x 1270; behind "
+           "the houses a car door shuts, very softly. Control on as soon as they are 30 u past x 850."),
 ]
 
 # -------------------------------------------------------------------------------------------------------------- bw_under

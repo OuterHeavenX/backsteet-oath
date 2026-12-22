@@ -158,12 +158,15 @@ func _lady() -> void:
 	check(not has_flag("a4_lady_seen"), "lady: she waits for him")
 	await walk(856)
 	check(await until(func(): return Story.busy, 700), "lady: the scene starts")
-	var turned := [0]
+	var looks := {}
 	await until(func():
-		if npc("georgina") and npc("georgina").facing == 1 and turned[0] == 0:
-			turned[0] = told.map(func(r): return r[1]).size() if w.dialogue.idx != 2 else 3
+		if w.dialogue.active and npc("georgina"):
+			looks[str(w.dialogue.lines[w.dialogue.idx][2])] = npc("georgina").facing
 		return not Story.busy, 2400)
-	check(told.size() == 6 and turned[0] == 3, "lady: six boxes, she turns round for the third (%d, %d)" % [told.size(), turned[0]])
+	check(told.size() == 6, "lady: six boxes (%d)" % told.size())
+	for l in Content.lines("a4_lady"):
+		check(looks.get(str(l[2]), 0) == (1 if "doing its job" in str(l[2]) else -1), "lady: she has the poster and him before her, but for one word to her man (%s %s)" % [looks.get(str(l[2]), 0), l[2]])
+	check(nico().position.x < 740.0, "lady: he stands on that side (%d)" % nico().position.x)
 	check(told.all(func(r): return r[0] in ["The lady", "The man with the umbrella", "Nico Vale", "Nico"]), "lady: nobody says who she is %s" % str(told.map(func(r): return r[0])))
 	_all_free("lady")
 	check(await until(func(): return npc("georgina") == null and npc("tuck") == null, 900), "lady: they are gone")

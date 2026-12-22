@@ -5643,6 +5643,12 @@
     "neutral",
     "Then it is doing its job.",
     {
+     "act": {
+      "georgina": [
+       "",
+       "tuck"
+      ]
+     },
      "as": "The lady"
     }
    ],
