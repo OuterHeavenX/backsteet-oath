@@ -85,8 +85,8 @@
  },
  "bottle_bucket": {
   "anchor": [
-   7,
-   12
+   10,
+   17
   ],
   "density": 3,
   "file": "res://assets/props2/bottle_bucket.png",
@@ -97,8 +97,8 @@
  },
  "brass_line": {
   "anchor": [
-   3,
-   6
+   7,
+   11
   ],
   "density": 3,
   "file": "res://assets/props2/brass_line.png",
@@ -109,8 +109,8 @@
  },
  "breaker_box": {
   "anchor": [
-   7,
-   34
+   9,
+   37
   ],
   "density": 3,
   "file": "res://assets/props2/breaker_box.png",
@@ -157,8 +157,8 @@
  },
  "champagne_cart": {
   "anchor": [
-   14,
-   32
+   18,
+   39
   ],
   "density": 3,
   "file": "res://assets/props2/champagne_cart.png",
@@ -181,8 +181,8 @@
  },
  "coffee_urn": {
   "anchor": [
-   8,
-   30
+   11,
+   34
   ],
   "density": 3,
   "file": "res://assets/props2/coffee_urn.png",
@@ -193,8 +193,8 @@
  },
  "column": {
   "anchor": [
-   12,
-   110
+   14,
+   116
   ],
   "density": 3,
   "file": "res://assets/props2/column.png",
@@ -241,8 +241,8 @@
  },
  "counter_desk": {
   "anchor": [
-   82,
-   36
+   83,
+   49
   ],
   "density": 3,
   "file": "res://assets/props2/counter_desk.png",
@@ -301,8 +301,8 @@
  },
  "counter_taffy": {
   "anchor": [
-   82,
-   36
+   83,
+   45
   ],
   "density": 3,
   "file": "res://assets/props2/counter_taffy.png",
@@ -349,8 +349,8 @@
  },
  "desk_bell": {
   "anchor": [
-   5,
-   8
+   9,
+   23
   ],
   "density": 3,
   "file": "res://assets/props2/desk_bell.png",
@@ -361,8 +361,8 @@
  },
  "desk_phone": {
   "anchor": [
-   7,
-   12
+   20,
+   32
   ],
   "density": 3,
   "file": "res://assets/props2/desk_phone.png",
@@ -445,8 +445,8 @@
  },
  "harold": {
   "anchor": [
-   17,
-   60
+   20,
+   72
   ],
   "density": 3,
   "file": "res://assets/props2/harold.png",
@@ -457,8 +457,8 @@
  },
  "horse_12": {
   "anchor": [
-   18,
-   48
+   24,
+   53
   ],
   "density": 3,
   "file": "res://assets/props2/horse_12.png",
@@ -553,8 +553,8 @@
  },
  "lift_button": {
   "anchor": [
-   5,
-   12
+   7,
+   36
   ],
   "density": 3,
   "file": "res://assets/props2/lift_button.png",
@@ -565,8 +565,8 @@
  },
  "lift_piano": {
   "anchor": [
-   32,
-   40
+   33,
+   58
   ],
   "density": 3,
   "file": "res://assets/props2/lift_piano.png",
@@ -625,8 +625,8 @@
  },
  "medal_wall": {
   "anchor": [
-   30,
-   40
+   1,
+   2
   ],
   "density": 3,
   "file": "res://assets/props2/medal_wall.png",
@@ -709,8 +709,8 @@
  },
  "phone_receiver": {
   "anchor": [
-   6,
-   8
+   3,
+   31
   ],
   "density": 3,
   "file": "res://assets/props2/phone_receiver.png",
@@ -721,8 +721,8 @@
  },
  "photo_booth": {
   "anchor": [
-   20,
-   62
+   23,
+   74
   ],
   "density": 3,
   "file": "res://assets/props2/photo_booth.png",
@@ -733,8 +733,8 @@
  },
  "photo_wall": {
   "anchor": [
-   30,
-   40
+   1,
+   2
   ],
   "density": 3,
   "file": "res://assets/props2/photo_wall.png",
@@ -770,7 +770,7 @@
  "planter_tall": {
   "anchor": [
    13,
-   40
+   45
   ],
   "density": 3,
   "file": "res://assets/props2/planter_tall.png",
@@ -829,8 +829,8 @@
  },
  "shelf_crank": {
   "anchor": [
-   6,
-   30
+   8,
+   32
   ],
   "density": 3,
   "file": "res://assets/props2/shelf_crank.png",
@@ -841,8 +841,8 @@
  },
  "shelf_missing": {
   "anchor": [
-   30,
-   64
+   1,
+   2
   ],
   "density": 3,
   "file": "res://assets/props2/shelf_missing.png",
@@ -853,8 +853,8 @@
  },
  "shredder": {
   "anchor": [
-   17,
-   36
+   27,
+   37
   ],
   "density": 3,
   "file": "res://assets/props2/shredder.png",
@@ -865,8 +865,8 @@
  },
  "sign_stand": {
   "anchor": [
-   8,
-   34
+   10,
+   36
   ],
   "density": 3,
   "file": "res://assets/props2/sign_stand.png",
@@ -889,8 +889,8 @@
  },
  "striker_pad": {
   "anchor": [
-   12,
-   6
+   14,
+   11
   ],
   "density": 3,
   "file": "res://assets/props2/striker_pad.png",
@@ -901,8 +901,8 @@
  },
  "telescope": {
   "anchor": [
-   8,
-   30
+   11,
+   36
   ],
   "density": 3,
   "file": "res://assets/props2/telescope.png",
@@ -961,8 +961,8 @@
  },
  "velvet_bench": {
   "anchor": [
-   22,
-   18
+   23,
+   19
   ],
   "density": 3,
   "file": "res://assets/props2/velvet_bench.png",
@@ -973,8 +973,8 @@
  },
  "velvet_rope": {
   "anchor": [
-   14,
-   24
+   18,
+   29
   ],
   "density": 3,
   "file": "res://assets/props2/velvet_rope.png",
@@ -1009,8 +1009,8 @@
  },
  "wall_phone": {
   "anchor": [
-   6,
-   20
+   1,
+   2
   ],
   "density": 3,
   "file": "res://assets/props2/wall_phone.png",

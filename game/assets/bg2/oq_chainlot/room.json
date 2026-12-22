@@ -1,90 +1,130 @@
 {
  "room": "oq_chainlot",
  "width": 1440,
- "density": 2,
+ "art": 3,
+ "density": 3,
  "layers": [
   {
    "name": "sky",
+   "file": "../_district/old_quarter_sky.webp",
    "files": [
-    "../_district/old_quarter_sky.png"
+    "../_district/old_quarter_sky.webp"
    ],
    "parallax": 0.05,
-   "y": 0,
+   "y": -28,
+   "density": 2,
    "repeat": true
   },
   {
    "name": "far",
+   "file": "../_district/old_quarter_far.webp",
    "files": [
-    "../_district/old_quarter_far.png"
+    "../_district/old_quarter_far.webp"
    ],
-   "parallax": 0.25,
-   "y": 0,
+   "parallax": 0.2,
+   "y": 24,
+   "density": 2,
    "repeat": true
   },
   {
-   "name": "room_mid",
+   "name": "mid2",
+   "file": "../_district/old_quarter_mid2.webp",
    "files": [
-    "mid_0.png"
+    "../_district/old_quarter_mid2.webp"
    ],
-   "parallax": 0.6,
-   "y": 80,
-   "repeat": true
-  },
-  {
-   "name": "room_road",
-   "files": [
-    "road_0.png"
-   ],
-   "parallax": 0.85,
-   "y": 150,
+   "parallax": 0.4,
+   "y": 42,
+   "density": 2,
    "repeat": true
   },
   {
    "name": "base",
    "files": [
-    "base_0.png",
-    "base_1.png"
+    "base_0.webp",
+    "base_1.webp",
+    "base_2.webp"
    ],
    "parallax": 1.0,
-   "y": 0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "eli_gone_lot",
+   "files": [
+    "state_eli_gone_lot.webp"
+   ],
+   "parallax": 1.0,
+   "x": 233.667,
+   "y": 140.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_rook"
+  },
+  {
+   "name": "ball_court",
+   "files": [
+    "state_ball_court.webp"
+   ],
+   "parallax": 1.0,
+   "x": 282.333,
+   "y": 78.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_duke"
+  },
+  {
+   "name": "gate_open",
+   "files": [
+    "state_gate_open.webp"
+   ],
+   "parallax": 1.0,
+   "x": 1290.333,
+   "y": 92.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_duke"
   }
  ],
  "fg": [
   {
-   "file": "fg_rubble.png",
-   "x": 560,
-   "y": 382,
+   "file": "fg_post.webp",
+   "x": 243.5,
+   "y": 388,
+   "parallax": 1.3,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_rubble.webp",
+   "x": 718.0,
+   "y": 410,
    "parallax": 1.25,
-   "fade": true
+   "fade": true,
+   "density": 2
   },
   {
-   "file": "fg_fence_end.png",
-   "x": 40,
-   "y": 384,
+   "file": "fg_trolley.webp",
+   "x": 1179.0,
+   "y": 389,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_plants.webp",
+   "x": 1010.5,
+   "y": 398,
    "parallax": 1.3,
-   "fade": true
-  },
-  {
-   "file": "fg_fence_end.png",
-   "x": 1180,
-   "y": 384,
-   "parallax": 1.3,
-   "fade": true
-  },
-  {
-   "file": "fg_wires.png",
-   "x": 720,
-   "y": 58,
-   "parallax": 1.1,
-   "fade": false
+   "fade": true,
+   "density": 2
   }
  ],
  "lightmap": {
   "file": "light.png",
   "cell": 8
  },
- "ambient_color": "#fff0e0",
  "rim": {
   "color": "#ffb070",
   "dir": [
@@ -93,320 +133,508 @@
   ],
   "strength": 0.45
  },
+ "cast_shadow": {
+  "dir": [
+   1.314,
+   0.299
+  ],
+  "alpha": 0.2
+ },
+ "grade": {
+  "lift": "#0a0812",
+  "gain": "#fffaf0",
+  "saturation": 1.02,
+  "contrast": 1.02,
+  "vignette": 0.18
+ },
+ "clouds": {
+  "files": [
+   "../_life/cloud2_a.webp",
+   "../_life/cloud2_b.webp",
+   "../_life/cloud2_c.webp",
+   "../_life/cloud2_d.webp",
+   "../_life/cloud2_e.webp",
+   "../_life/cloud2_f.webp"
+  ],
+  "density": 2,
+  "count": 6,
+  "y": [
+   14,
+   74
+  ],
+  "speed": [
+   2.0,
+   5.0
+  ],
+  "parallax": 0.08,
+  "tint": "#ffd2bc",
+  "alpha": 0.8
+ },
  "glows": [
   {
    "x": 52,
-   "y": 192,
-   "r": 34,
-   "color": "#ff9040",
-   "energy": 0.6,
+   "y": 190,
+   "r": 46,
+   "color": "#ff8a3a",
+   "energy": 0.22,
    "flicker": "flame",
-   "front": false
+   "rim": 0.6
   },
   {
-   "x": 52,
-   "y": 196,
-   "r": 60,
-   "color": "#ff7a30",
-   "energy": 0.15,
-   "flicker": "flame",
-   "front": true
-  },
-  {
-   "x": 1015.1,
-   "y": 126.8,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1071.9,
-   "y": 130.4,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1100.3,
-   "y": 131.5,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1128.7,
-   "y": 132.1,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1157.1,
-   "y": 132.2,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1185.5,
-   "y": 131.8,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1213.9,
-   "y": 131.0,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1242.3,
-   "y": 129.7,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
-  },
-  {
-   "x": 1270.7,
-   "y": 127.9,
-   "r": 10,
-   "color": "#ff7a6a",
-   "energy": 0.25,
-   "flicker": "neon",
-   "front": false
+   "x": 1048,
+   "y": 139,
+   "r": 40,
+   "color": "#ffe6b0",
+   "energy": 0.16,
+   "flicker": "none",
+   "link": "headlights"
   },
   {
    "x": 1105,
-   "y": 161,
-   "r": 30,
-   "color": "#ffc070",
-   "energy": 0.35,
-   "flicker": "none",
-   "front": false
+   "y": 162,
+   "r": 34,
+   "color": "#a8c0ff",
+   "energy": 0.14,
+   "flicker": "none"
   },
   {
-   "x": 1320,
-   "y": 116,
-   "r": 22,
-   "color": "#c8e0ff",
-   "energy": 0.5,
-   "flicker": "fluor",
-   "front": false
+   "x": 1309,
+   "y": 127,
+   "r": 26,
+   "color": "#ffc070",
+   "energy": 0.2,
+   "flicker": "none",
+   "link": "caged"
   }
  ],
  "ambient": [
   {
    "type": "embers",
-   "x": 52.0,
-   "y": 192.0
+   "x": 52,
+   "y": 190,
+   "rate": 0.6
   },
   {
    "type": "smoke",
-   "x": 52.0,
-   "y": 186.0,
+   "x": 52,
+   "y": 182,
    "rate": 0.5
   },
   {
-   "type": "drip",
-   "x": 1370.0,
-   "y": 110.0,
-   "rate": 0.4
-  },
-  {
-   "type": "pigeons",
-   "x": 1310.0,
-   "y": 55.0,
-   "w": 40
+   "type": "smoke",
+   "x": 1022,
+   "y": 76.3,
+   "rate": 0.6
   },
   {
    "type": "paper",
-   "x": 720.0,
-   "y": 290.0,
-   "w": 500
+   "x": 720,
+   "y": 290,
+   "w": 460
   },
   {
    "type": "leaves",
-   "x": 500.0,
-   "y": 240.0,
-   "w": 400
+   "x": 500,
+   "y": 240,
+   "w": 360
+  },
+  {
+   "type": "dust_motes",
+   "x": 640,
+   "y": 170,
+   "w": 420,
+   "h": 60
+  },
+  {
+   "type": "drip",
+   "x": 1372,
+   "y": 114
   }
  ],
  "reflect": [
   {
    "rect": [
-    444,
-    295,
-    52,
-    10
+    518.2,
+    322.8,
+    43.7,
+    6.5
    ],
    "alpha": 0.22
   },
   {
    "rect": [
-    1162,
-    326.5,
-    36,
-    7.0
+    1106.0,
+    327.5,
+    31.9,
+    5.0
    ],
    "alpha": 0.22
   },
   {
    "rect": [
-    818,
-    259.4,
-    24,
-    5.2
+    827.1,
+    246.2,
+    21.8,
+    3.6
    ],
    "alpha": 0.22
   }
  ],
- "cast_shadow": {
-  "dir": [
-   0.6,
-   0.22
-  ],
-  "alpha": 0.22
- },
- "clouds": {
-  "files": [
-   "../_life/cloud_a.png",
-   "../_life/cloud_b.png",
-   "../_life/cloud_c.png",
-   "../_life/cloud_d.png",
-   "../_life/cloud_e.png"
-  ],
-  "count": 5,
-  "y": [
-   8,
-   62
-  ],
-  "speed": [
-   2.5,
-   6
-  ],
-  "parallax": 0.08,
-  "tint": "#ffd6c0",
-  "alpha": 0.85
- },
- "haze": {
-  "color": "#f4a87a",
-  "far": 0.06,
-  "mid": 0.03
- },
- "grade": {
-  "lift": "#120a14",
-  "gain": "#fff0dc",
-  "saturation": 1.04,
-  "contrast": 1.05,
-  "vignette": 0.2
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -27,
+   "y": -44,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -10,
+   "y": -29,
+   "density": 3
+  },
+  "2": {
+   "file": "prop_2.webp",
+   "x": -51,
+   "y": -49,
+   "density": 3
+  },
+  "4": {
+   "file": "prop_4.webp",
+   "x": -14,
+   "y": -31,
+   "density": 3
+  },
+  "6": {
+   "file": "prop_6.webp",
+   "x": -18,
+   "y": -19,
+   "density": 3
+  }
  },
  "life": [
   {
-   "type": "window",
-   "rect": [
-    1092,
-    152,
-    26,
-    18
+   "type": "birds",
+   "y": [
+    8,
+    70
    ],
-   "kind": "home",
-   "lit": true
+   "rate": 0.1
   },
   {
    "type": "train",
-   "y": 187.5,
-   "parallax": 0.6,
-   "file": "../_life/train_el.png",
+   "y": 141,
+   "file": "../_life/train2_el.webp",
+   "density": 3,
    "interval": [
-    24,
-    44
+    26,
+    48
+   ],
+   "parallax": 0.6,
+   "scale": 0.8
+  },
+  {
+   "type": "pigeons",
+   "x": 376,
+   "y": 233,
+   "count": 4
+  },
+  {
+   "type": "pigeons",
+   "x": 1052,
+   "y": 232.4,
+   "count": 3
+  },
+  {
+   "type": "flicker",
+   "name": "lofts",
+   "pattern": "buzz",
+   "file": "off_lofts.webp",
+   "x": 520.333,
+   "y": 31.0,
+   "density": 3,
+   "every": [
+    8,
+    20
    ]
   },
   {
-   "type": "pedestrians",
-   "y": 196.5,
-   "parallax": 0.85,
-   "scale": 0.8,
-   "x": [
-    0,
-    1440
+   "type": "flicker",
+   "name": "headlights",
+   "pattern": "buzz",
+   "file": "off_headlights.webp",
+   "x": 1008.333,
+   "y": 116.333,
+   "density": 3,
+   "every": [
+    6,
+    15
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "string0",
+   "pattern": "blink",
+   "file": "off_string0.webp",
+   "x": 992.333,
+   "y": 111.333,
+   "density": 3,
+   "period": 2.6,
+   "duty": 0.62,
+   "phase": 0.0
+  },
+  {
+   "type": "flicker",
+   "name": "string1",
+   "pattern": "blink",
+   "file": "off_string1.webp",
+   "x": 992.333,
+   "y": 111.333,
+   "density": 3,
+   "period": 2.6,
+   "duty": 0.62,
+   "phase": 0.5
+  },
+  {
+   "type": "flicker",
+   "name": "signal",
+   "pattern": "blink",
+   "file": "off_signal.webp",
+   "x": 1400.0,
+   "y": -17.333,
+   "density": 3,
+   "period": 5.2,
+   "duty": 0.7
+  },
+  {
+   "type": "flicker",
+   "name": "caged",
+   "pattern": "buzz",
+   "file": "off_caged.webp",
+   "x": 1288.333,
+   "y": 104.333,
+   "density": 3,
+   "every": [
+    5,
+    13
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_fire.webp",
+   "x": 39.667,
+   "y": 171.333,
+   "density": 3,
+   "cell": [
+    95,
+    91
    ],
-   "rate": 0.12
+   "cols": 5,
+   "frames": 5,
+   "fps": 9
   },
   {
-   "type": "traffic",
-   "y": 212.0,
-   "parallax": 0.85,
-   "files": [
-    "../_life/car_a.png",
-    "../_life/car_b.png",
-    "../_life/car_c.png",
-    "../_life/car_d.png"
+   "type": "anim",
+   "file": "an_card player.webp",
+   "x": 1089.0,
+   "y": 146.667,
+   "density": 3,
+   "cell": [
+    87,
+    92
    ],
-   "rate": 0.07,
-   "lights": true
+   "cols": 4,
+   "frames": 4,
+   "fps": 4.0,
+   "mode": "loop",
+   "wait": [
+    2,
+    6
+   ]
   },
   {
-   "type": "pigeons",
-   "x": 376.0,
-   "y": 233.0,
-   "count": 4
-  },
-  {
-   "type": "pigeons",
-   "x": 1042.0,
-   "y": 232.4,
-   "count": 4
-  },
-  {
-   "type": "birds",
-   "y": [
-    14,
-    70
+   "type": "anim",
+   "file": "an_princess.webp",
+   "x": 1258.333,
+   "y": 198.0,
+   "density": 3,
+   "cell": [
+    72,
+    67
    ],
-   "rate": 0.06
+   "cols": 10,
+   "frames": 10,
+   "fps": 5
   },
   {
-   "type": "water",
-   "rect": [
-    447.9,
-    296.5,
-    44.2,
-    7.0
+   "type": "sway",
+   "file": "sp_wash0.webp",
+   "x": 748.27,
+   "y": 125.62,
+   "pivot": [
+    12.8,
+    10.9
    ],
-   "speed": 5,
-   "tint": "#ffd8c0",
-   "alpha": 0.24
+   "density": 3,
+   "amp": 6,
+   "speed": 0.85
   },
   {
-   "type": "water",
-   "rect": [
-    1164.7,
-    327.6,
-    30.6,
-    4.9
+   "type": "sway",
+   "file": "sp_wash1.webp",
+   "x": 770.52,
+   "y": 127.39,
+   "pivot": [
+    25.6,
+    13.2
    ],
-   "speed": 5,
-   "tint": "#ffd8c0",
-   "alpha": 0.24
+   "density": 3,
+   "amp": 3.6,
+   "speed": 0.97
+  },
+  {
+   "type": "sway",
+   "file": "sp_wash2.webp",
+   "x": 792.77,
+   "y": 128.02,
+   "pivot": [
+    23.3,
+    12.1
+   ],
+   "density": 3,
+   "amp": 3,
+   "speed": 1.0899999999999999
+  },
+  {
+   "type": "sway",
+   "file": "sp_wash3.webp",
+   "x": 815.02,
+   "y": 127.53,
+   "pivot": [
+    21.1,
+    10.6
+   ],
+   "density": 3,
+   "amp": 4,
+   "speed": 0.85
+  },
+  {
+   "type": "sway",
+   "file": "sp_wash4.webp",
+   "x": 837.27,
+   "y": 125.9,
+   "pivot": [
+    27.8,
+    11.7
+   ],
+   "density": 3,
+   "amp": 3.4,
+   "speed": 0.97
+  },
+  {
+   "type": "sway",
+   "file": "sp_wash5.webp",
+   "x": 859.52,
+   "y": 123.14,
+   "pivot": [
+    10.6,
+    12.4
+   ],
+   "density": 3,
+   "amp": 6,
+   "speed": 1.0899999999999999
+  },
+  {
+   "type": "sway",
+   "file": "sp_paper.webp",
+   "x": 305.2,
+   "y": 121.69,
+   "pivot": [
+    9.6,
+    8.1
+   ],
+   "density": 3,
+   "amp": 9,
+   "speed": 1.5
+  },
+  {
+   "type": "sway",
+   "file": "sp_loose.webp",
+   "x": 142,
+   "y": 70,
+   "pivot": [
+    24,
+    6
+   ],
+   "density": 3,
+   "amp": 3,
+   "speed": 0.8
+  },
+  {
+   "type": "sway",
+   "file": "sp_kite.webp",
+   "x": 868,
+   "y": 118,
+   "pivot": [
+    30,
+    33
+   ],
+   "density": 3,
+   "amp": 5,
+   "speed": 1.37
+  },
+  {
+   "type": "sway",
+   "file": "sp_bag.webp",
+   "x": 590,
+   "y": 119,
+   "pivot": [
+    6,
+    18
+   ],
+   "density": 3,
+   "amp": 9,
+   "speed": 2.55
+  },
+  {
+   "type": "sway",
+   "file": "sp_scarf.webp",
+   "x": 760,
+   "y": 122,
+   "pivot": [
+    6,
+    15
+   ],
+   "density": 3,
+   "amp": 6,
+   "speed": 1.94
+  },
+  {
+   "type": "spin",
+   "file": "sp_fan.webp",
+   "x": 1262.0,
+   "y": 66.37,
+   "pivot": [
+    42.0,
+    43.1
+   ],
+   "density": 3,
+   "speed": 1.7,
+   "squash": 0.951
+  },
+  {
+   "type": "sway",
+   "file": "ball_court_sp_net.webp",
+   "x": 470,
+   "y": 119.67,
+   "pivot": [
+    27,
+    14.0
+   ],
+   "density": 3,
+   "amp": 2.4,
+   "speed": 0.9,
+   "requires": "boss_duke"
   }
  ]
 }
