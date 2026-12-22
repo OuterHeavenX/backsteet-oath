@@ -36,7 +36,11 @@ func _ready() -> void:
 	if LoadMarks.wanted():   # load-test timing markers (?bo_debug / -- --bo-debug only)
 		add_child(LoadMarks.new())
 
-func fade_out(t: float = 0.3) -> void:
+const DARK := Color(0.06, 0.04, 0.08)
+
+## `col` is another colour than the usual dark one: a scene that ends in light goes to white. fade_in opens out of the same colour.
+func fade_out(t: float = 0.3, col: Color = DARK) -> void:
+	_rect.color = Color(col, _rect.color.a)
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tw := create_tween()
 	tw.tween_property(_rect, "color:a", 1.0, t)

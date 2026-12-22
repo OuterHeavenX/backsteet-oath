@@ -1,3 +1,791 @@
 extends Act4Part
-## Dawn, the walk west, the last picture, the cards, the welcome afterwards. Called by act4.gd; the words are in
-## tools/content/act4/text_*.py, the plan is docs/ACT_FOUR.md, how scenes are made is in README.md beside this file.
+## The end of Act IV, from the first light over the pier to the credits.
+##
+##   a4_dawn      bw_wheel at sunrise: the fifth stamp, the names, fifteen cents, and the lamps go to bed
+##   a4_walk      oq_kettle, the evening after: the stick only starts and stops the two of them
+##   a4_shadows   the last picture, on the stoop of No. 31; then everything is settled and saved, and the cards run
+##   a4_welcome   two steps into the diner afterwards
+##
+## Each of them begins from its room alone, so whoever closes the game sees at most the scene again that was running.
+
+const WHEEL := "bw_wheel"
+const STREET := "oq_kettle"
+const SONG := "walk_me_west"
+const STOOP := "x:150"           # the spawn of a save made on the stoop: the walk is behind them
+const LANE := 285.0              # the line on the pavement they walk along
+const ARM := 22.0                # from one to the other when they walk hand in hand
+const PACE := 45.0
+const LAMPS := 12
+const HOLD := 24                 # ticks GUARD is held until he has her hand
+
+var _day: Node                   # Wheel Pier with the sun up: a4_dawn plays in this one only
+var _began: Node                 # the room whose scene is running, so that none begins twice
+
+func enter(room: Node) -> void:
+	if room.room_id == WHEEL and GameState.check("boss_georgina & !a4_evening"):
+		_day = room
+	elif room.room_id == "int_diner" and GameState.check("act4_done & !act4_welcomed"):
+		a4_welcome(room)
+
+func leave(_room: Node) -> void:
+	Audio.hush_ambient(false, 0.0)
+	if world and is_instance_valid(world):
+		world.hud.visible = true
+
+# ---------------------------------------------------------------- small things
+## The first of these poses that somebody has drawn for them. The last one always goes: the sheet knows what to show instead.
+func _as(a, poses: Array, look: int = 0) -> void:
+	if a == null or not is_instance_valid(a):
+		return
+	if look != 0:
+		a.facing = look
+	for n in poses:
+		if n == poses[-1] or a.has_pose(n):
+			a.scripted_anim = n
+			return
+
+## The first of these sounds that has been recorded.
+func _sound(ids: Array, db: float = 0.0, vary: float = 0.04) -> void:
+	for id in ids:
+		if Audio.has_sfx(id):
+			Audio.sfx(id, db, vary)
+			return
+
+func _words(id: String, row: int) -> String:
+	return Story.format_text(str(Content.bubbles[id][row][1]))
+
+## Several stretches one after the other; the scene need not wait for it.
+func _route(room, who: Actor, points: Array, speed: float, anim: String = "walk") -> void:
+	for to in points:
+		if not is_instance_valid(who) or not await walk(room, who, to, speed, anim):
+			return
+
+## Until somebody who was sent off has arrived. True while the room is there.
+func _there(room, who: Actor, at: Vector2, limit: float = 10.0) -> bool:
+	await until(room, func(): return not is_instance_valid(who) or who.position.distance_to(at) < 2.0, limit)
+	if valid(room) and is_instance_valid(who):
+		who.position = at
+	return valid(room)
+
+## Until somebody has passed `x` on the way east. True while the room is there.
+func _past(room, who: Actor, x: float, limit: float = 10.0) -> bool:
+	await until(room, func(): return not is_instance_valid(who) or who.position.x > x, limit)
+	return valid(room)
+
+## People who only cross the picture wear whatever there is.
+func _extra(room, id: String, sheet: String, instead: String, at: Vector2) -> NPC:
+	return person(room, id, at, {"sprite": sheet if SpriteLib.has_sheet(sheet) else instead, "facing": -1})
+
+func _lamps(on: bool) -> void:
+	for i in LAMPS:
+		flag("a4_lamp%d" % (i + 1), on)
+
+# ---------------------------------------------------------------- sunrise on Wheel Pier
+## Called right after the last fight, and an event for whoever comes back later. The sunrise is another picture of the room,
+## and a room chooses its picture when it is loaded: so after the fight the pier comes back out of a second of white, and
+## the event of the new room plays the scene.
+func a4_dawn(room: Node) -> void:
+	if not valid(room) or _began == room:
+		return
+	_began = room
+	if room != _day:
+		await _sun_up(room)
+	elif await _dawn(room):
+		Audio.stop_music(0.2)      # the song begins again on the street
+		flag("a4_evening")
+		await go(STREET, "x:1000", 0.05)
+
+func _sun_up(room: Node) -> void:
+	if not has("boss_georgina"):
+		GameState.defeat_boss("georgina")
+	open(room)
+	Audio.stop_music(0.3)
+	_lamps(true)
+	await SceneFlow.fade_out(1.0, Color.WHITE)
+	await Packs.need(WHEEL)
+	if valid(room):
+		room.set_cutscene(false)
+		world._load_room(WHEEL, "x:1300")
+
+## What Price reads out depends on how far the Cold Cases have come.
+func _names() -> String:
+	if GameState.check("quest:case3=done"):
+		return "a4_dawn_names_lena"
+	return "a4_dawn_names_ray" if GameState.check("quest:case2=done") else "a4_dawn_names"
+
+func _dawn(room: Node) -> bool:
+	var names := _names()
+	var envelope := has("fell_paid")
+	open(room, 1310.0, 1.15)
+	if not GameState.has_key("georgie_ticket"):
+		GameState.give_key("georgie_ticket")
+	flag("a4_dark", false)
+	_lamps(true)
+	room.vis.refresh_state(0.0)
+	world.hud.set_bulbs(0, 0)
+	Audio.stop_music(0.3)
+	GameState.spawn = "x:1300"
+	save()
+
+	# 1. He looks at the crane. Steps on iron, and she does not stop in front of him.
+	var p: Player = room.player
+	p.position = Vector2(1300, 285)
+	p.facing = -1
+	var t := person(room, "tess", Vector2(1480, 226), {"facing": -1})
+	var g := person(room, "georgina", Vector2(1156, 240), {"facing": 1})
+	g.z = 16.0                   # on the arm of the crane, where it lies across the planks
+	_as(g, ["slump", "cower"])
+	var clerk := person(room, "clerk", Vector2(1730, 262), {"facing": -1})
+	var eli := person(room, "eli", Vector2(1756, 262), {"facing": -1})
+	room._update_camera(true)
+	_sound(["gulls"], -12.0)
+	if SceneFlow.is_black():
+		await dark(false, 1.2)
+	for i in 3:
+		_sound(["metal_clang"], -24.0, 0.12)
+		if not await wait(room, 0.32):
+			return false
+	if not await walk(room, t, Vector2(1400, 266), 76.0):
+		return false
+	if not await walk(room, t, Vector2(1322, 285), 165.0, "run"):
+		return false
+	p.facing = 1
+	room.pair_start("nico", "tess", "hug", Vector2(1311, 285))
+	_route(room, clerk, [Vector2(1420, 262)], 74.0)
+	_route(room, eli, [Vector2(1446, 262)], 74.0)
+	if not await wait(room, 3.0):
+		return false
+	room.pair_end()
+	if not await wait(room, 0.6) or not await walk(room, t, Vector2(1336, 285), 40.0):
+		return false
+	t.facing = 1
+	_as(p, ["hold_sleeve", "hold_hand"], 1)
+
+	# 2. The clerk, who has a stamp and an ink pad, and the fifth stamp of the plan
+	if not await _there(room, clerk, Vector2(1420, 262)) or not await _there(room, eli, Vector2(1446, 262)):
+		return false
+	if not await bubble(room, eli, _words("a4_dawn_clerk", 0)):
+		return false
+	var noted := _words("a4_dawn_clerk", 1)
+	room.call_out(clerk, noted, reading(noted))
+	if not await wait(room, reading(noted) - 0.7):
+		return false
+	_as(clerk, ["stamp", "talk"])
+	world.hud.show_stamps(StampCard.WORDS, short("hud a4_stamp_five"), 2.6)
+	var price := person(room, "price", Vector2(1690, 300), {"facing": -1})
+	var first := _extra(room, "officer_a", "officer", "townb", Vector2(1718, 312))
+	var last := _extra(room, "officer_b", "officer", "townd", Vector2(1740, 300))
+	if not await wait(room, 2.7):
+		return false
+	pose(clerk, "")
+
+	# 3. Nobody helps her and nobody stops her
+	if not await _step_down(room, g, Vector2(1200, 262)):
+		return false
+	_route(room, price, [Vector2(1390, 300)], 82.0)
+	_route(room, first, [Vector2(1418, 312)], 82.0)
+	_route(room, last, [Vector2(1440, 300)], 82.0)
+	_as(g, ["look_down", ""])
+	if not await wait(room, 1.4):
+		return false
+	pose(g, "")
+	room.spawn_fx("coin_sparkle", g.position + Vector2(4, 1), 38.0)
+	_sound(["ui_move"], -20.0)
+	if not await wait(room, 0.8):
+		return false
+
+	# 4. The names
+	t.facing = -1
+	pose(p, "")
+	if not await _there(room, price, Vector2(1390, 300)) or not await bubbles(room, "a4_dawn_price"):
+		return false
+	p.facing = -1
+	if envelope and not await bubbles(room, "a4_dawn_envelope"):
+		return false
+	room.focus_camera(1240.0, 1.25)
+	_there(room, first, Vector2(1418, 312))
+	_there(room, last, Vector2(1440, 300))
+	if not await walk(room, t, Vector2(1312, 268), 62.0) or not await walk(room, t, Vector2(1262, 276), 62.0):
+		return false
+	if not await say(room, "a4_dawn_1"):
+		return false
+	_as(price, ["notebook", "talk"])
+	if not await say(room, names) or not await wait(room, 1.5):
+		return false
+	pose(price, "")
+	_as(g, ["brooch", ""])
+	if not await wait(room, 0.7) or not await say(room, "a4_dawn_2"):
+		return false
+
+	# 5. Slippers on planks, and nothing else to hear
+	Audio.hush_ambient(true, 1.6)
+	if not await wait(room, 1.4):
+		return false
+	var dot := person(room, "dot", Vector2(1880, 268), {"facing": -1})
+	room.focus_camera(1330.0, 1.1)
+	_slippers(room, dot)
+	_route(room, dot, [Vector2(1240, 268)], 92.0)
+	if not await until(room, func(): return dot.position.x < 1560.0, 8.0) and not valid(room):
+		return false
+	_route(room, eli, [Vector2(1450, 243)], 40.0)
+	_route(room, clerk, [Vector2(1418, 242)], 40.0)
+	_route(room, first, [Vector2(1424, 326)], 40.0)
+	_route(room, last, [Vector2(1456, 330)], 40.0)
+	_route(room, price, [Vector2(1392, 306)], 40.0)
+	if not await until(room, func(): return dot.position.x < 1360.0, 8.0) and not valid(room):
+		return false
+	room.focus_camera(1240.0, 1.25)
+	if not await _there(room, dot, Vector2(1240, 268)) or not await wait(room, 0.6):
+		return false
+	pose(g, "")
+	g.facing = 1
+	if not await say(room, "a4_dawn_3"):
+		return false
+
+	# 6. A dime and a nickel
+	if not await wait(room, 1.4):
+		return false
+	for side in [-1, 1, -1]:
+		_as(p, ["pockets", "shy"], side)
+		_sound(["ui_move"], -22.0, 0.1)
+		if not await wait(room, 0.5):
+			return false
+		pose(p, "")
+		if not await wait(room, 0.14):
+			return false
+	if not await walk(room, p, Vector2(1216, 282), 62.0):
+		return false
+	_as(p, ["offer"], -1)
+	if not await wait(room, 1.0):
+		return false
+	_as(g, ["offer", "talk"])
+	_sound(["pickup"], -16.0)
+	room.spawn_fx("coin_sparkle", Vector2(1208, 283), 26.0)
+	if not await wait(room, 0.5):
+		return false
+	pose(p, "")
+	_as(g, ["look_down", ""])
+	_route(room, price, [Vector2(1300, 252), Vector2(1172, 256)], 74.0)
+	if not await wait(room, 2.0):
+		return false
+	for i in 2:
+		_as(g, ["offer", "talk"])
+		_sound(["coin", "pickup"], -14.0, 0.0)
+		room.spawn_fx("coin_sparkle", Vector2(1230, 269), 27.0)
+		if not await wait(room, 0.8):
+			return false
+	pose(g, "")
+	_as(dot, ["write", "talk"], -1)
+	if not await wait(room, 1.0):
+		return false
+	_as(dot, ["offer", "talk"])
+	_as(p, ["offer"], 1)
+	_sound(["pickup"], -12.0)
+	if not await wait(room, 0.8):
+		return false
+	pose(dot, "")
+	pose(p, "")
+	if not await _there(room, price, Vector2(1172, 256)):
+		return false
+	face(price, 1)
+	face(g, -1)
+	if not await bubbles(room, "a4_dawn_rights") or not await _led_away(room, g, price, first, last, dot):
+		return false
+
+	# 7. The strings go out one by one, from the city to the sea
+	room.focus_camera(1310.0, 1.15)
+	_route(room, dot, [Vector2(1720, 258)], 66.0)
+	_route(room, clerk, [Vector2(1740, 250)], 66.0)
+	_route(room, eli, [Vector2(1612, 236)], 66.0)
+	_route(room, p, [Vector2(1300, 285)], 60.0)
+	if not await walk(room, t, Vector2(1322, 285), 60.0) or not await _there(room, p, Vector2(1300, 285)):
+		return false
+	face(p, -1)
+	face(t, -1)
+	if not await wait(room, 1.2):
+		return false
+	return await _lights_out(room, p, t)
+
+## From the arm of the crane on to the planks.
+func _step_down(room, who: Actor, to: Vector2) -> bool:
+	var from := who.position
+	var high := who.z
+	who.scripted_anim = "walk"
+	for i in 44:
+		var k := (i + 1) / 44.0
+		who.position = from.lerp(to, k)
+		who.z = high * (1.0 - k * k)
+		await get_tree().physics_frame
+		if not valid(room):
+			return false
+	who.z = 0.0
+	who.scripted_anim = ""
+	_sound(["footstep_a"], -10.0)
+	return true
+
+## Her steps are the only sound: far away at first.
+func _slippers(room, who: Actor) -> void:
+	var left := true
+	while valid(room) and who.position.x > 1244.0:
+		_sound(["slippers", "footstep_a" if left else "footstep_b"], -9.0 - (who.position.x - 1240.0) * 0.024, 0.08)
+		left = not left
+		if not await wait(room, 0.38):
+			return
+
+## Price and Georgina walk off between the two officers, not fast. At the doors she looks back, and somebody waves.
+func _led_away(room, g: NPC, price: NPC, first: NPC, last: NPC, dot: NPC) -> bool:
+	Audio.hush_ambient(false, 6.0)
+	room.focus_camera(1400.0, 1.1)
+	_route(room, g, [Vector2(1240, 248), Vector2(1856, 258)], 78.0)
+	_route(room, price, [Vector2(1204, 250), Vector2(1828, 262)], 78.0)
+	if not await _past(room, g, 1310.0):
+		return false
+	face(dot, 1)
+	_route(room, dot, [Vector2(1286, 268)], 40.0)
+	_route(room, first, [Vector2(1470, 270), Vector2(1896, 262)], 78.0)
+	if not await _past(room, price, 1470.0):
+		return false
+	room.focus_camera(1570.0, 1.0)
+	_route(room, last, [Vector2(1500, 272), Vector2(1800, 268)], 78.0)
+	if not await _past(room, first, 1886.0):
+		return false
+	gone(room, "officer_a")
+	if not await _there(room, g, Vector2(1856, 258)):
+		return false
+	face(g, -1)
+	if not await wait(room, 1.0):
+		return false
+	face(dot, 1)
+	_as(dot, ["wave"])
+	if not await wait(room, 2.0):
+		return false
+	pose(dot, "")
+	if not await wait(room, 0.7) or not await walk(room, g, Vector2(1896, 250), 60.0):
+		return false
+	gone(room, "georgina")
+	_route(room, last, [Vector2(1896, 264)], 78.0)
+	if not await walk(room, price, Vector2(1896, 258), 78.0):
+		return false
+	gone(room, "price")
+	if not await _past(room, last, 1886.0, 2.0):
+		return false
+	gone(room, "officer_b")
+	return true
+
+func _lights_out(room, p: Player, t: NPC) -> bool:
+	for i in range(1, LAMPS + 1):
+		if i == LAMPS:
+			# he looks at his fists, and lowers them; then the last lamp
+			if not await wait(room, 0.7):
+				return false
+			pose(p, "")
+			if not await wait(room, 0.8):
+				return false
+		flag("a4_lamp%d" % i, false)
+		room.vis.refresh_state(0.3)
+		_sound(["lamp_off", "breaker", "ui_move"], -14.0, 0.02)
+		match i:
+			2:
+				_as(p, ["guard"])
+			3:
+				_as(t, ["hold_sleeve", "hold_hand"], -1)
+			4:
+				room.call_out(t, _words("a4_dawn_bed", 0), 3.6)
+		if not await wait(room, 0.4):
+			return false
+	pose(t, "")
+	if not await wait(room, 0.8):
+		return false
+	music(SONG, 0.6)
+	if not await wait(room, 3.0):
+		return false
+	await dark(true, 2.0)
+	return valid(room)
+
+# ---------------------------------------------------------------- the evening on Kettle Street
+## Who is out: where they stand when the two set out, which way they look, and what they are doing.
+const NEIGHBOURS := {
+	"pip": [Vector2(1066, 238), -1, ""], "duke": [Vector2(870, 232), -1, ""], "alvarez": [Vector2(330, 262), 1, ""],
+	"biscuit": [Vector2(306, 268), 1, ""], "mara": [Vector2(660, 232), 1, ""], "dot": [Vector2(460, 231), 1, ""],
+	"birdie": [Vector2(24, 256), 1, "carry"]}
+const AT_HOME := ["towna", "townd", "oq_busrider", "oq_stoop"]
+const SONG_AT := {960.0: "a4_walk_1", 760.0: "a4_walk_2", 560.0: "a4_walk_3", 360.0: "a4_walk_4"}
+const MEET_AT := {870.0: "duke", 700.0: "alvarez", 660.0: "mara", 470.0: "birdie", 460.0: "dot"}
+
+func a4_walk(room: Node) -> void:
+	if not valid(room) or _began == room:
+		return
+	_began = room
+	var first := not has("a4_walk_seen")
+	var on_the_stoop: bool = not first and GameState.spawn == STOOP
+	flag("a4_walk_seen")
+	flag("a4_evening")
+	room.fired_events["a4_shadows"] = true       # it begins where the walk ends, not at a mark on the ground
+	open(room)
+	if on_the_stoop:
+		_street(room, true)
+		await a4_shadows(room)
+		return
+	GameState.spawn = "x:1000"
+	save()
+	_street(room, false)
+	lock(room, "lock oq_kettle a4_walk")
+	var p: Player = room.player
+	p.position = Vector2(1000, LANE)
+	p.facing = 1
+	var t := person(room, "tess", Vector2(1030, 226), {"facing": 1})
+	_low_sun(room)
+	room.focus_camera(940.0)
+	room._update_camera(true)
+	if SceneFlow.is_black():
+		await dark(false, 1.2)
+	if first:
+		card(short("hud a4_first"))
+	if not await wait(room, 0.5):
+		return
+	_as(t, ["lock_up", "pickup"])
+	_sound(["door"], -8.0)
+	if not await wait(room, 0.7):
+		return
+	pose(t, "")
+	if not await wait(room, 0.3) or not await walk(room, t, Vector2(1000 + ARM, LANE), 60.0):
+		return
+	_as(t, ["hold_hand"], -1)
+	_as(p, ["hold_hand"], 1)
+	if not await wait(room, 1.1):
+		return
+	if await _stroll(room, p, t):
+		await a4_shadows(room)
+
+## Puts the neighbours in the street. `after`: the two have passed them already.
+func _street(room, after: bool) -> void:
+	for id in AT_HOME:
+		gone(room, id)
+	for id in NEIGHBOURS:
+		var row: Array = NEIGHBOURS[id]
+		var n := person(room, id, row[0], {"facing": row[1]})
+		n.home = n.position
+		n.scripted_anim = row[2]
+	if after:
+		for row in [["alvarez", 780.0], ["biscuit", 806.0], ["birdie", 720.0]]:
+			var n: NPC = room.find_npc(row[0])
+			n.position.x = row[1]
+
+## The sun stands at the end of the street: the usual short shadows make way for long ones.
+func _low_sun(room) -> void:
+	room.vis.cast_shadow = {}
+	for a in room.actors:
+		if is_instance_valid(a) and a is Actor:
+			LongShadow.cast(room, a, 14.0 if a == room.player else (34.0 if a == room.find_npc("tess") else 22.0))
+
+## The stick to the west walks them, letting go of it stops them, and that is all right. Nothing else does anything, but the
+## menus open as always. True when they have come to the old bus stop.
+func _stroll(room, p: Player, t: NPC) -> bool:
+	room.set_cutscene(false)
+	p.set_calm({"speed": 0.0, "pose": "stroll_hold_back", "act": false, "keys": ["interact"]})
+	p.facing = -1
+	_as(t, ["stroll_hold"], -1)
+	var song := SONG_AT.keys()
+	var people := MEET_AT.keys()
+	var wave := [0]              # ticks until he waves back; below zero while he does
+	var turn := 0                # she turns him round
+	var east := false
+	var up := 0
+	var told := 0
+	while valid(room) and p.position.x > 150.0:
+		await get_tree().physics_frame
+		if get_tree().paused or not valid(room):
+			continue
+		var stick := p.move_input
+		var going := false
+		var how := "stroll_hold_back"
+		if wave[0] > 1:
+			wave[0] -= 1
+			if wave[0] == 1:
+				wave[0] = -48
+		if wave[0] < 0:
+			wave[0] += 1
+			how = "wave"
+		elif turn > 0:
+			turn -= 1
+			how = "hold_hand"
+			p.facing = 1 if turn > 14 else -1
+		elif stick.x > 0.3:
+			if not east:
+				turn = 44
+				room.call_out(t, short("lock oq_kettle a4_walk east"), 1.3)
+			east = true
+		else:
+			east = false
+			going = stick.x < -0.25
+		p.calm["pose"] = how
+		p.led = Vector2(-PACE, 0.0) if going else Vector2.ZERO
+		t.led = p.led
+		p.position.y = LANE
+		t.position = p.position + Vector2(ARM, 0.0)
+		t.scripted_anim = "stroll_hold" if turn == 0 else "hold_hand"
+		room.focus_camera(p.position.x - 60.0)
+		while not song.is_empty() and p.position.x <= float(song[0]):
+			captions(room, SONG_AT[song.pop_front()])
+		while not people.is_empty() and p.position.x <= float(people[0]):
+			_meet(room, MEET_AT[people.pop_front()], wave)
+		up = up + 1 if stick.y < -0.6 and absf(stick.x) < 0.4 else 0
+		told = maxi(told - 1, 0)
+		if (p.consume("interact") or up > 8) and told == 0 and _way_out(room, p.position.x):
+			told = 100
+			toast("lock oq_kettle a4_walk")
+	if is_instance_valid(p):
+		p.led = Vector2.ZERO
+		p.set_calm({})
+	if is_instance_valid(t):
+		t.led = Vector2.ZERO
+	return valid(room)
+
+## A door or the bus within reach?
+func _way_out(room, x: float) -> bool:
+	for d in Content.room(room.room_id).get("doors", []):
+		if absf(float(d.x) - x) < 40.0:
+			return true
+	return x < 200.0
+
+## A neighbour says a word and lifts a hand, and Nico waves back a beat too late.
+func _meet(room, id: String, wave: Array) -> void:
+	var n: NPC = room.find_npc(id)
+	if n == null:
+		return
+	match id:
+		"alvarez":               # coming back from the sea; one of them is wet
+			_route(room, room.find_npc("biscuit"), [Vector2(546, 268)], 44.0)
+			if not await walk(room, n, Vector2(520, 262), 42.0) or not await _near(room, 560.0):
+				return
+			_as(n, ["wave"])
+			_sound(["dog_bark"], -10.0)
+			if not await wait(room, 1.6):
+				return
+			_route(room, room.find_npc("biscuit"), [Vector2(806, 262)], 42.0)
+			_route(room, n, [Vector2(780, 256)], 40.0)
+			return
+		"birdie":                # up from the gate with a crate of bulbs, going the other way
+			if not await walk(room, n, Vector2(256, 256), 54.0, "carry_walk") or not await _near(room, 330.0):
+				return
+		"duke":
+			var pip: NPC = room.find_npc("pip")
+			_as(pip, ["cheer"], -1)
+	face(n, 1 if room.player.position.x > n.position.x else -1)
+	room.call_out(n, _words("a4_walk_" + id, 0), reading(_words("a4_walk_" + id, 0)))
+	if not await wait(room, 0.5):
+		return
+	var was := n.scripted_anim
+	if id != "birdie":           # she has her hands full
+		_as(n, ["wave"])
+	wave[0] = 60
+	if not await wait(room, 1.4):
+		return
+	n.scripted_anim = was
+	if id == "duke":
+		face(n, -1)
+		pose(room.find_npc("pip"), "")
+	elif id == "birdie":
+		if await wait(room, 1.2):
+			_route(room, n, [Vector2(720, 256)], 54.0, "carry_walk")
+
+func _near(room, x: float) -> bool:
+	return await until(room, func(): return room.player.position.x <= x)
+
+# ---------------------------------------------------------------- the last picture
+func a4_shadows(room: Node) -> void:
+	if not valid(room):
+		return
+	open(room)
+	GameState.spawn = STOOP
+	save()
+	var p: Player = room.player
+	var t: NPC = room.find_npc("tess")
+	if t == null:                # loaded on the stoop
+		p.position = Vector2(150, LANE)
+		t = person(room, "tess", Vector2(150 + ARM, LANE), {"facing": -1})
+		_low_sun(room)
+		room.focus_camera(237.0, 1.0)
+		room._update_camera(true)
+		if SceneFlow.is_black():
+			await dark(false, 1.2)
+	if not valid(room):
+		return
+	pose(p, "")
+	pose(t, "")
+	_route(room, t, [Vector2(120, 224)], 52.0)
+	if not await walk(room, p, Vector2(102, 224), 60.0) or not await _there(room, t, Vector2(120, 224)):
+		return
+	p.position = Vector2(102, 220)
+	t.position = Vector2(120, 220)
+	_as(p, ["sit"], -1)
+	_as(t, ["sit"], -1)
+	if not await wait(room, 1.2):
+		return
+
+	# From the place where their two shadows end, down the whole street, to the people they belong to. The song has got to
+	# its last line meanwhile, and through it.
+	room.focus_camera(1030.0, 1.35)
+	room._update_camera(true)
+	_last_line(room, 24.0)
+	for i in 540:
+		var k := smoothstep(0.0, 1.0, (i + 1) / 540.0)
+		room.focus_camera(lerpf(1030.0, 237.0, k), 1.35)
+		await get_tree().physics_frame
+		if not valid(room):
+			return
+	if not await wait(room, 0.6) or not await say(room, "a4_shadows_1"):
+		return
+	# here she has turned it down every night at three
+	Audio.stop_music(1.6)
+	if not await wait(room, 1.8):
+		return
+	_sound(["tape"], -8.0, 0.0)
+	if not await captions(room, "a4_tape"):
+		return
+	if not await wait(room, 3.0):          # nothing but the sea: do not shorten this
+		return
+	p.facing = 1                           # he turns his head to look at her, and stands in her light
+	if not await say(room, "a4_shadows_2"):
+		return
+	room.big_word(str(Content.bubbles.a4_ours[0][1]), Vector2(111, 132), 1.5)
+	_sound(["ours", "level_up"], -6.0, 0.0)
+	if not await wait(room, 1.4):
+		return
+	for i in 10:
+		var way := Vector2.from_angle(TAU * i / 10.0)
+		room.spawn_fx("coin_sparkle", Vector2(111, 221) + Vector2(way.x * 44.0, 0.0), 88.0 + way.y * 22.0)
+	if not await wait(room, 1.0) or not await _take_her_hand(room, p, t):
+		return
+	if not await wait(room, 4.0):
+		return
+	await SceneFlow.fade_out(2.0, Color.WHITE)
+	if valid(room):
+		await _ending()
+
+## The song goes on with its last line, and never starts over.
+func _last_line(room, secs: float) -> void:
+	if Audio.current_music() != SONG:
+		music(SONG, 0.1)
+	Audio.cut_to_end(secs)
+	if await wait(room, secs - 0.7) and Audio.current_music() == SONG:
+		Audio.stop_music(0.6)
+
+## The last input of the act, one icon: GUARD held, and he takes her hand. After six seconds she takes his.
+func _take_her_hand(room, p: Player, t: NPC) -> bool:
+	room.set_cutscene(false)     # the touch buttons sleep during a scene
+	world.hud.visible = false
+	p.set_calm({"speed": 0.0, "pose": "sit", "act": false, "keys": ["guard"]})
+	_as(t, ["sit"], -1)
+	var icon := Hand.new()
+	icon.position = Vector2(111, 150)
+	room.fx_root.add_child(icon)
+	var ticks := 0
+	while valid(room) and ticks < 360 and icon.held < HOLD:
+		await get_tree().physics_frame
+		if not get_tree().paused and valid(room):
+			ticks += 1
+			icon.held = icon.held + 1 if p.held_action("guard") else 0
+	if not valid(room):
+		return false
+	icon.queue_free()
+	p.set_calm({})
+	open(room)
+	world.hud.visible = true
+	var both: Actor = room.pair_start("nico", "tess", "shoulder", Vector2(111, 220))
+	if both:
+		LongShadow.cast(room, both, 24.0, false)
+	else:
+		_as(p, ["sit"], -1)
+		_as(t, ["sit"], -1)
+	return true
+
+## One icon, a hand, with the button it means; the ring closes while the button is held.
+class Hand extends Node2D:
+	var held := 0
+	var age := 0.0
+
+	func _process(dt: float) -> void:
+		age += dt
+		queue_redraw()
+
+	func _draw() -> void:
+		var a := clampf(age / 0.4, 0.0, 1.0)
+		var r := 15.0 + sin(age * 3.0) * 0.8
+		draw_circle(Vector2.ZERO, r, Color(0.08, 0.06, 0.12, 0.72 * a))
+		draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(1.0, 0.86, 0.45, 0.35 * a), 1.4, true)
+		if held > 0:
+			draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * minf(held / float(HOLD), 1.0), 40, Color(1.0, 0.86, 0.45, a), 2.6, true)
+		var pic := SpriteLib.ui("touch_btn_grab_bare")
+		if pic:
+			var s := pic.get_size() * (22.0 / maxf(pic.get_width(), 1.0))
+			draw_texture_rect(pic, Rect2(-s * 0.5, s), false, Color(1, 1, 1, a))
+		var key := InputPrompts.label("guard")
+		var f := UIKit.body_font()
+		var w := f.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		draw_string_outline(f, Vector2(-w * 0.5, 26.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color(0.08, 0.06, 0.12, a))
+		draw_string(f, Vector2(-w * 0.5, 26.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.99, 0.97, 0.90, a))
+
+# ---------------------------------------------------------------- the cards
+## White. What holds from now on is settled and saved before the first card: whoever closes the game now has finished it.
+func _ending() -> void:
+	flag("act4_done")
+	flag("game_complete")
+	Story._note("a4_ending")
+	GameState.set_stage("epilogue")
+	_home()
+	GameState.hp = GameState.max_hp()
+	SaveService.save_game()
+	await _over_the_sea()
+	if world and is_instance_valid(world):
+		await Story.ending_cards(cards(), true)
+
+func _home() -> void:
+	GameState.room = "int_diner"
+	GameState.spawn = "south"
+
+## The picture behind the cards: the street, the fair and the sea from the top of the wheel, with nobody in the cabin. The game
+## itself stays in the diner; nothing is saved up here.
+func _over_the_sea() -> void:
+	await Packs.need("bw_gondola")
+	if world == null or not is_instance_valid(world) or not valid(world.room):
+		return
+	world.room.set_cutscene(false)
+	flag("a4_wide")
+	world._load_room("bw_gondola", "x:480")
+	Story.busy = true
+	var top: Node = world.room
+	top.set_cutscene(true)
+	for ev in top.enc.get("events", []):
+		top.fired_events[ev.id] = true
+	top.player.visible = false
+	top.focus_camera(480.0, 1.0)
+	top._update_camera(true)
+	flag("a4_wide", false)
+	_home()
+
+## The cards whose condition holds, as lines for the text box. The first two words of the note on the picture say who is
+## shown with it, and in which mood.
+func cards() -> Array:
+	var out := []
+	for row in Content.cards:
+		if GameState.check(str(row[0])):
+			var note := str(row[2]).split(" ")
+			out.append([note[0], note[1].trim_suffix(".").trim_suffix(",") if note.size() > 1 else "neutral", str(row[1])])
+	return out
+
+# ---------------------------------------------------------------- and afterwards
+## The first evening off, two steps into the diner. He keeps control; what the game has to say comes after Dot.
+func a4_welcome(room: Node) -> void:
+	if not await until(room, func(): return not Story.busy and not room.cutscene and not SceneFlow.is_black()):
+		return
+	var from: Vector2 = room.player.position
+	await until(room, func(): return room.player.position.distance_to(from) > 24.0, 6.0)
+	if not valid(room) or has("act4_welcomed"):
+		return
+	var more := not has("postgame_welcomed")
+	flag("act4_welcomed")
+	flag("postgame_welcomed")
+	save()
+	if await say(room, "a4_welcome") and more:
+		await say(room, "postgame_welcome")
