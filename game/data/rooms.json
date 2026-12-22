@@ -3389,7 +3389,7 @@
     "west": {
      "to": "up_incline",
      "spawn": "east",
-     "requires": "!stage==a4_tell",
+     "requires": "!stage==a4_tell | a4_told",
      "locked_text": "\"The car is full of cake, sir.\""
     },
     "east": {
@@ -3652,6 +3652,7 @@
    "width": 960,
    "theme": "uptown",
    "music": "uptown",
+   "ambient": "street_loop",
    "scene": true,
    "music_if": [
     [

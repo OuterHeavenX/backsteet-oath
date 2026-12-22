@@ -72,9 +72,13 @@ func boss_intro(room: Node, id: String, bosses: Array) -> void:
 func boss_defeated(room: Node, id: String) -> bool:
 	return await _call("beaten_" + id, [room])
 
+## Several parts may know the same person (Tess): the first that has something for this moment answers.
 func talk(room: Node, npc: NPC) -> bool:
-	var p := _part("talk_" + npc.npc_id)
-	return p != null and await p.call("talk_" + npc.npc_id, room, npc)
+	var f := "talk_" + npc.npc_id
+	for p in parts.values():
+		if p.has_method(f) and await p.call(f, room, npc):
+			return true
+	return false
 
 func on_room_enter(room: Node) -> void:
 	for p in parts.values():

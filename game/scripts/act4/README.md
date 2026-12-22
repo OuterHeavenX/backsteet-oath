@@ -57,6 +57,7 @@ engine cannot do it, as long as the story stays the same. Say so in your report.
 |`music("walk_me_west")`, `music()`|a piece for the scene; back to the room's own|
 |`stamps("LIT")`|the card with the four stamps, one coming down now; which are red already follows from the flags|
 |`flag(f, on)`, `has(f)`, `stage(s)`, `save()`|`stage` also saves. `GameState.check("a4_told & !a4_frame_seen")` reads any condition|
+|`"a4_tell a4_told"` in `stages.json`, objectives and details|a second text for the same stage, from the moment the flag is set (`Story.objective_text`)|
 |`await until(room, func(): return .., secs)`|a condition, with an end in sight|
 |`num("birdie", "warn")`|a number of this act|
 

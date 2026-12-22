@@ -243,6 +243,16 @@ func on_defeat() -> void:
 		_end_job("lost")
 		Quests.fail(QID)
 
+## A scene takes the evening over (Act IV, the Crown): the parcel is let go of without a penalty and without a mark on the tally.
+func call_off() -> void:
+	if not active():
+		return
+	_end_job("")
+	GameState.quests[QID]["state"] = "done" if int(GameState.quests[QID].get("times", 0)) > 0 else "inactive"
+	Quests.quest_changed.emit(QID)
+	if world and is_instance_valid(world):
+		world.hud.refresh_objective()
+
 # ---------------------------------------------------------------- streets
 
 static func streets(n: int) -> String:
