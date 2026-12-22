@@ -70,9 +70,11 @@ func _arrive() -> void:
 	var x := nico().position.x
 	await tap("jump", 6)
 	check(nico().z == 0.0 and nico().held == "cake_box", "no jumping with a cake")
+	check(nico().overhead >= 18.0, "words stand above the box")
 	check(await walk(1078, 1800), "he can walk the whole way with it")
 	check(nico().position.x > x + 800, "and it was a long way")
 	check(await until(func(): return has("a4_cake_done"), 300), "a4_cake_done when it arrives")
+	check(nico().overhead == 0.0, "and on his head again")
 	check(has("a4_cake_there") and nico().held == "" and GameState.cash == 108, "three dollars and five: $%d" % GameState.cash)
 	check(enemies().is_empty(), "nobody fights before the lid is open")
 	check(await until(func(): return room().active_waves.has("a1"), 900), "then the line forms by itself")
@@ -178,6 +180,12 @@ func hold_line() -> void:
 		if e.wave_id == "a1":
 			e.hold = true
 
+func cloches() -> Array:
+	return room().pickups.filter(func(k): return is_instance_valid(k) and k.weapon_id == "cloche")
+
+func toasted(id: String) -> bool:
+	return w.hud.toast_box.get_children().any(func(p): return p.get_child(0).text == Act4Part.short(id))
+
 func _bells() -> void:
 	await at_line({"level": 30})
 	await hold_line()
@@ -200,8 +208,18 @@ func _bells() -> void:
 	await until(func(): return heard("a4_jam_nico"), 1200)
 	check(heard("a4_jam_nico"), "she didn't say his name")
 	await fell_line()
-	check(await until(func(): return room().active_waves.has("tuck1"), 1500), "then Mr. Tuck")
+	for i in 6:
+		room().spawn_weapon_pickup("cloche", Vector2(700 + 30 * i, 320), 3, 0.0)
+	await frames(30)
+	check(cloches().size() == 3 and cloches().all(func(k): return k.position.x > 780.0), "three cloches may lie about, the oldest go (%d)" % cloches().size())
+	var early: Array = []
+	check(await until(func():
+		if toasted("bell_yours") and not room().active_waves.has("tuck1"):
+			early.append(1)
+		return room().active_waves.has("tuck1"), 1500), "then Mr. Tuck")
 	check(boxes.has("a4_tuck") or has("a4_tuck_met"), "with his three lines")
+	check(cloches().is_empty(), "on a clean floor")
+	check(await until(func(): return toasted("bell_yours"), 300) and early.is_empty() and nico().control_enabled, "the bell is his when he can use it, not over Tuck's head")
 
 func _stops() -> void:
 	await at_line({"level": 30})
@@ -462,6 +480,8 @@ func arrived() -> void:
 func _lift() -> void:
 	await at_lift({"level": 30})
 	check(room().exits_locked, "not between floors")
+	await put(870, 224)
+	check(room().door_at(nico()).is_empty(), "no word of Floor 31 before it is there")
 	await put(620, 236)
 	await use("lift_button")
 	check(not Act4.parts["lobby"]._shut and not room().cutscene, "between two floors the button is something to read")
@@ -477,6 +497,7 @@ func _lift() -> void:
 	check(await until(func(): return w.dialogue.active and in_the_box("Up or down, sir?"), 200), "the pianist answers whoever speaks to him")
 	check(await quiet_moment(900), "and goes on playing")
 	await put(870, 224)
+	check(room().door_at(nico()).get("id", "") == "archive", "Floor 31, the gate is open")
 	act("move_up", true)
 	await until(func(): return room() != null and room().room_id == "up_archive", 300)
 	act("move_up", false)

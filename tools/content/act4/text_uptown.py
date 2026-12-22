@@ -300,7 +300,8 @@ SCENES['a4_lobby'] = [
     ('do', "Nico stands still for half a second if nobody is hitting him."),
     ('bubbles', 'a4_jam_nico'),
     ('captions', 'a4_jam_hold'),
-    ('do', "All forty lamps blink in the same beat. Toast bell_yours. Whenever Nico rings: bell_mine, everybody in line."),
+    ('do', "All forty lamps blink in the same beat. Whenever Nico rings: bell_mine, everybody in line. The toast that says so, "
+           "bell_yours, waits for Mr. Tuck's last box."),
     ('bubbles', 'bell_mine'),
     ('do', "a1 down. The right-hand lift, x 1180, opens with a soft bell. Mr. Tuck comes out with his umbrella, two doormen "
            "behind him, one behind the other, and stops at (1100, 280) facing west. Nico is set at (1010, 280) facing east. "

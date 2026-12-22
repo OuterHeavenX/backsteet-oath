@@ -3556,6 +3556,7 @@
      "to": "up_archive",
      "spawn": "door:lift",
      "label": "Floor 31",
+     "hide_if": "!a4_lift_done",
      "requires": "a4_lift_done",
      "locked_text": "Not there yet. The pianist turns a page."
     }

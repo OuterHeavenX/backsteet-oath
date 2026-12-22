@@ -18,6 +18,7 @@ const HATCH := Vector2(1400, 236)
 const GUEST_LIFT := 1180.0
 const FLOOR_DOOR := 870.0
 const HOME_DOOR := 90.0
+const SILVER := 3                  # so many cloches may lie about
 ## The men of the house while everybody is still polite: sheet, place. Afterwards they are the wave a1.
 const STAFF := [["desk_brawler", Vector2(272, 238)], ["desk_blocker", Vector2(790, 238)], ["desk_brawler", Vector2(1108, 246)],
 	["desk_thrower", Vector2(1288, 250)]]
@@ -76,8 +77,20 @@ func tick(room) -> bool:
 		if not valid(room):
 			return false
 		if room.ticks != t and not world.dialogue_active():
+			if room.ticks % 20 == 0:
+				_clear_silver(room, SILVER)
 			return true
 	return false
+
+## The waiters throw their cloches, and nobody picks them up: the oldest are the first to go.
+func _clear_silver(room, keep: int) -> void:
+	var lying: Array = room.pickups.filter(func(k): return is_instance_valid(k) and k.weapon_id == "cloche" and k.z <= 0.0)
+	for i in lying.size() - keep:
+		var k: Pickup = lying[i]
+		room.pickups.erase(k)            # nobody bends down for it any more
+		var tw := k.create_tween()
+		tw.tween_property(k, "modulate:a", 0.0, 0.5)
+		tw.tween_callback(k.queue_free)
 
 func ticks(room, n: int) -> bool:
 	for i in n:
@@ -297,11 +310,14 @@ func a4_cake(room: Node) -> void:
 	p.equip_weapon("cake_box", 1)
 	p.set_calm({"speed": num("cake", "speed", 84.0), "act": false, "drop": false, "keys": ["interact", "punch", "kick", "guard"]})
 	p.set_state("carry")
+	p.overhead = 20.0                  # words stay above the box
 	_cake = true
 	toast("cake")
 	_porter_trots(room, porter, "cake_again" if again else "a4_cake")
 	var how := await _carry(room)
 	_cake = false
+	if is_instance_valid(p):
+		p.overhead = 0.0
 	if how != "":
 		hush(room)
 	if how == "cake_there":
@@ -320,6 +336,7 @@ func _porter_trots(room, porter: NPC, id: String) -> void:
 	porter.walk_speed = 100.0
 	porter.follow_target = room.player
 	porter.follow_gap = 30.0
+	porter.overhead = 20.0             # what he says is not to hide the cake beside him
 	porter.mode = "follow"
 	for row in Content.bubbles.get(id, []):
 		if not _cake or not is_instance_valid(porter):
@@ -597,7 +614,6 @@ func _tess_jams(room) -> void:
 	if not await broadcast(room, "a4_jam_hold"):
 		return
 	_lamps.blink = true
-	toast("bell_yours")
 	_jam = 3
 
 ## The desk bell. Once the switchboard is Tess's it calls the house to attention for Nico; before and after there is only
@@ -678,6 +694,7 @@ func _tuck_comes(room) -> bool:
 	if not await settled(room):
 		return false
 	var p: Player = room.player
+	_clear_silver(room, 0)
 	open(room, 1055.0, 1.1)
 	if absf(p.position.x - 1010.0) > 260.0:      # too far to walk: a cut
 		await dark(true, 0.25)
@@ -726,6 +743,7 @@ func _tuck_comes(room) -> bool:
 	close(room)
 	if has("a4_bell_out"):
 		Audio.duck_music(true)               # the box has set it free
+		toast("bell_yours")                  # now he can use it
 	return true
 
 func _tuck_fights(room) -> bool:
