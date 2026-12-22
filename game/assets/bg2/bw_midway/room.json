@@ -125,7 +125,7 @@
  "cast_shadow": {
   "dir": [
    2.178,
-   0.223
+   -0.223
   ],
   "alpha": 0.24
  },
@@ -428,11 +428,11 @@
    "type": "anim",
    "file": "an_dodgem_cat.webp",
    "x": 1629.333,
-   "y": 117.0,
+   "y": 117.333,
    "density": 3,
    "cell": [
     97,
-    95
+    92
    ],
    "cols": 3,
    "frames": 3,
@@ -446,12 +446,12 @@
   {
    "type": "anim",
    "file": "an_gull_a.webp",
-   "x": 249.0,
-   "y": 60.0,
+   "x": 249.667,
+   "y": 60.667,
    "density": 3,
    "cell": [
-    109,
-    78
+    104,
+    75
    ],
    "cols": 4,
    "frames": 4,

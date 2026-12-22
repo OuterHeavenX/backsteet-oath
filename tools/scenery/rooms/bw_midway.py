@@ -19,7 +19,7 @@ import random
 
 from PIL import Image, ImageDraw
 
-from district.boardwalk import HOURS, SUN, pick
+from district.boardwalk import HOURS, SUN, pick, to_us
 from kit import art2d
 from kit import fair as fa
 from kit import life as lf
@@ -43,7 +43,7 @@ FOUR = 'stage==a4_sunrise'
 
 
 LOW = (1.45, .48, -.70)                                        # the sun of this street stands lower than the district's: it draws every fold of the sheets
-META = dict(cast_shadow=dict(dir=rig.cast_dir(LOW), alpha=.24))
+META = dict(cast_shadow=dict(dir=to_us(LOW), alpha=.24))
 
 
 def light(K):

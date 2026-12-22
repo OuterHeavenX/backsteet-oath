@@ -888,7 +888,8 @@ def _scale(w=330, h=640):
 
 
 def striker(K, u=560, open=False, w=76, power=60, chase=True):
-    """the high striker: bell at y 128, the scale WET SOCK, POSTMAN, SOMEBODY'S AUNT, STEVEDORE, lamps that run up to the bell. Shut: a tall ghost, the bell in a little sheet of its own"""
+    """the high striker: bell at y 128, the scale WET SOCK, POSTMAN, SOMEBODY'S AUNT, STEVEDORE, lamps that run up to the bell. Shut: the same outline under three sheets, a broad body, a round head
+    (the bell and its sun, in a little sheet of its own) and a wide hat (the board with the name)"""
     x = X(u)
     zb = Z(128, -.15)
     if not open:
@@ -896,15 +897,18 @@ def striker(K, u=560, open=False, w=76, power=60, chase=True):
         g.box(x - .95, x + .95, -.20, .6, 0, .22, paint(RED, .5, .5, .5))
         g.box(x - 1.0, x + 1.0, -.24, .64, 0, .07, paint('#5a2a28', .5, .5, .5))
         g.build()
-        sheet_over(K, u - 30, u + 30, [(u - 30, 156), (u - 25, 146), (u - 8, 140), (u + 8, 140), (u + 25, 146), (u + 30, 156)],
-                   [(u, 200, 24, 5, .13), (u - 20, 180, 4, 34, .05)], [(('THE BELL.', 'DO NOT', 'WAKE'), u, 171, 1.45)], d=-.34, back=.6, sag=.03, folds=5, hem=.2)
-        g = G('bell sheet')                                          # the lump on top: a bell in a nightcap
-        ghost(g, x, -.05, zb - .46, [(0, .36, .26), (.16, .34, .25), (.34, .30, .24), (.50, .22, .20), (.60, .10, .10)], 7, .09, seed=4)
-        _peg(g, x - .10, -.36, zb - .30, .2, 1.2)
-        _peg(g, x + .12, -.36, zb - .29, -.2, 1.2)
-        g.tube([(x, -.05, zb + .1), (x, -.05, zb + .36)], .03, gilt(), 8)
-        g.ball(x, -.05, zb + .40, .07, gilt(), 12)
+        sheet_over(K, u - 32, u + 32, [(u - 32, 151), (u - 27, 144), (u - 9, 141), (u + 9, 141), (u + 27, 144), (u + 32, 151)],
+                   [(u, 200, 24, 5, .13), (u - 20, 180, 4, 34, .05)], [(('THE BELL.', 'DO NOT', 'WAKE'), u, 172, 1.45)], d=-.34, back=.6, sag=.03, folds=5, hem=.2)
+        g = G('bell posts')
+        for f in (-1, 1):                                            # what carries the name, and what peeps out between the sheets
+            g.tube([(x + f * .98, .22, zb - .7), (x + f * .98, .22, Z(92, .22))], .05, gilt(), 8)
         g.build()
+        g = G('bell sheet')                                          # the round head: the bell and its sun
+        ghost(g, x, .02, zb - .62, [(0, .74, .24), (.22, .86, .27), (.56, .90, .28), (.92, .78, .25), (1.20, .54, .20), (1.40, .26, .12), (1.46, .10, .08)], 9, .10, seed=4)
+        for q, z, a in ((-.52, .60, .45), (.0, .78, .0), (.55, .58, -.45)):
+            _peg(g, x + q, -.31, zb + z - .30, a, 1.25)
+        g.build()
+        sheet_over(K, u - 47, u + 47, [(u - 47, 82), (u - 38, 76), (u - 20, 72), (u, 70.5), (u + 20, 72), (u + 38, 76), (u + 47, 82)], d=-.16, back=.34, sag=.02, folds=7, hem=Z(103, -.16), amp=.055, seed=9, name='bell_hat')
         return
     g = G('striker')
     hw, z0, z1 = 1.02, .22, zb - .46
