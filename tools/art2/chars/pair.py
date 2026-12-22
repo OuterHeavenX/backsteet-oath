@@ -18,7 +18,7 @@ from raster import Canvas
 from rig import P, solve, anchor
 from poses import RELAX, SEAT
 
-ORDER = ['dance', 'hug', 'kiss', 'shoulder', 'forehead']
+ORDER = ['dance', 'hug', 'kiss', 'shoulder', 'forehead', 'dance_twirl', 'dance_dip']
 
 
 # ----------------------------------------------------------------------------- one canvas, two people
@@ -156,6 +156,7 @@ EMBRACE = 'b.arm_f a.arm_f a b:extras a.arm_n b a.head a.tails_f b.arm_n'
 
 def anims():
     """All pair animations: the usual fields (poses.py) and
+      then       (animation, times): what they go on doing by themselves afterwards, each of its steps shown so many times
       spots      where a and b are at the start (u from the middle): the game mirrors the picture so that both keep their
                  sides, and two actors who stand like that are replaced without a jump
     A foot moves only by a step; whoever has the weight on it keeps it where it is."""
@@ -246,6 +247,60 @@ def anims():
         return dict(a=qa, b=qb, order=HOLD)
     A['forehead'] = dict(frames=[forehead(0.0), forehead(1.0), forehead(0.6, a=dict(tilt=9.0), b=dict(tilt=11.5))],
                          seq=[0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2, 2, 2, 2], fps=4, loop=True, drag=0.4)
+
+    # ---- dance_twirl: he lifts his far hand, she turns under it (left, from behind, right, left again), and they dance on
+    J0, J1 = (1.4, -45.6), (3.0, -46.8)                         # where the two hands meet while she turns
+
+    def lead(k, j=None, **kw):
+        q = Q(-8.6, hip=(0.5 * k, -18.0 - 0.2 * k), lean=1.0 + 1.6 * k, tilt=-3.0 * k, twist=0.15 * k, **feet('a', 8.6), toe_f=12.0 * k, hand_n='relax', hand_f='relax',
+              hn=(2.4, -18.4), eb_n='back', eb_f='down', look=(1.0, 0.0), expr='smile')
+        if j:
+            q.update(hf_at=('abs', j[0] + 8.6, j[1]), hand_f='fist', fist_ang_f=-70.0)
+        q.update(kw)
+        return q
+
+    def turned(x, j, flip, **kw):
+        q = Q(x, flip, hip=(0.0, -18.2), lean=0.0, tilt=0.0, fn=(1.6, 0.0), ff=(-1.8, 0.0), toe_n=14.0, toe_f=20.0, hf_at=('abs', (x - j[0]) if flip else (j[0] - x), j[1]),
+              hand_f='fist', eb_f='down', fist_ang_f=-80.0, hn=(5.6, -20.4), hand_n='open', eb_n='back', fist_ang_n=40.0, expr='happy', flare=1.6)
+        q.update(kw)
+        return q
+
+    def behind(x, j, **bk):
+        d = dict(dict(hip=(0.0, -18.2), l=((j[0] - x), j[1]), r=(9.6, -20.0), fl=(-1.6, 0.0), fr=(1.9, 0.0), flare=2.6), **bk)
+        return Q(x, whole='back_view', bk=d, hip=(0.0, -18.2), hn=d['r'], hf=d['l'])
+    UP = 'a.arm_f a b.arm_f b'
+    dance0, dance1 = dance(0), dance(1)
+    A['dance_twirl'] = dict(frames=[
+        dict(a=lead(0.3, (0.6, -37.0), hn_on=('hip', 0.7, 4.0), hand_n='open', eb_n='down'), b=turned(9.4, (0.6, -37.0), True, lean=1.0, expr='smile', flare=0.0, toe_f=8.0, toe_n=0.0), order=UP),
+        dict(a=lead(0.7, J0), b=turned(10.0, J0, True, lean=-3.0, tilt=-3.0, flare=0.8), order=UP),
+        dict(a=lead(1.0, J1), b=behind(10.6, J1, sway=1.0, tilt=-6.0), order=UP),
+        dict(a=lead(1.0, J1), b=behind(10.8, J1, sway=-1.6, tilt=6.0, r=(8.4, -23.0), flare=3.2), order=UP),
+        dict(a=lead(1.0, J1, expr='grin'), b=turned(10.8, J1, False, lean=2.0, tilt=-4.0, flare=3.0, hn=(8.8, -22.0)), order=UP),
+        dict(a=lead(0.8, J1, expr='grin'), b=turned(10.4, J1, True, lean=-4.0, tilt=-5.0, flare=2.6, hn=(8.4, -21.0), expr='laugh'), order=UP),
+        dict(a=lead(0.4, (0.8, -39.0), hn=(8.0, -21.0), hand_n='open', eb_n='down', expr='smile'), b=turned(9.2, (0.8, -39.0), True, lean=2.0, flare=1.2, hn=(8.4, -25.0), hand_n='relax', toe_f=10.0, toe_n=0.0), order=UP),
+        dict(dance0, a=dict(dance0['a'], expr='smile'), b=dict(dance0['b'], expr='happy'))],
+        fps=10, loop=False, vel=[(0, 0), (1.0, 0), (1.6, 0), (-1.6, 0), (1.6, 0), (-1.4, 0), (-0.6, 0), (0, 0)], drag=0.9, then=('dance', 2))
+
+    # ---- dance_dip: he steps in, she leans back over his arm, both laugh; up again, and they dance on
+    def dip(k, ea='tender', eb='happy', kick=0.0, **kw):
+        a = Q(-8.2, hip=(3.8 * k, -17.9 + 2.6 * k), lean=1.0 + 19.0 * k, tilt=4.0 + 6.0 * k, twist=-0.5, fn=(1.6 + 6.4 * k, 0.0), ff=(-3.0 - 2.4 * k, 0.0), toe_f=26.0 * k,
+              hn_on=('chest', 8.4 - 1.2 * k, 0.4 - 2.8 * k), hand_n='open', fist_ang_n=10.0 + 14.0 * k, eb_n='down', hf_on=('chest', 5.0, -3.0), hand_f='relax', eb_f='down',
+              look=(1.0, 0.5), expr=ea)
+        b = Q(8.2, True, hip=(1.0 * k, -17.5 + 1.6 * k), lean=-46.0 * k, tilt=-1.0 + 10.0 * k, twist=-0.4, ptwist=-0.3 * k, ff=(-3.6 * k - 1.0, 0.0), toe_f=0.0,
+              fn=(2.4 + 5.6 * kick, -5.4 * kick), lift_n=kick > 0.2, toe_n=-16.0 * kick, hn_on=('chest', 0.9, 0.2), hand_n='relax', fist_ang_n=-24.0, eb_n='down',
+              hf=(-6.0, -20.0), hand_f='open', eb_f='down', expr=eb)
+        a.update(kw.get('a', {}))
+        b.update(kw.get('b', {}))
+        return dict(a=a, b=b, order='b.arm_f a.arm_f b a a.arm_n b.arm_n')
+    free = dict(hf_on=None)
+    A['dance_dip'] = dict(frames=[
+        dict(dance1, a=dict(dance1['a'], expr='smile'), b=dict(dance1['b'], expr='smile')),
+        dip(0.4, 'smile', 'surprised', b=dict(free, hf=(2.0, -24.0))),
+        dip(0.85, 'smile', 'happy', 0.6, b=free),
+        dip(1.0, 'laugh', 'laugh', 1.0, b=free),
+        dip(0.96, 'happy', 'laugh', 0.85, a=dict(tilt=6.0), b=dict(free, tilt=5.0)),
+        dip(0.45, 'happy', 'happy', 0.2, b=dict(free, hf=(2.0, -24.0)))],
+        seq=[0, 1, 2, 3, 3, 4, 4, 3, 3, 4, 2, 5, 5], fps=10, loop=False, vel=[(0, 0), (0.6, 0), (1.0, 0), (0, 0), (0, 0), (-0.8, 0)], drag=0.7, then=('dance', 2))
 
     for n in A:
         A[n]['spots'] = (A[n]['frames'][0]['a']['x'], A[n]['frames'][0]['b']['x'])

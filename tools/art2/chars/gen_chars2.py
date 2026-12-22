@@ -88,7 +88,7 @@ SIG = {'duke': 'duke', 'otto': 'otto', 'grays_heavy': 'sergeant', 'jett': 'jett'
 wear.load()                              # what single groups of people wear and do (wear.py)
 STORY_STYLE.update(wear.STYLE)
 SIG.update(wear.SIG)
-FIGHTER_ORDER += wear.ORDER
+FIGHTER_ORDER += [n for n in dict.fromkeys(wear.ORDER) if n not in FIGHTER_ORDER]      # several people may know the same pose
 
 
 def style_for(cid):
@@ -440,6 +440,11 @@ def build_pair(who, pool, preview=None):
     for f, p in zip(frames, pos):
         atlas.alpha_composite(f, p)
     anims = {n: dict(anim_entry(A[n], anim_frames[n]), spots=list(A[n]['spots'])) for n in names}
+    for n in names:                             # 'then' = (animation, times): what they go on doing by themselves, without a new call
+        if 'then' in A[n]:
+            on, k = A[n]['then']
+            anims[n].update(loop=True, loop_from=len(anims[n]['frames']))
+            anims[n]['frames'] = anims[n]['frames'] + [f for f in anim_frames[on] for _ in range(k)]
     anims['idle'] = dict(anims[names[0]])       # every sheet has these two; nobody walks in an embrace
     anims['walk'] = dict(anims['idle'], stride=30.0)
     js = {'id': cid, 'version': 2, 'density': DEN, 'height': int(-metas[0]['oy'] - 1), 'pair': list(who),
