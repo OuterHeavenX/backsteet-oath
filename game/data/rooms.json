@@ -3186,7 +3186,7 @@
      "x": 960,
      "y": 236,
      "talk": "wheel_bell",
-     "label": "Ring",
+     "label": "Ring the bell",
      "requires": "stage==a4_sunrise"
     },
     {

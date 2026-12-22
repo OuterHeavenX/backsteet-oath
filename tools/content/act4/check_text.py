@@ -21,8 +21,8 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 FILES = ('text_west', 'text_uptown', 'text_fair')
 TALK = ('LINES', 'BUBBLES', 'CAPTIONS')                       # id -> rows with a speaker
 SHORT = ('TOASTS', 'HUD', 'LOCKS')                            # id -> one text
-MOODS = ('neutral', 'happy', 'angry', 'sad', 'surprised')
-BOX, PIECE, BUBBLE, FACES = 165, 10, 90, 3
+MOODS = ('neutral', 'happy', 'angry', 'sad', 'surprised', 'tender')
+BOX, PIECE, BUBBLE, FACES = 165, 10, 90, 4
 KINDS = {'do': 2, 'say': 2, 'bubbles': 2, 'captions': 2, 'ask': 3, 'set': 2, 'if': 4}
 
 # Stages in order, and the flags that everybody has on entering them (section 2 of the plan).

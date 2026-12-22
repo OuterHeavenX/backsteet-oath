@@ -65,7 +65,7 @@ Nobody can walk around `a4_nana_met` (end of the locked wave `v2`), `a4_model_se
  "a4_tell":"Tell Tess. Now. There's a phone in the staff kitchen.",
  "a4_fair":"The deadline is sunrise. Open the pier: meet Tess and the Strands on the Midway.",
  "a4_date":"The pier is open. Tess is under the arch on Seagate Steps. Don't be late.",
- "a4_sunrise":"Keep the pier lit until the sun comes up."
+ "a4_sunrise":"Something is coming to the end of the pier. Go west, to the wheel. (from the fight on: Keep the pier lit until the sun comes up.)"
 },
 "details":{
  "a4_west":"The Front Desk is nailing papers to doors. Walk west along the street and stop them.",
