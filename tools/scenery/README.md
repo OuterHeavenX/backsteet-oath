@@ -171,6 +171,22 @@ sprites together, animated regions under 120 x 100 u, foreground pieces 2 to 5 p
 5. Moving things, states, foreground, glows, ambient. Look at every state.
 6. `--final`, then the game: `tools/shots.sh` or `scratch room_shot`, once wide and once where people fight.
 
+## Photographs
+The ending of Act IV lays photographs on a pile, one for every card (`game/assets/cards/<id>.webp`, 1280 x 800, shown 320 x 200 units large with a white edge; the
+card's words stand under it). `python make.py card <id> [--rough] [--d 1|2] [--guides] [--final]` takes one; its module is `cards/<id>.py`:
+
+- `VIEW = (x0, x1, y0, y1)`: the piece of the picture that is shown, always 16 : 10. 110 to 180 units wide: a photograph comes closer than the game ever does.
+- a place that exists: `ROOM = 'bw_steps@open'`, if wanted `STATE = 'tuck_back'`, `PROPS = False` (without the solid things of the game), and `dress(K)`, which
+  changes the finished set: puts people in, moves a card, turns a lamp down.
+- or a set of its own: `DISTRICT`, `WIDTH`, `FOOT`, `MOOD` and `build(K)` as in a room (`light(K)`, `LAYERS`, `LOOK` in the module replace those of the district).
+- if wanted: `LOOK = dict(..)`; `FRAMES = {'name of an anim': 2}`; `PRINT = dict(warm, fade, vignette, sat)` for the look of the print; `LIGHT = [(x0, x1, y0, y1)]`:
+  what still shines when the picture has faded (a second file, `<id>_light.webp`; only the last card uses it).
+
+`scn.photo` has what only photographs need: `photo.clear(x0, x1)` takes the people out of a room, `photo.move('card sharp', dx, dz, k)` shifts and resizes something by
+its name, `photo.dim(x0, x1, k)` turns lamps down. People come in with `person(id, X(u), D(y), z, pose, frame, flip=, glow=, k=, tint=)`; for a photograph they are drawn
+anew by the character generator, so they are sharp however near they are (slow the first time, then kept; `--rough` takes the sheets of the game instead). Lines and
+brush strokes are finer than in a room. Two cards that show the same view share one module: `from cards.rook_gym import *`, then change `dress`.
+
 ## File format
 
 `--final` writes WebP masters (quality 95) and `room.json` with `"art": 3`. The engine reads it in `room_visuals.gd` and `room_life.gd`; fields that

@@ -327,15 +327,15 @@ def text(t, x, z, h, mat, font='Bungee-Regular.ttf', y=-.05, ext=.02, bev=.004, 
 def person(cid, x, y, z=0., anim='idle', i=0, flip=False, glow=.45, tint=None, k=1., dress=0):
     """a game character standing in the set at (x, y) metres; z lowers (seated) or lifts. glow keeps the face readable.
     Crowds: only towna, townb, townc, townd (everybody else has a part in the story); dress = 1, 2, 3.. gives them other clothes"""
-    from .sprites import frame, redress
-    p = os.path.join(CACHE, f'p_{cid}_{anim}_{i}{"_d%d" % dress if dress else ""}.png')
-    im, ox, oy = frame(cid, anim, i)
-    if not os.path.exists(p):
+    from .sprites import redress, sharp
+    im, ox, oy, den = sharp(cid, anim, i)
+    p = os.path.join(CACHE, f'p_{cid}_{anim}_{i}{"_d%d" % dress if dress else ""}{"_s%g" % den if den != 2 else ""}.png')
+    if not os.path.exists(p) or den != 2:
         if dress:
             im = redress(im, dress)
-        im.save(p + '.tmp', 'PNG')
-        os.replace(p + '.tmp', p)
-    u = k / (2 * S)                                  # atlas texel -> metres across
+        im.save(f'{p}.{os.getpid()}', 'PNG')
+        os.replace(f'{p}.{os.getpid()}', p)
+    u = k / (den * S)                                # texel of the figure -> metres across
     w, h = im.width * u, im.height * u / CT
     dx = (im.width / 2 - ox) * u * (-1 if flip else 1)
     return card(p, x + dx, z + (oy - im.height / 2) * u / CT, w, h, y=y, glow=glow, flip=flip, rough=.9, tint=tint, name='person ' + cid)

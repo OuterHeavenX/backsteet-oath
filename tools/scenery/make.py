@@ -9,6 +9,7 @@
   python make.py room oq_kettle --post                   repeats the paint step on the last final render, writes the files
   python make.py layer old_quarter far [--final]         one skyline layer of a district ("all" = every layer)
   python make.py props crate bench [--final]             shared prop sprites (no names = all of them)
+  python make.py card tuck_back [--final]                a photograph for the ending cards (cards/<id>.py)
   python make.py clouds [--final]                        the white clouds that drift over every sky
   python make.py sheet kit.arch windows doors            contact sheets of kit parts: functions sheet_<name>(K) in a module
   python make.py api [kit.arch ..]                       every function a room file can use
@@ -224,6 +225,61 @@ def some_parts(a):
         json.dump(data, fh, indent=1)
     if left:
         sys.exit('no such part: ' + ', '.join(sorted(left)))
+
+
+def cmd_card(a):
+    """a photograph for the ending cards, 1280 x 800 pixels in game/assets/cards: tools/scenery/cards/<id>.py (README, "Photographs")"""
+    import numpy as np
+    from PIL import Image
+    from scn import core, geo, out, photo, post, sprites
+    mod = importlib.import_module('cards.' + a.id)
+    x0, x1, y0, y1 = mod.VIEW
+    if abs((x1 - x0) / (y1 - y0) - 1.6) > .003:
+        sys.exit(f'VIEW must be 16 : 10; {x1 - x0:g} wide wants {(x1 - x0) / 1.6:g} high')
+    W = 1280 if a.final else round(640 * a.d / 80) * 80
+    den = W / (x1 - x0)
+    if not a.rough:
+        sprites.SHARP = min(24, max(4, math.ceil(1280 / (x1 - x0))))                 # always as in the final picture: drawn once, then kept
+    if hasattr(mod, 'ROOM'):
+        rid, _, mood = mod.ROOM.partition('@')
+        K = load_room(rid, getattr(mod, 'STATE', None), getattr(mod, 'PROPS', True), mood or None)
+        mod.dress(K)
+    else:
+        d = importlib.import_module('district.' + mod.DISTRICT)
+        K = core.begin('card_' + a.id, getattr(mod, 'WIDTH', x1), getattr(mod, 'FOOT', 214.), None)
+        K.data, K.dist, K.mod, K.mood = dict(width=K.W, props=[], district=mod.DISTRICT), d, mod, getattr(mod, 'MOOD', None)
+        K.look = want(K, 'LOOK', {})
+        light_of(K)(K)
+        mod.build(K)
+    look = dict(post.LOOK, **K.look)
+    K.look = dict(K.look, ink_w=look['ink_w'] * .62, brush=look['brush'] * .6)       # seen closer than a room: finer lines and strokes
+    K.look.update(getattr(mod, 'LOOK', {}))
+    geo.show_props(K, True)
+    for q in K.sprites:
+        for o in q['objects']:
+            o.hide_render = False
+    for q in K.anims:
+        q['fn'](getattr(mod, 'FRAMES', {}).get(q['name'], 0))
+    say(f'built {len(core.bpy.data.objects)} objects')
+    with Slot():
+        img, _ = shoot(K, mod.VIEW, den, a.spp)
+    im = out.backdrop(getattr(mod, 'LAYERS', None) or want(K, 'LAYERS', []), x0, x1, y0, y1, den, (x0 + x1) / 2 - 320)
+    im.alpha_composite(Image.fromarray(post.to8(img)))
+    im = out.glows(im, K.glows, x0, y0, den)
+    pic = photo.finish(np.asarray(im.convert('RGB'), np.float32) / 255, **getattr(mod, 'PRINT', {}))
+    if a.final:
+        f = os.path.join(core.GAME, 'assets', 'cards', a.id + '.webp')
+        say(f, out.save(pic, f) // 1024, 'KB')
+        if hasattr(mod, 'LIGHT'):
+            out.save(photo.only_light(pic, mod.LIGHT, x0, y0, den), f[:-5] + '_light.webp')
+    im = Image.fromarray(post.to8(pic))
+    if a.guides:
+        im = im.convert('RGBA')
+        out.guides(im, x0, y0, den)
+        im = im.convert('RGB')
+    f = os.path.join(OUT, a.o or f'card_{a.id}.png')
+    im.save(f)
+    say(f, im.size)
 
 
 def final_room(a):
@@ -612,6 +668,10 @@ def main():
     p.add_argument('--front', action='store_true', help='also shows the foreground pieces (K.front)')
     p.add_argument('--parts', help='with --final: only these moving or foreground parts of a finished room, by name: barge_cab,rail')
     p.add_argument('--nopeople', action='store_true')
+    common(p)
+    p = sub.add_parser('card')
+    p.add_argument('id')
+    p.add_argument('--rough', action='store_true', help='people as in the sheets of the game: quicker, for the first tries')
     common(p)
     p = sub.add_parser('layer')
     p.add_argument('id')

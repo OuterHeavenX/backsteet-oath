@@ -207,12 +207,12 @@ def backdrop(layers, x0, x1, y0, y1, den, view_left=None):
 
 
 def actor(im, cid, x, y, x0, y0, den, anim='idle', i=0, flip=False):
-    from .sprites import frame
-    p, ox, oy = frame(cid, anim, i)
+    from .sprites import sharp
+    p, ox, oy, d = sharp(cid, anim, i)
     t = p.transpose(Image.FLIP_LEFT_RIGHT) if flip else p
     if flip:
         ox = p.width - ox
-    k = den / 2
+    k = den / d
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
     cx, cy = (x - x0) * den, (y - y0) * den
     ImageDraw.Draw(sh).ellipse((cx - 13 * den, cy - 4.2 * den, cx + 13 * den, cy + 4.2 * den), fill=(12, 8, 24, 95))

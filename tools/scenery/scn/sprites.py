@@ -1,12 +1,15 @@
 """Frames cut out of the game's character atlases (Pillow only)."""
 import json
 import os
+import subprocess
+import sys
 
 from PIL import Image
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARS = os.path.join(HERE, '..', '..', 'game', 'assets', 'sprites', 'chars')
 _j, _im = {}, {}
+SHARP = 0            # above 0: people are drawn anew at this density (tools/art2/chars/pose.py) instead of being cut out of the sheets. make.py card sets it
 
 
 def meta(cid):
@@ -32,6 +35,24 @@ def count(cid, anim='idle'):
     """number of frames of an animation"""
     j = meta(cid)
     return len((j['anims'].get(anim) or j['anims']['idle'])['frames'])
+
+
+def sharp(cid, anim='idle', i=0):
+    """(picture, foot x, foot y, density): out of the sheets of the game, or for the photographs drawn anew as sharp as they need it"""
+    if not SHARP:
+        return (*frame(cid, anim, i), 2)
+    from .core import CACHE
+    tool = os.path.join(HERE, '..', 'art2', 'chars')
+    p = os.path.join(CACHE, 'sharp', f'{cid}_{anim}_{i}_{SHARP}.png')
+    if not os.path.exists(p) or os.path.getmtime(p) < max(os.path.getmtime(os.path.join(tool, f)) for f in os.listdir(tool) if f.endswith('.py')):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        q = f'{p[:-4]}.{os.getpid()}.png'                                # two pictures may want the same person at the same time
+        subprocess.run([sys.executable, os.path.join(tool, 'pose.py'), cid, anim, str(i), str(SHARP), q], check=True, stdout=subprocess.DEVNULL)
+        os.replace(q[:-4] + '.json', p[:-4] + '.json')
+        os.replace(q, p)
+    with open(p[:-4] + '.json') as fh:
+        m = json.load(fh)
+    return Image.open(p).convert('RGBA'), m['ox'], m['oy'], m['den']
 
 
 def redress(im, seed):

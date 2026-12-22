@@ -29,6 +29,7 @@ LOOK = dict(ins.LOOKS['warm'], exposure=1.27, shadow_tint='#34306c', light_tint=
 META = dict(rim=dict(color='#ffcf98', dir=[.6, .6], strength=.40), cast_shadow=dict(dir=[.35, .30], alpha=.16),
             grade=dict(lift='#0c0814', gain='#fffaf0', saturation=1.03, contrast=1.02, vignette=.20))
 LIGHTMAP = dict(level=.88, floor=.60, tint=(1.03, 1., .96))
+CLOSED = 'stage==a4_tell | stage==a4_fair | stage==a4_date | stage==a4_sunrise'      # the long evening of Act IV: no customers
 STATES = dict(
     on_air=dict(region=(70, 330, -28, 240), requires='tess_raid_done | stage>=floodgate'),       # "The ON AIR bulb lights up red"
     raid=dict(region=(136, 562, 52, 338), requires='stage==tess_raid'),
@@ -307,6 +308,17 @@ def listening(K):
     sf.request_wall(K, 484, 548, 118, 142, notes=('SLOW ONE', 'ANY TRAM', 'MORE|TRUMPET', 'HAPPY BD|MA', 'PLAY IT|LOUD', 'NOT THAT|ONE', 'SORRY,|LENA', '4 AM|SONG', 'FOR MY|CAT', 'SAME|AGAIN'))
     ins.armchair(K, 500, 224, '#b8523a', 'wing')
     sf.listening_post(K, 534, 222, who=None if raid else 'townc', dress=2, name='listener')
+    if not raid:                                                 # he goes home some time: in the four in the morning scenes the shop belongs to two people
+        his = K.anims.pop()
+        g = G('his headphones')
+        sf._phones(g, X(534) - .19, D(222) + .39, 1.50, '#e84a5a')
+        own = [g.build()]
+        a, b = his['region'], geo.bounds(own, 1.)
+
+        def pose(i):
+            his['fn'](i)
+            own[0].hide_render = i >= 0
+        K.anim(his['name'], (min(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), max(a[3], b[3])), his['frames'], his['fps'], pose, extra=True, unless=CLOSED, **his['more'])
     ins.floor_lamp(K, 480, 214, 'fringe', '#e8a050', power=60)
     ins.frames(K, 482, 548, 52, 104, kinds=('band', 'dancers', 'wedding', 'opening', 'tram', 'sailor', 'baby', 'cook'), lamp=True)
 
