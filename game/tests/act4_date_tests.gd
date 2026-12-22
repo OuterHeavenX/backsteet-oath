@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## The date: the arch, the walk through the fair, the photo booth, the dance and the name of the song, the top of the wheel, and
 ## the record. What the player may do wrong counts as much as what they do right: they skip, walk off, wait, close the game.
 
-const PARTS := ["arch", "beside", "doors", "fair", "booth", "booth_posed", "booth_later", "booth_waits", "dance", "dance_moves", "dance_short",
+const PARTS := ["arch", "beside", "doors", "chat", "fair", "booth", "booth_posed", "booth_later", "booth_waits", "dance", "dance_moves", "dance_short",
 	"dance_skipped", "name_again", "gondola", "gondola_hand", "gondola_skipped", "gondola_closed", "off_the_wheel", "record", "evening"]
 const ARCH := ["a4_arch_done"]
 const BOOTH := ["a4_arch_done", "a4_booth_done"]
@@ -63,6 +63,7 @@ func ready_again(what: String) -> void:
 	check(nico().control_enabled and not room().cutscene and not Story.busy, "%s: Nico can walk again" % what)
 	check(nico().visible and tess() != null and tess().visible, "%s: both can be seen" % what)
 	check(room().cam_focus < 0.0, "%s: the camera is free" % what)
+	check(nico().modulate == Color.WHITE or not GameState.has_flag("a4_dance_done"), "%s: the light is off him" % what)
 	check(absf(nico().lean) < 0.01 and (tess() == null or absf(tess().lean) < 0.01), "%s: nobody leans" % what)
 
 # ---------------------------------------------------------------- 1. the arch
@@ -182,10 +183,34 @@ func _doors() -> void:
 	act("move_left", false)
 	await quiet_moment(600)
 	check(room().room_id == "bw_carousel" and tess() != null and tess().mode == "beside", "doors: she comes into the hall with him")
+	# somewhere else he is himself, and she is not there
+	r = room()
+	w.change_room("oq_kettle", "west")
+	await until(func(): return room() != r and room() != null, 600)
+	await quiet_moment(900)
+	await frames(20)
+	check(nico().calm.is_empty() and (tess() == null or tess().mode != "beside"), "doors: on Kettle Street he can fight")
 	# out of the date she is not a companion any more
 	await start("bw_midway", "east", "a4_fair")
 	check(tess() == null or tess().mode != "beside", "doors: not before the date")
 	check(nico().calm.is_empty(), "doors: before the date he walks as always")
+
+## Who speaks to her on the way hears what comes next, and she walks on beside him afterwards.
+func _chat() -> void:
+	for row in [["bw_midway", "east", ARCH, "a4_chat_tess_booth"], ["bw_midway", "x:1100", BOOTH, "a4_chat_tess_bottles"],
+			["bw_midway", "x:300", BOTTLES, "a4_chat_tess_organ"], ["bw_wheel", "x:900", DANCED, "a4_chat_tess_wheel"]]:
+		await start(row[0], row[1], "a4_date", row[2])
+		for r in date().FAIR:
+			GameState.set_flag(r[0])
+		await frames(40)
+		auto_dialogue = false
+		room().talk_to(tess())
+		await frames(10)
+		check(w.dialogue.active and str(w.dialogue.lines[0][2]) == str(Content.lines(row[3])[0][2]), "chat: %s" % row[3])
+		auto_dialogue = true
+		check(await quiet_moment(600), "chat: ends")
+		await walk(nico().position.x + (100.0 if nico().position.x < 1000.0 else -100.0))
+		check(tess().mode == "beside" and absf(tess().position.x - nico().position.x) < 45.0, "chat: she walks on with him")
 
 func _fair() -> void:
 	await start("bw_midway", "east", "a4_date", BOOTH)
@@ -369,6 +394,14 @@ func _dance_moves() -> void:
 	act("move_left", true)
 	check(await watch(func(): return not nico().control_enabled, 420) >= 0, "dance_moves: he walks into the light")
 	act("move_left", false)
+	# the pause menu: the song and the two of them stand still
+	await frames(120)
+	get_tree().paused = true
+	await frames(2)
+	var was: Vector2 = tess().position
+	await frames(90)
+	check(tess().position == was and not nico().control_enabled, "dance_moves: a pause is a pause")
+	get_tree().paused = false
 	var before: int = date()._bulbs.lit()
 	var n := 0
 	while not GameState.has_flag("a4_dance_done") and n < 4200:

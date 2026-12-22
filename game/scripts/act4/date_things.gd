@@ -3,12 +3,6 @@ extends RefCounted
 ## the light on the dance floor, the rows of bulbs, the brass plate of the organ roll, two hands over a plush walrus, the wheel
 ## from the sea, a barge that switches on its lights. Used by date.gd. strip() is for everybody who wants to show the photo.
 
-const INK := Color(0.12, 0.08, 0.14)
-const MUSTARD_SLEEVE := Color(0.86, 0.66, 0.24)
-const ROSE_SLEEVE := Color(0.85, 0.42, 0.52)
-const SKIN := Color(0.85, 0.62, 0.47)
-const HERS := Color(0.80, 0.55, 0.38)
-
 static var _glow: Texture2D
 static func glow() -> Texture2D:
 	if _glow == null:
@@ -30,9 +24,6 @@ static func shine() -> CanvasItemMaterial:
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	return m
 
-static func glow_at(ci: CanvasItem, at: Vector2, size: Vector2, col: Color) -> void:
-	ci.draw_texture_rect(glow(), Rect2(at - size * 0.5, size), false, col)
-
 ## The plush walrus, standing on its node; `h` units high.
 static func walrus(h: float = 18.0) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -41,6 +32,13 @@ static func walrus(h: float = 18.0) -> Sprite2D:
 		s.offset = Vector2(0, -s.texture.get_height() * 0.5)
 		s.scale = Vector2.ONE * h / float(s.texture.get_height())
 	return s
+
+## Whoever stands in the light of the floor is not as dark as the hall. `k` = how much of it falls on them.
+static func lit(room: Node, who: Array, k: float = 1.0) -> void:
+	var up: float = maxf(0.95 / maxf(room.vis.darkness, 0.35), 1.0) if room.get("vis") else 1.0
+	for a in who:
+		if a != null and is_instance_valid(a):
+			a.modulate = Color.WHITE.lerp(Color(up, up * 0.97, up * 0.9), k) if up > 1.0 else Color.WHITE
 
 # ---------------------------------------------------------------- the photo booth
 ## The curtain and what can be seen below it: his shoes and hers, cut from the bottom of the drawings they are wearing.
@@ -169,7 +167,6 @@ class Strip extends Control:
 		return Rect2(Vector2(EDGE, EDGE + i * (CELL.y + EDGE)), CELL)
 
 	func _draw_paper() -> void:
-		_paper.draw_rect(Rect2(Vector2(3, 4), size), Color(0, 0, 0, 0.0))
 		_paper.draw_rect(Rect2(Vector2.ZERO, size), Color(0.97, 0.97, 0.97))
 		for i in 4:
 			_paper.draw_rect(_cell(i), Color(0.42, 0.42, 0.42))

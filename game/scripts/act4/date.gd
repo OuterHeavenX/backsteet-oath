@@ -91,7 +91,8 @@ func _physics_process(_delta: float) -> void:
 	if room == null or not valid(room) or not is_instance_valid(room.player):
 		return
 	var p: Player = room.player
-	var free: bool = dating() and not Story.busy and not room.cutscene and not world.dialogue_active()
+	var free: bool = dating() and room.room_id in WITH_HER and not Story.busy and not room.cutscene and not world.dialogue_active() \
+			and room.enemies_alive() == 0       # (there are no fights tonight; but if there were one, he would not stroll through it)
 	if free and p.calm.is_empty():
 		p.set_calm({"pose": "stroll", "speed": STROLL, "date": true})
 	elif not free and p.calm.get("date", false):
@@ -195,8 +196,11 @@ func _staged(room: Node) -> void:
 	if is_instance_valid(_skipper):
 		_skipper.quiet = true
 
+## The next tick of the game. (The signal also comes while the game is paused; then a scene waits.)
 func one(room) -> bool:
 	await get_tree().physics_frame
+	while get_tree().paused:
+		await get_tree().physics_frame
 	return valid(room)
 
 ## A pause of a scene. SKIP ends it; after a skipped conversation it is only as long as a blink.
@@ -286,7 +290,7 @@ func _back(room, a: Actor, to: Vector2, speed: float) -> bool:
 	while valid(room) and a.position.distance_to(to) > speed / 60.0:
 		a.position = a.position.move_toward(to, speed / 60.0)
 		a.facing = look
-		await get_tree().physics_frame
+		await one(room)
 	if valid(room):
 		a.scripted_anim = ""
 	return valid(room)
@@ -705,6 +709,7 @@ class Two:
 			pair.turn()
 
 	func place() -> void:
+		Things.lit(room, [him, her, pair])
 		if pair != null and is_instance_valid(pair):
 			pair.position = at
 			pair.lean = lean
@@ -787,9 +792,19 @@ func _dance(room: Node, short: bool) -> bool:
 	if is_instance_valid(spot):
 		spot.want = 0.0
 	_dim(room, 1.0, 1.2)
+	_lights_up(room, [p, t])
 	room.clear_arena()
 	_staged(room)
 	return true
+
+func _lights_up(room: Node, who: Array) -> void:
+	for i in 100:
+		Things.lit(room, who)
+		if not await one(room):
+			return
+	for a in who:
+		if is_instance_valid(a):
+			a.modulate = Color.WHITE
 
 ## Birdie plays the first bar again and again until there are two in the light. After eight seconds she fetches him.
 func _until_he_comes(room: Node, song, spot, skips: int) -> bool:
@@ -806,6 +821,8 @@ func _until_he_comes(room: Node, song, spot, skips: int) -> bool:
 			song.begin(0.0, 0.12)
 			spot.beat()
 		ticks += 1
+		Things.lit(room, [t])
+		Things.lit(room, [p], clampf(1.6 - Vector2((p.position.x - spot.position.x) / 48.0, (p.position.y - spot.position.y) / 22.0).length(), 0.0, 1.0))
 		var way: Vector2 = p.position - t.position
 		if absf(way.x) < 34.0 and absf(way.y) < 36.0:
 			break
@@ -1223,7 +1240,7 @@ func _rock(room: Node) -> void:
 	while _cabin and valid(room):
 		s += 1.0 / 60.0
 		room.cam_focus = 480.0 + 2.4 * sin(s * 0.9) + 0.8 * sin(s * 2.3)
-		await get_tree().physics_frame
+		await one(room)
 
 ## Nobody has drawn a laugh for somebody who sits: her shoulders shake.
 func _laugh(room: Node, t: NPC, state: Dictionary) -> void:
@@ -1232,7 +1249,7 @@ func _laugh(room: Node, t: NPC, state: Dictionary) -> void:
 	while state.on and valid(room) and is_instance_valid(t):
 		s += 1.0 / 60.0
 		t.lean = -0.05 + 0.022 * sin(s * 26.0) * exp(-0.35 * s)
-		await get_tree().physics_frame
+		await one(room)
 	if valid(room) and is_instance_valid(t):
 		t.lean = 0.0
 
