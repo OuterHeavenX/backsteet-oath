@@ -193,6 +193,16 @@ func _ink() -> void:
 	await use("harold")
 	check(heard("harold2_return_roll"), "ink: W. Moss wrote him too")
 
+## Past the patrol of the plaza and up to the manager, until his fight is on.
+func to_the_tee() -> void:
+	for i in 40:
+		if room().active_waves.has("h2"):
+			return
+		kill_all()
+		await put(1440, 270)
+		await frames(30)
+	check(false, "to_the_tee: the manager will not fight")
+
 func _ribbon() -> void:
 	await after("up_plaza", "x:1880", [], {}, ["harold1"])
 	Quests.start("harold2")
@@ -201,14 +211,13 @@ func _ribbon() -> void:
 	await until(func(): return npc("mail_manager") != null, 120)
 	check(npc("mail_manager") != null, "ribbon: he is there from the other side too")
 	await walk(1700)
-	await until(func(): return room().active_waves.has("h2"), 700)
+	await to_the_tee()
 	await frames(60)
 	# he goes down the first time
 	await lose()
 	check(room().room_id == "up_plaza" and Quests.is_active("harold2"), "ribbon: he gets up on the plaza")
 	check(await until(func(): return npc("mail_manager") != null, 300), "ribbon: and the manager is practicing again")
-	await put(1420)
-	await until(func(): return room().active_waves.has("h2"), 700)
+	await to_the_tee()
 	await clear_wave("h2")
 	await frames(30)
 	for k in room().pickups:
@@ -546,6 +555,7 @@ func _away() -> void:
 	await meet()
 	await to("bw_midway", "east")
 	await put(1042, 250)
+	await until(func(): return npc("tess").position.distance_to(nico().position) < 60.0, 600)
 	await use("lemon")
 	await quiet_moment()
 	await again("oq_kettle", "west")
@@ -581,14 +591,12 @@ func thing(where: String, x: float, what: Callable, id: String) -> void:
 func _stalls() -> void:
 	await after("bw_midway", "x:560", [], {}, ["harold3"])
 	await thing("bw_midway", 560, func():
+		await put(556, 250)
 		beside(func(): await use("striker"))
-		await frames(150)
-		for i in 30:
-			await tap("punch")
-			await frames(18)
-			if not jobs()._things_done().is_empty():
-				break
-		await quiet_moment(4000), "striker")
+		await until(func(): return Act4Stall.playing(room()) and Act4Stall.now.t > 30, 200)
+		await until(func(): return pingpong((Act4Stall.now.t + 8.0) / 60.0, 1.0) >= 0.86, 200)
+		await tap("punch")
+		await until(func(): return not Act4Stall.playing(room()), 400), "striker")
 	await thing("bw_midway", 1235, func():
 		var over := beside(func(): await Story.talk(room(), npc("strand_juggler")))
 		for i in 60:
@@ -705,6 +713,6 @@ func _plus() -> void:
 		Quests.start("harold2")
 		jobs().save()
 		await again("up_plaza", "x:1400")
-		await until(func(): return room().active_waves.has("h2"), 1200)
+		await to_the_tee()
 		await clear_wave("h2", 4000)
 		check(await until(func(): return Chains._qdata("harold2").get("down", false), 200), "plus: the manager (%s)" % o)

@@ -978,8 +978,9 @@ func _that_is(room: Node, what: String) -> void:
 	save()
 	await bubbles(room, "tuesday_one" if done.size() == 1 else "tuesday_two", {"tess": _beside.who if _beside else null})
 
+## Turning away from a counter without having played is not a thing. (Three misses at the tower and Birdie's finger are one.)
 func stall_over(room: Node, stall: Act4Stall) -> void:
-	if _out_together(room) and str(stall.id) in ["striker", "ducks", "bottles"] and (stall.hits + stall.misses > 0 or stall.why == "won"):
+	if _out_together(room) and str(stall.id) in ["striker", "ducks", "bottles"] and (stall.hits + stall.misses > 0 or stall.why in ["won", "lever"]):
 		_that_is(room, str(stall.id))
 
 ## Milk Bottle Alley once more: she swings, he throws. Cousin Gabby has only this one act.
