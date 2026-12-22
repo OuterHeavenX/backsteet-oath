@@ -248,6 +248,31 @@ def guides(im, x0, y0, den, walk=(218, 344)):
     return im
 
 
+def sheet(ims, width=1600, gap=6):
+    """several pictures on one sheet: side by side while there is room, then the next row; numbered from left to right"""
+    rows, row, w = [], [], 0
+    for im in ims:
+        if row and w + im.width > width:
+            rows.append(row)
+            row, w = [], 0
+        row.append(im)
+        w += im.width + gap
+    rows.append(row)
+    W = max(sum(i.width + gap for i in r) - gap for r in rows)
+    H = sum(max(i.height for i in r) + gap for r in rows) - gap
+    o, y, n = Image.new('RGB', (W, H), '#101014'), 0, 0
+    d = ImageDraw.Draw(o)
+    for r in rows:
+        x = 0
+        for im in r:
+            o.paste(im.convert('RGB'), (x, y))
+            n += 1
+            d.text((x + 4, y + 2), str(n), fill='#ffffff', stroke_width=2, stroke_fill='#000000')
+            x += im.width + gap
+        y += max(i.height for i in r) + gap
+    return o
+
+
 def dump(path, meta):
     with open(path, 'w') as fh:
         json.dump(meta, fh, indent=1)

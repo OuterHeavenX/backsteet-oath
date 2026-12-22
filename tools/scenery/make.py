@@ -39,7 +39,7 @@ def say(*a):
 class Slot:
     """at most SCENERY_SLOTS renders at a time on this machine, the others wait their turn"""
 
-    def __init__(s, n=int(os.environ.get('SCENERY_SLOTS', 3))):
+    def __init__(s, n=int(os.environ.get('SCENERY_SLOTS', 2))):
         s.n = n
 
     def __enter__(s):
@@ -138,8 +138,11 @@ def cmd_room(a):
     K = load_room(a.id, a.state, not a.noprops, a.mood)
     say(f'built {len(core.bpy.data.objects)} objects')
     sx0, sx1 = span(K)
-    x0, x1 = a.view or (sx0, sx1)
     y0, y1 = a.y or (out.Y0, out.Y1)
+    boxes = [(*(a.view or (sx0, sx1)), y0, y1)]
+    if a.looks:                                             # several close-ups from one built set, joined into one picture
+        boxes = [tuple(float(v) for v in q.split(',')) for q in a.looks.split()]
+        boxes = [q if len(q) == 4 else (*q, y0, y1) for q in boxes]
     if a.front:
         for q in K.fg:                                      # pieces in front of the fight, where they were built (not darkened, no parallax)
             for o in q['objects']:
@@ -151,24 +154,30 @@ def cmd_room(a):
                 o.hide_render = False
         for q in K.anims:
             q['fn'](0)
-    with Slot():
-        img, p = shoot(K, (x0, x1, y0, y1), a.d, a.spp)
-    say('rendered')
     lay = want(K, 'LAYERS', [])
-    im = out.backdrop(lay, x0, x1, y0, y1, a.d, x0)
-    im.alpha_composite(Image.fromarray(post.to8(img)))
-    im = out.glows(im, [g for g in K.glows if not g.get('front')], x0, y0, a.d)
-    if not a.nopeople:
-        step = max(170, (x1 - x0) / 5)
-        who = getattr(K.mod, 'PREVIEW', ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'tess'])
-        x, i = x0 + step * .5, 0
-        while x < x1 - 20:
-            out.actor(im, who[i % len(who)], x, (300, 246, 322, 262)[i % 4], x0, y0, a.d, 'idle', 0, i % 2 == 1)
-            x += step
-            i += 1
-    if a.guides:
-        out.guides(im, x0, y0, a.d, K.data.get('walk', (218, 344)))
-    f = os.path.join(OUT, a.o or f'{a.id}{"@" + a.mood if a.mood else ""}{"_" + a.state if a.state else ""}{"_%d" % x0 if a.view else ""}.png')
+
+    def picture(x0, x1, y0, y1):
+        with Slot():
+            img, p = shoot(K, (x0, x1, y0, y1), a.d, a.spp)
+        say('rendered')
+        im = out.backdrop(lay, x0, x1, y0, y1, a.d, x0)
+        im.alpha_composite(Image.fromarray(post.to8(img)))
+        im = out.glows(im, [g for g in K.glows if not g.get('front')], x0, y0, a.d)
+        if not a.nopeople:
+            step = max(170, (x1 - x0) / 5)
+            who = getattr(K.mod, 'PREVIEW', ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'tess'])
+            x, i = x0 + step * .5, 0
+            while x < x1 - 20:
+                out.actor(im, who[i % len(who)], x, (300, 246, 322, 262)[i % 4], x0, y0, a.d, 'idle', 0, i % 2 == 1)
+                x += step
+                i += 1
+        if a.guides:
+            out.guides(im, x0, y0, a.d, K.data.get('walk', (218, 344)))
+        return im
+
+    ims = [picture(*q) for q in boxes]
+    im = ims[0] if len(ims) == 1 else out.sheet(ims)
+    f = os.path.join(OUT, a.o or f'{a.id}{"@" + a.mood if a.mood else ""}{"_" + a.state if a.state else ""}{"_%d" % boxes[0][0] if a.view or a.looks else ""}.png')
     im.convert('RGB').save(f)
     say(f, im.size)
 
@@ -546,6 +555,7 @@ def main():
         p.add_argument('--view', type=float, nargs=2)
         p.add_argument('-o')
     p = sub.add_parser('room')
+    p.add_argument('--looks', help='several close-ups in one go: "x0,x1,y0,y1 x0,x1,y0,y1"')
     p.add_argument('id')
     p.add_argument('--state')
     p.add_argument('--y', type=float, nargs=2)
