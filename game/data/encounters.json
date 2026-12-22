@@ -3092,29 +3092,42 @@
      "at": 1180,
      "from_east": true,
      "requires": "stage==a4_fair & !a4_crew_done",
-     "lock": true,
      "lock_text": "Otto is talking to them.",
      "say": "Strike Crew! It all comes down tonight!",
      "enemies": [
       {
        "id": "yard_brawler",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 1020,
+       "y": 270,
+       "facing": -1,
+       "weapon": "pipe"
       },
       {
        "id": "yard_brawler",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 950,
+       "y": 310,
+       "facing": -1,
+       "weapon": "pipe"
       },
       {
        "id": "yard_heavy",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 905,
+       "y": 285,
+       "facing": -1
       },
       {
        "id": "saints_flanker",
        "name": "Strike Crew",
-       "hp_mult": 0.6
+       "hp_mult": 0.6,
+       "x": 1060,
+       "y": 246,
+       "facing": 1
       }
      ],
      "on_clear": true

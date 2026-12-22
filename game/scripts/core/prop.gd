@@ -26,6 +26,7 @@ var index := -1
 var talk = ""           # rooms.json "talk": what looking at it or using it starts (Story.use_prop)
 var use_label := ""     # what the Action button says
 var baked := false      # drawn for this very spot by tools/scenery: carries the room's own light
+var on_hit := Callable()   # set by a scene: a thing that answers a blow without breaking (a breaker); called with who struck it
 
 func setup(r: Node, t: String, pos: Vector2, idx: int, cont: Dictionary) -> void:
 	room = r
@@ -106,9 +107,13 @@ func cur_height() -> float:
 	return float(spr.texture.get_height()) * spr.scale.y if spr and spr.texture else 24.0
 
 func is_hittable() -> bool:
-	return breakable and not broken
+	return not broken and (breakable or on_hit.is_valid())
 
-func receive_hit(_attacker: Node, _d: Dictionary, raw: float, _dir: int) -> String:
+func receive_hit(attacker: Node, _d: Dictionary, raw: float, _dir: int) -> String:
+	if not broken and on_hit.is_valid():
+		shake_t = 8
+		on_hit.call(attacker)
+		return "hit"
 	if not breakable or broken:
 		return "miss"
 	hp -= raw

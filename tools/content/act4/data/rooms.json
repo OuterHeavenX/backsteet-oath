@@ -13,6 +13,10 @@
    "fight_zoom": 1.0,
    "music_if": [
     [
+     "stage==a4_fair & !a4_crew_done",
+     ""
+    ],
+    [
      "a4_lights_done",
      "fair"
     ]

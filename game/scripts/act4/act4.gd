@@ -92,9 +92,14 @@ func on_defeat(room: Node, retrying: bool) -> void:
 	for p in parts.values():
 		p.defeat(room, retrying)
 
+## A place belongs to more than one evening: every part that knows it is asked, the first answer counts.
 func retry_spawn(room: Node) -> String:
-	var p := _part("retry_" + str(room.room_id)) if room else null
-	return str(p.call("retry_" + str(room.room_id))) if p else ""
+	for p in parts.values():
+		if room and p.has_method("retry_" + str(room.room_id)):
+			var at := str(p.call("retry_" + str(room.room_id)))
+			if at != "":
+				return at
+	return ""
 
 ## What looking at a prop says: dialogue.json "looks": name -> [[condition, text or the name of a conversation], ..].
 func look(room: Node, id: String) -> bool:

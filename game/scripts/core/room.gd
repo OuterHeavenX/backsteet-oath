@@ -888,7 +888,7 @@ func hittables_for(a: Actor) -> Array:
 			out.append(t)
 	if a.team == Actor.TEAM_PLAYER:
 		for p in props:
-			if p.breakable and not p.broken:
+			if p.is_hittable():
 				out.append(p)
 	return out
 
