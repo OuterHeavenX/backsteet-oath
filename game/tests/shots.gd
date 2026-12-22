@@ -137,6 +137,13 @@ func _ready() -> void:
 					foe.facing = 1 if w.room.player.position.x > foe.position.x else -1
 					foe.set_state("idle")
 					foe._launch_attack(parts[2])
+			"foe":
+				# foe:<index>:<x>:<y>[:<health>]  puts the n-th enemy (as in "attack") somewhere, with so much health left
+				var them: Array = w.room.actors.filter(func(a): return a is Enemy and not a.dead)
+				if int(parts[1]) < them.size():
+					them[int(parts[1])].position = Vector2(float(parts[2]), float(parts[3]))
+					if parts.size() > 4:
+						them[int(parts[1])].hp = int(parts[4])
 			"freeze":
 				for a in w.room.actors:
 					if a is Enemy:

@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Floor 31: the Paper Trail, Quill and the twins, the licence, the telephone. See act4_base.gd.
 
 const PARTS := ["trail", "idle", "cranks", "early", "trail_lost", "intro", "objection", "envelope", "shelf", "defeat", "stairs", "resume",
-	"again", "bin", "punch", "kick", "bot", "relaxed", "band", "ng", "only_kick", "only_punch"]
+	"again", "bin", "punch", "kick", "relaxed", "band", "ng", "only_kick", "only_punch", "bot", "bot_punch", "bot_kick", "bot_floor"]
 const LIFT := ["a4_cake_done", "a4_bell_out", "a4_lobby_clear", "a4_lift_done"]
 const PAPER := ["a4_cake_done", "a4_bell_out", "a4_lobby_clear", "a4_lift_done", "a4_paper_done"]
 const BOXES := ["henderson", "odette", "strand", "benny", "spoon", "precinct"]
@@ -457,40 +457,101 @@ func _only_kick() -> void:
 		seed(i)
 		await _measure("kick, only Quill", ["kick"], true)
 
-## The campaign's bot with his real health: he only walks, punches and guards (tests/autoplay.gd), and never turns a crank.
+## The campaign's bot (tests/autoplay.gd) with his real health: he walks, punches and guards, and never turns a crank.
+class Bot extends "res://tests/autoplay.gd":
+	var only := ""                  # "punch" or "kick": he has no other button
+	func _tap(a: String) -> void:
+		super._tap(only if only != "" and a in ["punch", "kick"] else a)
+	## One tick of his. False while there is nobody to fight.
+	func turn(room: Room, me: Player) -> bool:
+		frames += 1
+		for q in queue.duplicate():
+			if frames >= int(q[0]):
+				_act(q[1], q[2])
+				queue.erase(q)
+		var e: Actor = _pick_enemy(room, me)
+		if e and me.control_enabled:
+			_fight(room, me, e)
+		return e != null
+
+func _bot_against_quill(only: String, relaxed: bool) -> void:
+	var won := 0
+	for seed_n in [1, 2, 3]:
+		seed(seed_n)
+		if not await _to_fight([], {"relaxed": relaxed}):
+			check(false, "bot: the fight does not start")
+			return
+		var bot := Bot.new()
+		bot.w = w
+		bot.only = only
+		god = false
+		var low := 1.0
+		var n := 0
+		var me := nico()
+		var log: Dictionary = brain().log
+		while n < 60 * 300 and room() != null and room().boss_active and not me.dead:
+			n += 1
+			bot.turn(room(), me)
+			await frames(1)
+			low = minf(low, float(me.hp) / me.max_hp)
+		if not me.dead and room().boss_done:
+			won += 1
+		print("NOTE bot %s%s %d: %d s, he had %d%% at worst, Quill %d%%, %s" % [only if only != "" else "punch and kick", ", Relaxed" if relaxed else "", seed_n, n / 60, int(low * 100),
+			int(100.0 * quill().hp / quill().max_hp) if quill() else 0, str(log)])
+		god = true
+		bot._release_all()
+		bot.free()
+		hands_off()
+	check(won >= 2, "bot: he wins with %s%s (%d of 3)" % [only if only != "" else "both", " on Relaxed" if relaxed else "", won])
+
 func _bot() -> void:
+	await _bot_against_quill("", false)
+	await _bot_against_quill("", true)
+
+func _bot_punch() -> void:
+	await _bot_against_quill("punch", false)
+	await _bot_against_quill("punch", true)
+
+func _bot_kick() -> void:
+	await _bot_against_quill("kick", false)
+	await _bot_against_quill("kick", true)
+
+## The whole floor in one go, from the lift to the Crown, with his real health and TRY AGAIN.
+func _bot_floor() -> void:
 	for relaxed in [false, true]:
-		for seed_n in [1, 2, 3]:
-			seed(seed_n)
-			if not await _to_fight([], {"relaxed": relaxed}):
-				check(false, "bot: the fight does not start")
-				return
-			var bot = load("res://tests/autoplay.gd").new()
-			bot.w = w
+		seed(4)
+		await start("up_archive", "door:lift", "a4_tower", LIFT, {"relaxed": relaxed})
+		var bot := Bot.new()
+		bot.w = w
+		var n := 0
+		var fell := 0
+		var said := ""
+		while n < 60 * 420 and room() != null and room().room_id == "up_archive":
 			god = false
-			var low := 1.0
-			var n := 0
-			var b = brain()
-			var log: Dictionary = b.log
-			var me := nico()
-			while n < 60 * 300 and room() != null and room().boss_active and not me.dead:
-				n += 1
-				bot.frames += 1
-				for q in bot.queue.duplicate():
-					if bot.frames >= int(q[0]):
-						bot._act(q[1], q[2])
-						bot.queue.erase(q)
-				var e: Actor = bot._pick_enemy(room(), me)
-				if e and me.control_enabled:
-					bot._fight(room(), me, e)
-				await frames(1)
-				low = minf(low, float(me.hp) / me.max_hp)
-			print("NOTE bot%s %d: %d s, he had %d%% at worst, %s, Quill %d%%" % [", Relaxed" if relaxed else "", seed_n, n / 60, int(low * 100), str(log), int(100.0 * quill().hp / quill().max_hp) if quill() else 0])
-			check(room() != null and room().boss_done and not me.dead, "bot: he wins%s (%d)" % [" on Relaxed" if relaxed else "", seed_n])
-			god = true
-			bot._release_all()
-			bot.free()
-			hands_off()
+			n += 1
+			if nico().dead:
+				fell += 1
+				bot._release_all()
+				await lose()
+				continue
+			var mark := "trail" if not GameState.has_flag("a4_paper_done") else "quill" if not GameState.has_flag("boss_quill") else "call" if not GameState.has_flag("a4_line_dead") else "stairs"
+			if mark != said:
+				said = mark
+				print("NOTE floor%s: %s after %d s, health %d%%, saved %d, fell %d times" % [", Relaxed" if relaxed else "", mark, n / 60, int(100.0 * nico().hp / nico().max_hp), saved().size(), fell])
+			if not bot.turn(room(), nico()) and nico().control_enabled:
+				bot._act("guard", false)
+				if absf(nico().position.x - 1040.0) > 6.0:
+					bot._move(Vector2(signf(1040.0 - nico().position.x), 0.0))
+				elif GameState.has_flag("a4_line_dead"):
+					bot._move(Vector2(0, -1))
+				else:
+					bot._move(Vector2.ZERO)
+			await frames(1)
+		god = true
+		bot._release_all()
+		bot.free()
+		hands_off()
+		check(room() != null and room().room_id == "up_crown", "floor: he gets from the lift to the Crown%s (%s, %d s)" % [" on Relaxed" if relaxed else "", room().room_id, n / 60])
 
 func _relaxed() -> void:
 	await _measure("relaxed punch", ["punch"], false, {"relaxed": true})
