@@ -652,7 +652,7 @@ func _moving_parts() -> void:
 	await start_world(at("oq_kettle", "x:700", ALL, "epilogue"))
 	var r := room()
 	var life: RoomLife = r.vis.life
-	var pic := "../_life/bird.png"
+	var pic := "../_life/bird2.webp"
 	life._make_spin({"type": "spin", "name": "test", "file": pic, "x": 700, "y": 150, "density": 2, "squash": 0.25, "speed": 60, "copies": 12, "pivot": [0, 0],
 		"hang": [{"files": [pic], "count": 10, "r": 100, "density": 2, "ring": true, "skip": [3], "bob": [3, 2.0]},
 			{"files": [pic], "count": 10, "r": 60, "density": 2, "ring": true, "z_near": 3, "z_far": 1}]})
@@ -678,8 +678,8 @@ func _moving_parts() -> void:
 	var back: Array = life._facing("../_life/train2_el.webp", -1.0)
 	check(there[0] != null and back[0] != null and there[0] != back[0] and float(back[1]) == 1.0 and float(back[2]) == -1.0,
 		"train: its own picture for the way left, not a mirrored one")
-	var plain: Array = life._facing("../_life/car2_a.webp", -1.0)
-	check(plain[0] != null and float(plain[1]) == -1.0 and float(plain[2]) == 1.0, "car without a second picture: mirrored")
+	var plain: Array = life._facing("../_life/gull2.webp", -1.0)
+	check(plain[0] != null and float(plain[1]) == -1.0 and float(plain[2]) == 1.0, "a gull has no second picture: mirrored")
 	life.set_spin("test", 0.0, 0.3)
 	await frames(40)
 	a0 = life.spin_angle("test")
