@@ -1,12 +1,9 @@
 extends "res://tests/act4_base.gd"
 ## The side jobs of Act IV together: two of them in one room, one in the way of a story scene, one that is finished much later.
 
-const PARTS := ["scan", "shop3", "plaza", "street", "tuesday_and", "mid_tuesday", "harold_in_fight", "left", "stages", "bus"]
+const PARTS := ["plaza", "street", "tuesday_and", "mid_tuesday", "in_fight", "left", "stages", "both_down", "crowd", "ng"]
 const AFTER := ["act4_welcomed"]
 const GEAR := ["the_record"]                 # she has given him the record already
-const ROOMS := ["bw_steps", "bw_under", "bw_midway", "bw_carousel", "bw_wheel", "int_taffy", "up_velvet", "up_incline", "up_plaza", "up_lobby", "up_lift",
-	"up_archive", "up_crown", "int_kitchen", "int_records", "int_rec", "int_canteen", "int_arcade", "int_diner", "int_garage", "oq_kettle"]
-
 func jobs() -> Node:
 	return Act4.parts.jobs_pier
 
@@ -87,51 +84,6 @@ func skip_now() -> void:
 func town() -> Node:
 	return Act4.parts.jobs_town
 
-func _scan() -> void:
-	var f: FileAccess = FileAccess.open(OS.get_environment("SCAN_OUT"), FileAccess.WRITE)
-	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue.json"))
-	for st in ["a4_uptown", "a4_fair", "epilogue"]:
-		await start("int_diner", "south", st, AFTER if st == "epilogue" else [])
-		if st != "epilogue":
-			GameState.set_flag("a4_nana_met")
-		for q in ["velvet2"]:
-			GameState.quests["velvet1"] = {"state": "done", "step": 1, "data": {}}
-			GameState.quests[q] = {"state": "active", "step": 0, "data": {}}
-		for id in ROOMS:
-			god = true
-			w._load_room(id, "x:20" if id != "up_lift" else "door:lobby")
-			await frames(12)
-			if room() == null or room().room_id != id:
-				f.store_line("%s %s: is %s" % [st, id, room().room_id if room() else "-"])
-				continue
-			f.store_line("== %s %s waves %s" % [st, id, room().enc.get("waves", []).filter(func(v): return not v.get("manual", false) and not room().waves_done.has(v.id) and GameState.check(str(v.get("requires", "")))).map(func(v): return v.id)])
-			for n in room().npcs:
-				var words := ""
-				for r in raw.npc.get(n.npc_id, []):
-					if GameState.check(str(r.get("if", ""))):
-						words = str(r.say)
-						break
-				var near := []
-				for m in room().npcs:
-					if m != n and m.position.distance_to(n.position) < 22.0:
-						near.append(m.npc_id)
-				f.store_line("  %s %d,%d %s%s %s %s" % [n.npc_id, n.position.x, n.position.y, n.mode, "" if n.talkable else " mute", words, "NEAR %s" % [near] if near else ""])
-	f.close()
-
-## Tess is on the way with him to the lift: is her counter open, and what does she say?
-func _shop3() -> void:
-	await after("int_records", "south")
-	await talk("tess")
-	await quiet_moment()
-	check(Quests.is_active("harold3"), "shop: the pianist")
-	for i in 3:
-		var it := beside(func(): await Story.talk(room(), npc("tess")))
-		await until(func(): return it.over or not w.menus.is_empty(), 900)
-		print("NOTE shop %d: over %s, menus %s, boxes %s" % [i, it.over, w.menus.size(), boxes])
-		if not w.menus.is_empty():
-			w.close_all_menus()
-		await quiet_moment(300)
-
 func job(q: String, step: int = 0, data: Dictionary = {}) -> void:
 	GameState.quests[q] = {"state": "active", "step": step, "data": data}
 
@@ -161,7 +113,6 @@ func _plaza() -> void:
 	await quiet_moment()
 	check(town()._trolley != null and jobs()._beside != null, "plaza: the soup and Tess")
 	check(await push(func(): return Chains._qdata("trolley").get("at", 0) == 1), "plaza: through the doors")
-	print("NOTE plaza: h2 down %s, ribbon %s, waves %s" % [Chains._qdata("harold2"), GameState.has_key("ink_ribbon"), room().active_waves])
 	await until(func(): return enemies().is_empty(), 200)
 	if not Chains._qdata("harold2").get("down", false):
 		await put(1500, 270)
@@ -283,6 +234,8 @@ func _mid_tuesday() -> void:
 	check(jobs()._beside != null, "mid: she is with him")
 	var it := beside(func(): await Story.talk(room(), npc("walter")))
 	await until(func(): return date()._in_time, 1500)
+	await frames(5)
+	check(nico().control_enabled and nico().context_short() == "" and nico().current_context_text() == "", "mid: ACTION turns the page, it does not talk to anybody")
 	skip_now()
 	check(await ended(it, 9000), "mid: he has played")
 	await quiet_moment()
@@ -291,22 +244,21 @@ func _mid_tuesday() -> void:
 	check(npc("tess") != null and jobs()._beside != null, "mid: it is still Tuesday, and she is still with him")
 
 ## Harold in the middle of the breakers.
-func _harold_in_fight() -> void:
+func _in_fight() -> void:
 	await start("bw_midway", "x:930", "a4_fair", ["a4_crew_done", "a4_lights_seen"])
 	await until(func(): return enemies().size() > 0, 1500)
-	print("NOTE fight: %d enemies, busy %s" % [enemies().size(), Story.busy])
+	check(enemies().size() > 0, "fight: they come about the breakers")
 	await put(930, 250)
-	print("NOTE fight: ctx %s" % [nico().current_context_text()])
-	var it := beside(func(): await use("harold"))
-	await ended(it, 3000)
-	print("NOTE fight: quests %s, cutscene %s, control %s, locked %s" % [GameState.quests, room().cutscene, nico().control_enabled, room().exits_locked])
+	await use("harold")
+	check(Quests.is_active("harold1") and not room().cutscene and nico().control_enabled and room().exits_locked, "fight: he has asked, and the evening goes on")
+	god = true
+	check(await until(func(): return enemies().size() > 0, 1500), "fight: they still come")
 
 ## The journal names what is still missing once he has begun.
 func _left() -> void:
 	await after("int_kitchen", "x:200", [], {}, ["velvet1"])
 	job("harold1", 0, {"cards": 0b10110})
 	job("velvet2", 0, {"mail": 5})
-	print("NOTE left: %s | %s" % [Quests.step_text("harold1"), Quests.step_text("velvet2")])
 	check(Quests.step_text("harold1").ends_with("(3/5) Not yet: Under the Boards, Greyline Plaza."), "left: two cards, by their places")
 	check(Quests.step_text("velvet2").ends_with("(2/3) Not yet: Mrs. Lind."), "left: one letter, by name")
 	job("harold1")
@@ -364,11 +316,77 @@ func close_and_save_load() -> void:
 	SaveService.save_game()
 	await close_and_load()
 
-## Can he take the bus in the middle of the evening with her?
-func _bus() -> void:
-	await start("bw_steps", "x:1130", "a4_date", ["a4_arch_done"])
-	await quiet_moment()
-	w.open_bus()
-	await frames(5)
-	print("NOTE bus: menus %d in a4_date" % w.menus.size())
-	w.close_all_menus()
+## Nico goes down, and a moment later the pot does too.
+func _both_down() -> void:
+	for gap in [2, 50, 110]:
+		await after("up_plaza", "x:1300")
+		job("trolley", 0, {"x": 1400, "tip": 90})
+		await again("up_plaza", "x:1380")
+		await quiet_moment()
+		var t: NPC = town()._trolley
+		var r := room()
+		god = false
+		nico().hp = 0
+		nico().take_damage_and_react(r.hazard_actor, {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+		await frames(gap)
+		if is_instance_valid(t):
+			t._safe = 0
+			t.receive_hit(dummy(1450, 290), {}, 5.0, 1)
+			t._safe = 0
+			t.receive_hit(nico(), {}, 5.0, 1)
+		for i in 5:
+			await get_tree().create_timer(0.8, true, false, true).timeout
+			check(not w.dialogue.active, "both %d: nobody talks over TRY AGAIN" % gap)
+		god = true
+		get_tree().paused = false
+		if w.top_menu():
+			w.close_all_menus()
+			w.retry_here(0)
+			await until(func(): return room() != null and room() != r and nico() != null and not SceneFlow.is_black(), 600)
+		check(await quiet_moment(900) and nico().hp > 0 and nico().control_enabled and town()._trolley != null, "both %d: up again beside the soup" % gap)
+		check(int(Chains._qdata("trolley").get("pots", 0)) == 0, "both %d: a pot that falls after him does not count" % gap)
+
+## Everything at once after the act, in the rooms where most of it happens: whoever stands there can be spoken to, and nobody twice.
+func _crowd() -> void:
+	await after("bw_carousel", "x:300", [], {}, ["harold1", "harold3", "velvet1", "velvet2"])
+	job("harold2")
+	job("trolley")
+	job("tuesday", 0, {"met": true, "done": []})
+	job("velvet3")
+	for id in ["bw_steps", "bw_midway", "bw_carousel", "bw_wheel", "up_velvet", "up_plaza", "up_lobby", "int_records", "int_kitchen"]:
+		await again(id, "x:300")
+		var ids: Array = room().npcs.map(func(n): return n.npc_id).filter(func(n): return n != "cleaner")
+		check(ids.all(func(n): return ids.count(n) == 1), "crowd: nobody is there twice in %s (%s)" % [id, ids])
+		for n in room().npcs:
+			if not n.talkable or n.mode == "beside" or n.npc_id == "cleaner":
+				continue
+			for i in 60:
+				if i % 10 == 0:
+					kill_all()
+				await frames(1)
+			await until(func(): return not Story.busy and not w.dialogue.active, 900)
+			nico().position = room().clamp_ground(n.position + Vector2(20, 10))
+			await frames(2)
+			var c: Dictionary = room().find_context(nico()) if is_instance_valid(n) else {}
+			if is_instance_valid(n) and c.get("node") != n and n.npc_id != "strand_tumbler":      # a crate stands before him
+				check(false, "crowd: in %s ACTION beside %s means %s (%s, he %s at %s, %s)" % [id, n.npc_id, c.get("label", "-"), nico().position, n.talkable, n.position, n.mode])
+
+## New Game+ from the epilogue: nothing of the jobs is left over, and the first of them can be had again.
+func _ng() -> void:
+	await after("int_kitchen", "x:200", ["walter_air", "a4_nana_met"], {}, ["harold1", "harold2", "harold3", "harold4", "velvet1", "velvet2", "velvet3", "trolley"])
+	job("tuesday", 0, {"met": true, "done": ["lemon"]})
+	job("velvet4", 0, {"pick": 3})
+	GameState.give_key("ink_ribbon")
+	GameState.start_new_game_plus()
+	check(GameState.quests.is_empty() and not GameState.has_key("ink_ribbon") and not has_f("walter_air") and not has_f("act4_done"), "ng: a clean sheet")
+	for f in flags_until("a4_uptown") + ["a4_nana_met"]:
+		GameState.set_flag(f)
+	GameState.stage = "a4_uptown"
+	await again("up_velvet", "x:1040")
+	check(town()._lamps.is_empty() and town()._van == null and town()._heap == null and town()._moved == null, "ng: the street is as it was")
+	await again("bw_midway", "x:930")
+	await use("harold")
+	check(Quests.is_active("harold1"), "ng: it was windy in the box")
+
+func has_f(f: String) -> bool:
+	return GameState.has_flag(f)

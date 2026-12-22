@@ -648,7 +648,7 @@ func on_defeated() -> void:
 
 ## One word for the touch ACTION button: what pressing it will do right now ("" = nothing special).
 func context_short() -> String:
-	if room == null or not control_enabled or dead:
+	if room == null or not control_enabled or dead or not calm.get("act", true):      # in a scene that has ACTION for itself nobody is spoken to
 		return ""
 	if carried_actor or is_carrying_heavy():
 		return "THROW"
@@ -681,7 +681,7 @@ func _anim_for_state() -> Array:
 	return pair
 
 func current_context_text() -> String:
-	if room == null or not control_enabled:
+	if room == null or not control_enabled or not calm.get("act", true):
 		return ""
 	if carried_actor:
 		return "%s Throw" % InputPrompts.tag("interact")
