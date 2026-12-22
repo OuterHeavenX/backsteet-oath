@@ -264,7 +264,10 @@ func _show_saved(_room) -> void:
 		if has("a4_box_" + b):
 			names.append(box_name(b))
 	if not names.is_empty():
-		world.hud.set_timer(Act4Part.short("hud paper_saved"), ", ".join(names))
+		var row := ", ".join(names.slice(0, 3))
+		if names.size() > 3:                       # six in one line would run into his health on the left
+			row += ",\n" + ", ".join(names.slice(3))
+		world.hud.set_timer(Act4Part.short("hud paper_saved"), row)
 
 # ---------------------------------------------------------------- Quill arrives
 ## They come down the private stairs as soon as the last box is decided, and wait where the fight begins.

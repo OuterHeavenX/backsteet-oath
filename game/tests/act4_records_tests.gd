@@ -73,7 +73,8 @@ func _trail() -> void:
 		await frames(3)
 		i += 1
 		check(saved().size() == i, "trail: a man who is hit drops his box (%d)" % i)
-	check(w.hud.timer_label.text == "SAVED" and w.hud.timer_sub.text == "HENDERSON, ODETTE V., STRAND, BENNY, LUCKY SPOON, PRECINCT", "trail: the names stand on the screen (%s %s)" % [w.hud.timer_label.text, w.hud.timer_sub.text])
+	check(w.hud.timer_label.text == "SAVED" and w.hud.timer_sub.text == "HENDERSON, ODETTE V., STRAND,\nBENNY, LUCKY SPOON, PRECINCT", "trail: the names stand on the screen (%s %s)" % [w.hud.timer_label.text, w.hud.timer_sub.text])
+	check(w.hud.timer_sub.get_minimum_size().x < 300.0, "trail: beside his health, not over it (%.0f)" % w.hud.timer_sub.get_minimum_size().x)
 	check(room().pickups.filter(func(p): return p.kind == "weapon" and p.weapon_id == "crate").is_empty(), "trail: no crate is left of a box")
 	check(room().pickups.filter(func(p): return p.kind == "cash").size() > 0, "trail: there is money")
 	check(not GameState.has_flag("a4_paper_done"), "trail: not over before the men are down")
