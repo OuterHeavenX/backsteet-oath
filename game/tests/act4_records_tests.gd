@@ -320,14 +320,15 @@ func _defeat() -> void:
 	check(part().phone == null and x0 < 900.0, "defeat: the shredder has it")
 	await frames(200)
 	check(room().props.any(func(p): return p.type == "phone_receiver") and not room().props.any(func(p): return p.type == "desk_phone"), "defeat: a dead receiver hangs there")
-	await until(func(): return npc("harrow") == null and npc("stone") == null, 900)
-	check(npc("harrow") == null and npc("stone") == null, "defeat: the twins have taken the lift")
+	check(npc("harrow").position == Vector2(688, 250) and npc("stone").position == Vector2(716, 243) and npc("harrow").scripted_anim == "", "defeat: the twins pick up his papers")
+	check(Audio.current_music() == "uptown", "defeat: the music is back after the silence (%s)" % Audio.current_music())
 	await use("crank3")
 	check(shelf(2).t < 0, "defeat: the cranks are only looked at now")
 	await close_and_load()
 	check(room().room_id == "up_archive" and GameState.has_flag("a4_line_dead") and room().props.any(func(p): return p.type == "phone_receiver"), "defeat: saved")
 	await frames(120)
 	check(not room().fired_events.has("a4_missing") and not room().boss_active, "defeat: nothing starts again")
+	check(npc("quill") != null and npc("quill").position == Vector2(780, 264) and npc("harrow") != null and shelf(2).position.y > 240.0, "defeat: they are still there")
 
 func _stairs() -> void:
 	check(await _to_fight(), "stairs: the fight runs")

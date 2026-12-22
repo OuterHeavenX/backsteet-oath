@@ -13,6 +13,8 @@ const PLACES := {"quill": Vector2(760, 270), "harrow": Vector2(720, 250), "stone
 const STAIRS := Vector2(1040, 226)
 const LIFT := Vector2(90, 226)
 const SHREDDER := Vector2(960, 228)
+const SEAT := Vector2(780, 264)                  # Quill, beaten: far enough back that the text box leaves him in the picture
+const AFTER := {"harrow": Vector2(688, 250), "stone": Vector2(716, 243)}      # here they pick up his papers, still during the run (tell.gd)
 
 var lost: Array = []             # boxes the shredder got in this visit
 var hit_once := false
@@ -37,6 +39,8 @@ func enter(room) -> void:
 		_filers(room)
 	elif GameState.check("stage==a4_tower & quill_intro_seen & !boss_quill"):
 		_hang_jackets(room)
+	elif GameState.check("boss_quill & stage>=a4_tower & stage<=a4_tell & !a4_told"):
+		_after_him(room)
 
 ## After a defeat by Quill he gets up a few steps before him; in the Paper Trail at the lift, where it began.
 func retry_up_archive() -> String:
@@ -169,7 +173,7 @@ func a4_paper(room) -> void:
 	var machine := _prop(room, "shredder")
 	if machine:
 		machine.shake_t = 20
-	_sfx(["shred", "charge"], -2.0)
+	_sfx(["shred", "ride_motor", "charge"], -4.0)
 	for s in room.get_meta("shelves", []):
 		s.live = true
 	toast("paper", UIKit.MUSTARD)
@@ -222,7 +226,7 @@ func _feed(room, machine: Prop, t: int) -> void:
 		if t % 9 == 0:
 			room.spawn_directional_debris("scrap_paper", SHREDDER + Vector2(randf_range(-10, 10), -24), 0, 2, false)
 		if e.errand_t % 40 == 1:
-			_sfx(["shred", "whiff"], -6.0)
+			_sfx(["shred", "paper_slide", "whiff"], -6.0)
 
 func errand_shred(room, e: Enemy, event: String, _i: int) -> void:
 	if not e.has_meta("box_pic"):
@@ -329,14 +333,14 @@ func quill_intro(room) -> void:
 			return
 		if is_instance_valid(slip):
 			slip.queue_free()
-	Audio.sfx("block", -2.0)                 # his cane, once
+	_sfx(["clack", "block"], -2.0)           # his cane, once
 	room.spawn_fx("dust", q.position + Vector2(-9, 0), 0.0)
 	for id in ["harrow", "stone"]:
 		_pose_first(figure(room, id), ["cower"])
 	if not await wait(room, 0.5):
 		return
 	_hang_jackets(room)
-	Audio.sfx("grab", -8.0)
+	_sfx(["cloth", "grab"], -8.0)
 	for id in PLACES:
 		pose(figure(room, id), "")
 		face(figure(room, id), -1)
@@ -364,10 +368,13 @@ func beaten_quill(room) -> void:
 		jackets.queue_free()
 	music()
 	room.focus_camera(790.0)
-	_all_walk(room, {"harrow": PLACES.harrow, "stone": PLACES.stone, "quill": Vector2(780, 276)}, 105.0, 3.0)
+	_all_walk(room, {"harrow": PLACES.harrow, "stone": PLACES.stone, "quill": SEAT}, 105.0, 3.0)
+	_sfx(["cloth", "grab"], -6.0)                 # their jackets, on again
 	if not await bubbles(room, "quill_down_twins"):
 		return
-	_pose_first(q, ["sit_floor", "slump", "sit", "cower"])
+	_sit(q)
+	_mess(room)
+	_sfx(["paper_slide", "fall"], -6.0)
 	room.spawn_directional_debris("scrap_paper", q.position + Vector2(0, -20), 0, 6, false)
 	# the drawer C, under the crank
 	face(q, 1)
@@ -375,12 +382,13 @@ func beaten_quill(room) -> void:
 	if not await _all_walk(room, {"nico": Vector2(836, 250)}, 120.0, 3.5):
 		return
 	face(room.player, -1)
-	Audio.sfx("door", -8.0)
+	_sfx(["lock_click", "door"], -6.0)
 	room.act("nico", "pickup")
 	if not await wait(room, 0.35):
 		return
 	var sheet := RecordsThings.InHand.new()
 	sheet.setup(room.player, "licence")
+	_sfx(["paper", "pickup"], -2.0)
 	room.act("nico", "offer")
 	if not await say(room, "quill_defeat_1"):
 		return
@@ -388,6 +396,7 @@ func beaten_quill(room) -> void:
 		sheet.queue_free()
 	room.act("nico", "")
 	stamps("LICENSED", 3.0)
+	Audio.stop_music(1.2)                         # the room has no music again before the call is over
 	if not await wait(room, 2.6):
 		return
 	# in the silence after it the telephone rings
@@ -395,35 +404,57 @@ func beaten_quill(room) -> void:
 	face_all(room, 880.0)
 	if not await _ring(room, 2):
 		return
-	_pose_first(q, ["talk"])                      # he reaches for it; Nico is quicker
+	_pose_first(q, ["reach", "talk"])             # he reaches for it; Nico is quicker
+	walk(room, "stone", Vector2(744, 286), 62.0)  # and Stone makes room for the two
 	if not await _all_walk(room, {"nico": Vector2(866, 246)}, 160.0, 1.5):
 		return
 	phone.rings = false
 	phone.to = room.player
-	Audio.sfx("pickup", -4.0)
+	_sfx(["phone_click", "pickup"], -4.0)
 	room.act("nico", "phone")
-	_pose_first(q, ["sit_floor", "slump", "sit", "cower"])
+	_sit(q)
 	if not await wait(room, 1.0):
 		return
 	room.act("nico", "")
-	if not await _all_walk(room, {"nico": Vector2(806, 274)}, 130.0, 1.5):
+	if not await _all_walk(room, {"nico": Vector2(808, 264)}, 130.0, 1.5):
 		return
 	face(room.player, -1)
 	face(q, 1)
+	face(figure(room, "stone"), 1)
 	room.act("nico", "offer")
 	if not await say(room, "quill_defeat_2"):
 		return
-	for s in room.get_meta("shelves", []):        # he looks up at the shelf over his other shoe
-		if s.dir < 0:
-			s.crank.shake_t = 16
+	for sh in room.get_meta("shelves", []):       # he looks up at the shelf over his other shoe
+		if sh.dir < 0:
+			sh.crank.shake_t = 16
 	Audio.sfx("metal_clang", -12.0)
 	room.act("nico", "phone")
 	if not await wait(room, 0.7):
 		return
 	phone.to = null
 	close(room)
-	_pose_first(q, ["sit_floor", "slump", "sit", "cower"])
+	_sit(q)
 	a4_missing(room)                              # beside the game: Nico has control again
+
+func _sit(q: Actor) -> void:
+	_pose_first(q, ["sit_floor", "slump", "sit", "cower"])
+
+func _mess(room) -> void:
+	var m := RecordsThings.Mess.new()
+	m.position = SEAT
+	m.z_index = -4
+	room.world_node.add_child(m)
+
+## The room between his defeat and the run to the telephone, for whoever comes back into it.
+func _after_him(room) -> void:
+	_mess(room)
+	for s in room.get_meta("shelves", []):
+		s.settle(s.dir < 0)
+	if GameState.stage != "a4_tower":             # during the run tell.gd says who stands here
+		return
+	_sit(person(room, "quill", SEAT, {"facing": 1}))
+	for id in AFTER:
+		person(room, id, AFTER[id], {"facing": 1})
 
 func face_all(room, x: float) -> void:
 	for id in ["nico", "quill", "harrow", "stone"]:
@@ -453,7 +484,7 @@ func _ring(room, times: int) -> bool:
 			if not await wait(room, 0.08):
 				return false
 		phone.rings = false
-		if not await wait(room, 0.4):
+		if not await wait(room, 0.6):
 			return false
 	return true
 
@@ -464,6 +495,7 @@ func a4_missing(room) -> void:
 	flag("a4_line_dead")
 	room.fired_events["a4_missing"] = true
 	save()
+	Audio.stop_music(0.8)
 	phone = _phone(room)
 	if again and not await _ring(room, 1):
 		return
@@ -474,7 +506,8 @@ func a4_missing(room) -> void:
 	phone.into = SHREDDER + Vector2(-10, -12)
 	phone.position = Vector2(880, 240)
 	Audio.sfx("fall", -8.0)
-	_twins_leave(room)
+	_twins_collect(room)
+	var machine := _prop(room, "shredder")
 	var rows: Array = Content.bubbles.get("a4_missing", [])
 	var spoken := rows.slice(0, 4)
 	var total := 0.0
@@ -492,6 +525,8 @@ func a4_missing(room) -> void:
 			continue
 		t += Actor.DT
 		var u := t / total
+		if machine:
+			machine.shake_t = 2
 		phone.position.x = 880.0 + 70.0 * (u + sin(u * TAU * 8.0) / (TAU * 8.0) * 0.85)      # little jerks
 		if i < spoken.size() and t >= due:
 			var text := str(spoken[i][1])
@@ -508,17 +543,23 @@ func a4_missing(room) -> void:
 			break                                 # up the private stairs: the call is over at once
 	if words != null and is_instance_valid(words):
 		words.queue_free()
+	# a crunch, a last ring, chopped small; then one second of nothing but the lamp over PRIVATE
 	_sfx(["shred", "crate_break"], -1.0)
-	Audio.sfx("countdown_tick", -4.0, 0.3)
+	Audio.sfx("metal_clang", -9.0)
 	room.spawn_directional_debris("bit_metal" if FX.has_v2("bit_metal") else "scrap_paper", SHREDDER + Vector2(-8, -20), 0, 7, false)
 	phone.queue_free()
 	phone = null
 	_receiver(room)
-	Audio.duck_music(true)
-	var here := await wait(room, 1.0)
-	Audio.duck_music(false)
-	if here and rows.size() > 4 and room.player.control_enabled:
-		bubble(room, "nico", str(rows[4][1]))
+	_sfx(["phone_ring", "countdown_tick"], -2.0, 0.0)
+	if not await wait(room, 0.17):
+		return
+	Audio.stop_all_sfx()
+	Audio.play_ambient("neon_buzz_loop")
+	if not await wait(room, 1.0):
+		return
+	if rows.size() > 4 and room.player.control_enabled and not await bubble(room, "nico", str(rows[4][1])):
+		return
+	music("", 2.5)
 
 ## A dead receiver hangs out of the shredder from now on; the next time the room itself puts it there.
 func _receiver(room) -> void:
@@ -534,13 +575,16 @@ func _receiver(room) -> void:
 			pr.modulate = room.vis.prop_light(pr) if room.vis.v2 else room.prop_tint()
 			room.props.append(pr)
 
-## "That was the hour": the twins take the lift.
-func _twins_leave(room) -> void:
-	for id in ["harrow", "stone"]:
-		_leave_by_lift(room, id, 0.4 if id == "harrow" else 1.6)
+## "That was the hour." From now on they only pick up his papers.
+func _twins_collect(room) -> void:
+	for id in AFTER:
+		_collect(room, id, 0.6 if id == "harrow" else 1.8)
 
-func _leave_by_lift(room, id: String, late: float) -> void:
-	if not await wait(room, late) or room.find_npc(id) == null:
+func _collect(room, id: String, late: float) -> void:
+	if not await wait(room, late) or room.find_npc(id) == null or not await walk(room, id, AFTER[id], 58.0):
 		return
-	if await walk(room, id, LIFT, 82.0):
-		gone(room, id)
+	var a := figure(room, id)
+	face(a, 1)
+	_pose_first(a, ["bend", "cower"])
+	if await wait(room, 0.8):
+		pose(a, "")

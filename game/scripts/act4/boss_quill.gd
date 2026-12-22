@@ -135,10 +135,17 @@ func _words() -> void:
 					who = null
 		if who == null:
 			continue
+		_room_for(who)
 		if w[3] == "shout":
 			room.big_word(str(w[2]), who.position + Vector2(0, -72), 0.8, RED, 24)
 		else:
 			room.call_out(who, Story.format_text(str(w[2])), secs)
+
+## The screen takes three bubbles and drops the fourth: his lines are heard, the oldest of the others goes.
+func _room_for(who: Actor) -> void:
+	var up: Array = room.bubbles.filter(func(c): return is_instance_valid(c) and not c.is_queued_for_deletion() and c.who != who)
+	while up.size() > 2:
+		up.pop_front().queue_free()
 
 func _lecture() -> void:
 	lecture = randi_range(360, 480)
@@ -235,7 +242,7 @@ func _slip_past(p: Player) -> void:
 func throw(id: String) -> bool:
 	if id != "quill_papers":
 		return false
-	Audio.sfx("throw", -3.0)
+	Audio.sfx("paper" if Audio.has_sfx("paper") else "throw", -2.0)
 	for i in 3:
 		var y := b.position.y + (i - 1) * 22.0
 		if y < room.walk_top or y > room.walk_bot:

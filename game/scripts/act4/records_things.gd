@@ -18,18 +18,11 @@ static func still(room) -> bool:
 ## A cardboard box on somebody's arms, with a name on its lid.
 class FileBox extends Node2D:
 	var who: Actor
+	var words := ""
 	var fed := 0.0            # 0 to 1: how much of it the shredder has eaten
-	func setup(a: Actor, words: String) -> void:
+	func setup(a: Actor, name_on_it: String) -> void:
 		who = a
-		var l := Label.new()
-		l.text = words
-		l.add_theme_font_size_override("font_size", 8)
-		l.add_theme_color_override("font_color", INK)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.position = Vector2(-40, -17)
-		l.size = Vector2(80, 11)
-		add_child(l)
+		words = name_on_it
 		a.visual.add_child(self)
 		_process(0.0)
 	func _process(_d: float) -> void:
@@ -38,9 +31,12 @@ class FileBox extends Node2D:
 		position = who.hand_point(true) + Vector2(0, fed * 12.0)
 		scale.x = -1.0 if who.visual.scale.x < 0.0 else 1.0          # a name is never mirrored
 	func _draw() -> void:
-		var w := clampf(get_child(0).get_minimum_size().x + 6.0, 34.0, 62.0)
+		var f: Font = UIKit.font_bold
+		var tw := f.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var w := maxf(34.0, tw + 8.0)
 		RecordsThings._box(self, Rect2(-w * 0.5 + 2, -8, w - 4, 8), Color(0.66, 0.50, 0.32))
-		RecordsThings._box(self, Rect2(-w * 0.5, -17, w, 10), Color(0.90, 0.84, 0.70))
+		RecordsThings._box(self, Rect2(-w * 0.5, -18, w, 11), Color(0.90, 0.84, 0.70))
+		draw_string(f, Vector2(-tw * 0.5, -9.7), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, INK)
 
 ## Shredded paper that comes down everywhere while the machine runs. `on` = false: what is in the air still falls.
 class PaperSnow extends Node2D:
@@ -186,3 +182,20 @@ class Jackets extends Node2D:
 			var x := -13.0 + i * 15.0
 			RecordsThings._box(self, Rect2(x, -34, 12, 15), GREEN.lightened(0.10 * i))
 			draw_polyline(PackedVector2Array([Vector2(x + 2, -34), Vector2(x + 6, -28), Vector2(x + 10, -34)]), Color(PAPER, 0.9), 1.0, true)
+
+## What lies about Quill when he sits: a dozen of his papers and the shoe he has lost.
+class Mess extends Node2D:
+	func _draw() -> void:
+		var g := RandomNumberGenerator.new()
+		g.seed = 31
+		for i in 12:
+			var at := Vector2(g.randf_range(-46, 42), g.randf_range(-5, 13))
+			draw_set_transform(at, g.randf_range(-0.7, 0.7), Vector2(1.0, 0.5))
+			draw_rect(Rect2(-5, -6.5, 10, 13), Color(INK, 0.45))
+			draw_rect(Rect2(-4.4, -5.9, 8.8, 11.8), PAPER.darkened(0.06 * (i % 3)))
+			for k in 3:
+				draw_line(Vector2(-2.8, -3.2 + k * 2.8), Vector2(2.8, -3.2 + k * 2.8), Color(INK, 0.4), 0.7)
+		draw_set_transform(Vector2(-27, 9), -0.25)
+		draw_colored_polygon(PackedVector2Array([Vector2(-7, 1.5), Vector2(-7, -4), Vector2(-2, -4.5), Vector2(1, -2), Vector2(6, -1.5), Vector2(8, 1.5)]), INK)
+		draw_line(Vector2(-6, -4), Vector2(-2.5, -4.2), Color(0.45, 0.32, 0.22), 1.4, true)
+		draw_set_transform(Vector2.ZERO)
