@@ -40,8 +40,22 @@ func roll(to: Vector2, ticks: int) -> void:
 	z = 0.0
 
 func hold(who: Actor) -> void:
+	_let_go()
 	mode = HELD
 	holder = who
+
+## A strong woman who stands there with a barrel over her head has her arms up there too.
+func _arms_up() -> void:
+	var still: bool = holder.state in ["idle", "cutscene", "talk"] and holder.vel.length() < 8.0
+	if still and holder.scripted_anim == "" and holder.has_pose("hold"):
+		holder.scripted_anim = "hold"
+	elif not still and holder.scripted_anim == "hold":
+		holder.scripted_anim = ""
+
+func _let_go() -> void:
+	if is_instance_valid(holder) and holder.scripted_anim == "hold":
+		holder.scripted_anim = ""
+	holder = null
 
 ## Out of the hands and down the lane, a little above the boards.
 func fly(way: int, along: float, v: float) -> void:
@@ -49,14 +63,14 @@ func fly(way: int, along: float, v: float) -> void:
 	dir = way
 	lane = along
 	speed = v
-	holder = null
+	_let_go()
 
 ## High through the air: `ticks` later it is `height` over that spot, on its way down.
 func arc(to: Vector2, height: float, ticks: int) -> void:
 	mode = ARC
 	goal = to
 	left = ticks
-	holder = null
+	_let_go()
 	var s := ticks * Actor.DT
 	vz = (height - z) / s + 0.5 * Actor.GRAVITY * s
 
@@ -79,6 +93,8 @@ func tick() -> void:
 			var strong := holder is Boss
 			position = holder.position + Vector2(holder.facing * (3.0 if strong else 15.0), 1.0)
 			z = holder.z + (holder.height * 0.94 if strong else 15.0)
+			if strong:
+				_arms_up()
 			spr.rotation = lerpf(spr.rotation, 0.0, 0.3)
 		FLY:
 			position.x += dir * speed * Actor.DT
