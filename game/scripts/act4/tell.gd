@@ -247,15 +247,24 @@ func _cap(room, man: NPC) -> void:
 func _umbrella(room, man: NPC) -> void:
 	if man == null:
 		return
-	man.scripted_anim = "carry_walk"
+	var open_one := Canopy.new()
+	man.add_child(open_one)
+	man.held = ""
+	man.weapon_spr.visible = false
+	man.scripted_anim = "walk"
 	for i in 55:
 		if not valid(room) or not is_instance_valid(man):
 			return
+		open_one.scale.x = man.facing
 		if not room.cutscene:
 			var p: Player = room.player
 			man.position = man.position.move_toward(room.clamp_ground(p.position + Vector2(-8 * p.facing, -4)), 3.4)
 			man.facing = p.facing
 		await get_tree().physics_frame
+	if not valid(room) or not is_instance_valid(man):
+		return
+	open_one.queue_free()
+	man.equip_weapon("umbrella")
 	man.scripted_anim = ""
 	man.facing = -1
 
@@ -568,6 +577,21 @@ func _dot_goes(room, d: NPC) -> void:
 	if await walk(room, d, Vector2(85, 336), 85.0):
 		Audio.sfx("door", -6.0)
 		gone(room, "dot")
+
+## The umbrella while it is open, over both of them. (Looking to the right; the man's own sheet only has it as a shield.)
+class Canopy extends Node2D:
+	func _draw() -> void:
+		var cloth := PackedVector2Array([Vector2(-12, -58)])
+		for i in 13:                    # the arch, then the scalloped edge back
+			cloth.append(Vector2(6, -58) + Vector2(-18, 0).rotated(PI * i / 12.0) * Vector2(1.0, 0.72))
+		for i in range(1, 12):
+			cloth.append(Vector2(24 - i * 3.0, -58 - (1.8 if i % 3 != 0 else 0.0)))
+		draw_line(Vector2(6, -72.5), Vector2(6, -26), Color(0.13, 0.09, 0.15), 1.6)
+		draw_colored_polygon(cloth, Color(0.24, 0.19, 0.30))
+		cloth.append(cloth[0])
+		draw_polyline(cloth, Color(0.13, 0.09, 0.15), 1.4)
+		for x in [-3.0, 6.0, 15.0]:
+			draw_line(Vector2(6, -71), Vector2(x, -58), Color(0.38, 0.32, 0.46), 0.8)
 
 ## The pencil marks: T, eleven birthdays, up to her shoulder. Under them, under old paint, G, up to her elbow. After the act a third
 ## name, once, a little crooked.

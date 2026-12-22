@@ -175,6 +175,7 @@ func _ready() -> void:
 	timer_label = UIKit.heading("", UIKit.MUSTARD)
 	UIKit.place(timer_label, Control.PRESET_CENTER_TOP, -60, 8, 120, 16)
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	timer_label.grow_horizontal = Control.GROW_DIRECTION_BOTH      # a clock with a long name stays in the middle
 	timer_label.add_theme_color_override("font_outline_color", UIKit.INK)
 	timer_label.add_theme_constant_override("outline_size", 4)
 	add_child(timer_label)
