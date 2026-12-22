@@ -13,6 +13,7 @@ extends Node
 ##   entering or leaving any room              func enter(room), func leave(room)
 ##   Nico goes down                            func defeat(room, retrying)
 ##   where he gets up again                    func retry_<room id>() -> String      ("" = where he came in)
+##   how far a job is, in the journal          func count_<quest id>(step) -> String     such as " (2/5)"
 
 const PARTS := ["west", "steps", "birdie", "velvet", "lobby", "records", "tell", "crew", "date", "stalls", "crane", "dawn",
 	"jobs_pier", "jobs_town"]
@@ -100,6 +101,11 @@ func retry_spawn(room: Node) -> String:
 			if at != "":
 				return at
 	return ""
+
+## What stands behind the line of a job's step: how many of them he has.
+func count(qid: String, step: int) -> String:
+	var p := _part("count_" + qid)
+	return str(p.call("count_" + qid, step)) if p else ""
 
 ## What looking at a prop says: dialogue.json "looks": name -> [[condition, text or the name of a conversation], ..].
 func look(room: Node, id: String) -> bool:
