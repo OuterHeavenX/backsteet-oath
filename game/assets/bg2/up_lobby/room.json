@@ -51,8 +51,8 @@
   },
   {
    "file": "fg_luggage.webp",
-   "x": 75.0,
-   "y": 373.5,
+   "x": 117.5,
+   "y": 375.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -289,11 +289,11 @@
    "type": "anim",
    "file": "an_fountain.webp",
    "x": 104.333,
-   "y": 97.333,
+   "y": 97.667,
    "density": 3,
    "cell": [
     168,
-    321
+    317
    ],
    "cols": 4,
    "frames": 4,
@@ -307,7 +307,7 @@
    "density": 3,
    "cell": [
     182,
-    216
+    212
    ],
    "cols": 6,
    "frames": 6,
@@ -336,12 +336,12 @@
   {
    "type": "anim",
    "file": "an_cook.webp",
-   "x": 1395.0,
-   "y": 149.667,
+   "x": 1395.333,
+   "y": 150.0,
    "density": 3,
    "cell": [
-    97,
-    74
+    92,
+    73
    ],
    "cols": 4,
    "frames": 4,
@@ -355,11 +355,11 @@
   {
    "type": "anim",
    "file": "an_leaner.webp",
-   "x": 443.667,
+   "x": 444.0,
    "y": 33.333,
    "density": 3,
    "cell": [
-    106,
+    105,
     126
    ],
    "cols": 4,
@@ -374,12 +374,12 @@
   {
    "type": "anim",
    "file": "an_tray.webp",
-   "x": 1298.0,
-   "y": 31.667,
+   "x": 1299.0,
+   "y": 32.0,
    "density": 3,
    "cell": [
-    104,
-    130
+    98,
+    129
    ],
    "cols": 4,
    "frames": 4,
@@ -743,6 +743,76 @@
     2.6,
     9
    ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_pier_lit.webp",
+   "x": 561.0,
+   "y": 122.0,
+   "pivot": [
+    288.0,
+    132.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "to": [
+    0,
+    0
+   ]
+  },
+  {
+   "type": "spin",
+   "file": "sp_pier_rim.webp",
+   "x": 607.54,
+   "y": 111.16,
+   "pivot": [
+    55.6,
+    54.5
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "speed": 4.5,
+   "squash": 1.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink0.webp",
+   "x": 567.0,
+   "y": 134.0,
+   "pivot": [
+    222.0,
+    72.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "pattern": "blink",
+   "period": 3.4,
+   "duty": 0.55,
+   "phase": 0.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink1.webp",
+   "x": 567.0,
+   "y": 134.0,
+   "pivot": [
+    222.0,
+    72.0
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "pattern": "blink",
+   "period": 4.7,
+   "duty": 0.55,
+   "phase": 0.3
   }
  ],
  "moods": [

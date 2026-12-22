@@ -371,7 +371,7 @@ def child(name, who, u, k, anim, dress, d=.35, flip=False, live=True, fps=5):
 def water(K):
     done, L = K.state == 'act4_done', late(K)
     a0 = len(K.anims)
-    ms.fountain(K, 760, 1120, groups=3 if done else 4, boat=done)
+    ms.fountain(K, 760, 1120, groups=3 if done else 4, boat=done, apart=True)
     if done:                                                          # jets with children between them are other pictures
         for q in K.anims[a0:]:
             q['name'] = 'play_' + q['name']
@@ -676,3 +676,4 @@ def build(K):
         tower(K)
     ms.slots(K, (330, 420, 580, 670), w=40)
     front(K)
+    uptown.pier_open(K)                                               # far down there, since the night of the fair

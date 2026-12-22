@@ -227,12 +227,12 @@
   {
    "type": "anim",
    "file": "an_fringe1.webp",
-   "x": 38.0,
-   "y": 97.0,
+   "x": 39.0,
+   "y": 97.333,
    "density": 3,
    "cell": [
-    403,
-    85
+    396,
+    80
    ],
    "cols": 3,
    "frames": 3,
@@ -241,12 +241,12 @@
   {
    "type": "anim",
    "file": "an_fringe2.webp",
-   "x": 168.0,
-   "y": 96.667,
+   "x": 169.0,
+   "y": 97.0,
    "density": 3,
    "cell": [
-    403,
-    86
+    396,
+    81
    ],
    "cols": 3,
    "frames": 3,
@@ -255,12 +255,12 @@
   {
    "type": "anim",
    "file": "an_fringe3.webp",
-   "x": 298.0,
+   "x": 299.0,
    "y": 97.667,
    "density": 3,
    "cell": [
-    403,
-    83
+    396,
+    79
    ],
    "cols": 3,
    "frames": 3,
@@ -269,12 +269,12 @@
   {
    "type": "anim",
    "file": "an_fringe4.webp",
-   "x": 428.0,
-   "y": 97.0,
+   "x": 429.0,
+   "y": 97.333,
    "density": 3,
    "cell": [
-    403,
-    85
+    396,
+    80
    ],
    "cols": 3,
    "frames": 3,
@@ -283,12 +283,12 @@
   {
    "type": "anim",
    "file": "an_fringe5.webp",
-   "x": 558.0,
-   "y": 96.667,
+   "x": 559.0,
+   "y": 97.0,
    "density": 3,
    "cell": [
-    403,
-    86
+    396,
+    81
    ],
    "cols": 3,
    "frames": 3,
@@ -297,12 +297,12 @@
   {
    "type": "anim",
    "file": "an_fringe6.webp",
-   "x": 688.0,
-   "y": 97.0,
+   "x": 689.0,
+   "y": 97.333,
    "density": 3,
    "cell": [
-    403,
-    85
+    396,
+    80
    ],
    "cols": 3,
    "frames": 3,
@@ -311,12 +311,12 @@
   {
    "type": "anim",
    "file": "an_fringe7.webp",
-   "x": 818.0,
-   "y": 96.667,
+   "x": 819.0,
+   "y": 97.0,
    "density": 3,
    "cell": [
-    403,
-    86
+    396,
+    81
    ],
    "cols": 3,
    "frames": 3,
@@ -330,7 +330,7 @@
    "density": 3,
    "cell": [
     51,
-    37
+    35
    ],
    "cols": 2,
    "frames": 2,
@@ -737,6 +737,76 @@
    ],
    "density": 3,
    "parallax": 0.05
+  },
+  {
+   "type": "drift",
+   "file": "sp_pier_lit.webp",
+   "x": 561.0,
+   "y": 76,
+   "pivot": [
+    288.0,
+    132
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "to": [
+    0,
+    0
+   ]
+  },
+  {
+   "type": "spin",
+   "file": "sp_pier_rim.webp",
+   "x": 607.54,
+   "y": 65.16,
+   "pivot": [
+    55.6,
+    54.5
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "speed": 4.5,
+   "squash": 1.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink0.webp",
+   "x": 567.0,
+   "y": 88,
+   "pivot": [
+    222.0,
+    72
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "pattern": "blink",
+   "period": 3.4,
+   "duty": 0.55,
+   "phase": 0.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_pier_wink1.webp",
+   "x": 567.0,
+   "y": 88,
+   "pivot": [
+    222.0,
+    72
+   ],
+   "density": 3,
+   "parallax": 0.12,
+   "requires": "a4_lights_done | act4_done",
+   "repeat": 1024,
+   "pattern": "blink",
+   "period": 4.7,
+   "duty": 0.55,
+   "phase": 0.3
   }
  ]
 }

@@ -27,6 +27,30 @@
    "density": 3,
    "repeat": false,
    "requires": "act4_done"
+  },
+  {
+   "name": "night",
+   "files": [
+    "state_night.webp"
+   ],
+   "parallax": 1.0,
+   "x": 18.667,
+   "y": 30.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_bell_out & !act4_done"
+  },
+  {
+   "name": "night_glass",
+   "files": [
+    "state_night_glass.webp"
+   ],
+   "parallax": 1.0,
+   "x": 178.333,
+   "y": -28.0,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_bell_out & !act4_done"
   }
  ],
  "fg": [
@@ -125,7 +149,8 @@
    "r": 60,
    "color": "#8ab4ff",
    "energy": 0.13,
-   "flicker": "none"
+   "flicker": "none",
+   "unless": "a4_bell_out & !act4_done"
   },
   {
    "x": 205.0,
@@ -191,6 +216,24 @@
    "color": "#ffd9a0",
    "energy": 0.11,
    "flicker": "none"
+  },
+  {
+   "x": 80,
+   "y": 70,
+   "r": 60,
+   "color": "#7c6cd8",
+   "energy": 0.08,
+   "flicker": "none",
+   "requires": "a4_bell_out & !act4_done"
+  },
+  {
+   "x": 80,
+   "y": 70,
+   "r": 60,
+   "color": "#8ab4ff",
+   "energy": 0.13,
+   "flicker": "none",
+   "requires": "a4_bell_out & !act4_done"
   }
  ],
  "reflect": [],
@@ -228,7 +271,7 @@
    "y": 83.333,
    "density": 3,
    "cell": [
-    40,
+    39,
     39
    ],
    "cols": 6,
@@ -243,12 +286,12 @@
   {
    "type": "anim",
    "file": "an_oven00.webp",
-   "x": 172.667,
-   "y": 191.667,
+   "x": 173.333,
+   "y": 192.333,
    "density": 3,
    "cell": [
-    96,
-    49
+    93,
+    45
    ],
    "cols": 3,
    "frames": 3,
@@ -257,12 +300,12 @@
   {
    "type": "anim",
    "file": "an_oven01.webp",
-   "x": 204.667,
-   "y": 192.0,
+   "x": 205.0,
+   "y": 192.667,
    "density": 3,
    "cell": [
-    97,
-    48
+    94,
+    45
    ],
    "cols": 3,
    "frames": 3,
@@ -271,12 +314,12 @@
   {
    "type": "anim",
    "file": "an_oven11.webp",
-   "x": 274.667,
-   "y": 191.667,
+   "x": 275.0,
+   "y": 192.333,
    "density": 3,
    "cell": [
-    95,
-    49
+    93,
+    45
    ],
    "cols": 3,
    "frames": 3,
@@ -286,11 +329,11 @@
    "type": "anim",
    "file": "an_gas0.webp",
    "x": 174.0,
-   "y": 170.667,
+   "y": 171.333,
    "density": 3,
    "cell": [
-    211,
-    53
+    207,
+    48
    ],
    "cols": 4,
    "frames": 4,
@@ -299,12 +342,12 @@
   {
    "type": "anim",
    "file": "an_gas1.webp",
-   "x": 245.333,
-   "y": 169.667,
+   "x": 245.667,
+   "y": 170.667,
    "density": 3,
    "cell": [
-    190,
-    56
+    188,
+    50
    ],
    "cols": 4,
    "frames": 4,
@@ -313,12 +356,12 @@
   {
    "type": "anim",
    "file": "an_lid.webp",
-   "x": 167.667,
-   "y": 151.667,
+   "x": 168.667,
+   "y": 152.667,
    "density": 3,
    "cell": [
-    110,
-    71
+    104,
+    65
    ],
    "cols": 5,
    "frames": 5,
@@ -332,12 +375,12 @@
   {
    "type": "anim",
    "file": "an_plates.webp",
-   "x": 315.333,
-   "y": 121.667,
+   "x": 315.667,
+   "y": 122.333,
    "density": 3,
    "cell": [
-    497,
-    98
+    494,
+    96
    ],
    "cols": 4,
    "frames": 6,

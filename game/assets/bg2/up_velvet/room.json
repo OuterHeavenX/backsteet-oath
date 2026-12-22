@@ -114,6 +114,18 @@
    "density": 3,
    "repeat": false,
    "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "name": "velvet4_road",
+   "files": [
+    "state_velvet4_road.webp"
+   ],
+   "parallax": 1.0,
+   "x": 696.333,
+   "y": 236.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "quest:velvet4=done | a4_brass_up"
   }
  ],
  "fg": [
@@ -414,6 +426,15 @@
    "energy": 0.14,
    "flicker": "none",
    "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "x": 930,
+   "y": 168,
+   "r": 40,
+   "color": "#ffc070",
+   "energy": 0.12,
+   "flicker": "none",
+   "requires": "quest:velvet4=done | a4_brass_up"
   }
  ],
  "reflect": [
@@ -488,6 +509,36 @@
     7.2
    ],
    "alpha": 0.22
+  },
+  {
+   "rect": [
+    761.1,
+    262.8,
+    53.8,
+    6.5
+   ],
+   "alpha": 0.22,
+   "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "rect": [
+    747.8,
+    294.1,
+    40.3,
+    5.8
+   ],
+   "alpha": 0.22,
+   "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "rect": [
+    760.1,
+    323.0,
+    63.8,
+    7.9
+   ],
+   "alpha": 0.22,
+   "requires": "quest:velvet4=done | a4_brass_up"
   }
  ],
  "props": {
@@ -1008,12 +1059,12 @@
   {
    "type": "anim",
    "file": "an_at_no4_354.webp",
-   "x": 343.0,
+   "x": 344.0,
    "y": 97.333,
    "density": 3,
    "cell": [
-    72,
-    79
+    66,
+    78
    ],
    "cols": 4,
    "frames": 4,
@@ -1027,12 +1078,12 @@
   {
    "type": "anim",
    "file": "an_at_no6_412.webp",
-   "x": 399.667,
-   "y": 83.333,
+   "x": 401.0,
+   "y": 84.333,
    "density": 3,
    "cell": [
-    68,
-    93
+    63,
+    88
    ],
    "cols": 4,
    "frames": 4,
@@ -1051,7 +1102,7 @@
    "density": 3,
    "cell": [
     42,
-    42
+    39
    ],
    "cols": 4,
    "frames": 4,
@@ -1066,11 +1117,11 @@
    "type": "anim",
    "file": "an_tail_no12.webp",
    "x": 1022.0,
-   "y": 71.0,
+   "y": 71.333,
    "density": 3,
    "cell": [
     39,
-    49
+    46
    ],
    "cols": 4,
    "frames": 4,
@@ -1209,12 +1260,12 @@
   {
    "type": "anim",
    "file": "velvet3_an_metronome.webp",
-   "x": 911.667,
-   "y": 159.667,
+   "x": 912.0,
+   "y": 160.0,
    "density": 3,
    "cell": [
-    45,
-    46
+    44,
+    45
    ],
    "cols": 4,
    "frames": 4,
@@ -1286,18 +1337,19 @@
   {
    "type": "anim",
    "file": "velvet4_an_metronome.webp",
-   "x": 911.667,
-   "y": 159.667,
+   "x": 912.0,
+   "y": 160.0,
    "density": 3,
    "cell": [
-    45,
-    46
+    44,
+    45
    ],
    "cols": 4,
    "frames": 4,
    "fps": 6,
    "requires": "quest:velvet4=done | a4_brass_up",
-   "mode": "pingpong"
+   "mode": "pingpong",
+   "unless": "quest:velvet4=done | a4_brass_up"
   },
   {
    "type": "sway",
@@ -1311,7 +1363,8 @@
    "density": 3,
    "amp": 3.2,
    "speed": 0.6,
-   "requires": "quest:velvet4=done | a4_brass_up"
+   "requires": "quest:velvet4=done | a4_brass_up",
+   "unless": "quest:velvet4=done | a4_brass_up"
   },
   {
    "type": "sway",
@@ -1325,7 +1378,8 @@
    "density": 3,
    "amp": 3.2,
    "speed": 0.6599999999999999,
-   "requires": "quest:velvet4=done | a4_brass_up"
+   "requires": "quest:velvet4=done | a4_brass_up",
+   "unless": "quest:velvet4=done | a4_brass_up"
   },
   {
    "type": "sway",
@@ -1339,11 +1393,85 @@
    "density": 3,
    "amp": 3.2,
    "speed": 0.72,
-   "requires": "quest:velvet4=done | a4_brass_up"
+   "requires": "quest:velvet4=done | a4_brass_up",
+   "unless": "quest:velvet4=done | a4_brass_up"
   },
   {
    "type": "sway",
    "file": "velvet4_sp_whitewash3.webp",
+   "x": 1131.12,
+   "y": 142.12,
+   "pivot": [
+    12.4,
+    12.4
+   ],
+   "density": 3,
+   "amp": 3.2,
+   "speed": 0.78,
+   "requires": "quest:velvet4=done | a4_brass_up",
+   "unless": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "type": "anim",
+   "file": "velvet4_road_an_metronome.webp",
+   "x": 912.0,
+   "y": 160.0,
+   "density": 3,
+   "cell": [
+    44,
+    45
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 6,
+   "requires": "quest:velvet4=done | a4_brass_up",
+   "mode": "pingpong"
+  },
+  {
+   "type": "sway",
+   "file": "velvet4_road_sp_whitewash0.webp",
+   "x": 1074.88,
+   "y": 142.12,
+   "pivot": [
+    11.6,
+    12.4
+   ],
+   "density": 3,
+   "amp": 3.2,
+   "speed": 0.6,
+   "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "type": "sway",
+   "file": "velvet4_road_sp_whitewash1.webp",
+   "x": 1083.76,
+   "y": 142.94,
+   "pivot": [
+    11.3,
+    11.8
+   ],
+   "density": 3,
+   "amp": 3.2,
+   "speed": 0.6599999999999999,
+   "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "type": "sway",
+   "file": "velvet4_road_sp_whitewash2.webp",
+   "x": 1110.4,
+   "y": 143.56,
+   "pivot": [
+    28.2,
+    10.7
+   ],
+   "density": 3,
+   "amp": 3.2,
+   "speed": 0.72,
+   "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "type": "sway",
+   "file": "velvet4_road_sp_whitewash3.webp",
    "x": 1131.12,
    "y": 142.12,
    "pivot": [

@@ -1145,7 +1145,7 @@ def edge(K, u0=0, u1=1920, gaps=(), h=1.02, sign=None):
 
 
 # ================================================================================================= fountain and pond
-def _spray(K, name, x, d, z, h, rad, on, seed, jets=8, frames=4, clip=True):
+def _spray(K, name, x, d, z, h, rad, on, seed, jets=8, frames=4, clip=True, apart=False):
     """one group of jets: a tall one and its ring; every pose shows the drops a little further on their way"""
     if not on:
         return
@@ -1177,19 +1177,26 @@ def _spray(K, name, x, d, z, h, rad, on, seed, jets=8, frames=4, clip=True):
 
     def pose(k):
         for j, o in enumerate(obs):
-            o.hide_render = j != k
+            o.hide_render = j != max(k, 0)
+            o.visible_camera = k >= 0                         # -1: not in the picture of the room, but the wet floor sees them
+        if apart:
+            mist.hide_render = k < 0
+    if apart:                                                 # the lit haze belongs to the jets, narrow enough for their cells
+        mist = sp.halo(x, z + h * .40, rad + .16, '#cfe2ff', .26, d + .5, p=1.4, flat_=min(1.5, h * .62 / (rad + .16)))
     u = U(x)
     y1 = SY(z, d) + 6
     if clip:
-        K.anim(name, (u - rad * 28 - 7, u + rad * 28 + 7, SY(z + h * 1.06, d) - 2, min(y1, 217)), frames, 9, pose)
+        K.anim(name, (u - rad * 28 - 7, u + rad * 28 + 7, SY(z + h * 1.06, d) - 2, min(y1, 217)), frames, 9, pose, extra=apart)
     else:
         pose(0)
-    sp.halo(x, z + h * .40, h * .72, '#cfe2ff', .26, d + .5, p=1.4)
+    if not apart:
+        sp.halo(x, z + h * .40, h * .72, '#cfe2ff', .26, d + .5, p=1.4)
 
 
-def fountain(K, u0=760, u1=1120, groups=4, h=2.9, on=None, boat=False, depth=2.5):
+def fountain(K, u0=760, u1=1120, groups=4, h=2.9, on=None, boat=False, depth=2.5, apart=False):
     """the fountain of the Plaza: a long black basin whose rim is one sheet of falling water, `groups` groups of jets (K.anim) lit from under the water.
-    on=None: still and dark when it is late. boat=True: a paper boat has been launched (act4_done). h = height of the tallest jet in metres"""
+    on=None: still and dark when it is late. boat=True: a paper boat has been launched (act4_done). h = height of the tallest jet in metres.
+    apart=True: the picture itself has no jets, only their mirror image in the floor, so that a story state can move them"""
     on = not _late(K) if on is None else on
     g, m, x0, x1 = G('fountain'), black('#22242e', .06), X(u0), X(u1)
     zr = .50
@@ -1218,7 +1225,7 @@ def fountain(K, u0=760, u1=1120, groups=4, h=2.9, on=None, boat=False, depth=2.5
             q.lathe([(.30, .004), (0, .004)], x, d, zr, emit('#d8ecff', 3, 1.9), 20)
             q.lathe([(.62, .002), (0, .002)], x, d, zr, emit('#5a9ae8', 1.2, .9), 24)
         q.build()
-        _spray(K, f'jets{i}', x, d, zr, h * (1. if i % 3 else .80), min(1.25, X((u1 - u0) / n) * .40), on, 5 + i)
+        _spray(K, f'jets{i}', x, d, zr, h * (1. if i % 3 else .80), min(1.25, X((u1 - u0) / n) * .40), on, 5 + i, apart=apart)
         if on:
             K.glow(u, 172, 56, '#cfe2ff', .15)
             if i % 2 == 0 and n > 1:

@@ -10,6 +10,7 @@ floors, the third stands open and lit: that way. The hatch is still warm: and th
 
 Small stories
 * Revolving doors: KINDLY PUSH, and on the next one KINDLY PUSH AGAIN. The company's name is on the glass for those outside; from in here it reads backwards.
+* Brass soles in the floor, one pair a person: number 1 is polished by forty years of shoes, the last one, number 4118, is as good as new. WAIT HERE TO WAIT.
 * The umbrella stand: eleven black umbrellas, all the same, and a small yellow one.
 * THE FOUNDERS: MR. GREY, MR. LYNE, THEIR LAWYER and an empty oval, G.C. Its lamp is lit all the same. The lawyer is the only one who looks at it.
   Mr. Lyne's nose is golden: people rub it for luck before they ask for something. Under the oval stands the chair she never sat in.
@@ -221,6 +222,49 @@ def floor(K):
     g.build()
     ms.mirror_sky(K, BACK + .6, ('sky', 'city_below'), .50)
     K.puddle(0, 216, K.W, 128, .17)
+
+
+def queue(K):
+    """where one may stand: seven pairs of brass soles let into the marble, from the doors to the rope"""
+    g = G('queue noink flat')
+
+    def sole(u, y, m, z=.0045):                                        # one shoe that points to the right: the ball of the foot and a heel
+        ball = [(2.4 + 4.6 * math.cos(t), 1.95 * math.sin(t) * (.80 + .20 * min(1., max(0., (math.cos(t) + 1.) * .9)))) for t in (2 * math.pi * i / 26 for i in range(26))]
+        heel = [(-4.0, -1.42), (-3.6, 0.), (-4.0, 1.42)] + [(-4.9 - 1.7 * math.sin(t), 1.42 * math.cos(t)) for t in (math.pi * i / 10 for i in range(11))]
+        for pts in (ball, heel):
+            q = [(X(u + a), D(y - b), z) for a, b in pts]
+            s = sum(p[0] * r[1] - r[0] * p[1] for p, r in zip(q, q[1:] + q[:1]))
+            g.poly(q if s > 0 else q[::-1], m)                         # its face looks up
+    n = 7
+    for i in range(n):                                                 # 0 = at the door, n - 1 = first in line
+        u, k = 62 + 28 * i, i / (n - 1)
+        m = flat(('#8a7350', '#927852', '#9a7e54', '#a48656', '#b0905a', '#c29c5e', '#f0cd88')[i], (.46, .44, .42, .38, .34, .28, .16)[i], .5, .34 if i < n - 1 else .5)
+        sole(u - 1.8, 257.2, m), sole(u + 1.8, 263.6, m)
+        t, c = ('4118', '6', '5', '4', '3', '2', '1')[i], '#d2b27a' if i < n - 1 else '#ffdc98'
+        geo.floor_card(paper_png(((t, CAPS, 92, 46, c),), (0, 0, 0, 0), 56 * len(t), 92), X(u + 1), D(271.6), X(4.5 * len(t)), D(267.9) - D(275.3), z=.005, glow=.2, name='number noink flat')
+    x0, x1 = 40, 96                                                    # and a plate for whoever does not understand
+    g.quadz(X(x0), X(x1), D(284.6), D(276.8), .0040, flat('#5e4a2e', .5, .3, .3))
+    g.quadz(X(x0 + .7), X(x1 - .7), D(284.0), D(277.4), .0046, flat('#c8a464', .34, .5, .5))
+    g.build()
+    geo.floor_card(paper_png((('WAIT HERE TO WAIT', CAPS, 76, 42, '#241c30'),), (0, 0, 0, 0), 680, 84), X((x0 + x1) / 2), D(280.7), X(53), D(277.4) - D(284.), z=.0056, name='plate words noink flat')
+    geo.floor_card(scuff_png(), X(62 + 28 * (n - 1)), D(262), X(30), D(254) - D(270), z=.003, name='scuffs noink flat')
+
+
+@art2d.cached
+def scuff_png(w=300, h=300):
+    """the marble round number 1 has lost its shine"""
+    im, r = Image.new('L', (w, h), 0), random.Random(8)
+    d = ImageDraw.Draw(im)
+    d.ellipse((40, 50, w - 40, h - 50), fill=70)
+    im = im.filter(ImageFilter.GaussianBlur(26))
+    d = ImageDraw.Draw(im)
+    for _ in range(16):
+        x, y, q = r.uniform(50, w - 80), r.uniform(60, h - 60), r.uniform(20, 60)
+        d.line((x, y, x + q, y + r.uniform(-7, 7)), fill=r.randrange(60, 120), width=2)
+    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    out = Image.new('RGBA', (w, h), '#c4c8d6')
+    out.putalpha(im)
+    return out
 
 
 def column(K, u, d=.12, r=.46, far=False):
@@ -1056,14 +1100,28 @@ def front(K):
     K.front('rope', [(1045, 396)], o, parallax=1.2, soft=.5)
     with grab() as o:                                                # a pile of very good luggage, and one that is not
         g = G('fg luggage')
-        x = X(76)
-        g.box(x - 1.0, x + .9, d, d + .5, 0, .62, dk)
-        g.box(x - .8, x + .7, d, d + .5, .64, 1.08, flat('#2c2438', .5))
-        g.box(x - .62, x + .30, d, d + .5, 1.10, 1.46, flat('#6a4a34', .8))
-        g.tube([(x - .30, d - .02, 1.46), (x - .28, d - .02, 1.60), (x - .02, d - .02, 1.60), (x, d - .02, 1.46)], .03, flat('#2a2030'), 6)
-        g.box(x - .20, x - .15, d - .02, d, 1.10, 1.46, flat('#a08a5a', .8))
+        x, tan, strap, brs = X(118), flat('#8a5a3c', .7), flat('#3a2430', .7), flat('#d8a850', .4)
+
+        def case(a, b, z0, z1, m, r=.10):                            # a suitcase with round corners
+            pts = []
+            for cx, cz, t0 in ((b - r, z1 - r, 0), (a + r, z1 - r, 1), (a + r, z0 + r, 2), (b - r, z0 + r, 3)):
+                pts += [(cx + r * math.cos((t0 + k / 5) * math.pi / 2), cz + r * math.sin((t0 + k / 5) * math.pi / 2)) for k in range(6)]
+            g.slab(pts, d, d + .5, m)
+        case(x - 1.02, x + .98, .0, .62, flat('#3c4a78', .6), .12)    # flat, and very good
+        for q in (-.62, .56):
+            g.box(x + q - .05, x + q + .05, d - .015, d, .0, .625, strap)
+            g.box(x + q - .07, x + q + .07, d - .03, d - .015, .28, .40, brs)
+        case(x - .72, x + .60, .64, 1.42, tan, .15)                   # upright, with a handle, and with the number of whoever waits here
+        for q in (-.66, .54):
+            for z in (.70, 1.36):
+                g.ball(x + q, d - .01, z, .075, brs, 10)
+        for q in (-.40, .28):
+            g.box(x + q - .035, x + q + .035, d - .015, d, .64, 1.42, strap)
+        g.tube([(x - .28, d - .02, 1.42), (x - .24, d - .02, 1.60), (x + .12, d - .02, 1.60), (x + .16, d - .02, 1.42)], .042, strap, 8)
+        g.tube([(x + .10, d - .03, 1.58), (x + .30, d - .04, 1.34)], .012, flat('#e8dcc0'), 5)
         g.build()
-    K.front('luggage', [(76, 396)], o, parallax=1.2, soft=.5)
+        geo.card(paper_png((('4117', CAPS, 78, 62, '#2a2438'),), '#fff6e0', 190, 118), x + .36, 1.17, .56, .35, y=d - .05, rot=-.10, glow=.55, name='card sharp')
+    K.front('luggage', [(118, 396)], o, parallax=1.2, soft=.3)
 
 
 def build(K):
@@ -1093,4 +1151,7 @@ def build(K):
         column(K, u, 4.3, .34, True)
     with own(K, 7):
         front(K)
+    with own(K, 8):
+        queue(K)
+    uptown.pier_open(K)
     K.add_ambient('dust_motes', 1040, 130, w=420, h=160, rate=1.2)

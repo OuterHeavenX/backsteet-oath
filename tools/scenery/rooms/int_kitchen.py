@@ -34,7 +34,9 @@ META = dict(rim=dict(color='#ffc890', dir=[-.4, .7], strength=.46), cast_shadow=
             grade=dict(lift='#060c14', gain='#fffaf2', saturation=1.02, contrast=1.02, vignette=.24))
 LIGHTMAP = dict(level=.90, floor=.64, tint=(1.02, 1., .97))
 LAYERS = []                                                                     # four walls: no skyline behind them
-STATES = dict(thanks=dict(region=(472, 538, 116, 172), requires='act4_done'))
+LATE = 'a4_bell_out & !act4_done'                                               # the water of the Plaza has gone home, half the tower sleeps
+STATES = dict(thanks=dict(region=(472, 538, 116, 172), requires='act4_done'),
+              night=dict(region=(22, 138, 38, 104), requires=LATE), night_glass=dict(region=(186, 636, -34, 30), requires=LATE))
 
 MARK, BEBAS, SLAB, ROCK, PAC = 'PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'RockSalt-Regular.ttf', 'Pacifico-Regular.ttf'
 INK, CREAM, PENCIL, FIRE = '#1e2228', '#efe6d2', '#33344c', '#ff8a38'
@@ -158,14 +160,17 @@ def slip_png(head, rows, seed=0, c='#f6efdc', w=110, h=150):
 
 
 @art2d.cached
-def area_png(w=640, h=370):
-    """the Plaza from below: cobalt, the last yellow strip, wet stone, columns, and the fountain nobody is allowed to touch"""
+def area_png(late=False, w=640, h=370):
+    """the Plaza from below: cobalt, the last yellow strip, wet stone, columns, and the fountain nobody is allowed to touch. late: violet black, the
+    basin dark and still, a few windows that cannot sleep"""
     im = Image.new('RGB', (w, h))
     d = ImageDraw.Draw(im)
     S_ = ((0, '#142a68'), (.40, '#2c56a8'), (.60, '#7a8cc0'), (.70, '#f0c890'), (.74, '#f6dca0'))
+    if late:
+        S_ = ((0, '#120e30'), (.40, '#261f58'), (.60, '#43327a'), (.70, '#6a4482'), (.74, '#7a4c80'))
     for y in range(h):
         t = y / h
-        for (a, ca), (b, cb) in zip(S_, S_[1:] + ((1.01, '#f6dca0'),)):
+        for (a, ca), (b, cb) in zip(S_, S_[1:] + ((1.01, S_[-1][1]),)):
             if a <= t < b:
                 d.line((0, y, w, y), fill=art2d.ImageColor.getrgb(ca) if a == b else tuple(int(p + (q - p) * (t - a) / (b - a)) for p, q in zip(_rgb(ca), _rgb(cb))))
     r = random.Random(3)
@@ -173,27 +178,31 @@ def area_png(w=640, h=370):
         x, y = r.uniform(0, w), r.uniform(0, h * .4)
         d.ellipse((x - 1.5, y - 1.5, x + 1.5, y + 1.5), fill='#e8f0ff')
     hz = int(h * .74)
-    d.rectangle((0, hz, w, h), fill='#3a5a90')
+    d.rectangle((0, hz, w, h), fill='#3a5a90' if not late else '#1d1a40')
     for k in range(60):
         x, y = r.uniform(0, w), r.uniform(hz, h)
-        d.line((x, y, x + r.uniform(20, 90), y), fill=r.choice(('#5a80b8', '#2a4478', '#88a8d8', '#d8c8a8')), width=2)
+        d.line((x, y, x + r.uniform(20, 90), y), fill=r.choice(('#5a80b8', '#2a4478', '#88a8d8', '#d8c8a8') if not late else ('#2c2860', '#15122e', '#3e3678', '#5a3e70')), width=2)
     for x, ww, top in ((40, 60, .16), (560, 90, -.1), (470, 34, .30)):            # towers, half their windows lit
-        d.rectangle((x, h * top, x + ww, hz), fill='#1a2850')
+        d.rectangle((x, h * top, x + ww, hz), fill='#1a2850' if not late else '#110e2a')
         for yy in range(int(h * top) + 10, hz - 8, 13):
             for xx in range(x + 6, x + ww - 8, 12):
-                if r.random() < .45:
+                if r.random() < (.45 if not late else .09):
                     d.rectangle((xx, yy, xx + 6, yy + 7), fill=r.choice(('#fff0c0', '#cfe4ff', '#ffd890')))
     glow = Image.new('RGBA', (w, h))
     e = ImageDraw.Draw(glow)
-    for k in range(-4, 5):                                                        # the fountain
+    for k in range(-4, 5) if not late else ():                                    # the fountain
         pts = [(w * .36 + k * 26 * t, hz + 14 - 150 * (1 - abs(k) * .13) * 4 * t * (1 - t) * (1 if t < .5 else 1)) for t in (i / 20 for i in range(21))]
         e.line(pts, fill=(225, 240, 255, 230), width=5, joint='curve')
     im = im.convert('RGBA')
     im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(5)))
     im.alpha_composite(glow)
     d = ImageDraw.Draw(im)
-    d.ellipse((w * .36 - 130, hz + 6, w * .36 + 130, hz + 34), fill='#dfe8f4')
-    d.ellipse((w * .36 - 116, hz + 10, w * .36 + 116, hz + 28), fill='#88b0e0')
+    d.ellipse((w * .36 - 130, hz + 6, w * .36 + 130, hz + 34), fill='#dfe8f4' if not late else '#5a5488')
+    d.ellipse((w * .36 - 116, hz + 10, w * .36 + 116, hz + 28), fill='#88b0e0' if not late else '#1a1738')
+    if late:                                                                      # four pipes without water, and the sky lying in the basin
+        for x in (-72, -24, 24, 72):
+            d.rectangle((w * .36 + x - 3, hz - 5, w * .36 + x + 3, hz + 18), fill='#6a648e')
+        d.line((w * .36 - 84, hz + 22, w * .36 + 40, hz + 22), fill='#4c3a72', width=3)
     return im
 
 
@@ -228,7 +237,8 @@ def shell(K):
     # the half-moon window over the coats: from below, the Plaza
     u0, u1, y0, y1 = 34, 126, 48, 96
     x0, x1, z0, z1 = r.hole(u0, u1, y0, y1)
-    view(area_png(), u0 - 8, u1 + 8, y0 - 6, y1 + 8, 1.6, 1.25)
+    dark_out = K.state in ('night', 'night_glass')
+    view(area_png(dark_out), u0 - 8, u1 + 8, y0 - 6, y1 + 8, 1.6, 1.25)
     g = G('half moon')
     fm, cx, H, W = iron(), (x0 + x1) / 2, z1 - z0, (x1 - x0) / 2
     st_ = stone('#8a9aa8', blocks=None)
@@ -270,6 +280,8 @@ def shell(K):
     n, mz = round((b_ - a) / .31), .31
     rr = random.Random(9)
     ms = [emit(c, 1.0, k) for c, k in (('#3f6cc8', .58), ('#4674d0', .63), ('#5682da', .70), ('#3a64be', .54), ('#4270cc', .60))]
+    if dark_out:
+        ms = [emit(c, 1.0, k) for c, k in (('#3a3494', .30), ('#423a9e', .33), ('#564aae', .38), ('#342e88', .27), ('#3e369a', .31))]
     dark = flat('#2a3c58', .7)
     g.box(a - .06, b_ + .06, -.03, 0, z0 - .06, z1, dark)
     for i in range(n):
@@ -363,7 +375,7 @@ def coats(K):
         g.ball(x + s * .04, d + .10, z + .16, .016, flat(INK, .2), 7)
     g.build()
     ins.sacks(K, 74, 215, n=2, words='SALT|50 LB', c='#c8bca0')
-    K.glow(80, 70, 60, '#8ab4ff', .13)
+    K.glow(80, 70, 60, '#8ab4ff' if K.state != 'night' else '#7c6cd8', .13 if K.state != 'night' else .08)
 
 
 # ================================================================================================= x 150..325: the ranges and the hood

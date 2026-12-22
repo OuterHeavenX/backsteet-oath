@@ -2,7 +2,8 @@
 
 PICTURE  Left half a white wall with nothing on it, right half no wall at all: glass from floor to ceiling and the whole glittering town in it, with one black
          gap at the edge of the sea. In front of the glass the only thing in the room that has a face: a golden carousel horse, No. 12, in the only warm light.
-LIGHT    The last of the blue hour comes in through the glass and lies on the carpet in long panes. A slot in the ceiling washes the wall; nobody can find the lamp.
+LIGHT    `late` (Tess has the switchboard, see district uptown): the town half asleep, violet panes on the carpet, and only the horse is still warm.
+         The last of the blue hour comes in through the glass and lies on the carpet in long panes. A slot in the ceiling washes the wall; nobody can find the lamp.
          One narrow warm spot, on the horse, day and night.
 STORIES  * The carpet. It is white and nobody walks on it, except along one line, from the sofa to the glass, and once round the horse. The horse does not go round any more; somebody else does.
          * The niche: forty white houses, all with the light on (I own forty). The last place is labelled 41 and is empty. The house that belongs there stands
@@ -14,6 +15,7 @@ STORIES  * The carpet. It is white and nobody walks on it, except along one line
          * It is sixteen degrees in here. One cup with lipstick on the sill. A telescope that has pointed at the same spot for years. The window cleaner, thirty-one floors up, has drawn a smile in soap from outside.
          * Two red lamps: one on the roof edge, that breathes; and very small, on a roof far below, the other, in answer.
 STATE    `tired` x 408-480: fell_arrested | fell_exposed. The horse is a prop (hide_if act4_done); her reflection goes with her.
+         `gone`: a prop leaves its shadow in the room's picture, so this piece of carpet is drawn once more without her: her mark, and flakes of her gold.
 FAR      Layers uptown.sky and city_below, the second moved so that the gap stands over the horse (x 715) when the camera comes to her (tell.gd: x 690, zoom 1.2); at the
          sofa it is still behind the wall. Previews show the town as that camera sees it."""
 import math
@@ -35,7 +37,7 @@ from scn import geo, rig
 from scn.all import *
 from scn.shade import Sh
 
-FINAL = '--final' in sys.argv or '--post' in sys.argv
+FINAL = any(q in sys.argv for q in ('--final', '--post', '--redo'))
 PREVIEW = ['nico', 'georgina', 'nico', 'georgina']
 PAR, CITY_X = .12, 343 - uptown.PIER                             # the gap at line 343 of the layer = x 715 with the camera's left edge at 423
 SHIFT = 0. if FINAL else 423 * (1 - PAR)
@@ -45,9 +47,9 @@ TOPY = 20.                                                       # its upper edg
 STEEL = '#c2c8d2'
 
 
-def _layers():
+def _layers(hour='blue'):
     out = []
-    for q in uptown.pick('blue', 'sky', 'city_below'):
+    for q in uptown.pick(hour, 'sky', 'city_below'):
         if q['name'] == 'city_below':
             q = dict(q, repeat=False, x=CITY_X + SHIFT, files=q['files'] * 2)
         out.append(q)
@@ -58,7 +60,8 @@ LAYERS = _layers()
 LOOK = dict(uptown.LOOK, exposure=1.10, bloom=.45)
 META = dict(uptown.META, rim=dict(color='#c4d6ff', dir=[.7, .5], strength=.50), cast_shadow=dict(dir=[-.22, .22], alpha=.14))
 LIGHTMAP = dict(level=.90, floor=.66, tint=(.98, 1., 1.05))
-STATES = dict(tired=dict(region=(408, 480, 136, 232), requires='fell_arrested | fell_exposed'))
+STATES = dict(tired=dict(region=(408, 480, 136, 232), requires='fell_arrested | fell_exposed'),
+              gone=dict(region=(632, 768, 204, 250), requires='act4_done', moods=(None,)))
 
 
 def light(K):
@@ -74,13 +77,37 @@ def light(K):
     geo.aim(s, (X(700), D(232), .9))
 
 
+def light_late(K):
+    """after one. She has not switched anything off; it has only become dark behind the glass"""
+    rig.sky('#4e4a8c', '#948eba', '#6c6888', .34)
+    for i, p in enumerate((300, 300, 220)):
+        geo.light('AREA', (X(160 + 320 * i), -13., 5.5), p * .94, '#f4eaf4', 7., (math.radians(74), 0, 0), 4.)
+    for i, p in enumerate((300, 270, 150)):
+        geo.light('AREA', (X(160 + 320 * i), D(330), 8.), p * .80, '#e9e4f8', 10., (0, 0, 0), 9.)
+    o = geo.light('AREA', (X(730), 3.4, 5.6), 470, '#7a66ea', 15., (math.radians(-52), 0, 0), 4.)        # the night through the glass
+    o.visible_camera = o.visible_glossy = False
+    geo.light('AREA', (X(240), -.9, 7.05), 420, '#f2f0ff', 16., (math.radians(12), 0, 0), .3)            # the slot
+    s = geo.light('SPOT', (X(700), D(236) - 2.2, 8.6), 3000, '#ffcf8c', .25, (0, 0, 0), spot=24)          # hers
+    geo.aim(s, (X(700), D(232), .9))
+
+
+def late(K):
+    return K.mood == 'late'
+
+
+MOODS = dict(late=dict(uptown.HOURS['late'], requires='a4_bell_out & !act4_done', light=light_late, LAYERS=_layers('late'),
+                       LOOK=dict(uptown.LATE_LOOK, exposure=1.10, bloom=.45, light_tint='#ffc89c'),
+                       META=dict(uptown.LATE_META, rim=dict(color='#c8b8ff', dir=[.7, .5], strength=.50), cast_shadow=dict(dir=[-.22, .22], alpha=.14)),
+                       LIGHTMAP=dict(level=.86, floor=.66, tint=(1., .98, 1.04))))
+
+
 # ================================================================================================= pictures
 @art2d.cached
-def pane_png(w=300, h=420, k=.5):
+def pane_png(w=300, h=420, k=.5, c=(.62, .74, 1.)):
     """evening light on the carpet: soft at the far end"""
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     a = np.clip(np.minimum(x, w - x) / 16, 0, 1) * np.clip((h - y) / 8, 0, 1) * np.clip((h - y) / h * 1.05, 0, 1) ** 1.3 * np.clip(y / 60, 0, 1) ** .6 * k
-    return Image.fromarray((np.stack([np.full_like(a, .62), np.full_like(a, .74), np.full_like(a, 1.), a], -1) * 255).astype(np.uint8))
+    return Image.fromarray((np.stack([np.full_like(a, c[0]), np.full_like(a, c[1]), np.full_like(a, c[2]), a], -1) * 255).astype(np.uint8))
 
 
 @art2d.cached
@@ -100,6 +127,29 @@ def worn_png(kind, w=900, h=420):
     if kind != 'ring':
         a *= np.clip(np.minimum(np.arange(w), w - np.arange(w)) / 240, 0, 1)[None, :]
     return Image.fromarray((np.stack([np.full_like(a, .42), np.full_like(a, .42), np.full_like(a, .56), np.clip(a, 0, 1)], -1) * 255).astype(np.uint8))
+
+
+@art2d.cached
+def stood_png(n=420):
+    """where a horse has stood for forty years: the round foot of her pole pressed into the pile, four screws, and some of her gold"""
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) / n * 2 - 1
+    q = np.hypot(x, y)
+    a = np.clip((.62 - q) / .05, 0, 1) * .62                                            # flat and a little grey
+    c = np.ones((n, n, 3), np.float32) * np.array([.60, .625, .73], np.float32)
+    rim = np.exp(-((q - .62) / .045) ** 2)                                              # the edge: dark behind, light in front, as light falls into a hollow
+    c = np.where((rim * (y < .15) > .25)[..., None], np.array([.40, .42, .55], np.float32), c)
+    c = np.where((rim * (y > .35) > .30)[..., None], np.array([.93, .93, .98], np.float32), c)
+    a = np.maximum(a, rim * .80)
+    for sx, sy in ((-.34, -.34), (.34, -.34), (-.34, .34), (.34, .34)):
+        s = np.exp(-(((x - sx) / .075) ** 2 + ((y - sy) / .11) ** 2) ** 2)
+        c, a = c * (1 - s[..., None]) + np.array([.30, .31, .44], np.float32) * s[..., None], np.maximum(a, s * .9)
+    im = Image.fromarray((np.concatenate([np.clip(c, 0, 1), np.clip(a, 0, 1)[..., None]], -1) * 255).astype(np.uint8))
+    d, r = ImageDraw.Draw(im), random.Random(12)
+    for i in range(15):                                                                 # flakes of gold leaf
+        t, k, s = r.uniform(0, 6.28), r.uniform(.10, .95), r.uniform(.020, .046) * n
+        u, v = n / 2 * (1 + k * math.cos(t)), n / 2 * (1 + k * math.sin(t))
+        d.polygon([(u + s * r.uniform(.5, 1.1) * math.cos(b), v + 1.7 * s * r.uniform(.4, 1.) * math.sin(b)) for b in (.2, 1.5, 2.9, 4.1, 5.3)], fill=r.choice(('#f2bf58', '#ffd98a', '#d99a38')))
+    return im
 
 
 @art2d.cached
@@ -458,6 +508,7 @@ def far(K):
     def put(n, f, u, y, w, h, i, kind='drift', px=PAR, sh=None, **more):
         x = at_(u) if sh is None else u + sh
         K.sprite(n, kind, x, y, [glowing(f, x, y, w, h, 40. + i, n)], parallax=px, **more)
+    uptown.pier_open(K, dx=CITY_X + SHIFT, repeat=None)           # the black gap is not black any more
     put('rosie', dot_png(), 498, 151, 13, 13, 0, 'flicker', pattern='blink', period=2.6, duty=.5)      # the other red lamp
     for i, (u, c, to) in enumerate(((425, '#ffe9c0', (-4, 26)), (421, '#ff5a48', (4, -26)), (697, '#ffe9c0', (4, 26)), (702, '#ff5a48', (-4, -26)))):
         put(f'cars{i}', cars_png(c, 3, i), u, 154, 4, 21, 1 + i, to=list(to), period=(17, 21, 19, 23)[i])
@@ -648,12 +699,10 @@ def ground(K):
     g.quadz(X(-30), X(990), D(404), .0, 0, carpet_mat())
     g.build()
     for a, b, k in ((GL, MULL[0], .34), (MULL[0], MULL[1], .42), (MULL[1], GR, .36)):       # the panes, lying on it, leaning to the left
-        geo.floor_card(pane_png(300, 420, k), X((a + b) / 2) - .9, D(258), (b - a) / 28 - .3, 82 / 8.652, z=.006, skew=-.22, name=f'pane {a} flat noink')
+        geo.floor_card(pane_png(300, 420, k) if not late(K) else pane_png(300, 420, k * .8, (.56, .48, 1.)), X((a + b) / 2) - .9, D(258), (b - a) / 28 - .3, 82 / 8.652, z=.006, skew=-.22, name=f'pane {a} flat noink')
     geo.floor_card(worn_png('ring'), X(700), D(238), 190 / 28, 46 / 8.652, z=.010, name='ring flat noink')
     geo.floor_card(worn_png('track'), X(524), D(252), 250 / 28, 34 / 8.652, z=.008, name='track flat noink')
-    g = G('mark flat noink')                                      # where she stands when she is not there
-    g.lathe([(0, .012), (.47, .012)], X(700), D(232) + .34, 0, flat('#aab0c6', .95), 36)
-    g.build()
+    geo.floor_card(stood_png(), X(700), D(232) + .34, 1.52, 1.52, z=.012, name='mark flat noink')      # where she stands when she is not there
 
 
 def front(K):
@@ -676,6 +725,8 @@ def front(K):
 
 
 def build(K):
+    if K.state == 'gone':
+        K.data = dict(K.data, props=[q for q in K.data['props'] if 'horse_12' not in q.values()])
     shell(K)
     glass_wall(K)
     ground(K)
@@ -688,6 +739,6 @@ def build(K):
     far(K)
     front(K)
     K.glow(700, 196, 62, '#ffd49a', .14)
-    K.glow(820, 170, 120, '#8cb0ff', .10)
-    K.glow(560, 170, 100, '#8cb0ff', .08)
+    for u, q, e in ((820, 120, .10), (560, 100, .08)):
+        K.glow(u, 170, q, '#8cb0ff' if not late(K) else '#8a78f0', e if not late(K) else e * .8)
     K.add_ambient('dust_motes', 660, 90, w=80, h=130, rate=3)
