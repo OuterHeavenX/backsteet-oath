@@ -31,11 +31,12 @@ extends RefCounted
 ##   cam, zoom where the camera looks meanwhile
 ##   free      he walks and fights as always (the high striker); more than `leash` (170) from the spot is "left"
 ##
-## How it ends, s.why: "won" (goal), "time", "balls", "left" (he holds left or right, or walks off), "fight" (somebody came for
-## trouble), "gone" (another room, or the player quit); a scene may set it to a word of its own, too. After every round each
+## How it ends, s.why: "won" (goal), "time", "balls", "left" (left or right held for a second: he turns away from the counter;
+## let go in time, and he is back. "free": he walks off), "fight" (somebody came for trouble), "gone" (another room, or the player quit); a scene may set it to a word of its own, too. After every round each
 ## part of the act that has a `stall_over(room, stall)` is told.
 
-const AWAY := 26              # ticks of holding left or right until he walks away from the counter
+const TURNS := 14             # ticks of holding left or right until he turns away from the counter ..
+const AWAY := 56              # .. and until he has left it
 const SIDE := 3.3             # how far he sidesteps in a tick when he changes lanes
 const AGAIN := 26             # held up or down, he goes on to the next lane after so many ticks
 
@@ -63,6 +64,8 @@ var _seen := -1
 var _was_busy := false
 var _own: Array = ["", 0]     # his own weapon
 var _given := ""
+var _rest := ""               # what he does when he only stands (the walrus in his arms): not while he plays
+var _look := 1
 var _people: Array = []
 var _free_stick := false      # he has let go of the stick since he stands here: only then holding it means "away"
 var _aside := 0
@@ -105,6 +108,8 @@ func begin() -> bool:
 		room.focus_camera(float(o.cam), float(o.get("zoom", 0.0)))
 	_own = [nico.held, nico.held_dur]
 	hold("")
+	_rest = nico.rest_pose
+	nico.rest_pose = ""
 	if nico.state == "carry":
 		nico.set_state("idle")
 	if o.get("free", false):
@@ -124,7 +129,8 @@ func begin() -> bool:
 		if is_instance_valid(c[0]):
 			c[0].position = c[1]
 	nico.calm["pose"] = str(o.get("pose", ""))
-	nico.facing = int(o.get("facing", nico.facing))
+	_look = int(o.get("facing", nico.facing))
+	nico.facing = _look
 	nico.buf.clear()
 	return true
 
@@ -150,7 +156,7 @@ func tick() -> bool:
 		left -= 1
 		if o.get("timer", true) and left < 300 and left % 60 == 0:
 			Audio.sfx("countdown_tick", -8.0)
-	_sidestep()
+	_feet()
 	_speech()
 	if nico.dead or room.combat_active():
 		why = "fight"
@@ -177,6 +183,8 @@ func finish() -> bool:
 	room.release_camera()
 	if not o.get("free", false):
 		nico.set_calm({})
+	if nico.rest_pose == "":
+		nico.rest_pose = _rest
 	if nico.held == _given:
 		hold("")
 	if _own[0] != "":
@@ -195,9 +203,6 @@ func finish() -> bool:
 func _walks_off() -> bool:
 	if o.get("free", false):
 		return absf(nico.position.x - spot.x) > float(o.get("leash", 170.0))
-	var x := absf(nico.move_input.x)
-	_free_stick = _free_stick or x < 0.3
-	_aside = _aside + 1 if _free_stick and x > 0.7 and absf(nico.move_input.y) < 0.4 else 0
 	return _aside > AWAY
 
 # ---------------------------------------------------------------- his hands and feet
@@ -217,19 +222,28 @@ func hold(w: String) -> void:
 		nico.held = ""
 		nico.weapon_spr.visible = false
 
-func _sidestep() -> void:
-	if lanes.is_empty():
+## Up and down take him to another lane, left or right held turns him away from the counter.
+func _feet() -> void:
+	if o.get("free", false):
 		return
-	var y := nico.move_input.y
-	if absf(y) < 0.35:
-		_push = 0
-	elif absf(y) > 0.55:
-		if _push % AGAIN == 0:
-			lane = clampi(lane + (1 if y > 0.0 else -1), 0, lanes.size() - 1)
-		_push += 1
-	var d: float = float(lanes[lane]) - nico.position.y
-	standing = absf(d) < 0.5
-	nico.position.y += clampf(d, -SIDE, SIDE)
+	var to := spot
+	if not lanes.is_empty():
+		var y := nico.move_input.y
+		if absf(y) < 0.35:
+			_push = 0
+		elif absf(y) > 0.55:
+			if _push % AGAIN == 0:
+				lane = clampi(lane + (1 if y > 0.0 else -1), 0, lanes.size() - 1)
+			_push += 1
+		to.y = float(lanes[lane])
+	var x := nico.move_input.x
+	_free_stick = _free_stick or absf(x) < 0.3
+	_aside = _aside + 1 if _free_stick and absf(x) > 0.7 and absf(nico.move_input.y) < 0.4 else 0
+	if _aside > TURNS:
+		to.x = nico.position.x + signf(x)
+	standing = nico.position.distance_to(to) < 0.5
+	nico.position = Vector2(move_toward(nico.position.x, to.x, SIDE), move_toward(nico.position.y, to.y, SIDE))
+	nico.facing = int(signf(x)) if _aside > TURNS else _look
 	nico.calm["pose"] = str(o.get("pose", "")) if standing else "walk"
 
 # ---------------------------------------------------------------- what is said

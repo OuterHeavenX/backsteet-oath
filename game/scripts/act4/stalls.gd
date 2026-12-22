@@ -143,7 +143,7 @@ func _bottles(room: Node) -> void:
 	var how := await _pitch(room, gabby, tess) if first == 0 else "left"
 	if not valid(room):
 		return
-	open(room, 330.0, 1.12)
+	open(room, 330.0, 1.0)
 	match how:
 		"won": await _siren(room, gabby)
 		"time", "fight": await _scared(room, gabby, tess)
@@ -165,7 +165,7 @@ func _bottles(room: Node) -> void:
 func _pitch(room: Node, gabby: NPC, tess: NPC) -> String:
 	var every := int(num("stalls", "stop", 130.0))
 	var reload := int(num("stalls", "ball", 21.0))
-	var s := Act4Stall.new(self, room, {"id": "bottles", "spot": MOUND, "facing": -1, "cast": [[tess, PLATE]], "cam": 318.0, "zoom": 1.12,
+	var s := Act4Stall.new(self, room, {"id": "bottles", "spot": MOUND, "facing": -1, "cast": [[tess, PLATE]], "cam": 320.0,
 		"lanes": LANES, "lane": 1, "secs": num("stalls", "secs", 35.0), "goal": int(num("stalls", "strikes", 10.0)), "hud": "a4_strikes",
 		"who": {"tess_fair": tess, "strand_barker": gabby}})
 	plate = {"lane": 1, "set": 0, "swing": 0, "since": 0, "stops": 1}
@@ -221,7 +221,7 @@ func _pitch(room: Node, gabby: NPC, tess: NPC) -> String:
 				b.struck = true
 				b.v = Vector2(-9.0, 0)
 				plate.swing = 18
-				plate.set = 0
+				plate.set = -30                  # she looks after it before she taps her bat again: two strikes a stop at best
 				tess.scripted_anim = "swing"
 				Things.Clatter.make(["bat_crack", "weapon_hit_blunt"])
 				room.spawn_fx("hit_light", b.position + Vector2(-4, 0), 28.0)
@@ -410,7 +410,9 @@ func _striker(room: Node, ed: NPC) -> void:
 	var every := num("stalls", "tower", 60.0)
 	var s := Act4Stall.new(self, room, {"id": "striker", "free": true, "spot": PAD, "goal": 1, "secs": num("stalls", "patience", 45.0), "timer": false,
 		"grace": 0.0, "who": {"strand_ed": ed, "tess_fair": _she_watches(room)}})
+	var walrus := _sits(room, PAD + Vector2(-34, 6))
 	var bad := 0
+	var first := false                       # the bell of his life
 	var was_out := false                     # his fist was out on the tick before
 	var kind := 0
 	var rest := 99                           # ticks since the last blow that counted
@@ -446,7 +448,7 @@ func _striker(room: Node, ed: NPC) -> void:
 			s.hits += 1
 			_bell(room)
 			s.tell("a4_striker_bell")
-			_champion(room)
+			first = _champion(room)
 			for i in 45:                     # he stands there with the mallet in his hand and hears it
 				if not await s.beat():
 					break
@@ -465,7 +467,11 @@ func _striker(room: Node, ed: NPC) -> void:
 		tower.good = TOPS[0]
 	if not await s.finish():
 		return
+	if walrus:
+		walrus.queue_free()
 	pose(ed, "")
+	if first:
+		toast("a4_striker_won", UIKit.MUSTARD)
 	if s.why == "won" and s.speaker("tess_fair") != null and await wait(room, 1.0):
 		await bubbles(room, "a4_striker_bell_tess", {"tess_fair": s.speaker("tess_fair")})
 
@@ -474,15 +480,19 @@ func _bell(room: Node) -> void:
 	room.do_hitstop(4)
 	room.impulse(Vector2(0, -1), 3.0)
 
-## The first bell of his own: thirty dollars and his name on the board.
-func _champion(room: Node) -> void:
+## The first bell of his own: thirty dollars and his name on the board. False when it hangs there already.
+func _champion(room: Node) -> bool:
 	if has("a4_striker_won"):
-		return
+		return false
 	flag("a4_striker_won")
 	GameState.add_cash(int(num("stalls", "bell", 30.0)))
 	Things.Board.put(room, NAME_BOARD)
-	toast("a4_striker_won", UIKit.MUSTARD)
 	save()
+	return true
+
+## Nobody plays with a walrus in his arms: it sits beside him and watches. Null when he has none.
+func _sits(room: Node, at: Vector2) -> Things.Plush:
+	return Things.Plush.put(room, at, 8.0) if room.player.rest_pose == "hold_prize" else null
 
 ## Three misses: Birdie comes past, looks at the tower, looks at him, and taps the lever with one finger.
 func _lever(room: Node, s: Act4Stall) -> void:
@@ -542,7 +552,10 @@ func _ducks(room: Node, oops: NPC) -> void:
 	_fixtures(room)
 	var nico: Player = room.player
 	var flight := int(num("stalls", "flight", 26.0))
-	var s := Act4Stall.new(self, room, {"id": "ducks", "spot": POND, "facing": 1, "balls": 5, "hud": "a4_ducks", "lamps": true, "cam": 1236.0, "zoom": 1.15,
+	var walrus := _sits(room, POND + Vector2(-24, 4))
+	# on a phone the top of the picture is cut off and the count covers the middle of the gallery: he stands to the left of it
+	var aside := 70.0 if world.playfield_visible_h() < 330.0 else 0.0
+	var s := Act4Stall.new(self, room, {"id": "ducks", "spot": POND, "facing": 1, "balls": 5, "hud": "a4_ducks", "lamps": true, "cam": POND.x + aside,
 		"who": {"strand_juggler": oops, "tess_fair": _she_watches(room)}})
 	var balls: Array = []
 	var empty := 0
@@ -556,7 +569,7 @@ func _ducks(room: Node, oops: NPC) -> void:
 			empty -= 1
 			if empty == 0 and s.balls > 0:
 				s.hold("baseball")
-		elif want > 0 and s.balls > 0:
+		elif want > 0 and s.balls > 0 and s.standing:
 			want = 0
 			empty = int(num("stalls", "ball", 21.0))
 			s.balls -= 1
@@ -592,4 +605,6 @@ func _ducks(room: Node, oops: NPC) -> void:
 	if pond != null and is_instance_valid(pond):
 		pond.up_again()
 	if await s.finish():
+		if walrus:
+			walrus.queue_free()
 		await bubbles(room, "a4_ducks_end", {"strand_juggler": oops})

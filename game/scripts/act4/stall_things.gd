@@ -79,7 +79,7 @@ class Rack extends Node2D:
 		queue_redraw()
 
 	func _spot(i: int) -> Vector2:
-		return Vector2(-12.0 + 8.0 * (i % 4), -11.5 if i < 4 else -26.5)
+		return Vector2(-13.0 + 8.7 * (i % 4), -7.6 if i < 4 else -18.6)
 
 	func _way(f: Array) -> Vector2:
 		var s: float = maxf(f[1], 0.0)
@@ -88,20 +88,20 @@ class Rack extends Node2D:
 	func _dish(at: Vector2, turn: float = 0.0) -> void:
 		var squeeze := absf(cos(turn))
 		draw_set_transform(at * Vector2(1, rise), 0.0, Vector2(maxf(squeeze, 0.18), maxf(rise, 0.05)))
-		draw_circle(Vector2.ZERO, 6.4, INK)
-		draw_circle(Vector2.ZERO, 5.6, CHINA)
-		draw_arc(Vector2.ZERO, 3.9, 0.0, TAU, 18, BLUE, 0.9, true)
+		draw_circle(Vector2.ZERO, 4.9, INK)
+		draw_circle(Vector2.ZERO, 4.3, CHINA)
+		draw_arc(Vector2.ZERO, 2.9, 0.0, TAU, 16, BLUE, 0.8, true)
 
 	func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
 		draw_circle(Vector2.ZERO, 21.0, Color(INK, 0.35))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, maxf(rise, 0.05)))
 		for x in [-18.0, 18.0]:
-			draw_line(Vector2(x, 0), Vector2(x, -34), INK, 4.0)
-			draw_line(Vector2(x, -0.6), Vector2(x, -33.4), WOOD, 2.6)
-		for y in [-4.0, -19.0]:
-			draw_rect(Rect2(-19.5, y - 1.0, 39.0, 4.0), INK)
-			draw_rect(Rect2(-19.0, y - 0.5, 38.0, 3.0), WOOD_LIGHT)
+			draw_line(Vector2(x, 0), Vector2(x, -24), INK, 3.6)
+			draw_line(Vector2(x, -0.6), Vector2(x, -23.4), WOOD, 2.2)
+		for y in [-2.8, -13.8]:
+			draw_rect(Rect2(-19.5, y - 0.8, 39.0, 3.4), INK)
+			draw_rect(Rect2(-19.0, y - 0.3, 38.0, 2.4), WOOD_LIGHT)
 		for i in plates.size():
 			if plates[i]:
 				_dish(_spot(i))
