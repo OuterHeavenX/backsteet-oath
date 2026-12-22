@@ -459,6 +459,8 @@ def desk(f, steps):
     if p.get('desk_gift'):
         steps = insert(steps, 'arm_n', 'desk_gift', lambda: _gift(f), before=p['desk_gift'] == 'card') if p['desk_gift'] != 'gloves' else \
             insert(steps, 'arm_n', 'desk_gift', lambda: _gift(f))
+    if p.get('gift'):
+        steps = insert(steps, 'arm_n', 'gift', lambda: ws._gift(f), before=True)          # the ticket of the Strands
     if p.get('club'):
         steps = insert(steps, 'arm_f', 'club', lambda: _club(f), before=True)
 
@@ -1160,7 +1162,7 @@ def with_umbrella(A, style, cane=False):
     A['punch_b'] = dict(A['punch_b'], frames=[dict(p, wang=w) for p, w in zip(A['punch_b']['frames'], (-100.0, -78.0, -82.0, -60.0))])
     A['idle'] = dict(A['idle'], frames=[dict(p, hn=(7.8, -25.6 + 0.5 * math.sin(i * math.pi / 3)), wang=26.0 + 5.0 * math.sin(i * math.pi / 3 - 0.6), hf=(-5.6, -24.0), eb_f='back',
                                              hand_f='relax', twist=0.1, tilt=-3.0, lean=3.0, hip=(p['hip'][0], p['hip'][1] - 0.4)) for i, p in enumerate(A['idle']['frames'])])
-    A = carried(A, FIGHT, furled=True)
+    A = carried(A, FIGHT, furled=True, bounds=(-40.0, -84.0, 56.0, 9.0))                      # paper enough for its whole length in every direction
     A['knockdown'] = dict(A['knockdown'], frames=[dict(p, wang=w) for p, w in zip(A['knockdown']['frames'], (-28.0, 24.0, 6.0, 4.0, 5.0))])      # beside him on the floor
     A['getup'] = dict(A['getup'], frames=[dict(p, wang=w) for p, w in zip(A['getup']['frames'], (4.0, 32.0, 40.0, 26.0))])
     o = dict(base, canopy=1, weapon_behind=True, bounds=(-28.0, -60.0, 46.0, 1.0), hf=(13.0, -28.4), eb_n='down', eb_f='down', expr='effort')
