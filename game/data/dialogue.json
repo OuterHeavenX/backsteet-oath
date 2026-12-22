@@ -10555,7 +10555,7 @@
    ],
    [
     "quill",
-    "This conversation is being billed."
+    "Do step off the fine print, Mr. Vale."
    ],
    [
     "quill",
@@ -12539,7 +12539,8 @@
   "box_benny": "BENNY: the lease on the gym. Somebody has penciled CAR PARK on it.",
   "box_spoon": "LUCKY SPOON: polite letters to Dot. She wrote her answers on the backs.",
   "box_precinct": "PRECINCT: eleven envelopes, eleven badge numbers, one fruit basket.",
-  "box_lost": "Too late. That one is in the bin now, in strips.",
+  "box_lost": "Too late. {n} is in the bin now, in strips.",
+  "boxes_lost": "Too late. {n} are in the bin now, in strips.",
   "paper_some_lost": "What went in is still in the bin. Strips can be read.",
   "quill_crank": "Stand in a ring at the shelves and press ACTION.",
   "quill_envelope": "A white envelope wakes a twin. Get to Quill first.",
@@ -12548,9 +12549,10 @@
   "velvet1_lamp_3": "A reading lamp with a bent neck. It looks busy already.",
   "velvet1_lamp_4": "A ship in a bottle, lit from inside. It looks as if it's going somewhere.",
   "hud a4_two_days": "TWO DAYS",
-  "hud paper_saved": "SAVED",
+  "hud paper_saved": "FILES SAVED {n}/6",
   "hud tell_clock": "YOU HAVEN'T TOLD HER",
   "hud tell_way": "Kitchen phone: DELIVERIES, on the plaza.",
+  "hud a4_next_evening": "THE NEXT EVENING",
   "hud velvet3_meter": "MOVED IN",
   "lock up_velvet v1": "\"Residents only, sir.\"",
   "lock up_velvet v2": "He's walking to Odette's door!",

@@ -382,8 +382,9 @@ TOASTS['box_strand'] = "STRAND: what the pier owes. The sum was changed four tim
 TOASTS['box_benny'] = "BENNY: the lease on the gym. Somebody has penciled CAR PARK on it."
 TOASTS['box_spoon'] = "LUCKY SPOON: polite letters to Dot. She wrote her answers on the backs."
 TOASTS['box_precinct'] = "PRECINCT: eleven envelopes, eleven badge numbers, one fruit basket."
-HUD['paper_saved'] = "SAVED"             # the names stand under it, see a4_paper
-TOASTS['box_lost'] = "Too late. That one is in the bin now, in strips."
+HUD['paper_saved'] = "FILES SAVED {n}/6"             # the names stand under it, see a4_paper
+TOASTS['box_lost'] = "Too late. {n} is in the bin now, in strips."
+TOASTS['boxes_lost'] = "Too late. {n} are in the bin now, in strips."
 TOASTS['paper_some_lost'] = "What went in is still in the bin. Strips can be read."
 
 LINES['bin_henderson'] = [['narrator', 'neutral', "HENDERSON, in strips. Enough is left to read: 'one house', 'one match', 'paid'."]]
@@ -400,8 +401,8 @@ SCENES['a4_paper'] = [
     ('bubbles', 'paper_start'),
     ('do', "4 s later paper2 from x 430, 4 s after that paper3 from x 530."),
     ('bubbles', 'paper_run_2'), ('bubbles', 'paper_run_3'),
-    ('do', "A man who is hit drops his box: the name flies up large, HUD 'SAVED ...', $20, flag a4_box_<name>, toast "
-           "box_<name>. The first one dropped also gets paper_hit. A box that goes in: toast box_lost, no sound but the "
+    ('do', "A man who is hit drops his box: the name flies up large, HUD 'FILES SAVED 1/6' and the names, $20, flag a4_box_<name>, toast "
+           "box_<name>. The first one dropped also gets paper_hit. A box that goes in: toast box_lost (boxes_lost for two at once), no sound but the "
            "shredder."),
     ('bubbles', 'paper_hit'),
     ('do', "When all six are decided and the men are down: flag. If any was lost, toast paper_some_lost."),
@@ -423,7 +424,7 @@ LINES['quill_intro_fell'] = [
 BUBBLES['quill_talk'] = [
     ['quill', "Strictly speaking, you are trespassing. I always speak strictly."],
     ['quill', "I advise you to settle, Mr. Vale. On the floor."],
-    ['quill', "This conversation is being billed."],
+    ['quill', "Do step off the fine print, Mr. Vale."],
     ['quill', "I have never lost a case. I have mislaid one or two."],
     ['quill', "Everything in here is in triplicate. Except you."],
     ['quill', "The client is elsewhere. The client is always elsewhere."],
