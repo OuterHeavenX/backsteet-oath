@@ -62,6 +62,7 @@ func start(id: String, spawn: String, stage: String, flags: Array = [], opts: Di
 		await get_tree().process_frame
 	hands_off()
 	get_tree().paused = false
+	SceneFlow._rect.color.a = 0.0          # the last game may have ended between two rooms, in the dark
 	Settings.difficulty = "relaxed" if opts.get("relaxed", false) else "normal"
 	GameState.reset_new_game()
 	Story.busy = false
@@ -179,7 +180,11 @@ func until(cond: Callable, max_frames: int = 600) -> bool:
 
 ## Waits until no scene, box, menu or fade is going on any more.
 func quiet_moment(max_frames: int = 1800) -> bool:
-	return await until(func(): return room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black(), max_frames)
+	if await until(func(): return room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black(), max_frames):
+		return true
+	print("NOTE still going on: busy %s, cutscene %s, dialogue %s, black %s, room %s, stage %s" % [Story.busy, room() != null and room().cutscene,
+		w.dialogue.active, SceneFlow.is_black(), room().room_id if room() else "none", GameState.stage])
+	return false
 
 # ---------------------------------------------------------------- people
 func room() -> Room:
