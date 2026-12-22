@@ -388,7 +388,8 @@ func _dance() -> void:
 	var x0 := INF
 	var x1 := -INF
 	var n := 0
-	var laughs := 0             # ticks in which she laughs and he stands still beside her
+	var laughs := 0             # ticks in which she laughs, and he stands still beside her and not in front of her
+	var pushing := false
 	var dark := 0.0             # how far the light has ever been from the two
 	var last := nico().position
 	while not GameState.has_flag("a4_dance_done") and n < 4200:
@@ -401,9 +402,14 @@ func _dance() -> void:
 			for c in room().get_children():
 				if c is DateThings.Spot and c.want > 0.0:
 					dark = maxf(dark, c.position.distance_to(room().couple.position))
-		if tess().scripted_anim == "laugh" and room().couple == null and nico().position.distance_to(last) < 1.0 and nico().position.distance_to(tess().position) < 40.0:
+		var now: bool = tess().scripted_anim == "laugh" and room().couple == null
+		if now != pushing:
+			pushing = now
+			act("move_right", pushing)                    # whoever is still pushing the stick does not walk out of it
+		if now and nico().position.distance_to(last) < 1.0 and absf(nico().position.x - tess().position.x) > 9.0 and nico().position.distance_to(tess().position) < 40.0:
 			laughs += 1
 		last = nico().position
+	act("move_right", false)
 	check(GameState.has_flag("a4_dance_done"), "dance: standing about is also a dance (%d ticks)" % n)
 	check(n > 2400 and n < 3600, "dance: it lasts as long as the song (%d ticks)" % n)
 	check(dark < 14.0, "dance: the light stays on them (%.1f away at most)" % dark)

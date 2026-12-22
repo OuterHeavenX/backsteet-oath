@@ -424,15 +424,21 @@ func _retry1() -> void:
 	await lose()
 	check(room().room_id == "bw_wheel" and absf(nico().position.x - 700.0) < 30.0 and not room().boss_active, "retry1: back in front of her (%s)" % nico().position)
 	boxes.clear()
-	await walk(550)
 	var word: String = Content.bubbles["a4_crane_again"][0][1]
 	var under := 0
-	for i in 300:
+	var named := false
+	w._carded.clear()                        # as on another day: her name comes again
+	act("move_left", true)
+	for i in 900:
 		await frames(1)
+		if room().boss_active:
+			act("move_left", false)
 		if w.hud.card_t > 0.0 and room().bubbles.any(func(b): return is_instance_valid(b) and b._label.text.replace("\n", " ") == word):
 			under += 1
-		if room().boss_active and mode() == "follow":
+		named = named or w.hud.card_t > 0.0
+		if named and w.hud.card_t <= 0.0 and mode() == "follow":
 			break
+	act("move_left", false)
 	check(room().boss_active and mode() == "follow", "retry1: it starts again")
 	check(under == 0, "retry1: her first word does not stand under her name (%d ticks)" % under)
 	check(not w.dialogue.active and not room().cutscene and brain().said.has("a4_crane_again"), "retry1: no boxes, one line")
