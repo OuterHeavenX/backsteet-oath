@@ -4204,7 +4204,38 @@
    ]
   },
   "up_archive": {
-   "npcs": [],
+   "npcs": [
+    {
+     "id": "quill",
+     "sprite": "quill",
+     "x": 760,
+     "y": 270,
+     "mode": "idle",
+     "facing": -1,
+     "requires": "stage==a4_tower & a4_paper_done & !boss_quill",
+     "talk": false
+    },
+    {
+     "id": "harrow",
+     "sprite": "twins",
+     "x": 720,
+     "y": 250,
+     "mode": "idle",
+     "facing": -1,
+     "requires": "stage==a4_tower & a4_paper_done & !boss_quill",
+     "talk": false
+    },
+    {
+     "id": "stone",
+     "sprite": "twins",
+     "x": 800,
+     "y": 290,
+     "mode": "idle",
+     "facing": -1,
+     "requires": "stage==a4_tower & a4_paper_done & !boss_quill",
+     "talk": false
+    }
+   ],
    "waves": [
     {
      "id": "paper1",
@@ -4225,6 +4256,22 @@
          [
           976,
           246
+         ],
+         [
+          928,
+          240
+         ],
+         [
+          992,
+          240
+         ],
+         [
+          936,
+          262
+         ],
+         [
+          968,
+          262
          ]
         ],
         "box": "henderson"
@@ -4245,6 +4292,22 @@
          [
           976,
           246
+         ],
+         [
+          928,
+          240
+         ],
+         [
+          992,
+          240
+         ],
+         [
+          936,
+          262
+         ],
+         [
+          968,
+          262
          ]
         ],
         "box": "odette"
@@ -4281,6 +4344,22 @@
          [
           976,
           246
+         ],
+         [
+          928,
+          240
+         ],
+         [
+          992,
+          240
+         ],
+         [
+          936,
+          262
+         ],
+         [
+          968,
+          262
          ]
         ],
         "box": "strand"
@@ -4301,6 +4380,22 @@
          [
           976,
           246
+         ],
+         [
+          928,
+          240
+         ],
+         [
+          992,
+          240
+         ],
+         [
+          936,
+          262
+         ],
+         [
+          968,
+          262
          ]
         ],
         "box": "benny"
@@ -4327,6 +4422,22 @@
          [
           976,
           246
+         ],
+         [
+          928,
+          240
+         ],
+         [
+          992,
+          240
+         ],
+         [
+          936,
+          262
+         ],
+         [
+          968,
+          262
          ]
         ],
         "box": "spoon"
@@ -4347,6 +4458,22 @@
          [
           976,
           246
+         ],
+         [
+          928,
+          240
+         ],
+         [
+          992,
+          240
+         ],
+         [
+          936,
+          262
+         ],
+         [
+          968,
+          262
          ]
         ],
         "box": "precinct"
@@ -4358,7 +4485,7 @@
    "boss": {
     "id": "quill",
     "at": 560,
-    "requires": "stage==a4_tower & a4_paper_done",
+    "requires": "stage==a4_tower & a4_paper_done & quill_intro_seen",
     "bosses": [
      "quill"
     ],
@@ -4371,6 +4498,11 @@
      "id": "a4_paper",
      "at": 170,
      "requires": "stage==a4_tower & !a4_paper_done"
+    },
+    {
+     "id": "quill_intro",
+     "at": 560,
+     "requires": "stage==a4_tower & a4_paper_done & !quill_intro_seen"
     },
     {
      "id": "a4_missing",
