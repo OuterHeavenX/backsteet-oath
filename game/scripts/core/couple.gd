@@ -84,7 +84,7 @@ func _walk_ticks(goals: Array) -> void:
 	for i in 2:
 		if is_instance_valid(who[i]):
 			far = maxf(far, who[i].position.distance_to(goals[i]))
-	_step = 0 if far < 0.5 else clampi(int(far / 1.4), 4, 24)
+	_step = 0 if far < 0.5 else clampi(int(far / 1.4), 4, 45)      # at a walk (84 units a second), and never longer than 0.75 s
 	_seen(false)
 	if _step == 0:
 		_arrived()

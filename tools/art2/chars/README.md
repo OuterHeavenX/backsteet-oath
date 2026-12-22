@@ -50,9 +50,12 @@ All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawi
     room.couple.position += Vector2(1, 0)                  # the two go along, and so does the camera
     room.pair_end()                                        # they step apart to the distance they had before (at most 40 u from the middle)
     await room.pair_meet("nico", "tess", "hug")            # walk up to each other first, however far apart they are
+    await room.walk_together("nico", "tess", Vector2(480, 290))   # hand in hand, until the middle between them is there
     room.set_cutscene(false)                               # ends every pose and the couple, also after a skip
 
 Begin a couple from 22 u apart (14 on a bench): the last bit is a quick step.
+
+`walk_together` does the whole hand-in-hand walk: whoever is ahead leads, the hands stay together to the unit, and there they stand hand in hand until the next pose. Call it without `await` and they talk on the way (for a gesture they stop, then walk on). They do not walk round things, so choose a free way. `walk_to` with a `stroll` pose walks at exactly the speed it is given (40 to 50); every other walk brakes a little, the player more than the others.
 
 What begins while the player has control (no cutscene) stays until `room.act_end()`. A conversation in between may change it with its notes; when it is over, everybody is back in the pose they were in, and a dancing couple dances on. Nico can walk about, punch and be hit in such a pose (his blows are seen, then the pose returns), so end it when a fight begins. While he is half of a couple he has no control over himself: a dance that is played reads the keys itself.
 

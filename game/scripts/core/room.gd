@@ -1617,6 +1617,46 @@ func pair_meet(id_a: String, id_b: String, pose: String, at: Vector2 = Vector2.I
 	_player_control()
 	return c
 
+## The two walk hand in hand until the middle between them is at `to`: await room.walk_together("nico", "tess", Vector2(480, 290)).
+## Whoever is ahead leads. Without await they talk on the way; for a gesture they stop, and walk on after it. When they are
+## there they stand hand in hand, until the next pose or the end of the scene. Mind the way: they do not walk round things.
+func walk_together(id_a: String, id_b: String, to: Vector2, speed: float = 45.0) -> void:
+	var a := actor_for(id_a)
+	var b := actor_for(id_b)
+	if a == null or b == null or a == b:
+		return
+	_part_from(a)
+	_part_from(b)
+	var mid := (a.position + b.position) * 0.5
+	var dir := 1 if to.x >= mid.x else -1
+	var ahead := a if (a.position.x - b.position.x) * dir >= 0.0 else b
+	var behind := b if ahead == a else a
+	var hand := Vector2(11.0 * dir, 0.0)
+	if a == player or b == player:
+		player.control_enabled = false
+	if ahead.position.distance_to(mid + hand) > 5.0:
+		walk_to(ahead, mid + hand, 60.0)
+		await walk_to(behind, mid - hand, 60.0)
+		while is_instance_valid(ahead) and ahead.get_meta("cutscene_active", false):
+			await get_tree().physics_frame
+	if is_instance_valid(ahead) and is_instance_valid(behind):
+		act(ahead, "stroll_hold_back", dir)
+		act(behind, "stroll_hold", dir)
+	var way := to - mid
+	var gone := 0.0
+	var reach := 0.0      # the first few ticks also bring the hands together
+	while is_instance_valid(ahead) and is_instance_valid(behind) and gone < way.length():
+		if ahead.scripted_anim == "stroll_hold_back" and behind.scripted_anim == "stroll_hold":
+			gone = minf(gone + speed / 60.0, way.length())
+			reach = minf(reach + 0.1, 1.0)
+			var at := mid + way.normalized() * gone
+			ahead.position = ahead.position.lerp(at + hand, reach)
+			behind.position = behind.position.lerp(at - hand, reach)
+		elif not _gestures.has(ahead) and not _gestures.has(behind):
+			break      # somebody has let go
+		await get_tree().physics_frame
+	_player_control()
+
 func _part_from(a: Actor) -> void:
 	if couple and couple.has(a):
 		pair_end(true)
@@ -1694,6 +1734,8 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 	while is_instance_valid(a) and a.position.distance_to(target) > 3.0 and guard < 600:
 		var d := (target - a.position).normalized()
 		a.vel = Vector2(d.x * speed, d.y * speed * 0.7)
+		# two who stroll hand in hand keep the same pace: the player brakes harder than a neighbour, which would part them
+		a.led = a.vel if Actor.STROLL_REST.has(a.scripted_anim) else Vector2.ZERO
 		if absf(d.x) > 0.1:
 			a.facing = 1 if d.x > 0 else -1
 		if a.state == "idle":
@@ -1702,6 +1744,7 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 		await get_tree().physics_frame
 	if is_instance_valid(a):
 		a.vel = Vector2.ZERO
+		a.led = Vector2.ZERO
 		a.set_state("idle")
 		a.set_meta("cutscene_active", false)
 		if a != player and cutscene:

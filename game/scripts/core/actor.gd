@@ -89,6 +89,7 @@ var carry_t := 0
 var thrower: Actor = null
 var frozen := false
 var scripted_anim := ""             # a pose or movement a scene asks for (Room.act); wins over everything else
+var led := Vector2.ZERO            # a scene's stroll: exactly this velocity, whatever their own legs would do (Room.walk_to)
 var stepping := false               # a couple moves them the last bit of the way (Couple): they walk it
 var rest_pose := ""                 # what somebody does who only waits, e.g. "sit" for a guest on a stool ("" = stand)
 var hurt_low := false
@@ -273,6 +274,8 @@ func tick() -> void:
 		dizzy_meter = maxf(0.0, dizzy_meter - 0.35)
 	if telegraph_t > 0: telegraph_t -= 1
 	think()
+	if led != Vector2.ZERO:
+		vel = led
 	_state_update()
 	_physics_step()
 	_update_visual()

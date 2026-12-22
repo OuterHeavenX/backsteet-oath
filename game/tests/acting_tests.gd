@@ -526,6 +526,57 @@ func test_loose_ends() -> void:
 	r.pair_end()
 	await frames(30)
 	check(p.control_enabled and p.visible and t.visible and t.position.x - p.position.x <= 80.5 and not p.stepping, "he has it back; they stay near each other (%.0f)" % (t.position.x - p.position.x))
+	# hand in hand: at the same speed they stay as far apart as their hands are long, whoever leads
+	r.set_cutscene(true)
+	for lead in [t, p]:
+		var behind: Actor = p if lead == t else t
+		behind.position = Vector2(250, 290)
+		lead.position = Vector2(272, 290)
+		r.act(behind, "stroll_hold", 1)
+		r.act(lead, "stroll_hold_back", 1)
+		r.walk_to(behind, Vector2(350, 296), 45.0)
+		r.walk_to(lead, Vector2(372, 296), 45.0)
+		var far := 0.0
+		var steps := 0
+		var walked := true
+		while lead.get_meta("cutscene_active", false) and steps < 400:
+			await frames(1)
+			steps += 1
+			far = maxf(far, (lead.position - behind.position - Vector2(22, 0)).length())
+			walked = walked and (steps < 4 or steps > 100 or (lead.anim == "stroll_hold_back" and behind.anim == "stroll_hold"))
+		check(far < 1.0 and walked, "%s leads by the hand: at most %.1f units off (%d ticks)" % [lead.char_id, far, steps])
+		await frames(12)
+		check(lead.anim == "hold_hand_back" and behind.anim == "hold_hand", "standing they still hold hands (%s, %s)" % [lead.anim, behind.anim])
+		r.act(lead, "")
+		r.act(behind, "")
+	# the same in one call, from further apart, with a conversation on the way
+	p.position = Vector2(400, 290)
+	t.position = Vector2(340, 284)
+	r.walk_together("nico", "tess", Vector2(240, 292))
+	await until(func(): return t.scripted_anim == "stroll_hold_back", 200)
+	await frames(12)
+	check(p.scripted_anim == "stroll_hold" and p.facing == -1 and t.facing == -1, "to the left Tess leads (%s)" % p.scripted_anim)
+	w.say_lines([["tess", "happy", text, {"act": {"tess": "laugh"}}], ["nico", "tender", text], ["tess", "tender", text]])
+	await frames(4)
+	var stop := t.position
+	await frames(20)
+	check(t.anim == "laugh" and t.position == stop, "she stops to laugh")
+	await _next_line()
+	await frames(20)
+	check(t.anim == "stroll_hold_back" and p.anim == "stroll_hold" and t.position.x < stop.x - 10.0, "and they walk on (%s, %s)" % [t.anim, p.anim])
+	check((p.position - t.position - Vector2(22, 0)).length() < 0.1, "hand in hand (%.2f)" % (p.position.x - t.position.x))
+	await until(func(): return absf((p.position.x + t.position.x) * 0.5 - 240.0) < 0.1, 400)
+	await frames(12)
+	check(p.anim == "hold_hand" and t.anim == "hold_hand_back" and p.position.y == 292.0, "there they stand, still hand in hand (%s, %s)" % [p.anim, t.anim])
+	await press("ui_cancel")
+	r.walk_together("tess", "nico", Vector2(420, 290))
+	await frames(40)
+	r.set_cutscene(false)
+	await frames(3)
+	var here := p.position
+	await frames(20)
+	check(p.scripted_anim == "" and t.scripted_anim == "" and p.control_enabled and p.position.distance_to(here) < 1.0, "the end of the scene stops them")
+	t.position = Vector2(322, 290)
 	# the couple itself is cleared away, or one of the two is gone without a word
 	r.set_cutscene(true)
 	p.position = t.position - Vector2(22, 0)

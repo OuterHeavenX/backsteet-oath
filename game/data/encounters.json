@@ -2044,7 +2044,7 @@
    "npcs": [
     {
      "id": "tess",
-     "x": 400,
+     "x": 382,
      "y": 254,
      "mode": "behind_counter",
      "facing": -1,
