@@ -9,7 +9,7 @@ STORIES  Left to right: the gate, CLOSED FOR THE SEASON; four flagpoles, the tow
          posts, nine single gloves, one for every winter; Arthur's brass plate and the jar that is still filled; the ticket house that has been gone for five minutes for
          nine years, with nine years of newspapers and one bottle of milk at its foot; the arch with CRANE'S under LAMPLIGHT, a landing behind it, MIND THE SEA; the shelter
          and its timetable; the back of the fence with nine rows of marks; the blind gable of Kettle Street, where somebody knocked one window through for the view;
-         on the ground the pale stripe and the sawn-off posts where the fence crossed the road.
+         on the ground the end of the road (road_end): the last kerb, two bollards, the rubber of everybody who turned round, SEA. SORRY.; two sawn posts of the fence.
 STATES   `bunting` (dusk): four ladders, new flags, boxes of bulbs. `tuck_back` (open): blind up, two white gloves on the counter, the card says BACK."""
 import math
 import random
@@ -128,34 +128,76 @@ def sky_mirror(K):
     _mirror_only(c)
 
 
+EDGE = 1188.                                                    # the last kerb of Kettle Street: right of it asphalt, left of it the promenade
+
+
+@art2d.cached
+def turning(v=1, w=1040, h=920):
+    """rubber on the road: everybody who drives to the end of Kettle Street comes in on the far side, sees the sea and turns round. 10 texels = 1 unit, drawn as the screen
+    shows it (a circle on the ground is a flat ellipse); the picture covers x EDGE + 6 to + 110, y 251 to 343"""
+    import numpy as np
+    from PIL import Image
+    from scn.skypaint import fractal, smooth
+    g = np.random.default_rng(6)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / 10
+    a = np.zeros((h, w), np.float32)
+    n = fractal(w, h, 26, 9, g, 4)
+    for cx, cy, r, half, k in ((133, 46, 4.55, .15, .52), (133, 46, 3.05, .13, .26), (150, 43, 4.75, .13, .24), (150, 43, 3.30, .11, .13)):
+        d = np.hypot((xx - cx) / 28, (yy - cy) / 8.652)          # metres
+        rim = smooth(half + .07, half - .04, np.abs(d - r)) * (1 - .35 * smooth(.09, .02, np.abs(d - r)))
+        a = np.maximum(a, rim * k * smooth(.22, .52, n + .10))
+    a *= smooth(0, 5, xx)                                        # sand and feet have taken the last metre
+    return Image.fromarray(np.concatenate([np.full((h, w, 3), (30, 22, 34), np.float32), a[..., None] * 255], -1).astype(np.uint8), 'RGBA')
+
+
+def bollard(g, x, d):
+    """cast iron, a white band against bumpers, one old dent"""
+    m = pr._iron('#3f5c66')
+    g.lathe([(.15, 0), (.15, .05), (.12, .09), (.10, .14), (.088, .56)], x, d, 0, m, 14)
+    g.lathe([(.091, .0), (.093, .14)], x, d, .42, paint('#d8d0c0', .5, .7, .6, under='#7a6a68'), 14)
+    g.lathe([(.088, 0), (.125, .03), (.125, .08), (.07, .12), (.075, .15), (.11, .20), (.10, .28), (.05, .33), (0, .34)], x, d, .56, m, 14)
+
+
+def road_end(K):
+    """here the city stops: the last kerb with sand over it, a bollard at each end, rubber of everybody who had to turn round, and a road painter who was sorry. Behind the kerb,
+    on the pavement, two sawn-off posts in a pale strip: the fence stood here for nine years"""
+    g, x1 = G('road end flat'), 1345
+    g.poly([(X(EDGE), D(251), .020), (X(EDGE), D(344), .020), (X(x1), D(344), .020), (X(x1), D(251), .020)], asphalt('#5e5662', wet=.16))
+    r = random.Random(8)
+    for ya, yb in ((244.8, 251), (343, 349.2)):                  # the two kerbs of the street, in its own dull stone
+        u = EDGE + 4
+        while u < x1:
+            w = r.uniform(24, 38)
+            g.box(X(u) + .012, X(u + w) - .012, D(yb), D(ya), .008, .045, stone(r.choice(('#8c8088', '#847a84', '#968a8e')), .85, .4))
+            u += w
+        g.quadz(X(EDGE + 5), X(x1), D(yb + .9 if yb < 300 else ya), D(yb if yb < 300 else ya - .9), .023, flat('#3a303c', .9))
+    y = 221.                                                     # the last kerb runs across, from the wall to our feet: worn stones, two of them sunk
+    while y < 349:
+        h, low = r.uniform(9, 15), r.random() < .22
+        g.box(X(EDGE - 4.4), X(EDGE + 4.2), D(min(y + h, 349.5)) + .05, D(y), .008, .030 if low else .065, stone(r.choice(('#b4a4a2', '#a89a9e', '#beaea6')), .85, .4))
+        y += h
+    g.quadz(X(EDGE + 4.2), X(EDGE + 6.0), D(343), D(251), .023, flat('#352b38', .9))
+    g.build()
+    geo.floor_card(turning(), X(EDGE + 58), D(297), X(104), 92 / 8.652, .025, .85, name='tyre marks noink flat')
+    for t, u, y, w, h in (('SEA.', 1238, 281.5, 42, 14.5), ('SORRY.', 1239, 300.5, 62, 14.5)):
+        geo.floor_card(art2d.roadword(t, '#d4c2a0'), X(u), D(y), X(w), h / 8.652, .023, .9, name='word noink flat')
+    for i, (x, y, w, h) in enumerate(((1206, 258, 62, 11), (1199, 320, 50, 12), (1218, 337, 80, 9), (1185, 286, 26, 9), (1262, 253, 44, 6))):
+        geo.floor_card(sg.drift((i + 1) % 4, '#d2ae8a'), X(x), D(y), X(w), h / 8.652, .070 + .001 * i, rough=.95)
+    g = G('fence line')
+    g.quadz(X(1221), X(1229), D(244), D(219), .019, stone('#a89a98', .9, .3))
+    for y, h in ((227.5, .05), (239, .09)):
+        g.box(X(1225) - .075, X(1225) + .075, D(y) - .11, D(y) + .11, .019, h, wood('#4a3a3a', along='z'), top=wood('#c89a68', along='x', grime=.2))
+    g.build()
+    g = G('bollard')
+    bollard(g, X(EDGE + 1), D(220) + .1)
+    g.build()
+
+
 def ground(K):
     pr.deck(K, wet=.62, mends=[(40, 300, 'tray'), (92, 268, 'new'), (70, 330, 'lid')])
     slabs_(K, 34, 1345, 190)
     sky_mirror(K)
-    # the end of Kettle Street: its asphalt breaks off, a pale stripe and seven sawn posts show where the fence crossed
-    r, g = random.Random(3), G('road end flat')
-    n, L = 40, []
-    for i in range(n):
-        L.append((X(1240), D(251 + (343 - 251) * i / (n - 1)), .020))
-    g.poly(L + [(X(1345), D(343), .020), (X(1345), D(251), .020)], asphalt('#5e5662', wet=.10))
-    r2, y = random.Random(8), 250.
-    while y < 343:                                               # its last kerb, laid across: here the street gives up
-        h = r2.uniform(9, 15)
-        g.box(X(1235), X(1240.6), D(min(y + h, 344)) + .05, D(y), .008, .05, stone(r2.choice(('#d0c4bc', '#c0b4b4', '#dccfc2')), .8, .3))
-        y += h
-    for ya, yb in ((244.6, 251), (343, 349.4)):
-        u = 1235.
-        while u < 1345:
-            w = r2.uniform(24, 38)
-            g.box(X(u) + .012, X(u + w) - .012, D(yb), D(ya), .008, .055, stone(r2.choice(('#c0b0b0', '#b0a2a6', '#ccbcb4')), .8, .3))
-            u += w
-    g.build()
-    g = G('fence line')
-    g.quadz(X(1221), X(1229), D(346), D(219), .019, stone('#a89a98', .9, .3))
-    for i in range(7):
-        y, m = 229 + i * 18.4, wood('#4a3a3a', along='z')
-        g.box(X(1225) - .075, X(1225) + .075, D(y) - .11, D(y) + .11, .019, .05 + .03 * (i % 3), m, top=wood('#c89a68', along='x', grime=.2))
-    g.build()
+    road_end(K)
     # the wind's work: flat drifts in the corners, a few tongues over the stones
     for i, (x, y, w, h) in enumerate(((258, 219, 40, 9), (346, 220, 52, 10), (612, 220, 46, 10), (806, 220, 58, 11), (1086, 220, 40, 9), (1188, 221, 60, 11), (72, 221, 44, 9),
                                       (420, 236, 96, 9), (980, 224, 90, 8), (170, 246, 80, 8))):
@@ -360,7 +402,13 @@ def entrance(K):
         for z in (.78, .42):
             g.wire((X(a), d - .09, z), (X(b), d - .09, z), .13, .022, rope)
     g.build()
-    geo.card(pr.placard(('MIND', 'THE SEA'), 170, 110, '#efe4cc', '#2f5a6a', font_='BowlbyOne-Regular.ttf', pad=.08), X(1030), .56, .92, .58, d - .13, .85, rot=.04, name='mind sharp')
+    dm = D(203.5)                                                # MIND THE SEA stands on the landing, low enough for new flags to hang above it
+    g = G('mind legs')
+    for q in (-.36, .36):
+        g.tube([(X(1031) + q, dm, 0), (X(1031) + q * .97, dm + .10, .74)], .022, m, 6)
+        g.tube([(X(1031) + q, dm + .42, 0), (X(1031) + q * .97, dm + .12, .72)], .018, m, 5)
+    g.build()
+    geo.card(pr.placard(('MIND', 'THE SEA'), 170, 110, '#efe4cc', '#1f3a52', font_='BowlbyOne-Regular.ttf', pad=.08), X(1031), .43, .98, .62, dm - .03, .85, rot=.03, name='mind sharp')
     if on:                                                       # gold on the stones before the arch
         for x, w in ((970, 230), (712, 110)):
             q = light('AREA', (X(x), -3.2, 5.2), w, '#ffae48', 1.6)
@@ -503,6 +551,11 @@ def front(K):
         pr.urn(g, X(1090), d, .52, 'grass', .7, m)
         g.build()
     K.front('urn', [(1090, 392)], o, parallax=1.28, dark=.42)
+    with grab() as o:                                            # the other end of the last kerb: what stands here is in front of everybody
+        g = G('fg bollard')
+        bollard(g, X(EDGE + 1), D(357))
+        g.build()
+    K.front('bollard', [(EDGE + 1, 357)], o, parallax=1.0, dark=.62)
 
 
 def air(K):

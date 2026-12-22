@@ -31,33 +31,193 @@
  ],
  "fg": [
   {
-   "file": "fg_pile_a.webp",
+   "file": "fg_pile_a0.webp",
+   "x": 230.5,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_a1.webp",
+   "x": 230.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_a2.webp",
    "x": 228.5,
-   "y": 397.0,
+   "y": 297,
    "parallax": 1.0,
    "fade": true,
    "density": 2
   },
   {
-   "file": "fg_pile_a.webp",
-   "x": 1008.5,
-   "y": 397.0,
+   "file": "fg_pile_a3.webp",
+   "x": 230.0,
+   "y": 255,
    "parallax": 1.0,
    "fade": true,
    "density": 2
   },
   {
-   "file": "fg_pile_b.webp",
-   "x": 612.5,
-   "y": 397.0,
+   "file": "fg_pile_a4.webp",
+   "x": 230.0,
+   "y": 213,
    "parallax": 1.0,
    "fade": true,
    "density": 2
   },
   {
-   "file": "fg_pile_b.webp",
-   "x": 1332.5,
-   "y": 397.0,
+   "file": "fg_pile_a5.webp",
+   "x": 230.0,
+   "y": 171,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b0.webp",
+   "x": 610.0,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b1.webp",
+   "x": 610.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b2.webp",
+   "x": 610.0,
+   "y": 297,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b3.webp",
+   "x": 610.0,
+   "y": 255,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b4.webp",
+   "x": 610.0,
+   "y": 213,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b5.webp",
+   "x": 610.0,
+   "y": 171,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c0.webp",
+   "x": 1010.0,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c1.webp",
+   "x": 1010.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c2.webp",
+   "x": 1010.0,
+   "y": 297,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c3.webp",
+   "x": 1010.0,
+   "y": 255,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c4.webp",
+   "x": 1010.0,
+   "y": 213,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c5.webp",
+   "x": 1010.0,
+   "y": 171,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d0.webp",
+   "x": 1330.0,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d1.webp",
+   "x": 1330.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d2.webp",
+   "x": 1330.0,
+   "y": 297,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d3.webp",
+   "x": 1331.0,
+   "y": 255,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d4.webp",
+   "x": 1330.0,
+   "y": 213,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d5.webp",
+   "x": 1330.0,
+   "y": 171,
    "parallax": 1.0,
    "fade": true,
    "density": 2

@@ -15,6 +15,13 @@ SUN = (1.30, .74, -.86)                                       # dusk: low from t
 RISE = (-1.30, .74, -.86)                                     # dawn: low from the right, long shadows to the left
 
 
+def to_us(d):
+    """cast_shadow direction for people at dusk. The sun stands in the picture, just over the sea, so they throw their shadows to the right and towards the viewer,
+    although the light of the set (d) runs a little into it, to find the fronts of the houses"""
+    x, y = rig.cast_dir(d)
+    return [x, -y]
+
+
 def _line(K):
     return K.mod.SHADE(K) if hasattr(K.mod, 'SHADE') else None
 
@@ -107,7 +114,7 @@ HOURS = dict(
     dusk=dict(
         light=dusk,
         LOOK=dict(exposure=1.02, white=5.2, sat=1.10, contrast=1.06, lift='#160c22', gain='#fff6ea', shadow_tint='#4a3088', light_tint='#ffb070', tint=.13, bloom=.40, bloom_at=1.3, ink='#1e1024'),
-        META=dict(rim=dict(color='#ffb070', dir=[-.8, .3], strength=.50), cast_shadow=dict(dir=rig.cast_dir(SUN), alpha=.24), grade=_GRADE['dusk']),
+        META=dict(rim=dict(color='#ffb070', dir=[-.8, .3], strength=.50), cast_shadow=dict(dir=to_us(SUN), alpha=.24), grade=_GRADE['dusk']),
         LIGHTMAP=dict(level=.90, floor=.56, tint=(1.03, .985, 1.02)),
         LAYERS=pick('dusk', 'sea', 'coast', 'wheel')),
     night=dict(

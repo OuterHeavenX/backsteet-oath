@@ -7,7 +7,7 @@ LIGHT    Main picture: the fair at night. Violet air, amber from bulbs, gold cut
          lamp12, first the ones nearest home) and with the last one the whole wheel. Mood `sunrise`: the first sun of this game that comes from the RIGHT, over the roofs of the
          town; long blue shadows to the left, everything washed and tired.
 STORIES  Left to right: END OF THE PIER. WELL DONE.; somebody's rod is still fishing (bucket: BAIT. NOT LUNCH.); a lifebuoy that has worked twice; the forecast (TODAY: SEA.
-         TOMORROW: SEA.); mooring posts in knitted hats; the brass strip HIGH WATER, 1953, AND WE DANCED; five pairs of shoes left under the rail, because people dance barefoot;
+         TOMORROW: SEA.); mooring posts in knitted hats; the brass strip HIGH WATER, 1953, AND WE DANCED and under it, in the planks, the ring they wore, with nails and letters (after the date N+T too); five pairs of shoes left under the rail, because people dance barefoot;
          the rail mended with the old street sign of Kettle Street; the bandstand of THE HIGH WATERS, LAST WALTZ 11.55, a cardigan over a chair; the programme (WALTZ, WALTZ, SOMETHING FAST,
          WALTZ); the service pole with Otto's extension lead and one loudspeaker; ISLAND DEPARTURES (LOST HAT: STILL LOOKING. HOME: ALWAYS.); the iron ladder to the hub, 164 rungs; the hut with the ONE
          lever; HATS FROM ABOVE; the wind gauge that goes from HAT over WIG and PRAM to SHUT, and next to it a pram with a plush walrus in it; the glass hall: HORSES. THEY KNOW.
@@ -23,6 +23,7 @@ import os
 import random
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from district.boardwalk import HOURS, dark, dawn, night, pick
@@ -37,7 +38,7 @@ from scn import core, geo, rig
 from scn.all import *
 from scn.shade import Sh, cached
 
-FINAL = '--final' in sys.argv or '--post' in sys.argv or bool(os.environ.get('WHEEL_PARTS'))
+FINAL = any(q in sys.argv for q in ('--final', '--post', '--redo')) or bool(os.environ.get('WHEEL_PARTS'))      # then wheel, legs and barge are pictures of their own
 DEN = 3.                                                        # texels per unit of the final pictures (make.py: 3, or --d)
 if '--d' in sys.argv and float(sys.argv[sys.argv.index('--d') + 1]) != 1:
     DEN = float(sys.argv[sys.argv.index('--d') + 1])
@@ -94,7 +95,7 @@ LOOK = dict(HOURS['night']['LOOK'], exposure=1.12)
 META = HOURS['night']['META']
 LIGHTMAP = dict(level=.88, floor=.66, tint=(1.04, 1., .97))
 LAYERS = pick('night', 'sea', 'coast')
-STATES = {}
+STATES = dict(n_and_t=dict(region=(478, 522, 286, 312), requires='a4_dance_done', entry=True, moods=(None,)))      # two new letters in the ring of 1953 (ring_1953)
 MOODS = dict(
     dark=dict(requires='a4_dark & !boss_georgina', light=light_dark, LOOK=dict(HOURS['dark']['LOOK'], exposure=1.16), META=HOURS['dark']['META'],
               LIGHTMAP=HOURS['dark']['LIGHTMAP'], LAYERS=pick('dark', 'sea', 'coast', 'mist'), STATES=_strips('dark')),
@@ -562,7 +563,17 @@ def wreck(K):
     a, b, c = (X(1108), 7.6, Z(176, 7.6)), (X(1141), .45, 1.12), (X(1172), D(250), .30)
     pr._lattice(g, a, b, .95, .75, yel, 9, .05, .9)
     pr._lattice(g, b, c, .75, .42, yel, 7, .05, .9)
-    g.lathe([(0, -.24), (.34, -.24), (.24, 0), (.34, .24), (0, .24)], c[0] + .05, c[1] - .1, .36, rust, 16, 'y')
+    # its nose is an open wheel in a fork, in the yellow of the arm: one looks through the spokes at the planks (a closed one was taken for a second ball)
+    px, pd, pz, pr_ = c[0] + .22, c[1] - .10, .45, .43
+    for y0, y1, r0, r1, m in ((-.080, -.050, .31, .43, yel), (.050, .080, .31, .43, yel), (-.050, .050, .29, .365, rust), (-.095, .095, .045, .115, yel)):
+        g.ring(px, pd, pz, r0, r1, pd + y0, pd + y1, m, 30)
+    for i in range(5):
+        t = .5 + i * TAU / 5
+        g.tube([(px + .09 * math.cos(t), pd, pz + .09 * math.sin(t)), (px + .33 * math.cos(t), pd, pz + .33 * math.sin(t))], .034, yel, 6)
+    for y0, y1 in ((-.150, -.115), (.115, .150)):               # the fork: two flat irons from the arm to the axle
+        g.slab([(px - .56, pz + .30), (px - .02, pz - .085), (px + .085, pz - .02), (px + .06, pz + .085), (px - .46, pz + .46)], pd + y0, pd + y1, yel)
+    g.tube([(px, pd - .19, pz), (px, pd + .17, pz)], .045, iron(), 10)
+    g.ball(px, pd - .19, pz, .062, iron(), 8)
     g.build()
     R_ = WR / 28
     at = lambda r, t, o=0.: (X(WX) + r * R_ * math.sin(math.radians(t)), WD - .35 - o, Z(WY, WD) - r * R_ * math.cos(math.radians(t)))
@@ -577,8 +588,10 @@ def wreck(K):
     g = G('chain')
     ch = [(e[0], e[1], e[2] + 1.0), at(.72, -18), at(.66, -15.4), at(.70, -14.2, .1), at(.66, -29), at(.73, -31), at(.80, -30, .1), at(.86, -15.5, .1), at(.93, -14), at(.965, -22, .1), at(.95, -30.6), at(1.0, -31, .1)]
     links(g, ch, .072, metal('#8a6252', .5, .7, .5))
-    f, h = ch[-1], (c[0] + .05, c[1] - .15, .66)               # from the rim down to the nose of the arm, slack
+    f, h = ch[-1], (px + .33 * math.cos(.75), pd, pz + .33 * math.sin(.75) + .07)      # from the rim down to the wheel in the nose of the arm, slack
     links(g, [tuple(f[j] + (h[j] - f[j]) * t - (1.1 * math.sin(math.pi * t) * (1 - t * .75) if j == 2 else 0) for j in range(3)) for t in (i / 12 for i in range(13))], .072, metal('#8a6252', .5, .7, .5))
+    over = [(px + .40 * math.cos(t), pd, pz + .40 * math.sin(t)) for t in (.75, 1.1, 1.5, 1.9, 2.3, 2.7, 3.1)]
+    links(g, over + [(px - .44, pd - .03, pz - .22), (px - .50, pd - .10, .06), (px - .72, pd - .30, .05), (px - 1.05, pd - .22, .05)], .066, metal('#8a6252', .5, .7, .5))      # over it, and its end on the planks
     g.build()
     wt_ = wt.manila()
     g = G('ropes noink')
@@ -650,6 +663,67 @@ def west(K):
         pennants(K, (k_(27) + 6, 137), (k_(25) - 6, 137), 11, seed=2)
     else:
         pennants(K, (k_(19) + 6, 124), (748, 112), 16, seed=1)
+
+
+# ================================================================================================= the ring of 1953
+RING = (446., 276.)                                             # its middle on the planks
+PAIRS = ((14, 'A+M'), (48, 'J+R'), (84, 'B.'), (124, 'E+L'), (160, 'D+D'), (200, 'P+O'), (236, 'W+F'), (270, 'C+?'), (306, None), (341, 'H+S'))      # B. danced alone. C never asked for the name
+NAIL, NAME = 2.62, 3.28                                         # how far from the middle, metres
+
+
+@art2d.cached
+def danced(new=False, pale=(214, 196, 180), k=.52, w=2240, h=780, v=3):
+    """HIGH WATER, 1953, AND WE DANCED: a ring worn into the boards by one long night of shoes, paler where the wood was soft, not at all where a board is younger; round it the
+    letters that people cut beside their nail. 10 texels = 1 unit as the screen shows it. new = two more letters, the cut still pale"""
+    from scn.skypaint import fractal, smooth
+    g, r = np.random.default_rng(53), random.Random(53)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / 10
+    u = xx - w / 20 + RING[0]
+    mx, my = (xx - w / 20) / 28, (yy - h / 20) / 8.652
+    q = np.hypot(mx, my) + (fractal(w, h, 9, 5, g, 3) - .5) * .30
+    i = np.floor((u + .5) / 12).astype(int)                      # the boards are 12 units wide: each takes the wear in its own way
+    board_ = np.array([r.choice((.35, .75, .9, 1., 1.05, 1.1)) for _ in range(400)], np.float32)[i % 400]
+    seam = np.abs((u + .5) / 12 - np.round((u + .5) / 12)) * 12
+    a = smooth(1.35, 1.75, q) * smooth(2.42, 2.08, q) * board_ * smooth(.5, 1.1, seam)
+    a *= .55 + .75 * fractal(w, h, 46, 7, g, 4)
+    a = np.clip(a * k * .96, 0, k)
+    rgb = np.empty((h, w, 3), np.float32)
+    rgb[:] = pale
+    im = Image.fromarray(np.concatenate([rgb, a[..., None] * 255], -1).astype(np.uint8), 'RGBA')
+    d = ImageDraw.Draw(im)
+    P = lambda t, r_: (w / 2 + 280 * r_ * math.cos(t), h / 2 - 86.5 * r_ * math.sin(t))
+    for _ in range(26):                                          # heels that turned on the spot
+        x, y = P(r.uniform(0, TAU), r.uniform(1.5, 2.35))
+        l, t0 = r.uniform(26, 60), r.uniform(0, 360)
+        d.arc((x - l, y - l * .34, x + l, y + l * .34), t0, t0 + r.uniform(70, 150), fill=(74, 52, 62, 84), width=5)
+    for t, s in PAIRS:
+        fresh = s is None
+        if fresh and not new:
+            continue
+        x, y = P(math.radians(t), NAME)
+        f = art2d.font('PermanentMarker-Regular.ttf' if fresh else 'BebasNeue-Regular.ttf', 74 if fresh else 88)
+        m = Image.new('L', (330, 130), 0)
+        ImageDraw.Draw(m).text((165, 65), s or 'N+T', font=f, fill=255, anchor='mm')
+        m = m.resize((330, 100)).rotate(r.uniform(-5, 5), Image.BICUBIC)
+        for off, c, q_ in ((4, (226, 204, 184), .55), (0, (238, 214, 184) if fresh else (46, 28, 40), .95 if fresh else .80)):      # the lower lip of the cut catches the light
+            lay = Image.new('RGBA', m.size, c + (255,))
+            lay.putalpha(m.point(lambda v_, q_=q_: int(v_ * q_)))
+            im.alpha_composite(lay, (int(x - 165), int(y - 50 + off)))
+    return im
+
+
+def ring_1953(K):
+    """flat and dull, so that nobody takes it for a danger mark: a ring in the wood, ten brass nails, letters. The night Nico and Tess have danced here themselves, the free nail
+    gets its letters too (the moods of the last night, and later the state `n_and_t`)"""
+    new = K.mood in ('dark', 'sunrise') or K.state == 'n_and_t'
+    geo.floor_card(danced(new, (255, 244, 226), .78) if K.mood == 'sunrise' else danced(new), X(RING[0]), D(RING[1]), 8., 78 / 8.652, .003, .9, name='ring of 1953 noink flat')
+    g = G('brass nails noink')
+    for t, s in PAIRS:
+        x, d = X(RING[0]) + NAIL * math.cos(math.radians(t)), D(RING[1]) + NAIL * math.sin(math.radians(t))
+        if K.mood == 'sunrise' and math.hypot((x - X(384)) / 1.1, (d - D(300)) / 2.2) < 1:      # the ball came down here
+            continue
+        g.ball(x, d, 0, .062, brass(), 10, rz=.035)
+    g.build()
 
 
 def hats(K):
@@ -1147,3 +1221,4 @@ def build(K):
         wt.live_water(K, 40, 590, 154, 180, 'evening', shimmer=False, behind=True)
     else:
         wt.live_water(K, 40, 590, 154, 180, 'night', shimmer=False, behind=True)
+    ring_1953(K)                                                # last, so that everything else keeps its name in the list of the set (--redo auto)

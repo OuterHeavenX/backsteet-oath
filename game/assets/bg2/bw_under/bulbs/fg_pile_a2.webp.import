@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boao8lhh6m7oe"
-path="res://.godot/imported/fg_pile_a.webp-6b02b1922d2ad0d7aa30dca6f006ba58.ctex"
+uid="uid://b87h0bj3mtu3c"
+path="res://.godot/imported/fg_pile_a2.webp-6c4e822b88cb3b4bcfa46ccd5bfa986e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/bw_under/bulbs/fg_pile_a.webp"
-dest_files=["res://.godot/imported/fg_pile_a.webp-6b02b1922d2ad0d7aa30dca6f006ba58.ctex"]
+source_file="res://assets/bg2/bw_under/bulbs/fg_pile_a2.webp"
+dest_files=["res://.godot/imported/fg_pile_a2.webp-6c4e822b88cb3b4bcfa46ccd5bfa986e.ctex"]
 
 [params]
 

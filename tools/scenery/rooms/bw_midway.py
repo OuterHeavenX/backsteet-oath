@@ -6,7 +6,7 @@ LIGHT    Main picture: the last quarter of an hour of the sun, low from the left
          string of bulbs runs along the whole street at line 126 (a bulb every 16 units, a hook every 120: crew.gd draws the same bulbs when they come on).
          States lamps_w, lamps_e, lamps_m light it stretch by stretch over the sheets. Mood `open`: violet night, the bulbs are the light, gold on wet planks.
 STORIES  Left to right: a horse behind the porch glass; WAFFLES; the milk bottles with the mark of an iron; Birdie's deck chair with an alarm clock and nine years of
-         knitting; the bell in a sheet of its own; nine striped tops on the line; the ironing board (THE IRON IS OFF. I CHECKED. TWICE.) and a basket of folded
+         knitting; the high striker under three sheets (THE BELL. DO NOT WAKE), as tall as it will be; nine striped tops on the line; the ironing board (THE IRON IS OFF. I CHECKED. TWICE.) and a basket of folded
          sheets; the taffy kitchen, where a light is on; a painted board to put your head through: Birdie lifts a piano, and the pianist; Harold; a lemon one can
          guess; ducks nose to tail; a sign she has begun to paint (OPEN TOMORR), her white footprints; eight little ghosts of dodgems and a cat asleep on the
          sign; nine brooms, one for every year, each worn shorter than the last.
@@ -19,7 +19,7 @@ import random
 
 from PIL import Image, ImageDraw
 
-from district.boardwalk import HOURS, SUN, pick
+from district.boardwalk import HOURS, SUN, pick, to_us
 from kit import art2d
 from kit import fair as fa
 from kit import life as lf
@@ -43,7 +43,7 @@ FOUR = 'stage==a4_sunrise'
 
 
 LOW = (1.45, .48, -.70)                                        # the sun of this street stands lower than the district's: it draws every fold of the sheets
-META = dict(cast_shadow=dict(dir=rig.cast_dir(LOW), alpha=.24))
+META = dict(cast_shadow=dict(dir=to_us(LOW), alpha=.24))
 
 
 def light(K):

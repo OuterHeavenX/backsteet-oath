@@ -906,32 +906,85 @@ def alive(K):
     K.add_life('birds', y=[140, 150], rate=.05, tint='#5a3a5a')
 
 
+JOINTS = (164, 206, 248, 290, 332)                               # screen lines of the iron hoops on the piles in front
+
+
 def front(K):
-    """four piles in front of the fight, as wide as a man: he can hide behind them, but they turn to glass"""
+    """four piles in front of the fight, as wide as a man: he can hide behind them. The game makes a foreground piece glass (thirty percent) while somebody stands behind its
+    rectangle, and a whole pile of glass is only a grey pane. So each pile is six pieces, one on the other, held by iron hoops: only the two or three behind which he stands go
+    clear, above his head and under his feet the pile stays wood. The first piece hangs over everybody's head. Built from the foot up: a piece covers the cut end of the one below"""
+    d = D(384)
+    at = lambda y: (384 - y) / 26.63                             # height above the foot
+    tar, up_, rope = pr.crust('#3e2c36', 2.0, .6, None), pr.crust('#21171e', 1., .6, None), wt.manila('#c8ae80')
+    hoop, wool = metal('#7a5c56', .55, .8, .4), [cloth(c) for c in ('#8c463e', '#b8aa8c', '#3d626c', '#b8aa8c')]
+    zs = [-.3] + [at(y) for y in reversed(JOINTS)] + [16.]
+    P = lambda x, t, r_=.30: (x + r_ * math.sin(t), d - r_ * math.cos(t))      # on the wood: t = 0 looks at us
+
     def pile_(name, u, extra):
-        with grab() as o:
-            d = D(384)
-            g = G('fg ' + name)
-            m = crust_dark
-            g.lathe([(.31, -.3), (.32, .5), (.315, 1.05), (.285, 1.12), (.28, 16.)], X(u), d, 0, m, 16)
-            extra(g, X(u), d)
-            g.build()
-            for i in range(5):                                       # below the deck it is as dark as a hole; above, the sun finds the wood
-                geo.light('POINT', (X(u) - 1.3, d - 1.5, .6 + i * 2.1), 34, '#ffa070', .4)
-        return o
-    crust_dark = pr.crust('#3a2830', 1.1, .6, None)
+        r, x = random.Random(u), X(u)
+        for i in range(6):
+            z0, z1, m = zs[i], zs[i + 1], up_ if i == 5 else tar
+            with grab() as o:
+                g = G(f'fg {name} {i}')
+                wood_ = [(.31, z0), (.32, .5), (.315, 1.05), (.285, 1.12), (.28, z1)] if i == 0 else [(.28, z0), (.28, z1)]
+                g.lathe(wood_ + ([(.27, z1 + .005), (0, z1 + .005)] if i < 5 else []), x, d, 0, m, 18)
+                if i:                                            # the hoop round its lower end, with the bolt that draws it tight
+                    g.lathe([(.283, -.07), (.312, -.065), (.316, .0), (.312, .085), (.283, .09)], x, d, z0, hoop, 18)
+                    t = r.uniform(-.7, .7)
+                    g.box(P(x, t)[0] - .05, P(x, t)[0] + .05, P(x, t, .37)[1], P(x, t, .28)[1], z0 - .05, z0 + .07, hoop)
+                else:
+                    for _ in range(8):                           # mussels in clumps: no straight edge down there
+                        t = r.choice((-1, 1)) * r.uniform(.9, 1.5)
+                        g.ball(*P(x, t), r.uniform(.5, 1.8), r.uniform(.05, .10), tar, 8, rz=r.uniform(.07, .16))
+                for _ in range(3 if 0 < i < 5 else 0):           # long cracks, each with one pale lip
+                    t, l = r.uniform(-1.05, 1.05), r.uniform(.4, .9)
+                    z = r.uniform(z0 + .18, z1 - .15 - l)
+                    for w, c, q in ((.016, '#0c080e', 0.), (.010, '#b89a8c', .07)):
+                        g.tube([(*P(x, t + q + r.uniform(-.03, .03), .284), z + l * k / 4) for k in range(5)], w, flat(c, .9), 4)
+                if i in extra:
+                    extra[i](g, x, z0, z1)
+                g.build()
+                for q in (-1, 0, 1) if i < 5 else (0,):         # below the deck it is as dark as a hole; the low sun finds the left side of the wood
+                    geo.light('POINT', (x - 1.3, d - 1.5, (min(z1, z0 + 1.6) + z0) / 2 + 1.58 * q), 40, '#ffa070', .4)
+            K.front(f'{name}{i}', [(u, 384)], o, parallax=1.0, dark=.42)
 
-    def ropes(g, x, d):
-        for i in range(5):
-            g.lathe([(.29, 0), (.33, .03), (.29, .06)], x, d, 4.2 + i * .065, wt.manila('#8a7458'), 16)
-        g.tube([(x - .30, d - .1, 4.3), (x - .42, d - .12, 3.7), (x - .36, d - .12, 3.1)], .03, wt.manila('#8a7458'), 6)
+    def plate(no):                                               # the piles are counted, like everything that belongs to a harbour
+        return lambda g, x, z0, z1: geo.card(pr.placard((no,), 110, 100, '#f0e8d4', '#26303e', font_='BebasNeue-Regular.ttf', wear=.5, pad=.04), x, z0 + .95, .44, .40, d - .325, .8, name='number sharp')
 
-    def irons(g, x, d):
-        g.lathe([(.29, 0), (.31, .01), (.31, .20), (.29, .21)], x, d, 5.6, metal('#4a4048', .6, .8, .5), 16)
-        for i in range(7):                                       # climbing irons
-            g.tube([(x + .26, d - .1, 2.2 + i * .9), (x + .46, d - .12, 2.2 + i * .9), (x + .46, d - .12, 2.32 + i * .9)], .022, iron(), 5)
-    K.front('pile_a', [(230, 384), (1010, 384)], pile_('a', 230, ropes), parallax=1.0, dark=.42)
-    K.front('pile_b', [(610, 384), (1330, 384)], pile_('b', 610, irons), parallax=1.0, dark=.42)
+    def lashing(g, x, z0, z1):
+        for i in range(6):
+            g.lathe([(.29, 0), (.335, .035), (.29, .07)], x, d, z0 + .75 + i * .072, rope, 16)
+        g.tube([(x - .30, d - .12, z0 + .85), (x - .43, d - .14, z0 + .6), (x - .37, d - .14, z0 + .3), (x - .41, d - .14, z0 + .12)], .032, rope, 6)
+        g.tube([(x + .10, d - .33, z0 + .77), (x + .20, d - .36, z0 + .42), (x + .02, d - .36, z0 + .18), (x - .10, d - .36, z0 + .45), (x + .02, d - .34, z0 + .77)], .028, rope, 6)
+
+    def irons(g, x, z0, z1):                                     # climbing irons, driven through the front: they belong to the pile and go with it
+        for i in range(3):
+            z = z0 + .36 + i * .47
+            g.tube([(x - .20, d - .20, z), (x - .20, d - .40, z), (x + .20, d - .40, z), (x + .20, d - .20, z)], .030, metal('#c0aca4', .5, .7, .4), 6)
+
+    def sock(g, x, z0, z1):                                      # somebody thought it looked cold
+        z = z0 + .24
+        for i in range(7):
+            h = .15 + .03 * (i % 3)
+            g.lathe([(.285, 0), (.325, .02), (.335, h / 2), (.325, h - .02), (.285, h)], x, d, z, wool[i % 4], 20)
+            z += h - .01
+        for i in range(12):
+            t = -1.4 + 2.8 * i / 11
+            g.tube([(*P(x, t, .33), z0 + .27), (*P(x, t, .35), z0 + .13)], .012, wool[1], 4)
+
+    def net(g, x, z0, z1):                                       # hung up to dry in some summer
+        for k in range(-3, 4):
+            for s_ in (-1, 1):
+                g.tube([(*P(x, k * .42 + s_ * .8 * (j / 6 - .5), .315), z0 + .25 + 1.05 * j / 6 + .06 * math.sin(k * 2.1 + j / 2)) for j in range(7)], .010, wt.manila('#a89a80'), 4)
+        g.lathe([(.29, 0), (.325, .03), (.29, .06)], x, d, z0 + 1.3, rope, 16)
+        for i, t in enumerate((-1.25, -.75, -.2, .35, .9, 1.35)):
+            g.ball(*P(x, t, .34), z0 + .22 + .07 * (i % 2), .072, flat('#d8a878', .8), 10)
+        g.tube([(x + .28, d - .14, z0 + 1.32), (x + .44, d - .16, z0 + .9), (x + .40, d - .16, z0 + .4)], .024, rope, 5)
+
+    pile_('pile_a', 230, {4: plate('7'), 2: lashing})
+    pile_('pile_b', 610, {4: irons, 3: irons, 2: irons, 1: irons})
+    pile_('pile_c', 1010, {2: sock, 4: plate('19')})
+    pile_('pile_d', 1330, {4: plate('31'), 3: net})
 
 
 def build(K):
