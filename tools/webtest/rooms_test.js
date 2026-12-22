@@ -55,7 +55,7 @@ const { chromium, devices } = require('playwright');
     for (let i = 0; i < 12 && talk() === 'BO_TALK open'; i++) await tap(gw - 44, Math.max(top, 0) + 20);
   }
   const mem = await page.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1);
-  console.log(logs.filter(l => /^BO_ROOM|^BO_PERF|pack_ready|pack_part|did not arrive/.test(l)).join('\n'));
+  console.log(logs.filter(l => /^BO_ROOM|^BO_PERF|pack_ready|pack_part|MARK song|did not arrive/.test(l)).join('\n'));
   if (block) console.log('later files refused', refused, 'times');
   console.log('js_heap_mb', mem, '| errors:', logs.filter(l => /rror/.test(l)).join(' / ') || 'none');
   await browser.close();
