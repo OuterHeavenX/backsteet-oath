@@ -70,9 +70,11 @@ signal over_for_good         # nobody ever emits it: a scene that waits for it h
 func _say(id: String) -> void:
 	if not is_instance_valid(world):
 		return
-	var here: int = world.room.get_instance_id() if world.room else 0
+	if world.room == null:       # between two rooms: an open question has just been closed, and this was to be the reply
+		await over_for_good
+	var here: int = world.room.get_instance_id()
 	await world.say(id)
-	if not is_instance_valid(world) or (world.room.get_instance_id() if world.room else 0) != here:
+	if not is_instance_valid(world) or world.room == null or world.room.get_instance_id() != here:
 		await over_for_good
 
 func _set_stage(s: String) -> void:

@@ -207,6 +207,8 @@ func a4_paper(room) -> void:
 	for s in room.get_meta("shelves", []):
 		s.live = false
 	snow.on = false
+	if room.vis:
+		room.vis.show_state("snow_deep")          # what came down lies round the shredder
 	unlock(room)
 	save()
 	_quill_comes(room)
@@ -558,6 +560,8 @@ func a4_missing(room) -> void:
 	phone.queue_free()
 	phone = null
 	_receiver(room)
+	if room.vis:
+		room.vis.show_state("line_dead")          # .. and the lamp over OH NO burns
 	_sfx(["phone_ring", "countdown_tick"], -2.0, 0.0)
 	if not await wait(room, 0.17):
 		return

@@ -1,7 +1,8 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture", "lights_out", "edges", "same_names"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture", "states", "lights_out", "edges",
+	"same_names"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -330,6 +331,37 @@ func _picture() -> void:
 	await start("bw_steps", "x:400", "a4_pier", flags_until("a4_pier"), {"level": 20})
 	check(not room().vis.follows, "Act IV has its own timing")
 
+## Every old room: whatever changes, in one frame, in the dark or half-way through, he soon sees what the next visit shows.
+func _states() -> void:
+	await start("oq_brickrow", "x:700", "act2", [], {"level": 20})
+	for id in Content.rooms:
+		if str(Content.room(id).get("district", "")) in ["boardwalk", "uptown"] or id == "oq_kettle":
+			continue
+		if id == "ul_train":      # without her last run Number 9 lets nobody stay on board
+			continue
+		w._load_room(id, "x:300")
+		var vis = room().vis
+		var all := {}
+		for g in vis.gated:
+			for f in (str(g.gate.get("requires", "")) + " " + str(g.gate.get("unless", ""))).replace("(", " ").replace(")", " ").replace("!", " ").split(" ", false):
+				if f.length() > 1 and not f.contains("=") and not f.contains(":") and not f.contains(">"):
+					all[f] = GameState.has_flag(f)
+		if all.is_empty():
+			continue
+		Story.busy = true
+		vis.set_darkness(0.5, 0.3)
+		for turn in 3:                       # there, half of the way back, there again
+			for f in all:
+				GameState.set_flag(f, not all[f] if turn % 2 == 0 else all[f])
+			await frames(75 if turn < 2 else 200)
+		var wrong := []
+		for g in vis.gated:
+			if is_instance_valid(g.node) and not vis._waits(g.gate) and (g.node.visible != vis._visible_by_state(g.gate) or (g.soft and g.node.modulate.a < 1.0)):
+				wrong.append(g.gate)
+		check(wrong.is_empty(), "%s: the picture shows how things are (%s)" % [id, wrong])
+		for f in all:
+			GameState.set_flag(f, all[f])
+
 class Shown extends Node2D:
 	func _draw() -> void:
 		SpriteLib.draw_thing(self, "clipboard_late")
@@ -425,6 +457,18 @@ func _cut_short() -> void:
 	w.change_room("oq_brickrow", "east")
 	await until(func(): return room().room_id == "oq_brickrow" and not w.transitioning, 400)
 	check(got == [-1] and not w.dialogue.active and not room().cutscene, "cut short: no answer, no box (%s)" % [got])
+	# .. and whoever had a reply to that keeps it
+	(func(): await w.ask(["lacey", "neutral", "Well?"], ["This", "That"]); await Story._say("score_wrong")).call()
+	await frames(4)
+	w.change_room("cm_gate", "west")
+	await until(func(): return room().room_id == "cm_gate" and not w.transitioning, 400)
+	check(not w.dialogue.active and not room().cutscene, "cut short: nobody replies in the next street")
+	# on the way out no scene begins: it would be over for good before anybody has seen it
+	await start("rw_dock", "x:60", "warehouse", ["-mara_arrived"], {"level": 20})
+	w.change_room("rw_floor", "west")
+	nico().position.x = 200.0
+	await until(func(): return room().room_id == "rw_floor" and not w.transitioning, 400)
+	check(not GameState.has_flag("mara_arrived"), "cut short: Mara comes when he is there to see it")
 	Packs.packs = []
 	auto_dialogue = true
 
