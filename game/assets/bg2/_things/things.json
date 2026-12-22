@@ -1,4 +1,20 @@
 {
+ "arm_cloth": {"w": 181, "h": 124, "ox": 57.6, "oy": 202.0, "den": 6, "frames": 8},
+ "arm_hers": {"w": 179, "h": 120, "ox": 2.6, "oy": 195.0, "den": 6, "frames": 8},
+ "arm_his": {"w": 180, "h": 120, "ox": 170.4, "oy": 200.0, "den": 6, "frames": 8},
+ "booth_curtain": {"w": 74, "h": 168, "ox": 73.0, "oy": 214.0, "den": 4, "frames": 5},
+ "fair_slate": {"w": 196, "h": 120, "ox": 90.0, "oy": 224.0, "den": 6, "frames": 1},
  "garden_wall": {"w": 676, "h": 252, "ox": 338.0, "oy": 250.0, "den": 3, "frames": 2},
- "tram": {"w": 855, "h": 389, "ox": 428.0, "oy": 313.0, "den": 3, "frames": 1}
+ "night_barge": {"w": 300, "h": 97, "ox": 147.0, "oy": 85.0, "den": 6, "frames": 1},
+ "organ_lid": {"w": 198, "h": 69, "ox": 99.0, "oy": 230.0, "den": 6, "frames": 1},
+ "organ_plate": {"w": 1248, "h": 648, "ox": 624.0, "oy": 624.0, "den": 4, "frames": 1},
+ "strip_gloss": {"w": 424, "h": 991, "ox": 0.0, "oy": -18.0, "den": 4, "frames": 1},
+ "strip_j": {"w": 576, "h": 348, "ox": 288.0, "oy": 348.0, "den": 6, "frames": 2},
+ "strip_k": {"w": 576, "h": 348, "ox": 288.0, "oy": 348.0, "den": 6, "frames": 2},
+ "strip_l": {"w": 576, "h": 348, "ox": 288.0, "oy": 348.0, "den": 6, "frames": 4},
+ "strip_p": {"w": 576, "h": 348, "ox": 288.0, "oy": 348.0, "den": 6, "frames": 2},
+ "strip_paper": {"w": 468, "h": 1098, "ox": 16.0, "oy": 13.0, "den": 4, "frames": 1},
+ "strip_thumb": {"w": 643, "h": 374, "ox": 110.0, "oy": 94.0, "den": 6, "frames": 1},
+ "tram": {"w": 855, "h": 389, "ox": 428.0, "oy": 313.0, "den": 3, "frames": 1},
+ "wheel_two": {"w": 103, "h": 59, "ox": 54.0, "oy": 58.0, "den": 8, "frames": 5}
 }
