@@ -59,6 +59,7 @@ engine cannot do it, as long as the story stays the same. Say so in your report.
 |`flag(f, on)`, `has(f)`, `stage(s)`, `save()`|`stage` also saves. `GameState.check("a4_told & !a4_frame_seen")` reads any condition|
 |`"a4_tell a4_told"` in `stages.json`, objectives and details|a second text for the same stage, from the moment the flag is set (`Story.objective_text`)|
 |`await until(room, func(): return .., secs)`|a condition, with an end in sight|
+|`Things.Skipper` (`date_things.gd`)|SKIP in the corner for stretches in which nobody speaks and that last longer than eight seconds: add one, set `room` and `quiet`, listen to `pressed`, free it at the end. `quiet`: the first press shows the button, the second one skips. Models: `date.gd` (the gondola), `dawn.gd` (the walk west)|
 |`num("birdie", "warn")`|a number of this act|
 
 **The room** (`core/room.gd`): `spawn_enemy(id, pos, opts)`, `start_wave(id)`, `await wave_over(id)`, `close_wave(id) -> left out`,
