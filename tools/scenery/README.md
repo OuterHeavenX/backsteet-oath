@@ -153,7 +153,7 @@ Some layer names are used by the game's code (`rosie_open`, `brightside_open`, `
 * A lamp that fails (`K.flicker`) and whose light reaches into the region of a state is kept as pure dimming (`"dim": true` in `room.json`): the engine multiplies it with whatever is there,
   so no trace of the shut door shows when the lamp beside the open one goes out. `room --final` does this by itself (`scn/relight.py`). `make.py relight` lists lamps that still
   lack it, `make.py relight [rooms] --final` repairs finished rooms without rendering. To see it in the game: the photo step `dark:<lamp>` puts a lamp out for good.
-- Lamps, smoke, mirrors on the ground and small life of the story states are put together by `scn/records.py`: a thing with conditions of its own (`K.glow(..., unless='act4_done')`)
+* Lamps, smoke, mirrors on the ground and small life of the story states are put together by `scn/records.py`: a thing with conditions of its own (`K.glow(..., unless='act4_done')`)
   stays as the room wrote it, and what several states have in common is there once, not once per state. `make.py records` works them out again for finished rooms and lists the
   differences, `make.py records [rooms] --final` writes them into `room.json`. Nothing is rendered.
 
