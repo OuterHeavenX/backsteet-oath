@@ -724,7 +724,8 @@ def build(K):
         K.glow(u, 150, 26, '#ffe2a0', .10)
     K.glow(1195, 176, 26, '#ffc880', .14, rim=.4)
     K.glow(960, 168, 60, '#d8fff0', .08)
-    K.add_life('pedestrians', y=138.5, parallax=1., scale=.36, rate=.22)
+    # nobody walks on air: there is no quay from the houseboat's water gate to the far side of the stone bridge, at the mill and in its cut, and before the three other houses with a water gate
+    K.add_life('pedestrians', y=138.5, parallax=1., scale=.36, rate=.22, gap=[[227, 448], [640, 1150], [1267, 1322], [1421, 1480], [1676, 1741]])
     K.add_life('birds', y=[14, 64], rate=.08)
     K.add_life('pigeons', x=462, y=231, count=4)
     K.add_life('pigeons', x=1690, y=232, count=4)

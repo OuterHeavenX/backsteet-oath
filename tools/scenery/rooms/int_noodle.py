@@ -10,11 +10,13 @@ Small stories
   oranges and a light every evening. The framed photograph shows it across the water from the hall: at the edge stands a gray car without lights.
 * BOWLS AT ONE SITTING, the house record on a blackboard: ELI 7. His MISSING poster hangs beside it. When he is home (eli_gone_a), a new
   ticket hangs there: ELI EATS FREE.
+* Two charred wheel tracks in the lacquer, from the door to the rope, and a brass plate where they start: SHE ROLLED IN HERE.
 * The order tickets on the wire: 40 coffees for the police, one soup for a duck.
 * The tea cabinet with a tea against everything; the lucky radish; the cat on the flour, who is not for sale either."""
 import math
 import random
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from kit import art2d
@@ -23,6 +25,7 @@ from kit import shopfit as sf
 from kit.arch import *
 from scn import geo
 from scn.all import *
+from scn.skypaint import fractal
 
 FOOT = 196.
 PREVIEW = ['nico', 'tess', 'dogs_brawler', 'townb', 'grays_heavy']
@@ -185,6 +188,43 @@ def ticket_png(t, w=90, h=150):
 
 
 # ================================================================================================= the shell
+@art2d.cached
+def tracks_png(lines, w, h, q=6, v=1):
+    """two charred lines in the lacquer: lines = polygons in units inside a w x h field"""
+    im = Image.new('L', (int(w * q), int(h * q)))
+    d = ImageDraw.Draw(im)
+    for p in lines:
+        d.polygon([(x * q, y * q) for x, y in p], fill=255)
+    core = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), np.float32) / 255
+    heat = np.asarray(im.filter(ImageFilter.GaussianBlur(9)), np.float32) / 255
+    r = np.random.default_rng(68)
+    rub = fractal(im.width, im.height, w / 30, h / 2.2, r, 4, .55)                 # twenty years of guests have walked over them
+    a = np.clip(core * np.clip(1.22 - rub * .78, .22, 1.) + heat * .34, 0, 1)
+    out = np.zeros((im.height, im.width, 4), np.uint8)
+    out[..., :3] = (34, 15, 12)
+    out[..., 3] = (a * 255 * .74).astype(np.uint8)
+    return Image.fromarray(out)
+
+
+@art2d.cached
+def plate_png(w=720, h=120, v=2):
+    im = Image.new('RGBA', (w, h), '#c39a48')
+    d = ImageDraw.Draw(im)
+    for i in range(h):                                                             # brass that is wiped every morning
+        c = hexmix('#a8863e', '#765420', abs(i / h - .32) * 1.35)
+        d.line((0, i, w, i), fill=c)
+    r = random.Random(12)
+    for _ in range(46):                                                            # and walked on all day
+        x, y = r.randrange(w), r.randrange(h)
+        d.line((x, y, x + r.randrange(30, 150), y + r.randrange(-3, 4)), fill=r.choice(['#8a6a2c', '#b4934a', '#6e4e1e']), width=r.randrange(1, 4))
+    d.rectangle((9, 8, w - 10, h - 9), outline='#4e3614', width=5)
+    for x in (30, w - 31):
+        d.ellipse((x - 10, h / 2 - 10, x + 10, h / 2 + 10), fill='#6e4e1e', outline='#3a2610', width=3)
+        d.line((x - 6, h / 2 - 5, x + 6, h / 2 + 5), fill='#3a2610', width=4)
+    d.text((w / 2, h / 2 + 3), 'SHE ROLLED IN HERE', font=art2d.fit(d, 'SHE ROLLED IN HERE', BEBAS, w - 120, 98), fill='#22130a', anchor='mm')
+    return im
+
+
 def shell(K):
     r = ins.Room(K, wall=ins.paper('#c8842c', '#b87224', 'damask'), upper=wood('#4a261e', rough=.6), dado='bead', dado_c='#7a1e1c', dado_y=160, trim='#5a2a1e', rail='wood', rail_y=62, post='post')
     r.window(66, 62, 84, 84, 'canal_day', style='round', sill=None, frame='#8a2a20', beam=1.1, name='day')
@@ -194,6 +234,33 @@ def shell(K):
     ins.doormat(K)
     K.puddle(0, 236, 640, 124, .08)
     return s
+
+
+def came_in(K):
+    """the night of the fire the wheels were still smoking: their two lines run from the door, round where the counter stands today, to the rope"""
+    way = [(X(u), D(y)) for u, y in ((86, 430), (86, 398), (87, 350), (93, 325), (113, 306), (160, 295), (240, 291.5), (330, 291), (410, 289), (452, 279), (472, 260), (479, 240), (483, 222), (490, 205), (505, 196))]
+    mid = []
+    for i in range(1, len(way) - 2):                                               # a smooth line through these points, in metres on the floor
+        a, b, c, e = way[i - 1:i + 3]
+        for k in range(10):
+            s = k / 10
+            mid.append(tuple(.5 * (2 * b[j] + (c[j] - a[j]) * s + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * s * s + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * s ** 3) for j in (0, 1)))
+    u0, u1, y0, y1 = 60, 530, 200, 400
+    lines = []
+    for sd in (-.40, .40):                                                         # as far apart as the wheels of the cart
+        L, R_ = [], []
+        for i in range(1, len(mid) - 1):
+            dx, dy = mid[i + 1][0] - mid[i - 1][0], mid[i + 1][1] - mid[i - 1][1]
+            n = math.hypot(dx, dy)
+            for side, o in ((L, sd - .075), (R_, sd + .075)):
+                side.append((round(U(mid[i][0] - dy / n * o) - u0, 2), round(SY(0, mid[i][1] + dx / n * o) - y0, 2)))
+        lines.append(tuple(L + R_[::-1]))
+    geo.floor_card(tracks_png(tuple(lines), u1 - u0, y1 - y0), X((u0 + u1) / 2), (D(y0) + D(y1)) / 2, X(u1 - u0), D(y0) - D(y1), .008, rough=.95, name='tracks noink flat')
+    u, y, w, h = 137, 338, 54, 9.4
+    g = G('brass plate flat')
+    g.box(X(u - w / 2), X(u + w / 2), D(y + h / 2), D(y - h / 2), 0, .008, brass())
+    g.build()
+    geo.floor_card(plate_png(), X(u), D(y), X(w), D(y - h / 2) - D(y + h / 2), .012, rough=.5, name='plate noink flat')
 
 
 # ================================================================================================= x 0..186: window, tank, record
@@ -628,6 +695,7 @@ def build(K):
         dragon(K)
         lamps(K)
         front(K)
+    came_in(K)
     K.glow(66, 104, 46, '#e8f0dc', .14)
     K.add_ambient('water_shimmer', 66, 124, w=60, h=24, rate=1.6)
     K.add_ambient('dust_motes', 60, 170, w=110, h=110, rate=1.0)

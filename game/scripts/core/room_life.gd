@@ -487,6 +487,14 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 				lane.node.add_child(b)
 				lane.items.append({"spr": b, "v": randf_range(36.0, 48.0) * dir, "kind": "bird", "ph": randf() * 4.0})
 
+## A lane may cross places without ground (`gap`: [x0, x1] or a list of such pairs, a bridge or open water): how much of a
+## walker shows at x. He fades over the last 12 units before the edge and comes back on the other side.
+static func _ground_under(gap: Array, x: float) -> float:
+	var a := 1.0
+	for g in (gap if gap.is_empty() or gap[0] is Array else [gap]):
+		a = minf(a, maxf(float(g[0]) - x, x - float(g[1])) / 12.0)
+	return clampf(a, 0.0, 1.0)
+
 ## What drives or rolls to the left: a picture "<name>_l" drawn for that way (its lettering reads the right way round), else the
 ## usual one mirrored. [texture, sign of its x scale, side of its front in the picture]
 func _facing(f: String, dir: float) -> Array:
@@ -1058,6 +1066,8 @@ func update(cam_left: float, view_w: float, dt: float) -> void:
 				L.items.erase(it)
 				continue
 			s2.position.x += float(it.v) * dt
+			if e.has("gap"):
+				s2.modulate.a = _ground_under(e.gap, s2.position.x)
 			match it.kind:
 				"walker":
 					var sheet: Dictionary = it.sheet

@@ -68,22 +68,6 @@
  ],
  "fg": [
   {
-   "file": "fg_hoist.webp",
-   "x": 1039.5,
-   "y": 68,
-   "parallax": 1.16,
-   "fade": true,
-   "density": 2
-  },
-  {
-   "file": "fg_pipe.webp",
-   "x": 396.0,
-   "y": 26,
-   "parallax": 1.14,
-   "fade": true,
-   "density": 2
-  },
-  {
    "file": "fg_cog.webp",
    "x": 640.0,
    "y": 403.5,
@@ -96,6 +80,22 @@
    "x": 226.0,
    "y": 383.5,
    "parallax": 1.22,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_hoist.webp",
+   "x": 1039.5,
+   "y": 68,
+   "parallax": 1.16,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pipe.webp",
+   "x": 396.0,
+   "y": 26,
+   "parallax": 1.14,
    "fade": true,
    "density": 2
   },
@@ -602,26 +602,6 @@
     0.5,
     3.5
    ]
-  },
-  {
-   "type": "anim",
-   "file": "an_foreman.webp",
-   "x": 948.667,
-   "y": 109.667,
-   "density": 3,
-   "cell": [
-    104,
-    122
-   ],
-   "cols": 4,
-   "frames": 4,
-   "fps": 4.0,
-   "mode": "loop",
-   "wait": [
-    4,
-    11
-   ],
-   "unless": "boss_otto | boss_otto"
   },
   {
    "type": "spin",

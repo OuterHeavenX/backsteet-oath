@@ -108,6 +108,12 @@ def SHADE(K):
     return L
 
 
+def far_out(K, name, objs, u, y, to, period, bob):
+    """What passes behind the jetty lies on a layer behind the painted picture: posts, bulbs, the gull and the angler stay in front of it, and the sea (its
+    edge is y 118) hides the keel. It has no mirror image, because the painted water could not follow it"""
+    K.sprite(name, 'drift', u, y, objs, to=to, period=period, bob=bob, parallax=.9999)
+
+
 def sea(K):
     wt.surface(K, 470, None, 118, 214, 'harbor', live=[(500, 1180, 126, 146), (690, 1100, 166, 200)], c='#1f8a92', deep='#0c5560', path=(840, 46))
     K.wz = SEA
@@ -122,8 +128,8 @@ def sea(K):
     K.add_ambient('smoke', 1300, 60, w=8, h=4, rate=.6)
     at = wt.breakwater(K, 505, 596, 127, h=1.3, k=.42)
     wt.lighthouse(K, 572, at=at, h=6.2, k=.40, name='beacon')
-    wt.freighter(K, 800, 125, k=.13, c='#7a4048', name='alder', to=(46, 0), period=90.)
-    wt.sailboat(K, 716, 134, k=.30, name='sail1', to=(-24, 1), period=44.)
+    far_out(K, 'alder', wt.freighter(K, 800, 119.6, k=.13, c='#7a4048'), 800, 119.6, [46, 0], 90., [.4, 7., .4])
+    far_out(K, 'sail1', wt.sailboat(K, 716, 119.8, k=.25), 716, 119.8, [-24, 0], 44., [.5, 4.4, .8])
     wt.sailboat(K, 1074, 137, k=.34, sail='#f0d8b0', stripe='#2c62a0', number='12', flip=True, name='sail2', to=(20, 0), period=52.)
     wheel(K, K.state == 'wheel_lit')
     wt.sea_mark(K, 942, 158, k=.58, no='7', name='mark')

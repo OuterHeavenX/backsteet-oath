@@ -13,10 +13,14 @@ Stories on the walls
 * Otto's cabin: KNOCK. WAIT. LEAVE. Behind the glass the red payroll book, a safe and one geranium he waters with an oil can. Hank wants his plates back.
 * Chalk on the floor where the boss likes to fight: OTTO 3, NEW GUY 0.
 
-The wall x 1175 to 1355, y 50 to 198 stays bare until Kiki has painted IRON HEARTS on it (quest paint1, state mural_paint1, kit/murals.py)."""
+* Bay 2: LOCAL 9 BUILT THIS comes back through a coat of company grey. The roller and the bucket were left where the man gave up. WET PAINT, says the
+  company; IT SHOWS, says somebody else.
+
+The wall x 1175 to 1355, y 50 to 198 carries nothing but that until Kiki has painted IRON HEARTS on it (quest paint1, state mural_paint1, kit/murals.py)."""
 import math
 import random
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from kit import art2d
@@ -27,6 +31,8 @@ from kit import works as wk
 from kit.arch import *
 from scn import geo, rig
 from scn.all import *
+from scn.shade import Sh
+from scn.skypaint import fractal
 
 PREVIEW = ['nico', 'yard_heavy', 'otto', 'yard_brawler', 'kiki']
 STATES = dict(
@@ -548,9 +554,7 @@ def cabin(K):
         q.build()
     if not free:
         K.flicker('gatelamp', (U(x + .24) - 9, U(x + .24) + 9, 98, 114), o, 'blink', period=1.9, duty=.62)
-    if not free:
-        living('foreman', 'townb', x0 + .66 * (x1 - x0), yf + .60, z0 - .10, anim='talk', clip=(u0 + 2, u1 - 2, SY(zt, yf - lean) + 1, SY(zs, yf) - 1), wait=[4, 11], dress=3, flip=True,
-               gate=dict(unless='boss_otto'))
+    Sh.idx += 4                                                                                  # (a man sat here once; the materials after his keep their numbers, which --redo auto compares)
     geo.light('POINT', (x0 + 1.9, yf + .42, zt - .20), 46, '#ffd08a', .14)
     # legs under the wall side, braces to the front
     for x in (x0 + .14, x1 - .14):
@@ -580,7 +584,26 @@ def cabin(K):
     K.glow(955, 134, 60, '#ffd08a', .13)
 
 
+def nobody_in(K):
+    """the boss is out on the floor. His chair, and the lamp he never switches off: it shines on the payroll book"""
+    x0, yf, zs, g = X(912), -1.02, Z(167, -1.02) + .72, G('otto desk')
+    hx, hy, W = x0 + 2.36, yf + .62, wood('#6a4028', .5, .4, .3)
+    for i in range(5):
+        g.box(hx - .235 + i * .10, hx - .185 + i * .10, hy, hy + .03, zs - .3, zs + .42, W)
+    g.box(hx - .29, hx + .27, hy - .015, hy + .045, zs + .40, zs + .52, W)
+    qx, qy, E = x0 + 1.90, yf + .28, paint('#4a9a74', .35, .1, .1)
+    g.lathe([(.11, 0), (.11, .03), (.02, .05), (0, .05)], qx, qy, zs - .01, E, 16)
+    g.tube([(qx, qy, zs + .02), (qx + .05, qy + .01, zs + .50), (qx - .22, qy, zs + .86)], .017, brass(), 6)
+    g.lathe([(.03, .22), (.06, .20), (.07, .13), (.185, 0), (.172, 0), (.06, .12)], qx - .25, qy, zs + .62, E, 22)
+    g.ball(qx - .25, qy - .01, zs + .615, .075, emit('#ffe2a0', 16, 3.4), 10)
+    g.build()
+
+
 # ================================================================================================= Bay 2, x 1078..1440
+def bay_sheet():
+    return wk.tin('#7c8a9c', .06, .28, 7., v0=.50, rough=.6, tone=.16)
+
+
 def bay2(K):
     g, r = G('bay two'), random.Random(31)
     x0, x1, zt, up = X(1078), X(1454), Z(-40), .50
@@ -589,7 +612,7 @@ def bay2(K):
     g.holes(x0, x1, up - .02, zt, hole, .03, .14, wk.liner())
     g.holes(x0 - .02, x1, 0, up, hole, -.06, .16, concrete('#837e84', .8, 0))
     g.holes(x0 - .02, x1, up, up + .035, hole, -.085, .02, wk.struct('#39434f'))
-    clean = wk.tin('#7c8a9c', .06, .28, 7., v0=up, rough=.6, tone=.16)
+    clean = bay_sheet()
     zj = Z(44)
     wk.skin(g, x0, x1, (-.002, up + .03), (-.002, zj), clean, .16, .042, holes=hole)
     wk.skin(g, x0, x1, (-.012, zj - .05), (-.012, zt), wk.tin('#5e6c80', .4, .7, 2.3, v0=zj), .16, .042)
@@ -639,6 +662,74 @@ def bay2(K):
         wk.links(g, [(x + sd * .4, -.43, z + .42), (x + sd * .4, -.43, z + 1.1)], .04)
     g.build()
     gate(K)
+
+
+@art2d.cached
+def slogan(q=8, v=1):
+    """180 x 148 units: LOCAL 9 BUILT THIS, lettered by the men who had put the hall up, and over it the coat of company grey that was meant to end it. The man
+    with the roller stopped before the last letters: by then the first ones were coming back"""
+    w, h, r, n = 180 * q, 148 * q, random.Random(19), np.random.default_rng(19)
+    old = Image.new('RGBA', (w, h), (232, 214, 168, 0))
+    d = ImageDraw.Draw(old)
+    for t, y, wide in (('LOCAL 9', 33, 158), ('BUILT THIS', 73, 160)):
+        f = art2d.fit(d, t, SLAB, wide * q, 60 * q)
+        d.text(((90 + 1.3) * q, (y + 1.5) * q), t, font=f, fill=(126, 44, 34, 255), anchor='mm')
+        d.text((90 * q, y * q), t, font=f, fill=(236, 216, 168, 255), anchor='mm')
+    d.rectangle((11 * q, 91 * q, 169 * q, 93.2 * q), fill=(126, 44, 34, 255))
+    a = np.asarray(old, np.float32).copy()
+    flake = fractal(w, h, 60, 9, n, 5, .6)                                          # sun, soot and sixty years: it has come off along the ribs
+    a[..., 3] *= np.clip(1.75 - flake * 1.5, .30, 1.)
+    # the coat: one lane of the roller beside the other, no two of them ending at the same height
+    lane = Image.new('L', (w, h))
+    x = 4.
+    while x < 137:
+        b, y0, y1 = r.uniform(6.8, 8.2), r.uniform(6, 12), r.uniform(98, 111)
+        one = Image.new('L', (w, h))
+        ImageDraw.Draw(one).rounded_rectangle((x * q, y0 * q, (x + b) * q, y1 * q), 2 * q, fill=r.randrange(168, 214))
+        lane = Image.fromarray(np.maximum(np.asarray(lane), np.asarray(one)))
+        x += b * r.uniform(.86, .97)
+    c = np.asarray(lane.filter(ImageFilter.GaussianBlur(q * .35)), np.float32) / 255
+    dry = fractal(w, h, 90, 5, n, 5, .6)                                            # where the roller ran dry
+    c *= np.clip(1.62 - dry * 1.25, .42, 1.)
+    c = c[..., None]
+    grey = np.array([146, 150, 158], np.float32)
+    la = a[..., 3:] / 255
+    al = c + la * (1 - c)
+    rgb_ = np.where(al > 0, (grey * c + a[..., :3] * la * (1 - c)) / np.maximum(al, 1e-4), grey)
+    return Image.fromarray(np.concatenate([np.clip(rgb_, 0, 255), al * 255], -1).astype(np.uint8))
+
+
+def local_nine():
+    """what the wall says until Kiki comes: the same sheets once more, like her mural, and the tools of the man who gave up"""
+    g, x = G('slogan flat'), X(1078) + 21 * .16
+    wk.skin(g, x, x + 41 * .16, (-.006, Z(199)), (-.006, Z(49)), mu.coat(bay_sheet(), slogan(), (MURAL[0], MURAL[1], 50, 198), 0., .35, '#66738a', .7), .16, .042)
+    g.build()
+    g, d, grey = G('old roller'), D(217), flat('#9da1a9', .85)
+    x, tin = X(1286), paint('#c9c6bc', .5, .3, .5)
+    g.lathe([(.155, 0), (.165, .34), (.172, .35), (.150, .35), (.146, .30), (0, .30)], x, d, 0, tin, 22)
+    g.lathe([(.145, 0), (0, .004)], x, d, .295, grey, 18)
+    for a_, l, w in ((-2.2, .15, .022), (-1.75, .27, .030), (-1.42, .20, .024), (-1.0, .11, .020)):       # it ran down the side and dried there
+        g.tube([(x + .168 * math.cos(a_), d + .168 * math.sin(a_), .345), (x + .166 * math.cos(a_), d + .166 * math.sin(a_), .345 - l)], w, grey, 6)
+    x = X(1303)
+    g.tube([(x + .20, d + .06, .02), (x, -.11, 1.62)], .023, wood('#c09a66'), 7)
+    g.tube([(x, -.11, 1.60), (x - .01, -.12, 1.74), (x - .24, -.12, 1.76), (x - .24, -.12, 1.90), (x - .20, -.12, 1.90)], .014, steel(), 5)
+    g.tube([(x - .21, -.125, 1.90), (x + .21, -.125, 1.90)], .070, grey, 14)
+    g.build()
+    card(wet(), X(1254), Z(172), .80, .94, y=-.05, rot=-.05, name='card sharp')
+
+
+@art2d.cached
+def wet(w=300, h=352, v=3):
+    """the company's sign, and what Local 9 has to say about it"""
+    im = Image.new('RGBA', (w, h), '#f0ede4')
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 40), fill='#5a6680')
+    d.text((14, 20), 'greyline', font=F('BarlowCondensed-Bold.ttf', 36), fill='#f4f2ea', anchor='lm')
+    for t, y in (('WET', 90), ('PAINT', 172)):
+        d.text((w / 2, y), t, font=art2d.fit(d, t, 'BebasNeue-Regular.ttf', w - 40, 106), fill='#3a4458', anchor='mm')
+    for t, x, y in (('IT', 60, 244), ('SHOWS', 168, 300)):
+        d.text((x, y), t, font=F(MARK, 70 if t == 'IT' else 60), fill='#b8302a', anchor='mm')
+    return im
 
 
 def iron_hearts(sheet):
@@ -822,4 +913,7 @@ def build(K):
         kiki(K)
     roof(K, f)
     front(K)
+    nobody_in(K)
+    if K.state != 'mural_paint1':
+        local_nine()
     K.add_ambient('dust_motes', 230, 170, w=360, h=120, rate=.5)

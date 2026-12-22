@@ -348,12 +348,12 @@
   {
    "type": "anim",
    "file": "an_ship.webp",
-   "x": 31.333,
-   "y": 153.0,
+   "x": 32.0,
+   "y": 153.333,
    "density": 3,
    "cell": [
-    87,
-    75
+    84,
+    72
    ],
    "cols": 4,
    "frames": 4,
@@ -368,11 +368,11 @@
    "type": "anim",
    "file": "an_reader_cat.webp",
    "x": 176.333,
-   "y": 194.333,
+   "y": 194.667,
    "density": 3,
    "cell": [
     65,
-    51
+    49
    ],
    "cols": 14,
    "frames": 14,
@@ -381,12 +381,12 @@
   {
    "type": "anim",
    "file": "an_mouse.webp",
-   "x": 597.667,
-   "y": 168.0,
+   "x": 598.0,
+   "y": 169.0,
    "density": 3,
    "cell": [
-    41,
-    42
+    38,
+    37
    ],
    "cols": 8,
    "frames": 8,
@@ -400,12 +400,12 @@
   {
    "type": "anim",
    "file": "an_globe.webp",
-   "x": 596.667,
-   "y": 153.667,
+   "x": 597.333,
+   "y": 154.333,
    "density": 3,
    "cell": [
-    56,
-    56
+    52,
+    52
    ],
    "cols": 24,
    "frames": 24,

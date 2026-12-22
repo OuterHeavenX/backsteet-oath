@@ -451,12 +451,12 @@
   {
    "type": "anim",
    "file": "an_sacks_cat.webp",
-   "x": 43.667,
-   "y": 166.0,
+   "x": 44.0,
+   "y": 166.333,
    "density": 3,
    "cell": [
-    71,
-    54
+    69,
+    53
    ],
    "cols": 14,
    "frames": 14,
@@ -466,11 +466,11 @@
    "type": "anim",
    "file": "an_tank.webp",
    "x": 128.667,
-   "y": 155.667,
+   "y": 156.667,
    "density": 3,
    "cell": [
-    142,
-    84
+    141,
+    80
    ],
    "cols": 14,
    "frames": 16,
@@ -479,12 +479,12 @@
   {
    "type": "anim",
    "file": "an_wok.webp",
-   "x": 256.333,
-   "y": 151.667,
+   "x": 256.667,
+   "y": 152.667,
    "density": 3,
    "cell": [
-    214,
-    59
+    210,
+    52
    ],
    "cols": 5,
    "frames": 5,
@@ -493,12 +493,12 @@
   {
    "type": "anim",
    "file": "an_cook.webp",
-   "x": 277.0,
-   "y": 119.0,
+   "x": 278.0,
+   "y": 119.667,
    "density": 3,
    "cell": [
-    106,
-    119
+    100,
+    117
    ],
    "cols": 4,
    "frames": 4,
@@ -513,11 +513,11 @@
    "type": "anim",
    "file": "an_lucky2.webp",
    "x": 388.333,
-   "y": 157.667,
+   "y": 158.0,
    "density": 3,
    "cell": [
-    52,
-    60
+    51,
+    56
    ],
    "cols": 4,
    "frames": 4,
@@ -532,11 +532,11 @@
    "type": "anim",
    "file": "an_lucky.webp",
    "x": 593.0,
-   "y": 107.0,
+   "y": 107.333,
    "density": 3,
    "cell": [
-    58,
-    65
+    57,
+    62
    ],
    "cols": 4,
    "frames": 4,
