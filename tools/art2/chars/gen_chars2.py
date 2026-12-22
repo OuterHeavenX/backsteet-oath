@@ -416,7 +416,7 @@ def _pair_frame(args):
     return (name, idx, data, size, meta)
 
 
-PAIRS = [('nico', 'tess')]                      # couples built by --all
+PAIRS = [('nico', 'tess'), ('nico', 'tess_fair')]        # couples built by --all
 
 
 def build_pair(who, pool, preview=None):

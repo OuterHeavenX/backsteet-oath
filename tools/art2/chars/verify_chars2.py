@@ -10,7 +10,7 @@ MIN = dict(idle=6, walk=8, run=8, jump=3, land=2, punch_a=4, punch_b=4, punch_c=
 CIV = ['idle', 'walk', 'run', 'talk', 'cower', 'victory']
 ATTACKS = ['punch_a', 'punch_b', 'punch_c', 'kick', 'kick_c', 'jump_kick', 'jump_punch', 'run_punch', 'dropkick',
            'throw', 'swing', 'sweep', 'rising_kick', 'slam']
-PAIR = dict(dance=8, hug=5, kiss=6, shoulder=4, forehead=3)           # drawn pictures of a couple (pair.py)
+PAIR = dict(dance=8, hug=5, kiss=6, shoulder=4, forehead=3, dance_twirl=8, dance_dip=6)    # drawn pictures of a couple (pair.py)
 V1D = os.path.join(D, '..', 'characters')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import poses                                                          # noqa: E402
