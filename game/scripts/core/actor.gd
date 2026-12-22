@@ -205,6 +205,8 @@ func _set_frame(f: int) -> void:
 	refl.offset = o
 
 var _shadow_base := 1.0
+var lean := 0.0             # a scene tips them over on their feet (radians, + = to the right): a dip, a head on a shoulder
+var spin := 0.0             # ... or turns them on the spot (radians, a full twirl = TAU)
 var shadow_w := 1.0         # extra width of the contact shadow (two people in one picture)
 
 ## Room lighting: lightmap tint at the feet, rim light from the nearest glow, cast shadow and reflection.
@@ -1152,7 +1154,10 @@ func _update_visual() -> void:
 		# a sheet without a drawn resting pose holds one relaxed frame: a slow breath keeps it from looking like a photograph
 		breath_t += 1.0 / 60.0
 		visual.scale.y = 1.0 + 0.009 * sin(breath_t * 2.1 + position.x * 0.17)
-	visual.rotation = _attack_lean() * float(vis_facing)
+	visual.rotation = _attack_lean() * float(vis_facing) + lean
+	if spin != 0.0:
+		var c := cos(spin)
+		visual.scale.x *= c if absf(c) > 0.06 else 0.06
 	# contact shadow shrinks with height
 	var s := clampf(1.0 - z / 140.0, 0.45, 1.0)
 	shadow.scale = Vector2(s * shadow_w, s) * (1.25 if height > 50 else 1.0) * _shadow_base

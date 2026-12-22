@@ -220,3 +220,36 @@ func sfx(id: String, volume_db: float = 0.0, pitch_var: float = 0.06) -> void:
 func stop_all_sfx() -> void:
 	for p in _pool:
 		p.stop()
+
+# ---------------------------------------------------------------- a song that a scene follows bar by bar
+## Plays a piece from second `from`; when it is playing already, this take melts into the one from there.
+func play_from(id: String, from: float, fade: float = 0.15) -> void:
+	_current_music = ""
+	play_music(id, fade)
+	if _current_music == id and _active_music.playing:
+		var long := _active_music.stream.get_length()
+		_active_music.play(fmod(from, long) if long > 0.0 else 0.0)
+
+## The second of the piece that is heard now (-1: nothing plays).
+func music_at() -> float:
+	return _active_music.get_playback_position() if _active_music.playing else -1.0
+
+## The piece runs down like a clock that nobody winds: slower, lower, out.
+func run_down(secs: float = 2.5) -> void:
+	_current_music = ""
+	_pending_music = ""
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	var p := _active_music
+	(_music_b if p == _music_a else _music_a).stop()
+	if not p.playing:
+		return
+	_tween = create_tween().set_parallel(true)
+	_tween.tween_property(p, "pitch_scale", 0.4, secs).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween.tween_property(p, "volume_db", -36.0, secs).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_tween.chain().tween_callback(p.stop)
+
+## Stands still with the game while it is paused, so that people do not lose the bar they are dancing to.
+func hold_music(on: bool) -> void:
+	for p in [_music_a, _music_b]:
+		p.stream_paused = on
