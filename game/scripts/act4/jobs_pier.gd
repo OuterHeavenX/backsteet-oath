@@ -224,7 +224,7 @@ func _card_comes(room: Node, prop: Prop, sheet: CanvasLayer, empty: bool, words:
 	c.setup(words, empty)
 	sheet.put(c)
 	var v: Rect2 = run._view()
-	c.come(Vector2(v.size.x * 0.5 + 12.0, v.position.y + v.size.y * 0.5), Vector2(v.size.x * 0.5 + 46.0, v.position.y + 26.0))
+	c.come(Vector2(v.size.x * 0.5 + 12.0, v.position.y + v.size.y * 0.5), Vector2(v.size.x * 0.5 + 46.0, v.position.y + 58.0))      # under the messages (New side job) and the objective
 	_jaw(room, prop)
 	return c
 
