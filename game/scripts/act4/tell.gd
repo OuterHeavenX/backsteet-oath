@@ -12,6 +12,7 @@ extends Act4Part
 
 const SOFA := Vector2(400, 236)
 const HORSE := Vector2(744, 238)       # she stands here with a hand on the neck of No. 12
+const HALF_WAY := 630.0                # the second half of the talk: he has all but reached her (the campaign bot stops at 632)
 const FRAME := Vector2(590, 240)       # where Tess stands in the shop, beside the back door
 const JAMB := Vector2(567, 177)        # the lowest mark on that door's left post, in the picture
 const WOOD := Vector2(567, 201)        # the floor right in front of that post, a step beyond where the player can walk
@@ -31,7 +32,7 @@ const CUES := {
 	"up_crown": [["run_crown", 440, 180, {"georgina": "georgina"}]],
 	"up_archive": [["run_archive", 710, 290, {"harrow": "harrow", "stone": "stone"}]],
 	"up_lobby": [["run_lobby_1", 1080, 120, {"desk": "doorman"}], ["run_lobby_2", 860, 200, {"tuck": "tuck"}]],
-	"up_plaza": [["run_plaza_1", 1740, 170, {"desk": "caddy"}], ["run_plaza_2", 1400, 110, {"desk": "umbrella_man"}],
+	"up_plaza": [["run_plaza_1", 1740, 170, {"desk": "caddy"}], ["run_plaza_2", 1400, 170, {"desk": "umbrella_man"}],
 		["run_wrong_way", 780, 120, {"desk": "carman"}]]}
 
 var said: Dictionary = {}              # lines of the run that have been heard
@@ -155,7 +156,7 @@ func a4_crown(room) -> void:
 	p.set_calm({"speed": 54.0, "pose": "stroll", "drop": false})
 	var there := [false]
 	_lead(room, g, there)
-	if not await until(room, func(): return p.position.x >= 640.0):
+	if not await until(room, func(): return p.position.x >= HALF_WAY):
 		return
 	p.set_calm({})
 	flag("a4_crown_seen")
@@ -220,10 +221,12 @@ func _listen(room) -> void:
 	for c in CUES.get(room.room_id, []):
 		if not said.has(c[0]) and absf(room.player.position.x - float(c[1])) < float(c[2]):
 			said[c[0]] = true
+			if c[0] == "run_plaza_2":
+				_umbrella(room, room.find_npc("umbrella_man"), c)
+				continue
 			bubbles(room, str(c[0]), c[3])
-			match str(c[0]):
-				"run_plaza_1": _cap(room, room.find_npc("caddy"))
-				"run_plaza_2": _umbrella(room, room.find_npc("umbrella_man"))
+			if c[0] == "run_plaza_1":
+				_cap(room, room.find_npc("caddy"))
 
 ## The twins pick Quill's papers off the floor, one after the other, and do not look up.
 func _collect(room, who: NPC, first: float) -> void:
@@ -243,8 +246,8 @@ func _cap(room, man: NPC) -> void:
 	if await wait(room, 1.3) and is_instance_valid(man):
 		room.act(man, "")
 
-## He holds his umbrella over Nico for three steps.
-func _umbrella(room, man: NPC) -> void:
+## He comes to meet Nico, holds his umbrella over him for three steps, shuts it and says his line.
+func _umbrella(room, man: NPC, cue: Array) -> void:
 	if man == null:
 		return
 	var open_one := Canopy.new()
@@ -252,21 +255,25 @@ func _umbrella(room, man: NPC) -> void:
 	man.held = ""
 	man.weapon_spr.visible = false
 	man.scripted_anim = "walk"
-	for i in 55:
+	var steps := 0
+	for i in 90:
 		if not valid(room) or not is_instance_valid(man):
 			return
-		open_one.scale.x = man.facing
+		var p: Player = room.player
+		var beside: Vector2 = room.clamp_ground(p.position + Vector2(-8 * p.facing, -4))
 		if not room.cutscene:
-			var p: Player = room.player
-			man.position = man.position.move_toward(room.clamp_ground(p.position + Vector2(-8 * p.facing, -4)), 3.4)
-			man.facing = p.facing
+			man.position = man.position.move_toward(beside, 3.4)
+			man.facing = p.facing if steps > 0 else (1 if beside.x > man.position.x else -1)
+		open_one.scale.x = man.facing
+		steps += 1 if steps > 0 or man.position.distance_to(beside) < 6.0 else 0
+		if steps > 36:
+			break
 		await get_tree().physics_frame
-	if not valid(room) or not is_instance_valid(man):
-		return
 	open_one.queue_free()
 	man.equip_weapon("umbrella")
 	man.scripted_anim = ""
 	man.facing = -1
+	bubbles(room, str(cue[0]), cue[3])
 
 ## The telephone in the staff kitchen: louder the nearer he comes. Without sound the light behind the door and the telephone show it.
 func _ring(room) -> void:

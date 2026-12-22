@@ -55,7 +55,7 @@
   "events": [
    {
     "id": "a4_frame",
-    "at": 560,
+    "at": 548,
     "requires": "stage==a4_tell & a4_told"
    },
    {
