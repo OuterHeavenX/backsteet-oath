@@ -161,6 +161,33 @@ sprites live in `game/assets/bg2/_life/`; room-specific ones live in the room fo
   - `bird.png`, a 4-frame flap strip of 24×16 tx cells;
   - `silhouette.png`, a 6-frame walk strip of 48×96 tx cells: a dark person silhouette seen through glass.
 
+## 2c. Rendered rooms (`"art": 3`, made by `tools/scenery`)
+Same file, more fields; everything of 2 and 2b keeps working. How the pictures are made: `tools/scenery/README.md`.
+
+- **Pictures** are WebP masters, 416 units tall (y -28 to 388) and 3 pixels per unit, cut into tiles (`base_0.webp`, `base_1.webp`, ..). Layers, foreground pieces, life and props carry
+  their own `density`; a layer or a state may have `files` (pieces side by side) instead of `file`, because older tablets cannot load anything wider than 2048 pixels (a unit test checks it).
+  A layer may start at `x` and may say `repeat: false`. Pictures are imported as lossy WebP (.82); character sheets stay lossless and have no mipmaps.
+- **Conditions**: layers, glows, ambient, reflect, fg and life entries accept `requires` and `unless` (the language of `GameState.check`). `room.vis.refresh_state()` checks them again while somebody is in the room.
+- **`props`** maps the index of a prop in `rooms.json` to its picture as this room lights it.
+- **`moods`**: `[{"name": "night", "requires": "a4_night"}, ..]`: folders inside the room's folder with another complete `room.json` and pictures. The last one whose condition holds is shown; a change while
+  somebody is there fades. `room.vis.warm_mood(name)` loads one ahead of time.
+- **`lightmap`** and `light.png` tell how bright and in which tint people and things are at each place (`room.light_at`).
+- **Darkness and lamps that go along**: `room.vis.set_darkness(level, secs)`; `room.vis.add_follow_light(node, radius, colour, energy, offset, ground)`. With `ground` the light lies on the floor behind people and
+  brightens whoever stands in it, otherwise it hangs in the air before them.
+- **Layers that sink** (a lift, the big wheel): `room.vis.rise(names, dy, secs)`, `room.vis.set_rise(names, y)`. Whatever moves on them goes along.
+- More **`life`** types, all with `file`, `x`, `y`, `density`, `pivot` and if wanted `parallax`, `repeat`, `z`, `name`:
+  - `flicker`: a picture of the wall without this lamp, faded in by `pattern` (`buzz`, `blink`, `chase`, `slow`, `tv`). A glow with `link` = its name goes out with it.
+  - `anim`: a sheet of `frames` cells (`cell`, `cols`, `fps`, `mode`, `wait`, `runs`, `sync`): people behind glass, smoke, a television.
+  - `spin`: turns about its pivot (`speed` in degrees per second, `squash` because the camera looks down, `copies` = the picture is one slice). `hang` puts things on the rim: gondolas, or with `ring` the horses of a carousel.
+  - `drift`: boats, balloons (`to`, `period` or `speed` with `mode: "pass"`, `bob`).
+  - `still`: does not move; lies in front of something that does (`z`), or belongs to a scene that moves it itself (`life.take_still(name)`).
+  - `window` of the kind `same`: all of them switch together once a scene calls `life.start_same(seconds)`; `life.stray(n, x)` gives n of them a will of their own.
+  - `water` with a `parallax` a little under 1 lies behind the room.
+- **`_things/`**: single things that a scene of Act IV moves about, `<name>.webp` and `things.json` (`w`, `h`, `ox`, `oy` = the foot, `den`, `frames`). `SpriteLib.draw_thing(self, name, frame)` draws one from
+  inside a `_draw()` and returns false when there is no picture; the light is in it already.
+- **`assets/cards/`**: the photographs of the ending, 1280 x 800, shown by `scripts/ui/photo_pile.gd`; **`assets/title/`**: the title screen, moved by `scripts/core/title_street.gd`.
+- **Stand-ins**: a room without pictures still opens: `python3 tools/content/act4/standins.py` makes grey ones, `--list` names those that are left. `package.py` refuses to build a release while there are any.
+
 ## 3. Props — `game/assets/props2/<type>.png` + `props2/props.json`
 `props.json` holds the **same keys and the same `anchor`/`footprint` numbers as v1 `props/props.json`**, in
 **world units**. The new file adds `"density": 2` per entry. The PNG is drawn at 2× (anchor tx = anchor u × 2). Draw

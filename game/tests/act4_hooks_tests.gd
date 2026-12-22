@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -283,3 +283,42 @@ func _far_file() -> void:
 	Packs._next()
 	check(far.state == "waiting", "far file: one after the other")
 	Packs.packs = []
+
+## A scene that begins while its street is already being left ends with that street. On the web the next district can be a long time
+## coming; whatever the scene did after its talk would call people who no longer exist.
+func _cut_short() -> void:
+	await start("oq_brickrow", "x:700", "act2", [], {"level": 5})
+	auto_dialogue = false
+	var went_on := []
+	var scene := func():
+		await Story._say("courier_intro")
+		went_on.append(true)
+	Packs.packs = [{"file": "none.pck", "size": 100, "rooms": ["cm_gate"], "state": "loading", "got": 0, "pause": 0.0}]
+	w.change_room("cm_gate", "west", true)
+	await until(func(): return Packs._screen != null and Packs._screen.visible, 200)
+	scene.call()
+	check(w.dialogue.active, "cut short: the scene begins behind the waiting screen")
+	Packs.packs[0].state = "ready"
+	check(await until(func(): return room().room_id == "cm_gate" and not SceneFlow.is_black() and not w.transitioning, 400), "cut short: the next street comes")
+	check(not w.dialogue.active and not w.dialogue.visible, "cut short: the talk has closed with its street")
+	check(went_on.is_empty(), "cut short: nothing of the scene runs on")
+	check(nico().control_enabled and not room().cutscene, "cut short: Nico can walk")
+	# the next talk belongs to the new street, and its end does not wake the old scene
+	var second := []
+	(func(): await Story._say("courier_intro"); second.append(true)).call()
+	await frames(2)
+	check(w.dialogue.active and room().cutscene, "cut short: they talk in the new street")
+	w.dialogue.close()
+	await frames(2)
+	check(second == [true] and went_on.is_empty(), "cut short: only the new scene goes on (%s, %s)" % [second, went_on])
+	check(not room().cutscene, "cut short: and lets him go")
+	# an open question closes without an answer
+	var got := []
+	(func(): got.append(await w.ask(["teddy", "happy", "Which one?"], ["This one", "That one"]))).call()
+	await frames(4)
+	check(w.dialogue.choosing, "cut short: somebody asks")
+	w.change_room("oq_brickrow", "east")
+	await until(func(): return room().room_id == "oq_brickrow" and not w.transitioning, 400)
+	check(got == [-1] and not w.dialogue.active and not room().cutscene, "cut short: no answer, no box (%s)" % [got])
+	Packs.packs = []
+	auto_dialogue = true

@@ -162,6 +162,9 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	if room:
 		room.queue_free()
 		room = null
+	if dialogue and dialogue.active:      # a scene that began while its room was already being left: it ends here, see Story._say
+		push_warning("the talk ended with its room: %s" % str(dialogue.lines[mini(dialogue.idx, dialogue.lines.size() - 1)][2]).left(60))
+		dialogue.close()
 	if not Content.rooms.has(id):
 		id = "oq_kettle"
 		spawn = "west"
@@ -268,19 +271,21 @@ func say(id: String) -> void:
 	await say_lines(lines)
 
 func say_lines(lines: Array) -> void:
+	var here := room
 	var was_cut := room.cutscene if room else false
 	if room and not was_cut:
 		room.set_cutscene(true)
 	await dialogue.play(lines)
-	if room and not was_cut:
+	if room and room == here and not was_cut:
 		room.set_cutscene(false)
 
 func ask(line: Array, options: Array) -> int:
+	var here := room
 	var was_cut := room.cutscene if room else false
 	if room and not was_cut:
 		room.set_cutscene(true)
 	var r := await dialogue.ask(line, options)
-	if room and not was_cut:
+	if room and room == here and not was_cut:
 		room.set_cutscene(false)
 	return r
 

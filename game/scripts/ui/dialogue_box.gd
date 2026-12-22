@@ -335,6 +335,13 @@ func _advance() -> void:
 	line_advanced.emit()
 	_show_line()
 
+## Shuts the box without an answer: the room it belonged to has gone (World._load_room).
+func close() -> void:
+	if choosing:
+		_choose(-1)
+	else:
+		_end()
+
 func _end() -> void:
 	if not active:
 		return

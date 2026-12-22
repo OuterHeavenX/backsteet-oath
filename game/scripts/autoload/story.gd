@@ -62,9 +62,18 @@ func _wait(room, sec: float) -> bool:
 	await t.timeout
 	return _valid(room)
 
+signal over_for_good         # nobody ever emits it: a scene that waits for it has ended
+
+## A scene ends with its room. If the room has changed while they talked (the way out was already taken when the scene began, and
+## on the web the next district may be a long time coming), nothing after this line may run: it would call people of a street that
+## no longer exists, and an exported game, with no debugger to catch it, does not survive that.
 func _say(id: String) -> void:
-	if world:
-		await world.say(id)
+	if not is_instance_valid(world):
+		return
+	var here: int = world.room.get_instance_id() if world.room else 0
+	await world.say(id)
+	if not is_instance_valid(world) or (world.room.get_instance_id() if world.room else 0) != here:
+		await over_for_good
 
 func _set_stage(s: String) -> void:
 	GameState.set_stage(s)
