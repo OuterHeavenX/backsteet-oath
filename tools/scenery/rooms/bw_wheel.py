@@ -7,7 +7,7 @@ LIGHT    Main picture: the fair at night. Violet air, amber from bulbs, gold cut
          lamp12, first the ones nearest home) and with the last one the whole wheel. Mood `sunrise`: the first sun of this game that comes from the RIGHT, over the roofs of the
          town; long blue shadows to the left, everything washed and tired.
 STORIES  Left to right: END OF THE PIER. WELL DONE.; somebody's rod is still fishing (bucket: BAIT. NOT LUNCH.); a lifebuoy that has worked twice; the forecast (TODAY: SEA.
-         TOMORROW: SEA.); mooring posts in knitted hats; the brass strip HIGH WATER, 1953, AND WE DANCED; five pairs of shoes left under the rail, because people dance barefoot;
+         TOMORROW: SEA.); mooring posts in knitted hats; the brass strip HIGH WATER, 1953, AND WE DANCED and under it, in the planks, the ring they wore, with nails and letters (after the date N+T too); five pairs of shoes left under the rail, because people dance barefoot;
          the rail mended with the old street sign of Kettle Street; the bandstand of THE HIGH WATERS, LAST WALTZ 11.55, a cardigan over a chair; the programme (WALTZ, WALTZ, SOMETHING FAST,
          WALTZ); the service pole with Otto's extension lead and one loudspeaker; ISLAND DEPARTURES (LOST HAT: STILL LOOKING. HOME: ALWAYS.); the iron ladder to the hub, 164 rungs; the hut with the ONE
          lever; HATS FROM ABOVE; the wind gauge that goes from HAT over WIG and PRAM to SHUT, and next to it a pram with a plush walrus in it; the glass hall: HORSES. THEY KNOW.
