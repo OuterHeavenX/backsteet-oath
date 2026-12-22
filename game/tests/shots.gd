@@ -1,51 +1,57 @@
 extends Node
-## Visual check: renders key moments to PNG (run with a display, e.g. xvfb-run).
+## Visual check: renders key moments to PNG (run with a display, e.g. xvfb-run). In a browser: tools/webtest/scene_test.js.
 var out := ""
 
+## What to photograph comes from the environment. A page has none and brings its own.
+static func env(key: String) -> String:
+	if not OS.has_feature("web"):
+		return OS.get_environment(key)
+	return str(JavaScriptBridge.eval("(window.__shot || {})['%s'] || ''" % key, true))
+
 func _ready() -> void:
-	out = OS.get_environment("SHOTS_DIR")
+	out = env("SHOTS_DIR")
 	if out == "":
 		out = "user://shots"
 	DirAccess.make_dir_recursive_absolute(out)
 	Audio.unlocked = true
-	fast = OS.get_environment("SHOT_FAST") != ""
+	fast = env("SHOT_FAST") != ""
 	RenderingServer.render_loop_enabled = not fast
-	if OS.get_environment("SHOT_EFFECTS") != "":
-		Settings.effects = OS.get_environment("SHOT_EFFECTS")
-	if OS.get_environment("SHOT_LARGE") != "":
+	if env("SHOT_EFFECTS") != "":
+		Settings.effects = env("SHOT_EFFECTS")
+	if env("SHOT_LARGE") != "":
 		Settings.large_text = true
-	if OS.get_environment("SHOT_TOUCH") != "":
+	if env("SHOT_TOUCH") != "":
 		Settings.touch_controls = "on"
-		if OS.get_environment("SHOT_TOUCH_LAYOUT") != "":
-			Settings.touch_layout = OS.get_environment("SHOT_TOUCH_LAYOUT")
+		if env("SHOT_TOUCH_LAYOUT") != "":
+			Settings.touch_layout = env("SHOT_TOUCH_LAYOUT")
 		InputPrompts.kind = "touch"
-	if OS.get_environment("SHOT_LARGE") != "":
+	if env("SHOT_LARGE") != "":
 		Settings.large_text = true
 		UIKit.build_theme()
-	var room_id := OS.get_environment("SHOT_ROOM")
+	var room_id := env("SHOT_ROOM")
 	GameState.reset_new_game()
 	if room_id != "":
-		for f in OS.get_environment("SHOT_FLAGS").split(",", false):
+		for f in env("SHOT_FLAGS").split(",", false):
 			GameState.set_flag(f)
-		var st := OS.get_environment("SHOT_STAGE")
+		var st := env("SHOT_STAGE")
 		if st != "":
 			GameState.stage = st
 		# SHOT_QUESTS=mural,radio:active,paint2:active:1:400  -> side jobs to start in a given state (default: done), at this step, with
 		# this much of Kiki's wall painted (per mille)
-		for q in OS.get_environment("SHOT_QUESTS").split(",", false):
+		for q in env("SHOT_QUESTS").split(",", false):
 			var qp := q.split(":")
 			GameState.quests[qp[0]] = {"state": qp[1] if qp.size() > 1 else "done", "step": int(qp[2]) if qp.size() > 2 else 0,
 					"data": {"paint": int(qp[3])} if qp.size() > 3 else {}}
 		GameState.room = room_id
-		GameState.spawn = OS.get_environment("SHOT_SPAWN") if OS.get_environment("SHOT_SPAWN") != "" else "west"
-	if OS.get_environment("SHOT_NG") != "":
-		GameState.ng_cycle = int(OS.get_environment("SHOT_NG"))
+		GameState.spawn = env("SHOT_SPAWN") if env("SHOT_SPAWN") != "" else "west"
+	if env("SHOT_NG") != "":
+		GameState.ng_cycle = int(env("SHOT_NG"))
 		GameState.new_game_plus = true
 	var w = load("res://scenes/world.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(w)
 	await get_tree().create_timer(1.2).timeout
 	await _shot("a_start")
-	var steps := OS.get_environment("SHOT_STEPS").split(";", false)
+	var steps := env("SHOT_STEPS").split(";", false)
 	var i := 0
 	for s in steps:
 		var parts := s.split(":")
@@ -61,7 +67,7 @@ func _ready() -> void:
 			"until", "do":
 				# until:<box|ask|live|flag name>:<at most so many seconds>: waits for a moment of a scene (live = it lets him move)
 				if parts[0] == "until" and parts.size() == 3 and parts[1].is_valid_identifier():
-					var most := Time.get_ticks_msec() + int(float(parts[2]) * 1000.0)
+					var most := Time.get_ticks_msec() + int(float(parts[2]) * (12000.0 if OS.has_feature("web") else 1000.0))      # a page drawn by software is slow
 					while Time.get_ticks_msec() < most:
 						if (w.dialogue.active and (parts[1] == "box" or (parts[1] == "ask" and w.dialogue.choosing))) or GameState.has_flag(parts[1]) \
 								or (parts[1] == "live" and Story.busy and w.room and not w.room.cutscene):
@@ -318,6 +324,11 @@ func _shot(name: String) -> void:
 		drawn_at = Engine.get_process_frames()
 	else:
 		await RenderingServer.frame_post_draw
+	if OS.has_feature("web"):      # the test photographs the page
+		print("shot ", name)
+		while str(JavaScriptBridge.eval("window.__shot_taken || ''", true)) != name:
+			await get_tree().process_frame
+		return
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out + "/" + name + ".png")
 	print("shot ", name)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Exports the web version in several files (see game/scripts/autoload/packs.gd).
 
-Usage: python3 tools/export_web.py <outdir> [--debug] [--one-file]
+Usage: python3 tools/export_web.py <outdir> [--debug] [--one-file] [--tests]
        python3 tools/export_web.py --list <file.json>      only writes down what would go into which file (for tests/autoplay.gd)
+--tests puts game/tests into it, for tools/webtest/scene_test.js (never to be published).
 
 index.pck    the game, the rooms of the districts that are in no other file, their music, everybody who can be met there
 later1.pck   the pictures and the music of the next districts, fetched by the game after the title screen, one after the other
@@ -33,6 +34,12 @@ PACKS = [
                                           "tape", "tess_fair", "tuck", "twins", "walter")] + ["cards/*.webp", "bg2/_things/*.webp"]),
 ]
 
+def early():
+    """Painted things that a script outside Act IV knows by name: a scene of the first three acts may need them, so they stay in index.pck."""
+    code = "".join(open(os.path.join(d, f)).read() for d, _, fs in os.walk(os.path.join(GAME, "scripts")) if os.path.basename(d) != "act4" for f in fs if f.endswith(".gd"))
+    things = json.load(open(os.path.join(GAME, "assets", "bg2", "_things", "things.json")))
+    return {"bg2/_things/%s.webp" % n for n in things if '"%s"' % n in code}
+
 def split():
     """For every later file: its rooms, all its resources (paths under game/), the folders of its rooms."""
     rooms = json.load(open(os.path.join(GAME, "data", "rooms.json")))["rooms"]
@@ -42,7 +49,7 @@ def split():
     where = {r: next((i for i, p in enumerate(PACKS) if d["district"] in p["districts"]), -1) for r, d in rooms.items() if os.path.isdir(os.path.join(base, r))}
     seen = used([r for r, i in where.items() if i < 0])          # shared layers go where they are needed first
     everything = [os.path.relpath(os.path.join(d, f), os.path.join(GAME, "assets")) for d, _, fs in os.walk(os.path.join(GAME, "assets")) for f in fs]
-    out = []
+    out, first = [], early()
     for i, p in enumerate(PACKS):
         rs = [r for r, k in where.items() if k == i]
         files = []
@@ -55,7 +62,7 @@ def split():
             hit = sorted(f for f in everything if fnmatch.fnmatch(f, pat) and not f.endswith(".import"))
             if not hit:
                 raise SystemExit("nothing is called " + pat)
-            files += ["assets/" + f for f in hit]
+            files += ["assets/" + f for f in hit if f not in first]
         out.append(dict(file=p["file"], stage=p.get("stage", ""), fetch=p.get("fetch", ""), rooms=rs, files=files, folders=["assets/bg2/%s/*" % r for r in rs]))
     return out
 
@@ -65,16 +72,21 @@ def godot(*args):
         print(r.stdout[-2000:], r.stderr[-2000:])
         raise SystemExit("export failed: " + " ".join(args))
 
-def export(out, debug=False, one_file=False):
+def export(out, debug=False, one_file=False, tests=False):
     out = os.path.abspath(out)
     os.makedirs(out, exist_ok=True)
     kind = "--export-debug" if debug else "--export-release"
     packs = [] if one_file else split()
-    if not packs:
-        godot(kind, "Web", os.path.join(out, "index.html"))
-        return
     keep = open(PRESETS).read()
     web = re.search(r'\[preset\.0\].*?(?=\n\[preset\.1\])', keep, re.S).group(0)
+    if not packs:
+        try:
+            if tests:
+                open(PRESETS, "w").write(keep.replace(web, web.replace('exclude_filter="tests/*, ', 'exclude_filter="')))
+            godot(kind, "Web", os.path.join(out, "index.html"))
+        finally:
+            open(PRESETS, "w").write(keep)
+        return
     n = len(re.findall(r'^\[preset\.\d+\]$', keep, re.M))
     extra = []
     for i, p in enumerate(packs):
@@ -108,4 +120,6 @@ if __name__ == "__main__":
     if "--list" in sys.argv:
         json.dump([{k: p[k] for k in ("file", "stage", "rooms", "files")} for p in split()], open(a[0], "w"))
         raise SystemExit
-    export(a[0], "--debug" in sys.argv, "--one-file" in sys.argv)
+    if "--tests" in sys.argv and "--one-file" not in sys.argv:
+        raise SystemExit("--tests goes with --one-file")
+    export(a[0], "--debug" in sys.argv, "--one-file" in sys.argv, "--tests" in sys.argv)

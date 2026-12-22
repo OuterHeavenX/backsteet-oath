@@ -116,7 +116,8 @@ Browser tests (Playwright + Chromium): `node tools/webtest/game_test.js <url> <o
 `tools/webtest/audio_test.js` (measures real Web Audio output); `tools/webtest/sound_test.js <url>` checks position, loop, pause and memory
 of songs in the page (`game/scripts/core/web_sound.gd` mends how the engine plays them there); `tools/webtest/rooms_test.js <url> <outdir> room,room` walks through rooms of a debug
 export and prints what each one costs, with `BLOCK_PACK=<seconds>` it cuts the later files off for that long (`cm_gate~` as a room name: he takes the offer to
-stay where he is). Visual checks: `tools/capture_set.sh <dir>` (fixed
+stay where he is); `tools/webtest/scene_test.js <url> <outdir> <runs.json>` photographs any scene in the browser (its own export:
+`export_web.py <dir> --debug --one-file --tests`). Visual checks: `tools/capture_set.sh <dir>` (fixed
 before/after shots), `tools/capture_footage.sh <out.mp4> kettle|duke|diner`, `game/tests/perf.tscn` (frame times),
 `game/tests/title_shot.tscn`. Native build input: `tools/nativetest/xkeys.py`.
 

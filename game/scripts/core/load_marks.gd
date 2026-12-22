@@ -25,6 +25,12 @@ static func note(name: String) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# debug exports with the tests inside (tools/export_web.py --debug --tests): `bo_test=shots` starts that one instead of the title
+	if OS.has_feature("web") and OS.is_debug_build():
+		var q := str(JavaScriptBridge.eval("window.location.search", true))
+		var path := "res://tests/%s.tscn" % q.get_slice("bo_test=", 1).get_slice("&", 0) if "bo_test=" in q else ""
+		if path != "" and ResourceLoader.exists(path):
+			get_tree().change_scene_to_file.call_deferred(path)
 
 func _mark(name: String) -> void:
 	if _done.has(name):
