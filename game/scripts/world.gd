@@ -147,10 +147,14 @@ func _layout_ui() -> void:
 		dialogue.size = vs
 
 func _on_leveled(level: int, gains: Dictionary) -> void:
-	hud.show_level_up(level, gains)
-	Audio.sfx("level_up")
 	if room and room.player:
 		room.player.refresh_stats()
+	hud.show_level_up(level, gains)
+
+## With the card (HUD.show_level_up), which waits for the end of a scene.
+func cheer_level() -> void:
+	Audio.sfx("level_up")
+	if room and room.player:
 		room.spawn_fx("levelup_burst", Vector2(0, -24), 0.0, room.player)
 
 func on_level_up() -> void:

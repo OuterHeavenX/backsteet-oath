@@ -2,10 +2,12 @@ class_name CallBubble
 extends Node2D
 ## A few words in a bubble over somebody's head while the fight goes on ("Allow me, sir."). It follows the speaker,
 ## leaves with them and never stops the game. Use `room.call_out(who, text)`; `room.call_from(point, text)` is a voice
-## out of a window or from behind a door. Long lines are broken into two or three.
+## out of a window or from behind a door. Long lines are broken into two or three. Where two would lie over each other, the
+## later one goes above.
 
 const PAD := Vector2(5, 2)
 const LINE := 36                 # letters in a row
+const GAP := 7.0                 # between two bubbles, for the upper one's tail
 
 var who: Actor = null
 var spot := Vector2.INF          # the tip of a voice that belongs to nobody in the room
@@ -14,6 +16,7 @@ var life := 60
 var age := 0
 var box := Vector2.ZERO
 var paper := Color(0.99, 0.97, 0.90)
+var lift := 0.0                  # how far it has gone up (or down) for an older one
 var _label: Label
 
 func setup(speaker: Actor, text: String, ticks: int, col: Color) -> void:
@@ -67,21 +70,54 @@ func _follow() -> void:
 		var half := box.x * 0.5 + 4.0
 		x = clampf(x, r.cam_left() + half, maxf(r.cam_left() + half, r.cam_right() - half))
 	position = Vector2(x, who.position.y - who.z - who.cur_height() - who.overhead - 10.0 if spot == Vector2.INF else spot.y)
-	_in_sight()
+	var sight := _in_sight()
+	position.y = clampf(position.y, sight.x + box.y, maxf(sight.x + box.y, sight.y))
+	if r != null:
+		var want := _make_way(r, sight.x)
+		lift = want if age == 0 else lerpf(lift, want, 0.3)
+		position.y -= lift
 	queue_redraw()
 
-## Never above the picture nor under Nico's plate: a phone cuts the sky off, and up there is where Georgina Crane sits.
-func _in_sight() -> void:
+func rect() -> Rect2:
+	return Rect2(position.x - box.x * 0.5, position.y - box.y, box.x, box.y)
+
+## How far up it must go to leave the older bubbles readable; down where there is no picture left above them.
+func _make_way(r, top: float) -> float:
+	var up := 0.0
+	var older: Array = []
+	for b in r.bubbles:
+		if b == self:
+			break
+		if is_instance_valid(b) and not b.is_queued_for_deletion() and absf(b.position.x - position.x) < (b.box.x + box.x) * 0.5 + 2.0:
+			older.append(b.rect())
+	for turn in older.size():
+		for o in older:
+			if position.y - up + GAP > o.position.y and position.y - up - box.y < o.end.y + GAP:
+				up = position.y - (o.position.y - GAP)
+	if position.y - up - box.y >= top - 0.5:
+		return up
+	var low := position.y
+	for o in older:
+		low = maxf(low, o.end.y + GAP + box.y)
+	return position.y - low
+
+## The highest and the lowest place where all of it can be read, in the room's own measure. Not above the picture nor under Nico's
+## plate (a phone cuts the sky off, and up there is where Georgina Crane sits), and not behind a boss's bar.
+func _in_sight() -> Vector2:
 	var w = Story.world
 	if w == null or not is_instance_valid(w) or not is_inside_tree():
-		return
+		return Vector2(-INF, INF)
 	var at := get_global_transform_with_canvas()
 	var k := maxf(at.get_scale().y, 0.01)
 	var low: float = 3.0 + (w.hud.bar_top.get_global_rect().end.y if w.hud.bar_top.visible else 0.0)
 	var plate: Control = w.hud.plate
 	if plate.is_visible_in_tree() and plate.modulate.a > 0.1 and at.origin.x - box.x * 0.5 * k < plate.get_global_rect().end.x:
 		low = maxf(low, plate.get_global_rect().end.y + 3.0)
-	position.y += maxf(low - (at.origin.y - box.y * k), 0.0) / k
+	var under := INF
+	var bar: Control = w.hud.boss_box
+	if bar.is_visible_in_tree() and absf(at.origin.x - bar.get_global_rect().get_center().x) < (box.x * k + bar.size.x) * 0.5 + 6.0:
+		under = position.y + (bar.get_global_rect().position.y - 8.0 - at.origin.y) / k
+	return Vector2(position.y + (low - at.origin.y) / k, under)
 
 func _draw() -> void:
 	var r := Rect2(-box.x * 0.5, -box.y, box.x, box.y)

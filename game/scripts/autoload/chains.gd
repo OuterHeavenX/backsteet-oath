@@ -364,7 +364,23 @@ const PAINT_GUARD := 70.0        # anyone from the crew this close to Kiki stops
 const PAINT_CROWD := 3           # this many of them on their feet and she slows to half speed
 const PAINT_MAX_ALIVE := 4
 const PAINT_Y := 232.0
-const PAINT_LAG := [0.0, 0.07, 0.03, 0.11, 0.05, 0.13, 0.02, 0.09]   # a ragged, brushed edge, strip by strip
+## The wet edge of an unfinished wall: strokes of a brush about five units high, some further along than others, with round
+## ends and single bristles. `reach` runs from 0 (nothing painted) to 1 (all of it).
+const BRUSH_SHADER := """shader_type canvas_item;
+uniform float reach = 0.0;
+uniform vec2 size = vec2(300.0, 100.0);      // of the picture, in the room's units
+const float LAG = 30.0;
+float dice(float n) { return fract(sin(n * 12.9898 + 4.1) * 43758.5453); }
+void fragment() {
+	float y = UV.y * size.y;
+	float row = floor(y / 5.0);
+	float in_row = abs(fract(y / 5.0) - 0.5) * 2.0;
+	float lag = dice(row) * 15.0 + (0.5 + 0.5 * sin(y * 0.09 + 1.3)) * 9.0 + in_row * in_row * 4.0 + dice(floor(y * 2.5) + 91.0) * 2.0;
+	float ahead = reach * (size.x + LAG) - lag - UV.x * size.x;
+	COLOR = texture(TEXTURE, UV);
+	COLOR.a *= smoothstep(0.0, 0.7, ahead) * (0.72 + 0.28 * smoothstep(1.0, 11.0, ahead));
+}
+"""
 var paint_running := ""
 
 func _kiki(_room: Node, _npc: NPC) -> bool:
@@ -423,69 +439,37 @@ func _paint_room_enter(room: Node) -> void:
 		if pct > 0.0:
 			_paint_reveal(room, qid, pct)
 
-## The unfinished mural is drawn as eight strips, each uncovered from the left a little ahead of or behind the others,
-## so the wet edge looks brushed rather than wiped. The strips live on the mural's own layer.
-func _paint_strips(room: Node, qid: String) -> Array:
+## The unfinished mural: its own layer, uncovered from the left as far as Kiki has got (null: this room has no such wall).
+func _paint_wet(room: Node, qid: String) -> Sprite2D:
 	if room == null or room.vis == null:
-		return []
+		return null
 	for L in room.vis.layers:
 		if str(L.get("name", "")) != "mural_" + qid:
 			continue
 		var node: Node2D = L.node
-		if node.has_meta("strips"):
-			return node.get_meta("strips")
-		if node.get_child_count() == 0:
-			return []
-		var spr := node.get_child(node.get_child_count() - 1) as Sprite2D
+		var spr := node.get_child(node.get_child_count() - 1) as Sprite2D if node.get_child_count() > 0 else null
 		if spr == null or spr.texture == null:
-			return []
-		var th := float(spr.texture.get_height())
-		var strips: Array = []
-		for i in PAINT_LAG.size():
-			var y0 := floorf(th * i / PAINT_LAG.size())
-			var y1 := floorf(th * (i + 1) / PAINT_LAG.size())
-			var st := Sprite2D.new()
-			st.texture = spr.texture
-			st.centered = false
-			st.scale = spr.scale
-			st.region_enabled = true
-			st.region_rect = Rect2(0, y0, 0, y1 - y0)
-			st.position = spr.position + Vector2(0, y0 * spr.scale.y)
-			st.visible = false
-			st.set_meta("lag", PAINT_LAG[i])
-			node.add_child(st)
-			strips.append(st)
-		spr.visible = false
-		node.visible = true
-		node.set_meta("strips", strips)
-		node.set_meta("mural", spr)
-		return strips
-	return []
+			return null
+		if not spr.material is ShaderMaterial:
+			var brush := ShaderMaterial.new()
+			brush.shader = Shader.new()
+			brush.shader.code = BRUSH_SHADER
+			brush.set_shader_parameter("size", spr.texture.get_size() * spr.scale)
+			spr.material = brush
+			node.visible = true
+		return spr
+	return null
 
 func _paint_reveal(room: Node, qid: String, pct: float) -> void:
-	for st in _paint_strips(room, qid):
-		if not is_instance_valid(st):
-			continue
-		var tw := float(st.texture.get_width())
-		var w := clampf(pct * 1.15 - float(st.get_meta("lag")), 0.0, 1.0) * tw
-		st.visible = w >= 1.0
-		st.region_rect = Rect2(0, st.region_rect.position.y, w, st.region_rect.size.y)
+	var wet := _paint_wet(room, qid)
+	if wet:
+		wet.material.set_shader_parameter("reach", clampf(pct, 0.0, 1.0))
 
-## The finished wall: the strips go and the mural layer shows as any later visit builds it (quest:paintN=done).
+## The finished wall: the mural layer shows as any later visit builds it (quest:paintN=done).
 func _paint_finish_art(room: Node, qid: String) -> void:
-	for L in room.vis.layers:
-		if str(L.get("name", "")) != "mural_" + qid:
-			continue
-		var node: Node2D = L.node
-		if node.has_meta("strips"):
-			for st in node.get_meta("strips"):
-				if is_instance_valid(st):
-					st.queue_free()
-			var spr = node.get_meta("mural")
-			if is_instance_valid(spr):
-				spr.visible = true
-			node.remove_meta("strips")
-			node.remove_meta("mural")
+	var wet := _paint_wet(room, qid)
+	if wet:
+		wet.material = null
 	room.vis.refresh_state()
 
 ## Hold the wall: Kiki paints her way along it while the district's crew comes in from both sides. Anyone from the

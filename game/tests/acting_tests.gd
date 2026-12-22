@@ -83,6 +83,10 @@ func _ready() -> void:
 	test_sheets()
 	test_scene_anims()
 	await test_conversation()
+	await test_framing()
+	await test_bubbles()
+	await test_messages_wait()
+	await test_tips_leave()
 	await test_fight()
 	await test_speakers()
 	await test_poses()
@@ -156,6 +160,140 @@ func test_scene_anims() -> void:
 		check(absf(s.offs[int(s.anims.talk.frames[0])].y * s.scale + s.height) < 1.1, "%s: the first talk frame sets the height" % id)
 		var sit: int = s.anims.sit.frames[0]
 		check(-s.offs[sit].y * s.scale < s.height - 3.0, "%s is lower sitting than standing" % id)
+
+# ---------------------------------------------------------------- the picture during a conversation
+## Where a height of the street is on the screen.
+func on_screen_y(y: float) -> float:
+	var c := room().camera
+	return (y - c.position.y) * c.zoom.y + get_viewport().get_visible_rect().size.y * 0.5
+
+func test_framing() -> void:
+	await start_world(at("oq_kettle", "x:900", PAST_DUKE, "market"))
+	var p := room().player
+	var box: DialogueBox = w.dialogue
+	var before := room().camera.position.y
+	for y in [300.0, 260.0]:
+		p.position = Vector2(900, y)
+		p.last_pos = p.position
+		w.say_lines([["nico", "neutral", "He stands where the text box is going to be, at the very front of the street."], ["dot", "happy", "And she is somewhere else."]])
+		await frames(100)
+		var top := box.panel.get_global_rect().position.y
+		if y < 290.0:
+			check(on_screen_y(y) <= top + 1.0, "his feet are above the box (%.0f, box from %.0f)" % [on_screen_y(y), top])
+		check(on_screen_y(y - 24.0) < top - 12.0, "whoever talks is seen above the box (%.0f, box from %.0f)" % [on_screen_y(y - 24.0), top])
+		check(on_screen_y(Room.PICTURE_END) >= Room.VIEW_H - 0.5, "and nothing beyond the picture (%.1f)" % on_screen_y(Room.PICTURE_END))
+		for side in 2:
+			await frames(4)
+			var r := box.panel.get_global_rect()
+			var f := box.portrait_frame.get_global_rect()
+			check(r.size.x <= DialogueBox.WIDTH + 0.5 and r.position.x >= 0.0 and r.end.x <= 640.0, "the box fits on the narrowest screen (%.0f to %.0f)" % [r.position.x, r.end.x])
+			check(box.portrait_frame.visible and f.position.x >= r.position.x and f.end.x <= r.end.x, "and so does the bust (%.0f to %.0f)" % [f.position.x, f.end.x])
+			check((f.position.x < 320.0) == (box.speaker == "nico"), "on the side of %s" % box.speaker)
+			box.advance_cd = 0.0
+			box.shown = 9999.0
+			box._advance()
+		await frames(120)
+	check(not box.active and absf(room().camera.position.y - before) < 1.0, "afterwards the street is where it was (%.1f, %.1f)" % [room().camera.position.y, before])
+	room().set_cutscene(true)
+	p.position = Vector2(900, 318)
+	w.say_lines([["nico", "neutral", "In a scene the black bar hides the end of the picture."]])
+	await frames(130)
+	var over := box.panel.get_global_rect().position.y
+	check(on_screen_y(318.0) <= over + 1.0, "with black bars even the front of the street is seen (%.0f, box from %.0f)" % [on_screen_y(318.0), over])
+	check(on_screen_y(Room.PICTURE_END) >= Room.VIEW_H - w.hud.bar_h() - 0.5, "and the bar covers the end of the picture")
+	box._end()
+	room().set_cutscene(false)
+	w.dialogue.ask(["dot", "neutral", "A question with long answers?"], ["The longest answer anybody in this town has ever given to a simple question", "No."])
+	await frames(5)
+	check(box.panel.get_global_rect().size.x <= DialogueBox.WIDTH + 0.5, "answers do not push the box over the edge (%.0f)" % box.panel.get_global_rect().size.x)
+	box._choose(1)
+	# a blow at the end of the street must not show what lies behind the picture
+	p.position = Vector2(room().width - 30.0, 300)
+	await frames(90)
+	room().cam_kick = Vector2(6, 0)
+	await frames(1)
+	check(room().camera.position.x + room().view_width() * 0.5 <= room().width + 0.1, "a kick at the end of the street stays inside it (%.1f)" % (room().camera.position.x + room().view_width() * 0.5))
+
+## Words over people's heads: whoever speaks later speaks above, and nobody speaks from behind a boss's bar.
+func test_bubbles() -> void:
+	await start_world(at("oq_kettle", "x:900", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	p.position = Vector2(900, 300)
+	p.last_pos = p.position
+	var said := ["No wires, folks!", "Watch my left!", "Hold still for the picture, all of you, please!"]
+	for i in 3:
+		var n := r.spawn_npc("townb", "townb", Vector2(880 + i * 14, 296 + i * 3), {"mode": "idle", "talk": false})
+		r.call_out(n, said[i], 3.0)
+		await frames(6)
+	await frames(30)
+	var up: Array = r.bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion())
+	check(up.size() == 3, "three people speak at once (%d)" % up.size())
+	for i in up.size():
+		for k in range(i + 1, up.size()):
+			check(not up[i].rect().intersects(up[k].rect()), "bubble %d leaves bubble %d readable (%s, %s)" % [k, i, up[i].rect(), up[k].rect()])
+	if up.size() == 3:
+		check(up[2].rect().position.y < up[0].rect().position.y, "the last one to speak is at the top")
+	w.hud.boss_box.visible = true
+	r.call_from(Vector2(900, 352), "Barrel, Auntie!", 2.0)
+	await frames(4)
+	var b = r.bubbles.back()
+	var c := r.camera
+	var low: float = (b.position.y + 5.0 - c.position.y) * c.zoom.y + get_viewport().get_visible_rect().size.y * 0.5
+	check(low <= w.hud.boss_box.get_global_rect().position.y, "a voice from the front stays above the boss bar (%.0f, bar from %.0f)" % [low, w.hud.boss_box.get_global_rect().position.y])
+	w.hud.boss_box.visible = false
+
+## A message, the LEVEL UP card and a new objective do not lie over somebody who is talking: they come when he has finished.
+func test_messages_wait() -> void:
+	await start_world(at("oq_kettle", "x:900", PAST_DUKE, "market"))
+	var h: Control = w.hud
+	var shown := func() -> Array: return h.toast_box.find_children("*", "Label", true, false).map(func(l): return l.text)
+	for p in h.toast_box.get_children():
+		p.free()
+	w.toast("Before the talk, long ago.")
+	await frames(100)
+	w.toast("Just before the talk.")
+	w._on_leveled(9, {"hp": 6})
+	await frames(5)
+	check(shown.call().size() == 2 and h.levelup.visible, "with nobody talking both are shown at once")
+	w.say_lines([["dot", "neutral", "Hush, everybody. I am talking."], ["dot", "neutral", "Still talking."]])
+	await frames(4)
+	w.toast("In the middle of the talk.")
+	await frames(30)
+	check(shown.call().is_empty() and not h.levelup.visible, "nothing lies over the talk (%s)" % ", ".join(shown.call()))
+	w.dialogue.close()
+	await frames(6)
+	check(shown.call() == ["Just before the talk.", "In the middle of the talk."], "afterwards what nobody has read is shown (%s)" % ", ".join(shown.call()))
+	check(h.levelup.visible, "and so is the LEVEL UP card")
+	room().set_cutscene(true)
+	h.levelup.visible = false
+	w._on_leveled(10, {"hp": 6})
+	await frames(70)
+	check(not h.levelup.visible, "no card during a scene")
+	h.set_timer("1:20", "Kitchen phone: DELIVERIES, on the plaza.")
+	await frames(20)
+	check(h.timer_sub.get_global_rect().end.y <= h.bar_top.get_global_rect().end.y + 1.0, "both lines of the clock stand in the black bar (%.0f, %.0f)" % [h.timer_sub.get_global_rect().end.y, h.bar_top.get_global_rect().end.y])
+	h.set_timer("")
+	room().set_cutscene(false)
+	await frames(6)
+	check(h.levelup.visible, "it comes when Nico can move again")
+
+## What the screen says about the bottle, and for how long.
+func test_tips_leave() -> void:
+	await start_world(at("oq_chainlot", "x:300", PAST_DUKE, "market"))
+	var t: Tutor = w.tutor
+	for id in Tutor.ORDER:
+		GameState.flags["tip_" + id] = Tutor.DONE
+	GameState.flags["tip_throw"] = Tutor.ARMED
+	var r := room()
+	r.spawn_weapon_pickup("pipe", r.player.position + Vector2(40, 0), 5, 0.0)
+	await frames(8)
+	check(t.shown == "throw" and t.current_text().begins_with("Pick things up") and not t.current_text().contains("bottle"), "a pipe is not a bottle (%s)" % t.current_text())
+	r.spawn_weapon_pickup("bottle", r.player.position + Vector2(60, 0), 1, 0.0)
+	await frames(4)
+	check(t.current_text().contains("the bottle"), "a bottle is one (%s)" % t.current_text())
+	await frames(int(Tutor.ENOUGH_SECONDS * 60.0) + 60)
+	check(t.shown == "" and t.state("throw") == Tutor.SKIPPED, "whoever does not want to throw is left in peace after a while")
 
 # ---------------------------------------------------------------- conversations
 func test_conversation() -> void:

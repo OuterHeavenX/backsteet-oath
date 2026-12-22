@@ -20,6 +20,7 @@ var patience := 8.0          # seconds without a new byte until the way back is 
 var _waiting := 0            # how many scenes stand still for a file
 var _was_paused := false
 var _stay := false
+var _may_stay := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -128,6 +129,7 @@ func need(room_id: String, may_stay: bool = false) -> bool:
 	missing(room_id).wanted = true
 	start()
 	_build_screen()
+	_may_stay = may_stay
 	if _waiting == 0:
 		_was_paused = get_tree().paused       # the room behind the screen stands still: no fighter may hit a player who sees nothing
 	_waiting += 1
@@ -142,7 +144,7 @@ func need(room_id: String, may_stay: bool = false) -> bool:
 		p.wanted = true
 		quiet = 0.0 if int(p.got) > had else quiet + get_process_delta_time()
 		had = int(p.got)
-		_offer(may_stay and quiet > patience)
+		_offer(quiet > patience)
 		_draw(p)
 		await get_tree().process_frame
 	_offer(false)
@@ -150,10 +152,14 @@ func need(room_id: String, may_stay: bool = false) -> bool:
 	if _waiting == 0:
 		get_tree().paused = _was_paused
 		_screen.visible = false
+	if _stay and not may_stay and not missing(room_id).is_empty():
+		SceneFlow.to_title()
+		await Story.over_for_good        # the scene that was on its way there is left behind with its room
 	return missing(room_id).is_empty()
 
 func _offer(on: bool) -> void:
 	if _button.visible != on:
+		_button.text = "Stay here for now" if _may_stay else "Back to the title"      # in the middle of a scene there is no "here"; the last save is safe
 		_button.visible = on
 		if on:
 			_button.grab_focus()

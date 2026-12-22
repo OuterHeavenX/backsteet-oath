@@ -41,12 +41,16 @@ func objective_text() -> String:
 func objective_detail() -> String:
 	return format_text(_of_stage("details"))
 
-## A stage with several steps has more texts under "<stage> <flag>"; the last one whose flag is set counts.
+## A stage with several steps has more texts under "<stage> <flag>", or "<stage> @<room>" for as long as he is in that room; the last
+## one that applies counts.
 func _of_stage(table: String) -> String:
 	var texts: Dictionary = Content.story.get(table, {})
 	var out := str(texts.get(GameState.stage, ""))
 	for k in texts:
-		if str(k).begins_with(GameState.stage + " ") and GameState.has_flag(str(k).get_slice(" ", 1)):
+		if not str(k).begins_with(GameState.stage + " "):
+			continue
+		var when := str(k).get_slice(" ", 1)
+		if GameState.room == when.trim_prefix("@") if when.begins_with("@") else GameState.has_flag(when):
 			out = str(texts[k])
 	return out
 

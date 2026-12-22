@@ -14,6 +14,9 @@ const SKIPPED := 3
 ## so one unmet tip can never hide the rest.
 const ROTATE_SECONDS := 14.0
 const CELEBRATE_SECONDS := 1.1
+## A tip about something one can always do goes away for good after this much time on the screen, taken up or not.
+const ENOUGH_SECONDS := 28.0
+const PASSING := ["combo", "guard", "throw", "run", "shoulder", "blocker"]
 ## Technique reminders retire by themselves after this much screen time ("infrequent, dismissible").
 const REMINDER_SECONDS := 24.0
 
@@ -245,7 +248,21 @@ func _format(id: String) -> String:
 		var r := _room()
 		if r == null or r.room_id != "oq_kettle" or GameState.has_flag("dot_meal_done"):
 			t = "Walk up into a doorway to go inside."
+	if id == "throw" and not _bottle():
+		t = t.replace("Pick up the bottle", "Pick things up").replace("throw it", "throw them")
 	return Story.format_text(t)
+
+## The bottle of the first fight: does one lie here, or does he hold one?
+func _bottle() -> bool:
+	var r := _room()
+	if r == null or r.player == null:
+		return false
+	if r.player.held == "bottle":
+		return true
+	for pk in r.pickups:
+		if pk.kind == "weapon" and not pk.collected and pk.weapon_id == "bottle" and r.on_screen(pk, 0):
+			return true
+	return false
 
 func current_text() -> String:
 	return _format(shown) if shown != "" else ""
@@ -287,15 +304,17 @@ func _process(delta: float) -> void:
 		shown = ""
 		world.hud.set_lesson("", false)
 		return
-	if d.get("reminder", false):
+	var reminder: bool = d.get("reminder", false)
+	if reminder or shown in PASSING:
 		var key := "tipt_" + shown
 		var tot := float(GameState.flags.get(key, 0.0)) + delta
 		GameState.flags[key] = tot
-		if tot >= REMINDER_SECONDS:
+		if tot >= (REMINDER_SECONDS if reminder else ENOUGH_SECONDS):
 			_set_state(shown, SKIPPED)
 			shown = ""
 			world.hud.set_lesson("", false)
 			return
+	if reminder:
 		# a reminder is a glance at the start of a fight, not a banner for the whole fight
 		if shown_t >= 6.0:
 			_rot_block[shown] = 45.0

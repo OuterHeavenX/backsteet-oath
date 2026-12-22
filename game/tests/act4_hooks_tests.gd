@@ -250,6 +250,15 @@ func _offline() -> void:
 	Packs._button.pressed.emit()
 	await until(func(): return not w.transitioning and GameState.cash == cash, 200)
 	check(GameState.cash == cash, "offline: the fare is back ($%d)" % GameState.cash)
+	# a scene that is on its way somewhere cannot stay: there the way out is the title screen
+	check(Packs._button.text == "Stay here for now", "offline: he may stay (%s)" % Packs._button.text)
+	var came := []
+	(func(): came.append(await Packs.need("cm_gate"))).call()
+	check(await until(func(): return Packs._button.visible, 600) and Packs._button.text == "Back to the title", "offline: a scene leads back to the title (%s)" % Packs._button.text)
+	Packs.packs[0].state = "ready"
+	await frames(3)
+	check(came == [true] and not Packs._screen.visible, "offline: unless the file comes after all")
+	Packs.packs[0].state = "loading"
 	# two scenes wait for the same file, then it comes
 	w.change_room("cm_gate", "west", true)
 	await until(func(): return Packs._screen.visible, 200)

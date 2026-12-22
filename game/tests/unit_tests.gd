@@ -71,6 +71,11 @@ func test_content() -> void:
 	check(Content.enemies.bosses.size() >= 6, "6+ bosses")
 	for stage in Content.story.order:
 		check(Content.story.objectives.has(stage), "objective text for " + stage)
+	for k in Content.story.objectives:
+		var words := str(Content.story.objectives[k])
+		check(words.length() <= (118 if str(k) == "underline" else 110), "objective %s fits beside the plate (%d letters)" % [k, words.length()])
+		var when := str(k).get_slice(" ", 1) if str(k).contains(" ") else ""
+		check(str(k).get_slice(" ", 0) in Content.story.order and (not when.begins_with("@") or Content.rooms.has(when.substr(1))), "objective %s has its place in the story" % k)
 
 func test_assets() -> void:
 	var sprites := {}

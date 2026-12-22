@@ -62,6 +62,11 @@ func top_layer() -> CanvasLayer:
 func is_black() -> bool:
 	return _rect.color.a > 0.99
 
+## Leaves the game as it is, also while the screen is black between two rooms.
+func to_title() -> void:
+	busy = false
+	goto("res://scenes/title.tscn", 0.0 if is_black() else 0.35)
+
 func goto(scene_path: String, t: float = 0.35) -> void:
 	if busy:
 		return

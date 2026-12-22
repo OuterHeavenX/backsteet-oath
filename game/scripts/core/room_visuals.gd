@@ -346,7 +346,8 @@ func _follow(dt: float) -> void:
 		if g.get("early", false) or _waits(g.gate):
 			continue
 		g.late += 0.25
-		if g.late >= FOLLOW_AFTER:
+		# glows, smoke and small moving things come when the picture they belong to has nearly faded in
+		if g.late >= FOLLOW_AFTER + (0.0 if g.soft or g.on else 0.5):
 			_switch(g, not bool(g.on), bool(g.soft))
 
 static func _waits(e: Dictionary) -> bool:

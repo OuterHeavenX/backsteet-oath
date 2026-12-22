@@ -543,16 +543,13 @@ func test_paint_offer() -> void:
 	check(await until(func(): return k != null and is_instance_valid(k) and absf(k.position.x - Chains._paint_x("paint4", 0.0)) < 4.0, 900),
 		"and walks to the CLOSED bay")
 
-## The unfinished mural's strips, shown as far as Kiki got.
+## The unfinished mural, shown as far as Kiki got.
 func _strips_shown(qid: String) -> bool:
 	for L in room().vis.layers:
 		if str(L.get("name", "")) == "mural_" + qid:
 			var node: Node2D = L.node
-			if not node.visible or not node.has_meta("strips"):
-				return false
-			for st in node.get_meta("strips"):
-				if is_instance_valid(st) and st.visible:
-					return true
+			var spr := node.get_child(node.get_child_count() - 1) as Sprite2D
+			return node.visible and spr.material is ShaderMaterial and float(spr.material.get_shader_parameter("reach")) > 0.0
 	return false
 
 func _clear_waves() -> void:
@@ -590,7 +587,7 @@ func test_paint_wall() -> void:
 	await until(idle, 2400)
 	check(not GameState.has_key("furnace_orange"), "the paint is on the wall now")
 	check(gate_visible("mural_paint1"), "IRON HEARTS is on Bay 2")
-	check(not _strips_shown("paint1"), "the half-painted strips are gone")
+	check(not _strips_shown("paint1"), "nothing half-painted is left")
 	check(not room().exits_locked and w.hud.timer_label.text == "", "exits open, meter gone")
 	check(GameState.cash >= cash + 70, "Kiki pays $70")
 	check(await until(func(): return room().find_npc("kiki") == null, 900), "Kiki heads off to the next district")

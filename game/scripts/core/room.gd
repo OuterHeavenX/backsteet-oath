@@ -772,6 +772,7 @@ func _update_camera(snap: bool) -> void:
 		cam_kick = Vector2.ZERO
 		cam_kick_v = Vector2.ZERO
 	var off := cam_kick.limit_length(6.0)
+	off.x = clampf(cam_x + off.x, minf(vw * 0.5, cam_x), maxf(width - vw * 0.5, cam_x)) - cam_x      # nothing is painted beyond the ends of the room
 	# Keep the bottom edge of the street fixed on screen at any zoom: the lanes and the touch controls keep
 	# their relationship, and only sky is cropped when the camera moves in.
 	var vs := get_viewport_rect().size
@@ -781,10 +782,47 @@ func _update_camera(snap: bool) -> void:
 	# the heads of people back there would be cut off.
 	var seen := (VIEW_H + minf(pf_top, 0.0)) / z
 	var low := maxf(VIEW_H - seen, 0.0)
-	var lift := clampf(cam_level - seen * 0.5, 0.0, low) - low if cam_level >= 0.0 else 0.0
+	var lift := clampf(cam_level - seen * 0.5, 0.0, low) - low if cam_level >= 0.0 else _talk_lift(cy, z, vs.y)
 	_cam_lift = lift if snap or absf(lift - _cam_lift) < 0.2 else lerpf(_cam_lift, lift, 0.07)
 	cy += _cam_lift
 	camera.position = Vector2(cam_x + off.x, cy + off.y)
+
+## The pictures of the rooms go on below the street's edge, to y 388.
+const PICTURE_END := 388.0
+var _talk_low := 0.0             # how much lower the camera looks for the conversation that runs, or has just ended
+var _talk_hold := 0
+var _talk_lines: Array = []
+var _talk_ids: Dictionary = {}
+
+## While somebody talks the camera looks lower, just as far as it takes to see everybody who is part of the conversation above the
+## text box instead of behind it. A scene with its own `level` has thought of that itself.
+func _talk_lift(cy: float, z: float, screen_h: float) -> float:
+	var box: Variant = world.get("dialogue") if world else null
+	if box == null or not vis.v2:
+		return 0.0
+	if not box.active:
+		_talk_hold -= 1                                          # between two boxes of one scene it stays where it is
+		return _talk_low if _talk_hold > 0 else 0.0
+	_talk_hold = 40
+	if not is_same(_talk_lines, box.lines):
+		_talk_lines = box.lines
+		_talk_ids = {"nico": true}
+		for l in box.lines:
+			_talk_ids[str(l[0])] = true
+	# what the box covers begins at `top`; at both ends of it the busts stand higher
+	var r: Rect2 = box.panel.get_global_rect()
+	var top := cy + (r.position.y - screen_h * 0.5) / z
+	var bust := maxf(box.portrait_frame.size.y + 8.0 - r.size.y, 0.0) / z
+	var need := couple.position.y - top if couple != null else 0.0
+	for id in _talk_ids:
+		var a := actor_for(id)
+		if a != null and a.visible and on_screen(a, 4.0):
+			var sx := (a.position.x - cam_left()) * z
+			var corner: bool = sx < r.position.x + 130.0 or sx > r.end.x - 130.0
+			need = maxf(need, a.position.y - top + (bust if corner else 0.0))
+	var most: float = PICTURE_END - VIEW_H + (world.hud.bar_h() / z if world.get("hud") else 0.0)
+	_talk_low = clampf(need + 8.0, 0.0, most) if need > -8.0 else 0.0
+	return _talk_low
 
 # ---------------------------------------------------------------- readability guides
 var _guide_t := 0

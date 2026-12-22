@@ -45,7 +45,9 @@ func setup(r: Node, t: String, pos: Vector2, idx: int, cont: Dictionary) -> void
 	var anchor: Array = info.anchor
 	spr.offset = -Vector2(float(anchor[0]), float(anchor[1])) / sc
 	add_child(spr)
-	_use_room_picture(idx)
+	spr.visible = not SpriteLib.UNSEEN.has(t)      # not even the stand-in for a picture that is missing
+	if spr.visible:
+		_use_room_picture(idx)
 	# Collision always comes from the v1 gameplay footprint (art upgrades must not move it).
 	var fp: Array = meta.get("footprint", [tex.get_width() * sc - 4, 8])
 	footprint = Vector2(float(fp[0]), float(fp[1]))
@@ -90,7 +92,7 @@ func _use_room_picture(idx: int) -> void:
 
 ## The room changed its light (RoomVisuals moods): the picture painted for the new light takes the place of the old one.
 func new_light() -> void:
-	if baked and not broken:
+	if baked and spr.visible and not broken:
 		_use_room_picture(index)
 	modulate = room.vis.prop_light(self)
 

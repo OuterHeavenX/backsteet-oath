@@ -14,6 +14,8 @@ const PLAINER := {"tender": "happy"}      # the face of somebody whose portrait 
 ## SKIP's size and its distance from the top-right corner of the screen (kept clear of rounded screen corners).
 const SKIP_SIZE := Vector2(64, 24)
 const SKIP_MARGIN := Vector2(12, 8)
+## The narrowest screens (4:3 and a phone held upright) are 640 wide.
+const WIDTH := 600.0
 
 var panel: PanelContainer
 var portrait: TextureRect
@@ -53,8 +55,9 @@ func _init() -> void:
 func _ready() -> void:
 	UIKit.apply(self)
 	panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(600, 84)
-	UIKit.place(panel, Control.PRESET_CENTER_BOTTOM, -300, -90, 600, 84)
+	panel.custom_minimum_size = Vector2(WIDTH, 84)
+	UIKit.place(panel, Control.PRESET_CENTER_BOTTOM, -WIDTH / 2.0, -90, WIDTH, 84)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var ps := UIKit.panel_style(Color(0.075, 0.055, 0.1, 0.94), Color(0.95, 0.72, 0.23, 0.6), 1)
 	ps.border_width_left = 0
 	ps.border_width_right = 0
@@ -122,7 +125,7 @@ func _ready() -> void:
 	v.add_child(name_label)
 	text_label = UIKit.label("", UIKit.CREAM, UIKit.base_size() + 1)
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_label.custom_minimum_size = Vector2(500, 40)
+	text_label.custom_minimum_size = Vector2(380, 40)      # beside the bust; the panel stays WIDTH wide and the text takes what is left
 	text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(text_label)
 	choice_box = UIKit.vbox(2)
@@ -174,7 +177,7 @@ func ask(prompt_line: Array, options: Array) -> int:
 		c.queue_free()
 	var btns: Array = []
 	for i in options.size():
-		var b := UIKit.button("> " + str(options[i]), func(): _choose(i), 480)
+		var b := UIKit.button("> " + str(options[i]), func(): _choose(i), 440)
 		choice_box.add_child(b)
 		btns.append(b)
 	hint.text = ""
@@ -234,6 +237,7 @@ func _show_line() -> void:
 		portrait.texture = null
 		portrait_frame.visible = false
 		portrait_spacer.visible = false
+	_place_portrait()
 	text_label.text = full_text
 	text_label.add_theme_color_override("font_color", UIKit.CREAM if speaker != "narrator" else Color(0.85, 0.85, 0.95))
 	shown = 0.0
@@ -277,16 +281,20 @@ static func _acting(line: Array) -> Dictionary:
 func is_talking() -> bool:
 	return active and (ask_talk > 0.0 if choosing else shown < full_text.length())
 
+## The bust stands on the speaker's side of the panel, from the first picture of a line on.
+func _place_portrait() -> void:
+	var fw := portrait_frame.size.x
+	var px := panel.position.x + 8.0 if portrait_left else panel.position.x + panel.size.x - fw - 8.0
+	portrait_frame.position = Vector2(px, panel.position.y + panel.size.y - fw - 8.0)
+	if frame_over:
+		frame_over.position = portrait_frame.position
+
 func _process(delta: float) -> void:
 	if not active:
 		return
 	ask_talk = maxf(0.0, ask_talk - delta)
 	if portrait_frame.visible:
-		var fw := portrait_frame.size.x
-		var px := panel.position.x + 8.0 if portrait_left else panel.position.x + panel.size.x - fw - 8.0
-		portrait_frame.position = Vector2(px, panel.position.y + panel.size.y - fw - 8.0)
-		if frame_over:
-			frame_over.position = portrait_frame.position
+		_place_portrait()
 	if frame_over:
 		frame_over.visible = portrait_frame.visible
 		# a gentle bob while the line types out

@@ -279,6 +279,9 @@ static func props2_meta() -> Dictionary:
 	var m = _read_json("res://assets/props2/props.json")
 	return m if typeof(m) == TYPE_DICTIONARY else {}
 
+## Props that are only a place to press ACTION at: what one looks at there belongs to the picture of the room.
+const UNSEEN := ["look_spot", "medal_wall", "photo_wall", "shelf_missing", "wall_phone"]
+
 ## {texture, scale, anchor (u), footprint (u)} for a prop type, preferring v2 art.
 static func prop_info(type: String) -> Dictionary:
 	var m2: Dictionary = props2_meta()

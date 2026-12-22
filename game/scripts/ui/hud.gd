@@ -308,6 +308,8 @@ func _process(delta: float) -> void:
 		if levelup_t <= 0.0:
 			levelup.visible = false
 	var in_scene: bool = world != null and world.room != null and (world.room.cutscene or world.dialogue_active())
+	_clock += delta
+	_hold_messages(in_scene)
 	if hint_t > 0.0:
 		hint_t -= delta
 		hint_panel.modulate.a = clampf(hint_t, 0.0, 1.0)
@@ -444,8 +446,44 @@ func _update_boss() -> void:
 	boss_hp_text.text = "%d%%" % int(ceil(100.0 * boss_frac))
 	boss_draw.queue_redraw()
 
+## Messages do not talk over people: what comes up while a text box is open, or just before one opens, waits until Nico can move
+## again. So does the LEVEL UP card, for the whole of a scene.
+const FRESH := 1.2               # seconds: whatever has stood there for less has not been read yet
+var _later: Array = []           # [words, colour, seconds] of the messages that wait
+var _level_later: Array = []     # [level, gains]
+var _talk_was := false
+var _clock := 0.0
+
+func _hold_messages(in_scene: bool) -> void:
+	var talk: bool = world != null and world.dialogue_active()
+	if talk and not _talk_was:
+		for p in toast_box.get_children():
+			if p.has_meta("said") and _clock - float(p.get_meta("born")) < FRESH:
+				_later.append(p.get_meta("said"))
+			toast_box.remove_child(p)
+			p.queue_free()
+	_talk_was = talk
+	if in_scene and levelup.visible:
+		if LEVEL_SECS - levelup_t < FRESH:
+			_level_later = levelup.get_meta("said")
+		levelup.visible = false
+	if in_scene:
+		return
+	if not _level_later.is_empty():
+		var l := _level_later
+		_level_later = []
+		show_level_up(l[0], l[1])
+	for m in _later:
+		toast(m[0], m[1], m[2])
+	_later.clear()
+
 func toast(msg: String, col: Color = UIKit.CREAM, dur: float = 2.6) -> void:
+	if world != null and world.dialogue_active():
+		_later.append([msg, col, dur])
+		return
 	var p := PanelContainer.new()
+	p.set_meta("said", [msg, col, dur])
+	p.set_meta("born", _clock)
 	p.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.1, 0.07, 0.12, 0.88), Color(0.9, 0.85, 0.7, 0.6), 1))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := UIKit.wrap_label(msg, 300, col)
@@ -460,7 +498,14 @@ func toast(msg: String, col: Color = UIKit.CREAM, dur: float = 2.6) -> void:
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(p.queue_free)
 
+const LEVEL_SECS := 3.2
 func show_level_up(level: int, gains: Dictionary) -> void:
+	if world != null and world.room != null and (world.room.cutscene or world.dialogue_active()):
+		_level_later = [level, gains]
+		return
+	if world != null and world.has_method("cheer_level"):
+		world.cheer_level()
+	levelup.set_meta("said", [level, gains])
 	for c in levelup.get_children():
 		c.queue_free()
 	var v := UIKit.vbox(1)
@@ -476,7 +521,7 @@ func show_level_up(level: int, gains: Dictionary) -> void:
 	elif GameState.points > 0:
 		v.add_child(UIKit.wrap_label("+1 stat point! Spend it in Status %s. Build ideas are there too." % InputPrompts.tag("status"), 170, UIKit.MUSTARD))
 	levelup.visible = true
-	levelup_t = 3.2
+	levelup_t = LEVEL_SECS
 
 # ---------------------------------------------------------------- custom-drawn HUD pieces
 static func _skew_rect(r: Rect2, sk: float) -> PackedVector2Array:
@@ -579,6 +624,11 @@ func _draw_boss() -> void:
 
 # ---------------------------------------------------------------- cinematics
 var hush := false            # a scene that wants nothing on the screen but itself
+
+## How much of the street the lower black bar covers at this moment.
+func bar_h() -> float:
+	return BAR_H * bars * bars * (3.0 - 2.0 * bars) if bar_bot.visible else 0.0
+
 func _update_cinema(delta: float) -> void:
 	var want := 1.0 if world and world.room and world.room.cutscene and Settings.cinematic_bars else 0.0
 	bars = move_toward(bars, want, delta * 3.2)
@@ -591,6 +641,11 @@ func _update_cinema(delta: float) -> void:
 	bar_bot.offset_top = lerpf(under, -BAR_H, e)
 	bar_bot.offset_bottom = under + 2.0
 	bar_top.visible = bars > 0.0
+	# the clock and its second line stand inside the bar, not across its edge
+	timer_label.offset_top = lerpf(8.0, 1.0, e)
+	timer_label.offset_bottom = timer_label.offset_top + 16.0
+	timer_sub.offset_top = lerpf(26.0, 15.0, e)
+	timer_sub.offset_bottom = timer_sub.offset_top + 14.0
 	# phone deck: the deck already frames the bottom, and a second bar there would cut across the street
 	bar_bot.visible = bars > 0.0 and not (world and world.playfield_top() < 0.0)
 	var hud_a := 0.0 if hush else 1.0 - e
