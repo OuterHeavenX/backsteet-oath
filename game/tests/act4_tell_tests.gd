@@ -263,6 +263,8 @@ func _phone_paid() -> void:
 
 func _phone_close() -> void:
 	await _open("int_kitchen", "south", "a4_tell")
+	await frames(5)
+	check(timer() != "" and w.hud.timer_sub.text == "", "the clock runs in the kitchen too, but does not send him to the plaza")
 	w.autosave()
 	await walk(505)
 	await until(func(): return heard("a4_phone_1"), 900)

@@ -14,8 +14,11 @@ const SOFA := Vector2(400, 236)
 const HORSE := Vector2(744, 238)       # she stands here with a hand on the neck of No. 12
 const HALF_WAY := 630.0                # the second half of the talk: he has all but reached her (the campaign bot stops at 632)
 const FRAME := Vector2(590, 240)       # where Tess stands in the shop, beside the back door
-const JAMB := Vector2(567, 177)        # the lowest mark on that door's left post, in the picture
-const WOOD := Vector2(567, 201)        # the floor right in front of that post, a step beyond where the player can walk
+## In the picture of the room: G., 1933 to 39, on that door's left post, T., 1969 to 79, on its right one. Who stands on the floor in
+## front of a post is a step beyond where the player can walk.
+const POST_G := Vector2(560, 175)      # the lowest mark
+const POST_T := Vector2(616, 152)      # the topmost mark
+const WALL_FOOT := 201.0
 const DOOR := 1240.0                   # DELIVERIES, on the plaza
 const LINE := 560.0                    # the telephone in the staff kitchen
 
@@ -55,8 +58,6 @@ func enter(room: Node) -> void:
 			_begin_run()
 		elif room.room_id == "up_crown":
 			_on_the_sofa(room)
-	if room.room_id == "int_records" and has("a4_frame_seen"):
-		_marks(room)
 	if GameState.stage != "a4_tell":
 		said.clear()
 		return
@@ -92,7 +93,7 @@ func _physics_process(_dt: float) -> void:
 		return
 	var t := "%s %d:%02d" % [short("hud tell_clock"), int(told()) / 60, int(told()) % 60]
 	if world.hud.timer_label.text != t:          # also after every room load, which wipes it
-		world.hud.set_timer(t, short("hud tell_way"))
+		world.hud.set_timer(t, short("hud tell_way") if r.room_id != "int_kitchen" else "")      # there he hears it ring
 	if r.cutscene or world.transitioning or world.is_sim_paused() or world.dialogue_active() or SceneFlow.is_black():
 		return
 	GameState.stats["a4_told"] = told() + 1.0 / 60.0
@@ -452,15 +453,7 @@ func _dim(room, secs: float) -> void:
 	if room.vis:
 		room.vis.set_darkness(0.5, secs)
 	if _glows.is_empty():
-		_glows = [_glow(room, Vector2(618, 168), 88.0, Color(1.0, 0.74, 0.42), 0.34), _glow(room, JAMB + Vector2(0, -8), 30.0, Color(1.0, 0.95, 0.78), 0.55)]
-	_marks(room)
-
-func _marks(room) -> void:
-	if room.bg_root.get_node_or_null("Marks") == null:
-		var m := Marks.new()
-		m.name = "Marks"
-		m.position = JAMB
-		room.bg_root.add_child(m)
+		_glows = [_glow(room, Vector2(618, 168), 88.0, Color(1.0, 0.74, 0.42), 0.34), _glow(room, POST_G + Vector2(0, -8), 30.0, Color(1.0, 0.95, 0.78), 0.55)]
 
 func _light_again(room) -> void:
 	if room.vis:
@@ -517,16 +510,16 @@ func a4_frame(room) -> void:
 	if not await boxes(room, "a4_frame_2", 1):
 		return
 	# nobody says anything. She steps up to the wood and puts her thumb on the lowest G. It is as high as a counter
-	if not await walk(room, tess, WOOD + Vector2(17, 1), 55.0):
+	if not await walk(room, tess, Vector2(POST_G.x + 19.0, WALL_FOOT + 1.0), 55.0):
 		return
 	room.act(tess, "offer", -1)
 	face(p, 1)
 	if not await beat(room, "a4_frame_2", 1.2) or not await boxes(room, "a4_frame_3", 0, 1):
 		return
-	if not await walk(room, p, WOOD + Vector2(-13, 0), 70.0):
+	if not await walk(room, p, Vector2(POST_T.x - 13.0, WALL_FOOT), 70.0):
 		return
 	room.act(p, "point_up", 1)         # the flat of his hand on the topmost T
-	room.act(tess, "look_up", -1)      # she looks at the hand
+	room.act(tess, "look_up", "nico")  # she looks at the hand
 	if not await beat(room, "a4_frame_3", 0.5) or not await boxes(room, "a4_frame_3", 1, 2):
 		return
 	room.act(tess, "", "nico")
@@ -599,21 +592,3 @@ class Canopy extends Node2D:
 		draw_polyline(cloth, Color(0.13, 0.09, 0.15), 1.4)
 		for x in [-3.0, 6.0, 15.0]:
 			draw_line(Vector2(6, -71), Vector2(x, -58), Color(0.38, 0.32, 0.46), 0.8)
-
-## The pencil marks: T, eleven birthdays, up to her shoulder. Under them, under old paint, G, up to her elbow. After the act a third
-## name, once, a little crooked.
-class Marks extends Node2D:
-	func _draw() -> void:
-		var t := Color(0.98, 0.93, 0.80, 0.95)
-		var g := Color(0.88, 0.70, 0.60, 0.80)
-		for i in 11:
-			draw_line(Vector2(0.2, -1.5 - i * 1.6), Vector2(3.4 if i % 5 == 0 else 2.6, -1.5 - i * 1.6), t, 0.6)
-		for i in 7:
-			draw_line(Vector2(-3.2, -1.0 - i * 1.5), Vector2(-0.6, -1.0 - i * 1.5), g, 0.6)
-		draw_line(Vector2(0.0, -23.4), Vector2(3.6, -23.4), t, 0.8)      # T
-		draw_line(Vector2(1.8, -23.4), Vector2(1.8, -19.6), t, 0.8)
-		draw_arc(Vector2(-6.2, -9.0), 1.9, 0.7, TAU - 0.7, 10, g, 0.8)    # G
-		draw_line(Vector2(-4.4, -8.4), Vector2(-6.2, -8.4), g, 0.8)
-		if GameState.has_flag("act4_done"):
-			draw_line(Vector2(-3.4, -26.2), Vector2(0.4, -27.4), t, 0.6)
-			draw_polyline([Vector2(-7.6, -24.6), Vector2(-7.9, -28.4), Vector2(-5.0, -25.4), Vector2(-5.4, -29.2)], t, 0.8)      # N

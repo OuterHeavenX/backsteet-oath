@@ -73,7 +73,8 @@ func _trail() -> void:
 		await frames(3)
 		i += 1
 		check(saved().size() == i, "trail: a man who is hit drops his box (%d)" % i)
-	check(w.hud.timer_label.text == "SAVED" and w.hud.timer_sub.text == "HENDERSON, ODETTE V., STRAND, BENNY, LUCKY SPOON, PRECINCT", "trail: the names stand on the screen (%s %s)" % [w.hud.timer_label.text, w.hud.timer_sub.text])
+	check(w.hud.timer_label.text == "SAVED" and w.hud.timer_sub.text == "HENDERSON, ODETTE V., STRAND,\nBENNY, LUCKY SPOON, PRECINCT", "trail: the names stand on the screen (%s %s)" % [w.hud.timer_label.text, w.hud.timer_sub.text])
+	check(w.hud.timer_sub.get_minimum_size().x < 300.0, "trail: beside his health, not over it (%.0f)" % w.hud.timer_sub.get_minimum_size().x)
 	check(room().pickups.filter(func(p): return p.kind == "weapon" and p.weapon_id == "crate").is_empty(), "trail: no crate is left of a box")
 	check(room().pickups.filter(func(p): return p.kind == "cash").size() > 0, "trail: there is money")
 	check(not GameState.has_flag("a4_paper_done"), "trail: not over before the men are down")
@@ -202,6 +203,14 @@ func _intro() -> void:
 	# from the far side: he was still at the shredder when the last man fell
 	await start("up_archive", "x:940", "a4_tower", PAPER)
 	check(await until(func(): return room().boss_active and quill() != null, 3000) and absf(nico().position.x - 600.0) < 25.0, "intro: also when he comes from the east")
+	# the usual way: he stands at the shredder when the last man falls, and they are still on the stairs when the scene begins
+	await start("up_archive", "door:lift", "a4_tower", LIFT)
+	await put(250)
+	await until(func(): return room().active_waves.has("paper3"), 900)
+	await put(900)
+	check(await _finish_trail(), "intro: the last man falls while Nico stands at the shredder")
+	check(await until(func(): return w.dialogue_active(), 900), "intro: the scene follows at once")
+	check(["quill", "harrow", "stone"].all(func(id): return npc(id) != null and npc(id).scripted_anim != "walk"), "intro: and nobody walks on the spot while they talk")
 
 func _objection() -> void:
 	check(await _to_fight(), "objection: the fight runs")
