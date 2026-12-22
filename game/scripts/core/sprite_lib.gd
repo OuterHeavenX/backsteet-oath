@@ -176,6 +176,25 @@ static func tex(path: String) -> Texture2D:
 	_tex[path] = t
 	return t
 
+const THING_DIR := "res://assets/bg2/_things/"
+
+## The picture of a single thing that a scene moves about (tools/scenery/things): {w, h, ox, oy, den, frames, tex}; {} = there is none.
+static func thing(id: String) -> Dictionary:
+	var every: Variant = _read_json(THING_DIR + "things.json")
+	if typeof(every) != TYPE_DICTIONARY or not every.has(id):
+		return {}
+	var t: Texture2D = tex(THING_DIR + id + ".webp")
+	return every[id].merged({"tex": t}) if t else {}
+
+## Draws it from inside a _draw(), its foot at `at`. false = there is no picture, whoever asked draws it with lines and boxes.
+static func draw_thing(on: CanvasItem, id: String, frame: int = 0, at: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> bool:
+	var t := thing(id)
+	if t.is_empty():
+		return false
+	var cell := Rect2(posmod(frame, int(t.frames)) * t.w, 0, t.w, t.h)
+	on.draw_texture_rect_region(t.tex, Rect2(at - Vector2(t.ox, t.oy) / t.den, cell.size / t.den), cell, tint)
+	return true
+
 ## The web version gets its pictures bit by bit (packs.gd): what was not there may be there now.
 static func forget_missing() -> void:
 	for d in [_tex, _json, _chars]:

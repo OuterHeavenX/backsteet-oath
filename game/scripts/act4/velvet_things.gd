@@ -55,12 +55,17 @@ class Gate extends Node2D:
 					draw_line(last - Vector2(0, HIGH), foot, w[1], w[0] * 0.7, true)
 			last = foot
 
-## The other car. Its back and roof stand behind the waiters, its side wall (front = true) hides their legs.
+## The other car. Its back and roof stand behind the waiters, its side wall (front = true) hides their legs. The painted one (thing
+## "tram") has everything in one picture, waiters too, and passes behind the posts of Nico's own car.
 class Car extends Node2D:
 	const HALF := 132.0
 	var front := false
 
 	func _draw() -> void:
+		if not SpriteLib.thing("tram").is_empty():
+			if not front:
+				SpriteLib.draw_thing(self, "tram")
+			return
 		if front:
 			draw_rect(Rect2(-HALF, -30, HALF * 2.0, 34), BURGUNDY)
 			draw_rect(Rect2(-HALF, -32, HALF * 2.0, 4), BRASS)
@@ -78,7 +83,15 @@ class Car extends Node2D:
 
 ## A garden wall with washing over it, as it comes past the car. The dog behind it is a person of his own (velvet.gd).
 class Wall extends Node2D:
+	var look := 0:                # the painted wall has the dog on it: 0 he looks left, 1 right
+		set(v):
+			if v != look:
+				look = v
+				queue_redraw()
+
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "garden_wall", look):
+			return
 		draw_rect(Rect2(-110, -30, 220, 30), Color(0.44, 0.27, 0.24))
 		draw_rect(Rect2(-114, -34, 228, 6), Color(0.62, 0.47, 0.40))
 		for i in 11:

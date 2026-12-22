@@ -10,6 +10,7 @@
   python make.py layer old_quarter far [--final]         one skyline layer of a district ("all" = every layer)
   python make.py props crate bench [--final]             shared prop sprites (no names = all of them)
   python make.py card tuck_back [--final]                a photograph for the ending cards (cards/<id>.py)
+  python make.py thing uptown tram_back [--final]        single things the scenes move about (things/<group>.py)
   python make.py clouds [--final]                        the white clouds that drift over every sky
   python make.py sheet kit.arch windows doors            contact sheets of kit parts: functions sheet_<name>(K) in a module
   python make.py api [kit.arch ..]                       every function a room file can use
@@ -101,7 +102,8 @@ def light_of(K):
     return own if getattr(own, '__module__', '') == K.mod.__name__ else K.dist.light
 
 
-def load_room(rid, state=None, props=True, mood=None):
+def stage_of(rid, state=None, mood=None):
+    """an empty stage in the light of a room"""
     from scn import core
     mod = importlib.import_module('rooms.' + rid)
     with open(os.path.join(core.GAME, 'data', 'rooms.json')) as fh:
@@ -115,7 +117,12 @@ def load_room(rid, state=None, props=True, mood=None):
         sys.exit(f'{rid} has no mood {mood!r}, only {list(getattr(mod, "MOODS", {}))}')
     K.look = want(K, 'LOOK', {})
     light_of(K)(K)
-    mod.build(K)
+    return K
+
+
+def load_room(rid, state=None, props=True, mood=None):
+    K = stage_of(rid, state, mood)
+    K.mod.build(K)
     if props:
         from kit import props as kp
         kp.place(K)
@@ -574,6 +581,83 @@ def cmd_life(a):
         say(os.path.join(OUT, f'life_{name}.png'), im.size)
 
 
+def cmd_thing(a):
+    """single things that a scene of the game moves about, puts down or takes away: things/<group>.py holds
+    THINGS = {name: dict(fn=f(K, i), room='up_incline' or 'bw_midway@open', cell=(x0, x1, y0, y1), u=, y=, frames=1, den=3, look={})}.
+    fn builds the thing with its foot at K.u, K.y (screen units, D(K.y) is its depth) in the light of that room, where nothing else stands;
+    cell is the picture's frame, measured from the foot (up is negative). The preview lays it over out/<room>_full.png if there is one.
+    --final writes game/assets/bg2/_things/<name>.webp and its line in things.json; the game draws it with SpriteLib.draw_thing()"""
+    import numpy as np
+    from PIL import Image
+    from scn import out, post
+    mod = importlib.import_module('things.' + a.id)
+    folder, shots = os.path.join(out.BG, '_things'), []
+    for name, e in mod.THINGS.items():
+        if a.names and name not in a.names:
+            continue
+        den, spp = (e.get('den', 3), max(a.spp, 12)) if a.final else (a.d, a.spp)
+        rid, _, mood = e['room'].partition('@')
+        cells, c = [], e['cell']
+        for i in range(e.get('frames', 1)):
+            K = stage_of(rid, None, mood or None)
+            K.look = dict(K.look, **e.get('look', {}))
+            K.u, K.y = e.get('u', K.W / 2), e.get('y', 250.)
+            e['fn'](K, i)
+            box = snap((K.u + c[0], K.u + c[1], K.y + c[2], K.y + c[3]), den)
+            with Slot():
+                cells.append(shoot(K, box, den, spp)[0])
+        seen = np.max([q[..., 3] for q in cells], 0) > .01
+        if not seen.any():
+            sys.exit(f'{name}: nothing to be seen; is it inside its cell?')
+        ys, xs = np.where(seen)
+        if (min(xs.min(), ys.min()) < 1 or xs.max() > seen.shape[1] - 2 or ys.max() > seen.shape[0] - 2) and not e.get('cut'):
+            say(f'{name}: touches the edge of its cell, give it more room')
+        x0, x1, y0, y1 = max(xs.min() - 1, 0), min(xs.max() + 2, seen.shape[1]), max(ys.min() - 1, 0), min(ys.max() + 2, seen.shape[0])
+        cells = [q[y0:y1, x0:x1] for q in cells]
+        ox, oy = (K.u - box[0]) * den - x0, (K.y - box[2]) * den - y0
+        if a.final:
+            os.makedirs(folder, exist_ok=True)
+            size = out.save(np.concatenate(cells, 1), os.path.join(folder, name + '.webp'))
+            with open(os.path.join(folder, 'things.json'), 'a+') as fh:              # several of us may be at it
+                fcntl.flock(fh, fcntl.LOCK_EX)
+                fh.seek(0)
+                every = json.loads(fh.read() or '{}')
+                every[name] = dict(w=int(x1 - x0), h=int(y1 - y0), ox=round(float(ox), 2), oy=round(float(oy), 2), den=den, frames=len(cells))
+                fh.seek(0)
+                fh.truncate()
+                fh.write('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(every[k])}' for k in sorted(every)) + '\n}\n')
+            say(name, cells[0].shape, len(cells), 'frames', f'{size / 1024:.0f} KB')
+        full = os.path.join(HERE, 'out', e['room'] + '_full.png')
+        w, h, pad = x1 - x0, y1 - y0, round(40 * den)
+        for q in cells[:8]:
+            im = Image.new('RGBA', (w + 2 * pad, h + 2 * pad), (112, 100, 140, 255))
+            if os.path.exists(full):
+                bg = Image.open(full).convert('RGBA')
+                k = bg.height / (out.Y1 - out.Y0)
+                gx, gy = (K.u - (ox + pad) / den + (bg.width / k - K.W) / 2) * k, (K.y - (oy + pad) / den - out.Y0) * k
+                im.alpha_composite(bg.transform(im.size, Image.AFFINE, (k / den, 0, gx, 0, k / den, gy), Image.BILINEAR))
+            im.alpha_composite(Image.fromarray(post.to8(q)), (pad, pad))
+            shots.append(im.convert('RGB'))
+    rows, x = [[]], 0
+    for im in shots:                                                    # as many beside each other as fit into 1600 pixels
+        if x and x + im.width > 1600:
+            rows.append([])
+            x = 0
+        rows[-1].append(im)
+        x += im.width + 6
+    sheet = Image.new('RGB', (max(sum(q.width + 6 for q in r) for r in rows), sum(max(q.height for q in r) + 6 for r in rows)))
+    y = 0
+    for r in rows:
+        x = 0
+        for q in r:
+            sheet.paste(q, (x, y))
+            x += q.width + 6
+        y += max(q.height for q in r) + 6
+    f = os.path.join(OUT, a.o or f'thing_{a.id}.png')
+    sheet.save(f)
+    say(f, sheet.size)
+
+
 def cmd_layer(a):
     from PIL import Image
     from scn import core, out, post
@@ -672,6 +756,10 @@ def main():
     p = sub.add_parser('card')
     p.add_argument('id')
     p.add_argument('--rough', action='store_true', help='people as in the sheets of the game: quicker, for the first tries')
+    common(p)
+    p = sub.add_parser('thing')
+    p.add_argument('id')
+    p.add_argument('names', nargs='*')
     common(p)
     p = sub.add_parser('layer')
     p.add_argument('id')

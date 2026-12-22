@@ -587,6 +587,10 @@ func _update_windows(dt: float) -> void:
 				W.sil_v = 0.0
 
 # ------------------------------------------------------------------ sway, water, signs, shafts
+## A holder right behind the picture of the room: what is in it shows through every opening, in front of everything distant.
+func behind() -> Node2D:
+	return _host({"parallax": 0.9999})
+
 ## Where a moving part lives: right on the back wall, in front of the fight, or on a distant layer (`parallax`).
 func _host(e: Dictionary, fg_root: Node2D = null) -> Node2D:
 	if e.get("front", false) and fg_root:

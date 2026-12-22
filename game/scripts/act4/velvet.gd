@@ -632,6 +632,10 @@ func _height_follows(room) -> void:
 		_slide(room, k, 0.01)
 		await get_tree().physics_frame
 
+## Where something passes that is outside the car: a painted thing right behind the painted posts, a drawn one among the people.
+func _beyond(room, painted: bool) -> Node2D:
+	return room.vis.life.behind() if painted and room.vis and room.vis.life else room.world_node
+
 ## Other people's washing at arm's length, and one astonished dog who turns his head after Nico.
 func _garden_wall(room) -> void:
 	if not await _ticks(room, int(num("ride", "dog", 12.0) * 60.0)) or has("a4_ride_done"):
@@ -640,8 +644,11 @@ func _garden_wall(room) -> void:
 	var x: float = room.cam_right() + 130.0
 	var goal: float = room.cam_left() - 150.0
 	wall.position = Vector2(x, 214)
-	room.world_node.add_child(wall)
+	var painted := not SpriteLib.thing("garden_wall").is_empty()      # then it passes behind the posts, and he is in the picture
+	_beyond(room, painted).add_child(wall)
 	var dog: NPC = room.spawn_npc("garden_dog", "biscuit", Vector2(x + 18.0, 189), {"talk": false})
+	dog.visual.visible = not painted
+	dog.shadow.visible = not painted
 	var step := (x - goal) / 300.0
 	var said := false
 	while wall.position.x > goal:
@@ -651,6 +658,7 @@ func _garden_wall(room) -> void:
 		dog.position = Vector2(wall.position.x + 18.0, 189)
 		var p: Player = room.player
 		dog.facing = 1 if p.position.x > dog.position.x else -1
+		wall.look = maxi(dog.facing, 0)
 		if not said and absf(p.position.x - dog.position.x) < 90.0 and not p.dead and p.state in ["idle", "walk", "run", "guard", "attack", "carry"]:
 			said = true
 			bubble(room, "nico", _row("ride_dog", 0))
@@ -662,15 +670,18 @@ func _other_car(room) -> void:
 	await _bell(room, 1)
 	if not valid(room):
 		return
+	var painted := not SpriteLib.thing("tram").is_empty()
 	var car: Array = []                                # [back, front]
 	for f in [false, true]:
 		var c := Things.Car.new()
 		c.front = f
-		room.world_node.add_child(c)
+		_beyond(room, painted).add_child(c)
 		car.append(c)
 	var staff: Array = []
 	for i in 5:
 		staff.append(room.spawn_npc("car_waiter", "desk_thrower", Vector2(-300, 150), {"talk": false, "facing": -1}))
+		staff[i].visual.visible = not painted
+		staff[i].shadow.visible = not painted
 	var x0: float = room.cam_right() + 160.0
 	var x1: float = room.cam_left() - 170.0
 	var n := int(num("ride", "pass", 6.0) * 60.0)
