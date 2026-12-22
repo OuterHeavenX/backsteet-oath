@@ -63,8 +63,9 @@ func _physics_process(_dt: float) -> void:
 func _follow() -> void:
 	var x := who.position.x if spot == Vector2.INF else spot.x
 	var r = who.room if spot == Vector2.INF else room
-	if r != null:       # stay readable at the edge of the screen
-		x = clampf(x, r.vis_left() + box.x * 0.5 + 4.0, maxf(r.vis_left() + box.x * 0.5 + 4.0, r.vis_left() + r.screen_width() - box.x * 0.5 - 4.0))
+	if r != null:       # stay readable at the edge of the picture, also while the camera is close
+		var half := box.x * 0.5 + 4.0
+		x = clampf(x, r.cam_left() + half, maxf(r.cam_left() + half, r.cam_right() - half))
 	position = Vector2(x, who.position.y - who.z - who.cur_height() - who.overhead - 10.0 if spot == Vector2.INF else spot.y)
 	_in_sight()
 	queue_redraw()

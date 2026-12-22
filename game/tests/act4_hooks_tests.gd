@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture", "lights_out"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture", "lights_out", "edges"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -401,3 +401,23 @@ func _cut_short() -> void:
 	check(got == [-1] and not w.dialogue.active and not room().cutscene, "cut short: no answer, no box (%s)" % [got])
 	Packs.packs = []
 	auto_dialogue = true
+
+## Whoever speaks at the edge of the picture is read in full, also when the camera has come close for a fight.
+func _edges() -> void:
+	await start("oq_kettle", "x:800", "a4_west")
+	Settings.combat_camera = "close"
+	var left := dummy(nico().position.x - 90.0, 260.0)
+	var right := dummy(nico().position.x + 90.0, 280.0)
+	for zoom in [1.0, 1.35]:
+		room().focus_camera(nico().position.x, zoom)
+		await frames(90)
+		check(absf(room().camera.zoom.x - zoom) < 0.05, "edges: the camera is as close as asked (%.2f)" % room().camera.zoom.x)
+		for e in [left, right]:
+			e.position.x = room().cam_left() - 30.0 if e == left else room().cam_right() + 30.0
+			room().call_out(e, "There's more of them by the fence, hon.", 3.0)
+		await frames(12)
+		var texts: Array = room().bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion())
+		check(texts.size() == 2, "edges: both are heard (%d)" % texts.size())
+		for b in texts:
+			check(b.position.x - b.box.x * 0.5 >= room().cam_left() and b.position.x + b.box.x * 0.5 <= room().cam_right(),
+				"edges: at zoom %.2f all of it is inside (%d to %d of %d to %d)" % [zoom, b.position.x - b.box.x * 0.5, b.position.x + b.box.x * 0.5, room().cam_left(), room().cam_right()])
