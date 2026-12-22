@@ -428,14 +428,14 @@
   {
    "type": "anim",
    "file": "an_train_great.webp",
-   "x": 403.667,
-   "y": 43.667,
+   "x": 404.667,
+   "y": 44.667,
    "density": 3,
    "cell": [
-    344,
-    50
+    337,
+    44
    ],
-   "cols": 5,
+   "cols": 6,
    "frames": 10,
    "fps": 1.1,
    "wait": [
@@ -446,14 +446,14 @@
   {
    "type": "anim",
    "file": "an_train_main.webp",
-   "x": 339.667,
-   "y": 57.667,
+   "x": 340.667,
+   "y": 58.667,
    "density": 3,
    "cell": [
-    344,
-    50
+    338,
+    44
    ],
-   "cols": 5,
+   "cols": 6,
    "frames": 10,
    "fps": 0.8,
    "wait": [
@@ -464,14 +464,14 @@
   {
    "type": "anim",
    "file": "an_train_yard.webp",
-   "x": 285.667,
-   "y": 80.667,
+   "x": 286.667,
+   "y": 81.667,
    "density": 3,
    "cell": [
-    344,
-    50
+    338,
+    44
    ],
-   "cols": 5,
+   "cols": 6,
    "frames": 10,
    "fps": 0.6,
    "wait": [
@@ -482,12 +482,12 @@
   {
    "type": "anim",
    "file": "an_stove.webp",
-   "x": 153.667,
-   "y": 192.667,
+   "x": 154.667,
+   "y": 193.333,
    "density": 3,
    "cell": [
-    50,
-    67
+    44,
+    62
    ],
    "cols": 4,
    "frames": 4,
@@ -496,11 +496,11 @@
   {
    "type": "anim",
    "file": "an_block.webp",
-   "x": 252.0,
+   "x": 252.333,
    "y": 150.0,
    "density": 3,
    "cell": [
-    150,
+    149,
     40
    ],
    "cols": 6,
@@ -515,12 +515,12 @@
   {
    "type": "anim",
    "file": "an_phone.webp",
-   "x": 462.0,
-   "y": 132.667,
+   "x": 462.667,
+   "y": 133.333,
    "density": 3,
    "cell": [
-    48,
-    34
+    45,
+    31
    ],
    "cols": 4,
    "frames": 4,
