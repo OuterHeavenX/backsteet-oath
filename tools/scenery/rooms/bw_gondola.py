@@ -1241,16 +1241,16 @@ WL = 350.                                                        # the waterline
 
 
 @art2d.cached
-def postcard(v=1, den=6):
+def postcard(v=2, den=6):
     from scn.skypaint import Sky, fractal, smooth
     s = Sky(960, -28, 388, 3, 5)
     s.grade([(-28, '#050822'), (40, '#0a1038'), (130, '#151a56'), (210, '#2c2670'), (270, '#573a80'), (304, '#94587e'), (318, '#c07a78'), (319, '#3c3470'), (350, '#1c2056'), (388, '#0b1036')], 5.)
     s.stars(520, 230, '#f0f0ff', .10)
     s.glow(480, 235, 330, 240, '#ff9a60', .40, 1.6)
-    s.glow(170, 88, 90, 70, '#8a98e8', .30, 1.6)
-    s.disc(170, 88, 10., '#fffbe8', .6)
-    bite = np.clip(1.2 - np.hypot(s.xx - 175, s.yy - 85.5) / 9.4 * 1.0, 0, 1)
-    k = np.clip((9.6 - np.hypot(s.xx - 175, s.yy - 85.5)) / .8, 0, 1)[..., None]
+    mx = 212                                                     # the camera shows x 160 to 800 here: the moon hangs well inside
+    s.glow(mx, 88, 90, 70, '#8a98e8', .30, 1.6)
+    s.disc(mx, 88, 10., '#fffbe8', .6)
+    k = np.clip((9.6 - np.hypot(s.xx - mx - 5, s.yy - 85.5)) / .8, 0, 1)[..., None]
     s.a += (np.array(post.rgbf('#1c2260'), np.float32) - s.a) * k
     for y, h, a_, sd in ((60, 7., .45, 3), (128, 8., .6, 9), (196, 8., .7, 14), (248, 6., .75, 21), (284, 4., .7, 25)):
         n = fractal(s.w, s.h, 7, 40, np.random.default_rng(sd), 5) - .5
