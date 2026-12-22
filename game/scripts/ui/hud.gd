@@ -325,7 +325,7 @@ func _process(delta: float) -> void:
 	if bulbs.visible and bulbs_lit != float(bulbs_want):
 		bulbs_lit = move_toward(bulbs_lit, float(bulbs_want), delta * 3.0)
 		bulbs.queue_redraw()
-	var toast_y := 102.0 if stamps.visible else (46.0 + bulbs_words if bulbs.visible or timer_sub.text != "" else 34.0)
+	var toast_y := 102.0 if stamps.visible else (46.0 + bulbs_words + 14.0 * timer_sub.text.count("\n") if bulbs.visible or timer_sub.text != "" else 34.0)
 	if hint_panel.visible:
 		toast_y = hint_panel.offset_top + hint_panel.size.y + 3.0
 	if toast_box.offset_top != toast_y:
