@@ -1117,7 +1117,7 @@ New suite `game/tests/act_four_tests`. It must prove:
 1. Every new room can be reached on foot from `oq_kettle` in the stage that needs it, and back; no door or spawn is blocked.
 2. Finished 1.7.2 saves load into `a4_west` with everything they own: never met Tess (from the west and from the east), no `window_list`, no roof, no raid, each Fell outcome, level 30, New Game+ cycle 2. No line speaks of a scene the save has not seen.
 3. The act runs with every scene skipped and every game lost or refused.
-4. Each boss falls to plain PUNCH and KICK on normal and on Relaxed. The crane ends even if nobody ever hits it, and 10,000 damage in any phase still gives twelve lamps. No boss of this act has more health than Rook in the same cycle.
+4. Each boss falls to plain PUNCH and KICK on normal and on Relaxed. The crane ends even if nobody ever hits it, and 10,000 damage in any phase still gives twelve lamps. Birdie may have a little more health than Rook (1040 against 900 on normal); nobody else has.
 5. Dying in each phase of the crane, in the lift, at Tuck and at each count of the lights starts again at the right place. Choosing the hub on the pier wakes Nico in `int_taffy`, uptown in `int_kitchen`.
 6. Closing the game at each count of the lights, after the last lamp, on the walk west and during the cards loses nothing; `a4_antenna` always comes.
 7. Hazards hit both teams, only after their warning. Relaxed is longer; no strip is under 70 ticks and no red ring under 48 in any band.

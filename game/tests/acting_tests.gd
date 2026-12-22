@@ -87,6 +87,7 @@ func _ready() -> void:
 	await test_bubbles()
 	await test_messages_wait()
 	await test_tips_leave()
+	await test_beaten_bosses()
 	await test_fight()
 	await test_speakers()
 	await test_poses()
@@ -294,6 +295,39 @@ func test_tips_leave() -> void:
 	check(t.current_text().contains("the bottle"), "a bottle is one (%s)" % t.current_text())
 	await frames(int(Tutor.ENOUGH_SECONDS * 60.0) + 60)
 	check(t.shown == "" and t.state("throw") == Tutor.SKIPPED, "whoever does not want to throw is left in peace after a while")
+
+## A beaten boss speaks from the ground, with Nico standing before him, and both can be seen.
+func test_beaten_bosses() -> void:
+	for row in [["oq_chainlot", "chain_dogs", ["intro_seen", "intro_done", "tutor_v2", "met_mara", "tess_met", "duke_intro_seen"], 1, "beaten"],
+			["cm_pier", "pikes", ["intro_seen", "intro_done", "tutor_v2", "met_mara", "tess_met", "tess_list_done", "boss_duke", "pikes_intro_seen"], 2, "one_knee"]]:
+		await start_world(at(row[0], "x:500", row[2], row[1]))
+		var r := room()
+		for wv in r.enc.get("waves", []):
+			r.waves_done[wv.id] = true
+		r.active_waves.clear()
+		r.wave_queue.clear()
+		for a in r.actors.duplicate():
+			if a is Enemy:
+				r.remove_actor(a)
+		Story.start_boss(r, r.enc.boss)
+		var bosses := func() -> Array: return r.actors.filter(func(a): return a is Boss and is_instance_valid(a))
+		check(await until(func(): return bosses.call().size() == row[3] and not w.dialogue.active and not r.cutscene, 900), "%s: the fight" % row[0])
+		for b in bosses.call():
+			b.hp = 1
+			b.position.x = r.width - 50.0
+			b.min_hp = 0
+			b.take_damage_and_react(r.hazard_actor, {"knockdown": true, "kb": 60}, 50.0, 1, false)
+		check(await until(func(): return w.dialogue.active, 900), "%s: they speak" % row[0])
+		await frames(100)
+		var p := r.player
+		var near := 999.0
+		for b in bosses.call():
+			near = minf(near, absf(b.position.x - p.position.x))
+			check(b.scripted_anim == row[4], "%s: %s speaks from the ground (%s)" % [row[0], b.boss_id, b.scripted_anim])
+			check(b.position.x > r.cam_left() + 14.0 and b.position.x < r.cam_right() - 14.0, "%s: %s is in the picture" % [row[0], b.boss_id])
+			check(not b.weapon_spr.visible or b.weapon_spr.self_modulate.a == 0.0, "%s: %s is not seen holding a weapon" % [row[0], b.boss_id])
+		check(near > 30.0 and near < 70.0, "%s: Nico stands before them (%.0f)" % [row[0], near])
+		check(p.position.x > r.cam_left() + 14.0 and p.position.x < r.cam_right() - 14.0, "%s: and is in the picture" % row[0])
 
 # ---------------------------------------------------------------- conversations
 func test_conversation() -> void:

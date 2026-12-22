@@ -41,6 +41,7 @@ func _ready() -> void:
 	test_save_corruption()
 	test_quests()
 	test_progression_graph()
+	test_act_four_limits()
 	await test_combat_geometry()
 	Story.busy = false
 	print("UNIT TESTS: %d passed, %d failed" % [passes, fails])
@@ -543,6 +544,51 @@ func _reachable(from: String) -> Dictionary:
 				seen[n] = true
 				q.append(n)
 	return seen
+
+## What docs/ACT_FOUR.md (section 15) promises and the numbers alone can prove.
+const CALLED_IN := {"bw_midway": {"l1": "a4_fair", "l2": "a4_fair", "l3": "a4_fair"}}      # waves that a scene starts, by the stage it plays in
+func test_act_four_limits() -> void:
+	# time to get out of the way, also for the strongest save
+	var quick: float = Content.tuning.act4.band.warn.min()
+	var crane: Dictionary = Content.tuning.act4.crane
+	check(float(crane.lock_min) >= 48.0 and float(crane.band2.lock) >= 48.0 and float(crane.lock.min()) >= 48.0 and float(crane.p3.lock.min()) >= 48.0, "the crane's red ring never gets shorter than 48 ticks")
+	check(float(Content.tuning.act4.ride.warn) * quick >= 48.0, "nor do the rings of the ride")
+	for k in ["birdie", "golf"]:
+		check(float(Content.tuning.act4[k].warn) >= 70.0, "%s: a strip warns for 70 ticks" % k)
+	check(float(crane.sweep_warn) >= 70.0, "and so does the crane's sweep")
+	# in a street walked westward at least half of them come from the front ("back": out of the shadows at the wall, in full view)
+	for rid in Content.encounters:
+		for wv in (Content.encounters[rid].get("waves", []) if Content.encounters[rid] is Dictionary else []):
+			if not wv.get("from_east", false):
+				continue
+			var front := 0
+			var all := 0
+			for e in wv.enemies:
+				for n in (int(e[1]) if e is Array else 1):
+					var side: String = str(e.get("from", wv.get("from", "auto"))) if e is Dictionary else str(wv.get("from", "auto"))
+					var ahead := side in ["left", "back"] or (side == "auto" and all % 3 != 2) or (side == "both" and all % 2 == 1)
+					if e is Dictionary and e.has("x"):
+						ahead = float(e.x) < float(wv.get("at", 0))
+					front += 1 if ahead else 0
+					all += 1
+			check(front * 2 >= all, "%s %s: %d of %d come from the front" % [rid, wv.id, front, all])
+	# no visit needs more than six sheets of fighters
+	for rid in Content.rooms:
+		if str(Content.rooms[rid].get("district", "")) not in ["boardwalk", "uptown"]:
+			continue
+		for stage in Content.story.order:
+			var kinds := {}
+			for wv in Content.encounters.get(rid, {}).get("waves", []):
+				var when := str(wv.get("requires", ""))
+				var called := str(CALLED_IN.get(rid, {}).get(wv.id, stage))
+				if called != stage or ("stage==" in when and not "stage==" + stage in when) or ("act4_done" in when and stage != "epilogue"):
+					continue
+				for e in wv.enemies:
+					var id := str(e[0] if e is Array else (e.id if e is Dictionary else e))
+					kinds[id] = true
+					if id.ends_with("_brawler"):
+						kinds[id.replace("_brawler", "_weapon")] = true       # New Game+ arms one of them
+			check(kinds.size() <= 6, "%s in %s: six kinds of fighters at most (%s)" % [rid, stage, ", ".join(kinds.keys())])
 
 func test_combat_geometry() -> void:
 	GameState.reset_new_game()
