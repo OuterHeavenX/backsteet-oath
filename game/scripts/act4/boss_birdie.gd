@@ -39,6 +39,7 @@ var foot := false            # sit: she holds her foot (or sees stars)
 var took := 0                # blows in a row
 var took_at := 0
 var shrug_from := 300
+var fed_up := false
 var count := {}              # how often something was said or shown
 var tess: NPC
 var tess_to := LEVER
@@ -90,15 +91,14 @@ func soften(d: Dictionary) -> Dictionary:
 
 ## Nobody boxes a woman who lifted pianos into a corner: after so many blows in a row she shrugs them off with a clap.
 func was_hit(_attacker: Actor, _d: Dictionary) -> void:
-	if mode != "stalk" or b.hp <= 0 or b.state != "hurt":
+	if mode != "stalk" or b.hp <= 0:
 		return
-	took = took + 1 if t - took_at < 80 else 1
+	took = took + 1 if t - took_at < 150 else 1
 	took_at = t
 	if took >= int(num(G, "shrug_after", 5.0)) and t >= shrug_from:
 		took = 0
 		shrug_from = t + int(num(G, "shrug_every", 540.0))
-		_look_at(nico())
-		b._launch_attack("otto_slam")
+		fed_up = true
 
 func attack_over(id: String) -> void:
 	last_atk = ""
@@ -194,6 +194,11 @@ func _stalk() -> bool:
 				_hint("birdie_hint_clap")
 			elif last_atk == "e_grab":
 				line("birdie_hug")
+		return true
+	if fed_up and b.state in ["idle", "walk", "run", "hurt"]:
+		fed_up = false
+		_look_at(nico())
+		b._launch_attack("otto_slam")
 		return true
 	if not b.state in ["idle", "walk", "run"]:
 		return true
@@ -634,8 +639,8 @@ func _home_run() -> void:
 	barrel.smash()
 	ours_done = true
 	since = 0
-	_hit_her(num(G, "ours" if both else "ours_alone", 0.08), barrel.dir)
 	b.min_hp = 0
+	_hit_her(num(G, "ours" if both else "ours_alone", 0.08), barrel.dir)
 	if both:
 		clear()
 		tess_to = LEVER

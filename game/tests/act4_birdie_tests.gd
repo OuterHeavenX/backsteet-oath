@@ -216,7 +216,8 @@ func _ours() -> void:
 			check(br.mode == "sit" and not br.foot, "ours: she sees stars")
 
 # ---------------------------------------------------------------- whole fights
-## Plays like somebody who knows one button: walks up, hits, steps out of nothing. `rally`: he knocks the barrels back.
+## Plays like somebody who knows one button: walks up, presses it five times a second, steps out of nothing, and needs a
+## moment to look whenever she does something else. `rally`: he knocks the barrels back and goes into the ring.
 func _box(button: String, rally: bool, secs: float = 260.0) -> float:
 	var n := 0
 	var full := float(nico().max_hp)
@@ -224,6 +225,7 @@ func _box(button: String, rally: bool, secs: float = 260.0) -> float:
 	var br = brain()
 	var was := 0
 	var mode := ""
+	var look := 0
 	trace = ""
 	while n < secs * 60.0 and birdie() != null and not birdie().dead:
 		n += 1
@@ -233,7 +235,9 @@ func _box(button: String, rally: bool, secs: float = 260.0) -> float:
 			returned += 1
 		if br.mode != mode and br.mode != "stalk":
 			trace += " %s@%d:%d%%" % [br.mode, n / 60, int(100.0 * b.hp / b.max_hp)]
+			look = 24
 		mode = br.mode
+		look = maxi(look - 1, 0)
 		was = br.sent
 		var d := b.position - p.position
 		var go := Vector2.ZERO
@@ -245,7 +249,7 @@ func _box(button: String, rally: bool, secs: float = 260.0) -> float:
 			var c: Vector2 = br.ring.position - p.position
 			go = Vector2(signf(c.x) if absf(c.x) > 8.0 else 0.0, signf(c.y) if absf(c.y) > 4.0 else 0.0)
 			hit = br.ring.t >= br.ring.warn - 5
-		elif br.mode != "music":
+		elif br.mode != "music" and look == 0:
 			if absf(d.x) > 27.0:
 				go.x = signf(d.x)
 			elif absf(d.x) < 14.0:
@@ -258,9 +262,9 @@ func _box(button: String, rally: bool, secs: float = 260.0) -> float:
 		act("move_right", go.x > 0.0)
 		act("move_up", go.y < 0.0)
 		act("move_down", go.y > 0.0)
-		if hit and n % 9 == 0:
+		if hit and n % 12 == 0:
 			act(button, true)
-		elif n % 9 == 4:
+		elif n % 12 == 4:
 			act(button, false)
 		await frames(1)
 	hands_off()
