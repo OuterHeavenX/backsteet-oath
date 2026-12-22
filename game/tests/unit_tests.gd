@@ -211,6 +211,8 @@ func test_assets_v2() -> void:
 ## story conditions name real stages, and the moving parts stay within what the engine draws cheaply.
 const LIFE_TYPES := ["window", "sway", "water", "sign", "shaft", "pigeons", "pedestrians", "traffic", "train", "birds", "flicker", "anim", "spin", "drift", "still"]
 const SHARED_PROPS := ["crate", "barrel", "fish_crate", "trash_can"]
+const PAINTED_PROPS := ["look_spot", "medal_wall", "photo_wall", "shelf_missing", "wall_phone"]      # the picture of the room shows them (UNSEEN in kit/props_a4.py)
+const HANGING_PROPS := ["punching_bag"]
 
 func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 	var problems: Array = []
@@ -266,7 +268,7 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 	var pics: Dictionary = rm.get("props", {})
 	for i in list.size():
 		var typ := str(list[i].type)
-		if typ in SHARED_PROPS:
+		if typ in SHARED_PROPS or typ in PAINTED_PROPS:
 			continue
 		var own: Dictionary = pics.get(str(i), {})
 		var t: Texture2D = have.call(str(own.get("file", "?")))
@@ -276,7 +278,7 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 		var d := float(own.get("density", 3))
 		var foot := float(own.get("y", 0)) + t.get_height() / d
 		var mid := float(own.get("x", 0)) + t.get_width() / d * 0.5
-		if foot < -6.0 or foot > 24.0 or absf(mid) > maxf(30.0, t.get_width() / d * 0.5):
+		if foot < (-16.0 if typ in HANGING_PROPS else -6.0) or foot > 24.0 or absf(mid) > maxf(30.0, t.get_width() / d * 0.5):
 			problems.append("prop %d (%s) is drawn beside its place (foot %.0f, middle %.0f)" % [i, typ, foot, mid])
 	for k in pics:
 		if int(k) >= list.size():

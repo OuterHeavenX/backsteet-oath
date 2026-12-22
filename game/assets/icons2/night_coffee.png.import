@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bedt05586db6y"
-path="res://.godot/imported/fg_tube.png-1172b1d99b0fc8ca5ef26a8e058e2a2b.ctex"
+uid="uid://b6ds1hidqjmua"
+path="res://.godot/imported/night_coffee.png-941297daa2a7923a6bd2661af5b6b901.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/int_garage/fg_tube.png"
-dest_files=["res://.godot/imported/fg_tube.png-1172b1d99b0fc8ca5ef26a8e058e2a2b.ctex"]
+source_file="res://assets/icons2/night_coffee.png"
+dest_files=["res://.godot/imported/night_coffee.png-941297daa2a7923a6bd2661af5b6b901.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

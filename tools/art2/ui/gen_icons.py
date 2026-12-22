@@ -959,7 +959,7 @@ for _k in MAN_COL:
 def weapon_icon(wid):
     def fn():
         im = Image.open(os.path.join(ASSETS, 'weapons2', wid + '.png')).convert('RGBA')
-        ang = 0 if wid in ('tire', 'brick') else 45
+        ang = 0 if wid in ('tire', 'brick', 'cloche', 'baseball', 'trunk', 'cake_box') else 45
         r = im.rotate(ang, resample=Image.BICUBIC, expand=True)
         bb = r.getbbox()
         r = r.crop(bb)
@@ -1858,8 +1858,10 @@ EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_bel
 
 
 def main(ids=None):
+    sys.modules.setdefault('gen_icons', sys.modules[__name__])
+    import icons_a4                      # Act IV: fills REG as well
     os.makedirs(OUT, exist_ok=True)
-    want = [os.path.basename(p)[:-4] for p in sorted(glob.glob(os.path.join(ASSETS, 'icons', '*.png')))] + EXTRA_IDS
+    want = [os.path.basename(p)[:-4] for p in sorted(glob.glob(os.path.join(ASSETS, 'icons', '*.png')))] + EXTRA_IDS + icons_a4.IDS
     missing = [i for i in want if i not in REG]
     if missing:
         print('MISSING icon drawers:', missing)

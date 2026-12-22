@@ -626,8 +626,9 @@ PICKUPS = {
 
 
 def main():
+    import items_a4                      # Act IV
     wmeta = {}
-    for k, fn in WEAPONS.items():
+    for k, fn in {**WEAPONS, **items_a4.WEAPONS}.items():
         im, grip, tip = fn()
         save(im, os.path.join(W_OUT, k + '.png'))
         wmeta[k] = {'file': 'res://assets/weapons2/%s.png' % k, 'grip': list(grip), 'tip': list(tip), 'density': 2}

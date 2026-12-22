@@ -182,60 +182,60 @@
  "umbrella": {
   "file": "res://assets/weapons2/umbrella.png",
   "grip": [
-   9,
-   5
+   13,
+   7
   ],
   "tip": [
-   61,
-   5
+   63,
+   7
   ],
   "density": 2
  },
  "golf_club": {
   "file": "res://assets/weapons2/golf_club.png",
   "grip": [
-   9,
-   5
+   11,
+   6
   ],
   "tip": [
-   61,
-   5
+   62,
+   9
   ],
   "density": 2
  },
  "mallet": {
   "file": "res://assets/weapons2/mallet.png",
   "grip": [
-   12,
-   12
+   9,
+   14
   ],
   "tip": [
-   80,
-   12
+   42,
+   14
   ],
   "density": 2
  },
  "cloche": {
   "file": "res://assets/weapons2/cloche.png",
   "grip": [
-   18,
-   18
+   20,
+   20
   ],
   "tip": [
-   33,
-   18
+   36,
+   20
   ],
   "density": 2
  },
  "milk_bottle": {
   "file": "res://assets/weapons2/milk_bottle.png",
   "grip": [
-   5,
-   6
+   8,
+   7
   ],
   "tip": [
-   22,
-   6
+   27,
+   7
   ],
   "density": 2
  },
@@ -243,35 +243,35 @@
   "file": "res://assets/weapons2/baseball.png",
   "grip": [
    9,
-   7
+   9
   ],
   "tip": [
-   18,
-   7
+   16,
+   9
   ],
   "density": 2
  },
  "trunk": {
   "file": "res://assets/weapons2/trunk.png",
   "grip": [
-   18,
-   18
+   30,
+   26
   ],
   "tip": [
-   33,
-   18
+   54,
+   20
   ],
   "density": 2
  },
  "cake_box": {
   "file": "res://assets/weapons2/cake_box.png",
   "grip": [
-   18,
-   18
+   23,
+   24
   ],
   "tip": [
-   33,
-   18
+   42,
+   20
   ],
   "density": 2
  }

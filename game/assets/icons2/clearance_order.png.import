@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cir5ny63tm75c"
-path="res://.godot/imported/base_0.png-3925d70c5f1b37762c4d9afc74cd7d82.ctex"
+uid="uid://bw7ma1j4jnbdp"
+path="res://.godot/imported/clearance_order.png-8c6361e7cc22bf6b9bd3219cad2a8d81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/int_garage/base_0.png"
-dest_files=["res://.godot/imported/base_0.png-3925d70c5f1b37762c4d9afc74cd7d82.ctex"]
+source_file="res://assets/icons2/clearance_order.png"
+dest_files=["res://.godot/imported/clearance_order.png-8c6361e7cc22bf6b9bd3219cad2a8d81.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
