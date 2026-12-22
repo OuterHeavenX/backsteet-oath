@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Act IV, the strike crew, the lights and the antenna (scripts/act4/crew.gd): from the hiring at the arch to Rook's call.
 
 const PARTS := ["hiring", "hiring_lost", "hiring_closed", "lights", "tess_helps", "switched_off", "one_minute", "lights_lost",
-	"lights_closed", "other_side", "blows", "antenna", "call", "alone", "wheel", "hard_ways"]
+	"lights_closed", "other_side", "blows", "antenna", "skipped", "call", "alone", "wheel", "hard_ways"]
 const FAIR := ["a4_tonight_seen"]
 const LIGHTS := ["a4_tonight_seen", "a4_crew_done"]
 
@@ -387,6 +387,26 @@ func _antenna() -> void:
 	check(npc("tess") == null, "antenna: she has gone west")
 	check(nico().scripted_anim in ["", "stroll"], "antenna: no pose is left (%s)" % nico().scripted_anim)
 
+## Every box skipped in the moment it opens: everybody ends up where they belong all the same.
+func _skipped() -> void:
+	auto_dialogue = false
+	await crew_at_the_arch(FAIR)
+	await walk(1165)
+	await until(func(): return enemies().size() == 4, 200)
+	fell_all()
+	await until(func(): return w.dialogue.active, 3000)
+	w.dialogue._end()
+	check(await quiet_moment(900), "skipped: the hiring ends")
+	check(not room().exits_locked and nico().control_enabled and npc("otto") == null and nico().scripted_anim == "", "skipped: the way is free")
+	await start("bw_midway", "east", "a4_fair", LIGHTS + ["a4_brk1", "a4_brk2", "a4_brk3", "a4_lights_done"])
+	await until(func(): return w.dialogue.active, 1500)
+	w.dialogue._end()
+	check(await quiet_moment(900), "skipped: the antenna ends")
+	_after_the_antenna("skipped")
+	await walk(740, 300)
+	check(part().tape and str(nico().calm.get("pose", "")) == "stroll", "skipped: he strolls, and Rook rings")
+	auto_dialogue = true
+
 func _call() -> void:
 	await start("bw_midway", "x:700", "a4_date", LIGHTS)
 	await frames(120)
@@ -413,6 +433,19 @@ func _call() -> void:
 	await walk(760)
 	await frames(60)
 	check(not part().tape and nico().calm.is_empty(), "call: once only")
+	# the stalls answer while he strolls, and he may go in to Pepper: the tape goes on in there
+	await start("bw_midway", "x:900", "a4_date", LIGHTS)
+	await walk(925)
+	await frames(10)
+	await put(930, 232)
+	await tap("interact")
+	check("NOT WITHOUT HER." in toasts(), "call: ACTION on a stall while he strolls (%s)" % str(toasts()))
+	await put(760, 220)
+	act("move_up", true)
+	await until(func(): return room() != null and room().room_id == "int_taffy", 200)
+	act("move_up", false)
+	await frames(60)
+	check(room().room_id == "int_taffy" and part().tape, "call: it is heard in the taffy kitchen too (%s)" % room().room_id)
 	# he goes home in the middle of it
 	await start("bw_midway", "x:700", "a4_date", LIGHTS)
 	act("move_right", true)
