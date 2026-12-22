@@ -193,7 +193,7 @@
    "desc": "Five men in white jackets and a girl in a rose satin one. Rosie, nineteen."
   },
   "pier_licence": {
-   "name": "Pier Licence, 1928",
+   "name": "Pier License, 1928",
    "kind": "key",
    "icon": "pier_licence",
    "desc": "A. CRANE & DAUGHTER, and whoever keeps the lamps after them."
@@ -296,9 +296,9 @@
    "name": "Going Down",
    "giver": "tess",
    "requires": "act4_done",
-   "desc": "W. Moss is the pianist in Greyline's lift. He has been going up and down for nineteen years.",
+   "desc": "W. Moss is the pianist in Greyline's elevator. He has been going up and down for nineteen years.",
    "steps": [
-    "Ride Greyline's lift with Tess and fetch Walter Moss.",
+    "Ride Greyline's elevator with Tess and fetch Walter Moss.",
     "Bring Walter to the band organ at the carousel."
    ],
    "reward": {

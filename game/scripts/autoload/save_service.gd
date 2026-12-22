@@ -285,6 +285,6 @@ func _process(delta: float) -> void:
 	var text := str(v)
 	JavaScriptBridge.eval("window.__bo_import = null;", true)
 	if text == "":
-		import_finished.emit(false, "Import cancelled.")
+		import_finished.emit(false, "Import canceled.")
 		return
 	import_text(text, _web_import_slot)

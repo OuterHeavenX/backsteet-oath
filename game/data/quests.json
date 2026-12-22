@@ -250,7 +250,7 @@
    "reward_text": "$150, Lucky Spoon Jacket (DEF +3, HP +15), 400 XP. The Victory Stack joins Dot's menu."
   },
   "paint1": {
-   "name": "Bellwether in Colour: Iron Hearts",
+   "name": "Bellwether in Color: Iron Hearts",
    "giver": "kiki",
    "requires": "quest:mural=done & boss_otto",
    "desc": "Kiki wants a wall in every district. This one: Bay 2 at the Foundry Yard.",
@@ -265,7 +265,7 @@
    "reward_text": "$70, 200 XP"
   },
   "paint2": {
-   "name": "Bellwether in Colour: Never Sleeps",
+   "name": "Bellwether in Color: Never Sleeps",
    "giver": "kiki",
    "requires": "quest:paint1=done & boss_jett",
    "desc": "Kiki wants a wall in every district. This one: the Saints' tag wall on Arcade Row.",
@@ -280,7 +280,7 @@
    "reward_text": "$90, 260 XP"
   },
   "paint3": {
-   "name": "Bellwether in Colour: Not For Sale",
+   "name": "Bellwether in Color: Not For Sale",
    "giver": "kiki",
    "requires": "quest:paint2=done & boss_sabine",
    "desc": "Kiki wants a wall in every district. This one: Greyline's sign at Dock Gate.",
@@ -295,7 +295,7 @@
    "reward_text": "$110, 320 XP"
   },
   "paint4": {
-   "name": "Bellwether in Colour: Still Running",
+   "name": "Bellwether in Color: Still Running",
    "giver": "kiki",
    "requires": "quest:paint3=done & boss_kowal",
    "desc": "Kiki wants a wall in every district. This one: the CLOSED bay at Kessler St. Station.",
@@ -462,9 +462,9 @@
    "name": "Going Down",
    "giver": "tess",
    "requires": "act4_done",
-   "desc": "W. Moss is the pianist in Greyline's lift. He has been going up and down for nineteen years.",
+   "desc": "W. Moss is the pianist in Greyline's elevator. He has been going up and down for nineteen years.",
    "steps": [
-    "Ride Greyline's lift with Tess and fetch Walter Moss.",
+    "Ride Greyline's elevator with Tess and fetch Walter Moss.",
     "Bring Walter to the band organ at the carousel."
    ],
    "reward": {

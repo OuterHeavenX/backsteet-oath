@@ -472,7 +472,7 @@ LINES['a4_name_1'] = [
     [F, 'surprised', "It has a name."],
     [N, 'neutral', "...I went east."],
     [F, 'happy', "You went EAST. You're going to be unbearable about it."],
-    [B, 'neutral', "She sang it for ten years. Then he got in a lift and didn't get out. She told people it was a choir so nobody would ask "
+    [B, 'neutral', "She sang it for ten years. Then he got in an elevator and didn't get out. She told people it was a choir so nobody would ask "
                    "her to sing it."],
     [F, 'neutral', "Is he my-"],
     [B, 'neutral', "No. Your father was a drummer. He was worse."],
@@ -480,7 +480,7 @@ LINES['a4_name_1'] = [
 ]
 BUBBLES['a4_name_birdie'] = [[B, "She thought you could hear it."]]
 LINES['a4_name_2'] = [
-    [F, 'surprised', "W. Moss. Nico. The LIFT."],
+    [F, 'surprised', "W. Moss. Nico. The ELEVATOR."],
     [N, 'neutral', "After sunrise."],
     [F, 'neutral', "Both of us."],
 ]
@@ -992,16 +992,16 @@ SCENES['harold2'] = [
 LINES['harold3_offer'] = [
     [T, 'neutral', "Put your jacket on. We're fetching a pianist."],
     [N, 'surprised', "He's still up there? Greyline's shut."],
-    [T, 'neutral', "They shut the building. Nobody told the lift."],
+    [T, 'neutral', "They shut the building. Nobody told the elevator."],
     [N, 'neutral', "What do we say to him?"],
     [T, 'neutral', "I've been practicing that since sunrise. I've got as far as hello."],
 ]
-LINES['harold3_wait'] = [[T, 'neutral', "The Atrium, then the lift. I'm right behind you. I'm still on hello."]]
+LINES['harold3_wait'] = [[T, 'neutral', "The Atrium, then the elevator. I'm right behind you. I'm still on hello."]]
 LINES['harold3_lift'] = [
     ['walter', 'neutral', "Which floor, please?"],
     [T, 'neutral', "Hello."],
     [T, 'neutral', "...I'm Rosie Navarro's daughter."],
-    ['narrator', 'neutral', "He stops playing. It is the first time anybody has heard the lift."],
+    ['narrator', 'neutral', "He stops playing. It is the first time anybody has heard the elevator."],
     ['walter', 'sad', "You stand like her. As if the floor owed you money."],
     ['walter', 'neutral', "I'm afraid the management won't care for this, miss."],
 ]
@@ -1023,7 +1023,7 @@ LINES['harold3_ask'] = [
 ]
 LINES['harold3_return'] = [
     [B, 'neutral', "You're late, Moss."],
-    ['walter', 'neutral', "Nineteen years. The lift was slow."],
+    ['walter', 'neutral', "Nineteen years. The elevator was slow."],
     [B, 'happy', "Lid's oiled. The stool still wobbles."],
     ['walter', 'happy', "Good. I never could find the beat without it."],
 ]

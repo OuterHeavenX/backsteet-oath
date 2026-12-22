@@ -235,7 +235,7 @@ BUBBLES['cake_again'] = [['porter', "Sir! You forgot the cake!"]]
 BUBBLES['lobby_start'] = [['desk', "Gentlemen. A line, if you please."]]
 BUBBLES['bell_run_1'] = [['desk', "Ringing for assistance, sir."]]
 BUBBLES['bell_run_2'] = [['desk', "Ringing again, sir."]]
-BUBBLES['bell_run_3'] = [['desk', "I do apologise for the noise, sir."]]
+BUBBLES['bell_run_3'] = [['desk', "I do apologize for the noise, sir."]]
 BUBBLES['bell_rung'] = [['desk', "You rang?"]]
 BUBBLES['bell_stopped_1'] = [['desk', "Oh, thank you, sir."]]
 BUBBLES['bell_stopped_2'] = [['desk', "I never wanted to do bells, sir."]]
@@ -268,11 +268,11 @@ BUBBLES['supper_tuck'] = [['tuck', "Do excuse me, sir. It's the trout."]]
 BUBBLES['tuck_down'] = [['tuck', "I shall have to ask you... to use... the other lift."]]
 BUBBLES['tuck_gloves'] = [['tuck', "Do take the gloves, sir. They were never made for this."]]
 
-TOASTS['cake'] = "Carry the cake to the lifts. Everybody loves cake."
+TOASTS['cake'] = "Carry the cake to the elevators. Everybody loves cake."
 TOASTS['bell'] = "Catch the bellhop before he rings."
 TOASTS['bell_yours'] = "The bell is yours now. Ring it, then run through the line."
 TOASTS['supper'] = "Get to the tray before it gets to him."
-TOASTS['lobby_clear'] = "The lift is free. Records is on Floor 31."
+TOASTS['lobby_clear'] = "The elevator is free. Records is on Floor 31."
 
 SCENES['a4_cake'] = [
     ('do', "Event at x 120, stage a4_tower. Nico keeps control. A flustered porter comes from the ropes, x 240, at a run and "
@@ -389,7 +389,7 @@ TOASTS['paper'] = "Stop the boxes. The cranks work."
 TOASTS['box_henderson'] = "HENDERSON: one house, burned to order. They kept the receipt."
 TOASTS['box_odette'] = "ODETTE V.: every family they moved off Velvet Street, and where to."
 TOASTS['box_strand'] = "STRAND: what the pier owes. The sum was changed four times, always upwards."
-TOASTS['box_benny'] = "BENNY: the lease on the gym. Somebody has penciled CAR PARK on it."
+TOASTS['box_benny'] = "BENNY: the lease on the gym. Somebody has penciled PARKING LOT on it."
 TOASTS['box_spoon'] = "LUCKY SPOON: polite letters to Dot. She wrote her answers on the backs."
 TOASTS['box_precinct'] = "PRECINCT: eleven envelopes, eleven badge numbers, one fruit basket."
 HUD['paper_saved'] = "FILES SAVED {n}/6"             # the names stand under it, see a4_paper
@@ -400,7 +400,7 @@ TOASTS['paper_some_lost'] = "What went in is still in the bin. Strips can be rea
 LINES['bin_henderson'] = [['narrator', 'neutral', "HENDERSON, in strips. Enough is left to read: 'one house', 'one match', 'paid'."]]
 LINES['bin_odette'] = [['narrator', 'neutral', "ODETTE V., in strips. Eleven names and where they were sent. Laid side by side, it reads like a street."]]
 LINES['bin_strand'] = [['narrator', 'neutral', "STRAND, in strips. What the pier owed is confetti now. Good luck to whoever has to add it up."]]
-LINES['bin_benny'] = [['narrator', 'neutral', "BENNY, in strips. One long one is still whole. It says CAR PARK, and who asked for it."]]
+LINES['bin_benny'] = [['narrator', 'neutral', "BENNY, in strips. One long one is still whole. It says PARKING LOT, and who asked for it."]]
 LINES['bin_spoon'] = [['narrator', 'neutral', "LUCKY SPOON, in strips, except for one letter. The shredder choked on the gravy."]]
 LINES['bin_precinct'] = [['narrator', 'neutral', "PRECINCT, in strips. Eleven badge numbers. You can shred a number. It's still a number."]]
 
@@ -646,7 +646,7 @@ LINES['a4_phone_slow'] = [
 LINES['a4_phone_2'] = [
     ['tess', 'neutral', "What did you say to her?"],
     ['nico', 'neutral', "'Where's your phone?'"],
-    ['nico', 'neutral', "And there's a man in the lift who plays our song."],
+    ['nico', 'neutral', "And there's a man in the elevator who plays our song."],
     ['tess', 'surprised', "...Say that one again."],
 ]
 LINES['a4_phone_fell'] = [
@@ -684,7 +684,7 @@ LINES['a4_tell_here_1'] = [
     ['tess', 'neutral', "How long have you known?"],
     ['nico', 'neutral', "{told}. I ran."],
     ['tess', 'happy', "You ran. Past a perfectly good phone."],
-    ['nico', 'neutral', "And there's a man in the lift who plays our song."],
+    ['nico', 'neutral', "And there's a man in the elevator who plays our song."],
     ['tess', 'surprised', "...Say that one again."],
 ]
 SCENES['a4_tell_here'] = [
@@ -815,7 +815,7 @@ SCENES['velvet2'] = [
 
 LINES['velvet3_offer'] = [
     ['odette', 'neutral', "Three families, one van, one piano. And here come the gloves, to say the lift is for guests."],
-    ['nico', 'neutral', "There's no lift in these houses."],
+    ['nico', 'neutral', "There's no elevator in these houses."],
     ['odette', 'happy', "I told them that. They've gone to look it up."],
     ['odette', 'neutral', "Keep them off the van till everything's inside."],
 ]
@@ -873,7 +873,7 @@ LINES['trolley_offer'] = [
     ['mags', 'neutral', "Twelve cleaners, every night. They mop up after dinner. Nobody has ever once brought them any."],
     ['nico', 'neutral', "And tonight?"],
     ['mags', 'happy', "Tonight there's soup, the gloves are lying down, and I've found myself a plumber with two arms."],
-    ['mags', 'neutral', "Across the plaza, through the doors, the table by the lifts. One wheel has opinions. Don't let it tip."],
+    ['mags', 'neutral', "Across the plaza, through the doors, the table by the elevators. One wheel has opinions. Don't let it tip."],
 ]
 LINES['trolley_wait'] = [['mags', 'neutral', "Soup doesn't walk, plumber. Across the plaza, into the Atrium. Gently."]]
 LINES['trolley_tip'] = [['mags', 'neutral', "I heard that from in here. There's another pot. There's always another pot."]]

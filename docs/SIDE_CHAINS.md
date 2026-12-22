@@ -7,7 +7,7 @@ story at different points, so a player meets one in each act:
 | Chain | Giver | Opens | Districts | Set piece |
 |---|---|---|---|---|
 | The Diner War | Dot, Lucky Spoon | Duke beaten, Canal Market open | Old Quarter, Canal Market | A franchise opens on Brickrow Lane; the last part is a brawl inside the diner and a boss |
-| Bellwether in Colour | Kiki, Market Gate | Wet Paint done | Ironworks, Neon Mile, Floodgate, Underline | Hold the street while Kiki paints: a paint meter fills while crews keep coming |
+| Bellwether in Color | Kiki, Market Gate | Wet Paint done | Ironworks, Neon Mile, Floodgate, Underline | Hold the street while Kiki paints: a paint meter fills while crews keep coming |
 | The Last Run | Otis, Kessler St. | Last Train Home done | Underline, Ironworks, Floodgate | An escort down the tunnel, then a fight on a moving train |
 | Cold Cases | Officer Price, the diner | After the ending (postgame) | All six | Three old cases, clue by clue; a choice at the end |
 
@@ -27,7 +27,7 @@ Greyline money behind it. Its regional manager, **Gil Vance**, wants the Lucky S
 | 3. The Inspector | Health inspector Pell comes to shut Dot down on Friday. | Break into Brightside's back office at night (a locked fight) for the envelope of cash with Pell's name on it. Show Pell; he tears up the citation. |
 | 4. Grand Opening | Vance sends his crew to wreck the diner during the dinner rush. | Two waves inside the Lucky Spoon, then Gil Vance (boss). Brightside closes; the plywood goes back up on Bell Mart. Dot adds a new dish to the menu. |
 
-## Bellwether in Colour (Kiki)
+## Bellwether in Color (Kiki)
 After Wet Paint, Kiki wants a wall in every district. Each part: fetch one thing Kiki needs from a local, then hold
 the street while she paints (`chains.gd`, `_paint_wall`). Kiki is already waiting at the wall when Nico brings the
 paint; walking up to it starts the job and locks the street.

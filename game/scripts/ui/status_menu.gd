@@ -178,7 +178,7 @@ func _default_detail() -> void:
 		0:
 			var legend := []
 			for src in SheetKit.SOURCES:
-				legend.append(_legend(SheetKit.SOURCE_NAME[src] + (" (stat colour)" if src == "level" else ""), "", SheetKit.source_color(src, "atk")))
+				legend.append(_legend(SheetKit.SOURCE_NAME[src] + (" (stat color)" if src == "level" else ""), "", SheetKit.source_color(src, "atk")))
 			var hint := ""
 			if GameState.points > 0:
 				hint = ("Tap" if _touch() else "Pick") + " a stat to add a point. Each bar shows where the number comes from."

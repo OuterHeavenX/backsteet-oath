@@ -959,7 +959,7 @@ One real chain per district (four parts, two fights, a choice) and two small job
  "clearance_order":{"name":"Order of Clearance","kind":"key","icon":"clearance_order","desc":"Kettle Street closes at sunrise on the first. It is very good paper."},
  "rook_note":{"name":"Rook's Note","kind":"key","icon":"rook_note","desc":"In pencil: 'You keep walking east, Nico. Ask what's west.'"},
  "band_photo":{"name":"Photograph, 1959","kind":"key","icon":"band_photo","desc":"Five men in white jackets and a girl in a rose satin one. Rosie, nineteen."},
- "pier_licence":{"name":"Pier Licence, 1928","kind":"key","icon":"pier_licence","desc":"A. CRANE & DAUGHTER, and whoever keeps the lamps after them."},
+ "pier_licence":{"name":"Pier License, 1928","kind":"key","icon":"pier_licence","desc":"A. CRANE & DAUGHTER, and whoever keeps the lamps after them."},
  "organ_roll":{"name":"Organ Roll","kind":"key","icon":"organ_roll","desc":"WALK ME WEST. W. MOSS. Purple ink."},
  "georgie_ticket":{"name":"Table Three, 1939","kind":"key","icon":"georgie_ticket","desc":"One short stack, fifteen cents. Paid."},
  "fortune_card":{"name":"Fortune Cards","kind":"key","icon":"fortune_card","desc":"Harold's. One says YOU WILL FIND THIS."},

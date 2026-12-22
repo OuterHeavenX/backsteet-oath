@@ -524,7 +524,7 @@
     "def": 2,
     "agi": 1
    },
-   "desc": "ATK +2, DEF +2, AGI +1. Every colour in Bellwether is on it somewhere."
+   "desc": "ATK +2, DEF +2, AGI +1. Every color in Bellwether is on it somewhere."
   },
   "deadman_handle": {
    "name": "Dead Man's Handle",
@@ -888,7 +888,7 @@
    "desc": "Five men in white jackets and a girl in a rose satin one. Rosie, nineteen."
   },
   "pier_licence": {
-   "name": "Pier Licence, 1928",
+   "name": "Pier License, 1928",
    "kind": "key",
    "icon": "pier_licence",
    "desc": "A. CRANE & DAUGHTER, and whoever keeps the lamps after them."

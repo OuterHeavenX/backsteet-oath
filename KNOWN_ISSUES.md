@@ -11,7 +11,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **No measurement on a real GPU, tablet or phone yet.** Every number so far comes from a machine without a graphics
   card, with software rendering (see `docs/polish/PERF_REPORT.md`). This matters more than before: the new rooms are
   heavier (see below). Players can report real numbers with Settings → Show FPS or from the run summary card.
-  *Effects: Reduced* and *Colour grade & bloom: Off* are the fallbacks for slow devices.
+  *Effects: Reduced* and *Color grade & bloom: Off* are the fallbacks for slow devices.
 - **The bloom pass and the new water are unproven on real GPU drivers.** They were only seen on software renderers. If
   streets or the sea look wrong with *Effects: Full*, switch to *Reduced* and report the device.
 - **Audio has not been listened to.** Levels, lengths and loops are measured; whether the music is any good is not known.

@@ -239,9 +239,9 @@ NPCS['int_diner'] = [OD([('id', 'pell'), ('x', 470), ('y', 258), ('mode', 'idle'
 
 
 
-# ============================================================================ Bellwether in Colour (Kiki)
+# ============================================================================ Bellwether in Color (Kiki)
 LINES['paint1_offer'] = [
-    ['kiki', 'happy', "Okay, so. One wall was a warm-up. I want a wall in every district. Bellwether, in colour, end to end."],
+    ['kiki', 'happy', "Okay, so. One wall was a warm-up. I want a wall in every district. Bellwether, in color, end to end."],
     ['kiki', 'neutral', "First stop: Bay 2 at the Foundry Yard. Biggest blank wall in the city. Corrugated, too. The ripples will do half the shading."],
     ['kiki', 'sad', "Problem one: I need a furnace orange that doesn't fade. Hank at the canteen mixes his own for the warning stripes."],
     ['kiki', 'angry', "Problem two: the Yard Boys think every wall in the yard is theirs. They'll come at me the minute I open a can."],
@@ -259,7 +259,7 @@ LINES['paint1_start'] = [
     ['kiki', 'neutral', "That's them. Keep them off me and off the wall. If they crowd me, I stop."],
 ]
 LINES['paint1_done'] = [
-    ['kiki', 'happy', "Done. IRON HEARTS. Hank's moustache is the best thing I've ever painted."],
+    ['kiki', 'happy', "Done. IRON HEARTS. Hank's mustache is the best thing I've ever painted."],
     [N, 'surprised', "It's... it's huge. You can probably see it from the bridge."],
     ['kiki', 'happy', "That's the point. Neon Mile next. I'll find you."],
 ]
@@ -331,8 +331,8 @@ LINES['paint4_start'] = [
 LINES['paint4_done'] = [
     ['narrator', 'neutral', "Otis comes down the platform slowly. He stands in front of the wall for a long time."],
     ['otis', 'happy', "STILL RUNNING. Ha. Look at that. She's even got the brass on the headlamps right."],
-    ['kiki', 'happy', "Four districts, four walls. Bellwether, in colour. I couldn't have held a single street without you."],
-    ['kiki', 'happy', "Here. My painting jacket. Every colour in this city is on it somewhere. You earned the sleeves."],
+    ['kiki', 'happy', "Four districts, four walls. Bellwether, in color. I couldn't have held a single street without you."],
+    ['kiki', 'happy', "Here. My painting jacket. Every color in this city is on it somewhere. You earned the sleeves."],
 ]
 LINES['paint4_wait'] = [['kiki', 'neutral', "Something from Otis. He's at Kessler Street Station, on the platform. Then the CLOSED bay."]]
 LINES['paint4_ready'] = [['kiki', 'happy', "A photo of the real Line 4? Kessler Street, the CLOSED bay. I'll meet you down there."]]
@@ -348,17 +348,17 @@ ITEMS['line_photo'] = OD([('name', "Otis's Photo"), ('kind', 'key'), ('icon', 'l
                           ('desc', "Otis in 1962, on Car 4 of the Line 4. Maroon and cream. He is waving.")])
 ITEMS['paint_jacket'] = OD([('name', "Kiki's Paint Jacket"), ('kind', 'gear'), ('icon', 'paint_jacket'),
                             ('bonus', OD([('atk', 2), ('def', 2), ('agi', 1)])),
-                            ('desc', "ATK +2, DEF +2, AGI +1. Every colour in Bellwether is on it somewhere.")])
+                            ('desc', "ATK +2, DEF +2, AGI +1. Every color in Bellwether is on it somewhere.")])
 
 PAINT = [
     # qid, name, requires, fetch giver, item, where to get it, wall room, wall text, reward
-    ('paint1', 'Bellwether in Colour: Iron Hearts', 'quest:mural=done & boss_otto', 'Hank', 'Furnace Orange',
+    ('paint1', 'Bellwether in Color: Iron Hearts', 'quest:mural=done & boss_otto', 'Hank', 'Furnace Orange',
      "Hank's canteen in the Ironworks", 'Bay 2 at the Foundry Yard', 'Yard Boys', (70, 200)),
-    ('paint2', 'Bellwether in Colour: Never Sleeps', 'quest:paint1=done & boss_jett', 'Marv', 'UV lamps',
+    ('paint2', 'Bellwether in Color: Never Sleeps', 'quest:paint1=done & boss_jett', 'Marv', 'UV lamps',
      "the Starlight Arcade", "the Saints' tag wall on Arcade Row", 'Neon Saints', (90, 260)),
-    ('paint3', "Bellwether in Colour: Not For Sale", 'quest:paint2=done & boss_sabine', 'Gus', 'marine paint',
+    ('paint3', "Bellwether in Color: Not For Sale", 'quest:paint2=done & boss_sabine', 'Gus', 'marine paint',
      'the bait shop', "Greyline's sign at Dock Gate", 'Gray Jackets', (110, 320)),
-    ('paint4', 'Bellwether in Colour: Still Running', 'quest:paint3=done & boss_kowal', 'Otis', 'a photo of the old line',
+    ('paint4', 'Bellwether in Color: Still Running', 'quest:paint3=done & boss_kowal', 'Otis', 'a photo of the old line',
      'Kessler St. Station', 'the CLOSED bay at Kessler St. Station', 'Moles', (160, 450)),
 ]
 for qid, name, req, who, item, where, wall, crew, (cash, xp) in PAINT:
@@ -585,7 +585,7 @@ LINES['case3_chop'] = [
 ]
 LINES['case3_return'] = [
     ['price', 'surprised', "'Gray sedan, front end smashed. Paid in full by A. Fell. Crush it.' They wrote it down. Of course they wrote it down."],
-    ['price', 'neutral', "Ambrose Fell. Greyline's 'community liaison', back when Greyline pretended to be a neighbour. Grows roses at a big house uptown."],
+    ['price', 'neutral', "Ambrose Fell. Greyline's 'community liaison', back when Greyline pretended to be a neighbor. Grows roses at a big house uptown."],
     ['price', 'angry', "And on Thursdays his car still comes down to Dock Gate. I'll need you there."],
 ]
 LINES['case4_offer'] = [
@@ -606,7 +606,7 @@ LINES['case4_fell'] = [
 ]
 LINES['case4_beaten'] = [
     ['fell', 'sad', "Enough. Enough! You've made your point."],
-    ['fell', 'neutral', "Let's be civilised. There's six hundred dollars in the car. Cash. Take it and walk away, and nobody needs to know you were here."],
+    ['fell', 'neutral', "Let's be civilized. There's six hundred dollars in the car. Cash. Take it and walk away, and nobody needs to know you were here."],
 ]
 LINES['case4_arrest'] = [
     ['narrator', 'neutral', "Price is already walking up from the gate. She must have followed the car the whole way."],

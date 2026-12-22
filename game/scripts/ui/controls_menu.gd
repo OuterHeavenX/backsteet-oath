@@ -76,7 +76,7 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if (event is InputEventKey and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B and not waiting_pad):
-		_cancel_listen("Cancelled.")
+		_cancel_listen("Canceled.")
 		get_viewport().set_input_as_handled()
 		return
 	if waiting_pad and event is InputEventJoypadButton:

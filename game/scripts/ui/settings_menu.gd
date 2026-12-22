@@ -26,7 +26,7 @@ func build() -> void:
 		]],
 		["Graphics", [
 			[SheetKit.cycler("Effects", ["Full", "Reduced"], 0 if S.effects == "full" else 1, func(i): S.effects = ["full", "reduced"][i]; S.save_settings()), "Reduced: fewer particles, no cast shadows, reflections or ambient steam and sparks. Helps slower devices."],
-			[SheetKit.cycler("Colour grade & bloom", ["On", "Off"], 0 if S.post_fx else 1, func(i): S.post_fx = i == 0; S.save_settings()), "A final film-like colour grade, vignette and a soft glow on bright lights. Turn off for more speed on slower devices. Applies on the next room."],
+			[SheetKit.cycler("Color grade & bloom", ["On", "Off"], 0 if S.post_fx else 1, func(i): S.post_fx = i == 0; S.save_settings()), "A final film-like color grade, vignette and a soft glow on bright lights. Turn off for more speed on slower devices. Applies on the next room."],
 			[SheetKit.cycler("Show FPS", ["Off", "On"], 1 if S.show_fps else 0, func(i): S.show_fps = i == 1; S.save_settings()), "Frame rate and slowest recent frame in the corner. Handy when reporting how the game runs on your device."],
 			_fullscreen_item(),
 		]],

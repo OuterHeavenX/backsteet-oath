@@ -157,7 +157,7 @@ LINES['a4_fence_horse_list'] = [
     ['price', NEU, "He wants a lawyer."],
 ]
 LINES['a4_fence_rook'] = [
-    ['price', NEU, "Rook knows which. But Greyline holds the lease on Benny's. One word from Rook and the gym's a car park."],
+    ['price', NEU, "Rook knows which. But Greyline holds the lease on Benny's. One word from Rook and the gym's a parking lot."],
     ['price', HAP, "So he asked for a pencil."],
     ['narrator', NEU, "A page from a police notebook, in pencil: 'You keep walking east, Nico. Ask what's west.'"],
 ]
@@ -178,12 +178,12 @@ LINES['a4_fence_nomet'] = [
     ['tess', SAD, "Mom died. January 17th. I came home to bury her. You didn't."],
 ]
 LINES['a4_fence_nomet_rook'] = [
-    ['price', NEU, "It's signed G.C. Rook knows who. But Greyline holds the lease on Benny's. One word from Rook and the gym's a car park."],
+    ['price', NEU, "It's signed G.C. Rook knows who. But Greyline holds the lease on Benny's. One word from Rook and the gym's a parking lot."],
     ['price', HAP, "So he asked for a pencil."],
     ['narrator', NEU, "A page from a police notebook, in pencil: 'You keep walking east, Nico. Ask what's west.'"],
 ]
 LINES['a4_fence_nomet_rook_list'] = [
-    ['price', NEU, "Rook knows who that is. But Greyline holds the lease on Benny's. One word from Rook and the gym's a car park."],
+    ['price', NEU, "Rook knows who that is. But Greyline holds the lease on Benny's. One word from Rook and the gym's a parking lot."],
     ['price', HAP, "So he asked for a pencil."],
     ['narrator', NEU, "A page from a police notebook, in pencil: 'You keep walking east, Nico. Ask what's west.'"],
 ]
@@ -690,7 +690,7 @@ BUBBLES['birdie_down'] = [
 ]
 LINES['birdie_defeat_1'] = [
     ['birdie', NEU, "I've been opening tomorrow for nine years. Nobody ever came to say which tomorrow."],
-    ['tess', HAP, "Day after tomorrow. One night, till the sun's up. All we need is the licence."],
+    ['tess', HAP, "Day after tomorrow. One night, till the sun's up. All we need is the license."],
     ['birdie', NEU, "Greyline borrowed the file in '79. They said they'd bring it back tomorrow."],
     ['nico', NEU, "There's a name painted out on your arch."],
     ['birdie', NEU, "The Cranes? Old man died broke in '40. There was a girl. Nobody ever heard."],
@@ -710,7 +710,7 @@ LINES['birdie_defeat_3'] = [
     ['birdie', HAP, "It's on the lid. Lid's rusted shut. Give me two days and some oil."],
 ]
 BUBBLES['birdie_defeat_end'] = [
-    ['tess', "You get the licence. I'll take their phones."],
+    ['tess', "You get the license. I'll take their phones."],
     ['birdie', "Mind yourself up there. They count the spoons."],
 ]
 LINES['a4_birdie_lid'] = [
@@ -837,7 +837,7 @@ LINES['a4_e1_jett'] = [['jett', HAP, "Nana says they send her flowers. She sends
 LINES['a4_e1_benny'] = [['benny', NEU, "Victor's keeping his mouth shut for this roof. First time he ever did."]]
 LINES['a4_e1_price_0'] = [['price', NEU, "I sat down four minutes ago, kid. Go and see if it's a crime."]]
 LINES['a4_e1_price'] = [['price', NEU, "Forty-one G.C.s, kid. I'm on twenty-six."]]
-LINES['a4_e1_alvarez'] = [['alvarez', HAP, "Biscuit bit a man in gloves. The man apologised to Biscuit."]]
+LINES['a4_e1_alvarez'] = [['alvarez', HAP, "Biscuit bit a man in gloves. The man apologized to Biscuit."]]
 LINES['a4_e1_gus'] = [['gus', NEU, "They said Greyline was finished. Finished what?"]]
 
 # The rows ending in _0 are for the minutes before anybody has read the notice or the by-law.

@@ -117,7 +117,7 @@ static func lines(i: int) -> Array:
 	var names: Array = []
 	for s in b.stats:
 		names.append(str(PreviewText.STAT_NAME.get(s, s)))
-	out.append("STATS: favour %s. %s" % [" then ".join(names), PreviewText.stat_point(str(b.stats[0]))])
+	out.append("STATS: favor %s. %s" % [" then ".join(names), PreviewText.stat_point(str(b.stats[0]))])
 	var food_parts: Array = []
 	for s in b.stats:
 		var cap := int(Content.food_caps.get(s, 8))
