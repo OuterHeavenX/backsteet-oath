@@ -1,0 +1,493 @@
+{
+ "room": "int_taffy",
+ "width": 640,
+ "art": 3,
+ "density": 3,
+ "layers": [
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": -110,
+   "y": -28,
+   "density": 3,
+   "repeat": false
+  },
+  {
+   "name": "lights",
+   "files": [
+    "state_lights.webp"
+   ],
+   "parallax": 1.0,
+   "x": -5.667,
+   "y": 58.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_lights_done"
+  },
+  {
+   "name": "a4_booth_done",
+   "files": [
+    "state_a4_booth_done.webp"
+   ],
+   "parallax": 1.0,
+   "x": 543.333,
+   "y": 127.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_booth_done"
+  }
+ ],
+ "fg": [
+  {
+   "file": "fg_ropes.webp",
+   "x": 362.0,
+   "y": 12,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_jar.webp",
+   "x": 612.0,
+   "y": 402,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#ffd0b0",
+  "dir": [
+   -0.7,
+   0.4
+  ],
+  "strength": 0.42
+ },
+ "cast_shadow": {
+  "dir": [
+   0.36,
+   0.28
+  ],
+  "alpha": 0.15
+ },
+ "grade": {
+  "lift": "#120810",
+  "gain": "#fffaf6",
+  "saturation": 1.02,
+  "contrast": 1.02,
+  "vignette": 0.18
+ },
+ "glows": [
+  {
+   "x": 86,
+   "y": 128,
+   "r": 62,
+   "color": "#ffc890",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 278,
+   "y": 160,
+   "r": 34,
+   "color": "#ffd8c0",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 203,
+   "y": 176,
+   "r": 34,
+   "color": "#ffb080",
+   "energy": 0.18,
+   "flicker": "flame"
+  },
+  {
+   "x": 400,
+   "y": 168,
+   "r": 60,
+   "color": "#ffdcc0",
+   "energy": 0.11,
+   "flicker": "none"
+  },
+  {
+   "x": 400,
+   "y": 78.7,
+   "r": 44,
+   "color": "#ff6aa0",
+   "energy": 0.16,
+   "flicker": "none",
+   "link": "neon"
+  },
+  {
+   "x": 540,
+   "y": 150,
+   "r": 24,
+   "color": "#ffe8c0",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 60,
+   "y": 82,
+   "r": 48,
+   "color": "#ffd9a0",
+   "energy": 0.11,
+   "flicker": "none"
+  },
+  {
+   "x": 230,
+   "y": 86,
+   "r": 48,
+   "color": "#ffd9a0",
+   "energy": 0.11,
+   "flicker": "none"
+  },
+  {
+   "x": 560,
+   "y": 86,
+   "r": 48,
+   "color": "#ffd9a0",
+   "energy": 0.11,
+   "flicker": "none"
+  }
+ ],
+ "ambient": [
+  {
+   "type": "steam",
+   "x": 187,
+   "y": 161.8
+  },
+  {
+   "type": "steam",
+   "x": 219,
+   "y": 160.2
+  },
+  {
+   "type": "dust_motes",
+   "x": 110,
+   "y": 150,
+   "w": 130,
+   "h": 140,
+   "rate": 2.2
+  },
+  {
+   "type": "dust_motes",
+   "x": 420,
+   "y": 120,
+   "w": 200,
+   "h": 80,
+   "rate": 0.7
+  }
+ ],
+ "reflect": [],
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -8,
+   "y": -25,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -83,
+   "y": -45,
+   "density": 3
+  }
+ },
+ "life": [
+  {
+   "type": "flicker",
+   "name": "neon",
+   "pattern": "buzz",
+   "file": "off_neon.webp",
+   "x": 346.333,
+   "y": 55.333,
+   "density": 3,
+   "every": [
+    5,
+    14
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_pulley0.webp",
+   "x": 237.0,
+   "y": 22.0,
+   "density": 3,
+   "cell": [
+    126,
+    117
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 10
+  },
+  {
+   "type": "anim",
+   "file": "an_pulley1.webp",
+   "x": 175.333,
+   "y": 29.667,
+   "density": 3,
+   "cell": [
+    76,
+    71
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 14
+  },
+  {
+   "type": "anim",
+   "file": "an_pulley2.webp",
+   "x": 519.667,
+   "y": 26.0,
+   "density": 3,
+   "cell": [
+    98,
+    93
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 9
+  },
+  {
+   "type": "anim",
+   "file": "an_flywheel.webp",
+   "x": 236.0,
+   "y": 157.0,
+   "density": 3,
+   "cell": [
+    87,
+    82
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 12
+  },
+  {
+   "type": "anim",
+   "file": "an_taffy_arms.webp",
+   "x": 252.667,
+   "y": 134.667,
+   "density": 3,
+   "cell": [
+    154,
+    163
+   ],
+   "cols": 12,
+   "frames": 12,
+   "fps": 9
+  },
+  {
+   "type": "anim",
+   "file": "an_kettle0.webp",
+   "x": 173.667,
+   "y": 157.0,
+   "density": 3,
+   "cell": [
+    95,
+    82
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 7
+  },
+  {
+   "type": "anim",
+   "file": "an_kettle1.webp",
+   "x": 204.667,
+   "y": 155.333,
+   "density": 3,
+   "cell": [
+    98,
+    89
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 8
+  },
+  {
+   "type": "anim",
+   "file": "an_flash.webp",
+   "x": 595.333,
+   "y": 172.333,
+   "density": 3,
+   "cell": [
+    107,
+    84
+   ],
+   "cols": 2,
+   "frames": 2,
+   "fps": 7,
+   "wait": [
+    7,
+    15
+   ]
+  },
+  {
+   "type": "sway",
+   "file": "sp_rope2.webp",
+   "x": 351.33,
+   "y": 128.0,
+   "pivot": [
+    22.0,
+    9.0
+   ],
+   "density": 3,
+   "amp": 2.4,
+   "speed": 0.8
+  },
+  {
+   "type": "sway",
+   "file": "sp_rope6.webp",
+   "x": 400.0,
+   "y": 128.0,
+   "pivot": [
+    24.0,
+    9.0
+   ],
+   "density": 3,
+   "amp": 3.2,
+   "speed": 0.65
+  },
+  {
+   "type": "sway",
+   "file": "sp_rope10.webp",
+   "x": 448.67,
+   "y": 128.0,
+   "pivot": [
+    23.0,
+    9.0
+   ],
+   "density": 3,
+   "amp": 2.8,
+   "speed": 0.95
+  },
+  {
+   "type": "sway",
+   "file": "sp_bandmaster.webp",
+   "x": 400.0,
+   "y": 57.94,
+   "pivot": [
+    33.0,
+    71.8
+   ],
+   "density": 3,
+   "amp": 5.0,
+   "speed": 1.6
+  },
+  {
+   "type": "sway",
+   "file": "sp_walrus2.webp",
+   "x": 541,
+   "y": 117.6,
+   "pivot": [
+    24,
+    49.8
+   ],
+   "density": 3,
+   "amp": 4.5,
+   "speed": 1.0
+  },
+  {
+   "type": "sway",
+   "file": "sp_walrus6.webp",
+   "x": 606,
+   "y": 117.6,
+   "pivot": [
+    21,
+    43.8
+   ],
+   "density": 3,
+   "amp": 6.0,
+   "speed": 1.35
+  },
+  {
+   "type": "sway",
+   "file": "sp_lamp0.webp",
+   "x": 60,
+   "y": -46.0,
+   "pivot": [
+    36,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.8
+  },
+  {
+   "type": "sway",
+   "file": "sp_lamp1.webp",
+   "x": 230,
+   "y": -46.0,
+   "pivot": [
+    36,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.8
+  },
+  {
+   "type": "sway",
+   "file": "sp_lamp2.webp",
+   "x": 560,
+   "y": -46.0,
+   "pivot": [
+    36,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.8
+  },
+  {
+   "type": "flicker",
+   "name": "string0",
+   "pattern": "chase",
+   "file": "lights_off_string0.webp",
+   "x": 14.333,
+   "y": 104.333,
+   "density": 3,
+   "step": 0,
+   "steps": 3,
+   "period": 0.9,
+   "requires": "a4_lights_done"
+  },
+  {
+   "type": "flicker",
+   "name": "string1",
+   "pattern": "chase",
+   "file": "lights_off_string1.webp",
+   "x": 14.333,
+   "y": 104.333,
+   "density": 3,
+   "step": 1,
+   "steps": 3,
+   "period": 0.9,
+   "requires": "a4_lights_done"
+  },
+  {
+   "type": "flicker",
+   "name": "string2",
+   "pattern": "chase",
+   "file": "lights_off_string2.webp",
+   "x": 14.333,
+   "y": 104.333,
+   "density": 3,
+   "step": 2,
+   "steps": 3,
+   "period": 0.9,
+   "requires": "a4_lights_done"
+  }
+ ]
+}

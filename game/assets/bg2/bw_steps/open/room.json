@@ -1,0 +1,507 @@
+{
+ "room": "bw_steps",
+ "width": 1280,
+ "art": 3,
+ "density": 3,
+ "layers": [
+  {
+   "name": "sea_night",
+   "file": "../_district/boardwalk_sea_night.webp",
+   "files": [
+    "../_district/boardwalk_sea_night.webp"
+   ],
+   "parallax": 0.05,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "stand_night",
+   "file": "../_district/boardwalk_stand_night.webp",
+   "files": [
+    "../_district/boardwalk_stand_night.webp"
+   ],
+   "parallax": 0.25,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
+   "repeat": false
+  },
+  {
+   "name": "tuck_back",
+   "files": [
+    "state_tuck_back.webp"
+   ],
+   "parallax": 1.0,
+   "x": 672.333,
+   "y": 132.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
+  }
+ ],
+ "fg": [
+  {
+   "file": "fg_ropes.webp",
+   "x": 330.0,
+   "y": 390,
+   "parallax": 1.22,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_deckchair.webp",
+   "x": 690.0,
+   "y": 393,
+   "parallax": 1.26,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_urn.webp",
+   "x": 1091.0,
+   "y": 397,
+   "parallax": 1.28,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#ffc060",
+  "dir": [
+   0,
+   0.6
+  ],
+  "strength": 0.52
+ },
+ "cast_shadow": {
+  "dir": [
+   0,
+   0.3
+  ],
+  "alpha": 0.1
+ },
+ "grade": {
+  "lift": "#0a0716",
+  "gain": "#fff6e8",
+  "saturation": 1.05,
+  "contrast": 1.04,
+  "vignette": 0.24
+ },
+ "glows": [
+  {
+   "x": 109.0,
+   "y": 132,
+   "r": 34,
+   "color": "#ffbe5c",
+   "energy": 0.15,
+   "flicker": "none"
+  },
+  {
+   "x": 155.0,
+   "y": 132,
+   "r": 34,
+   "color": "#ffbe5c",
+   "energy": 0.15,
+   "flicker": "none"
+  },
+  {
+   "x": 201.0,
+   "y": 132,
+   "r": 34,
+   "color": "#ffbe5c",
+   "energy": 0.15,
+   "flicker": "none"
+  },
+  {
+   "x": 346,
+   "y": 127.8,
+   "r": 46,
+   "color": "#ffb040",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 480,
+   "y": 184,
+   "r": 90,
+   "color": "#ffc070",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 715,
+   "y": 169,
+   "r": 54,
+   "color": "#ffc070",
+   "energy": 0.18,
+   "flicker": "none"
+  },
+  {
+   "x": 908.4,
+   "y": 181,
+   "r": 74,
+   "color": "#ffc068",
+   "energy": 0.2,
+   "flicker": "none"
+  },
+  {
+   "x": 1031.6,
+   "y": 181,
+   "r": 74,
+   "color": "#ffc068",
+   "energy": 0.2,
+   "flicker": "none"
+  },
+  {
+   "x": 1135,
+   "y": 177,
+   "r": 44,
+   "color": "#ffc070",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 155,
+   "y": 112,
+   "r": 80,
+   "color": "#ffb8d0",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 300,
+   "y": 200,
+   "r": 40,
+   "color": "#ffc070",
+   "energy": 0.08,
+   "flicker": "none"
+  },
+  {
+   "x": 346,
+   "y": 124,
+   "r": 44,
+   "color": "#ffd08a",
+   "energy": 0.2,
+   "flicker": "none"
+  },
+  {
+   "x": 28,
+   "y": 150,
+   "r": 44,
+   "color": "#ffc070",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 850,
+   "y": 150,
+   "r": 30,
+   "color": "#ffd27a",
+   "energy": 0.22,
+   "flicker": "none",
+   "rim": 0.6
+  }
+ ],
+ "ambient": [
+  {
+   "type": "water_shimmer",
+   "x": 80,
+   "y": 153,
+   "w": 536,
+   "h": 28
+  },
+  {
+   "type": "smoke",
+   "x": 1236,
+   "y": -13.9,
+   "rate": 0.5
+  },
+  {
+   "type": "paper",
+   "x": 620,
+   "y": 300,
+   "w": 520
+  }
+ ],
+ "reflect": [
+  {
+   "rect": [
+    0,
+    216,
+    1280.0,
+    130
+   ],
+   "alpha": 0.1744
+  }
+ ],
+ "props": {
+  "1": {
+   "file": "prop_1.webp",
+   "x": -11,
+   "y": -36,
+   "density": 3
+  },
+  "2": {
+   "file": "prop_2.webp",
+   "x": -22,
+   "y": -30,
+   "density": 3
+  },
+  "5": {
+   "file": "prop_5.webp",
+   "x": -7,
+   "y": -85,
+   "density": 3
+  },
+  "6": {
+   "file": "prop_6.webp",
+   "x": -32,
+   "y": -77,
+   "density": 3
+  }
+ },
+ "life": [
+  {
+   "type": "water",
+   "rect": [
+    80,
+    153,
+    536,
+    28
+   ],
+   "speed": 12,
+   "tint": "#9ac0e8",
+   "alpha": 0.26
+  },
+  {
+   "type": "birds",
+   "y": [
+    14,
+    74
+   ],
+   "rate": 0.08,
+   "tint": "#6a5a9a"
+  },
+  {
+   "type": "pigeons",
+   "x": 560,
+   "y": 236,
+   "count": 3,
+   "file": "../_life/gull2.webp"
+  },
+  {
+   "type": "flicker",
+   "name": "arch_0",
+   "pattern": "chase",
+   "file": "off_arch_0.webp",
+   "x": 840.333,
+   "y": 52.333,
+   "density": 3,
+   "step": 0,
+   "steps": 3,
+   "period": 0.8
+  },
+  {
+   "type": "flicker",
+   "name": "arch_1",
+   "pattern": "chase",
+   "file": "off_arch_1.webp",
+   "x": 840.333,
+   "y": 52.333,
+   "density": 3,
+   "step": 1,
+   "steps": 3,
+   "period": 0.8
+  },
+  {
+   "type": "flicker",
+   "name": "arch_2",
+   "pattern": "chase",
+   "file": "off_arch_2.webp",
+   "x": 840.333,
+   "y": 52.333,
+   "density": 3,
+   "step": 2,
+   "steps": 3,
+   "period": 0.8
+  },
+  {
+   "type": "anim",
+   "file": "an_gull_far.webp",
+   "x": 565.333,
+   "y": 161.667,
+   "density": 3,
+   "cell": [
+    44,
+    41
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 2.4,
+   "wait": [
+    3.0,
+    9.0
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_seal.webp",
+   "x": 285.667,
+   "y": 157.0,
+   "density": 3,
+   "cell": [
+    94,
+    69
+   ],
+   "cols": 9,
+   "frames": 9,
+   "fps": 3,
+   "wait": [
+    9.0,
+    20.0
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_flag0.webp",
+   "x": 81.667,
+   "y": 50.333,
+   "density": 3,
+   "cell": [
+    145,
+    405
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 8
+  },
+  {
+   "type": "anim",
+   "file": "an_flag1.webp",
+   "x": 127.667,
+   "y": 66.333,
+   "density": 3,
+   "cell": [
+    139,
+    356
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 8
+  },
+  {
+   "type": "anim",
+   "file": "an_flag2.webp",
+   "x": 173.667,
+   "y": 58.667,
+   "density": 3,
+   "cell": [
+    124,
+    381
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 8
+  },
+  {
+   "type": "anim",
+   "file": "an_flag3.webp",
+   "x": 219.667,
+   "y": 63.0,
+   "density": 3,
+   "cell": [
+    59,
+    370
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 8
+  },
+  {
+   "type": "anim",
+   "file": "an_gull.webp",
+   "x": 134.0,
+   "y": 169.0,
+   "density": 3,
+   "cell": [
+    59,
+    53
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 2.4,
+   "wait": [
+    2.0,
+    7.0
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_scarf.webp",
+   "x": 583.0,
+   "y": 181.667,
+   "density": 3,
+   "cell": [
+    61,
+    87
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 7
+  },
+  {
+   "type": "drift",
+   "file": "sp_barge384.webp",
+   "x": 384,
+   "y": 157.5,
+   "pivot": [
+    54,
+    79.5
+   ],
+   "density": 3,
+   "to": [
+    5,
+    0
+   ],
+   "period": 70,
+   "bob": [
+    0.5,
+    5,
+    1.2
+   ],
+   "parallax": 0.05,
+   "requires": "stage>=a4_fair",
+   "unless": "act4_done"
+  },
+  {
+   "type": "spin",
+   "file": "sp_farwheel.webp",
+   "x": 470,
+   "y": 126,
+   "pivot": [
+    264,
+    264
+   ],
+   "density": 3,
+   "speed": 4,
+   "squash": 1.0,
+   "parallax": 0.25
+  }
+ ]
+}

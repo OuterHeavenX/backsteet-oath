@@ -1,0 +1,479 @@
+{
+ "room": "int_kitchen",
+ "width": 640,
+ "art": 3,
+ "density": 3,
+ "layers": [
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": -110,
+   "y": -28,
+   "density": 3,
+   "repeat": false
+  },
+  {
+   "name": "thanks",
+   "files": [
+    "state_thanks.webp"
+   ],
+   "parallax": 1.0,
+   "x": 464.333,
+   "y": 108.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
+  }
+ ],
+ "fg": [
+  {
+   "file": "fg_pans.webp",
+   "x": 469.5,
+   "y": 7,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pot.webp",
+   "x": 604.0,
+   "y": 406,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#ffc890",
+  "dir": [
+   -0.4,
+   0.7
+  ],
+  "strength": 0.46
+ },
+ "ambient": [
+  {
+   "type": "steam",
+   "x": 188,
+   "y": 159.6
+  },
+  {
+   "type": "steam",
+   "x": 298,
+   "y": 166.7
+  },
+  {
+   "type": "steam",
+   "x": 234,
+   "y": 174.7,
+   "rate": 0.6
+  },
+  {
+   "type": "steam",
+   "x": 352,
+   "y": 172,
+   "rate": 0.8
+  },
+  {
+   "type": "drip",
+   "x": 319,
+   "y": 70,
+   "fall": 144.8,
+   "rate": 0.7
+  },
+  {
+   "type": "steam",
+   "x": 470,
+   "y": 60,
+   "rate": 0.5
+  },
+  {
+   "type": "embers",
+   "x": 240,
+   "y": 168,
+   "w": 120,
+   "h": 20,
+   "rate": 0.6
+  }
+ ],
+ "cast_shadow": {
+  "dir": [
+   0.28,
+   0.3
+  ],
+  "alpha": 0.18
+ },
+ "grade": {
+  "lift": "#060c14",
+  "gain": "#fffaf2",
+  "saturation": 1.02,
+  "contrast": 1.02,
+  "vignette": 0.24
+ },
+ "glows": [
+  {
+   "x": 80,
+   "y": 70,
+   "r": 60,
+   "color": "#8ab4ff",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 205.0,
+   "y": 186,
+   "r": 42,
+   "color": "#ff9a4a",
+   "energy": 0.2,
+   "flicker": "flame"
+  },
+  {
+   "x": 275.0,
+   "y": 186,
+   "r": 42,
+   "color": "#ff9a4a",
+   "energy": 0.2,
+   "flicker": "flame"
+  },
+  {
+   "x": 469.7,
+   "y": 167.7,
+   "r": 9,
+   "color": "#ff6a3a",
+   "energy": 0.16,
+   "flicker": "none",
+   "link": "him"
+  },
+  {
+   "x": 400,
+   "y": 150,
+   "r": 44,
+   "color": "#ffe0b0",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 505,
+   "y": 143,
+   "r": 34,
+   "color": "#ffe0b0",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 560,
+   "y": 158,
+   "r": 24,
+   "color": "#ffd8a0",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 612,
+   "y": 176,
+   "r": 26,
+   "color": "#ffe4c0",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 606,
+   "y": 120,
+   "r": 48,
+   "color": "#ffd9a0",
+   "energy": 0.11,
+   "flicker": "none"
+  }
+ ],
+ "reflect": [],
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -8,
+   "y": -25,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -83,
+   "y": -40,
+   "density": 3
+  }
+ },
+ "life": [
+  {
+   "type": "flicker",
+   "name": "him",
+   "pattern": "blink",
+   "file": "off_him.webp",
+   "x": 456.333,
+   "y": 154.333,
+   "density": 3,
+   "period": 1.3,
+   "duty": 0.5
+  },
+  {
+   "type": "anim",
+   "file": "an_gauge.webp",
+   "x": 235.0,
+   "y": 83.333,
+   "density": 3,
+   "cell": [
+    40,
+    39
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 7,
+   "wait": [
+    2,
+    6
+   ],
+   "runs": 3
+  },
+  {
+   "type": "anim",
+   "file": "an_oven00.webp",
+   "x": 172.667,
+   "y": 191.667,
+   "density": 3,
+   "cell": [
+    96,
+    49
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 6
+  },
+  {
+   "type": "anim",
+   "file": "an_oven01.webp",
+   "x": 204.667,
+   "y": 192.0,
+   "density": 3,
+   "cell": [
+    97,
+    48
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 5
+  },
+  {
+   "type": "anim",
+   "file": "an_oven11.webp",
+   "x": 274.667,
+   "y": 191.667,
+   "density": 3,
+   "cell": [
+    95,
+    49
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 7
+  },
+  {
+   "type": "anim",
+   "file": "an_gas0.webp",
+   "x": 174.0,
+   "y": 170.667,
+   "density": 3,
+   "cell": [
+    211,
+    53
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 9
+  },
+  {
+   "type": "anim",
+   "file": "an_gas1.webp",
+   "x": 245.333,
+   "y": 169.667,
+   "density": 3,
+   "cell": [
+    190,
+    56
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 9
+  },
+  {
+   "type": "anim",
+   "file": "an_lid.webp",
+   "x": 167.667,
+   "y": 151.667,
+   "density": 3,
+   "cell": [
+    110,
+    71
+   ],
+   "cols": 5,
+   "frames": 5,
+   "fps": 14,
+   "wait": [
+    3,
+    8
+   ],
+   "runs": 6
+  },
+  {
+   "type": "anim",
+   "file": "an_plates.webp",
+   "x": 315.333,
+   "y": 121.667,
+   "density": 3,
+   "cell": [
+    497,
+    98
+   ],
+   "cols": 4,
+   "frames": 6,
+   "fps": 9
+  },
+  {
+   "type": "drift",
+   "file": "sp_guard.webp",
+   "x": 402,
+   "y": 3,
+   "pivot": [
+    72,
+    60
+   ],
+   "density": 3,
+   "to": [
+    96,
+    0
+   ],
+   "period": 15.0,
+   "bob": [
+    1.1,
+    0.55,
+    1.5
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_heels.webp",
+   "x": 588,
+   "y": 3,
+   "pivot": [
+    72,
+    60
+   ],
+   "density": 3,
+   "to": [
+    -16,
+    0
+   ],
+   "period": 9.0,
+   "bob": [
+    0.6,
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "type": "sway",
+   "file": "sp_pan0.webp",
+   "x": 206.82,
+   "y": 123.78,
+   "pivot": [
+    20.5,
+    8.3
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.8
+  },
+  {
+   "type": "sway",
+   "file": "sp_pan1.webp",
+   "x": 266.46,
+   "y": 123.78,
+   "pivot": [
+    -952.6,
+    104.3
+   ],
+   "density": 3,
+   "amp": 3.4,
+   "speed": 1.1
+  },
+  {
+   "type": "sway",
+   "file": "sp_slip1.webp",
+   "x": 342.67,
+   "y": 100.99,
+   "pivot": [
+    20.0,
+    12.0
+   ],
+   "density": 3,
+   "amp": 3.0,
+   "speed": 1.2
+  },
+  {
+   "type": "sway",
+   "file": "sp_slip4.webp",
+   "x": 382.67,
+   "y": 101.84,
+   "pivot": [
+    20.0,
+    11.5
+   ],
+   "density": 3,
+   "amp": 4.0,
+   "speed": 0.9
+  },
+  {
+   "type": "sway",
+   "file": "sp_slip6.webp",
+   "x": 410.8,
+   "y": 100.44,
+   "pivot": [
+    20.4,
+    10.3
+   ],
+   "density": 3,
+   "amp": 5.0,
+   "speed": 0.8
+  },
+  {
+   "type": "sway",
+   "file": "sp_slip9.webp",
+   "x": 458.8,
+   "y": 100.6,
+   "pivot": [
+    20.4,
+    10.8
+   ],
+   "density": 3,
+   "amp": 3.0,
+   "speed": 1.2
+  },
+  {
+   "type": "sway",
+   "file": "sp_lamp cake.webp",
+   "x": 606,
+   "y": -46.0,
+   "pivot": [
+    33,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.8
+  }
+ ]
+}
