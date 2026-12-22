@@ -843,6 +843,22 @@ func _small_rules() -> void:
 	e.apply_damage(99999, nico())
 	check(e.hp == 1 and not e.dead, "rows: he stays at 1")
 	r.remove_actor(e)
+	# a beaten man in mid-air is not a ball: whoever goes on punching sends him up twice more at the most
+	e = dummy(900, 290)
+	e.hp = 1
+	var blow := {"power": 6, "kb": 0, "launch": 150, "knockdown": true}
+	e.receive_hit(nico(), blow, 60.0, 1)
+	check(e.hp == 0 and e.state == "knockdown", "beaten: down he goes")
+	var blows := 0
+	var ticks := 0
+	while is_instance_valid(e) and not e.dead and not e.lying and ticks < 400:
+		if e.receive_hit(nico(), blow, 60.0, 1) == "hit":
+			blows += 1
+		ticks += 4
+		await frames(4)
+	check(blows <= 3 and ticks < 200, "beaten: he comes down although the blows go on (%d blows, %d ticks)" % [blows, ticks])
+	await frames(150)
+	check(not is_instance_valid(e) or e.dead, "beaten: and is gone")
 	# doors that are not there at the moment, and a bus that does not stop in the middle of a fight
 	var d := {"id": "t", "x": 700, "to": "int_noodle", "hide_if": "quiet_test"}
 	r.data = r.data.duplicate(true)

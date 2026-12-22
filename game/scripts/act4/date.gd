@@ -91,8 +91,9 @@ func _physics_process(_delta: float) -> void:
 	if room == null or not valid(room) or not is_instance_valid(room.player):
 		return
 	var p: Player = room.player
+	var stall: bool = Act4Stall.now != null
 	var free: bool = dating() and room.room_id in WITH_HER and not Story.busy and not room.cutscene and not world.dialogue_active() \
-			and room.enemies_alive() == 0       # (there are no fights tonight; but if there were one, he would not stroll through it)
+			and not stall and room.enemies_alive() == 0       # (there are no fights tonight; but if there were one, he would not stroll through it)
 	if free and p.calm.is_empty():
 		p.set_calm({"pose": "stroll", "speed": STROLL, "date": true})
 	elif not free and p.calm.get("date", false):
@@ -100,7 +101,12 @@ func _physics_process(_delta: float) -> void:
 		if p.scripted_anim == str(p.calm.get("pose", "")):
 			p.scripted_anim = ""
 		p.calm = {}
-	_carry(room, p)
+	if stall:                            # his hands belong to the stall, the walrus sits on the planks beside him
+		if is_instance_valid(_walrus):
+			_walrus.queue_free()
+		_walrus = null
+	else:
+		_carry(room, p)
 	if _beside == null or not is_instance_valid(_beside.who):
 		return
 	if not free:
@@ -613,7 +619,7 @@ func _show_strip(room: Node, p: Player, t: NPC, photo: String) -> bool:
 # ================================================================ 4. the dance
 ## The hall as they find it: the ride stands still, one row of bulbs in four, Birdie at the organ, a dozen people along the glass.
 func _ready_the_hall(room: Node) -> void:
-	_spin(room, "ride", 0.0, 0.01)
+	_spin(room, "carousel", 0.0, 0.01)
 	var b := person(room, "birdie", ORGAN, {"facing": -1})
 	b.home = ORGAN
 	b.mode = "idle"
@@ -1103,7 +1109,7 @@ func _name(room: Node) -> void:
 	toast("a4_next_wheel")
 
 func _climb_on(room: Node) -> void:
-	_spin(room, "ride", 60.0, 5.0)
+	_spin(room, "carousel", 60.0, 5.0)
 	_sound(["ride_motor"], -10.0)
 	var i := 0
 	for g in room.npcs.duplicate():

@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/walk_me_west_piano.ogg-631bb71f547d0e26aab8f8
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

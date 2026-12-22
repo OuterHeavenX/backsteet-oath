@@ -77,11 +77,12 @@ func prize_given(n: String) -> void:
 	check(has_flag("a4_bottles_done"), "%s: the bottles are done" % n)
 	check("walrus_plush" in GameState.gear, "%s: he has the walrus" % n)
 	check(nico().rest_pose == "hold_prize", "%s: he holds it" % n)
-	check(nico().calm.is_empty() and nico().held == "", "%s: his hands are his own again (%s)" % [n, nico().held])
+	# on the evening of the fair he strolls and she walks beside him (date.gd); any other time neither
+	check((nico().calm.is_empty() or nico().calm.get("date", false)) and nico().held == "", "%s: his hands are his own again (%s)" % [n, nico().held])
 	check(not Story.busy and not room().cutscene and Act4Stall.now == null, "%s: nothing is left running" % n)
 	check(w.hud.timer_label.text == "", "%s: the count is off the screen" % n)
 	var t := npc("tess")
-	check(t != null and t.mode == "follow" and t.held == "", "%s: Tess walks beside him without the bat (%s)" % [n, t.mode if t else "gone"])
+	check(t != null and t.mode in ["follow", "beside"] and t.held == "", "%s: Tess walks beside him without the bat (%s)" % [n, t.mode if t else "gone"])
 
 func has_flag(f: String) -> bool:
 	return GameState.has_flag(f)
@@ -504,14 +505,15 @@ func _after() -> void:
 	await frames(60)
 	check(playing() == null, "after: the bottles belong to that evening")
 
-## Tess walks beside him already (the date brought her): she bats, and afterwards she is as she was.
+## Tess walks beside him already (date.gd brought her): she bats, and afterwards she is as she was.
 func _companion() -> void:
 	await evening()
-	var t: NPC = room().spawn_npc("tess", "tess_fair", Vector2(680, 290), {"mode": "follow", "talk": false})
-	t.follow_target = nico()
-	t.follow_gap = 26.0
+	await until(func(): return npc("tess") != null and npc("tess").mode == "beside", 120)
+	var t: NPC = npc("tess")
+	check(t != null and t.mode == "beside", "companion: the evening has brought her")
 	await bottles("normal")
-	check(npc("tess") == t and t.follow_gap == 26.0, "companion: the same Tess")
+	await until(func(): return npc("tess") == t and t.mode == "beside", 60)
+	check(npc("tess") == t and t.mode == "beside", "companion: the same Tess, beside him again")
 	await put(556, 250)
 	await frames(60)
 	use("striker")

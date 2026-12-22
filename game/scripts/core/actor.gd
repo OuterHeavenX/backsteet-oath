@@ -77,6 +77,7 @@ var guard_t := 0
 var guard_stun := 0
 var dizzy_meter := 0.0
 var combo_hits := 0
+var spent_hits := 0            # blows after the last one: beaten in mid-air, he goes up a little less each time, then he falls
 var combo_timer := 0
 var lying := false
 var dead := false
@@ -308,7 +309,7 @@ func is_airborne() -> bool:
 	return z > 0.5 or vz > 0.0
 
 func is_hittable() -> bool:
-	return not dead and invuln <= 0 and not lying and state not in ["carried", "removed", "getup"]
+	return not dead and invuln <= 0 and not lying and state not in ["carried", "removed", "getup"] and (hp > 0 or spent_hits < 3)
 
 func cur_height() -> float:
 	if lying or state in ["knockdown", "thrown", "carried"]:
@@ -756,6 +757,7 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 	var dmg := int(round(raw * defense_factor() * incoming_mult()))
 	if raw > 0.0:
 		dmg = maxi(1, dmg)
+	spent_hits = spent_hits + 1 if hp <= 0 else 0
 	dmg = apply_damage(dmg, attacker)
 	damaged.emit(self, dmg)
 	flash = 1.0
@@ -782,7 +784,7 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 		lying = false
 		bounced = false
 		vel = Vector2(dir * maxf(float(d.get("kb", 120)), 120.0) * kb_scale, 0)
-		vz = maxf(float(d.get("launch", 130)), 110.0) * (0.8 if is_boss else 1.0)
+		vz = maxf(float(d.get("launch", 130)), 110.0) * (0.8 if is_boss else 1.0) * pow(0.7, spent_hits)
 		z = maxf(z, 0.5)
 	else:
 		set_state("hurt")
