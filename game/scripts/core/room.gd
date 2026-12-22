@@ -726,6 +726,8 @@ func edge_east() -> float:
 
 var cam_focus := -1.0
 var cam_zoom := 0.0               # a scene's own zoom, 0 = the usual one
+var cam_level := -1.0             # the height a scene looks at when it moves in, -1 = the lower edge of the street stays put
+var _cam_lift := 0.0
 func _update_camera(snap: bool) -> void:
 	# zoom first: the visible width decides how far the camera may travel
 	var zt := Content.tune("camera", "explore_zoom", 1.0)
@@ -767,6 +769,13 @@ func _update_camera(snap: bool) -> void:
 	var vs := get_viewport_rect().size
 	var pf_top: float = world.playfield_top() if world and world.has_method("playfield_top") else 0.0
 	var cy := VIEW_H - (pf_top + VIEW_H - vs.y * 0.5) / z
+	# A scene that moves in on something at the wall looks up at it instead: on a touch screen the picture is so low that
+	# the heads of people back there would be cut off.
+	var seen := (VIEW_H + minf(pf_top, 0.0)) / z
+	var low := maxf(VIEW_H - seen, 0.0)
+	var lift := clampf(cam_level - seen * 0.5, 0.0, low) - low if cam_level >= 0.0 else 0.0
+	_cam_lift = lift if snap or absf(lift - _cam_lift) < 0.2 else lerpf(_cam_lift, lift, 0.07)
+	cy += _cam_lift
 	camera.position = Vector2(cam_x + off.x, cy + off.y)
 
 # ---------------------------------------------------------------- readability guides
@@ -1930,13 +1939,16 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 			a.frozen = true
 
 ## Holds the camera on x; with a zoom above 0 it also moves in or out to that zoom (and stays there until release_camera).
-func focus_camera(x: float, zoom: float = 0.0) -> void:
+## `level` = the height it looks at then (the middle of the picture); without it the street keeps its lower edge.
+func focus_camera(x: float, zoom: float = 0.0, level: float = -1.0) -> void:
 	cam_focus = x
 	cam_zoom = zoom
+	cam_level = level
 
 func release_camera() -> void:
 	cam_focus = -1.0
 	cam_zoom = 0.0
+	cam_level = -1.0
 
 ## Takes away every mark on the ground before it strikes (a phase ends, a conversation begins).
 func clear_lane_hazards() -> void:

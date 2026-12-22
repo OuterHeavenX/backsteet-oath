@@ -38,6 +38,7 @@ var _skips := 0                  # how often something was skipped in a row; the
 var _skipper = null
 var _in_time := false            # a song is being followed bar by bar: it stands still with the game
 var _cabin := false
+var _tweens: Array = []          # what glides in a scene; a skipped scene must not go on gliding (_settle)
 var _title_due := false          # the wheel is over, the next evening's first event waits for the title
 
 func dating() -> bool:
@@ -72,6 +73,8 @@ func enter(room: Node) -> void:
 				return
 	if dating() and room.room_id in WITH_HER:
 		_join(room)
+	elif room.room_id == "bw_steps" and GameState.stage == "a4_date" and not has("a4_arch_done") and room.player.position.x > 985.0:
+		face(room.find_npc("tess"), -1)      # whoever comes by the street or the bus finds her looking at the fair
 
 func leave(_room: Node) -> void:
 	_in_time = false
@@ -160,15 +163,37 @@ func _begin(room: Node, quiet: bool = true) -> void:
 	room.add_child(_skipper)
 
 func _over(room: Node) -> void:
+	_settle()
+	_hush(false)
 	if is_instance_valid(_skipper):
 		_skipper.queue_free()
 	_skipper = null
 	close(room)
 
+func _glide() -> Tween:
+	var tw := create_tween()
+	_tweens.append(tw)
+	return tw
+
+func _settle() -> void:
+	for tw in _tweens:
+		if tw.is_valid():
+			tw.kill()
+	_tweens = []
+
 ## The buttons work again (a cutscene takes them away, the ones on a touch screen too), but no other event starts.
 func _live(room: Node) -> void:
 	room.set_cutscene(false)
 	Story.busy = true
+	_hush(true)
+	if is_instance_valid(_skipper):
+		_skipper.quiet = false
+
+func _staged(room: Node) -> void:
+	room.set_cutscene(true)
+	Story.busy = true
+	if is_instance_valid(_skipper):
+		_skipper.quiet = true
 
 func one(room) -> bool:
 	await get_tree().physics_frame
@@ -285,33 +310,34 @@ func _hush(on: bool) -> void:
 	if world and is_instance_valid(world) and world.get("hud"):
 		world.hud.hush = on
 
-func _view() -> Vector2:
-	return get_viewport().get_visible_rect().size
+## The part of the screen that shows the room (on a phone the buttons have the rest).
+func _view() -> Rect2:
+	return Rect2(0.0, maxf(world.playfield_top(), 0.0), get_viewport().get_visible_rect().size.x, world.playfield_visible_h())
 
 # ================================================================ 1. the arch
 func a4_arch(room: Node) -> void:
 	_begin(room)
 	open(room, 905.0)
 	var p: Player = room.player
-	var t := _her(room, Vector2(960, 238), 1)       # her back to him: she watches the street he always comes from
-	if not await walk(room, p, Vector2(905, 262), STROLL, "stroll"):
+	var way := 1 if p.position.x < 985.0 else -1    # with her back to him: she watches the street he always comes from
+	var t := _her(room, Vector2(960, 238), way)
+	if not await walk(room, p, Vector2(960 - 55 * way, 262), STROLL, "stroll"):
 		return
-	face(p, 1)
+	face(p, way)
 	if not await pause(room, 1.5):
 		return
 	flag("a4_arch_done")
-	room.focus_camera(935.0, 1.2)
+	room.focus_camera(960.0 - 25.0 * way, 1.2, 225.0)
 	var turns := func():
 		await get_tree().create_timer(0.45, false).timeout
 		if valid(room) and is_instance_valid(t):
-			face(t, -1)
+			face(t, -way)
 	if not await talk(room, "a4_arch", {2: {"tess_fair": "shy"}, 4: {"nico": "shy"}}, {1: turns}):
 		return
-	face(t, -1)
+	face(t, -way)
 	stamps("PATRONS", 4.0)
 	room.focus_camera(905.0, 1.0)
 	# ahead of him through the gate, the first three steps backwards, so as not to miss his face
-	face(p, 1)
 	if _skips < 2:
 		if not await walk(room, t, Vector2(884, 250), 86.0):
 			return
@@ -417,6 +443,7 @@ func _booth(room: Node) -> void:
 	_beside.wait_at = Vector2.INF
 	_begin(room)
 	open(room, BOOTH.x, 1.1)
+	room.focus_camera(BOOTH.x, 1.1, 215.0)
 	_hearing = true
 	await until(room, func(): return not _fair_on, 5.0)
 	if not valid(room):
@@ -473,8 +500,7 @@ func _booth(room: Node) -> void:
 	if not valid(room):
 		return
 	GameState.stats["a4_photo"] = photo
-	room.set_cutscene(true)
-	Story.busy = true
+	_staged(room)
 	p.set_calm({})
 	# the shoes do not come out at once
 	if not await pause(room, 0.67):
@@ -504,7 +530,7 @@ func _booth(room: Node) -> void:
 func _four_flashes(room: Node, p: Player, c) -> String:
 	_live(room)
 	p.set_calm({"speed": 0.0, "act": false, "keys": ["punch", "kick", "jump"], "drop": false})
-	room.focus_camera(BOOTH.x, 1.3)
+	room.focus_camera(BOOTH.x, 1.3, 195.0)
 	toast("a4_booth_keys")
 	_over_heads(room, "a4_booth_in")
 	var skips := _skips
@@ -519,22 +545,23 @@ func _four_flashes(room: Node, p: Player, c) -> String:
 			return "llll"
 		tick += 1
 		left = maxi(left - 1, 0)
+		var due := 210 + photo.length() * 90
 		for k in [["punch", "p"], ["kick", "k"], ["jump", "j"]]:
 			if p.consume(k[0]):
 				doing = k[1]
-				left = 84
+				left = maxi(due - tick, 60) + 1         # he holds it until it flashes
 				if doing == "p":
 					c.push[0] = 1.0
 				_sound(["whoosh"], -14.0)
 		if left == 0:
 			doing = ""
-		c.lift[0] = move_toward(c.lift[0], 10.0 if doing == "j" else 4.0 if doing == "k" else 0.0, 1.0)
-		var due := 210 + photo.length() * 90
+		c.lift[0] = move_toward(c.lift[0], 11.0 * absf(sin(tick * 0.11)) if doing == "j" else 4.0 if doing == "k" else 0.0, 1.5)
 		if tick == due - 45 and photo.length() == 2:       # one shoe steps on another
 			c.stand(-1.0, 1, 6.0, 1)
 			_over_heads(room, "a4_booth_mid", {}, 1.4)
 		if tick >= due:
 			photo += doing if doing != "" else "l"
+			left = mini(left, 20)
 			c.flash = 1.0
 			if photo.length() == 3:
 				c.stand(-8.0, 1, 6.0, 1)
@@ -551,24 +578,28 @@ func _show_strip(room: Node, p: Player, t: NPC, photo: String) -> bool:
 	var s: Control = Things.strip(photo)
 	sheet.put(s)
 	var v := _view()
-	s.position = Vector2(v.x * 0.5 + 74.0, v.y + 10.0)
-	create_tween().tween_property(s, "position:y", maxf((v.y - s.size.y) * 0.5, 6.0), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	var big := minf((v.size.y - 12.0) / s.size.y, 1.1)
+	s.scale = Vector2(big, big)
+	s.position = Vector2(v.size.x * 0.5 + 74.0, v.end.y + 10.0)
+	_glide().tween_property(s, "position:y", v.position.y + (v.size.y - s.size.y * big) * 0.5, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	if not await pause(room, 3.0):
 		return false
 	var looks := photo.find("l")
 	if looks >= 0:
 		s.point_at(looks)
 	# smaller and up, out of the way of the words
-	var tw := create_tween().set_parallel(true)
+	_settle()
+	var tw := _glide().set_parallel(true)
 	tw.tween_property(s, "scale", Vector2(0.8, 0.8), 0.25)
-	tw.tween_property(s, "position", Vector2(v.x * 0.5 + 90.0, 8.0), 0.25)
+	tw.tween_property(s, "position", Vector2(v.size.x * 0.5 + 90.0, v.position.y + 8.0), 0.25)
 	if not await talk(room, "a4_booth_look" if looks >= 0 else "a4_booth_posed", {0: {"tess_fair": "offer"}}):
 		return false
 	# inside his jacket, not into the bag
 	face_each_other(p, t)
 	pose(t, "")
 	pose(p, "offer")
-	create_tween().tween_property(s, "position:y", v.y + 20.0, 0.45).set_ease(Tween.EASE_IN)
+	_settle()
+	_glide().tween_property(s, "position:y", v.end.y + 20.0, 0.45).set_ease(Tween.EASE_IN)
 	if not await pause(room, 0.6):
 		return false
 	pose(p, "")
@@ -604,7 +635,8 @@ func a4_dance(room: Node) -> void:
 		_ready_the_hall(room)
 	Audio.run_down(2.8)                # the fair outside runs down like a clock
 	walk(room, t, Vector2(702, 270), 76.0)
-	if not await walk(room, p, Vector2(746, 254), STROLL, "stroll"):
+	var to := Vector2(746, 254)        # (whoever comes from Wheel Pier has the whole hall to cross)
+	if not await walk(room, p, to, clampf(p.position.distance_to(to) / 2.6, STROLL, 190.0), "stroll"):
 		return
 	face(p, 1)                         # somewhere to put the walrus
 	if not await pause(room, 0.6):
@@ -726,12 +758,12 @@ func _dance(room: Node, short: bool) -> bool:
 		song.begin(0.0, 0.3)
 	_in_time = true
 	_live(room)
-	_skipper.quiet = false
 	room.set_arena(330.0, 790.0)
-	room.focus_camera(spot.position.x, 1.15)
+	room.focus_camera(spot.position.x, 1.15, 250.0)
 	if not short and not await _until_he_comes(room, song, spot, skips):
 		return false
 	p.set_calm({})
+	pose(p, "")
 	pose(t, "")
 	two.take("dance")
 	var line = null
@@ -756,9 +788,7 @@ func _dance(room: Node, short: bool) -> bool:
 		spot.want = 0.0
 	_dim(room, 1.0, 1.2)
 	room.clear_arena()
-	room.set_cutscene(true)
-	Story.busy = true
-	_skipper.quiet = true
+	_staged(room)
 	return true
 
 ## Birdie plays the first bar again and again until there are two in the light. After eight seconds she fetches him.
@@ -777,7 +807,7 @@ func _until_he_comes(room: Node, song, spot, skips: int) -> bool:
 			spot.beat()
 		ticks += 1
 		var way: Vector2 = p.position - t.position
-		if absf(way.x) < 27.0 and absf(way.y) < 13.0:
+		if absf(way.x) < 34.0 and absf(way.y) < 36.0:
 			break
 		if ticks == 480:
 			_over_heads(room, "a4_dance_fetch")
@@ -786,8 +816,20 @@ func _until_he_comes(room: Node, song, spot, skips: int) -> bool:
 			t.scripted_anim = "walk"
 			t.facing = 1 if way.x > 0.0 else -1
 			t.position += way.limit_length(74.0 / 60.0)
-	if _skips == skips:
-		t.scripted_anim = ""
+	# the last step is hers: she draws him in
+	t.scripted_anim = ""
+	p.set_calm({})
+	p.control_enabled = false
+	pose(t, "offer")
+	var to := t.position + Vector2(-21.0 if p.position.x < t.position.x else 21.0, 1.0)
+	while _skips == skips and p.position.distance_to(to) > 1.0:
+		if not await one(room):
+			return false
+		if song.tick():
+			spot.beat()
+		p.scripted_anim = "walk"
+		p.position = p.position.move_toward(to, 1.3)
+		p.facing = 1 if p.position.x < t.position.x else -1
 	return valid(room)
 
 ## The light carries them in a slow figure of eight. The stick turns and leans them; on the first beat of a bar PUNCH or KICK is
@@ -864,7 +906,7 @@ func _carried(room: Node, two: Two, song, spot, short: bool, skips: int):
 		two.at = two.at.move_toward(Vector2(LIGHT.x + 140.0 * sin(theta), 287.5 + 37.5 * sin(2.0 * theta)), 0.95)
 		two.place()
 		spot.position = spot.position.lerp(two.at, 0.2)
-		room.focus_camera(two.at.x, 1.15)
+		room.focus_camera(two.at.x, 1.15, 250.0)
 		# ---- what they say; from second 20 on nobody says anything
 		if not short and song.at < 20.0:
 			if song.at >= 4.0 and not said.has("feet"):
@@ -934,7 +976,7 @@ func _hold(room: Node, two: Two, song, spot, secs: float, skips: int) -> bool:
 		if song.tick():
 			spot.beat(0.6)
 		two.place()
-		room.focus_camera(two.at.x, 1.15)
+		room.focus_camera(two.at.x, 1.15, 250.0)
 	return valid(room)
 
 # ================================================================ 5. the name
@@ -942,6 +984,7 @@ func _hold(room: Node, two: Two, song, spot, secs: float, skips: int) -> bool:
 func a4_name(room: Node) -> void:
 	_begin(room)
 	open(room, 850.0, 1.25)
+	room.focus_camera(850.0, 1.25, 235.0)
 	if _bulbs == null:
 		_ready_the_hall(room)
 	_her(room)
@@ -972,7 +1015,7 @@ func _name(room: Node) -> void:
 	face(t, 1)
 	if not await pause(room, 0.5):
 		return
-	room.focus_camera(850.0, 1.25)
+	room.focus_camera(850.0, 1.25, 235.0)
 	walk(room, t, Vector2(830, 272), 84.0)
 	if not await walk(room, p, Vector2(800, 285), 84.0):
 		return
@@ -986,8 +1029,7 @@ func _name(room: Node) -> void:
 		room.add_child(sheet)
 		var plate := Things.Plate.new()
 		sheet.put(plate)
-		var v := _view()
-		plate.position = Vector2((v.x - plate.size.x) * 0.5, (v.y - plate.size.y) * 0.5 - 10.0)
+		plate.position = _view().get_center() - plate.size * 0.5
 		plate.modulate.a = 0.0
 		create_tween().tween_property(plate, "modulate:a", 1.0, 0.25)
 		if not await pause(room, 3.2):
@@ -1007,13 +1049,13 @@ func _name(room: Node) -> void:
 	face(b, -1)
 	if not await _over_heads(room, "a4_name_birdie") or not await pause(room, 0.6):
 		return
-	create_tween().tween_property(t, "lean", 0.24, 0.5)       # over the roll again, to have somewhere to look
+	_glide().tween_property(t, "lean", 0.24, 0.5)       # over the roll again, to have somewhere to look
 	if not await pause(room, 1.4):
 		return
-	create_tween().tween_property(t, "lean", 0.0, 0.1)
+	_settle()
+	t.lean = 0.0                       # up again, too fast
 	if not await talk(room, "a4_name_2", {}, {0: func(): face(t, -1)}):
 		return
-	t.lean = 0.0
 	if not await walk(room, b, Vector2(856, 262), 70.0):
 		return
 	face(b, -1)
@@ -1083,7 +1125,7 @@ func _sit_down(room: Node) -> NPC:
 		room.world_node.add_child(_boxed)
 	_boxed.position = WALRUS_SEAT
 	_boxed.offset.y = -_boxed.texture.get_height() * 0.5 - 16.0 / _boxed.scale.y if _boxed.texture else 0.0
-	room.focus_camera(480.0, 1.0)
+	room.focus_camera(480.0, 1.0, 180.0)
 	return t
 
 func a4_gondola(room: Node) -> void:
@@ -1110,18 +1152,20 @@ func a4_gondola(room: Node) -> void:
 	if not await pause(room, 2.4):
 		return
 	mist.want = 0.62                        # her sleeve on the glass, and she looks through the hole
-	var rub := create_tween()
+	var rub := _glide()
 	for i in 6:
 		rub.tween_property(t, "lean", 0.07 if i % 2 == 0 else 0.03, 0.26)
 	rub.tween_property(t, "lean", 0.0, 0.4)
 	if not await pause(room, 2.2):
 		return
+	_settle()
+	t.lean = 0.0
 	if Audio.has_sfx("wind_loop"):
 		Audio.play_ambient("wind_loop")
 	if not await pause(room, 3.2):
 		return
 	# ---- shot 2: still climbing, slower. Neither looks at the other
-	room.focus_camera(480.0, 1.12)
+	room.focus_camera(480.0, 1.12, 200.0)
 	if not await talk(room, "a4_gondola_window"):
 		return
 	face(t, -1)
@@ -1139,7 +1183,7 @@ func a4_gondola(room: Node) -> void:
 	if not await _hand(room, hands, t):
 		return
 	# ---- shot 4: the top is close, the wheel slows
-	room.focus_camera(480.0, 1.3)
+	room.focus_camera(480.0, 1.3, 205.0)
 	_spin(room, "wheel", 4.0, 3.0)
 	if not await pause(room, 2.0) or not await talk(room, "a4_gondola_delivery"):
 		return
@@ -1243,11 +1287,11 @@ func _nearer(room: Node, p: Player, t: NPC, hands) -> bool:
 	if is_instance_valid(_boxed):
 		var from: Vector2 = _boxed.position
 		var to := Vector2(ON_BENCH[1].x + 27.0, WALRUS_SEAT.y)
-		var tw := create_tween()
+		var tw := _glide()
 		tw.tween_method(func(u: float): _boxed.position = from.lerp(to, u) + Vector2(0, 0.6), 0.0, 1.0, 0.75).set_trans(Tween.TRANS_SINE)
 	if not await pause(room, 0.95):
 		return false
-	var tw2 := create_tween().set_parallel(true)
+	var tw2 := _glide().set_parallel(true)
 	tw2.tween_property(t, "position:x", 482.0, 0.7).set_trans(Tween.TRANS_SINE)
 	tw2.tween_property(p, "position:x", 450.0, 0.7).set_trans(Tween.TRANS_SINE)
 	if not await pause(room, 0.5):
@@ -1261,6 +1305,7 @@ func _nearer(room: Node, p: Player, t: NPC, hands) -> bool:
 	return await pause(room, 0.95)
 
 func _from_the_sea(room: Node, hide: Array) -> bool:
+	_settle()
 	_cabin = false
 	for n in hide:
 		if is_instance_valid(n):
@@ -1268,7 +1313,7 @@ func _from_the_sea(room: Node, hide: Array) -> bool:
 	flag("a4_wide")
 	if room.get("vis"):
 		room.vis.refresh_state(0.0)
-	room.focus_camera(480.0, 1.0)
+	room.focus_camera(480.0, 1.0, 216.0)
 	room._update_camera(true)
 	var sea := Things.FromTheSea.new()
 	sea.position = Vector2(480, 235)
@@ -1309,6 +1354,7 @@ func _from_the_sea(room: Node, hide: Array) -> bool:
 
 ## Her head on his shoulder, her eyes shut, the walrus at the window; and the last notes.
 func _down_again(room: Node, p: Player, t: NPC) -> bool:
+	_settle()
 	flag("a4_wide", false)
 	if room.get("vis"):
 		room.vis.refresh_state(0.0)
@@ -1316,7 +1362,7 @@ func _down_again(room: Node, p: Player, t: NPC) -> bool:
 	_spin(room, "wheel", 8.0, 2.0)
 	_cabin = true
 	_rock(room)
-	room.focus_camera(480.0, 1.2)
+	room.focus_camera(480.0, 1.2, 200.0)
 	for a in [p, t]:
 		a.visible = true
 		a.facing = 1

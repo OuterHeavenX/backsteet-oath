@@ -51,6 +51,14 @@ func _ready() -> void:
 				_act(parts[1], true)
 				await get_tree().create_timer(float(parts[2]) if parts.size() > 2 else 0.05).timeout
 				_act(parts[1], false)
+			"until":
+				# until:<box|ask|live|flag name>:<at most so many seconds>: waits for a moment of a scene (live = it lets him move)
+				var most := Time.get_ticks_msec() + int(float(parts[2]) * 1000.0)
+				while Time.get_ticks_msec() < most:
+					if (w.dialogue.active and (parts[1] == "box" or (parts[1] == "ask" and w.dialogue.choosing))) or GameState.has_flag(parts[1]) \
+							or (parts[1] == "live" and Story.busy and w.room and not w.room.cutscene):
+						break
+					await get_tree().process_frame
 			"hold": _act(parts[1], true)
 			"release": _act(parts[1], false)
 			"shot":

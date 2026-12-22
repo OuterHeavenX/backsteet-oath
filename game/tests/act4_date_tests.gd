@@ -93,6 +93,12 @@ func _arch() -> void:
 	check(room().room_id == "bw_steps", "arch: Kettle Street waits")
 	await close_and_load()
 	check(GameState.has_flag("a4_arch_done") and tess() != null and tess().mode == "beside", "arch: she is beside him after loading")
+	# from the street, or by bus
+	await start("bw_steps", "east", "a4_date")
+	check(await until(func(): return w.dialogue.active, 1500) and nico().position.x > tess().position.x, "arch: also from the other side")
+	check(tess().facing == -1, "arch: with her back to him there too")
+	check(await quiet_moment(2400) and tess().position.x < nico().position.x, "arch: and she leads the way")
+	ready_again("arch from the street")
 	# every box skipped at once
 	await start("bw_steps", "x:860", "a4_date")
 	auto_dialogue = false

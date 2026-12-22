@@ -652,8 +652,7 @@ class Skipper extends CanvasLayer:
 
 	func _process(delta: float) -> void:
 		var talking: bool = Story.world != null and Story.world.dialogue_active()
-		if quiet:
-			_seen = maxf(_seen - delta / 3.5, 0.0)
+		_seen = maxf(_seen - delta / 3.5, 0.0) if quiet else 1.0
 		_btn.visible = _seen > 0.0 and not talking
 		_btn.modulate.a = 0.85 if quiet else 0.5
 		var touch := InputPrompts.kind == "touch"
