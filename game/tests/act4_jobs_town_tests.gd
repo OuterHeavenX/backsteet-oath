@@ -662,9 +662,9 @@ func _journal() -> void:
 		check(Quests.reward_text(q) != "", "journal: %s pays (%s)" % [q, Quests.reward_text(q)])
 	check("$80" in Quests.reward_text("trolley") and "2" in Quests.reward_text("trolley"), "journal: the two soups (%s)" % Quests.reward_text("trolley"))
 	check(Quests.reward_text("velvet4").contains(str(Content.item("nana_cardigan").name)), "journal: the cardigan (%s)" % Quests.reward_text("velvet4"))
-	w.menu_stack.open("journal")
+	w.push_menu(JournalMenu.new())
 	await frames(20)
-	check(w.menu_stack.is_open(), "journal: it opens with all of them")
+	check(not w.menus.is_empty() and w.menus[-1] is JournalMenu, "journal: it opens with all of them")
 
 # ================================================================ words for everybody, at every stage
 ## Every state of the act a player can be in: stage by stage, with the flags of that stage one after the other.
