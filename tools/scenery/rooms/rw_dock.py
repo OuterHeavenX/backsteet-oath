@@ -1130,10 +1130,21 @@ def front(K):
         K.front(nm, [(u, 0)], o, parallax=1.18)
     with grab() as o:                                                                  # a reel of cable
         g, d, x = G('fg reel'), D(394), X(1170)
-        for q in (0., .62):
-            g.lathe([(0, q), (.62, q), (.62, q + .07), (0, q + .07)], x, d, .62, wood('#7a6448'), 26, 'y')
-        g.lathe([(.44, .07), (.44, .62)], x, d, .62, rubber(), 22, 'y')
+        w, b = wood('#8a6a40', .5, .7, .6, along='z'), iron()
+        for y in (d, d + .62):                                                         # two rounds of boards, each made of seven planks
+            for i in range(7):
+                a = -.62 + 1.24 * i / 7 + .012
+                e = a + 1.24 / 7 - .024
+                h = lambda q: math.sqrt(max(.64 ** 2 - q * q, .01))
+                g.slab([(x + a, .64 - h(a)), (x + e, .64 - h(e)), (x + e, .64 + h(e)), (x + a, .64 + h(a))], y, y + .06, w)
+        g.lathe([(.44, .06), (.44, .62)], x, d, .64, flat('#22303a', .5), 26, 'y')      # what is still on it
+        g.ring(x, 0, .64, .10, .15, d - .022, d + .01, b, 20), g.lathe([(0, -.012), (.09, -.012)], x, d, .64, flat('#0a1012'), 18, 'y')
+        for i in range(6):
+            t = math.pi / 6 + i * math.pi / 3
+            g.lathe([(0, -.03), (.026, -.026), (.030, 0)], x + .30 * math.cos(t), d, .64 + .30 * math.sin(t), steel(), 10, 'y')
+        g.tube([(x + .30, d + .3, 1.02), (x + .62, d + .25, .80), (x + .86, d + .1, .22), (x + 1.10, d, .06), (x + 1.42, d + .05, .05)], .035, flat('#22303a', .4), 8)
         g.build()
+        geo.light('AREA', (x - 1.0, d - 2.0, 2.4), 38, '#cdf4ff', 1.1, (math.radians(50), 0, math.radians(-24)), 1.1)
     K.front('reel', [(1170, 392)], o, parallax=1.25)
     with grab() as o:                                                                  # two posts and their chain
         g, d = G('fg posts'), D(392)
@@ -1147,6 +1158,7 @@ def front(K):
         for u, k, cc in ((688, 0., '#5a4034'), (711, .3, '#3a5a5c')):
             g.lathe([(.29, 0), (.31, .02), (.29, .04), (.29, .29), (.31, .31), (.29, .33), (.29, .58), (.31, .60), (.29, .62), (.29, .88), (.26, .89), (0, .88)], X(u), d + k, 0, paint(cc, .4, .5, .7, under=wk.RUSTY), 22)
         g.build()
+        geo.light('AREA', (X(698) - 1.0, d - 2.0, 2.4), 60, '#ffe2c0', 1.1, (math.radians(50), 0, math.radians(-24)), 1.1)
     K.front('drums', [(698, 392)], o, parallax=1.25)
 
 

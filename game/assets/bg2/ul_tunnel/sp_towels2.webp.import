@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk7x5v6bmirgl"
-path="res://.godot/imported/fg_cables.png-1d97dbd189a82395ed84e80f9fff09a8.ctex"
+uid="uid://dxav4s7gn7xhi"
+path="res://.godot/imported/sp_towels2.webp-122b8a1d5eb05b6972c243cbaa605e6b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/ul_tunnel/fg_cables.png"
-dest_files=["res://.godot/imported/fg_cables.png-1d97dbd189a82395ed84e80f9fff09a8.ctex"]
+source_file="res://assets/bg2/ul_tunnel/sp_towels2.webp"
+dest_files=["res://.godot/imported/sp_towels2.webp-122b8a1d5eb05b6972c243cbaa605e6b.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

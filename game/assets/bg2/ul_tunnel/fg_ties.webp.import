@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://do2e6p08ur7jy"
-path="res://.godot/imported/fg_pillar.png-f9c570f0f141b0c636661080445f77c1.ctex"
+uid="uid://cs4io6p8f4mei"
+path="res://.godot/imported/fg_ties.webp-384c80afff9db4bc6cd7035a6f2fe60d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/ul_tunnel/fg_pillar.png"
-dest_files=["res://.godot/imported/fg_pillar.png-f9c570f0f141b0c636661080445f77c1.ctex"]
+source_file="res://assets/bg2/ul_tunnel/fg_ties.webp"
+dest_files=["res://.godot/imported/fg_ties.webp-384c80afff9db4bc6cd7035a6f2fe60d.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

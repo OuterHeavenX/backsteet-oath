@@ -132,14 +132,6 @@
    "density": 2
   },
   {
-   "file": "fg_reel.webp",
-   "x": 1170.0,
-   "y": 369.0,
-   "parallax": 1.25,
-   "fade": true,
-   "density": 2
-  },
-  {
    "file": "fg_posts.webp",
    "x": 1500.0,
    "y": 366.93,
@@ -151,6 +143,14 @@
    "file": "fg_drums.webp",
    "x": 699.5,
    "y": 367.15,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_reel.webp",
+   "x": 1181.0,
+   "y": 370.0,
    "parallax": 1.25,
    "fade": true,
    "density": 2
