@@ -217,6 +217,11 @@ the thing is meant to reach the edge. In the game the first line of the thing's 
 The lines below it, which draw the thing with plain shapes, stay as they are for a checkout without pictures. A painted thing has its light in it already, so whoever moves it
 must not tint it with `room.light_at()` as well (`SpriteLib.has_thing(id)` tells), and it has no shadow on the ground: the script keeps drawing the soft oval. A unit test checks that
 every picture is used and every name asked for exists. Several people can work at once: one file per group, and `things.json` is locked while it is written.
+In a street that is not dark a thing needs the same dark line round it as the people have, or it looks pasted on: `Painted.Ink.draw(self, "tin_duck", frame, at)`
+(`stall_things.gd`) draws the picture with it.
+
+What people wear, hold or are (a hand with a walrus, a face on a photo strip) is not built but drawn with the pens of the character generator:
+`python things/date.py [names] --final` is run by itself, not through `make.py`. If Nico's or Tess's face is redrawn, run it again.
 
 ## The title screen
 

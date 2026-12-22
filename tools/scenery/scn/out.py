@@ -292,5 +292,5 @@ def sheet(ims, width=1600, gap=6):
 
 def dump(path, meta):
     with open(path, 'w') as fh:
-        json.dump(meta, fh, indent=1)
+        json.dump(meta, fh, indent=1, default=lambda n: round(n.item(), 4))   # a number out of numpy
         fh.write('\n')

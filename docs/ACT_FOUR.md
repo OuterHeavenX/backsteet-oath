@@ -513,6 +513,12 @@ No room loads more than six fighter sheets, Nico and Tess included. So Duke is a
 
 **Coming back.** Each of these scenes starts from an event that fires until its own flag is set. A closed browser or a defeat therefore starts the scene again at the last step it saved, and nothing can stay half done.
 
+**A scene ends with its room.** If the room changes while a talk is open (a bus, a debug jump, the way back to the hub), `world.gd` closes the text box, and `Story._say` never returns into another room: whatever the scene still wanted to do is dropped, its flag stays unset, and it starts again on the next visit. A scene that changes rooms on purpose must not do so while a `_say` is open.
+
+**No fight without an end.** A fighter who has not come nearer to Nico for a while looks for another side of him (`enemy.gd` `_open_side`, `start_afresh`), and a room in which nobody has been hit for 40 seconds calls everybody who is left to him (`room.gd` `patience`, `_watch_standstill`). Before this one man behind a crate could hold a street shut for good.
+
+**Skipping.** Scenes without a text box (the fence, the wheel, the dance, the dawn) show the SKIP button in the same corner (`DateThings.Skipper`); it jumps to the state in which the scene would have ended.
+
 1. **Nails** (`a4_k1`). Three men start at x 560, 700 and 1030 and nail at the doors x 460, 700 and 1030 (`errand` `nail`). Before the scene three `desk` NPCs stand where they start; NPCs and fighters are swapped in one tick. After 240 undisturbed ticks a notice is up, HUD `NOTICES 1/3`. One hit stops a man and he fights. Dot tears each notice down after 10 s. It cannot be lost. Meanwhile the street answers from its doors and windows, and these voices return in the roll call: Suds & Duds (x 700) "You're nailing my dryer vent!"; Mrs. Henderson (560) "They burned one on us already."; Mr. Abel (820) "Some of us are seventy-four!"; the man from No. 16 (930) "Not on the garage! It's NEW!"
 2. **Tide** (`bw_under`). Every 540 ticks, warning 70 (foam line, surf sound), the water over y 305-344 carries everybody 90 u east in 60 ticks. No damage. The upper lanes stay dry. Men who drop from the boards are announced on the sand: a round shadow and falling dust at the landing spot for 45 ticks (wave key `drop`), and a creak.
 3. **Double Play.** While Nico holds something throwable and Tess is up, she stands 70 u ahead in his lane and taps her bat. A throw that passes her within 14 u of depth flies on at 1.6 times the speed through the whole lane, 1.5 times the damage, everybody down. Without her a throw is a normal throw. Taught in `m1` (four milk bottles lie about; hint "Throw it to Tess."), a game on the date, last used on Tuck's queue.
@@ -860,7 +866,7 @@ Everything here happens in `_act4_ending`, in one line of time: dawn, the evenin
 
 |Shot|People and camera|Scenery and sound|
 |-|-|-|
-|1, 8 s|Nico (1300, 285). Tess comes down the wheel stairs, 1480 to 1322, and walks straight into him: pair picture `hug`, 3 s, no words. Then she stands at 1336|sun from the east for the first time; surf, gulls, no music|
+|1, 8 s|Nico (1300, 285). Tess comes down the wheel stairs, 1480 to 1322, and walks straight into him: pair picture `hug`, 3 s, no words. Then she stands at 1322, he holds her hand|sun from the east for the first time; surf, gulls, no music|
 |2|the clerk (1420, 262) with a stamp, Eli beside him with a ledger. Bubbles, Eli: "Two hundred and twelve patrons. I counted twice." Clerk: "Sunrise. Licensed, open, lit, with patrons. Kettle Street leads... to the sea. Noted."|the fifth stamp, over the four red ones|
 |3|Georgina steps from the arm to the planks (1200, 262)|the horse brooch catches the sun|
 |4|Price (1390, 300) and two officers. Bubble: "Somebody signed for every file on that shelf. I brought the two who didn't." With `fell_paid`, to Nico: "An envelope came for Ray Dukes's wife. For once it was the right kind."|-|
@@ -1046,7 +1052,7 @@ About 2,300 lines of game code, 1,300 of content script (`tools/content/act_four
 
 **Art.** 15 sets and nine extra complete pictures (3.1). Sheets: 6 `desk`, 6 `strands`, birdie, quill, twins, tuck, `tess_fair`, ball; the barge with its cab in four pictures; civilians georgina, odette, pepper, mags, walter, clerk, porter; about 20 portraits.
 
-**Size** (estimate from the finished Kettle Street: 600 KB per 1,000 u all in, 260 KB for each further picture). Scenery 15.5 MB, characters 6, music 5. The web version grows from 57.5 MB to about 97 once the old rooms are rebuilt as well, but in two files: `boardwalk` and `uptown` are not in `FIRST`, so their pictures go to `later.pck` by themselves, and neither file comes near the 100 MB GitHub allows. The Windows zip is one file with 11 MB left: move the desktop zips to release files first. A finished save goes straight into the later file: check that the bar at the fence reads well.
+**Size** (estimate from the finished Kettle Street: 600 KB per 1,000 u all in, 260 KB for each further picture). Scenery 15.5 MB, characters 6, music 5. As built, the web version comes in four files (`tools/export_web.py`, README "The web version"): the first one holds the game with Old Quarter and Canal Market, `later1.pck` the Ironworks and Neon Mile, `later2.pck` Floodgate, the warehouse and the Underline, `later3.pck` everything of this act. The game fetches them one after the other while it is played; the last one only once a saved story has reached the stage `floodgate`. No file may be larger than the 100 MB GitHub allows (the export says so). The Windows zip is close to that limit: move the desktop zips to release files first.
 
 ## 14. Id tables
 

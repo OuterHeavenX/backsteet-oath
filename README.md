@@ -48,11 +48,28 @@ Requires Godot 4.7.2-stable and its export templates (`~/.local/share/godot/expo
 ```bash
 cd game
 godot --headless --import
-godot --headless --export-release "Web" ../build/web/index.html
+python3 ../tools/export_web.py ../build/web                  # the web version in four files, see below
 godot --headless --export-release "Linux" ../build/linux/BackstreetOath.x86_64
 godot --headless --export-release "Windows" ../build/windows/BackstreetOath.exe
 python3 ../tools/package.py 1.4.0-rc4 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
 ```
+### The web version
+`tools/export_web.py <outdir>` writes `index.html`, `index.pck` and three more files. A browser has to download `index.pck` before the title
+screen can show; the game fetches the others by itself, one after the other, while it is played (`game/scripts/autoload/packs.gd`):
+
+| File | What is in it | When it is fetched |
+|---|---|---|
+| `index.pck` | the game, Old Quarter and Canal Market, everybody who can be met there | before the title screen |
+| `later1.pck` | the rooms and the music of the Ironworks and Neon Mile | after the title screen |
+| `later2.pck` | Floodgate, the warehouse, the Underline | after that |
+| `later3.pck` | Act IV: boardwalk, uptown, its people, its songs, the photographs of the ending | once a story on this device has reached Floodgate |
+
+Whoever gets to a door before the file behind it has arrived sees a bar with the progress, and after eight seconds the button
+**Stay here for now**: he goes on playing in the old street, and the door works as soon as the file is there. A lost connection is tried again every few
+seconds; nothing is lost. All four files belong together: publish them in one go, next to each other. No file may be larger than 100 MB (GitHub
+refuses it); the export says so. `python3 tools/export_web.py --list <file.json>` writes down what goes into which file: the campaign bot
+(`AUTOPLAY_LATER=<file.json>`) then reports every picture or sound that would have been needed too early. Desktop builds are one file, as before.
+
 Regenerate the v2 art (Python 3 + Pillow + numpy; `pip install imagequant` for the final optimisation step):
 ```bash
 python3 tools/art2/chars/gen_chars2.py --all --portraits     # characters + portraits (~35 min)
@@ -75,7 +92,9 @@ godot --headless --fixed-fps 60 res://tests/expansion_tests.tscn    # 1.2: Under
 godot --headless --fixed-fps 60 res://tests/autoplay.tscn           # bot plays the whole campaign via input actions
 ```
 Browser tests (Playwright + Chromium): `node tools/webtest/game_test.js <url> <outdir>`, `tools/webtest/touch_test.js` and
-`tools/webtest/audio_test.js` (measures real Web Audio output). Visual checks: `tools/capture_set.sh <dir>` (fixed
+`tools/webtest/audio_test.js` (measures real Web Audio output); `tools/webtest/rooms_test.js <url> <outdir> room,room` walks through rooms of a debug
+export and prints what each one costs, with `BLOCK_PACK=<seconds>` it cuts the later files off for that long (`cm_gate~` as a room name: he takes the offer to
+stay where he is). Visual checks: `tools/capture_set.sh <dir>` (fixed
 before/after shots), `tools/capture_footage.sh <out.mp4> kettle|duke|diner`, `game/tests/perf.tscn` (frame times),
 `game/tests/title_shot.tscn`. Native build input: `tools/nativetest/xkeys.py`.
 
