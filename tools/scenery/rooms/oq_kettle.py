@@ -633,6 +633,15 @@ def rosie(K):
     K.rng = old
 
 
+@art2d.cached
+def bleached(name, k=.46, v=1):
+    """a poster that has hung in the sun for years: the ink pale, the paper yellow, every word still there"""
+    im = Image.open(art2d.poster(name)).convert('RGBA')
+    out = Image.blend(im.convert('RGB'), Image.new('RGB', im.size, '#dccdb0'), k).convert('RGBA')
+    out.putalpha(im.getchannel('A'))
+    return out
+
+
 SLAT, BAR = .105, .13                                       # height of a slat, of the bar at the foot of a shutter
 
 
@@ -985,7 +994,7 @@ def kettle_arms(K):
     b.done()
     w = Face(1318, 1600, 8, d=-.05, name='w')
     w.picture(art2d.label('NO LOITERING  NO BALL GAMES', '#e8e4d8', '#8a2a28', w=300), 1449, 150, .62, .20)
-    w.picture(art2d.poster('fair'), 1449, 168, .36, .50, .02, fade=.35)          # SUMMER '79: nine years of sun
+    w.picture(bleached('fair'), 1449, 168, .36, .50, .02, fade=.35)              # SUMMER '79: nine years of sun
     w.picture(art2d.poster('greyline'), 1518, 158, .40, .56, -.02, fade=.05)
     w.picture(art2d.graffiti('NOT FOR SALE', 'roller', ('#e8e0d0', '#000', '#000'), 8), 1562, 196, 1.5, .42, .02, fade=.05)
     w.picture(art2d.graffiti('CD', 'tag', ('#5ac8e8', '#000', '#000'), 9), 1482, 199, .8, .36, .04)
