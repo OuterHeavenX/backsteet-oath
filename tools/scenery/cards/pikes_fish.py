@@ -34,27 +34,25 @@ def light(K):
 
 
 @art2d.cached
-def _paid(v=3):
-    im = Image.new('RGBA', (1200, 170), '#efe4c4')
+def _paid(v=5):
+    """MOST OF IT PAID FOR; MOST is struck out in red and ALL written over it"""
+    im = Image.new('RGBA', (1200, 210), '#efe4c4')
     d = ImageDraw.Draw(im)
     r = random.Random(2)
-    for _ in range(60):
-        y = r.uniform(0, 170)
+    for _ in range(74):
+        y = r.uniform(0, 210)
         d.line((0, y, 1200, y + r.uniform(-6, 6)), fill=(222, 206, 168), width=1)
-    f = art2d.font(SLAB, 104)
-    d.text((48, 14), 'MOST', font=f, fill='#3f6a80')
-    p = Image.new('RGBA', im.size)                                                 # a coat of cream that was meant to hide it
-    e = ImageDraw.Draw(p)
-    for i in range(7):
-        y = 22 + i * 19
-        e.line((26 + r.uniform(-10, 10), y, 352 + r.uniform(-14, 18), y + r.uniform(-5, 5)), fill=(248, 240, 214, 96), width=24)
-    im.alpha_composite(p)
-    d = ImageDraw.Draw(im)
-    g = art2d.font(MARK, 148)
-    d.text((34, -30), 'ALL', font=g, fill='#d02a20')
-    for x, y, h in ((70, 126, 26), (232, 128, 18)):
-        d.line((x, y, x, y + h), fill='#d02a20', width=8)
-    d.text((400, 14), 'OF IT PAID FOR', font=art2d.font(SLAB, 92), fill='#1c3f58')
+    d.text((40, 74), 'MOST', font=art2d.font(SLAB, 100), fill='#55798a')
+    d.text((412, 78), 'OF IT PAID FOR', font=art2d.font(SLAB, 90), fill='#1c3f58')
+    red = '#d02a20'
+    d.line([(26, 154), (120, 143), (230, 148), (378, 132)], fill=red, width=17, joint='curve')      # one stroke of a broad brush, through all four letters
+    for x, y in ((26, 154), (378, 132)):
+        d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=red)
+    g = art2d.font(MARK, 122)
+    d.text((104, -36), 'ALL', font=g, fill=red)
+    for x, y, h in ((120, 146, 30), (344, 134, 24)):                               # it was still wet when it was hung up
+        d.line((x, y, x, y + h), fill=red, width=7)
+        d.ellipse((x - 5, y + h - 5, x + 5, y + h + 5), fill=red)
     return im
 
 
