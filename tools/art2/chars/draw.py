@@ -242,6 +242,8 @@ class Frame:
         pictures (pair.py) weave the steps of two people together; everybody else just runs them (render)."""
         s, L = self.s, self.L
         p = s.pose
+        if p.get('whole'):                          # a pose drawn from another side (seen from behind): wear.WEAR draws all of it
+            return wear.WEAR[p['whole']](self, [])
         out = [('back_hair', self.back_hair), ('tails_b', lambda: self.tails(behind=True))]
         if not p['far_arm_front']:
             out.append(('arm_f', lambda: self.arm('f')))

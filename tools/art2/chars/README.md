@@ -24,6 +24,20 @@ How a sheet is built: the docstrings of `gen_chars2.py`, `poses.py`, `rig.py` an
 | `slump` | Nico, Tess | 3 | on the floor against a wall | wall 10 behind the anchor |
 | `headphones` | Tess | 4 | on the air | |
 | `kneel_fix` | Tess | 4 | works on a radio | the radio is in the picture, on the floor 11 to 24 in front |
+| `climb` | Tess | 4 | up a ladder, her back to us | hands on rails 18 to 19 u apart, 33 to 42 up; feet on rungs 0 and 7 up; the ladder is not in the picture; loops at 7 fps, move her up yourself |
+| `back` | Tess | 3 | stands with her back to us, head back, eyes on something high; in the band jacket LAMPLIGHT can be read | |
+| `bat` | Tess | 4 | at ease, bat on her shoulder | the bat is in the picture, as in the next two |
+| `bat_tap` | Tess | 2 | set in a lane: taps the boards twice, then waits, bat low | |
+| `swing` | Tess | 7 | the aluminium bat, from the shoulder through; 21 ticks, plays once | hit at tick 9: 15 to 34 in front, 28 up |
+| `sit`, `sit_talk` | Odette, Walter | 4 | a seat 14 u high. Walter's stool is in his picture, Odette's seat is not | hips 3 behind the anchor, feet 4 to 8 in front |
+| `water` | Odette | 4 | a dented can over a flower pot, held in the near hand; one last drop now and then | spout 20 to 25 in front, 17 to 21 up |
+| `knit` | Odette | 4 | on her own green kitchen chair (in the picture, seat 14 u), a yellow scarf, the ball on the floor | ball 14 in front, chair back 9 behind |
+| `peek` | Odette | 3 | leans round a door, both hands on its edge | door edge 12 to 13 in front, hands 23 to 28 up |
+| `look_down`, `look_up`, `laugh`, `offer`, `wave` | Odette | 2 to 4 | looks at a shoe; at the sky; laughs into her hand; holds something small out | `offer`: 13 in front, 26 up |
+| `play` | Walter | 6 | on his stool (in the picture, seat 14 u) at the piano, eyes shut | keys 25 u high, 12 to 18 in front; he faces the piano: for a piano whose keys end at x, he stands at x + 11 and faces left |
+| `sit` | Walter | 4 | stops playing and listens, hands on his knees | same stool, same place |
+| `page` | Walter | 4 | turns a sheet of music (0.7 s), plays once, ends with the hands over the keys | the sheet 12 to 22 in front, 30 to 45 up |
+| `offer`, `look_up`, `wave` | Walter | 2 to 4 | | `offer`: 13 in front, 26 up |
 
 The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_flanker`, board man `_blocker`, Little Ed `_heavy`, mallet girl `_weapon`, juggler `_thrower`):
 
@@ -45,10 +59,11 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 | `laugh`, `wave` | Birdie, Pepper | 4 | | |
 
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
+All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 
 ## The couple
 
-`assets/sprites/chars/pair_nico_tess.png/.json`, made by `gen_chars2.py --pair nico,tess`. The anchor is the ground point midway between them. `spots` in the JSON says where the two are in the picture.
+`assets/sprites/chars/pair_nico_tess.png/.json`, made by `gen_chars2.py --pair nico,tess`, and `pair_nico_tess_fair` (Tess in the band jacket). The anchor is the ground point midway between them. `spots` in the JSON says where the two are in the picture.
 
 | name | pictures | apart | |
 |-|-|-|-|
@@ -57,6 +72,8 @@ All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawi
 | `kiss` | 6 | 19.2 u | 1.6 s to lean in, then holds |
 | `forehead` | 3 | 17.6 u | foreheads together |
 | `shoulder` | 4 | 13.6 u | on a bench with its seat at 11 u, both look the same way, her head on his shoulder; he sits ahead of her |
+| `dance_twirl` | 8 | 18.6 u | he lifts his hand, she turns under it once: 0.8 s, ends in the hold and goes on as `dance` by itself |
+| `dance_dip` | 6 | 16.4 u | she leans back over his arm, both laughing: 1.3 s, up again and on as `dance` by itself |
 
 ## In a scene
 
