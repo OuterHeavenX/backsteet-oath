@@ -12,7 +12,7 @@ Rebuild everything with `python3 tools/audio/gen_audio.py` (Python 3 + numpy + f
 - Seamless loops: the arrangement is rendered past the loop end and the tail is wrapped onto the start; echo, room reverb, EQ and limiting are applied circularly, so the last sample flows into the first.
 - Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and `walk_me_west` -17, `setback`/`defeat`/`tape` -18 for their quieter mood, `crane` -15.5) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
 
-Total size of all OGG files: **23.76 MB** (148 files).
+Total size of all OGG files: **25.30 MB** (163 files).
 
 ## Music
 
@@ -32,6 +32,7 @@ Total size of all OGG files: **23.76 MB** (148 files).
 | `setback` | `music/setback.ogg` | 37.93 s | yes | 12 | 75.93 | G harmonic minor | Somber, tense workshop-attacked cue; heartbeat, ticking clock, flute over e-piano | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `ending` | `music/ending.ogg` | 79.82 s | yes | 32 | 96.22 | D major | Credits: triumphant title reprise, new warm credits melody, jazzy interlude, title bridge | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `walk_me_west` | `music/walk_me_west.ogg` | 94.29 s | yes | 44 | 84.00 | D major | Our song, the record from 1959: slow dance-hall waltz on the title theme; a singing lead, vibraphone, piano, upright bass and brushes, strings in the second verse, soft crackle | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `walk_me_west_piano` | `music/walk_me_west_piano.ogg` | 94.29 s | yes | 44 | 84.00 | D major | Our song on a grand piano in a lift, played by the man who wrote it: two hands, no band, no crackle | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `fair` | `music/fair.ogg` | 68.27 s | yes | 64 | 168.75 | D major | The same song whole and bright on the band organ of the lit pier; glockenspiel, oom-pah-pah, snare | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `boardwalk` | `music/boardwalk.ogg` | 68.57 s | yes | 48 | 126.00 | D minor | The same organ in the dark: sour pipes, two of them dead (F#5 "west", A5 "sea"), wind, sea and a limping pulse | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `uptown` | `music/uptown.ogg` | 68.67 s | yes | 32 | 111.83 | Eb major | The title theme taken over by a bank: too smooth strings and celesta over a clipped bossa | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
@@ -166,6 +167,20 @@ BPM values are exact: the 16th-note is a whole number of samples (nominal tempo 
 | `windows_off` | `sfx/windows_off.ogg` | 0.550 s | no | Forty lamps go off in the same second | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `bottle_clink` | `sfx/bottle_clink.ogg` | 0.550 s | no | Milk bottles knock together | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `tin_hit` | `sfx/tin_hit.ogg` | 0.500 s | no | A tin duck falls over | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `shred` | `sfx/shred.ogg` | 0.900 s | no | A sheet of paper goes through the shredder | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bat_crack` | `sfx/bat_crack.ogg` | 0.600 s | no | An aluminium bat meets a ball | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bat_tap` | `sfx/bat_tap.ogg` | 0.260 s | no | The bat taps the boards | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `plates` | `sfx/plates.ogg` | 1.350 s | no | A rack of china plates goes down, the last one spins | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `siren` | `sfx/siren.ogg` | 1.450 s | no | The hand siren of a fair stall: somebody has won | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `wood_knock` | `sfx/wood_knock.ogg` | 0.200 s | no | A ladder is set down on boards | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `coin` | `sfx/coin.ogg` | 0.350 s | no | A coin changes hands | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `slippers` | `sfx/slippers.ogg` | 0.300 s | no | Felt slippers on a pavement | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `cabin_creak` | `sfx/cabin_creak.ogg` | 1.200 s | no | A gondola of the wheel sways on its bolt | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `cart` | `sfx/cart.ogg` | 0.800 s | no | Two dodgems bump into each other | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `chain_rise` | `sfx/chain_rise.ogg` | 1.400 s | no | The crane winds its chain in | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `whoosh` | `sfx/whoosh.ogg` | 0.420 s | no | Something light goes through the air | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `tape_runout` | `sfx/tape_runout.ogg` | 13.320 s | no | The tape runs on after the song, and somebody presses the key | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `ours` | `sfx/ours.ogg` | 1.500 s | no | A stamp the size of a street, and a warm chord | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `surf_loop` | `sfx/surf_loop.ogg` | 12.000 s | yes | Seamless gentle sea under a pier: three unequal waves, water at the piles | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `fountain_loop` | `sfx/fountain_loop.ogg` | 10.000 s | yes | Seamless large fountain, a little too perfect: every jet exactly on time | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `wind_loop` | `sfx/wind_loop.ogg` | 10.000 s | yes | Seamless wind around the top of the wheel | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
@@ -194,6 +209,7 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `setback` | music | -6.07 | -19.28 | -18.0 | 0.10 | 601 |
 | `ending` | music | -3.40 | -18.23 | -16.0 | 0.80 | 1469 |
 | `walk_me_west` | music | -4.80 | -19.15 | -16.9 | 0.10 | 1458 |
+| `walk_me_west_piano` | music | -2.68 | -19.97 | -17.4 | 0.02 | 1292 |
 | `fair` | music | -2.54 | -18.74 | -16.0 | 0.52 | 1179 |
 | `boardwalk` | music | -2.31 | -17.56 | -16.0 | 0.09 | 1231 |
 | `uptown` | music | -2.91 | -18.25 | -16.0 | 0.22 | 1343 |
@@ -321,6 +337,20 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `windows_off` | sfx | -3.36 | -23.17 | -21.1 | - | 6 |
 | `bottle_clink` | sfx | -8.03 | -24.66 | -19.1 | - | 7 |
 | `tin_hit` | sfx | -1.81 | -19.87 | -17.2 | - | 6 |
+| `shred` | sfx | -10.38 | -20.42 | -17.2 | - | 12 |
+| `bat_crack` | sfx | -4.99 | -17.07 | -13.0 | - | 9 |
+| `bat_tap` | sfx | -3.24 | -20.77 | -21.0 | - | 5 |
+| `plates` | sfx | -4.15 | -24.28 | -15.1 | - | 13 |
+| `siren` | sfx | -8.94 | -19.56 | -18.0 | - | 20 |
+| `wood_knock` | sfx | -1.98 | -16.33 | -19.0 | - | 5 |
+| `coin` | sfx | -13.26 | -24.73 | -21.1 | - | 6 |
+| `slippers` | sfx | -10.26 | -25.62 | -23.2 | - | 7 |
+| `cabin_creak` | sfx | -12.66 | -25.86 | -23.0 | - | 11 |
+| `cart` | sfx | -3.63 | -17.40 | -15.0 | - | 8 |
+| `chain_rise` | sfx | -6.32 | -16.04 | -16.1 | - | 22 |
+| `whoosh` | sfx | -8.92 | -23.99 | -20.2 | - | 8 |
+| `tape_runout` | sfx | -2.40 | -32.34 | -20.0 | - | 137 |
+| `ours` | sfx | -1.73 | -18.88 | -14.0 | - | 19 |
 | `surf_loop` | sfx | -8.97 | -27.48 | -27.2 | 0.12 | 119 |
 | `fountain_loop` | sfx | -14.52 | -29.46 | -27.2 | 0.35 | 99 |
 | `wind_loop` | sfx | -13.74 | -28.35 | -28.2 | 0.56 | 101 |
