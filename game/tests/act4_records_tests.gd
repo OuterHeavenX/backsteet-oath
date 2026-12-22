@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Floor 31: the Paper Trail, Quill and the twins, the licence, the telephone. See act4_base.gd.
 
 const PARTS := ["trail", "idle", "cranks", "early", "trail_lost", "intro", "objection", "envelope", "shelf", "defeat", "stairs", "resume",
-	"again", "bin", "punch", "kick", "bot", "relaxed", "band", "ng"]
+	"again", "bin", "punch", "kick", "bot", "relaxed", "band", "ng", "only_kick", "only_punch"]
 const LIFT := ["a4_cake_done", "a4_bell_out", "a4_lobby_clear", "a4_lift_done"]
 const PAPER := ["a4_cake_done", "a4_bell_out", "a4_lobby_clear", "a4_lift_done", "a4_paper_done"]
 const BOXES := ["henderson", "odette", "strand", "benny", "spoon", "precinct"]
@@ -441,14 +441,55 @@ func _measure(label: String, buttons: Array, only_him: bool, opts: Dictionary = 
 
 func _punch() -> void:
 	await _measure("punch", ["punch"], false)
-	await _measure("punch, only Quill", ["punch"], true)
 
 func _kick() -> void:
 	await _measure("kick", ["kick"], false)
-	await _measure("kick, only Quill", ["kick"], true)
 
+## Whoever sees nobody but Quill gets there too.
+func _only_punch() -> void:
+	for i in [1, 2]:
+		seed(i)
+		await _measure("punch, only Quill", ["punch"], true)
+
+func _only_kick() -> void:
+	for i in [1, 2, 3]:
+		seed(i)
+		await _measure("kick, only Quill", ["kick"], true)
+
+## The campaign's bot with his real health: he only walks, punches and guards (tests/autoplay.gd), and never turns a crank.
 func _bot() -> void:
-	await _measure("bot", ["punch", "punch", "punch", "kick"], false)
+	for relaxed in [false, true]:
+		for seed_n in [1, 2, 3]:
+			seed(seed_n)
+			if not await _to_fight([], {"relaxed": relaxed}):
+				check(false, "bot: the fight does not start")
+				return
+			var bot = load("res://tests/autoplay.gd").new()
+			bot.w = w
+			god = false
+			var low := 1.0
+			var n := 0
+			var b = brain()
+			var log: Dictionary = b.log
+			var me := nico()
+			while n < 60 * 300 and room() != null and room().boss_active and not me.dead:
+				n += 1
+				bot.frames += 1
+				for q in bot.queue.duplicate():
+					if bot.frames >= int(q[0]):
+						bot._act(q[1], q[2])
+						bot.queue.erase(q)
+				var e: Actor = bot._pick_enemy(room(), me)
+				if e and me.control_enabled:
+					bot._fight(room(), me, e)
+				await frames(1)
+				low = minf(low, float(me.hp) / me.max_hp)
+			print("NOTE bot%s %d: %d s, he had %d%% at worst, %s, Quill %d%%" % [", Relaxed" if relaxed else "", seed_n, n / 60, int(low * 100), str(log), int(100.0 * quill().hp / quill().max_hp) if quill() else 0])
+			check(room() != null and room().boss_done and not me.dead, "bot: he wins%s (%d)" % [" on Relaxed" if relaxed else "", seed_n])
+			god = true
+			bot._release_all()
+			bot.free()
+			hands_off()
 
 func _relaxed() -> void:
 	await _measure("relaxed punch", ["punch"], false, {"relaxed": true})
@@ -466,3 +507,4 @@ func _ng() -> void:
 	check(GameState.has_flag("a4_paper_done") and fillers().is_empty(), "ng: the trail ends in New Game+ too")
 	await _measure("New Game+", ["punch", "punch", "kick"], false, {"ng": 1, "level": 24}, ["a4_band2"])
 	check(true, "ng")
+

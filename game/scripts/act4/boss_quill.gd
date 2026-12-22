@@ -184,7 +184,14 @@ func _talk() -> void:
 	else:
 		_stand()
 
+## A lane in the open: behind the cranks and the desk at the wall nobody would get at him.
+func _open(y: float) -> float:
+	return clampf(y, room.walk_top + 32.0, room.walk_bot - 12.0)
+
 func _stand() -> void:
+	if absf(_open(b.position.y) - b.position.y) > 4.0:
+		_go(Vector2(b.position.x, _open(b.position.y)), b.ai_speed * 0.7)
+		return
 	b.vel = b.vel.move_toward(Vector2.ZERO, 600 * Actor.DT)
 	if b.vel.length() < 4.0:
 		b.scripted_anim = "talk"
@@ -196,8 +203,8 @@ func _go(goal: Vector2, speed: float) -> void:
 func _lane(p: Player) -> float:
 	for tw in twins:
 		if tw.state == "up":
-			return tw.e.position.y
-	return p.position.y
+			return _open(tw.e.position.y)
+	return _open(p.position.y)
 
 func _back_off(p: Player, d: Vector2) -> void:
 	var away := -signf(d.x) if d.x != 0.0 else 1.0
@@ -209,7 +216,7 @@ func _back_off(p: Player, d: Vector2) -> void:
 			cross = 150
 			cross_to = -away
 			var deep: float = room.walk_bot - 14.0
-			var near: float = room.walk_top + 14.0
+			var near: float = room.walk_top + 32.0
 			cross_y = deep if deep - p.position.y > p.position.y - near else near
 			return
 		_stand()
@@ -217,7 +224,7 @@ func _back_off(p: Player, d: Vector2) -> void:
 	cornered = maxi(0, cornered - 1)
 	_go(Vector2(b.position.x + away * 60.0, lerpf(b.position.y, _lane(p), 0.6)), b.ai_speed * num("quill", "retreat", 0.55))
 
-## Out of a corner, along the wall or the kerb.
+## Out of a corner, along the furniture or the kerb.
 func _slip_past(p: Player) -> void:
 	cross -= 1
 	if (b.position.x - p.position.x) * cross_to > 110.0:
