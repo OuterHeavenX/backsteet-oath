@@ -13,6 +13,7 @@ extends Act4Part
 const SOFA := Vector2(400, 236)
 const HORSE := Vector2(744, 238)       # she stands here with a hand on the neck of No. 12
 const FRAME := Vector2(590, 240)       # where Tess stands in the shop, beside the back door
+const JAMB := Vector2(569, 177)        # the foot of that door's left post, in the picture
 const DOOR := 1240.0                   # DELIVERIES, on the plaza
 const LINE := 560.0                    # the telephone in the staff kitchen
 
@@ -26,9 +27,9 @@ const STAFF := {
 ## What they say when he comes near, each only once: BUBBLES id, x, how near, who speaks.
 const CUES := {
 	"up_crown": [["run_crown", 470, 60, {"georgina": "georgina"}]],
-	"up_archive": [["run_archive", 710, 150, {"harrow": "harrow", "stone": "stone"}]],
-	"up_lobby": [["run_lobby_1", 1080, 120, {"desk": "doorman"}], ["run_lobby_2", 860, 120, {"tuck": "tuck"}]],
-	"up_plaza": [["run_plaza_1", 1740, 130, {"desk": "caddy"}], ["run_plaza_2", 1400, 90, {"desk": "umbrella_man"}],
+	"up_archive": [["run_archive", 710, 290, {"harrow": "harrow", "stone": "stone"}]],
+	"up_lobby": [["run_lobby_1", 1080, 120, {"desk": "doorman"}], ["run_lobby_2", 860, 200, {"tuck": "tuck"}]],
+	"up_plaza": [["run_plaza_1", 1740, 170, {"desk": "caddy"}], ["run_plaza_2", 1400, 110, {"desk": "umbrella_man"}],
 		["run_wrong_way", 780, 120, {"desk": "carman"}]]}
 
 var said: Dictionary = {}              # lines of the run that have been heard
@@ -48,6 +49,8 @@ func enter(room: Node) -> void:
 			_begin_run()
 		elif room.room_id == "up_crown":
 			_on_the_sofa(room)
+	if room.room_id == "int_records" and has("a4_frame_seen"):
+		_marks(room)
 	if GameState.stage != "a4_tell":
 		said.clear()
 		return
@@ -389,11 +392,14 @@ func _dim(room, secs: float) -> void:
 	if room.vis:
 		room.vis.set_darkness(0.5, secs)
 	if _glows.is_empty():
-		_glows = [_glow(room, Vector2(618, 168), 88.0, Color(1.0, 0.74, 0.42), 0.34), _glow(room, Vector2(572, 200), 34.0, Color(1.0, 0.95, 0.78), 0.62)]
+		_glows = [_glow(room, Vector2(618, 168), 88.0, Color(1.0, 0.74, 0.42), 0.34), _glow(room, JAMB + Vector2(0, -8), 30.0, Color(1.0, 0.95, 0.78), 0.55)]
+	_marks(room)
+
+func _marks(room) -> void:
 	if room.bg_root.get_node_or_null("Marks") == null:
 		var m := Marks.new()
 		m.name = "Marks"
-		m.position = Vector2(572, 232)
+		m.position = JAMB
 		room.bg_root.add_child(m)
 
 func _light_again(room) -> void:
@@ -423,11 +429,17 @@ func a4_frame(room) -> void:
 	open(room, 570.0, 1.55)
 	_dim(room, 0.3)
 	var p: Player = room.player
-	var tess := _at_the_frame(room)
-	if not await walk(room, p, Vector2(556, 246), 75.0):
+	var tess := person(room, "tess", room.find_npc("tess").position if room.find_npc("tess") else FRAME)
+	if tess.position.distance_to(FRAME) > 4.0:      # he was quicker than she
+		walk(room, tess, FRAME, 110.0)
+	if not await walk(room, p, Vector2(551, 237), 75.0):
 		return
 	face(p, 1)
-	if not await wait(room, 0.7):
+	await until(room, func(): return tess.position.distance_to(FRAME) <= 4.0, 4.0)
+	if not valid(room):
+		return
+	_at_the_frame(room)
+	if not await wait(room, 0.6):
 		return
 	var dot := {"here": false, "hurry": false}
 	_dot_comes(room, dot)
@@ -467,7 +479,7 @@ func a4_frame(room) -> void:
 	room.pair_end()
 	if not await wait(room, 0.5):
 		return
-	p.position = Vector2(552, 248)
+	p.position = Vector2(551, 240)
 	tess.position = FRAME
 	close(room)
 	room.act_end()
@@ -515,12 +527,12 @@ func _dot_goes(room, d: NPC) -> void:
 class Marks extends Node2D:
 	func _draw() -> void:
 		var t := Color(0.98, 0.93, 0.80, 0.95)
-		var g := Color(0.86, 0.72, 0.62, 0.75)
+		var g := Color(0.88, 0.70, 0.60, 0.80)
 		for i in 11:
-			draw_line(Vector2(0, -25.0 - i * 2.0), Vector2(4.5 if i % 5 == 0 else 3.0, -25.0 - i * 2.0), t, 0.7)
+			draw_line(Vector2(0.2, -1.5 - i * 1.6), Vector2(3.4 if i % 5 == 0 else 2.6, -1.5 - i * 1.6), t, 0.6)
 		for i in 7:
-			draw_line(Vector2(-6, -23.0 - i * 1.9), Vector2(-2.5, -23.0 - i * 1.9), g, 0.7)
-		draw_line(Vector2(6, -46), Vector2(9.5, -46), t, 0.8)          # T
-		draw_line(Vector2(7.75, -46), Vector2(7.75, -42), t, 0.8)
-		draw_arc(Vector2(-9, -34), 1.9, 0.7, TAU - 0.7, 10, g, 0.8)      # G
-		draw_line(Vector2(-7.2, -33), Vector2(-9, -33), g, 0.8)
+			draw_line(Vector2(-3.2, -1.0 - i * 1.5), Vector2(-0.6, -1.0 - i * 1.5), g, 0.6)
+		draw_line(Vector2(0.0, -23.4), Vector2(3.6, -23.4), t, 0.8)      # T
+		draw_line(Vector2(1.8, -23.4), Vector2(1.8, -19.6), t, 0.8)
+		draw_arc(Vector2(-6.2, -9.0), 1.9, 0.7, TAU - 0.7, 10, g, 0.8)    # G
+		draw_line(Vector2(-4.4, -8.4), Vector2(-6.2, -8.4), g, 0.8)
