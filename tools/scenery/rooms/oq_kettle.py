@@ -174,7 +174,7 @@ def diner(K):
     broken = K.state == 'dot_window'
     for i, (a, b) in enumerate(WINS):
         xa, xb = X(a), X(b)
-        for p, q, c, d in ((xa, xa + .05, za, zb), (xb - .05, xb, za, zb), (xa, xb, zb - .05, zb), (xa, xb, za, za + .05)):
+        for p, q, c, d in ((xa, xa + .05, za, zb), (xb - .05, xb, za, zb), (xa + .05, xb - .05, zb - .05, zb), (xa + .05, xb - .05, za, za + .05)):      # (no two in one plane: black corners)
             g.box(p, q, -.03, .12, c, d, CH)
         g.box(xa - .07, xb + .07, -.16, .02, zb + .03, zb + .09, RED)      # little eyebrow with a lamp in it
         g.box(xa + .1, xb - .1, -.13, -.06, zb + .01, zb + .03, emit('#ffe2b0', 5, 2.6))

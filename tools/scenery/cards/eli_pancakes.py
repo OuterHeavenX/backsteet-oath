@@ -244,7 +244,7 @@ def dress(K):
     card(sf_, X(397), .56, .84, 1.12, y=dd, rot=.0, name='card sharp')
     g = G('easel')
     for s in (-1, 1):
-        g.tube([(X(397) + s * .37, dd + .02, 0), (X(397) + s * .33, dd + .05, 1.2)], .03, wood('#8a5a34'), 6)
+        g.tube([(X(397) + s * .37, dd + .05, 0), (X(397) + s * .33, dd + .08, 1.2)], .03, wood('#8a5a34'), 6)
     g.build()
     # ---- in front, cut off by the edge: the syrup that has already gone
     g = G('front crate')
