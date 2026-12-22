@@ -471,10 +471,12 @@ func _jets() -> void:
 	check(e.hp < full and absf(float(full - e.hp) / e.max_hp - 0.06) < 0.02, "jets: they throw up whoever stands there, 6%% (%d of %d)" % [full - e.hp, e.max_hp])
 	check(nico().hp == nico().max_hp, "jets: and nobody beside it")
 	var seen := {}
-	for i in 1300:
+	for i in 4000:                                  # which row comes next is chance
 		await frames(1)
 		for l in room().lane_hazards:
 			seen[int(l.position.x)] = true
+		if seen.size() >= 3:
+			break
 	check(seen.size() >= 3, "jets: one row after the other (%s)" % [seen.keys()])
 	await clear_wave("p2")
 	await frames(4)

@@ -213,6 +213,10 @@ func _street(room: Node) -> void:
 		_show_brass(room)
 	elif not quiet and (Quests.available("velvet4") or Quests.is_active("velvet4")):
 		_heap = Things.put(room, Things.Heap.new(), HEAP)
+		if not has("a4_brass_up"):              # Mara had it up by lunch: the painted street loses its line as well
+			flag("a4_brass_up")
+			if room.vis:
+				room.vis.refresh_state(0.0)
 	if quiet:
 		return
 	if _running("velvet1", 0):

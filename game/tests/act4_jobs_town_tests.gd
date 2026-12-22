@@ -268,12 +268,12 @@ func _van() -> void:
 	check(Quests.state("velvet3") == "done" and GameState.cash == cash + 150, "van: done and paid")
 	check(not Audio._music_a.stream_paused and not Audio._music_b.stream_paused, "van: the music goes on")
 	await can_go("van, the end")
-	check(part()._heap == null, "van: the brass is still where it was")
+	check(part()._heap == null and not GameState.has_flag("a4_brass_up"), "van: the brass is still where it was")
 	await talk("odette")
 	heard(["odette_velvet3"], "van")
 	await go("up_incline", "west")
 	await go("up_velvet", "x:940")
-	check(part()._heap != null and npc("osei") != null, "van: next time it is a heap")
+	check(part()._heap != null and npc("osei") != null and GameState.has_flag("a4_brass_up"), "van: next time it is a heap")
 
 func _van_lost() -> void:
 	said.clear()

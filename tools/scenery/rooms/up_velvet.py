@@ -21,7 +21,7 @@ Small stories
   for the mailbox.
 * No. 12: MIND THE STEP. I DO. How tall Jett was, in pencil, on the door post. A watering can that is empty. She has knitted a cosy for the chimney pot.
 States: velvet1 = Odette's four lamps (goose, fringe, reading lamp, ship in a bottle) and a few windows out of step; velvet3 = people live here (Mr. Osei's
-piano and metronome in No. 10, next to Odette's wall); velvet4 = the brass is gone, the grid runs through to HOME."""
+piano and metronome in No. 10, next to Odette's wall); velvet4 = the brass is gone (from the morning after velvet3: it lies there as a heap), the grid runs through to HOME."""
 import contextlib
 import math
 import random
@@ -46,7 +46,7 @@ HILL = (150, -52)                                                      # the hil
 
 STATES = dict(velvet1=dict(region=(788, 1564, 60, 226), requires='quest:velvet1=done'),
               velvet3=dict(region=(784, 1564, 60, 226), requires='quest:velvet3=done', over='velvet1'),
-              velvet4=dict(region=(612, 1574, 140, 264), requires='quest:velvet4=done', over='velvet3'))
+              velvet4=dict(region=(612, 1574, 140, 264), requires='quest:velvet4=done | a4_brass_up', over='velvet3'))
 
 
 def _layers():

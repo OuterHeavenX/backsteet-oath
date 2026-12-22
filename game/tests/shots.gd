@@ -55,6 +55,15 @@ func _ready() -> void:
 				else:
 					one.call(parts[2])
 			"until", "do":
+				# until:<box|ask|live|flag name>:<at most so many seconds>: waits for a moment of a scene (live = it lets him move)
+				if parts[0] == "until" and parts.size() == 3 and parts[1].is_valid_identifier():
+					var most := Time.get_ticks_msec() + int(float(parts[2]) * 1000.0)
+					while Time.get_ticks_msec() < most:
+						if (w.dialogue.active and (parts[1] == "box" or (parts[1] == "ask" and w.dialogue.choosing))) or GameState.has_flag(parts[1]) \
+								or (parts[1] == "live" and Story.busy and w.room and not w.room.cutscene):
+							break
+						await get_tree().process_frame
+					continue
 				# until:<expression> waits until it holds (20 s at most), do:<expression> runs it once; both know room, player and boss
 				var ex := Expression.new()
 				ex.parse(s.substr(parts[0].length() + 1), ["room", "player", "boss"])
@@ -67,14 +76,6 @@ func _ready() -> void:
 				_act(parts[1], true)
 				await get_tree().create_timer(float(parts[2]) if parts.size() > 2 else 0.05).timeout
 				_act(parts[1], false)
-			"until":
-				# until:<box|ask|live|flag name>:<at most so many seconds>: waits for a moment of a scene (live = it lets him move)
-				var most := Time.get_ticks_msec() + int(float(parts[2]) * 1000.0)
-				while Time.get_ticks_msec() < most:
-					if (w.dialogue.active and (parts[1] == "box" or (parts[1] == "ask" and w.dialogue.choosing))) or GameState.has_flag(parts[1]) \
-							or (parts[1] == "live" and Story.busy and w.room and not w.room.cutscene):
-						break
-					await get_tree().process_frame
 			"hold": _act(parts[1], true)
 			"release": _act(parts[1], false)
 			"shot":

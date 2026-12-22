@@ -583,10 +583,13 @@ func _update_cinema(delta: float) -> void:
 	var want := 1.0 if world and world.room and world.room.cutscene and Settings.cinematic_bars else 0.0
 	bars = move_toward(bars, want, delta * 3.2)
 	var e := bars * bars * (3.0 - 2.0 * bars)
-	bar_top.offset_top = -BAR_H + BAR_H * e - 2.0
-	bar_top.offset_bottom = BAR_H * e
-	bar_bot.offset_top = -BAR_H * e
-	bar_bot.offset_bottom = BAR_H - BAR_H * e + 2.0
+	# on a screen higher than the street (4:3 without the touch deck) the bars come from the edge of the screen, or the street would go on behind them
+	var over := maxf(position.y, 0.0)
+	var under := get_viewport_rect().size.y - position.y - size.y if over > 0.0 else 0.0
+	bar_top.offset_top = -over - 2.0
+	bar_top.offset_bottom = lerpf(-over, BAR_H, e)
+	bar_bot.offset_top = lerpf(under, -BAR_H, e)
+	bar_bot.offset_bottom = under + 2.0
 	bar_top.visible = bars > 0.0
 	# phone deck: the deck already frames the bottom, and a second bar there would cut across the street
 	bar_bot.visible = bars > 0.0 and not (world and world.playfield_top() < 0.0)
