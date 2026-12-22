@@ -60,7 +60,7 @@
   ],
   "npcs": {
    "tess": {
-    "hide_if": "stage==a4_west | stage==a4_pier | stage==a4_fair | stage==a4_date | stage==a4_sunrise | quest:harold3"
+    "hide_if": "stage==underline & tess_roof_done | stage==a4_west | stage==a4_pier | stage==a4_fair | stage==a4_date | stage==a4_sunrise | quest:harold3"
    }
   },
   "events": [

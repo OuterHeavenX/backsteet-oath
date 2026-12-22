@@ -90,6 +90,9 @@ func _ready() -> void:
 	await test_notes()
 	await test_loose_ends()
 	await test_skips()
+	await test_arrest()
+	await test_six_fifteen()
+	await test_price()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -671,10 +674,25 @@ func test_skips() -> void:
 			await frames(10)
 			if w.dialogue.active:
 				break
-		await _skip_at(n)
+		if n < 11:
+			await _skip_at(n)
+		else:
+			await _read_to("Then let's get you more")
+			check(not _shown("on_air"), "the lamp over the booth is dark until she flips the switch")
+			await _read_to("ON AIR")
+			check(_shown("on_air"), "and burns the moment she does")
+			await press("ui_cancel")
+			await frames(2)
 		await until(idle, 900)
 		_tidy("the raid, skipped at line %d" % n)
 		check(GameState.has_flag("tess_raid_done") and room().find_npc("tess") != null, "the raid, skipped at line %d: the story goes on" % n)
+		check(_shown("on_air"), "the raid, skipped at line %d: she is on the air" % n)
+	# knocked out and back: they do not tell him everything again
+	await start_world(at("int_records", "south", LATE + ["tess_roof_done", "boss_kowal", "tess_raid_seen"], "tess_raid"))
+	await until(func(): return w.dialogue.active, 1200)
+	check(w.dialogue.lines.size() <= 2 and "cut that wire" in str(w.dialogue.lines[0][2]), "a second try at Mott begins with his last word (%d lines)" % w.dialogue.lines.size())
+	await _skip_at(0)
+	check(await until(func(): return room().boss_active, 600), "and with the fight")
 	await start_world(at("oq_kettle", "door:diner", ["intro_seen", "intro_done", "tutor_v2", "met_mara", "boss_duke"], "market"))
 	room().player.position = Vector2(960, 290)
 	await _skip_at(3)
@@ -688,5 +706,94 @@ func test_skips() -> void:
 	await frames(3)
 	check(bench != null and bench.anim in ["sit", "sit_talk"], "Tess waits for the 6:15 on the bench")
 	await _skip_at(2)
-	await _skip_at(5)
+	check(not await until(func(): return w.dialogue.active, 240), "one SKIP is enough for the whole bus stop")
 	check(bench.visible and room().player.visible and room().couple == null and room().player.scripted_anim != "shy", "the bus stop, skipped: both are there")
+
+## Goes on in the conversation, or waits for the next one, until somebody says these words.
+func _read_to(words: String) -> bool:
+	for i in 60:
+		await until(func(): return w.dialogue.active, 1200)
+		if not w.dialogue.active:
+			return false
+		if words in str(w.dialogue.lines[w.dialogue.idx][2]):
+			return true
+		await _next_line()
+	return false
+
+func _shown(state: String) -> bool:
+	return room().vis.gated.any(func(g): return g.name == state and bool(g.on))
+
+## Rook on his knees, and who arrests him is in the picture. Then the Lucky Spoon, with room for everybody.
+func test_arrest() -> void:
+	for x in [560.0, 60.0, 900.0]:
+		await start_world(at("rw_floor", "x:%d" % int(x), LATE + ["tess_roof_done", "tess_raid_done", "boss_kowal", "alliance", "boss_sabine", "found_eli"], "rook"))
+		var r := room()
+		Story._rook_ending(r)
+		await _read_to("under arrest")
+		var who := {}
+		for id in ["price", "mara", "eli"]:
+			who[id] = r.find_npc(id)
+		check(not null in who.values(), "the arrest at %d: Price, Mara and Eli have come in" % int(x))
+		if null in who.values():
+			continue
+		var p := r.player
+		var free := true
+		for a in who.values() + [p]:
+			for b in who.values() + [p]:
+				if a != b and a.position.distance_to(b.position) < 26.0:
+					free = false
+		check(free, "the arrest at %d: nobody stands in anybody %s" % [int(x), (who.values() + [p]).map(func(n): return n.position.round())])
+		check(absf(who.mara.position.x - p.position.x) < absf(who.eli.position.x - p.position.x), "the arrest at %d: Mara is a step ahead of Eli" % int(x))
+		check(who.values().all(func(n): return n.position.x > r.cam_left() + 8.0 and n.position.x < r.cam_right() - 8.0), "the arrest at %d: all of them are in the picture" % int(x))
+	await _read_to("the Lucky Spoon was full again")
+	var jett := room().find_npc("jett")
+	check(room().player.position.distance_to(Story.ENDING_NICO) < 6.0 and room().player.facing == 1, "the Lucky Spoon: Nico stands with the others and looks at Dot")
+	check(jett != null and absf(jett.position.y - Story.ENDING_NICO.y) < 6.0, "and Jett is not behind the words")
+
+## The 6:15: it comes, it stands with its door open while they talk, it goes, and they are still there.
+func test_six_fifteen() -> void:
+	await start_world(at("int_diner", "south", LATE + ["tess_roof_done", "tess_raid_done", "boss_rook", "game_complete"], "epilogue"))
+	Story._tess_epilogue()
+	await until(func(): return room().room_id == "oq_kettle" and w.dialogue.active, 900)
+	var bus: Node2D = null
+	for c in room().world_node.get_children():
+		if c.get("stop_x") != null:
+			bus = c
+	check(bus != null and not bus.visible, "6:14: no bus yet")
+	if bus == null:
+		return
+	await _read_to("turns the corner")
+	await frames(200)
+	check(bus.visible and bus.position.x + bus.NOSE > room().cam_right() - 2.0, "round the corner, not in the picture yet (%d)" % int(bus.position.x))
+	await _read_to("hisses to a stop")
+	await frames(60)
+	var p := room().player
+	check(bus.stands and bus.door > 0.9, "it stands with its door open")
+	check(bus.position.x + bus.NOSE > p.position.x + 14.0 and bus.position.x + bus.NOSE < p.position.x + 80.0, "right beside them, and hides nobody (%d)" % int(bus.position.x + bus.NOSE))
+	await _read_to("Nobody waves")
+	await _next_line()
+	await until(func(): return w.dialogue.active, 1200)
+	check(not bus.stands and bus.position.x + bus.TAIL < room().find_npc("tess").position.x, "it has gone past, and both are still there")
+	await _read_to("jazz section")
+	await press("ui_cancel")
+	await frames(60)
+
+## What Officer Price has to say is not for the ears of Gray Jackets.
+func test_price() -> void:
+	await start_world(at("fr_pumpstation", "west", LATE + ["tess_roof_done", "tess_raid_done", "boss_kowal", "alliance", "alliance_seen"], "dockgate"))
+	var r := room()
+	r.waves_done["q1"] = true
+	r.player.position = Vector2(960, 280)
+	await until(func(): return r.enemies_alive() > 0, 900)
+	r.player.position = Vector2(1180, 280)
+	await frames(60)
+	check(r.enemies_alive() > 0 and not w.dialogue.active and not GameState.has_flag("met_price"), "Price waits while they fight around her")
+	for i in 60:
+		_knock_out_all()
+		await frames(10)
+		if w.dialogue.active:
+			break
+	check(w.dialogue.active and str(w.dialogue.lines[0][0]) == "price" and r.enemies_alive() == 0, "then she speaks, and nobody is left to listen")
+	await _skip_at(9)
+	await until(func(): return not Story.busy and not w.dialogue.active, 600)
+	check(GameState.has_flag("met_price") and not r.cutscene and "ledger_needed" in GameState.notes, "and he knows about the ledger")

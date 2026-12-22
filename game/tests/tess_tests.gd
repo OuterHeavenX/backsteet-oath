@@ -160,6 +160,22 @@ func test_data() -> void:
 		"tess_raid sits between underline and floodgate")
 	for st in ["tess_list", "tess_roof", "tess_raid"]:
 		check(str(Content.story.get("objectives", {}).get(st, "")) != "", "objective text for " + st)
+	# a goal does not outlive its moment
+	GameState.reset_new_game()
+	GameState.stage = "tess_raid"
+	GameState.room = "fr_bridge"
+	check("Take the bus" in Story.objective_text(), "the raid, far away: take the bus")
+	GameState.room = "oq_kettle"
+	check(Story.objective_text() == "Get into Rosie's Records!", "the raid, on Kettle Street: Rosie's door (%s)" % Story.objective_text())
+	GameState.room = "int_records"
+	check("Mott" in Story.objective_text() and "Mott" in Story.objective_detail(), "the raid, inside: Mott (%s)" % Story.objective_text())
+	GameState.stage = "floodgate"
+	check(not "bus" in Story.objective_text(), "a save without Tess's raid keeps the short goal")
+	GameState.set_flag("tess_raid_done")
+	check("The bus stops outside the Lucky Spoon" in Story.objective_text(), "after the raid the goal names the bus")
+	GameState.set_flag("alliance_seen")
+	check(Story.objective_text() == "Hold the bridge with Jett's crew.", "they have met: now it is about the bridge (%s)" % Story.objective_text())
+	GameState.reset_new_game()
 	for id in ["tess_reunion_pre", "tess_reunion", "tess_reunion_late", "duke_list", "tess_list", "tess_radio_1", "tess_radio_2",
 			"tess_neon_pre", "tess_neon", "tess_tube_found", "tess_tube_found_plain", "tess_go", "tess_roof_shop",
 			"tess_roof_shop_plain", "tess_roof", "tess_radio_3", "kowal_deed", "tess_mayday", "tess_raid_pre", "tess_raid_after",
@@ -266,6 +282,20 @@ func test_roof() -> void:
 	check("rosie_mixtape" in GameState.gear and GameState.stage == "underline", "the roof survives a save")
 	# the roof's south exit goes back down to the shop
 	check(Content.room("oq_roof").exits.south.to == "int_records", "the roof leads back down to Rosie's")
+	# she broadcasts from up there: nobody behind the counter, a card on it, and she is where the card says
+	w._load_room("int_records", "south")
+	await frames(20)
+	check(room().find_npc("tess") == null and _upstairs_card(), "her counter is empty and a card says where she is")
+	w._load_room("oq_roof", "south")
+	await frames(20)
+	check(room().find_npc("tess") != null, "and there she is")
+	GameState.stage = "tess_raid"
+	w._load_room("oq_roof", "south")
+	await frames(20)
+	check(room().find_npc("tess") == null, "until the Gray Jackets come")
+
+func _upstairs_card() -> bool:
+	return room().world_node.get_children().any(func(c): return c.get_script() != null and c.get_script() == load(Story.KETTLE_THINGS).Upstairs)
 
 func test_kowal() -> void:
 	var flags := _garage_flags() + ["act3_started", "ul_entered", "ul_mid_seen", "kowal_intro_seen"]
@@ -336,6 +366,7 @@ func test_epilogue() -> void:
 	check(await until(func(): return room().room_id == "oq_kettle", 600), "the epilogue is on Kettle Street")
 	check(await until(func(): return room().find_npc("tess") != null, 200), "Tess at the bus stop")
 	check(await until(func(): return done[0], 3600), "the 6:15 scene plays through")
+	check(room().world_node.get_children().any(func(c): return c.get("stop_x") != null and c.position.x < Story.TESS_BUS_BENCH.x), "a bus came, and went without her")
 	check(room().cutscene, "the street stays a cutscene for the run summary")
 	check(enemies().is_empty(), "nobody fights at the bus stop")
 

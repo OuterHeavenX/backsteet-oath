@@ -1107,7 +1107,12 @@
    [
     "price",
     "neutral",
-    "Victor Rook, you're under arrest for arson, extortion and conspiracy. You have the right to remain silent."
+    "Victor Rook, you're under arrest for arson, extortion and conspiracy. You have the right to remain silent.",
+    {
+     "act": {
+      "price": "notebook"
+     }
+    }
    ],
    [
     "rook",
@@ -3428,7 +3433,7 @@
    [
     "narrator",
     "neutral",
-    "Records crunch under his boots. Through the booth window, Tess is still talking into her microphone."
+    "Records crunch under his boots. Tess has her back to the booth and does not stop talking."
    ],
    [
     "tess_radio",
@@ -3564,12 +3569,17 @@
    [
     "tess",
     "happy",
-    "You used to mumble it in your sleep on the school bus. Go. I'll keep playing records until you're back.",
+    "You used to mumble it in your sleep on the school bus.",
     {
      "act": {
       "nico": "shy"
      }
     }
+   ],
+   [
+    "tess",
+    "happy",
+    "Our bus stops outside the Spoon. Go. I'll keep playing records until you're back."
    ]
   ],
   "alliance_tess": [

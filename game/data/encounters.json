@@ -2260,7 +2260,8 @@
     {
      "id": "price_meet",
      "at": 1120,
-     "requires": "alliance & !met_price"
+     "requires": "alliance & !met_price",
+     "calm": true
     }
    ],
    "pickups": [
@@ -2303,7 +2304,7 @@
      "facing": -1,
      "requires": "tess_met & !stage==tess_raid",
      "pose": "lean_on",
-     "hide_if": "stage==a4_west | stage==a4_pier | stage==a4_fair | stage==a4_date | stage==a4_sunrise | quest:harold3"
+     "hide_if": "stage==underline & tess_roof_done | stage==a4_west | stage==a4_pier | stage==a4_fair | stage==a4_date | stage==a4_sunrise | quest:harold3"
     }
    ],
    "events": [
@@ -2337,7 +2338,17 @@
    ]
   },
   "oq_roof": {
-   "npcs": [],
+   "npcs": [
+    {
+     "id": "tess",
+     "x": 318,
+     "y": 266,
+     "mode": "idle",
+     "facing": 1,
+     "requires": "stage==underline & tess_roof_done",
+     "pose": "headphones"
+    }
+   ],
    "events": []
   },
   "fr_dockgate": {

@@ -41,12 +41,15 @@ func objective_text() -> String:
 func objective_detail() -> String:
 	return format_text(_of_stage("details"))
 
-## A stage with several steps has more texts under "<stage> <flag>"; the last one whose flag is set counts.
+## A stage with several steps has more texts under "<stage> <flag>", or "<stage> @<room>" while he is there; the last one that holds counts.
 func _of_stage(table: String) -> String:
 	var texts: Dictionary = Content.story.get(table, {})
 	var out := str(texts.get(GameState.stage, ""))
 	for k in texts:
-		if str(k).begins_with(GameState.stage + " ") and GameState.has_flag(str(k).get_slice(" ", 1)):
+		if not str(k).begins_with(GameState.stage + " "):
+			continue
+		var when := str(k).get_slice(" ", 1)
+		if GameState.room == when.substr(1) if when.begins_with("@") else GameState.has_flag(when):
 			out = str(texts[k])
 	return out
 
@@ -114,6 +117,13 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	Courier.on_room_enter(room)
 	Chains.on_room_enter(room)
 	Act4.on_room_enter(room)
+	if room.room_id == "rw_office" and not GameState.has_flag("found_eli"):
+		room.vis.show_state("after")      # they have dragged him out already: the cell behind him stands open
+	if room.room_id == "int_records" and GameState.check(TESS_ON_ROOF):
+		var card: Node2D = load(KETTLE_THINGS).Upstairs.new()
+		card.position = Vector2(372, 263)      # on the counter
+		room.world_node.add_child(card)
+		card.modulate = room.light_at(Vector2(372, 240)) if not SpriteLib.has_thing("upstairs") else Color.WHITE
 	# (the very first time Dot has a word with him before that: act4/dawn.gd, a4_welcome)
 	if room.room_id == "int_diner" and GameState.check("act4_done & act4_welcomed & !postgame_welcomed"):
 		GameState.set_flag("postgame_welcomed")
@@ -888,6 +898,7 @@ func _alliance(room: Node) -> void:
 		GameState.set_flag("alliance_seen")
 	if not _valid(room):
 		return
+	world.hud.refresh_objective()      # they have met: now it is about the bridge
 	room.set_cutscene(false)
 	Audio.play_music("boss", 0.4)
 	var waves := [
@@ -915,18 +926,31 @@ func _alliance(room: Node) -> void:
 	busy = false
 	world.autosave()
 
+## She waits until nobody else is in the street (encounters.json, "calm"): what she has to say is not for Gray Jackets.
 func _price_meet(room: Node) -> void:
 	var price: NPC = room.find_npc("price")
+	var p: Player = room.player
+	busy = true
 	room.set_cutscene(true)
-	if price:
-		await room.walk_to(room.player, price.position + Vector2(-40, 8), 80.0)
-		room.player.facing = 1
-	if not _valid(room):
+	if not await _wait(room, 0.5):
 		return
+	if price and is_instance_valid(p):
+		var side := -1 if p.position.x <= price.position.x else 1
+		if absf(price.position.x - p.position.x) > 150.0:      # the fight has carried him away from her: she comes after him
+			var out: float = room.cam_right() + 24.0 if side < 0 else room.cam_left() - 24.0
+			price.position.x = minf(price.position.x, out) if side < 0 else maxf(price.position.x, out)
+			await room.walk_to(price, Vector2(p.position.x - side * 46.0, clampf(p.position.y - 6.0, 230.0, 268.0)), 130.0)
+		else:
+			await room.walk_to(p, price.position + Vector2(side * 44.0, 8), 80.0)
+		if not _valid(room):
+			return
+		p.facing = -side
+		price.facing = side
 	await _say("price_meet")
 	GameState.set_flag("met_price")
 	_note("ledger_needed")
 	room.set_cutscene(false)
+	busy = false
 
 func _mara_arrives(room: Node) -> void:
 	busy = true
@@ -979,9 +1003,6 @@ func _eli_found(room: Node) -> void:
 	eli.set_state("idle")
 	eli.facing = -1
 	room.focus_camera(eli.position.x - 20.0)
-	room.impulse(Vector2(0, 1), 1.0)
-	Audio.sfx("metal_clang", -4.0)
-	room.vis.show_state("after")          # the cell stands open
 	var mara: NPC = room.spawn_npc("mara", "mara", Vector2(30, 300), {"mode": "idle", "talk": false})
 	await room.walk_to(mara, eli.position + Vector2(-20, 24), 110.0)
 	if not _valid(room):
@@ -1005,7 +1026,16 @@ func _eli_found(room: Node) -> void:
 
 # ---------------------------------------------------------------- ending
 func _rook_ending(room: Node) -> void:
-	await _say("rook_defeat")
+	var burst := _line_of("rook_defeat", "burst through the door")
+	if await _say_part("rook_defeat", 0, burst):
+		var came := _burst_in(room)
+		if await _say_part("rook_defeat", burst, burst + 1):
+			var t := 0
+			while _valid(room) and t < 150 and came.any(func(c): return is_instance_valid(c[0]) and c[0].position.distance_to(c[1]) > 4.0):
+				t += 1
+				await get_tree().physics_frame
+			if _valid(room):
+				await _say_part("rook_defeat", burst + 1)
 	if not _valid(room):
 		return
 	GameState.defeat_boss("rook")
@@ -1019,12 +1049,50 @@ func _rook_ending(room: Node) -> void:
 	var diner: Node = world.room
 	diner.set_cutscene(true)
 	_seat_ending_guests(diner)
+	diner.player.position = ENDING_NICO
+	diner.player.facing = 1
+	var jett: NPC = diner.find_npc("jett")
+	if jett:
+		jett.position.y = ENDING_NICO.y
+		jett.home = jett.position
 	await SceneFlow.fade_in(0.8)
 	await world.dialogue.play(ending_diner_lines())
 	await get_tree().create_timer(0.8).timeout
 	if GameState.has_flag("tess_raid_done"):
 		await _tess_epilogue()
 	await _act_four()
+
+## Price, Mara and Eli come running from the office. Price goes to the free side of Rook; the other two stop a few steps from Nico, Mara
+## ahead, or behind Price when Nico stands with his back to the hall. Returns [[who, where to], ..].
+func _burst_in(room: Node) -> Array:
+	var p: Actor = room.player
+	var him := p.position + Vector2(56.0 if p.position.x < room.width - 90.0 else -56.0, 0)
+	for a in room.actors:
+		if a is Boss:
+			him = a.position
+	var side := -1.0 if p.position.x <= him.x else 1.0      # where Nico is, seen from Rook
+	var price := Vector2(him.x - side * 42.0, him.y - 5.0)
+	var row := minf(price.x, p.position.x)                  # they come from the west and stop west of everybody
+	var dir := -1.0
+	if row - 90.0 < 26.0:                                   # no floor there: past them, and round
+		row = maxf(price.x, p.position.x)
+		dir = 1.0
+	var spots := {"price": price, "mara": Vector2(row + dir * 48.0, p.position.y + 3.0), "eli": Vector2(row + dir * 82.0, p.position.y - 7.0)}
+	Audio.sfx("door_slam")
+	room.shake(2.0)
+	var out: Array = []
+	for id in spots:
+		var to: Vector2 = spots[id]
+		to.y = clampf(to.y, room.walk_top + 8.0, 276.0)
+		var n: NPC = room.spawn_npc(id, id, Vector2(maxf(room.cam_left(), 0.0) - 26.0 - 30.0 * out.size(), to.y - 8.0), {"mode": "idle", "talk": false, "facing": 1})
+		out.append([n, to])
+		_run_in(room, n, to, int(signf(him.x - to.x)))
+	return out
+
+func _run_in(room: Node, n: NPC, to: Vector2, look: int) -> void:
+	await room.walk_to(n, to, maxf(185.0, n.position.distance_to(to) / 2.2))      # all of them are there before anybody speaks
+	if _valid(room) and is_instance_valid(n):
+		n.facing = look
 
 ## Rook is beaten, the diner was full, the 6:15 has gone. Somebody is hammering outside: the story goes on.
 func _act_four() -> void:
@@ -1305,9 +1373,13 @@ func _tess_raid(room: Node) -> void:
 	await _wait(room, 0.5)
 	if not _valid(room):
 		return
-	await _say("tess_raid_pre")
+	if GameState.has_flag("tess_raid_seen"):      # he is back for a second try, and they have not stopped talking either
+		await _say_part("tess_raid_pre", _line_of("tess_raid_pre", "cut that wire"))
+	else:
+		await _say("tess_raid_pre")
 	if not _valid(room):
 		return
+	GameState.set_flag("tess_raid_seen")
 	room.set_cutscene(false)
 	Audio.play_music("boss", 0.5)
 	room.boss_actors = [mott]
@@ -1328,7 +1400,12 @@ func _tess_raid(room: Node) -> void:
 	if not _valid(room):
 		return
 	p.facing = -1
-	await _say("tess_raid_after")
+	var switch := _line_of("tess_raid_after", "ON AIR")
+	var on := await _say_part("tess_raid_after", 0, switch)
+	room.vis.show_state("on_air")
+	if on:
+		Audio.sfx("lamp_on")
+		await _say_part("tess_raid_after", switch)
 	if not _valid(room):
 		return
 	GameState.take_key("rosie_deed")
@@ -1418,6 +1495,7 @@ func _ending_backdrop() -> Control:
 ## the scene stays short; with no side jobs done the scene plays exactly as written.
 const ENDING_FAVOURS := ["dog", "radio", "mural", "escort", "weights", "punch", "parcels", "score", "cup"]
 const ENDING_GUEST_CAP := 3
+const ENDING_NICO := Vector2(330, 262)         # beside Mara and Eli, with the counter and Dot before him
 const ENDING_SEATS := [Vector2(286, 304), Vector2(452, 316), Vector2(366, 330)]
 const ENDING_COMPANIONS := {"alvarez": "biscuit"}
 

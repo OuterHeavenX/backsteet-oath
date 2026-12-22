@@ -77,7 +77,11 @@
   "epilogue act4_done": "The pier is open. Walk it with Tess, and see who else has work for you.",
   "epilogue": "Bellwether is safe. Finish side jobs, try the Alley Cat Cup, enjoy the neighborhood.",
   "underline": "Take the Underline: down the Neon Mile rooftops' fire escape and through the old subway under the river to Floodgate.",
-  "tess_raid": "Gray Jackets are raiding Tess's station! Take the bus from Floodgate Bridge to Kettle Street."
+  "tess_raid": "Gray Jackets are raiding Tess's station! Take the bus from Floodgate Bridge to Kettle Street.",
+  "tess_raid @oq_kettle": "Get into Rosie's Records!",
+  "tess_raid @int_records": "Get Mott out of Rosie's!",
+  "floodgate tess_raid_done": "Meet Jett's crew at Floodgate Bridge. The bus stops outside the Lucky Spoon.",
+  "floodgate alliance_seen": "Hold the bridge with Jett's crew."
  },
  "details": {
   "intro": "Chain Dogs are leaning on Dot. Punch, kick, jump, guard.",
@@ -115,7 +119,11 @@
   "epilogue act4_done": "Tess is at Rosie's Records and waits under the arch on Tuesdays. Harold on the Midway, Odette on Velvet Street and Mags in the Plaza kitchen have work. The Alley Cat Cup can be replayed for cash.",
   "epilogue": "Thanks for playing! Everyone is back in their old spots. The Alley Cat Cup can be replayed for cash.",
   "underline": "The fire escape at the east end of the Neon Mile rooftops drops into Kessler St. Station. Follow the tunnels east. A tunnel crew called the Moles guards Greyline's cargo.",
-  "tess_raid": "Climb the service ladder at the east end of the vault to Floodgate Bridge and take the bus home. Rosie's Records is on Kettle Street."
+  "tess_raid": "Climb the service ladder at the east end of the vault to Floodgate Bridge and take the bus home. Rosie's Records is on Kettle Street.",
+  "tess_raid @oq_kettle": "Rosie's Records is the green shopfront next to the laundromat. The Gray Jackets got there first.",
+  "tess_raid @int_records": "Sergeant Mott, from the garage. He wants somebody to cut her wire. Nobody is going to.",
+  "floodgate tess_raid_done": "Take the bus from Kettle Street to Floodgate Bridge. All of Bellwether has just heard where you are going.",
+  "floodgate alliance_seen": "Rook's Gray Jackets come from both ends of the bridge. Nobody fights alone."
  },
  "notes": {
   "eli_missing": "Eli has been missing four days. He came into the diner Thursday with a notebook, scared.",
