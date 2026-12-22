@@ -107,6 +107,10 @@ func a4_strikes(room: Node) -> void:
 		return has("a4_bottles_done") or (p.position.x < 530.0 and (p.position.x > MOUND.x or not from_west) and not p.dead
 			and p.state in ["idle", "walk", "run"] and not Story.busy and not room.cutscene and not world.dialogue_active())
 	if await until(room, there) and not has("a4_bottles_done"):
+		if Act4.parts["date"].get("_fair_on"):
+			open(room, 440.0, 1.12)
+			if not await Act4.parts["date"].hear_out(room):
+				return
 		await _bottles(room)
 
 func talk_strand_barker(room: Node, _npc: NPC) -> bool:
