@@ -607,9 +607,9 @@ def p_guard_booth(g, x, d, p):
     g.box(x - w - .004, x + w + .004, d - .006, d + .06, 0, .82, m)
     g.box(x - w, x + w, d + dp - .06, d + dp, 0, h, roomwall('#c8d0c4', '#d8fff0', .9, 0, h))
     for a in (-w, w - .06):
-        g.box(x + a, x + a + .06, d, d + dp, 0, h, m)
-    for a in (-w, w - .08):
-        g.box(x + a, x + a + .08, d - .01, d + .06, .82, h, m)
+        g.box(x + a, x + a + .06, d + .06, d + dp, 0, h, m)
+    for a in (-w, w - .08):                                    # the posts end under the top rail: two faces in one plane turn black
+        g.box(x + a, x + a + .08, d - .01, d + .06, .82, h - .12, m)
     g.box(x - w, x + w, d - .01, d + .06, h - .12, h, m)
     g.quad(x - w + .08, x + w - .08, .82, h - .12, d + .03, glass(refl=.08, dirt=.02))
     g.box(x - w - .09, x + w + .09, d - .12, d + dp + .06, h, h + .15, dk)
