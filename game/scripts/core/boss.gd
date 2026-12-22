@@ -265,6 +265,7 @@ func receive_hit(attacker: Actor, d: Dictionary, raw: float, dir: int) -> String
 		raw = brain.hurt(attacker, d, raw)
 		if raw < 0.0:
 			return "miss"
+		d = brain.soften(d)
 	return super.receive_hit(attacker, d, raw, dir)
 
 func setup_visual_swap(id: String) -> void:

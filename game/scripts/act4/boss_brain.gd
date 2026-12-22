@@ -42,6 +42,10 @@ func moves() -> Array:
 func hurt(_attacker: Actor, _d: Dictionary, raw: float) -> float:
 	return raw
 
+## What a blow does to him besides: return a changed copy of `d` (whoever sits on the floor cannot be knocked over).
+func soften(d: Dictionary) -> Dictionary:
+	return d
+
 ## A blow has landed.
 func was_hit(_attacker: Actor, _d: Dictionary) -> void:
 	pass

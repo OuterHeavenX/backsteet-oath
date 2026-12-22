@@ -52,6 +52,10 @@
    "recovery": 40,
    "power": 0,
    "projectile": true,
+   "armor": [
+    0,
+    90
+   ],
    "telegraph": true,
    "sfx": "throw"
   },
@@ -179,7 +183,15 @@
     120
    ],
    "ours_alone": 0.04,
-   "hold": 0.1
+   "hold": 0.1,
+   "hop": 165,
+   "window": [
+    12,
+    18
+   ],
+   "music": 250,
+   "shrug_after": 5,
+   "shrug_every": 540
   },
   "quill": {
    "object_r": 70,

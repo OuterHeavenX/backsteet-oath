@@ -5,6 +5,7 @@ extends Node
 ##
 ##   an event `a4_view` in encounters.json     func a4_view(room)
 ##   a cleared wave `s1`                       func clear_s1(room)
+##   a boss fight `birdie` begins              func intro_birdie(room, bosses)   every time, a second try too; optional
 ##   a beaten boss `birdie`                    func beaten_birdie(room)        the bosses' brains are boss_<script>.gd
 ##   a person spoken to                        func talk_tuck(room, npc) -> bool     (true = done, no other talk)
 ##   a prop with "talk": "harold"              func use_harold(room, prop)
@@ -63,6 +64,10 @@ func on_event(room: Node, id: String) -> bool:
 
 func on_wave_clear(room: Node, wid: String) -> void:
 	await _call("clear_" + wid, [room])
+
+## The scene before a boss fight: she stands there already, the exits are locked, the fight begins when it returns.
+func boss_intro(room: Node, id: String, bosses: Array) -> void:
+	await _call("intro_" + id, [room, bosses])
 
 func boss_defeated(room: Node, id: String) -> bool:
 	return await _call("beaten_" + id, [room])

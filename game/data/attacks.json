@@ -1762,6 +1762,10 @@
    "recovery": 40,
    "power": 0,
    "projectile": true,
+   "armor": [
+    0,
+    90
+   ],
    "telegraph": true,
    "sfx": "throw"
   },
