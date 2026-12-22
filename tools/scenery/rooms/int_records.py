@@ -307,6 +307,8 @@ def listening(K):
     sf.request_wall(K, 484, 548, 118, 142, notes=('SLOW ONE', 'ANY TRAM', 'MORE|TRUMPET', 'HAPPY BD|MA', 'PLAY IT|LOUD', 'NOT THAT|ONE', 'SORRY,|LENA', '4 AM|SONG', 'FOR MY|CAT', 'SAME|AGAIN'))
     ins.armchair(K, 500, 224, '#b8523a', 'wing')
     sf.listening_post(K, 534, 222, who=None if raid else 'townc', dress=2, name='listener')
+    for a in [a for a in K.anims if a['name'] == 'listener']:
+        a['more']['unless'] = 'stage==a4_tell'                             # the two at the door frame have the shop to themselves
     ins.floor_lamp(K, 480, 214, 'fringe', '#e8a050', power=60)
     ins.frames(K, 482, 548, 52, 104, kinds=('band', 'dancers', 'wedding', 'opening', 'tram', 'sailor', 'baby', 'cook'), lamp=True)
 

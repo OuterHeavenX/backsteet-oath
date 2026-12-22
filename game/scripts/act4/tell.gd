@@ -92,7 +92,7 @@ func _physics_process(_dt: float) -> void:
 		return
 	var t := "%s %d:%02d" % [short("hud tell_clock"), int(told()) / 60, int(told()) % 60]
 	if world.hud.timer_label.text != t:          # also after every room load, which wipes it
-		world.hud.set_timer(t, short("hud tell_way"))
+		world.hud.set_timer(t, short("hud tell_way") if r.room_id != "int_kitchen" else "")      # there he hears it ring
 	if r.cutscene or world.transitioning or world.is_sim_paused() or world.dialogue_active() or SceneFlow.is_black():
 		return
 	GameState.stats["a4_told"] = told() + 1.0 / 60.0

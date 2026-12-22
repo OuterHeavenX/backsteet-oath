@@ -263,6 +263,8 @@ func _phone_paid() -> void:
 
 func _phone_close() -> void:
 	await _open("int_kitchen", "south", "a4_tell")
+	await frames(5)
+	check(timer() != "" and w.hud.timer_sub.text == "", "the clock runs in the kitchen too, but does not send him to the plaza")
 	w.autosave()
 	await walk(505)
 	await until(func(): return heard("a4_phone_1"), 900)
@@ -328,6 +330,8 @@ func _frame() -> void:
 	await _open("int_records", "south", "a4_tell", ["a4_told"])
 	check(npc("tess").position.distance_to(Vector2(590, 240)) < 3.0 and npc("tess").facing == -1, "Tess at the frame")
 	check(room().vis == null or room().vis._dark_target < 0.9, "the shop is dark")
+	var guest: Array = room().vis.gated.filter(func(g): return g.gate.get("file") == "an_listener.webp")
+	check(guest.size() == 1 and not guest[0].node.visible, "and nobody with headphones stands beside them")
 	await frames(120)
 	check(not room().cutscene, "he has control")
 	check(await into_scene() and nico().position.x >= 545.0 and nico().position.x <= 552.0, "it begins beside her, where the campaign bot stops (%.0f)" % nico().position.x)
