@@ -16,6 +16,7 @@ treat_lemon, treat_waffle (up)   five frames from whole to gone; the tusks were 
 phone_lines     six lines at Rosie's; the lamps on them belong to the script
 rose_jacket (up)   satin, tissue paper, a bag of lavender: somebody kept the moths off
 waltz_page (up)    the music on Walter's organ: 0 open, 1, 2, 3 a leaf being turned
+dust_sheet      over the board one puts one's head through, the name NOBODY sewn on, and somebody on a soap box under it: 0 it hangs, 1 it slips, 2 it lies on the box
 walter_piano    Rosie's upright: 0 open, with the waltz and two candles, 1 closed. Its keys lie 21 units up, 12 to 16 in front of a seated Walter
 walter_console  the key desk of the carousel organ, with the hose that gives it breath; 1 under its dust sheet, as long as Walter is somewhere else"""
 import contextlib
@@ -23,10 +24,12 @@ import math
 import random
 
 import bpy
-from mathutils import Matrix, Vector
+import numpy as np
+from mathutils import Matrix, Vector, noise
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from kit import art2d
+from kit import fair as fa
 from kit.arch import *
 from scn import geo
 from scn.all import *
@@ -1322,6 +1325,114 @@ def thing_pier_bird(w=230, h=510):
 
 SMALL, SOFT = dict(ink_w=1.05, ink_a=.92), dict(ink_w=.85, ink_a=.88)
 STREET, STEPS, FAIR = dict(room='oq_kettle'), dict(room='bw_steps'), dict(room='bw_midway@open')
+# ================================================================================================ the Midway: who hides under a sheet
+def _soap(x0, x1, y0, y1, top):
+    """the box a barker stands on when he has something to say"""
+    g, w = G('soap box'), wood('#c08a58', .5, .6, .6, along='x')
+    n = 4
+    h = top / n
+    for k in range(n):
+        g.box(x0, x1, y0, y0 + .03, k * h + .008, (k + 1) * h - .008, w)
+        g.box(x0, x0 + .03, y0, y1, k * h + .008, (k + 1) * h - .008, w)
+        g.box(x1 - .03, x1, y0, y1, k * h + .008, (k + 1) * h - .008, w)
+    g.box(x0 + .03, x1 - .03, y0 + .03, y1, .02, top - .03, flat('#3a2230'))
+    g.box(x0, x1, y0, y1, top - .03, top, wood('#d0a070', .5, .6, .4, along='x'))
+    for a in (x0, x1 - .09):
+        g.box(a, a + .09, y0 - .018, y0, 0, top, wood('#a8744a', .5, .6, .6, along='z'))
+    for a in (x0 + .045, x1 - .045):
+        for z in (.10, .30, .50):
+            g.lathe([(0., -.004), (.012, 0.)], a, y0 - .018, z, flat('#6a5a68', .4), 8, 'y')
+    g.build()
+
+
+def _sewn_on(t, at, w, h, seed=0, nu=20, nv=6):
+    """a name on the cloth: at(u, v) -> a point of the sheet, v upwards; it lies a finger before it"""
+    f = fa.hand(((t, 1.),), int(w * 420), int(h * 420), '#fbf6ea', fa.NAVY, border='stitch', seed=seed, pad=.10)
+    leaf_(f, at, nu, nv, back='#e8dce4', name='tag sharp', rough=.9)
+
+
+def let_go(start, hold, boxes, nu=60, nv=40, frames=46, calm=2):
+    """a sheet of cloth, let go: start(u, v) = its points before that, hold(point) = what stays where it is (somebody stands on it), boxes = (x0, x1, y0, y1, z0, z1) it
+    falls on. Returns (nv + 1) rows of nu + 1 points as they lie in the end, a little smoothed"""
+    sc, pts = bpy.context.scene, [tuple(start(i / nu, j / nv)) for j in range(nv + 1) for i in range(nu + 1)]
+    me = bpy.data.meshes.new('falling')
+    me.from_pydata(pts, [], [(k, k + 1, k + nu + 2, k + nu + 1) for j in range(nv) for k in range(j * (nu + 1), j * (nu + 1) + nu)])
+    o = bpy.data.objects.new('falling', me)
+    sc.collection.objects.link(o)
+    o.vertex_groups.new(name='held').add([k for k, p in enumerate(pts) if hold(p)], 1., 'REPLACE')
+    solid = []
+    for x0, x1, y0, y1, z0, z1 in boxes:
+        m = bpy.data.meshes.new('solid')
+        m.from_pydata([(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], [], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        q = bpy.data.objects.new('solid', m)
+        sc.collection.objects.link(q)
+        q.modifiers.new('hit', 'COLLISION')
+        q.collision.thickness_outer, q.collision.cloth_friction = .012, 25.
+        solid.append(q)
+    c = o.modifiers.new('cloth', 'CLOTH')
+    q, e = c.settings, c.collision_settings
+    q.quality, q.mass, q.air_damping, q.shear_stiffness, q.bending_stiffness = 7, .22, 1.2, 6., 1.2
+    q.tension_stiffness = q.compression_stiffness = 14.
+    q.vertex_group_mass = 'held'
+    e.collision_quality, e.distance_min, e.use_self_collision, e.self_distance_min = 4, .010, True, .010
+    c.point_cache.frame_start, c.point_cache.frame_end = 1, frames
+    for f in range(1, frames + 1):
+        sc.frame_set(f)
+    P = np.array([tuple(v.co) for v in o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices]).reshape(nv + 1, nu + 1, 3)
+    for q in solid + [o]:
+        bpy.data.objects.remove(q)
+    sc.frame_set(1)
+    for _ in range(calm):
+        Q = P.copy()
+        Q[1:-1, 1:-1] = P[1:-1, 1:-1] * .5 + (P[:-2, 1:-1] + P[2:, 1:-1] + P[1:-1, :-2] + P[1:-1, 2:]) * .125
+        for j in (0, -1):
+            Q[1:-1, j], Q[j, 1:-1] = P[1:-1, j] * .5 + (P[:-2, j] + P[2:, j]) * .25, P[j, 1:-1] * .5 + (P[j, :-2] + P[j, 2:]) * .25
+        P = Q
+    return P
+
+
+def dust_sheet(K, i):
+    """nine years ago it was sewn for the board behind it. The name is newer"""
+    f, b, top = D(219.2), D(214.8), .683                                 # front and back of the soap box, its height
+    if i < 2:
+        man = [(859.5, 148.5, 6.6, 5., .36, 'ball'), (860, 152.4, 11.6, .7, .47), (859.5, 176, 9.6, 8, .42, 'ball'), (860.5, 209, 15.5, 8.5, .50)]
+        if i == 0:                                                       # a straw hat, two shoulders and a box, under one sheet
+            fa.sheet_over(K, 845.2, 902.8, [(845.2, 140.6), (873, 141.2), (902.8, 140.4)], man, [(('NOBODY',), 888.2, 187, .86)], d=-.10, back=.06, hem=.05, amp=.040, folds=7, sag=.05, seed=5)
+            return
+        # let go: the left end is down already, the right one still hangs by its peg
+        fa.sheet_over(K, 843., 901.5, [(843., 186), (858, 180), (874, 176), (890, 160), (901.5, 143)], man[2:], (), d=-.16, back=-.02, hem=.02, amp=.115, folds=8, sag=.14, seed=8, pegs=False)
+        g = G('pegs')
+        for u, y, r in ((851, 164, .9), (871, 156, -1.2)):
+            fa._peg(g, X(u), -.62, Z(y, -.62), r, 1.5)
+        g.build()
+        return
+    x0, x1 = X(845.5), X(875.5)
+    _soap(x0, x1, f, b, top)
+    n = lambda *a: noise.noise(Vector(a))
+
+    def start(u, v):                                                     # flat over the box, v = 0 at the back; at the left it leaves a corner of the box free
+        l = x0 - .06 + .42 * v ** 1.6
+        x, y = l + (x1 + 1.02 - l) * u, b - .01 - 1.24 * v
+        return x, y, top + .016 + .012 * n(x * 2.2, y * 2.2, 3.) + .02 * n(x * 5., y * 5., 7.)
+    P = let_go(start, lambda p: X(852) < p[0] < X(868) and f + .10 < p[1] < b - .10,
+               [(X(800), X(960), -4., 2., -.3, 0.), (x0, x1, f, b, -.05, top), (X(847), X(901), -.03, .3, -.1, 2.6)])
+    nv, nu = P.shape[0] - 1, P.shape[1] - 1
+
+    def lies(u, v):
+        x, y = u * nu, v * nv
+        i_, j = min(int(x), nu - 1), min(int(y), nv - 1)
+        a, c = x - i_, y - j
+        return (P[j, i_] * (1 - a) + P[j, i_ + 1] * a) * (1 - c) + (P[j + 1, i_] * (1 - a) + P[j + 1, i_ + 1] * a) * c
+    g = G('dust sheet')
+    g.sheet(lambda u, v: tuple(lies(u, 1 - v)), nu * 2, nv * 2, fa.linen())
+    g.build()
+    _sewn_on('NOBODY', lambda u, v: tuple(lies(.135 + .30 * u, .74 - .19 * v) + np.array((0., -.022, .004))), .62, .23, 3, 24, 10)
+    for u, y, r in ((896., 219.6, .4), (840.8, 217.5, -1.1)):                # two pegs of nine have lost their hold
+        g = G('pegs')
+        fa._peg(g, X(u), D(y), .03, r, 1.4)
+        g.build()
+
+
 THINGS = dict(
     order=dict(STREET, look=SOFT, fn=order, u=700, y=215, cell=(-15, 15, -45, -9), frames=6, den=6),
     order_lies=dict(STREET, look=SOFT, fn=order_lies, u=366, y=288, cell=(-14, 14, -13, 9), den=6),
@@ -1345,5 +1456,6 @@ THINGS = dict(
     phone_lines=dict(room='int_records', look=SOFT, fn=phone_lines, u=425, y=237, cell=(-16, 16, -18, 5), den=6),
     rose_jacket=dict(room='bw_carousel', look=dict(ink_w=.70, ink_a=.90, paint=.25), fn=rose_jacket, u=230, y=240, cell=(-14, 14, -36, -2), den=6),
     waltz_page=dict(room='bw_carousel', look=SOFT, fn=waltz_page, u=893, y=238, cell=(-14, 14, -38, 20), frames=4, den=6),
+    dust_sheet=dict(room='bw_midway', fn=dust_sheet, u=874, y=218, cell=(-42, 40, -86, 10), frames=3),
     walter_piano=dict(room='int_records', look=SOFT, fn=walter_piano, u=279, y=258, cell=(-26, 26, -56, 10), frames=2, den=4),
     walter_console=dict(room='bw_carousel', look=SOFT, fn=walter_console, u=857, y=232, cell=(-34, 26, -50, 12), frames=2, den=4))
