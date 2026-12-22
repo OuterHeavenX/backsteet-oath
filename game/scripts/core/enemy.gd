@@ -349,7 +349,8 @@ func _anim_for_state() -> Array:
 	if frozen and taunt_t > 0 and at_ease():
 		# a scene caught them in mid-taunt: the fist does not stay in the air for the whole conversation
 		taunt_t = 0
-		scripted_anim = ""
+		if scripted_anim == "victory":      # and not a pose the scene has given them
+			scripted_anim = ""
 	return super._anim_for_state()
 
 func _ranged_behavior() -> void:

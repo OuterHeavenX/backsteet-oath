@@ -14,6 +14,8 @@ var _stood: Array = []       # where each of them stood, from the middle of the 
 var _step := 0               # ticks until the two have come together (or, once `leaving`, are apart again)
 var leaving := false
 var live := false           # begun while the player had control: the end of a cutscene does not part them
+var live_pose := ""         # what a live couple does again when the conversation that changed it is over
+const APART := 40.0         # whoever came from further away than this stays near when the two let go
 
 ## The picture of these two in what they are wearing now ("" when nobody has drawn one).
 static func picture_of(a: Actor, b: Actor) -> String:
@@ -30,9 +32,8 @@ func join(r: Node, a: Actor, b: Actor, pose: String, at: Vector2) -> void:
 	height = float(sheet.get("height", height))
 	shadow_w = 1.5
 	one_left = a.position.x < b.position.x if absf(a.position.x - b.position.x) > 1.0 else a.facing > 0
-	_stood = [a.position - position, b.position - position]
+	_stood = [(a.position - position).limit_length(APART), (b.position - position).limit_length(APART)]
 	_choose(pose)
-	_seen(false)
 	_walk_ticks([spot(0), spot(1)])
 	_update_visual()
 
@@ -74,6 +75,7 @@ func _seen(couple_seen: bool) -> void:
 	for a in [one, two]:
 		if is_instance_valid(a):
 			a.visible = not couple_seen
+			a.stepping = not couple_seen and _step > 0
 
 ## Nobody jumps into the picture or out of it: the last bit of the way is a quick step.
 func _walk_ticks(goals: Array) -> void:
@@ -83,11 +85,13 @@ func _walk_ticks(goals: Array) -> void:
 		if is_instance_valid(who[i]):
 			far = maxf(far, who[i].position.distance_to(goals[i]))
 	_step = 0 if far < 0.5 else clampi(int(far / 1.4), 4, 24)
+	_seen(false)
 	if _step == 0:
 		_arrived()
 
 func _arrived() -> void:
 	if leaving:
+		_seen(false)
 		if is_inside_tree():
 			room.remove_actor(self)
 		return
@@ -95,14 +99,17 @@ func _arrived() -> void:
 	_seen(true)
 
 func _update_visual() -> void:
+	var who := [one, two]
+	if not leaving and not (is_instance_valid(one) and is_instance_valid(two)):
+		room.pair_end(true)      # one of them is gone: the other one is not left behind unseen
+		return
 	facing = side        # which way it looks is decided by who stands where, not by where it is going
 	super._update_visual()
-	var who := [one, two]
 	var s := _spots()
 	for i in 2:
-		var a: Actor = who[i]
-		if not is_instance_valid(a):
+		if not is_instance_valid(who[i]):
 			continue
+		var a: Actor = who[i]
 		var goal: Vector2 = position + _stood[i] if leaving else spot(i)
 		a.position = a.position.lerp(goal, 1.0 / float(_step)) if _step > 1 else goal
 		if not leaving:
@@ -116,7 +123,6 @@ func _update_visual() -> void:
 ## The two let go of each other and are as far apart as before, wherever the couple has gone meanwhile.
 func part(at_once: bool) -> void:
 	leaving = true
-	_seen(false)
 	if at_once:
 		_step = 0
 		_update_visual()

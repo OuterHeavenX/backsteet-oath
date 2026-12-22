@@ -88,6 +88,7 @@ func _ready() -> void:
 	await test_poses()
 	await test_couple()
 	await test_notes()
+	await test_loose_ends()
 	await test_skips()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
@@ -450,15 +451,110 @@ func test_notes() -> void:
 	_tidy("a skipped conversation")
 	check(DialogueBox._acting(["a", "b", "c"]).is_empty() and DialogueBox._acting(["a", "b", "c", {"hold": 1.0}]).is_empty(), "lines without notes")
 	# the notes in the data name people and poses that exist
+	var seen := 0
 	for id in Content.dialogue:
 		for l in Content.dialogue[id]:
 			var notes := DialogueBox._acting(l)
+			seen += notes.size()
 			for who in notes:
 				var pose := str(notes[who][0] if notes[who] is Array else notes[who])
 				var ids: PackedStringArray = str(who).split("+")
 				var s := SpriteLib.character("pair_" + "_".join(ids) if ids.size() == 2 else ids[0])
 				if pose != "" and not s.anims.has(pose):
 					check(false, "%s: nobody has drawn %s for %s" % [id, pose, who])
+	check(seen > 40, "acting notes in dialogue.json (%d)" % seen)
+
+# ---------------------------------------------------------------- what a scene can stumble over
+func test_loose_ends() -> void:
+	await start_world(at("oq_roof", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var text := "A line that is long enough to be typed for quite a few frames."
+	var t := r.spawn_npc("tess", "tess", Vector2(322, 290), {"mode": "idle", "talk": false, "facing": -1})
+	p.position = Vector2(300, 290)
+	# a pose begun while the player has control outlives a conversation that changes it
+	r.act("tess", "hold_hand", 1)
+	await frames(3)
+	check(t.anim == "hold_hand" and t.facing == 1, "she keeps looking where the scene has her look (%d)" % t.facing)
+	w.say_lines([["tess", "happy", text, {"act": {"tess": "laugh"}}], ["tess", "neutral", text], ["tess", "neutral", text, {"act": {"tess": "sit"}}]])
+	await frames(3)
+	check(t.anim == "laugh", "she laughs during her line (%s)" % t.anim)
+	await _next_line()
+	check(t.scripted_anim == "hold_hand", "and holds hands again after it (%s)" % t.scripted_anim)
+	await _next_line()
+	check(t.anim in ["sit", "sit_talk"], "a pose in the conversation (%s)" % t.anim)
+	await press("ui_cancel")
+	await frames(3)
+	check(not r.cutscene and t.scripted_anim == "hold_hand", "after the conversation it is as before (%s)" % t.scripted_anim)
+	w.say_lines([["tess", "happy", text, {"act": {"tess": "laugh"}}]])
+	await frames(3)
+	await press("ui_cancel")
+	await frames(3)
+	check(t.scripted_anim == "hold_hand", "skipped in the middle of a gesture too (%s)" % t.scripted_anim)
+	r.act_end()
+	check(t.scripted_anim == "", "until act_end")
+	# he can move about in such a pose: a punch looks like a punch
+	r.act("nico", "stroll", -1)
+	await frames(8)
+	check(p.anim == "stand", "a stroll at rest (%s)" % p.anim)
+	await press("punch")
+	await frames(3)
+	check(p.state == "attack" and p.anim != "stroll" and p.anim != "stand", "a punch is seen (%s, %s)" % [p.state, p.anim])
+	await until(func(): return p.state == "idle", 120)
+	r.act_end()
+	# no pipe in a hand that holds something else
+	p.equip_weapon("pipe", 5)
+	r.act("nico", "offer")
+	await frames(2)
+	check(p.held == "pipe" and p.weapon_spr.self_modulate.a == 0.0, "the pipe is out of sight while he hands something over")
+	r.act("nico", "")
+	await frames(2)
+	check(p.weapon_spr.self_modulate.a == 1.0, "and back in his hand afterwards")
+	p.position = Vector2(230, 290)
+	# half of a couple: no control over himself, a real step to get there, and nobody runs back to where they came from
+	var c := r.pair_start("nico", "tess", "dance")
+	await frames(6)
+	check(p.visible and p.anim == "walk" and t.anim == "walk" and not p.control_enabled, "they walk the last bit (%s, %s)" % [p.anim, t.anim])
+	await frames(24)
+	check(c.visible and not p.visible and not p.stepping, "and are one picture")
+	w.say_lines([["tess", "happy", text, {"act": {"nico+tess": "kiss"}}]])
+	await frames(3)
+	check(c.anim == "kiss" and r.couple == c, "a kiss in between (%s)" % c.anim)
+	await press("ui_cancel")
+	await frames(3)
+	check(r.couple == c and c.anim == "dance" and not p.control_enabled, "then they dance on, and he still has no control over himself (%s)" % c.anim)
+	r.pair_end()
+	await frames(30)
+	check(p.control_enabled and p.visible and t.visible and t.position.x - p.position.x <= 80.5 and not p.stepping, "he has it back; they stay near each other (%.0f)" % (t.position.x - p.position.x))
+	# the couple itself is cleared away, or one of the two is gone without a word
+	r.set_cutscene(true)
+	p.position = t.position - Vector2(22, 0)
+	c = r.pair_start("nico", "tess", "hug")
+	await frames(12)
+	r.remove_actor(c)
+	await frames(2)
+	check(r.couple == null and p.visible and t.visible and not is_instance_valid(c), "a couple that is cleared away gives both back")
+	c = r.pair_start("nico", "tess", "hug")
+	await frames(12)
+	r.actors.erase(t)
+	r.npcs.erase(t)
+	t.queue_free()
+	await frames(4)
+	check(r.couple == null and p.visible and not is_instance_valid(c), "Nico is seen again when his partner is gone")
+	check(r.act(t, "sit") == null and r.act("tess", "sit") == null, "nobody to put into a pose")
+	# who speaks: of two with the same name the one still standing; a taunt does not wipe out a scene's pose
+	var one := r.spawn_enemy("dogs_flanker", Vector2(330, 280))
+	var two := r.spawn_enemy("dogs_flanker", Vector2(360, 300))
+	one.dead = true
+	check(r.actor_for("dogs_flanker") == two and r.actor_for("dogs") == two, "the one still standing speaks")
+	two.taunt_t = 40
+	r.act(two, "slump")
+	await frames(3)
+	check(two.scripted_anim == "slump", "an enemy who was taunting keeps the pose a scene gives him (%s)" % two.scripted_anim)
+	r.remove_actor(one)
+	r.remove_actor(two)
+	r.set_cutscene(false)
+	_tidy("the loose ends")
 
 # ---------------------------------------------------------------- skipping
 ## Nobody sits in the street, is hidden or missing.

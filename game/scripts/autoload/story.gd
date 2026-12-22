@@ -490,9 +490,8 @@ func _walk_off(room: Node, a: Actor, tgt: Vector2) -> void:
 		a.scripted_anim = "walk"
 	while _valid(room) and is_instance_valid(a) and absf(a.position.x - tgt.x) > 4 and guard < 400:
 		var d := signf(tgt.x - a.position.x)
-		a.position.x += d * 1.4
+		a.position.x += d * 1.4      # the room draws them, in step with the ground
 		a.facing = int(d)
-		a._update_visual()
 		guard += 1
 		await get_tree().physics_frame
 	if _valid(room) and is_instance_valid(a):

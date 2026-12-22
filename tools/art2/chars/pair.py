@@ -188,10 +188,11 @@ def anims():
         qa.update(a or {})
         qb.update(b or {})
         return dict(a=qa, b=qb, order=order)
-    open_a = dict(lean=1.0, tilt=4.0, expr='smile', look=(1.0, 0.3), hn_on=None, hn=(8.8, -20.4), hf_on=None, hf=(9.8, -31.0),
-                  hand_f='open')
-    open_b = dict(hip=(0.6, -16.8), lean=9.0, tilt=0.0, expr='tender', hn_on=None, hn=(9.0, -28.0), hf_on=None, hf=(9.8, -32.0),
-                  fist_ang_n=-24.0, hand_f='open', toe_f=24.0)
+    # his arms are open, hers go in under them at the height of his ribs: no hand crosses a face or another hand
+    open_a = dict(lean=1.0, tilt=4.0, expr='smile', look=(1.0, 0.3), hn_on=None, hn=(8.4, -19.0), fist_ang_n=8.0, hf_on=None,
+                  hf=(9.0, -28.6), hand_f='open', fist_ang_f=-24.0)
+    open_b = dict(hip=(0.6, -16.8), lean=9.0, tilt=0.0, expr='tender', hn_on=None, hn=(8.6, -23.4), hf_on=None, hf=(7.6, -25.6),
+                  fist_ang_n=4.0, hand_f='open', fist_ang_f=4.0, toe_f=24.0)
     # both take one step: the near foot first, then the far one follows
     step_a = dict(tilt=5.0, fn=(2.2, 0.0), ff=(-5.0, 0.0), toe_f=26.0)
     step_b = dict(lean=10.0, tilt=3.0, fn=(0.0, 0.0), ff=(-8.4, 0.0), toe_f=36.0)

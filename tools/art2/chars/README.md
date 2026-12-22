@@ -48,11 +48,17 @@ All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawi
     room.pair_start("nico", "tess", "dance")               # in place of the two, half-way between them (or at a Vector2)
     room.pair_start("nico", "tess", "kiss")                # the same couple goes on to something else
     room.couple.position += Vector2(1, 0)                  # the two go along, and so does the camera
-    room.pair_end()                                        # they step apart to the distance they had before
+    room.pair_end()                                        # they step apart to the distance they had before (at most 40 u from the middle)
     await room.pair_meet("nico", "tess", "hug")            # walk up to each other first, however far apart they are
     room.set_cutscene(false)                               # ends every pose and the couple, also after a skip
 
-Begin a couple from 22 u apart (14 on a bench): the last bit is a quick step. What begins while the player has control (no cutscene) stays until `room.act_end()`. Somebody who always sits or leans gets it from the room: `"pose": "sit"` in the `npcs` row of `encounters.json` or in the options of `spawn_npc`.
+Begin a couple from 22 u apart (14 on a bench): the last bit is a quick step.
+
+What begins while the player has control (no cutscene) stays until `room.act_end()`. A conversation in between may change it with its notes; when it is over, everybody is back in the pose they were in, and a dancing couple dances on. Nico can walk about, punch and be hit in such a pose (his blows are seen, then the pose returns), so end it when a fight begins. While he is half of a couple he has no control over himself: a dance that is played reads the keys itself.
+
+A weapon Nico is holding is out of sight in every pose that needs the hands, and back when the pose ends.
+
+Somebody who always sits or leans gets it from the room: `"pose": "sit"` in the `npcs` row of `encounters.json` or in the options of `spawn_npc`.
 
 In `dialogue.json` a line can carry the acting, next to `hold` and `until`:
 

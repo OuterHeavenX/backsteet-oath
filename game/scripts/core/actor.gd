@@ -89,6 +89,7 @@ var carry_t := 0
 var thrower: Actor = null
 var frozen := false
 var scripted_anim := ""             # a pose or movement a scene asks for (Room.act); wins over everything else
+var stepping := false               # a couple moves them the last bit of the way (Couple): they walk it
 var rest_pose := ""                 # what somebody does who only waits, e.g. "sit" for a guest on a stool ("" = stand)
 var hurt_low := false
 var projectile_spawned := false
@@ -864,6 +865,10 @@ func release_carried() -> void:
 	carry_t = 0
 
 # ---------------------------------------------------------------- visuals
+## Poses that need the hands: whoever holds a pipe is not seen holding it meanwhile.
+const HANDS_BUSY := ["sit", "sit_talk", "wave", "lean", "lean_on", "laugh", "shy", "point_up", "cheer", "stroll", "stroll_hold",
+	"stroll_hold_back", "hold_hand", "hold_hand_back", "offer", "hold_prize", "phone", "headphones", "kneel_fix", "slump"]
+
 ## Frame order of a speaker's gestures (into the four "talk" frames: 0 rest, 1 and 2 palm up, 3 a point): the hand stays
 ## up through a sentence and drops at the end of a phrase instead of beating time.
 const TALK_BEAT := [1, 2, 2, 1, 3, 3, 1, 2, 1, 2, 3, 1, 0, 0]
@@ -898,10 +903,9 @@ const STROLL_REST := {"stroll": "stand", "stroll_hold": "hold_hand", "stroll_hol
 ## A pose the way it is played. Whoever sits or stands and has a line to say talks with their hands while it is typed; a
 ## stroll keeps step with the ground and comes to rest when the walker stops.
 func _pose(pose: String) -> Array:
-	if STROLL_REST.has(pose):
-		if rest_t < 6:
-			return [pose, "stride", 0]
-		pose = STROLL_REST[pose]
+	if rest_t < 6 and float(SpriteLib.anim_def(sheet, pose).get("stride", 0.0)) > 0.0:
+		return [pose, "stride", 0]
+	pose = STROLL_REST.get(pose, pose)
 	if pose in ["sit", "stand"] and is_speaking():
 		return ["sit_talk" if pose == "sit" else "talk", "talk", room.talk_pace()]
 	return [pose, "loop", 0]
@@ -909,6 +913,8 @@ func _pose(pose: String) -> Array:
 func _anim_for_state() -> Array:
 	# returns [anim_name, mode, value]; mode: "loop" (time), "stride" (distance), "fixed" (index), "progress" (0..1),
 	# "talk" (the gesture beat of a speaker; value = pace)
+	if stepping and scripted_anim in ["", "stand"]:
+		return ["walk", "stride", 0]
 	if scripted_anim != "":
 		return _pose(scripted_anim)
 	match state:
@@ -1147,6 +1153,7 @@ func _update_visual() -> void:
 	_update_lighting()
 	# weapon attachment
 	if held != "" and weapon_spr.visible:
+		weapon_spr.self_modulate.a = 0.0 if anim in HANDS_BUSY else 1.0
 		var hp_pt := hand_point()
 		var grip: Vector2 = weapon_spr.get_meta("grip", Vector2(3, 3))
 		if is_carrying_heavy():
