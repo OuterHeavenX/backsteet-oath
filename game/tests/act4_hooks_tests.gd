@@ -6,6 +6,8 @@ const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue"]
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
 	e.hp = hp
+	e.guard_chance = 0.0
+	e.react = 9999
 	nico().facing = 1
 	return e
 
