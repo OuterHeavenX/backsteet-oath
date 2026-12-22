@@ -36,6 +36,14 @@ func to(at: String, spawn: String) -> void:
 func heard(id: String) -> bool:
 	return id in boxes
 
+## Speaks to somebody and waits for the end of it.
+func talk(id: String) -> bool:
+	var n := npc(id)
+	if n == null:
+		check(false, "talk: nobody called %s in %s" % [id, room().room_id])
+		return false
+	return await play(func(): await Story.talk(room(), n), 9000)
+
 ## Which conversations have been on the screen.
 func _process(_d: float) -> void:
 	if w == null or not is_instance_valid(w) or not w.dialogue.active:
@@ -48,7 +56,7 @@ func _process(_d: float) -> void:
 			boxes.append(id)
 
 func said(text: String) -> bool:
-	return room().bubbles.any(func(b): return is_instance_valid(b) and text in str(b.get("text")))
+	return room().bubbles.any(func(b): return is_instance_valid(b) and text in b._label.text.replace("\n", " "))
 
 ## Something that runs while the test looks at it; `over` is true when it has come to its end.
 func beside(f: Callable) -> Dictionary:
@@ -100,6 +108,9 @@ func _cards() -> void:
 	var i := 0
 	for id in ["bw_under", "bw_carousel", "up_velvet", "up_plaza", "int_kitchen"]:
 		var at: Vector2 = jobs().CARDS[id][1]
+		if id == "up_plaza":
+			GameState.stage = "a4_tower"
+			GameState.set_flag("a4_model_seen")
 		await again(id, "x:%d" % (at.x - 60))
 		check(is_instance_valid(jobs()._card), "cards: one lies in %s" % id)
 		if i % 2 == 0:
@@ -130,6 +141,7 @@ func _cards() -> void:
 func _nights() -> void:
 	await start("bw_midway", "x:930", "a4_uptown")
 	Quests.start("harold1")
+	jobs().save()
 	for s in ["a4_tell", "a4_date", "a4_sunrise"]:
 		GameState.stage = s
 		GameState.set_flag("a4_told")
@@ -175,6 +187,7 @@ func _ink() -> void:
 	await clean("ink")
 	# whoever knows the organ roll knows the hand
 	Quests.start("harold2")
+	jobs().save()
 	GameState.give_key("ink_ribbon")
 	GameState.give_key("organ_roll")
 	await use("harold")
@@ -183,6 +196,7 @@ func _ink() -> void:
 func _ribbon() -> void:
 	await after("up_plaza", "x:1880", [], {}, ["harold1"])
 	Quests.start("harold2")
+	jobs().save()
 	await again("up_plaza", "x:1880")          # from the lobby
 	await until(func(): return npc("mail_manager") != null, 120)
 	check(npc("mail_manager") != null, "ribbon: he is there from the other side too")
@@ -203,6 +217,7 @@ func _ribbon() -> void:
 	await again("up_lobby", "west")            # he runs off without it
 	check(not GameState.has_key("ink_ribbon"), "ribbon: he has left it lying")
 	await again("up_plaza", "x:1700")
+	await clear_wave("pp1", 200)
 	check(await until(func(): return room().pickups.any(func(k): return k.key_id == "ink_ribbon"), 200), "ribbon: it still lies there")
 	check(npc("mail_manager") == null, "ribbon: nobody has to be beaten twice")
 	await put(1560, 262)
@@ -212,6 +227,7 @@ func _ribbon() -> void:
 func _golfers() -> void:
 	await start("up_plaza", "x:1180", "a4_uptown", ["a4_nana_met", "a4_ride_done", "a4_model_seen"])
 	Quests.start("harold2")
+	jobs().save()
 	await frames(120)
 	check(npc("mail_manager") == null, "golfers: in their week he keeps out of the way")
 	room().waves_done["p2"] = true
@@ -257,6 +273,7 @@ func lift_ride() -> void:
 func _ride() -> void:
 	await after("up_lobby", "x:1180")
 	Quests.start("harold3")
+	jobs().save()
 	await again("up_lobby", "x:1180")
 	check(npc("tess") != null, "ride: she is with him in the Atrium")
 	boxes = []
@@ -281,6 +298,7 @@ func _ride() -> void:
 func _lost() -> void:
 	await after("up_lobby", "x:1180")
 	Quests.start("harold3")
+	jobs().save()
 	boxes = []
 	await again("up_lift", "door:lobby")
 	await until(func(): return room().active_waves.has("h3"), 3000)
@@ -297,6 +315,7 @@ func _lost() -> void:
 func _closed() -> void:
 	await after("up_lobby", "x:1180")
 	Quests.start("harold3")
+	jobs().save()
 	await again("up_lift", "door:lobby")
 	auto_dialogue = false
 	await until(func(): return w.dialogue.active, 1200)
@@ -330,6 +349,7 @@ func _closed() -> void:
 func _patrol() -> void:
 	await after("up_plaza", "x:700")
 	Quests.start("harold3")
+	jobs().save()
 	await again("up_plaza", "x:700")
 	await frames(80)
 	await walk(960)
@@ -359,7 +379,7 @@ func _organ() -> void:
 				await tap("interact")
 				pages.n += int(g.left == 0)
 	turner.call()
-	var played := beside(func(): await room().talk_to(npc("walter")))
+	var played := beside(func(): await Story.talk(room(), npc("walter")))
 	check(await until(func(): return date()._in_time, 1500), "organ: he plays")
 	check(has_flag("walter_organ") and not has_flag("walter_air") and Quests.is_active("harold4"), "organ: for the street")
 	check(npc("dot") != null and npc("otis") != null and npc("tess") != null, "organ: the whole street stands there")
@@ -378,7 +398,7 @@ func _air() -> void:
 	await after("bw_carousel", "x:840", [], {}, ["harold3"])
 	boxes = []
 	answer = 1
-	var played := beside(func(): await room().talk_to(npc("walter")))
+	var played := beside(func(): await Story.talk(room(), npc("walter")))
 	check(await until(func(): return room() != null and room().room_id == "int_records" and date()._in_time, 2500), "air: at Rosie's, the red lamp on")
 	answer = 0
 	check(has_flag("walter_air") and not has_flag("walter_organ"), "air: on the air")
@@ -400,7 +420,7 @@ func _again() -> void:
 	for n in [0, 1]:
 		await after("bw_carousel", "x:840", [], {}, ["harold3"])
 		answer = n
-		beside(func(): await room().talk_to(npc("walter")))
+		beside(func(): await Story.talk(room(), npc("walter")))
 		await until(func(): return date()._in_time, 2500)
 		await frames(120)
 		await close_and_load()
@@ -410,7 +430,7 @@ func _again() -> void:
 		await quiet_moment()
 		boxes = []
 		answer = 1 - n                            # nobody asks a second time
-		var played := beside(func(): await room().talk_to(npc("walter")))
+		var played := beside(func(): await Story.talk(room(), npc("walter")))
 		await until(func(): return date()._in_time, 2500)
 		check(heard("harold4_wait"), "again: he has the hang of waiting")
 		check(room().room_id == ("int_records" if n == 1 else "bw_carousel"), "again: where he said the first time")
@@ -431,6 +451,8 @@ func sits_down(x: float) -> void:
 	await again("bw_wheel", "x:%d" % (x + 260))
 	check(await until(func(): return jobs()._seated != null, 1500), "tuesday: she goes ahead and sits down")
 	check(absf(npc("tess").position.x - x) < 24, "tuesday: on the bench at %d" % x)
+	await walk(x + 60)
+	await put(nico().position.x, 262)
 	await walk(x + 20)
 	await until(func(): return not Quests.is_active("tuesday"), 3000)
 	check(Quests.state("tuesday") == "done", "tuesday: a bench")
@@ -479,6 +501,7 @@ func _tuesday() -> void:
 func _wheel_day() -> void:
 	await after("bw_steps", "x:1100", [], {}, ["harold3"])
 	Quests.start("tuesday")
+	jobs().save()
 	await meet()
 	Chains._qdata("tuesday")["done"] = ["ducks"]
 	await to("bw_wheel", "x:1400")
@@ -502,12 +525,14 @@ func _six() -> void:
 	await after("bw_steps", "x:1100", [], {}, ["harold3"])
 	GameState.stats["tuesdays"] = 5.0
 	Quests.start("tuesday")
+	jobs().save()
 	Chains._qdata("tuesday")["met"] = true
 	Chains._qdata("tuesday")["done"] = ["ducks", "lemon"]
 	boxes = []
 	await sits_down(300.0)
 	check(heard("tuesday_6"), "six: his name is Wes")
 	Quests.start("tuesday")
+	jobs().save()
 	Chains._qdata("tuesday")["met"] = true
 	Chains._qdata("tuesday")["done"] = ["ducks", "lemon"]
 	boxes = []
@@ -517,6 +542,7 @@ func _six() -> void:
 func _away() -> void:
 	await after("bw_steps", "x:1100", [], {}, ["harold3"])
 	Quests.start("tuesday")
+	jobs().save()
 	await meet()
 	await to("bw_midway", "east")
 	await put(1042, 250)
@@ -543,6 +569,7 @@ func _away() -> void:
 ## What the fair has to offer on a Tuesday: each of these counts.
 func thing(where: String, x: float, what: Callable, id: String) -> void:
 	Quests.start("tuesday")
+	jobs().save()
 	Chains._qdata("tuesday")["met"] = true
 	await again(where, "x:%d" % x)
 	await frames(10)
@@ -563,7 +590,7 @@ func _stalls() -> void:
 				break
 		await quiet_moment(4000), "striker")
 	await thing("bw_midway", 1235, func():
-		var over := beside(func(): await room().talk_to(npc("strand_juggler")))
+		var over := beside(func(): await Story.talk(room(), npc("strand_juggler")))
 		for i in 60:
 			await frames(20)
 			await tap("punch")
@@ -571,7 +598,7 @@ func _stalls() -> void:
 				break
 		await ended(over), "ducks")
 	await thing("bw_midway", 480, func():
-		var over := beside(func(): await room().talk_to(npc("strand_barker")))
+		var over := beside(func(): await Story.talk(room(), npc("strand_barker")))
 		for i in 160:
 			await frames(16)
 			await tap("punch")
@@ -640,7 +667,7 @@ func _skips() -> void:
 	check(await until(func(): return Quests.state("harold3") == "done", 4000), "skips: he is home")
 	await clean("skips lift")
 	answer = 0
-	var played := beside(func(): await room().talk_to(npc("walter")))
+	var played := beside(func(): await Story.talk(room(), npc("walter")))
 	await until(func(): return date()._in_time, 1500)
 	await skip_now()
 	check(await ended(played) and Quests.state("harold4") == "done", "skips: the waltz")
@@ -659,6 +686,7 @@ func _skips() -> void:
 		check(Quests.state(q) == "done", "skips: %s is done" % q)
 		await clean("skips " + q)
 	Quests.start("tuesday")
+	jobs().save()
 	Chains._qdata("tuesday")["met"] = true
 	Chains._qdata("tuesday")["done"] = ["ducks", "lemon"]
 	await sits_down(300.0)
@@ -669,11 +697,13 @@ func _plus() -> void:
 	for o in [{"ng": 1, "level": 24}, {"relaxed": true}]:
 		await after("up_lobby", "x:1180", [], o, ["harold1"])
 		Quests.start("harold3")
+		jobs().save()
 		await again("up_lift", "door:lobby")
 		check(await until(func(): return room().active_waves.has("h3"), 3000), "plus: the bell (%s)" % o)
 		await clear_wave("h3", 4000)
 		check(await until(func(): return Quests.state("harold3") == "done", 5000), "plus: home (%s)" % o)
 		Quests.start("harold2")
+		jobs().save()
 		await again("up_plaza", "x:1400")
 		await until(func(): return room().active_waves.has("h2"), 1200)
 		await clear_wave("h2", 4000)

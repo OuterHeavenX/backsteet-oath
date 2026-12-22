@@ -74,6 +74,8 @@ func enter(room: Node) -> void:
 	_ride_spot = null
 	_thinking = false
 	_homing = false
+	var along := _along
+	_along = false
 	var id := str(room.room_id)
 	if Quests.is_active("harold2") and Quests.step("harold2") == 0 and GameState.has_key("ink_ribbon"):
 		Quests.set_step("harold2", 1)       # he had it in his hand when he ran out of the room
@@ -88,7 +90,7 @@ func enter(room: Node) -> void:
 		if id in WAY:
 			_join(room)
 	elif Quests.is_active("tuesday") and id in PIER:
-		_tuesday_here(room)
+		_tuesday_here(room, along)
 
 func leave(room: Node) -> void:
 	_along = _beside != null and room != null and str(room.room_id) in PIER
@@ -118,7 +120,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if free and _arch != null and is_instance_valid(_arch) and absf(p.position.x - _arch.position.x) < 64.0:
 		_meet(room)
-	elif free and _seated != null and is_instance_valid(_seated) and absf(p.position.x - _bench_x()) < 34.0 and p.position.y < 266.0:
+	elif free and _seated != null and is_instance_valid(_seated) and absf(p.position.x - _bench_x()) < 34.0 and p.position.y < 276.0:
 		_bench(room)
 	elif _beside != null:
 		_walks_along(room, free)
@@ -363,12 +365,11 @@ func harold2_desk(room: Node) -> void:
 			return
 	m.held = ""                                 # he takes it with him
 	lift.swap_in(room, "h2", [m])
-	if not await until(room, func(): return _manager(room) != null, 6.0):
-		return
 	var at := TEE
-	var he = _manager(room)
-	while is_instance_valid(he) and not he.dead:
-		at = he.position
+	while not _ribbon_is_out(room):
+		var he = _manager(room)
+		if he != null:
+			at = he.position
 		if not await lift.tick(room):
 			return
 	Chains._qdata("harold2")["down"] = true
@@ -388,6 +389,10 @@ func _manager(room: Node):
 		if is_instance_valid(a) and a is Enemy and not a.dead and a.wave_id == "h2" and a.enemy_id == "desk_weapon":
 			return a
 	return null
+
+func _ribbon_is_out(room: Node) -> bool:
+	return GameState.has_key("ink_ribbon") or room.waves_done.has("h2") \
+			or room.pickups.any(func(k): return is_instance_valid(k) and k.kind == "key" and k.key_id == "ink_ribbon")
 
 func _ribbon(room: Node) -> void:
 	if await until(room, func(): return GameState.has_key("ink_ribbon")) and Quests.step("harold2") == 0:
@@ -556,6 +561,8 @@ func _ground_floor(room: Node) -> void:
 		lift._way_out._to = 1.0
 
 func harold3_ride(room: Node) -> void:
+	if lift._ride == null:
+		return
 	lock(room, "up_lift a4_lift")
 	var q := Chains._qdata("harold3")
 	var w: NPC = room.find_npc("walter")
@@ -935,10 +942,10 @@ func _out_together(room: Node) -> bool:
 	return Quests.is_active("tuesday") and _beside != null and is_instance_valid(_beside.who) and not _war \
 			and _beside.who.position.distance_to(room.player.position) < 260.0
 
-func _tuesday_here(room: Node) -> void:
+func _tuesday_here(room: Node, along: bool) -> void:
 	var id := str(room.room_id)
 	var met: bool = Chains._qdata("tuesday").get("met", false)
-	if id == "bw_steps" and not _along:
+	if id == "bw_steps" and not along:
 		_arch = person(room, "tess", ARCH, {"talk": true, "facing": 1 if room.player.position.x > ARCH.x else -1})
 	elif met:
 		_join(room)
