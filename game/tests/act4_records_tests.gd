@@ -202,6 +202,14 @@ func _intro() -> void:
 	# from the far side: he was still at the shredder when the last man fell
 	await start("up_archive", "x:940", "a4_tower", PAPER)
 	check(await until(func(): return room().boss_active and quill() != null, 3000) and absf(nico().position.x - 600.0) < 25.0, "intro: also when he comes from the east")
+	# the usual way: he stands at the shredder when the last man falls, and they are still on the stairs when the scene begins
+	await start("up_archive", "door:lift", "a4_tower", LIFT)
+	await put(250)
+	await until(func(): return room().active_waves.has("paper3"), 900)
+	await put(900)
+	check(await _finish_trail(), "intro: the last man falls while Nico stands at the shredder")
+	check(await until(func(): return w.dialogue_active(), 900), "intro: the scene follows at once")
+	check(["quill", "harrow", "stone"].all(func(id): return npc(id) != null and npc(id).scripted_anim != "walk"), "intro: and nobody walks on the spot while they talk")
 
 func _objection() -> void:
 	check(await _to_fight(), "objection: the fight runs")

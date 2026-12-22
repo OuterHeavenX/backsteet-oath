@@ -342,8 +342,11 @@ func _supper() -> void:
 	check(t.hp > hp and t.hp <= hp + int(t.max_hp * 0.14) + 1, "14 percent: %d -> %d of %d" % [hp, t.hp, t.max_hp])
 	await frames(10)
 	check(t.guard_chance == 0.0 and t.hold, "and he stands wide open")
+	use("bell")                    # called to attention with his mouth full
 	await frames(110)
 	check(t.guard_chance > 0.0 and not t.hold, "for a second and a half")
+	await frames(150)
+	check(t.guard_chance > 0.0 and not t.hold, "and after the bell he has his umbrella up again")
 	# struck down before his supper: the waiter turns round, nothing hangs
 	await finish_tuck()
 

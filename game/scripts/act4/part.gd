@@ -158,7 +158,7 @@ func walk(room, who, to: Vector2, speed: float = 70.0, anim: String = "walk") ->
 	var a: Actor = who if who is Actor else (figure(room, str(who)) if valid(room) else null)
 	if a == null:
 		return valid(room)
-	var was := a.scripted_anim
+	var was := a.scripted_anim if a.scripted_anim != anim else ""      # he was walking already: he does not go on walking on the spot
 	a.scripted_anim = anim
 	var guard := 0
 	while valid(room) and is_instance_valid(a) and a.position.distance_to(to) > speed / 60.0 and guard < 1200:

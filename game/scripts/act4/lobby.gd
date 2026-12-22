@@ -635,7 +635,7 @@ func _at_attention(room) -> void:
 	var row := []
 	for i in men.size():
 		var a: Enemy = men[i]
-		row.append([a, room.clamp_ground(Vector2(p.position.x + side * (70.0 + room.manners.gap() * i), p.position.y)), a.queues, a.guard_chance])
+		row.append([a, room.clamp_ground(Vector2(p.position.x + side * (70.0 + room.manners.gap() * i), p.position.y)), a.queues, _own_guard(a)])
 		a.hold = true
 		a.queues = true
 		a.guard_chance = 0.0
@@ -666,6 +666,12 @@ func _at_attention(room) -> void:
 			if r[0].hold:
 				r[0].hold = false
 				r[0].scripted_anim = ""
+
+## How well he guards when nobody has called him to attention and he is not eating: the two may overlap.
+func _own_guard(a: Enemy) -> float:
+	if not a.has_meta("own_guard"):
+		a.set_meta("own_guard", a.guard_chance)
+	return float(a.get_meta("own_guard"))
 
 # ---------------------------------------------------------------- Mr. Tuck
 func _tuck_comes(room) -> bool:
@@ -777,7 +783,7 @@ func _supper(room, tuck: Enemy) -> void:
 	says(room, "supper_tuck", {"tuck": tuck})
 	tuck.hp = mini(tuck.max_hp, tuck.hp + int(tuck.max_hp * num("tuck", "heal_him", 0.14)))
 	room.float_text(tuck.position + Vector2(0, -62), "+%d" % int(tuck.max_hp * num("tuck", "heal_him", 0.14)), Color(0.5, 1.0, 0.5))
-	var guard: float = tuck.guard_chance
+	var guard := _own_guard(tuck)
 	for i in int(num("tuck", "napkin", 90.0)):         # the napkin is in, his hands are full: wide open
 		if not await tick(room) or not is_instance_valid(tuck) or tuck.dead:
 			break
