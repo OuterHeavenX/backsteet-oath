@@ -1085,16 +1085,17 @@ func _treat(room: Node, prop: Prop, what: String) -> void:
 	var x := clampf(prop.position.x, 60.0, room.width - 60.0)
 	run._begin(room)
 	open(room, x, 1.2)
-	walk(room, t, Vector2(x + 14.0, 242), 90.0)
-	if not await walk(room, p, Vector2(x - 14.0, 244), 90.0) or not await run.pause(room, 0.3):
+	walk(room, t, Vector2(x + 20.0, 242), 90.0)
+	if not await walk(room, p, Vector2(x - 20.0, 244), 90.0) or not await run.pause(room, 0.3):
 		return
 	Audio.sfx("coin", -4.0)
 	face_each_other(p, t)
 	var hands: Array = []
 	for a in [p, t]:
+		pose(a, "offer")
 		var ice := Mine.Treat.new()
 		ice.what = what
-		ice.position = Vector2(9, -27)
+		ice.position = Vector2(12, -30)          # in the hand of that pose
 		a.visual.add_child(ice)
 		hands.append(ice)
 	for bite in 4:
@@ -1108,6 +1109,8 @@ func _treat(room: Node, prop: Prop, what: String) -> void:
 	for h in hands:
 		if is_instance_valid(h):
 			h.queue_free()
+	for a in [p, t]:
+		pose(a, "")
 	run._over(room)
 	_that_is(room, what)
 

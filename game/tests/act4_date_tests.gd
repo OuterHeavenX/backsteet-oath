@@ -501,13 +501,19 @@ func _gondola() -> void:
 	check(a.position.distance_to(Vector2(440, 246)) < 4.0 and tess().position.distance_to(Vector2(500, 246)) < 4.0, "gondola: both sit from the first picture on")
 	var wide := 0
 	var n := 0
+	var loose := 0              # ticks in which her painted arm does not begin at her shoulder (5.4 beside her middle, behind her knees)
 	while n < 9000 and (room() == null or room().room_id == "bw_gondola"):
 		await frames(1)
 		note()
 		n += 1
+		for c in (room().world_node.get_children() if room() else []):
+			if c.get("cloth") != null and c.get("want") != null and c.visible and c.hers > 0.5 and c.want[1] > 0.5 and tess():
+				var shoulder: float = tess().position.x - 5.4 * tess().facing
+				loose += 1 if absf(shoulder - c.position.x - (12.6 if c.cloth else 24.6)) > 1.5 else 0
 		if GameState.has_flag("a4_wide"):
 			wide += 1
 	check(heard("a4_gondola_hand"), "gondola: she takes his hand herself")
+	check(loose < 12, "gondola: her arm grows out of her shoulder (%d ticks beside it)" % loose)
 	check(wide > 900 and wide < 1300, "gondola: the picture from the sea (%d ticks)" % wide)
 	for row in Content.captions.a4_gondola_song + Content.captions.a4_gondola_below:
 		check(str(row[1]) in read, "gondola: %s" % row[1])

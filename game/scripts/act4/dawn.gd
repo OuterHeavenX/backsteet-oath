@@ -696,6 +696,8 @@ func _pip_runs(room) -> void:
 	face(pip, -1)
 	for i in 3:
 		_as(pip, ["swing", "punch_a"], -1)
+		pip.anim = ""                     # every knock from the beginning, not only the first
+		_hammers(pip)
 		if not await wait(room, 0.2):
 			return
 		board.knock(i == 2)
@@ -715,6 +717,16 @@ func _pip_runs(room) -> void:
 ## Everything in there waits with valid() or wait(): while `_leave` is set they all say no, and the scene folds up by itself.
 func valid(room) -> bool:
 	return not _leave and super(room)
+
+## His sheet has no blow of its own, only an arm that comes forward: the hammer in it goes up, and down on the nail after 0.2 s.
+func _hammers(who: Node) -> void:
+	for c in who.get_children():
+		if c is Held and c.id == "pips_hammer":
+			var tw: Tween = c.create_tween()
+			tw.tween_property(c, "turn", -130.0, 0.11).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(c, "turn", -45.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_interval(0.1)
+			tw.tween_property(c, "turn", 0.0, 0.12)
 
 ## True when it has been pressed. The flag stands long enough for everybody who is on his way or waits for the two to see it:
 ## whoever wakes up after it has fallen would go on, into the last picture.
@@ -933,6 +945,7 @@ class Held extends Node2D:
 	var who: Actor
 	var frame := 0
 	var at := Vector2.INF
+	var turn := 0.0                      # degrees on top of what the hand does
 
 	func _process(_dt: float) -> void:
 		var f := float(who.facing)
@@ -940,7 +953,7 @@ class Held extends Node2D:
 		position = Vector2(p.x * f, p.y - who.z)
 		if id in FLIPS:
 			scale.x = f
-			rotation = deg_to_rad(who.hand_angle()) * f
+			rotation = deg_to_rad(who.hand_angle() + turn) * f
 		queue_redraw()
 
 	func _draw() -> void:
