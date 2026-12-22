@@ -270,8 +270,14 @@ def _in_palette(atlas, pal):
     a = np.asarray(atlas)
     cols, inv = np.unique(a.reshape(-1, 4), axis=0, return_inverse=True)
     pre = lambda c: np.concatenate([c[:, :3] * (c[:, 3:] / 255.0), c[:, 3:]], axis=1)
-    A, B = pre(cols.astype(float)), pre(pal.astype(float))
-    near = np.concatenate([((A[i:i + 4096, None] - B[None]) ** 2).sum(-1).argmin(1) for i in range(0, len(A), 4096)])
+    dist = lambda B: np.concatenate([((A[i:i + 4096, None] - B[None]) ** 2).sum(-1) for i in range(0, len(A), 4096)])
+    A, count = pre(cols.astype(float)), np.bincount(inv.reshape(-1))
+    while len(pal) < 256:                       # places the sheet left empty go to the new colours that are missed most
+        miss = dist(pre(pal.astype(float))).min(1) * count
+        if miss.max() <= 0:
+            break
+        pal = np.concatenate([pal, cols[miss.argmax()][None]])
+    near = dist(pre(pal.astype(float))).argmin(1)
     out = Image.fromarray(near[inv.reshape(-1)].reshape(a.shape[:2]).astype(np.uint8), 'P')
     out.putpalette(pal.astype(np.uint8).tobytes(), 'RGBA')
     return out
