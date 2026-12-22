@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Act IV, evening 2, first half: Velvet Street, the ride up the hill, the plaza. See scripts/act4/velvet.gd.
 
 const PARTS := ["line", "line_hit", "lamps", "server", "server_hit", "nana", "nana_closed", "nana_late", "skipped", "radio", "ride", "ride_slow", "ride_lost",
-	"ride_closed", "ride_ko", "model", "model_closed", "jets", "golf", "golf_past", "lost_on_the_way", "strong", "relaxed", "through", "later"]
+	"ride_closed", "ride_ko", "model", "model_closed", "jets", "golf", "golf_past", "column", "lost_on_the_way", "strong", "relaxed", "through", "later"]
 const UP := "a4_uptown"
 const RIDE := ["a4_nana_met", "a4_two_days_seen", "a4_radio_1", "a4_radio_2"]
 const TOP := ["a4_nana_met", "a4_two_days_seen", "a4_radio_1", "a4_radio_2", "a4_ride_done"]
@@ -527,6 +527,32 @@ func _golf() -> void:
 		await over(h)
 	check(nico().hp == nico().max_hp, "golf: behind a column he is safe")
 	god = true
+
+## A column is cover against the balls, and not against the men: they come round it, they do not walk against its foot.
+## (With fixed seeds: a lucky long punch reaches over the foot now and then, so the hits say nothing.)
+func _column() -> void:
+	for lined in [1, 3]:
+		await start("up_plaza", "x:1500", UP, TOP + ["a4_model_seen"])
+		waves(["p2", "p3"])
+		await frames(30)
+		seed(lined)
+		await put(1552, 242)
+		var desk := []
+		for i in lined:
+			desk.append(room().spawn_enemy("desk_brawler", Vector2(1680 + 24 * i, 242), {"tier": 1}))
+		var round_it := -1
+		var on_the_spot := 0
+		var last := {}
+		for t in 600:
+			await frames(1)
+			for e in desk:
+				if round_it < 0 and e.position.x < 1587.0 and (absf(e.position.y - 242.0) > 9.0 or e.position.x < 1553.0):
+					round_it = t
+				if e.state in ["walk", "run"] and last.get(e, Vector2.ZERO) == e.position:
+					on_the_spot += 1
+				last[e] = e.position
+		check(round_it > 0 and round_it < 450, "column: %d of the desk, and one comes round it (after %d)" % [lined, round_it])
+		check(on_the_spot < 60 * lined, "column: nobody walks against its foot (%d ticks)" % on_the_spot)
 
 func _golf_past() -> void:
 	await start("up_plaza", "x:1470", UP, TOP + ["a4_model_seen"])

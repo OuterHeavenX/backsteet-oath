@@ -349,6 +349,8 @@ func _steer() -> void:
 		elif queues:
 			want_side = room.manners.side_for(self)
 		var desired := Vector2(tp.x + want_side * (rng.x + rng.y) * 0.5, tp.y)
+		if queues and _foot_at(desired).has_area():      # a column stands where he would stand: from the other side, then
+			desired.x = tp.x - want_side * (rng.x + rng.y) * 0.5
 		var d: Dictionary = Content.attack(pending_attack)
 		var depth_ok := absf(position.y - tp.y) <= float(d.get("depth", 8)) - 1.0
 		var adx := absf(dx)
@@ -412,11 +414,45 @@ func _steer() -> void:
 func _around(goal: Vector2) -> Vector2:
 	var tp := target.position
 	if signf(goal.x - tp.x) == signf(position.x - tp.x) or absf(position.x - tp.x) > 120.0:
-		return goal
+		return _past(goal)
 	var way := 1.0 if position.y >= tp.y else -1.0
 	if absf(room.clamp_ground(Vector2(tp.x, tp.y + way * 34.0)).y - tp.y) < 28.0:
 		way = -way
-	return Vector2(goal.x, tp.y + way * 34.0)
+	return _past(Vector2(goal.x, tp.y + way * 34.0))
+
+## A column or a bench on the way: first to the nearer end of its foot, then on. Without this they walk against it for as long
+## as the target stands behind it.
+func _past(goal: Vector2) -> Vector2:
+	var foot := _foot_at(goal)
+	if foot.has_area():
+		goal.y = _beside(foot, goal.y)
+	var way := signf(goal.x - position.x)
+	for step in [6.0, 18.0, 30.0]:
+		if step > absf(goal.x - position.x):
+			break
+		foot = _foot_at(Vector2(position.x + way * step, position.y))
+		if foot.has_area():
+			return Vector2(position.x + way * step, _beside(foot, position.y))
+	return goal
+
+## The foot of whatever solid thing he would touch at this place (measured like Room.move_actor).
+func _foot_at(p: Vector2) -> Rect2:
+	var hw := half_w * 0.7
+	var box := Rect2(p.x - hw, p.y - 2.0, hw * 2.0, 4.0)
+	for b: Rect2 in room.blockers:
+		if box.intersects(b):
+			return b
+	for pr in room.props:
+		if pr.is_solid() and box.intersects(pr.ground_rect()):
+			return pr.ground_rect()
+	return Rect2()
+
+func _beside(foot: Rect2, y: float) -> float:
+	var up := foot.position.y - 3.0
+	var down := foot.end.y + 3.0
+	if up < room.walk_top + 1.0 or down > room.walk_bot - 1.0:
+		return down if up < room.walk_top + 1.0 else up
+	return up if y - up < down - y else down
 
 func _anim_for_state() -> Array:
 	if frozen and taunt_t > 0 and at_ease():
