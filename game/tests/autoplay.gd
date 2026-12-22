@@ -36,7 +36,7 @@ const TARGETS := {
 const STEPS := {
 	"return_home": [["!setback_fought", "oq_brickrow", 700.0], ["", "int_garage", 0.0]],
 	"a4_tower": [["!a4_lobby_clear", "up_lobby", 1180.0], ["!a4_lift_done", "up_lift", 870.0], ["!a4_paper_done", "up_archive", 560.0], ["!boss_quill", "up_archive", 570.0], ["", "up_crown", 650.0]],
-	"a4_tell": [["!a4_told", "int_kitchen", 540.0], ["", "int_records", 540.0]],
+	"a4_tell": [["!a4_told", "int_kitchen", 540.0], ["", "int_records", 560.0]],
 	"a4_date": [["!a4_arch_done", "bw_steps", 960.0], ["!a4_booth_done", "bw_midway", 1380.0], ["!a4_bottles_done", "bw_midway", 400.0],
 		["!a4_dance_done", "bw_carousel", 560.0], ["", "bw_gondola", 480.0]],
 	"a4_sunrise": [["a4_evening", "oq_kettle", 90.0], ["", "bw_wheel", 500.0]],

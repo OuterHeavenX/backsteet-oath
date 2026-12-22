@@ -142,7 +142,7 @@ Night falls on the boardwalk by changing the whole picture of a room (`MOODS`, s
 |`oq_kettle` `to_sea`|the wheel lit; one board left, x 65-92, hand-painted: TO THE SEA|`act4_done` (built); also in mood `evening`|
 |`oq_kettle` intro|Nico starts at the bus stop, x 150, not x 30, or he would step out of the fence|always|
 |`nm_marquee` x 1690|Brass gate in the apartment block, light behind it, RESIDENTS ONLY at y 140-152, "Says who?" scratched under it|always; opens `stage>=a4_uptown`|
-|`int_records` x 588|Roof door frame: pencil marks T. 1969-79 on the right; lower, older, G. 1933-39 on the left. Later a third: N., 1988, a little crooked. `a4_frame` starts when Nico has walked there (x 480)|always; N. with `act4_done`|
+|`int_records` x 588|Roof door frame: pencil marks T. 1969-79 on the right; lower, older, G. 1933-39 on the left. Later a third: N., 1988, a little crooked. `a4_frame` starts when Nico has walked there (x 548)|always; N. with `act4_done`|
 |`int_diner` x 80|A card on table three: RESERVED. GEORGIE. NO RUSH. Talk prop `table_three`|`act4_done`|
 |Far layers: wheel in `oq_roof`, `cm_pier`; tower in `oq_roof`, `nm_rooftops`|The wheel dark (`lit=False`), the crown lit. At the end they swap|wheel `a4_lights_done`; crown `act4_done`|
 
@@ -595,7 +595,7 @@ Set pieces take a share of health from both sides, so they never go stale. Relax
 
 **`ours`.** "OURS!" Tess runs to Nico, and a gold ring (radius 26) opens on the ground between them, never more than 90 u from him. A second circle closes on it in 90 ticks, Relaxed 120. Stand in it and press PUNCH as they meet (window 22 ticks, Relaxed 30): home run, 8%, stunned for 150 ticks. If he misses, Tess hits it alone, 4%, and the big gold bubble OURS! pops up all the same: "...Mostly mine." Birdie cannot drop below 10% before it has been called once (`min_hp`), so everybody knows the word when the act needs it again.
 
-*Tuning.* 740 health, 75 to 110 s. New Game+: pairs from the start. *Defeat* (`birdie_defeat`): she laughs on the floor. "Nobody's sent one back since '61!" She takes the belt off the wall for him (gear `medal_belt`), and there is the photograph, and from a hook beside it a rose satin jacket for Tess. *Saved:* `boss_birdie`, stage. *Retry:* from the start, `a4_carousel` cleared.
+*Tuning.* 1040 health, 75 to 110 s. New Game+: pairs from the start. *Defeat* (`birdie_defeat`): she laughs on the floor. "Nobody's sent one back since '61!" She takes the belt off the wall for him (gear `medal_belt`), and there is the photograph, and from a hook beside it a rose satin jacket for Tess. *Saved:* `boss_birdie`, stage. *Retry:* from the start, `a4_carousel` cleared.
 
 ### 6.2 Everett Quill, with Harrow and Stone (`quill`, `up_archive`): protected by others, the room as a weapon
 
@@ -667,7 +667,7 @@ Set pieces take a share of health from both sides, so they never go stale. Relax
 
 ```json
 {"bosses":{
- "birdie":{"name":"Birdie Strand","title":"Strongest Woman on the Coast, 1951 to 1969","sprite":"birdie","hp":740,"def":12,"power":2.05,"speed":70,"xp":800,"cash":120,"tier":7,"script":"birdie","height":52,"band":true},
+ "birdie":{"name":"Birdie Strand","title":"Strongest Woman on the Coast, 1951 to 1969","sprite":"birdie","hp":1040,"def":12,"power":2.05,"speed":70,"xp":800,"cash":120,"tier":7,"script":"birdie","height":52,"band":true},
  "quill":{"name":"Everett Quill","title":"Attorney for the House","sprite":"quill","hp":420,"def":13,"power":2.1,"speed":84,"xp":900,"cash":0,"tier":7,"script":"quill","band":true},
  "georgina":{"name":"Georgina Crane","title":"Owner, Greyline","sprite":"ball","hp":720,"def":14,"power":2.3,"speed":0,"xp":1200,"cash":0,"tier":7,"script":"crane","height":40}
 },

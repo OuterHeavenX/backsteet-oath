@@ -1,0 +1,533 @@
+"""Seagate Steps: where the city simply stops.
+
+PICTURE  Kettle Street runs out from behind the last panel of its fence, and there is nothing left: 640 units of sky and water behind a white balustrade.
+         One shape: the path of the sun, over the sea, through the balusters and on across the wet stones to our feet. Beside it the whole wheel, a dark drawing.
+LIGHT    Main picture: the last quarter of an hour of the sun, low from the left; the stones are wet and give the sky back (a mirror that only the wet floor
+         sees: `sky_mirror`). Mood `open`: violet night, the arch a crown of bulbs, the ticket house a lantern, the far wheel turns and lies upside down in the water.
+STORIES  Left to right: the gate, CLOSED FOR THE SEASON; four flagpoles, the town, the pier, a bathing suit somebody ran up instead, and an empty line that ticks;
+         a broken baluster replaced by a broom handle and a jam jar with a flower; the wet stair TO THE BEACH; a seal that comes up to look who is there; nine
+         posts, nine single gloves, one for every winter; Arthur's brass plate and the jar that is still filled; the ticket house that has been gone for five minutes for
+         nine years, with nine years of newspapers and one bottle of milk at its foot; the arch with CRANE'S under LAMPLIGHT, a landing behind it, MIND THE SEA; the shelter
+         and its timetable; the back of the fence with nine rows of marks; the blind gable of Kettle Street, where somebody knocked one window through for the view;
+         on the ground the pale stripe and the sawn-off posts where the fence crossed the road.
+STATES   `bunting` (dusk): four ladders, new flags, boxes of bulbs. `tuck_back` (open): blind up, two white gloves on the counter, the card says BACK."""
+import math
+import random
+
+TAU = 2 * math.pi
+
+from district.boardwalk import HOURS, night, pick
+from kit import life
+from kit import pier as pr
+from kit import seagate as sg
+from kit import skysea as ss
+from kit import street as st
+from kit import water as wt
+from kit.arch import *
+from scn import core, geo
+from scn.all import *
+from scn.shade import Sh, cached
+
+PREVIEW = ['tess', 'nico', 'dogs_heavy', 'townb', 'dogs_brawler']
+LAYERS = pick('dusk', 'sea', 'wheel')
+STATES = dict(
+    bunting=dict(region=(856, 1084, 96, 304), requires='a4_crew_done', moods=(None,)),          # four men on ladders: crew.gd puts them at LADDERS
+    tuck_back=dict(region=(680, 750, 140, 284), requires='act4_done', moods=('open',)))
+MOODS = dict(open=dict(requires='a4_lights_done', **dict(HOURS['night'], light=lambda K: night(K, key=.66, wash=('#ffc070', '#ffb45c', '#ffb050', '#ff9c78')), LAYERS=pick('night', 'sea', 'wheel', still=False))))
+
+TAU = 2 * math.pi
+SUN_X, MOON_X = 236., 158.
+LADDERS = (896, 930, 1012, 1046)
+POLES = (86, 132, 178, 224)
+RAIL = (356, 604)
+
+
+def lit(K):
+    return K.mood == 'open'
+
+
+# ================================================================================================= the ground
+@cached
+def wet_stone(c='#877a82', path=None, wet=.80):
+    """old promenade slabs after a high tide: every slab its own tone, damp hollows that mirror, and the strip in line with the sun always wet"""
+    s = Sh('wet stone')
+    p, base = s.xyz(s.pos()), lin(c)
+    x, y, r = p[0], p[1], s.island()
+    big = s.noise(s.vec(s.mul(x, .30), s.mul(y, .13)), 1., 4, .55)
+    fine = s.noise(s.vec(s.mul(x, 5.), s.mul(y, 1.8)), 1., 4, .6)
+    k = lambda v: tuple(min(1., q * v) for q in base[:3])
+    col = s.mix(s.smooth(big, .3, .7), k(.80), k(1.12))
+    col = s.mix(.30, col, s.times(col, s.mix(r, (.62, .60, .68), (1.38, 1.34, 1.26))))
+    col = s.mix(.22, col, s.times(col, s.mix(fine, (.5,) * 3, (1.5,) * 3)))
+    col = s.mix(s.smooth(y, -2.5, -15.), col, s.times(col, (.66, .62, .80)))
+    pud = s.smooth(s.noise(s.vec(s.mul(x, .34), s.mul(y, .15), 7.), 1., 5, .55), .62 - .28 * wet, .74 - .22 * wet)
+    if path is not None:
+        pud = s.mx(pud, s.mul(s.smooth(s.absv(s.sub(x, X(path))), 2.9, .9), s.smooth(s.noise(s.vec(s.mul(x, .95), s.mul(y, 1.15), 2.), 1., 3, .55), .42, .54)))
+    col = s.mix(s.mul(pud, .55), col, s.times(col, (.46, .44, .56)))
+    rough = s.mixf(pud, .52, .10)
+    return s.pbr(s.hue(col, .06, .35), rough, normal=s.bump(s.mul(fine, .5), .30, .008), spec=.75)
+
+
+@cached
+def clear():
+    s = Sh('clear')
+    s.t.links.new(s.n('ShaderNodeBsdfTransparent').outputs[0], s.out.inputs[0])
+    return s.m
+
+
+def slabs_(K, x0, x1, fade, seed=11):
+    """the city's slabs, whole from the right, fewer and fewer towards the gate, where the planks take over"""
+    r, a, b, m = random.Random(seed), X(x0), X(x1), wet_stone(path=MOON_X if lit(K) else SUN_X)
+    g, far, bed = G('paving flat noink'), D(208), stone('#75646c', .9, .4)
+    while far > D(402):
+        dp, x = r.choice((3.0, 3.5, 4.0)), a - r.uniform(0, 1.6)
+        while x < b:
+            w = r.choice((1.15, 1.5, 1.5, 1.9, 2.2))
+            if r.random() < (x - a) / (fade / 28) * 1.15 + .02:
+                q = r.uniform(-.03, .03)
+                g.poly([(x + .018, far - dp + .055 + q, .014), (x + w - .018, far - dp + .055 - q, .014), (x + w - .018, far - .055 - q, .014), (x + .018, far - .055 + q, .014)], m)
+                g.quadz(x - .004, x + w + .004, far - dp - .02, far + .02, .008 + .0003 * r.randrange(9), bed)
+            x += w
+        far -= dp
+    return g.build()
+
+
+@art2d.cached
+def streak(cold=False, seed=4):
+    """the light path a wet floor sees: narrow and white at the horizon (lower edge), broad, broken and red towards the top"""
+    import numpy as np
+    from PIL import Image
+    from scn.skypaint import fractal, smooth
+    w, h, g = 240, 340, np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    t = 1 - yy / h                                               # 0 at the horizon, 1 far up = near us
+    s = (.07 + .17 * t) * w
+    k = np.exp(-((xx - w / 2) / s) ** 2)
+    n = fractal(w, h, 10, 34, g, 3)
+    k *= smooth(.30, .62, n + .34 * (1 - t) + .10) * (1 - .55 * t) * smooth(1., .88, t)
+    hot, warm = ((214, 226, 255), (120, 130, 210)) if cold else ((255, 232, 178), (255, 142, 84))
+    c = np.array(hot, np.float32) * k[..., None] ** .6 + np.array(warm, np.float32) * (1 - k[..., None] ** .6)
+    return Image.fromarray(np.concatenate([c, np.clip(k, 0, 1)[..., None] * 255], -1).astype(np.uint8), 'RGBA')
+
+
+def _mirror_only(o):
+    o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False
+
+
+def sky_mirror(K):
+    """the painted sky once more, 3.4 m behind the balustrade, seen by nothing but the wet ground"""
+    P, h = 3.4, 'night' if lit(K) else 'dusk'
+    z = lambda y: Z(y, P)
+    f = ss.view(h, 0, 1280, 0, names=('sea', 'wheel') if lit(K) else ('sea',))
+    c = geo.card(f, X(640), (z(-28) + z(388)) / 2, X(1280), z(-28) - z(388), y=P, name='mirror sky noink flat')
+    c.data.materials[0] = backdrop(f, 3.4 if lit(K) else 3.0)
+    _mirror_only(c)
+    f, x = streak(lit(K)), MOON_X if lit(K) else SUN_X
+    c = geo.card(f, X(x), (z(-16) + z(156)) / 2, X(104), z(-16) - z(156), y=P - .1, name='mirror path noink flat')
+    c.data.materials[0] = backdrop(f, 9. if lit(K) else 38.)
+    _mirror_only(c)
+
+
+def ground(K):
+    pr.deck(K, wet=.62, mends=[(40, 300, 'tray'), (92, 268, 'new'), (70, 330, 'lid')])
+    slabs_(K, 34, 1345, 190)
+    sky_mirror(K)
+    # the end of Kettle Street: its asphalt breaks off, a pale stripe and seven sawn posts show where the fence crossed
+    r, g = random.Random(3), G('road end flat')
+    n, L = 40, []
+    for i in range(n):
+        L.append((X(1240), D(251 + (343 - 251) * i / (n - 1)), .020))
+    g.poly(L + [(X(1345), D(343), .020), (X(1345), D(251), .020)], asphalt('#5e5662', wet=.10))
+    r2, y = random.Random(8), 250.
+    while y < 343:                                               # its last kerb, laid across: here the street gives up
+        h = r2.uniform(9, 15)
+        g.box(X(1235), X(1240.6), D(min(y + h, 344)) + .05, D(y), .008, .05, stone(r2.choice(('#d0c4bc', '#c0b4b4', '#dccfc2')), .8, .3))
+        y += h
+    for ya, yb in ((244.6, 251), (343, 349.4)):
+        u = 1235.
+        while u < 1345:
+            w = r2.uniform(24, 38)
+            g.box(X(u) + .012, X(u + w) - .012, D(yb), D(ya), .008, .055, stone(r2.choice(('#c0b0b0', '#b0a2a6', '#ccbcb4')), .8, .3))
+            u += w
+    g.build()
+    g = G('fence line')
+    g.quadz(X(1221), X(1229), D(346), D(219), .019, stone('#a89a98', .9, .3))
+    for i in range(7):
+        y, m = 229 + i * 18.4, wood('#4a3a3a', along='z')
+        g.box(X(1225) - .075, X(1225) + .075, D(y) - .11, D(y) + .11, .019, .05 + .03 * (i % 3), m, top=wood('#c89a68', along='x', grime=.2))
+    g.build()
+    # the wind's work: flat drifts in the corners, a few tongues over the stones
+    for i, (x, y, w, h) in enumerate(((258, 219, 40, 9), (346, 220, 52, 10), (612, 220, 46, 10), (806, 220, 58, 11), (1086, 220, 40, 9), (1188, 221, 60, 11), (72, 221, 44, 9),
+                                      (420, 236, 96, 9), (980, 224, 90, 8), (170, 246, 80, 8))):
+        geo.floor_card(sg.drift(i % 4, '#d2ae8a'), X(x), D(y), X(w), h / 8.652, .024 + .001 * i, rough=.95)
+    for x, h, w in ((344, .11, 1.3), (614, .13, 1.4), (1186, .12, 1.3), (808, .10, 1.2)):
+        pr.dune(K, x, 217, w, h, .8, lean=.4, c='#cda884')
+
+
+# ================================================================================================= the end of the pier, x 0 to 340
+def west_end(K):
+    on = lit(K)
+    pr.gate(K, 4, 52, open=on, turnstiles=0)
+    g = G('turnstile')
+    pr.turnstile(g, X(67), D(217) + .1)
+    g.build()
+    if on:
+        light('POINT', (X(28), D(217) - .5, 3.0), 60, '#ffc070', .12).visible_glossy = False
+    # flags stand behind the balustrade, in the sea wind
+    for i, (x, f, w) in enumerate(zip(POLES, ('town', 'pier', 'suit', None), (1.36, 1.28, 1.42, 1.5))):
+        pr.flagpole(K, x, f, y=210, h=(5.9, 5.3, 5.65, 5.45)[i], name=f'flag{i}', w=w)
+    pr.balustrade(K, 80, 250, bay=56.7, urns=('grass', 'none', 'dead', 'none'), broken=(0,))
+    life.alive(K, 'gull', 'gull', X_u(1), SY(1.015, D(217) + .17), d=D(217) + .17, face=1, poses=('stand', 'look', 'cry', 'stand'), wait=(2., 7.))
+    pr.beach_stair(K, 300)
+    if on:
+        for i in range(3):
+            pr.lamp_string(K, POLES[i], POLES[i + 1], 104, sag=8, lit=True, colors=pr.FAIR, d=D(210), power=70)
+
+
+def X_u(i):
+    return 80 + 170 * i / 3
+
+
+# ================================================================================================= the open view, x 340 to 620
+def view_rail(K):
+    on, (a, b) = lit(K), RAIL
+    step = (b - a) / 8
+    pr.rail(K, a, b, step=step, mends={1: 'oar'})
+    xs = pr.rail_posts(a, b, step)
+    pr.gloves(K, xs)
+    pr.lamp(K, 346, lit=on, power=130)
+    # a lifebuoy on the lamp post
+    d = D(213)
+    g = G('lifebuoy')
+    c, z = X(346), 1.72
+    n = 28
+    for i in range(n):
+        t0, t1 = TAU * i / n, TAU * (i + 1) / n
+        g.tube([(c + .27 * math.cos(t), d - .17, z + .27 * math.sin(t)) for t in (t0, t1)], .072, paint('#d8483c' if (i // 4) % 2 else '#f0e8d8', .5, .4, .4), 8, False)
+    g.build()
+    geo.card(pr.placard(('THROW FIRST.', 'SHOUT LATER.'), 250, 96, '#efe6d2', '#a83c38', font_='BowlbyOne-Regular.ttf', pad=.07), c, 2.30, .98, .38, d - .10, .85, name='throw sharp')
+    # Arthur's plate, on the rail over his bench; somebody still fills the jar
+    g = G('arthur')
+    x0, x1, z0, z1 = X(489), X(551), Z(196, d - .1), Z(184.5, d - .1)
+    g.box(x0 - .03, x1 + .03, d - .085, d - .05, z0 - .03, z1 + .03, wood('#5a3a30', along='x'))
+    g.lathe([(.05, 0), (.055, .02), (.055, .14), (.045, .16), (.05, .18)], X(557), d - .06, 1.10, glass('#cfe8e0', .3), 10)
+    for i, (p, q, cc) in enumerate(((-.07, .20, '#e87a9a'), (.02, .26, '#f0d060'), (.08, .18, '#e87a9a'))):
+        g.tube([(X(557), d - .06, 1.14), (X(557) + p * .5, d - .07, 1.24 + q * .3), (X(557) + p, d - .08, 1.22 + q)], .008, leaf(), 4)
+        g.ball(X(557) + p, d - .08, 1.24 + q, .042, flat(cc), 7)
+    g.build()
+    geo.card(plate(), (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, d - .092, .45, glow=.08, name='arthur sharp')
+    # the tenth winter has only just begun: a scarf
+    sets = []
+    for f in range(6):
+        ph = f * TAU / 6
+        with grab() as o:
+            g = G('scarf noink')
+            for k in range(8):                                   # knitted in stripes, limp, its end lifted by the wind
+                fn = lambda u, v, k=k: (lambda t: (X(589) + .125 * v + .10 * t * t * (1.2 + math.sin(ph + t * 2)), d - .07 - .04 * math.sin(t * 5 - ph + v) * t, 1.12 - .74 * t + .05 * t * t * math.sin(ph)))((k + u) / 8)
+                g.sheet(fn, 3, 2, cloth(('#c8443c', '#f0dcb0')[k % 2]))
+            g.build()
+        sets.append(o)
+    wt._frames(K, 'scarf', sets, 7, 2)
+    if on:                                                       # somebody has wound bulbs along the rail
+        pts = []
+        for p, q in zip(xs, xs[1:]):
+            pts += [(X(p + (q - p) * t), d - .10, 1.17 - .10 * 4 * t * (1 - t)) for t in (.1, .3, .5, .7, .9)]
+        g = G('rail bulbs')
+        pr._bulbs(g, pts, True, (pr.AMBER, pr.WHITE))
+        g.build()
+        for x in (410, 480, 550):
+            light('POINT', (X(x), d - .55, 1.35), 46, '#ffc070', .2).visible_glossy = False
+        K.glow(480, 184, 90, '#ffc070', .10)
+
+
+@art2d.cached
+def plate():
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new('RGB', (700, 120), '#b89658')
+    d = ImageDraw.Draw(im)
+    for i in range(120):
+        d.line((0, i, 700, i), fill=tuple(int(v * (1.12 - .34 * i / 120)) for v in (184, 150, 96)))
+    d.rectangle((5, 5, 694, 114), outline='#7a5424', width=4)
+    f = ImageFont.truetype(geo.font_path('BebasNeue-Regular.ttf'), 54)
+    for y, t in ((34, 'FOR ARTHUR, WHO HATED THE SEA'), (86, 'AND CAME EVERY DAY')):
+        d.text((350, y), t, fill='#2e1c18', font=f, anchor='mm')
+    return im.convert('RGBA')
+
+
+def P(u, y, d):
+    return X(u), d, Z(y, d)
+
+
+def on_the_water(K):
+    """near water: an old breakwater that walks out into the light, a seal, a sail, and the barge nobody has asked about yet"""
+    on = lit(K)
+    g, f = G('groyne'), G('groyne foam noink flat')
+    tar = wood('#4a343c', along='z', grime=.3)
+    for i in range(10):
+        t = i / 9
+        u, y, h, w, d = 604 - 60 * t ** .7, 204 - 38 * t ** .7, 15 * (1 - t) ** 1.2 + 2.6 + (i * 7 % 5) * .8 * (1 - t), 3.4 * (1 - t) + .8, 1.6 + i * .45
+        c = P(u, y, d)
+        g.tube([c, P(u + .4, y - h, d)], w / 56, tar, 8)
+        for k, e in ((1.5, .5), (-1.2, .9)):
+            f.poly([P(u - w * 1.5, y + e, d - .1), P(u + w * 1.8 * k, y + e + .3, d - .1), P(u, y + e + .9 * (1.1 - t), d - .1)], flat('#5a62b0' if on else '#ffd2a0', .5))
+        if i == 3:
+            life.alive(K, 'gull_far', 'gull', u, y - h, face=-1, d=d, k=.5, poses=('stand', 'look', 'look', 'stand'), wait=(3., 9.))
+    g.build(), f.build()
+    # the seal
+    sets, u, y, d = [], 300., 172., 5.
+    skin, rim, muzzle = flat('#3a3664' if on else '#6a4a62', .5), flat('#8a78c0' if on else '#ffb888', .5), flat('#5a5490' if on else '#a47a84', .6)
+    wave = emit('#9a90e0' if on else '#ffdca8', 1., .9)
+    for up, look in ((0, 0), (3, 0), (7, 0), (9, 0), (9, 1), (9, 1), (9, 0), (6, 0), (2, 0)):
+        with grab() as o:
+            g = G('seal noink')
+            if up:
+                dome = lambda rx, h, cx=0., n=16: [(cx * math.sin(math.pi * k / n) + rx * math.copysign(abs(math.cos(math.pi * k / n)) ** .8, math.cos(math.pi * k / n)), h * math.sin(math.pi * k / n) ** .75) for k in range(n + 1)]
+                g.poly([P(u + a, y - b, d) for a, b in dome(4.3, up, look * .9)], skin)
+                g.poly([P(u + a - .1, y - b, d + .02) for a, b in dome(4.9, up + .5, look * .9 - .2)], rim)
+                if up > 5:
+                    e = lambda cx, cy, rx, ry, dd, m: g.poly([P(u + cx + rx * math.cos(TAU * k / 14), y - cy + ry * math.sin(TAU * k / 14), d - dd) for k in range(14)][::-1], m)
+                    e(look * 1.7, up * .40, 2.1, 1.5, .02, muzzle)
+                    e(look * 2.0, up * .50, .75, .5, .04, flat('#140e18', .3))
+                    for sd in (-1, 1):
+                        e(sd * 1.95 + look * 1.3, up * .66, .72, .82, .03, flat('#0e0a14', .1))
+                        e(sd * 1.95 + look * 1.3 - .2, up * .66 + .3, .24, .24, .05, flat('#fff0dc'))
+                        for q in (-.4, .3):
+                            g.tube([P(u + look * 1.7 + sd * 1.2, y - up * .38, d - .05), P(u + look * 1.7 + sd * 3.6, y - up * .38 - q, d - .05)], .005, flat('#f0d8d0'), 3)
+            r = 7. + up * .35
+            for a, b, e in ((-r, r, .5), (-r * .6, r * 1.3, 1.9)):
+                g.poly([P(u + a, y + e, d - .05), P(u + (a + b) / 2, y + e + .7, d - .05), P(u + b, y + e, d - .05), P(u + (a + b) / 2, y + e - .15, d - .05)], wave)
+            g.build()
+        sets.append(o)
+    wt._frames(K, 'seal', sets, 3, 2, wait=[9., 20.])
+    if not on:
+        ss.afloat(K, 'sails', 112, 156.5, 'dusk', size=13, to=(40, 0), period=120)
+    ss.afloat(K, 'barge', 384, 157.5, 'night' if on else 'dusk', size=26, to=(5, 0), period=70, requires='stage>=a4_fair', unless='act4_done')
+    if on:
+        ss.turn(K, 'night', 'steps', speed=4)
+    wt.live_water(K, 80, 616, 153, 181, 'night' if on else 'evening')
+
+
+# ================================================================================================= the ticket house, x 620 to 800
+def tickets(K):
+    on, back = lit(K), K.state == 'tuck_back'
+    pr.ticket_house(K, 710, open=back, lit=on, card='BACK' if back else 'BACK IN 5 MINUTES', power=80)
+    d = D(217)
+    if on:
+        g = G('lantern')
+        if not back:
+            g.quad(X(689), X(741), 1.12, 2.16, d + .062, emit('#ffb85c', 1.6, 1.35))
+        g.lathe([(.37, 1.21), (.415, 1.27), (.30, 1.36)], X(710), d + 1.49, 2.95, emit('#ffc468', 3, 2.2), 12)
+        g.build()
+        light('POINT', (X(710), d - 1.3, 1.5), 70, '#ffb860', .3).visible_glossy = False
+    if back:                                                     # his gloves are off: he is staying
+        g = G('gloves on the sill')
+        for i in range(2):
+            g.lathe([(.035, 0), (.05, .02), (.045, .09), (.02, .11)], X(705 + i * 5), d - .13, 1.02, cloth('#f4efe6'), 9)
+        g.build()
+    # nine years of newspapers, and today's milk
+    r = random.Random(5)
+    g = G('papers')
+    for i in range(9):
+        a = r.uniform(-.09, .09)
+        g.rbox(X(676) + r.uniform(-.02, .02), d - .20, .042 * i, .46, .30, .040, a, flat(hexmix('#c89c5c', '#f0e8d8', i / 8), .9))
+    g.lathe([(.05, 0), (.055, .02), (.055, .15), (.03, .21), (.03, .26)], X(757), d - .14, 0, flat('#f0ece0', .25), 12)
+    g.lathe([(.034, 0), (.034, .02), (0, .025)], X(757), d - .14, .26, flat('#c84a3a', .4), 10)
+    g.build()
+    geo.card(pr.placard(('NONE TODAY', 'THANK YOU'), 150, 90, '#f4ecd8', '#3a4a8a', font_='PermanentMarker-Regular.ttf', border=False, pad=.06), X(757) + .30, .13, .34, .21, d - .15, .85, rot=.06, name='milk note sharp')
+
+
+# ================================================================================================= the arch, x 860 to 1080
+def entrance(K):
+    on, bunt = lit(K), K.state == 'bunting'
+    pr.arch(K, 860, 1080, lit=on, bunting=on or bunt, power=150)
+    if not on:                                                   # one bulb out of three hundred never gave up
+        dd = D(217) + .55
+        with grab() as o:
+            g = G('last bulb')
+            g.ball(X(970), dd - .70, Z(158.6, dd - .70), .062, emit('#ffd27a', 9, 4.), 10)
+            g.build()
+            light('POINT', (X(970), dd - .95, Z(158.6, dd - .70)), 9, '#ffc060', .05)
+        K.flicker('last_bulb', (961, 979, 150, 168), o, 'buzz', every=[4, 11])
+        K.glow(970, 158.6, 15, '#ffc868', .16, link='last_bulb')
+    # behind it a landing on piles; the rail is a rope
+    pr.deck(K, 884, 1056, 187, 208.3, wet=.4, mirror=False)
+    y, d = 189, D(189)
+    m, rope = wood('#8a6a54', along='z'), wt.manila()
+    g, xs = G('landing'), [891, 930, 970, 1010, 1049]
+    for x in xs:
+        g.lathe([(.085, 0), (.08, .85), (.10, .87), (.10, .93), (.03, .99)], X(x), d, 0, m, 10)
+    for a, b in zip(xs, xs[1:]):
+        for z in (.78, .42):
+            g.wire((X(a), d - .09, z), (X(b), d - .09, z), .13, .022, rope)
+    g.build()
+    geo.card(pr.placard(('MIND', 'THE SEA'), 170, 110, '#efe4cc', '#2f5a6a', font_='BowlbyOne-Regular.ttf', pad=.08), X(1030), .56, .92, .58, d - .13, .85, rot=.04, name='mind sharp')
+    if on:                                                       # gold on the stones before the arch
+        for x, w in ((970, 230), (712, 110)):
+            q = light('AREA', (X(x), -3.2, 5.2), w, '#ffae48', 1.6)
+            geo.aim(q, (X(x), -4.6, 0))
+            q.visible_glossy = False
+    if bunt:
+        ladders(K)
+
+
+def ladders(K):
+    d, y0 = D(219), 219
+    w = wood('#c89a5e', along='z', grime=.25)
+    H = 78 / 26.63
+    for i, x in enumerate(LADDERS):
+        g, c, lean = G('ladder'), X(x), .045
+        q = lambda s, t: (c + s * (.25 - .054 * t), d + lean * t, H * t)
+        for s in (-1, 1):
+            g.tube([q(s, 0), q(s, 1)], .032, w, 6)
+        for k in range(9):
+            t = (5 + 9 * k) / 78
+            a, b = q(-1, t), q(1, t)
+            g.tube([a, b], .022, wood('#dcb478', along='x', grime=.15), 6)
+        if i in (1, 2):                                          # a pot of paint, a bag of bulbs on a hook
+            p = q(1 if i == 2 else -1, .30)
+            g.lathe([(.075, 0), (.085, .16), (.09, .16)], p[0], d - .11, p[2] - .20, paint('#e0d8c8', .5, .4, .4) if i == 1 else cloth('#d8c8a0'), 12)
+            g.tube([(p[0] - .08, d - .11, p[2] - .05), (p[0], d - .09, p[2] + .03), (p[0] + .08, d - .11, p[2] - .05)], .007, steel(), 4)
+        g.build()
+    g, a, b, r = G('bulb crate'), X(956), X(985), random.Random(2)         # new bulbs, bedded in straw
+    m = wood('#c09a68', along='x', grime=.2)
+    g.box(a, b, d, d + .42, 0, .10, m)
+    for z in (.13, .26):
+        g.box(a, b, d - .012, d + .02, z, z + .11, m)
+        g.box(a, b, d + .40, d + .43, z, z + .11, m)
+    for x in (a, b - .05):
+        g.box(x, x + .05, d - .025, d + .44, 0, .40, m)
+    g.box(a + .05, b - .05, d + .03, d + .39, .10, .30, cloth('#d8b868'))
+    for i in range(13):
+        g.ball(a + .12 + .066 * i + r.uniform(-.01, .01), d + .08 + .10 * (i % 3), .34 + .03 * (i % 2), .052, flat(('#f4e8c8', '#f0a0a8', '#a8d0e0', '#f4d070')[i % 4], .2), 8)
+    g.build()
+    geo.card(pr.placard(('NEW',), 110, 60, '#f0e2b8', '#a83c38', font_='BowlbyOne-Regular.ttf', pad=.07), (a + b) / 2, .20, .42, .23, d - .03, .85, rot=-.04, name='bulbs sharp')
+
+
+# ================================================================================================= the end of Kettle Street, x 1090 to 1280
+def east_end(K):
+    on = lit(K)
+    o = pr.shelter(K, 1135, h=2.8, lit=on, bench=False, timetable=False)
+    old = {glass('#a8ccc8', .35, dirt=.55): paint('#7fa8a4', .35, .5, .6, under='#5a7a78'), glass('#c0dcd8', .35, dirt=.30): clear()}
+    for q in o:                                                  # whitewashed roof, clean panes with a glint: dusty glass is all grain in this light
+        for sl in getattr(q, 'material_slots', ()):
+            sl.material = old.get(sl.material, sl.material)
+    g = G('glints noink flat')
+    for u, y, h in ((1097, 150, 7), (1100, 149, 11), (1117, 146, 6), (1121, 147, 9), (1147, 145, 8)):
+        g.poly([P(u, y + h, 1.05), P(u + 1.1, y + h, 1.05), P(u + 1.1 + h * .45, y, 1.05), P(u + h * .45, y, 1.05)], emit('#7a80c0' if on else '#ffe8c8', 1., .8))
+    g.build()
+    d, x, z = D(217) - .04, X(1170), Z(170, D(217))              # the timetable stands clear of the new bus stop
+    g = G('timetable frame')
+    g.box(x - .35, x + .35, d - .02, d + .03, z - .52, z + .52, pr._iron('#457c78'))
+    g.build()
+    geo.card(pr.placard(('1979', 'KETTLE ST|7.10', 'HARBOUR|8.40', 'EVERY DAY', 'EXCEPT DAYS'), 210, 310, '#efe6cc', '#3a4a6a', head='#b04038', wear=.5), x, z, .62, .94, d - .035, .8, name='times sharp')
+    geo.card(art2d.graffiti('ha', 'tag', ('#2f50b0', '#2f50b0', '#2f50b0')), x + .21, z + .345, .22, .19, d - .042, .8, name='ha sharp')
+    f = Face(1203, 1350, 34, brick('#9a5444', '#7a4038', grime=.9, soot=.3), trim=stone('#c0a890'), name='gable')
+    f.quoins()
+    f.win(1261, 76, 16, 27, lit=True, fill='person', who='townc', head='hood', cloth_='#e0b85a')
+    f.planter(1261, 104.5)
+    f.pipe(1207, 40)
+    f.cornice(h=.34, proj=.28, teeth=False)
+    f.roof(1.8)
+    f.done()
+    w = Face(1203, 1350, 34, name='gable bills')
+    w.picture(ghost_ad(), 1230, 73, 1.02, 1.36, 0, fade=.42)
+    w.picture(art2d.label('KETTLE STREET', '#1e4a6a', '#f0e8d8'), 1246, 119, 1.95, .36)
+    g = G('gable roof')
+    chimney(g, 1236, 34, 1.0, .9, 1.2, 3, smoke=True)
+    aerial(g, 1262, 34, .9, 1.5, bend=.7)
+    g.build()
+    pr.tally_panel(K, 1190, 1280)
+    geo.card(still(), X(1235), Z(133.6, D(217)), X(74), .31, D(217) - .012, .9, name='still sharp')
+    if on:
+        light('POINT', (X(1238), -1.3, 3.6), 60, '#ffb868', .2).visible_glossy = False
+
+
+@art2d.cached
+def still():
+    """white brush on tar: somebody looked through the gap every now and then and wrote down what there was to report"""
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new('RGBA', (780, 100), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.text((440, 50), 'SEA STILL THERE', fill=(248, 240, 224, 235), font=ImageFont.truetype(geo.font_path('PermanentMarker-Regular.ttf'), 72), anchor='mm')
+    d.line([(108, 50), (18, 50)], fill=(248, 240, 224, 235), width=13)
+    d.line([(50, 20), (14, 50), (50, 80)], fill=(248, 240, 224, 235), width=13)
+    return im
+
+
+@art2d.cached
+def ghost_ad():
+    """an old painted advertisement nobody could see from the street while the fence stood"""
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new('RGBA', (310, 405), (222, 196, 150, 235))
+    d = ImageDraw.Draw(im)
+    d.rectangle((9, 9, 300, 395), outline='#a83c38', width=9)
+    for t, y, w, c, fn in (('THE SEA', 70, 250, '#2f5a6a', 'BowlbyOne-Regular.ttf'), ('END OF', 150, 170, '#a83c38', 'BowlbyOne-Regular.ttf'), ('THE STREET', 205, 250, '#a83c38', 'BowlbyOne-Regular.ttf'),
+                           ('OPEN DAILY', 345, 230, '#2f5a6a', 'BowlbyOne-Regular.ttf')):
+        s = 20
+        while ImageFont.truetype(geo.font_path(fn), s + 1).getlength(t) < w:
+            s += 1
+        d.text((155, y), t, fill=c, font=ImageFont.truetype(geo.font_path(fn), s), anchor='mm')
+    for i in range(3):                                           # three waves
+        d.line([(50 + k * 5, 258 + i * 18 + 6 * math.sin(k * .55 + i)) for k in range(43)], fill='#2f5a6a', width=7)
+    return im
+
+
+# ================================================================================================= air, front pieces
+def front(K):
+    """dark pieces between us and the fight"""
+    with grab() as o:
+        g = G('fg rope rail')
+        m, d = wood('#5a4640', along='z'), D(386)
+        for x in (250, 330, 410):
+            g.lathe([(.13, 0), (.12, .95), (.15, .98), (.15, 1.06), (.04, 1.14)], X(x), d, 0, m, 12)
+        for a, b in ((250, 330), (330, 410)):
+            g.wire((X(a), d - .13, .84), (X(b), d - .13, .84), .20, .035, wt.manila())
+        g.build()
+        life.bird(K, 'gull', 330, SY(1.14, d), d=d, pose='look', face=-1)
+    K.front('ropes', [(330, 386)], o, parallax=1.22, dark=.42)
+    with grab() as o:
+        g, d = G('fg deckchair'), D(388)
+        c, w = X(690), wood('#7a5a44', along='z')
+        for s in (-.34, .34):
+            g.tube([(c + s, d - .30, 0), (c + s, d + .42, 1.18)], .035, w, 6)
+            g.tube([(c + s * .9, d + .42, 0), (c + s * .9, d - .36, .62)], .035, w, 6)
+        g.sheet(lambda u, v: (c - .30 + .60 * u, d + .40 - .70 * v + .0, 1.14 - .80 * v - .16 * math.sin(math.pi * v)), 6, 10, cloth('#a83c44', '#e8d8b8', .12))
+        g.build()
+    K.front('deckchair', [(690, 388)], o, parallax=1.26, dark=.42)
+    with grab() as o:
+        g, d = G('fg urn'), D(392)
+        m = pr._plaster('#b8a898')
+        g.box(X(1090) - .30, X(1090) + .30, d - .3, d + .3, 0, .52, m)
+        g.build()
+        g = G('fg grass noink')
+        pr.urn(g, X(1090), d, .52, 'grass', .7, m)
+        g.build()
+    K.front('urn', [(1090, 392)], o, parallax=1.28, dark=.42)
+
+
+def air(K):
+    on = lit(K)
+    K.add_life('birds', y=[14, 74], rate=.08, tint='#6a5a9a' if on else '#ffd8c0')
+    K.add_life('pigeons', x=560, y=236, count=3, file='../_life/gull2.webp')
+    K.add_ambient('paper', 620, 300, w=520)
+    if on:
+        for x, y, r, c, e in ((155, 112, 80, '#ffb8d0', .10), (300, 200, 40, '#ffc070', .08), (346, 124, 44, '#ffd08a', .20), (28, 150, 44, '#ffc070', .10)):
+            K.glow(x, y, r, c, e)
+
+    else:
+        K.glow(SUN_X, 196, 92, '#ffc070', .20)
+        K.glow(SUN_X, 250, 70, '#ffb060', .13)
+        K.glow(1261, 92, 24, '#ffc070', .10)
+        K.add_ambient('dust_motes', 120, 150, w=360, h=120)
+
+
+def build(K):
+    ground(K)
+    on_the_water(K)
+    west_end(K)
+    view_rail(K)
+    tickets(K)
+    entrance(K)
+    east_end(K)
+    front(K)
+    air(K)

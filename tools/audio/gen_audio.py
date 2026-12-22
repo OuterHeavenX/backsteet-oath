@@ -2092,6 +2092,45 @@ def m_walk_me_west():
     return s
 
 
+def m_walk_me_west_piano():
+    """Walter plays it himself, on the white grand in the lift: two hands, no band, no crackle."""
+    s = Song('walk_me_west_piano', 84, 44, beats=3, key=('D', MAJOR), swing8=0.6, echo=(4, 0.1), room=(1.25, 0.01),
+             air=0.8, target=-17.5,
+             tempo=[(0, 0.96), (1, 0.9), (2, 1.0), (9, 1.0), (9.8, 0.93), (10.2, 1.0), (17, 0.95), (18, 1.02), (25, 0.93), (26, 1.0),
+                    (37.5, 1.0), (39, 0.94), (40, 0.86), (41.5, 0.82), (43, 0.9), (44, 0.96)])
+    s.bus('rh', pan=0.16, gain=1.0, verb=0.2)
+    s.bus('rin', pan=0.05, gain=0.8, verb=0.24)
+    s.bus('lh', pan=-0.18, gain=0.92, verb=0.18, lp=5200)
+    s.bus('low', pan=-0.1, gain=1.0, verb=0.12, lp=3000)
+    strings = dict(detune=1.6)                      # two strings to a key, never quite in tune with each other
+    s.chords(0, 'D A7:1 A7sus4:2')
+    s.chords(2, WMW_CH + WMW_CH_OPEN)
+    s.chords(18, 'Em7 A9 F#m7/D Bm7 G Gm6 E9/G# A7:1 A7sus4:2')
+    s.chords(26, WMW_CH + WMW_CH_HOME)
+    s.chords(42, 'D69 D69')
+    # right hand: alone at first, in sixths and octaves when it comes back
+    s.mel('rh', 'piano', 0, 'A5:4 F#5:4 D5:4 | E5:4 r:8', vel=0.8, gate=1.5, **strings)
+    s.mel('rh', 'piano', 1, WMW_UP + WMW_LINES + WMW_OPEN + '_:4 r:8', vel=1.0, gate=1.12, **strings)
+    s.mel('rin', 'piano', 2, WMW_VIBES, vel=0.42, gate=1.5)
+    s.mel('rh', 'piano', 18, WMW_MID, vel=0.92, gate=1.2, **strings)
+    s.mel('rh', 'piano', 18, WMW_MID, transpose=-12, vel=0.5, gate=1.1)
+    s.mel('rin', 'piano', 18, WMW_MID_CLAR, vel=0.5, gate=1.0)
+    s.mel('rh', 'piano', 25, WMW_UP + WMW_LINES + WMW_HOME + '_:8 r:4', vel=1.0, gate=1.12, **strings)
+    s.mel('rh', 'piano', 25, WMW_UP + WMW_LINES + WMW_HOME + '_:8 r:4', transpose=12, vel=0.4, gate=1.1)
+    s.mel('rin', 'piano', 25, WMW_UP + WMW_LINES + WMW_HOME, vel=0.42, gate=1.0, dia=-2)
+    s.mel('rh', 'piano', 42, 'A5:4 D6:4 F#6:4 | E6:12', vel=0.62, gate=1.8)
+    # left hand: one low note, two chords
+    low = ' | '.join(p + ':12' for p in WMW_LOW.split())
+    s.mel('low', 'piano', 0, 'D3:12 | A2:12 | ' + low, transpose=-12, vel=0.95, gate=0.96)
+    s.mel('low', 'piano', 18, 'E2:12 | A2:12 | D3:12 | B2:12 | G2:12 | G2:12 | G#2:12 | A2:12', transpose=-12, vel=0.95, gate=0.96)
+    s.mel('low', 'piano', 26, low.rsplit(' | ', 4)[0] + ' | B2:8 Bb2:4 | A2:12 | D3:12 | D2:12', transpose=-12, vel=1.0, gate=0.96)
+    s.comp('lh', 'piano', 0, 41, ['....x---o---', '....x---x---', '....x---o---', '....x---o-o-'], center=56, vel=0.62, gate=0.8)
+    for b in (2, 10, 26, 34):
+        rolled(s, 'lh', 'piano', b, 'D3 A3 F#4' if b in (2, 26) else 'D3 F#3 A3', vel=0.34, dur=8)
+    rolled(s, 'lh', 'piano', 41, 'D3 A3 D4 F#4 B4 E5', vel=0.62, dur=30)
+    return s
+
+
 # ---- THE BAND ORGAN: the same song on the pier, broken and whole -------------
 DEAD_PIPES = (78, 81)       # F#5 ("west") and A5 ("sea"): silent on the dark pier, back on the night of the fair
 
@@ -2560,6 +2599,8 @@ MUSIC = [
     ('ending', m_ending, 'Credits: triumphant title reprise, new warm credits melody, jazzy interlude, title bridge'),
     ('walk_me_west', m_walk_me_west, 'Our song, the record from 1959: slow dance-hall waltz on the title theme; a singing lead, '
                                     'vibraphone, piano, upright bass and brushes, strings in the second verse, soft crackle'),
+    ('walk_me_west_piano', m_walk_me_west_piano, 'Our song on a grand piano in a lift, played by the man who wrote it: two hands, '
+                                                 'no band, no crackle'),
     ('fair', m_fair, 'The same song whole and bright on the band organ of the lit pier; glockenspiel, oom-pah-pah, snare'),
     ('boardwalk', m_boardwalk, 'The same organ in the dark: sour pipes, two of them dead (F#5 "west", A5 "sea"), wind, sea and a '
                                'limping pulse'),
@@ -3765,6 +3806,31 @@ def sfx_radio_static():
     return y * np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.4, 0, 1)
 
 
+TAPE_KEY = 13.0        # seconds: the word "Click." of the captions `a4_tape` (2.4 + 2.8 + 2.4 + 3.0 + 2.4)
+
+
+def sfx_tape_runout():
+    """The song is over and the tape runs on: hiss, a room, one soft tick a turn; then somebody presses the key."""
+    d = TAPE_KEY + 0.32
+    n = S(d)
+    t = secs(n)
+    y = 0.055 * filt(_noise(n, 'tro'), r_bp(1800, 6800, 1)) + 0.09 * filt(_noise(n, 'trr'), r_bp(70, 420, 1))
+    y *= 1.0 + 0.12 * np.sin(2 * np.pi * 0.27 * t) + 0.06 * np.sin(2 * np.pi * 1.9 * t)     # the tape is old
+    y *= np.clip(t / 0.5, 0, 1)
+    rng = rng_for('tapeturns')
+    at = 0.55
+    while at < TAPE_KEY - 0.5:           # the record behind it still turns, at 45
+        place(y, at, 0.6 * crack(0.03, 500, 3800, 0.004, 'trt%d' % (int(at) % 3)), rng.uniform(0.28, 0.4))
+        place(y, at + 0.42, crack(0.02, 900, 4500, 0.003, 'trtb'), 0.12)
+        at += 60.0 / 45.0
+    y[S(TAPE_KEY + 0.03):] *= np.exp(-secs(n - S(TAPE_KEY + 0.03)) / 0.012)
+    place(y, TAPE_KEY, wood_knock(0.1, 420, 'tapebtn'), 0.8)
+    place(y, TAPE_KEY, crack(0.03, 1500, 6500, 0.004, 'tapebtn2'), 0.7)
+    place(y, TAPE_KEY + 0.075, thump(0.12, 190, 90, 0.012, 0.03), 0.7)
+    place(y, TAPE_KEY + 0.08, crack(0.03, 900, 5000, 0.006, 'tapebtn3'), 0.45)
+    return y
+
+
 def sfx_breaker():
     b = buf(0.95)
     place(b, 0, _metal(S(0.3), 520, (1, 1.9, 2.8, 4.3), (1, 0.7, 0.5, 0.3), (0.08, 0.05, 0.03, 0.02), 'brk'), 0.7)
@@ -4323,6 +4389,7 @@ SFX = [
     ('cart', sfx_cart, -15, 'Two dodgems bump into each other'),
     ('chain_rise', sfx_chain_rise, -16, 'The crane winds its chain in'),
     ('whoosh', sfx_whoosh, -20, 'Something light goes through the air'),
+    ('tape_runout', sfx_tape_runout, -20, 'The tape runs on after the song, and somebody presses the key'),
     ('ours', sfx_ours, -14, 'A stamp the size of a street, and a warm chord'),
     ('surf_loop', sfx_surf_loop, -27, 'Seamless gentle sea under a pier: three unequal waves, water at the piles'),
     ('fountain_loop', sfx_fountain_loop, -27, 'Seamless large fountain, a little too perfect: every jet exactly on time'),
@@ -4335,7 +4402,8 @@ SFX = [
 SFX_LOOPS = {'rain_loop', 'street_loop', 'industrial_loop', 'neon_buzz_loop', 'surf_loop', 'fountain_loop', 'wind_loop'}
 # one-shots may last 1.5 s; these need longer by their nature (seconds)
 SFX_LONG = {'boss_intro': 3.0, 'crowd_cheer': 3.0, 'alarm': 3.0, 'surf': 3.6, 'gulls': 2.9, 'applause': 3.0,
-            'striker_bell': 2.0, 'ride_motor': 3.4, 'organ_wheeze': 1.7, 'foghorn': 3.7}
+            'striker_bell': 2.0, 'ride_motor': 3.4, 'organ_wheeze': 1.7, 'foghorn': 3.7,
+            'tape_runout': 13.4}
 
 
 def master_sfx(x, target, loop=False):

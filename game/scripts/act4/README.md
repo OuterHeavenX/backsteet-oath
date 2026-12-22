@@ -73,10 +73,10 @@ Errands: an enemy with `"errand": {"kind": "nail", "ticks": 240, "spots": [[460,
 **The player:** `room.player.set_calm({"speed": 60, "pose": "stroll", "act": Callable, "keys": true, "drop": false})` for quiet walks
 (no blows, own ACTION), `set_calm({})` ends it. `player.held` is the thing in his hands, `room.batter = tess` makes Double Plays.
 **HUD:** `world.hud.set_timer(text, sub)` ("" = off), `set_bulbs(lit, total, out)` (`out`: a gap in the row), `show_stamps(["LICENSED", ..], fresh, secs)`,
-`caption`, `show_card`. **Light:** `room.visuals.set_darkness(..)`, `add_follow_light`, `refresh_state()` after a flag that changes
+`caption`, `show_card`. **Light:** `room.vis.set_darkness(..)`, `add_follow_light`, `refresh_state()` after a flag that changes
 the picture, `rise(names, dy, secs)`; `room.life.set_spin(name, degrees per s, secs)` for wheels and the carousel. A picture for a
-whole new light (dusk/open/dark/sunrise) is chosen by the room when it loads; `room.visuals.warm_mood(name)` prepares it.
-**Sound:** `Audio.play_sfx(id)`, `Audio.play_music(id, fade)`, `Audio.has_sfx(id)`; ids that are still missing are silent.
+whole new light (dusk/open/dark/sunrise) is chosen by the room when it loads; `room.vis.warm_mood(name)` prepares it.
+**Sound:** `Audio.sfx(id)`, `Audio.play_music(id, fade)`, `Audio.has_sfx(id)`; ids that are still missing are silent.
 
 ## Acting
 `tools/art2/chars/README.md` explains it. In a scene: `room.act("tess", "laugh")`, `room.act("nico", "lean_on", "tess")`,

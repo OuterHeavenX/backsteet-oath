@@ -682,7 +682,7 @@ func _last_picture(room: Node) -> void:
 	Audio.stop_music(1.6)
 	if not await wait(room, 1.8):
 		return
-	_sound(["tape"], -8.0, 0.0)
+	_sound(["tape_runout"], -8.0, 0.0)          # its key clicks with the last caption
 	if not await captions(room, "a4_tape"):
 		return
 	if not await wait(room, 3.0):          # nothing but the sea: do not shorten this
