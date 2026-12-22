@@ -578,7 +578,8 @@ def cmd_listing(a):
 
 
 def cmd_relight(a):
-    """lamps that fail, painted over something the story has changed since: kept as dimming (see scn/relight.py). `room --final` does it by itself"""
+    """lamps that fail, painted over something the story has changed since: kept as dimming that runs out softly (see scn/relight.py). Without
+    --final it only lists them. `room --final` and `--redo` do it by themselves"""
     from scn import out, relight
     for who in a.names or sorted(os.listdir(out.BG)):
         rid, _, mood = who.partition('@')
@@ -593,6 +594,8 @@ def cmd_relight(a):
             else:
                 for e, over, _, g in relight.ghosts(folder, meta):
                     say(f"{rid + ('@' + sub if sub else ''):20s} {e.get('name', e['file']):14s} over {', '.join(n for n, _ in over)}  {g:.0f} u2")
+                for e, _, edge, fades in relight.boxes(folder, meta):
+                    say(f"{rid + ('@' + sub if sub else ''):20s} {e.get('name', e['file']):14s} ends in a box, {edge:.0f} grey levels; ought to run out over {' '.join('%.0f' % q for q in fades)}")
 
 
 def _meta(folder):
