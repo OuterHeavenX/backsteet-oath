@@ -9,13 +9,14 @@ const { chromium, devices } = require('playwright');
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ ...devices[devName] });
   const page = await ctx.newPage();
-  const logs = [];
+  const logs = [], born = Date.now();
   const list = rooms.split(',');
   page.on('console', m => logs.push(m.text()));
-  page.on('pageerror', e => logs.push('pageerror: ' + e.message));
+  // with the stack and the last mark before it: a fault inside the engine names no place by itself
+  page.on('pageerror', e => logs.push(`pageerror: ${e.message} after ${Date.now() - born} ms, behind "${logs[logs.length - 1]}"\n${e.stack || ''}`));
   const wait = ms => page.waitForTimeout(ms);
   // BLOCK_PACK=<seconds>: the later files of the web version cannot be reached for that long (a picture of the wait is taken)
-  const block = +(process.env.BLOCK_PACK || 0) * 1000, born = Date.now();
+  const block = +(process.env.BLOCK_PACK || 0) * 1000;
   let refused = 0;
   if (block) await page.route(/later\d*\.pck/, r => { if (Date.now() - born < block) { refused++; r.abort(); } else r.continue(); });
   const waitFor = async (pred, ms) => { const t = Date.now(); while (Date.now() - t < ms && !pred()) await wait(150); return pred(); };
