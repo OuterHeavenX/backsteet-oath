@@ -30,7 +30,7 @@ How a sheet is built: the docstrings of `gen_chars2.py`, `poses.py`, `rig.py` an
 | `bat_tap` | Tess | 2 | set in a lane: taps the boards twice, then waits, bat low | |
 | `swing` | Tess | 7 | the aluminium bat, from the shoulder through; 21 ticks, plays once | hit at tick 9: 15 to 34 in front, 28 up |
 | `sit`, `sit_talk` | Odette, Walter | 4 | a seat 14 u high. Walter's stool is in his picture, Odette's seat is not | hips 3 behind the anchor, feet 4 to 8 in front |
-| `water` | Odette | 4 | a dented can over a flower pot, held in the near hand; one last drop now and then | spout 25 to 28 in front, 17 to 21 up |
+| `water` | Odette | 4 | a dented can over a flower pot, held in the near hand; one last drop now and then | spout 20 to 25 in front, 17 to 21 up |
 | `knit` | Odette | 4 | on her own green kitchen chair (in the picture, seat 14 u), a yellow scarf, the ball on the floor | ball 14 in front, chair back 9 behind |
 | `peek` | Odette | 3 | leans round a door, both hands on its edge | door edge 12 to 13 in front, hands 23 to 28 up |
 | `look_down`, `look_up`, `laugh`, `offer`, `wave` | Odette | 2 to 4 | looks at a shoe; at the sky; laughs into her hand; holds something small out | `offer`: 13 in front, 26 up |
@@ -52,7 +52,7 @@ All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawi
 | `kiss` | 6 | 19.2 u | 1.6 s to lean in, then holds |
 | `forehead` | 3 | 17.6 u | foreheads together |
 | `shoulder` | 4 | 13.6 u | on a bench with its seat at 11 u, both look the same way, her head on his shoulder; he sits ahead of her |
-| `dance_twirl` | 8 | 17.2 u | he lifts his hand, she turns under it once: 0.8 s, ends in the hold and goes on as `dance` by itself |
+| `dance_twirl` | 8 | 18.6 u | he lifts his hand, she turns under it once: 0.8 s, ends in the hold and goes on as `dance` by itself |
 | `dance_dip` | 6 | 16.4 u | she leans back over his arm, both laughing: 1.3 s, up again and on as `dance` by itself |
 
 ## In a scene
