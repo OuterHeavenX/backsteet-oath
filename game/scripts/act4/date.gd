@@ -327,21 +327,19 @@ func a4_arch(room: Node) -> void:
 
 # ================================================================ 2. the walk through the fair
 func _walk_talk(room: Node) -> void:
-	if _fair_on or _later:
-		return
 	var x: float = room.player.position.x
 	var hers: float = _beside.who.position.x
-	var next: Array = []
+	var next := ""
 	for row in FAIR:
 		if has(row[0]) or (row[2] != "" and not has(row[2])):
 			continue
 		if absf(x - row[1]) < 60.0 and absf(hers - row[1]) < 60.0:
-			_fair_due[row[0]] = true
-			next = row
-		elif _fair_due.has(row[0]) and absf(x - row[1]) < 160.0 and next.is_empty():
-			next = row
-	if not next.is_empty():
-		_exchange(room, str(next[0]))
+			_fair_due[row[0]] = true         # also while they are still talking about the last thing
+			next = row[0]
+		elif _fair_due.has(row[0]) and absf(x - row[1]) < 160.0 and next == "":
+			next = row[0]
+	if next != "" and not _fair_on and not _later:
+		_exchange(room, next)
 
 ## Nothing waits for them: he walks on, and they talk while walking.
 func _exchange(room: Node, id: String) -> void:
@@ -1072,7 +1070,6 @@ func _sit_down(room: Node) -> NPC:
 	var t: NPC = room.find_npc("tess")
 	if t == null:
 		t = person(room, "tess", ON_BENCH[1], {"sprite": "tess_fair", "facing": 1})
-	room.set_cutscene(true)
 	for row in [[p, 0, -1], [t, 1, 1]]:
 		row[0].position = ON_BENCH[row[1]]
 		row[0].vel = Vector2.ZERO

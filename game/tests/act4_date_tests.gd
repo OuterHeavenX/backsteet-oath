@@ -25,18 +25,27 @@ func note() -> void:
 	if room() == null:
 		return
 	for b in room().bubbles:
-		if is_instance_valid(b) and not b.is_queued_for_deletion() and not str(b.text) in said:
-			said.append(str(b.text))
+		if is_instance_valid(b) and not b.is_queued_for_deletion() and not b._label.text.replace("\n", " ") in said:
+			said.append(b._label.text.replace("\n", " "))
 	if w.hud.caption_box and w.hud.caption_box.get_child_count() > 0:
 		var l: Label = w.hud.caption_box.get_child(w.hud.caption_box.get_child_count() - 1)
 		if not l.text in read:
 			read.append(l.text)
 
-func heard(id: String) -> bool:
+func heard(id: String, tell := false) -> bool:
 	for row in Content.bubbles.get(id, []):
 		if not Story.format_text(str(row[1])) in said:
+			if tell:
+				print("NOTE not heard: ", row, " of ", said.slice(-8))
 			return false
 	return true
+
+## Waits for the question of a scene. (While boxes are tapped away nobody sees it: it is answered in the same tick.)
+func asked(max_frames: int) -> bool:
+	auto_dialogue = false
+	var yes := await watch(func(): return w.dialogue.choosing, max_frames) >= 0
+	auto_dialogue = true
+	return yes
 
 func tess() -> NPC:
 	return npc("tess")
@@ -178,13 +187,16 @@ func _fair() -> void:
 	act("move_left", true)
 	await watch(func(): return nico().position.x < 640.0, 2400)
 	act("move_left", false)
-	await watch(func(): return not date()._fair_on, 600)
+	var still := [0]
+	await watch(func():
+		still[0] = 0 if date()._fair_on else still[0] + 1
+		return still[0] > 5, 1200)
 	for r in date().FAIR:
 		if r[0] == "a4_fair_waffles":
 			check(not GameState.has_flag(r[0]), "fair: the walrus comes later")
 			continue
 		check(GameState.has_flag(r[0]), "fair: %s was talked about on the way" % r[0])
-		check(heard(r[0]), "fair: all of %s was heard" % r[0])
+		check(heard(r[0], true), "fair: all of %s was heard" % r[0])
 	var n := said.size()
 	said = []
 	await walk(1240)
@@ -207,7 +219,7 @@ func _booth() -> void:
 	await start("bw_midway", "x:1520", "a4_date", ARCH)
 	said = []
 	act("move_left", true)
-	check(await watch(func(): return w.dialogue.choosing, 1500) >= 0, "booth: the booth asks")
+	check(await asked(1500), "booth: the booth asks")
 	act("move_left", false)
 	check(await watch(func(): return GameState.has_flag("a4_booth_done"), 600) >= 0, "booth: in they go")
 	await watch(func(): return not room().cutscene, 600)
@@ -231,7 +243,7 @@ func quiet_done(n: int) -> bool:
 func _booth_posed() -> void:
 	await start("bw_midway", "x:1500", "a4_date", ARCH)
 	act("move_left", true)
-	await until(func(): return w.dialogue.choosing, 1500)
+	check(await asked(1500), "the booth asks")
 	act("move_left", false)
 	await until(func(): return GameState.has_flag("a4_booth_done") and not room().cutscene, 900)
 	var keys := ["punch", "kick", "jump", "punch"]
@@ -247,7 +259,7 @@ func _booth_posed() -> void:
 	# skipped: he looks at her in all of them
 	await start("bw_midway", "x:1440", "a4_date", ARCH)
 	act("move_left", true)
-	await until(func(): return w.dialogue.choosing, 1500)
+	check(await asked(1500), "the booth asks")
 	act("move_left", false)
 	await until(func(): return GameState.has_flag("a4_booth_done") and not room().cutscene, 900)
 	await tap("kick")
@@ -260,7 +272,7 @@ func _booth_later() -> void:
 	answer = 1
 	await start("bw_midway", "x:1480", "a4_date", ARCH)
 	act("move_left", true)
-	await until(func(): return w.dialogue.choosing, 1500)
+	check(await asked(1500), "the booth asks")
 	await quiet_moment(600)
 	check(not GameState.has_flag("a4_booth_done"), "booth_later: not now")
 	ready_again("booth_later")
@@ -270,7 +282,7 @@ func _booth_later() -> void:
 	check(tess().position.x > 1360.0, "booth_later: she stays at the booth (%.0f)" % tess().position.x)
 	answer = 0
 	act("move_right", true)
-	check(await until(func(): return w.dialogue.choosing, 900), "booth_later: asked again when he comes back")
+	check(await asked(900), "booth_later: asked again when he comes back")
 	act("move_right", false)
 	check(await until(func(): return GameState.has_flag("a4_booth_done"), 900), "booth_later: now")
 	date()._skipper.pressed.emit()
@@ -283,12 +295,12 @@ func _booth_waits() -> void:
 	check(not Story.busy, "booth_waits: nothing happens at the west end")
 	answer = 1
 	act("move_right", true)
-	check(await until(func(): return w.dialogue.choosing, 2400), "booth_waits: asked at the booth")
+	check(await asked(2400), "booth_waits: asked at the booth")
 	act("move_right", false)
 	await quiet_moment(600)
 	answer = 0
 	check(absf(nico().position.x - 1390.0) < 60.0, "booth_waits: he is beside it")
-	check(await until(func(): return w.dialogue.choosing, 1100), "booth_waits: and again after a while")
+	check(await asked(1100), "booth_waits: and again after a while")
 	await until(func(): return GameState.has_flag("a4_booth_done"), 600)
 	date()._skipper.pressed.emit()
 	await quiet_done(2400)
@@ -302,7 +314,7 @@ func to_the_floor() -> void:
 	await start("bw_carousel", "x:760", "a4_date", BOTTLES)
 	check(npc("birdie") != null and absf(npc("birdie").position.x - 880.0) < 2.0, "dance: Birdie is at the organ")
 	act("move_left", true)
-	await watch(func(): return w.dialogue.choosing, 1200)
+	check(await asked(1200), "dance: he is asked")
 	act("move_left", false)
 	check(date()._boxed != null and nico().rest_pose != "hold_prize", "dance: the walrus has a seat")
 
@@ -378,7 +390,7 @@ func _dance_short() -> void:
 	check(heard("a4_dance_dont"), "dance_short: she has seen him")
 	var n := await watch(func(): return GameState.has_flag("a4_dance_done"), 3000)
 	check(n > 600 and n < 2100, "dance_short: is shorter (%d ticks)" % n)
-	check(heard("a4_dance_west") and heard("a4_dance_guy") and not heard("a4_dance_feet"), "dance_short: only the last words")
+	check(heard("a4_dance_west", true) and heard("a4_dance_guy", true) and heard("a4_dance_guy") and not heard("a4_dance_feet"), "dance_short: only the last words")
 	check(await watch(func(): return GameState.has_flag("a4_name_seen") and not Story.busy, 4200) >= 0, "dance_short: to the end")
 	await after_the_name("dance_short")
 
@@ -519,6 +531,8 @@ func _record() -> void:
 	if npc("tess") == null:
 		room().spawn_npc("tess", "tess", Vector2(300, 240), {"mode": "idle"})
 	check(await talk("tess"), "record: she speaks to him")
+	check(Story.busy and npc("tess").scripted_anim == "offer", "record: she holds it out")
+	check(await quiet_moment(1200), "record: comes to an end")
 	check("the_record" in GameState.gear, "record: the record is his")
 	check(nico().control_enabled and not Story.busy, "record: he can go")
 	check(not await Act4.talk(room(), npc("tess")), "record: only once")
