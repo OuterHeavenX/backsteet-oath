@@ -121,13 +121,12 @@ def quill_hair(f, steps):
     def draw():
         d = f.drag_local('hair', 0.35)
         dx, dy = d
-        head_piece(f, [[(-0.16, -0.30), (-0.08, 0.06), (-0.16, 0.34), (-0.36, 0.52), (-0.62, 0.72), (-0.96, 0.60), (-1.12, 0.16), (-1.10, -0.34), (-0.82, -0.78), (-0.40, -0.66)]], hm,
-                   shade=0.45, hi=0.3, strands=[[(-0.98, -0.3), (-0.86, 0.1), (-0.84, 0.5)], [(-0.72, -0.46), (-0.60, -0.06), (-0.62, 0.36)], [(-0.44, -0.44), (-0.34, -0.12)]],
-                   lights=[[(-1.0, -0.1), (-0.96, 0.24)]])
-        head_piece(f, [[(-1.10, -0.22), (-1.02, -0.72), (-0.62, -1.10), (0.0, -1.24), (0.56, -1.14), (0.94 + dx, -0.84 + dy), (1.06 + dx, -0.56 + dy), (0.80, -0.76), (0.44, -0.86),
-                         (-0.02, -0.84), (-0.46, -0.62), (-0.80, -0.36)]], hm, shade=0.24, hi=0.22,
-                   strands=[[(-0.90, -0.52), (-0.44, -0.88), (0.10, -1.02), (0.60, -0.96), (0.92 + dx, -0.76 + dy)], [(-0.86, -0.38), (-0.40, -0.72), (0.10, -0.92), (0.60, -0.86)],
-                            [(-0.88, -0.70), (-0.46, -1.02), (0.08, -1.14), (0.52, -1.06)]], lights=[[(-0.70, -0.80), (-0.30, -1.02), (0.16, -1.10)]])
+        side = [(0.02, -0.34), (0.06, -0.06), (-0.10, 0.02), (-0.30, -0.10), (-0.52, 0.06), (-0.54, 0.44), (-0.66, 0.66), (-0.92, 0.56), (-1.09, 0.16), (-1.08, -0.26), (-0.78, -0.46), (-0.34, -0.42)]
+        over = [(-1.07, -0.10), (-1.08, -0.50), (-0.92, -0.80), (-0.56, -1.05), (0.0, -1.15), (0.50, -1.06), (0.88 + dx, -0.80 + dy), (1.00 + dx, -0.50 + dy), (0.78, -0.72), (0.50, -0.86), (0.62, -0.62), (0.68, -0.50),
+                (0.40, -0.68), (0.10, -0.80), (0.20, -0.62), (0.26, -0.50), (-0.06, -0.66), (-0.34, -0.72), (-0.50, -0.56), (-0.56, -0.36), (-0.80, -0.16)]
+        head_piece(f, [side, over], hm, shade=0.24, hi=0.2,
+                   strands=[[(-0.94, -0.50), (-0.52, -0.92), (0.06, -1.03), (0.56, -0.95), (0.88 + dx, -0.70 + dy)], [(-0.84, -0.36), (-0.50, -0.74), (-0.02, -0.90), (0.36, -0.78), (0.60, -0.58)], [(-0.98, -0.18), (-0.80, 0.10), (-0.78, 0.46)], [(-0.80, -0.32), (-0.62, 0.0), (-0.64, 0.36)],
+                            [(-0.52, -0.32), (-0.24, -0.24), (-0.04, -0.12)]], lights=[[(-0.70, -0.88), (-0.30, -1.02), (0.14, -1.07)]])
     return insert(steps, 'head', 'hair', draw)
 
 
@@ -668,6 +667,32 @@ def wide(body, fn, back=30.0, front=28.0, top=26.0):
     return go
 
 
+def aloft(A, body, brim=1.0, wave=False):
+    """Carrying and throwing: the near hand behind the hat, the far one before the face, both to be seen and the face free; what they hold lies between them.
+    wave: how far below the middle of the head the waving hand is held (beside the face, never before it); cheer likewise."""
+    b = rig.body_for(dict(body=body))
+    R = b['R']
+    for name, few in (('carry', 9), ('carry_walk', 9), ('throw', 2)):
+        if name not in A:
+            continue
+        fr = list(A[name]['frames'])
+        for i, p in enumerate(fr[:few]):
+            s = rig.solve(p, b)
+            hx, hy = s.head_c
+            fr[i] = dict(p, hf=(hx + R * brim + 3.6, hy - 0.46 * R), hn=(hx - R * brim - 4.0, hy - 0.62 * R), eb_n='down', eb_f='down', hand_n='open', hand_f='open', fist_ang_n=-98.0, fist_ang_f=-80.0, twist=0.7,
+                         near_arm_back=False, far_arm_front=False, carry_pt=(1.0, s.fist_n[1] + 3.0))
+        A[name] = dict(A[name], frames=fr)
+    if wave:
+        fr = []
+        for i, p in enumerate(A['wave']['frames']):
+            s = rig.solve(p, b)
+            fr.append(dict(p, hn_at=None, hn=(s.head_c[0] + R + 5.6 + (0.0, 2.2, 0.0, -1.2)[i % 4], s.head_c[1] + wave * R), hand_n='open', eb_n='down', fist_ang_n=(-84.0, -62.0, -84.0, -100.0)[i % 4], near_arm_back=False))
+        A['wave'] = dict(A['wave'], frames=fr)
+    if wave and 'cheer' in A:
+        A['cheer'] = dict(A['cheer'], frames=[p if i == 0 else dict(p, hn=p['hf'], hf=p['hn'], twist=0.7, near_arm_back=False, far_arm_front=False) for i, p in enumerate(A['cheer']['frames'])])
+    return A
+
+
 def quill_anims(A):
     """He walks, he lectures, he raps. Nothing about it is hurried."""
     T = [2 * math.pi * i / 6 for i in range(6)]
@@ -868,14 +893,24 @@ def cream_coat(f, J_, jm):
     g.fill(g.mask(polys=[catmull(col, True, 4)]), VELVET, shade=0.6, hi=0.4)
     g.line([at(f, -0.8, -1.9), at(f, 0.0, 0.2), at(f, 1.4, 0.9)], 0.8, VELVET.shadow, 1.0)
     g.commit()
+
+
+def brooch(f, steps):
+    """The gold horse, high on the velvet, where no arm covers it; a hand that goes there lies over its lower edge."""
+    s = f.s
     if s.pose.get('no_brooch'):
-        return
-    g = f.cv.group(line_tx=0.8)
-    c = at(f, 4.3, b['chest'] * 0.50)
-    a = math.radians(s.lean * 0.8 - 8.0)
-    g.fill(g.mask(polys=[[add(c, rot((x * 1.12, y * 1.12), a)) for x, y in HORSE]]), BRASS, shade=0.28, hi=0.22)
-    g.dot(*add(c, rot((1.3, -1.25), a)), 0.16, INK)
-    g.commit()
+        return steps
+
+    def draw():
+        c, k = at(f, 2.5, f.b['chest'] * 0.62), 1.5
+        a = math.radians(s.lean * 0.8 - 8.0)
+        g = f.cv.group(line_tx=0.8)
+        g.fill(g.mask(polys=[[add(c, rot((x * k, y * k), a)) for x, y in HORSE]]), BRASS, shade=0.28, hi=0.22)
+        g.dot(*add(c, rot((1.16 * k, -1.12 * k), a)), 0.2, INK)
+        g.commit()
+    if math.dist(s.fist_n, at(f, 2.5, 2.0)) < 7.0:
+        return insert(steps, 'arm_n', 'brooch', draw, before=True)
+    return insert(steps, 'arm_n', 'brooch', draw)
 
 
 def coat_cuffs(f, steps):
@@ -936,7 +971,7 @@ def lamplit(f, steps):
 
 
 wear.COATS['cream_coat'] = cream_coat
-wear.WEAR.update(lady_face=lady_face, soft_bob=soft_bob, coat_cuffs=coat_cuffs, lever=lever, lamplit=lamplit)
+wear.WEAR.update(lady_face=lady_face, soft_bob=soft_bob, coat_cuffs=coat_cuffs, brooch=brooch, lever=lever, lamplit=lamplit)
 
 
 def georgina_anims(A):
@@ -967,7 +1002,7 @@ def georgina_anims(A):
 
     def touch(k, **kw):
         """Her hand goes to the horse, and there it stays."""
-        return Z(**dict(dict(hn_at=('chest', 6.6, 3.0), hand_n='relax', eb_n='down', fist_ang_n=-150.0, hf=(2.4, -18.0), tilt=2.0 - 0.8 * k, hip=(0.0, -17.6 - 0.25 * k), expr='composed', look=(1.0, 0.1)), **kw))
+        return Z(**dict(dict(hn_at=('chest', 6.4, 3.6), hand_n='relax', eb_n='down', fist_ang_n=-120.0, hf=(2.4, -18.0), tilt=2.0 - 0.8 * k, hip=(0.0, -17.6 - 0.25 * k), expr='composed', look=(1.0, 0.1)), **kw))
     A['brooch'] = seqs([Z(hn_at=('chest', 8.6, 6.4), hand_n='relax', eb_n='down', fist_ang_n=-120.0, tilt=4.0), touch(0.0), touch(1.0), touch(0.5, blink=True)],
                        seq=[0, 1, 1, 1, 2, 2, 2, 1, 1, 2, 2, 3], loop_from=1, fps=4)
 
@@ -983,8 +1018,8 @@ def georgina_anims(A):
 
     def sill(k, **kw):
         """One elbow on the sill, the chin near the hand, the other arm lying along it."""
-        return Z(**dict(dict(hip=(-3.0, -17.4), lean=17.0 - 0.8 * k, tilt=-10.0 + 0.8 * k, fn=(-1.0, 0.0), ff=(-4.6, 0.0), toe_f=14.0, hf_at=('abs', 16.0, -29.4), eb_f='down', fist_ang_f=4.0, hand_f='relax',
-                             hn_at=('head', 0.80, 1.50), hand_n='fist', eb_n='down', fist_ang_n=-96.0, expr='composed', look=(1.0, 0.4)), **kw))
+        return Z(**dict(dict(hip=(-3.0, -17.4), lean=12.0 - 0.8 * k, tilt=-6.0 + 0.8 * k, fn=(-1.0, 0.0), ff=(-4.6, 0.0), toe_f=14.0, hf_at=('abs', 14.6, -26.0), eb_f='down', fist_ang_f=4.0, hand_f='relax',
+                             hn_at=('head', 0.62, 1.34), hand_n='fist', eb_n='down', fist_ang_n=-96.0, expr='composed', look=(1.0, 0.4)), **kw))
     A['lean'] = seqs([sill(0.0), sill(1.0), sill(0.4, blink=True), sill(0.6, expr='talk')], seq=[0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 2], fps=4)
 
     def rail(k, **kw):
@@ -1157,7 +1192,7 @@ def clerk_anims(A):
                        st(14.6, -28.4, 0.0, lean=9.0, tilt=11.0, hip=(0.2, -16.4)), st(10.6, -33.0, -8.0, inked=True, expr='smile', look=(1.0, 0.8))], seq=[0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3], fps=7, contact=4)
 
     def sit(k, **kw):
-        return S(**dict(dict(seat=14.0, hip=(-3.6, 2.4), lean=5.0 - k, tilt=1.0 + 0.5 * k, fn=(5.6, 0.0), ff=(7.4, 0.0), hn_at=('thigh_n', 0.78, 2.2), hf_at=('thigh_f', 0.88, 1.0), hand_n='fist', hand_f='relax',
+        return S(**dict(dict(seat=14.0, hip=(-5.0, 2.4), lean=5.0 - k, tilt=1.0 + 0.5 * k, fn=(3.6 + 0.5 * k, -5.0), ff=(5.6 - 0.4 * k, -4.6), lift_n=True, lift_f=True, toe_n=-8.0, toe_f=-4.0, hn_at=('thigh_n', 0.78, 2.2), hf_at=('thigh_f', 0.88, 1.0), hand_n='fist', hand_f='relax',
                              eb_n='back', eb_f='back', gift='stamp', gift_ang=8.0, expr='easy'), **kw))
     A['sit'] = seqs([sit(0.0), sit(1.0), sit(0.3, blink=True), sit(0.5, tilt=9.0, look=(1.0, 0.9))], seq=[0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 2, 0, 1, 3, 3, 3], fps=4)
     A['look_up'] = seqs([C(tilt=-20.0, lean=0.0, look=(0.8, -1.0), expr='awe'), C(tilt=-21.0, lean=-1.0, hip=(0.0, -17.7), look=(0.8, -1.0), expr='awe')], seq=[0, 0, 0, 1, 1, 1], fps=4)
@@ -1192,11 +1227,12 @@ def kerchief(f, steps):
 
     def spoon():
         g = f.cv.group()
-        a, c = (0.30, 0.12), (-1.42, -0.52)
-        g.fill(g.mask(polys=[f.HP(seg_quad(a, c, 0.075, 0.085)), f.H_ell(-1.72, -0.64, 0.36, 0.24, 20)]), BEECH, shade=0.35, hi=0.3)
+        a, c = (-0.14, 0.02), (-1.02, -0.92)
+        bowl = lambda k: f.HP([(-1.20 + k * (x * 0.69 - y * 0.72), -1.10 + k * (x * 0.72 + y * 0.69)) for x, y in ellipse_pts(0.0, 0.0, 0.36, 0.25, 0.0, n=24)])
+        g.fill(g.mask(polys=[f.HP(seg_quad(a, c, 0.075, 0.085)), bowl(1.0)]), BEECH, shade=0.35, hi=0.3)
         g.commit()
         g = f.cv.group(inner_line=False)
-        g.fill(g.mask(polys=[f.H_ell(-1.74, -0.64, 0.22, 0.13, 20)]), Mat(BEECH.shadow), shade=0.0, hi=0.0)
+        g.fill(g.mask(polys=[bowl(0.62)]), Mat(BEECH.shadow), shade=0.0, hi=0.0)
         g.commit()
 
     def cloth_():
@@ -1503,21 +1539,48 @@ def both(exprs):
     for i in range(len(exprs)):
         im = one.crop((192 * i, 0, 192 * i + 192, 192))
         cell = Image.new('RGBA', (192, 192), (0, 0, 0, 0))
-        back = im.resize((162, 162), Image.LANCZOS)
+        back = im.resize((156, 156), Image.LANCZOS)
         a = np.asarray(back).astype(np.float32)
         a[..., :3] *= np.array([0.80, 0.80, 0.92], np.float32)
-        cell.alpha_composite(Image.fromarray(a.astype(np.uint8), 'RGBA'), (52, 30 - 14))
-        fr = im.crop((26, 0, 192, 192))
-        cell.alpha_composite(fr, (0, 0))
+        cell.alpha_composite(Image.fromarray(a.astype(np.uint8), 'RGBA'), (46, 36))
+        fr = im.resize((176, 176), Image.LANCZOS).crop((14, 0, 176, 176))
+        cell.alpha_composite(fr, (0, 16))
         out.alpha_composite(cell, (192 * i, 0))
     return out
 
 
 wear.PORTRAIT.update(tape=tape, twins=both)
 
+
+def sit_for_it(k, d):
+    """For the portrait the near shoulder goes back, so that collar, tie and what is pinned on can be seen."""
+    def fn(f, steps):
+        if f.portrait:
+            for n in ('sh_n', 'el_n', 'wr_n', 'fist_n'):
+                q = getattr(f.s, n, None)
+                if q is not None:
+                    setattr(f.s, n, (q[0] - k, q[1] + d))
+        return steps
+    return fn
+
+
+wear.WEAR.update(sit_twins=sit_for_it(4.6, 4.2), sit_georgina=sit_for_it(4.2, 1.6), sit_quill=sit_for_it(2.0, 0.6))
+
+
+def _both_arms(fn, body, brim=1.0, wave=False):
+    def go(A):
+        A = fn(A) or A
+        th = A.get('throw') if body == 'quill' else None                # he throws paper, one-handed
+        A = aloft(A, body, brim, wave)
+        if th:
+            A['throw'] = th
+        return A
+    return go
+
+
 wear.STYLE.update(quill='weapon', twins='heavy')
-wear.ANIMS.update(quill=wide('quill', quill_anims, 32.0, 32.0), twins=wide('twins', twin_anims, 30.0, 28.0),
-                  georgina=wide('georgina', georgina_anims, 22.0, 22.0), clerk=wide('clerk', clerk_anims, 20.0, 22.0), mags=wide('mags', mags_anims, 26.0, 26.0))
+wear.ANIMS.update(quill=wide('quill', _both_arms(quill_anims, 'quill'), 32.0, 32.0), twins=wide('twins', _both_arms(twin_anims, 'twins', 1.35), 30.0, 28.0),
+                  georgina=wide('georgina', _both_arms(georgina_anims, 'georgina', 1.15, 0.1), 22.0, 22.0), clerk=wide('clerk', _both_arms(clerk_anims, 'clerk', 1.1, 0.5), 20.0, 22.0), mags=wide('mags', _both_arms(mags_anims, 'mags', 1.1, 0.45), 26.0, 26.0))
 for _n in ('bend', 'attention', 'sit_floor', 'reach', 'sit_offer', 'look_down', 'brooch', 'lever', 'lamps', 'stamp'):
     if _n not in wear.ORDER:
         wear.ORDER.append(_n)

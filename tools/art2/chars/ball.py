@@ -71,7 +71,7 @@ def star(c, r, n=8, k=0.36, a0=0.2):
 
 def render(p, den=2):
     from wear_strands import QuickGroup
-    cv = Canvas(-38.0, -62.0, 38.0, 13.0, den=den)
+    cv = Canvas(-42.0, -62.0, 42.0, 24.0, den=den)
     cv.group = lambda **kw: QuickGroup(cv, **kw)
     o = (p['dx'], CY)
     ra = math.radians(p['roll'])
@@ -127,17 +127,13 @@ def render(p, den=2):
     g = cv.group(occlude=0.3)
     disc = g.mask(polys=[[B(R * math.cos(t), R * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 73)[:-1]]])
     g.fill(disc, IRON, shade=6.0, hi=1.5)
-    band = [M(l_, 27 + 2.2 * math.sin(l_ * 0.13) + (2.5 if int(l_ / 9) % 4 == 1 else 0)) for l_ in range(-80, 81, 4)] + [M(l_, -30 + 2.6 * math.sin(l_ * 0.11 + 1) - (3.0 if int(l_ / 11) % 3 == 1 else 0)) for l_ in range(80, -81, -4)]
-    ext = [(-80, 1), (80, -1)]
-    band = [q for q in band if q]
-    left, right = B(-R - 1, -7), B(R + 1, -7)
+    tn = p['turn']
+    band = [M(l_ - tn, 27 + 2.2 * math.sin((l_ - tn) * 0.13) + (2.5 if int((l_ - tn) / 9) % 4 == 1 else 0)) for l_ in range(-80, 81, 4)] + [M(l_ - tn, -30 + 2.6 * math.sin((l_ - tn) * 0.11 + 1) - (3.0 if int((l_ - tn) / 11) % 3 == 1 else 0)) for l_ in range(80, -81, -4)]
     bm = g.mask(polys=[band])
-    ys = [q[1] for q in band]
     # the paint reaches round the edge: everything of the disc between the two rims
     n = len(band) // 2
     top_l, bot_l, top_r, bot_r = band[0], band[-1], band[n - 1], band[n]
     bm = np.maximum(bm, g.mask(polys=[[top_l, bot_l, (bot_l[0] - 8, bot_l[1] - 1), (top_l[0] - 8, top_l[1] + 1)], [top_r, bot_r, (bot_r[0] + 8, bot_r[1] - 1), (top_r[0] + 8, top_r[1] + 1)]])) * disc
-    shade_zone = np.zeros_like(disc)
     g.paint_flat(bm, PAINT.base)
     lit = g.mask(polys=[ellipse_pts(o[0] + 3.2, CY + 3.4, R + 0.2, R + 0.2, 0, 60)])
     g.paint_flat(bm * (1 - lit), PAINT.light)
@@ -145,7 +141,7 @@ def render(p, den=2):
     g.paint_flat(bm * dark, PAINT.shadow)
     # rims of the paint, chips down to the iron
     for lat, c in ((27, PAINT.light), (-30, PAINT.shadow)):
-        pts = [q for q in (M(l_, lat - (1.6 if lat > 0 else -1.6)) for l_ in range(-78, 79, 6)) if q]
+        pts = [q for q in (M(l_ - tn, lat - (1.6 if lat > 0 else -1.6)) for l_ in range(-78, 79, 6)) if q]
         g.line(pts, 0.7, c, 0.8)
     chips = ((-52, 18, 5, 4), (-30, 25, 7, 3), (6, 24, 4, 4), (31, 19, 5, 3.5), (58, 10, 5, 6), (-62, -14, 6, 5), (-24, -27, 8, 4), (18, -28, 5, 3), (45, -24, 8, 5), (66, -20, 5, 5), (-44, 1.5, 3, 2), (37, 0.0, 3, 2),
              (-8, -1, 2.4, 1.6), (120, 5, 7, 6), (-120, 8, 7, 5), (150, -14, 9, 5), (-150, -18, 7, 6), (100, -22, 6, 4), (-95, 20, 6, 4))
@@ -167,7 +163,7 @@ def render(p, den=2):
                     g.line(pts, 1.75, GHOST, 0.92)
     # the seam of the casting, pits
     for la in (38, 41):
-        pts = [q for q in (M(l_, la) for l_ in range(-80, 81, 8)) if q]
+        pts = [q for q in (M(l_ - tn, la) for l_ in range(-80, 81, 8)) if q]
         g.line(pts, 0.8, IRON.shadow if la == 38 else IRON.light, 0.9)
     for lo, la in ((-34, 52), (12, 58), (44, 46), (-60, 45), (-10, -48), (30, -56), (56, -44), (-48, -42), (-28, -60)):
         q = M(lo, la)
