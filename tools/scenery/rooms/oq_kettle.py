@@ -1093,3 +1093,6 @@ def build(K):
     K.add_life('pigeons', x=1375, y=233, count=4)
     K.add_life('pigeons', x=376, y=228.8, count=4)
     K.add_ambient('paper', 900, 300, w=400)
+    if K.state:                                             # what has a condition of its own is noted down once, with the empty picture: make.py would add it again for every state
+        for q in (K.glows, K.ambient):
+            q[:] = [e for e in q if 'requires' not in e and 'unless' not in e]

@@ -335,46 +335,6 @@
    "rim": 0.6
   },
   {
-   "x": 47,
-   "y": 196,
-   "r": 46,
-   "color": "#ffb45c",
-   "energy": 0.12,
-   "flicker": "none",
-   "unless": "a4_fence_open",
-   "requires": "stage>=floodgate & !boss_rook"
-  },
-  {
-   "x": 47,
-   "y": 196,
-   "r": 46,
-   "color": "#ffb45c",
-   "energy": 0.12,
-   "flicker": "none",
-   "unless": "a4_fence_open",
-   "requires": "boss_rook"
-  },
-  {
-   "x": 47,
-   "y": 196,
-   "r": 46,
-   "color": "#ffb45c",
-   "energy": 0.12,
-   "flicker": "none",
-   "unless": "a4_fence_open",
-   "requires": "boss_rook"
-  },
-  {
-   "x": 47,
-   "y": 196,
-   "r": 46,
-   "color": "#ffb45c",
-   "energy": 0.12,
-   "flicker": "none",
-   "unless": "a4_fence_open",
-   "requires": "tess_met"
-  },
-  {
    "x": 986,
    "y": 143,
    "r": 34,
@@ -384,16 +344,6 @@
    "link": "records",
    "requires": "tess_met",
    "unless": "stage==tess_raid"
-  },
-  {
-   "x": 47,
-   "y": 196,
-   "r": 46,
-   "color": "#ffb45c",
-   "energy": 0.12,
-   "flicker": "none",
-   "unless": "a4_fence_open",
-   "requires": "stage==tess_raid"
   }
  ],
  "ambient": [
