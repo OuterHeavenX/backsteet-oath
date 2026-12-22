@@ -59,7 +59,7 @@
    ],
    "parallax": 1.0,
    "x": 930.333,
-   "y": 79.0,
+   "y": 79.333,
    "density": 3,
    "repeat": false,
    "requires": "a4_lights_done"
@@ -125,7 +125,7 @@
   {
    "file": "fg_floats.webp",
    "x": 718.0,
-   "y": 367.0,
+   "y": 366.65,
    "parallax": 1.28,
    "fade": true,
    "density": 2
@@ -385,7 +385,7 @@
   {
    "type": "smoke",
    "x": 754.9,
-   "y": 92.5,
+   "y": 87.1,
    "w": 6,
    "h": 20,
    "rate": 2
@@ -580,8 +580,8 @@
    "y": 107.0,
    "density": 3,
    "cell": [
-    118,
-    208
+    115,
+    205
    ],
    "cols": 8,
    "frames": 8,
@@ -595,7 +595,7 @@
    "density": 3,
    "cell": [
     109,
-    92
+    89
    ],
    "cols": 6,
    "frames": 6,
@@ -609,12 +609,12 @@
   {
    "type": "anim",
    "file": "an_mark8.webp",
-   "x": 1334.667,
+   "x": 1335.667,
    "y": 103.333,
    "density": 3,
    "cell": [
-    101,
-    156
+    96,
+    153
    ],
    "cols": 8,
    "frames": 8,
@@ -623,12 +623,12 @@
   {
    "type": "anim",
    "file": "an_oyster.webp",
-   "x": 15.333,
-   "y": 149.667,
+   "x": 16.333,
+   "y": 150.333,
    "density": 3,
    "cell": [
-    104,
-    101
+    98,
+    99
    ],
    "cols": 4,
    "frames": 4,
@@ -642,11 +642,11 @@
   {
    "type": "anim",
    "file": "an_monger.webp",
-   "x": 93.667,
+   "x": 94.667,
    "y": 151.667,
    "density": 3,
    "cell": [
-    113,
+    108,
     89
    ],
    "cols": 4,
@@ -680,12 +680,12 @@
   {
    "type": "anim",
    "file": "an_seller.webp",
-   "x": 247.333,
-   "y": 149.667,
+   "x": 248.0,
+   "y": 150.0,
    "density": 3,
    "cell": [
-    102,
-    94
+    97,
+    93
    ],
    "cols": 4,
    "frames": 4,
@@ -699,11 +699,11 @@
   {
    "type": "anim",
    "file": "an_smoker.webp",
-   "x": 360.333,
+   "x": 361.333,
    "y": 150.333,
    "density": 3,
    "cell": [
-    114,
+    108,
     106
    ],
    "cols": 4,
@@ -722,7 +722,7 @@
    "y": 166.667,
    "density": 3,
    "cell": [
-    127,
+    126,
     80
    ],
    "cols": 6,
@@ -736,12 +736,12 @@
   {
    "type": "anim",
    "file": "an_angler.webp",
-   "x": 856.333,
-   "y": 100.333,
+   "x": 857.333,
+   "y": 101.333,
    "density": 3,
    "cell": [
-    85,
-    157
+    79,
+    154
    ],
    "cols": 4,
    "frames": 4,
@@ -751,12 +751,12 @@
   {
    "type": "anim",
    "file": "an_luck.webp",
-   "x": 521.333,
-   "y": 98.333,
+   "x": 521.667,
+   "y": 99.333,
    "density": 3,
    "cell": [
-    417,
-    321
+    413,
+    315
    ],
    "cols": 4,
    "frames": 6,
@@ -766,12 +766,12 @@
   {
    "type": "anim",
    "file": "an_nets.webp",
-   "x": 928.667,
-   "y": 159.667,
+   "x": 929.0,
+   "y": 160.0,
    "density": 3,
    "cell": [
-    206,
-    158
+    202,
+    154
    ],
    "cols": 5,
    "frames": 5,
@@ -781,12 +781,12 @@
   {
    "type": "anim",
    "file": "an_keeper.webp",
-   "x": 1116.0,
-   "y": 53.667,
+   "x": 1116.667,
+   "y": 54.0,
    "density": 3,
    "cell": [
-    103,
-    81
+    99,
+    80
    ],
    "cols": 4,
    "frames": 4,
@@ -814,10 +814,10 @@
    "type": "drift",
    "file": "sp_alder.webp",
    "x": 800,
-   "y": 125,
+   "y": 119.6,
    "pivot": [
     171,
-    108
+    106.8
    ],
    "density": 3,
    "to": [
@@ -829,28 +829,30 @@
     0.4,
     7.0,
     0.4
-   ]
+   ],
+   "parallax": 0.9999
   },
   {
    "type": "drift",
    "file": "sp_sail1.webp",
    "x": 716,
-   "y": 134,
+   "y": 119.8,
    "pivot": [
-    63,
-    141
+    54,
+    119.4
    ],
    "density": 3,
    "to": [
     -24,
-    1
+    0
    ],
    "period": 44.0,
    "bob": [
-    0.8,
+    0.5,
     4.4,
     0.8
-   ]
+   ],
+   "parallax": 0.9999
   },
   {
    "type": "drift",
