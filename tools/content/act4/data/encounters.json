@@ -789,6 +789,11 @@
      "id": "a4_name",
      "at": 0,
      "requires": "stage==a4_date & a4_dance_done & !a4_name_seen"
+    },
+    {
+     "id": "harold3_home",
+     "at": 0,
+     "requires": "quest:harold3=step1"
     }
    ]
   },
@@ -1188,6 +1193,36 @@
        1
       ]
      ]
+    },
+    {
+     "id": "h2",
+     "manual": true,
+     "from": "both",
+     "enemies": [
+      {
+       "id": "desk_weapon",
+       "name": "Mail Room Manager",
+       "hp_mult": 1.6,
+       "weapon": "golf_club",
+       "drops": [
+        {
+         "key": "ink_ribbon"
+        }
+       ]
+      },
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_blocker",
+       1
+      ],
+      [
+       "desk_thrower",
+       1
+      ]
+     ]
     }
    ],
    "events": [
@@ -1196,6 +1231,12 @@
      "at": 400,
      "calm": true,
      "requires": "stage==a4_uptown & !a4_model_seen"
+    },
+    {
+     "id": "harold2_desk",
+     "at": 0,
+     "calm": true,
+     "requires": "quest:harold2 & !has:ink_ribbon & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise"
     }
    ],
    "machines": [
@@ -1488,6 +1529,33 @@
       }
      ],
      "gap": 40
+    },
+    {
+     "id": "h3",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_brawler",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_flanker",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_blocker",
+       "x": 870,
+       "y": 222
+      }
+     ],
+     "gap": 40
     }
    ],
    "events": [
@@ -1500,6 +1568,11 @@
      "id": "a4_lift_down",
      "at": 0,
      "requires": "stage==a4_tell & !a4_told"
+    },
+    {
+     "id": "harold3_ride",
+     "at": 0,
+     "requires": "act4_done & quest:harold3"
     }
    ]
   },

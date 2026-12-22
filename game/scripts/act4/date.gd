@@ -235,17 +235,17 @@ func talk(room, id: String, acts: Dictionary = {}, on: Dictionary = {}) -> bool:
 				lines[i].append({})
 			lines[i][3] = (lines[i][3] as Dictionary).merged({"act": acts[i]})
 	if not on.is_empty():
-		_on_lines(room, on)
+		_on_lines(room, on, lines)
 	await world.say_lines(lines)
 	if not valid(room):
 		return false
 	_skips = _skips + 1 if world.dialogue.idx < world.dialogue.lines.size() else 0
 	return true
 
-func _on_lines(room, on: Dictionary) -> void:
+func _on_lines(room, on: Dictionary, lines: Array) -> void:
 	await get_tree().process_frame
 	var last := -1
-	while valid(room) and world.dialogue_active():
+	while valid(room) and world.dialogue_active() and is_same(world.dialogue.lines, lines):      # not the next conversation's
 		if world.dialogue.idx != last:
 			last = world.dialogue.idx
 			if on.has(last):

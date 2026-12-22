@@ -151,10 +151,10 @@ def encounters():
             assert hit, '%s has no %s' % (rid, who)
             for n in hit:
                 for k, val in c.items():
-                    if k == 'hide_if' and n.get(k) and val not in n[k]:
-                        val = n[k] + ' | ' + val
-                    if k != 'hide_if' or val not in str(n.get(k, '')):
-                        n[k] = val
+                    if k == 'hide_if' and n.get(k):         # one more reason, not all the old ones again
+                        have = [x.strip() for x in n[k].split('|')]
+                        val = ' | '.join(have + [x.strip() for x in val.split('|') if x.strip() not in have])
+                    n[k] = val
         for wid, c in ch.get('waves', {}).items():      # a quest's fight that has to wait while the act is played in its street
             hit = [w for w in t.get('waves', []) if w['id'] == wid and not w.get(MARK)]
             assert hit, '%s has no wave %s' % (rid, wid)

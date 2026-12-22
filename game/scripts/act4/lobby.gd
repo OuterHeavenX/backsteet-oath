@@ -913,8 +913,9 @@ func _rise_to(room, to: float, n: int) -> bool:
 	room.impulse(Vector2(0, 1), 60.0)
 	return true
 
-## One floor: the bell, Walter's line, the door, the men, one after the other. Returns how many got in, -1 when the room is gone.
-func _floor(room, no: int, wid: String, brisk: bool) -> int:
+## One floor (or a place between two): the bell, Walter's line, the door, the men, one after the other. Returns how many got in,
+## -1 when the room is gone.
+func _floor(room, no: float, wid: String, brisk: bool) -> int:
 	if not await _rise_to(room, no, 150):
 		return -1
 	ding()
@@ -958,12 +959,12 @@ func _floor(room, no: int, wid: String, brisk: bool) -> int:
 	if begun:
 		out = room.close_wave(wid)
 	room.release_camera()
-	_shut_out(room, row, out, no)
+	_shut_out(room, row, out, int(no))
 	if out == men.size() and brisk:
 		if not await ticks(room, 70):
 			return -1
 		says(room, "lift_brisk", {"walter": walter} if walter else {})
-	elif no == FLOORS[0][0] and not _shut:
+	elif int(no) == FLOORS[0][0] and not _shut:
 		_hint(room, walter)
 	while room.active_waves.has(wid) or room.player.dead:
 		if not await tick(room):
