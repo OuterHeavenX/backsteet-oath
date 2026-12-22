@@ -1,10 +1,11 @@
 extends Node2D
-## The forty lamps of the switchboard behind the Atrium's desk, two rows over x 560 to 780. They are drawn here because the story
-## turns them red one after the other and then lets them blink in one beat; the room's picture leaves the strip dark.
+## The forty lamps of the switchboard behind the Atrium's desk, four rows of ten. The calm ones are painted; the story turns
+## them red here, one after the other, and then lets them blink in one beat.
 
 const COUNT := 40
-const WIDE := 208.0
-const CALM := Color(1.0, 0.90, 0.66)
+const COLS := 10
+const STEP := Vector2(9.49, 9.2)          # as tools/scenery/rooms/up_lobby.py sets them (exchange)
+const FIRST := Vector2(-42.7, -13.8)
 const RED := Color(1.0, 0.20, 0.15)
 
 var red := 0.0                 # so many have turned, from the left
@@ -35,12 +36,9 @@ func _physics_process(dt: float) -> void:
 
 func _draw() -> void:
 	var lit := not blink or fposmod(_t, 1.0) < 0.55
-	for i in COUNT:
-		var at := Vector2(-WIDE * 0.5 + WIDE * (i >> 1) / (COUNT * 0.5 - 1.0), -4.0 if i % 2 == 0 else 4.0)
-		var on := i < int(red)
-		var c := RED if on else CALM
-		if on and not lit:
-			c = c.darkened(0.7)
-		draw_circle(at, 2.0, c)
-		if on and lit:
-			draw_circle(at, 4.6, Color(c.r, c.g, c.b, 0.22))
+	for i in int(red):
+		var at := FIRST + Vector2(float(i / 4), float(i % 4)) * STEP      # column by column
+		var c := RED if lit else RED.darkened(0.7)
+		draw_circle(at, 1.7, c, true, -1.0, true)
+		if lit:
+			draw_circle(at, 4.4, Color(c.r, c.g, c.b, 0.22))

@@ -46,6 +46,7 @@ var touch_controls := "auto"     # auto / on / off
 var touch_layout := "deck"       # deck: controls in their own strip under the street / overlay: on top of the street
 var show_hints := true
 var effects := "full"            # "full" or "reduced" (fewer particles, no cast shadows/reflections/ambient)
+var pier_lit := false            # the story has been played to its end on this device: the title keeps the open pier
 var cinematic_bars := true
 var show_fps := false
 var post_fx := true                # colour grade + bloom screen pass (off by default on touch browsers)
@@ -211,6 +212,7 @@ func load_settings() -> void:
 	combat_camera = cc if cc in ["close", "wide"] else "close"
 	combat_guides = bool(cfg.get_value("access", "combat_guides", combat_guides))
 	playtest_log = bool(cfg.get_value("game", "playtest_log", playtest_log))
+	pier_lit = bool(cfg.get_value("game", "pier_lit", pier_lit))
 	var saved_b = cfg.get_value("input", "bindings", {})
 	if typeof(saved_b) == TYPE_DICTIONARY:
 		for a in saved_b:
@@ -245,6 +247,7 @@ func save_settings() -> void:
 	cfg.set_value("display", "combat_camera", combat_camera)
 	cfg.set_value("access", "combat_guides", combat_guides)
 	cfg.set_value("game", "playtest_log", playtest_log)
+	cfg.set_value("game", "pier_lit", pier_lit)
 	cfg.save(PATH)
 	changed.emit()
 

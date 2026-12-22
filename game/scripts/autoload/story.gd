@@ -1279,31 +1279,17 @@ func _tess_epilogue() -> void:
 	await world.dialogue.play(Content.lines("tess_epilogue").slice(4))
 	await get_tree().create_timer(0.8).timeout
 
-## The ending cards play over the dusk street from the title art, dimmed and slowly drifting.
+## The ending cards play over the street of the title picture, dimmed: with the sea behind it once the pier burns.
 func _ending_backdrop() -> Control:
 	var root := ColorRect.new()
 	root.color = Color(0.05, 0.03, 0.07)
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var i := 0
-	for n in ["title_sky", "title_far", "title_mid", "title_street"]:
-		var t := SpriteLib.tex("res://assets/ui2/%s.png" % n)
-		if t == null:
-			continue
-		var r := TextureRect.new()
-		r.texture = t
-		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		r.set_anchors_preset(Control.PRESET_FULL_RECT)
-		r.offset_left = -20
-		r.offset_right = 20
-		r.modulate = Color(0.62, 0.55, 0.6)
-		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(r)
-		var tw := r.create_tween().set_loops()
-		tw.tween_property(r, "position:x", -20.0 - 6.0 * i, 9.0).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(r, "position:x", -20.0 + 6.0 * i, 9.0).set_trans(Tween.TRANS_SINE)
-		i += 1
+	if TitleStreet.exists():
+		var street := TitleStreet.make(GameState.has_flag("a4_lights_done"), false)
+		street.still = Settings.flash < 0.5
+		street.modulate = Color(0.62, 0.55, 0.6)
+		root.add_child(street)
 	return root
 
 # ---------------------------------------------------------------- the neighbourhood remembers

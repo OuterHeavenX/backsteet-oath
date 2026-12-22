@@ -252,6 +252,7 @@ func _enter_lobby(room: Node) -> void:
 	if GameState.stage == "a4_uptown":
 		stage("a4_tower")
 	_door = lift_door(room, GUEST_LIFT, has("a4_lobby_clear"))
+	_door.glass = _painted(room)
 	_lamps = Lamps.new()
 	room.glow_back.add_child(_lamps)
 	if GameState.check(LATE):
@@ -273,10 +274,13 @@ func _enter_lobby(room: Node) -> void:
 				_guests.append(room.spawn_npc(g[0], g[0], g[1], {"talk": false, "facing": 1}))
 			person(room, "porter", Vector2(322, 256), {"facing": -1})
 
+func _painted(room) -> bool:
+	return room.vis.moods.any(func(m): return m.name == "late")
+
 ## The picture 'late': no chandelier, forty red lamps. Until the room has that picture it is only darkened.
 func _lights_out(room, secs: float) -> void:
 	room.vis.refresh_state(secs)
-	if not room.vis.moods.any(func(m): return m.name == "late"):
+	if not _painted(room):
 		room.vis.set_darkness(0.62, secs)
 	room.vis.add_follow_light(_lamps, 190.0, Color(1.0, 0.24, 0.18), 0.5, Vector2.ZERO)
 

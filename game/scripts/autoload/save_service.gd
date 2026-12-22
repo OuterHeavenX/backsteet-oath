@@ -46,6 +46,13 @@ func any_completed_save() -> bool:
 			return true
 	return false
 
+## The last act has been played to its end in one of the slots: the title street shows the open pier.
+func any_finished_act_four() -> bool:
+	for slot in range(1, SLOTS + 1):
+		if bool(slot_info(slot).get("act_four", false)):
+			return true
+	return false
+
 func slot_info(slot: int) -> Dictionary:
 	var d := _read_valid(slot)
 	if d.is_empty():
@@ -59,6 +66,7 @@ func slot_info(slot: int) -> Dictionary:
 		"playtime": float(d.get("data", {}).get("stats", {}).get("playtime", 0.0)),
 		"recovered": bool(d.get("_recovered", false)),
 		"complete": bool(s.get("flags", {}).get("game_complete", false)),
+		"act_four": bool(s.get("flags", {}).get("act4_done", false)),
 		"ng_cycle": int(d.get("data", {}).get("ng_cycle", 0))
 	}
 

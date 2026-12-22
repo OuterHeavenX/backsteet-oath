@@ -425,6 +425,8 @@ func _brawl(buttons: Array, only_him: bool = false, limit: int = 18000) -> Dicti
 			n += 1
 			cd = 9
 			out.t += 2
+		if out.t > 9000 and out.t % 1200 < 3:          # a fight that will not end says why
+			print("NOTE slow, %d s: me %s %s, him %s %s, %d HP, invuln %d, way %s" % [out.t / 60, me.position.round(), me.state, e.position.round(), e.state, e.hp, e.invuln, mv])
 		await frames(1)
 	_stick(Vector2.ZERO)
 	return out

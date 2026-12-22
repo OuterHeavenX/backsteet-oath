@@ -8,7 +8,7 @@ var main_box: VBoxContainer
 var started := false
 var blink := 0.0
 var logo: TextureRect
-var layers: Array = []   # [{node: TextureRect, depth: float}]
+var street: TitleStreet
 var drift_t := 0.0
 
 func _ready() -> void:
@@ -18,22 +18,7 @@ func _ready() -> void:
 	get_tree().root.theme = UIKit.build_theme()
 	UIKit.apply(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var layered := _build_layers()
-	var bg_tex := SpriteLib.tex("res://assets/bg/title_bg.png")
-	if layered:
-		pass
-	elif bg_tex:
-		var bg := TextureRect.new()
-		bg.texture = bg_tex
-		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		add_child(bg)
-	else:
-		var cr := ColorRect.new()
-		cr.color = Color(0.16, 0.1, 0.16)
-		cr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		add_child(cr)
+	_build_street()
 	var logo_tex := SpriteLib.ui2("logo")
 	var top := CenterContainer.new()
 	UIKit.place(top, Control.PRESET_CENTER_TOP, -200, 8, 400, 120)
@@ -60,8 +45,8 @@ func _ready() -> void:
 	sub.add_theme_color_override("font_outline_color", UIKit.INK)
 	sub.add_theme_constant_override("outline_size", 4)
 	add_child(sub)
-	press_label = UIKit.label("PRESS ANY BUTTON", UIKit.MUSTARD, 0, HORIZONTAL_ALIGNMENT_CENTER)
-	UIKit.place(press_label, Control.PRESET_CENTER_BOTTOM, -120, -80, 240, 12)
+	press_label = UIKit.label("PRESS ANY BUTTON", UIKit.MUSTARD)      # where the menu will be: he stands in the middle
+	UIKit.place(press_label, Control.PRESET_BOTTOM_LEFT, 34, -58, 240, 14)
 	press_label.add_theme_color_override("font_outline_color", UIKit.INK)
 	press_label.add_theme_constant_override("outline_size", 4)
 	add_child(press_label)
@@ -81,7 +66,9 @@ func _ready() -> void:
 		_start()
 
 func _process(delta: float) -> void:
-	_animate_layers(delta)
+	drift_t += delta
+	if logo and logo.modulate.a >= 1.0:
+		logo.position.y = sin(drift_t * 0.8) * 1.2
 	if not started:
 		blink += delta
 		press_label.modulate.a = 0.55 + 0.45 * cos(blink * 3.2)
@@ -197,56 +184,31 @@ func toast(_m: String) -> void:
 	pass
 
 
-## Parallax title scene from the ui2 title layers. Each layer is drawn at density 2 (half its texel size),
-## bottom-anchored and centred, and drifts by its own parallax factor. Returns false if the art is missing.
-func _build_layers() -> bool:
-	var meta := SpriteLib.ui2_meta()
-	var any := false
-	for n in ["title_sky", "title_far", "title_mid", "title_street", "title_hero"]:
-		var t := SpriteLib.ui2_half(n)
-		if t == null:
-			continue
-		any = true
-		var m: Dictionary = meta.get(n, {})
-		var r := TextureRect.new()
-		r.texture = t
-		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var hs := 0.7 if n == "title_hero" else 1.0
-		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.stretch_mode = TextureRect.STRETCH_SCALE
-		r.size = t.get_size() * hs
-		add_child(r)
-		var feet: Array = m.get("feet", [])
-		layers.append({"node": r, "depth": float(m.get("parallax", 0.3)), "hero": n == "title_hero",
-			"feet": Vector2(float(feet[0]), float(feet[1])) / 2.0 * hs if feet.size() == 2 else Vector2.ZERO})
-	if any:
-		var vig := TextureRect.new()
-		var g := Gradient.new()
-		g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0.02, 0.01, 0.03, 0.5)])
-		var gt := GradientTexture2D.new()
-		gt.gradient = g
-		gt.fill = GradientTexture2D.FILL_RADIAL
-		gt.fill_from = Vector2(0.45, 0.4)
-		gt.fill_to = Vector2(1.2, 0.4)
-		vig.texture = gt
-		vig.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		vig.stretch_mode = TextureRect.STRETCH_SCALE
-		vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		add_child(vig)
-	return any
-
-func _animate_layers(delta: float) -> void:
-	drift_t += delta
-	var vs := get_viewport_rect().size
-	for L in layers:
-		var r: TextureRect = L.node
-		var d: float = L.depth
-		var sway := sin(drift_t * 0.11) * 14.0 * d
-		if L.hero:
-			var feet: Vector2 = L.feet
-			r.position = Vector2(vs.x * 0.8 - feet.x + sway, vs.y - 6.0 - feet.y)
-		else:
-			r.position = Vector2((vs.x - r.size.x) * 0.5 + sway, vs.y - r.size.y)
-	if logo and logo.modulate.a >= 1.0:
-		logo.position.y = sin(drift_t * 0.8) * 1.2
+## Kettle Street at the last light. Whoever has seen the story through finds the fence gone, the pier lit, and is not alone.
+func _build_street() -> void:
+	if TitleStreet.exists():
+		if not Settings.pier_lit and SaveService.any_finished_act_four():      # stays so when that save goes on to New Game+
+			Settings.pier_lit = true
+			Settings.save_settings()
+		street = TitleStreet.make(Settings.pier_lit)
+		street.still = Settings.flash < 0.5
+		add_child(street)
+	else:
+		var cr := ColorRect.new()
+		cr.color = Color(0.16, 0.1, 0.16)
+		cr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(cr)
+	var vig := TextureRect.new()
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0.05, 0.01, 0.08, 0.42)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.52, 0.45)
+	gt.fill_to = Vector2(1.25, 0.45)
+	vig.texture = gt
+	vig.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vig.stretch_mode = TextureRect.STRETCH_SCALE
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(vig)
