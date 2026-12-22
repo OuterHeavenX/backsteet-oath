@@ -804,12 +804,13 @@ func _make_gondolas(h: Dictionary, axle: Node2D, wheel: Sprite2D, q: float) -> v
 			"i": i, "z_near": int(h.get("z_near", 4)), "z_far": int(h.get("z_far", 0))})
 
 ## Boats, blimps, balloons: to = [dx, dy] and period (there and back) or speed with mode "pass" (across, then wait = [a, b]
-## seconds out of sight); bob = [units, seconds, degrees] on top of it.
+## seconds out of sight); bob = [units, seconds, degrees] on top of it. phase = 0..1 of the way at the start (default: anywhere):
+## things of the same speed and the same fixed wait keep their distance, like goods on a belt.
 func _make_drift(e: Dictionary) -> void:
 	var to: Array = e.get("to", [0, 0])
 	var bob: Array = e.get("bob", [0, 4, 0])
 	var wait: Array = e.get("wait", [4, 12])
-	var ph := randf()
+	var ph := float(e.get("phase", randf()))
 	for s in _part(e):
 		drifts.append({"spr": s, "home": s.position, "to": Vector2(float(to[0]), float(to[1])), "pass": str(e.get("mode", "swing")) == "pass",
 			"period": maxf(0.1, float(e.get("period", 10.0))), "speed": float(e.get("speed", 12.0)), "bob": float(bob[0]), "bobt": maxf(0.1, float(bob[1])),
