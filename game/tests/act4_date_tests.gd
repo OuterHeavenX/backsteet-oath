@@ -582,7 +582,12 @@ func _record() -> void:
 	check(await quiet_moment(1200), "record: comes to an end")
 	check("the_record" in GameState.gear, "record: the record is his")
 	check(nico().control_enabled and not Story.busy, "record: he can go")
-	check(not await Act4.talk(room(), npc("tess")), "record: only once")
+	auto_dialogue = false                    # she may have something else to say by now (Harold's jobs), but not this
+	Act4.talk(room(), npc("tess"))
+	await frames(90)
+	check(not w.dialogue.active or w.dialogue.lines[0][2] != Content.lines("a4_record")[0][2], "record: only once")
+	w.dialogue._end()
+	auto_dialogue = true
 
 # ---------------------------------------------------------------- the whole evening, on foot
 func _evening() -> void:
