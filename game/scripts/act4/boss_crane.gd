@@ -483,7 +483,8 @@ func _sweep() -> void:
 		return
 	var x := strip.front_x()
 	var p := nico()
-	if (x - p.position.x) * way >= 0.0 and (front_was - p.position.x) * way < 0.0 and p.z > strip.jump and absf(p.position.y - lane) <= strip.half.y:
+	if (x - p.position.x) * way >= 0.0 and (front_was - p.position.x) * way < 0.0 and p.z > strip.jump and absf(p.position.y - lane) <= strip.half.y \
+			and not p.state in ["hurt", "knockdown"]:
 		says("a4_crane_jump")
 	front_was = x
 	_put(Vector2(x, lane), 6.0)
