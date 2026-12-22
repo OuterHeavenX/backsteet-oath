@@ -19,6 +19,19 @@ func carriers() -> Array:
 func fillers() -> Array:
 	return room().npcs.filter(func(n): return n.npc_id == "filer")
 
+## Fells everybody who still stands, until the trail is over.
+func _finish_trail(limit: int = 2400) -> bool:
+	for i in limit:
+		if room() == null or GameState.has_flag("a4_paper_done"):
+			break
+		if i % 10 == 0:
+			for e in enemies():
+				if not e is Boss and e.state != "knockdown":
+					e.hp = 0
+					e.take_damage_and_react(nico(), {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+		await frames(1)
+	return GameState.has_flag("a4_paper_done")
+
 func hit(e: Actor, id: String = "punch_a", raw: float = 6.0) -> void:
 	e.receive_hit(nico(), Content.attack(id), raw, 1 if e.position.x > nico().position.x else -1)
 
@@ -64,16 +77,13 @@ func _trail() -> void:
 	check(room().pickups.filter(func(p): return p.kind == "weapon" and p.weapon_id == "crate").is_empty(), "trail: no crate is left of a box")
 	check(room().pickups.filter(func(p): return p.kind == "cash").size() > 0, "trail: there is money")
 	check(not GameState.has_flag("a4_paper_done"), "trail: not over before the men are down")
-	for k in 40:
-		kill_all()
-		await frames(20)
-		if GameState.has_flag("a4_paper_done"):
-			break
+	await _finish_trail()
 	check(GameState.has_flag("a4_paper_done") and not room().exits_locked, "trail: done, the doors are open")
 	check(GameState.cash >= cash, "trail: money %d to %d" % [cash, GameState.cash])
 	await put(300)
 	await until(func(): return npc("quill") != null and npc("quill").position.distance_to(Vector2(760, 270)) < 3.0 and npc("stone") != null and npc("stone").position.x < 801.0, 600)
 	check(npc("quill") != null and npc("harrow") != null and npc("stone") != null, "trail: Quill and the twins come down and wait")
+	await frames(120)
 	check(w.hud.timer_label.text == "", "trail: the names are off the screen again")
 	await close_and_load()
 	check(GameState.has_flag("a4_paper_done") and saved().size() == 6 and npc("quill") != null, "trail: it is saved, and he waits there after loading")
@@ -89,11 +99,7 @@ func _idle() -> void:
 	print("idle: the last box went in after %.1f s" % (t / 60.0))
 	check(part().lost.size() == 6 and saved().is_empty(), "idle: whoever only watches loses all six (%s)" % str(part().lost))
 	check(enemies().size() == 8, "idle: and has eight men to fight (%d)" % enemies().size())
-	for k in 60:
-		kill_all()
-		await frames(20)
-		if GameState.has_flag("a4_paper_done"):
-			break
+	await _finish_trail()
 	check(GameState.has_flag("a4_paper_done") and not room().exits_locked and saved().is_empty(), "idle: any count passes, even none")
 
 func _cranks() -> void:
@@ -175,11 +181,7 @@ func _trail_lost() -> void:
 	await put(250)
 	await until(func(): return room().active_waves.has("paper1"), 300)
 	check(enemies().size() == 4 and carriers().is_empty(), "trail_lost: the two men come without boxes")
-	for k in 90:
-		kill_all()
-		await frames(15)
-		if GameState.has_flag("a4_paper_done"):
-			break
+	await _finish_trail()
 	check(GameState.has_flag("a4_paper_done"), "trail_lost: and it can be finished")
 
 # ---------------------------------------------------------------- Quill
@@ -280,7 +282,7 @@ func _shelf() -> void:
 	check(tw.state == "filed" and not tw.e.visible and shelf(1).arms.size() == 1 and tw.e.hp == his, "shelf: the twin is filed")
 	await until(func(): return b.stagger > 0, 60)
 	check(b.stagger > 0, "shelf: Quill reels")
-	tw.e.object_cd = 0 if tw.e.get("object_cd") != null else 0
+	tw.object_cd = 0
 	check(b._objector() == null, "shelf: a filed twin cannot object")
 	var t0: int = tw.clock
 	await until(func(): return tw.state == "up", 700)
@@ -311,6 +313,7 @@ func _defeat() -> void:
 	check(npc("quill") != null and part().phone != null and is_instance_valid(part().phone), "defeat: Quill sits there, the telephone slides")
 	var x0: float = part().phone.position.x
 	await walk(230)
+	await put(214, 238)
 	check(room().find_context(nico()).get("label", "") == "MISSING", "defeat: the shelf MISSING can be read")
 	await use("missing")
 	await until(func(): return part().phone == null, 1500)
@@ -459,11 +462,7 @@ func _ng() -> void:
 	await start("up_archive", "door:lift", "a4_tower", LIFT, {"ng": 1, "level": 24})
 	await put(250)
 	await until(func(): return carriers().size() >= 2, 300)
-	for k in 200:
-		kill_all()
-		await frames(15)
-		if GameState.has_flag("a4_paper_done"):
-			break
+	await _finish_trail()
 	check(GameState.has_flag("a4_paper_done") and fillers().is_empty(), "ng: the trail ends in New Game+ too")
 	await _measure("New Game+", ["punch", "punch", "kick"], false, {"ng": 1, "level": 24}, ["a4_band2"])
 	check(true, "ng")

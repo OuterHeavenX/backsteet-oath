@@ -160,7 +160,7 @@ func _desk_says(room, id: String, wid: String = "") -> void:
 			return
 
 func a4_paper(room) -> void:
-	lock(room, "up_archive a4_paper")
+	lock(room, short("lock up_archive a4_paper"))
 	room.max_alive = maxi(room.max_alive, 8)          # six runners and two umbrellas; whoever runs does not fight
 	snow = RecordsThings.PaperSnow.new()
 	snow.room = room
