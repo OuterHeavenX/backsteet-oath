@@ -234,6 +234,7 @@ func errand_shred(room, e: Enemy, event: String, _i: int) -> void:
 	var box := str(e.get_meta("box"))
 	_unload(e)
 	if event == "broken":
+		RecordsThings.BoxDown.drop(room, e.position, box_name(box), 1 if e.position.x >= room.player.position.x else -1)
 		for p in room.pickups.duplicate():      # the crate his arms were full of is only a pose
 			if p.kind == "weapon" and p.weapon_id == "crate" and p.position.distance_to(e.position) < 60.0:
 				room.remove_pickup(p)
@@ -386,6 +387,7 @@ func beaten_quill(room) -> void:
 		return
 	face(room.player, -1)
 	_sfx(["lock_click", "door"], -6.0)
+	room.vis.refresh_state(0.3)                   # the drawer C is open, and the two hooks beside it are empty
 	room.act("nico", "pickup")
 	if not await wait(room, 0.35):
 		return
@@ -471,6 +473,9 @@ func _phone(room) -> RecordsThings.Phone:
 	var ph := RecordsThings.Phone.new()
 	ph.position = Vector2(880, 228)
 	room.world_node.add_child(ph)
+	var desk := _prop(room, "desk_phone")
+	if desk and SpriteLib.has_thing("desk_phone"):
+		desk.visible = false                      # from here on the telephone draws the desk it stands on
 	return ph
 
 func _ring(room, times: int) -> bool:

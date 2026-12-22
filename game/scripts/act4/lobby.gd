@@ -693,12 +693,13 @@ func _tuck_comes(room) -> bool:
 		room.walk_to(p, Vector2(1010, 280), 110.0)
 	ding()
 	_door.slide(1.0, 0.6)
-	var tuck := person(room, "tuck", Vector2(GUEST_LIFT, 219), {"facing": -1})
+	var deep := 203.0 if _door.glass else 219.0          # a round lift has a floor of its own to stand on
+	var tuck := person(room, "tuck", Vector2(GUEST_LIFT, deep), {"facing": -1})
 	tuck.equip_weapon("umbrella")
 	var men: Array = [tuck]
 	var sheets := faces(room, "tuck1")
 	for i in 2:
-		men.append(room.spawn_npc("desk", str(sheets[i + 1].id), Vector2(GUEST_LIFT + 12.0 * (i * 2 - 1), 219), {"talk": false, "facing": -1}))
+		men.append(room.spawn_npc("desk", str(sheets[i + 1].id), Vector2(GUEST_LIFT + 12.0 * (i * 2 - 1), deep), {"talk": false, "facing": -1}))
 	if not await beat(room, 0.6):
 		return false
 	for i in 2:
@@ -860,7 +861,9 @@ func _tuck_at_his_desk(room) -> void:
 func _enter_lift(room: Node) -> void:
 	var done := has("a4_lift_done")
 	_way_out = lift_door(room, HOME_DOOR, false)
+	_way_out.hall = 0
 	_door = lift_door(room, FLOOR_DOOR, done, GREEN if done else Color(1.0, 0.86, 0.62))
+	_door.hall = FLOORS.size() + 1
 	_ride = Ride.new()
 	_ride.vis = room.vis
 	_ride.level = Ride.TOP_FLOOR if done else 1.0
@@ -909,6 +912,7 @@ func a4_lift(room: Node) -> void:
 	ding()
 	Audio.stop_music(0.06)        # in the middle of a bar
 	_door.light = GREEN
+	_door.hall = FLOORS.size() + 1
 	_door.slide(1.0, 0.6)
 	await says(room, "lift_31")
 
@@ -936,6 +940,7 @@ func _floor(room, no: float, wid: String, brisk: bool) -> int:
 		if not await tick(room):
 			return -1
 	Audio.sfx("door", -4.0)
+	_door.hall = FLOORS.map(func(f): return f[1]).find(wid) + 1
 	_door.slide(1.0, 0.33)
 	_ajar = true
 	_shut = false
