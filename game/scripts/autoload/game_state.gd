@@ -365,6 +365,25 @@ func check(cond: String) -> bool:
 			return false
 	return true
 
+## A plain name, or a list of [condition, name]: the first whose condition holds. Room music, what a prop says, which card shows.
+func pick(v, fallback: String = "") -> String:
+	if v is Array:
+		for e in v:
+			if e is Array and e.size() >= 2 and check(str(e[0])):
+				return str(e[1])
+		return fallback
+	return str(v) if v != null else fallback
+
+## How strong the save was when Act IV began: 0, 1 or 2 (tuning.json act4.band.level). It is set once, so levelling up always helps.
+func band() -> int:
+	return 2 if has_flag("a4_band2") else (1 if has_flag("a4_band1") else 0)
+
+## One of the three numbers in tuning.json act4.band.<key>, for the present band.
+func band_value(key: String, fallback: float) -> float:
+	var b: Dictionary = Content.tuning.get("act4", {}).get("band", {})
+	var v = b.get(key)
+	return float(v[clampi(band(), 0, v.size() - 1)]) if v is Array and not v.is_empty() else fallback
+
 func _term(t: String) -> bool:
 	if t == "":
 		return true

@@ -202,7 +202,7 @@ func _fight(room: Node, p: Player, e: Actor) -> void:
 	# dodge falling crates
 	for h in room.hazards:
 		var hp: Vector2 = h.pos
-		if absf(hp.x - p.position.x) < 30 and absf(hp.y - p.position.y) < 20:
+		if absf(hp.x - p.position.x) < float(h.get("rx", 22.0)) + 8.0 and absf(hp.y - p.position.y) < float(h.get("ry", 14.0)) + 6.0:
 			_act("guard", false)
 			_move(Vector2(0, 1.0 if p.position.y < hp.y + 1 or p.position.y < room.walk_top + 30 else -1.0) if p.position.y > room.walk_top + 30 else Vector2(0, 1))
 			return

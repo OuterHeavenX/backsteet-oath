@@ -293,10 +293,13 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 	var p: Player = room.player
 	var ids: Array = cfg.get("bosses", [cfg.id])
 	var bosses: Array = []
-	var bx := clampf(p.position.x + 170.0, 80.0, room.width - 60.0)
+	var side := -1 if cfg.get("from_east", false) else 1       # on the boardwalk Nico walks west: the boss stands on his left
+	var bx := clampf(p.position.x + 170.0 * side, 80.0, room.width - 60.0)
+	if cfg.has("x"):
+		bx = float(cfg.x)
 	for i in ids.size():
-		var b: Enemy = room.spawn_enemy(ids[i], Vector2(bx + i * 30, room.walk_top + 40 + i * 50), {})
-		b.facing = -1
+		var b: Enemy = room.spawn_enemy(ids[i], Vector2(bx + i * 30 * side, room.walk_top + 40 + i * 50), {})
+		b.facing = -side
 		b.leash = true
 		bosses.append(b)
 	if bosses.size() == 2:
@@ -323,6 +326,19 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 	room.begin_boss_fight(cfg, bosses)
 	_boss_tip(cfg.id)
 	busy = false
+
+## Scenes and machines behind props: a prop whose "talk" is one of these names calls it with (room, prop).
+## Everything else a prop says is a conversation of that name.
+var prop_uses: Dictionary = {}
+
+func use_prop(room: Node, pr: Prop) -> void:
+	if busy or world.dialogue.active:
+		return
+	var id := GameState.pick(pr.talk, "")
+	if prop_uses.has(id):
+		await prop_uses[id].call(room, pr)
+	elif Content.dialogue.has(id):
+		await _say(id)
 
 func _boss_tip(id: String) -> void:
 	var tips := {
@@ -430,12 +446,12 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			b.frozen = false
 			b.scripted_anim = "walk"
 			b.state = "cutscene"
-			var tgt := Vector2(room.width + 60, b.position.y)
+			var tgt := Vector2(-60.0 if cfg.get("from_east", false) else room.width + 60, b.position.y)
 			_walk_off(room, b, tgt)
 	room.set_cutscene(false)
 	room.release_camera()
 	room.lock_exits(false)
-	Audio.play_music(Content.room(room.room_id).get("music", "old_quarter"), 1.2)
+	world.play_room_music(1.2)
 	busy = false
 	world.autosave()
 
@@ -528,7 +544,7 @@ func boss_retreat(room: Node, b: Boss) -> void:
 	GameState.set_flag("met_jett")
 	room.set_cutscene(false)
 	room.lock_exits(false)
-	Audio.play_music(Content.room(room.room_id).get("music", "canal_market"), 1.0)
+	world.play_room_music(1.0)
 	_set_stage("pikes")
 	busy = false
 	world.autosave()

@@ -59,7 +59,8 @@ var rain: Node2D
 var edge_msg_cd := 0
 var max_alive := 6
 var token_cap := -1               # scripted override for simultaneous attackers (-1 = difficulty default)
-var hazards: Array = []           # pending falling crates: {pos, t_end}
+var hazards: Array = []           # places to keep away from: {pos, t_end} of a falling crate; LaneHazard adds half sizes rx, ry
+var lane_hazards: Array = []      # the LaneHazards of this moment, ticked by the room
 var work_lights: Array = []       # switchable lights (Kowal's vault)
 var crane: Dictionary = {}        # active crane hazard on a wave: {wave, zones, every, t, i, marks}
 var lights_contest := false       # true while lights can be put out and switched back on
@@ -215,6 +216,8 @@ func _build_props() -> void:
 	var list: Array = data.get("props", [])
 	for i in list.size():
 		var p: Dictionary = list[i]
+		if not GameState.check(str(p.get("requires", ""))) or (p.has("hide_if") and GameState.check(str(p.hide_if))):
+			continue
 		var c: Dictionary = {}
 		var spec = contents.get(str(i), {})
 		if typeof(spec) == TYPE_DICTIONARY:
@@ -230,6 +233,8 @@ func _build_props() -> void:
 		var prop := Prop.new()
 		world_node.add_child(prop)
 		prop.setup(self, p.type, Vector2(float(p.x), float(p.y)), i, c)
+		prop.talk = p.get("talk", "")
+		prop.use_label = str(p.get("label", ""))
 		prop.modulate = vis.prop_light(prop) if vis.v2 else prop_tint()
 		props.append(prop)
 
@@ -546,6 +551,9 @@ func _physics_process(_delta: float) -> void:
 	_separate_bodies()
 	for p in projectiles.duplicate():
 		p.tick()
+	for h in lane_hazards.duplicate():
+		if is_instance_valid(h):
+			h.tick()
 	for p in pickups.duplicate():
 		p.tick()
 	if not cutscene:
@@ -663,6 +671,7 @@ func edge_east() -> float:
 	return arena.y if arena != Vector2.ZERO else width
 
 var cam_focus := -1.0
+var cam_zoom := 0.0               # a scene's own zoom, 0 = the usual one
 func _update_camera(snap: bool) -> void:
 	# zoom first: the visible width decides how far the camera may travel
 	var zt := Content.tune("camera", "explore_zoom", 1.0)
@@ -670,6 +679,8 @@ func _update_camera(snap: bool) -> void:
 		zt = float(data.get("fight_zoom", Content.tune("camera", "combat_zoom", 1.16)))    # 1.0 where the set must stay in view
 	if cutscene and Settings.cinematic_bars:
 		zt = maxf(zt, Content.tune("camera", "cutscene_zoom", 1.06))
+	if cam_zoom > 0.0:
+		zt = cam_zoom
 	var z := camera.zoom.x
 	if snap:
 		z = zt
@@ -1227,7 +1238,11 @@ func _check_boss_done() -> void:
 				t.take_damage_and_react(hazard_actor, {"knockdown": true, "kb": 100, "launch": 120}, 0.0, 1 if t.position.x > player.position.x else -1, false)
 		lock_exits(false)
 		world.boss_bar(null)
-		Story.boss_defeated(self, boss_cfg, ids)
+		clear_arena()
+		clear_lane_hazards()
+		var cfg := boss_cfg
+		boss_cfg = {}              # a scripted fight later in the same room must not end as this boss
+		Story.boss_defeated(self, cfg, ids)
 
 func begin_boss_fight(cfg: Dictionary, bosses: Array) -> void:
 	boss_cfg = cfg
@@ -1442,6 +1457,8 @@ func find_context(p: Player) -> Dictionary:
 	for pr in props:
 		if pr.type == "bus_stop" and absf(pr.position.x - p.position.x) < 26 and absf(pr.position.y - p.position.y) < 20:
 			return {"type": "npc", "node": pr, "label": "Bus Stop"}
+		if pr.can_use() and absf(pr.position.x - p.position.x) < pr.half_w + 16.0 and p.position.y - pr.position.y > -8.0 and p.position.y - pr.position.y < 26.0:
+			return {"type": "npc", "node": pr, "label": pr.use_label if pr.use_label != "" else "Look"}
 	if lights_contest:
 		for wl in work_lights:
 			if not wl.lit and absf(wl.position.x - p.position.x) < 24 and p.position.y - wl.position.y < 26:
@@ -1469,6 +1486,10 @@ func find_context(p: Player) -> Dictionary:
 func talk_to(n: Node) -> void:
 	if n is Prop and n.type == "bus_stop":
 		world.open_bus()
+		return
+	if n is Prop:
+		player.facing = 1 if n.position.x > player.position.x else -1
+		Story.use_prop(self, n)
 		return
 	if n is NPC:
 		n.facing = 1 if player.position.x > n.position.x else -1
@@ -1507,8 +1528,17 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 		if a != player and cutscene:
 			a.frozen = true
 
-func focus_camera(x: float) -> void:
+## Holds the camera on x; with a zoom above 0 it also moves in or out to that zoom (and stays there until release_camera).
+func focus_camera(x: float, zoom: float = 0.0) -> void:
 	cam_focus = x
+	cam_zoom = zoom
 
 func release_camera() -> void:
 	cam_focus = -1.0
+	cam_zoom = 0.0
+
+## Takes away every mark on the ground before it strikes (a phase ends, a conversation begins).
+func clear_lane_hazards() -> void:
+	for h in lane_hazards.duplicate():
+		if is_instance_valid(h):
+			h.cancel()

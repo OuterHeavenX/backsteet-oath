@@ -23,6 +23,8 @@ var depth_r := 4.0
 var z := 0.0
 var shake_t := 0
 var index := -1
+var talk = ""           # rooms.json "talk": what looking at it or using it starts (Story.use_prop)
+var use_label := ""     # what the Action button says
 var baked := false      # drawn for this very spot by tools/scenery: carries the room's own light
 
 func setup(r: Node, t: String, pos: Vector2, idx: int, cont: Dictionary) -> void:
@@ -90,6 +92,9 @@ func new_light() -> void:
 	if baked and not broken:
 		_use_room_picture(index)
 	modulate = room.vis.prop_light(self)
+
+func can_use() -> bool:
+	return not broken and typeof(talk) != TYPE_NIL and str(talk) != "" and GameState.pick(talk, "") != ""
 
 func is_solid() -> bool:
 	return not broken and footprint.y > 0.0

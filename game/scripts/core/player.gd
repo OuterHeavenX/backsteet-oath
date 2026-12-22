@@ -612,7 +612,7 @@ func context_short() -> String:
 	var ctx: Dictionary = room.find_context(self)
 	match ctx.get("type", ""):
 		"npc":
-			return "BUS" if ctx.node is Prop else "TALK"
+			return "TALK" if not ctx.node is Prop else ("BUS" if ctx.node.type == "bus_stop" else "LOOK")
 		"door":
 			return "ENTER"
 		"pickup":

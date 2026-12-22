@@ -179,7 +179,7 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 		GameState.hub_room = id
 	if rd.get("bus_stop", false):
 		GameState.bus_stops[id] = true
-	Audio.play_music(rd.get("music", "old_quarter"))
+	play_room_music(0.8)
 	Audio.play_ambient(_ambient_for(rd))
 	hud.set_bosses([])
 	hud.set_timer("")      # no counter (cup, ladder, shutter, lights) outlives the room it belonged to
@@ -188,6 +188,16 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	await Story.on_room_enter(room, first)
 	if is_instance_valid(room) and room.room_id == id and not room.cutscene and not room.combat_active():
 		autosave()
+
+## The music of the present room. rooms.json "music_if": [[condition, track], ...], the first that holds wins; an empty name is silence.
+func play_room_music(fade: float = 0.8) -> void:
+	var rd: Dictionary = Content.room(GameState.room)
+	var plain := str(rd.get("music", "old_quarter"))
+	var id := GameState.pick(rd.music_if, plain) if rd.has("music_if") else plain
+	if id == "":
+		Audio.stop_music(fade)
+	else:
+		Audio.play_music(id, fade)
 
 func _ambient_for(rd: Dictionary) -> String:
 	if rd.has("ambient"):

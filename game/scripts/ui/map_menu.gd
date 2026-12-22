@@ -28,16 +28,21 @@ func build() -> void:
 	col.custom_minimum_size = Vector2(220, 0)
 	row.add_child(col)
 	col.add_child(SheetKit.wrap("River Line bus. Stops unlock when you visit them.", 9.5, UIKit.DIM))
+	var stops: Array = bus.stops.keys().filter(func(s): return s != GameState.room and GameState.check(str(bus.get("stops_if", {}).get(s, ""))))
+	var list := col
+	if stops.size() > 4:                    # more than fit beside the map: the list scrolls, "Stay here" stays put
+		var sc := SheetKit.Scroll.new()
+		sc.custom_minimum_size = Vector2(220, 128)
+		col.add_child(sc)
+		list = sc.body
 	var first: Control = null
-	for stop in bus.stops:
-		if stop == GameState.room:
-			continue
+	for stop in stops:
 		var unlocked := GameState.bus_stops.has(stop)
 		var right: Control = SheetKit.chip("$%d" % int(bus.price), Color(UIKit.CASHC.r, UIKit.CASHC.g, UIKit.CASHC.b, 0.16), UIKit.CASHC, 10.0) if unlocked else SheetKit.chip("LOCKED", Color(1, 1, 1, 0.06), UIKit.DIM, 9.0)
 		var b := SheetKit.item(("Ride to %s" % bus.stops[stop]) if unlocked else "??? (not visited)", func(): _ride(stop),
 			str(bus.stops[stop]) if unlocked else "???", "Ride there now" if unlocked else "Not visited yet", UIKit.DIM, null, right)
 		b.disabled = not unlocked
-		col.add_child(b)
+		list.add_child(b)
 		if first == null and unlocked:
 			first = b
 	var cancel := SheetKit.action("Stay here", close)

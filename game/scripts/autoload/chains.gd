@@ -1133,7 +1133,7 @@ func _case_fell(room: Node) -> void:
 	world.boss_bar(null)
 	if not await _wait(room, 0.8):
 		return
-	Audio.play_music(str(Content.room(room.room_id).get("music", "floodgate")), 1.0)
+	world.play_room_music(1.0)
 	room.set_cutscene(true)
 	# he gets up on his knees to bargain
 	if is_instance_valid(fell):
