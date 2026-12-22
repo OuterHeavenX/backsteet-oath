@@ -32,7 +32,7 @@ engine cannot do it, as long as the story stays the same. Say so in your report.
 - **`manual` waves:** the scene calls `lock(room, "up_lift floor")`, `await fight(room, "f4")`, `unlock(room)`. Never put `lock`
   into their data.
 - **Defeat:** override `defeat(room, retrying)` to undo what a broken scene left behind in flags (retrying = false: the way back
-  to the hub), and give `retry_<room>()` when he should not get up at the entrance.
+  to the hub), and give `retry_<room>()` when he should not get up at the entrance ("" when it is not your part's evening: all parts are asked).
 - **New Game+, Relaxed, strong saves:** numbers come from `num()` (a pair is [normal, relaxed], a triple is per `GameState.band()`),
   warnings from `LaneHazard.warning()`. Every fight can be won with PUNCH alone and with KICK alone.
 - **Tenderness, not more.** Everybody stays fully dressed; a hug, held hands, a dance, a kiss are what there is.
@@ -68,6 +68,7 @@ Errands: an enemy with `"errand": {"kind": "nail", "ticks": 240, "spots": [[460,
 `errand_nail(room, enemy, event, index)` hears `"done"` or `"broken"`; being hit ends it (`enemy.gd`, `_errand`).
 **Warned hazards** (`core/lane_hazard.gd`, its head explains all options): `LaneHazard.strip(room, Rect2(..), {"warn": [70, 95],
 "act": "push", ..})`, `LaneHazard.ring(room, pos, Vector2(36, 15), {..})`. Tide, jets, golf, cloches, envelopes, the ball: all this.
+**Things:** `prop.on_hit = func(who): ..` makes a thing answer a blow without breaking (the breakers); `Callable()` ends it.
 **The player:** `room.player.set_calm({"speed": 60, "pose": "stroll", "act": Callable, "keys": true, "drop": false})` for quiet walks
 (no blows, own ACTION), `set_calm({})` ends it. `player.held` is the thing in his hands, `room.batter = tess` makes Double Plays.
 **HUD:** `world.hud.set_timer(text, sub)` ("" = off), `set_bulbs(lit, total)`, `show_stamps(["LICENSED", ..], fresh, secs)`,

@@ -2,7 +2,8 @@ extends "res://tests/act4_base.gd"
 ## Act IV, the strike crew, the lights and the antenna (scripts/act4/crew.gd): from the hiring at the arch to Rook's call.
 
 const PARTS := ["hiring", "hiring_lost", "hiring_closed", "lights", "tess_helps", "switched_off", "one_minute", "lights_lost",
-	"lights_closed", "other_side", "blows", "antenna", "skipped", "call", "alone", "wheel", "hard_ways"]
+	"lights_closed", "other_side", "blows", "antenna", "skipped", "call", "alone", "wheel", "hard_ways",
+	"punch_alone", "kick_alone"]
 const FAIR := ["a4_tonight_seen"]
 const LIGHTS := ["a4_tonight_seen", "a4_crew_done"]
 
@@ -167,7 +168,7 @@ func _lights() -> void:
 	await until(func(): return part().job.man.has(1), 600)
 	var man: Enemy = part().job.man.get(1)
 	check(man != null and not man.errand.is_empty(), "lights: one of them has an errand")
-	await until(func(): return man.on_screen_x() if man.has_method("on_screen_x") else room().on_screen(man, 0), 600)
+	await until(func(): return room().on_screen(man, 0), 600)
 	hit(man)
 	await frames(4)
 	check(man.errand.is_empty() and due() == 2, "lights: one hit, and the next breaker glows (%d)" % due())
@@ -198,13 +199,10 @@ func _lights() -> void:
 	await until(func(): return room() != null and room() != old, 900)
 	await frames(8)
 	check(room().room_id == "bw_midway" and Story.busy, "lights: the same place again, open")
-	await until(func(): return "a4_antenna" in _ids() or GameState.stage == "a4_date" and w.dialogue.active, 900)
+	await until(func(): return GameState.stage == "a4_date" and w.dialogue.active, 900)
 	check(GameState.stage == "a4_date", "lights: without a cut to the antenna (%s)" % GameState.stage)
 	check(await quiet_moment(3600), "lights: and the scene ends")
 	_after_the_antenna("lights")
-
-func _ids() -> Array:
-	return []
 
 func _after_the_antenna(n: String) -> void:
 	check(GameState.stage == "a4_date" and GameState.has_flag("a4_lights_done"), "%s: stage a4_date" % n)
@@ -254,6 +252,10 @@ func _switched_off() -> void:
 	fell_all()
 	await until(func(): return due() == 2, 300)
 	check(due() == 2, "off: with him down the next one glows")
+	await throw(2)
+	await put(1850, 330)
+	await until(func(): return lit() == [1], 1800)
+	check(lit() == [1] and timer() == "LIGHTS 1/3", "off: the second has a doorman of its own, and the first stays lit (%s)" % where())
 
 func _one_minute() -> void:
 	await to_the_lights(LIGHTS + ["a4_brk1", "a4_brk2"], "x:1080")
@@ -512,3 +514,58 @@ func _hard_ways() -> void:
 		check(GameState.has_flag("a4_lights_done"), "%s: the lights are on: %s" % [n, where()])
 		await until(func(): return GameState.stage == "a4_date", 1500)
 		check(await quiet_moment(3600), "%s: the fair is open" % n)
+
+# ---------------------------------------------------------------- one button
+## A very plain player: he walks up to the nearest of them and uses one button, he never throws a breaker and never guards.
+## Returns how long it took in seconds and how many of his own lives that would have cost him.
+func plain_fight(button: String, done: Callable, limit: float) -> Array:
+	var lost := [0]
+	var hurt := func(_a, d): lost[0] += d
+	nico().damaged.connect(hurt)
+	var life := float(nico().max_hp)
+	var held := {}
+	var t := 0
+	while t < limit * 60.0 and not done.call():
+		var want := {}
+		var e: Enemy = null
+		for f in enemies():
+			if f.hp > 0 and (e == null or f.position.distance_to(nico().position) < e.position.distance_to(nico().position)):
+				e = f
+		if e != null and nico().control_enabled:
+			var d := e.position - nico().position
+			if absf(d.y) > 6.0:
+				want["move_down" if d.y > 0 else "move_up"] = true
+			if absf(d.x) > 28.0:
+				want["move_right" if d.x > 0 else "move_left"] = true
+			elif absf(d.y) <= 10.0:
+				nico().facing = 1 if d.x > 0 else -1
+				if t % 9 == 0:
+					want[button] = true
+		for a in ["move_left", "move_right", "move_up", "move_down", button]:
+			if want.has(a) != held.has(a):
+				act(a, want.has(a))
+		held = want
+		await frames(1)
+		t += 1
+	hands_off()
+	return [t / 60.0, lost[0] / maxf(life, 1.0)]
+
+func one_button(button: String, level: int) -> void:
+	await crew_at_the_arch(FAIR, {"level": level})
+	await walk(1165)
+	await until(func(): return enemies().size() == 4, 200)
+	var r := await plain_fight(button, func(): return GameState.has_flag("a4_crew_done"), 150.0)
+	print("NOTE: %s, level %d: the crew in %.0f s, %.1f lives" % [button, level, r[0], r[1]])
+	check(GameState.has_flag("a4_crew_done"), "%s alone, level %d: the crew" % [button, level])
+	await to_the_lights(LIGHTS, "east", {"level": level})
+	await walk(1830)
+	r = await plain_fight(button, func(): return GameState.has_flag("a4_lights_done"), 300.0)
+	print("NOTE: %s, level %d: the lights in %.0f s, %.1f lives; %s" % [button, level, r[0], r[1], where()])
+	check(GameState.has_flag("a4_lights_done"), "%s alone, level %d: the lights" % [button, level])
+
+func _punch_alone() -> void:
+	await one_button("punch", 14)
+	await one_button("punch", 24)
+
+func _kick_alone() -> void:
+	await one_button("kick", 14)
