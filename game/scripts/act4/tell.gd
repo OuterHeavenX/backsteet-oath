@@ -5,10 +5,10 @@ extends Act4Part
 ##   a4_crown       Georgina Crane at the sofa; Nico walks after her along the glass; the offer beside the golden horse
 ##   (the run)      stage a4_tell without a4_told: the clock, the staff who point the way, the telephone that rings
 ##   a4_phone       he tells Tess from the staff kitchen            a4_tell_here   or face to face, wherever she stands
-##   a4_frame       the pencil marks on the door frame at Rosie's
+##   a4_frame       the pencil marks on the door frame at Rosie's, and the night and the day after it
 ##
 ## a4_crown_seen is set at the horse, stage a4_tell when he has turned round, a4_told at the first ring he answers,
-## a4_frame_seen and stage a4_fair at the door frame. GameState.stats.a4_told is the time of the run in seconds.
+## a4_frame_seen and stage a4_fair at the door frame, a4_tonight_seen in the dark after it. GameState.stats.a4_told is the time of the run in seconds.
 
 const Over := preload("res://scripts/act4/date_things.gd")      # its Sheet and its Title lie on the black
 
