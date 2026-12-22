@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -285,6 +285,52 @@ func _far_file() -> void:
 	Packs.packs = []
 
 ## A scene that begins while its street is already being left ends with that street. On the web the next district can be a long time
+## A state of the picture by name, or an empty one.
+func _state(id: String) -> Dictionary:
+	for g in room().vis.gated:
+		if g.name == id:
+			return g
+	return {}
+
+func _seen(id: String) -> bool:
+	var g := _state(id)
+	return not g.is_empty() and (g.node as CanvasItem).visible and (g.node as CanvasItem).modulate.a > 0.98
+
+## The picture of an old room follows the story while Nico stands in it.
+func _picture() -> void:
+	await start("oq_chainlot", "x:900", "chain_dogs", ["-boss_duke"], {"level": 20})
+	check(not _state("gate_open").is_empty() and not _state("ball_court").is_empty(), "the lot has both pictures")
+	check(not _seen("gate_open") and not _seen("ball_court"), "with Duke about, the gate is shut and the lot is his")
+	GameState.set_flag("boss_duke")
+	await frames(20)
+	check(not _seen("gate_open"), "the gate takes its time")
+	check(await until(func(): return _seen("gate_open"), 240), "then it stands open")
+	await frames(120)
+	check(not _seen("ball_court"), "nobody paints lines on the ground while he looks on")
+	w._load_room("oq_chainlot", "x:900")
+	await frames(10)
+	check(_seen("gate_open") and _seen("ball_court"), "on the next visit it is a ball court again")
+	# a scene that knows the moment better
+	await start("int_switch", "x:400", "ironworks", [], {"level": 20})
+	var v = room().vis
+	check(not _seen("breaker_on") and _seen("gus_held"), "the breaker is off and Gus is tied up")
+	v.show_state("breaker_on")
+	await frames(150)
+	check(_seen("breaker_on"), "shown before its time, it stays")
+	GameState.set_flag("rescued_gus")
+	check(await until(func(): return not (_state("gus_held").node as CanvasItem).visible, 240), "the rope is gone when Gus is free")
+	check(is_equal_approx((_state("gus_held").node as CanvasItem).modulate.a, 1.0), "ready to be shown again")
+	# what hangs on a stage of the story waits
+	await start("int_records", "x:300", "tess_raid", flags_until("tess_raid"), {"level": 20, "done": ["i1"]})
+	check(_seen("raid"), "the shop is a mess")
+	GameState.set_stage("floodgate")
+	GameState.set_flag("tess_raid_done")
+	await frames(200)
+	check(_seen("raid"), "it does not tidy itself up while he looks on")
+	# the rooms of Act IV look after themselves
+	await start("bw_steps", "x:400", "a4_pier", flags_until("a4_pier"), {"level": 20})
+	check(not room().vis.follows, "Act IV has its own timing")
+
 ## coming; whatever the scene did after its talk would call people who no longer exist.
 func _cut_short() -> void:
 	await start("oq_brickrow", "x:700", "act2", [], {"level": 5})

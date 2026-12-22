@@ -755,6 +755,8 @@ func _train_switch(room: Node) -> void:
 	room.player.facing = 1
 	room.shake(4)
 	Audio.sfx("metal_clang")
+	room.vis.show_state("breaker_on")
+	room.vis.show_state("line4_live")
 	await _say("train2_breaker")
 	if not _valid(room):
 		return

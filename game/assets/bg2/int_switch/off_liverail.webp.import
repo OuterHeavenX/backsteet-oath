@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xy0muub62yq0"
-path="res://.godot/imported/base_0.png-ef66514691d49a45b99014a4ca8d7b1e.ctex"
+uid="uid://h07f17b200p5"
+path="res://.godot/imported/off_liverail.webp-f11e2a07c928b6d67b1885acecab0ca9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/int_switch/base_0.png"
-dest_files=["res://.godot/imported/base_0.png-ef66514691d49a45b99014a4ca8d7b1e.ctex"]
+source_file="res://assets/bg2/int_switch/off_liverail.webp"
+dest_files=["res://.godot/imported/off_liverail.webp-f11e2a07c928b6d67b1885acecab0ca9.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

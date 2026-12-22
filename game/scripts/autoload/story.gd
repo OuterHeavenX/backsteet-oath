@@ -700,6 +700,7 @@ func _switch_fight(room: Node) -> void:
 func _arcade_jett(room: Node) -> void:
 	busy = true
 	room.set_cutscene(true)
+	room.vis.show_state("backroom")      # he comes out of it, and the door stays open
 	var j: NPC = room.spawn_npc("jett", "jett", Vector2(700, 250), {"mode": "idle", "talk": false})
 	await _wait(room, 0.5)
 	if not _valid(room):
@@ -875,6 +876,7 @@ func _price_meet(room: Node) -> void:
 func _mara_arrives(room: Node) -> void:
 	busy = true
 	GameState.set_flag("mara_arrived")
+	room.vis.refresh_state()      # her truck stands where the gate was
 	room.set_cutscene(true)
 	Audio.sfx("crate_break")
 	room.shake(5)

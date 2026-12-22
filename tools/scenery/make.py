@@ -425,7 +425,7 @@ def final_room(a):
     named = {q['name'] for q in K.flickers + K.anims + K.sprites}
     # ---- story states: requires / unless as in rooms.json; over = name of the state this one is painted on top of
     meta0 = dict(glows=list(K.glows), ambient=list(K.ambient), reflect=list(K.reflect), life=life)
-    bare = lambda e: json.dumps({k: v for k, v in e.items() if k not in ('requires', 'unless')}, sort_keys=True)
+    bare = lambda e: json.dumps({k: v for k, v in e.items() if k not in ('requires', 'unless', 'entry')}, sort_keys=True)
     states, fulls = {n: st for n, st in want(K, 'STATES', {}).items() if a.mood in st.get('moods', (a.mood,))}, {}
     for name, st in states.items():
         K2 = load_room(a.id, name, mood=a.mood)
@@ -435,7 +435,7 @@ def final_room(a):
         if r is None:
             continue
         fulls[name] = full
-        gate = {k: st[k] for k in ('requires', 'unless') if k in st}
+        gate = {k: st[k] for k in ('requires', 'unless', 'entry') if k in st}
         under = {k: states[over][k] for k in ('requires', 'unless') if over and k in states[over]}
         layers.append(dict(name=name, files=r.get('files') or [r['file']], parallax=1.0, x=r['x'], y=r['y'], density=den, repeat=False, **gate))
         for key, recs in (('glows', K2.glows), ('ambient', K2.ambient), ('reflect', K2.reflect), ('life', K2.life)):
@@ -446,12 +446,14 @@ def final_room(a):
                 mine = {k: e[k] for k in ('requires', 'unless') if k in e}
                 if 'file' not in e and mine in ({}, under) and bare(e) not in now and 'requires' in gate and 'unless' not in e:
                     e['unless'] = gate['requires']
+                    e.update(entry=True) if st.get('entry') else None
         # moving parts of the picture underneath stop where this state looks different, and those it redraws itself take over
         here = {q['name'] for q in K2.flickers + K2.anims + K2.sprites}
         if 'requires' in gate:
             gone = [e for part, e in made.get(None, {}).items() if part not in here] + (list(made.get(over, {}).values()) if over else [])
             for e in gone:
                 e['unless'] = e['unless'] + ' | ' + gate['requires'] if 'unless' in e else gate['requires']
+                e.update(entry=True) if st.get('entry') else None
         moving(K2, full, life, gate, named)
         say('state', name)
     base_meta = {k: v for k, v in meta0.items() if k != 'life'}

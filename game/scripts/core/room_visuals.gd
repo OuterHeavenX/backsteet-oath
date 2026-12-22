@@ -21,7 +21,7 @@ var moods: Array = []          # room.json "moods": [{name, requires, unless}], 
 var _roots: Array = []         # the room's own holders [background, glows behind, glows in front, foreground]
 var _fading: Array = []        # [{nodes, t, secs}] the picture that is giving way to another
 var prop_art: Dictionary = {}  # index in rooms.json -> {file, x, y, density}: the prop as this room's light shows it
-var gated: Array = []          # [{node, gate}] everything that comes and goes with the story (refresh_state)
+var gated: Array = []          # [{node, gate, on, soft, late, name}] everything that comes and goes with the story (refresh_state)
 var dir := ""
 var layers: Array = []        # [{node: Node2D, parallax: float, repeat: bool, spr: Sprite2D, w_tx: float}]
 var fg: Array = []            # [{spr: Sprite2D, x, y, parallax, fade, alpha}]
@@ -90,6 +90,7 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 	if mood != "":
 		meta = _mood_meta(mood)
 	v2 = true
+	follows = not (str(room.district) in ["boardwalk", "uptown"] or room.room_id == "oq_kettle")
 	_build_picture(meta)
 	return true
 
@@ -181,7 +182,7 @@ func _build_picture(meta: Dictionary) -> void:
 		var rep := bool(L.get("repeat", false))
 		var entry := {"node": node, "parallax": par, "repeat": rep, "spr": null, "w_tx": 0.0, "y": float(L.get("y", 0)), "name": str(L.get("name", "")),
 			"scroll": float(L.get("scroll", 0.0))}    # world units a second the layer slides on its own (a tunnel past a moving train)
-		add_gate(node, L)      # story-gated art is built hidden, so it can change while the room is on screen
+		add_gate(node, L, true)      # story-gated art is built hidden, so it can change while the room is on screen
 		var ld := float(L.get("density", dens))
 		var sc := 1.0 / ld
 		var x_tx := float(L.get("x", 0.0)) * ld
@@ -271,11 +272,12 @@ func _visible_by_state(e: Dictionary) -> bool:
 		return false
 	return true
 
-## Lets the story show or hide a node: `e` carries "requires" / "unless".
-func add_gate(node: CanvasItem, e: Dictionary) -> void:
+## Lets the story show or hide a node: `e` carries "requires" / "unless". soft: it fades when the picture follows the story by itself.
+func add_gate(node: CanvasItem, e: Dictionary, soft: bool = false) -> void:
 	if e.has("requires") or e.has("unless"):
-		gated.append({"node": node, "gate": e})
-		_set_shown(node, _visible_by_state(e))
+		var g := {"node": node, "gate": e, "on": _visible_by_state(e), "soft": soft, "late": 0.0, "name": str(e.get("name", ""))}
+		gated.append(g)
+		_set_shown(node, g.on)
 
 func _set_shown(node: CanvasItem, on: bool) -> void:
 	node.visible = on
@@ -292,7 +294,64 @@ func refresh_state(secs: float = 0.9) -> void:
 		return
 	for g in gated:
 		if is_instance_valid(g.node):
-			_set_shown(g.node, _visible_by_state(g.gate))
+			_switch(g, _visible_by_state(g.gate), false)
+
+func _switch(g: Dictionary, on: bool, soft: bool) -> void:
+	var n: CanvasItem = g.node
+	if g.has("tween") and (g.tween as Tween).is_valid():
+		(g.tween as Tween).kill()
+		n.modulate.a = 1.0
+	g.on = on
+	g.late = 0.0
+	if not soft:
+		_set_shown(n, on)
+		return
+	var tw := n.create_tween()           # what comes fades in over what goes; what goes leaves after that
+	g.tween = tw
+	if on:
+		n.modulate.a = 0.0
+		n.visible = true
+		tw.tween_property(n, "modulate:a", 1.0, 0.6)
+	else:
+		tw.tween_interval(0.6)
+		tw.tween_property(n, "modulate:a", 0.0, 0.4)
+		tw.tween_callback(func(): n.visible = false; n.modulate.a = 1.0)
+
+## Shows (or hides) a story state of the picture by name before its condition holds: the cell stands open while they talk in front of it.
+## From the moment the condition holds the state follows it again.
+func show_state(id: String, on: bool = true) -> void:
+	for g in gated:
+		if g.name == id and is_instance_valid(g.node) and bool(g.on) != on:
+			_switch(g, on, bool(g.soft))
+			g.early = true
+
+const FOLLOW_AFTER := 1.0
+var follows := false           # the picture of this room follows the story by itself (the rooms of Act IV have scenes with their own timing)
+var _look_in := 0.0
+
+## The picture follows the story while Nico stands in the room: a second after Otto is down the shutter of his yard is up. Scenes that know the
+## moment better call refresh_state() or show_state() themselves. What hangs on a stage of the story, or is marked "entry", waits for the next
+## visit: a chapter ends, but nobody repairs a wrecked shop or paints the lines of a ball court while he looks on.
+func _follow(dt: float) -> void:
+	_look_in -= dt
+	if _look_in > 0.0:
+		return
+	_look_in = 0.25
+	for g in gated:
+		if not is_instance_valid(g.node):
+			continue
+		if _visible_by_state(g.gate) == bool(g.on):
+			g.late = 0.0
+			g.early = false
+			continue
+		if g.get("early", false) or _waits(g.gate):
+			continue
+		g.late += 0.25
+		if g.late >= FOLLOW_AFTER:
+			_switch(g, not bool(g.on), bool(g.soft))
+
+static func _waits(e: Dictionary) -> bool:
+	return bool(e.get("entry", false)) or "stage" in str(e.get("requires", "")) + str(e.get("unless", ""))
 
 func _path(f: String) -> String:
 	if f.begins_with("res://"):
@@ -322,6 +381,8 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 	if not v2:
 		return
 	t += dt
+	if follows:
+		_follow(dt)
 	if life:
 		life.update(cam_left, view_w, dt)
 	for F in _fading:

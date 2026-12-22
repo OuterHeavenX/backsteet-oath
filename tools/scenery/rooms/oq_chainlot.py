@@ -25,7 +25,7 @@ from scn.all import *
 PREVIEW = ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'duke', 'townc', 'dogs_brawler', 'townd']
 STATES = dict(
     eli_gone_lot=dict(region=(241, 263, 148, 186), requires='boss_rook'),
-    ball_court=dict(region=(290, 760, 86, 300), requires='boss_duke'),             # "It is a ball court again": net, lines, jackets, a score
+    ball_court=dict(region=(290, 760, 86, 300), requires='boss_duke', entry=True),             # "It is a ball court again": net, lines, jackets, a score
     gate_open=dict(region=(1298, 1440, 100, 300), requires='boss_duke'),           # the leaves folded back, Market Gate behind the tunnel
 )
 # the skyline stands low here: no tenements close by, only roofs far off, and above them nothing but evening

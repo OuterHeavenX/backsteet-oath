@@ -132,6 +132,9 @@ Some layer names are used by the game's code (`rosie_open`, `brightside_open`, `
 * The moving parts, glows and lamps of the base picture that stand inside a region go out while the state shows, if they are built differently in it. A lamp that looks the same but is lit
   differently in the state needs another name there, or it is skipped as "already in the main picture".
 * `unless='x'` instead of `requires='!x'` paints over the base picture without silencing what moves in it.
+* In the districts of the first three acts the picture follows the story by itself: a second after its condition has changed, a state fades in or out while Nico stands in the
+  room (the shutter of the yard goes up when Otto is down). A condition with a `stage` in it waits for the next visit, and so does a state with `entry=True` (nobody paints the lines
+  of a ball court while he looks on). A scene that knows the moment better calls `room.vis.refresh_state()` right after the flag, or `room.vis.show_state('name')` before it.
 * The picture of a wide state is cut into pieces of at most 2046 pixels by itself (`files` in `room.json`): older tablets cannot load anything wider than 2048. A layer higher than
   that (the 31 floors behind the windows of `up_lift`) becomes several layers of the same name, one above the other (`out.stack`).
 * Two states that can be on together must not overlap, or one names the other in `over`.

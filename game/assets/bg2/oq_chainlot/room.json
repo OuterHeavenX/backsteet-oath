@@ -72,7 +72,8 @@
    "y": 78.333,
    "density": 3,
    "repeat": false,
-   "requires": "boss_duke"
+   "requires": "boss_duke",
+   "entry": true
   },
   {
    "name": "gate_open",
@@ -634,7 +635,8 @@
    "density": 3,
    "amp": 2.4,
    "speed": 0.9,
-   "requires": "boss_duke"
+   "requires": "boss_duke",
+   "entry": true
   }
  ]
 }
