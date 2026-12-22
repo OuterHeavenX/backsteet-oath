@@ -36,6 +36,8 @@ var bulbs: Control              # a row of lamps under the clock that go on one 
 var bulbs_total := 0
 var bulbs_lit := 0.0
 var bulbs_want := 0
+var bulbs_out := -1              # one of the lit lamps that has gone out again: a gap in the row
+var bulbs_words := 0.0           # height of the words somebody hangs under the lamps; messages begin below them
 var shown_hp := 0.0
 var cash_flash := 0.0
 var plate: Control
@@ -321,7 +323,7 @@ func _process(delta: float) -> void:
 	if bulbs.visible and bulbs_lit != float(bulbs_want):
 		bulbs_lit = move_toward(bulbs_lit, float(bulbs_want), delta * 3.0)
 		bulbs.queue_redraw()
-	var toast_y := 102.0 if stamps.visible else (46.0 if bulbs.visible or timer_sub.text != "" else 34.0)
+	var toast_y := 102.0 if stamps.visible else (46.0 + bulbs_words if bulbs.visible or timer_sub.text != "" else 34.0)
 	if hint_panel.visible:
 		toast_y = hint_panel.offset_top + hint_panel.size.y + 3.0
 	if toast_box.offset_top != toast_y:
@@ -337,9 +339,10 @@ func set_timer(t: String, sub: String = "") -> void:
 func show_stamps(words: Array, fresh: String = "", secs: float = 3.0) -> void:
 	stamps.put(words, fresh, secs)
 
-## A row of `total` lamps, the first `lit` of them on. 0 lamps = none on the screen.
-func set_bulbs(lit: int, total: int = 12) -> void:
+## A row of `total` lamps, the first `lit` of them on, `out` (counted from 0) dark all the same. 0 lamps = none on the screen.
+func set_bulbs(lit: int, total: int = 12, out: int = -1) -> void:
 	bulbs_total = total
+	bulbs_out = out
 	bulbs_want = lit
 	if not bulbs.visible:
 		bulbs_lit = lit
@@ -351,7 +354,7 @@ func _draw_bulbs() -> void:
 	var x0 := bulbs.size.x * 0.5 - step * (bulbs_total - 1) * 0.5
 	bulbs.draw_line(Vector2(x0 - 8, 2), Vector2(x0 + step * (bulbs_total - 1) + 8, 2), Color(0.05, 0.03, 0.07, 0.85), 2.0, true)
 	for i in bulbs_total:
-		var on := clampf(bulbs_lit - i, 0.0, 1.0)
+		var on := clampf(bulbs_lit - i, 0.0, 1.0) if i != bulbs_out else 0.0
 		var at := Vector2(x0 + step * i, 7.0)
 		if on > 0.0:
 			bulbs.draw_circle(at, 7.0 + 5.0 * (1.0 - on), Color(1.0, 0.72, 0.28, 0.22 * on), true, -1.0, true)

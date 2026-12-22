@@ -72,7 +72,7 @@ Errands: an enemy with `"errand": {"kind": "nail", "ticks": 240, "spots": [[460,
 **Things:** `prop.on_hit = func(who): ..` makes a thing answer a blow without breaking (the breakers); `Callable()` ends it.
 **The player:** `room.player.set_calm({"speed": 60, "pose": "stroll", "act": Callable, "keys": true, "drop": false})` for quiet walks
 (no blows, own ACTION), `set_calm({})` ends it. `player.held` is the thing in his hands, `room.batter = tess` makes Double Plays.
-**HUD:** `world.hud.set_timer(text, sub)` ("" = off), `set_bulbs(lit, total)`, `show_stamps(["LICENSED", ..], fresh, secs)`,
+**HUD:** `world.hud.set_timer(text, sub)` ("" = off), `set_bulbs(lit, total, out)` (`out`: a gap in the row), `show_stamps(["LICENSED", ..], fresh, secs)`,
 `caption`, `show_card`. **Light:** `room.visuals.set_darkness(..)`, `add_follow_light`, `refresh_state()` after a flag that changes
 the picture, `rise(names, dy, secs)`; `room.life.set_spin(name, degrees per s, secs)` for wheels and the carousel. A picture for a
 whole new light (dusk/open/dark/sunrise) is chosen by the room when it loads; `room.visuals.warm_mood(name)` prepares it.

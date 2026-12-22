@@ -3661,6 +3661,7 @@
     ],
     "intro": "georgina_intro",
     "music": "crane",
+    "lock_text": "If you leave, so do the lamps.",
     "x": 300
    },
    "events": [
