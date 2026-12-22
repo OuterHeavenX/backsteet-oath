@@ -17,7 +17,7 @@ const SEAT := Vector2(780, 264)                  # Quill, beaten: far enough bac
 const AFTER := {"harrow": Vector2(688, 250), "stone": Vector2(716, 243)}      # here they pick up his papers, still during the run (tell.gd)
 
 var lost: Array = []             # boxes the shredder got in this visit
-var told := 0                    # of so many of them he has been told
+var _late: Control = null        # the message that says so
 var hit_once := false
 var snow: RecordsThings.PaperSnow
 var jackets: RecordsThings.Jackets
@@ -27,7 +27,6 @@ func enter(room) -> void:
 	if room.room_id != "up_archive":
 		return
 	lost = []
-	told = 0
 	hit_once = false
 	snow = null
 	jackets = null
@@ -253,7 +252,7 @@ func errand_shred(room, e: Enemy, event: String, _i: int) -> void:
 	else:
 		lost.append(box)
 		room.spawn_directional_debris("scrap_paper", SHREDDER + Vector2(0, -26), 0, 9, false)
-		_tell_lost(room)
+		_tell_lost(box)
 	_show_saved(room)
 
 ## He says it when he has got his breath back, if he is still there.
@@ -262,15 +261,17 @@ func _desk_word(room, e: Enemy, id: String) -> void:
 	if valid(room) and is_instance_valid(e) and not e.dead:
 		room.call_out(e, str(Content.bubbles[id][0][1]), 2.4)
 
-## The men run in pairs, and so the boxes go: one message for what goes in within a second, by name.
-func _tell_lost(room) -> void:
-	var n := lost.size()
-	if not await wait(room, 0.9) or lost.size() != n or told >= n:      # the next one is in already: that one speaks for both
-		return
-	var names: Array = lost.slice(told).map(func(b): return box_name(b))
-	told = n
-	var last: String = names.pop_back()
-	toast("box_lost" if names.is_empty() else "boxes_lost", UIKit.DANGER, last if names.is_empty() else ", ".join(names) + " and " + last)
+## The men run in pairs, and so the boxes go. One message speaks for them: while it stands, the next name is added to it.
+func _tell_lost(box: String) -> void:
+	var names: Array = []
+	if is_instance_valid(_late) and _late.is_inside_tree():
+		names = _late.get_meta("names")
+		_late.get_parent().remove_child(_late)
+		_late.queue_free()
+	names.append(box_name(box))
+	toast("box_lost" if names.size() == 1 else "boxes_lost", UIKit.DANGER, names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " and " + names[-1])
+	_late = world.hud.toast_box.get_child(-1)
+	_late.set_meta("names", names)
 
 func _show_saved(_room) -> void:
 	var names: Array = []

@@ -96,17 +96,18 @@ func _idle() -> void:
 	await put(175, 336)
 	var t := 0
 	var bin: Array = []
-	var since := 0
-	while since < 70 and t < 3000:
+	var most := 0
+	while part().lost.size() < 6 and t < 3000:
 		await frames(1)
 		nico().position = Vector2(175, 336)
 		t += 1
-		since = since + 1 if part().lost.size() == 6 else 0
-		for c in w.hud.toast_box.get_children():
-			if "in the bin now" in c.get_child(0).text and not c.get_child(0).text in bin:
-				bin.append(c.get_child(0).text)
-	print("idle: the last box went in after %.1f s" % ((t - since) / 60.0))
-	check(bin.size() < 6 and part().BOXES.all(func(b): return " ".join(bin).count(part().box_name(b)) == 1), "idle: every lost box is named once, a pair in one message (%s)" % str(bin))
+		var now: Array = w.hud.toast_box.get_children().map(func(c): return c.get_child(0).text).filter(func(x): return "in the bin now" in x)
+		most = maxi(most, now.size())
+		bin.append_array(now.filter(func(x): return not x in bin))
+	await frames(2)
+	bin.append(w.hud.toast_box.get_child(-1).get_child(0).text)
+	print("idle: the last box went in after %.1f s" % (t / 60.0))
+	check(most == 1 and bin.any(func(x): return " and " in x) and part().BOXES.all(func(b): return part().box_name(b) in " ".join(bin)), "idle: one message at a time, with every name in it (%d, %s)" % [most, str(bin)])
 	check(part().lost.size() == 6 and saved().is_empty(), "idle: whoever only watches loses all six (%s)" % str(part().lost))
 	check(enemies().size() == 8, "idle: and has eight men to fight (%d)" % enemies().size())
 	await _finish_trail()
