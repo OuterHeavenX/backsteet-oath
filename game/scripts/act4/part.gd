@@ -59,8 +59,22 @@ func bubble(room, who, text: String, secs: float = 0.0) -> bool:
 	var a: Actor = who if who is Actor else figure(room, str(who))
 	var t := secs if secs > 0.0 else reading(text)
 	if a != null and is_instance_valid(a):
+		make_room(room, a)
 		room.call_out(a, Story.format_text(text), t)
 	return await wait(room, t + 0.15)
+
+## The screen takes three bubbles at once and drops the fourth. A line of the script is always heard: the speaker's last one
+## goes, and then the oldest shouts.
+func make_room(room, who: Actor) -> void:
+	var up := []
+	for b in room.bubbles:
+		if is_instance_valid(b) and not b.is_queued_for_deletion():
+			if b.who == who:
+				b.queue_free()
+			else:
+				up.append(b)
+	while up.size() > 2:
+		up.pop_front().queue_free()
 
 ## A voice from a window or a door: `at` is the point the bubble comes from.
 func voice(room, at: Vector2, text: String, secs: float = 0.0) -> bool:
@@ -167,11 +181,13 @@ func bat(room, on: bool = true, at: Vector2 = Vector2.INF) -> NPC:
 		if t == null:
 			t = person(room, "tess", at if at != Vector2.INF else room.clamp_ground(room.player.position - Vector2(room.player.facing * 40.0, 0)))
 		t.mode = "batter"
+		t.walk_speed = 128.0      # an idle neighbour's 40 would leave her behind him
 		if t.held == "":
 			t.equip_weapon("bat")
 		room.batter = t
 	elif t:
 		t.mode = "idle"
+		t.walk_speed = 40.0
 		t.held = ""
 		t.weapon_spr.visible = false
 		if room.batter == t:

@@ -335,18 +335,18 @@ SCENES['a4_fence_down'] = [
 LINES['a4_view_j'] = [
     ['tess', NEU, "You filed all of it under J."],
     ['nico', NEU, "It's jazz."],
-    ['tess', ANG, "There are twenty-six letters, Nico. They're all free."],
+    ['tess', ANG, "There are twenty-six letters, Nico. They're all free.", {'act': {'tess': ['stand', 'nico']}}],
 ]
 LINES['a4_view_late'] = [
     ['tess', NEU, "You still walk like you're late."],
     ['nico', NEU, "I am late."],
     ['tess', NEU, "Not as late as Mom. Price found a deed for No. 41 in Kowal's vault, down the tunnel. Signed February 9th. "
                      "She'd been dead three weeks."],
-    ['nico', SAD, "Even then she'd have read it first."],
+    ['nico', SAD, "Even then she'd have read it first.", {'act': {'tess': ['stand', 'nico']}}],
 ]
 LINES['a4_view_sea'] = [
-    ['nico', SUR, "It's smaller."],
-    ['tess', NEU, "You're bigger. Don't get used to it."],
+    ['nico', SUR, "It's smaller.", {'act': {'nico': ['look_up', -1]}}],
+    ['tess', NEU, "You're bigger. Don't get used to it.", {'act': {'tess': ['stand', 'nico']}}],
 ]
 LINES['a4_catchup_1'] = [
     ['tess', SAD, "You missed the lawyer. He shook my hand at Mom's funeral and gave me a deed."],
@@ -359,7 +359,7 @@ LINES['a4_catchup_vault'] = [
 LINES['a4_catchup_2'] = [
     ['tess', NEU, "And for two years somebody paid her bills. Money orders from the city, no name. She called him her secret admirer."],
     ['nico', SAD, "...That was me."],
-    ['tess', SUR, "That was YOU?"],
+    ['tess', SUR, "That was YOU?", {'act': {'tess': ['stand', 'nico']}}],
 ]
 BUBBLES['a4_view_go'] = [
     ['tess', "I'll get the gate."],
@@ -378,7 +378,7 @@ BUBBLES['a4_s1_end'] = [
 LINES['a4_lady'] = [
     ['georgina', NEU, "She had her own horse, you know. That girl."],
     ['nico', NEU, "You knew her?"],
-    ['georgina', NEU, "Slightly."],
+    ['georgina', NEU, "Slightly.", {'act': {'georgina': ['', 'nico']}}],
     ['tuck', NEU, "The car is waiting, madam."],
     ['georgina', NEU, "Then it is doing its job."],
     ['georgina', NEU, "Mind the tide, young man. It doesn't stop for people."],
@@ -471,15 +471,15 @@ LINES['a4_late_3'] = [
 LINES['a4_late_truth_1'] = [
     ['tess', SAD, "I carved that. Forty minutes late, and I was mad for a week. What do I carve for two years, Nico?"],
     ['nico', SAD, "Rook had your mom's debts. All of them. Take you with me, or tell you why, and Rosie loses the shop by Friday."],
-    ['tess', ANG, "You could have told me that. I had a bat."],
-    ['nico', SAD, "That's why I didn't."],
+    ['tess', ANG, "You could have told me that. I had a bat.", {'act': {'tess': ['stand', 'nico']}}],
+    ['nico', SAD, "That's why I didn't.", {'act': {'nico': ['shy', 'tess']}}],
 ]
 LINES['a4_late_truth_2'] = [
     ['tess', SAD, "I stood at that stop with two suitcases until 7:30."],
     ['nico', SAD, "I watched you from the back window. All the way to the bridge."],
 ]
 LINES['a4_late_truth_3'] = [
-    ['tess', NEU, "Two years of money orders. You couldn't put in a note?"],
+    ['tess', NEU, "Two years of money orders. You couldn't put in a note?", {'act': {'tess': ['stand', 'nico']}}],
     ['nico', SAD, "I'm better with other people's mail."],
     ['tess', NEU, "Next time somebody offers you a deal about me, I hear it first."],
     ['nico', NEU, "Same day. You can sign for it."],

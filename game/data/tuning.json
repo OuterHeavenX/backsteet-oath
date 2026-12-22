@@ -74,6 +74,8 @@
   "queue_heads": [1, 2, 2],
   "poke_tell": 18,
   "poke_power": 6,
+  "bat_every": 150,
+  "bat_share": 0.1,
   "lights": {"switch": 120, "tess_after": 10, "hold_after": 60},
   "paper": {"gap": 240, "cash": 20},
   "stroll": 45,

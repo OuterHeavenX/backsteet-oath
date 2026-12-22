@@ -220,7 +220,7 @@ func enemies() -> Array:
 
 func kill_all() -> void:
 	for e in enemies():
-		if not (e is Boss):
+		if not (e is Boss) and not (e.hp <= 0 and e.state == "knockdown"):      # whoever is falling already has to land first
 			e.hp = 0
 			e.take_damage_and_react(nico(), {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
 

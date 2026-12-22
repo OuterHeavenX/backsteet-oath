@@ -198,7 +198,9 @@ func _carry() -> void:
 		var a: Actor = c[0]
 		c[1] -= 1
 		if is_instance_valid(a) and not a.dead:
+			var x := a.position.x
 			a.position = room.move_actor(a, push / float(maxi(over, 1)))
+			a.position.x = clampf(a.position.x, minf(x, room.edge_west() + 8.0), maxf(x, room.edge_east() - 8.0))      # never out of the room
 	_carried = _carried.filter(func(c): return c[1] > 0 and is_instance_valid(c[0]))
 
 ## Takes the mark away before it strikes.
