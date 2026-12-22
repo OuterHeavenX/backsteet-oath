@@ -100,7 +100,14 @@ func retry_up_lift() -> String:
 
 ## The numbers in the journal.
 func count_harold1(step: int) -> String:
-	return " (%d/5)" % _cards_found() if step == 0 else ""
+	if step != 0:
+		return ""
+	var bits := int(Chains._qdata("harold1").get("cards", 0))
+	var left: Array = []
+	for id in CARDS:                          # once he has some of them: where the others still are
+		if bits != 0 and not (bits >> int(CARDS[id][0])) & 1:
+			left.append(str(Content.room(id).get("name", id)))
+	return " (%d/5)%s" % [_cards_found(), " Not yet: %s." % ", ".join(left) if not left.is_empty() else ""]
 
 func count_tuesday(_step: int) -> String:
 	return " (%d/2)" % _things_done().size()
@@ -470,10 +477,11 @@ func _walks_along(room: Node, free: bool) -> void:
 	if _beside.room != room or not is_instance_valid(t):
 		_beside = null
 		return
-	if not free:
+	var war: bool = room.enemies_alive() > 0 or not room.wave_queue.is_empty()
+	# at Odette's lamps and at the van a job holds everything else up (Story.busy) while the Front Desk comes: that is a fight too
+	if not free and (not war or room.cutscene or world.dialogue_active()):
 		_beside.rest()
 		return
-	var war: bool = room.enemies_alive() > 0 or not room.wave_queue.is_empty()
 	if war != _war:
 		_war = war
 		bat(room, war)                    # she brought it; one never knows with Greyline
@@ -781,7 +789,10 @@ func _for_the_street(room: Node) -> void:
 	for g in crowd:                                   # home, and nobody rode
 		if is_instance_valid(g):
 			room.remove_npc(g)
-	gone(room, "tess")
+	if Quests.is_active("tuesday") and Chains._qdata("tuesday").get("met", false):
+		_join(room, 1)                                # it is still Tuesday
+	else:
+		gone(room, "tess")
 	w.scripted_anim = ""
 	run._spin(room, "ride", 60.0, 2.0)
 	music("", 1.0)

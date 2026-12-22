@@ -71,7 +71,7 @@ func retry_oq_kettle() -> String:
 
 ## The picture of Rosie's window shows Tess at work, unless the flag tess_out says that she is somewhere else.
 func _tess_is_out(room: Node) -> void:
-	var out: bool = has("tess_met") and GameState.stage in TESS_OUT
+	var out: bool = has("tess_met") and (GameState.stage in TESS_OUT or Quests.is_active("harold3"))      # or on the way to the lift with him
 	if has("tess_out") != out:
 		flag("tess_out", out)
 		if room.room_id == STREET:
