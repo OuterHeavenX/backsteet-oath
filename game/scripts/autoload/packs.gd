@@ -102,9 +102,12 @@ func need(room_id: String) -> void:
 	start()
 	_build_screen()
 	_screen.visible = true
+	var was := get_tree().paused       # the room behind the screen stands still: no fighter may hit a player who sees nothing
+	get_tree().paused = true
 	while not missing(room_id).is_empty():
 		_draw(missing(room_id))
 		await get_tree().process_frame
+	get_tree().paused = was
 	_screen.visible = false
 
 func _build_screen() -> void:

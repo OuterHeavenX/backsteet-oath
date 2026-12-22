@@ -98,7 +98,7 @@ func quiet(id: String) -> Dictionary:
 
 const ALL := ["boss_duke", "met_jett", "tess_met"]
 
-const PARTS := ["arena", "waves", "marks", "props_and_music", "bosses", "bus", "queue", "second_man", "shows", "errands", "bands", "double_play", "moving_parts", "screen", "two_files", "quiet_walk"]
+const PARTS := ["arena", "waves", "marks", "props_and_music", "bosses", "bus", "queue", "second_man", "shows", "errands", "bands", "double_play", "moving_parts", "screen", "two_files", "quiet_walk", "groups", "small_rules"]
 
 func _ready() -> void:
 	await get_tree().process_frame
@@ -761,4 +761,134 @@ func _quiet_walk() -> void:
 	await frames(4)
 	act("punch", false)
 	check(p.state == "attack", "quiet: afterwards everything works again")
+	Content.encounters["cm_canalwalk"] = keep
+
+## How groups of fighters arrive: the sides of a street walked westward, the pauses between them, the ones who jump
+## down from above, and a door that shuts in front of the rest.
+func _groups() -> void:
+	_gangs()
+	var S := {"sprite": "grays_brawler"}
+	var row := func(more: Dictionary) -> Dictionary:
+		var o := {"id": "strands_brawler", "sprite": "grays_brawler", "tier": 7}
+		o.merge(more, true)
+		return o
+	var keep := quiet("cm_canalwalk")
+	Content.encounters["cm_canalwalk"] = {"waves": [
+		{"id": "west", "manual": true, "from_east": true, "enemies": [row.call({}), row.call({}), row.call({}), row.call({}), row.call({}), row.call({})]},
+		{"id": "there", "manual": true, "enemies": [row.call({"x": 600, "y": 250}), row.call({"x": 640, "y": 300}), row.call({"x": 1000, "y": 270})]},
+		{"id": "lift", "manual": true, "gap": 40, "lock": true, "enemies": [row.call({"x": 1200, "y": 260}), row.call({"x": 1200, "y": 260}), row.call({"x": 1200, "y": 260}), row.call({"x": 1200, "y": 260})]},
+		{"id": "drop", "manual": true, "drop": 45, "enemies": [row.call({}), row.call({})]}]}
+	await start_world(at("cm_canalwalk", "x:1000", ALL, "epilogue"))
+	var r := room()
+	var p := nico()
+	p.position = r.clamp_ground(Vector2(1000, 300))
+	r.start_wave("west")
+	var sides: Array = r.wave_queue.map(func(q): return q[3])
+	check(sides == ["left", "left", "right", "left", "left", "right"], "groups: westward they come from the front, every third from behind %s" % [sides])
+	check(r.wave_queue[1][0] - r.wave_queue[0][0] == 28, "groups: 28 ticks apart")
+	r.wave_queue.clear()
+	r.active_waves.clear()
+	r.start_wave("there")
+	await frames(3)
+	var xs: Array = r.actors.filter(func(a): return a is Enemy).map(func(a): return roundi(a.position.x / 20.0) * 20)
+	xs.sort()
+	check(xs == [600, 640, 1000], "groups: who has a place stands there from the first moment %s" % [xs])
+	for a in r.actors.duplicate():
+		if a is Enemy:
+			r.remove_actor(a)
+	r.active_waves.clear()
+	# the lift: two step in, the door shuts, two stay outside; when the two are down the wave is over
+	r.start_wave("lift")
+	check(r.exits_locked, "groups: the exits are locked meanwhile")
+	await frames(60)
+	var inside: Array = r.actors.filter(func(a): return a is Enemy)
+	var out: int = r.close_wave("lift")
+	check(inside.size() == 2 and out == 2, "groups: the door shuts in front of the rest (%d in, %d out)" % [inside.size(), out])
+	for e in inside:
+		e.hp = 0
+		e.take_damage_and_react(p, {"knockdown": true, "kb": 60, "launch": 100}, 0.0, 1, false)
+	check(await until(func(): return not r.active_waves.has("lift"), 60) and not r.exits_locked, "groups: and it ends with those who got in")
+	await frames(100)
+	# from above
+	p.position = r.clamp_ground(Vector2(1000, 300))
+	r.start_wave("drop")
+	await frames(4)
+	var marks: Array = r.world_node.get_children().filter(func(c): return c is DropMark)
+	check(marks.size() == 1 and r.combat_active() and r.actors.filter(func(a): return a is Enemy and not a.dead).is_empty(), "groups: a shadow first")
+	var spot: Vector2 = marks[0].position if not marks.is_empty() else Vector2.ZERO
+	await frames(26)
+	if OS.has_environment("DROP_SHOT"):
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("DROP_SHOT"))
+	await frames(19)
+	var up: Array = r.actors.filter(func(a): return a is Enemy and not a.dead)
+	check(up.size() == 1 and up[0].z > 40.0 and absf(up[0].position.x - spot.x) < 2.0, "groups: then he jumps down onto it")
+	await frames(60)
+	check(up[0].z <= 0.0 and not up[0].landing and up[0].is_hittable(), "groups: and lands")
+	Content.encounters["cm_canalwalk"] = keep
+
+func _small_rules() -> void:
+	_gangs()
+	var keep := quiet("cm_canalwalk")
+	await start_world(at("cm_canalwalk", "x:700", ALL, "epilogue"))
+	var r := room()
+	var e := fighter("desk_heavy", 900, 290, {"queue": false, "attacks": [["e_heavy_punch", 1]], "min_hp": 1, "hp_mult": 0.5})
+	check(not e.queues and e.attack_list.size() == 1 and e.min_hp == 1, "rows: moves of his own, no queue, cannot be knocked out")
+	e.apply_damage(99999, nico())
+	check(e.hp == 1 and not e.dead, "rows: he stays at 1")
+	r.remove_actor(e)
+	# doors that are not there at the moment, and a bus that does not stop in the middle of a fight
+	var d := {"id": "t", "x": 700, "to": "int_noodle", "hide_if": "quiet_test"}
+	r.data = r.data.duplicate(true)
+	r.data["doors"] = [d]
+	nico().position = Vector2(700, r.walk_top + 4)
+	check(r.door_at(nico()) == d, "doors: open to whoever stands before it")
+	GameState.set_flag("quiet_test")
+	check(r.door_at(nico()).is_empty(), "doors: hide_if takes it away")
+	r.lock_exits(true, "Not now!")
+	var menus: int = w.menus.size() if "menus" in w else 0
+	w.open_bus()
+	check((w.menus.size() if "menus" in w else 0) == menus, "bus: no bus while the exits are locked")
+	r.lock_exits(false)
+	# the evenings on which the streets are quiet
+	check(not GameState.quiet_streets(), "quiet streets: not in general")
+	GameState.stage = "a4_date"
+	check(GameState.quiet_streets() and Courier.offers().is_empty(), "quiet streets: on the evening of the fair")
+	GameState.stage = "epilogue"
+	GameState.set_flag("a4_evening")
+	check(GameState.quiet_streets() and Story.objective_text() == "Walk her west.", "quiet streets: and on the last walk")
+	GameState.set_flag("act4_done")
+	check(not GameState.quiet_streets() and Story.objective_text() != "Walk her west.", "quiet streets: afterwards all is as before")
+	# a finished save from before Act IV
+	var order: Array = Content.story.order
+	Content.story.order = order.duplicate()
+	if not "a4_west" in order:
+		Content.story.order.insert(order.find("epilogue"), "a4_west")
+	GameState.flags.erase("act4_done")
+	GameState.stage = "epilogue"
+	var data: Dictionary = GameState.to_dict()
+	GameState.from_dict(data)
+	check(GameState.stage == "a4_west" and GameState.has_flag("act3_done"), "old saves: the story goes on in the west")
+	GameState.stage = "epilogue"
+	GameState.set_flag("act4_done")
+	data = GameState.to_dict()
+	GameState.from_dict(data)
+	check(GameState.stage == "epilogue", "old saves: but only once")
+	Content.story.order = order
+	# strips never get shorter than 70 ticks, not even against the strongest
+	GameState.set_flag("a4_band2")
+	var h := LaneHazard.strip(r, Rect2(500, 280, 100, 28), {"warn": 70})
+	var h2 := LaneHazard.ring(r, Vector2(600, 290), Vector2(30, 12), {"warn": 100})
+	check(h.warn == 70 and h2.warn == 80, "marks: strips keep their 70 ticks, rings get shorter (%d, %d)" % [h.warn, h2.warn])
+	h.cancel()
+	h2.cancel()
+	# clock, second line and the four stamps
+	w.hud.set_timer("0:42", "HENDERSON, BENNY")
+	w.hud.show_stamps(["LICENSED"], "OPEN")
+	await frames(70)
+	check(w.hud.stamps.visible and w.hud.timer_sub.text == "HENDERSON, BENNY", "screen: clock, second line and stamps")
+	if OS.has_environment("STAMP_SHOT"):
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("STAMP_SHOT"))
+	await frames(150)
+	check(not w.hud.stamps.visible, "screen: the card goes away by itself")
+	w.hud.set_timer("")
 	Content.encounters["cm_canalwalk"] = keep

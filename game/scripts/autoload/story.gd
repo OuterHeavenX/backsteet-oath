@@ -28,6 +28,8 @@ func format_text(s: String) -> String:
 	return s
 
 func objective_text() -> String:
+	if GameState.has_flag("a4_evening") and not GameState.has_flag("act4_done"):
+		return "Walk her west."
 	if Courier.active():
 		return "Rush job: get the parcel to %s." % Courier.place(str(Courier.job().dest))
 	return format_text(str(Content.story.get("objectives", {}).get(GameState.stage, "Explore Bellwether.")))

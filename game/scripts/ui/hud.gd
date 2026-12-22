@@ -28,6 +28,8 @@ var hint_panel: PanelContainer
 var hint_t := 0.0
 var top_panel: PanelContainer
 var timer_label: Label
+var timer_sub: Label
+var stamps: StampCard
 var bulbs: Control              # a row of lamps under the clock that go on one by one
 var bulbs_total := 0
 var bulbs_lit := 0.0
@@ -175,6 +177,15 @@ func _ready() -> void:
 	timer_label.add_theme_constant_override("outline_size", 4)
 	add_child(timer_label)
 
+	timer_sub = UIKit.outlined(UIKit.label("", UIKit.CREAM, 10, HORIZONTAL_ALIGNMENT_CENTER), 4)
+	UIKit.place(timer_sub, Control.PRESET_CENTER_TOP, -150, 26, 300, 14)
+	timer_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(timer_sub)
+
+	stamps = StampCard.new()
+	UIKit.place(stamps, Control.PRESET_CENTER_TOP, -152, 52, 304, 44)
+	add_child(stamps)
+
 	bulbs = Control.new()
 	bulbs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.place(bulbs, Control.PRESET_CENTER_TOP, -90, 25, 180, 12)
@@ -307,15 +318,21 @@ func _process(delta: float) -> void:
 	if bulbs.visible and bulbs_lit != float(bulbs_want):
 		bulbs_lit = move_toward(bulbs_lit, float(bulbs_want), delta * 3.0)
 		bulbs.queue_redraw()
-	var toast_y := 34.0 if not bulbs.visible else 46.0
+	var toast_y := 102.0 if stamps.visible else (46.0 if bulbs.visible or timer_sub.text != "" else 34.0)
 	if hint_panel.visible:
 		toast_y = hint_panel.offset_top + hint_panel.size.y + 3.0
 	if toast_box.offset_top != toast_y:
 		toast_box.offset_top = toast_y
 		toast_box.offset_bottom = toast_y
 
-func set_timer(t: String) -> void:
+## The clock at the top of the screen, and a second, smaller line under it.
+func set_timer(t: String, sub: String = "") -> void:
 	timer_label.text = t
+	timer_sub.text = sub
+
+## The four stamps of the plan: `words` are red already, `fresh` comes down now. See StampCard.
+func show_stamps(words: Array, fresh: String = "", secs: float = 3.0) -> void:
+	stamps.put(words, fresh, secs)
 
 ## A row of `total` lamps, the first `lit` of them on. 0 lamps = none on the screen.
 func set_bulbs(lit: int, total: int = 12) -> void:

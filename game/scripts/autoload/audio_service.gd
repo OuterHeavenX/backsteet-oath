@@ -149,6 +149,9 @@ func play_ambient(id: String) -> void:
 	_ambient.play()
 
 ## Plays a one-shot. Limits repeats of the same sound so crowds of hits never clip or stack.
+func has_sfx(id: String) -> bool:
+	return ResourceLoader.exists(SFX_DIR + id + ".ogg")
+
 func sfx(id: String, volume_db: float = 0.0, pitch_var: float = 0.06) -> void:
 	if id == "" or not unlocked:
 		return

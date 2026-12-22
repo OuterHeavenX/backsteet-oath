@@ -69,6 +69,9 @@ static func strip(r: Node, area: Rect2, o: Dictionary = {}) -> LaneHazard:
 	h.position = area.get_center()
 	h.half = area.size * 0.5
 	h._begin(r, o)
+	# out of a strip one has to walk, and Nico changes lanes slowly: a strong save never shortens it below 70 ticks
+	if not o.get("warn", 70) is Array:
+		h.warn = maxi(h.warn, mini(70, int(o.get("warn", 70))))
 	return h
 
 static func ring(r: Node, at: Vector2, radius: Vector2, o: Dictionary = {}) -> LaneHazard:

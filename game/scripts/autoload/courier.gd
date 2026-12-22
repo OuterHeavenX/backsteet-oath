@@ -94,7 +94,7 @@ func destinations() -> Array:
 ## Up to three jobs: a short, a middle and a long run. They change after every run, delivered or not.
 func offers() -> Array:
 	var d := destinations()
-	if d.is_empty():
+	if d.is_empty() or GameState.quiet_streets():
 		return []
 	var seed := runs() * 5 + int(data().get("late", 0)) * 3 + int(data().get("lost", 0))
 	var thirds: Array = [[], [], []]
@@ -165,6 +165,9 @@ func talk_teddy() -> void:
 		q["data"] = d
 		GameState.quests[QID] = q
 	var list := offers()
+	if list.is_empty() and GameState.quiet_streets():
+		await world.say_lines([["teddy", "happy", "Board's empty tonight, courier. Nobody's sending anything. Go on, you've got somewhere to be."]])
+		return
 	if list.is_empty():
 		await world.say_lines([["teddy", "neutral", "No rush jobs for streets you don't know yet. Walk the town a bit, then come back."]])
 		return
@@ -267,7 +270,7 @@ func on_room_enter(room: Node) -> void:
 func _ambush(room: Node, n: int, text: String) -> bool:
 	if not await Story._wait(room, 0.6):
 		return false
-	if room.cutscene or room.combat_active() or not active():
+	if room.cutscene or room.combat_active() or not active() or GameState.quiet_streets():
 		return true   # never pile onto a scene or a fight already under way
 	var gang := Preview.district_gang(str(Content.room(room.room_id).get("district", "")))
 	if gang == "":

@@ -51,6 +51,7 @@ var seek_spot := Vector2.INF      # scripted: walk to this spot and stay there (
 
 # Act IV manners and errands (see Manners)
 var queues := false               # stands in line behind the first man of the gang
+var landing := false                # jumps down from above (Room._drop_in)
 var announces := false            # calls every move before it comes, bows when it lands
 var keen := 0                     # ticks in which he takes the next chance to attack
 var calling := 0                  # ticks until the announced move starts
@@ -102,7 +103,7 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		height = float(arche.get("height", 46))
 		acrobat = g.get("acrobat", false)
 		drilled = g.get("drilled", false)
-		queues = g.get("queue", false) and not flank and not ranged
+		queues = opts.get("queue", g.get("queue", false)) and not flank and not ranged
 		announces = g.get("announce", false)
 		throw_item = g.get("throw", "bottle")
 		display_name = g.get("name", gang.capitalize())
@@ -115,6 +116,9 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		if arche.get("weapon", false):
 			var pool: Array = g.get("weapons", ["bat"])
 			equip_weapon(opts.get("weapon", pool[randi() % pool.size()]))
+	if opts.has("attacks"):
+		attack_list = opts.attacks          # a named fighter with moves of their own: [[id, weight], ..]
+	min_hp = int(opts.get("min_hp", min_hp))
 	if opts.has("weapon") and held == "" and opts.weapon != "":
 		equip_weapon(opts.weapon)
 	hp = max_hp
@@ -211,6 +215,9 @@ func think() -> void:
 	target = room.pick_target(self)
 	if target == null:
 		vel = vel.move_toward(Vector2.ZERO, 600 * DT)
+		return
+	if landing:
+		_land()
 		return
 	if entering:
 		_enter_screen()
@@ -486,6 +493,19 @@ func _perform() -> void:
 	if calling <= 0:
 		scripted_anim = ""
 		_launch_attack(call_for)
+
+## He jumped down from above: no steering before his feet are on the ground, then a moment to get up from the crouch.
+func _land() -> void:
+	vel = Vector2.ZERO
+	if is_airborne():
+		scripted_anim = "jump" if has_pose("jump") else ""
+		return
+	landing = false
+	scripted_anim = ""
+	decide_cd = 16
+	room.spawn_fx("dust", position, 2.0)
+	Audio.sfx("land", -6.0, 0.1)
+	_face_target()
 
 func take_bow() -> void:
 	if announces and not dead:

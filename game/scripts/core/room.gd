@@ -48,6 +48,7 @@ var ticks := 0
 var spawn_point := Vector2.ZERO
 var waves_done: Dictionary = {}
 var wave_alive: Dictionary = {}
+var dropping := 0                 # fighters who are about to jump down (their shadow is there already)
 var wave_queue: Array = []        # pending spawns: [time, enemy_def, wave_id, from]
 var active_waves: Dictionary = {}
 var boss_actors: Array = []
@@ -917,7 +918,7 @@ func _visible_enemies() -> int:
 	return n
 
 func combat_active() -> bool:
-	return enemies_alive() > 0
+	return enemies_alive() > 0 or dropping > 0
 
 # ---------------------------------------------------------------- waves & bosses
 func _restore_cleared_waves() -> void:
@@ -942,11 +943,13 @@ func _is_patrol(wv: Dictionary) -> bool:
 func _update_waves() -> void:
 	# pending spawns (staggered so reinforcements are readable)
 	if not wave_queue.is_empty():
-		var alive := enemies_alive()
-		var next: Array = wave_queue[0]
-		if ticks >= int(next[0]) and alive < max_alive:
-			wave_queue.pop_front()
-			_spawn_wave_enemy(next[1], next[2], next[3])
+		while not wave_queue.is_empty() and ticks >= int(wave_queue[0][0]) and enemies_alive() + dropping < max_alive:
+			var next: Array = wave_queue.pop_front()
+			var drop := int(_wave_def(next[2]).get("drop", 0))
+			if drop > 0 and not next[1].has("x"):
+				_drop_in(next[1], next[2], drop)
+			else:
+				_spawn_wave_enemy(next[1], next[2], next[3])
 	if ticks < 70 or player == null:
 		return
 	if player.position.distance_to(spawn_point) < 50 and ticks < 300:
@@ -961,6 +964,8 @@ func _update_waves() -> void:
 			continue
 		if not _passed(wv):
 			continue
+		if GameState.quiet_streets() and _is_patrol(wv):
+			continue            # tonight nobody picks a fight just because it is a street
 		if _is_patrol(wv) and GameState.district_calm(district) == "clear":
 			waves_done[wid] = true
 			continue
@@ -993,6 +998,17 @@ func start_wave(wid: String) -> void:
 func wave_over(wid: String) -> void:
 	while active_waves.has(wid):
 		await get_tree().physics_frame
+
+## Whoever of this wave has not come in yet stays outside (the lift's door is shut). Returns how many that were.
+func close_wave(wid: String) -> int:
+	var before := wave_queue.size()
+	wave_queue = wave_queue.filter(func(q): return q[2] != wid)
+	var n := before - wave_queue.size()
+	if wave_alive.has(wid):
+		wave_alive[wid] = int(wave_alive[wid]) - n
+		if active_waves.has(wid) and int(wave_alive[wid]) <= 0:
+			_wave_complete(wid)
+	return n
 
 var fired_events: Dictionary = {}
 func _update_events() -> void:
@@ -1034,7 +1050,12 @@ func _start_wave(wv: Dictionary) -> void:
 		list = ngplus_wave(list)
 	for i in list.size():
 		var f := from
-		if from == "auto":
+		if from == "auto" and wv.get("from_east", false):
+			# a street walked westward: they come from the front as well, every third man from behind
+			f = "left" if player.position.x > 200 else "right"
+			if i % 3 == 2 and player.position.x < width - 220:
+				f = "right"
+		elif from == "auto":
 			f = "right" if player.position.x < width - 200 else "left"
 			if i % 3 == 2 and player.position.x > 220:
 				f = "left"
@@ -1044,7 +1065,7 @@ func _start_wave(wv: Dictionary) -> void:
 			f = str(list[i].from)    # a wave can place each fighter on a chosen side
 		wave_queue.append([ticks + delay, list[i], wv.id, f])
 		wave_alive[wv.id] = int(wave_alive[wv.id]) + 1
-		delay += 28
+		delay += int(wv.get("gap", 0 if list[i].has("x") else 28))      # who has a place of his own stands there at once
 	if wv.has("say"):
 		world.toast(wv.say)
 	if wv.has("crane"):
@@ -1078,6 +1099,10 @@ func ngplus_wave(list: Array) -> Array:
 	if district in ["uptown", "boardwalk"] and not _room_uses("%s_%s" % [gang, add]):
 		add = "brawler"        # these rooms carry six kinds of fighters at most: no sheet that is not loaded anyway
 	var extra := {"id": "%s_%s" % [gang, add]}
+	if out.all(func(x): return typeof(x) == TYPE_DICTIONARY and x.has("x")):
+		for k in ["x", "y", "facing"]:
+			if out[-1].has(k):
+				extra[k] = out[-1][k]      # everybody steps in at the same door: so does he
 	if add == "blocker" and kinds.has("thrower"):
 		extra["protects"] = "%s_thrower" % gang
 	out.append(extra)
@@ -1182,6 +1207,25 @@ func _spawn_wave_enemy(def: Dictionary, wid: String, from: String) -> void:
 	if def.has("protects"):
 		e.set_meta("protects", str(def.protects))
 	_link_bodyguards(wid)
+
+## "drop": he jumps down from above, close to Nico. A shadow and falling dust show the spot first.
+func _drop_in(def: Dictionary, wid: String, wait: int) -> void:
+	var away := randf_range(55.0, 125.0) * (1.0 if randf() < 0.5 else -1.0)
+	var x := player.position.x + away
+	if x < edge_west() + 20.0 or x > edge_east() - 20.0:
+		x = player.position.x - away
+	var at := clamp_ground(Vector2(clampf(x, edge_west() + 20.0, edge_east() - 20.0), randf_range(walk_top + 14.0, walk_bot - 10.0)))
+	dropping += 1
+	Audio.sfx("creak" if Audio.has_sfx("creak") else "drop", -10.0, 0.1)
+	var m := DropMark.put(self, at, wait)
+	m.over.connect(func():
+		dropping -= 1
+		var o := def.duplicate()
+		o["wave"] = wid
+		var e := spawn_enemy(def.id, at, o)
+		e.z = 130.0
+		e.leash = true
+		e.landing = true)
 
 ## Bodyguards ("protects": "<enemy id>" in a wave) cover a wave-mate: they hold the line between the
 ## player and that fighter. Linked as soon as both have arrived.
@@ -1449,7 +1493,7 @@ func door_at(a: Actor) -> Dictionary:
 	if a.position.y > walk_top + 16:
 		return {}
 	for d in data.get("doors", []):
-		if absf(a.position.x - float(d.x)) <= 16:
+		if absf(a.position.x - float(d.x)) <= 16 and not (d.has("hide_if") and GameState.check(d.hide_if)):
 			return d
 	return {}
 

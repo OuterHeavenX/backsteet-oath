@@ -384,6 +384,9 @@ func open_bus() -> void:
 	if Courier.active():
 		toast("No buses on a rush job. Bellwether pays for legs, not fares.")
 		return
+	if room and room.exits_locked:
+		toast(room.lock_reason if room.lock_reason != "" else "You can't leave yet!")
+		return
 	if not GameState.check(Content.services.bus.get("requires", "")):
 		toast("No buses are running. The Chain Dogs keep jumping the drivers.")
 		return
