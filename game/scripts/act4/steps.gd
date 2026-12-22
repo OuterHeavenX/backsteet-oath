@@ -311,7 +311,7 @@ func _u1(room) -> void:
 		var x: float = xs.pop_front() if not xs.is_empty() else 1040.0
 		_sound("creak", "drop", -10.0)
 		room.spawn_fx("dust", Vector2(x, 236), 96.0)
-		if not await voice(room, Vector2(x, 150), str(row[1])):
+		if not await voice(room, Vector2(x, 172), str(row[1])):
 			return
 
 ## The carving. Two people, one word, and everything they do not say about it.
@@ -684,7 +684,7 @@ func _watch_throws(room) -> void:
 		if t != null and not room.cutscene and not get_tree().paused:
 			var now := t.batting()
 			if now and not had:
-				if _calls == 0:
+				if _calls == 0 or _plays == 0 and _calls < 3:      # until one of them has worked
 					hint("a4_hint_play")
 				_quip(room, "a4_play_call", _calls % 3, true)
 				_calls += 1

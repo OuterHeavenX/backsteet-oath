@@ -131,9 +131,12 @@ func _dodge() -> void:
 	god = false
 	await until(func(): return br.mode == "stalk", 600)
 	check(nico().hp == hp and int(br.count.get("dodged", 0)) == 1, "dodge: it goes past whoever steps aside")
+	Settings.show_hints = true
 	# he does not see it: 9 %
 	_only_games()
 	await until(func(): return br.step == "wind", 600)
+	check(w.hud.hint_label.text == Act4Part.short("birdie_hint_catch"), "dodge: he has not caught one yet, so it is explained again")
+	Settings.show_hints = false
 	nico().facing = -nico().facing
 	await until(func(): return br.mode == "stalk", 700)
 	var took := float(hp - nico().hp) / hp

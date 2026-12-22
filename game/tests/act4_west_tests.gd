@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## Act IV, Kettle Street: the first moments in the diner and elsewhere, the hammers, the queue, and the fence in all its versions.
 
-const PARTS := ["act_three", "diner", "diner_left", "radio", "street_save", "hammer", "nails_alone", "nails_lost", "tess_calls", "line", "line_near", "by_bus",
+const PARTS := ["act_three", "diner", "diner_left", "radio", "radio_closed", "street_save", "hammer", "nails_alone", "nails_lost", "tess_calls", "line", "line_near", "by_bus",
 	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "closed", "skipped", "from_east", "rush_job", "quests", "modes"]
 const STREET := "oq_kettle"
 const DONE := ["a4_hammer_seen", "a4_nails_done"]
@@ -232,6 +232,15 @@ func _street_save() -> void:
 	check(npc("tess") != null and absf(npc("tess").position.x - 960.0) < 60.0 and npc("tess").held == "bat", "street_save: Tess is before her shutter, bat in hand")
 	check(GameState.has_flag("tess_out"), "street_save: and not in her window")
 
+## The game is closed while she is on the air and opened again at once: she is not on the air any more, so she stands in the street.
+func _radio_closed() -> void:
+	await street("door:records", ["-a4_west_seen"])
+	await until(func(): return GameState.has_flag("a4_west_seen"), 600)
+	check(npc("tess") == null, "radio_closed: she is on the air")
+	await close_and_load()
+	await frames(20)
+	check(npc("tess") != null, "radio_closed: back in the street, and so is she")
+
 # ---------------------------------------------------------------- hammers
 func _hammer() -> void:
 	await street("door:diner")
@@ -287,7 +296,12 @@ func _nails_alone() -> void:
 func _nails_lost() -> void:
 	await street("door:diner")
 	await until(func(): return came("a4_hammer"), 1800)
+	Settings.show_hints = true
 	check(await fighting("a4_k1"), "nails_lost: the fight")
+	await frames(90)
+	check(w.hud.hint_label.text == Act4Part.short("a4_hint_nails") and w.hud.timer_label.text.contains("0/3"), "nails_lost: how to stop them, before the first notice is up (%s, %s)" % [w.hud.hint_label.text, w.hud.timer_label.text])
+	Settings.show_hints = false
+	check("Stop the nailing" in Story.objective_text(), "nails_lost: the objective (%s)" % Story.objective_text())
 	fell(men("a4_k1")[0])
 	await frames(30)
 	await lose()
@@ -314,6 +328,7 @@ func _nails_lost() -> void:
 	await close_and_load()
 	check(room().room_id == STREET and GameState.has_flag("a4_nails_done"), "nails_lost: the win was saved")
 	check(room().npcs.filter(func(n): return n.has_meta("line")).size() == 3, "nails_lost: the line stands by the fence")
+	check("line" in Story.objective_text(), "nails_lost: and the objective says so")
 
 func _tess_calls() -> void:
 	for met in [true, false]:
