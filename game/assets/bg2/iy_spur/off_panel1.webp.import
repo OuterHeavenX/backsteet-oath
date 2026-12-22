@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck0wqhgcpcd48"
-path="res://.godot/imported/fg_beam.png-33e5eeeca01c323b6ae0ee81b3f5cc83.ctex"
+uid="uid://dshxmsinccyrr"
+path="res://.godot/imported/off_panel1.webp-1a7283b072c61fbedfd47f2e00919e82.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/iy_spur/fg_beam.png"
-dest_files=["res://.godot/imported/fg_beam.png-33e5eeeca01c323b6ae0ee81b3f5cc83.ctex"]
+source_file="res://assets/bg2/iy_spur/off_panel1.webp"
+dest_files=["res://.godot/imported/off_panel1.webp-1a7283b072c61fbedfd47f2e00919e82.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

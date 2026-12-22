@@ -4,26 +4,33 @@ An original 2D belt-scrolling action RPG set in Bellwether, a fictional late-198
 Walk the streets with depth, punch, kick and jump, grab whatever's lying around, buy food and fighting
 manuals, level up, and take your neighborhood back from the man in the gray coat.
 
-**Version:** 1.7.2-rc1 (four long side-quest chains, the conversation SKIP button moved to the screen corner, buying inside the shop instead of a popup, on top of 1.6's love story with Tess Navarro, 1.5's level 30, new techniques and courier board, and 1.4's polish, touch controls and modern menus; tested by automated play; no human playtest yet). Play it in the browser: https://outerheavenx.github.io/backsteet-oath/ See `docs/polish/CHANGES.md`.
+**Version:** 1.8.0-rc1 (Act IV, "West": fifteen new places on the boardwalk and uptown, two gangs, three bosses, ten side jobs and
+the second half of the love story with Tess Navarro; and every older street and room rebuilt in a new look. On top of 1.7's four long
+side-quest chains, 1.6's love story, 1.5's level 30, new techniques and courier board, and 1.4's polish, touch controls and modern menus.
+Tested by automated play; no human playtest yet). Play it in the browser: https://outerheavenx.github.io/backsteet-oath/
 **Engine:** Godot **4.7.2-stable** (official build), GDScript, Compatibility renderer (WebGL 2 / OpenGL 3.3)
 **Platforms:** Web (HTML5, itch.io), Linux x86_64 (Steam Deck native), Windows x86_64 (built, not run-tested)
 
 > Original game. All characters, story, art, music and sound were made for this project (generated procedurally by
-> the scripts in `tools/`); the only third-party assets are the SIL OFL fonts Bungee and Barlow.
+> the scripts in `tools/`). The only third-party assets are typefaces: Bungee and Barlow in the game (SIL OFL), and 21 more that
+> are painted into signs and posters (SIL OFL and Apache 2.0), see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 > Not affiliated with any other franchise.
 
 ## What's in the box
-- Inked, cel-shaded 2D art at 2× density: fully animated cast of 60, 30 layered and lit rooms, material-specific
-  combat effects and staged story scenes. See [docs/visual/UPGRADE_REPORT.md](docs/visual/UPGRADE_REPORT.md).
-- Six connected districts plus the Underline subway: 23 street/arena rooms and 10 interiors, story-gated shortcuts and a River Line bus.
+- Every street and every room is a small 3D set, lit and photographed by the project's own scripts and finished with ink and paint:
+  shop windows with rooms behind them, wet streets that mirror the neon, trains, laundry, gulls, cats, people at their windows.
+  51 places, several with a second picture for another hour or another chapter. See [tools/scenery/README.md](tools/scenery/README.md).
+- Inked, cel-shaded characters: a fully animated cast of 92, with poses for talking, sitting, dancing and leaning on a railing.
+- Eight connected districts plus the Underline subway: 38 streets, arenas and scene sets and 13 interiors, story-gated shortcuts and a River Line bus.
 - Belt-scroller combat: ground plane + jump height, lane-aware hitboxes, combos, finishers, guard + perfect
-  guard, running attacks, jump attacks, carry/throw dizzy enemies, 16 weapons in 6 behavior families.
-- RPG layer: levels 1–30, five stats with a stat point per level (balanced auto-spend by default), 29 food and
+  guard, running attacks, jump attacks, carry/throw dizzy enemies, 25 weapons in 6 behavior families, eight gangs with manners of their own.
+- RPG layer: levels 1–30, five stats with a stat point per level (balanced auto-spend by default), 40 food and
   medicine items with capped permanent boosts, 16 purchasable techniques (six unlock at levels 16–26), weapon
-  mastery to rank 7, five workbench tiers.
-- Seven bosses (Duke, the Pike sisters, Otto, Jett, Ruth Kowal, Captain Holt, Victor Rook with two phases) plus a story
-  duel and a mini-boss; eleven side jobs, including repeatable courier rush jobs; Benny's nine-bout ladder; New Game+; finished dialogue, ending, credits and
-  postgame free roam.
+  mastery to rank 7, five workbench tiers, 22 pieces of gear.
+- A campaign in four acts with ten bosses (Duke, the Pike sisters, Otto, Jett, Ruth Kowal, Captain Holt, Victor Rook with two phases,
+  Birdie Strand on her carousel, the lawyer Everett Quill, and Georgina Crane's wrecking ball), a story duel and a mini-boss; a love story
+  that runs through the main mission, with an evening at the fair to play; 37 side jobs, 24 of them in six chains of four, and
+  repeatable courier rush jobs; Benny's nine-bout ladder; New Game+; finished dialogue, ending, credits and postgame free roam.
 - 3 save slots with backup and corruption recovery, JSON export/import, keyboard/controller rebinding,
   touch controls, accessibility options (text size and speed, shake/flash, Relaxed difficulty).
 
@@ -51,7 +58,7 @@ godot --headless --import
 python3 ../tools/export_web.py ../build/web                  # the web version in four files, see below
 godot --headless --export-release "Linux" ../build/linux/BackstreetOath.x86_64
 godot --headless --export-release "Windows" ../build/windows/BackstreetOath.exe
-python3 ../tools/package.py 1.4.0-rc4 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
+python3 ../tools/package.py 1.8.0-rc1 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
 ```
 ### The web version
 `tools/export_web.py <outdir>` writes `index.html`, `index.pck` and three more files. A browser has to download `index.pck` before the title
@@ -70,25 +77,36 @@ seconds; nothing is lost. All four files belong together: publish them in one go
 refuses it); the export says so. `python3 tools/export_web.py --list <file.json>` writes down what goes into which file: the campaign bot
 (`AUTOPLAY_LATER=<file.json>`) then reports every picture or sound that would have been needed too early. Desktop builds are one file, as before.
 
-Regenerate the v2 art (Python 3 + Pillow + numpy; `pip install imagequant` for the final optimisation step):
+Rebuild the scenery (Blender as a Python module, free; `setup.sh` fetches it once, about 1.1 GB):
+```bash
+bash tools/scenery/setup.sh                                  # names the Python to use as PY below
+cd tools/scenery && $PY make.py room oq_kettle               # a quick look at a room; --final writes it into the game
+PY=$PY bash tools/scenery/render_all.sh oq_kettle cm_gate    # several rooms in full quality, 5 to 10 minutes each
+```
+Regenerate characters, interface and sound (Python 3 + Pillow + numpy; `pip install imagequant` for the final optimisation step):
 ```bash
 python3 tools/art2/chars/gen_chars2.py --all --portraits     # characters + portraits (~35 min)
-python3 tools/art2/env/gen_env2.py --all                     # rooms, district layers, props
 python3 tools/art2/ui/gen_fx.py && python3 tools/art2/ui/gen_items.py && python3 tools/art2/ui/gen_ui.py \
-  && python3 tools/art2/ui/gen_ui_extra.py && python3 tools/art2/ui/gen_title.py && python3 tools/art2/ui/gen_icons.py
+  && python3 tools/art2/ui/gen_ui_extra.py && python3 tools/art2/ui/gen_icons.py
 python3 tools/art2/optimize_textures.py                      # lossless palette quantisation for the web download
 python3 tools/audio/gen_audio.py                             # music + sound effects
 ```
-The asset contract the engine reads is `docs/visual/ASSET_CONTRACT_V2.md`. The rc3 generators in `tools/art/` and
-their output are kept as fallbacks (excluded from exports).
+What the engine reads: `docs/visual/ASSET_CONTRACT_V2.md`, and for the new rooms `docs/assets/ENVIRONMENTS_V3.md`. The generators of
+earlier looks (`tools/art2/env/`, `tools/art/`) are kept for reference; the output of the oldest one is still the fallback for a missing
+picture (excluded from exports).
 
 ## Tests
 ```bash
 cd game
-godot --headless res://tests/unit_tests.tscn                        # 7,775 checks: data, assets (incl. v2 contract), stats, saves, combat
+godot --headless res://tests/unit_tests.tscn                        # UNITCOUNT checks: data, pictures, stats, saves, combat
 godot --headless --fixed-fps 60 res://tests/feature_tests.tscn      # techniques, weapons, boss AI
 godot --headless --fixed-fps 60 res://tests/quest_tests.tscn        # the original six side jobs end-to-end
-godot --headless --fixed-fps 60 res://tests/expansion_tests.tscn    # 1.2: Underline boss path, 4 new side jobs, ladder, NG+
+godot --headless --fixed-fps 60 res://tests/expansion_tests.tscn    # the Underline, 4 side jobs, the ladder, NG+
+godot --headless --fixed-fps 60 res://tests/tess_tests.tscn         # Tess's story in Acts I to III
+godot --headless --fixed-fps 60 res://tests/chains_tests.tscn       # the four chains of 1.7
+godot --headless --fixed-fps 60 res://tests/act4_saves_tests.tscn   # saves of 1.7.2 find their way into Act IV
+godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn    # Act IV, one suite for each part: act4_*_tests.tscn
+ONLY=fence godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn         # only one part of it (names: const PARTS in the script)
 godot --headless --fixed-fps 60 res://tests/autoplay.tscn           # bot plays the whole campaign via input actions
 ```
 Browser tests (Playwright + Chromium): `node tools/webtest/game_test.js <url> <outdir>`, `tools/webtest/touch_test.js` and
@@ -104,11 +122,13 @@ game/                 Godot project (project.godot, scenes/, scripts/, data/, as
   data/*.json         rooms, encounters, dialogue, story, quests, items, weapons, skills, enemies, shops
   scripts/autoload/   Content, Settings, GameState, SaveService, Audio, InputPrompts, SceneFlow, Quests, Story
   scripts/core/       Actor, Player, Enemy, Boss, NPC, Room, Projectile, Pickup, Prop, FX
+  scripts/act4/       the scenes, bosses and side jobs of Act IV (its README is the guide for new scenes)
   scripts/ui/         HUD, dialogue, menus, touch controls
-tools/                asset generators, packaging, browser tests
+tools/                scenery (3D sets), characters, sound, packaging, browser tests
 docs/                 art direction, asset contract, upgrade report, before/after (docs/visual/), ledgers
 ```
 
 Docs: [CONTROLS](CONTROLS.md) · [STEAM_DECK](STEAM_DECK.md) · [CHANGELOG](CHANGELOG.md) · [KNOWN_ISSUES](KNOWN_ISSUES.md) ·
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) · [QA_REPORT](QA_REPORT.md) · [PLAYTHROUGH_REPORT](PLAYTHROUGH_REPORT.md) · [ITCH_PAGE](ITCH_PAGE.md) · [Tuning](docs/TUNING.md) ·
-[ART_DIRECTION](docs/ART_DIRECTION.md) · [UPGRADE_REPORT](docs/visual/UPGRADE_REPORT.md)
+[ART_DIRECTION](docs/ART_DIRECTION.md) · [UPGRADE_REPORT](docs/visual/UPGRADE_REPORT.md) · [Scenery tool](tools/scenery/README.md) ·
+[Scenery ledger](docs/assets/ENVIRONMENTS_V3.md) · Design: [Act IV](docs/ACT_FOUR.md), [Tess](docs/TESS_STORY.md), [Side chains](docs/SIDE_CHAINS.md)

@@ -592,6 +592,10 @@ def build_room(rid, rooms, enc, props_meta):
 
 def write_room(R, img, out_root):
     d = os.path.join(out_root, R.id)
+    new = os.path.join(ROOT, 'tools', 'scenery', 'rooms', R.id + '.py')
+    if os.path.exists(new) and os.path.abspath(out_root) == os.path.abspath(OUT_BG):
+        raise SystemExit(f'{R.id} has a picture from tools/scenery (see docs/assets/ENVIRONMENTS_V3.md); this generator would delete it. '
+                         f'Build it with: cd tools/scenery; python make.py room {R.id} --final')
     os.makedirs(d, exist_ok=True)
     for fn in os.listdir(d):
         if fn.endswith('.png'):
