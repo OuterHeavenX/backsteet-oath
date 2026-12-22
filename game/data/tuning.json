@@ -79,7 +79,9 @@
   "lights": {"switch": 120, "tess_after": 10, "hold_after": 60},
   "paper": {"gap": 240, "cash": 20},
   "stroll": 45,
-  "golf": {"every": 150, "warn": 70, "speed": 260, "take": 0.07}
+  "golf": {"every": 150, "warn": 70, "speed": 260, "take": 0.07},
+  "serve": {"again": 240},
+  "ride": {"dog": 12, "other": 35, "pass": 6, "rings": 5, "every": 40, "warn": 72, "rx": 36, "ry": 15, "take": 0.05}
  },
  "touch": {
   "_doc": "Minimum height of the touch control deck in logical px. Screens with less spare height than this (phones) trim the top of the picture to make it; tablets with more use all of their spare height.",
