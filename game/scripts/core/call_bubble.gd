@@ -66,7 +66,21 @@ func _follow() -> void:
 	if r != null:       # stay readable at the edge of the screen
 		x = clampf(x, r.vis_left() + box.x * 0.5 + 4.0, maxf(r.vis_left() + box.x * 0.5 + 4.0, r.vis_left() + r.screen_width() - box.x * 0.5 - 4.0))
 	position = Vector2(x, who.position.y - who.z - who.cur_height() - who.overhead - 10.0 if spot == Vector2.INF else spot.y)
+	_in_sight()
 	queue_redraw()
+
+## Never above the picture nor under Nico's plate: a phone cuts the sky off, and up there is where Georgina Crane sits.
+func _in_sight() -> void:
+	var w = Story.world
+	if w == null or not is_instance_valid(w) or not is_inside_tree():
+		return
+	var at := get_global_transform_with_canvas()
+	var k := maxf(at.get_scale().y, 0.01)
+	var low: float = 3.0 + (w.hud.bar_top.get_global_rect().end.y if w.hud.bar_top.visible else 0.0)
+	var plate: Control = w.hud.plate
+	if plate.is_visible_in_tree() and plate.modulate.a > 0.1 and at.origin.x - box.x * 0.5 * k < plate.get_global_rect().end.x:
+		low = maxf(low, plate.get_global_rect().end.y + 3.0)
+	position.y += maxf(low - (at.origin.y - box.y * k), 0.0) / k
 
 func _draw() -> void:
 	var r := Rect2(-box.x * 0.5, -box.y, box.x, box.y)
