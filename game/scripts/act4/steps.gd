@@ -720,6 +720,7 @@ func _quip(room, id: String, i: int, batting: bool = false) -> void:
 		return
 	var a := _who(room, str(rows[i][0]))
 	if a and not room.cutscene:
+		make_room(room, a)
 		room.call_out(a, Story.format_text(str(rows[i][1])), reading(str(rows[i][1])))
 
 # ---------------------------------------------------------------- tools of this part

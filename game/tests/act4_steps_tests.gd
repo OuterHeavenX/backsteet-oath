@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Act IV from the fence to the big ticket: Seagate Steps, the beach under the boards, the Midway.
 
 const PARTS := ["first_sight", "catchup", "steps_fight", "lady", "tide", "under", "late", "late_truth", "ladder_man", "midway", "gate",
-	"double_play", "porch", "beside", "defeat", "closed_game", "through", "through_cold", "skipped", "lost", "other_side"]
+	"double_play", "porch", "beside", "defeat", "closed_game", "through", "through_cold", "skipped", "lost", "other_side", "crowded"]
 ## A save that missed the roof, and one that never met Tess before the fence.
 const NO_ROOF := ["-tess_roof_done", "-tess_truth_told"]
 const NO_ROOF_NO_RAID := ["-tess_roof_done", "-tess_truth_told", "-tess_raid_done"]
@@ -280,7 +280,7 @@ func _late_truth() -> void:
 	await walk(470, 600, true)
 	check(await until(func(): return room().active_waves.has("u2"), 60), "truth: u2 starts")
 	check(await until(func(): return _tess().mode == "batter", 60), "truth: she has the bat at once")
-	check(await until(func(): return _heard("a4_late_tape") and _heard("a4_u2"), 1500), "truth: everything is said one after the other")
+	check(await until(func(): return _heard("a4_late_tape") and _heard("a4_u2"), 1500), "truth: everything is said one after the other; missing %s %s" % [_missing("a4_late_tape"), _missing("a4_u2")])
 
 func _ladder_man() -> void:
 	await _begin("bw_under", "x:560", LATE)
@@ -667,3 +667,24 @@ func _other_side() -> void:
 	check(await until(func(): return room() != null and room().room_id == "bw_midway", 400), "other side: through the gate from outside")
 	await quiet_moment(300)
 	check(_tess() != null and _tess().mode == "batter" and nico().position.x > 1700.0, "other side: on the Midway together")
+
+## Three bubbles are all the screen takes, and the Strands shout a lot: what the script says is heard all the same.
+func _crowded() -> void:
+	await _begin("bw_midway", "x:1000", GATE + ["a4_sheets_seen"])
+	await frames(20)
+	var men := []
+	for x in [860, 900, 1100, 1140]:
+		men.append(dummy(x, 300, "strands_thrower"))
+	var shout := func():
+		for m in men:
+			room().call_out(m, "Three throws a dime!", 4.0)
+	shout.call()
+	var part: Act4Part = Act4.parts["steps"]
+	var run := func():
+		await part._banter(room(), "a4_ladder_2")
+	run.call()
+	for i in 14:
+		shout.call()
+		await frames(60)
+	check(_heard("a4_ladder_2"), "crowded: every line is heard; missing %s" % _missing("a4_ladder_2"))
+	check(room().bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion()).size() <= 3, "crowded: and never more than three at once")
