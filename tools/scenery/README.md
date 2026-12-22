@@ -98,7 +98,7 @@ def build(K):
 | `K.add_ambient(type, x, y, w, h, rate)` | particles: steam, smoke, drip, sparks, embers, paper, leaves, dust_motes, water_shimmer |
 | `K.glow(x, y, r, color, energy, flicker, rim, link)` | soft light on people and air. Energy .08 to .25: the light itself is already in the picture. rim up to .8 lights their edges |
 | `K.puddle(x, y, w, h, alpha)` | people are mirrored there (`st.puddle` calls it) |
-| `K.front(name, [(x, y), ...], objects, parallax=1.2)` | a dark piece in front of the fight, built where the first (x, y) stands |
+| `K.front(name, [(x, y), ...], objects, parallax=1.2)` | a dark piece in front of the fight, built where the first (x, y) stands. The final step lifts pieces of which only a rim would show at the lower edge (`out.front_y`), and the game fades them while somebody stands behind |
 
 More options, for the parts that need them (all are passed on to the game as they are):
 
@@ -183,6 +183,12 @@ room is dark). A district file may have `MOODS` too (the same night for every st
 * Neon: thin tubes burn out to white in close-up lettering smaller than .2 m; use `emit(colour, power, cam)` with cam 2.5 to 4 and flat letters.
 * Lamps: 40 to 90 W for a wall lamp, 100 to 200 for a ceiling panel. Very small, very strong lights make noise.
 * Every light costs time. A street has 40 to 90; if a quick look takes much longer than 30 s, look for hundreds.
+* `build()` on the geometry of a `Face` and then `done()` builds it twice: everything in one plane, all of it black.
+* A mirror (wet floor, polished stone) shows lit windows as hard bright shapes; `o.visible_glossy = False` takes a lamp out of it.
+* `import bpy` comes before `import mathutils` and `import bmesh`, or the linter and the first import fail.
+
+A prop that changes with the story is two props at one place in `rooms.json`, one with `hide_if`, one (at the end of the list) with
+`requires`; other keys of the entry reach its model as `p`, for example `empty` for the guard's booth.
 
 ### Budget
 
