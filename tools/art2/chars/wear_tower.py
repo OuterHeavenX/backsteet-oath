@@ -1018,8 +1018,8 @@ def georgina_anims(A):
 
     def sill(k, **kw):
         """One elbow on the sill, the chin near the hand, the other arm lying along it."""
-        return Z(**dict(dict(hip=(-3.0, -17.4), lean=12.0 - 0.8 * k, tilt=-6.0 + 0.8 * k, fn=(-1.0, 0.0), ff=(-4.6, 0.0), toe_f=14.0, hf_at=('abs', 14.6, -26.0), eb_f='down', fist_ang_f=4.0, hand_f='relax',
-                             hn_at=('head', 0.62, 1.34), hand_n='fist', eb_n='down', fist_ang_n=-96.0, expr='composed', look=(1.0, 0.4)), **kw))
+        return Z(**dict(dict(hip=(-3.0, -17.4), lean=8.0 - 0.8 * k, tilt=-4.0 + 0.8 * k, fn=(-1.0, 0.0), ff=(-4.6, 0.0), toe_f=14.0, hf_at=('abs', 15.0, -29.0), eb_f='down', fist_ang_f=4.0, hand_f='relax',
+                             hn_at=('head', 0.80, 1.14), hand_n='fist', eb_n='down', fist_ang_n=-96.0, expr='composed', look=(1.0, 0.4)), **kw))
     A['lean'] = seqs([sill(0.0), sill(1.0), sill(0.4, blink=True), sill(0.6, expr='talk')], seq=[0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 2], fps=4)
 
     def rail(k, **kw):

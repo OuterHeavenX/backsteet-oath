@@ -58,6 +58,36 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 | `slam`, `carry` | Birdie | 3 | her clap; her hug (`e_grab` plays `carry`) | |
 | `laugh`, `wave` | Birdie, Pepper | 4 | | |
 
+The House and the crane (`wear_tower.py`, `ball.py`):
+
+| name | who | pictures | what for | hands, seat, distance |
+|-|-|-|-|-|
+| `stand` | all five | 3 to 5 | Quill both hands on the ivory crow; the twins arms hanging, fists shut; Mags fists on her hips | cane tip 11 in front of him |
+| `talk` | Quill | 4 | the lecture: finger up, the book open, the cane under his arm | finger 17 in front, 46 up; cane reaches 20 behind |
+| `offer` | Quill, Georgina, Mags | 3, 3, 4 | Quill an envelope with a red seal, Georgina something small and round, Mags a steaming bowl in both hands | Quill 17 in front, 33 up; Georgina 14, 25; Mags 16, 28 |
+| `bend` | Quill | 3 | bends down to somebody on the floor and holds out the envelope | hand 20 in front, 13 up |
+| `sit_floor` | Quill | 4 | on the floor against a shelf, legs out, glasses crooked | no seat; back at 11 behind, shoes 15 in front, 37 high |
+| `reach` | Quill | 3 | as `sit_floor`, stretches after a paper that is out of reach | hand 17 in front, 26 up |
+| `bend` | twins | 3 | both hands at the ground, picks up a sheet | hands 12 to 16 in front |
+| `attention` | twins | 3 | heels together, chin up | |
+| `sit`, `sit_talk` | twins | 3 | fists on the knees | seat 14 up |
+| `sit`, `sit_talk` | Georgina | 4 | hands in her lap, looks down at them once | seat 14 up |
+| `sit_offer` | Georgina | 3 | sits and holds out an envelope | seat 14 up; hand 11 in front, 25 up |
+| `look_up`, `wave` | Georgina, clerk, Mags | 2 to 4 | | |
+| `look_down` | Georgina | 3 | at what lies in her open hand | hand 9 in front, 23 up |
+| `brooch` | Georgina | 4 | her hand goes to the golden horse and stays | |
+| `lean` | Georgina | 4 | one arm along the sill of the cab, the other hand at her chin; says a word now and then | sill 28 up, reaches 16 in front |
+| `lean_on` | Georgina | 3 | both hands on a rail | rail 28 up, 14 in front |
+| `lever` | Georgina | 4 | both hands on a tall lever, pulls it towards her, lets it go back; the lever is in the picture | its foot 14 in front, knob 48 up |
+| `lamps` | Georgina | 4, once | straightens up, the hands leave the lever, the light of many lamps on her face; the last two are held | as `lever` |
+| `slump` | Georgina | 3 | sits bent, hands between her knees, on something 16 up | the anchor is at the SEAT, the feet hang 15 below it |
+| `stamp` | clerk | 4 | raises the stamp, brings it down on the board he holds, looks at it | board 10 in front, 22 up |
+| `sit` | clerk | 4 | the stamp on his knee; his feet do not reach the floor | seat 14 up, shoes 5 above the floor |
+| `cheer` | clerk, Mags | 4 | | |
+| `laugh` | Mags | 4 | | |
+
+The ball: `idle` (hangs), `fall`, `slam` (strikes the boards, contact 1), `stuck`, `stuck_hit`, `hurt`, `lift`, `sweep` (flies towards its front), `broken`; the names every fighter needs point to these. The anchor is on the floor, its lowest point 2 below it; 40 across, shackle at 43; the chain is not in the picture (crane_rig.gd draws it).
+
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 
 ## The couple
