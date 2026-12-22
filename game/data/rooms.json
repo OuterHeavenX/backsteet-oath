@@ -1613,7 +1613,8 @@
     {
      "type": "guard_booth",
      "x": 420,
-     "y": 230
+     "y": 230,
+     "hide_if": "boss_sabine"
     },
     {
      "type": "floodlight",
@@ -1634,6 +1635,14 @@
      "type": "floodlight",
      "x": 1240,
      "y": 221
+    },
+    {
+     "type": "guard_booth",
+     "x": 420,
+     "y": 230,
+     "empty": true,
+     "requires": "boss_sabine",
+     "a4": true
     }
    ]
   },

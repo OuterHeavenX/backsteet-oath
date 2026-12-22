@@ -109,5 +109,21 @@
     "hide_if": "a4_crew_done & !act4_done"
    }
   }
+ },
+ "fr_dockgate": {
+  "old_props": {
+   "guard_booth": {
+    "hide_if": "boss_sabine"
+   }
+  },
+  "props": [
+   {
+    "type": "guard_booth",
+    "x": 420,
+    "y": 230,
+    "empty": true,
+    "requires": "boss_sabine"
+   }
+  ]
  }
 }

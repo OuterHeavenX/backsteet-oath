@@ -126,6 +126,10 @@ def rooms():
                 hit[0].update(d)
             else:
                 t['doors'].append(d)
+        for kind, c in ch.get('old_props', {}).items():   # something that stood there before the act and may have to go
+            hit = [x for x in t.get('props', []) if x['type'] == kind and not x.get(MARK)]
+            assert hit, '%s has no %s' % (rid, kind)
+            hit[0].update(c)
         if 'props' in ch:
             t['props'] = renew(t.get('props', []), ch['props'])
     save('rooms', r)

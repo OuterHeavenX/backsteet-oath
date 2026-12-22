@@ -615,7 +615,19 @@ def p_guard_booth(g, x, d, p):
     g.box(x - w - .09, x + w + .09, d - .12, d + dp + .06, h, h + .15, dk)
     g.box(x - w - .02, x + w + .02, d - .015, d, .50, .57, flat('#e0b030', .5))
     geo.card(art2d.label('SECURITY', '#efe8da', '#2a3440'), x, .68, .46, .13, y=d - .012, name='card sharp')
-    person('grays_blocker', x + .05, d + .6, -.10, tint='#c0c8d8')
+    if p.get('empty'):                                       # the night he went home: his jacket over the chair, a word on the glass
+        wd, gr = wood('#6a4a30'), cloth('#8a94a4')
+        for a in (-.20, .18):
+            g.box(x + a, x + a + .035, d + .62, d + .655, .45, 1.16, wd)
+        g.box(x - .22, x + .235, d + .30, d + .64, .45, .49, wd)
+        g.slab([(x - .27, .74), (x - .30, 1.12), (x - .16, 1.21), (x + .17, 1.21), (x + .31, 1.12), (x + .28, .74), (x + .20, .70), (x - .19, .70)], d + .56, d + .62, gr)
+        g.slab([(x - .05, 1.20), (x + .06, 1.20), (x + .005, .98)], d + .55, d + .56, flat('#e8e4d8'))
+        for z in (.80, .90, 1.0):
+            g.ball(x + .005, d + .55, z, .013, metal('#d8dce0', .3), 6)
+        g.lathe([(.045, .82), (.045, .98), (.03, 1.0), (.03, 1.05), (0, 1.05)], x - .40, d + .25, 0, paint('#3a6a5a', .4, .2, .3), 12)      # his flask
+        geo.card(art2d.label('I QUIT.', '#f4ecd4', '#2a2430', 'PermanentMarker-Regular.ttf', 260, 120), x + .30, 1.36, .44, .20, y=d + .012, rot=-.07, name='card sharp')
+    else:
+        person('grays_blocker', x + .05, d + .6, -.10, tint='#c0c8d8')
     g.box(x - w + .06, x + w - .06, d + .1, d + .4, .78, .82, wood('#7a5236'))
     geo.light('POINT', (x, d + .5, h - .15), 60, '#d8fff0', .1)
 
