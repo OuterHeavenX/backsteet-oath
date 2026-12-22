@@ -35,8 +35,8 @@ const TARGETS := {
 ## Stages with several places in a row: the first row whose condition holds is where to go.
 const STEPS := {
 	"return_home": [["!setback_fought", "oq_brickrow", 700.0], ["", "int_garage", 0.0]],
-	"a4_tower": [["!a4_lobby_clear", "up_lobby", 1180.0], ["!a4_lift_done", "up_lift", 870.0], ["!boss_quill", "up_archive", 700.0], ["", "up_crown", 640.0]],
-	"a4_tell": [["!a4_told", "int_kitchen", 560.0], ["", "int_records", 560.0]],
+	"a4_tower": [["!a4_lobby_clear", "up_lobby", 1180.0], ["!a4_lift_done", "up_lift", 870.0], ["!a4_paper_done", "up_archive", 560.0], ["!boss_quill", "up_archive", 570.0], ["", "up_crown", 650.0]],
+	"a4_tell": [["!a4_told", "int_kitchen", 540.0], ["", "int_records", 540.0]],
 	"a4_date": [["!a4_arch_done", "bw_steps", 960.0], ["!a4_booth_done", "bw_midway", 1380.0], ["!a4_bottles_done", "bw_midway", 400.0],
 		["!a4_dance_done", "bw_carousel", 560.0], ["", "bw_gondola", 480.0]],
 	"a4_sunrise": [["a4_evening", "oq_kettle", 90.0], ["", "bw_wheel", 500.0]],
@@ -348,7 +348,7 @@ func _navigate(room: Node, p: Player) -> void:
 		if target_x <= 0.0:
 			_move(Vector2.ZERO)
 			return
-		var mv := Vector2(signf(tx - p.position.x) if absf(tx - p.position.x) > 8 else 0.0, signf(mid - p.position.y) if absf(mid - p.position.y) > 20 else 0.0)
+		var mv := Vector2(signf(tx - p.position.x) if absf(tx - p.position.x) > 3 else 0.0, signf(mid - p.position.y) if absf(mid - p.position.y) > 20 else 0.0)
 		_move(mv)
 		_set_axis("run", absf(tx - p.position.x) > 120)
 		return
