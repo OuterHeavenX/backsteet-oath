@@ -1187,8 +1187,8 @@
    "npcs": [
     {
      "id": "sal",
-     "x": 560,
-     "y": 236,
+     "x": 514,
+     "y": 229,
      "mode": "idle",
      "requires": "stage>=floodgate"
     },

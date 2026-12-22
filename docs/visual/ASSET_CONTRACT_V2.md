@@ -141,7 +141,8 @@ sprites live in `game/assets/bg2/_life/`; room-specific ones live in the room fo
     `shop`, `office` and `tv`. List 4–12 per exterior room, choosing windows whose glass is plain (not covered by
     signs).
   - `pedestrians`: distant townsfolk walking along a background lane at `y` (their feet) and `parallax`, scaled by
-    `scale` and hazed. Only where a far sidewalk or opposite bank is actually painted.
+    `scale` and hazed. Only where a far sidewalk or opposite bank is actually painted. `gap`: `[x0, x1]` or a list of
+    such pairs names the stretches without ground (a bridge, open water): they fade out before one and in behind it.
   - `traffic`: vehicles crossing a far road lane. `files` are side views facing right; the engine mirrors them for
     the other direction. `lights: true` adds headlight and tail-light glows.
   - `train`: an elevated or rail train crossing occasionally, every `interval` seconds.
