@@ -25,6 +25,9 @@ func format_text(s: String) -> String:
 	for t in TOKENS:
 		s = s.replace("{" + t + "}", InputPrompts.tag(t))
 	s = s.replace("{move}", InputPrompts.move_label())
+	if "{told}" in s:       # Act IV: how long he took to tell her
+		var t := int(float(GameState.stats.get("a4_told", 0.0)))
+		s = s.replace("{told}", "%d:%02d" % [t / 60, t % 60])
 	return s
 
 func objective_text() -> String:
@@ -374,6 +377,11 @@ func _boss_tip(id: String) -> void:
 
 func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 	busy = true
+	for a in room.actors:
+		if a is Boss and a.brain and a.brain.own_end:      # no fanfare, nobody staggers: the scene does it all
+			await Act4.boss_defeated(room, str(cfg.id))
+			busy = false
+			return
 	Audio.play_music("victory", 0.2)
 	var beaten: Array = []
 	for a in room.actors:
@@ -460,6 +468,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			return
 		_:
 			if await Act4.boss_defeated(room, str(cfg.id)):
+				busy = false
 				return       # its scene has put everything in order, music and doors included
 	if not _valid(room):
 		return

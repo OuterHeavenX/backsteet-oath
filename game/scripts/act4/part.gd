@@ -171,13 +171,15 @@ func pose(a, name: String) -> void:
 		a.scripted_anim = name if name == "" or a.has_pose(name) else "idle"
 
 # ---------------------------------------------------------------- the room
-## A scene begins: the player's hands are off, the camera looks at `x`.
+## A scene begins: the player's hands are off, no event and no wave starts, the camera looks at `x`.
 func open(room, x: float = -1.0, zoom: float = 0.0) -> void:
+	Story.busy = true
 	room.set_cutscene(true)
 	if x >= 0.0:
 		room.focus_camera(x, zoom)
 
 func close(room) -> void:
+	Story.busy = false
 	if valid(room):
 		room.release_camera()
 		room.set_cutscene(false)

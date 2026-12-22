@@ -46,6 +46,9 @@ func _part(f: String) -> Act4Part:
 			return p
 	return null
 
+func wants(f: String) -> bool:
+	return _part(f) != null
+
 func _call(f: String, args: Array) -> bool:
 	var p := _part(f)
 	if p == null:

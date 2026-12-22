@@ -143,14 +143,10 @@ func _ready() -> void:
 	Audio.unlocked = true
 	Settings.show_hints = true
 	Settings.difficulty = "normal"
-	test_rules()
-	await test_mural()
-	await test_radio()
-	await test_helped_people()
-	await test_districts()
-	await test_night_kit()
-	await test_ending()
-	await test_new_game_plus()
+	var only := OS.get_environment("ONLY").split(",", false)       # ONLY=ending,mural runs these parts alone
+	for part in ["rules", "mural", "radio", "helped_people", "districts", "night_kit", "ending", "new_game_plus"]:
+		if only.is_empty() or part in only:
+			await call("test_" + part)
 	print("CONSEQUENCE TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -407,7 +403,7 @@ func test_night_kit() -> void:
 	check(kit_pickup() == null, "no kit in the postgame")
 
 # ---------------------------------------------------------------- the ending
-## Plays Rook's defeat through to the run summary. Returns {lines: the diner scene as played, guests: who was there}.
+## Plays Rook's defeat through to the first moment of Act IV. Returns {lines: the diner scene as played, guests: who was there}.
 func _play_ending(skip_diner: bool) -> Dictionary:
 	auto_dialogue = false
 	Story._rook_ending(room())
@@ -426,7 +422,7 @@ func _play_ending(skip_diner: bool) -> Dictionary:
 				act("ui_accept", false)
 			else:
 				w.dialogue._end()
-		if w.top_menu() is RunSummaryMenu:
+		if GameState.has_flag("a4_west_seen") and is_instance_valid(w.room) and w.room.room_id == "int_diner" and not w.room.cutscene and not SceneFlow.is_black():
 			out.reached = true
 			break
 		await get_tree().physics_frame
@@ -441,12 +437,13 @@ func test_ending() -> void:
 		story("rook", ALL_BOSSES, "rw_floor").call()
 		GameState.set_flag("found_eli"))
 	var plain: Dictionary = await _play_ending(false)
-	check(plain.reached, "a main-story-only ending plays through to the run summary")
+	check(plain.reached, "a main-story-only end of Act III plays through to the start of Act IV")
 	check(plain.lines == Content.lines("ending_diner"), "with no side jobs the diner scene is the original, line for line")
 	plain.guests.sort()
 	core.sort()
 	check(plain.guests == core, "and only the main cast is in the diner (%s)" % str(plain.guests))
-	check(GameState.has_flag("game_complete") and GameState.stage == "epilogue" and GameState.has_key("ledger"), "the story is marked complete")
+	check(GameState.has_flag("act3_done") and GameState.stage == "a4_west" and GameState.has_key("ledger"), "Act III is marked as done")
+	check(not GameState.has_flag("game_complete"), "and the game is not over yet")
 	# every side job done; the last scene is skipped this time
 	await start_world(func():
 		story("rook", ALL_BOSSES, "rw_floor", SIDE_JOBS).call()
@@ -454,7 +451,7 @@ func test_ending() -> void:
 	var cash0 := GameState.cash
 	var bag0 := GameState.bag.size()
 	var full: Dictionary = await _play_ending(true)
-	check(full.reached, "the ending with every side job done also reaches the run summary, even when skipped")
+	check(full.reached, "the end of Act III with every side job done also leads on, even when skipped")
 	var base: Array = Content.lines("ending_diner")
 	check(full.lines.size() == base.size() + 3, "three guests speak, no more (%d lines)" % full.lines.size())
 	if full.lines.size() == base.size() + 3:
@@ -463,7 +460,7 @@ func test_ending() -> void:
 	for g in ["alvarez", "biscuit", "ines", "kiki"]:
 		check(full.guests.has(g), "%s is in the diner for the scene" % g)
 	check(full.guests.count("mara") == 1 and full.guests.count("dot") == 1, "nobody is doubled up")
-	check(GameState.has_flag("game_complete") and GameState.stage == "epilogue", "skipping still completes the story")
+	check(GameState.has_flag("act3_done") and GameState.stage == "a4_west", "skipping still leads on to Act IV")
 	check(GameState.cash == cash0 and GameState.bag.size() == bag0, "the guests are a thank-you, not a payout")
 	# afterwards everyone is back where they belong
 	await start_world(func(): pass, true)

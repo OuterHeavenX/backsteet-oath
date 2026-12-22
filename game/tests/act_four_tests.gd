@@ -318,6 +318,7 @@ func _bosses() -> void:
 # ------------------------------------------------------------------------------------------------ the bus
 func _bus() -> void:
 	var keep: Dictionary = Content.services.bus.duplicate(true)
+	var all: int = Content.services.bus.stops.size()
 	Content.services.bus["stops_if"] = {"fr_bridge": "t_never"}
 	await start_world(at("oq_kettle", "x:200", ALL, "epilogue"))
 	w.open_bus()
@@ -325,7 +326,7 @@ func _bus() -> void:
 	var texts := []
 	for b in w.top_menu()._all_buttons(w.top_menu()):
 		texts.append(b)
-	check(texts.size() == 5, "bus: a stop whose condition fails is not on the list (%d buttons)" % texts.size())
+	check(texts.size() == all - 1, "bus: a stop whose condition fails is not on the list (%d buttons)" % texts.size())
 	w.close_all_menus()
 	Content.services.bus = keep
 	for id in ["iy_spur", "fr_dockgate"]:

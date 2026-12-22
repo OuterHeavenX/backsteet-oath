@@ -10,6 +10,7 @@ var room: Node:
 var world: Node:
 	get: return Story.world
 var t := 0                  # ticks since the fight began
+var own_end := false        # true: no victory music, no staggering, straight to beaten_<boss>() (a wrecking ball does not faint)
 
 ## One sentence of advice at the start of the fight (only with tips on).
 func tip() -> String:

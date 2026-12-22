@@ -373,7 +373,7 @@
   "case1": {
    "name": "Cold Cases: The Fish Hall Fire",
    "giver": "price",
-   "requires": "game_complete",
+   "requires": "act3_done | game_complete",
    "desc": "Rook's ledger paid someone the week the Canal Market fish hall burned in '68. Price never closed the case.",
    "steps": [
     "Ask the witnesses about the fire: Mr. Fong, Sal and Mr. Hollis.",

@@ -5294,7 +5294,10 @@
    [
     "georgina",
     "neutral",
-    "She had her own horse, you know. That girl."
+    "She had her own horse, you know. That girl.",
+    {
+     "as": "The lady"
+    }
    ],
    [
     "nico",
@@ -5304,22 +5307,34 @@
    [
     "georgina",
     "neutral",
-    "Slightly."
+    "Slightly.",
+    {
+     "as": "The lady"
+    }
    ],
    [
     "tuck",
     "neutral",
-    "The car is waiting, madam."
+    "The car is waiting, madam.",
+    {
+     "as": "The man with the umbrella"
+    }
    ],
    [
     "georgina",
     "neutral",
-    "Then it is doing its job."
+    "Then it is doing its job.",
+    {
+     "as": "The lady"
+    }
    ],
    [
     "georgina",
     "neutral",
-    "Mind the tide, young man. It doesn't stop for people."
+    "Mind the tide, young man. It doesn't stop for people.",
+    {
+     "as": "The lady"
+    }
    ]
   ],
   "a4_tess_gate": [
@@ -5776,12 +5791,18 @@
    [
     "walter",
     "neutral",
-    "No, sir. Nobody does."
+    "No, sir. Nobody does.",
+    {
+     "as": "The pianist"
+    }
    ],
    [
     "walter",
     "sad",
-    "It's thirty-one floors long, sir. Everybody gets off before the end."
+    "It's thirty-one floors long, sir. Everybody gets off before the end.",
+    {
+     "as": "The pianist"
+    }
    ]
   ],
   "bin_henderson": [
@@ -5850,7 +5871,10 @@
    [
     "stone",
     "neutral",
-    "That's privileged."
+    "That's privileged.",
+    {
+     "as": "One of them"
+    }
    ]
   ],
   "quill_intro_fell": [
@@ -5913,7 +5937,10 @@
    [
     "georgina",
     "neutral",
-    "Mr. Vale. Do sit. Everyone is afraid of the sofa."
+    "Mr. Vale. Do sit. Everyone is afraid of the sofa.",
+    {
+     "as": "The lady"
+    }
    ],
    [
     "nico",
@@ -6674,7 +6701,10 @@
    [
     "walter",
     "neutral",
-    "Up or down, sir? It's always been one or the other."
+    "Up or down, sir? It's always been one or the other.",
+    {
+     "as": "The pianist"
+    }
    ]
   ],
   "mags_a4_1": [
@@ -8355,7 +8385,7 @@
     "a4": true
    },
    {
-    "if": "boss_rook",
+    "if": "act4_done",
     "say": "benny_4"
    },
    {
@@ -8605,7 +8635,7 @@
     "say": "price_paid"
    },
    {
-    "if": "game_complete",
+    "if": "act3_done | game_complete",
     "say": "price_diner"
    },
    {
@@ -12219,7 +12249,7 @@
   "hud a4_fair": "TONIGHT",
   "hud a4_hired": "HIRED {n}/4",
   "hud a4_lights": "LIGHTS {n}/3",
-  "hud a4_strikes": "STRIKES {n}/{of}",
+  "hud a4_strikes": "STRIKES {n}",
   "hud a4_ducks": "DUCKS {n}/5",
   "hud a4_sunrise": "FOUR IN THE MORNING",
   "hud a4_first": "THE FIRST",

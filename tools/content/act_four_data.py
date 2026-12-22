@@ -67,6 +67,9 @@ def texts():
             out.setdefault('CARDS', []).append(r)
         for i, v in getattr(m, 'REPLACE', {}).items():       # shipped texts that change
             out.setdefault('REPLACE', OD())[i] = v
+        for i, plates in getattr(m, 'NAMES', {}).items():    # what stands on a name plate while the name is still a secret
+            if i in m.LINES:
+                out['LINES'][i] = [list(r) + [{'as': plates[r[0]]}] if r[0] in plates and len(r) == 3 else r for r in m.LINES[i]]
     return out
 
 
@@ -212,6 +215,7 @@ def goods():
     save('items', i)
     q = load('quests')
     q['quests'].update(d['quests'])
+    q['quests']['case1']['requires'] = 'act3_done | game_complete'      # Price's booth opened after the ending, which now is Act III's
     save('quests', q)
     p = os.path.join(DATA, 'shops.json')
     with open(p) as f:
@@ -249,6 +253,10 @@ def people(tx):
     d['looks'] = tx['LOOKS']
     if 'CARDS' in tx:
         d['cards'] = tx['CARDS']
+    for who, say, cond in (('benny', 'benny_4', 'act4_done'), ('price', 'price_diner', 'act3_done | game_complete')):
+        for row in d['npc'][who]:
+            if row.get('say') == say:
+                row['if'] = cond
     for who, rows in tx['CHAT'].items():
         d['npc'][who] = renew(d['npc'].get(who, []), [])
         d['npc'][who] = [OD(list(OD(x).items()) + [(MARK, True)]) for x in rows] + d['npc'][who]
