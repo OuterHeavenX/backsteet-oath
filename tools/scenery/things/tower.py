@@ -9,6 +9,7 @@ desk_phone, phone_floor, twin_jackets, quill_mess, quill_shoe   the clerk's tele
 lift_leaf    the two brass leaves of the lift: a crane each, and one C between them; lift_hall = what stands behind them, floor by floor
 cage_door    the glass gate of the round lifts in the Atrium, by day (shut) and after hours (cage_door_late, eight steps from shut to open)
 dial_needle, dial_digit, lamp_red   the brass dial above the piano, the exchange behind the desk
+door_marks   the door frame at Rosie's with one's nose on the wood: the pencil marks of int_records.py, line for line, with every year at its line (tell.gd, Close)
 tuck_umbrella   it was carried at the seaside, too. One rib is mended with tape"""
 import math
 import random
@@ -20,6 +21,7 @@ from kit import art2d
 from kit import marble as ms
 from kit import props_a4 as pa
 from kit.arch import *
+from rooms import int_records as rec
 from rooms import up_archive as ar
 from scn import geo
 from scn.all import *
@@ -676,6 +678,71 @@ def quill_mess(K, i):
 
 
 # ================================================================================================= the lift
+@art2d.cached
+def marks_close(letter, first, last, n, c, w=130, h=600, lo=.30, hi=.92, c2=None):
+    """the marks where the room has them (rec.marks_png, the same dice), three times as fine: every year at its line, pencil that has been gone over twice, and what a child
+    adds to its own height. The old ones look out from under a coat of paint"""
+    q, r, z = 3, random.Random(letter), random.Random(letter + 'close')
+    im = Image.new('RGBA', (w * q, h * q), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    old = letter == 'G'
+    c = '#5a3e30' if old else '#322c44'
+    rows = []
+    for i in range(n):
+        y = h * (1 - (lo + (hi - lo) * (i / max(1, n - 1)) ** .92))
+        long_ = i in (0, n - 1)
+        a = y + r.uniform(-3, 3)
+        e = 6 + (w - 12) * (1. if long_ else r.uniform(.34, .52))
+        rows.append((a, e, y + r.uniform(-3, 3), long_))
+    for i, (a, e, b, long_) in enumerate(rows):
+        for k in range(3):                                                              # a pencil is not a pen: three passes, none on the other
+            o = z.uniform(-1.1, 1.1)
+            d.line([((6 + (e - 6) * t) * q, (a + (b - a) * t + o + z.uniform(-.5, .5)) * q) for t in (0, .25, .5, .75, 1)], fill=c + ('ff', 'c0', '90')[k], width=(9, 7, 5)[k], joint='curve')
+        d.line((6 * q, (a - 5) * q, 6 * q, (a + 5) * q), fill=c, width=8)                # where the ruler lay on somebody's head
+        t = str(first + i) if long_ else "'%d" % ((first + i) % 100)
+        f = art2d.font(PEN, (40 if long_ else 21) * q)
+        if long_:
+            d.text(((w - 10) * q, (b - 3 if i else b + 3) * q), t, font=f, fill=c, anchor='rb' if i else 'rt')
+        else:
+            d.text(((e + 5 + (i % 2) * 24) * q, (b + 1) * q), t, font=f, fill=c, anchor='lm')
+    y = h * (1 - lo)
+    d.text((w * .40 * q, (y + 58) * q), letter + '.', font=art2d.font(PEN, 88 * q), fill=c, anchor='mt')
+    x0, y0 = w * .80 * q, (y + 96) * q
+    if old:                                                                              # a bird on one leg: she could draw her own name before she could write it
+        p = lambda *v: [(x0 + a * q, y0 + b * q) for a, b in v]
+        d.line(p((-9, 4), (-4, -7), (6, -8), (12, -1), (4, 4), (-9, 4)), fill=c, width=6, joint='curve')
+        d.line(p((11, -2), (15, -12), (12, -22), (17, -26), (26, -23)), fill=c, width=6, joint='curve')
+        d.line(p((0, 4), (0, 26), (5, 26)), fill=c, width=5)
+        d.line(p((3, 4), (7, 13), (0, 15)), fill=c, width=5)
+        wash = Image.new('RGBA', im.size, (0, 0, 0, 0))                                  # the paint over it, rubbed off where a thumb has been
+        dw = ImageDraw.Draw(wash)
+        for k in range(46):
+            x, v, s = z.uniform(0, w), y + z.uniform(-170, 190), z.uniform(5, 17)
+            dw.polygon([((x + s * z.uniform(.6, 1.) * math.cos(j * .9)) * q, (v + s * 1.5 * z.uniform(.6, 1.) * math.sin(j * .9)) * q) for j in range(7)], fill=(240, 218, 176, z.choice((70, 90, 120))))
+        im.alpha_composite(wash)
+        d, (a, e, b, _) = ImageDraw.Draw(im), rows[0]                                    # but the year it began one can still read
+        d.text(((w - 10) * q, (b + 3) * q), str(first), font=art2d.font(PEN, 40 * q), fill=c, anchor='rt')
+    else:                                                                                # a record, a star for the year she grew like a weed
+        for s in (15, 10, 3):
+            d.ellipse((x0 - s * q, y0 - s * q, x0 + s * q, y0 + s * q), outline=c, width=5 if s > 3 else 9)
+        a, e, b, _ = rows[7]
+        sx, sy = (e + 46) * q, (b - 7) * q
+        d.line([(sx + 8 * q * math.sin(j * 2.513), sy - 8 * q * math.cos(j * 2.513)) for j in range(6)], fill=c, width=5, joint='curve')
+    return im
+
+
+def door_marks(K, i):
+    """both posts and the stairs between them, as the room has them, by the light of a torch"""
+    rec.shell(K)
+    was, rec.marks_png = rec.marks_png, marks_close
+    try:
+        rec.stairs(K)
+    finally:
+        rec.marks_png = was
+    geo.light('SPOT', (X(588), -2.4, 1.5), 260, '#ffe2ac', .22, spot=70)
+    geo.light('POINT', (X(588), -1.6, 2.3), 34, '#ffc890', .4)
+
+
 def lift_leaf(K, i):
     """the leaf that goes to the left (0) or to the right (1), standing exactly where the room has a plain one"""
     x, z = X(K.u), 2.338
@@ -993,6 +1060,7 @@ THINGS = dict(
     lift_hall=dict(L, fn=lift_hall, u=870, y=214, cell=(-26, 26, -63, 0), frames=7, cut=True),
     dial_needle=dict(L, fn=dial_needle, u=465, y=214, cell=(-8, 22, -32, -21), den=6),
     dial_digit=dict(L, fn=dial_digit, u=465, y=214, cell=(-3, 3, -31, -22), frames=10, den=6, cut=True),
+    door_marks=dict(fn=door_marks, room='int_records', u=588, y=196, cell=(-50, 50, -52, -4), den=9, cut=True),
     lamp_red=dict(fn=lamp_red, room='up_lobby', u=670, y=214, cell=(-5, 5, -32, -21), den=8),
     cage_door=dict(fn=cage(False), room='up_lobby', u=1180, y=214, cell=(-30, 30, -80, 0), frames=8),
     cage_door_late=dict(fn=cage(True), room='up_lobby@late', u=1180, y=214, cell=(-30, 30, -80, 0), frames=8),

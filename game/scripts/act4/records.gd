@@ -17,6 +17,7 @@ const SEAT := Vector2(780, 264)                  # Quill, beaten: far enough bac
 const AFTER := {"harrow": Vector2(688, 250), "stone": Vector2(716, 243)}      # here they pick up his papers, still during the run (tell.gd)
 
 var lost: Array = []             # boxes the shredder got in this visit
+var _late: Control = null        # the message that says so
 var hit_once := false
 var snow: RecordsThings.PaperSnow
 var jackets: RecordsThings.Jackets
@@ -199,6 +200,7 @@ func a4_paper(room) -> void:
 		if next.is_empty() and room.enemies_alive() == 0 and room.wave_queue.is_empty() and room.dropping == 0:
 			break
 	flag("a4_paper_done")
+	world.hud.set_timer("")                       # the count belongs to the fight, not to the man who comes now
 	if BOXES.any(func(b): return not has("a4_box_" + b)):
 		toast("paper_some_lost")
 	for n in room.npcs.duplicate():
@@ -212,8 +214,6 @@ func a4_paper(room) -> void:
 	unlock(room)
 	save()
 	_quill_comes(room)
-	if await wait(room, 5.0):
-		world.hud.set_timer("")
 
 ## Whoever stands at the shredder: his box goes down bit by bit, and strips fly.
 func _feed(room, machine: Prop, t: int) -> void:
@@ -252,7 +252,7 @@ func errand_shred(room, e: Enemy, event: String, _i: int) -> void:
 	else:
 		lost.append(box)
 		room.spawn_directional_debris("scrap_paper", SHREDDER + Vector2(0, -26), 0, 9, false)
-		toast("box_lost", UIKit.DANGER)
+		_tell_lost(box)
 	_show_saved(room)
 
 ## He says it when he has got his breath back, if he is still there.
@@ -260,6 +260,18 @@ func _desk_word(room, e: Enemy, id: String) -> void:
 	await until(room, func(): return not is_instance_valid(e) or e.state not in ["hurt", "knockdown"], 3.0)
 	if valid(room) and is_instance_valid(e) and not e.dead:
 		room.call_out(e, str(Content.bubbles[id][0][1]), 2.4)
+
+## The men run in pairs, and so the boxes go. One message speaks for them: while it stands, the next name is added to it.
+func _tell_lost(box: String) -> void:
+	var names: Array = []
+	if is_instance_valid(_late) and _late.is_inside_tree():
+		names = _late.get_meta("names")
+		_late.get_parent().remove_child(_late)
+		_late.queue_free()
+	names.append(box_name(box))
+	toast("box_lost" if names.size() == 1 else "boxes_lost", UIKit.DANGER, names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " and " + names[-1])
+	_late = world.hud.toast_box.get_child(-1)
+	_late.set_meta("names", names)
 
 func _show_saved(_room) -> void:
 	var names: Array = []
@@ -270,7 +282,7 @@ func _show_saved(_room) -> void:
 		var row := ", ".join(names.slice(0, 3))
 		if names.size() > 3:                       # six in one line would run into his health on the left
 			row += ",\n" + ", ".join(names.slice(3))
-		world.hud.set_timer(Act4Part.short("hud paper_saved"), row)
+		world.hud.set_timer(Act4Part.short("hud paper_saved", names.size()), row)
 
 # ---------------------------------------------------------------- Quill arrives
 ## They come down the private stairs as soon as the last box is decided, and wait where the fight begins.

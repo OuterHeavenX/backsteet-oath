@@ -300,7 +300,8 @@ SCENES['a4_lobby'] = [
     ('do', "Nico stands still for half a second if nobody is hitting him."),
     ('bubbles', 'a4_jam_nico'),
     ('captions', 'a4_jam_hold'),
-    ('do', "All forty lamps blink in the same beat. Toast bell_yours. Whenever Nico rings: bell_mine, everybody in line."),
+    ('do', "All forty lamps blink in the same beat. Whenever Nico rings: bell_mine, everybody in line. The toast that says so, "
+           "bell_yours, waits for Mr. Tuck's last box."),
     ('bubbles', 'bell_mine'),
     ('do', "a1 down. The right-hand lift, x 1180, opens with a soft bell. Mr. Tuck comes out with his umbrella, two doormen "
            "behind him, one behind the other, and stops at (1100, 280) facing west. Nico is set at (1010, 280) facing east. "
@@ -382,8 +383,9 @@ TOASTS['box_strand'] = "STRAND: what the pier owes. The sum was changed four tim
 TOASTS['box_benny'] = "BENNY: the lease on the gym. Somebody has penciled CAR PARK on it."
 TOASTS['box_spoon'] = "LUCKY SPOON: polite letters to Dot. She wrote her answers on the backs."
 TOASTS['box_precinct'] = "PRECINCT: eleven envelopes, eleven badge numbers, one fruit basket."
-HUD['paper_saved'] = "SAVED"             # the names stand under it, see a4_paper
-TOASTS['box_lost'] = "Too late. That one is in the bin now, in strips."
+HUD['paper_saved'] = "FILES SAVED {n}/6"             # the names stand under it, see a4_paper
+TOASTS['box_lost'] = "Too late. {n} is in the bin now, in strips."
+TOASTS['boxes_lost'] = "Too late. {n} are in the bin now, in strips."
 TOASTS['paper_some_lost'] = "What went in is still in the bin. Strips can be read."
 
 LINES['bin_henderson'] = [['narrator', 'neutral', "HENDERSON, in strips. Enough is left to read: 'one house', 'one match', 'paid'."]]
@@ -400,8 +402,8 @@ SCENES['a4_paper'] = [
     ('bubbles', 'paper_start'),
     ('do', "4 s later paper2 from x 430, 4 s after that paper3 from x 530."),
     ('bubbles', 'paper_run_2'), ('bubbles', 'paper_run_3'),
-    ('do', "A man who is hit drops his box: the name flies up large, HUD 'SAVED ...', $20, flag a4_box_<name>, toast "
-           "box_<name>. The first one dropped also gets paper_hit. A box that goes in: toast box_lost, no sound but the "
+    ('do', "A man who is hit drops his box: the name flies up large, HUD 'FILES SAVED 1/6' and the names, $20, flag a4_box_<name>, toast "
+           "box_<name>. The first one dropped also gets paper_hit. A box that goes in: toast box_lost (boxes_lost for two at once), no sound but the "
            "shredder."),
     ('bubbles', 'paper_hit'),
     ('do', "When all six are decided and the men are down: flag. If any was lost, toast paper_some_lost."),
@@ -423,7 +425,7 @@ LINES['quill_intro_fell'] = [
 BUBBLES['quill_talk'] = [
     ['quill', "Strictly speaking, you are trespassing. I always speak strictly."],
     ['quill', "I advise you to settle, Mr. Vale. On the floor."],
-    ['quill', "This conversation is being billed."],
+    ['quill', "Do step off the fine print, Mr. Vale."],
     ['quill', "I have never lost a case. I have mislaid one or two."],
     ['quill', "Everything in here is in triplicate. Except you."],
     ['quill', "The client is elsewhere. The client is always elsewhere."],
@@ -700,15 +702,18 @@ LINES['a4_frame_2'] = [
 LINES['a4_frame_3'] = [
     ['tess', 'sad', "...She wants my house because it's hers."],
     ['nico', 'neutral', "Yours goes higher."],
-    ['tess', 'neutral', "They can't close us before sunrise. If you've got errands, run them. Then come and open a fair."],
+    ['tess', 'neutral', "We've got till sunrise on the first. If you've got errands, run them. Then come and open a fair."],
 ]
+HUD['a4_next_evening'] = "THE NEXT EVENING"      # on the black, over a4_fair, TONIGHT
+BUBBLES['a4_wake'] = [['nico', "...I slept through Wednesday."]]
 SCENES['a4_frame'] = [
     ('do', "int_records at night, the shop dark, one lamp at the back. Tess is not behind the counter: she stands at (590, 240) "
            "by the frame of the back door, x 588, denim, a torch in her hand, facing the wood. Nico has control and walks "
            "there; event at x 560. Flag and note first."),
     ('set', 'a4_frame_seen'), ('set', 'note a4_gc'), ('set', 'stage a4_fair'),
     ('do', "Control off. Nico at (556, 246), facing east. Camera on x 570, close. The torch shows pencil marks: T. 1969 to '79, "
-           "up to her shoulder; under them, under old paint, G. 1933 to '39, up to her elbow."),
+           "up to her shoulder; under them, under old paint, G. 1933 to '39, up to her elbow. For the first two boxes both look at "
+           "the wood, and the marks are shown large in a round picture."),
     ('say', 'a4_frame_1'),
     ('do', "Light from the street: Dot has come in through the front, x 85, a plate under foil in her hand (she sent one "
            "sandwich, she brings the second). She walks to (516, 262) and reads the marks past them, without her glasses."),
@@ -716,7 +721,11 @@ SCENES['a4_frame'] = [
     ('do', "Nobody says anything. Tess puts her thumb on the lowest G. It is as high as a counter."),
     ('say', 'a4_frame_3'),
     ('do', "On 'Yours goes higher' he has the flat of his hand on the topmost T; she looks at the hand, not at him. Dot puts "
-           "the plate on the counter, x 400, and goes. Autosave, control."),
+           "the plate on the counter, x 400, and goes. They hold each other, and the picture goes dark. On the black HUD "
+           "a4_next_evening and a4_fair (which is then not said again at the arch); autosave. The light comes back with a low sun: he "
+           "wakes in the armchair, x 500, she has gone ahead."),
+    ('set', 'a4_tonight_seen'),
+    ('bubbles', 'a4_wake'),
 ]
 
 # ---------------------------------------------------------------- side jobs: Velvet Street

@@ -49,6 +49,7 @@ EXT = {
     'otto': dict(boss_scale=1.04),
     'rook': dict(boss_scale=1.03),
     'rook_p2': dict(boss_scale=1.03),
+    'yard_brawler': dict(wear=('mallet_hand',)), 'yard_heavy': dict(wear=('mallet_hand',)), 'saints_flanker': dict(wear=('mallet_hand',)),     # on the ladders at the arch
 }
 
 FIGHTER_ORDER = ['idle', 'walk', 'run', 'jump', 'land', 'punch_a', 'punch_b', 'punch_c', 'kick', 'kick_c',

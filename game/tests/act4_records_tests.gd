@@ -73,13 +73,14 @@ func _trail() -> void:
 		await frames(3)
 		i += 1
 		check(saved().size() == i, "trail: a man who is hit drops his box (%d)" % i)
-	check(w.hud.timer_label.text == "SAVED" and w.hud.timer_sub.text == "HENDERSON, ODETTE V., STRAND,\nBENNY, LUCKY SPOON, PRECINCT", "trail: the names stand on the screen (%s %s)" % [w.hud.timer_label.text, w.hud.timer_sub.text])
+	check(w.hud.timer_label.text == "FILES SAVED 6/6" and w.hud.timer_sub.text == "HENDERSON, ODETTE V., STRAND,\nBENNY, LUCKY SPOON, PRECINCT", "trail: the names stand on the screen (%s %s)" % [w.hud.timer_label.text, w.hud.timer_sub.text])
 	check(w.hud.timer_sub.get_minimum_size().x < 300.0, "trail: beside his health, not over it (%.0f)" % w.hud.timer_sub.get_minimum_size().x)
 	check(room().pickups.filter(func(p): return p.kind == "weapon" and p.weapon_id == "crate").is_empty(), "trail: no crate is left of a box")
 	check(room().pickups.filter(func(p): return p.kind == "cash").size() > 0, "trail: there is money")
 	check(not GameState.has_flag("a4_paper_done"), "trail: not over before the men are down")
 	await _finish_trail()
 	check(GameState.has_flag("a4_paper_done") and not room().exits_locked, "trail: done, the doors are open")
+	check(w.hud.timer_label.text == "", "trail: the count goes down with the last man, before Quill comes")
 	check(room().vis.gated.any(func(g): return g.name == "snow_deep" and g.node.visible), "trail: the paper lies round the shredder")
 	check(GameState.cash >= cash, "trail: money %d to %d" % [cash, GameState.cash])
 	await put(300)
@@ -94,11 +95,19 @@ func _idle() -> void:
 	await start("up_archive", "door:lift", "a4_tower", LIFT)
 	await put(175, 336)
 	var t := 0
+	var bin: Array = []
+	var most := 0
 	while part().lost.size() < 6 and t < 3000:
 		await frames(1)
 		nico().position = Vector2(175, 336)
 		t += 1
+		var now: Array = w.hud.toast_box.get_children().map(func(c): return c.get_child(0).text).filter(func(x): return "in the bin now" in x)
+		most = maxi(most, now.size())
+		bin.append_array(now.filter(func(x): return not x in bin))
+	await frames(2)
+	bin.append(w.hud.toast_box.get_child(-1).get_child(0).text)
 	print("idle: the last box went in after %.1f s" % (t / 60.0))
+	check(most == 1 and bin.any(func(x): return " and " in x) and part().BOXES.all(func(b): return part().box_name(b) in " ".join(bin)), "idle: one message at a time, with every name in it (%d, %s)" % [most, str(bin)])
 	check(part().lost.size() == 6 and saved().is_empty(), "idle: whoever only watches loses all six (%s)" % str(part().lost))
 	check(enemies().size() == 8, "idle: and has eight men to fight (%d)" % enemies().size())
 	await _finish_trail()

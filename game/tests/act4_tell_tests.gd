@@ -339,9 +339,9 @@ func _frame() -> void:
 	check(await quiet_moment(900), "it ends")
 	check(GameState.stage == "a4_fair" and "a4_gc" in GameState.notes and GameState.has_flag("a4_frame_seen"), "flag, note, stage")
 	clean("frame")
-	check(npc("tess").visible and npc("tess").scripted_anim == "" and npc("tess").position.distance_to(Vector2(590, 240)) < 4.0, "Tess stands at the frame")
+	check(GameState.has_flag("a4_tonight_seen") and npc("tess") == null and npc("dot") == null, "a day has gone by: he is alone in the shop")
+	check(nico().position.distance_to(Vector2(496, 233)) < 6.0 and nico().scripted_anim == "" and nico().visible, "and stands before the armchair (%s)" % str(nico().position))
 	check(room().vis == null or room().vis._dark_target == 1.0, "the light is as it was")
-	check(await until(func(): return npc("dot") == null, 600), "Dot has gone home")
 	check(SaveService.load_game(SaveService.current_slot) and GameState.stage == "a4_fair", "saved")
 
 func _frame_close() -> void:
@@ -351,9 +351,11 @@ func _frame_close() -> void:
 	await until(func(): return heard("a4_frame_1"), 1500)
 	await close_and_load()
 	_listen()
-	check(GameState.stage == "a4_tell" and not GameState.has_flag("a4_frame_seen"), "closed in the middle: it is still to come")
+	check(GameState.stage == "a4_tell" and not GameState.has_flag("a4_frame_seen") and not GameState.has_flag("a4_tonight_seen"), "closed in the middle: it is still to come")
 	await into_scene()
-	check(await until(func(): return GameState.stage == "a4_fair" and not room().cutscene, 4000) and heard("a4_frame_1"), "and it comes")
+	check(await until(func(): return GameState.has_flag("a4_tonight_seen"), 4000) and heard("a4_frame_1") and SceneFlow.is_black(), "and it comes, and the day goes by on the black")
+	await close_and_load()
+	check(GameState.stage == "a4_fair" and GameState.has_flag("a4_frame_seen") and GameState.has_flag("a4_tonight_seen") and npc("tess") == null and not room().cutscene, "closed on the black: it is that evening")
 
 func _frame_out() -> void:
 	await _open("int_records", "south", "a4_tell", ["a4_told"])
@@ -397,8 +399,7 @@ func _skip() -> void:
 	check(n > 0 and n <= 3, "the door frame: %d x SKIP" % n)
 	await frames(10)
 	clean("frame skipped")
-	check(npc("tess").position.distance_to(Vector2(590, 240)) < 4.0 and nico().position.y >= 233.0, "Tess at the frame, he on the floor of the shop")
-	check(await until(func(): return npc("dot") == null, 700), "Dot has gone home here too")
+	check(GameState.has_flag("a4_tonight_seen") and npc("tess") == null and npc("dot") == null and nico().position.y >= 233.0, "the next evening here too, he on the floor of the shop")
 	await _open("int_records", "x:300", "a4_tell")
 	n = await skipping(func(): return GameState.has_flag("a4_told") and not room().cutscene and npc("tess").position.x > 585.0 and npc("tess").talkable, 2400)
 	check(n == 1, "face to face: %d x SKIP" % n)

@@ -11,13 +11,15 @@ const Things := preload("res://scripts/act4/crew_things.gd")
 
 const DESK := Vector2(975, 232)                         # where Otto stands and hires
 const LADDERS := [896.0, 1046.0, 930.0, 1012.0]         # x of the ladders on the arch, in the order the men take them
-const RUNG := 50.0                                      # how high up they work: their hands at the letters
+const RUNG := 32.0                                      # the fourth rung: over it their mallets reach the letters, and the ladder goes on
+const MIDDLE := 971.0                                   # of the arch: everybody works towards it
 const BOXES := [1560.0, 1080.0, 650.0]                  # the three breakers, in the order they are thrown
 const STRETCH := [[1440.0, 1920.0], [960.0, 1440.0], [480.0, 960.0]]
 const CALLERS := [["strand_barker", 1640.0], ["strand_tumbler", 1270.0], ["strand_ed", 596.0]]
 const KEEPERS := [["a4_alone_pepper", "pepper", 815.0], ["a4_alone_juggler", "strand_juggler", 1200.0],
 	["a4_alone_tumbler", "strand_tumbler", 1430.0], ["a4_alone_otto", "otto", 1700.0]]
-const STROLLERS := [[392, 304, 1], [446, 236, 1], [522, 328, 1], [596, 262, 1], [778, 236, -1], [930, 318, -1], [972, 246, -1]]
+const STROLLERS := [[392, 304, -1], [446, 236, -1], [522, 328, -1], [596, 262, -1], [778, 236, 1], [930, 318, 1], [972, 246, 1]]      # away from the two at the pole
+const UNDER_THE_WHEEL := [Vector2(700, 250), Vector2(660, 246)]      # he and she, above the text box
 
 var crew: Dictionary = {}        # the hiring, as long as Nico is in the room: waiting, hired, total, ladders
 var job: Dictionary = {}         # the lights, the same: see _begin_job()
@@ -223,18 +225,21 @@ func _up(room: Node, n: NPC, i: int, there: bool = false) -> void:
 			return
 	n.set_meta("scripted_freeze", true)
 	n.frozen = true
+	face(n, 1 if x < MIDDLE else -1)
 	while n.z < RUNG:
 		n.z += 0.7
 		n.scripted_anim = "walk"
 		if not await beat(room):
 			return
-	var t := 17 * i
+	# a few blows, a look at what they have done, each in his own time
+	var t := 47 * i
 	while await beat(room) and is_instance_valid(n):
 		t += 1
-		var k := t % (58 + 9 * i)
-		n.scripted_anim = "hammer" if n.has_pose("hammer") else "swing" if k < 22 else ""
-		if k == 9 and room.on_screen(n, 0):
+		var k := t % (190 + 24 * i)
+		n.scripted_anim = "hammer" if k < 144 and n.has_pose("hammer") else "swing" if k % 60 < 22 else "stand" if n.has_pose("stand") else "hammer"
+		if n.anim == "hammer" and n.anim_frame == 4 and n.anim_frame != int(n.get_meta("nailed", 0)) and room.on_screen(n, 0):
 			sound(["hammer", "weapon_hit_blunt"], -20.0)
+		n.set_meta("nailed", n.anim_frame)
 
 func clear_st1(room: Node) -> void:
 	flag("a4_crew_done")          # first of all: closed now, nobody fights them again
@@ -563,10 +568,9 @@ func a4_antenna(room: Node) -> void:
 	GameState.set_stage("a4_date")       # written down with the first word: closed before that, the fair opens once more
 	_people_now(room)
 	var nico: Player = room.player
-	nico.position = Vector2(700, 285)
+	nico.position = UNDER_THE_WHEEL[0]
 	nico.facing = -1
-	var tess := person(room, "tess", Vector2(660, 280), {"facing": -1})
-	tess.position = Vector2(660, 280)
+	var tess := person(room, "tess", UNDER_THE_WHEEL[1], {"facing": -1})
 	Things.Rod.put(tess)
 	if not await _the_fair_opens(room):
 		return

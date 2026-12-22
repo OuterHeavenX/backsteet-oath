@@ -451,6 +451,10 @@ def nico(A):
         lad(-41.5, -33.0, (-2.4, 0.0), (2.6, -7.0), (-0.5, -18.0), -3.0, 4.0, 0.7), lad(-39.4, -37.6, (-2.5, -2.4), (2.5, -4.4), (0.0, -19.4), 0.0, 0.0, 0.6),
         lad(-33.0, -41.5, (-2.6, -7.0), (2.4, 0.0), (0.5, -18.0), 3.0, -4.0, 0.7), lad(-37.6, -39.4, (-2.5, -4.4), (2.5, -2.4), (0.0, -19.4), 0.0, 0.0, 0.6)],
         fps=7, loop=True, vel=still, drag=0.4)
+    # what he lifts lies on both hands, left and right of all that hair: the near arm passes before it (the poses of all fighters hide both arms behind the head)
+    for n in ('carry', 'carry_walk'):
+        A[n] = dict(A[n], frames=[dict(f, near_arm_back=False, hn=(-9.6, f['hn'][1] + 0.7), hf=(9.0, f['hf'][1] + 0.5), eb_n='back', eb_f='fwd',
+                                       carry_pt=(-0.4, f['hn'][1] - 0.5)) for f in A[n]['frames']])
     return A
 
 

@@ -9,6 +9,7 @@ How a sheet is built: the docstrings of `gen_chars2.py`, `poses.py`, `rig.py` an
 | `stand` | everybody | 6 | at ease; what people do in a conversation anyway | hands hang |
 | `sit` | all seven | 5 | bench, stool, stoop, lawn chair | seat 11 u above the anchor; hips 3.6 behind it, feet 3 to 8 in front |
 | `sit_talk` | all seven | 4 | comes by itself when somebody in `sit` has a line | as `sit` |
+| `carry`, `carry_walk` | Nico | 2, 6 | what he has lifted lies on both hands; his near arm passes before his hair (everybody else hides both arms behind the head) | the thing stands on `carry_pt`, the top of his head, 50 up |
 | `wave`, `cheer` | all seven | 4 | hello; hooray | arm goes up once, then only the hand moves |
 | `phone` | all seven | 4 | on the telephone | the receiver and its cord are in the picture |
 | `lean` | Nico, Tess | 4 | back against a rail | rail 27 u high; feet 4 to 7 in front. At a shop counter: y = counter y + 1 |
@@ -45,7 +46,7 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 |-|-|-|-|-|
 | `stand` | the six, Birdie, Pepper | 5 | a fist on the hip; Little Ed his hands in front of him | |
 | `bow` | the six | 4, once | hat off, a wide sweep, folded at the hip; the last picture is held | the hat reaches 28 in front, hand 12 up; the mallet girl bows without a hat |
-| `hammer` | the six | 4 | nails something above the head; the mallet is in the picture | mallet head lands 11 in front, 52 up; feet stay |
+| `hammer` | the six; the three hired at the arch (`yard_brawler`, `yard_heavy`, `saints_flanker`) | 4 | nails something above the head; the mallet is in the picture | mallet head lands 11 in front, 52 up; feet stay |
 | `cheer`, `look_up` | the six, Birdie (`cheer` also Pepper) | 4, 3 | as Nico's | |
 | `offer` | the six, Birdie, Pepper | 3 | one hand held out: a ticket; juggler a ball, Little Ed a paper flower between two fingers, Birdie a small parcel in tissue paper, Pepper a taffy | hand 15 in front, 27 up; Little Ed 18 and 33, Birdie 17 and 30 |
 | `crawl` | barker | 4 | on all fours, the hat stays on | 42 long, 34 high with the hat; 30 to 40 u/s |

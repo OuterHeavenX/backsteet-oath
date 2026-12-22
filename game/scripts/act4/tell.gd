@@ -5,20 +5,25 @@ extends Act4Part
 ##   a4_crown       Georgina Crane at the sofa; Nico walks after her along the glass; the offer beside the golden horse
 ##   (the run)      stage a4_tell without a4_told: the clock, the staff who point the way, the telephone that rings
 ##   a4_phone       he tells Tess from the staff kitchen            a4_tell_here   or face to face, wherever she stands
-##   a4_frame       the pencil marks on the door frame at Rosie's
+##   a4_frame       the pencil marks on the door frame at Rosie's, and the night and the day after it
 ##
 ## a4_crown_seen is set at the horse, stage a4_tell when he has turned round, a4_told at the first ring he answers,
-## a4_frame_seen and stage a4_fair at the door frame. GameState.stats.a4_told is the time of the run in seconds.
+## a4_frame_seen and stage a4_fair at the door frame, a4_tonight_seen in the dark after it. GameState.stats.a4_told is the time of the run in seconds.
+
+const Over := preload("res://scripts/act4/date_things.gd")      # its Sheet and its Title lie on the black
 
 const SOFA := Vector2(400, 236)
 const HORSE := Vector2(744, 238)       # she stands here with a hand on the neck of No. 12
 const HALF_WAY := 630.0                # the second half of the talk: he has all but reached her (the campaign bot stops at 632)
 const FRAME := Vector2(590, 240)       # where Tess stands in the shop, beside the back door
+const CHAIR := Vector2(500, 222)       # in the painted armchair at the back of the shop
 ## In the picture of the room: G., 1933 to 39, on that door's left post, T., 1969 to 79, on its right one. Who stands on the floor in
 ## front of a post is a step beyond where the player can walk.
 const POST_G := Vector2(560, 175)      # the lowest mark
 const POST_T := Vector2(616, 152)      # the topmost mark
 const WALL_FOOT := 201.0
+const HERS := Vector2(616, 168)        # the middle of her marks, and of the old ones, which end lower down
+const HIS := Vector2(560, 168)
 const DOOR := 1240.0                   # DELIVERIES, on the plaza
 const LINE := 560.0                    # the telephone in the staff kitchen
 
@@ -453,7 +458,7 @@ func _dim(room, secs: float) -> void:
 	if room.vis:
 		room.vis.set_darkness(0.5, secs)
 	if _glows.is_empty():
-		_glows = [_glow(room, Vector2(618, 168), 88.0, Color(1.0, 0.74, 0.42), 0.34), _glow(room, POST_G + Vector2(0, -8), 30.0, Color(1.0, 0.95, 0.78), 0.55)]
+		_glows = [_glow(room, Vector2(588, 160), 88.0, Color(1.0, 0.74, 0.42), 0.11), _glow(room, Vector2(588, 172), 26.0, Color(1.0, 0.95, 0.78), 0.18)]      # on the door between the two posts: the marks are pencil, light bleaches them
 
 func _light_again(room) -> void:
 	if room.vis:
@@ -479,7 +484,8 @@ func a4_frame(room) -> void:
 	flag("a4_frame_seen")
 	GameState.add_note("a4_gc")
 	GameState.set_stage("a4_fair")     # said aloud and saved at the end: closed in the middle, the scene is still there
-	open(room, 570.0, 1.55)
+	open(room)
+	room.focus_camera(588.0, 1.9, 200.0)      # the wood over their heads belongs to the picture
 	_dim(room, 0.3)
 	var p: Player = room.player
 	var tess := person(room, "tess", room.find_npc("tess").position if room.find_npc("tess") else FRAME)
@@ -492,11 +498,26 @@ func a4_frame(room) -> void:
 	if not valid(room):
 		return
 	_at_the_frame(room)
-	if not await wait(room, 0.6):
+	if not await wait(room, 0.4):
+		return
+	# both look at the wood: at her own marks first, then at those on the other side
+	var near := Close.put(room, HERS)
+	room.act(tess, "offer", 1)
+	room.act(p, "look_up", 1)
+	if not await wait(room, 0.7):
 		return
 	var dot := {"here": false, "hurry": false}
 	_dot_comes(room, dot)
-	if not await say(room, "a4_frame_1"):
+	if not await boxes(room, "a4_frame_1", 0, 1):
+		return
+	near.to = HIS
+	room.act(tess, "offer", -1)
+	if not await boxes(room, "a4_frame_1", 1, 2):
+		return
+	near.shut = true
+	room.act(p, "")
+	room.act(tess, "", "nico")
+	if not await boxes(room, "a4_frame_1", 2):
 		return
 	dot.hurry = true
 	await until(room, func(): return dot.here, 6.0)
@@ -530,18 +551,51 @@ func a4_frame(room) -> void:
 	if not await wait(room, 0.9):
 		return
 	await room.pair_meet("nico", "tess", "hug", Vector2(574, 246), 45.0)
-	if not await wait(room, 2.4):
+	if not await wait(room, 2.4) or not await _next_evening(room, p):
 		return
-	room.pair_end()
-	if not await wait(room, 0.5) or not await walk(room, tess, FRAME, 45.0):
-		return
-	p.position = room.clamp_ground(p.position)
 	close(room)
-	room.act_end()
-	face(tess, -1)
-	tess.talkable = false              # she has said it: run your errands, then come and open a fair
-	_light_again(room)
 	stage("a4_fair")
+
+## In each other's arms the picture goes dark, and a day goes by. He wakes in the armchair, the sun is low again, and she has gone
+## ahead to the pier. Closed in the dark, the game goes on with that evening.
+func _next_evening(room, p: Player) -> bool:
+	await dark(true, 1.1)
+	if not valid(room):
+		return false
+	flag("a4_tonight_seen")            # the card at the arch (crew.gd) says the same to whoever has not been here
+	room.pair_end()
+	room.act_end()
+	for id in ["tess", "dot"]:
+		gone(room, id)
+	_light_again(room)
+	p.position = CHAIR
+	room.act(p, "sit", -1)
+	room.focus_camera(CHAIR.x, 1.4, 205.0)
+	room._update_camera(true)
+	save()
+	var sheet := Over.Sheet.new(125)   # above the black
+	room.add_child(sheet)
+	var title := Over.Title.new(short("hud a4_fair"))
+	var day := Over.Title.new(short("hud a4_next_evening"))
+	day.position.y = -24.0
+	day.get_child(0).add_theme_font_size_override("font_size", 12)
+	day.get_child(0).add_theme_color_override("font_color", UIKit.MUSTARD)
+	for t in [day, title]:
+		sheet.put(t)
+		var tw: Tween = t.create_tween()
+		tw.tween_interval(0.0 if t == day else 0.7)
+		tw.tween_property(t, "modulate:a", 1.0, 0.5)
+		tw.tween_interval(1.9 if t == day else 1.2)
+		tw.tween_property(t, "modulate:a", 0.0, 0.4)
+	if not await wait(room, 3.0):
+		return false
+	sheet.queue_free()
+	await dark(false, 1.2)
+	if not await wait(room, 0.5) or not await bubbles(room, "a4_wake"):
+		return false
+	room.act(p, "")
+	p.position = room.clamp_ground(CHAIR + Vector2(-4, 8))
+	return true
 
 ## Dot comes in from the street behind their backs, a plate under a cover in her hands, and is there when they need her.
 func _dot_comes(room, dot: Dictionary) -> void:
@@ -577,6 +631,65 @@ func _dot_goes(room, d: NPC) -> void:
 	if await walk(room, d, Vector2(85, 336), 85.0):
 		Audio.sfx("door", -6.0)
 		gone(room, "dot")
+
+## The wood as one sees it with one's nose on it: a round piece of the door frame, large, beside the two who look at it, and a thin
+## ring round the place itself.
+class Close extends Node2D:
+	const R := 52.0                    # as large as this it hangs in the room
+	const TIMES := 2.55                # so much larger than the wood itself
+	const AT := Vector2(468, 185)
+	const PICTURE := Vector2(588, 196) # where the picture "door_marks" was taken (tools/scenery/things/tower.py)
+	const INK := Color(0.08, 0.05, 0.10)
+	const BRASS := Color(1.0, 0.88, 0.62)
+	var from := Vector2.ZERO           # the middle of what it shows
+	var to := Vector2.ZERO
+	var open := 0.0
+	var shut := false
+
+	static func put(room, what: Vector2) -> Close:
+		var c := Close.new()
+		c.position = AT
+		c.from = what
+		c.to = what
+		c.z_index = 25
+		room.fx_root.add_child(c)
+		return c
+
+	func _physics_process(_d: float) -> void:
+		from = from.lerp(to, 0.085)
+		open = move_toward(open, 0.0 if shut else 1.0, 0.075)
+		if shut and open <= 0.0:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		var pic := SpriteLib.thing("door_marks")
+		var k := open * open * (3.0 - 2.0 * open)
+		if pic.is_empty() or k <= 0.02:
+			return
+		var spot := from - AT
+		var small := R / TIMES * k
+		var way := spot.normalized()
+		for w in [[3.0, INK], [1.2, BRASS]]:
+			draw_line(way * R * k, spot - way * small, Color(w[1], 0.85 * k), w[0], true)
+			draw_arc(spot, small, 0.0, TAU, 48, Color(w[1], 0.85 * k), w[0], true)
+		draw_circle(Vector2(0, 2.5), R * k + 4.0, Color(0, 0, 0, 0.35 * k), true, -1.0, true)
+		draw_circle(Vector2.ZERO, R * k + 3.4, INK, true, -1.0, true)
+		draw_circle(Vector2.ZERO, R * k + 2.2, BRASS, true, -1.0, true)
+		draw_circle(Vector2.ZERO, R * k + 0.8, INK, true, -1.0, true)
+		var rim := PackedVector2Array()
+		var uv := PackedVector2Array()
+		for i in 64:
+			var p := Vector2(R * k, 0).rotated(TAU * i / 64.0)
+			var q: Vector2 = (from + p / (TIMES * maxf(k, 0.01)) - PICTURE) * float(pic.den) + Vector2(pic.ox, pic.oy)
+			rim.append(p)
+			uv.append(q / Vector2(pic.w, pic.h))
+		draw_colored_polygon(rim, Color.WHITE, uv, pic.tex)
+		var far := Color(0.10, 0.05, 0.08, 0.55)
+		for i in 64:                   # the light ends softly
+			var a: Vector2 = rim[i]
+			var b: Vector2 = rim[(i + 1) % 64]
+			draw_primitive(PackedVector2Array([a * 0.72, b * 0.72, b, a]), PackedColorArray([Color(far, 0.0), Color(far, 0.0), far, far]), PackedVector2Array())
 
 ## The umbrella while it is open, over both of them. (Looking to the right; the man's own sheet only has it as a shield.)
 class Canopy extends Node2D:
