@@ -621,6 +621,7 @@ class Skipper extends CanvasLayer:
 	var _btn: Button
 	var _seen := 0.0
 	var _held := 0
+	var _talked := -9          # the last frame with a text box on the screen
 
 	func _ready() -> void:
 		layer = 15
@@ -637,7 +638,9 @@ class Skipper extends CanvasLayer:
 		return is_instance_valid(room) and not room.cutscene
 
 	func _input(event: InputEvent) -> void:
-		if (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed():
+		if Engine.get_process_frames() - _talked < 3:       # that press belonged to a text box
+			return
+		if (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction) and event.is_pressed():
 			_seen = 1.0
 
 	func _unhandled_input(event: InputEvent) -> void:
@@ -645,10 +648,14 @@ class Skipper extends CanvasLayer:
 			return
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
-			pressed.emit()
+			if _btn.visible:            # in a quiet scene the first press only shows what the second one does
+				pressed.emit()
 
 	func _process(delta: float) -> void:
 		var talking: bool = Story.world != null and Story.world.dialogue_active()
+		if talking:
+			_talked = Engine.get_process_frames()
+			_seen = 0.0
 		_seen = maxf(_seen - delta / 3.5, 0.0) if quiet else 1.0
 		_btn.visible = _seen > 0.0 and not talking
 		_btn.modulate.a = 0.85 if quiet else 0.5

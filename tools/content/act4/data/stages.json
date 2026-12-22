@@ -17,25 +17,36 @@
  "objectives": {
   "a4_west": "Somebody is hammering on Kettle Street. Step outside the Lucky Spoon and see.",
   "a4_pier": "Go through the fence at the west end of Kettle Street and find whoever still lives on the pier.",
+  "a4_pier a4_ladder_done": "Somebody runs this place. Try the carousel, at the west end of the Midway.",
   "a4_uptown": "The pier's licence is at Greyline. Take Velvet Street, off the Marquee Strip, up to the Plaza.",
   "a4_tower": "Find the pier's licence in Greyline's records, on Floor 31.",
   "a4_tower boss_quill": "You have the licence. The door marked PRIVATE is open.",
   "a4_tell": "Tell Tess. Now. There's a phone in the staff kitchen.",
   "a4_tell a4_told": "Tess has to look at something, at the back of the shop.",
   "a4_fair": "The deadline is sunrise. Open the pier: meet Tess and the Strands on the Midway.",
+  "a4_fair a4_crew_done": "Light the pier: three breakers along the Midway, from the gate westward.",
   "a4_date": "The pier is open. Tess is under the arch on Seagate Steps. Don't be late.",
-  "a4_sunrise": "Keep the pier lit until the sun comes up."
+  "a4_date a4_arch_done": "Walk the fair with Tess. The photo booth stands between the dodgems and the ducks.",
+  "a4_date a4_booth_done": "Milk Bottle Alley, past the taffy kitchen. Tess has a bat and an opinion.",
+  "a4_date a4_bottles_done": "The carousel hall, at the west end of the Midway. There's music.",
+  "a4_date a4_dance_done": "The wheel, out on Wheel Pier. Two seats.",
+  "a4_sunrise": "Keep the pier lit until the sun comes up.",
+  "a4_sunrise boss_georgina": "The sun is up. Walk down Kettle Street."
  },
  "details": {
   "a4_west": "The Front Desk is nailing papers to doors. Walk west along the street and stop them.",
   "a4_pier": "The gate is locked. There are stairs to the beach on Seagate Steps, and a ladder up from under the boards.",
+  "a4_pier a4_ladder_done": "You are expected. That is not the same as welcome.",
   "a4_uptown": "The brass gate is at the east end of the Marquee Strip, past the lounge. The bus stops there.",
   "a4_tower": "Atrium, lift, Floor 31. The staff will be very polite about it.",
   "a4_tower boss_quill": "The stairs are at the far end of the archive. Price said not to go up there. Then the line went dead.",
   "a4_tell": "Floor 31's phone went through the shredder. The only other outside line is in the staff kitchen: the door DELIVERIES, on the plaza.",
   "a4_tell a4_told": "She's at Rosie's Records on Kettle Street, beside the stairs, with a torch.",
   "a4_fair": "It must be licensed, open, lit and have patrons when the sun comes up. The licence is in your jacket. Three to go. Nobody can close you before sunrise.",
+  "a4_fair a4_crew_done": "Licensed and open. Now it needs every lamp it has, and the Front Desk will want them off again.",
   "a4_date": "Walk with her: the photo booth, the bottle stall, the carousel, then the wheel. Everything else is optional and open all night.",
-  "a4_sunrise": "Two hours to go. Coffee is on the Midway. Georgina Crane is at the end of the pier with a wrecking ball."
+  "a4_date a4_dance_done": "Through the carousel hall and out over the water. Everything else is open all night.",
+  "a4_sunrise": "Two hours to go. Coffee is on the Midway. Georgina Crane is at the end of the pier with a wrecking ball.",
+  "a4_sunrise boss_georgina": "No hurry."
  }
 }

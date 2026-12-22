@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## The end of Act IV (scripts/act4/dawn.gd): sunrise on the pier, the evening on Kettle Street, the last picture, the cards.
 
-const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "closed_walk", "last_picture", "she_takes_his",
+const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
 	"closed_cards", "table", "welcome", "again"]
 const DAWN := ["a4_four_seen", "boss_georgina"]
 const EVENING := ["a4_four_seen", "boss_georgina", "a4_evening"]
@@ -269,6 +269,39 @@ func _last_picture() -> void:
 	await close_and_load()
 	check(room().room_id == "int_diner" and nico().hp == GameState.max_hp(), "last_picture: in the diner, in good health")
 	check(await until(func(): return came("postgame_welcome"), 900), "last_picture: and is welcomed")
+	SceneFlow.busy = false
+
+## Whoever has seen it before may leave: one press shows SKIP, the second one takes it.
+func _last_skipped() -> void:
+	SceneFlow.busy = true
+	for later in [false, true]:      # while the picture travels down the street, and in the silence after the tape
+		await evening("x:150", ["a4_walk_seen"])
+		var d: Node = dawn()
+		if later:
+			check(await until(func(): return came("a4_tape"), 4000), "last_skipped: the tape")
+		else:
+			check(await until(func(): return d._skipper != null and room().camera.position.x > 700.0, 1500), "last_skipped: the picture has begun its way")
+		await frames(5)
+		check(not d._skipper._btn.visible, "last_skipped: nothing lies over the picture")
+		act("pause", true)
+		await frames(3)
+		act("pause", false)
+		await frames(3)
+		check(d._skipper._btn.visible and not GameState.has_flag("act4_done") and w.top_menu() == null, "last_skipped: the first press shows the button")
+		auto_dialogue = false
+		act("pause", true)
+		await frames(3)
+		act("pause", false)
+		check(await until(func(): return GameState.has_flag("act4_done"), 150), "last_skipped: the second press ends it")
+		check(await until(func(): return w.dialogue.active, 600), "last_skipped: the cards")
+		check(room().room_id == "bw_gondola" and w.hud.visible and d._skipper == null and d.valid(room()), "last_skipped: nothing is left behind (%s, %s, %s)" % [room().room_id, w.hud.visible, d._leave])
+		check(saved().flags.get("act4_done", false), "last_skipped: saved")
+		await frames(400)
+		check(room().room_id == "bw_gondola" and not came("a4_ours"), "last_skipped: the picture does not go on behind the cards")
+		auto_dialogue = true
+		check(await until(func(): return w.top_menu() is RunSummaryMenu, 3000), "last_skipped: the numbers of the run")
+		w.top_menu().close()
+		await frames(20)
 	SceneFlow.busy = false
 
 func _she_takes_his() -> void:

@@ -53,11 +53,19 @@ func tess() -> NPC:
 func date() -> Node:
 	return Act4.parts["date"]
 
-func skip() -> void:
+func press_cancel() -> void:
 	act("ui_cancel", true)
 	await frames(2)
 	act("ui_cancel", false)
 	await frames(2)
+
+## In a wordless stretch the first press only shows the button.
+func skip() -> void:
+	var s: Node = date()._skipper
+	if s and is_instance_valid(s) and s.quiet and not w.dialogue.active and not s._btn.visible:
+		await press_cancel()
+		check(s._btn.visible, "the first press shows SKIP")
+	await press_cancel()
 
 func ready_again(what: String) -> void:
 	check(nico().control_enabled and not room().cutscene and not Story.busy, "%s: Nico can walk again" % what)

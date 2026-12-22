@@ -8,6 +8,7 @@ extends Act4Part
 ##
 ## Each of them begins from its room alone, so whoever closes the game sees at most the scene again that was running.
 
+const Things := preload("res://scripts/act4/date_things.gd")
 const WHEEL := "bw_wheel"
 const STREET := "oq_kettle"
 const SONG := "walk_me_west"
@@ -20,6 +21,8 @@ const HOLD := 24                 # ticks GUARD is held until he has her hand
 
 var _day: Node                   # Wheel Pier with the sun up: a4_dawn plays in this one only
 var _began: Node                 # the room whose scene is running, so that none begins twice
+var _skipper: Node               # the SKIP button of the last picture
+var _leave := false              # it has been pressed
 
 func enter(room: Node) -> void:
 	if room.room_id == WHEEL and GameState.check("boss_georgina & !a4_evening"):
@@ -597,12 +600,47 @@ func _near(room, x: float) -> bool:
 	return await until(room, func(): return room.player.position.x <= x)
 
 # ---------------------------------------------------------------- the last picture
+## Everything in here waits with valid() or wait(): while `_leave` is set they all say no, and the scene folds up by itself.
+func valid(room) -> bool:
+	return not _leave and super(room)
+
+func wait(room, sec: float) -> bool:
+	if _skipper == null:
+		return await super(room, sec)
+	var t := int(sec * 60.0)
+	while t > 0 and valid(room):
+		await get_tree().physics_frame
+		if not get_tree().paused:
+			t -= 1
+	return valid(room)
+
 func a4_shadows(room: Node) -> void:
 	if not valid(room):
 		return
 	open(room)
 	GameState.spawn = STOOP
 	save()
+	_skipper = Things.Skipper.new()
+	_skipper.quiet = true
+	_skipper.room = room
+	_skipper.pressed.connect(func(): _leave = true)
+	room.add_child(_skipper)
+	await _last_picture(room)
+	var early := _leave
+	_leave = false
+	if _skipper and is_instance_valid(_skipper):
+		_skipper.queue_free()
+	_skipper = null
+	if not valid(room):
+		return
+	if early:
+		Audio.stop_music(1.0)
+		world.hud.caption("", "", 0.0)
+	await SceneFlow.fade_out(1.2 if early else 2.0, Color.WHITE)
+	if valid(room):
+		await _ending()
+
+func _last_picture(room: Node) -> void:
 	var p: Player = room.player
 	var t: NPC = room.find_npc("tess")
 	if t == null:                # loaded on the stoop
@@ -662,13 +700,12 @@ func a4_shadows(room: Node) -> void:
 			room.spawn_fx("coin_sparkle", Vector2(111 + way.x * 44.0, 221), 88.0 + way.y * 22.0)
 		if not await wait(room, 0.12):
 			return
-	if not await wait(room, 0.5) or not await _take_her_hand(room, p, t):
+	if not await wait(room, 0.5):
 		return
-	if not await wait(room, 4.0):
+	_skipper.queue_free()                  # from here on GUARD means something else
+	if not await _take_her_hand(room, p, t):
 		return
-	await SceneFlow.fade_out(2.0, Color.WHITE)
-	if valid(room):
-		await _ending()
+	await wait(room, 4.0)
 
 ## The song goes on with its last line, and never starts over.
 func _last_line(room, secs: float) -> void:

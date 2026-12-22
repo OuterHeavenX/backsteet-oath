@@ -800,6 +800,7 @@ func test_lieutenants() -> void:
 		blocker.intent = "wait"
 		blocker.pending_attack = ""
 		await frames(240)
+		await until(func(): return blocker.position.x < thrower.position.x and absf(blocker.position.y - thrower.position.y) < 14.0, 360)       # a hit may have pushed it off the line for a moment
 		check(blocker.position.x > p.position.x and blocker.position.x < thrower.position.x and absf(blocker.position.y - thrower.position.y) < 14.0,
 			"the blocker holds the line between the player and the thrower (%s)" % str(blocker.position))
 	# the crate left for the player survives enemy bottles, and a second liftable is in reach
@@ -1059,17 +1060,20 @@ func test_touch_deck() -> void:
 	for b in t.buttons:
 		if b.action == "punch":
 			pb = b
-	r.player.position = Vector2(e.position.x - 24.0, e.position.y)
-	r.player.facing = 1
-	r.player.set_state("idle")
-	await frames(2)
-	ev.position = pb.pos
-	ev.pressed = true
-	t._input(ev)
-	await frames(3)
-	ev.pressed = false
-	t._input(ev)
-	await frames(20)
+	for i in 4:                      # the other one is alive: it may guard, step back or hit first
+		if e.hp < hp0:
+			break
+		r.player.position = Vector2(e.position.x - 24.0, e.position.y)
+		r.player.facing = 1
+		r.player.set_state("idle")
+		await frames(2)
+		ev.position = pb.pos
+		ev.pressed = true
+		t._input(ev)
+		await frames(3)
+		ev.pressed = false
+		t._input(ev)
+		await frames(20)
 	check(e.hp < hp0, "the deck's PUNCH button lands a punch")
 	# run: slide past the ring (a full push only walks)
 	var sc: Vector2 = t.stick_home
