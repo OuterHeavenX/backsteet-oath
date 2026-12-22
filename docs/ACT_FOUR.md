@@ -1069,7 +1069,7 @@ Not flags: `{told}` is a number kept in `stats.a4_told` (seconds) and printed as
 |Kind|Ids|
 |-|-|
 |key items|`clearance_order` and `rook_note` (`a4_fence`), `band_photo` (boss 1), `pier_licence` (boss 2), `organ_roll` (`a4_name`), `georgie_ticket` (`a4_dawn`), `fortune_card`, `ink_ribbon`, `window_lamp`, `velvet_mail`|
-|music|`boardwalk` (organ, the song with holes), `fair` (the same, whole), `walk_me_west`, `uptown` (the title theme in strings, too smooth), `crane`; one-shot `tape` (two children, click)|
+|music|`boardwalk` (organ, the song with holes), `fair` (the same, whole), `walk_me_west`, `uptown` (the title theme in strings, too smooth), `crane`; the end of the tape is a sound now: `tape_runout`|
 |sound|`surf_loop`, `fountain_loop`, `surf`, `gulls`, `applause`, `striker_bell`, `ride_motor`, `desk_bell`, `chain_rattle`, `chain_rise`, `ball_thud`, `stamp`, `breaker`, `shred`, `horn`|
 |new props, footprint|telescope 10x6, bottle_bucket 12x6, breaker_box 10x4, harold 26x10, velvet_bench 38x6, velvet_rope 24x4, planter_tall 24x8, sign_stand 8x4, champagne_cart 16x8, counter_taffy and counter_desk 160x14, lift_piano 60x16, shelf_crank 8x4, shredder 30x10, horse_12 30x10, column 20x8, coffee_urn 10x6; without footprint: `look_spot` (one invisible mark for four stalls), desk_phone, phone_receiver, desk_bell, striker_pad, photo_booth, medal_wall, photo_wall, brass_line, lift_button, shelf_missing, wall_phone|
 

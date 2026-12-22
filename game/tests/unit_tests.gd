@@ -103,7 +103,7 @@ func test_assets() -> void:
 			check(ResourceLoader.exists("res://assets/props/%s.png" % spr.substr(5)), "weapon prop art: " + id)
 		else:
 			check(ResourceLoader.exists("res://assets/weapons/%s.png" % spr) or ResourceLoader.exists("res://assets/weapons2/%s.png" % spr), "weapon art: " + id)
-	for m in ["title", "boss", "rook", "ending", "victory", "defeat", "setback", "walk_me_west", "walk_me_west_piano", "fair", "boardwalk", "uptown", "crane", "tape"]:
+	for m in ["title", "boss", "rook", "ending", "victory", "defeat", "setback", "walk_me_west", "walk_me_west_piano", "fair", "boardwalk", "uptown", "crane"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % m), "music: " + m)
 	var used_sfx := {}
 	for a in Content.attacks.values():

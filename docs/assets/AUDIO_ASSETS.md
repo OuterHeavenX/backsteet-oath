@@ -10,7 +10,7 @@ Rebuild everything with `python3 tools/audio/gen_audio.py` (Python 3 + numpy + f
 - SFX: `game/assets/audio/sfx/<id>.ogg`, Ogg Vorbis q5, 44.1 kHz **mono**.
 - Looping music is an exact whole number of bars; the file length *is* the loop. In Godot import the looping files with **Loop = on, Loop Offset = 0** (AudioStreamOggVorbis `loop = true`). `victory`, `defeat` and `tape` are one-shots. The `*_loop` SFX also loop with offset 0.
 - Seamless loops: the arrangement is rendered past the loop end and the tail is wrapped onto the start; echo, room reverb, EQ and limiting are applied circularly, so the last sample flows into the first.
-- Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and `walk_me_west` -17, `setback`/`defeat`/`tape` -18 for their quieter mood, `crane` -15.5) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
+- Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and `walk_me_west` -17, `setback`/`defeat` -18 for their quieter mood, `crane` -15.5) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
 
 Total size of all OGG files: **25.30 MB** (163 files).
 
@@ -37,7 +37,6 @@ Total size of all OGG files: **25.30 MB** (163 files).
 | `boardwalk` | `music/boardwalk.ogg` | 68.57 s | yes | 48 | 126.00 | D minor | The same organ in the dark: sour pipes, two of them dead (F#5 "west", A5 "sea"), wind, sea and a limping pulse | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `uptown` | `music/uptown.ogg` | 68.67 s | yes | 32 | 111.83 | Eb major | The title theme taken over by a bank: too smooth strings and celesta over a clipped bossa | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `crane` | `music/crane.ogg` | 73.47 s | yes | 72 | 176.40 | D harmonic minor | The wrecking ball on the pier: grinding waltz in D minor with iron and chains; in the middle the song answers in D major | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
-| `tape` | `music/tape.ogg` | 23.60 s | no | - | 84.00 | D major | One-shot, end of the tape: last line of the song, run-out groove, a quiet room, the click of the machine | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `victory` | `music/victory.ogg` | 3.95 s | no | - | 150.00 | C major | Short brass/pulse fanfare after a boss win | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `defeat` | `music/defeat.ogg` | 3.99 s | no | - | 120.27 | A minor | Short sad descending jingle | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 
@@ -214,7 +213,6 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `boardwalk` | music | -2.31 | -17.56 | -16.0 | 0.09 | 1231 |
 | `uptown` | music | -2.91 | -18.25 | -16.0 | 0.22 | 1343 |
 | `crane` | music | -1.93 | -17.38 | -15.6 | 0.19 | 1307 |
-| `tape` | music | -7.10 | -23.88 | -15.4 | - | 315 |
 | `victory` | music | -4.33 | -19.80 | -14.0 | - | 71 |
 | `defeat` | music | -7.00 | -20.29 | -16.2 | - | 81 |
 | `punch_light` | sfx | -1.26 | -11.44 | -13.9 | - | 5 |

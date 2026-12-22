@@ -2530,59 +2530,6 @@ def m_defeat():
     return s
 
 
-# The end of the tape two fourteen-year-olds made in a back room: the last line of the song, the needle
-# in the run-out groove, room for five short captions, the button of the machine, nothing.
-TAPE_RUNOUT, TAPE_CLICK, TAPE_END = 11.8, 22.6, 23.6        # seconds
-
-
-def tape_end(x):
-    n = x.shape[0]
-    loud = math.sqrt(np.mean(x[:S(9.0)] ** 2))
-    x = old_record(x, 'tape', band=(130, 5200), wow=0.002, width=0.25, noise_db=-36.0, circular=False)
-    y = np.zeros(n)
-    rng = rng_for('runout')
-    t = TAPE_RUNOUT
-    while t < TAPE_CLICK - 0.4:         # one soft tick per turn at 45 rpm
-        tick = 0.6 * crack(0.03, 500, 3800, 0.004, 'runout%d' % (int(t) % 3)) + 0.7 * thump(0.09, 85, 60, 0.02, 0.025)[:S(0.03)]
-        place(y, t, tick, loud * rng.uniform(0.55, 0.7))
-        place(y, t + 0.42, crack(0.02, 900, 4500, 0.003, 'runoutb'), loud * 0.2)
-        t += 60.0 / 45.0
-    room = filt(_noise(n, 'backroom'), r_bp(60, 420, 1)) + 0.07 * filt(_noise(n, 'tapehiss'), r_bp(2000, 6500, 1))
-    y += room / math.sqrt(np.mean(room ** 2)) * loud * undb(-37)
-    button = buf(0.3)                   # down goes the key, the spindle lets go
-    place(button, 0.0, wood_knock(0.1, 420, 'tapebtn'), 0.8)
-    place(button, 0.0, crack(0.03, 1500, 6500, 0.004, 'tapebtn2'), 0.7)
-    place(button, 0.075, thump(0.12, 190, 90, 0.012, 0.03), 0.7)
-    place(button, 0.08, crack(0.03, 900, 5000, 0.006, 'tapebtn3'), 0.45)
-    x = x + y[:, None]
-    cut = S(TAPE_CLICK + 0.03)
-    x[cut:] *= np.clip(1.0 - np.arange(n - cut) / S(0.04), 0, 1)[:, None]
-    z = np.zeros(n)
-    place(z, TAPE_CLICK, button, loud * 2.2)
-    return x + z[:, None]
-
-
-def m_tape():
-    s = Song('tape', 84, 5, loop=False, beats=3, key=('D', MAJOR), swing8=0.6, echo=(4, 0.16), room=(1.6, 0.018), air=-2.5,
-             target=-18.5, tail=TAPE_END - 5 * 12 * 7875 / SR, post=tape_end,
-             tempo=[(0, 1.016), (0.5, 1.016), (2, 0.955), (3, 0.874), (4.5, 0.853), (5, 0.87)])
-    dance_band(s)
-    s.chords(0, 'D7/C ' + WMW_CH_HOME)
-    line = 'r:4 D5:4 G5:4 | B5:8 A5:2 G5:2 | F#5:8 E5:4 | D5:12 | _:6 r:6'
-    s.sing('lead', 0, line, 'i o e o - e u i', transpose=-12, vel=0.88)
-    s.mel('lead2', 'flute', 0, line, transpose=-12, vel=0.15)
-    s.mel('vib', 'vibes', 0, line, vel=0.6, gate=1.2)
-    s.mel('vib', 'vibes', 4, 'r:3 A5:3 D6:6', vel=0.7, gate=1.6)
-    s.mel('vln', 'strings', 0, 'D6:12 | D6:8 E6:4 | F#6:8 G6:4 | F#6:8 E6:4 | D6:10 r:2', vel=1.5, gate=1.0)
-    wide_pad(s, 'strings', 0, 5, 57, vel=0.6, gate=0.86)
-    s.comp('pno', 'piano', 0, 4, '....x---o---', center=59, vel=0.62, gate=0.7)
-    rolled(s, 'pno', 'piano', 4, 'D3 A3 D4 F#4 B4 E5', vel=0.66, dur=12)
-    s.mel('bass', 'basswalk', 0, 'C3:8 A2:4 | B2:8 Bb2:4 | A2:8 A2:4 | D3:8 D2:4 | D2:10 r:2')
-    s.beat(0, 4, {'brush': 'x.......o...', 'brush_tap': '....x...x.o.', 'kick_soft': 'o...........'})
-    s.beat(4, 1, {'ride': 'x...........', 'brush': 'x...........'}, vel=0.6)
-    return s
-
-
 MUSIC = [
     ('title', m_title, 'Anthemic, hopeful title theme; pulse lead over driving octave bass, harmony lift in the reprise'),
     ('old_quarter', m_old_quarter, 'Home-district street funk; swung 16ths, clav stabs, organ answers, slap-style bass'),
@@ -2607,7 +2554,6 @@ MUSIC = [
     ('uptown', m_uptown, 'The title theme taken over by a bank: too smooth strings and celesta over a clipped bossa'),
     ('crane', m_crane, 'The wrecking ball on the pier: grinding waltz in D minor with iron and chains; in the middle the song '
                        'answers in D major'),
-    ('tape', m_tape, 'One-shot, end of the tape: last line of the song, run-out groove, a quiet room, the click of the machine'),
     ('victory', m_victory, 'Short brass/pulse fanfare after a boss win'),
     ('defeat', m_defeat, 'Short sad descending jingle'),
 ]
@@ -4509,7 +4455,7 @@ def one_shots_in_game():
     return set(re.findall(r'"(\w+)"', m.group(1))) if m else set()
 
 
-ONE_SHOT_SECONDS = {'victory': (2.0, 6.0), 'defeat': (2.0, 6.0), 'tape': (18.0, 24.0)}
+ONE_SHOT_SECONDS = {'victory': (2.0, 6.0), 'defeat': (2.0, 6.0)}
 
 
 def verify_and_document(write_doc=True):
