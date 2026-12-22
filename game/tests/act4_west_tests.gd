@@ -518,13 +518,15 @@ func _from_east() -> void:
 	await walk(600, 900)
 	check(await until(func(): return came("a4_hammer"), 1800), "from_east: the hammers")
 	check(await fighting("a4_k1"), "from_east: the fight")
-	# he runs past them all to the far end and back: nothing else wakes up on this street
+	# no door opens for him, and nothing else wakes up when he runs past them all to the far end of the street
+	await put(1030, 222)
+	room().try_door(room().door_at(nico()))
+	await frames(30)
+	check(room().room_id == STREET and Act4Part.short("lock oq_kettle a4_k1") in heard, "from_east: he cannot leave while they nail")
 	await put(1500, 300)
 	await frames(200)
 	var others := enemies().filter(func(e): return e.wave_id != "a4_k1")
 	check(others.is_empty(), "from_east: no patrol joins in (%s)" % [others.map(func(e): return e.enemy_id)])
-	await walk(1610, 600)
-	check(room().room_id == STREET and Act4Part.short("lock oq_kettle a4_k1") in heard, "from_east: he cannot leave while they nail")
 
 ## Teddy's parcel for Kettle Street: the clock runs on, the thieves come when the street has nothing else to say.
 func _rush_job() -> void:
@@ -585,21 +587,26 @@ func _quests() -> void:
 	await frames(200)
 	check(room().active_waves.has("dn_amb"), "quests: and comes when the fence is down (%s)" % [room().active_waves.keys()])
 	# the last fight of the Diner War, saved in the diner: it is fought before the act begins
-	heard.clear()
 	await start("int_diner", "south", "a4_west", FRESH)
 	GameState.quests["diner4"] = {"state": "active", "step": 0, "data": {}}
-	w._load_room("int_diner", "south")
+	GameState.set_flag("a4_west_seen", false)
+	SaveService.save_game()
+	heard.clear()
+	await close_and_load()
 	await frames(240)
-	check(not GameState.has_flag("a4_west_seen") or room().cutscene or Story.busy or not enemies().is_empty() or "ACT IV" in heard, "quests: the brawl or the act, not both")
+	check(not "ACT IV" in heard and Story.busy, "quests: no card during the dinner rush")
 	var both := false
 	for i in 4000:
 		await frames(1)
 		if w.dialogue.active and w.dialogue.full_text in rows("a4_open_dot") and not enemies().is_empty():
 			both = true
 		if i % 20 == 0:
-			kill_all()
+			for e in enemies():
+				if e.hp > 0:
+					fell(e)                # Gil Vance too
 		if came("a4_open_dot"):
 			break
+	check(came("diner4_after"), "quests: the Diner War is won")
 	check(came("a4_open_dot") and not both, "quests: Dot speaks when the diner is quiet")
 
 ## Relaxed, New Game+, a strong save: the street is still won and the fence still falls.
