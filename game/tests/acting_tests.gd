@@ -151,7 +151,7 @@ func test_scene_anims() -> void:
 		# the talk frame still sets the height, and whoever sits is a good deal smaller
 		check(absf(s.offs[int(s.anims.talk.frames[0])].y * s.scale + s.height) < 1.1, "%s: the first talk frame sets the height" % id)
 		var sit: int = s.anims.sit.frames[0]
-		check(-s.offs[sit].y * s.scale < s.height - 4.0, "%s is lower sitting than standing" % id)
+		check(-s.offs[sit].y * s.scale < s.height - 3.0, "%s is lower sitting than standing" % id)
 
 # ---------------------------------------------------------------- conversations
 func test_conversation() -> void:

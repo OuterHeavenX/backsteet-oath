@@ -10,8 +10,10 @@ MIN = dict(idle=6, walk=8, run=8, jump=3, land=2, punch_a=4, punch_b=4, punch_c=
 CIV = ['idle', 'walk', 'run', 'talk', 'cower', 'victory']
 ATTACKS = ['punch_a', 'punch_b', 'punch_c', 'kick', 'kick_c', 'jump_kick', 'jump_punch', 'run_punch', 'dropkick',
            'throw', 'swing', 'sweep', 'rising_kick', 'slam']
+PAIR = dict(dance=8, hug=5, kiss=6, shoulder=4, forehead=3)           # drawn pictures of a couple (pair.py)
 V1D = os.path.join(D, '..', 'characters')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import poses                                                          # noqa: E402
 bad = 0
 ids = sys.argv[1:] or sorted(f[:-5] for f in os.listdir(D) if f.endswith('.json'))
 RANGES = {'normal': (92, 100), 'slim': (92, 100), 'tall': (96, 108), 'heavy': (104, 116), 'big': (104, 120),
@@ -53,6 +55,24 @@ for cid in ids:
     for k in v1['anims']:
         if k not in a:
             errs.append('missing v1 key ' + k)
+    for k, e in a.items():
+        if not e['frames'] or max(e['frames']) >= n or not 0 <= e.get('loop_from', 0) < len(e['frames']):
+            errs.append('bad frame list ' + k)
+    if 'pair' in js:
+        for k, m in PAIR.items():
+            if k not in a or len(set(a[k]['frames'])) < m or len(a[k].get('spots', ())) != 2:
+                errs.append('pair ' + k)
+        for i, f in enumerate(js['frames']):
+            if not 0 < f[5] + f[3] <= 10:
+                errs.append('feet off the ground, frame %d' % i)
+        print('%-14s %3d frames %4dx%-4d height %3d %s' % (cid, n, W, H, js['height'], 'OK' if not errs else 'FAIL ' + '; '.join(errs[:6])))
+        bad += bool(errs)
+        continue
+    who = cid.split('_')[0]                                             # an outfit (tess_fair) has the poses of its owner
+    scene = [k for k in poses.scene_anims(who)] if who in poses.FULL_CAST + poses.SMALL_CAST else []
+    for k in scene:
+        if k not in a:
+            errs.append('missing ' + k)
     if cid == 'biscuit':
         print('%-14s %3d frames %4dx%-4d height %3d %s' % (cid, n, W, H, js['height'], 'OK' if not errs else 'FAIL ' + '; '.join(errs[:6])))
         bad += bool(errs)
@@ -73,7 +93,7 @@ for cid in ids:
             c = a[k].get('contact')
             if c is None or not (1 <= c < len(a[k]['frames'])):
                 errs.append('bad contact ' + k)
-    for k in ('walk', 'run', 'carry_walk'):
+    for k in ['walk', 'run', 'carry_walk'] + [q for q in scene if q.startswith('stroll')]:
         if 'stride' not in a.get(k, {}):
             errs.append('no stride ' + k)
     print('%-14s %3d frames %4dx%-4d height %3d (body %3d %s) %s' % (cid, n, W, H, js['height'], bh, bt,

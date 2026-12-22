@@ -139,6 +139,15 @@ def render(frame, looks, bodies, secs, bounds, den, make_frame):
     return cv, solved
 
 
+FEET = dict(a=(-6.6, -11.2), b=(6.9, 11.1))     # near and far foot of each of them, the same whether they dance, kiss or stand
+                                                # forehead to forehead: a couple that goes from one to the other stays put
+
+
+def feet(who, x):
+    """fn / ff for somebody whose ground point is at x while the feet stay where FEET has them."""
+    return dict(fn=(abs(x) - abs(FEET[who][0]), 0.0), ff=(abs(x) - abs(FEET[who][1]), 0.0))
+
+
 # far arms round the back first, then the two bodies, then the near arms: his hand on her, hers over his arm
 HOLD = 'b.arm_f a.arm_f a b a.arm_n b.arm_n'
 # her head lies on his shoulder (over his near arm), his cheek on her hair, her near arm round his back on top
@@ -147,7 +156,9 @@ EMBRACE = 'b.arm_f a.arm_f a b:extras a.arm_n b a.head a.tails_f b.arm_n'
 
 def anims():
     """All pair animations: the usual fields (poses.py) and
-      spots      where a and b are (u from the middle): the game mirrors the picture so that both keep their sides"""
+      spots      where a and b are at the start (u from the middle): the game mirrors the picture so that both keep their
+                 sides, and two actors who stand like that are replaced without a jump
+    A foot moves only by a step; whoever has the weight on it keeps it where it is."""
     A = {}
 
     # ---- dance: her hands on his shoulders, his on her waist, rocking from foot to foot and turning a little
@@ -155,12 +166,12 @@ def anims():
         t = 2 * math.pi * i / n
         w, c = math.sin(t), math.cos(t)                 # weight: +1 = on the right foot of the picture
         up = lambda v: 17.0 * max(0.0, v)               # heel of the foot without weight
-        a = Q(-8.2, hip=(1.3 * w, -17.9 - 0.3 * abs(c)), lean=0.5 + 3.2 * w, tilt=3.0 - 2.2 * w, twist=-0.6 + 0.55 * c,
-              head=(-0.7, 0.0), fn=(1.6 + 0.8 * c, 0.0), ff=(-2.8 - 0.8 * c, 0.0), toe_f=up(w), toe_n=up(-w) * 0.7,
+        a = Q(-8.2, hip=(1.3 * w, -17.9 - 0.3 * abs(c)), lean=0.5 + 3.2 * w, tilt=3.0 - 2.2 * w, twist=-0.45 + 0.35 * c,
+              head=(-0.7, 0.0), toe_f=up(w), toe_n=up(-w) * 0.7, **feet('a', 8.2),
               hn_on=('chest', 9.6, 0.9), hand_n='open', fist_ang_n=16.0, eb_n='down',
               hf_on=('chest', 9.0, -1.0), hand_f='relax', eb_f='down', look=(1.0, 0.25), blink=i == 5)
-        b = Q(8.2, True, hip=(-1.3 * w, -17.5 - 0.3 * abs(c)), lean=0.5 - 3.2 * w, tilt=-1.0 + 2.6 * w, twist=-0.6 - 0.55 * c,
-              head=(-0.7, 0.0), fn=(1.4 - 0.8 * c, 0.0), ff=(-2.8 + 0.8 * c, 0.0), toe_n=up(w) * 0.7, toe_f=up(-w),
+        b = Q(8.2, True, hip=(-1.3 * w, -17.5 - 0.3 * abs(c)), lean=0.5 - 3.2 * w, tilt=-1.0 + 2.6 * w, twist=-0.45 - 0.35 * c,
+              head=(-0.7, 0.0), toe_n=up(w) * 0.7, toe_f=up(-w), **feet('b', 8.2),
               hn_on=('chest', 1.6, 0.4), hand_n='relax', fist_ang_n=-10.0, eb_n='down',
               hf_on=('chest', 0.2, -0.5), hand_f='relax', eb_f='down', expr='bliss')
         return dict(a=a, b=b, order=HOLD)
@@ -177,30 +188,35 @@ def anims():
         qa.update(a or {})
         qb.update(b or {})
         return dict(a=qa, b=qb, order=order)
-    open_a = dict(lean=3.0, tilt=4.0, expr='smile', look=(1.0, 0.3), hn_on=None, hn=(11.0, -25.0), hf_on=None, hf=(11.0, -28.0),
+    open_a = dict(lean=1.0, tilt=4.0, expr='smile', look=(1.0, 0.3), hn_on=None, hn=(8.8, -20.4), hf_on=None, hf=(9.8, -31.0),
                   hand_f='open')
-    open_b = dict(hip=(0.6, -16.8), lean=9.0, tilt=0.0, expr='tender', hn_on=None, hn=(11.4, -24.0), hf_on=None, hf=(11.0, -27.0),
-                  hand_f='open', toe_f=24.0)
-    A['hug'] = dict(frames=[hug(-10.4, 12.4, a=open_a, b=open_b, order=HOLD), hug(-9.0, 11.0, a=dict(tilt=5.0), b=dict(lean=10.0, tilt=3.0)),
-                            hug(-8.2, 8.4, 0.0, b=dict(toe_f=24.0, toe_n=8.0)), hug(-8.2, 8.4, 1.0),
-                            hug(-8.2, 8.4, 0.3, a=dict(tilt=11.0), b=dict(tilt=10.0))],
+    open_b = dict(hip=(0.6, -16.8), lean=9.0, tilt=0.0, expr='tender', hn_on=None, hn=(9.0, -28.0), hf_on=None, hf=(9.8, -32.0),
+                  fist_ang_n=-24.0, hand_f='open', toe_f=24.0)
+    # both take one step: the near foot first, then the far one follows
+    step_a = dict(tilt=5.0, fn=(2.2, 0.0), ff=(-5.0, 0.0), toe_f=26.0)
+    step_b = dict(lean=10.0, tilt=3.0, fn=(0.0, 0.0), ff=(-8.4, 0.0), toe_f=36.0)
+    A['hug'] = dict(frames=[hug(-11.4, 11.4, a=open_a, b=open_b, order=HOLD), hug(-10.0, 10.0, a=step_a, b=step_b),
+                            hug(-9.2, 7.4, 0.0, b=dict(toe_f=24.0, toe_n=8.0)), hug(-9.2, 7.4, 1.0),
+                            hug(-9.2, 7.4, 0.3, a=dict(tilt=11.0), b=dict(tilt=10.0))],
                     seq=[0, 0, 1, 2, 2, 3, 3, 3, 4, 4, 4], loop_from=5, fps=4, loop=True, drag=0.5)
 
     # ---- kiss: they look, lean in, close their eyes, and stay
     def kiss(d, ta, tb, k=0.0, ea='tender', eb='tender', a=None, b=None):
-        qa = Q(-d, hip=(0.0, -18.3 + 0.15 * k), lean=2.0, tilt=ta, twist=-0.5, fn=(1.6, 0.0), ff=(-3.4, 0.0), toe_f=10.0,
+        qa = Q(-d, hip=(0.0, -18.3 + 0.15 * k), lean=2.0, tilt=ta, twist=-0.5, toe_f=10.0, **feet('a', d),
                hn_on=('chest', 9.4, 0.0), hand_n='open', fist_ang_n=14.0, eb_n='down', hf_on=('chest', 9.0, -1.0),
                hand_f='relax', eb_f='down', look=(1.0, 0.35), expr=ea)
-        qb = Q(d, True, hip=(0.2, -17.2 - 0.35 * k), lean=1.0, tilt=tb, twist=-0.5, fn=(0.8, 0.0), ff=(-3.2, 0.0),
+        qb = Q(d, True, hip=(0.2, -17.2 - 0.35 * k), lean=1.0, tilt=tb, twist=-0.5, **feet('b', d),
                toe_f=10.0 + 9.0 * k, toe_n=8.0 * k, hn_on=('chest', 3.4, 1.8), hand_n='relax', fist_ang_n=-20.0, eb_n='down',
                hf_on=('chest', 1.0, 0.0), hand_f='relax', eb_f='down', look=(1.0, -0.25), expr=eb)
         qa.update(a or {})
         qb.update(b or {})
         return dict(a=qa, b=qb, order=HOLD)
+    # the mouths meet only when he looks down and she looks up: her head is a little lower than his
+    low = dict(hip=(0.2, -16.7))
     A['kiss'] = dict(frames=[
-                      kiss(9.6, 3.0, -3.0), kiss(8.8, 6.0, -6.0, 0.2), kiss(8.2, 8.0, -9.0, 0.5, 'bliss', 'bliss'),
-                      kiss(7.6, 9.0, -11.0, 0.8, 'kiss', 'kiss'), kiss(7.4, 9.5, -12.0, 1.0, 'kiss', 'kiss'),
-                      kiss(7.4, 10.5, -11.0, 0.7, 'kiss', 'kiss')],
+                      kiss(9.6, 3.0, -3.0), kiss(8.8, 6.0, -7.0, 0.2), kiss(8.3, 10.0, -11.0, 0.5, 'bliss', 'bliss'),
+                      kiss(8.0, 13.0, -15.0, 0.8, 'kiss', 'kiss', b=low), kiss(7.8, 14.0, -16.0, 1.0, 'kiss', 'kiss', b=low),
+                      kiss(7.8, 15.0, -15.0, 0.7, 'kiss', 'kiss', b=low)],
                      seq=[0, 0, 0, 1, 1, 2, 2, 3, 4, 4, 4, 5, 5, 5], loop_from=8, fps=5, loop=True, drag=0.5)
 
     # ---- shoulder: side by side on a bench (seat 11 u), both looking the same way, her head on his shoulder
@@ -214,15 +230,14 @@ def anims():
         return dict(a=qa, b=qb, order='b.arm_f a b')     # her far arm is behind his back
     A['shoulder'] = dict(frames=[shoulder(0.0), shoulder(1.0), shoulder(0.5, b=dict(expr='bliss')),
                                  shoulder(0.4, a=dict(tilt=5.0, look=(0.2, 0.8)), b=dict(expr='bliss'))],
-                         seq=[0, 0, 0, 1, 1, 1, 0, 0, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 0, 1, 1, 1], fps=4, loop=True, drag=0.4,
-                         spots=(6.8, -6.8))
+                         seq=[0, 0, 0, 1, 1, 1, 0, 0, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 0, 1, 1, 1], fps=4, loop=True, drag=0.4)
 
     # ---- forehead: foreheads together, eyes closed, near hands joined between them
     def forehead(k, a=None, b=None):
-        qa = Q(-8.8, hip=(0.0, -18.0 - 0.2 * k), lean=2.0 - 0.5 * k, tilt=11.0, twist=-0.2, fn=(1.4, 0.0), ff=(-3.4, 0.0), toe_f=8.0,
+        qa = Q(-8.8, hip=(0.0, -18.0 - 0.2 * k), lean=2.0 - 0.5 * k, tilt=11.0, twist=-0.2, toe_f=8.0, **feet('a', 8.8),
                hn_at=('abs', 9.2, -19.0), hand_n='relax', fist_ang_n=10.0, eb_n='down', hf_at=('abs', 9.6, -21.4), hand_f='relax',
                fist_ang_f=6.0, eb_f='down', expr='bliss')
-        qb = Q(8.8, True, hip=(0.0, -17.6 - 0.2 * k), lean=2.0 - 0.5 * k, tilt=9.0, twist=-0.2, fn=(1.2, 0.0), ff=(-3.4, 0.0), toe_f=10.0,
+        qb = Q(8.8, True, hip=(0.0, -17.6 - 0.2 * k), lean=2.0 - 0.5 * k, tilt=9.0, twist=-0.2, toe_f=10.0, **feet('b', 8.8),
                hn_at=('abs', 8.6, -19.6), hand_n='relax', fist_ang_n=4.0, eb_n='down', hf_at=('abs', 8.4, -21.8), hand_f='relax',
                fist_ang_f=2.0, eb_f='down', expr='bliss')
         qa.update(a or {})
@@ -232,5 +247,5 @@ def anims():
                          seq=[0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2, 2, 2, 2], fps=4, loop=True, drag=0.4)
 
     for n in A:
-        A[n].setdefault('spots', (-11.0, 11.0))
+        A[n]['spots'] = (A[n]['frames'][0]['a']['x'], A[n]['frames'][0]['b']['x'])
     return A

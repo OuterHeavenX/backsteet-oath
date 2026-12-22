@@ -11,6 +11,8 @@ Usage:
   python3 tools/art2/chars/gen_chars2.py --benchmark
   python3 tools/art2/chars/gen_chars2.py --all
   python3 tools/art2/chars/gen_chars2.py --portraits nico,dot   (portraits only)
+  python3 tools/art2/chars/gen_chars2.py --pair nico,tess       (a couple in one picture: dance, hug, kiss ... pair.py)
+  python3 tools/art2/chars/gen_chars2.py --only nico --redraw phone,wave   (a few animations again, the rest stays)
 """
 import argparse
 import json
@@ -88,13 +90,20 @@ def style_for(cid):
     return STORY_STYLE.get(cid, 'hero')
 
 
+def acts_as(cid):
+    """An outfit moves like the person who wears it: tess_fair has the poses, the style and the techniques of tess."""
+    base = cid.split('_')[0]
+    return base if base in poses.FULL_CAST + poses.SMALL_CAST else cid
+
+
 def anims_for(spec):
+    who = acts_as(spec['id'])
     if spec.get('civilian'):
         A = poses.civilian_anims()
     else:
-        A = poses.fighter_anims(style_for(spec['id']), SIG.get(spec['id']), techniques=spec['id'] == 'nico')
-    if spec['id'] in poses.FULL_CAST + poses.SMALL_CAST:
-        A.update(poses.scene_anims(spec['id']))
+        A = poses.fighter_anims(style_for(who), SIG.get(who), techniques=who == 'nico')
+    if who in poses.FULL_CAST + poses.SMALL_CAST:
+        A.update(poses.scene_anims(who))
     return A
 
 
@@ -398,6 +407,9 @@ def _pair_frame(args):
     return (name, idx, data, size, meta)
 
 
+PAIRS = [('nico', 'tess')]                      # couples built by --all
+
+
 def build_pair(who, pool, preview=None):
     """Two people in one picture (pair.py): pair_<a>_<b>.png/.json in the atlas format of any other character. Each
     animation also says where the two are in the picture (spots, units from the middle), so the game can keep them on their
@@ -419,7 +431,8 @@ def build_pair(who, pool, preview=None):
     for f, p in zip(frames, pos):
         atlas.alpha_composite(f, p)
     anims = {n: dict(anim_entry(A[n], anim_frames[n]), spots=list(A[n]['spots'])) for n in names}
-    anims['idle'] = dict(anims[names[0]])
+    for k in ('idle', 'walk'):                  # every sheet has these two; nobody walks in an embrace
+        anims[k] = dict(anims[names[0]])
     js = {'id': cid, 'version': 2, 'density': DEN, 'height': int(-metas[0]['oy'] - 1), 'pair': list(who),
           'frames': [[p[0], p[1], f.size[0], f.size[1], m['ox'], m['oy']] for f, p, m in zip(frames, pos, metas)],
           'hand': [[0, -40, 0, 1] for _ in frames], 'head': [m['head'] for m in metas], 'anims': anims}
@@ -558,9 +571,8 @@ def main():
                 build_dog(pool, a.preview)
             else:
                 build_character(cid, pool, a.preview, [n for n in a.redraw.split(',') if n])
-        for who in a.pair.split(';'):
-            if who:
-                build_pair(tuple(who.split(',')), pool, a.preview)
+        for who in [tuple(w.split(',')) for w in a.pair.split(';') if w] or (PAIRS if a.all else []):
+            build_pair(who, pool, a.preview)
     if pids and not a.no_portraits:
         build_portraits(pids)
 

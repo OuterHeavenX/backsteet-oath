@@ -824,13 +824,13 @@ def scene_anims(who='nico'):
     # ---- cheer: gathers itself, then both fists up, bouncing on the toes
     A['cheer'] = dict(frames=[
         S(hip=(-0.4, -15.4), lean=9.0, hn=(7.4, -25.0), hf=(9.4, -26.6), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
-          fn=(3.6, 0.0), expr='grin', tilt=4.0),
+          fn=(2.8, 0.0), expr='grin', tilt=4.0),
         S(hip=(0.0, -18.2), lean=-3.0, hn=(12.4, -40.4), hf=(-13.6, -38.4), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
-          fn=(2.6, 0.0), ff=(-3.0, 0.0), toe_n=16.0, toe_f=22.0, expr='laugh', tilt=-8.0, near_arm_back=True),
+          fn=(2.8, 0.0), ff=(-3.0, 0.0), toe_n=16.0, toe_f=22.0, expr='laugh', tilt=-8.0, near_arm_back=True),
         S(hip=(0.1, -17.2), lean=-1.0, hn=(13.0, -36.4), hf=(-12.6, -35.2), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
-          fn=(3.0, 0.0), ff=(-3.0, 0.0), expr='laugh', tilt=-4.0, near_arm_back=True),
+          fn=(2.8, 0.0), ff=(-3.0, 0.0), expr='laugh', tilt=-4.0, near_arm_back=True),
         S(hip=(0.0, -17.9), lean=-4.0, hn=(11.6, -41.4), hf=(-13.4, -36.8), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
-          fn=(2.6, 0.0), ff=(-3.0, 0.0), toe_n=8.0, toe_f=16.0, expr='happy', tilt=-10.0, near_arm_back=True)],
+          fn=(2.8, 0.0), ff=(-3.0, 0.0), toe_n=8.0, toe_f=16.0, expr='happy', tilt=-10.0, near_arm_back=True)],
         seq=[0, 1, 1, 2, 3, 3, 2], loop_from=1, fps=8, loop=True, vel=[(0, 1), (0, -3), (0, 1), (0, -2)], contact=1)
 
     # ---- phone: receiver at the ear
@@ -870,13 +870,13 @@ def scene_anims(who='nico'):
     # ---- laugh: head back, then folded over the hand on the belly
     A['laugh'] = dict(frames=[
         S(hip=(-0.4, -17.8), lean=-7.0, tilt=-13.0, hn_at=('chest', 9.4, 2.7), hand_n='open', fist_ang_n=38.0, eb_n='back', hf=(3.4, -17.6), expr='laugh',
-          fn=(3.0, 0.0), ff=(-2.6, 0.0)),
+          fn=(2.8, 0.0), ff=(-3.0, 0.0)),
         S(hip=(-0.4, -17.3), lean=-3.5, tilt=-8.0, hn_at=('chest', 9.4, 2.7), hand_n='open', fist_ang_n=38.0, eb_n='back', hf=(4.4, -18.4), expr='laugh',
-          fn=(3.0, 0.0), ff=(-2.6, 0.0)),
+          fn=(2.8, 0.0), ff=(-3.0, 0.0)),
         S(hip=(-1.6, -16.6), lean=15.0, tilt=4.0, hn_at=('chest', 9.4, 2.5), hand_n='open', fist_ang_n=52.0, eb_n='back', hf=(7.4, -19.0), expr='laugh',
-          fn=(2.6, 0.0), ff=(-3.4, 0.0), toe_f=10.0),
+          fn=(2.8, 0.0), ff=(-3.0, 0.0), toe_f=10.0),
         S(hip=(-1.6, -16.2), lean=18.5, tilt=7.0, hn_at=('chest', 9.4, 2.5), hand_n='open', fist_ang_n=52.0, eb_n='back', hf=(8.0, -17.8), expr='laugh',
-          fn=(2.6, 0.0), ff=(-3.4, 0.0), toe_f=14.0)],
+          fn=(2.8, 0.0), ff=(-3.0, 0.0), toe_f=14.0)],
         seq=[0, 1, 0, 1, 0, 2, 3, 2, 3, 2, 1], fps=9, loop=True, vel=still, drag=0.7)
 
     # ---- shy: a hand on the neck, eyes on the floor, then a quick look up
@@ -897,7 +897,7 @@ def scene_anims(who='nico'):
 
     # ---- point_up: there!
     A['point_up'] = dict(frames=[
-        S(hn=(8.6, -27.0), hand_n='point', eb_n='down', tilt=-6.0, look=(1.0, -0.6), expr='awe'),
+        S(hn=(8.6, -27.0), hand_n='point', eb_n='down', tilt=-6.0, look=(1.0, -0.6), expr='awe', ff=(-3.4, 0.0)),
         S(hip=(0.5, -18.1), lean=2.0, hn=(11.8, -40.6), hand_n='point', eb_n='down', tilt=-17.0, look=(1.0, -1.0), expr='grin', near_arm_back=True,
           ff=(-3.4, 0.0), toe_f=20.0, hf=(-2.4, -18.4)),
         S(hip=(0.4, -17.8), lean=1.0, hn=(12.2, -39.4), hand_n='point', eb_n='down', tilt=-14.0, look=(0.4, -1.0), expr='smile', near_arm_back=True,
