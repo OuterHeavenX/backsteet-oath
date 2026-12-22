@@ -709,19 +709,19 @@ def drift_pitch(x, cycles, depth, circular=True):
     return b + 0.5 * u * (c_ - a + u * (2 * a - 5 * b + 4 * c_ - d + u * (3 * (b - c_) + d - a)))
 
 
-def surface_noise(n, name, per_s=5.0, circular=True):
+def surface_noise(n, name, per_s=7.0, circular=True):
     """Crackle and hiss of a worn disc at unit loudness: many tiny ticks, few larger ones."""
-    y = 0.25 * filt(_noise(n, name + 'hiss'), r_bp(400, 4200, 1), circular=circular)
+    y = 0.07 * filt(_noise(n, name + 'hiss'), r_bp(400, 3600, 2), circular=circular)
     rng = rng_for(name + 'crackle')
     for k in range(int(per_s * n / SR)):
         m = int(rng.uniform(0.0008, 0.0035) * SR)
         tick = rng.standard_normal(m) * np.exp(-np.arange(m) / (m / 4.0))
         a, at = rng.uniform(0.6, 1.0) * 10 ** rng.uniform(-0.2, 1.0), int(rng.uniform(0, n - m))
         y[at:at + m] += a * tick
-    return filt(y, r_bp(500, 6500, 1), circular=circular)
+    return filt(y, r_bp(500, 4500, 2), circular=circular)
 
 
-def old_record(x, name, band=(95, 7200), wow=0.0014, width=0.4, noise_db=-46.5, circular=True):
+def old_record(x, name, band=(95, 6600), wow=0.0014, width=0.4, noise_db=-39.0, circular=True):
     """A loved 45 from 1959: a slightly narrow band, a little drift, soft crackle, almost mono."""
     n = x.shape[0]
     x = filt(x, r_hp(band[0], 2), r_lp(band[1], 2), r_peak(1500, 1.5, 2.5), circular=circular)
@@ -2036,12 +2036,12 @@ def dance_band(s):
     s.bus('lead', pan=0.0, gain=1.0, echo=0.05, verb=0.3)
     s.bus('lead2', pan=0.06, gain=0.8, echo=0.04, verb=0.3)
     s.bus('vib', pan=-0.34, gain=0.62, echo=0.08, verb=0.32)
-    s.bus('pno', pan=0.3, gain=0.7, verb=0.22, lp=4200)
+    s.bus('pno', pan=0.3, gain=1.0, verb=0.22, lp=4200)
     s.bus('clar', pan=0.42, gain=0.6, verb=0.32)
-    s.bus('vln', pan=0.24, gain=0.62, verb=0.42, lp=6000, width=11)
+    s.bus('vln', pan=0.24, gain=0.85, verb=0.42, lp=6000, width=11)
     s.bus('bass', gain=0.84, verb=0.05, lp=1500)
-    s.bus('padL', pan=-0.65, gain=0.8, verb=0.4, lp=4200)
-    s.bus('padR', pan=0.65, gain=0.8, verb=0.4, lp=4200)
+    s.bus('padL', pan=-0.65, gain=1.15, verb=0.4, lp=4200)
+    s.bus('padR', pan=0.65, gain=1.15, verb=0.4, lp=4200)
 
 
 def m_walk_me_west():
@@ -2061,7 +2061,7 @@ def m_walk_me_west():
     s.mel('lead2', 'flute', 25, WMW_BREATHS + WMW_HOME + '_:8 r:4', transpose=-12, vel=0.15)
     # vibraphone: opens, answers at the ends of the lines, leads the middle, shadows the second verse
     s.mel('vib', 'vibes', 0, 'A5:4 F#5:4 D5:4 | E5:4 r:8', vel=1.1)
-    s.mel('vib', 'vibes', 2, WMW_VIBES, vel=0.8, gate=1.4)
+    s.mel('vib', 'vibes', 2, WMW_VIBES, vel=1.15, gate=1.4)
     s.mel('vib', 'vibes', 18, WMW_MID, vel=2.4, gate=1.2)
     s.mel('clar', 'clarinet', 18, WMW_MID_CLAR, vel=0.75, gate=0.98)
     s.mel('vib', 'vibes', 25, WMW_UP + WMW_LINES + WMW_HOME, vel=0.6, gate=1.2)
@@ -2286,7 +2286,7 @@ UP_CLIMB = ' | '.join(TITLE_B.split(' | ')[4:])
 
 
 def m_uptown():
-    s = Song('uptown', 112, 32, key=('Eb', MAJOR), echo=(6, 0.18), room=(1.6, 0.02), air=-1.0)
+    s = Song('uptown', 112, 32, key=('Eb', MAJOR), echo=(6, 0.18), room=(1.6, 0.02), air=-1.6)
     std_mix(s, lead_echo=0.08, bass_lp=2000)
     s.bus('strL', pan=-0.34, gain=2.0, verb=0.28, lp=6500)
     s.bus('strR', pan=0.34, gain=2.0, verb=0.28, lp=6500)
@@ -2306,9 +2306,9 @@ def m_uptown():
     strings(0, TITLE_A, vel=1.15)
     s.mel('cel', 'celesta', 3, 'r:8 F6:2 D6:2 Bb5:2 F5:2 | r:16 | r:8 D6:2 Bb5:2 G5:2 D5:2 | r:16 | r:8 C6:2 D6:2 F6:2 Bb6:2', vel=0.6)
     # A2: celesta an octave up, strings on two smooth notes
-    s.mel('cel', 'celesta', 8, TITLE_A, transpose=13, vel=0.9)
-    s.mel('lead2', 'vibes', 8, TITLE_A, transpose=1, vel=0.5)
-    strings(8, UP_GUIDE, 0, 0.7)
+    s.mel('cel', 'celesta', 8, TITLE_A, transpose=13, vel=1.35)
+    s.mel('lead2', 'vibes', 8, TITLE_A, transpose=1, vel=1.2)
+    strings(8, UP_GUIDE, 0, 0.45)
     # C: a door opens for a moment and the man downstairs can be heard
     s.mel('keys', 'epiano', 16, UP_ROOK, transpose=-11, vel=1.15)
     s.mel('lead2', 'clarinet', 16, UP_ROOK, transpose=1, vel=0.8)
@@ -2361,7 +2361,7 @@ CRANE_ANSWER = {        # in the gaps of the song the machine answers, in the so
 
 
 def m_crane():
-    s = Song('crane', 176.4, 72, beats=3, key=('D', HMINOR), echo=(4, 0.2), room=(1.7, 0.02), air=-2.0, target=-15.5)
+    s = Song('crane', 176.4, 72, beats=3, key=('D', HMINOR), echo=(4, 0.2), room=(1.7, 0.02), air=-3.0, target=-15.5)
     std_mix(s, lead_echo=0.14, bass_lp=2600)
     s.bus('org', pan=-0.08, gain=1.05, echo=0.05, verb=0.25)
     s.bus('glock', pan=0.4, gain=0.7, verb=0.3)
@@ -2499,14 +2499,14 @@ TAPE_RUNOUT, TAPE_CLICK, TAPE_END = 11.8, 22.6, 23.6        # seconds
 def tape_end(x):
     n = x.shape[0]
     loud = math.sqrt(np.mean(x[:S(9.0)] ** 2))
-    x = old_record(x, 'tape', band=(130, 5200), wow=0.002, width=0.25, noise_db=-42.0, circular=False)
+    x = old_record(x, 'tape', band=(130, 5200), wow=0.002, width=0.25, noise_db=-36.0, circular=False)
     y = np.zeros(n)
     rng = rng_for('runout')
     t = TAPE_RUNOUT
     while t < TAPE_CLICK - 0.4:         # one soft tick per turn at 45 rpm
         tick = 0.6 * crack(0.03, 500, 3800, 0.004, 'runout%d' % (int(t) % 3)) + 0.7 * thump(0.09, 85, 60, 0.02, 0.025)[:S(0.03)]
-        place(y, t, tick, loud * rng.uniform(0.95, 1.2))
-        place(y, t + 0.42, crack(0.02, 900, 4500, 0.003, 'runoutb'), loud * 0.3)
+        place(y, t, tick, loud * rng.uniform(0.55, 0.7))
+        place(y, t + 0.42, crack(0.02, 900, 4500, 0.003, 'runoutb'), loud * 0.2)
         t += 60.0 / 45.0
     room = filt(_noise(n, 'backroom'), r_bp(60, 420, 1)) + 0.07 * filt(_noise(n, 'tapehiss'), r_bp(2000, 6500, 1))
     y += room / math.sqrt(np.mean(room ** 2)) * loud * undb(-37)

@@ -152,12 +152,12 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `rook` | music | -2.19 | -17.88 | -16.0 | 0.51 | 1377 |
 | `setback` | music | -6.07 | -19.28 | -18.0 | 0.10 | 601 |
 | `ending` | music | -3.40 | -18.23 | -16.0 | 0.80 | 1469 |
-| `walk_me_west` | music | -4.70 | -19.16 | -16.9 | 0.11 | 1456 |
+| `walk_me_west` | music | -4.80 | -19.15 | -16.9 | 0.10 | 1458 |
 | `fair` | music | -2.54 | -18.74 | -16.0 | 0.52 | 1179 |
 | `boardwalk` | music | -2.31 | -17.56 | -16.0 | 0.09 | 1231 |
-| `uptown` | music | -2.92 | -18.19 | -16.0 | 0.26 | 1351 |
-| `crane` | music | -1.98 | -17.45 | -15.6 | 0.32 | 1309 |
-| `tape` | music | -8.16 | -23.87 | -15.6 | - | 309 |
+| `uptown` | music | -2.91 | -18.25 | -16.0 | 0.22 | 1343 |
+| `crane` | music | -1.93 | -17.38 | -15.6 | 0.19 | 1307 |
+| `tape` | music | -7.10 | -23.88 | -15.4 | - | 315 |
 | `victory` | music | -4.33 | -19.80 | -14.0 | - | 71 |
 | `defeat` | music | -7.00 | -20.29 | -16.2 | - | 81 |
 | `punch_light` | sfx | -1.26 | -11.44 | -13.9 | - | 5 |
