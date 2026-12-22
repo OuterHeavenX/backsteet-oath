@@ -638,7 +638,10 @@ func _separate_bodies() -> void:
 			if absf(dy) < 7.0 and absf(dx) < min_x:
 				var push := (min_x - absf(dx)) * 0.5
 				var dir := signf(dx) if dx != 0.0 else (1.0 if i % 2 == 0 else -1.0)
-				if a == player:
+				if a.heavy != b.heavy:
+					var light: Actor = b if a.heavy else a
+					light.position = move_actor(light, Vector2((dir if a.heavy else -dir) * push * 2.0, 0))
+				elif a == player:
 					b.position = move_actor(b, Vector2(dir * push * 2.0, 0))
 				elif b == player:
 					a.position = move_actor(a, Vector2(-dir * push * 2.0, 0))

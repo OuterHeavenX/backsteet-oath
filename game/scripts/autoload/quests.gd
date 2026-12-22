@@ -77,7 +77,7 @@ func complete(qid: String, reward_override: Dictionary = {}) -> void:
 	if r.has("cash"):
 		GameState.add_cash(int(r.cash))
 		parts.append("$%d" % int(r.cash))
-	for b in r.get("bag", []):
+	for b in _bag_list(r):
 		if GameState.add_to_bag(b):
 			parts.append(Content.item(b).get("name", b))
 		else:
@@ -101,6 +101,39 @@ func complete(qid: String, reward_override: Dictionary = {}) -> void:
 	if world and world.room and world.room.player:
 		world.room.player.refresh_stats()
 	SaveService.save_game()
+
+## The food of a reward, one by one: written as a list, or as {item: how many}.
+func _bag_list(r: Dictionary) -> Array:
+	var bag = r.get("bag", [])
+	if not bag is Dictionary:
+		return bag
+	var out: Array = []
+	for b in bag:
+		for i in int(bag[b]):
+			out.append(b)
+	return out
+
+## What the journal promises: the job's own words, or else what its reward adds up to.
+func reward_text(qid: String) -> String:
+	var q: Dictionary = Content.quests.get(qid, {})
+	if q.has("reward_text"):
+		return str(q.reward_text)
+	var r: Dictionary = q.get("reward", {})
+	var parts: Array = []
+	if r.has("cash"):
+		parts.append("$%d" % int(r.cash))
+	if r.has("gear"):
+		parts.append(str(Content.item(r.gear).get("name", r.gear)))
+	var food := _bag_list(r)
+	for b in food:
+		var line := str(Content.item(b).get("name", b))
+		if food.count(b) > 1:
+			line = "%d %s" % [food.count(b), line]
+		if not line in parts:
+			parts.append(line)
+	if r.has("xp"):
+		parts.append("%d XP" % int(r.xp))
+	return ", ".join(parts)
 
 func on_key_item(id: String) -> void:
 	if Chains.on_key_item(id):

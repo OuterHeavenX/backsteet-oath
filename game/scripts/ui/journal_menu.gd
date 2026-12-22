@@ -29,7 +29,7 @@ func build() -> void:
 		var b := SheetKit.item("[%s] %s" % [tag, q.name], func(): pass, str(q.name), step_text, UIKit.DIM, null, chip)
 		if st != "active":
 			b.box.modulate = Color(1, 1, 1, 0.7)
-		b.focus_entered.connect(func(): side.show_item(str(q.name).to_upper(), col, "%s  Given by %s." % [q.get("desc", ""), Content.character_name(q.giver)], step_text, [], "Reward: %s" % q.get("reward_text", "")))
+		b.focus_entered.connect(func(): side.show_item(str(q.name).to_upper(), col, "%s  Given by %s." % [q.get("desc", ""), Content.character_name(q.giver)], step_text, [], "Reward: %s" % Quests.reward_text(qid)))
 		cards.append(b)
 	v.add_child(UIKit.spacer(2))
 	v.add_child(SheetKit.section("Side jobs", ("%d active" % active) if not cards.is_empty() else ""))

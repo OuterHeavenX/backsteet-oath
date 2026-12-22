@@ -16,7 +16,10 @@ func _valid(room) -> bool:
 func _wait(room, sec: float) -> bool:
 	return await Story._wait(room, sec)
 
+## Five texts of the Cold Cases have a second version for whoever plays them after the last act: "<id>_after".
 func _say(id: String) -> void:
+	if id.begins_with("case") and GameState.has_flag("act4_done") and Content.dialogue.has(id + "_after"):
+		id += "_after"
 	await Story._say(id)
 
 func _toast(msg: String, col: Color = UIKit.CREAM) -> void:
