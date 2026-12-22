@@ -211,6 +211,7 @@ func _ambient_for(rd: Dictionary) -> String:
 	match rd.get("district", ""):
 		"ironworks", "warehouse": return "industrial_loop"
 		"neon_mile": return "neon_buzz_loop"
+		"uptown", "boardwalk": return ""      # an outdoor room here names its own sound; the others are indoors
 	return "street_loop"
 
 func change_room(id: String, spawn: String) -> void:

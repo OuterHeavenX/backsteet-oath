@@ -107,6 +107,10 @@ func hint(id: String, secs: float = 7.0) -> void:
 		world.hint(short(id), secs)
 
 # ---------------------------------------------------------------- people
+## People without a sheet of their own wear somebody else's.
+const SPRITES := {"strand_barker": "strands_brawler", "strand_juggler": "strands_thrower", "strand_tumbler": "strands_flanker",
+	"strand_ed": "strands_heavy", "harrow": "twins", "stone": "twins", "desk": "desk_brawler", "osei": "towna", "lind": "townc", "baptiste": "townd"}
+
 func figure(room, id: String) -> Actor:
 	if id == "nico":
 		return room.player
@@ -124,7 +128,7 @@ func person(room, id: String, at: Vector2, opts: Dictionary = {}) -> NPC:
 	if n == null:
 		var o := {"mode": "idle", "talk": false}
 		o.merge(opts, true)
-		return room.spawn_npc(id, str(opts.get("sprite", id)), at, o)
+		return room.spawn_npc(id, str(opts.get("sprite", SPRITES.get(id, id))), at, o)
 	n.position = at
 	if opts.has("facing"):
 		n.facing = int(opts.facing)

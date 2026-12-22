@@ -517,6 +517,8 @@ func _land() -> void:
 
 func take_bow() -> void:
 	if announces and not dead:
+		if room:
+			room.manners.say(self, "says", 0.4)
 		bow_t = int(Content.tune("act4", "bow", 20.0))
 		guard_hold = 0
 

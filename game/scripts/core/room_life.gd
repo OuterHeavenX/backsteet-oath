@@ -1019,9 +1019,14 @@ func update(cam_left: float, view_w: float, dt: float) -> void:
 	_update_passersby(dt)
 
 ## Townsfolk strolling along the back of the sidewalk when the street is quiet (neighbourhood districts only).
+## Streets with strollers: whole districts, and single rooms whose data says when ("passers": "a4_lights_done").
+func _passers_here() -> bool:
+	var own: Variant = Content.room(room.room_id).get("passers")
+	return GameState.check(str(own)) if own != null else str(room.district) in PASS_DISTRICTS
+
 func _update_passersby(dt: float) -> void:
 	passers = passers.filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion())
-	if not _passers_on or room.interior or not (str(room.district) in PASS_DISTRICTS) or room.cutscene or room.boss_active or room.combat_active():
+	if not _passers_on or room.interior or not _passers_here() or room.cutscene or room.boss_active or room.combat_active():
 		return
 	if room.player == null or Story.busy:
 		return

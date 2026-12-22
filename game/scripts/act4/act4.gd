@@ -13,7 +13,7 @@ extends Node
 ##   Nico goes down                            func defeat(room, retrying)
 ##   where he gets up again                    func retry_<room id>() -> String      ("" = where he came in)
 
-const PARTS := ["west", "uptown", "fair", "jobs"]
+const PARTS := ["west", "birdie", "velvet", "lobby", "records", "crew", "date", "dawn", "jobs"]
 const FOLDER := "res://scripts/act4/%s.gd"
 
 var parts: Dictionary = {}      # name -> Act4Part

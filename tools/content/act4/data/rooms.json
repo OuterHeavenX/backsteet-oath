@@ -8,6 +8,7 @@
    "theme": "boardwalk",
    "music": "boardwalk",
    "ambient": "surf_loop",
+   "passers": "a4_lights_done & !a4_dark",
    "bus_stop": true,
    "fight_zoom": 1.0,
    "music_if": [
@@ -146,6 +147,7 @@
    "theme": "boardwalk",
    "music": "boardwalk",
    "ambient": "surf_loop",
+   "passers": "a4_lights_done & !a4_dark",
    "fight_zoom": 1.0,
    "music_if": [
     [
@@ -355,6 +357,7 @@
    "theme": "boardwalk",
    "music": "fair",
    "ambient": "surf_loop",
+   "passers": "a4_lights_done & !a4_dark",
    "fight_zoom": 1.0,
    "walk": [
     218,
