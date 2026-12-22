@@ -167,35 +167,14 @@ func _ready() -> void:
 	Audio.unlocked = true
 	Settings.show_hints = true
 	Settings.difficulty = "normal"
-	test_diner_data()
-	test_scaling()
-	await test_diner1()
-	await test_diner_ambush()
-	await test_diner2()
-	await test_diner3()
-	await test_diner4()
-	await test_diner4_knockout()
-	await test_diner_overlays()
-	test_paint_data()
-	await test_paint_offer()
-	await test_paint_wall()
-	await test_paint_knockout()
-	await test_paint_walls_2_to_4()
-	await test_train_data()
-	await test_train1()
-	await test_train2()
-	await test_train3()
-	await test_train3_failures()
-	await test_train4()
-	await test_train_knockout()
-	await test_case_data()
-	await test_case1()
-	await test_case2()
-	await test_case3()
-	await test_case4_choices()
-	await test_case3_knockout()
-	await test_case4_knockout()
-	await test_old_saves()
+	var only := OS.get_environment("ONLY").split(",", false)       # ONLY=case1,case2 runs these parts alone
+	for part in ["diner_data", "scaling", "diner1", "diner_ambush", "diner2", "diner3", "diner4",
+			"diner4_knockout", "diner_overlays", "paint_data", "paint_offer", "paint_wall", "paint_knockout", "paint_walls_2_to_4",
+			"train_data", "train1", "train2", "train3", "train3_failures", "train4", "train_knockout",
+			"case_data", "case1", "case2", "case3", "case4_choices", "case3_knockout", "case4_knockout",
+			"old_saves"]:
+		if only.is_empty() or part in only:
+			await call("test_" + part)
 	print("CHAINS TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -959,7 +938,7 @@ func test_train_knockout() -> void:
 
 # ================================================================ Cold Cases (Officer Price)
 func _post_flags() -> Array:
-	return _kiki_flags() + ["boss_rook", "found_eli", "game_complete", "postgame_welcomed", "boss_mae"]
+	return _kiki_flags() + ["boss_rook", "found_eli", "act3_done", "act4_done", "game_complete", "postgame_welcomed", "boss_mae"]
 
 func _case_q(extra: Dictionary) -> Dictionary:
 	var q := {}
@@ -974,7 +953,7 @@ func test_case_data() -> void:
 		if prev != "":
 			check(str(d.get("requires", "")) == "quest:%s=done" % prev, "%s follows %s" % [q, prev])
 		prev = q
-	check(str(Content.quests.case1.requires) == "game_complete", "Cold Cases opens after the ending")
+	check(str(Content.quests.case1.requires) == "act3_done | game_complete", "Cold Cases opens after Rook's defeat")
 	var c: Dictionary = Content.item("price_coat")
 	check(str(c.get("kind", "")) == "gear" and int(c.bonus.get("def", 0)) == 3 and int(c.bonus.get("agi", 0)) == 1, "Price's Trench Coat: DEF +3, AGI +1")
 	for k in ["locker_tag", "dukes_letter", "chop_logbook"]:
