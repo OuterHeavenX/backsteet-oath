@@ -67,9 +67,10 @@ func _route(room, who: Actor, points: Array, speed: float, anim: String = "walk"
 		if not is_instance_valid(who) or not await walk(room, who, to, speed, anim):
 			return
 
-## Until somebody who was sent off has arrived. True while the room is there.
+## Until somebody who was sent off has arrived and his walk has ended: as long as it runs it takes back the place, the look and
+## the pose the scene gives him next. True while the room is there.
 func _there(room, who: Actor, at: Vector2, limit: float = 10.0) -> bool:
-	await until(room, func(): return not is_instance_valid(who) or who.position.distance_to(at) < 2.0, limit)
+	await until(room, func(): return not is_instance_valid(who) or (int(who.get_meta("walks", 0)) == 0 and who.position.distance_to(at) < 2.0), limit)
 	if valid(room) and is_instance_valid(who):
 		who.position = at
 	return valid(room)
@@ -86,6 +87,48 @@ func _extra(room, id: String, sheet: String, instead: String, at: Vector2) -> NP
 func _lamps(on: bool) -> void:
 	for i in LAMPS:
 		flag("a4_lamp%d" % (i + 1), on)
+
+## Two coins, and the plate as large as it is to the two of them: a dime lies there, the nickel comes to it.
+func _fifteen_cents(room) -> bool:
+	if _skips > 0 or not SpriteLib.has_thing("dots_change"):
+		return valid(room)
+	var sheet := Things.Sheet.new()
+	room.add_child(sheet)
+	var c := Change.new()
+	sheet.put(c)
+	c.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5, maxf(world.playfield_top(), 0.0) + world.playfield_visible_h() * 0.49)
+	c.modulate.a = 0.0
+	c.create_tween().tween_property(c, "modulate:a", 1.0, 0.2)
+	if await wait(room, 0.75) and is_instance_valid(c):
+		c.drop()
+		_sound(["coin", "pickup"], -12.0, 0.0)
+		if await wait(room, 1.35) and is_instance_valid(c):
+			c.create_tween().tween_property(c, "modulate:a", 0.0, 0.25)
+			await wait(room, 0.25)
+	if is_instance_valid(sheet):
+		sheet.queue_free()
+	return valid(room)
+
+class Change extends Control:
+	const NICKEL := Vector2(21, 5)
+	var fall := -1.0                     # 1 = the second coin is still above the plate, 0 = it lies there
+
+	func drop() -> void:
+		fall = 1.0
+		create_tween().tween_property(self, "fall", 0.0, 0.42).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_texture_rect(Things.glow(), Rect2(-230, -170, 460, 340), false, Color(0.05, 0.02, 0.08, 0.85))
+		SpriteLib.draw_thing(self, "dots_change", 0)
+		if fall < 0.0:
+			return
+		draw_set_transform(NICKEL + Vector2(3, 5) * (0.5 + fall), 0.0, Vector2(1.0, 0.86))
+		draw_circle(Vector2.ZERO, 21.0, Color(0.16, 0.06, 0.20, 0.30 * (1.0 - fall * 0.7)))
+		draw_set_transform(Vector2.ZERO)
+		SpriteLib.draw_thing(self, "dots_change", 1, Vector2(0, -54.0 * fall))
 
 # ---------------------------------------------------------------- sunrise on Wheel Pier
 ## Called right after the last fight, and an event for whoever comes back later. The sunrise is another picture of the room,
@@ -215,9 +258,11 @@ func _dawn(room: Node) -> bool:
 	# 3. Nobody helps her and nobody stops her
 	if not await _step_down(room, g, Vector2(1200, 262)):
 		return false
-	_route(room, price, [Vector2(1390, 300)], 82.0)
-	_route(room, first, [Vector2(1418, 312)], 82.0)
-	_route(room, last, [Vector2(1440, 300)], 82.0)
+	_route(room, eli, [Vector2(1598, 246)], 66.0)             # those two have done their part, and the urn is still hot
+	_route(room, clerk, [Vector2(1740, 250)], 66.0)
+	_route(room, price, [Vector2(1432, 298)], 82.0)
+	_route(room, first, [Vector2(1456, 312)], 82.0)
+	_route(room, last, [Vector2(1478, 302)], 82.0)
 	_as(g, ["look_down", ""])
 	if not await wait(room, 1.4):
 		return false
@@ -231,14 +276,14 @@ func _dawn(room: Node) -> bool:
 	pose(t, "")
 	t.facing = -1
 	pose(p, "")
-	if not await _there(room, price, Vector2(1390, 300)) or not await bubbles(room, "a4_dawn_price"):
+	if not await _there(room, price, Vector2(1432, 298)) or not await bubbles(room, "a4_dawn_price"):
 		return false
 	p.facing = -1
 	if envelope and not await bubbles(room, "a4_dawn_envelope"):
 		return false
 	room.focus_camera(1240.0, 1.25)
-	_there(room, first, Vector2(1418, 312))
-	_there(room, last, Vector2(1440, 300))
+	_there(room, first, Vector2(1456, 312))
+	_there(room, last, Vector2(1478, 302))
 	if not await walk(room, t, Vector2(1312, 268), 62.0) or not await walk(room, t, Vector2(1262, 276), 62.0):
 		return false
 	if not await say(room, "a4_dawn_1"):
@@ -263,11 +308,11 @@ func _dawn(room: Node) -> bool:
 	_route(room, dot, [Vector2(1240, 268)], 92.0)
 	if not await until(room, func(): return dot.position.x < 1560.0, 8.0) and not valid(room):
 		return false
-	_route(room, eli, [Vector2(1450, 243)], 40.0)
-	_route(room, clerk, [Vector2(1418, 242)], 40.0)
-	_route(room, first, [Vector2(1424, 326)], 40.0)
-	_route(room, last, [Vector2(1456, 330)], 40.0)
-	_route(room, price, [Vector2(1392, 306)], 40.0)
+	face(eli, -1)
+	face(clerk, -1)
+	_route(room, first, [Vector2(1456, 326)], 40.0)
+	_route(room, last, [Vector2(1480, 331)], 40.0)
+	_route(room, price, [Vector2(1434, 308)], 40.0)
 	if not await until(room, func(): return dot.position.x < 1360.0, 8.0) and not valid(room):
 		return false
 	room.focus_camera(1240.0, 1.25)
@@ -289,35 +334,44 @@ func _dawn(room: Node) -> bool:
 		pose(p, "")
 		if not await wait(room, 0.14):
 			return false
-	if not await walk(room, p, Vector2(1216, 282), 62.0):
+	# round to her other side: nobody stands in front of the plate between the two of them
+	if not await walk(room, p, Vector2(1178, 284), 74.0):
 		return false
-	_as(p, ["offer"], -1)
-	if not await wait(room, 1.0):
+	_as(p, ["offer"], 1)
+	if not await wait(room, 0.4):
+		return false
+	face(g, -1)
+	if not await wait(room, 0.6):
 		return false
 	_as(g, ["offer", "talk"])
 	_sound(["pickup"], -16.0)
-	room.spawn_fx("coin_sparkle", Vector2(1208, 283), 26.0)
+	room.spawn_fx("coin_sparkle", Vector2(1190, 285), 26.0)
 	if not await wait(room, 0.5):
 		return false
 	pose(p, "")
 	_as(g, ["look_down", ""])
-	_route(room, price, [Vector2(1300, 252), Vector2(1172, 256)], 74.0)
+	_route(room, price, [Vector2(1330, 250)], 60.0)
 	if not await wait(room, 2.0):
 		return false
+	face(g, 1)
 	_as(dot, ["offer"], -1)
 	_in_hand(dot, "dots_plate", -1)            # the pose has it
-	for i in 2:
-		_as(g, ["offer", "talk"])
-		_in_hand(dot, "two_coins", i, Vector2(12, -19.5))
-		_sound(["coin", "pickup"], -14.0, 0.0)
-		room.spawn_fx("coin_sparkle", Vector2(1230, 269), 27.0)
-		if not await wait(room, 0.8):
-			return false
+	_in_hand(dot, "old_ticket", -1)            # and nothing in front of it
+	_as(g, ["offer", "talk"])
+	_in_hand(dot, "two_coins", 0, Vector2(12, -19.5))
+	_sound(["coin", "pickup"], -14.0, 0.0)
+	room.spawn_fx("coin_sparkle", Vector2(1230, 269), 27.0)
+	if not await wait(room, 0.7) or not await _fifteen_cents(room):
+		return false
+	_in_hand(dot, "two_coins", 1, Vector2(12, -19.5))
+	if not await wait(room, 0.6):
+		return false
 	pose(g, "")
 	_as(dot, ["write", "talk"], -1)
 	_in_hand(dot, "two_coins", -1)
 	_in_hand(dot, "old_ticket", 1, Vector2(11, -25))
-	if not await wait(room, 1.0):
+	_route(room, price, [Vector2(1172, 256)], 74.0)
+	if not await walk(room, p, Vector2(1217, 284), 62.0) or not await wait(room, 0.4):       # it was his money
 		return false
 	_as(dot, ["offer", "talk"])
 	_as(p, ["offer"], 1)
@@ -330,8 +384,10 @@ func _dawn(room: Node) -> bool:
 	pose(p, "")
 	_in_hand(p, "old_ticket", -1)
 	_in_hand(dot, "dots_plate", 0, Vector2(11, -21), true)
-	if not await _there(room, price, Vector2(1172, 256)):
+	_route(room, p, [Vector2(1290, 286)], 74.0)          # out of the way: this is not about him any more
+	if not await _there(room, price, Vector2(1172, 256)) or not await _there(room, p, Vector2(1290, 286)):
 		return false
+	face(p, -1)
 	face(price, 1)
 	face(g, -1)
 	if not await bubbles(room, "a4_dawn_rights") or not await _led_away(room, g, price, first, last, dot):
@@ -340,8 +396,6 @@ func _dawn(room: Node) -> bool:
 	# 7. The strings go out one by one, from the city to the sea
 	room.focus_camera(1310.0, 1.15)
 	_route(room, dot, [Vector2(1720, 258)], 66.0)
-	_route(room, clerk, [Vector2(1740, 250)], 66.0)
-	_route(room, eli, [Vector2(1598, 246)], 66.0)
 	_route(room, p, [Vector2(1300, 285)], 60.0)
 	if not await walk(room, t, Vector2(1322, 285), 60.0) or not await _there(room, p, Vector2(1300, 285)):
 		return false
@@ -384,8 +438,8 @@ func _slippers(room, who: Actor) -> void:
 func _led_away(room, g: NPC, price: NPC, first: NPC, last: NPC, dot: NPC) -> bool:
 	Audio.hush_ambient(false, 6.0)
 	room.focus_camera(1400.0, 1.1)
-	_route(room, g, [Vector2(1240, 248), Vector2(1856, 258)], 78.0)
-	_route(room, price, [Vector2(1204, 250), Vector2(1828, 262)], 78.0)
+	_route(room, g, [Vector2(1240, 248), Vector2(1540, 270), Vector2(1856, 258)], 78.0)       # past the table, in front of it
+	_route(room, price, [Vector2(1204, 250), Vector2(1512, 272), Vector2(1828, 262)], 78.0)
 	if not await _past(room, g, 1310.0):
 		return false
 	face(dot, 1)
@@ -755,8 +809,9 @@ func walk(room, who, to: Vector2, speed: float = 70.0, anim: String = "walk") ->
 	var a: Actor = who if who is Actor else (figure(room, str(who)) if valid(room) else null)
 	if a == null or not is_instance_valid(a):
 		return valid(room)
-	var was := a.scripted_anim
+	var was := a.scripted_anim if a.scripted_anim != anim else ""      # he was walking already: he does not go on walking on the spot
 	a.scripted_anim = anim
+	a.set_meta("walks", int(a.get_meta("walks", 0)) + 1)               # _there() waits for the end of it
 	while valid(room) and is_instance_valid(a) and _skips == 0 and a.position.distance_to(to) > speed / 60.0:
 		if not get_tree().paused:
 			var d := (to - a.position).normalized()
@@ -764,6 +819,8 @@ func walk(room, who, to: Vector2, speed: float = 70.0, anim: String = "walk") ->
 				a.facing = int(signf(d.x))
 			a.position += d * speed / 60.0
 		await get_tree().physics_frame
+	if is_instance_valid(a):
+		a.set_meta("walks", int(a.get_meta("walks", 1)) - 1)
 	if valid(room) and is_instance_valid(a):
 		a.position = to
 		a.scripted_anim = was
@@ -837,9 +894,11 @@ func _last_picture(room: Node) -> void:
 		return
 
 	# From the place where their two shadows end, down the whole street, to the people they belong to. The song has got to
-	# its last line meanwhile, and through it.
+	# its last line meanwhile, and through it. Whoever was still about has gone in when the picture comes back.
 	room.focus_camera(1030.0, 1.35)
 	room._update_camera(true)
+	gone(room, "dot")
+	Worn.put(room)
 	_last_line(room, 24.0)
 	for i in 540:
 		var k := smoothstep(0.0, 1.0, (i + 1) / 540.0)
@@ -853,6 +912,7 @@ func _last_picture(room: Node) -> void:
 	Audio.stop_music(1.6)
 	if not await wait(room, 1.8):
 		return
+	_closer(room)
 	_sound(["tape_runout"], -8.0, 0.0)          # its key clicks with the last caption
 	if not await captions(room, "a4_tape"):
 		return
@@ -877,6 +937,15 @@ func _last_picture(room: Node) -> void:
 	if not await _take_her_hand(room, p, t):
 		return
 	await wait(room, 4.0)
+
+## Slowly, while the tape runs: until the sun, the gate, the board and the two of them fill the picture, and nothing else.
+func _closer(room) -> void:
+	for i in 660:
+		var k := smoothstep(0.0, 1.0, (i + 1) / 660.0)
+		room.focus_camera(lerpf(237.0, 186.0, k), lerpf(1.35, 1.72, k), lerpf(226.7, 196.0, k))
+		await get_tree().physics_frame
+		if not valid(room):
+			return
 
 ## The song goes on with its last line, and never starts over.
 func _last_line(room, secs: float) -> void:
@@ -909,7 +978,13 @@ func _take_her_hand(room, p: Player, t: NPC) -> bool:
 	world.hud.visible = true
 	var both: Actor = room.pair_start("nico", "tess", "shoulder", Vector2(111, 220))
 	if both:
-		LongShadow.cast(room, both, 24.0, false)
+		var one := LongShadow.cast(room, both, 33.0, false)      # shorter than the others, and dark: one shadow with two heads
+		one.name = "Ours"
+		one.reach = 163.0
+		one.depth = 2.1
+		one.near = 0.3
+		one.strength = 0.62
+		one.fade = 0.85
 	else:
 		_as(p, ["sit"], -1)
 		_as(t, ["sit"], -1)
@@ -938,6 +1013,43 @@ func _in_hand(who, what: String, frame: int = 0, at: Vector2 = Vector2.INF, behi
 	h.at = at
 	h.show_behind_parent = behind        # no z_index: whoever walks past in front stays in front
 	h._process(0.0)
+
+## On the last evening the letters of the bus stop can hardly be read any more: somebody's shadow lies there. It is the piece of the
+## road next to them, laid over them with a soft edge.
+class Worn extends Sprite2D:
+	const ROAD := "res://assets/bg2/oq_kettle/evening/base_0.webp"
+	const FROM := Rect2(206, 249, 74, 25)            # units of the room; the picture begins 28 above it, 3 points to a unit
+	const TO := Vector2(133, 249)
+	const EDGE := """shader_type canvas_item;
+uniform vec4 cell;
+void fragment() {
+	vec2 p = (UV - cell.xy) / cell.zw;
+	vec2 e = clamp(min(p, 1.0 - p) * vec2(9.0, 4.0), 0.0, 1.0);
+	COLOR.a *= 0.95 * smoothstep(0.0, 1.0, e.x) * smoothstep(0.0, 1.0, e.y);
+}
+"""
+
+	static func put(room) -> void:
+		if not ResourceLoader.exists(ROAD):
+			return
+		var w := Worn.new()
+		w.texture = load(ROAD)
+		w.centered = false
+		w.region_enabled = true
+		w.region_rect = Rect2((FROM.position + Vector2(0, 28)) * 3.0, FROM.size * 3.0)
+		w.scale = Vector2.ONE / 3.0
+		w.position = TO
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = EDGE
+		var full := w.texture.get_size()
+		m.set_shader_parameter("cell", Vector4(w.region_rect.position.x / full.x, w.region_rect.position.y / full.y, w.region_rect.size.x / full.x, w.region_rect.size.y / full.y))
+		w.material = m
+		room.bg_root.add_child(w)
+		for c in room.bg_root.get_children():        # on the road, under the shadows
+			if c is LongShadow:
+				room.bg_root.move_child(w, c.get_index())
+				return
 
 class Held extends Node2D:
 	const FLIPS := ["pips_hammer"]       # everything else has something written on it, or looks the same from both sides

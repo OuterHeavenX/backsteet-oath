@@ -25,6 +25,7 @@
  "dial_digit": {"w": 36, "h": 54, "ox": 18.0, "oy": 186.0, "den": 6, "frames": 10},
  "dial_needle": {"w": 149, "h": 30, "ox": 36.0, "oy": 173.0, "den": 6, "frames": 1},
  "door_twelve": {"w": 84, "h": 165, "ox": 42.0, "oy": 165.0, "den": 3, "frames": 5},
+ "dots_change": {"w": 460, "h": 399, "ox": 230.0, "oy": 220.0, "den": 3, "frames": 2},
  "dots_plate": {"w": 80, "h": 54, "ox": 40.0, "oy": 189.0, "den": 6, "frames": 1},
  "duck_pond": {"w": 530, "h": 72, "ox": 265.0, "oy": 164.0, "den": 3, "frames": 1},
  "duck_waves": {"w": 535, "h": 50, "ox": 268.0, "oy": 144.0, "den": 3, "frames": 1},

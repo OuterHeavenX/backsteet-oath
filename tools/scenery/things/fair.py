@@ -7,10 +7,13 @@ plate_rack      the folding rack in the lanes of Milk Bottle Alley; rack_plate (
 champion_slate  the board beside the high striker; the name on it is written by the game
 tin_duck        five of them, the second one in a tie; duck_pond and duck_waves: the water behind and before them
 paper_cup (up), blanket_lie, blanket_sit (patchwork, tartan, horse blanket, squares, a piece of awning), nap_box (what Birdie sleeps on), gift_foil, gift_spanner, chain_link (up): the crane night
-breakfast       the table at the gate of the pier, four frames; ledger (up; shut, open, stamped), dots_plate, two_coins, old_ticket (up): the dawn
+breakfast       the table at the gate of the pier, four frames; ledger (up; shut, open, stamped), dots_plate, two_coins, old_ticket (up): the dawn;
+                dots_change: the plate from above and large, frame 1 is the second coin alone
 dukes_ladder    a new pane for Rosie; tow_truck: the fence leaves town; sea_board, sea_pots, pips_hammer (up): TO THE SEA, eight letters by eight people"""
 import math
 import random
+
+import bpy
 
 from kit import fair as fa
 from kit import marble as ms
@@ -732,6 +735,48 @@ def two_coins(K, i):
     key(x, y, z, 7, '#fff0dc', .5)
 
 
+def dots_change(K, i):
+    """the plate as the two of them see it, from above and close: 0 a dime lies on it, 1 only the nickel, which comes down beside it"""
+    for o in list(bpy.data.objects):                                # a picture for itself: no lamp of the pier, no pier
+        bpy.data.objects.remove(o, do_unlink=True)
+    geo.world('#8a8098', '#8a8098', '#3a3044', .55)
+    x, z, k = X(K.u), Z(K.y), 12.6
+    if i == 0:
+        g = G('plate')
+        P = lambda c: flat(c, .16, .5)
+        turn = lambda prof: [(r * k, -h * k) for r, h in prof]
+        g.lathe(turn([(0, 0), (.09, 0), (.20, .030), (.215, .038), (.205, .044), (.13, .020), (0, .016)]), x, 0., z, P('#fdf8f0'), 96, 'y')
+        g.lathe(turn([(.2155, .0392), (.2065, .0452), (.184, .0382)]), x, 0., z, P('#e0567c'), 96, 'y')
+        g.lathe(turn([(.174, .0352), (.166, .0330)]), x, 0., z, P('#e0567c'), 96, 'y')
+        for q in range(4):                                          # fifty years of forks
+            a, b, w = (-.05, .03, .06, -.02)[q], (.055, -.062, .045, -.05)[q], (.5, -.3, .2, 1.1)[q]
+            g.tube([((x + (a + t * .018 * math.cos(w)) * k), -.0166 * k, z + (b + t * .018 * math.sin(w)) * k) for t in range(-1, 2)], .011, flat('#d8cfca', .5), 4)
+        lean(g, 0, -.84, 0., z)
+        g.build()
+    u = 1 / 28.
+    silver, dark = flat('#eef0f6', .26, .9, .15), flat('#c4c8d6', .35, .7, .1)
+    a, b, r = ((-20., 4., 17.), (21., -5., 21.))[i]                 # a dime, a nickel
+    a, b, r, y = x + a * u, z + b * u * 1.15, r * u, -.0172 * k
+    g = G('coins')
+    g.lathe([(0, y), (r - .02, y), (r, y - .02), (r, y - .115), (r - .025, y - .14), (r * .91, y - .14), (r * .87, y - .105), (0, y - .105)], a, 0., b, silver, 64, 'y')
+    face = [(-.10, -.60), (-.12, -.42), (-.30, -.36), (-.33, -.22), (-.30, -.14), (-.45, -.04), (-.35, .10), (-.34, .30), (-.20, .48), (.06, .55), (.30, .46), (.43, .22), (.42, -.02), (.30, -.20)]
+    face += [(.44, -.24), (.50, -.42), (.36, -.50), (.26, -.38), (.30, -.62)] if i else [(.26, -.36), (.34, -.62)]         # one of the two wears his hair tied
+    c, s_ = math.cos(.10 - .5 * i), math.sin(.10 - .5 * i)           # nobody lays them down straight
+    turn = lambda p: (a + (p[0] * c - p[1] * s_) * r * .98, b + (p[0] * s_ + p[1] * c) * r * .98)
+    g.slab([turn(p) for p in reversed(face)], y - .150, y - .104, dark)
+    g.tube([(turn(p)[0], y - .152, turn(p)[1]) for p in ((-.30, .27), (-.05, .24), (.18, .10), (.26, -.10))], .014, silver, 5)
+    g.ball(turn((-.24, .08))[0], y - .150, turn((-.24, .08))[1], .028, flat('#8a8ea6', .5), 8)
+    for q in range(9):                                              # some letters round the edge, worn down to dots
+        w = (.35 + q * .19) * math.pi
+        p = turn((.70 * math.cos(w), .70 * math.sin(w)))
+        if q not in (3, 4):
+            g.ball(p[0], y - .108, p[1], .030, silver, 7, ry=.020)
+    lean(g, 0, -.84, 0., z)
+    g.build()
+    light('AREA', (x - 3.4, -5.6, z + 4.6), 860, '#fff0dc', .8, (math.radians(50), 0, math.radians(-31)))
+    light('AREA', (x + 6.0, -4.8, z + 1.2), 190, '#a9a4ff', 1.6, (math.radians(76), 0, math.radians(52)))
+
+
 def old_ticket(K, i):
     """forty-nine years on the spike: table three, one short stack. 1: paid"""
     x, y, z = X(K.u), D(K.y), 1.0
@@ -923,6 +968,7 @@ THINGS = dict(
     ledger=dict(DAWN, look=SOFT, fn=ledger, u=1446, y=262, cell=(-14, 14, -40, -14), frames=3, den=6),
     dots_plate=dict(DAWN, look=SMALL, fn=dots_plate, u=1240, y=268, cell=(-10, 10, -36, -18), den=6),
     two_coins=dict(DAWN, look=SOFT, fn=two_coins, u=1230, y=268, cell=(-7, 7, -33, -21), frames=2, den=6),
+    dots_change=dict(DAWN, look=dict(ink_w=.80, ink_a=.92), fn=dots_change, u=1240, y=200, cell=(-88, 88, -78, 78), frames=2),
     old_ticket=dict(DAWN, look=SOFT, fn=old_ticket, u=1240, y=268, cell=(-8, 8, -36, -18), frames=2, den=6),
     dukes_ladder=dict(EVE, fn=dukes_ladder, u=889, y=223, cell=(-20, 70, -92, 8)),
     tow_truck=dict(EVE, fn=tow_truck, u=664, y=262, cell=(-100, 104, -92, 12)),
