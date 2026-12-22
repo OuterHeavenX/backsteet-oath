@@ -421,6 +421,9 @@ func _air() -> void:
 	check(room().room_id == "int_records", "air: he is in the shop")
 	check(await until(func(): return npc("walter") == null, 900), "air: Walter goes back to his organ")
 	check(npc("tess").mode == "behind_counter" and absf(npc("tess").position.x - 382) < 2, "air: Tess is at her counter")
+	await again("int_records", "x:300")
+	var phones := room().world_node.get_children().filter(func(n): return is_instance_of(n, jobs().Mine.Lines))
+	check(phones.size() == 1 and phones[0].on == 0, "air: the telephone has stayed, and nobody is on the line")
 	await again("bw_carousel", "west")
 	check(npc("walter") != null, "air: there he is")
 

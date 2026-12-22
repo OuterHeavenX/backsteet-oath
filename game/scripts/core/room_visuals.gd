@@ -168,8 +168,7 @@ func _build_picture(meta: Dictionary) -> void:
 	var glow_back: Node2D = own[1]
 	var glow_front: Node2D = own[2]
 	var fg_root: Node2D = own[3]
-	if darkness != 1.0:
-		_shade_roots()
+	_shade_roots()
 	art = int(meta.get("art", 2))
 	prop_art = meta.get("props", {})
 	var dens := float(meta.get("density", 2))
@@ -463,6 +462,10 @@ func _shade_roots() -> void:
 		bg_root_ref.modulate = m
 	if fg_root_ref:
 		fg_root_ref.modulate = m
+	SpriteLib.daylight = m
+	if is_inside_tree():
+		for n in get_tree().get_nodes_in_group(SpriteLib.THINGS):
+			SpriteLib.shade_thing(n)
 
 func _place_layer(L: Dictionary, cam_left: float, view_w: float) -> void:
 	var par: float = L.parallax

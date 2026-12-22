@@ -190,14 +190,24 @@ static func thing(id: String) -> Dictionary:
 static func has_thing(id: String) -> bool:
 	return not thing(id).is_empty()
 
+const THINGS := "painted_things"             # the group of all nodes that have drawn one
+static var daylight := Color.WHITE           # how much of the room's light there is just now (RoomVisuals.set_darkness)
+
 ## Draws it from inside a _draw(), its foot at `at`. false = there is no picture, whoever asked draws it with lines and boxes.
+## When the lamps of the room go out, whoever has drawn one gets darker with them (not what lies on the screen itself, like a card).
 static func draw_thing(on: CanvasItem, id: String, frame: int = 0, at: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> bool:
 	var t := thing(id)
 	if t.is_empty():
 		return false
+	if not on.is_in_group(THINGS) and on.is_inside_tree() and on.get_canvas_layer_node() == null:
+		on.add_to_group(THINGS)
+		shade_thing(on)
 	var cell := Rect2(posmod(frame, int(t.frames)) * t.w, 0, t.w, t.h)
 	on.draw_texture_rect_region(t.tex, Rect2(at - Vector2(t.ox, t.oy) / t.den, cell.size / t.den), cell, tint)
 	return true
+
+static func shade_thing(on: CanvasItem) -> void:
+	on.self_modulate = Color(daylight, on.self_modulate.a)
 
 ## The web version gets its pictures bit by bit (packs.gd): what was not there may be there now.
 static func forget_missing() -> void:

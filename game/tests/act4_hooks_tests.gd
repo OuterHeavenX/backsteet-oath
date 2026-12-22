@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
 
-const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture"]
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue", "corner", "standstill", "offline", "far_file", "cut_short", "picture", "lights_out"]
 
 func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
 	var e := dummy(nico().position.x + away, nico().position.y, id)
@@ -284,7 +284,6 @@ func _far_file() -> void:
 	check(far.state == "waiting", "far file: one after the other")
 	Packs.packs = []
 
-## A scene that begins while its street is already being left ends with that street. On the web the next district can be a long time
 ## A state of the picture by name, or an empty one.
 func _state(id: String) -> Dictionary:
 	for g in room().vis.gated:
@@ -331,6 +330,40 @@ func _picture() -> void:
 	await start("bw_steps", "x:400", "a4_pier", flags_until("a4_pier"), {"level": 20})
 	check(not room().vis.follows, "Act IV has its own timing")
 
+class Shown extends Node2D:
+	func _draw() -> void:
+		SpriteLib.draw_thing(self, "clipboard_late")
+
+## What scenes put into a room gets dark together with it; a card before the screen does not.
+func _lights_out() -> void:
+	await start("bw_midway", "x:900", "a4_fair", flags_until("a4_fair"), {"level": 20})
+	var things: Array = []
+	var glass := CanvasLayer.new()
+	room().add_child(glass)
+	for to in [room().world_node, glass]:
+		things.append(Shown.new())
+		to.add_child(things[-1])
+	await frames(6)
+	check(things[0].is_in_group(SpriteLib.THINGS) and is_equal_approx(things[0].self_modulate.r, 1.0), "by day it is as painted")
+	things[0].self_modulate.a = 0.4
+	room().vis.set_darkness(0.5, 0.1)
+	await frames(30)
+	check(is_equal_approx(things[0].self_modulate.r, 0.5) and is_equal_approx(things[0].self_modulate.a, 0.4), "the lamps go out, and it is dark")
+	check(is_equal_approx(things[1].self_modulate.r, 1.0), "what lies on the screen stays readable")
+	things.append(Shown.new())
+	room().world_node.add_child(things[-1])
+	await frames(6)
+	check(is_equal_approx(things[-1].self_modulate.r, 0.5), "what comes in the dark is dark")
+	room().vis.set_darkness(1.0, 0.1)
+	await frames(30)
+	check(is_equal_approx(things[-1].self_modulate.r, 1.0), "the lamps are back")
+	room().vis.set_darkness(0.5, 0.1)
+	await frames(30)
+	w._load_room("bw_steps", "east")
+	await frames(6)
+	check(is_equal_approx(SpriteLib.daylight.r, 1.0), "the next room has its own light")
+
+## A scene that begins while its street is already being left ends with that street. On the web the next district can be a long time
 ## coming; whatever the scene did after its talk would call people who no longer exist.
 func _cut_short() -> void:
 	await start("oq_brickrow", "x:700", "act2", [], {"level": 5})

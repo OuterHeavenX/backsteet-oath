@@ -82,6 +82,8 @@ func enter(room: Node) -> void:
 	_lay_card(room)
 	if not has("act4_done"):
 		return
+	if id == "int_records" and has("walter_air"):
+		_telephone(room)
 	if id == "bw_gondola":
 		_climb_in(room)
 	elif Quests.is_active("harold3"):
@@ -822,10 +824,7 @@ func _on_the_air(room: Node) -> void:
 	p.position = Vector2(551, 238)
 	face(p, -1)
 	lift.pose_of(p, ["lean_wall", "stand"])
-	var phone := Mine.Lines.new()
-	phone.position = Vector2(425, 237)                # on the counter, between the till and the bell
-	phone.z_index = 2
-	shop.world_node.add_child(phone)
+	var phone: Mine.Lines = _telephone(shop)
 	await dark(false, 0.9)
 	if not valid(shop) or not await run.pause(shop, 0.6) or not await run.talk(shop, "harold4_air_1"):
 		return
@@ -860,6 +859,17 @@ func _on_the_air(room: Node) -> void:
 	if await walk(shop, w, Vector2(85, 316), 70.0):   # back to his organ
 		Audio.sfx("door_bell", -8.0)
 		gone(shop, "walter")
+
+## Six lines for the callers, on the counter between the till and the bell. It has stood there ever since that night.
+func _telephone(shop: Node) -> Mine.Lines:
+	for n in shop.world_node.get_children():
+		if n is Mine.Lines:
+			return n
+	var phone := Mine.Lines.new()
+	phone.position = Vector2(425, 237)
+	phone.z_index = 2
+	shop.world_node.add_child(phone)
+	return phone
 
 ## WALK ME WEST from the first bar to the last, the words below it. `pages`: Nico turns them, when Walter nods; if he misses it
 ## Walter does it himself with his elbow and plays on. `last` is called at the last line. SKIP ends it like the last chord.
