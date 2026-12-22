@@ -74,6 +74,7 @@
   "queue_heads": [1, 2, 2],
   "poke_tell": 18,
   "poke_power": 6,
+  "stalls": {"secs": [35, 45], "strikes": [10, 7], "stop": [130, 180], "ball": 21, "refill": 90, "prize": 10, "tower": 60, "patience": 45, "bell": 30, "flight": 26, "duck": 9},
   "lights": {"switch": 120, "tess_after": 10, "hold_after": 60},
   "paper": {"gap": 240, "cash": 20},
   "stroll": 45,
