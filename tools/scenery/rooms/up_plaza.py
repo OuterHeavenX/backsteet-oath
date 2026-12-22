@@ -299,6 +299,21 @@ def resident(g, x, d, k=1., lady=False, pram=False):
             g.ring(q + w_, 0, z + .17, .10, .15, d - .26, d - .22, m, 18)
 
 
+def valve(K):
+    """the brass valve between station and pavilion: Mara gives it half a turn in passing and the fountain coughs (velvet.gd)"""
+    g, x, d, brass, red = G('valve'), X(297), D(222), flat('#e0a63c', .28, .6), flat('#c8382e', .4)
+    g.tube([(x, d + .05, 0.), (x, d + .05, .52)], .048, ms.tin(), 10)
+    g.tube([(x, d + .05, .28), (x, d + .60, .28)], .038, ms.tin(), 8)
+    g.lathe([(.09, 0), (.09, .025), (.055, .045)], x, d + .05, 0., ms.tin(), 14)
+    g.lathe([(.072, 0), (.082, .04), (.082, .10), (.06, .13), (0, .13)], x, d + .05, .46, brass, 14)
+    g.ring(x, 0, .58, .128, .165, d - .065, d - .035, red, 24)
+    for i in range(4):
+        v = .5 + i * math.pi / 2
+        g.tube([(x, d - .05, .58), (x + .135 * math.cos(v), d - .05, .58 + .135 * math.sin(v))], .015, red, 5)
+    g.lathe([(.028, 0), (.028, .025), (0, .03)], x, d - .075, .565, brass, 10)
+    g.build()
+
+
 def future(K):
     ms.pavilion(K, 300, 700, toy=K.state == 'toy_pier')
     g, t = G('future'), ms.tin()
@@ -648,6 +663,7 @@ def build(K):
     with own(K, 3):
         future(K)
         view(K)
+        valve(K)
     with own(K, 4):
         water(K)
         sky_things(K)

@@ -12,8 +12,8 @@ Left to right, and what the walls tell:
   MONDAY, struck out, MONDAY. NO WORK TODAY says Otto's board; `hiring` turns it round.
 * The shelf with the lunch pails, one for each man of the shift. The last one is RAY's. He has been gone for years; somebody keeps it polished and
   puts a flower on it. On the factory wall the old question, scrubbed and still readable: WHERE IS RAY?
-* The scrap yard. BEWARE OF DOG, HE IS UNION. The dog is welded together from pipes and gears; he has a bowl and a real bone. The crane has caught
-  a bathtub, and a crow has moved in.
+* The scrap yard. BEWARE OF DOG, HE IS UNION. The dog is welded together from pipes and gears; he has a bowl and a real bone. The crane LADY LUCK
+  only ever catches bathtubs; two lie on the heaps already, and a crow has moved into the third.
 * The factory of the Bellwether Iron & Steel Co.: SOLD (`not_sold`: NOT), one window behind new grey plywood, geraniums in a fire bucket."""
 import math
 import random
@@ -95,9 +95,11 @@ def sold(over=False, w=330, h=236, v=2):
     d.polygon([(16, 74), (w - 16, 62), (w - 16, 160), (16, 170)], fill='#b8342a')
     d.text((w / 2, 116), 'SOLD', font=art2d.fit(d, 'SOLD', SLAB, w - 70, 92), fill='#f4efe4', anchor='mm')
     d.text((w / 2, h - 31), 'LOFTS WITH FURNACE VIEW', font=art2d.fit(d, 'LOFTS WITH FURNACE VIEW', NARROW, w - 36, 36), fill='#e8e4da', anchor='mm')
-    if over:
-        d.text((w / 2 - 6, 74), 'NOT', font=art2d.fit(d, 'NOT', HAND, w - 60, 128), fill='#f4d060', stroke_width=5, stroke_fill='#1c1a22', anchor='mm')
-        d.text((w / 2 + 20, h - 34), 'YET. EVER.  LOCAL 9', font=art2d.fit(d, 'YET. EVER.  LOCAL 9', HAND, w - 40, 40), fill='#f4d060', stroke_width=6, stroke_fill='#1c1a22', anchor='mm')
+    if over:                                                                # a brush of yellow over the name, a red bill over the promise
+        d.rounded_rectangle((26, 10, w - 30, 62), 10, fill='#e8c23a')
+        d.text((w / 2, 37), 'NOT', font=art2d.fit(d, 'NOT', SLAB, w - 80, 58), fill='#1c1a22', anchor='mm')
+        d.rectangle((12, h - 54, w - 10, h - 8), fill='#f0e8d4')
+        d.text((w / 2, h - 31), 'SAYS LOCAL 9', font=art2d.fit(d, 'SAYS LOCAL 9', HAND, w - 50, 44), fill='#a8281e', anchor='mm')
     return im
 
 
@@ -115,7 +117,7 @@ def behind(K):
     """MARTHA behind the gate, RUTH over the roof of Shed 3, the conveyor across the sky, the tip, and Rail Street very small"""
     for u, fn, k, y, seed, o in (
             (392, sw.blast_furnace, .5, 15., 5, dict(top=-6, side=-1, stoves=2, label=None, power=40.)),
-            (128, sw.blast_furnace, .72, 9.2, 3, dict(top=-20, label='MARTHA', power=110., stoves=3)),
+            (114, sw.blast_furnace, .72, 9.2, 3, dict(top=-20, label='MARTHA', power=110., stoves=3)),
             (896, sw.slag_heap, .70, 8.6, 7, dict(w=330, top=86, power=80.)),
             (772, sw.terrace, .5, 7.6, 4, dict(w=84, top=112, n=4, step=.04)),
             (640, sw.stack, .6, 12., 6, dict(top=6, z=0., w=.22, label=None)),
@@ -139,10 +141,10 @@ def behind(K):
     # when they tap MARTHA the whole cast house and the smoke over it light up
     H = Z(-20, 9.2)
     with grab() as o:
-        sw.halo(X(128), .14 * H, .50 * H, '#ff7a2a', .34, 4.6, flat_=.7)
-        light('POINT', (X(128), 4.9, .9), 130, '#ff7a30', .5)
-    K.flicker('tapping', (66, 190, 66, 160), o, 'slow', every=[7, 16])
-    K.glow(128, 122, 60, '#ff7a30', .12, 'flame')
+        sw.halo(X(114), .14 * H, .50 * H, '#ff7a2a', .34, 4.6, flat_=.7)
+        light('POINT', (X(114), 4.9, .9), 130, '#ff7a30', .5)
+    K.flicker('tapping', (52, 176, 66, 160), o, 'slow', every=[7, 16])
+    K.glow(114, 122, 60, '#ff7a30', .12, 'flame')
     # freight on the embankment beyond the works
     K.add_life('train', y=127, file='../_life/train2_freight.webp', density=3, interval=[26, 48], parallax=.35, scale=.5)
 
@@ -155,6 +157,8 @@ def gate(K):
     # right pier: the clock and the board
     wk.works_clock(g, 275, 114, .36, (3, 40), d=-.43, lit=.22)
     wk.accident_board(g, 275, 150, days=1 if K.state == 'day_one' else 0, w=1.0, d=-.43, head=('DAYS SINCE', 'LAST ACCIDENT'))
+    if K.state == 'day_one':                                                # one straight stroke of chalk, a little too big for the box
+        card(note((('1', SLAB, 128, 66, '#f4f0e8'),), bg='#1e2226', w=140, h=132, border='#c8b890'), X(275), Z(150, -.43) - .135, .36, .33, y=-.475, name='card sharp')
     # left pier: the poster, the enamel plate
     wk.notice(g, 'hat', 25, 126, .74, d=-.43, rot=.03)
     if K.state != 'eli_gone_a':
@@ -174,13 +178,11 @@ def gate(K):
     wk.windsock(K, 'sock', 48, 52, d=.4, pole=.7, k=.9)
     for u in (12, 44, 60, 140, 168, 258, 292):
         st.weeds(K, u, 8, 9)
-    with grab() as o:                                                       # a lamp over the leaf that is always shut
-        q = G('gate bulb')
-        q.ball(X(150), -.12, Z(77), .06, emit('#ffd090', 16, 4.), 10)
-        q.lathe([(.15, .06), (.05, .16), (0, .17)], X(150), -.12, Z(77), paint('#2f5a4c', .5, .4, .6), 12)
-        q.build()
-        light('POINT', (X(150), -.4, Z(82)), 45, '#ffbe70', .07)
-    K.flicker('gate bulb', (112, 188, 66, 130), o, 'buzz', every=[8, 20])
+    q = G('gate bulb')                                                      # a lamp over the leaf that is always shut (steady: MARTHA flickers behind it)
+    q.ball(X(150), -.12, Z(77), .06, emit('#ffd090', 16, 4.), 10)
+    q.lathe([(.15, .06), (.05, .16), (0, .17)], X(150), -.12, Z(77), paint('#2f5a4c', .5, .4, .6), 12)
+    q.build()
+    light('POINT', (X(150), -.4, Z(82)), 45, '#ffbe70', .07)
 
 
 # ================================================================================================= Shed 3, x 300..700
@@ -223,13 +225,11 @@ def shed(K):
     engine(K, f.g, 492, .62)
     # the fitter has everything he needs but the part
     living('fitter', 'towna', X(533), .55, 0, anim='talk', clip=(520, 546, 150, 213), wait=[2, 7], dress=5)
-    with grab() as o:                                                       # hand lamp on its hook
-        q = G('hand lamp')
-        q.wire((X(533), .3, z1), (X(529), .3, Z(140, .3)), .05, .010, rubber())
-        q.ball(X(529), .3, Z(143, .3), .07, emit('#fff0c8', 20, 4.6), 10)
-        q.build()
-        light('POINT', (X(529), .1, Z(143, .3)), 50, '#ffe0a8', .06)
-    K.flicker('hand lamp', (505, 549, 124, 206), o, 'buzz', every=[7, 18])
+    q = G('hand lamp')                                                      # on its hook; steady, because the fitter moves in its light
+    q.wire((X(533), .3, z1), (X(529), .3, Z(140, .3)), .05, .010, rubber())
+    q.ball(X(529), .3, Z(143, .3), .07, emit('#fff0c8', 20, 4.6), 10)
+    q.build()
+    light('POINT', (X(529), .1, Z(143, .3)), 50, '#ffe0a8', .06)
     # right of the bay: the shelf of the shift
     wk.panes(f, 622, 116, 40, 26, lit='#ff9a48', fire=True, power=18, broken=.05)
     d, r = -.05, random.Random(8)
@@ -253,7 +253,9 @@ def shed(K):
         f.g.ball(xr - .09 + .062 * math.cos(t), d - .19, zd + .062 * math.sin(t), .034, flat('#f4f0e4'), 7)
     f.g.ball(xr - .09, d - .225, zd, .036, flat('#f0c040'), 7)
     f.door(684, w=.86, h=2.05, style='steel', color='#3f5c56', transom=0, frame='#39434f', sign='STAFF')
-    f.lamp(684, 142, 'cage', power=46)
+    with grab() as o:                                                       # the lamp over the staff door has a loose contact
+        f.lamp(684, 142, 'cage', power=46)
+    K.flicker('staff lamp', (668, 700, 128, 226), o, 'buzz', every=[7, 18])
     f.pitched(62, drops=(306, 582))
     wk.lantern(K, f.g, 410, 590, 48, 61, smoke=2)
     f.done()
@@ -277,7 +279,7 @@ def shed(K):
     st.bike(g, 622, 216.5, c='#3a7a6a')
     g.build()
     K.glow(500, 168, 50, '#ffb868', .16, rim=.5)
-    K.glow(684, 150, 24, '#ffc878', .12)
+    K.glow(684, 150, 24, '#ffc878', .12, link='staff lamp')
     for u in (304, 352, 400, 590, 640, 702):
         st.weeds(K, u, 7, 9)
 
@@ -299,14 +301,14 @@ def bathtub(g, x, y, z, k=1.):
 def crane(K):
     """scrap crane on its tracks: cab with a light in it, lattice jib, magnet"""
     d, g = 3.0, G('scrap crane')
-    x, yl, dk = X(1026), paint('#c08a2c', .5, .55, .7, under=RUST), iron()
+    x, yl, dk = X(1026), paint('#41706e', .5, .5, .7, under=RUST), iron()
     for sd in (0, .9):
         g.box(x - 1.15, x + 1.15, d + sd, d + sd + .35, 0, .56, dk)
         for k in range(5):
             g.lathe([(0, -.03), (.19, -.03), (.19, .02)], x - .88 + k * .44, d + sd, .28, struct('#5a4a44', .7), 12, 'y')
     g.box(x - .5, x + .5, d + .2, d + 1., .56, .74, dk)
     g.box(x - .78, x + 1.35, d + .05, d + 1.2, .74, 1.9, yl)
-    g.box(x + .55, x + 1.42, d + .02, d + 1.22, .80, 1.62, paint('#a87828', .5, .5, .8, under=RUST))
+    g.box(x + .55, x + 1.42, d + .02, d + 1.22, .80, 1.62, paint('#385e60', .5, .5, .8, under=RUST))
     for k in range(5):
         g.box(x + .68, x + 1.28, d - .0, d + .03, .94 + k * .12, .99 + k * .12, dk)
     g.box(x - .78, x + .30, d, d + 1.2, 1.9, 2.86, yl)
@@ -412,9 +414,9 @@ def scrapyard(K):
         g.lathe([(.12, 0), (.055, -.015), (.0, -.015)], x + a, d + .22, h, flat('#e8b030', .8), 12, 'y')
         g.lathe([(.055, -.018), (0, -.03)], x + a, d + .22, h, flat('#4a3024', .9), 10, 'y')
     g.build()
-    wk.caught(K, 'kite', 850, 118, 'kite')
+    wk.caught(K, 'kite', 750, 116, 'kite')
     wk.caught(K, 'news', 1036, 186, 'paper')
-    wk.caught(K, 'bag', 712, 124, 'bag')
+    wk.caught(K, 'bag', 1064, 122, 'bag')
     lf.alive(K, 'crow1', 'crow', 988, 128, d=.03, face=-1)
     K.glow(958, 184, 12, '#ffb040', .08)
     for u in range(708, 1100, 26):
@@ -449,7 +451,8 @@ def factory(K):
     wk.cabin(K, 'office', 1316, 1384, 79, 143, legs=False, color='#5a6c62', who='townc', dress=6, label='FOREMAN', power=46)
     f.band(150, .10, .05, u0=1100, u1=1312)
     f.band(150, .10, .05, u0=1390, u1=1600)
-    f.plinth(.42, .05)
+    for a, b in ((1100, 1321), (1379, 1600)):                               # the foot of the wall stops at the goods door
+        g.box(X(a), X(b), -.05, .0, 0, .42, stone('#8a7e78'))
     # the old question
     f.picture(scrubbed('WHERE IS RAY?'), 1176, 175, 3.0, .64, .02, fade=.12, name='card sharp')
     wk.fan(K, 'fan', 1266, 104, r=.52, lit='#ffa860', speed=95, power=30)
@@ -506,7 +509,7 @@ def factory(K):
 def rails(K):
     """one track sunk flush in the cinders, and a siding that bends into the bay"""
     g = G('rails noink flat')
-    ra, sl = metal('#8e94a0', .30, .45, .3), wood('#57515a', grime=.5)
+    ra, sl = metal('#8e94a0', .30, .45, .3), wood('#5e5862', grime=.4)
     ya, yb, r = D(287), D(309), random.Random(3)
     x = X(-60)
     while x < X(K.W + 60):                                                  # sleepers show only here and there
@@ -559,32 +562,40 @@ def ground(K):
 def front(K):
     dk = metal('#3c4048', .5, .5, .5, .6)
     with grab() as o:                                                       # two wagons, buffer to buffer, coupled
-        g, d, x = G('fg buffers'), D(378), X(1220)
+        g, d, x = G('fg buffers'), D(394), X(1220)
         for sd in (-1, 1):
-            g.box(*sorted((x + sd * .95, x + sd * 2.6)), d, d + .5, .72, 1.36, paint('#5a3834', .5, .5, .7, under=RUST))
-            a = sd * .5
-            g.lathe([(0, 0), (.30, .0), (.31, .06), (.10, .10), (.10, .30), (.17, .32), (.17, .52)][::1], x + (.02 if sd > 0 else -.54), d - .06, 1.04, dk, 20, 'x')
+            p = lambda q0, q1: sorted((x + sd * q0, x + sd * q1))
+            g.box(*p(.95, 4.4), d, d + .5, .78, 1.30, paint('#5a3834', .5, .5, .7, under=RUST))
+            g.box(*p(1.15, 4.2), d + .1, d + .6, 1.30, 1.62, paint('#6a4038', .5, .5, .7, under=RUST))
+            for k in range(5):
+                g.box(*p(1.2 + k * .72, 1.3 + k * .72), d + .02, d + .1, 1.30, 1.72, dk)
+            for q in (1.9, 3.5):
+                g.lathe([(0, -.05), (.46, -.05), (.46, .06)], x + sd * q, d + .1, .46, dk, 26, 'y')
+            g.lathe([(0, 0), (.30, .0), (.31, .06), (.10, .10), (.10, .30), (.17, .32), (.17, .52)], x + (.02 if sd > 0 else -.54), d - .06, 1.04, dk, 20, 'x')
         wk.links(g, [(x - .95, d - .1, .92), (x - .4, d - .1, .60), (x + .3, d - .1, .58), (x + .95, d - .1, .92)], .08, dk)
         g.build()
-    K.front('buffers', [(1220, 378)], o, parallax=1.25)
-    with grab() as o:                                                       # wheel of a valve on a fat pipe
-        g, d = G('fg valve'), D(386)
-        g.tube([(X(300), d, .55), (X(400), d, .55)], .34, dk, 18)
-        g.lathe([(.46, -.06), (.46, .06), (.34, .06)], X(350), d, .55, dk, 20, 'x')
-        g.tube([(X(330), d, .85), (X(330), d, 1.35)], .05, dk, 8)
-        g.ring(X(330), 0, 1.42, .28, .35, d - .05, d + .03, paint('#8a3028', .4, .4, .5), 26)
+    K.front('buffers', [(1220, 394)], o, parallax=1.25)
+    with grab() as o:                                                       # a fat pipe that comes out of the ground and goes back, with its valve
+        g, d, c = G('fg valve'), D(394), X(350)
+        g.tube([(c - 1.5, d, -.5), (c - 1.5, d, .50), (c - 1.38, d, .80), (c - 1.1, d, .92), (c + 1.1, d, .92), (c + 1.38, d, .80), (c + 1.5, d, .50), (c + 1.5, d, -.5)], .32, dk, 18)
+        for q in (-.95, -.25, .75):
+            g.lathe([(.44, -.06), (.44, .06), (.32, .06)], c + q, d, .92, dk, 20, 'x')
+        q = c - .6
+        g.tube([(q, d, 1.2), (q, d, 1.62)], .05, dk, 8)
+        g.ring(q, 0, 1.72, .28, .35, d - .05, d + .03, paint('#8a3028', .4, .4, .5), 26)
         for k in range(3):
             a = k * math.pi / 3
-            g.tube([(X(330) - .3 * math.cos(a), d, 1.42 - .3 * math.sin(a)), (X(330) + .3 * math.cos(a), d, 1.42 + .3 * math.sin(a))], .025, dk, 6)
+            g.tube([(q - .3 * math.cos(a), d, 1.72 - .3 * math.sin(a)), (q + .3 * math.cos(a), d, 1.72 + .3 * math.sin(a))], .025, dk, 6)
         g.build()
-    K.front('valve', [(350, 386)], o, parallax=1.25)
-    with grab() as o:                                                       # pipes overhead, cut by the upper edge
+    K.front('valve', [(350, 394)], o, parallax=1.25)
+    with grab() as o:                                                       # pipes overhead: they dip into the picture and leave it again
         g, d = G('fg pipes'), D(384)
-        for y, r in ((-14, .30), (2, .14), (10, .08)):
-            g.tube([(X(600), d, Z(y, d)), (X(760), d, Z(y, d))], r, dk, 14)
-        for u in (622, 738):
-            g.box(X(u) - .06, X(u) + .06, d - .35, d + .3, Z(16, d), Z(-40, d), dk)
-        g.lathe([(.40, -.05), (.40, .05), (.3, .05)], X(690), d, Z(-14, d), dk, 18, 'x')
+        for y, r, w in ((-8, .28, 84), (8, .13, 68)):
+            up = Z(-60, d)
+            z = Z(y, d)
+            g.tube([(X(680 - w), d, up), (X(680 - w), d, z + .45), (X(680 - w) + .13, d, z + .13), (X(680 - w) + .45, d, z), (X(680 + w) - .45, d, z), (X(680 + w) - .13, d, z + .13), (X(680 + w), d, z + .45), (X(680 + w), d, up)], r, dk, 14)
+        for q in (650, 716):
+            g.lathe([(.38, -.05), (.38, .05), (.28, .05)], X(q), d, Z(-8, d), dk, 18, 'x')
         g.build()
     K.front('pipes', [(680, 0)], o, parallax=1.14)
     with grab() as o:                                                       # drums and a coil at the lower edge

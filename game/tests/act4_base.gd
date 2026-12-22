@@ -206,6 +206,7 @@ func walk(x: float, max_frames: int = 1500, run: bool = false) -> bool:
 	var last := nico().position.x
 	var side := false
 	var held := false            # a scene held him since the last look: standing still is not being stuck
+	var tries := 0
 	for i in max_frames:
 		await frames(1)
 		if room() != r or nico() == null or (nico().position.x >= x) == (dir == "move_right"):
@@ -214,8 +215,9 @@ func walk(x: float, max_frames: int = 1500, run: bool = false) -> bool:
 		if i % 30 == 29:
 			if absf(nico().position.x - last) < 4.0 and not held:
 				side = not side
+				tries += 1
 				act("move_down" if side else "move_up", true)
-				await frames(24)
+				await frames(24 + 12 * tries)         # farther each time: round a sofa it takes a few steps
 				act("move_down" if side else "move_up", false)
 			last = nico().position.x
 			held = false

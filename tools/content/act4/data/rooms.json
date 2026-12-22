@@ -928,6 +928,15 @@
     }
    ],
    "exits": {},
+   "blockers": [
+    {
+     "x": 300,
+     "y": 214,
+     "w": 160,
+     "h": 18,
+     "kind": "sofa"
+    }
+   ],
    "props": [
     {
      "type": "horse_12",

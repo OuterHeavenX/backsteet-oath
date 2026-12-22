@@ -31,7 +31,7 @@ META = dict(rim=dict(color='#a8ffd0', dir=[.1, 1.], strength=.40), cast_shadow=d
             grade=dict(lift='#080c16', gain='#f8fbf6', saturation=1.0, contrast=1.03, vignette=.24))
 LIGHTMAP = dict(level=.86, floor=.60, tint=(.97, 1., 1.02))
 STATES = dict(
-    gus_held=dict(region=(568, 630, 142, 230), requires='!rescued_gus'),
+    gus_held=dict(region=(568, 634, 136, 230), requires='!rescued_gus'),
     stripped=dict(region=(12, 146, 150, 232), requires='quest:train2=step1'),
     stripped_panel=dict(region=(696, 752, 90, 206), requires='quest:train2=step1'),
     breaker_on=dict(region=(632, 688, 88, 196), requires='quest:train2=step2 | quest:train2=done'),
@@ -270,7 +270,7 @@ def shell(K):
     K.add_life('shaft', x=80, y=24, w=112, h=290, angle=-9, color='#a8c0f0', energy=.10)
     g = G('panel seams')                                                         # steel panels, riveted
     m, st = paint('#57707a', .5, .3, .6), steel()
-    for u in (150, 180, 220, 260, 300, 340, 380, 420, 460, 558, 620, 760, 800):
+    for u in (150, 180, 220, 260, 300, 340, 380, 420, 460, 620, 760, 800):
         a, b = Z(163), Z(110 if 172 < u < 570 else 9)
         g.box(X(u) - .045, X(u) + .045, -.016, 0, a, b, m)
         z = a + .12
@@ -288,7 +288,7 @@ def shell(K):
         g.quadz(x, x + (b - a) / 30 * .62, D(232), D(220), .006, flat('#3a4248', .5, .4))
     for k in range(9):
         x = X(456) + k * (X(672) - X(456)) / 9
-        g.quadz(x + .02, x + (X(672) - X(456)) / 9 - .02, D(228.5), D(219.5), .006, flat(shade('#565e64', .06 * (k % 3) - .05), .45, .4))
+        g.quadz(x + .02, x + (X(672) - X(456)) / 9 - .02, D(228.5), D(219.5), .006, flat(shade('#4c5258', .05 * (k % 3) - .04), .45, .4))
     g.build()
 
 
@@ -439,17 +439,19 @@ def chairs(K):
 
 def copper_coils(K):
     """what the Yard Boys have stacked by the door"""
-    g, cu, r = G('coils'), copper(), random.Random(5)
+    g, cu, r = G('coils'), (flat('#e08c4c', .32, .7, .25), flat('#c06a34', .35, .6, .25)), random.Random(5)
     for u, y, n, q in ((36, 216, 6, .52), (70, 222, 4, .46), (100, 214, 5, .50)):
         d = D(y) + q
         for k in range(n):
             e, f = r.uniform(-.04, .04), r.uniform(-.03, .03)
             z = .07 + k * .125
-            for a, b in ((0, 0.), (.07, .015), (.13, -.005)):
-                g.lathe([(q - a + .045 * math.cos(t), z + b + .050 * math.sin(t)) for t in (math.pi * 2 * i / 8 for i in range(9))], X(u) + e, d + f, 0, cu, 30)
+            for i, (a, b) in enumerate(((0, -.042), (.012, -.014), (0, .014), (.012, .042), (.05, .050), (.09, .046), (.13, .050))):      # turn beside turn
+                g.lathe([(q - a + .017 * math.cos(t), z + b + .017 * math.sin(t)) for t in (math.pi * 2 * j / 6 for j in range(7))], X(u) + e, d + f, 0, cu[(i + k) % 2], 30)
+            for t in (3.7, 4.5, 5.6):                                             # tied with string
+                g.box(X(u) + e + q * math.cos(t) - .02, X(u) + e + q * math.cos(t) + .02, d + f + q * math.sin(t) - .025, d + f + q * math.sin(t) + .02, z - .06, z + .062, flat('#e8dcc0', .9))
     d = D(226)                                                                    # one that rolled away and leans
-    g.tube([(X(124) + .34 * math.cos(t), d + .30 + .10 * math.sin(t), .38 + .34 * math.sin(t)) for t in (math.pi * 2 * k / 26 for k in range(27))], .05, cu, 8)
-    g.tube([(X(124) + .28 * math.cos(t), d + .28 + .10 * math.sin(t), .37 + .28 * math.sin(t)) for t in (math.pi * 2 * k / 26 for k in range(27))], .045, cu, 8)
+    g.tube([(X(124) + .34 * math.cos(t), d + .30 + .10 * math.sin(t), .38 + .34 * math.sin(t)) for t in (math.pi * 2 * k / 26 for k in range(27))], .05, cu[0], 8)
+    g.tube([(X(124) + .28 * math.cos(t), d + .28 + .10 * math.sin(t), .37 + .28 * math.sin(t)) for t in (math.pi * 2 * k / 26 for k in range(27))], .045, cu[1], 8)
     m = [flat(c, .6) for c in ('#2a2a32', '#a8302a', '#3a5a7a', '#c8a030')]          # the empty skins
     for k in range(16):
         x, y = X(r.uniform(22, 134)), D(r.uniform(218, 227))
@@ -458,7 +460,7 @@ def copper_coils(K):
     for s in (-1, 1):                                                             # bolt cutters
         g.tube([(X(84), D(226), .03), (X(84) + .30, D(226) + s * .06, .03), (X(84) + .75, D(226) + s * .20, .03)], .022, m[1], 6)
     g.build()
-    put(sign_png((('3 COILS = 1 CRATE', MARK, 60, 34, '#2a2440'), ('(NO CRYING, LOU)', MARK, 50, 84, '#a8302a')), '#e8dcb8', 330, 118), 90, 172, 1.05, .38, .06, rot=-.03, glow=.2)
+    put(sign_png((('3 COILS = 1 CRATE', MARK, 60, 34, '#2a2440'), ('(NO CRYING, LOU)', MARK, 50, 84, '#a8302a')), '#e8dcb8', 330, 118), 90, 173, 1.45, .52, .06, rot=-.03, glow=.2)
 
 
 # ================================================================================================= x 176..390: Gus's hook, the levers
@@ -518,7 +520,7 @@ def thinker(K):
                 g.rod((x, d, z), (x + q * .66 * math.cos(a), d, z + q * .66 * math.sin(a)), .018, m, 5)
             g.lathe([(0, -.03), (.04, -.026), (.045, .0)], x, d, z, br, 12, 'y')
             g.build()
-        K.sprite('gear%d' % i, 'spin', U(x), SY(z, d), o, speed=v, squash=1.)
+        K.sprite('gear%d' % i, 'spin', U(x), SY(z, d), o, speed=v)
     geo.light('AREA', ((x0 + x1) / 2, -.7, z1 + .1), 9, '#ffe0a8', 1.4, (math.radians(35), 0, 0), .1)
     put(sign_png((('SHE THINKS.', SLAB, 60, 40, '#f4d890'), ('PLEASE WAIT.', SLAB, 60, 100, '#f4d890')), '#28404a', 400, 140, '#d8a850'), 421, 172.5, 1.36, .44, .10, glow=.25)
 
@@ -591,7 +593,7 @@ def corner(K):
         g.lathe([(0, -.16), (.03, -.15), (.03, 0)], x, 0, 1.19, iron(), 8, 'y')
     g.build()
     put(art2d.stain(2, 'rust'), 596, 130, .5, 1.0, .018, glow=0., name='stain noink')
-    ins.lightbox(K, 599, 122, 'LIVE RAIL', c='#ff5a3a', w=1.5, h=.34, name='liverail', power=8)
+    ins.lightbox(K, 599, 122, 'LIVE RAIL', c='#c8402c', w=1.4, h=.32, name='liverail', power=4)
 
 
 def breakers(K):

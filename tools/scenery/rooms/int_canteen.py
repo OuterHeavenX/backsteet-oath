@@ -315,7 +315,7 @@ def trays(K):
     g.lathe([(.12, .01), (.125, .13), (0, .15)], X(255), -.16, z, flat('#c89a3c', .4, .6, .4), 14)
     g.build()
     put(sign_png((('STRIKE', BEBAS, 60, 34, '#a82a20'), ('FUND', BEBAS, 60, 88, '#a82a20')), '#fff0c8', 130, 120), 255, SY(z + .13, -.31), .22, .20, .312, glow=.25)
-    put(sign_png((('NO CREDIT', SLAB, 90, 50, '#fff4dc'), ('(OTTO)', MARK, 66, 118, '#ffd860')), '#a82a20', 400, 158, '#fff4dc', True), 283, 152, 1.5, .59, .04, rot=.02, glow=.25)
+    put(sign_png((('NO CREDIT', SLAB, 90, 50, '#fff4dc'), ('(OTTO)', MARK, 66, 118, '#ffd860')), '#a82a20', 400, 158, '#fff4dc', True), 283, 149.5, 1.4, .50, .06, rot=.02, glow=.25)
     ins.clock(K, 272, 74, r=.27, style='school', time=(5, 52), c='#8a5a34')
 
 
@@ -542,7 +542,7 @@ def on_gertie(K):
     g.build()
     K.add_ambient('steam', 382, SY(cz + 1.5, CY), rate=.5)
     # the brass plate
-    put(sign_png((('TOO HEAVY TO MOVE,', SLAB, 60, 44, '#4a2c14'), ('SO WE BUILT', SLAB, 60, 104, '#4a2c14'), ('A KITCHEN.', SLAB, 60, 164, '#4a2c14')), '#e8b850', 460, 208, '#8a5a20', True), 466, 88, 1.56, .70, .04, glow=.2)
+    put(sign_png((('TOO HEAVY TO MOVE,', SLAB, 60, 44, '#4a2c14'), ('SO WE BUILT', SLAB, 60, 104, '#4a2c14'), ('A KITCHEN.', SLAB, 60, 164, '#4a2c14')), '#e8b850', 460, 208, '#8a5a20', True), 461, 88, 1.34, .62, .04, glow=.2)
     ins.pool(K, 392, 140, 150, '#ffdca8', 2.2)
 
 
@@ -676,20 +676,6 @@ def above(K):
 
 def front(K):
     d = D(392)
-    with grab() as o:                                                            # a crane hook in Hank's orange; it holds the onions now
-        g = G('fg hook')
-        x, z = X(560), Z(26, d)
-        m, m2, m3 = flat('#a84c1c', .4, .4), flat('#33282c', .5), flat('#8a5a34', .5, .4)
-        g.box(x - .26, x + .26, d - .10, d + .10, z + .30, z + .95, m)
-        g.lathe([(0, -.13), (.17, -.12), (.18, -.10)], x, d, z + .66, m2, 18, 'y')
-        g.tube([(x, d, z + .30), (x, d, z + .10), (x - .16, d, z - .04), (x - .20, d, z - .24), (x - .06, d, z - .40), (x + .14, d, z - .36), (x + .22, d, z - .20)], .065, m, 10)
-        for k in (-.12, .12):
-            g.tube([(x + k, d, z + .95), (x + k, d, z + 4.)], .03, m2, 6)
-        for k, (a, b, q) in enumerate(((-.05, -.62, .13), (.10, -.72, .14), (-.14, -.80, .14), (.02, -.94, .15), (.17, -.95, .12), (-.10, -1.08, .13), (.06, -1.18, .12))):
-            g.ball(x + a, d - .05 + .02 * (k % 3), z + b, q, m3, 14)
-            g.tube([(x + a, d, z + b + q), (x, d, z - .38)], .012, m2, 4)
-        g.build()
-    K.front('hook', [(560, 26)], o, parallax=1.2, soft=.4)
     with grab() as o:                                                            # a stack of trays and a sauce bottle at the lower edge
         g = G('fg trays')
         x = X(262)
