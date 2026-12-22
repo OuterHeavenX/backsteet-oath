@@ -60,13 +60,13 @@ func _draw() -> void:
 			k = lerpf(1.9, 1.0, clampf((t - 0.45) / 0.12, 0.0, 1.0))
 		_stamp(c + Vector2(-w * 0.5 + 8.0 + step * (i + 0.5), jolt - 10.0 * (1.0 - a)), WORDS[i], TILT[i], k, on, a, step)
 	if across and t >= 0.45:
-		_stamp(c + Vector2(0, jolt - 10.0 * (1.0 - a)), fresh, -0.13, lerpf(2.2, 1.0, clampf((t - 0.45) / 0.12, 0.0, 1.0)), true, a, w, 21)
+		_stamp(c + Vector2(0, jolt - 10.0 * (1.0 - a)), fresh, -0.13, lerpf(2.2, 1.0, clampf((t - 0.45) / 0.12, 0.0, 1.0)), true, a, w * 0.86, 27)
 
 func _stamp(at: Vector2, word: String, tilt: float, k: float, on: bool, a: float, step: float, px: int = 9) -> void:
 	var f: Font = UIKit.font_big
 	var u := px / 9.0
 	var tw := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var bw := minf(tw + 10.0 * u, step - 4.0)
+	var bw := minf(tw + 10.0 * u, step - 4.0) if px == 9 else step - 4.0
 	draw_set_transform(at, tilt, Vector2(k, k))
 	var col := RED if on else Color(0.45, 0.42, 0.40)
 	col.a = a * (0.92 if on else 0.30)

@@ -148,7 +148,7 @@ func _walk() -> void:
 	check(w.hud.card_name == "THE FIRST", "walk: the title card (%s)" % w.hud.card_name)
 	check(Story.objective_text() == "Walk her west.", "walk: the objective")
 	check(Audio.current_music() == "walk_me_west", "walk: her song")
-	check(npc("towna") == null and npc("oq_busrider") == null, "walk: nobody else is out")
+	check(npc("towna") == null and npc("oq_busrider") == null and room().pickups.is_empty(), "walk: nobody else is out, and nothing lies about")
 	check(shadows().size() == 9, "walk: long shadows for all nine (%d)" % shadows().size())
 	var x := nico().position.x
 	act("move_left", true)

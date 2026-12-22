@@ -410,7 +410,8 @@ const NEIGHBOURS := {
 	"birdie": [Vector2(24, 256), 1, "carry"]}
 const AT_HOME := ["towna", "townd", "oq_busrider", "oq_stoop"]
 const SONG_AT := {960.0: "a4_walk_1", 760.0: "a4_walk_2", 560.0: "a4_walk_3", 360.0: "a4_walk_4"}
-const MEET_AT := {870.0: "duke", 700.0: "alvarez", 660.0: "mara", 470.0: "birdie", 460.0: "dot"}
+## How far they have come when somebody sets out or lifts a hand: a few steps before they pass each other.
+const MEET_AT := {904.0: "duke", 800.0: "alvarez", 694.0: "mara", 540.0: "birdie", 494.0: "dot"}
 
 func a4_walk(room: Node) -> void:
 	if not valid(room) or _began == room:
@@ -457,8 +458,11 @@ func a4_walk(room: Node) -> void:
 	if await _stroll(room, p, t):
 		await a4_shadows(room)
 
-## Puts the neighbours in the street. `after`: the two have passed them already.
+## Puts the neighbours in the street, and nothing else: nobody bends down for a bottle tonight. `after`: the two have passed
+## them already.
 func _street(room, after: bool) -> void:
+	for q in room.pickups.duplicate():
+		room.remove_pickup(q)
 	for id in AT_HOME:
 		gone(room, id)
 	for id in NEIGHBOURS:
@@ -556,7 +560,7 @@ func _meet(room, id: String, wave: Array) -> void:
 	match id:
 		"alvarez":               # coming back from the sea; one of them is wet
 			_route(room, room.find_npc("biscuit"), [Vector2(546, 268)], 44.0)
-			if not await walk(room, n, Vector2(520, 262), 42.0) or not await _near(room, 560.0):
+			if not await walk(room, n, Vector2(520, 262), 42.0) or not await _near(room, 600.0):
 				return
 			_as(n, ["wave"])
 			_sound(["dog_bark"], -10.0)
@@ -566,7 +570,7 @@ func _meet(room, id: String, wave: Array) -> void:
 			_route(room, n, [Vector2(780, 256)], 40.0)
 			return
 		"birdie":                # up from the gate with a crate of bulbs, going the other way
-			if not await walk(room, n, Vector2(256, 256), 54.0, "carry_walk") or not await _near(room, 330.0):
+			if not await walk(room, n, Vector2(256, 256), 54.0, "carry_walk") or not await _near(room, 350.0):
 				return
 		"duke":
 			var pip: NPC = room.find_npc("pip")
@@ -652,10 +656,13 @@ func a4_shadows(room: Node) -> void:
 	_sound(["ours", "level_up"], -6.0, 0.0)
 	if not await wait(room, 1.4):
 		return
-	for i in 10:
-		var way := Vector2.from_angle(TAU * i / 10.0)
-		room.spawn_fx("coin_sparkle", Vector2(111, 221) + Vector2(way.x * 44.0, 0.0), 88.0 + way.y * 22.0)
-	if not await wait(room, 1.0) or not await _take_her_hand(room, p, t):
+	for ring in 5:                         # it bursts into small lights
+		for i in 7:
+			var way := Vector2.from_angle(TAU * (i + ring * 0.4) / 7.0) * (0.7 + ring * 0.22)
+			room.spawn_fx("coin_sparkle", Vector2(111 + way.x * 44.0, 221), 88.0 + way.y * 22.0)
+		if not await wait(room, 0.12):
+			return
+	if not await wait(room, 0.5) or not await _take_her_hand(room, p, t):
 		return
 	if not await wait(room, 4.0):
 		return
@@ -761,6 +768,8 @@ func _over_the_sea() -> void:
 	top.player.visible = false
 	top.focus_camera(480.0, 1.0)
 	top._update_camera(true)
+	world.hud.card_t = 0.0       # nobody has to be told where this is
+	world.hud.card.visible = false
 	flag("a4_wide", false)
 	_home()
 
