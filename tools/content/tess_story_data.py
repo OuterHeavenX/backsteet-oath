@@ -201,7 +201,7 @@ LINES['tess_radio_3'] = [
 # --- Act III: the raid ----------------------------------------------------------------------------------------------
 LINES['kowal_deed'] = [
     ['narrator', 'neutral', "Nico goes through the deeds. Rail Street. Velvet Street. The Hendersons. And one address he knows by heart."],
-    ['narrator', 'neutral', "ROSIE'S RECORDS, 41 KETTLE STREET. Signed: Rosalind Navarro. Dated February 9th. Three weeks after her funeral."],
+    ['narrator', 'neutral', "ROSIE'S RECORDS, 41 KETTLE STREET. Signed: Rosalind Navarro. Dated February 9th. Three weeks after she died."],
     [N, 'angry', "She signed it from the grave. That's proof."],
 ]
 LINES['tess_mayday'] = [
@@ -316,7 +316,7 @@ NOTES = OD([
     ('tess', "Tess Navarro is back on Kettle Street, running Rosie's Records and a late-night radio show. She has not forgiven Nico for the 6:15."),
     ('tess_deed_claim', "Greyline says Rosie Navarro sold them her shop in December. Rosie couldn't hold a pen in December."),
     ('tess_truth', "Two years ago Rook bought Rosie's debts and made Nico leave town alone, or Rosie would lose the shop."),
-    ('tess_deed', "Rosie's 'signature' on Greyline's deed is dated three weeks after her funeral. Tess has it now."),
+    ('tess_deed', "Rosie's 'signature' on Greyline's deed is dated three weeks after she died. Tess has it now."),
 ])
 
 

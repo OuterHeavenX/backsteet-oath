@@ -8,6 +8,8 @@ func _ready() -> void:
 		out = "user://shots"
 	DirAccess.make_dir_recursive_absolute(out)
 	Audio.unlocked = true
+	fast = OS.get_environment("SHOT_FAST") != ""
+	RenderingServer.render_loop_enabled = not fast
 	if OS.get_environment("SHOT_EFFECTS") != "":
 		Settings.effects = OS.get_environment("SHOT_EFFECTS")
 	if OS.get_environment("SHOT_LARGE") != "":
@@ -305,8 +307,17 @@ func _act(a: String, on: bool) -> void:
 	ev.strength = 1.0 if on else 0.0
 	Input.parse_input_event(ev)
 
+## SHOT_FAST=1 (tools/shots.sh then runs the game at a fixed step): only the photographs are drawn, the waits between them pass as fast as the machine
+## can count. Good for long rounds through many rooms; leave it off where the drawing itself is under test.
+var fast := false
+var drawn_at := 0
 func _shot(name: String) -> void:
-	await RenderingServer.frame_post_draw
+	if fast:
+		await get_tree().process_frame
+		RenderingServer.force_draw(true, (Engine.get_process_frames() - drawn_at) / 60.0)
+		drawn_at = Engine.get_process_frames()
+	else:
+		await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out + "/" + name + ".png")
 	print("shot ", name)

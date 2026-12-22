@@ -7,6 +7,7 @@ extends Node
 ##   AUTOPLAY_SAVE=res://tests/fixtures/saves_1_7_2/save_rook.json   starts from that save instead of a new game
 ##   AUTOPLAY_TO=act3_done     ends as soon as this flag is set (default: the end of the story, act4_done)
 ##   AUTOPLAY_MINUTES=60       gives up after that much game time (default 150)
+##   AUTOPLAY_FILM=<folder>    photographs the game while it is played (tools/film.sh)
 
 const TARGETS := {
 	"intro": ["oq_kettle", 500.0],
@@ -82,6 +83,7 @@ func _ready() -> void:
 			known_flags[f] = true
 	w = load("res://scenes/world.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(w)
+	_film_ready()
 
 func _act(a: String, on: bool, strength: float = 1.0) -> void:
 	if bool(held.get(a, false)) == on and on:
@@ -175,6 +177,8 @@ func _physics_process(_d: float) -> void:
 	if w.dialogue.active:
 		counters.dialogue += 1
 		_release_movement()
+		if film != "" and (w.dialogue.is_talking() or film_box != _box()):
+			return                       # a film shows every text box once its words are out
 		if w.dialogue.choosing:
 			_tap("ui_accept")
 		elif frames % 5 == 0:
@@ -267,6 +271,52 @@ func _keep() -> void:
 	var f := FileAccess.open(folder.path_join("%s.json" % GameState.stage), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"data": GameState.to_dict()}))
+
+## AUTOPLAY_FILM=<folder>: a picture every few seconds (AUTOPLAY_FILM_EVERY, default 3), one shortly after every change of room and one of
+## every text box; film.txt there names time, stage and room of each. Needs a window (xvfb-run, no --headless). Nothing is drawn between two pictures,
+## so that the game runs nearly as fast as without a window.
+var film := ""
+var film_n := 0
+var film_next := 90
+var film_last := 0
+var film_room := ""
+var film_box := ""
+var film_log: FileAccess
+func _film_ready() -> void:
+	film = OS.get_environment("AUTOPLAY_FILM")
+	if film == "":
+		return
+	DirAccess.make_dir_recursive_absolute(film)
+	film_log = FileAccess.open(film.path_join("film.txt"), FileAccess.WRITE)
+	RenderingServer.render_loop_enabled = false
+	get_tree().process_frame.connect(_film_frame)
+
+func _box() -> String:
+	return "%d %s: %s" % [w.dialogue.idx, w.dialogue.speaker, w.dialogue.full_text]
+
+func _film_frame() -> void:
+	if done or w == null or not is_instance_valid(w) or w.room == null:
+		return
+	var every := int(float(OS.get_environment("AUTOPLAY_FILM_EVERY")) * 60.0) if OS.get_environment("AUTOPLAY_FILM_EVERY") != "" else 180
+	var why := ""
+	if w.room.room_id != film_room:
+		film_room = w.room.room_id
+		film_next = mini(film_next, frames + 40)
+	if w.dialogue.active:
+		if film_box != _box() and not w.dialogue.is_talking():
+			film_box = _box()
+			why = "box"
+	if why == "" and frames >= film_next:
+		why = "time"
+	if why == "":
+		return
+	film_next = frames + every
+	RenderingServer.force_draw(true, (frames - film_last) / 60.0)
+	film_last = frames
+	film_n += 1
+	get_viewport().get_texture().get_image().save_jpg(film.path_join("%05d.jpg" % film_n), 0.85)
+	film_log.store_line("%05d\t%.1f\t%s\t%s\t%s\t%s" % [film_n, frames / 60.0, GameState.stage, w.room.room_id, why, film_box if why == "box" else ""])
+	film_log.flush()
 
 func _release_movement() -> void:
 	for a in ["move_left", "move_right", "move_up", "move_down", "guard", "run"]:

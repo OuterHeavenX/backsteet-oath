@@ -548,7 +548,7 @@ func _again() -> void:
 
 ## The windows that switch together leave the common beat one by one (room_life.gd).
 func _windows() -> void:
-	await start("iy_spur", "west", "a4_tower")
+	await start("up_velvet", "west", "a4_tower")
 	var life = room().vis.life
 	check(life != null and life.windows.size() >= 6, "windows: this street has some")
 	if life == null or life.windows.size() < 6:
