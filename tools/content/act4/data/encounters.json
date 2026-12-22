@@ -98,11 +98,7 @@
    "waves": [
     {
      "id": "a4_k1",
-     "at": 620,
-     "from_east": true,
-     "requires": "stage==a4_west & a4_hammer_seen",
-     "lock": true,
-     "lock_text": "They're still nailing!",
+     "manual": true,
      "enemies": [
       {
        "id": "desk_brawler",
@@ -177,34 +173,38 @@
         ]
        }
       }
-     ],
-     "on_clear": true
+     ]
     },
     {
      "id": "a4_k2",
-     "at": 360,
-     "from_east": true,
-     "requires": "stage==a4_west & a4_nails_done",
-     "lock": true,
-     "lock_text": "\"Do mind the step, sir.\"",
+     "manual": true,
      "from": "both",
-     "on_clear": true,
      "enemies": [
       {
        "id": "desk_brawler",
-       "tier": 7
+       "tier": 7,
+       "x": 190,
+       "y": 282,
+       "facing": 1
       },
       {
        "id": "desk_blocker",
-       "tier": 7
+       "tier": 7,
+       "x": 164,
+       "y": 282,
+       "facing": 1
       },
       {
        "id": "desk_brawler",
-       "tier": 7
+       "tier": 7,
+       "x": 138,
+       "y": 282,
+       "facing": 1
       },
       {
        "id": "desk_flanker",
-       "tier": 7
+       "tier": 7,
+       "from": "right"
       }
      ]
     }
@@ -215,6 +215,13 @@
      "at": 620,
      "from_east": true,
      "requires": "stage==a4_west & !a4_hammer_seen",
+     "calm": true
+    },
+    {
+     "id": "a4_k2",
+     "at": 360,
+     "from_east": true,
+     "requires": "stage==a4_west & a4_nails_done & !a4_fence_open",
      "calm": true
     },
     {

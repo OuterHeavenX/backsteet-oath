@@ -11,6 +11,9 @@
   "npcs": {
    "duke": {
     "hide_if": "stage==a4_west"
+   },
+   "oq_busrider": {
+    "hide_if": "stage==a4_west"
    }
   },
   "music_if": [
@@ -25,7 +28,15 @@
     "at": 940,
     "requires": "intro_done & !tess_met & !stage==a4_west"
    }
-  ]
+  ],
+  "waves": {
+   "dn_amb": {
+    "hide_if": "a4_hammer_seen & !a4_fence_open"
+   },
+   "fly_k": {
+    "hide_if": "a4_hammer_seen & !a4_fence_open"
+   }
+  }
  },
  "nm_marquee": {
   "doors": [

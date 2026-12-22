@@ -926,7 +926,6 @@ func _rook_ending(room: Node) -> void:
 	GameState.give_key("ledger")
 	GameState.set_flag("act3_done")
 	_note("ending")
-	GameState.set_stage("a4_west")
 	await SceneFlow.fade_out(1.0)
 	world.room.set_cutscene(false)
 	world._load_room("int_diner", "south")
@@ -946,6 +945,7 @@ func _act_four() -> void:
 	await SceneFlow.fade_out(0.9)
 	if world.room:
 		world.room.set_cutscene(false)
+	GameState.set_stage("a4_west")      # only now: the men with the hammers must not stand in the pictures before
 	GameState.hp = GameState.max_hp()
 	busy = false
 	world._load_room("int_diner", "south")
