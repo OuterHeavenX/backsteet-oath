@@ -142,10 +142,18 @@ func duck_music(on: bool) -> void:
 func music_speed(x: float) -> void:
 	_active_music.pitch_scale = maxf(x, 0.1)
 
+## What a scene did to the music (its pace, standing still) ends with the room, also when the scene was cut short.
+func settle() -> void:
+	hold_music(false)
+	if _current_music != "":
+		_active_music.pitch_scale = 1.0
+
 ## `db`: how loud it is here (less behind a door). "" ends it, over `fade` seconds.
 func play_ambient(id: String, db: float = -10.0, fade: float = 0.0) -> void:
 	if _ambient_tween and _ambient_tween.is_valid():
 		_ambient_tween.kill()
+	if _hush and _hush.is_valid():
+		_hush.kill()          # the last scene went quiet; this place has a sound of its own
 	if id != "":
 		_ambient.volume_db = db
 	if id == _current_ambient and (id == "" or _ambient.playing):
@@ -181,10 +189,10 @@ func hush_ambient(on: bool, secs: float = 1.5) -> void:
 	_hush = create_tween()
 	_hush.tween_property(_ambient, "volume_db", db, secs)
 
-## Plays a one-shot. Limits repeats of the same sound so crowds of hits never clip or stack.
 func has_sfx(id: String) -> bool:
 	return ResourceLoader.exists(SFX_DIR + id + ".ogg")
 
+## Plays a one-shot. Limits repeats of the same sound so crowds of hits never clip or stack.
 func sfx(id: String, volume_db: float = 0.0, pitch_var: float = 0.06) -> void:
 	if id == "" or not unlocked:
 		return

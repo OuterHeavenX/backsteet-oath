@@ -1,0 +1,149 @@
+extends "res://tests/act4_base.gd"
+## What Act IV changed in the machinery of the whole game, tried in the rooms of the first three acts.
+
+const PARTS := ["juggle", "finish", "sound", "words", "rooms", "epilogue"]
+
+func _thug(hp: int, away: float = 26.0, id: String = "dogs_brawler") -> Enemy:
+	var e := dummy(nico().position.x + away, nico().position.y, id)
+	e.hp = hp
+	nico().facing = 1
+	return e
+
+## How a man with no health left goes down when nobody stops hitting him: [blows that landed, ticks in the air, highest point].
+func _keep_hitting(e: Enemy, atk: String, every: int) -> Array:
+	var landed := [0]
+	e.damaged.connect(func(_a, _d): landed[0] += 1)
+	var t := 0
+	var top := 0.0
+	while is_instance_valid(e) and not e.dead and t < 900:
+		if t % every == 0:
+			nico().position = Vector2(e.position.x - 22.0, e.position.y)
+			nico().z = 0.0
+			nico().facing = 1
+			nico().set_state("idle")
+			nico().start_attack(atk)
+		await frames(1)
+		t += 1
+		if is_instance_valid(e):
+			top = maxf(top, e.z)
+	return [landed[0], t, top]
+
+func _juggle() -> void:
+	await start("oq_brickrow", "x:700", "act2", [], {"level": 20})
+	for atk in ["punch_a", "kick", "rising_kick", "hurricane_kick", "dragon_uppercut", "shoulder"]:
+		var got := await _keep_hitting(_thug(1), atk, 14)
+		print("NOTE juggle %s: %s" % [atk, got])
+		check(got[1] < 240, "%s: he comes down (%s)" % [atk, got])
+		await frames(20)
+	nico().equip_weapon("bat")
+	var e := _thug(1)
+	var got2 := await _keep_hitting(e, "swing_long", 16)
+	print("NOTE juggle bat: ", got2)
+	check(got2[1] < 240 and got2[0] >= 2, "the bat still catches him in the air (%s)" % [got2])
+
+## Every finishing move of level 20 against a man who falls at its first blow: how many of its blows still land.
+func _finish() -> void:
+	await start("oq_brickrow", "x:700", "act2", [], {"level": 20})
+	for atk in Content.attacks:
+		var d: Dictionary = Content.attack(atk)
+		if atk.begins_with("e_") or not (d.get("multi", false) or d.has("hits")) or atk.get_slice("_", 0) in ["duke", "otto", "rook", "jett", "sabine", "pike", "lou", "kowal", "birdie", "quill", "tuck"]:
+			continue
+		var res := []
+		for hp in [100000, 1]:
+			var e := _thug(hp)
+			if hp > 1:
+				e.max_hp = hp
+			var n := [0]
+			var top := 0.0
+			e.damaged.connect(func(_a, _d): n[0] += 1)
+			nico().position = Vector2(700, 290)
+			nico().facing = 1
+			nico().vel = Vector2.ZERO
+			e.position = Vector2(722, 290)
+			nico().set_state("idle")
+			nico().start_attack(atk)
+			for i in 110:
+				await frames(1)
+				if is_instance_valid(e):
+					top = maxf(top, e.z)
+			res.append([n[0], int(top)])
+			if is_instance_valid(e):
+				room().remove_actor(e)
+			await frames(5)
+		print("NOTE %s hits=%s alive %s, beaten %s" % [atk, d.get("hits", 1), res[0], res[1]])
+		if res[0][0] > 0:
+			check(res[1][0] >= mini(res[0][0], 3), "%s: its blows reach a falling man" % atk)
+	# a man in armour dies of a blow that would not have moved him: thrown up like anybody else
+	var a := _thug(1)
+	a.armor_light = true
+	a.start_attack("e_heavy_punch")
+	await frames(3)
+	a.receive_hit(nico(), {"power": 5, "launch": 200}, 20.0, 1)
+	print("NOTE armour: state %s spent %d vz %.0f" % [a.state, a.spent_hits, a.vz])
+	check(a.spent_hits == 0, "the blow that ends him is not counted as one after the end")
+
+func _sound() -> void:
+	await start("oq_kettle", "x:900", "act2")
+	Audio.unlocked = true
+	Audio.play_ambient("street_loop")
+	Audio.hush_ambient(true, 1.0)
+	await frames(20)
+	w._load_room("oq_brickrow", "west")
+	await frames(120)
+	check(Audio._ambient.volume_db > -11.0, "the next street is not silent because the last scene was (%.0f dB)" % Audio._ambient.volume_db)
+	Audio.play_music("old_quarter", 0.1)
+	await frames(30)
+	Audio.music_speed(2.0)
+	w._load_room("oq_brickrow", "west")
+	await frames(10)
+	check(Audio.current_music() != "" and is_equal_approx(Audio._active_music.pitch_scale, 1.0), "the same piece in the next room is not in a hurry any more (%.1f)" % Audio._active_music.pitch_scale)
+	Audio.hold_music(true)
+	w._load_room("oq_kettle", "west")
+	await frames(10)
+	check(not Audio._active_music.stream_paused, "music that stood still plays again in the next room")
+
+func _words() -> void:
+	await start("oq_kettle", "x:900", "act2")
+	var who := []
+	for i in 3:
+		who.append(_thug(100, 40.0 + 30 * i))
+		room().call_out(who[i], "One.", 3.0)
+	await frames(3)
+	room().call_out(who[0], "Two.", 3.0)
+	await frames(3)
+	var texts: Array = room().bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion()).map(func(b): return b._label.text)
+	check("Two." in texts and texts.size() == 3, "a new line takes the place of the speaker's old one, even with three on the screen (%s)" % [texts])
+
+## Every old room, entered and left at once, and left in the middle of a walk, a hug and a stroll.
+func _rooms() -> void:
+	await start("oq_kettle", "x:900", "act2")
+	for id in Content.rooms:
+		if str(Content.rooms[id].get("district", "")) in ["uptown", "boardwalk"]:
+			continue
+		w._load_room(id, "west")
+		await frames(4)
+		var r := room()
+		r.set_cutscene(true)
+		r.walk_to(r.player, r.player.position + Vector2(60, 0), 60.0)
+		if r.npcs.size() > 0:
+			r.pair_meet("nico", r.npcs[0].npc_id, "hug")
+			r.walk_together("nico", r.npcs[-1].npc_id, r.player.position + Vector2(90, 0))
+		await frames(3)
+		check(room() == r and is_instance_valid(r.player), "%s stands" % id)
+	w._load_room("oq_kettle", "west")
+	await quiet_moment()
+	check(nico().control_enabled and not Story.busy, "nothing of it is left")
+
+## The way from Rook's last word into Act IV: no save in between that could not go on, and nothing left set.
+func _epilogue() -> void:
+	await start("rw_floor", "west", "rook", ["-boss_rook", "-act3_done"])
+	check(true, "in the warehouse")
+	Story.busy = true
+	room().set_cutscene(true)
+	var ok := await play(func(): await Story._rook_ending(room()), 9000)
+	check(ok, "the ending comes to its end")
+	await quiet_moment()
+	check(GameState.stage == "a4_west" and room().room_id == "int_diner" and nico().control_enabled, "Act IV begins in the diner (%s, %s)" % [GameState.stage, room().room_id])
+	check(Audio.current_music() != "ending", "with the diner's music (%s)" % Audio.current_music())
+	await close_and_load()
+	check(GameState.stage == "a4_west", "and the save goes on there")

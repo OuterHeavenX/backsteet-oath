@@ -721,6 +721,7 @@ func receive_hit(attacker: Actor, d: Dictionary, raw: float, dir: int) -> String
 		room.do_hitstop(2)
 		damaged.emit(self, dmg_a)
 		if hp <= 0:
+			spent_hits = -1            # this is still the blow that ends him, not one after it
 			take_damage_and_react(attacker, d, 0.0, dir, true)
 		return "armor"
 	take_damage_and_react(attacker, d, raw, dir, false)

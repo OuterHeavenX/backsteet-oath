@@ -181,6 +181,7 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 		GameState.hub_room = id
 	if rd.get("bus_stop", false):
 		GameState.bus_stops[id] = true
+	Audio.settle()
 	play_room_music(0.8)
 	Audio.play_ambient(_ambient_for(rd))
 	hud.set_bosses([])
