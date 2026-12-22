@@ -441,7 +441,8 @@ func _call() -> void:
 	await frames(10)
 	await put(930, 232)
 	await tap("interact")
-	check("NOT WITHOUT HER." in toasts(), "call: ACTION on a stall while he strolls (%s)" % str(toasts()))
+	check(Act4Part.short("a4_harold") in toasts(), "call: ACTION on a stall while he strolls (%s)" % str(toasts()))
+	check(await until(func(): return cards().has("NOT WITHOUT HER."), 200), "call: and Harold prints what they all say (%s)" % str(cards()))
 	await put(760, 220)
 	act("move_up", true)
 	await until(func(): return room() != null and room().room_id == "int_taffy", 200)
@@ -569,3 +570,13 @@ func _punch_alone() -> void:
 
 func _kick_alone() -> void:
 	await one_button("kick", 14)
+
+## What stands on the cards that are held up in front of the picture.
+func cards() -> Array:
+	var out := []
+	for c in room().find_children("*", "Control", true, false):
+		if "words" in c:
+			out.append(str(c.words))
+		elif c is Label:
+			out.append(c.text)
+	return out
