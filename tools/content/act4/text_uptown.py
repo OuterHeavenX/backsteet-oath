@@ -382,6 +382,7 @@ TOASTS['box_strand'] = "STRAND: what the pier owes. The sum was changed four tim
 TOASTS['box_benny'] = "BENNY: the lease on the gym. Somebody has penciled CAR PARK on it."
 TOASTS['box_spoon'] = "LUCKY SPOON: polite letters to Dot. She wrote her answers on the backs."
 TOASTS['box_precinct'] = "PRECINCT: eleven envelopes, eleven badge numbers, one fruit basket."
+HUD['paper_saved'] = "SAVED"             # the names stand under it, see a4_paper
 TOASTS['box_lost'] = "Too late. That one is in the bin now, in strips."
 TOASTS['paper_some_lost'] = "What went in is still in the bin. Strips can be read."
 

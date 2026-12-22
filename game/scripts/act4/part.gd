@@ -224,7 +224,7 @@ func close(room) -> void:
 
 ## Locks every way out; `id` is a key of LOCKS or the words themselves.
 func lock(room, id: String) -> void:
-	room.lock_exits(true, short(id))
+	room.lock_exits(true, short("lock " + id if Content.short.has("lock " + id) else id))
 
 func unlock(room) -> void:
 	if valid(room):

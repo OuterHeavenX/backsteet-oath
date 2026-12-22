@@ -207,7 +207,16 @@
    ],
    "window": 90,
    "revive": 0.5,
-   "cash": 25
+   "cash": 25,
+   "stagger": 60,
+   "cane_cd": 100,
+   "papers_cd": 200,
+   "breath": 120,
+   "retreat": 0.55,
+   "pair_gap": 240,
+   "box_cash": 20,
+   "shelf_him": 0.06,
+   "shelf_men": 0.35
   },
   "crane": {
    "half": 0.5,
