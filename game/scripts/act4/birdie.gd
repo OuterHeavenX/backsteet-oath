@@ -16,7 +16,9 @@ func enter(room: Node) -> void:
 		room.vis.life.set_spin("carousel", 0.0, 0.01)      # it stands still until somebody pulls the lever
 	if GameState.stage == "a4_pier" and not has("boss_birdie"):
 		bat(room)
+		flag("a4_carousel", false)
 		if room.vis:
+			room.vis.refresh_state()
 			room.vis.set_darkness(HALF_DARK, 0.01)
 
 ## A lost fight starts from the beginning, and in the beginning the ride stands still.
@@ -190,24 +192,25 @@ func beaten_birdie(room: Node) -> void:
 	stage("a4_uptown")            # says where to go now, and saves
 	_goodbye(room, birdie, tess)
 
-## Control is his again. Tess goes out by the east door, the jacket over her arm; Birdie sees to the organ.
+## Control is his again. Tess goes out by the east door, the jacket over her arm. Birdie sees her off and then to the organ.
 func _goodbye(room: Node, birdie: NPC, tess: NPC) -> void:
 	_leaves(room, tess)
-	_to_the_organ(room, birdie)
-	bubbles(room, "birdie_defeat_end")
+	birdie.talkable = false
+	if await bubbles(room, "birdie_defeat_end"):
+		_to_the_organ(room, birdie)
 
 func _leaves(room: Node, tess: NPC) -> void:
 	if await walk(room, tess, Vector2(room.width - 14.0, 262.0), 92.0):
 		gone(room, "tess")
 
 func _to_the_organ(room: Node, birdie: NPC) -> void:
-	birdie.talkable = false
 	if not await walk(room, birdie, Vector2(872, 240), 84.0):
 		return
-	for i in 2:
+	for i in 2:                    # two knocks on the lid, and it breathes
 		Audio.sfx("block")
 		if not await wait(room, 0.34):
 			return
+	Audio.sfx("organ_wheeze", -8.0)
 	if not await walk(room, birdie, HER_PLACE, 70.0):
 		return
 	face(birdie, -1)

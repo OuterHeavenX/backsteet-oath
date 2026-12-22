@@ -85,6 +85,7 @@ whole new light (dusk/open/dark/sunrise) is chosen by the room when it loads; `r
 ## Bosses
 `boss_<script>.gd` `extends Act4Boss` (`boss_brain.gd`). The body (`core/boss.gd`) walks, guards, takes blows; the brain decides
 what is special. `beaten_<boss>(room)` in the part plays what comes after; with `own_end = true` nothing at all happens before it.
+`intro_<boss>(room, bosses)`, if the part has it, plays what comes before, a second try too; the fight begins when it returns.
 A boss needs no scene of its own to be fought again: everything it changed is undone by the room's reload.
 
 ## Pictures

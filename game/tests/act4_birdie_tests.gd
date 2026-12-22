@@ -3,7 +3,7 @@ extends "res://tests/act4_base.gd"
 ## The fights print how long they took and what they cost (NOTE): 75 to 110 s is the aim.
 
 const PARTS := ["intro", "rally", "blow", "dodge", "lanes", "ours", "punch", "kick", "punch_relaxed", "kick_relaxed", "plain",
-	"plain_relaxed", "bot", "strong", "again_plus", "defeat", "skip", "lose_again", "closed", "taffy"]
+	"plain_relaxed", "bot", "strong", "again_plus", "last_catch", "defeat", "skip", "lose_again", "closed", "taffy"]
 const PIER := ["a4_view_seen", "a4_lady_seen", "a4_late_seen", "a4_ladder_seen", "a4_ladder_done", "bw_gate_open"]
 
 var lost := 0.0                  # health lost in the fight, in full bars
@@ -118,7 +118,7 @@ func _return_all(br, button: String, limit: int = 900) -> void:
 		if br.step == "fly" and (br.barrel.position.x - nico().position.x) * -br.barrel.dir < 44.0 + br.speed * 0.1:
 			await tap(button)
 		await frames(1)
-		if br.mode in ["sit", "stalk"]:
+		if br.mode in ["sit", "stalk", "down"]:
 			return
 
 func _dodge() -> void:
@@ -350,6 +350,21 @@ func _bot() -> void:
 		hands_off()
 
 # ---------------------------------------------------------------- afterwards
+## The fight may end in the middle of a game: his third return is the last blow.
+func _last_catch() -> void:
+	if not await _face_her():
+		return
+	var br = brain()
+	br.ours_done = true
+	birdie().min_hp = 0
+	_share(0.05)
+	await _return_all(br, "punch")
+	await until(func(): return birdie() == null or birdie().hp <= 0, 60)
+	await frames(3)
+	check(birdie().hp <= 0 and br.mode == "down" and br.barrel == null, "last_catch: the third return ends it (%s)" % br.mode)
+	check(room().lane_hazards.is_empty() and room().projectiles.is_empty(), "last_catch: no lane and no barrel is left")
+	check(await until(func(): return GameState.has_flag("boss_birdie"), 600) and await quiet_moment(5400), "last_catch: the scene plays")
+
 func _down() -> void:
 	brain().ours_done = true
 	birdie().min_hp = 0
@@ -369,6 +384,7 @@ func _defeat() -> void:
 	check(npc("birdie").position.distance_to(Vector2(470, 262)) < 4.0 and nico().position.distance_to(Vector2(520, 280)) < 4.0 and npc("tess").position.distance_to(Vector2(566, 262)) < 4.0, "defeat: the three stand together")
 	check(await quiet_moment(5400), "defeat: the scene ends")
 	check(nico().control_enabled and not room().exits_locked and not Story.busy, "defeat: he can go")
+	check(npc("birdie").position.distance_to(nico().position) < 60.0, "defeat: she stands beside him when she says goodbye")
 	await until(func(): return npc("tess") == null, 1500)
 	check(npc("tess") == null, "defeat: Tess has gone ahead")
 	await until(func(): return npc("birdie").talkable, 1500)
@@ -405,9 +421,12 @@ func _lose_again() -> void:
 	var again := await until(func():
 		if w.dialogue.active:
 			boxed["yes"] = true
+		if birdie() != null and not birdie().brain_on and birdie().receive_hit(nico(), {"power": 10}, 50.0, 1) != "miss":
+			boxed["hit"] = true
 		return birdie() != null and birdie().brain_on, 900)
 	check(again and not boxed.has("yes"), "lose: the second fight begins without the boxes")
-	check(birdie().hp == birdie().max_hp, "lose: from the beginning")
+	check(npc("tess").position.distance_to(Vector2(760, 238)) < 6.0, "lose: Tess is at the lever again")
+	check(birdie().hp == birdie().max_hp and not boxed.has("hit"), "lose: from the beginning, and nobody hits her before")
 	await until(func(): return brain().step == "fly", 60)
 	check(brain().barrel != null, "lose: and with a barrel")
 	await lose(true)

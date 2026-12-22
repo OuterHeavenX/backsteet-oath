@@ -277,6 +277,7 @@ func _roll_in() -> void:
 	if mode == "pair":
 		other = _new_barrel(Vector2(b.position.x - b.facing * 82.0, room.walk_bot + 26.0))
 		other.roll(b.position + Vector2(-b.facing * 14.0, 3.0), pause)
+	Audio.sfx("barrel_roll", -3.0)
 	_voice("birdie_barrel", Vector2(b.position.x - b.facing * 50.0, room.walk_bot + 4.0))
 
 func _catch() -> void:
@@ -552,7 +553,10 @@ func _music() -> void:
 func start_ride() -> void:
 	GameState.set_flag("a4_carousel")
 	Audio.sfx("metal_clang", -4.0)
-	Audio.play_music("boardwalk", 0.5)
+	Audio.sfx("lamp_on")
+	Audio.sfx("ride_motor", -3.0)
+	Audio.sfx("organ_wheeze", -2.0)
+	Audio.play_music("boardwalk", 1.2)
 	room.shake(2)
 	if room.vis:
 		room.vis.set_darkness(1.0, 1.6)
@@ -648,6 +652,7 @@ func _home_run() -> void:
 	b.min_hp = 0
 	_hit_her(num(G, "ours" if both else "ours_alone", 0.08), barrel.dir)
 	if both:
+		Audio.sfx("striker_bell", -5.0)
 		clear()
 		tess_to = LEVER
 		_go("sit")
