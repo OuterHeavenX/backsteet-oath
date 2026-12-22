@@ -3468,6 +3468,412 @@ def sfx_paper_slide():
     return y * np.clip((d - t) / 0.25, 0, 1)
 
 
+# ---- small noises of the scenes of Act IV: tools, doors, switches, paper
+def _room(y, tau, gain, key, d=0.45, lp=3500):
+    """The same noise with the room it happens in."""
+    ir = np.exp(-secs(S(d)) / tau) * filt(_noise(S(d), key), r_lp(lp)) * gain
+    ir[0] = 1.0
+    return fit(conv(y, ir), len(y))
+
+
+def _squeal(d, f, key, lo=900, hi=5200, rough=0.035, wave='saw'):
+    """Dry wood or iron that gives way: a tone that sticks and slips. f(u) in Hz, u = 0..1."""
+    n = S(d)
+    u = np.linspace(0, 1, n)
+    rng = rng_for(key)
+    jit = filt(np.repeat(rng.uniform(-1, 1, n // 300 + 2), 300)[:n], r_lp(60))
+    fr = np.interp(u, u[::64], [f(v) for v in u[::64]])
+    fr = fr * (1 + rough * 6 * jit)
+    y = (osc_saw(fr) if wave == 'saw' else osc_sine(fr))
+    grain = 0.55 + 0.45 * np.clip(filt(np.repeat(rng.uniform(-1, 1, n // 520 + 2), 520)[:n], r_lp(90)) * 2.4, -1, 1)
+    return filt(y, r_bp(lo, hi, 2)) * grain * np.sin(np.pi * u ** 0.8) ** 0.7
+
+
+def sfx_hammer():
+    b = buf(0.5)
+    place(b, 0, thump(0.16, 210, 88, 0.01, 0.04), 1.0)
+    place(b, 0, wood_knock(0.16, 420, 'ham'), 0.8)
+    place(b, 0, crack(0.04, 1800, 7000, 0.004, 'hamc'), 0.6)
+    place(b, 0.001, _metal(S(0.3), 2130, (1, 1.47, 2.09, 2.9), (1, 0.6, 0.4, 0.2), (0.06, 0.04, 0.025, 0.015), 'hamn'), 0.42)
+    return _room(grit(b, 1.8), 0.05, 0.02, 'hamr')
+
+
+def sfx_hammer_far():
+    b = buf(1.45)
+    one = filt(sfx_hammer(), r_bp(260, 1700, 2))
+    for t0, g in ((0.0, 1.0), (0.42, 0.8), (0.83, 0.95)):
+        place(b, t0, one, g)
+        place(b, t0 + 0.17, filt(one, r_lp(900)), 0.3 * g)
+    return ring_out(_room(b, 0.16, 0.03, 'hamfar', 0.6, 1500), 0.25)
+
+
+def sfx_nail():
+    b = buf(0.5)
+    for t0, g in ((0.0, 1.0), (0.13, 0.5), (0.21, 0.28), (0.26, 0.15)):
+        place(b, t0, _metal(S(0.2), 4100 * (1 + 0.04 * t0), (1, 1.36, 2.2), (1, 0.5, 0.3), (0.05, 0.03, 0.015), 'nl%d' % int(t0 * 100)), g)
+        place(b, t0, crack(0.02, 3000, 9000, 0.002, 'nlc'), 0.3 * g)
+    return b
+
+
+def sfx_nail_squeal():
+    b = buf(0.62)
+    place(b, 0, _squeal(0.46, lambda u: 980 + 900 * u + 260 * math.sin(9 * u), 'nsq', 1100, 6800), 0.8)
+    place(b, 0.44, crack(0.05, 900, 5000, 0.008, 'nsqp') + fit(wood_knock(0.05, 520, 'nsqk'), S(0.05)), 0.7)
+    return grit(b, 1.3)
+
+
+def sfx_board():
+    b = buf(0.7)
+    for t0, g, f in ((0.0, 1.0, 230), (0.11, 0.55, 262), (0.19, 0.28, 248)):
+        place(b, t0, wood_knock(0.22, f, 'brd%d' % int(f)), g)
+        place(b, t0, thump(0.14, 150, 82, 0.012, 0.035), 0.55 * g)
+        place(b, t0, crack(0.05, 700, 3600, 0.008, 'brdc'), 0.35 * g)
+    return grit(b, 1.6)
+
+
+def _sheet(d, key, lo=1300, hi=6200):
+    m = S(d)
+    rng = rng_for(key)
+    env = np.interp(np.linspace(0, 1, m), np.linspace(0, 1, 13), np.concatenate([[0], rng.uniform(0.15, 1, 11), [0]]))
+    return filt(_noise(m, key), r_bp(lo, hi, 2)) * env ** 1.5
+
+
+def sfx_paper():
+    b = buf(0.42)
+    place(b, 0, _sheet(0.34, 'ppr'), 1.0)
+    for k in range(7):
+        place(b, 0.03 + 0.04 * k, crack(0.02, 2500, 9000, 0.002, 'ppc%d' % k), 0.24)
+    return b
+
+
+def sfx_page_turn():
+    b = buf(0.46)
+    m = S(0.4)
+    u = np.linspace(0, 1, m)
+    place(b, 0, _sheet(0.4, 'pgt', 900, 5200) * (0.4 + 0.6 * np.sin(np.pi * u) ** 2), 1.0)
+    place(b, 0.3, thump(0.1, 240, 130, 0.01, 0.02), 0.22)
+    return b
+
+
+def sfx_cloth():
+    """A sheet pulled off something large."""
+    d = 0.8
+    b = buf(d)
+    m = S(0.7)
+    u = np.linspace(0, 1, m)
+    rng = rng_for('clothf')
+    flap = 0.6 + 0.4 * np.interp(u, np.linspace(0, 1, 24), rng.uniform(0, 1, 24))
+    place(b, 0, filt(_noise(m, 'cloth'), r_bp(260, 2600, 1)) * np.sin(np.pi * u ** 0.6) ** 1.3 * flap, 1.0)
+    place(b, 0.46, thump(0.2, 120, 70, 0.03, 0.05), 0.5)
+    return b
+
+
+def sfx_creak():
+    b = buf(0.62)
+    place(b, 0, _squeal(0.56, lambda u: 210 + 90 * math.sin(math.pi * u) + 30 * math.sin(13 * u), 'crk', 500, 2600), 1.0)
+    place(b, 0.05, wood_knock(0.12, 210, 'crkk'), 0.25)
+    return b
+
+
+def sfx_door_creak():
+    b = buf(1.1)
+    place(b, 0, crack(0.03, 1500, 6000, 0.005, 'dcl'), 0.4)
+    place(b, 0.05, _squeal(0.98, lambda u: 150 + 120 * u + 40 * math.sin(7 * u), 'dcr', 380, 2300), 1.0)
+    return b
+
+
+def sfx_door_slam():
+    b = buf(0.7)
+    place(b, 0, thump(0.45, 128, 44, 0.03, 0.1), 1.0)
+    place(b, 0, wood_knock(0.25, 205, 'dsl'), 0.9)
+    place(b, 0.004, crack(0.07, 700, 4600, 0.012, 'dslc'), 0.6)
+    place(b, 0.05, _metal(S(0.2), 1720, (1, 1.5, 2.3), (1, 0.5, 0.3), (0.04, 0.03, 0.02), 'dslm'), 0.2)
+    return _room(grit(b, 1.8), 0.09, 0.025, 'dslr')
+
+
+def sfx_gate_squeal():
+    b = buf(1.45)
+    place(b, 0, _squeal(0.62, lambda u: 620 + 380 * u ** 2, 'gsq', 900, 5200, 0.03), 0.8)
+    place(b, 0.6, _squeal(0.6, lambda u: 930 - 330 * u, 'gsr', 900, 4800, 0.03), 0.6)
+    place(b, 1.18, _metal(S(0.26), 392, (1, 2.31, 3.9, 5.7), (1, 0.7, 0.5, 0.3), (0.12, 0.08, 0.05, 0.03), 'gsb'), 0.7)
+    place(b, 1.18, thump(0.16, 170, 84, 0.012, 0.04), 0.7)
+    return ring_out(grit(b, 1.3), 0.2)
+
+
+def sfx_bolt_drop():
+    b = buf(0.9)
+    for t0, g, f in ((0.0, 1.0, 640), (0.17, 0.5, 668), (0.27, 0.27, 652), (0.33, 0.14, 660)):
+        place(b, t0, _metal(S(0.4), f, (1, 1.83, 2.71, 4.4), (1, 0.7, 0.4, 0.3), (0.13, 0.08, 0.05, 0.03), 'bdr'), g)
+        place(b, t0, thump(0.1, 190, 110, 0.008, 0.025), 0.6 * g)
+    return b
+
+
+def sfx_gate_fold():
+    """A folding brass gate runs shut."""
+    b = buf(0.85)
+    for k in range(13):
+        t0 = 0.045 * k * (1 - 0.018 * k)
+        place(b, t0, _metal(S(0.08), 1500 + 90 * (k % 5), (1, 1.6, 2.6), (1, 0.6, 0.3), (0.018, 0.012, 0.008), 'gfl%d' % (k % 5)), 0.35 + 0.03 * k)
+    place(b, 0.52, _metal(S(0.3), 880, (1, 1.52, 2.4), (1, 0.7, 0.4), (0.09, 0.06, 0.03), 'gfe'), 0.8)
+    place(b, 0.52, thump(0.12, 200, 110, 0.01, 0.03), 0.6)
+    return b
+
+
+def sfx_car_door():
+    b = buf(0.5)
+    place(b, 0, crack(0.03, 1600, 6000, 0.004, 'cdr'), 0.5)
+    place(b, 0.09, thump(0.2, 140, 66, 0.015, 0.05), 1.0)
+    place(b, 0.09, _metal(S(0.18), 700, (1, 1.7, 2.6), (1, 0.6, 0.4), (0.05, 0.03, 0.02), 'cdm'), 0.5)
+    return grit(b, 1.5)
+
+
+def sfx_car_bell():
+    b = buf(1.3)
+    for t0 in (0.0, 0.26):
+        place(b, t0, crack(0.02, 2500, 8000, 0.002, 'cbl'), 0.35)
+        place(b, t0, bell_tone(1174.7, 0.95, ((1, 1, 0.3), (2.41, 0.5, 0.16), (4.1, 0.22, 0.08), (5.9, 0.1, 0.04))), 0.8)
+    return ring_out(b, 0.4)
+
+
+def sfx_car_jerk():
+    b = buf(0.8)
+    place(b, 0, thump(0.32, 96, 44, 0.03, 0.09), 1.0)
+    place(b, 0.02, _metal(S(0.3), 310, (1, 2.2, 3.7, 5.2), (1, 0.6, 0.4, 0.2), (0.09, 0.06, 0.04, 0.02), 'cjk'), 0.45)
+    place(b, 0.14, _squeal(0.5, lambda u: 300 - 90 * u, 'cjs', 500, 2600), 0.4)
+    place(b, 0.3, thump(0.2, 80, 48, 0.02, 0.06), 0.45)
+    return grit(b, 1.5)
+
+
+def sfx_car_pass():
+    d = 1.45
+    n = S(d)
+    u = np.linspace(0, 1, n)
+    hump = np.exp(-((u - 0.45) / 0.2) ** 2)
+    b = filt(_noise(n, 'cps'), r_bp(120, 1500, 1)) * hump
+    b += 0.35 * osc_saw(np.interp(u, (0, 0.45, 0.6, 1), (96, 92, 80, 78))) * hump * 0.5
+    for k in range(9):
+        t0 = 0.12 + 0.13 * k
+        place(b, t0, thump(0.09, 150, 90, 0.01, 0.025) + 0.5 * fit(crack(0.05, 900, 4200, 0.006, 'cpk'), S(0.09)), float(np.interp(t0 / d, u[::2000], hump[::2000])) * 0.8)
+    return b
+
+
+def sfx_click():
+    b = buf(0.09)
+    place(b, 0, crack(0.02, 1900, 7000, 0.0025, 'clk'), 0.8)
+    place(b, 0.001, bell_tone(1650, 0.05, ((1, 1, 0.008),)), 0.4)
+    return b
+
+
+def sfx_lock_click():
+    b = buf(0.24)
+    place(b, 0, sfx_click(), 0.7)
+    place(b, 0.09, thump(0.08, 260, 150, 0.008, 0.018), 0.9)
+    place(b, 0.09, _metal(S(0.1), 1320, (1, 1.8, 2.7), (1, 0.5, 0.3), (0.025, 0.015, 0.01), 'lkc'), 0.55)
+    return b
+
+
+def sfx_clack():
+    b = buf(0.14)
+    place(b, 0, wood_knock(0.1, 980, 'clack'), 0.9)
+    place(b, 0, crack(0.02, 1500, 6500, 0.003, 'clackc'), 0.6)
+    return b
+
+
+def sfx_finger_snap():
+    b = buf(0.2)
+    place(b, 0, bell_tone(1720, 0.08, ((1, 1, 0.012), (1.6, 0.5, 0.008))), 0.8)
+    place(b, 0, crack(0.05, 1200, 6500, 0.006, 'fsn'), 0.9)
+    return _room(b, 0.05, 0.03, 'fsnr', 0.18)
+
+
+def sfx_knock():
+    b = buf(0.75)
+    for t0, g in ((0.0, 0.85), (0.19, 0.8), (0.38, 1.0)):
+        place(b, t0, wood_knock(0.18, 265, 'knk'), g)
+        place(b, t0, thump(0.12, 165, 105, 0.01, 0.03), 0.6 * g)
+    return _room(b, 0.06, 0.02, 'knkr')
+
+
+def sfx_door_bell():
+    """The little bell on a spring above a shop door."""
+    b = buf(1.1)
+    for k, (t0, g) in enumerate(((0.0, 1.0), (0.11, 0.6), (0.2, 0.75), (0.31, 0.4), (0.4, 0.45), (0.53, 0.22))):
+        place(b, t0, bell_tone(2793 if k % 2 else 2637, 0.55, ((1, 1, 0.16), (2.66, 0.4, 0.07), (4.9, 0.15, 0.03))), g)
+    return ring_out(b, 0.3)
+
+
+def sfx_lift_bell():
+    b = buf(1.35)
+    place(b, 0, crack(0.02, 2500, 8000, 0.002, 'lbl'), 0.3)
+    place(b, 0, bell_tone(1568, 1.3, ((1, 1, 0.5), (2.0, 0.3, 0.3), (2.76, 0.3, 0.16), (5.4, 0.1, 0.05))), 0.8)
+    return ring_out(_room(b, 0.14, 0.012, 'lblr', 0.5), 0.5)
+
+
+def sfx_lift_button():
+    b = buf(0.34)
+    place(b, 0, sfx_click(), 0.6)
+    place(b, 0.03, bell_tone(1046.5, 0.28, ((1, 1, 0.08), (2.0, 0.2, 0.05))), 0.45)
+    return b
+
+
+def sfx_phone_ring():
+    """One ring of an old telephone with two bells."""
+    d = 1.4
+    n = S(d)
+    t = secs(n)
+    gate = np.clip(t / 0.01, 0, 1) * np.where(t < 0.85, 1.0, np.exp(-(t - 0.85) / 0.16))
+    ham = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 21 * t))
+    y = sum(g * np.sin(2 * np.pi * f * t) for f, g in ((1396.9, 1.0), (1661.2, 0.9), (3720, 0.3), (4430, 0.25)))
+    return y * gate * filt(ham, r_lp(300)) * 0.4 + 0.06 * filt(_noise(n, 'phr'), r_bp(1500, 6000, 1)) * gate
+
+
+def sfx_phone_click():
+    b = buf(0.4)
+    place(b, 0, sfx_click(), 0.8)
+    place(b, 0.05, thump(0.1, 230, 140, 0.01, 0.025), 0.7)
+    place(b, 0.055, bell_tone(1396.9, 0.3, ((1, 1, 0.09),)), 0.12)
+    return b
+
+
+def _static(d, key, voice=0.0):
+    n = S(d)
+    rng = rng_for(key)
+    hiss = filt(_noise(n, key), r_bp(700, 4200, 1))
+    wob = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, 40), rng.uniform(0.35, 1.0, 40))
+    y = hiss * wob
+    for k in range(int(26 * d)):
+        place(y, rng.uniform(0, d - 0.02), crack(0.015, 1500, 7000, 0.0015, 'stc%d' % (k % 6)), rng.uniform(0.4, 1.5))
+    if voice:
+        f = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, 18), rng.uniform(320, 900, 18))
+        y += voice * filt(osc_pulse(f, 0.4), r_bp(500, 2200, 2)) * np.clip(np.sin(np.linspace(0, 1, n) * 40) * 2, 0, 1)
+    return y
+
+
+def sfx_radio():
+    d = 1.1
+    y = _static(d, 'rad', 0.35)
+    t = secs(len(y))
+    y *= np.where(t < 0.62, 1.0, np.exp(-(t - 0.62) / 0.12))
+    place(y, 0, sfx_click(), 3.0)
+    return y
+
+
+def sfx_radio_static():
+    d = 1.2
+    y = _static(d, 'rst')
+    t = secs(len(y))
+    return y * np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.4, 0, 1)
+
+
+def sfx_breaker():
+    b = buf(0.95)
+    place(b, 0, _metal(S(0.3), 520, (1, 1.9, 2.8, 4.3), (1, 0.7, 0.5, 0.3), (0.08, 0.05, 0.03, 0.02), 'brk'), 0.7)
+    place(b, 0, thump(0.2, 180, 72, 0.014, 0.05), 1.0)
+    place(b, 0.01, crack(0.12, 1200, 9000, 0.02, 'brkz'), 0.8)
+    m = S(0.85)
+    t = secs(m)
+    hum = sum(a * np.sin(2 * np.pi * 120 * h * t) for h, a in ((1, 1.0), (2, 0.6), (3, 0.3), (5, 0.15)))
+    place(b, 0.05, hum * np.clip(t / 0.1, 0, 1) * np.exp(-t / 0.28), 0.22)
+    return grit(b, 1.6)
+
+
+def sfx_breaker_off():
+    b = buf(0.8)
+    place(b, 0, _metal(S(0.25), 430, (1, 1.9, 2.8), (1, 0.6, 0.4), (0.06, 0.04, 0.02), 'brf'), 0.6)
+    place(b, 0, thump(0.22, 150, 58, 0.015, 0.06), 1.0)
+    m = S(0.7)
+    t = secs(m)
+    place(b, 0.02, osc_saw(120 * np.exp(-t / 0.35)) * np.exp(-t / 0.16), 0.22)
+    return grit(b, 1.4)
+
+
+def sfx_valve():
+    b = buf(0.75)
+    place(b, 0, _squeal(0.3, lambda u: 700 + 200 * u, 'vlv', 900, 4600), 0.6)
+    m = S(0.6)
+    t = secs(m)
+    place(b, 0.13, filt(_noise(m, 'vlh'), r_bp(1800, 7500, 1)) * np.clip(t / 0.05, 0, 1) * np.exp(-t / 0.16), 0.6)
+    return b
+
+
+def sfx_jet_shimmer():
+    """A jet of water stands up: a rush that ends in glitter."""
+    d = 1.15
+    n = S(d)
+    t = secs(n)
+    y = filt(_noise(n, 'jsh'), r_bp(900, 6500, 1)) * np.clip(t / 0.35, 0, 1) ** 1.6 * np.exp(-np.maximum(t - 0.45, 0) / 0.25)
+    rng = rng_for('jshd')
+    for k in range(22):
+        place(y, rng.uniform(0.35, 1.0), blip(rng.uniform(1500, 2600), rng.uniform(2700, 4200), 0.035, wave='sine', tau=0.012), rng.uniform(0.1, 0.35))
+    return y * np.clip((d - t) / 0.2, 0, 1)
+
+
+def sfx_fountain_cough():
+    b = buf(1.1)
+    rng = rng_for('fcg')
+    for t0, g in ((0.0, 1.0), (0.24, 0.7), (0.56, 0.5)):
+        m = S(0.2)
+        place(b, t0, filt(_noise(m, 'fcg%d' % int(t0 * 10)), r_bp(260, 2400, 1)) * np.sin(np.pi * np.linspace(0, 1, m)) ** 1.5, g)
+        place(b, t0 + 0.04, thump(0.16, 210, 90, 0.03, 0.04), 0.6 * g)
+        for k in range(5):
+            place(b, t0 + rng.uniform(0.05, 0.25), blip(rng.uniform(380, 620), rng.uniform(800, 1300), 0.05, wave='sine', tau=0.02), 0.3 * g)
+    return b
+
+
+def sfx_golf_hit():
+    b = buf(0.4)
+    place(b, 0, crack(0.02, 2500, 9000, 0.002, 'glf'), 0.8)
+    place(b, 0, bell_tone(2250, 0.12, ((1, 1, 0.022), (1.9, 0.4, 0.012))), 0.7)
+    place(b, 0.02, whoosh(0.3, lambda u: 3200 - 1900 * u, 1.4, 'glfw', lambda tt: np.exp(-tt * 5)), 0.35)
+    return b
+
+
+def sfx_ball_stops():
+    b = buf(0.8)
+    place(b, 0, thump(0.3, 120, 60, 0.02, 0.08), 0.9)
+    place(b, 0, _metal(S(0.5), 236, (1, 2.32, 4.25, 6.1), (1, 0.6, 0.35, 0.2), (0.16, 0.1, 0.07, 0.04), 'bst'), 0.7)
+    for k in range(6):
+        place(b, 0.06 + 0.05 * k, _metal(S(0.07), 1300 + 170 * (k % 3), (1, 1.6, 2.4), (1, 0.5, 0.3), (0.02, 0.012, 0.008), 'bsk%d' % (k % 3)), 0.4 * 0.8 ** k)
+    return grit(b, 1.7)
+
+
+def _forty(key, up):
+    """Forty switches in the same second; almost the same."""
+    b = buf(0.55)
+    rng = rng_for(key)
+    for k in range(40):
+        place(b, abs(rng.normal(0.05, 0.03)), crack(0.02, 1500, 7000, 0.002, '%s%d' % (key, k % 7)), rng.uniform(0.2, 0.5))
+    place(b, 0.05, thump(0.12, 190 if up else 150, 120 if up else 80, 0.01, 0.03), 0.8)
+    if up:
+        place(b, 0.07, bell_tone(1318.5, 0.4, ((1, 1, 0.1), (1.5, 0.5, 0.08))), 0.14)
+    return b
+
+
+def sfx_windows_on():
+    return _forty('wion', True)
+
+
+def sfx_windows_off():
+    return _forty('wiof', False)
+
+
+def sfx_bottle_clink():
+    b = buf(0.55)
+    for t0, f, g in ((0.0, 2480, 1.0), (0.05, 2950, 0.6), (0.14, 2620, 0.35)):
+        place(b, t0, bell_tone(f, 0.35, ((1, 1, 0.07), (2.3, 0.5, 0.035), (3.9, 0.25, 0.018))), g)
+        place(b, t0, crack(0.015, 3000, 10000, 0.0015, 'btc'), 0.4 * g)
+    return b
+
+
+def sfx_tin_hit():
+    """A tin duck falls over."""
+    b = buf(0.5)
+    place(b, 0, _metal(S(0.3), 940, (1, 1.38, 2.1, 3.3), (1, 0.8, 0.5, 0.4), (0.05, 0.04, 0.025, 0.015), 'tin'), 1.0)
+    place(b, 0, crack(0.03, 1500, 7000, 0.004, 'tinc'), 0.6)
+    place(b, 0.16, _metal(S(0.2), 820, (1, 1.38, 2.1), (1, 0.7, 0.4), (0.03, 0.02, 0.012), 'tinf'), 0.45)
+    return b
+
+
 # ---- ambient loops (seamless: circular filtering, integer-cycle LFOs, wrapped events)
 def _loop_noise(n, key, *resps):
     return filt(_noise(n, key), *resps, circular=True)
@@ -3719,6 +4125,47 @@ SFX = [
     ('intercom', sfx_intercom, -19, 'Two polite notes from a lobby loudspeaker'),
     ('camera_flash', sfx_camera_flash, -15, 'Photo booth: shutter, flash bulb, charging whine'),
     ('paper_slide', sfx_paper_slide, -15, 'Rolling archive shelf stops hard, sheets of paper come down'),
+    ('hammer', sfx_hammer, -14, 'Hammer drives a nail into wood, near'),
+    ('hammer_far', sfx_hammer_far, -24, 'Three hammer blows some streets away'),
+    ('nail', sfx_nail, -24, 'A nail falls on stone'),
+    ('nail_squeal', sfx_nail_squeal, -18, 'A nail is pulled out of old wood'),
+    ('board', sfx_board, -15, 'A loose board lands on others'),
+    ('paper', sfx_paper, -22, 'A sheet of paper is taken or handed over'),
+    ('page_turn', sfx_page_turn, -22, 'A page is turned'),
+    ('cloth', sfx_cloth, -18, 'A dust sheet is pulled off something large'),
+    ('creak', sfx_creak, -20, 'Old wood creaks'),
+    ('door_creak', sfx_door_creak, -20, 'A door opens slowly'),
+    ('door_slam', sfx_door_slam, -13, 'A door falls shut'),
+    ('gate_squeal', sfx_gate_squeal, -17, 'The iron gate of the Midway opens after nine years'),
+    ('bolt_drop', sfx_bolt_drop, -17, 'An iron bolt falls on boards'),
+    ('gate_fold', sfx_gate_fold, -18, 'A folding brass gate runs shut'),
+    ('car_door', sfx_car_door, -17, 'The door of the incline car closes'),
+    ('car_bell', sfx_car_bell, -19, 'The conductor rings twice'),
+    ('car_jerk', sfx_car_jerk, -14, 'The incline car starts with a jerk'),
+    ('car_pass', sfx_car_pass, -16, 'The other car goes by'),
+    ('click', sfx_click, -24, 'A small switch'),
+    ('lock_click', sfx_lock_click, -20, 'A lock turns'),
+    ('clack', sfx_clack, -20, 'Wood on wood, small'),
+    ('finger_snap', sfx_finger_snap, -19, 'Somebody snaps their fingers'),
+    ('knock', sfx_knock, -17, 'Three knocks on a door'),
+    ('door_bell', sfx_door_bell, -20, 'The bell above a shop door'),
+    ('lift_bell', sfx_lift_bell, -19, 'The lift has arrived'),
+    ('lift_button', sfx_lift_button, -23, 'A lift button lights up'),
+    ('phone_ring', sfx_phone_ring, -18, 'One ring of an old telephone'),
+    ('phone_click', sfx_phone_click, -21, 'The receiver is put down'),
+    ('radio', sfx_radio, -22, 'A radio is switched on and finds its station'),
+    ('radio_static', sfx_radio_static, -22, 'Static swallows the programme'),
+    ('breaker', sfx_breaker, -12, 'A big switch in a breaker box is thrown: spark and hum'),
+    ('breaker_off', sfx_breaker_off, -14, 'The current goes away'),
+    ('valve', sfx_valve, -20, 'A valve is opened: squeal and hiss'),
+    ('jet_shimmer', sfx_jet_shimmer, -19, 'A jet of the fountain stands up'),
+    ('fountain_cough', sfx_fountain_cough, -17, 'The fountain coughs three times'),
+    ('golf_hit', sfx_golf_hit, -16, 'A golf ball leaves'),
+    ('ball_stops', sfx_ball_stops, -13, 'The wrecking ball is held by its chain'),
+    ('windows_on', sfx_windows_on, -20, 'Forty lamps go on in the same second'),
+    ('windows_off', sfx_windows_off, -21, 'Forty lamps go off in the same second'),
+    ('bottle_clink', sfx_bottle_clink, -19, 'Milk bottles knock together'),
+    ('tin_hit', sfx_tin_hit, -16, 'A tin duck falls over'),
     ('surf_loop', sfx_surf_loop, -27, 'Seamless gentle sea under a pier: three unequal waves, water at the piles'),
     ('fountain_loop', sfx_fountain_loop, -27, 'Seamless large fountain, a little too perfect: every jet exactly on time'),
     ('wind_loop', sfx_wind_loop, -28, 'Seamless wind around the top of the wheel'),

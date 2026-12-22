@@ -12,7 +12,7 @@ Rebuild everything with `python3 tools/audio/gen_audio.py` (Python 3 + numpy + f
 - Seamless loops: the arrangement is rendered past the loop end and the tail is wrapped onto the start; echo, room reverb, EQ and limiting are applied circularly, so the last sample flows into the first.
 - Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and `walk_me_west` -17, `setback`/`defeat`/`tape` -18 for their quieter mood, `crane` -15.5) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
 
-Total size of all OGG files: **23.37 MB** (107 files).
+Total size of all OGG files: **23.76 MB** (148 files).
 
 ## Music
 
@@ -125,6 +125,47 @@ BPM values are exact: the 16th-note is a whole number of samples (nominal tempo 
 | `intercom` | `sfx/intercom.ogg` | 1.450 s | no | Two polite notes from a lobby loudspeaker | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `camera_flash` | `sfx/camera_flash.ogg` | 1.100 s | no | Photo booth: shutter, flash bulb, charging whine | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `paper_slide` | `sfx/paper_slide.ogg` | 1.500 s | no | Rolling archive shelf stops hard, sheets of paper come down | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `hammer` | `sfx/hammer.ogg` | 0.500 s | no | Hammer drives a nail into wood, near | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `hammer_far` | `sfx/hammer_far.ogg` | 1.450 s | no | Three hammer blows some streets away | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `nail` | `sfx/nail.ogg` | 0.500 s | no | A nail falls on stone | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `nail_squeal` | `sfx/nail_squeal.ogg` | 0.620 s | no | A nail is pulled out of old wood | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `board` | `sfx/board.ogg` | 0.700 s | no | A loose board lands on others | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `paper` | `sfx/paper.ogg` | 0.420 s | no | A sheet of paper is taken or handed over | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `page_turn` | `sfx/page_turn.ogg` | 0.460 s | no | A page is turned | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `cloth` | `sfx/cloth.ogg` | 0.800 s | no | A dust sheet is pulled off something large | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `creak` | `sfx/creak.ogg` | 0.620 s | no | Old wood creaks | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `door_creak` | `sfx/door_creak.ogg` | 1.100 s | no | A door opens slowly | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `door_slam` | `sfx/door_slam.ogg` | 0.700 s | no | A door falls shut | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `gate_squeal` | `sfx/gate_squeal.ogg` | 1.450 s | no | The iron gate of the Midway opens after nine years | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bolt_drop` | `sfx/bolt_drop.ogg` | 0.900 s | no | An iron bolt falls on boards | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `gate_fold` | `sfx/gate_fold.ogg` | 0.850 s | no | A folding brass gate runs shut | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `car_door` | `sfx/car_door.ogg` | 0.500 s | no | The door of the incline car closes | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `car_bell` | `sfx/car_bell.ogg` | 1.300 s | no | The conductor rings twice | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `car_jerk` | `sfx/car_jerk.ogg` | 0.800 s | no | The incline car starts with a jerk | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `car_pass` | `sfx/car_pass.ogg` | 1.450 s | no | The other car goes by | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `click` | `sfx/click.ogg` | 0.090 s | no | A small switch | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `lock_click` | `sfx/lock_click.ogg` | 0.240 s | no | A lock turns | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `clack` | `sfx/clack.ogg` | 0.140 s | no | Wood on wood, small | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `finger_snap` | `sfx/finger_snap.ogg` | 0.200 s | no | Somebody snaps their fingers | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `knock` | `sfx/knock.ogg` | 0.750 s | no | Three knocks on a door | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `door_bell` | `sfx/door_bell.ogg` | 1.100 s | no | The bell above a shop door | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `lift_bell` | `sfx/lift_bell.ogg` | 1.350 s | no | The lift has arrived | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `lift_button` | `sfx/lift_button.ogg` | 0.340 s | no | A lift button lights up | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `phone_ring` | `sfx/phone_ring.ogg` | 1.400 s | no | One ring of an old telephone | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `phone_click` | `sfx/phone_click.ogg` | 0.400 s | no | The receiver is put down | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `radio` | `sfx/radio.ogg` | 1.100 s | no | A radio is switched on and finds its station | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `radio_static` | `sfx/radio_static.ogg` | 1.200 s | no | Static swallows the programme | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `breaker` | `sfx/breaker.ogg` | 0.950 s | no | A big switch in a breaker box is thrown: spark and hum | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `breaker_off` | `sfx/breaker_off.ogg` | 0.800 s | no | The current goes away | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `valve` | `sfx/valve.ogg` | 0.750 s | no | A valve is opened: squeal and hiss | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `jet_shimmer` | `sfx/jet_shimmer.ogg` | 1.150 s | no | A jet of the fountain stands up | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `fountain_cough` | `sfx/fountain_cough.ogg` | 1.100 s | no | The fountain coughs three times | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `golf_hit` | `sfx/golf_hit.ogg` | 0.400 s | no | A golf ball leaves | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `ball_stops` | `sfx/ball_stops.ogg` | 0.800 s | no | The wrecking ball is held by its chain | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `windows_on` | `sfx/windows_on.ogg` | 0.550 s | no | Forty lamps go on in the same second | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `windows_off` | `sfx/windows_off.ogg` | 0.550 s | no | Forty lamps go off in the same second | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bottle_clink` | `sfx/bottle_clink.ogg` | 0.550 s | no | Milk bottles knock together | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `tin_hit` | `sfx/tin_hit.ogg` | 0.500 s | no | A tin duck falls over | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `surf_loop` | `sfx/surf_loop.ogg` | 12.000 s | yes | Seamless gentle sea under a pier: three unequal waves, water at the piles | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `fountain_loop` | `sfx/fountain_loop.ogg` | 10.000 s | yes | Seamless large fountain, a little too perfect: every jet exactly on time | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `wind_loop` | `sfx/wind_loop.ogg` | 10.000 s | yes | Seamless wind around the top of the wheel | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
@@ -239,6 +280,47 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `intercom` | sfx | -10.57 | -23.06 | -18.9 | - | 17 |
 | `camera_flash` | sfx | -2.52 | -20.03 | -15.1 | - | 8 |
 | `paper_slide` | sfx | -2.16 | -21.10 | -15.2 | - | 17 |
+| `hammer` | sfx | -1.62 | -15.78 | -14.0 | - | 8 |
+| `hammer_far` | sfx | -11.07 | -26.26 | -24.0 | - | 13 |
+| `nail` | sfx | -10.80 | -29.49 | -24.0 | - | 7 |
+| `nail_squeal` | sfx | -8.55 | -21.57 | -18.2 | - | 10 |
+| `board` | sfx | -3.25 | -17.63 | -15.0 | - | 7 |
+| `paper` | sfx | -11.64 | -26.72 | -22.3 | - | 7 |
+| `page_turn` | sfx | -9.13 | -26.21 | -22.2 | - | 8 |
+| `cloth` | sfx | -7.85 | -23.13 | -18.2 | - | 11 |
+| `creak` | sfx | -8.05 | -22.07 | -20.2 | - | 11 |
+| `door_creak` | sfx | -9.01 | -22.96 | -20.2 | - | 19 |
+| `door_slam` | sfx | -1.73 | -14.23 | -13.0 | - | 10 |
+| `gate_squeal` | sfx | -5.19 | -20.24 | -17.0 | - | 19 |
+| `bolt_drop` | sfx | -3.21 | -21.30 | -17.0 | - | 8 |
+| `gate_fold` | sfx | -4.92 | -22.13 | -18.1 | - | 10 |
+| `car_door` | sfx | -3.59 | -17.49 | -17.0 | - | 6 |
+| `car_bell` | sfx | -9.94 | -25.01 | -19.0 | - | 8 |
+| `car_jerk` | sfx | -2.47 | -14.71 | -14.0 | - | 10 |
+| `car_pass` | sfx | -5.01 | -22.53 | -16.2 | - | 18 |
+| `click` | sfx | -2.38 | -21.28 | -24.3 | - | 5 |
+| `lock_click` | sfx | -1.79 | -19.47 | -20.4 | - | 6 |
+| `clack` | sfx | -1.98 | -17.29 | -20.1 | - | 5 |
+| `finger_snap` | sfx | -1.80 | -20.82 | -20.4 | - | 6 |
+| `knock` | sfx | -3.44 | -18.28 | -17.0 | - | 10 |
+| `door_bell` | sfx | -13.14 | -27.92 | -20.0 | - | 9 |
+| `lift_bell` | sfx | -12.99 | -25.49 | -19.0 | - | 9 |
+| `lift_button` | sfx | -11.50 | -23.80 | -23.0 | - | 5 |
+| `phone_ring` | sfx | -8.68 | -21.64 | -18.0 | - | 22 |
+| `phone_click` | sfx | -5.06 | -21.69 | -21.0 | - | 6 |
+| `radio` | sfx | -10.49 | -27.37 | -22.2 | - | 15 |
+| `radio_static` | sfx | -9.89 | -26.97 | -22.2 | - | 16 |
+| `breaker` | sfx | -1.39 | -16.12 | -12.0 | - | 8 |
+| `breaker_off` | sfx | -1.88 | -16.31 | -14.0 | - | 12 |
+| `valve` | sfx | -7.37 | -26.77 | -20.3 | - | 12 |
+| `jet_shimmer` | sfx | -8.96 | -26.76 | -19.3 | - | 15 |
+| `fountain_cough` | sfx | -5.25 | -22.83 | -17.2 | - | 12 |
+| `golf_hit` | sfx | -2.11 | -23.95 | -19.9 | - | 7 |
+| `ball_stops` | sfx | -4.52 | -16.09 | -13.0 | - | 8 |
+| `windows_on` | sfx | -4.48 | -22.81 | -20.1 | - | 7 |
+| `windows_off` | sfx | -3.36 | -23.17 | -21.1 | - | 6 |
+| `bottle_clink` | sfx | -8.03 | -24.66 | -19.1 | - | 7 |
+| `tin_hit` | sfx | -1.81 | -19.87 | -17.2 | - | 6 |
 | `surf_loop` | sfx | -8.97 | -27.48 | -27.2 | 0.12 | 119 |
 | `fountain_loop` | sfx | -14.52 | -29.46 | -27.2 | 0.35 | 99 |
 | `wind_loop` | sfx | -13.74 | -28.35 | -28.2 | 0.56 | 101 |
