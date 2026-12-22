@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## The Crown, the run to the telephone and the door frame at Rosie's (scripts/act4/tell.gd). See act4_base.gd.
 
 const PARTS := ["crown", "crown_close", "fell", "courier", "run", "clock", "phone", "phone_slow", "phone_paid", "phone_close",
-	"here", "here_talk", "here_else", "frame", "frame_close", "frame_out", "modes"]
+	"here", "here_talk", "here_else", "frame", "frame_close", "frame_out", "skip", "modes"]
 const HER := ["boss_quill", "a4_line_dead", "a4_cake_done", "a4_lobby_clear", "a4_bell_out", "a4_lift_done", "a4_paper_done"]
 
 var texts: Array = []            # every box that was shown, as it was read
@@ -49,6 +49,21 @@ func door(x: float, to: String) -> bool:
 		if await until(func(): return room() != null and room().room_id == to and not w.transitioning, 90):
 			return true
 	return false
+
+## Presses SKIP whenever somebody talks, until `cond` holds. Returns how often that was, -1 when it took too long.
+func skipping(cond: Callable, limit: int) -> int:
+	auto_dialogue = false
+	var n := 0
+	for i in limit:
+		if cond.call():
+			auto_dialogue = true
+			return n
+		if w and is_instance_valid(w) and w.dialogue.active:
+			w.dialogue.skip_btn.pressed.emit()
+			n += 1
+		await frames(1)
+	auto_dialogue = true
+	return -1
 
 ## East until a scene takes over.
 func into_scene(limit: int = 1500) -> bool:
@@ -136,6 +151,10 @@ func _run() -> void:
 	await frames(30)
 	check(timer().begins_with("YOU HAVEN'T"), "the clock is back after a room load (%s)" % timer())
 	check(npc("harrow") != null and npc("stone") != null, "the twins collect the papers")
+	act("run", true)
+	act("move_left", true)
+	check(await until(func(): return nico().position.x < 110.0, 480), "nothing stands in the way of somebody who only holds left (x %.0f)" % nico().position.x)
+	hands_off()
 	check(await door(90, "up_lift"), "to the lift")
 	check(tell().said.has("run_archive"), "they point the way")
 	# the ride belongs to the part "lobby": either it takes him down by itself, or he walks through
@@ -240,13 +259,21 @@ func _phone_close() -> void:
 	await until(func(): return heard("a4_phone_1"), 900)
 	await close_and_load()
 	check(not GameState.has_flag("a4_told") and timer() != "", "closed in the call: it still has to be made")
-	# a save made in the middle of it
+	check("staff kitchen" in Story.objective_text() and "DELIVERIES" in Story.objective_detail(), "the objective is the telephone")
+	# she knows, and he is up there again: the telephone leads home, and the gate of the plaza is open
 	await _open("int_kitchen", "south", "a4_tell", ["a4_told"])
-	check(await until(func(): return room() != null and room().room_id == "int_records", 900), "told, but still in the kitchen: he is taken home")
+	await frames(60)
+	check(room().room_id == "int_kitchen" and timer() == "" and not room().cutscene, "told: he may stand about in the kitchen")
+	check("back of the shop" in Story.objective_text() and "Rosie's" in Story.objective_detail(), "the objective is the shop now (%s)" % Story.objective_text())
+	await walk(505)
+	check(await until(func(): return room() != null and room().room_id == "int_records", 900), "from the telephone he is taken home")
 	await quiet_moment()
+	check(texts.is_empty(), "without a second call")
 	clean("taken home")
-	await _open("up_plaza", "x:1200", "a4_tell", ["a4_told"])
-	check(await until(func(): return room() != null and room().room_id == "int_records", 900), "the same from the plaza")
+	await _open("up_plaza", "x:200", "a4_tell", ["a4_told"])
+	check(npc("carman") == null, "nobody points the way any more")
+	await walk(-30, 600, true)
+	check(await until(func(): return room() != null and room().room_id == "up_incline" and not w.transitioning, 200), "or he takes the car down")
 
 # ---------------------------------------------------------------- face to face
 func _here() -> void:
@@ -334,6 +361,36 @@ func _frame_out() -> void:
 	await until(func(): return room() != null and room().room_id == "int_records" and not w.transitioning, 200)
 	await frames(60)
 	check(npc("tess") == null and not room().cutscene, "afterwards she is at the pier")
+
+## Every conversation is skipped at once: the same end, everybody in place, and SKIP pressed no more than once for each.
+func _skip() -> void:
+	await _open("up_crown", "x:190", "a4_tower", HER)
+	await walk(203)
+	var n: int = await skipping(func(): return not room().cutscene and not nico().calm.is_empty(), 1500)
+	check(n > 0 and n <= 4, "the sofa: %d x SKIP" % n)
+	await walk(645)
+	n = await skipping(func(): return GameState.stage == "a4_tell" and not room().cutscene, 1500)
+	check(n == 1, "the horse: %d x SKIP" % n)
+	await frames(10)
+	clean("crown skipped")
+	check(GameState.has_flag("a4_crown_seen") and told() < 1.0 and npc("georgina").position.distance_to(Vector2(744, 238)) < 3.0, "flag, clock, Georgina")
+	await _open("int_kitchen", "x:470", "a4_tell", ["fell_paid"], {"cash": 5000})
+	await walk(505)
+	n = await skipping(func(): return room() != null and room().room_id == "int_records" and not room().cutscene and not SceneFlow.is_black(), 2400)
+	check(n > 0 and n <= 5 and GameState.has_flag("a4_told") and GameState.cash == 4400, "the call: %d x SKIP" % n)
+	await frames(10)
+	clean("call skipped")
+	auto_dialogue = false
+	await walk(560)
+	n = await skipping(func(): return GameState.stage == "a4_fair" and not room().cutscene, 2400)
+	check(n > 0 and n <= 3, "the door frame: %d x SKIP" % n)
+	await frames(10)
+	clean("frame skipped")
+	check(npc("tess").position.distance_to(Vector2(590, 240)) < 4.0 and nico().position.y >= 233.0, "Tess at the frame, he on the floor of the shop")
+	check(await until(func(): return npc("dot") == null, 700), "Dot has gone home here too")
+	await _open("int_records", "x:300", "a4_tell")
+	n = await skipping(func(): return GameState.has_flag("a4_told") and not room().cutscene and npc("tess").position.x > 585.0 and npc("tess").talkable, 2400)
+	check(n == 1, "face to face: %d x SKIP" % n)
 
 ## New Game+, Relaxed, and nobody there who should be.
 func _modes() -> void:

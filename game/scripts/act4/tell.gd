@@ -13,20 +13,22 @@ extends Act4Part
 const SOFA := Vector2(400, 236)
 const HORSE := Vector2(744, 238)       # she stands here with a hand on the neck of No. 12
 const FRAME := Vector2(590, 240)       # where Tess stands in the shop, beside the back door
-const JAMB := Vector2(569, 177)        # the foot of that door's left post, in the picture
+const JAMB := Vector2(567, 177)        # the lowest mark on that door's left post, in the picture
+const WOOD := Vector2(567, 201)        # the floor right in front of that post, a step beyond where the player can walk
 const DOOR := 1240.0                   # DELIVERIES, on the plaza
 const LINE := 560.0                    # the telephone in the staff kitchen
 
-## Who stands about during the run: npc id, sprite, x, y, facing, what he holds.
+## Who stands about during the run: npc id, sprite, x, y, facing, what he holds, how he waits. Whoever waits in no special way turns
+## to look at him; the twins do not ("idle").
 const STAFF := {
-	"up_crown": [["georgina", "georgina", 744, 238, -1, ""]],
-	"up_archive": [["harrow", "twins", 688, 250, -1, ""], ["stone", "twins", 716, 243, -1, ""]],
-	"up_lobby": [["doorman", "desk_brawler", 1080, 244, -1, ""], ["tuck", "tuck", 860, 234, -1, ""]],
-	"up_plaza": [["caddy", "desk_weapon", 1740, 262, -1, "golf_club"], ["umbrella_man", "desk_blocker", 1400, 256, -1, "umbrella"],
-		["carman", "desk_brawler", 780, 242, 1, ""]]}
+	"up_crown": [["georgina", "georgina", 744, 238, -1, "", "lean_on"]],
+	"up_archive": [["harrow", "twins", 688, 250, -1, "", "idle"], ["stone", "twins", 716, 243, -1, "", "idle"]],
+	"up_lobby": [["doorman", "desk_brawler", 1080, 244, -1, "", ""], ["tuck", "tuck", 860, 234, -1, "", "sit"]],
+	"up_plaza": [["caddy", "desk_weapon", 1740, 262, -1, "golf_club", ""], ["umbrella_man", "desk_blocker", 1400, 256, -1, "umbrella", ""],
+		["carman", "desk_brawler", 780, 242, 1, "", ""]]}
 ## What they say when he comes near, each only once: BUBBLES id, x, how near, who speaks.
 const CUES := {
-	"up_crown": [["run_crown", 470, 60, {"georgina": "georgina"}]],
+	"up_crown": [["run_crown", 440, 180, {"georgina": "georgina"}]],
 	"up_archive": [["run_archive", 710, 290, {"harrow": "harrow", "stone": "stone"}]],
 	"up_lobby": [["run_lobby_1", 1080, 120, {"desk": "doorman"}], ["run_lobby_2", 860, 200, {"tuck": "tuck"}]],
 	"up_plaza": [["run_plaza_1", 1740, 170, {"desk": "caddy"}], ["run_plaza_2", 1400, 110, {"desk": "umbrella_man"}],
@@ -37,6 +39,7 @@ var _ring_t := 0
 var _door_glow: Sprite2D = null        # the light behind DELIVERIES, a little brighter with every ring
 var _glows: Array = []                 # torch and lamp in the dark shop
 var _telling := false
+var _cut := ""                         # a conversation the player has skipped: what is left of it is skipped with it
 
 # ---------------------------------------------------------------- where everybody is when a room loads
 func enter(room: Node) -> void:
@@ -44,6 +47,8 @@ func enter(room: Node) -> void:
 	_glows.clear()
 	_telling = false
 	_ring_t = 30
+	if room.room_id == "up_crown":
+		Audio._ambient.volume_db = -22.0      # the traffic is a long way down
 	if GameState.stage == "a4_tower":
 		if has("a4_crown_seen"):       # the game was closed during her last words: he is on his way
 			_begin_run()
@@ -55,6 +60,8 @@ func enter(room: Node) -> void:
 		said.clear()
 		return
 	if not has("a4_told"):
+		# out of the door and into the open: what stands along the wall must not stop a man who only holds "left"
+		room.player.position.y = maxf(room.player.position.y, room.walk_top + 50.0)
 		_staff(room)
 		if room.room_id == "up_plaza":
 			_light_the_door(room)
@@ -63,8 +70,6 @@ func enter(room: Node) -> void:
 	elif room.room_id == "int_records":
 		_dim(room, 0.05)
 		_at_the_frame(room)
-	elif room.district == "uptown":              # told, and still up here: the incline is shut, so the way home is this one
-		_bring_home(room)
 
 func leave(_room: Node) -> void:
 	_door_glow = null
@@ -128,13 +133,16 @@ func a4_crown(room) -> void:
 	if not await boxes(room, "a4_crown_sofa", 0, 1):
 		return
 	room.act(p, "shy", 1)              # the sofa, then his jeans. He stays standing
-	if not await wait(room, 0.9):
+	if not await beat(room, "a4_crown_sofa", 0.9):
 		return
 	room.act(p, "", 1)
-	if not await boxes(room, "a4_crown_sofa", 1) or not await wait(room, 0.5):
+	if not await boxes(room, "a4_crown_sofa", 1):
 		return
-	if not await say(room, "a4_crown_1"):
+	if g.has_pose("sit_offer"):        # her hand, without the glove. He does not take it
+		room.act(g, "sit_offer", -1)
+	if not await wait(room, 0.5) or not await say(room, "a4_crown_1"):
 		return
+	room.act(g, "sit", -1)
 	face(g, 1)                         # she turns one of the roses the right way round
 	if not await wait(room, 0.8):
 		return
@@ -162,7 +170,7 @@ func a4_crown(room) -> void:
 	room.act(g, "lean_on", -1)
 	if not await wait(room, 0.4) or not await boxes(room, "a4_crown_3", 0, 6):
 		return
-	if not await wait(room, 2.0):      # "The wording was mine." The red lamp on the roof edge: on, off, on
+	if not await beat(room, "a4_crown_3", 2.0):      # "The wording was mine." The red lamp on the roof edge: on, off, on
 		return
 	if not await boxes(room, "a4_crown_3", 6, 8):
 		return
@@ -181,38 +189,65 @@ func _lead(room, g: NPC, there: Array) -> void:
 	if valid(room):
 		face(g, -1)
 
-## The boxes a to b (not included) of a conversation, for a scene that does something in the middle of it.
+## The boxes a to b (not included) of a conversation, for a scene that does something in the middle of it. SKIP ends all of it.
 func boxes(room, id: String, a: int, b: int = 99) -> bool:
-	if valid(room):
-		await world.say_lines(Content.lines(id).slice(a, b))
+	if a == 0:
+		_cut = ""
+	if valid(room) and _cut != id:
+		var part: Array = Content.lines(id).slice(a, b)
+		await world.say_lines(part)
+		if valid(room) and world.dialogue.idx < part.size():
+			_cut = id
 	return valid(room)
+
+## A silence in the middle of it, for somebody who has not skipped it.
+func beat(room, id: String, secs: float) -> bool:
+	return valid(room) and (_cut == id or await wait(room, secs))
 
 # ---------------------------------------------------------------- the run
 func _staff(room) -> void:
 	for s in STAFF.get(room.room_id, []):
 		var n := person(room, str(s[0]), Vector2(float(s[2]), float(s[3])), {"sprite": s[1], "facing": int(s[4])})
+		n.rest_pose = str(s[6])
 		if str(s[5]) != "":
 			n.equip_weapon(str(s[5]))
-		if str(s[0]) == "georgina":
-			room.act(n, "lean_on", -1)
-		elif str(s[0]) == "tuck":
-			room.act(n, "sit", -1)
 	if room.room_id == "up_archive":
 		_swing(room)
+		_collect(room, room.find_npc("harrow"), 0.2)
+		_collect(room, room.find_npc("stone"), 1.1)
 
 func _listen(room) -> void:
 	for c in CUES.get(room.room_id, []):
 		if not said.has(c[0]) and absf(room.player.position.x - float(c[1])) < float(c[2]):
 			said[c[0]] = true
 			bubbles(room, str(c[0]), c[3])
-			if c[0] == "run_plaza_2":
-				_umbrella(room, room.find_npc("umbrella_man"))
+			match str(c[0]):
+				"run_plaza_1": _cap(room, room.find_npc("caddy"))
+				"run_plaza_2": _umbrella(room, room.find_npc("umbrella_man"))
+
+## The twins pick Quill's papers off the floor, one after the other, and do not look up.
+func _collect(room, who: NPC, first: float) -> void:
+	await wait(room, first)
+	while valid(room) and is_instance_valid(who) and _running():
+		who.scripted_anim = "pickup"
+		if not await wait(room, 0.7) or not is_instance_valid(who):
+			return
+		who.scripted_anim = ""
+		await wait(room, 1.2)
+
+## The caddy lifts his cap.
+func _cap(room, man: NPC) -> void:
+	if man == null or not man.has_pose("wave"):
+		return
+	room.act(man, "wave")
+	if await wait(room, 1.3) and is_instance_valid(man):
+		room.act(man, "")
 
 ## He holds his umbrella over Nico for three steps.
 func _umbrella(room, man: NPC) -> void:
 	if man == null:
 		return
-	man.scripted_anim = "walk"
+	man.scripted_anim = "carry_walk"
 	for i in 55:
 		if not valid(room) or not is_instance_valid(man):
 			return
@@ -271,7 +306,7 @@ func _glow(room, at: Vector2, radius: float, col: Color, energy: float) -> Sprit
 
 # ---------------------------------------------------------------- the staff kitchen
 func a4_phone(room) -> void:
-	if has("a4_told"):                 # the call is over, only the way home was missing
+	if has("a4_told"):                 # she knows already: from the telephone the way leads home
 		await _home(room)
 		return
 	var how := _how_fast()
@@ -301,10 +336,23 @@ func a4_phone(room) -> void:
 	Audio.sfx("phone_click", -6.0)
 	if not await wait(room, 0.5) or not await walk(room, p, Vector2(436, 276), 80.0):
 		return
-	Audio.sfx("pickup", -8.0)          # the paper bag
+	var bag := _paper_bag(p)
+	room.act(p, "offer", -1)
+	Audio.sfx("pickup", -8.0)
 	if not await bubbles(room, "a4_phone_mags"):
 		return
 	await _home(room)
+	if is_instance_valid(bag):
+		bag.queue_free()
+
+## Out of Mags's hand into his: brown paper, warm at the bottom.
+func _paper_bag(p: Player) -> Sprite2D:
+	var bag := Sprite2D.new()
+	bag.texture = SpriteLib.pickup("parcel").texture
+	bag.scale = Vector2.ONE * 9.0 / maxf(bag.texture.get_width(), 1.0)
+	bag.position = Vector2(-12, -25)
+	p.add_child(bag)
+	return bag
 
 ## fast, mid or slow: tuning.json act4.run, in seconds.
 func _how_fast() -> String:
@@ -317,7 +365,7 @@ func _fell(room) -> bool:
 	GameState.spend(mini(600, GameState.cash / 2))
 	return await say(room, "a4_phone_fell")
 
-## To Rosie's shop, where she stands at the door frame.
+## To Rosie's shop, where she stands at the door frame. The gate of the plaza is open again too, for somebody who comes back up.
 func _home(room) -> void:
 	if not valid(room):
 		return
@@ -325,11 +373,6 @@ func _home(room) -> void:
 	var r = await go("int_records", "south")
 	if r != null:
 		await dark(false)
-
-func _bring_home(room) -> void:
-	await until(room, func(): return not world.transitioning and not SceneFlow.is_black(), 5.0)
-	if await wait(room, 0.4) and GameState.stage == "a4_tell" and not Story.busy:
-		await _home(room)
 
 # ---------------------------------------------------------------- face to face
 ## A save that put him in front of her with the truth untold: it begins when he is near her, wherever that is.
@@ -359,6 +402,7 @@ func _face_to_face(room, tess: NPC) -> void:
 	var paid := has("fell_paid")
 	flag("a4_told")
 	_clock_off()
+	world.hud.refresh_objective()
 	var p: Player = room.player
 	var side := -1.0 if p.position.x <= tess.position.x else 1.0
 	var spot: Vector2 = room.clamp_ground(tess.position + Vector2(40.0 * side, 8.0))
@@ -456,15 +500,18 @@ func a4_frame(room) -> void:
 	room.act(tess, "", -1)
 	if not await boxes(room, "a4_frame_2", 1):
 		return
-	room.act(tess, "offer", -1)        # her thumb on the lowest G. It is as high as a counter
-	if not await wait(room, 1.4):
+	# nobody says anything. She steps up to the wood and puts her thumb on the lowest G. It is as high as a counter
+	if not await walk(room, tess, WOOD + Vector2(17, 1), 55.0):
 		return
+	room.act(tess, "offer", -1)
 	face(p, 1)
-	if not await boxes(room, "a4_frame_3", 0, 1):
+	if not await beat(room, "a4_frame_2", 1.2) or not await boxes(room, "a4_frame_3", 0, 1):
+		return
+	if not await walk(room, p, WOOD + Vector2(-13, 0), 70.0):
 		return
 	room.act(p, "point_up", 1)         # the flat of his hand on the topmost T
 	room.act(tess, "look_up", -1)      # she looks at the hand
-	if not await wait(room, 0.5) or not await boxes(room, "a4_frame_3", 1, 2):
+	if not await beat(room, "a4_frame_3", 0.5) or not await boxes(room, "a4_frame_3", 1, 2):
 		return
 	room.act(tess, "", "nico")
 	if not await boxes(room, "a4_frame_3", 2):
@@ -477,10 +524,9 @@ func a4_frame(room) -> void:
 	if not await wait(room, 2.4):
 		return
 	room.pair_end()
-	if not await wait(room, 0.5):
+	if not await wait(room, 0.5) or not await walk(room, tess, FRAME, 45.0):
 		return
-	p.position = Vector2(551, 240)
-	tess.position = FRAME
+	p.position = room.clamp_ground(p.position)
 	close(room)
 	room.act_end()
 	face(tess, -1)
@@ -523,7 +569,8 @@ func _dot_goes(room, d: NPC) -> void:
 		Audio.sfx("door", -6.0)
 		gone(room, "dot")
 
-## The pencil marks: T, eleven birthdays, up to her shoulder. Under them, under old paint, G, up to her elbow.
+## The pencil marks: T, eleven birthdays, up to her shoulder. Under them, under old paint, G, up to her elbow. After the act a third
+## name, once, a little crooked.
 class Marks extends Node2D:
 	func _draw() -> void:
 		var t := Color(0.98, 0.93, 0.80, 0.95)
@@ -536,3 +583,6 @@ class Marks extends Node2D:
 		draw_line(Vector2(1.8, -23.4), Vector2(1.8, -19.6), t, 0.8)
 		draw_arc(Vector2(-6.2, -9.0), 1.9, 0.7, TAU - 0.7, 10, g, 0.8)    # G
 		draw_line(Vector2(-4.4, -8.4), Vector2(-6.2, -8.4), g, 0.8)
+		if GameState.has_flag("act4_done"):
+			draw_line(Vector2(-3.4, -26.2), Vector2(0.4, -27.4), t, 0.6)
+			draw_polyline([Vector2(-7.6, -24.6), Vector2(-7.9, -28.4), Vector2(-5.0, -25.4), Vector2(-5.4, -29.2)], t, 0.8)      # N

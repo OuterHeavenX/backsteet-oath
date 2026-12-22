@@ -35,10 +35,19 @@ func objective_text() -> String:
 		return "Walk her west."
 	if Courier.active():
 		return "Rush job: get the parcel to %s." % Courier.place(str(Courier.job().dest))
-	return format_text(str(Content.story.get("objectives", {}).get(GameState.stage, "Explore Bellwether.")))
+	var t := _of_stage("objectives")
+	return format_text(t if t != "" else "Explore Bellwether.")
 
 func objective_detail() -> String:
-	return format_text(str(Content.story.get("details", {}).get(GameState.stage, "")))
+	return format_text(_of_stage("details"))
+
+## A stage with two steps has a second text under "<stage> <flag>", from the moment that flag is set.
+func _of_stage(table: String) -> String:
+	var texts: Dictionary = Content.story.get(table, {})
+	for k in texts:
+		if str(k).begins_with(GameState.stage + " ") and GameState.has_flag(str(k).get_slice(" ", 1)):
+			return str(texts[k])
+	return str(texts.get(GameState.stage, ""))
 
 func new_game() -> void:
 	GameState.stage = "intro"
