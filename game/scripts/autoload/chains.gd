@@ -140,23 +140,7 @@ func step_suffix(qid: String, s: int) -> String:
 			var done := _paint_pct(qid)
 			if s == 1 and done > 0.0:
 				return " (mural %d%%)" % int(done * 100.0)
-		"velvet1":
-			if s == 0:
-				return " (%d/4)" % _bits_set(int(_qdata(qid).get("lamps", 0)))
-		"velvet2":
-			if s == 0:
-				return " (%d/3)" % _bits_set(int(_qdata(qid).get("mail", 0)))
-		"velvet3":
-			if s == 0 and int(_qdata(qid).get("in", 0)) > 0:
-				return " (%d%%)" % int(int(_qdata(qid).get("in", 0)) / 10.0)
-	return ""
-
-func _bits_set(bits: int) -> int:
-	var n := 0
-	while bits > 0:
-		n += bits & 1
-		bits >>= 1
-	return n
+	return Act4.count(qid, s)        # the jobs of Act IV count for themselves
 
 ## Safe rooms normally send a knocked-out Nico back to the last street; a chain fight inside one retries in place.
 func retry_ok(room: Node) -> bool:

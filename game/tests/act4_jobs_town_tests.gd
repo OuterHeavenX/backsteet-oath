@@ -656,12 +656,12 @@ func _journal() -> void:
 	await start("up_velvet", "x:960", "a4_fair")
 	for q in ["harold1", "harold2", "harold3", "harold4", "velvet1", "velvet2", "velvet3", "velvet4", "trolley", "tuesday"]:
 		GameState.quests[q] = {"state": "active", "step": 0, "data": {}}
-		for step in Quests.get_def(q).get("steps", []).size():
+		for step in Content.quests[q].get("steps", []).size():
 			GameState.quests[q].step = step
 			check(Quests.step_text(q).length() > 8, "journal: %s, step %d (%s)" % [q, step, Quests.step_text(q)])
 		check(Quests.reward_text(q) != "", "journal: %s pays (%s)" % [q, Quests.reward_text(q)])
 	check("$80" in Quests.reward_text("trolley") and "2" in Quests.reward_text("trolley"), "journal: the two soups (%s)" % Quests.reward_text("trolley"))
-	check(Quests.reward_text("velvet4").contains(str(Content.gear.nana_cardigan.name)), "journal: the cardigan (%s)" % Quests.reward_text("velvet4"))
+	check(Quests.reward_text("velvet4").contains(str(Content.item("nana_cardigan").name)), "journal: the cardigan (%s)" % Quests.reward_text("velvet4"))
 	w.menu_stack.open("journal")
 	await frames(20)
 	check(w.menu_stack.is_open(), "journal: it opens with all of them")

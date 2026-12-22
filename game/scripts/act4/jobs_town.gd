@@ -111,6 +111,24 @@ func _keep(qid: String, key: String, v: int) -> void:
 			GameState.quests[qid]["data"] = {}
 		GameState.quests[qid].data[key] = v
 
+## How far a job is, behind its line in the journal (act4.gd).
+func count_velvet1(step: int) -> String:
+	return " (%d/4)" % _bits_set(_kept("velvet1", "lamps")) if step == 0 else ""
+
+func count_velvet2(step: int) -> String:
+	return " (%d/3)" % _bits_set(_kept("velvet2", "mail")) if step == 0 else ""
+
+func count_velvet3(step: int) -> String:
+	var inn := _kept("velvet3", "in")
+	return " (%d%%)" % int(inn / 10.0) if step == 0 and inn > 0 else ""
+
+func _bits_set(bits: int) -> int:
+	var n := 0
+	while bits > 0:
+		n += bits & 1
+		bits >>= 1
+	return n
+
 func _running(qid: String, step: int) -> bool:
 	return Quests.is_active(qid) and Quests.step(qid) == step
 
@@ -262,7 +280,7 @@ func use_velvet_lamp(room: Node, prop: Prop) -> void:
 	var lamp := _lamp(room, i)
 	Story.busy = true
 	Audio.sfx("wood_knock", -8.0)
-	if Chains._bits_set(bits) == 2:
+	if _bits_set(bits) == 2:
 		_street_is_ours(room)
 		_back = "x:%d" % int(WINDOWS[i])
 		_call_out(room, "velvet1_fight")
