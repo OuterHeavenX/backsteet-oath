@@ -17,6 +17,7 @@ const BOX := Vector2(760, 238)           # the ticket box of the carousel
 const ORGAN := Vector2(880, 236)
 const LIGHT := Vector2(560, 285)
 const ON_BENCH := [Vector2(440, 246), Vector2(500, 246)]
+const HIPS := 10.8                       # who turns round on the bench turns on the spot: the picture of it sits this far beside its middle
 const WALRUS_SEAT := Vector2(470, 247)
 
 ## What they say on the way: words, where, and what must have happened. Each once.
@@ -1292,28 +1293,34 @@ func _hand(room: Node, hands, t: NPC) -> bool:
 		if not await pause(room, 0.7):
 			return false
 		hands.want[1] = 1.0
-		face(t, -1)
+		_turns(t, -1)
 		if not await pause(room, 1.6):
 			return false
-		face(t, 1)
+		_turns(t, 1)
 		return await pause(room, 0.8)
 	hands.want[1] = 1.0
-	face(t, -1)
+	_turns(t, -1)
 	if not await pause(room, 0.5):
 		return false
 	hands.want[0] = 1.0
 	if not await _over_heads(room, "a4_gondola_hand"):
 		return false
-	face(t, 1)
+	_turns(t, 1)
 	return valid(room)
+
+## She looks the other way with her hand on his: her shoulder stays where the painted arm begins, only her knees go round.
+func _turns(t: NPC, way: int) -> void:
+	face(t, way)
+	t.position.x = ON_BENCH[1].x - (HIPS if way < 0 else 0.0)
 
 ## Without taking her eyes off him she puts the walrus on her other side; then one hand on his jacket, the clean one.
 func _nearer(room: Node, p: Player, t: NPC, hands) -> bool:
-	face(p, 1)
-	face(t, -1)
+	_turns(t, -1)
 	hands.want = [0.0, 0.0]
 	if not await pause(room, 0.35):
 		return false
+	hands.his = 0.0
+	face(p, 1)
 	if is_instance_valid(_boxed):
 		var from: Vector2 = _boxed.position
 		var to := Vector2(ON_BENCH[1].x + 27.0, WALRUS_SEAT.y)
@@ -1322,11 +1329,11 @@ func _nearer(room: Node, p: Player, t: NPC, hands) -> bool:
 	if not await pause(room, 0.95):
 		return false
 	var tw2 := _glide().set_parallel(true)
-	tw2.tween_property(t, "position:x", 482.0, 0.7).set_trans(Tween.TRANS_SINE)
-	tw2.tween_property(p, "position:x", 450.0, 0.7).set_trans(Tween.TRANS_SINE)
+	tw2.tween_property(t, "position:x", 477.0, 0.7).set_trans(Tween.TRANS_SINE)
+	tw2.tween_property(p, "position:x", 455.0, 0.7).set_trans(Tween.TRANS_SINE)
 	if not await pause(room, 0.5):
 		return false
-	hands.position.x = 466.0
+	hands.position = Vector2(469.8, 248.5)      # her shoulder, once she sits there
 	hands.a = Vector2(-13, -27)
 	hands.b = Vector2(13, -31)
 	hands.cloth = true
