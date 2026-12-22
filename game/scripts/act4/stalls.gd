@@ -231,7 +231,7 @@ func _pitch(room: Node, gabby: NPC, tess: NPC) -> String:
 				_lands(room, s, b)
 				if b.struck:
 					glad -= 1
-					if glad <= 0 and s.remark("a4_strikes_hit"):
+					if glad <= 0 and s.hits < s.goal and s.remark("a4_strikes_hit"):
 						glad = randi_range(2, 3)
 				else:
 					s.remark("a4_strikes_miss", 1.4)
@@ -243,6 +243,7 @@ func _pitch(room: Node, gabby: NPC, tess: NPC) -> String:
 	for b in balls:
 		if is_instance_valid(b):
 			b.queue_free()
+	s.hush()
 	await s.finish()
 	return s.why
 
@@ -263,7 +264,7 @@ func _siren(room: Node, gabby: NPC) -> bool:
 	GameState.add_cash(int(num("stalls", "prize", 10.0)))
 	Things.Clatter.make(["siren", "alarm"])
 	Audio.sfx("crowd_cheer", -6.0)
-	Things.Stars.rain(room, 330.0)
+	Things.Stars.rain(room, 330.0, 360.0 - world.playfield_visible_h())
 	pose(room.player, "cheer")
 	var on := await _lines(room, "a4_strikes_win", {"strand_barker": gabby})
 	pose(room.player, "")
@@ -471,6 +472,7 @@ func _striker(room: Node, ed: NPC) -> void:
 		walrus.queue_free()
 	pose(ed, "")
 	if first:
+		save()                               # not before the mallet is back with Ed
 		toast("a4_striker_won", UIKit.MUSTARD)
 	if s.why == "won" and s.speaker("tess_fair") != null and await wait(room, 1.0):
 		await bubbles(room, "a4_striker_bell_tess", {"tess_fair": s.speaker("tess_fair")})
@@ -487,7 +489,6 @@ func _champion(room: Node) -> bool:
 	flag("a4_striker_won")
 	GameState.add_cash(int(num("stalls", "bell", 30.0)))
 	Things.Board.put(room, NAME_BOARD)
-	save()
 	return true
 
 ## Nobody plays with a walrus in his arms: it sits beside him and watches. Null when he has none.

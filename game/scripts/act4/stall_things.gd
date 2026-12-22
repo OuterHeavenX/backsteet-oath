@@ -153,16 +153,16 @@ class Ball extends Node2D:
 		draw_circle(Vector2.ZERO, 3.6, Color(INK, 0.35))
 		draw_set_transform(Vector2.ZERO)
 
-## A rain of paper stars.
+## A rain of paper stars around `x`. `top` is the upper edge of the picture (a phone cuts some of the sky off).
 class Stars extends Node2D:
 	const COLS := [Color(1.0, 0.82, 0.35), Color(0.95, 0.45, 0.42), Color(0.98, 0.95, 0.85), Color(0.45, 0.75, 0.82)]
 	var bits: Array = []                 # [place, speed, turn, size, colour]
 	var t := 0
 
-	static func rain(r: Node, x: float) -> void:
+	static func rain(r: Node, x: float, top: float = 0.0) -> void:
 		var s := Stars.new()
-		for i in 64:
-			s.bits.append([Vector2(x + randf_range(-230, 230), randf_range(-190, 20)), randf_range(1.2, 2.3), randf() * TAU, randf_range(2.6, 4.6), COLS[i % COLS.size()]])
+		for i in 90:
+			s.bits.append([Vector2(x + randf_range(-250, 250), top + randf_range(-170, 30)), randf_range(1.2, 2.3), randf() * TAU, randf_range(3.4, 6.4), COLS[i % COLS.size()]])
 		r.fx_root.add_child(s)
 
 	func _physics_process(_d: float) -> void:

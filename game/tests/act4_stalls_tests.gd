@@ -334,6 +334,9 @@ func _striker() -> void:
 	await until(func(): return playing() == null, 200)
 	check(dollars() == 130, "striker: the money comes once (%d)" % dollars())
 	await quiet_moment()
+	await close_and_load()
+	await frames(30)
+	check(has_flag("a4_striker_won") and dollars() == 130 and nico().held != "mallet", "striker: saved, and the mallet stayed with Ed (%s)" % nico().held)
 
 ## Three misses: Birdie knows the lever.
 func _lever() -> void:

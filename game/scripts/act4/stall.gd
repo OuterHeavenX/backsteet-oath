@@ -276,6 +276,13 @@ func tell(what: String) -> void:
 func quiet() -> bool:
 	return _mouth <= 0 and _lines.is_empty()
 
+## Whoever is speaking stops: the scene goes on with a line of its own.
+func hush() -> void:
+	_lines = []
+	if _mouth > 0 and _voice != null and is_instance_valid(_voice) and part.valid(room):
+		room.call_out(_voice, "")
+	_mouth = 0
+
 func speaker(who: String) -> Actor:
 	if o.get("who", {}).has(who):
 		var a = o.who[who]
