@@ -423,6 +423,23 @@ def emit(c, e=5., cam=None, sample=False):
 
 
 @cached
+def backdrop(path, k=1.):
+    """a painted view that brings its own light: sky and sea behind an opening. The set neither lights nor shades it"""
+    s = Sh('backdrop')
+    im = s.n('ShaderNodeTexImage', interpolation='Cubic', extension='CLIP')
+    im.image = image(path)
+    s.t.links.new(s.n('ShaderNodeUVMap').outputs[0], im.inputs[0])
+    e, t, m = s.n('ShaderNodeEmission', {'Strength': k}), s.n('ShaderNodeBsdfTransparent'), s.n('ShaderNodeMixShader')
+    s.t.links.new(im.outputs[0], e.inputs[0])
+    s.t.links.new(im.outputs[1], m.inputs[0])
+    s.t.links.new(t.outputs[0], m.inputs[1])
+    s.t.links.new(e.outputs[0], m.inputs[2])
+    s.t.links.new(m.outputs[0], s.out.inputs[0])
+    s.m.cycles.emission_sampling = 'NONE'
+    return s.m
+
+
+@cached
 def glass(tint='#cfe0e4', refl=.10, rough=.03, dirt=.12, dust='#c8c0b8'):
     """window pane you can look through"""
     s = Sh('glass')

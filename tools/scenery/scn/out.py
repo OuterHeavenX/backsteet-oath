@@ -152,9 +152,9 @@ def swap_room(new, folder, keep=()):
         os.replace(os.path.join(new, f), os.path.join(folder, f))
 
 
-def light_png(p, den, x0, y0, W, look, path, level=.8, strength=.62, tint=(1., 1., 1.), walk=(218, 344), cell=8):
+def light_png(p, den, x0, y0, W, look, path, level=.8, strength=.62, tint=(1., 1., 1.), walk=(218, 344), cell=8, floor=.47):
     """light.png: what the light of the painted room does to the people standing in it. 204 = unchanged.
-    level = mean brightness in the walk band (1 = unchanged, night rooms about .72)"""
+    level = mean brightness in the walk band (1 = unchanged, night rooms about .72); floor = nobody gets darker than this"""
     e, w = post.light_map(p, den, y0, look)
     W = int(round(W))
     cw, ch = (W + cell - 1) // cell, 360 // cell
@@ -170,7 +170,7 @@ def light_png(p, den, x0, y0, W, look, path, level=.8, strength=.62, tint=(1., 1
     g = post.lum(k)[..., None]
     k = g + (k - g) * .45                                    # keep only part of the colour of the light
     k = np.power(np.maximum(k, .05), strength) * level * np.asarray(tint, np.float32)
-    im = np.clip(k * 204, 96, 250)
+    im = np.clip(np.maximum(k, floor * np.asarray(tint, np.float32)) * 204, 96, 250)
     Image.fromarray(im.astype(np.uint8)).save(path)
     write_import(path, 0)
     return im

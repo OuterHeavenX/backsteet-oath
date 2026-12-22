@@ -34,7 +34,7 @@ def sun(d, power, color, angle=1.2, line=None, patches=(), solid=True):
         a, b = -core.D(ya), -core.D(yb)                           # metres in front of the houses
         holes.append((u0 / S + kx * a, u1 / S + kx * a, -kz * b, -kz * a))
     g = G('sun screen noink')
-    lo, x0, x1 = -40., pts[0][0] - 60, pts[-1][0] + 60
+    lo, x0, x1 = -40. - 24 * kz, pts[0][0] - 60, pts[-1][0] + 60
     m = flat('#000000')
     n0 = len(g.v)
     low = min(z for _, z in pts)

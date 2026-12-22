@@ -5,6 +5,7 @@ All brands and names are invented for Bellwether, 1988. Text sizes are in texels
 texels shown 0.42 m wide is about 12 units wide in the game, so only big words can be read: that is right for scenery.
 """
 import hashlib
+import inspect
 import math
 import os
 import random
@@ -20,8 +21,11 @@ INK, CREAM, RED, YEL, BLU, GRN, PNK = '#1c1420', '#efe8da', '#c8302e', '#e8c24a'
 
 
 def cached(f):
+    """draws a picture once; it is drawn again when its arguments or the lines of the function change"""
+    code = hashlib.md5(inspect.getsource(f).encode()).hexdigest()
+
     def g(*a, **k):
-        key = hashlib.md5(repr((f.__name__, a, sorted(k.items()), _VERSION)).encode()).hexdigest()[:12]
+        key = hashlib.md5(repr((f.__name__, a, sorted(k.items()), _VERSION, code)).encode()).hexdigest()[:12]
         p = os.path.join(DIR, f'{f.__name__}_{key}.png')
         if not os.path.exists(p):
             im = f(*a, **k)

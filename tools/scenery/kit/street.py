@@ -216,29 +216,55 @@ def crack(K, pts, w=.045, z=ROAD):
     g.build()
 
 
-def tramrail(K, u0, u1, y, z=ROAD, gauge=1.435, c='#645a66'):
-    """a stretch of the old tram line where the asphalt has worn off: two rails in rows of setts, with a ragged tar edge.
+@art2d.cached
+def _setts(w=170, h=20, den=7, c='#6a5f6c', seed=3):
+    """old stone setts showing through worn asphalt, in units: every stone has its own tone, a lit edge and a dark joint, and the
+    asphalt creeps in from all sides"""
+    import numpy as np
+    from PIL import Image
+    from scn.skypaint import fractal, smooth
+    g = np.random.default_rng(seed)
+    W, H = int(w * den), int(h * den)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / den
+    n = fractal(W, H, 60, 9, g, 4) - .5
+    rh, rw = 1.75, 6.4                                       # one stone on the screen: .20 m deep, .23 m wide
+    yj = yy + .28 * np.sin(xx * .19 + 1.) + n * .5
+    row = np.floor(yj / rh).astype(int)
+    off = g.uniform(0, rw, 64)[row % 64]
+    xj = xx + off + n * 1.2
+    col = np.floor(xj / rw).astype(int)
+    fy, fx = yj / rh - row, xj / rw - col                    # 0..1 inside the stone
+    ex, ey = np.minimum(fx, 1 - fx) * rw, np.minimum(fy, 1 - fy) * rh
+    e = np.minimum(ex, ey * 1.5)
+    rnd = g.uniform(0, 1, (64, 97))
+    t = rnd[row % 64, col % 97]
+    base = np.array([int(c[k:k + 2], 16) for k in (1, 3, 5)], np.float32)
+    v = .80 + .34 * t + n * .35
+    v *= 1 + .26 * smooth(.42, .12, fy) * smooth(.10, .3, e) - .18 * smooth(.6, .95, fy)
+    rgb = base * v[..., None] * (1 + (np.stack([t, t * 0, 1 - t], -1) - .4) * .10)
+    joint = smooth(.30, .08, e)
+    rgb += (np.array([34, 28, 40], np.float32) - rgb) * (joint * .80)[..., None]
+    # the asphalt: ragged on every side, a few islands of it in the middle
+    d = np.minimum(np.minimum(xx, w - xx) / 15, np.minimum(yy, h - yy) / 3.4)
+    m = d + (fractal(W, H, 26, 5, g, 4) - .5) * 2.1
+    isl = fractal(W, H, 16, 4, g, 3)
+    a = smooth(.42, .56, m) * smooth(.24, .30, isl)
+    lip = smooth(.42, .56, m) * smooth(.86, .56, m) + smooth(.24, .30, isl) * smooth(.36, .30, isl)      # the tar edge throws a small shadow
+    rgb *= (1 - .42 * np.clip(lip, 0, 1))[..., None]
+    a *= smooth(0, .12, d)
+    return Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), a[..., None] * 255], -1).astype(np.uint8), 'RGBA')
+
+
+def tramrail(K, u0, u1, y, z=ROAD, gauge=1.435, c='#6a5f6c'):
+    """a stretch of the old tram line where the asphalt has worn off: two shining rails in rows of setts.
     y = middle of the track on screen"""
-    r, g = R(), G('tram noink flat')
+    g = G('tram noink flat')
     x0, x1, d = X(u0), X(u1), D(y, z)
-    hw, n = gauge / 2 + .40, 7
-    ys = [d - hw + 2 * hw * k / n for k in range(n + 1)]
-    lo = [x0 + r.uniform(-.5, .5) for _ in range(n)]
-    hi = [x1 + r.uniform(-.6, .6) for _ in range(n)]
-    m = cobble(c, .22, .13, .15, .22)
-    for k in range(n):                                       # rows of setts, each ending where the asphalt happens to begin
-        g.quadz(lo[k], hi[k], ys[k], ys[k + 1], z + .003, m)
-    ring = [(lo[0] + (hi[0] - lo[0]) * k / 8, ys[0] + r.uniform(-.04, .04)) for k in range(9)]
-    for k in range(n):
-        ring += [(hi[k], ys[k] + .03), (hi[k], ys[k + 1] - .03)]
-    ring += [(hi[-1] + (lo[-1] - hi[-1]) * k / 8, ys[-1] + r.uniform(-.04, .04)) for k in range(9)]
-    for k in range(n)[::-1]:
-        ring += [(lo[k], ys[k + 1] - .03), (lo[k], ys[k] + .03)]
-    seam(g, ring + [ring[0]], .035, z)
-    for s_ in (-1, 1):
+    geo.floor_card(_setts(int(u1 - u0), 21, c=c), (x0 + x1) / 2, d, x1 - x0, 21 / 8.652, z + .003, rough=.8, name='setts noink flat')
+    for s_ in (-1, 1):                                       # the rails run on a little under the tar
         q = d + s_ * gauge / 2
-        g.box(x0 - .35, x1 + .3, q - .035, q + .035, z - .02, z + .008, metal('#8a8078', .45, .5, .35))
-        g.box(x0 - .35, x1 + .3, q + .035 * -s_ - (.05 if s_ > 0 else 0), q + .035 * -s_ + (.05 if s_ < 0 else 0), z - .02, z + .005, flat('#16131a', .9))
+        g.box(x0 + .5, x1 - .6, q - .04, q + .04, z - .02, z + .010, metal('#a89c90', .35, .5, .25))
+        g.box(x0 + .5, x1 - .6, q - .075, q - .04, z - .02, z + .006, flat('#1a161e', .9))
     g.build()
 
 

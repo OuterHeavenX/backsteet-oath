@@ -1,9 +1,12 @@
-"""Kettle Street, the street Nico grew up on. From left to right: four brownstones, the Lucky Spoon diner under its
-roof sign, the laundromat, the alley, Rosie's Records (shut until Tess opens it), the pawn shop, the Kettle Arms."""
+"""Kettle Street, the street Nico grew up on. From left to right: a fence nobody looks at any more (the sea is behind it), three
+brownstones, the Lucky Spoon diner under its roof sign, the laundromat, the alley, Rosie's Records (shut until Tess opens it),
+the pawn shop, the Kettle Arms."""
 import random
 
+from kit import seagate as sg
 from kit import street as st
 from kit.arch import *
+from scn import rig
 from scn.all import *
 
 PREVIEW = ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'tess', 'duke']
@@ -11,11 +14,33 @@ STATES = dict(
     dot_window=dict(region=(476, 524, 112, 224), requires='stage>=floodgate & !boss_rook'),   # "They smashed my window last night, hon"
     eli_gone_a=dict(region=(54, 73, 146, 174), requires='boss_rook'),              # Eli is home: nobody needs the posters any more
     eli_gone_b=dict(region=(1290, 1316, 150, 200), requires='boss_rook'),
+    fence_open=dict(region=(0, 178, -28, 306), requires='a4_fence_open'),          # Act IV: the fence comes down, the street has a west
+    to_sea=dict(region=(0, 178, -28, 306), requires='act4_done', over='fence_open'),       # the pier is lit, one board is back
     rosie_open=dict(region=(872, 1190, 44, 300), requires='tess_met'),
     rosie_raid=dict(region=(872, 1190, 44, 300), requires='stage==tess_raid', over='rosie_open'),
 )
 # sunlit places on the road, between the shadows of the houses across the street
 SUNLIT = [(612, 742, 256, 316), (1196, 1372, 262, 330), (60, 128, 258, 300)]
+
+
+# The last evening of the story: they walk the whole street towards the sun, which stands at its end
+def evening(K):
+    rig.sky('#4a5cc4', '#b884b0', '#4c4478', 1.15)
+    # The sun shines almost along the house fronts, so every lamp post throws its shadow three houses far. The houses on our side
+    # of the street keep the road in shade from about line 264 on; three alleys let long tongues of light through.
+    d, r = (1.9, .20, -.50), random.Random(7)
+    edge = 214 + 26.63 * -d[2] / d[1] * (264 - 214) / 8.652
+    line = rig.skyline(-100, 4300, edge, r, (70, 300), (-26, 30), .4, .1)
+    for u, w in ((1050, 190), (1900, 130), (2700, 230)):
+        line = [p for p in line if not u <= p[0] <= u + w] + [(u, edge), (u + .1, edge + 420), (u + w - .1, edge + 420), (u + w, edge)]
+    rig.sun(d, 74., '#ffa04a', .7, line)
+    light('AREA', (X(-190), -3.4, 3.2), 5200, '#ffb052', 5., (0, math.radians(-82), 0), 4.)      # and it is brighter the nearer you get to the sea
+
+
+MOODS = dict(evening=dict(requires='a4_evening & !act4_done', light=evening, STATES={},
+                          LOOK=dict(exposure=1.02, sat=1.08, contrast=1.12, lift='#120a1c', shadow_tint='#3c3c8c', light_tint='#ffc070', tint=.14, bloom=.6),
+                          META=dict(rim=dict(color='#ffb050', dir=[1., .08], strength=.85), cast_shadow=dict(dir=[1.9, .24], alpha=.30)),
+                          LIGHTMAP=dict(level=.92, floor=.68, tint=(1.08, 1., .9))))
 
 
 def SHADE(K):
@@ -26,7 +51,20 @@ def SHADE(K):
             (1471, 124), (1590, 124), (1591, 106), (1760, 106)]
 
 
-# ================================================================================================= the brownstones, x 0..300
+def west(K):
+    """how the west end stands: shut, open, or open for good"""
+    return {'fence_open': 'open', 'to_sea': 'sea'}.get(K.state, 'sea' if K.mood else 'shut')
+
+
+def west_end(K):
+    w = west(K)
+    if w == 'shut':
+        sg.fence(K, 0, 94, posters=K.state != 'eli_gone_a')
+    else:
+        sg.gate(K, 0, 94, lit=w == 'sea', boards=w == 'open', sign=w == 'sea', hour='evening' if K.mood == 'evening' else 'dusk')
+
+
+# ================================================================================================= the brownstones, x 94..300
 def brownstone(u0, u1, top, wall, door, parlour, upper, pw=19, trim='#d2c2a8', door_c='#7a2a30', number=None, lit=(), cloths=('#a8483c', '#8a7a4a'), fills=None, brackets=4, arch=False, glow='#ffc070', ground_lit=()):
     f = Face(u0, u1, top, wall, trim=stone(trim), name='brownstone')
     # raised ground floor: rough stone below the first band, door on a stoop, tall windows, cellar windows behind bars
@@ -48,36 +86,31 @@ def brownstone(u0, u1, top, wall, door, parlour, upper, pw=19, trim='#d2c2a8', d
 
 
 def brownstones(K):
-    a = brownstone(0, 94, 40, brick('#a44a38', '#84382f'), 20, (50, 77), (18, 47, 77), number=37, lit=(1,), door_c='#26404a', ground_lit=(1,), fills={('p', 1): 'lamp', 1: 'plant'})
-    a.ac(18, 104, drip=True)
-    a.planter(77, 105.5)
-    a.done()
-    b = brownstone(94, 173, 33, brick('#7e5040', '#663c34', grime=.9), 111, (140, 162), (111, 137, 160), trim='#c4a88a', number=39, lit=(2,), door_c='#8a3a34', ground_lit=(0,), fills={('p', 0): 'nets', 2: 'person'}, arch=True, pw=15)
+    b = brownstone(94, 173, 33, brick('#7e5040', '#663c34', grime=.9), 111, (140, 162), (111, 137, 160), trim='#c4a88a', number=31, lit=(2,), door_c='#8a3a34', ground_lit=(0,), fills={('p', 0): 'nets', 2: 'person'}, arch=True, pw=15)
     b.done()
-    c = brownstone(173, 236, 45, brick('#b05a44', '#934636', whitewash=.3), 215, (188,), (190, 218), trim='#d8c8b0', number=41, lit=(0, 1), door_c='#1f6a62', fills={('p', 0): 'cat', 0: 'shelf', 1: 'curtain'}, brackets=3, ground_lit=(0,))
+    c = brownstone(173, 236, 45, brick('#b05a44', '#934636', whitewash=.3), 215, (188,), (190, 218), trim='#d8c8b0', number=33, lit=(0, 1), door_c='#1f6a62', fills={('p', 0): 'cat', 0: 'shelf', 1: 'curtain'}, brackets=3, ground_lit=(0,))
     c.done()
-    d = brownstone(236, 300, 41, brick('#8a4c50', '#703a42'), 254, (282,), (254, 282), trim='#c8b4a8', number=45, lit=(1,), door_c='#5a2430', fills={('p', 0): 'tv', 1: 'blind'}, brackets=3, ground_lit=(0,))
+    d = brownstone(236, 300, 41, brick('#8a4c50', '#703a42'), 254, (282,), (254, 282), trim='#c8b4a8', number=35, lit=(1,), door_c='#5a2430', fills={('p', 0): 'tv', 1: 'blind'}, brackets=3, ground_lit=(0,))
     d.planter(254, 105.5)
     d.done()
     # a room upstairs whose tenant cannot sleep, and the television downstairs
     g = G('roofs')
-    chimney(g, 30, 40, 1.0, pots=2, smoke=True)
-    chimney(g, 126, 33, 1.1, .8, 1.0, 3)
+    chimney(g, 126, 33, 1.1, .8, 1.0, 3, smoke=True)
     chimney(g, 226, 45, 1.1, .6, 1.0, 2)
-    aerial(g, 62, 40, 1.2)
+    aerial(g, 104, 33, 1.2)
     aerial(g, 150, 33, .9, 1.5, bend=.8)
     aerial(g, 262, 41, 1.0, 1.7, style='v')
     dish(g, 204, 45, 1.0)
     roofvent(g, 284, 41, 1.1, 'hood')
     g.build()
     # downpipes in the joints
-    g = Face(0, 300, 40, name='pipes')
+    g = Face(94, 300, 40, name='pipes')
     for u, y in ((94, 44), (173, 49), (236, 49), (299, 52)):
         g.pipe(u, y)
     g.g.build()
     # washing line from house to house: every piece moves in the game
     g = G('line')
-    a_, b_ = (X(34), -.42, Z(108, -.42)), (X(144), -.42, Z(106, -.42))
+    a_, b_ = (X(107), -.42, Z(108, -.42)), (X(214), -.42, Z(106, -.42))
     for p in (a_, b_):
         g.lathe([(.05, -.02), (.05, .02)], p[0], p[1], p[2], steel(), 10, 'y')
         g.tube([(p[0], 0, p[2] + .05), (p[0], p[1], p[2])], .014, iron(), 5)
@@ -92,23 +125,19 @@ def brownstones(K):
             garment(g, x, -.42, z, kind, col)
             g.build()
         K.sprite(f'wash{i}', 'sway', U(x), SY(z, -.42), o, amp=[3.4, 6, 6, 4, 2.8, 3.6, 3.4, 2.8][i], speed=.9 + .13 * (i % 4))
-    # life on the steps of number 41: somebody just went in for more lemonade
+    # life on the steps of number 33: somebody just went in for more lemonade
     g = G('stoop things')
     st.boombox(g, X(231), -.30, 0, '#4a4a58')
     st.chair(g, 199, 218.4, '#3a8a5a', kind='lawn')
     st.crates(g, 202, 218.6, 1, ('#c84a3a',), fill='bottles')
-    pottery(g, X(6), -.3, 0, .15, 'bush')
-    pottery(g, X(34.5), -.3, 0, .15, 'flowers')
-    st.bike(g, 72, 216.5, c='#c84a3a')
+    pottery(g, X(98), -.3, 0, .15, 'bush')
+    pottery(g, X(126), -.3, 0, .15, 'flowers')
     st.bags(g, 294, 218, 3)
     g.box(X(262) - .1, X(262) + .1, -.35, -.2, 0, .16, wood('#8a6a4a'))
     g.build()
     # notices
-    w = Face(0, 300, 40, name='bills')
-    if K.state != 'eli_gone_a':
-        w.picture(art2d.poster('missing'), 63.5, 160, .36, .50, .03, fade=.12)
+    w = Face(94, 300, 40, name='bills')
     w.picture(art2d.poster('lostcat'), 172, 170, .36, .50, -.04, fade=.25)
-    w.picture(art2d.graffiti('CD', 'tag', ('#5ac8e8', '#000000', '#000000'), 3), 40, 204, 1.0, .5)
     w.picture(art2d.label('BUS STOP  9  14  31', '#e8e4d8', '#1e4a6a'), 172, 150, .5, .2)
 
 
@@ -187,6 +216,7 @@ def diner(K):
     g.tube([(dx + .30, 0, .95), (dx + .30, 0, 1.45)], .02, CH, 8)
     g.box(dx - .62, dx + .62, -.36, .05, 0, .03, steel())
     geo.card(art2d.label('PUSH', '#d8b04a', '#2a2030'), dx + .14, 1.12, .22, .10, y=.08, name='card sharp')
+    geo.card(art2d.label('37', '#1e4a8a', '#f4efe4', w=130), X(439), Z(158), .24, .19, y=-.05, name='card sharp')
     geo.card(art2d.label('COME IN', '#efe4d0', '#b3202a'), dx - .12, .72, .34, .13, y=.08, name='card sharp')
     f = Face(u0, u1, 98, name='diner trim')
     f.awning(437, 483, 113, .95, .46)
@@ -438,6 +468,7 @@ def laundromat(K):
     text('OPEN 7 AM - 10 PM', X(662), Z(202), .10, flat('#f4f0e4'), font='BebasNeue-Regular.ttf', y=.02, ext=.002, bev=0, name='t sharp')
     geo.card(art2d.label('NO DYEING', '#f4efe4', '#1e4a8a'), X(820), Z(146), .42, .17, y=.02, name='card sharp')
     geo.card(art2d.label('LOST SOCKS: ASK', '#f0d878', '#2a2030'), X(640), Z(146), .44, .17, y=.02, rot=.04, name='card sharp')
+    geo.card(art2d.label('39', '#1e4a8a', '#f4efe4', w=130), X(625.4), Z(152), .24, .19, y=-.02, name='card sharp')
     # roof: the street's water tank and Hank's pigeons
     g = G('suds roof')
     tank(g, 716, 54, 1.4, .74, 1.08, .68)
@@ -530,7 +561,7 @@ def alley(K):
 # ================================================================================================= Rosie's Records, x 900..1160
 def rosie(K):
     """shut: plywood, shutter, dirt. State rosie_open: Tess has the lights on. State rosie_raid: the Gray Jackets were here"""
-    is_open = K.state in ('rosie_open', 'rosie_raid')
+    is_open = K.state in ('rosie_open', 'rosie_raid') or bool(K.mood)
     raid = K.state == 'rosie_raid'
     u0, u1 = 900, 1160
     r = random.Random(41)                                   # own dice, so both states share every brick
@@ -664,15 +695,17 @@ def shop_open(K, f, fronts, GR, raid):
             geo.light('AREA', ((s.x0 + s.x1) / 2, .36, s.z1 - .3), 60, '#ffd098', 2.6, (math.radians(20), 0, 0), .2)
         else:
             geo.light('AREA', ((s.x0 + s.x1) / 2, 1.1, s.z1 - .05), 60, '#ff9a60', 1.2, (0, 0, 0), .8)
-    x = X(961)
     if not raid:
-        with grab() as o:
-            text('RECORDS', x, Z(143), .24, emit('#ff5fa0', 14, 3.8), font='Righteous-Regular.ttf', neon=.014, y=.12, width=X(58))
-            geo.light('AREA', (x, -.2, Z(143)), 18, '#ff5fa0', 1.8, (math.radians(-90), 0, 0), .3)
-        K.flicker('records', (928, 996, 134, 152), o, 'buzz', every=[8, 22])
-        K.glow(961, 143, 34, '#ff5fa0', .22, link='records')
+        with grab() as o:                                   # two short lines beside the lamp post, so that nothing stands in front of them
+            x = X(986)
+            text('RECORDS', x, Z(138.5), .30, emit('#ff5fa0', 14, 3.8), font='Righteous-Regular.ttf', neon=.016, y=.12, width=X(42))
+            text('new & used', x, Z(151), .20, emit('#6af0ff', 11, 3.2), font='Pacifico-Regular.ttf', neon=.011, y=.12, width=X(34))
+            geo.light('AREA', (x, -.2, Z(143)), 18, '#ff5fa0', 1.5, (math.radians(-90), 0, 0), .4)
+        K.flicker('records', (961, 1012, 126, 160), o, 'buzz', every=[8, 22])
+        K.glow(986, 143, 34, '#ff5fa0', .22, link='records')
         geo.card(art2d.bill((('1620 AM', 'AlfaSlabOne-Regular.ttf', 56, 26, '#f4efe4'), ('MIDNIGHT - 3', 'BebasNeue-Regular.ttf', 44, 104, '#ff8ab8')), '#1e2a4a', 260, 170, '#f4efe4'), X(1100), Z(142), .86, .56, y=.12, glow=.5, name='card sharp')
-        living('tess', 'tess', X(1078), 1.15, 0., flip=True, clip=(1034, 1158, 128, 202), wait=[3, 9], gate=dict(unless='tess_out'))      # she works here
+        if not K.mood:                                      # she works here (on the last evening she is outside, with him)
+            living('tess', 'tess', X(1078), 1.15, 0., flip=True, clip=(1034, 1158, 128, 202), wait=[3, 9], gate=dict(unless='tess_out'))
         g.lathe([(.05, 0), (.05, .02), (.02, .05), (.015, .5), (0, .5)], X(990), .7, .42, brass(), 12)            # gramophone in the window
         g.lathe([(.02, 0), (.05, .10), (.12, .2), (.24, .26), (.26, .27)], X(990) - .05, .68, .90, brass(), 18)
     else:
@@ -692,6 +725,7 @@ def shop_open(K, f, fronts, GR, raid):
     # the door: black, a pane, OPEN
     f.door(1030, w=.92, h=2.30, style='shop', color='#241f2a', frame='#2f6a4c', transom=.40, lit=True, glow='#ffc070', sign='OPEN' if not raid else 'CLOSED')
     f.picture(art2d.graffiti('TESS 1620', 'tag', ('#ffd23a', '#000', '#000'), 7), 1101, 206.5, .74, .22, -.02, out=.09, name='card')
+    f.picture(art2d.label('41', '#1e4a8a', '#f4efe4', w=130), 1016, 150, .22, .18, out=.10)
     f.picture(art2d.poster('radio'), 1155, 152, .30, .42, 0., out=.02)
     g2 = G('open foot')
     for u in (1010, 1050):
@@ -764,7 +798,7 @@ def pawn(K):
     K.sprite('balls', 'sway', 1166, SY(zt, y), o, amp=2.2, speed=1.1)
     w = Face(1160, 1318, 26, name='w')
     w.picture(art2d.graffiti('CD', 'tag', ('#5ac8e8', '#000', '#000'), 6), 1282, 205, .9, .4)
-    if K.state != 'eli_gone_b':
+    if K.state != 'eli_gone_b' and not K.mood:
         w.picture(art2d.poster('missing'), 1310, 176, .40, .56, -.03, fade=.12)
     w.pipe(1318, 30)
     w.g.build()
@@ -880,7 +914,11 @@ def kettle_arms(K):
 
 
 def ground(K):
-    st.pavement(K)
+    if west(K) == 'shut':
+        st.pavement(K)
+    else:                                                    # behind the wall line the ground ends at the top of the steps
+        st.pavement(K, u1=94, back=.34)
+        st.pavement(K, u0=94)
     st.dashes(K, 299.5, 960, None)
     st.dashes(K, 299.5, None, 832)
     st.zebra(K, 852, 6)
@@ -936,10 +974,12 @@ def front(K):
     K.front('meter', [(770, 384), (1530, 384)], o, parallax=1.3)
     st.fg_bunting(K, [(1080, 6)], 10., parallax=1.15)
     st.fg_plants(K, [(110, 392)], 2.4, parallax=1.3)
+    sg.fence_return(K)
 
 
 def build(K):
     ground(K)
+    west_end(K)
     brownstones(K)
     diner(K)
     laundromat(K)
