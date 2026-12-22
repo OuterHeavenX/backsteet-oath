@@ -16,35 +16,13 @@
    "repeat": true
   },
   {
-   "name": "far",
-   "file": "../_district/old_quarter_far.webp",
-   "files": [
-    "../_district/old_quarter_far.webp"
-   ],
-   "parallax": 0.2,
-   "y": -28,
-   "density": 2,
-   "repeat": true
-  },
-  {
    "name": "mid2",
    "file": "../_district/old_quarter_mid2.webp",
    "files": [
     "../_district/old_quarter_mid2.webp"
    ],
    "parallax": 0.4,
-   "y": -28,
-   "density": 2,
-   "repeat": true
-  },
-  {
-   "name": "mid",
-   "file": "../_district/old_quarter_mid.webp",
-   "files": [
-    "../_district/old_quarter_mid.webp"
-   ],
-   "parallax": 0.62,
-   "y": -28,
+   "y": 2,
    "density": 2,
    "repeat": true
   },
@@ -266,6 +244,18 @@
  },
  "life": [
   {
+   "type": "train",
+   "y": 87,
+   "file": "../_life/train2_el.webp",
+   "density": 3,
+   "interval": [
+    18,
+    38
+   ],
+   "parallax": 0.92,
+   "scale": 0.62
+  },
+  {
    "type": "flicker",
    "name": "bell",
    "pattern": "blink",
@@ -279,12 +269,12 @@
   {
    "type": "anim",
    "file": "an_ring_spar.webp",
-   "x": 505.333,
-   "y": 135.333,
+   "x": 505.667,
+   "y": 136.333,
    "density": 3,
    "cell": [
-    207,
-    182
+    202,
+    178
    ],
    "cols": 8,
    "frames": 8,
