@@ -152,5 +152,135 @@ exactly these. "Poster" = Eli's MISSING poster: always its own small state `eli_
 
 ## Act IV
 
-The rooms of Act IV (uptown and the boardwalk) and what Act IV changes in the rooms above are listed at the end of this file once the
-story plan is final.
+Fifteen places that nobody has seen yet. `docs/ACT_FOUR.md` (sections 3.1 to 3.4) says **where** everything stands, to the unit; the words
+of the game (`game/data/dialogue.json`, tables `looks`, `lines`, `a4_ids`) say what people read and point at. This part says how it
+looks. If they disagree: words of the game first, then the plan, then this.
+
+| district | hour | light | colours | sound of the place |
+| --- | --- | --- | --- | --- |
+| boardwalk | the last quarter of an hour of the sun, and what comes after | see the four hours below | apricot, rose, violet; rust and salt; candy stripes, gold leaf, four thousand warm bulbs | surf, gulls, an organ with missing notes |
+| uptown | the blue hour, just after rain | cold white slots nobody can find the lamp of; warm light only where people are | cobalt, white stone, black granite, brass, plum | fountains, lift bells, nothing |
+
+**The boardwalk is old, poor and loved.** Everything has been painted eleven times and mended with something from the kitchen. The hand
+that shows is Birdie Strand's: big, square, capital letters, white paint, labels sewn on, clothes pegs in every pocket. It smells of
+sugar, tar and seaweed.
+
+**Uptown is rich, new and nobody's.** Everything is perfect once and then repeated. Stone without one stain, windows without one
+fingerprint, lower-case steel letters, no visible lamp, no bin, no dog. Signs are polite and mean it. What lives there came in by the
+back door: a geranium, steam, a hopscotch grid, a pencil note under a printed one.
+
+### The four hours of the boardwalk
+
+| picture | sky and sea | light | people's edge (`rim`, `ambient`) |
+| --- | --- | --- | --- |
+| `dusk` | apricot at the horizon through rose to violet above; a few long torn clouds lit from below; sun disc half a hand over the water; the sea is copper with violet troughs and one blinding path | low from the **left**, warm; long violet shadows to the right | #ffb070 [-.8,.3], #e8d0e0 |
+| `night` (moods `open` and the wheel's main picture) | deep violet-blue, small clear stars, a thin moon low over the sea, the city's glow at the right edge | the bulbs: amber mostly, with rose, mint and white; pools of gold on wet planks, coloured slivers on the water | #ffc060 [0,.6], #c8b8e8 |
+| `dark` (four in the morning) | blue-black, more stars than ever, the moon gone, a band of cold mist on the sea | almost none: starlight from above, edges in cold blue; big readable silhouettes, floor just light enough to see a red ring on it | #a8c0ff [0,.8], #8890b8 |
+| `dawn` | lemon and rose behind the roofs of Kettle Street at the **right**, mint above, the last two stars at the left; the sea pale silver, quite flat | low from the **right**, where the sun has never been in this game; long blue shadows to the **left**; everything looks washed | #ffd0a0 [.9,.3], #ffe8dc |
+
+Horizon always at y 150. The same clouds at dusk, in the night (dark, edges lit from below) and at dawn: it is one night.
+`district/boardwalk.py` offers the skies as layers: `sea_dusk`, `sea_night`, `sea_dark`, `sea_dawn` (each sky with its painted sea and
+horizon in one picture), `coast_*` (the bluff of the town with the back of Kettle Street and Rosie's red lamp at the right, only where a room
+wants it), `wheel_*` (the far wheel, its hub where the room needs it), and `mist` for `dark`.
+
+### Uptown's hours
+
+`blue`: cobalt above, a thin strip of lemon and apricot left on the horizon, the first stars; wet stone doubles everything. `late` (after one in the
+morning): the sky is violet-black, the city below has gone to bed, half of the tower is dark, and what is lit is lit from below and behind:
+steam, red lamps, a torch. Rim #cfe0ff [-.4,.6], ambient #c4d0f0 (late: #ffb0a0 [.5,.5], #a8a8c8). Kitchen and Odette's lamp: #ffc890.
+Layers of `district/uptown.py`: `sky_blue`, `sky_late`, `city_below` (the whole of Bellwether as a carpet of lights with the harbour behind it and **one
+black gap, the pier**), `hill` (terraced gardens with pale villas), `tower` (the Greyline tower close, seven times as large as from the Old
+Quarter, cold white crown), `cloud` (a slow bank below the edge of the Plaza).
+
+### The boardwalk, place by place
+
+* **bw_steps** (1280) *Where the city simply stops.* The biggest empty space of the game: sky, sea, a white balustrade. One shape: the sun's path, straight
+  into the picture. Paving slabs give way to planks; sand has blown up the steps and lies in the corners in small dunes. To find: the four flags
+  (the town, the pier, a striped bathing suit somebody ran up instead, and an empty line that ticks against its pole); a bench with a brass plate
+  FOR ARTHUR, WHO HATED THE SEA AND CAME EVERY DAY; nine single gloves stuck on the railing spikes, one for every winter; the ticket house with its
+  blind down, the yellowed card BACK IN 5 MINUTES, a mug on the sill and a plant that has grown out through the broken pane; the price board (ADULTS 50c,
+  CHILDREN 25c, GROWN MEN WHO SHOULD KNOW BETTER 50c); the poster of the girl on the golden horse, sun-bleached to pink and blue; the
+  ghost of CRANE'S under LAMPLIGHT; tally marks behind the last panel, nine rows, the newest still white; the shelter's timetable of 1979 with "ha"
+  in ballpoint. *Moves:* the sea, flags, a gull that lands on a post, sand. *`open`*: the arch is a crown of bulbs, the ticket house glows like a lantern, the wheel
+  stands lit behind everything and lies upside down in the water. Signature: **the gloves**.
+* **bw_under** (1440) *A cathedral of black legs.* Dark above, one blinding slit of sea behind. Light comes through the gaps of the boards and lies on sand, piles
+  and people's shoulders in stripes. Three depths of piles, crusted: mussels, weed, barnacles with a clean line at the height of the tide; rope,
+  chains, a swallow's nest, a kite in the beams, coins glittering under the ticket window's place (they have been falling through for thirty years);
+  a bottle with a letter, a doll's shoe, a lost straw hat on a nail with FOUND over it; children's heights cut into one pile. The heart N.V. + T.N. with
+  LATE under it is the only pale, clean spot at eye level. Feet walk overhead in the slits. *Region `bulbs`*: the stripes turn amber, rose and mint and sway
+  a little. Signature: **the coins**.
+* **bw_midway** (1920) *A street of ghosts, and then a street of sweets.* Two complete pictures of the same buildings. **Shut:** every stall under a white dust sheet, ironed,
+  hemmed, pinned with pegs, its name sewn on a tag (MR. DUCKS, THE BELL. DO NOT WAKE, WAFFLES); the sheets glow rose on the sunny side and are violet
+  on the other; one can guess what is under them. Between them brooms, a deck chair, Birdie's washing line with nine striped tops, a bucket of
+  whitewash, a cat asleep on DODGEMS. **Open:** the sheets are gone. Candy stripes, mirrors, gold scrolls, hand-painted signs with too many exclamation marks,
+  500 bulbs in chasing rows, tin ducks, jars, steam, balloons, a queue; reflections on the planks. Every stall has a keeper from the Strand
+  family, all with the same nose. To find: a waffle shaped like a walrus; LEMON ICE 10c over an old 5; the strength scale (WET SOCK, POSTMAN, SOMEBODY'S AUNT,
+  STEVEDORE); prizes nobody ever won with the year on them; the photo booth's strip of samples, four strangers who fall in love downwards;
+  THIS MACHINE IS HONEST. IT IS NOT NICE.; eight dodgems in eight colours with a phone number on each bumper. *Moves:* sheets breathe / ducks, taffy
+  arms, sparks, balloons, a chasing arrow. Signature: **the ironed ghosts**.
+* **bw_carousel** (1120) *An indoor forest of horses.* An eight-sided hall of iron and glass, sixty years of salt on the panes, the last sun coming through them in long
+  dusty bars. The ride is the only gold thing: carved scallops, mirrors in shells, a painted canopy with eight views of a sea that is bluer than the
+  real one, twenty horses, each with a name on its bridle (GUSTAV, PRUDENCE, MRS. P., LIGHTNING II), wild eyes, chipped ears, one with a bandage. In the half dark they all look
+  this way. The wall: nineteen medals on nails with dust shadows, the bill of 1951 (LIFTS A PIANO. AND THE PIANIST.), the photograph half behind the
+  belt; the camp bed made with corners like a knife, slippers, a kettle on a ring, nine calendars. The organ has a wooden conductor with one arm. *`ride`*:
+  the ride is lit, a thousand warm points turn over the floor and up the walls, the panes are blue with night. Signature: **the horses' faces**.
+* **bw_wheel** (1920) *Planks into the sea and a wheel too big for the screen.* Three complete pictures. **Night fair:** the lower third of the wheel fills the right half, spokes like
+  a cathedral window, every second bulb amber or white; the bandstand is a small iron cage of light with music stands and somebody's cardigan
+  over a chair; twelve strings of lamps along the rail; stars; the sea black with gold cuts. **Dark:** the same as silhouettes against starlight and mist; the
+  wheel a drawing in dark blue; far right a few warm windows of the town. Each `lampN` strip lights one string, its stretch of planks and its piece of rail,
+  warm and near. **Dawn:** sun from the right; wet planks, streamers, a lost shoe, a cup on the rail, broken planks where the ball fell, the barge tied
+  up and small; everything tired and clean. To find: the mooring posts wear knitted hats; brass strip HIGH WATER, 1953, AND WE DANCED; LAST WALTZ 11.55; the
+  gondolas have names of islands. Signature: **the size of the wheel**.
+* **bw_gondola** (960) *Above everything.* `cabin`: brass rail, cream paint, red leather, initials of forty summers scratched into the door, a small lamp turned off. Below and behind lies the
+  whole game: from left to right the sea, the pier as a string of gold beads, Kettle Street, the canal like a ribbon, the pink smear of the Neon Mile, one glowing chimney
+  of the Ironworks, the port's green floodlights, the hill with its cold white crown and, tiny, Rosie's red lamp. Every district is the size of a hand and
+  can still be recognised; regions switch each on when its boss is beaten. `wide`: the wheel from the sea, a ring of light and its reflection, one gondola at
+  the very top. This is the postcard of the game: keep it simple and enormous. Signature: **finding your own street**.
+* **int_taffy** (640) *A pink kitchen that never stops pulling.* Tiles in rose and cream, copper kettles, the machine with its arms folding a rope of taffy, hooks with
+  striped ropes, jars like organ pipes (LEMON, CLOVE, SEA SALT, REGRET, MORE LEMON), forty photographs of children with sticky faces, the '79 one at x 540, a shelf
+  of plush walruses (blue-grey, white cap with a navy band, red neckerchief, no tusks). Window on the Midway: sheets before, bulbs after. Behind the counter a sign: NO CREDIT.
+  NOT EVEN FAMILY. ESPECIALLY FAMILY. Signature: **the jars**.
+
+### Uptown, place by place
+
+* **up_velvet** (1760) *One street, cut in two by a line of brass.* Left of x 780 four brick houses that grew for a hundred years: each window another colour, washing, a cat, a
+  bicycle, a radio in the window of No. 6, chalk on the pavement that stops at x 776 as if cut with a knife. Right of it white houses, all one house, forty windows with one curtain
+  and one lamp, six bay trees clipped to the same ball, a brass bell nobody has touched; behind one single window the lamp stands on the floor because nobody lives there.
+  In the middle No. 12, Odette's: brick, plum door, geraniums in soup tins, lace, one warm lamp; the brass line walks politely round her stoop. Then the station of the
+  incline: brass, glass, a clock without numbers (YOU WILL BE TOLD). Behind it all the hill with two small lit cars and the tower. *Moves:* the forty lamps go off and on in the same
+  second; washing; cars. States: `quest:velvet1=done` the lamps fall out of step; `quest:velvet3=done` different curtains, a pram, a bicycle, a real cat in one window; `quest:velvet4=done` no line,
+  the hopscotch goes on across. Signature: **the line round Odette's stoop**.
+* **up_incline** (960) *A drawing room on rails.* An open summer car in blue and cream with brass posts and a striped canvas roof; behind it gardens slide by at arm's length: a table laid for two,
+  a gardener asleep, a dog that cannot believe it, a swimming pool with one shoe. Three painted steps on the floor: GUESTS, GUESTS, STAFF. The velvet bench has a rope round it, the plank has
+  the shine of fifty years. Lanterns. Later the roofs, then the whole lit city far below. *Moves:* the three layers behind, the fringe, the bell cord. Signature: **GUESTS, GUESTS, STAFF**.
+* **up_plaza** (1920) *Black mirror.* Granite under a skin of water: tower, columns, fountain and flags stand on their own heads in it. Six flags, all the same flag. The glass pavilion THE GRAND CRESCENT with
+  the model of a white city: tiny trees, tiny white people without faces, and where the pier should be a grey ramp, LOADING BAY 4. The pond WATER BY APPOINTMENT, the bench FOR DISPLAY, a tree in a
+  corset of steel, a service wall that is suddenly brick, warm and steaming with a hatch and a chalk board (SOUP. STILL SOUP.). Behind the edge: cloud, lights, the black gap. The tower's
+  foot fills the right end like a cliff. *`late`*: fountain still, slots out, half the tower asleep, the steam lit from the open hatch as the only colour. *`act4_done`*: children in the fountain, a paper boat, a toy pier on the model.
+  Signature: **the faceless little people of the model**.
+* **up_lobby** (1440) *A cathedral for waiting.* Marble in two whites, columns that go up out of the picture, three glass lifts climbing like lanterns while their reflections sink, a chandelier
+  like frozen rain. THE FOUNDERS: three bronze heads and an empty oval, G.C. The desk is an altar with one brass bell and forty small lamps behind it; clocks BELLWETHER, MONEY, LUNCH (LUNCH is
+  always five past one). White sofas with a card PLEASE DO. NOT., orchids that are all exactly alike, a mop bucket hidden behind the third column with a paperback in it. Kitchen hatch at x 1400, the one crooked, warm hole in the wall.
+  *`late`*: chandelier off, forty red lamps blinking, the marble has turned pink and black. Signature: **the clocks**.
+* **up_lift** (960) *A flat that goes up.* Walnut, quilted plum, mirrors, a small grand piano that has worn four dents into the carpet, a chandelier that swings a little late, three windows with the shaft falling past
+  (bricks, a painted number, somebody's lunch on a ledge, a pigeon that lives there). Over the door a half-moon dial with a brass hand and one floor whose number has been polished away: 13. Signature: **the lunch on the ledge**.
+* **up_archive** (1120) *Winter made of paper.* Rolling shelves of dark green steel to the ceiling, brass cranks, green lamps, glass tubes with capsules racing through them, snowdrifts of shredded paper, box
+  labels in four handwritings, one per clerk. Labels to find: PROMISES, KEPT (one thin folder); PROMISES, OTHER (six metres); LAUGHTER, COMPLAINTS ABOUT. The shelf MISSING. The wall of
+  forty-nine photographs of Kettle Street, one a year, always from the bus stop: the same street, more and more boards. The shredder is a grand old machine with a brass mouth and a plate PLEASE FEED. Signature: **the forty-nine photographs**.
+* **up_crown** (960) *Silence with a view.* White carpet, one white sofa, no picture on the walls, a glass wall over the whole city and one black gap in it. The only thing with a face is the golden horse No. 12, moonlit, a brass plate on her
+  bridle, her gold worn off where a knee goes; behind her in the glass her reflection looks out to sea. One cup with lipstick on the sill. A small red light on the roof edge breathes. Signature: **the horse**.
+* **int_kitchen** (640) *The engine room.* Copper, steam, orange light, a row of ranges, plates circling on a rail, white jackets on hooks with names inked inside the collars, order slips like bunting, a coat rail with twelve coats that have
+  seen weather. The wall phone with numbers in pencil all around it. Yesterday's wedding cake with one slice out and a fork in it. A board: DAYS SINCE SOMEBODY SAID THANK YOU, and a 0 that has been
+  chalked over so often that it is grey. After `act4_done` it says 1. Signature: **the board**.
+
+### Who builds what
+
+| file | holds |
+| --- | --- |
+| `kit/pier.py` | planks and deck, iron rail, lamp standards with strings of bulbs, balustrade, flagpoles, ticket house, arch, shelter, gate, turnstiles, piles with growth, the wheel (segment, legs, hub, gondolas, platform, hut), bandstand, mooring posts, the salvage barge as scenery |
+| `kit/fair.py` | stalls shut (dust sheets) and open, milk bottle alley, high striker, duck gallery, lemon and waffle stands, dodgem hall, photo booth, Harold, carousel hall, ride, horses, organ, taffy kitchen, prizes, bulbs that chase |
+| `district/boardwalk.py` | the four hours: skies, coast, far wheel, light, look |
+| `kit/marble.py` | everything uptown out of doors: white and brick houses, brass line, incline station and car, granite and its mirror, fountain, pavilion with the model, columns, flags, tower foot, service wall |
+| `kit/grand.py` | everything uptown indoors: lobby, desk, lifts, chandelier, sofas, founders, lift cabin, piano, rolling shelves, tubes, shredder, crown, kitchen |
+| `district/uptown.py` | blue hour and late: skies, city below, hill, tower, cloud, light, look |
+| `kit/props_a4.py` | the new prop types (`p_<type>`), used by `kit/props.py` |
