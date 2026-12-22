@@ -29,18 +29,18 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 
 | name | who | pictures | what for | hands, seat, distance |
 |-|-|-|-|-|
-| `stand` | the six, Birdie, Pepper | 5 | a fist on the hip; Birdie both fists, Little Ed his hands in front of him | |
-| `bow` | the six | 4, once | hat off, a wide sweep, folded at the hip; the last picture is held | head and hat reach 20 in front, 26 up; the mallet girl bows without a hat |
+| `stand` | the six, Birdie, Pepper | 5 | a fist on the hip; Little Ed his hands in front of him | |
+| `bow` | the six | 4, once | hat off, a wide sweep, folded at the hip; the last picture is held | the hat reaches 28 in front, hand 12 up; the mallet girl bows without a hat |
 | `hammer` | the six | 4 | nails something above the head; the mallet is in the picture | mallet head lands 11 in front, 52 up; feet stay |
 | `cheer`, `look_up` | the six, Birdie (`cheer` also Pepper) | 4, 3 | as Nico's | |
-| `offer` | the six, Birdie, Pepper | 3 | one hand held out: a ticket; juggler a ball, Little Ed a paper flower between two fingers, Birdie a small parcel in tissue paper, Pepper a taffy | hand 14 in front, 26 up |
-| `crawl` | barker | 4 | on all fours, the hat stays on | 40 long, 24 high; 30 to 40 u/s |
+| `offer` | the six, Birdie, Pepper | 3 | one hand held out: a ticket; juggler a ball, Little Ed a paper flower between two fingers, Birdie a small parcel in tissue paper, Pepper a taffy | hand 15 in front, 27 up; Little Ed 18 and 33, Birdie 17 and 30 |
+| `crawl` | barker | 4 | on all fours, the hat stays on | 42 long, 34 high with the hat; 30 to 40 u/s |
 | `sit` | Little Ed | 4 | on a bench that is too small, looks at his knees and up once | seat 14 up |
 | `shy` | Little Ed | 4 | looks at his shoes, wiggles one, looks up | |
-| `sit` | Birdie | 4 | on the boards, one foot in both hands; laughs about it in between | on the floor, no seat; feet 14 in front |
+| `sit` | Birdie | 4 | on the boards, one foot in both hands; laughs about it in between | on the floor, no seat; feet reach 18 in front, 44 high |
 | `sleep` | Birdie | 4 | sits, chin on her chest, a bubble at the nose | seat 14 up |
 | `lean_on` | Birdie | 4 | one elbow on a rail, the other fist on the hip | rail 27 up, hand 16 in front |
-| `hold` | Birdie | 2 | both arms up, holding a barrel over her head (the barrel is not in the picture) | hands 54 up |
+| `hold` | Birdie | 2 | both arms up, holding a barrel over her head (the barrel is not in the picture) | hands 52 up, 11 behind and 12 in front |
 | `slam`, `carry` | Birdie | 3 | her clap; her hug (`e_grab` plays `carry`) | |
 | `laugh`, `wave` | Birdie, Pepper | 4 | | |
 

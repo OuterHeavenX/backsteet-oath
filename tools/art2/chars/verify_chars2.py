@@ -17,7 +17,7 @@ import poses                                                          # noqa: E4
 bad = 0
 ids = sys.argv[1:] or sorted(f[:-5] for f in os.listdir(D) if f.endswith('.json'))
 RANGES = {'normal': (92, 100), 'slim': (92, 100), 'tall': (96, 108), 'heavy': (104, 116), 'big': (104, 120),
-          'kid': (76, 84), 'elder': (84, 100)}
+          'kid': (76, 84), 'elder': (84, 100), 'ed': (104, 120)}         # ed = Little Ed, a wider 'big'
 
 
 def body_height(cid):
