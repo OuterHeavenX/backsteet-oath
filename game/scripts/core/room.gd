@@ -1086,8 +1086,8 @@ func close_wave(wid: String) -> int:
 
 var fired_events: Dictionary = {}
 func _update_events() -> void:
-	if player == null or Story.busy or (world and world.dialogue_active()):
-		return
+	if player == null or Story.busy or (world and (world.dialogue_active() or world.transitioning)):
+		return      # (on the way out nothing begins: its flag would be set, and its words cut short, see Story._say)
 	for ev in enc.get("events", []):
 		var eid: String = ev.id
 		if fired_events.has(eid):
