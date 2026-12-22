@@ -415,6 +415,10 @@ func _hub() -> void:
 	check(await until(func(): return room().active_waves.has("tuck1"), 700), "and Tuck when he is back")
 
 # ---------------------------------------------------------------- the lift
+## These words stand in the text box.
+func in_the_box(words: String) -> bool:
+	return w.dialogue.find_children("*", "", true, false).any(func(n): return (n is Label or n is RichTextLabel) and words in n.text)
+
 ## Rides to the top; `press`: on which floors he presses CLOSE as soon as it does something.
 func ride(press: Array) -> Dictionary:
 	var out := {"men": 0, "floors": 0, "unseen": 0}      # unseen: doors that opened outside the picture
@@ -464,6 +468,10 @@ func _lift() -> void:
 	check(heard("lift_f4") and heard("lift_hint") and heard("lift_f27"), "he calls the floors and explains the button")
 	check(not heard("lift_brisk") and not heard("lift_shut_1"), "nobody was shut out")
 	await arrived()
+	await put(npc("walter").position.x + 26.0, npc("walter").position.y + 14.0)
+	await tap("interact")
+	check(await until(func(): return w.dialogue.active and in_the_box("Up or down, sir?"), 200), "the pianist answers whoever speaks to him")
+	check(await quiet_moment(900), "and goes on playing")
 	await put(870, 224)
 	act("move_up", true)
 	await until(func(): return room() != null and room().room_id == "up_archive", 300)
