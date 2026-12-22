@@ -180,7 +180,7 @@ class Strip extends Control:
 		var m := ShaderMaterial.new()
 		var painted := SpriteLib.has_thing("strip_l")
 		if painted:               # a print from a machine: grain, corners that the flash did not reach, warm paper
-			sh.code = "shader_type canvas_item;\nvarying vec2 at;\nvoid vertex() {\n\tat = VERTEX;\n}\nfloat dice(vec2 p) {\n\treturn fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);\n}\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV) * COLOR;\n\tfloat g = dot(c.rgb, vec3(0.32, 0.56, 0.12));\n\tvec2 d = (at - vec2(46.0, 27.0)) / vec2(64.0, 44.0);\n\tg *= 1.05 - 0.40 * dot(d, d);\n\tg += (dice(floor(at * 5.0)) - 0.5) * 0.06;\n\tCOLOR = vec4(mix(vec3(0.085, 0.065, 0.085), vec3(1.0, 0.975, 0.91), smoothstep(0.01, 0.97, g)), c.a);\n}\n"
+			sh.code = "shader_type canvas_item;\nvarying vec2 at;\nvoid vertex() {\n\tat = VERTEX;\n}\nfloat dice(vec2 p) {\n\treturn fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);\n}\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV) * COLOR;\n\tfloat g = dot(c.rgb, vec3(0.32, 0.56, 0.12));\n\tvec2 d = (at - vec2(46.0, 27.0)) / vec2(64.0, 44.0);\n\tg *= 1.12 - 0.34 * dot(d, d);\n\tg += (dice(floor(at * 5.0)) - 0.5) * 0.06;\n\tCOLOR = vec4(mix(vec3(0.085, 0.065, 0.085), vec3(1.0, 0.975, 0.91), mix(clamp(g, 0.0, 1.0), smoothstep(0.0, 0.92, g), 0.45)), c.a);\n}\n"
 		m.shader = sh
 		_paper = Control.new()
 		if not SpriteLib.has_thing("strip_paper"):

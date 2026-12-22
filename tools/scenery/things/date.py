@@ -184,10 +184,10 @@ def seat(K, x=74., y=50.5):
     g.build()
 
 
-def flash(K, k=1.):
+def flash(K, k=1., up=.55):
     """a bulb a hand's breadth above the lens: the middle burns out, the corners stay dark, every head throws a hard shadow on the cloth"""
     x, z = X(K.u - 8), Z(K.y - 42, -3.)
-    geo.light('AREA', (x, -3.1, z + .55), 330 * k, '#fffaf0', .16, (math.radians(76), 0, math.radians(-7)))
+    geo.light('AREA', (x, -3.1, z + up), 330 * k, '#fffaf0', .16, (math.radians(76), 0, math.radians(-7)))
     geo.light('AREA', (X(K.u + 70), -2.2, z + 1.2), 12 * k, '#fff0d8', .9, (math.radians(60), 0, math.radians(50)))
 
 
@@ -360,7 +360,7 @@ def strip_j(K, i):
     else:
         sneaker(K, 86, 16., .92, .30, math.pi - .75, True, (88, -12), -.70, 3)
         sneaker(K, 66, 7.5, .92, .80, math.pi - .45, False, (74, -18), -.86, 7)
-    flash(K)
+    flash(K, 1.05, -.62)                                          # from lower down, or the shadow of his shoes would eat half of the sign
 
 
 # ---------------------------------------------------------------------------------------------- the organ
@@ -429,7 +429,7 @@ def brass_png(w=276, h=54, k=8):
     old *= (.80 + .32 * n2)[..., None]
     # the wiped patch: three strokes of a thumb over each other
     d = np.full((H, W), 9., np.float32)
-    for cx, cy, rx, ry, a in ((128, 25, 112, 14.5, -.012), (150, 31, 106, 12.5, .02), (172, 23, 88, 11, -.03)):
+    for cx, cy, rx, ry, a in ((128, 25, 112, 15., -.012), (142, 35, 104, 14.5, .02), (172, 24, 88, 12., -.03)):
         x_, y_ = (u - cx) * math.cos(a) + (v - cy) * math.sin(a), -(u - cx) * math.sin(a) + (v - cy) * math.cos(a)
         d = np.minimum(d, ((np.abs(x_) / rx) ** 3.4 + (np.abs(y_) / ry) ** 2.6) ** (1 / 2.8) + .10 * (n3 - .5) + .30 * brush)
     clean = np.clip((1.02 - d) / .16, 0, 1)
@@ -616,7 +616,7 @@ def organ_lid(K, i):
     """carried like a tray, 34 units above the ground"""
     x, y, z = X(K.u), D(K.y), 34 / (core.S * core.CT)
     ru, dk = metal('#8a5236', .7, .85, .5), metal('#5a3c36', .7, .6, .6)
-    geo.light('AREA', (x - 1.3, y - 2.0, z + 1.7), 85, '#ffcf94', .8, (math.radians(50), 0, math.radians(-32)))      # the lamps over the organ
+    geo.light('AREA', (x - 1.3, y - 2.0, z + 1.7), 150, '#ffcf94', .8, (math.radians(50), 0, math.radians(-32)))      # the lamps over the organ
     W, Dp = .555, .27
     g = G('lid')
     g.box(x - W, x + W, y - Dp, y + Dp, z - .035, z + .035, ru)
@@ -941,11 +941,11 @@ def _arm(who, sh, lap, to, hand, bones=(11., 10.), n=8):
 
 
 def arm_his():
-    return _arm('nico', (-22.4, -29.6), (-15.5, -13.5), (-1.2, -20.6), 'open')
+    return _arm('nico', (-22.4, -29.6), (-15.5, -13.5), (.5, -20.2), 'open')
 
 
 def arm_hers():
-    return _arm('tess_fair', (22.4, -29.6), (15.5, -13.5), (1.0, -22.4), 'open')
+    return _arm('tess_fair', (24.6, -29.2), (16.5, -13.5), (-.6, -22.3), 'open')
 
 
 def arm_cloth():

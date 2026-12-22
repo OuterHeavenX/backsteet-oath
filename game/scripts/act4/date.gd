@@ -1208,6 +1208,7 @@ func a4_gondola(room: Node) -> void:
 	hands.position = WALRUS_SEAT + Vector2(0, 0.5)
 	hands.a = Vector2(-23, -30)
 	hands.b = Vector2(23, -30)
+	hands.modulate = room.light_at(hands.position)      # their sleeves are in the same light as the rest of them
 	room.world_node.add_child(hands)
 	if not await _hand(room, hands, t):
 		return

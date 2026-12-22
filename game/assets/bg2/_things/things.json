@@ -1,7 +1,7 @@
 {
  "arm_cloth": {"w": 181, "h": 124, "ox": 57.6, "oy": 202.0, "den": 6, "frames": 8},
- "arm_hers": {"w": 179, "h": 123, "ox": 10.0, "oy": 198.0, "den": 6, "frames": 8},
- "arm_his": {"w": 178, "h": 120, "ox": 170.4, "oy": 200.0, "den": 6, "frames": 8},
+ "arm_hers": {"w": 179, "h": 120, "ox": 2.6, "oy": 195.0, "den": 6, "frames": 8},
+ "arm_his": {"w": 180, "h": 120, "ox": 170.4, "oy": 200.0, "den": 6, "frames": 8},
  "booth_curtain": {"w": 74, "h": 168, "ox": 73.0, "oy": 214.0, "den": 4, "frames": 5},
  "fair_slate": {"w": 196, "h": 120, "ox": 90.0, "oy": 224.0, "den": 6, "frames": 1},
  "garden_wall": {"w": 676, "h": 252, "ox": 338.0, "oy": 250.0, "den": 3, "frames": 2},
