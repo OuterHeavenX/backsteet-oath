@@ -120,9 +120,11 @@ func _normal() -> void:
 	racks_left = racks_left.filter(func(c): return is_instance_valid(c) and not c.is_queued_for_deletion())
 	check(racks_left.is_empty(), "normal: the racks are folded away (%d)" % racks_left.size())
 	# the walrus goes with him into the next room, and the evening goes on
-	check(await walk(12.0, 1500), "normal: on to the carousel hall")
-	await until(func(): return room() != null and room().room_id == "bw_carousel", 400)
-	check(room().room_id == "bw_carousel" and nico().rest_pose == "hold_prize", "normal: he carries it there too")
+	act("move_left", true)
+	await until(func(): return room() != null and room().room_id == "bw_carousel", 1500)
+	act("move_left", false)
+	await frames(20)
+	check(room().room_id == "bw_carousel" and nico().rest_pose == "hold_prize", "normal: he carries it there too (%s, %s, %s)" % [room().room_id, nico().rest_pose, GameState.stage])
 
 func _clumsy() -> void:
 	await evening()
