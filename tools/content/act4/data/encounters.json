@@ -810,6 +810,7 @@
     {
      "id": "eli",
      "x": 1612,
+     "pose": "stand",
      "y": 236,
      "mode": "idle",
      "facing": -1,

@@ -12,6 +12,7 @@ const CAB_HALF := 45.0
 const HULL_FOOT := 189.0
 const HER_Y := 198.0
 const TOP := -70.0                       # up here the arm has left the picture long ago
+const SOFT := preload("res://assets/fx2/glow_soft.png")
 const STRING_W := 63.3                   # twelve strings of lamps, the first one nearest home
 const STRING_EAST := 1880.0
 const HUB := Vector2(1500, -190)
@@ -275,7 +276,7 @@ func _draw_marks() -> void:
 		for n in range(1, 13):
 			if GameState.has_flag("a4_lamp%d" % n):
 				var u := under(n)
-				marks.draw_colored_polygon(_oval(Vector2((u.x + u.y) * 0.5, 281), Vector2(STRING_W * 0.52, 62)), Color(WARM, 0.13))
+				marks.draw_texture_rect(SOFT, Rect2((u.x + u.y) * 0.5 - STRING_W, 268 - 100, STRING_W * 2.0, 200), false, Color(WARM, 0.34))
 	if cross:
 		var k := 0.62 + 0.38 * sin(clock * 5.0) * Settings.flash
 		for s in [[INK, 11.0], [GOLD, 7.0]]:

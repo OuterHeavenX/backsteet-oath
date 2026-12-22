@@ -411,7 +411,7 @@ func _lamps_out(room: Node, secs: float) -> void:
 	if room.vis:
 		room.vis.refresh_state(secs)
 		room.vis.set_darkness(num("crane", "dark", 0.75), secs)
-		room.vis.add_follow_light(room.player, 96.0, Color(1.0, 0.86, 0.62), 0.5, Vector2(0, -22))
+		room.vis.add_follow_light(room.player, 104.0, Color(1.0, 0.86, 0.62), 0.42, Vector2(0, -8), true)
 		if room.vis.life:
 			room.vis.life.set_spin("wheel", 0.0, 1.2)
 	rig.searching = true

@@ -377,13 +377,16 @@ func _brass_shut() -> void:
 func _t() -> NPC:
 	return part()._trolley if part()._trolley != null and is_instance_valid(part()._trolley) else null
 
-## Nico keeps beside it and sees to whoever comes.
+## Nico keeps beside it and sees to whoever comes: half a second after they are in the picture, so that they can say what they have to say.
 func beside_it(cond: Callable, max_frames: int = 6000) -> bool:
+	var seen := 0
 	for i in max_frames:
 		if cond.call():
 			return true
-		if i % 12 == 0:
+		seen = seen + 1 if enemies().any(func(e): return room().on_screen(e, -30.0)) else 0
+		if seen >= 30:
 			kill_all()
+			seen = 0
 		if _t() and nico() and not room().cutscene and absf(nico().position.x - _t().at.x) > 40.0:
 			nico().position = room().clamp_ground(Vector2(_t().at.x - 26.0, _t().at.y + 16.0))
 		await frames(1)

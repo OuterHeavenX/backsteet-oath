@@ -130,7 +130,7 @@ func _change_mood(m: String, secs: float) -> void:
 	var old: Array = [group, glow_back_ref, glow_front_ref, fg_root_ref]
 	for G in glows:
 		if G.has("follow"):
-			(G.spr as Node).reparent(_roots[2])
+			(G.spr as Node).reparent(_roots[1 if G.get("ground", false) else 2])
 	glows = glows.filter(func(G): return G.has("follow"))
 	if life:
 		life.leave()
@@ -454,15 +454,18 @@ func set_darkness(level: float, secs: float = 0.6) -> void:
 	_dark_speed = secs
 
 ## A glow that follows an actor (e.g. Kowal's lantern). It also feeds rim light like any other glow.
-func add_follow_light(node: Node2D, radius: float, col: Color, energy: float, offset: Vector2) -> void:
+## `ground` = it lies on the floor behind people and brightens whoever stands in it, instead of hanging before them like mist.
+func add_follow_light(node: Node2D, radius: float, col: Color, energy: float, offset: Vector2, ground: bool = false) -> void:
 	if PerfDebug.off("glows"):
 		return
 	var g := new_glow(radius)
 	paint_glow(g, col, energy)
-	var holder: Node = room.glow_front if room.get("glow_front") else room
+	var holder: Node = _roots[1] if ground else (room.glow_front if room.get("glow_front") else room)
 	holder.add_child(g)
+	if ground:
+		g.scale.y *= 0.62
 	glows.append({"spr": g, "x": node.position.x, "y": node.position.y, "r": radius, "color": col, "energy": energy, "rim": energy,
-		"flicker": "flame", "phase": randf() * 10.0, "front": false, "off_t": 0.0, "follow": node, "off": offset})
+		"flicker": "flame", "phase": randf() * 10.0, "front": false, "off_t": 0.0, "follow": node, "off": offset, "ground": ground})
 
 # ------------------------------------------------------------------ queries used by actors and props
 func light_at(p: Vector2) -> Color:
@@ -481,7 +484,14 @@ func light_at(p: Vector2) -> Color:
 	var c := light_img.get_pixel(x0, y0).lerp(light_img.get_pixel(x1, y0), tx).lerp(
 		light_img.get_pixel(x0, y1).lerp(light_img.get_pixel(x1, y1), tx), ty)
 	var k := 255.0 / 204.0 * darkness
-	return Color(c.r * k, c.g * k, c.b * k)
+	c = Color(c.r * k, c.g * k, c.b * k)
+	for G in glows:
+		if G.get("ground", false) and (G.spr as Sprite2D).visible:
+			var near := 1.0 - Vector2(G.x, G.y).distance_to(p) / float(G.r)
+			if near > 0.0:
+				var warm: Color = G.color
+				c = c.lerp(Color(maxf(c.r, warm.r), maxf(c.g, warm.g), maxf(c.b, warm.b)), minf(near * float(G.energy) * 1.7, 0.9))
+	return c
 
 ## Props drawn for this room already carry its light; the shared ones (crates, bins) take it from the light map like people do.
 func prop_light(p: Prop) -> Color:
