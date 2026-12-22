@@ -293,7 +293,6 @@
      "at": 1180,
      "from_east": true,
      "requires": "stage==a4_fair & !a4_crew_done",
-     "lock": true,
      "lock_text": "Otto is talking to them.",
      "say": "Strike Crew! It all comes down tonight!",
      "enemies": [

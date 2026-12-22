@@ -870,6 +870,8 @@ func _mara_arrives(room: Node) -> void:
 func on_wave_clear(room: Node, wid: String) -> void:
 	Chains.on_wave_clear(room, wid)
 	await Act4.on_wave_clear(room, wid)
+	if not _valid(room):       # a scene of that wave can end somewhere else
+		return
 	if room.room_id == "rw_office" and wid == "o1":
 		await _eli_found(room)
 	elif room.room_id == "oq_chainlot" and wid == "tag1":

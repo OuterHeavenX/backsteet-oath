@@ -38,7 +38,7 @@ func leave(_room: Node) -> void:
 	job = {}
 
 func defeat(room: Node, retrying: bool) -> void:
-	again = retrying and room != null and str(room.room_id) == "bw_midway"
+	again = retrying and room != null and str(room.room_id) == "bw_midway" and GameState.stage == "a4_fair"
 
 # ---------------------------------------------------------------- small helpers
 ## One tick in which the game really ran: neither a menu nor a lesson holds it. False when the room has gone.
@@ -96,7 +96,8 @@ func _steps(room: Node) -> void:
 	_they_wait(room)
 	if not has("a4_tonight_seen"):
 		flag("a4_tonight_seen")
-		if await wait(room, 0.7):
+		# a district that has just grown quiet has a card of its own: one after the other
+		if await wait(room, 0.7) and await until(room, func(): return world.hud.card_t <= 0.0):
 			card(short("hud a4_fair"))
 
 ## They stand there before the fight, busy with the arch. When the wave starts, the fighters take their places in one tick.
@@ -113,6 +114,8 @@ func _they_wait(room: Node) -> void:
 		men.append(n)
 	if not await until(room, func(): return not _of_wave(room, "st1").is_empty()):
 		return
+	# not a "lock" of the wave: that would open, and say so, with Otto still in the middle of it
+	lock(room, str(room._wave_def("st1").get("lock_text", "")))
 	for n in men:
 		room.remove_npc(n)
 	if rope:
@@ -220,9 +223,9 @@ func _up(room: Node, n: NPC, i: int, there: bool = false) -> void:
 			sound(["hammer", "weapon_hit_blunt"], -20.0)
 
 func clear_st1(room: Node) -> void:
-	flag("a4_crew_done")                                             # first of all: closed now, nobody fights them again
-	lock(room, str(room._wave_def("st1").get("lock_text", "")))      # the queue gets through before he may go
+	flag("a4_crew_done")          # first of all: closed now, nobody fights them again
 	save()
+	# the ways out stay shut until the queue is through
 	await until(room, func(): return int(crew.get("hired", 9)) >= int(crew.get("total", 0)), 60.0)
 	if valid(room):
 		await a4_otto(room)
@@ -308,7 +311,7 @@ func a4_lights(room: Node) -> void:
 		var tess := person(room, "tess", Vector2(1760, 240), {"facing": -1})
 		if absf(nico.position.x - tess.position.x) > 260.0:          # he came from the other side: she runs to meet him
 			bat(room)
-			await until(room, func(): return absf(nico.position.x - tess.position.x) < 90.0, 8.0)
+			await until(room, func(): return absf(nico.position.x - tess.position.x) < 90.0, 12.0)
 		else:
 			pose(tess, "look_up")
 		if not await bubbles(room, "a4_lights_start"):

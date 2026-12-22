@@ -15,11 +15,28 @@ func men(id: String = "strike_man") -> Array:
 func timer() -> String:
 	return w.hud.timer_label.text
 
+func toasts() -> Array:
+	return w.hud.toast_box.get_children().map(func(p): return p.get_child(0).text)
+
 func lit() -> Array:
 	return [1, 2, 3].filter(func(n): return GameState.has_flag("a4_brk%d" % n))
 
 func due() -> int:
 	return int(part().job.get("due", 0))
+
+## What is going on, for a check that failed.
+func where() -> String:
+	var foes := enemies().map(func(e): return "%s %s hp%d (%d,%d) %s" % [e.enemy_id, e.wave_id, e.hp, e.position.x, e.position.y, e.state])
+	return "lit %s due %d active %s queue %d dropping %d stopped %s tess %s cutscene %s busy %s sim %s foes %s" % [lit(), due(),
+		room().active_waves.keys(), room().wave_queue.size(), room().dropping, part().job.get("stopped", {}), part().job.get("tess", "-"),
+		room().cutscene, Story.busy, w.is_sim_paused(), foes]
+
+## Fells everybody who still stands. (kill_all() in quick succession keeps them falling, and nobody is ever down.)
+func fell_all() -> void:
+	for e in enemies():
+		if e.hp > 0:
+			e.hp = 0
+			e.take_damage_and_react(nico(), {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
 
 func hit(e: Enemy) -> void:
 	e.take_damage_and_react(nico(), {"kb": 40}, 3.0, 1, false)
@@ -65,10 +82,11 @@ func _hiring() -> void:
 	check(timer() == "HIRED 1/4", "hiring: the first is hired (%s)" % timer())
 	await until(func(): return men()[0].z > 40.0, 900)
 	check(men()[0].z > 40.0, "hiring: and climbs up the arch")
-	kill_all()
+	fell_all()
 	await until(func(): return GameState.has_flag("a4_crew_done"), 400)
 	check(GameState.has_flag("a4_crew_done"), "hiring: all are down, that is written down at once")
 	check(room().exits_locked, "hiring: Otto is still talking to them")
+	check(not "The way is clear." in toasts(), "hiring: and nobody says the way is clear")
 	await until(func(): return timer() == "HIRED 3/4", 1500)
 	check(men().size() == 4, "hiring: four neighbours (%d)" % men().size())
 	await until(func(): return room().cutscene, 1500)
@@ -100,7 +118,7 @@ func _hiring_lost() -> void:
 	await walk(1165)
 	await until(func(): return enemies().size() == 4, 300)
 	check(enemies().size() == 4, "lost: the same four")
-	kill_all()
+	fell_all()
 	await until(func(): return GameState.has_flag("a4_crew_done"), 600)
 	await until(func(): return room().cutscene, 2400)
 	check(await quiet_moment(2400), "lost: the second try leads to the end")
@@ -111,22 +129,29 @@ func _hiring_closed() -> void:
 	await walk(1165)
 	await until(func(): return enemies().size() == 4, 200)
 	await frames(30)
-	kill_all()
+	fell_all()
 	await until(func(): return GameState.has_flag("a4_crew_done"), 600)
 	await frames(30)
 	await close_and_load()
 	await frames(60)
 	check(GameState.has_flag("a4_crew_done") and enemies().is_empty() and men().size() == 4, "closed: they are hired")
 	check(not room().exits_locked and nico().control_enabled, "closed: and the way is free")
-	await walk(20)
+	await walk(-20)
 	await until(func(): return room() != null and room().room_id == "bw_midway", 600)
-	check(room().room_id == "bw_midway", "closed: he gets to the Midway (%s)" % room().room_id)
+	check(room().room_id == "bw_midway", "closed: he gets to the Midway (%s, x %d)" % [room().room_id, nico().position.x])
+	await frames(20)
 	await close_and_load()
 	check(room().room_id == "bw_midway" and npc("tess") != null, "closed: Tess waits there")
 
 # ---------------------------------------------------------------- the lights
 func _lights() -> void:
 	await to_the_lights()
+	part().defeat(room(), true)
+	check(part().again, "lights: who gets up here in the middle of the lights is not greeted again")
+	GameState.stage = "a4_pier"
+	part().defeat(room(), true)
+	check(not part().again, "lights: who fell here on the first evening is")
+	GameState.stage = "a4_fair"
 	check(npc("tess") != null and npc("strand_barker") != null, "lights: Tess and the Strands are there")
 	await walk(1830)
 	await frames(10)
@@ -164,14 +189,15 @@ func _lights() -> void:
 	check(lit() == [1, 2, 3], "lights: a KICK throws the third (%s)" % str(lit()))
 	check(not GameState.has_flag("a4_lights_done"), "lights: but the men are still there")
 	for i in 60:
-		kill_all()
+		fell_all()
 		await frames(15)
 		if GameState.has_flag("a4_lights_done"):
 			break
-	check(GameState.has_flag("a4_lights_done"), "lights: all lit, all down")
+	check(GameState.has_flag("a4_lights_done"), "lights: all lit, all down: " + where())
 	var old := room()
 	await until(func(): return room() != null and room() != old, 900)
-	check(room() != old and room().room_id == "bw_midway" and Story.busy, "lights: the same place again, open")
+	await frames(8)
+	check(room().room_id == "bw_midway" and Story.busy, "lights: the same place again, open")
 	await until(func(): return "a4_antenna" in _ids() or GameState.stage == "a4_date" and w.dialogue.active, 900)
 	check(GameState.stage == "a4_date", "lights: without a cut to the antenna (%s)" % GameState.stage)
 	check(await quiet_moment(3600), "lights: and the scene ends")
@@ -201,7 +227,7 @@ func _tess_helps() -> void:
 	check(lit() == [1] and secs > 9.0 and secs < 16.0, "tess: she throws the first after ten seconds (%.1f)" % secs)
 	for i in 400:
 		await frames(20)
-		kill_all()
+		fell_all()
 		if GameState.has_flag("a4_lights_done"):
 			break
 	check(GameState.has_flag("a4_lights_done"), "tess: she throws the others too (%s)" % str(lit()))
@@ -225,14 +251,17 @@ func _switched_off() -> void:
 	var man = part().job.man.get(1)
 	check(is_instance_valid(man) and not man.errand.is_empty(), "off: nobody has touched him, he goes back to it")
 	check(room().active_waves.has("l1") and enemies().size() <= 3, "off: no second wave for that (%d)" % enemies().size())
-	kill_all()
+	fell_all()
 	await until(func(): return due() == 2, 300)
 	check(due() == 2, "off: with him down the next one glows")
 
 func _one_minute() -> void:
 	await to_the_lights(LIGHTS + ["a4_brk1", "a4_brk2"], "x:1080")
-	room().waves_done["l2"] = true
-	await until(func(): return due() == 3, 600)
+	for i in 60:
+		fell_all()
+		await frames(15)
+		if due() == 3:
+			break
 	check(due() == 3 and timer() == "LIGHTS 2/3", "minute: two are lit, the third glows (%s)" % timer())
 	await throw(3)
 	await put(1000, 330)
@@ -251,7 +280,7 @@ func _one_minute() -> void:
 	await frames(600)
 	check(GameState.has_flag("a4_brk3") and absf(npc("tess").position.x - 654) < 20, "minute: nobody gets past her (%d)" % npc("tess").position.x)
 	for i in 40:
-		kill_all()
+		fell_all()
 		await frames(15)
 	check(GameState.has_flag("a4_lights_done"), "minute: the rest is a fight")
 
@@ -261,7 +290,7 @@ func _lights_lost() -> void:
 	await until(func(): return due() == 1, 900)
 	await throw(1)
 	await until(func(): return part().job.man.has(1), 900)
-	kill_all()
+	fell_all()
 	await until(func(): return due() == 2, 900)
 	await throw(2)
 	await until(func(): return enemies().size() > 0, 900)
@@ -275,7 +304,7 @@ func _lights_lost() -> void:
 	check(enemies().size() > 0, "lost: the men of the last stretch come again")
 	check(npc("tess").position.distance_to(nico().position) < 160, "lost: Tess is with him")
 	for i in 60:
-		kill_all()
+		fell_all()
 		await frames(10)
 		if due() == 3:
 			break
@@ -299,7 +328,7 @@ func _lights_closed() -> void:
 	await frames(60)
 	check(lit() == [1] and timer() == "LIGHTS 1/3", "closed: the first is still lit (%s)" % timer())
 	for i in 80:
-		kill_all()
+		fell_all()
 		await frames(10)
 		if due() == 2:
 			break
@@ -433,7 +462,7 @@ func _hard_ways() -> void:
 		await until(func(): return enemies().size() == 4, 200)
 		check(enemies().size() == 4, "%s: four men (%d)" % [n, enemies().size()])
 		await frames(200)
-		kill_all()
+		fell_all()
 		await until(func(): return GameState.has_flag("a4_crew_done"), 900)
 		await until(func(): return room().cutscene, 2400)
 		check(await quiet_moment(2400), "%s: hired" % n)
@@ -442,11 +471,11 @@ func _hard_ways() -> void:
 		await until(func(): return due() == 1, 900)
 		for i in 500:
 			await frames(12)
-			kill_all()
+			fell_all()
 			if due() > 0:
 				await throw(due())
 			if GameState.has_flag("a4_lights_done"):
 				break
-		check(GameState.has_flag("a4_lights_done"), "%s: the lights are on" % n)
+		check(GameState.has_flag("a4_lights_done"), "%s: the lights are on: %s" % [n, where()])
 		await until(func(): return GameState.stage == "a4_date", 1500)
 		check(await quiet_moment(3600), "%s: the fair is open" % n)
