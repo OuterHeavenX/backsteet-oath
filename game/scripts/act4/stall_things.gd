@@ -293,8 +293,10 @@ class Carried extends Sprite2D:
 # ================================================================ the high striker
 ## The light that runs up and down the tower. `good` is how much of the top rings the bell, for the blow he is making.
 class Light extends Node2D:
-	const LOW := 212.0                   # the tower in the painted room: just over the pad ..
-	const TOP := 138.0                   # .. and just under the bell
+	const LOW := 204.0                   # the slot in the painted tower, left of the four names: just over its foot ..
+	const TOP := 143.0                   # .. and just under its end
+	const SLOT := -22.0
+	const BELL := Vector2(0, 126)
 	const LAMPS := 13
 	var at := 0.0                        # 0 = down at the pad, 1 = at the bell
 	var good := 0.25
@@ -329,22 +331,22 @@ class Light extends Node2D:
 		return lerpf(LOW, TOP, k)
 
 	func _draw() -> void:
-		draw_line(Vector2(0, LOW + 4), Vector2(0, TOP - 4), Color(INK, 0.8), 9.0)
-		draw_line(Vector2(0, _y(1.0 - good)), Vector2(0, TOP - 3), Color(GOLD, 0.45), 9.0)
+		draw_line(Vector2(SLOT, LOW + 4), Vector2(SLOT, TOP - 4), Color(INK, 0.85), 6.0)
+		draw_line(Vector2(SLOT, _y(1.0 - good)), Vector2(SLOT, TOP - 3), Color(GOLD, 0.45), 6.0)
 		for i in LAMPS:
 			var k := i / float(LAMPS - 1)
 			var on := clampf(1.0 - absf(at - k) * 8.0, 0.0, 1.0)
 			var c := GOLD if k >= 1.0 - good else Color(0.95, 0.45, 0.30)
 			if on > 0.0:
-				draw_circle(Vector2(0, _y(k)), 6.5, Color(c, 0.35 * on))
-			draw_circle(Vector2(0, _y(k)), 2.4, c.darkened(0.62 * (1.0 - on)))
+				draw_circle(Vector2(SLOT, _y(k)), 6.5, Color(c, 0.35 * on))
+			draw_circle(Vector2(SLOT, _y(k)), 2.0, c.darkened(0.62 * (1.0 - on)))
 		for m in marks:                  # a chalk mark where he hit it
 			var a := minf(m[1] / 20.0, 1.0)
-			draw_line(Vector2(-10, _y(m[0])), Vector2(10, _y(m[0])), Color(GOLD if m[2] else CHINA, a), 2.0)
+			draw_line(Vector2(SLOT - 5, _y(m[0])), Vector2(SLOT + 14, _y(m[0])), Color(GOLD if m[2] else CHINA, a), 2.0)
 		if ring > 0:
 			var r := 9.0 + (50 - ring) * 0.5
-			draw_arc(Vector2(0, TOP - 10), r, 0.0, TAU, 28, Color(GOLD, ring / 50.0), 2.0, true)
-			draw_circle(Vector2(0, TOP - 10), 8.0, Color(GOLD, 0.5 * ring / 50.0))
+			draw_arc(BELL, r, 0.0, TAU, 28, Color(GOLD, ring / 50.0), 2.0, true)
+			draw_circle(BELL, 8.0, Color(GOLD, 0.5 * ring / 50.0))
 
 ## The champion's name on the board beside the tower.
 class Board extends Node2D:

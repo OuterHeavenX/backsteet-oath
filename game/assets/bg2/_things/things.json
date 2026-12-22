@@ -34,6 +34,7 @@
  "mops_twelve_late": {"w": 284, "h": 177, "ox": 140.0, "oy": 174.0, "den": 3, "frames": 1},
  "moved_bike": {"w": 228, "h": 172, "ox": 118.0, "oy": 170.0, "den": 4, "frames": 1},
  "moved_pram": {"w": 198, "h": 172, "ox": 112.0, "oy": 171.0, "den": 4, "frames": 1},
+ "nap_box": {"w": 112, "h": 73, "ox": 56.0, "oy": 62.0, "den": 4, "frames": 1},
  "night_barge": {"w": 300, "h": 97, "ox": 147.0, "oy": 85.0, "den": 6, "frames": 1},
  "number": {"w": 108, "h": 82, "ox": 56.0, "oy": 80.0, "den": 5, "frames": 12},
  "old_ticket": {"w": 49, "h": 62, "ox": 24.0, "oy": 191.0, "den": 6, "frames": 2},

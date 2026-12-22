@@ -6,7 +6,7 @@ walrus          the prize: fat, two buttons that never matched, one tusk sewn on
 plate_rack      the folding rack in the lanes of Milk Bottle Alley; rack_plate (up): its plates, eight frames, no two from the same kitchen
 champion_slate  the board beside the high striker; the name on it is written by the game
 tin_duck        five of them, the second one in a tie; duck_pond and duck_waves: the water behind and before them
-paper_cup (up), blanket_lie, blanket_sit (patchwork, tartan, horse blanket, squares, a piece of awning), gift_foil, gift_spanner, chain_link (up): the crane night
+paper_cup (up), blanket_lie, blanket_sit (patchwork, tartan, horse blanket, squares, a piece of awning), nap_box (what Birdie sleeps on), gift_foil, gift_spanner, chain_link (up): the crane night
 breakfast       the table at the gate of the pier, four frames; ledger (up; shut, open, stamped), dots_plate, two_coins, old_ticket (up): the dawn
 dukes_ladder    a new pane for Rosie; tow_truck: the fence leaves town; sea_board, sea_pots, pips_hammer (up): TO THE SEA, eight letters by eight people"""
 import math
@@ -14,6 +14,7 @@ import random
 
 from kit import fair as fa
 from kit import marble as ms
+from kit import props as pr
 from kit import vehicles as vh
 from kit.arch import *
 from scn import geo
@@ -462,6 +463,20 @@ def blanket_sit(K, i):
     key(x, y, .7, 15, '#ffd8b0', 1.)
 
 
+def nap_box(K, i):
+    """a crate from the taffy stall with a cushion off the carousel: 14 units high, as she sits"""
+    x, y = X(K.u), D(K.y)
+    g = G('nap box')
+    pr._crate(g, x, y - .25, .96, .43, .50, tone='#c89458', stamp='TAFFY')
+    q = len(g.v)
+    g.ball(0, 0, 0, 1., flat('#7a2a50', .85), 22)
+    g.v[q:] = [(x + .45 * math.copysign(abs(a) ** .55, a), y + .24 * math.copysign(abs(b) ** .6, b), .465 + .05 * h) for a, b, h in g.v[q:]]
+    for a in (-.41, .41):                                           # its tassels
+        g.lathe([(.016, 0), (.022, -.05), (.030, -.11), (0, -.11)], x + a, y - .275, .46, flat('#f0c060', .6), 8)
+    g.build()
+    key(x, y - .3, .4, 34)
+
+
 def gift_foil(K, i):
     x, y, z = X(K.u), D(K.y), 1.0
     r = random.Random(3)
@@ -900,6 +915,7 @@ THINGS = dict(
     paper_cup=dict(FAIR, look=SMALL, fn=paper_cup, u=1262, y=270, cell=(-8, 8, -36, -18), den=6),
     blanket_lie=dict(FAIR, look=SOFT, fn=blanket_lie, u=902, y=300, cell=(-32, 24, -22, 8), frames=5, den=4),
     blanket_sit=dict(FAIR, look=SOFT, fn=blanket_sit, u=902, y=300, cell=(-22, 24, -38, 8), frames=5, den=4),
+    nap_box=dict(FAIR, look=SOFT, fn=nap_box, u=500, y=238, cell=(-20, 20, -26, 8), den=4),
     gift_foil=dict(DARK, look=SMALL, fn=gift_foil, u=960, y=285, cell=(-20, 20, -42, -12), den=4),
     gift_spanner=dict(DARK, look=SMALL, fn=gift_spanner, u=960, y=285, cell=(-20, 20, -42, -12), den=4),
     chain_link=dict(DARK, look=SMALL, fn=chain_link, u=960, y=285, cell=(-9, 9, -32, -21), frames=2, den=6),

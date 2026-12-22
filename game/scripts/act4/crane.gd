@@ -118,18 +118,22 @@ func _sleepers(room: Node) -> void:
 		if r[3] and n.has_pose("sit"):
 			n.rest_pose = "doze" if n.has_pose("doze") else "sit"
 		else:
-			n.state = "knockdown"        # lies there
-			n.state_t = 60
 			n.lying = true
+			if n.has_pose("lie"):
+				n.rest_pose = "lie"
+			else:
+				n.state = "knockdown"        # lies there
+				n.state_t = 60
 		n.set_meta("scripted_freeze", true)
 		n.frozen = true
 		var w := Blanket.new()
 		w.wool = WOOL[i % WOOL.size()]
-		w.sits = n.rest_pose != ""
+		w.sits = not n.lying
 		n.add_child(w)
 	var birdie: NPC = room.find_npc("birdie")
 	if birdie and birdie.has_pose("sleep"):
-		birdie.rest_pose = "sleep"           # arms folded, on her feet
+		birdie.rest_pose = "sleep"           # arms folded
+		birdie.add_child(NapBox.new())
 
 ## Dot has her back to them, Tess has hers already, in both hands.
 func _at_the_urn(room: Node) -> void:
@@ -829,6 +833,18 @@ class Blanket extends Node2D:
 		draw_colored_polygon(pts, wool)
 		draw_polyline(pts, Color(0.07, 0.05, 0.09, 0.8), 1.4, true)
 		draw_line(pts[1].lerp(pts[pts.size() - 1], 0.3) + Vector2(0, -2), pts[2].lerp(pts[pts.size() - 2], 0.6), wool.lightened(0.3), 1.6, true)
+
+## What Birdie sleeps on.
+class NapBox extends Node2D:
+	func _ready() -> void:
+		z_index = -1
+		position.x = -3.0 * (get_parent() as Actor).facing
+
+	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "nap_box"):
+			return
+		draw_rect(Rect2(-14, -14, 28, 15), Color(0.07, 0.05, 0.09))
+		draw_rect(Rect2(-13, -13, 26, 13), Color(0.70, 0.50, 0.30))
 
 ## A meatloaf in foil, or a wrench, on its way through the air.
 class Gift extends Node2D:
