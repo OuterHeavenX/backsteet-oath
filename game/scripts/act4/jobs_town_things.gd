@@ -550,7 +550,7 @@ class Mop extends Sketch:
 ## A soup spoon in the porter's hand.
 class Spoon extends Sketch:
 	func _draw() -> void:
-		if SpriteLib.draw_thing(self, "soup_spoon"):
+		if preload("res://scripts/act4/stall_things.gd").Ink.draw(self, "soup_spoon", 0, Vector2.ZERO, 0.5):
 			return
 		draw_line(Vector2(0, 0), Vector2(3, -9), Color(0.86, 0.89, 0.94), 1.2, true)
 		oval(Vector2(3.6, -11), Vector2(1.8, 2.6), Color(0.86, 0.89, 0.94))

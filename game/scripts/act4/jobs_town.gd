@@ -846,7 +846,8 @@ func _supper(room, t: NPC) -> void:
 	_table.cake = true
 	if is_instance_valid(porter):
 		var spoon := Things.Spoon.new()
-		spoon.position = Vector2(-9, -24)
+		spoon.position = Vector2(-8.5, -17)         # his hands; it leans away from him, or it would be in his eye
+		spoon.rotation = -0.5
 		porter.add_child(spoon)
 	if not await say(room, "trolley_done"):
 		return
