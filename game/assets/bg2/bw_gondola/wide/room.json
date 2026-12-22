@@ -1,0 +1,318 @@
+{
+ "room": "bw_gondola",
+ "width": 960,
+ "art": 3,
+ "density": 3,
+ "layers": [
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
+   "repeat": false
+  }
+ ],
+ "fg": [],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#ffc060",
+  "dir": [
+   0,
+   0.6
+  ],
+  "strength": 0.52
+ },
+ "cast_shadow": {
+  "dir": [
+   0,
+   0.3
+  ],
+  "alpha": 0.1
+ },
+ "grade": {
+  "lift": "#0a0716",
+  "gain": "#fff6e8",
+  "saturation": 1.05,
+  "contrast": 1.04,
+  "vignette": 0.24
+ },
+ "glows": [
+  {
+   "x": 409.5,
+   "y": 175.9,
+   "r": 60,
+   "color": "#ffc068",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 550.5,
+   "y": 175.9,
+   "r": 60,
+   "color": "#ffc068",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 550.5,
+   "y": 294.1,
+   "r": 60,
+   "color": "#ffc068",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 409.5,
+   "y": 294.1,
+   "r": 60,
+   "color": "#ffc068",
+   "energy": 0.1,
+   "flicker": "none"
+  }
+ ],
+ "ambient": [],
+ "reflect": [],
+ "props": {},
+ "life": [
+  {
+   "type": "spin",
+   "file": "sp_wheel.webp",
+   "x": 480.0,
+   "y": 235.0,
+   "pivot": [
+    192.0,
+    192.0
+   ],
+   "density": 3,
+   "speed": 4.0
+  },
+  {
+   "type": "flicker",
+   "file": "sp_ring0.webp",
+   "x": 480.0,
+   "y": 235.0,
+   "pivot": [
+    336.0,
+    336.0
+   ],
+   "density": 3,
+   "pattern": "chase",
+   "step": 0,
+   "steps": 3,
+   "period": 1.5
+  },
+  {
+   "type": "flicker",
+   "file": "sp_ring1.webp",
+   "x": 480.0,
+   "y": 235.0,
+   "pivot": [
+    336.0,
+    336.0
+   ],
+   "density": 3,
+   "pattern": "chase",
+   "step": 1,
+   "steps": 3,
+   "period": 1.5
+  },
+  {
+   "type": "flicker",
+   "file": "sp_ring2.webp",
+   "x": 480.0,
+   "y": 235.0,
+   "pivot": [
+    336.0,
+    336.0
+   ],
+   "density": 3,
+   "pattern": "chase",
+   "step": 2,
+   "steps": 3,
+   "period": 1.5
+  },
+  {
+   "type": "drift",
+   "file": "sp_sliver0.webp",
+   "x": 452,
+   "y": 350.0,
+   "pivot": [
+    231,
+    0.0
+   ],
+   "density": 3,
+   "to": [
+    5,
+    0
+   ],
+   "period": 6,
+   "bob": [
+    0.8,
+    3.0,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_sliver1.webp",
+   "x": 508,
+   "y": 350.0,
+   "pivot": [
+    231,
+    0.0
+   ],
+   "density": 3,
+   "to": [
+    -5,
+    0
+   ],
+   "period": 7,
+   "bob": [
+    0.8,
+    3.4,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_sliver2.webp",
+   "x": 652,
+   "y": 350.0,
+   "pivot": [
+    141,
+    0.0
+   ],
+   "density": 3,
+   "to": [
+    4,
+    0
+   ],
+   "period": 8,
+   "bob": [
+    0.8,
+    3.8,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_sliver3.webp",
+   "x": 190,
+   "y": 350.0,
+   "pivot": [
+    111,
+    0.0
+   ],
+   "density": 3,
+   "to": [
+    -4,
+    0
+   ],
+   "period": 7.4,
+   "bob": [
+    0.8,
+    4.2,
+    0
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_sliver4.webp",
+   "x": 800,
+   "y": 350.0,
+   "pivot": [
+    201,
+    0.0
+   ],
+   "density": 3,
+   "to": [
+    6,
+    0
+   ],
+   "period": 9,
+   "bob": [
+    0.8,
+    4.6,
+    0
+   ]
+  },
+  {
+   "type": "flicker",
+   "file": "sp_rosie_far.webp",
+   "x": 862,
+   "y": 0,
+   "pivot": [
+    30,
+    -723
+   ],
+   "density": 3,
+   "pattern": "blink",
+   "period": 2.6,
+   "duty": 0.45
+  },
+  {
+   "type": "flicker",
+   "file": "sp_buoy.webp",
+   "x": 300,
+   "y": 0,
+   "pivot": [
+    45,
+    -1017
+   ],
+   "density": 3,
+   "pattern": "blink",
+   "period": 4.4,
+   "duty": 0.6
+  },
+  {
+   "type": "drift",
+   "file": "sp_far_gull0.webp",
+   "x": 330,
+   "y": 190,
+   "pivot": [
+    18,
+    12
+   ],
+   "density": 3,
+   "to": [
+    60,
+    -18
+   ],
+   "period": 22,
+   "bob": [
+    2,
+    3,
+    8
+   ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_far_gull1.webp",
+   "x": 640,
+   "y": 150,
+   "pivot": [
+    18,
+    12
+   ],
+   "density": 3,
+   "to": [
+    -70,
+    14
+   ],
+   "period": 27,
+   "bob": [
+    2,
+    3,
+    8
+   ]
+  }
+ ]
+}
