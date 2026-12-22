@@ -1,4 +1,5 @@
 """Frames cut out of the game's character atlases (Pillow only)."""
+import hashlib
 import json
 import os
 import subprocess
@@ -37,17 +38,24 @@ def count(cid, anim='idle'):
     return len((j['anims'].get(anim) or j['anims']['idle'])['frames'])
 
 
-def sharp(cid, anim='idle', i=0):
-    """(picture, foot x, foot y, density): out of the sheets of the game, or for the photographs drawn anew as sharp as they need it"""
+def changed(pose):
+    """what the files of a pose with changes are called"""
+    return '_' + hashlib.md5(json.dumps(pose, sort_keys=True).encode()).hexdigest()[:8] if pose else ''
+
+
+def sharp(cid, anim='idle', i=0, pose=None):
+    """(picture, foot x, foot y, density): out of the sheets of the game, or for the photographs drawn anew as sharp as they need it; only then
+    pose = {'expr': 'laugh', ..} changes something about the drawing (tools/art2/chars/rig.py, DEFAULT_POSE)"""
     if not SHARP:
         return (*frame(cid, anim, i), 2)
     from .core import CACHE
     tool = os.path.join(HERE, '..', 'art2', 'chars')
-    p = os.path.join(CACHE, 'sharp', f'{cid}_{anim}_{i}_{SHARP}.png')
+    more = json.dumps(pose, sort_keys=True) if pose else ''
+    p = os.path.join(CACHE, 'sharp', f'{cid}_{anim}_{i}{changed(pose)}_{SHARP}.png')
     if not os.path.exists(p) or os.path.getmtime(p) < max(os.path.getmtime(os.path.join(tool, f)) for f in os.listdir(tool) if f.endswith('.py')):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         q = f'{p[:-4]}.{os.getpid()}.png'                                # two pictures may want the same person at the same time
-        subprocess.run([sys.executable, os.path.join(tool, 'pose.py'), cid, anim, str(i), str(SHARP), q], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, os.path.join(tool, 'pose.py'), cid, anim, str(i), str(SHARP), q] + ([more] if more else []), check=True, stdout=subprocess.DEVNULL)
         os.replace(q[:-4] + '.json', p[:-4] + '.json')
         os.replace(q, p)
     with open(p[:-4] + '.json') as fh:
