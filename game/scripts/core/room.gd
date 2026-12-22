@@ -1550,12 +1550,16 @@ func try_door(d: Dictionary) -> void:
 func find_context(p: Player) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := INF
+	var beside: NPC = null      # whoever walks with him is always near: every door, thing and neighbour comes first
 	for n in npcs:
 		if not is_instance_valid(n) or not n.talkable or n.dead:
 			continue
 		var dx := absf(n.position.x - p.position.x)
 		var dy := absf(n.position.y - p.position.y)
 		var reach_y := 30.0 if n.mode == "behind_counter" else 16.0
+		if n.mode == "beside":
+			beside = n if dx < 40 and dy < 20 else beside
+			continue
 		if dx < 36 and dy < reach_y and dx + dy < best_d:
 			best_d = dx + dy
 			best = {"type": "npc", "node": n, "label": n.context_label()}
@@ -1591,7 +1595,7 @@ func find_context(p: Player) -> Dictionary:
 		if e is Enemy and e.liftable and not e.dead and (e.state == "dizzy" or e.lying) and not e.is_boss:
 			if absf(e.position.x - p.position.x) < 26 and absf(e.position.y - p.position.y) < 12:
 				return {"type": "enemy", "node": e}
-	return {}
+	return {"type": "npc", "node": beside, "label": beside.context_label()} if beside else {}
 
 func talk_to(n: Node) -> void:
 	if n is Prop and n.type == "bus_stop":

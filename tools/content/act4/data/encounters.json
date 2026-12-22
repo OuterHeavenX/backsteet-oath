@@ -756,6 +756,11 @@
      "at": 640,
      "from_east": true,
      "requires": "stage==a4_date & a4_bottles_done & !a4_dance_done"
+    },
+    {
+     "id": "a4_name",
+     "at": 0,
+     "requires": "stage==a4_date & a4_dance_done & !a4_name_seen"
     }
    ]
   },
@@ -869,6 +874,11 @@
      "id": "wheel_again",
      "at": 0,
      "requires": "act4_done"
+    },
+    {
+     "id": "a4_off_the_wheel",
+     "at": 0,
+     "requires": "stage==a4_sunrise & !a4_four_seen"
     }
    ]
   },

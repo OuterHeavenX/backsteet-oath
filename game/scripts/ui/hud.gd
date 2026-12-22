@@ -574,6 +574,7 @@ func _draw_boss() -> void:
 	_skew_bar(c, Rect2(4, 20, bw - 16, 8), boss_frac, boss_trail_v, UIKit.DANGER, Color(0.22, 0.05, 0.08), 4.0)
 
 # ---------------------------------------------------------------- cinematics
+var hush := false            # a scene that wants nothing on the screen but itself
 func _update_cinema(delta: float) -> void:
 	var want := 1.0 if world and world.room and world.room.cutscene and Settings.cinematic_bars else 0.0
 	bars = move_toward(bars, want, delta * 3.2)
@@ -585,7 +586,7 @@ func _update_cinema(delta: float) -> void:
 	bar_top.visible = bars > 0.0
 	# phone deck: the deck already frames the bottom, and a second bar there would cut across the street
 	bar_bot.visible = bars > 0.0 and not (world and world.playfield_top() < 0.0)
-	var hud_a := 1.0 - e
+	var hud_a := 0.0 if hush else 1.0 - e
 	plate.modulate.a = hud_a
 	obj_label.modulate.a = hud_a
 	if card_t > 0.0:

@@ -33,7 +33,9 @@
    "exits": {
     "east": {
      "to": "oq_kettle",
-     "spawn": "west"
+     "spawn": "west",
+     "requires": "!stage==a4_date",
+     "locked_text": "Kettle Street can wait for one waltz."
     },
     "west": {
      "to": "bw_midway",
