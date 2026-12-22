@@ -150,7 +150,7 @@
   {
    "file": "fg_car.webp",
    "x": 390.0,
-   "y": 374,
+   "y": 374.0,
    "parallax": 1.25,
    "fade": true,
    "density": 2
@@ -158,7 +158,7 @@
   {
    "file": "fg_wagon.webp",
    "x": 1240.0,
-   "y": 374,
+   "y": 374.0,
    "parallax": 1.25,
    "fade": true,
    "density": 2
@@ -198,7 +198,7 @@
   {
    "file": "fg_fence_return.webp",
    "x": 1.0,
-   "y": 388,
+   "y": 388.0,
    "parallax": 1.0,
    "fade": true,
    "density": 2,
@@ -595,18 +595,17 @@
     8,
     22
    ],
-   "unless": "stage==tess_raid",
-   "dim": true
+   "unless": "stage==tess_raid"
   },
   {
    "type": "anim",
    "file": "an_eat_a.webp",
-   "x": 349.667,
-   "y": 159.667,
+   "x": 350.0,
+   "y": 160.333,
    "density": 3,
    "cell": [
-    82,
-    102
+    79,
+    99
    ],
    "cols": 4,
    "frames": 4,
@@ -620,12 +619,12 @@
   {
    "type": "anim",
    "file": "an_eat_b.webp",
-   "x": 529.667,
-   "y": 159.0,
+   "x": 530.667,
+   "y": 160.0,
    "density": 3,
    "cell": [
-    89,
-    106
+    84,
+    101
    ],
    "cols": 4,
    "frames": 4,
@@ -639,12 +638,12 @@
   {
    "type": "anim",
    "file": "an_marv.webp",
-   "x": 558.333,
-   "y": 141.333,
+   "x": 559.333,
+   "y": 141.667,
    "density": 3,
    "cell": [
-    102,
-    94
+    95,
+    93
    ],
    "cols": 4,
    "frames": 4,
@@ -658,11 +657,11 @@
   {
    "type": "anim",
    "file": "an_drums.webp",
-   "x": 700.0,
+   "x": 700.333,
    "y": 180.667,
    "density": 3,
    "cell": [
-    179,
+    178,
     49
    ],
    "cols": 6,
@@ -672,12 +671,12 @@
   {
    "type": "anim",
    "file": "an_folding.webp",
-   "x": 663.667,
-   "y": 150.0,
+   "x": 665.0,
+   "y": 151.0,
    "density": 3,
    "cell": [
-    105,
-    167
+    100,
+    164
    ],
    "cols": 4,
    "frames": 4,
