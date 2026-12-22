@@ -251,6 +251,9 @@ VIEWS = dict(                                   # g = how bright the picture is,
     storm=dict(g=1.35, c='#9ec0cc', k=.7, sun='#c0d8e0', s=.0, hz=.66),
     airshaft=dict(g=1.1, c='#8c98d0', k=.45, sun='#a0b0e8', s=.0, hz=.95),
 )
+ACROSS = dict(kettle_rosie=.857, kettle_spoon=.80, brickrow=.85)            # the same evening, but what really stands across the street from Rosie's, the Lucky Spoon, Quinn Garage: see _across
+for _k, _q in ACROSS.items():
+    VIEWS[_k] = dict(VIEWS['street_dusk'], hz=_q)
 
 
 class _Pano:
@@ -715,14 +718,307 @@ def _view(kind, seed=3):
     raise KeyError(kind)
 
 
+@art2d.cached
+def _across(kind, v=1):
+    """what really stands across the street; the title picture and the foreground of both streets know it. kettle_rosie: No. 50 with its sign ROOMS, the
+    wagon with the suitcases. kettle_spoon: No. 36, where they sleep in the light of the diner's sign. brickrow: the odd side of the lane, Mara's tow truck,
+    a hen from the roof next door. x = the screen units of the window (brickrow: minus 360), the ground is line 118 as in _view"""
+    p = _Pano(11, [(0, '#5866b4'), (30, '#9a86c4'), (54, '#e89aa4'), (76, '#ffb884'), (150, '#ffcf98')])
+    p.sky.streaks(20, 74, '#ffe0cc', .55, (3, 14), .5, .25)
+    p.sky.glow(150, 84, 190, 60, '#ffc070', .45)
+    p.start()
+    r, SOOT, DUSK = p.r, '#17101f', '#2a2146'
+    p.skyline(72, (2, 22), (9, 26), '#c096b0', 120, .04)
+    p.skyline(78, (0, 16), (12, 30), '#93709a', 120, .10)
+
+    def shade_(c, y, top, k=.40):
+        """warm where the last light still reaches a front, blue at its foot"""
+        t = min(max((y - top) / (118 - top), 0), 1)
+        return hexmix(hexmix(c, '#ffb070', .22 * (1 - t) ** 2), DUSK, .04 + k * t)
+
+    def bricks(x0, y0, x1, y1, c, top):
+        n = max(2, round((y1 - y0) / 1.17))
+        for j in range(n):
+            a, b = y0 + (y1 - y0) * j / n, y0 + (y1 - y0) * (j + 1) / n
+            q = shade_(c, a, top)
+            p.box(x0, a, x1, b, q)
+            for _ in range(round((x1 - x0) / 8)):
+                u = r.uniform(x0, x1 - 2.)
+                p.box(u, a, u + 2., b, hexmix(q, r.choice(('#ffcf9c', SOOT, SOOT)), .13))
+            p.box(x0, b - .17, x1, b, hexmix(q, SOOT, .30))
+
+    def sash(x, y, w, h, lit=None, trim='#c8b498', who='', top=60.):
+        """window: x = middle, y = upper edge of the glass"""
+        x0, x1, tr = x - w / 2, x + w / 2, shade_(trim, y, top, .34)
+        p.box(x0 - .8, y - 1.6, x1 + .8, y - .2, tr)
+        p.box(x0 - .9, y + h, x1 + .9, y + h + .9, tr)
+        p.box(x0 - .35, y - .2, x1 + .35, y + h, hexmix(tr, SOOT, .62))
+        if lit:
+            p.box(x0, y, x1, y + h, lit, .55)
+            p.box(x0, y, x0 + w * .20, y + h, hexmix(lit, '#b0503c', .45))                    # drawn curtains
+            p.box(x1 - w * .20, y, x1, y + h, hexmix(lit, '#b0503c', .45))
+        else:
+            p.box(x0, y, x1, y + h, '#2b2742')
+            p.poly([(x0, y + h * .5), (x1, y + h * .06), (x1, y + h * .40), (x0, y + h * .84)], '#524c70')
+            if r.random() < .5:
+                p.box(x0, y, x1, y + h * r.choice((.3, .45)), hexmix('#c8b8a8', DUSK, .45))
+        if who == 'person':
+            p.disc(x + .3, y + h * .60, 1.05, '#3a2230')
+            p.poly([(x - 1.5, y + h), (x - 1.1, y + h * .76), (x + 1.7, y + h * .76), (x + 2.1, y + h)], '#3a2230')
+        elif who == 'plant':
+            for _ in range(16):
+                p.disc(x + r.gauss(0, 1.0), y + h - 1.6 + r.gauss(0, .8), .6, r.choice(('#3f5a34', '#56743c')))
+        elif who == 'cat':
+            p.disc(x, y + h - 1.1, 1.2, '#1c1420', ry=1.4)
+            p.disc(x + .5, y + h - 2.9, .8, '#1c1420')
+            p.poly([(x - .25, y + h - 3.2), (x - .1, y + h - 4.3), (x + .5, y + h - 3.6), (x + 1.1, y + h - 4.3), (x + 1.25, y + h - 3.2)], '#1c1420')
+        p.box(x0, y + h * .5 - .2, x1, y + h * .5 + .2, hexmix(tr, SOOT, .5))
+        p.box(x - .12, y, x + .12, y + h * .5, hexmix(tr, SOOT, .5))
+
+    def door(x, y, c, no, top, steps=5, w=4.6):
+        """a house door, its light, its steps with two rails; y = the upper edge of the frame"""
+        foot = 118 - steps
+        p.box(x - w / 2 - 1, y, x + w / 2 + 1, foot, shade_('#c8b498', y, top, .30))
+        p.box(x - w / 2, y + 1.2, x + w / 2, y + 3., '#ffd488', .8)
+        p.box(x - w / 2, y + 3.4, x + w / 2, foot, c)
+        for a in (y + 4.4, y + 4.4 + (foot - y - 4.4) * .52):
+            for q in (-1, 1):
+                p.box(x + q * w * .25 - .75, a, x + q * w * .25 + .75, a + (foot - y - 5) * .36, hexmix(c, SOOT, .34))
+        p.disc(x + w * .38, y + 9.2, .32, '#f0c060')
+        for k in range(steps):
+            q = shade_('#cdbba2', foot + k, top, .30)
+            p.box(x - 3.9, foot + k, x + 3.9, foot + k + 1, q)
+            p.box(x - 3.9, foot + k, x + 3.9, foot + k + .28, hexmix(q, '#ffffff', .22))
+        for q in (-1, 1) if steps > 3 else ():
+            p.line([(x + q * 4.1, 118.4), (x + q * 4.1, 112.8), (x + q * 3.3, foot - 5.2), (x + q * 3.3, foot)], SOOT, .42)
+        if no:
+            p.word(no, x, y - 1.5, 2.9, '#ffe0a0')
+
+    def cornice(x, w, top, trim):
+        p.box(x - .9, top - 3.4, x + w + .9, top - 1.2, shade_(trim, top, top))
+        p.box(x - .9, top - 3.4, x + w + .9, top - 2.9, hexmix(trim, '#ffd0a0', .5))
+        p.box(x - .3, top - 1.2, x + w + .3, top + .5, hexmix(trim, SOOT, .55))
+        for q in range(int(w / 4.2)):
+            p.box(x + 1.6 + q * 4.2, top - 1.2, x + 2.7 + q * 4.2, top + 1.7, shade_(trim, top + 4, top))
+
+    def stack(x, y, n=3, c='#8a5048'):
+        p.box(x, y - 5, x + n * 1.7 + .8, y, c)
+        p.box(x, y - 5, x + .8, y, hexmix(c, '#ffb070', .5))
+        p.box(x - .4, y - 5.8, x + n * 1.7 + 1.2, y - 4.9, hexmix(c, SOOT, .3))
+        for k in range(n):
+            p.box(x + .7 + k * 1.7, y - 8, x + 1.8 + k * 1.7, y - 5.8, '#c07850')
+
+    def house(x, w, top, c, n, at, no, lits=(), who={}, trim='#c8b498', dc='#3a4a5a', up=13.4):
+        """a brownstone of Kettle Street: cellar, parlour floor behind a stoop, one floor on the other, cornice"""
+        cell = w / n
+        bricks(x, top, x + w, 118, c, top)
+        p.box(x, 112.6, x + w, 118, shade_(hexmix(c, SOOT, .30), 114, top))
+        for y in (95., 112.):
+            p.box(x, y, x + w, y + 1.1, shade_(trim, y, top, .34))
+        for i in range(n):
+            m, j = x + cell * (i + .5), 0
+            if i == at:
+                door(m, 98.4, dc, no, top)
+            else:
+                sash(m, 99.4, 5., 10.6, ('#ffcf80' if (i, 0) in lits else None), trim, who.get((i, 0), ''), top)
+                p.box(m - 2.2, 114., m + 2.2, 116.8, '#e8a855' if (i, -1) in lits else '#1d1728', .4 if (i, -1) in lits else 0)
+            y = 95. - up + 2.2
+            while y > top + 1.8:
+                j += 1
+                sash(m, y, 4.4, 8.2, (r.choice(('#ffd488', '#ffc070', '#ffe2ae')) if (i, j) in lits else None), trim, who.get((i, j), ''), top)
+                y -= up
+        p.box(x, top, x + .9, 112, hexmix(shade_(c, top, top), '#ffb468', .45))                 # the last sun on the corner
+        cornice(x, w, top, trim)
+
+    def lantern(x, y=121.):
+        p.line([(x, y), (x, y - 19)], SOOT, .8)
+        p.box(x - .9, y - 2.4, x + .9, y, SOOT)
+        p.poly([(x - 1.1, y - 19), (x + 1.1, y - 19), (x + 1.7, y - 23), (x - 1.7, y - 23)], '#fff0c0', 1.)
+        p.poly([(x - 2.1, y - 23), (x + 2.1, y - 23), (x, y - 25)], SOOT)
+        s_ = getattr(p, 'halo', [])
+        p.halo = s_ + [(x, y - 21, '#ffc870')]
+
+    def tree(x, y, k=9.):
+        p.line([(x, 121), (x + .3, y + 4)], '#35242c', 1.3)
+        for q in (-1, 1):
+            p.line([(x + .2, y + 8), (x + q * k * .5, y)], '#35242c', .7)
+        for c, dy, m in (('#4a4a34', 1.6, 70), ('#6e6638', 0, 60), ('#a8843e', -1.8, 34)):
+            for _ in range(m):
+                a, q = r.uniform(0, 6.283), k * r.random() ** .55
+                p.disc(x + q * math.cos(a), y + dy + q * .74 * math.sin(a), r.uniform(.7, 1.6), c)
+
+    def street(y=118.):
+        p.box(0, y, 360, y + 3.2, '#7c6880')
+        p.box(0, y, 360, y + .4, '#54465e')
+        p.box(0, y + 3.2, 360, y + 4., '#3c3248')
+        p.box(0, y + 4., 360, 150, '#54475f')
+
+    def car(x, y, c, L=27, f=1, wagon=False):
+        """parked at the other kerb: body, roof, glass that mirrors the sky, chrome"""
+        t = lambda *q: [(x + f * a * L, y - b) for a, b in q]
+        p.poly([(x - L * .52, y + .5), (x + L * .52, y + .5), (x + L * .47, y - 1.2), (x - L * .47, y - 1.2)], '#2a2236')
+        p.poly(t((-.5, 1.6), (-.5, 5.6), (-.47, 6.6), (.24, 6.8), (.46, 6.), (.5, 4.8), (.5, 1.6)), c)
+        rear = -.47 if wagon else -.27
+        p.poly(t((rear - .02, 6.5), (rear + .06, 10.6), (.11, 10.6), (.25, 6.6)), c)
+        p.poly(t((rear + .05, 6.9), (rear + .10, 9.8), (-.09, 9.8), (-.09, 6.9)), '#8a7a9c')
+        p.poly(t((-.07, 6.9), (-.07, 9.8), (.095, 9.8), (.205, 6.9)), '#a48ca4')
+        if wagon:
+            p.poly(t((-.21, 6.9), (-.21, 10.), (-.19, 10.), (-.19, 6.9)), c)
+            p.poly(t((-.49, 3.), (-.49, 5.2), (.44, 5.), (.44, 3.)), '#8a5c3a')
+        p.poly(t((-.5, 6.3), (-.47, 6.8), (.24, 7.), (.46, 6.2), (.46, 5.8), (.24, 6.5), (-.47, 6.3)), hexmix(c, '#ffc8a0', .45))
+        p.poly(t((-.52, 2.3), (-.52, 3.1), (.52, 3.1), (.52, 2.3)), '#c8bcc4')
+        for q in (-.30, .30):
+            p.disc(x + f * q * L, y - 1.7, 2.25, '#15111c')
+            p.disc(x + f * q * L, y - 1.7, 1.05, '#a8a2b0')
+        p.poly(t((-.5, 4.2), (-.5, 5.6), (-.475, 5.6), (-.475, 4.2)), '#ff4a34', .8)
+
+    if kind == 'kettle_rosie':                                                     # looking south from No. 41: east is on the left
+        house(-30, 42, 76, '#7a5a48', 3, 1, '52', ((0, 1),))
+        house(12.4, 39, 63, '#8c4c40', 3, 0, '50', ((1, 1), (2, 0), (2, 2), (1, -1)), {(1, 1): 'person', (2, 2): 'plant'}, dc='#5a2a30')
+        house(51.8, 35, 77, '#7c5450', 3, 1, '48', ((0, 0), (2, 1)), {(0, 0): 'cat'}, trim='#b49c86', dc='#2f5a4c')
+        house(87.2, 44, 63, '#90584a', 4, 0, '46', ((1, 1), (2, 0), (3, 2)), {(2, 0): 'person'}, dc='#3a4a6a')
+        house(131.6, 40, 72, '#74483a', 3, 1, '44', ((0, 1),))
+        x, y = 63, 73.6                                                            # a water tower and an aerial over the low house
+        p.poly([(x - 5, y - 9.4), (x + 5, y - 9.4), (x, y - 13.4)], '#6e4450')
+        p.box(x - 4.4, y - 9.6, x + 4.4, y - 2.6, '#8a5650')
+        p.box(x - 4.4, y - 9.6, x - 2.8, y - 2.6, '#d08a62')
+        for q in (-3.4, 0, 3.4):
+            p.line([(x + q, y - 2.6), (x + q, y)], SOOT, .6)
+        stack(77, 73.6)
+        for q in range(3):                                                         # iron stairs of No. 46
+            a = 94.8 - q * 13.4
+            p.box(97, a - .5, 121, a + .4, SOOT)
+            for u in range(9):
+                p.line([(97 + u * 3, a - 4.4), (97 + u * 3, a)], SOOT, .28)
+            p.line([(97, a - 4.4), (121, a - 4.4)], SOOT, .4)
+            p.line([(103 + 10 * (q % 2), a), (113 - 10 * (q % 2), a + 13)], SOOT, .8)
+        # the sign of No. 50, as in the title picture
+        p.line([(39.5, 77.4), (46, 77.4)], SOOT, .6)                               # under the sash bar of the window, so that one can read it
+        p.box(39.4, 78.2, 46.2, 102.8, '#2c1a28')
+        p.word('ROOMS', 42.8, 81., 4.9, '#ff6a56', glow=1., up=True)
+        street()
+        lantern(20)
+        car(33, 124.6, '#4a5a72', 29, 1, True)
+        for a, w, h, c in ((26, 6.4, 3.2, '#a8703e'), (33, 5.2, 2.6, '#7a3a3a'), (27, 5., 2.4, '#d0a860')):
+            q = 114. if c != '#d0a860' else 110.8
+            p.box(a, q - h, a + w, q, c)
+            p.box(a + w * .2, q - h, a + w * .28, q, SOOT)
+            p.box(a + w * .72, q - h, a + w * .8, q, SOOT)
+            p.box(a + w * .4, q - h - .7, a + w * .6, q - h, SOOT)
+        car(76, 124.8, '#a08848', 27, -1)
+        tree(110, 88, 10)
+    elif kind == 'kettle_spoon':                                                   # looking south from No. 37
+        house(4, 37, 70, '#74483a', 3, 1, '38', ((0, 1), (2, 0)), trim='#b49c86')
+        house(41.4, 45, 62, '#a8584e', 4, 3, '36', ((0, 0), (1, 0), (2, 2)), {(0, 0): 'person', (2, 2): 'person'}, dc='#2e4a5a')
+        house(86.8, 39, 78, '#7a5c50', 3, 0, '34', ((1, 1), (2, 0)), {(1, 1): 'plant', (2, 0): 'cat'}, trim='#b8a088', dc='#7a3034')
+        house(126.2, 44, 63, '#8a4c44', 4, 2, '32', ((0, 0), (1, 1), (3, 1)), {(1, 1): 'person'}, dc='#3a5a4a')
+        x, y = 114, 74.8
+        p.poly([(x - 5, y - 9.4), (x + 5, y - 9.4), (x, y - 13.4)], '#6e4450')
+        p.box(x - 4.4, y - 9.6, x + 4.4, y - 2.6, '#8a5650')
+        p.box(x - 4.4, y - 9.6, x - 2.8, y - 2.6, '#d08a62')
+        for q in (-3.4, 0, 3.4):
+            p.line([(x + q, y - 2.6), (x + q, y)], SOOT, .6)
+        stack(91, 74.8, 2)
+        # the big sign shines on No. 36 all night: a bed sheet, and what is written on it
+        p.h.rectangle([round(q * p.n) for q in (41.4, 62, 86.4, 92)], fill='#38140f')
+        p.poly([(55.4, 78.6), (79.2, 78.2), (79.6, 92.), (67, 92.7), (55.8, 91.8)], '#f2e8dc')
+        for q in (61, 67.4, 73.6):
+            p.line([(q, 78.6), (q + .3, 92)], '#d8c8bc', .35)
+        for q in (55.8, 78.8):
+            p.disc(q, 78.7, .5, SOOT)
+        p.word('WE SLEEP', 67.4, 82.4, 5.4, '#7a2430')
+        p.word('HERE, DOT', 67.4, 88.2, 5.4, '#7a2430')
+        street()
+        lantern(126.4)
+        p.line([(112.9, 121), (112.9, 98)], '#3a3550', .8)                         # the stop for the way back
+        p.box(109.3, 96, 116.5, 101.6, '#2f5aa0')
+        p.word('BUS', 112.9, 99., 4.8, '#f4efe4')
+        car(68, 124.8, '#b0403a', 28, 1)
+        car(144, 124.8, '#4f7a62', 26, -1)
+    else:                                                                          # the odd side of Brickrow Lane
+        def cottage(x, w, eave, ridge, c, no, dc, at, lits, who='', bill=''):
+            bricks(x, eave, x + w, 118, c, eave - 12)
+            n = max(4, round((eave - ridge) / 1.3))
+            for j in range(n):                                                     # slates: the only thing the sun still finds
+                a = ridge + (eave - ridge) * j / n
+                q = hexmix('#8a7a94', '#ffae70', .52 * (1 - j / n) ** 1.4)
+                p.box(x - .7, a, x + w + .7, a + (eave - ridge) / n, q)
+                p.box(x - .7, a + (eave - ridge) / n - .25, x + w + .7, a + (eave - ridge) / n, hexmix(q, SOOT, .35))
+            p.box(x - .9, ridge - .6, x + w + .9, ridge + .3, '#ffc890')
+            p.box(x - .9, eave - .3, x + w + .9, eave + .9, '#2e2438')
+            m, o = x + w * at, x + w * (1.08 - at)
+            for q in (.27, .73):
+                sash(x + w * q, eave + 3., 4.6, 7.6, '#ffd488' if (q > .5) == lits else None, '#d8c8a8', '', eave - 12)
+            p.box(x, 102.2, x + w, 103., shade_('#d8c8a8', 102, eave - 12))
+            door(m, 104.2, dc, no, eave - 12, 2, 4.8)
+            sash(o, 105.4, 7.4, 8., '#ffc870', '#d8c8a8', who, eave - 12)
+            p.box(m + 3.8, 106.4, m + 7.6, 109.4, '#f4f2ee')                       # the company's offer, and the answer
+            p.box(m + 4.3, 107., m + 7.1, 107.4, '#8a94a4')
+            p.line([(m + 3.9, 109.2), (m + 7.5, 106.7)], '#d03028', .7)
+        cottage(50, 36, 83, 68, '#a85842', '3', '#3a7a4a', .28, True)
+        cottage(86.4, 35, 87, 72, '#c8b088', '5', '#a83a34', .72, False, 'plant')
+        cottage(121.8, 37, 82, 66, '#5f8a88', '7', '#5a3050', .28, True, 'cat')
+        cottage(159.2, 37, 87, 72, '#a05048', '9', '#4a5a9a', .72, False, 'person')
+        cottage(196.6, 36, 83, 68, '#b8683e', '11', '#2f6a5a', .28, True)
+        cottage(233, 38, 88, 73, '#8a5a68', '13', '#d09a3a', .72, False)
+        for x, y, n in ((82, 72, 3), (118.4, 71, 2), (155, 70, 4), (193, 72, 2), (229, 71, 3)):
+            stack(x, y, n, '#96564a')
+        x, y = 138, 65.6                                                           # Mrs. Alvarez has seven hens, and one of them travels
+        p.disc(x, y - 2.3, 2.5, '#c8743a', ry=1.9)
+        p.poly([(x - 1.6, y - 3), (x - 4.2, y - 5.8), (x - 2.4, y - 1.4)], '#a85a2c')
+        p.poly([(x + 1., y - 3), (x + 2.2, y - 6.2), (x + 3.4, y - 5.2), (x + 2.6, y - 2)], '#c8743a')
+        p.disc(x + 2.8, y - 6., .5, '#e03a30')
+        p.poly([(x + 3.3, y - 5.6), (x + 4.5, y - 5.1), (x + 3.3, y - 4.8)], '#f0b840')
+        for q in (-.5, .7):
+            p.line([(x + q, y - .8), (x + q, y + .4)], '#f0b840', .4)
+        street()
+        lantern(104)
+        for k in range(9):                                                         # Miss Tuttle has been across with her wool
+            p.box(103.1, 120. - k * 1.5, 104.9, 121.5 - k * 1.5, ('#c8485a', '#e8b84a', '#4a8a9a', '#e8dcc8')[k % 4])
+        # the tow truck, home between two jobs
+        X0, Y0, C, O = 166, 125.4, '#3f8a92', '#d8a03c'
+        t = lambda *q: [(X0 + a, Y0 - b) for a, b in q]
+        p.poly(t((-20, -.6), (21, -.6), (19, 1.4), (-18, 1.4)), '#2a2236')
+        p.poly(t((-18, 3.4), (-18, 6.6), (3, 6.6), (3, 3.4)), '#33424c')
+        p.poly(t((2, 2.6), (2, 14.4), (3.6, 15.6), (9.6, 15.6), (12.6, 9.8), (18.4, 8.8), (19.6, 7.2), (19.6, 2.6)), C)
+        p.poly(t((3.4, 9.8), (3.4, 13.8), (9., 13.8), (11., 9.8)), '#a48ca4')
+        p.poly(t((2, 14.4), (3.6, 15.6), (9.6, 15.6), (10., 14.8), (3.6, 14.8)), hexmix(C, '#ffd0a0', .5))
+        p.poly(t((-18.4, 6.4), (-17, 8.4), (-7, 8.4), (-6, 6.4)), O)
+        p.line(t((-3, 6.4), (-13, 19.6)), O, 1.3)
+        p.line(t((-3, 14), (-9.4, 14.6), (-13, 19.6)), SOOT, .5)
+        p.line(t((-13, 19.4), (-13, 11.6)), SOOT, .35)
+        p.disc(X0 - 13, Y0 - 11., .8, SOOT)
+        p.box(X0 + 5., Y0 - 17., X0 + 7.6, Y0 - 15.6, '#ffb040', .7)
+        p.word('QUINN', X0 + 7.4, Y0 - 6.4, 3.8, '#f4e6c4')
+        for q in (-12, 14):
+            p.disc(X0 + q, Y0 - 2.5, 3.2, '#15111c')
+            p.disc(X0 + q, Y0 - 2.5, 1.5, '#b8b2bc')
+        # the washing comes across from over there: the nearer, the larger
+        a, b = (232, 83), (196, 40)
+        p.line([(a[0] + (b[0] - a[0]) * q / 12, a[1] + (b[1] - a[1]) * q / 12 + 9 * q / 12 * (1 - q / 12)) for q in range(13)], SOOT, .4)
+        for k, (what, c) in enumerate((('sock', '#c8485a'), ('sock', '#e8b84a'), ('sock', '#4a8a9a'), ('shirt', '#8ab08a'), ('towel', '#ece6ee'), ('shirt', '#c86a8a'))):
+            q = .10 + k * .145
+            x, y, m = a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q + 9 * q * (1 - q), .62 + .75 * q
+            f = lambda *z: [(x + u * m, y + w_ * m) for u, w_ in z]
+            if what == 'sock':
+                p.poly(f((-1, 0), (1, 0), (1.1, 4), (3, 5), (2.6, 6.4), (-.6, 6), (-1, 4)), c)
+                p.poly(f((-1, .8), (1, .8), (1, 1.8), (-1, 1.8)), '#f4ead8')
+            elif what == 'shirt':
+                p.poly(f((-2.6, 0), (2.6, 0), (4.4, 3), (3, 4), (2.4, 3), (2.4, 8.4), (-2.4, 8.4), (-2.4, 3), (-3, 4), (-4.4, 3)), c)
+            else:
+                p.poly(f((-2.6, 0), (2.6, 0), (2.6, 7.6), (-2.6, 7.6)), c)
+                p.poly(f((-2.6, 5.6), (2.6, 5.6), (2.6, 6.4), (-2.6, 6.4)), '#a888b8')
+    return p.done()
+
+
 # ================================================================================================= windows
-_KEYS = dict(zip(VIEWS, range(9)))
+_KEYS = dict(zip(VIEWS, range(9)), **dict.fromkeys(ACROSS, 0))
 
 
 def view(kind, xa, xb, z0, z1, d=2.2, horizon=None, glow=None, shift=0., name='view noink flat'):
     """the painted city (one of VIEWS) behind an opening of the wall (metres), hung d metres behind it so that exactly the
     opening is filled. horizon = screen line of the street outside. Continues from window to window"""
-    p = _view(kind)
+    p = _across(kind) if kind in ACROSS else _view(kind)
     W, H, n = PANO
     ya, yb = SY(z1, 0) - 6, SY(z0, 0) + 4                                         # the screen lines that can be seen through the hole
     hz = SY(z0, 0) - (SY(z0, 0) - SY(z1, 0)) * (1 - VIEWS[kind]['hz']) if horizon is None else horizon

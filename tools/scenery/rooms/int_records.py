@@ -188,7 +188,7 @@ def frame(g, u, y, w, h, m, out=.05, t=.05):
 # ================================================================================================= shell
 def shell(K):
     r = ins.Room(K, wall=ins.paper('#3c7a78', '#326a6a', 'damask'), dado='bead', dado_c='#6a2834', dado_y=164, trim='#7a4a2c', rail='wood', rail_y=112, post='pilaster')
-    r.window(68, 54, 100, 70, 'street_dusk', style='shop', cols=2, rows=1, label="ROSIE'S|RECORDS", lc='#fff0b8', sill=('radio', 'plant'), beam=1.2)
+    r.window(68, 54, 100, 70, 'kettle_rosie', style='shop', cols=2, rows=1, label="ROSIE'S|RECORDS", lc='#fff0b8', sill=('radio', 'plant'), beam=1.2)
     s = r.opening(570, 606, 136, None, 'stairs', name=None, power=1.15)
     r.vault(40, c='#c0a074')
     r.done()
