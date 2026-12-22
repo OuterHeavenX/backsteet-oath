@@ -53,6 +53,7 @@ var team := -1
 var skip: Array = []
 var tint := Color.WHITE
 var stripes := false
+var wet := false                 # look "water": ground that bubbles and shimmers instead of a coloured band
 var cue := "fill"
 var arrow := Vector2.ZERO
 var sfx := ""
@@ -100,6 +101,7 @@ func _begin(r: Node, o: Dictionary) -> void:
 	var look: String = o.get("look", "danger")
 	tint = LOOKS.get(look, LOOKS.danger)
 	stripes = stripes or look == "hers"
+	wet = look == "water"
 	if boss_share < 0.0:
 		boss_share = share * 0.6
 	if act == "launch" and not o.has("kb"):
@@ -223,6 +225,8 @@ func _draw() -> void:
 	var pulse := 0.5 + 0.5 * sin(t * (0.6 if red else 0.26)) * Settings.flash
 	if is_ring:
 		_draw_ring(c, k, pulse)
+	elif wet:
+		_draw_wet(c, k, pulse)
 	else:
 		_draw_strip(c, k, pulse)
 
@@ -244,6 +248,66 @@ func _draw_ring(c: Color, k: float, pulse: float) -> void:
 		draw_colored_polygon(_ellipse(half * k).slice(0, 40), Color(c, 0.24))
 	draw_polyline(edge, Color(CombatMarks.INK, 0.55), 3.6, true)
 	draw_polyline(edge, Color(c, 0.75 + 0.25 * pulse), 2.0, true)
+
+## Where water is about to come: beads of water run along the border, chevrons of foam show which way it will carry, and
+## where it will shoot up (no `arrow`) holes in the ground gargle higher and higher, with rings around them.
+func _draw_wet(c: Color, k: float, pulse: float) -> void:
+	var x0 := maxf(-half.x, room.cam_left() - 20.0 - position.x)
+	var x1 := minf(half.x, room.cam_right() + 20.0 - position.x)
+	if x1 - x0 < 8.0:
+		return
+	var now := t > warn
+	var white := Color(0.95, 0.99, 1.0)
+	var s := 1.0 if arrow.x >= 0.0 else -1.0
+	for i in 3:                                               # a wet patch with soft borders
+		var g := (2 - i) * 3.0
+		draw_rect(Rect2(x0 + (g if x0 <= -half.x else 0.0), -half.y + g, x1 - x0 - (g if x0 <= -half.x else 0.0) - (g if x1 >= half.x else 0.0), half.y * 2.0 - g * 2.0),
+			Color(c, (0.045 + 0.02 * pulse + (0.07 if now else 0.0)) * (1.0 - k if arrow != Vector2.ZERO else 1.0)))
+	if arrow == Vector2.ZERO:
+		for j in 3:
+			var y := -half.y + 18.0 + j * (half.y - 18.0)
+			for i in 3:
+				var n := i + j * 3
+				var x := -half.x + 10.0 + i * (half.x - 10.0)
+				for r in 2:
+					var f := fposmod(t / 34.0 + n * 0.37 + r * 0.5, 1.0)
+					draw_set_transform(Vector2(x, y), 0.0, Vector2(1.0, 0.40))
+					draw_arc(Vector2.ZERO, 3.0 + 11.0 * f, 0.0, TAU, 20, Color(white, (1.0 - f) * (0.35 + 0.45 * k)), 1.6, true)
+				draw_circle(Vector2.ZERO, 3.6, Color(CombatMarks.INK, 0.62), true, -1.0, true)
+				draw_set_transform(Vector2.ZERO)
+				if not now:
+					var up := (2.0 + 13.0 * k * k) * (0.55 + 0.45 * absf(sin(t * 0.31 + n * 1.9)))
+					draw_line(Vector2(x, 0.0 + y), Vector2(x, y - up), Color(c, 0.55), 4.2, true)
+					draw_line(Vector2(x, y), Vector2(x, y - up * 0.9), Color(white, 0.9), 1.8, true)
+					draw_circle(Vector2(x, y - up), 1.6 + 1.2 * k, Color(white, 0.9), true, -1.0, true)
+	else:
+		var h := minf(half.y * 0.42, 8.0)
+		var x := x0 - fposmod(x0 - t * (3.2 if now else 1.4) * s, 64.0)
+		while x < x1 + 12.0:
+			if x > -half.x + 10.0 and x < half.x - 6.0:
+				for i in 2:                                   # two strokes of foam behind each other
+					var q := PackedVector2Array([Vector2(x - (h + i * 7.0) * s, -h), Vector2(x - i * 7.0 * s, 0), Vector2(x - (h + i * 7.0) * s, h)])
+					draw_polyline(q, Color(CombatMarks.INK, 0.30 - i * 0.12), 4.6 - i, true)
+					draw_polyline(q, Color(white, (0.60 + 0.35 * pulse) * (1.0 - i * 0.55)), 2.8 - i * 0.8, true)
+			x += 64.0
+	# the border: small dashes, every one on its way
+	var step := 11.0
+	var shift := fposmod(t * 0.45 * s, step)
+	for side in ([-1.0] if arrow != Vector2.ZERO else [-1.0, 1.0]):
+		var x := floorf(x0 / step) * step + shift
+		while x <= x1:
+			if absf(x) <= half.x - 2.5:
+				_dash(Vector2(x, half.y * side + sin(x * 0.21 + t * 0.11) * 0.7), Vector2(2.6, 0), pulse, white)
+			x += step
+		if arrow == Vector2.ZERO:
+			var y := -half.y + shift * 0.6
+			while y <= half.y:
+				_dash(Vector2(half.x * side, y), Vector2(0, 1.7), pulse, white)
+				y += step * 0.6
+
+func _dash(at: Vector2, to: Vector2, pulse: float, white: Color) -> void:
+	draw_line(at - to + Vector2(0, 0.7), at + to + Vector2(0, 0.7), Color(CombatMarks.INK, 0.45), 3.2, true)
+	draw_line(at - to, at + to, Color(white, 0.72 + 0.28 * pulse), 1.7, true)
 
 func _draw_strip(c: Color, k: float, pulse: float) -> void:
 	var a := Rect2(-half, half * 2.0)

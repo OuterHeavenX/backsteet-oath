@@ -101,7 +101,7 @@
   {
    "file": "fg_crate.webp",
    "x": 236.0,
-   "y": 379.17,
+   "y": 384.75,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -377,22 +377,22 @@
   {
    "type": "anim",
    "file": "an_listener.webp",
-   "x": 502.667,
-   "y": 165.667,
+   "x": 501.667,
+   "y": 164.667,
    "density": 3,
    "cell": [
-    88,
-    169
+    107,
+    191
    ],
    "cols": 6,
    "frames": 6,
    "fps": 5,
+   "unless": "stage==a4_tell | stage==a4_fair | stage==a4_date | stage==a4_sunrise | stage==tess_raid",
    "wait": [
     0,
     0
    ],
-   "runs": 2,
-   "unless": "stage==tess_raid"
+   "runs": 2
   },
   {
    "type": "sway",
