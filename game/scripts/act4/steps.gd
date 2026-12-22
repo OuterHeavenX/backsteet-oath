@@ -575,7 +575,7 @@ func clear_m1(room: Node) -> void:
 		return
 	face(p, 1)
 	# a bat against iron, a pause, a bat against iron harder, a long squeal, a heavy bolt on wood
-	for row in [["metal_clang", "", -7.0, 0.8], ["metal_clang", "", 0.0, 0.5], ["gate_squeal", "", -3.0, 0.9], ["bolt_drop", "slam", -3.0, 0.4]]:
+	for row in [["metal_clang", "", -7.0, 0.8], ["metal_clang", "", 0.0, 0.5], ["gate_squeal", "chain_rattle", -3.0, 0.9], ["bolt_drop", "slam", -3.0, 0.4]]:
 		_sound(row[0], row[1], row[2])
 		if row[0] == "bolt_drop":
 			room.shake(2)
