@@ -3,8 +3,8 @@ extends Node2D
 ## the searchlight. Also what the fight puts on the planks: the light under the strings of lamps, the gold cross, the arrow east.
 ## boss_crane.gd says where the cab goes and where the ball is; crane.gd uses the rest for its scenes.
 ##
-## Drawn by code. A picture takes the place of a drawing as soon as it is there: res://assets/bg2/bw_wheel/crane_<name>.png with two
-## texels a unit, <name> = hull (its middle at the cab, its foot at y 189), cab and front (foot at y 200; `front` is in front of her).
+## The barge is painted: rooms/bw_wheel.py (the_barge) leaves three hidden pictures in the room, hull, front of the cab and arm, which
+## lie behind the rail and are moved from here. As long as a room has none, the same things are drawn by code.
 
 const CAB_FOOT := 200.0
 const CAB_TOP := 125.0
@@ -17,6 +17,9 @@ const STRING_EAST := 1880.0
 const HUB := Vector2(1500, -190)
 const WHEEL_R := 400.0
 const CROSS := Vector2(1440, 281)
+const FLOOR_Y := 190.0                   # painted barge: the floor of the cab, the foot of the arm, the top of the frame that holds it
+const ARM_AT := Vector2(93.8, 176.0)
+const FRAME_AT := Vector2(58.8, 80.0)
 const STEEL := Color(0.30, 0.31, 0.36)
 const INK := Color(0.06, 0.05, 0.08)
 const GOLD := Color(0.98, 0.80, 0.30)
@@ -44,6 +47,13 @@ var bend := 0.0                          # 1 = the arm lies on the planks at x 1
 var bat_at := Vector2.INF                # where Tess has leaned her bat
 var clock := 0.0
 
+var hull: Sprite2D                       # the painted barge
+var cab: Sprite2D
+var arm: Sprite2D
+var wires: Node2D
+var behind: Array = []                   # sky and sea, one step further back while the barge is there
+var life: Node                           # whose pictures they are: another mood of the room brings its own
+
 var front: Node2D
 var marks: Node2D
 var above: Node2D
@@ -61,6 +71,8 @@ func setup(r: Node, b: Boss, g: NPC) -> void:
 	if ball:
 		chain = _layer(ball, 0, _draw_chain)
 	strings = not (room.vis and room.vis.gated.any(func(g2): return "a4_lamp" in str(g2.gate)))
+	if room.vis:
+		_take(room.vis.life)
 
 func _layer(to: Node, z: int, how: Callable) -> Node2D:
 	var n := Node2D.new()
@@ -69,7 +81,62 @@ func _layer(to: Node, z: int, how: Callable) -> Node2D:
 	to.add_child(n)
 	return n
 
+## Sky and sea go one step back, then hull and arm, then she, then the front of her cab; the painted deck with its rail stays in front.
+func _take(l: Node) -> void:
+	_give_back()
+	life = l
+	if l == null or ball == null or not is_instance_valid(her):
+		return
+	hull = l.take_still("barge_hull")
+	cab = l.take_still("barge_cab")
+	arm = l.take_still("barge_arm")
+	if hull == null or cab == null or arm == null:
+		hull = null
+		return
+	var host: Node = hull.get_parent()
+	for n in host.get_parent().get_children():
+		if n == host:
+			break
+		n.z_index = -6
+		behind.append(n)
+	hull.z_index = -5
+	cab.z_index = -3
+	wires = _layer(host, -5, _draw_wires)
+	her.z_index = -24                    # the people stand 20 steps in front of the painted room
+	_move_barge()
+
+func _give_back() -> void:
+	for n in behind:
+		if is_instance_valid(n):
+			n.z_index = 0
+	behind = []
+	for n in [hull, cab, arm]:
+		if is_instance_valid(n):
+			n.visible = false
+	if is_instance_valid(wires):
+		wires.queue_free()
+	if is_instance_valid(her):
+		her.z_index = 0
+	hull = null
+	cab = null
+	arm = null
+
+func _move_barge() -> void:
+	var sink := Vector2(0, bend * 10.0)
+	for n in [hull, cab]:
+		n.position = Vector2(cab_x, float(n.get_meta("entry").y)) + sink
+	var foot := Vector2(cab_x, 0) + ARM_AT + sink
+	var v := tip() - foot
+	# the arm turns at its foot and grows only in length; to the left it swings behind the cab, and at last it falls over the rail
+	var e: Dictionary = arm.get_meta("entry")
+	var was := Vector2(float(e.tip[0]), float(e.tip[1]))
+	var t := Transform2D(v.angle(), Vector2.ZERO) * Transform2D().scaled(Vector2(v.length() / was.length(), 1.0)) * Transform2D(-was.angle(), Vector2.ZERO)
+	var d := 1.0 / float(e.get("density", 2))
+	arm.transform = Transform2D(t.x * d, t.y * d, foot)
+	arm.z_index = 6 if bend > 0.35 else -6 if v.x < -60.0 else -5
+
 func _exit_tree() -> void:
+	_give_back()
 	for n in [front, above, chain]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
@@ -78,25 +145,21 @@ func _process(dt: float) -> void:
 	clock += dt
 	angle += turning * dt
 	cab_x = move_toward(cab_x, cab_to, speed * dt)
+	if room.vis and room.vis.life != life:
+		_take(room.vis.life)
 	if her and is_instance_valid(her):
-		her.position = Vector2(cab_x + 4.0, HER_Y + bend * 8.0)
+		her.position = Vector2(cab_x + 4.0, (FLOOR_Y if hull else HER_Y) + bend * 8.0)
 	if ball and is_instance_valid(ball):
 		tip_x = lerpf(tip_x, clampf(ball.position.x, cab_x - 300.0, cab_x + 300.0), 1.0 - pow(0.02, dt))
 		if not searching:
 			spot = ball.position
+	if hull:
+		_move_barge()
 	front.position.y = HER_Y + 1.0 + bend * 8.0
 	queue_redraw()
-	for n in [front, marks, above, chain]:
+	for n in [front, marks, above, chain, wires]:
 		if n != null and is_instance_valid(n):
 			n.queue_redraw()
-
-func _picture(on: Node2D, id: String, foot: Vector2) -> bool:
-	var t := SpriteLib.tex("res://assets/bg2/bw_wheel/crane_%s.png" % id)
-	if t == null:
-		return false
-	var s := t.get_size() * 0.5
-	on.draw_texture_rect(t, Rect2(foot - Vector2(s.x * 0.5, s.y), s), false)
-	return true
 
 ## The upper end of the chain.
 func tip() -> Vector2:
@@ -106,26 +169,36 @@ func tip() -> Vector2:
 func _draw() -> void:
 	var x := cab_x
 	var sink := bend * 10.0
-	if not _picture(self, "hull", Vector2(x, HULL_FOOT + sink)):
-		var hull := PackedVector2Array([Vector2(x - 392, 146 + sink), Vector2(x - 366, 118 + sink), Vector2(x + 190, 118 + sink), Vector2(x + 232, 132 + sink),
-			Vector2(x + 250, HULL_FOOT), Vector2(x - 380, HULL_FOOT)])
-		draw_colored_polygon(hull, Color(0.07, 0.07, 0.10))
-		draw_line(Vector2(x - 380, 126 + sink), Vector2(x + 205, 126 + sink), Color(0.30, 0.17, 0.15), 2.0, true)
-		draw_string(ThemeDB.fallback_font, Vector2(x - 350, 164 + sink), "CRANE & DAUGHTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.62, 0.57, 0.50, 0.55))
-		for i in 9:                          # portholes toward the bow
-			draw_circle(Vector2(x + 76 + i * 14, 150 + sink), 2.4, Color(0.55, 0.45, 0.28, 0.5) if i % 3 == 0 else Color(0.13, 0.13, 0.17), true, -1.0, true)
-	_draw_arm()
-	if not _picture(self, "cab", Vector2(x, CAB_FOOT + sink)):
-		draw_rect(Rect2(x - CAB_HALF, CAB_TOP + sink, CAB_HALF * 2.0, CAB_FOOT - CAB_TOP), Color(0.93, 0.76, 0.45))
-		draw_rect(Rect2(x - CAB_HALF, CAB_TOP + sink, CAB_HALF * 2.0, 16), Color(1.0, 0.92, 0.70))
-		draw_line(Vector2(x + 26, 172 + sink), Vector2(x + 31, 152 + sink), INK, 2.4, true)      # the lever
-		draw_circle(Vector2(x + 31, 151 + sink), 2.8, Color(0.75, 0.16, 0.14), true, -1.0, true)
+	if hull == null:
+		_draw_barge(x, sink)
 	if searching:
-		var lamp := Vector2(x - 30, 120 + sink)
+		var lamp := Vector2(x - 27, 117 + sink)
 		var side := Vector2(46, 0)
 		draw_colored_polygon(PackedVector2Array([lamp + Vector2(-2, 0), lamp + Vector2(2, 0), spot + side, spot - side]), Color(0.95, 0.97, 1.0, 0.10))
 		draw_colored_polygon(_oval(spot, Vector2(50, 20)), Color(0.95, 0.97, 1.0, 0.13))
 		draw_circle(lamp, 4.0, Color(1, 1, 1, 0.9), true, -1.0, true)
+
+func _draw_barge(x: float, sink: float) -> void:
+	var side := PackedVector2Array([Vector2(x - 392, 146 + sink), Vector2(x - 366, 118 + sink), Vector2(x + 190, 118 + sink), Vector2(x + 232, 132 + sink),
+		Vector2(x + 250, HULL_FOOT), Vector2(x - 380, HULL_FOOT)])
+	draw_colored_polygon(side, Color(0.07, 0.07, 0.10))
+	draw_line(Vector2(x - 380, 126 + sink), Vector2(x + 205, 126 + sink), Color(0.30, 0.17, 0.15), 2.0, true)
+	draw_string(ThemeDB.fallback_font, Vector2(x - 350, 164 + sink), "CRANE & DAUGHTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.62, 0.57, 0.50, 0.55))
+	for i in 9:                          # portholes toward the bow
+		draw_circle(Vector2(x + 76 + i * 14, 150 + sink), 2.4, Color(0.55, 0.45, 0.28, 0.5) if i % 3 == 0 else Color(0.13, 0.13, 0.17), true, -1.0, true)
+	_draw_arm()
+	draw_rect(Rect2(x - CAB_HALF, CAB_TOP + sink, CAB_HALF * 2.0, CAB_FOOT - CAB_TOP), Color(0.93, 0.76, 0.45))
+	draw_rect(Rect2(x - CAB_HALF, CAB_TOP + sink, CAB_HALF * 2.0, 16), Color(1.0, 0.92, 0.70))
+	draw_line(Vector2(x + 26, 172 + sink), Vector2(x + 31, 152 + sink), INK, 2.4, true)      # the lever
+	draw_circle(Vector2(x + 31, 151 + sink), 2.8, Color(0.75, 0.16, 0.14), true, -1.0, true)
+
+## The two ropes from the frame to the end of the arm.
+func _draw_wires() -> void:
+	if hull == null:
+		return
+	var top := Vector2(cab_x, bend * 10.0) + FRAME_AT
+	for k in [-2.0, 2.0]:
+		wires.draw_line(top + Vector2(k, 0), tip() + Vector2(k * 0.4, 0), INK, 1.2, true)
 
 func _draw_arm() -> void:
 	var a := Vector2(cab_x + (18.0 if tip_x >= cab_x else -18.0), 120.0 + bend * 10.0)
@@ -145,7 +218,7 @@ func _draw_arm() -> void:
 func _draw_front() -> void:
 	var x := cab_x
 	var o := -front.position.y + bend * 10.0
-	if _picture(front, "front", Vector2(x, CAB_FOOT + o)):
+	if hull:
 		return
 	front.draw_rect(Rect2(x - CAB_HALF - 2, CAB_TOP - 6 + o, CAB_HALF * 2 + 4, 7), Color(0.12, 0.20, 0.19))
 	front.draw_rect(Rect2(x - CAB_HALF - 2, 172 + o, CAB_HALF * 2 + 4, 28), Color(0.12, 0.20, 0.19))

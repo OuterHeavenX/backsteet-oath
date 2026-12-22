@@ -506,8 +506,6 @@ def barge(K, u, y=232, d0=3.2, lit=True, tilt=0., arm=True):
             p0, tip = P(3.35, 1.1, H + .55), P(6.3, -2.6, 11.6)
             pr._lattice(g, p0, tip, .95, .42, yel, 18, .05, .9)
             g.lathe([(0, -.42), (.20, -.42), (.20, .42), (0, .42)], *p0, rust, 12, 'y')
-            for b in (-.25, .25):
-                g.tube([P(2.1, 1.1 + b, 5.3), (tip[0], tip[1] + b * .4, tip[2])], .018, flat('#1c1a22'), 4)
             g.lathe([(0, -.2), (.30, -.2), (.22, 0), (.30, .2), (0, .2)], *tip, rust, 14, 'y')
             g.build()
             if lit:                                             # three small lamps along the arm, so that it reads against the night
@@ -531,9 +529,11 @@ def the_barge(K):
         return
     hull, cab, jib = barge(K, u)
     pivot = (u + 3.35 * 28, SY(Z(232, 3.2) + 1.75, 4.3))
+    tip = [round(2.95 * 28, 1), round(SY(Z(232, 3.2) + 11.6, .6) - pivot[1], 1)]                 # where the arm points in its picture: the game turns it (crane_rig.gd draws its ropes)
     for n, o, x, y in (('barge_hull', hull, u, 232), ('barge_cab', cab, u, 232), ('barge_arm', jib, *pivot)):
         K.sprite(n, 'still', x, y, o, parallax=.9997, requires='only_for_the_crane')
         K.sprites[-1]['more']['name'] = n
+    K.sprites[-1]['more']['tip'] = tip
 
 
 def wreck(K):

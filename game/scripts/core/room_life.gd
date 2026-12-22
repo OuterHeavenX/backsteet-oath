@@ -193,6 +193,7 @@ var lamps: Dictionary = {}     # name -> how bright the lamp of that patch is ri
 var reels: Array = []          # [{spr, cell, cols, order, fps, wait, t, pause, ...}] drawn animations
 var spins: Array = []          # [{name, spr, speed, want, acc}]
 var drifts: Array = []         # [{spr, home, to, ...}]
+var stills: Dictionary = {}    # name -> Sprite2D (take_still)
 var hosts: Dictionary = {}     # parallax -> Node2D for moving parts that belong to a distant layer
 var pigeons: Array = []        # [{node, birds:[{spr, vel, flying, home}], x, y, timer}]
 var shafts: Array = []         # [{spr, base}]
@@ -243,7 +244,11 @@ func build(v: RoomVisuals, m: Dictionary, bg_root: Node2D, fg_root: Node2D) -> v
 			"flicker": _make_flicker(e)
 			"anim": _make_reel(e)
 			"spin": _make_spin(e)
-			"still": _part(e)            # a picture that only has to lie in front of something that moves (`z`)
+			"still":                     # a picture that only has to lie in front of something that moves (`z`), or that a scene moves itself
+				for s in _part(e):
+					s.set_meta("entry", e)
+					if e.has("name"):
+						stills[str(e.name)] = s
 			"drift": _make_drift(e)
 			"water": _make_water(e)
 			"sign": _make_sign(e)
@@ -254,6 +259,16 @@ func build(v: RoomVisuals, m: Dictionary, bg_root: Node2D, fg_root: Node2D) -> v
 				if full: _make_lane(e, bg_root)
 	if meta.has("grade") and full and Settings.post_fx and not PerfDebug.off("grade"):
 		_make_grade(meta.grade)
+
+## Hands a picture of this room to a scene that moves it by itself (the barge of the last fight): from now on no story condition hides
+## it. What room.json says about it is in its meta "entry". null when the room has none of that name.
+func take_still(id: String) -> Sprite2D:
+	var s = stills.get(id)
+	if not is_instance_valid(s):
+		return null
+	vis.gated = vis.gated.filter(func(g): return g.node != s)
+	s.visible = true
+	return s
 
 ## The room is about to show another complete picture: this one's moving parts hang on nodes that fade out and go by themselves.
 func leave() -> void:
