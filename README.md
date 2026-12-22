@@ -74,7 +74,8 @@ screen can show; the game fetches the others by itself, one after the other, whi
 | `later3.pck` | Act IV: boardwalk, uptown, its people, its songs, the photographs of the ending | once a story on this device has reached Floodgate |
 
 Whoever gets to a door before the file behind it has arrived sees a bar with the progress, and after eight seconds the button
-**Stay here for now**: he goes on playing in the old street, and the door works as soon as the file is there. A lost connection is tried again every few
+**Stay here for now**: he goes on playing in the old street, and the door works as soon as the file is there. (In the middle of a scene there is no old
+street to stay in; there the button leads **Back to the title**, and the story goes on from the last save.) A lost connection is tried again every few
 seconds; nothing is lost. All four files belong together: publish them in one go, next to each other. No file may be larger than 100 MB (GitHub
 refuses it); the export says so. `python3 tools/export_web.py --list <file.json>` writes down what goes into which file: the campaign bot
 (`AUTOPLAY_LATER=<file.json>`) then reports every picture or sound that would have been needed too early. Desktop builds are one file, as before.
