@@ -58,11 +58,17 @@ func retry_bw_wheel() -> String:
 	return "x:700" if has("georgina_intro_seen") else ""
 
 func _hud_off() -> void:
+	_prompts(true)
 	Audio.duck_music(false)
 	if words != null and is_instance_valid(words):
 		words.clear()
 	if world and world.hud:
 		world.hud.set_bulbs(0, 0)
+
+## "Ring the bell" has no business under the most important words of the act.
+func _prompts(on: bool) -> void:
+	if world and world.hud:
+		world.hud.prompt_label.visible = on
 
 # ---------------------------------------------------------------- small things
 ## The first of these sounds that exists: some of the act's own sounds are younger than its scenes.
@@ -529,6 +535,11 @@ func gift(room: Node, what: String) -> void:
 # ---------------------------------------------------------------- eleven, twelve
 ## Everything stops. He can walk about, and nothing can hurt him.
 func eleven(room: Node, brain) -> void:
+	_prompts(false)
+	await _eleven(room, brain)
+	_prompts(true)
+
+func _eleven(room: Node, brain) -> void:
 	Audio.duck_music(false)
 	Audio.stop_music(1.5)
 	her_pose("brooch")
