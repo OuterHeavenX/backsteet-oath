@@ -1,0 +1,499 @@
+"""Uptown, out of doors: cold, rich, just rained on. Two hours of one night: `blue` (cobalt, a last strip of lemon and apricot on the sea) and `late`
+(after one: violet black, the city has gone to bed, half of the Greyline tower is dark, light comes from below and behind).
+
+    from district import uptown
+    LAYERS = uptown.pick('blue', 'sky', 'city_below', 'cloud')                     # only what this room can see, from far to near
+    MOODS = dict(late=dict(uptown.HOURS['late'], requires='a4_bell_out & !act4_done', LAYERS=uptown.pick('late', 'sky', 'city_below', 'cloud')))
+
+The horizon lies at screen line HORIZON (112), the shore at 137, the city runs down from there; the edge of a plaza at 214 hides its near end.
+The black gap, the pier, juts out at x PIER of the layer city_below. Velvet Street wants sky, tower, hill. TRACK = the two ends of the incline on the
+layer `hill`: kit.marble.far_cars(K) sends the two little lit cars along it."""
+import math
+import random
+
+import numpy as np
+
+from scn import core, geo, post, rig
+from scn.all import *
+from scn.skypaint import Sky, fractal, pnoise, smooth
+from kit import skyline as sk, skyport as sp, skyworks as sw
+
+HORIZON, SHORE, PIER = 112., 137., 560.
+TRACK = ((640., 172.), (470., 46.))                           # lower and upper end of the incline on the layer `hill`
+
+SUN = (.42, .86, -1.)                                         # the high cold sky at the left: soft, hardly a direction
+LOOK = dict(exposure=1.10, white=6., sat=1.10, contrast=1.09, lift='#080d20', gain='#f4f8ff',
+            shadow_tint='#28409a', light_tint='#ffdcb0', tint=.10, bloom=.50, bloom_at=1.2, ink='#0c1124')
+META = dict(rim=dict(color='#cfe0ff', dir=[-.4, .6], strength=.46), ambient='#c4d0f0', cast_shadow=dict(dir=[.1, .3], alpha=.12),
+            grade=dict(lift='#060a18', gain='#f6f9ff', saturation=1.0, contrast=1.04, vignette=.24))
+LIGHTMAP = dict(level=.82, floor=.52, tint=(.97, 1., 1.05))
+LATE_LOOK = dict(LOOK, exposure=1.10, sat=1.06, contrast=1.12, lift='#0b0818', shadow_tint='#3c2a78', light_tint='#ffb890', bloom=.60, bloom_at=1.05, ink='#0e0a1c')
+LATE_META = dict(META, rim=dict(color='#ffb0a0', dir=[.5, .5], strength=.52), ambient='#a8a8c8', cast_shadow=dict(dir=[-.1, .3], alpha=.10),
+                 grade=dict(lift='#0a0716', gain='#fbf4ff', saturation=.98, contrast=1.05, vignette=.32))
+LATE_MAP = dict(level=.74, floor=.62, tint=(1.03, .98, 1.02))
+
+
+def light(K, k=1., key=1.):
+    """blue hour: cobalt from above, a cold soft front light so that faces read, nothing warm: that comes from windows. k = all, key = front alone"""
+    rig.sky('#2e52b4', '#8ea2d0', '#3c4568', .74 * k)
+    sun(SUN, 1.25 * k, '#b4ccff', 14.)
+    _front(K, 300 * k * key, '#d4e0ff')
+
+
+def light_late(K, k=1., key=1.):
+    """after one in the morning: violet dark, a little red-violet haze from the horizon, a weak front light. The room's own few lamps do the rest"""
+    rig.sky('#23225c', '#5c4a80', '#30283e', .55 * k)
+    sun((-.5, .8, -.8), .55 * k, '#a8a4ff', 14.)
+    _front(K, 170 * k * key, '#c8c0f0')
+
+
+def _front(K, p, c):
+    n = max(1, round(K.W / 320))
+    for i in range(n):
+        geo.light('AREA', (X(K.W * (i + .5) / n), -12., 5.), p, c, 7., (math.radians(76), 0, 0), 4.)
+
+
+# ---------------------------------------------------------------------------------------------- the list of layers
+def _layer(name, parallax, veil=None, fn=None, painted=False, **look):
+    fn = fn or name
+    f = f'../_district/uptown_{fn}.webp'
+    d = dict(name=name, fn=fn, file=f, files=[f], width=1024, parallax=parallax, y=-28, to=388, density=2, repeat=True)
+    if painted:
+        d['painted'] = True
+    else:
+        look['haze_color'] = sp.seen(veil, dict(LATE_LOOK if 'late' in fn else LOOK, **look))
+        d['look'] = look
+    return d
+
+
+HOURS = dict(
+    blue=dict(light=light, LOOK=LOOK, META=META, LIGHTMAP=LIGHTMAP, LAYERS=[
+        _layer('sky', .05, fn='sky_blue', painted=True),
+        _layer('city_below', .12, painted=True),
+        _layer('tower', .18, '#4a6cb0', exposure=1.04, haze=.16, haze_from=-3., haze_to=16., ink_a=.45, paint=.6, bloom=.55),
+        _layer('hill', .26, '#3c5ca6', exposure=1.10, haze=.40, haze_from=0., haze_to=20., ink_a=.50, paint=.65, bloom=.5),
+        _layer('cloud', .36, painted=True)]),
+    late=dict(light=light_late, LOOK=LATE_LOOK, META=LATE_META, LIGHTMAP=LATE_MAP, LAYERS=[
+        _layer('sky', .05, fn='sky_late', painted=True),
+        _layer('city_below', .12, fn='city_late', painted=True),
+        _layer('tower', .18, '#352c64', fn='tower_late', exposure=1.02, haze=.16, haze_from=-3., haze_to=16., ink_a=.45, paint=.6, bloom=.55),
+        _layer('hill', .26, '#30285c', fn='hill_late', exposure=1.02, haze=.38, haze_from=0., haze_to=20., ink_a=.50, paint=.65, bloom=.5),
+        _layer('cloud', .36, fn='cloud_late', painted=True)]))
+LAYERS = HOURS['blue']['LAYERS']
+MOODS = dict(late=HOURS['late'])                              # `make.py layer uptown all` paints both hours
+
+
+def pick(hour='blue', *names):
+    """the layers of an hour a room wants: pick('blue', 'sky', 'tower', 'hill'). Names: sky (or sky_blue, sky_late), city_below, tower, hill, cloud"""
+    if hour not in HOURS:
+        hour, names = 'blue', (hour,) + names
+    n = {'sky' if q.startswith('sky') else q for q in names}
+    return [q for q in HOURS[hour]['LAYERS'] if q['name'] in n]
+
+
+def lift(layers, dy):
+    """the same layers moved dy units down (minus = up): the city seen from higher up, uptown.lift(uptown.pick('blue', 'city_below'), 24)"""
+    return [dict(q, y=q['y'] + dy, to=q['to'] + dy) for q in layers]
+
+
+# ---------------------------------------------------------------------------------------------- skies
+def _sea(s, top, low, path, x0, w, k):
+    """painted sea between the horizon and the shore with a path of light under x0"""
+    m = smooth(HORIZON - .5, HORIZON + .5, s.yy) * np.ones((1, s.w), np.float32)
+    t = np.clip((s.yy - HORIZON) / 40, 0, 1)[..., None]
+    c = post.rgbf(top) * (1 - t) + post.rgbf(low) * t
+    s.a += (c - s.a) * m[..., None]
+    n = fractal(s.w, s.h, 26, 150, s.np, 3, .6)
+    g = np.exp(-(s._dx(x0) / (w * (1 + np.clip(s.yy - HORIZON, 0, 60) / 30))) ** 2)
+    s.mix(path, k * m * g * smooth(.44, .64, n) * (1 - smooth(HORIZON + 14, HORIZON + 44, s.yy)))
+    s.mix(top, .30 * m * smooth(.5, .7, n))
+
+
+def sky_blue(W, y0, y1, den):
+    s = Sky(W, y0, y1, den, 23)
+    s.grade([(-28, '#101c5e'), (0, '#17307e'), (34, '#2450a4'), (62, '#4478c0'), (84, '#86a8ca'), (97, '#dcd2a4'), (106, '#f6b878'), (113, '#f0966c'), (260, '#33508e')], 4.)
+    s.stars(120, 66, '#f4f6ff', .10)
+    s.glow(420, 112, 460, 40, '#ffd48a', .42)
+    s.streaks(30, 98, '#e8b4a8', .52, (2, 15), .40, .22)
+    s.streaks(74, 112, '#5a5c98', .60, (2, 30), .42, .16)
+    s.bank(107, 7, (90, 190), (6, 11), '#d89a90', '#5a5f9a', 3, deep='#7a6c9c', rim='#ffd8a0', alpha=.85)
+    _sea(s, '#c08a88', '#2c4c8c', '#ffdca0', 420, 60, .8)
+    return s.done()
+
+
+def sky_late(W, y0, y1, den):
+    s = Sky(W, y0, y1, den, 29)
+    s.grade([(-28, '#0a0820'), (30, '#141038'), (74, '#241a52'), (100, '#3c2a66'), (112, '#52386e'), (260, '#161234')], 4.)
+    s.stars(330, 104, '#e4e2ff', .12)
+    s.glow(420, 116, 480, 44, '#a0607c', .26)
+    s.streaks(56, 108, '#120e30', .75, (2, 18), .46, .2)
+    s.disc(842, 46, 9, '#f2ead6', .6, '#c8bca8')
+    s.glow(842, 46, 46, 46, '#a8a0d8', .30)
+    _sea(s, '#3c2f62', '#130f30', '#d8d0f0', 842, 34, .8)
+    return s.done()
+
+
+# ---------------------------------------------------------------------------------------------- the city as a carpet of lights
+def _city(W, y0, y1, den, late=False):
+    """rows of houses from the shore down to the foot of the hill, every row nearer and larger; districts have their own lamps. Repeats in x"""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage as nd
+    r, q = random.Random(71), den * 2
+    w, h = int(W * q), int((y1 - y0) * q)
+    im, li = Image.new('RGBA', (w, h), (0, 0, 0, 0)), Image.new('RGB', (w, h))
+    d, e = ImageDraw.Draw(im), ImageDraw.Draw(li)
+
+    def box(D, a, b, c, f, col):                              # units; wraps
+        for o in (0, -W, W):
+            if a + o < W and c + o > 0:
+                D.rectangle([(a + o) * q, (b - y0) * q, max((a + o) * q, (c + o) * q - 1), max((b - y0) * q, (f - y0) * q - 1)], fill=col)
+
+    def hx(c, k=1.):
+        return tuple(int(max(0, min(255, v * 255 * k))) for v in post.rgbf(c))
+    dim = .40 if late else 1.                                 # how many are still awake
+    far, near = (('#2c3060', '#0c0a20') if late else ('#40599a', '#0d1638'))
+    old, neon, iron_, rich = ('#ffb860', '#ffd090', '#ff9a50', '#ffe2b0'), ('#ff62b4', '#62d8ff', '#ffc868', '#b48cff', '#ff8a5a'), ('#ff7a40', '#ffb060', '#d8e8ff'), ('#eaf2ff', '#ffe8c0', '#c8dcff')
+
+    def zone(x):
+        """what sort of town lies at x: (lamp colours, share of lit windows, height, share of towers)"""
+        x = x % W
+        z = [(150, old, .30, .75, .02), (420, old, .34, .8, .03), (PIER, old, .22, .7, .0), (760, neon, .34, 1.5, .24), (930, iron_, .12, .8, .06), (1174, old, .30, .75, .02)]
+        return min(z, key=lambda v: abs(v[0] - x))[1:]
+    coast = [SHORE + 2.2 * math.sin(2 * math.pi * i / W * 3 + 1) + 1.4 * math.sin(2 * math.pi * i / W * 7) for i in range(int(W) + 1)]
+    for i in range(int(W)):                                   # the ground the city stands on
+        box(d, i, coast[i], i + 1.2, y1, hx(hexmix(near, far, .35)))
+    ground = hexmix(near, far, .35)
+    # the pier: the black gap. Its dead wheel stands before the last light on the sea
+    blk = hx('#0a0a1c' if late else '#121630')
+    for o in (0, -W, W):
+        P = lambda x, y: ((x + o) * q, (y - y0) * q)
+        d.polygon([P(PIER - 62, SHORE + 1), P(PIER + 44, SHORE + 1), P(PIER + 60, SHORE + 17), P(PIER - 78, SHORE + 17)], fill=blk)      # the dark front of the funfair
+        A, B = (PIER - 34, SHORE + 3), (PIER + 74, HORIZON + 9)                                                    # the deck runs out to the right
+        on_ = lambda t, up=0.: P(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t - up)
+        d.polygon([on_(0), on_(1), on_(1, -1.6), P(A[0] + 22, A[1] + 4)], fill=blk)
+        for i in range(26):                                   # piles, and what the water makes of them
+            t = i / 25
+            x, y = on_(t)
+            L_ = (6.5 - 3.2 * t) * q
+            d.line([(x, y), (x, y + L_)], fill=blk, width=max(1, int(.42 * q)))
+        for t, a, b, k in ((.16, 5, 7, 0), (.21, 5, 7, 0), (.30, 9, 4, 1), (.40, 13, 7, 2), (.52, 7, 3.4, 1), (.60, 6, 4, 1), (.90, 6, 3, 1), (.985, 2, 8, 0)):   # gate towers, stalls, the carousel's dome, the lamp at the end
+            x, y = on_(t)
+            a, b = a * q, b * q
+            if k == 2:
+                d.rectangle([x - a / 2, y - b * .55, x + a / 2, y], fill=blk)
+                d.pieslice([x - a / 2, y - b * 1.15, x + a / 2, y + b * .1], 180, 360, fill=blk)
+                d.line([(x, y - b * 1.6), (x, y - b)], fill=blk, width=max(1, int(.5 * q)))
+            else:
+                d.polygon([(x - a / 2, y - b * .6), (x, y - b), (x + a / 2, y - b * .6), (x + a / 2, y + q), (x - a / 2, y + q)], fill=blk)
+        R0 = 12.
+        cx, cy = A[0] + (B[0] - A[0]) * .755, A[1] + (B[1] - A[1]) * .755 - 14.5
+        d.ellipse([*P(cx - R0, cy - R0), *P(cx + R0, cy + R0)], outline=blk, width=max(1, int(.95 * q)))
+        d.ellipse([*P(cx - R0 * .82, cy - R0 * .82), *P(cx + R0 * .82, cy + R0 * .82)], outline=blk, width=max(1, int(.4 * q)))
+        for i in range(12):
+            a = i * math.pi / 6 + .2
+            x, y = cx + R0 * math.cos(a), cy + R0 * math.sin(a)
+            d.line([P(cx, cy), P(x, y)], fill=blk, width=max(1, int(.45 * q)))
+            d.rectangle([*P(x - .9, y), *P(x + .9, y + 1.9)], fill=blk)
+        for sd in (-6.5, 6.5):
+            d.line([P(cx, cy), P(cx + sd, cy + 15)], fill=blk, width=int(1.1 * q))
+    # boats and the harbour light
+    for x, y, c in ((90, 122, '#ffd890'), (97, 122, '#ffd890'), (260, 118, '#ff6050'), (268, 118.6, '#fff0c8'), (276, 118.6, '#fff0c8'), (700, 126, '#ffd890'), (842, 120, '#7affb0'), (936, 125, '#fff0c8'), (942, 125, '#fff0c8')):
+        box(d, x - 3, y, x + 6, y + 1.4, blk)
+        box(e, x, y - 1.4, x + .9, y - .5, hx(c))
+        for j in range(4):
+            box(e, x - .3 + r.uniform(-.4, .4), y + 2 + j * 1.3, x + 1.1, y + 2.5 + j * 1.3, hx(c, .4 - .08 * j))
+    # avenues run from the hill to the sea
+    ave = [(60, 100), (236, 250), (430, 400), (690, 720), (850, 900)]
+    n = 32
+    ys = [SHORE + 1.5 + 250 * (i / (n - 1)) ** 1.55 for i in range(n)]
+    for i, y in enumerate(ys):
+        t = i / (n - 1)
+        s_ = 2.5 + 34 * t ** 1.35
+        base = hexmix(far, near, min(1, t * 1.5 + .12))
+        up = ys[i - 1] if i else SHORE
+        lamp = hx('#ffb058' if not late else '#e8904a', .95 if not late else .55)
+        # the street in front of the row above: asphalt with its lamps and cars
+        x = 0.
+        while x < W - .5:
+            z, on, hh, tw = zone(x)
+            gap = -70 < ((x - PIER + W / 2) % W - W / 2) < 52 and y < SHORE + 19
+            a = min(x + s_ * r.uniform(.75, 1.9), W)
+            if W - a < s_ * .6:
+                a = W
+            av = any(abs(x + s_ * .5 - (p + (p2 - p) * t)) < s_ * .55 + 1 for p, p2 in ave)
+            if gap or av:
+                if av and not gap:                            # a broad street seen lengthwise: two rows of lamps, cars going home
+                    box(d, x, up, a, y + .5, hx(hexmix(base, near, .5)))
+                x = a
+                continue
+            H = s_ * hh * r.uniform(.55, 1.25)
+            tall = r.random() < tw
+            if tall:
+                H = s_ * r.uniform(2.1, 3.6) * (1.2 - .45 * t)
+            if z is iron_ and r.random() < .16:               # a chimney of the ironworks
+                box(d, x + s_ * .3, y - s_ * 2.6, x + s_ * .3 + max(.8, s_ * .16), y, hx(base, .8))
+                box(e, x + s_ * .3, y - s_ * 2.6, x + s_ * .3 + max(.7, s_ * .10), y - s_ * 2.6 + max(.7, s_ * .10), hx('#ff3a30'))
+            wall = hexmix(base, r.choice(('#6a4a5a', '#3a5a86', '#7a5a50', '#2a3a70')), .16 + .10 * t)
+            rf = min(s_ * .42, H)
+            b = a - max(.35, s_ * .07)
+            box(d, x, y - H - rf, b, y - H, hx(hexmix(wall, far if not late else '#5a5490', .34)))       # roof seen from above
+            box(d, x, y - H, b, y, hx(wall))
+            box(d, b, y - H - rf * .6, a, y, hx(wall, .55))
+            if t > .3 and r.random() < .5:                    # something on the roof
+                u = x + (b - x) * r.uniform(.15, .6)
+                box(d, u, y - H - rf * .9, u + s_ * .2, y - H - rf * .3, hx(wall, .75))
+            if tall:
+                box(e, (x + b) / 2, y - H - rf - 1, (x + b) / 2 + .7, y - H - rf - .3, hx('#ff4838' if not late else '#ff3a30'))
+            # windows
+            cw, ch = max(1.05, s_ * .19), max(1.25, s_ * .24)
+            ww, wh = max(.55, cw * .5), max(.65, ch * .52)
+            share, v = on * (dim if not late else .28), y - H + ch * .35
+            blinds = r.random()
+            while v + wh < y - ch * .2:
+                u = x + cw * .3
+                while u + ww < b - cw * .1:
+                    if r.random() < share:
+                        c = r.choice(z if r.random() < .84 else rich)
+                        box(e, u, v, u + ww, v + wh, hx(c, r.uniform(.45, 1.)))
+                        if s_ > 9 and r.random() < .4:
+                            box(e, u, v + wh * .55, u + ww, v + wh, hx(c, .28))
+                    elif s_ > 7:
+                        box(d, u, v, u + ww, v + wh, hx(wall, .62))
+                    u += cw
+                v += ch
+            if z is neon and r.random() < .24 * (dim if late else 1) and s_ > 3.4:       # signs of the Neon Mile
+                c = r.choice(neon)
+                u, v = x + (b - x) * r.uniform(.1, .5), y - H * r.uniform(.5, .95)
+                box(e, u, v, u + s_ * r.uniform(.14, .5), v + s_ * r.uniform(.10, .34), hx(c, .85))
+            if r.random() < .75 * (1 if not late else .6):    # street lamp at the corner
+                box(e, a - .3, y - max(.4, .05 * s_), a - .3 + max(.55, .06 * s_), y + max(.2, .02 * s_), lamp)
+            x = a
+        # promenade: the unbroken row of lamps along the water, with the one hole in it
+        if i == 0:
+            x = 0.
+            while x < W:
+                if not -64 < x - PIER < 46:
+                    box(e, x, coast[int(x)] - 1.0, x + 1.0, coast[int(x)] + .1, hx('#ffe0a0', 1. if not late else .7))
+                    box(e, x + .2, coast[int(x)] - 3.2, x + .8, coast[int(x)] - 2.0, hx('#ffc070', .35))       # its reflection on the water
+                x += 5.12
+    for p, p2 in ave:                                         # the avenues themselves: lit asphalt, two strings of lamps, cars going home
+        T = [i / 90 for i in range(91)]
+        Y = lambda t: SHORE + 1.5 + 250 * t ** 1.55
+        X_, wd = (lambda t: p + (p2 - p) * t), (lambda t: 1.0 + 9. * t ** 1.35)
+        for o in (0, -W, W):
+            P = lambda x, y: ((x + o) * q, (y - y0) * q)
+            d.polygon([P(X_(t) - wd(t), Y(t)) for t in T] + [P(X_(t) + wd(t), Y(t)) for t in T[::-1]], fill=hx(hexmix(near, '#e89048', .34 if not late else .14)))
+        t = .004
+        while t < 1:
+            c = lamp
+            z = .5 + 1.1 * t
+            for sd in (-1, 1):
+                box(e, X_(t) + sd * wd(t) - z / 2, Y(t) - z, X_(t) + sd * wd(t) + z / 2, Y(t), c)
+            if r.random() < .75 * dim:
+                sd = r.choice((-1, 1))
+                u = X_(t) + sd * wd(t) * .4
+                box(e, u - z * .5, Y(t) - z * .4, u + z * .5, Y(t), hx('#fff4d8' if sd < 0 else '#ff4a3a', .9))
+            t += .010 + .012 * t
+    a = np.asarray(im.resize((int(W * den), int((y1 - y0) * den)), Image.LANCZOS)).astype(np.float32) / 255
+    L = np.asarray(li.resize((int(W * den), int((y1 - y0) * den)), Image.LANCZOS)).astype(np.float32) / 255
+    c, al = a[..., :3], a[..., 3]
+    c = np.where(al[..., None] > .02, c / np.maximum(al[..., None], .02), 0) if False else c
+    H = c.shape[0]
+    yy = (y0 + (np.arange(H, dtype=np.float32) + .5) / den)[:, None]
+    g = sum(k * nd.gaussian_filter(L, (s_ * den, s_ * den, 0), mode=('nearest', 'wrap', 'nearest')) for s_, k in ((1.1, .9), (4., 1.5), (13., 1.5)))
+    on = (al > .5)[..., None]
+    c = c + (1 - c) * np.clip(g * (.55 if not late else .5), 0, .85)
+    n = fractal(int(W * den), H, 5, 16, np.random.default_rng(3), 5)          # breath of the city: thin mist that lies in the streets
+    mist = smooth(.5, .72, n) * smooth(SHORE, SHORE + 20, yy) * .24
+    c = c + (post.rgbf('#6f8cc8' if not late else '#4a3c78') - c) * mist[..., None]
+    c = c + (1 - c) * np.clip(L * 1.25, 0, 1)
+    al = np.clip(np.maximum(al, np.clip(g.max(-1) * 1.4 + L.max(-1) * 1.5, 0, 1) * (al < .5)), 0, 1)
+    al = np.where(yy > SHORE + 6, 1., al)
+    return np.concatenate([np.clip(c, 0, 1), al[..., None]], -1).astype(np.float32)
+
+
+def city_below(W, y0, y1, den):
+    """all of Bellwether from above: amber Old Quarter at the left, the Neon Mile right of the middle, the Ironworks at the right, one black gap"""
+    return _city(W, y0, y1, den)
+
+
+def city_late(W, y0, y1, den):
+    return _city(W, y0, y1, den, True)
+
+
+# ---------------------------------------------------------------------------------------------- cloud below the edge
+def _cloud(W, y0, y1, den, light_, shade_, rim, deep):
+    """painted twice, before black and before white: the difference is its transparency"""
+    out = []
+    for bg in (0., 1.):
+        s = Sky(W, y0, y1, den, 37)
+        s.a[:] = bg
+        s.bank(196, 6, (190, 330), (16, 26), light_, shade_, 5, x0=60, rim=rim, deep=deep, sun=(-.3, -.8, .5), alpha=.55)
+        s.bank(218, 6, (230, 380), (24, 38), light_, shade_, 6, x0=140, rim=rim, deep=deep, sun=(-.3, -.8, .5), alpha=.92)
+        s.bank(246, 7, (240, 360), (34, 46), shade_, deep, 5, x0=20, rim=light_, deep=deep, sun=(-.3, -.8, .5), alpha=.96)
+        s.mix(deep, smooth(222, 252, s.yy) * np.ones((1, s.w), np.float32))
+        out.append(s.a.copy())
+    al = np.clip(1 - (out[1] - out[0]).mean(-1), 0, 1)
+    c = np.where(al[..., None] > .01, out[0] / np.maximum(al[..., None], .01), post.rgbf(shade_))
+    return np.concatenate([np.clip(c, 0, 1), al[..., None]], -1).astype(np.float32)
+
+
+def cloud(W, y0, y1, den):
+    """a slow bank just below the edge of the Plaza, its tops lit cold from the granite above"""
+    return _cloud(W, y0, y1, den, '#b4c8ec', '#4c68a8', '#e8f2ff', '#26397a')
+
+
+def cloud_late(W, y0, y1, den):
+    return _cloud(W, y0, y1, den, '#6a5c98', '#2e2556', '#a894c8', '#150f30')
+
+
+# ---------------------------------------------------------------------------------------------- tower and hill (built)
+def _air(K, late=False):
+    if late:
+        rig.sky('#2a2668', '#5a4684', '#2c2444', .95)
+        sun((-.5, .8, -.8), .8, '#a8a8ff', 10.)
+    else:
+        rig.sky('#2c50b4', '#98a4cc', '#3c4668', 1.15)
+        sun((.5, .8, -.9), 1.5, '#b8ccff', 10.)
+        sun((.3, .75, .10), .35, '#ffb888', 16.)
+
+
+def tower(K):
+    """the Greyline tower close by: its crown stands over the roofs, cold white"""
+    _air(K)
+    sk.Strip(K, 7, .62).at(500, sw.crown_tower, w=66, top=-12, y=5., z=-8.).build()
+
+
+def _half_tower(g, x, r, k, y=0., w=66, top=-12, z=-8.):
+    """one in the morning: the left half of the crown still burns, the right half has been switched off, somebody is always still there"""
+    sw.crown_tower(g, x, r, k, y=y, w=w, top=top, z=z, lit=False, somebody=True)
+    e, W, h = k / .62, w / core.S, sk.ztop(top, y)
+    cr = 1.75 * W
+    zc = h - cr
+    for i in range(7):
+        z0, z1 = zc + cr * .80 * i / 7, zc + cr * .80 * (i + 1) / 7
+        g.box(x - W * .40 * (1 - .03 * i), x - W * .05, y + W * .16, y + W * .3, z0, z1, emit(hexmix('#dce8ff', '#5f7cc0', i / 7), 2.4 * (1 - .10 * i), 1.8 - .2 * i))
+    sp.halo(x - W * .2, zc + cr * .42, W * 1.7, '#98b0f0', .26, y - .06, p=2.2)
+
+
+def tower_late(K):
+    _air(K, True)
+    sk.Strip(K, 7, .62).at(500, _half_tower, w=66, top=-12, y=5., z=-8.).build()
+
+
+def _crest(x):
+    """screen line of the hill's top at x of the layer: a table mountain with two shoulders"""
+    x = x % 1024
+    pts = [(0, 134), (90, 118), (190, 92), (300, 66), (400, 44), (560, 40), (660, 62), (760, 88), (860, 112), (950, 130), (1024, 134)]
+    for (a, p), (b, q) in zip(pts, pts[1:]):
+        if a <= x <= b:
+            t = (x - a) / (b - a)
+            return p + (q - p) * t
+    return 134
+
+
+def _villa(g, x, r, k, y=0., z=0., w=1.2, h=.55, lit=.4, late=False):
+    """a pale villa for somebody who is at another one tonight: columns, a flat roof, a lamp on a timer"""
+    wall, tr, dk = stone('#dfe2ea', .8, .15, .1, False, .02), stone('#f2f2f4', .7, .1, .1, False, .02), flat('#28325a', .2, .6)
+    warm = emit('#ffd9a0', 2.6, 1.7) if not late else emit('#ffc080', 1.6, 1.1)
+    a, b, d = x - w / 2, x + w / 2, .55
+    g.box(a, b, y, y + d, z, z + h, wall)
+    g.box(a - .06, b + .06, y - .08, y + d, z + h, z + h + .045, tr)
+    s_ = r.choice((-1, 1))
+    c, e = (a + w * .12, a + w * .55) if s_ > 0 else (b - w * .55, b - w * .12)
+    if r.random() < .75:
+        g.box(c, e, y + .06, y + d, z + h, z + h * 1.62, wall)
+        g.box(c - .05, e + .05, y, y + d, z + h * 1.62, z + h * 1.62 + .04, tr)
+        for i in range(2):
+            u = c + (e - c) * (i + .5) / 2
+            g.quad(u - .06, u + .06, z + h * 1.15, z + h * 1.48, y + .055, warm if r.random() < lit else dk)
+    n = max(3, int(w / .24))
+    for i in range(n):
+        u = a + w * (i + .5) / n
+        g.quad(u - .062, u + .062, z + h * .16, z + h * .82, y - .004, warm if r.random() < lit else dk)
+        g.box(u + w / n / 2 - .018, u + w / n / 2 + .018, y - .07, y - .03, z, z + h, tr)
+
+
+def _cypress(g, x, y, z, h, r):
+    m = leaf(*r.choice((('#1c4a3c', '#2c6048'), ('#204440', '#2e5c50'))))
+    g.lathe([(0, 0), (h * .13, h * .10), (h * .15, h * .3), (h * .09, h * .7), (0, h)], x, y, z, m, 8)
+
+
+def _hill(K, late=False):
+    """terraces from the crest down: each a clipped hedge on a pale wall with villas, cypresses, pools; the track of the incline climbs through them"""
+    _air(K, late)
+    r = random.Random(12)
+    g = G('hill')
+    wall = stone('#a4acc4' if not late else '#8a84a8', .85, .4, .2, False, .05, blocks=(.5, .16))
+    cap = stone('#d8dcea', .8, .1, .1, False, .02)
+    hedge, lawn = leaf('#2c6a4c', '#4a8a5a'), leaf('#3c7a54', '#4c8a5e')
+    pool = emit('#5ad8e8', 1.6, 1.25)
+    lampm = emit('#e6f0ff', 6., 2.6)
+    W = K.W
+    for j in range(9):
+        d = 15. - j * 1.35
+        u = 0.
+        while u < W - 1:
+            q = min(r.uniform(54, 104), W - u)
+            if W - u - q < 50:
+                q = W - u
+            m = u + q / 2
+            y = _crest(m) + j * 16 + r.uniform(-5, 5)
+            if y < 236:
+                z = sk.ztop(y, d)
+                hh = r.uniform(.30, .5)
+                kind = r.choice(('villa', 'villa', 'pool', 'trees')) if j else 'villa'
+                ww = min(X(q) * .62, r.uniform(1.5, 2.5))
+                cx, crowd = r.uniform(-.12, .12) * X(q), []
+                for i in range(r.randint(2, 5)):
+                    crowd.append((r.choice((-1, 1)) * X(q) * r.uniform(.34, .47), r.uniform(.5, 1.15), r.uniform(.4, .8)))
+                sd = r.randrange(1 << 20)
+                for off in (-W, 0, W):
+                    if -200 < u + off < W + 200:
+                        a, b = X(u + off), X(u + q + off)
+                        c = (a + b) / 2
+                        g.box(a, b, d, d + 5., z - 7, z, wall, top=lawn)
+                        g.box(a - .03, b + .03, d - .05, d + .06, z - .02, z + .06, cap)
+                        g.box(a + .1, b - .1, d - .16, d - .01, z - 2.6, z - hh, hedge)
+                        if kind == 'villa':
+                            _villa(g, c + cx, random.Random(sd), .3, d + .9, z, ww, r.uniform(.5, .5) + (sd % 5) * .04, .5 if not late else .12, late)
+                        elif kind == 'pool':
+                            g.box(c - ww * .4, c + ww * .4, d + .4, d + 1.7, z, z + .02, cap)
+                            g.quadz(c - ww * .36, c + ww * .36, d + .55, d + 1.5, z + .03, pool if not late else flat('#1c3a5a', .1, .8))
+                            _villa(g, c + ww * .1, random.Random(sd), .3, d + 2.4, z, ww * .55, .42, .5 if not late else 0., late)
+                        for dx, dy, h in crowd:
+                            _cypress(g, c + dx, d + dy, z, h * 1.3, random.Random(sd))
+                        if sd % 3 == 0 and not late:
+                            g.ball(a + .3, d + .1, z + .22, .035, lampm, 6)
+                            g.tube([(a + .3, d + .1, z), (a + .3, d + .1, z + .2)], .010, flat('#28305a'), 4)
+            u += q
+    # the incline: a straight cut through all of it, two rails, a lamp at every tenth sleeper
+    (x0, y0), (x1, y1) = TRACK
+    d = 3.2
+    rail, tie = metal('#c8d0e0', .3, 0., .1), flat('#3a4468', .8)
+    for off in (-W, 0, W):
+        a, b = (X(x0 + off), sk.ztop(y0, d)), (X(x1 + off), sk.ztop(y1, d))
+        n = 46
+        for w in (-.13, .13):
+            g.tube([(a[0] + w, d - .02, a[1]), (b[0] + w, d - .02, b[1])], .017, rail, 5)
+        dx, dz = (b[0] - a[0]), (b[1] - a[1])
+        g.poly([(a[0] - .42, d + .05, a[1] - .06), (a[0] + .42, d + .05, a[1] - .06), (b[0] + .42, d + .05, b[1] - .06), (b[0] - .42, d + .05, b[1] - .06)], flat('#56628e' if not late else '#3c345e', .9))
+        for i in range(n):
+            t = i / (n - 1)
+            x, z = a[0] + dx * t, a[1] + dz * t
+            g.box(x - .22, x + .22, d, d + .03, z - .02, z + .02, tie)
+            if i % 5 == 0:
+                g.tube([(x + .40, d - .02, z - .05), (x + .40, d - .02, z + .26)], .010, tie, 4)
+                g.ball(x + .40, d - .03, z + .29, .034, lampm if not late else emit('#ff9a70', 3., 1.8), 6)
+                if not late:
+                    sp.halo(x + .40, z + .29, .34, '#cfe0ff', .28, d - .05)
+    g.build()
+
+
+def hill(K):
+    """the hill of the rich: six terraces of clipped green and white villas and the straight cut of the incline between them (see TRACK)"""
+    _hill(K)
+
+
+def hill_late(K):
+    _hill(K, True)

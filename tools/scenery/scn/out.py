@@ -11,6 +11,7 @@ from . import post
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = os.path.join(os.path.abspath(os.path.join(HERE, '..', '..')), 'game')
 BG = os.path.join(GAME, 'assets', 'bg2')
+DRAFTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'out', '_layers')      # previews of skyline layers
 Y0, Y1 = -28, 388            # painted height in units: 16:10 screens show a little more than 0..360
 TILE = 2046                  # texels; 682 units at density 3, so joints fall on whole units
 QUALITY = 95                 # master files; Godot stores them again as lossy WebP at IMPORT_Q
@@ -185,9 +186,11 @@ def backdrop(layers, x0, x1, y0, y1, den, view_left=None):
     for L in layers:
         f = os.path.join(BG, L['file'].replace('../', '')) if not os.path.isabs(L['file']) else L['file']
         if not os.path.exists(f):
+            f = os.path.join(DRAFTS, os.path.splitext(os.path.basename(f))[0] + '.png')          # the last preview of that layer
+        if not os.path.exists(f):
             continue
         t = Image.open(f).convert('RGBA')
-        k = den / L.get('density', 2)
+        k = den * L['width'] / t.width if L.get('width') else den / L.get('density', 2)
         t = t.resize((max(1, round(t.width * k)), max(1, round(t.height * k))), Image.LANCZOS)
         off = round(vl * L.get('parallax', 0) * den) % t.width
         y = round((L.get('y', 0) - y0) * den)

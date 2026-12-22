@@ -414,25 +414,28 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 			var files: Array = e.get("files", [])
 			if files.is_empty():
 				return
-			var tex := SpriteLib.tex(vis._path(str(files[randi() % files.size()])))
+			var seen := _facing(str(files[randi() % files.size()]), dir)
+			var tex: Texture2D = seen[0]
 			if tex == null:
 				return
+			var front: float = seen[2]
 			var s2 := Sprite2D.new()
 			var ck := 1.0 / float(e.get("density", 2))
 			s2.texture = tex
 			s2.centered = false
 			s2.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
-			s2.scale = Vector2(ck * dir, ck)
+			s2.scale = Vector2(ck * float(seen[1]), ck)
 			s2.position = Vector2(x - dir * tex.get_width() * ck * 0.5, float(e.get("y", 196)))
 			lane.node.add_child(s2)
 			if e.get("lights", false):
 				var tw := float(tex.get_width())
 				var th := float(tex.get_height())
-				_attach_glow(s2, Vector2(tw * 0.46, -th * 0.35), 26.0, Color(1.0, 0.92, 0.7), 0.5)
-				_attach_glow(s2, Vector2(-tw * 0.47, -th * 0.37), 14.0, Color(1.0, 0.2, 0.15), 0.45)
+				_attach_glow(s2, Vector2(tw * 0.46 * front, -th * 0.35), 26.0, Color(1.0, 0.92, 0.7), 0.5)
+				_attach_glow(s2, Vector2(-tw * 0.47 * front, -th * 0.37), 14.0, Color(1.0, 0.2, 0.15), 0.45)
 			lane.items.append({"spr": s2, "v": randf_range(60.0, 110.0) * dir, "kind": "car"})
 		"train":
-			var tex2 := SpriteLib.tex(vis._path(str(e.get("file", ""))))
+			var seen2 := _facing(str(e.get("file", "")), dir)
+			var tex2: Texture2D = seen2[0]
 			if tex2 == null:
 				return
 			var s3 := Sprite2D.new()
@@ -440,7 +443,7 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 			s3.centered = false
 			s3.offset = Vector2(-tex2.get_width() / 2.0, -tex2.get_height())
 			var tk := float(e.get("scale", 1.0)) / float(e.get("density", 2))
-			s3.scale = Vector2(tk * dir, tk)
+			s3.scale = Vector2(tk * float(seen2[1]), tk)
 			s3.position = Vector2(x - dir * tex2.get_width() * tk * 0.5, float(e.get("y", 120)))
 			lane.node.add_child(s3)
 			lane.items.append({"spr": s3, "v": 130.0 * dir, "kind": "train"})
@@ -460,6 +463,15 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 				b.modulate = Color(str(e.get("tint", "#ffffff"))) if fresh.new else Color(0.15, 0.12, 0.18, 0.75)
 				lane.node.add_child(b)
 				lane.items.append({"spr": b, "v": randf_range(36.0, 48.0) * dir, "kind": "bird", "ph": randf() * 4.0})
+
+## What drives or rolls to the left: a picture "<name>_l" drawn for that way (its lettering reads the right way round), else the
+## usual one mirrored. [texture, sign of its x scale, side of its front in the picture]
+func _facing(f: String, dir: float) -> Array:
+	if dir < 0.0:
+		var t := SpriteLib.tex(vis._path("%s_l.%s" % [f.get_basename(), f.get_extension()]))
+		if t:
+			return [t, 1.0, -1.0]
+	return [SpriteLib.tex(vis._path(f)), dir, 1.0]
 
 func _attach_glow(parent: Node2D, pos: Vector2, r: float, col: Color, en: float) -> void:
 	var g := vis.new_glow(r)

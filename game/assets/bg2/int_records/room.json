@@ -1,141 +1,424 @@
 {
  "room": "int_records",
  "width": 640,
- "density": 2,
+ "art": 3,
+ "density": 3,
  "layers": [
+  {
+   "name": "sky",
+   "file": "../_district/old_quarter_sky.webp",
+   "files": [
+    "../_district/old_quarter_sky.webp"
+   ],
+   "parallax": 0.05,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "far",
+   "file": "../_district/old_quarter_far.webp",
+   "files": [
+    "../_district/old_quarter_far.webp"
+   ],
+   "parallax": 0.2,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid2",
+   "file": "../_district/old_quarter_mid2.webp",
+   "files": [
+    "../_district/old_quarter_mid2.webp"
+   ],
+   "parallax": 0.4,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid",
+   "file": "../_district/old_quarter_mid.webp",
+   "files": [
+    "../_district/old_quarter_mid.webp"
+   ],
+   "parallax": 0.62,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
   {
    "name": "base",
    "files": [
-    "base_0.png"
+    "base_0.webp",
+    "base_1.webp"
    ],
    "parallax": 1.0,
-   "y": 0,
+   "x": -110,
+   "y": -28,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "on_air",
+   "files": [
+    "state_on_air.webp"
+   ],
+   "parallax": 1.0,
+   "x": 62.333,
+   "y": -28.0,
+   "density": 3,
+   "repeat": false,
+   "requires": "tess_raid_done | stage>=floodgate"
+  },
+  {
+   "name": "raid",
+   "files": [
+    "state_raid.webp"
+   ],
+   "parallax": 1.0,
+   "x": 128.333,
+   "y": 44.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "stage==tess_raid"
+  },
+  {
+   "name": "mark_n",
+   "files": [
+    "state_mark_n.webp"
+   ],
+   "parallax": 1.0,
+   "x": 600.333,
+   "y": 130.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
   }
  ],
- "fg": [],
+ "fg": [
+  {
+   "file": "fg_crate.webp",
+   "x": 236.0,
+   "y": 394,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_shade.webp",
+   "x": 530.0,
+   "y": 21,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  }
+ ],
  "lightmap": {
   "file": "light.png",
   "cell": 8
  },
- "ambient_color": "#ffecd8",
  "rim": {
-  "color": "#ffd8a8",
+  "color": "#ffcf98",
   "dir": [
-   0.3,
-   1.0
+   0.6,
+   0.6
   ],
-  "strength": 0.3
+  "strength": 0.4
+ },
+ "cast_shadow": {
+  "dir": [
+   0.35,
+   0.3
+  ],
+  "alpha": 0.16
+ },
+ "grade": {
+  "lift": "#0c0814",
+  "gain": "#fffaf0",
+  "saturation": 1.03,
+  "contrast": 1.02,
+  "vignette": 0.2
+ },
+ "clouds": {
+  "files": [
+   "../_life/cloud2_a.webp",
+   "../_life/cloud2_b.webp",
+   "../_life/cloud2_c.webp",
+   "../_life/cloud2_d.webp",
+   "../_life/cloud2_e.webp",
+   "../_life/cloud2_f.webp"
+  ],
+  "density": 2,
+  "count": 6,
+  "y": [
+   14,
+   74
+  ],
+  "speed": [
+   2.0,
+   5.0
+  ],
+  "parallax": 0.08,
+  "tint": "#ffd2bc",
+  "alpha": 0.8
  },
  "glows": [
   {
-   "x": 157.0,
-   "y": 90,
-   "r": 10,
-   "color": "#ff8a2a",
-   "energy": 0.45,
-   "flicker": "flame",
-   "front": false
+   "x": 190,
+   "y": 146,
+   "r": 44,
+   "color": "#ffb868",
+   "energy": 0.16,
+   "flicker": "none"
   },
   {
-   "x": 163.5,
-   "y": 90,
-   "r": 10,
-   "color": "#ff8a2a",
-   "energy": 0.45,
-   "flicker": "flame",
-   "front": false
+   "x": 480,
+   "y": 173.5,
+   "r": 46,
+   "color": "#ffc27a",
+   "energy": 0.16,
+   "flicker": "none"
   },
   {
-   "x": 170.0,
-   "y": 90,
-   "r": 10,
-   "color": "#ff8a2a",
-   "energy": 0.45,
-   "flicker": "flame",
-   "front": false
+   "x": 118,
+   "y": 52,
+   "r": 48,
+   "color": "#ffd9a0",
+   "energy": 0.11,
+   "flicker": "none"
   },
   {
-   "x": 193.0,
-   "y": 101.0,
-   "r": 54.0,
-   "color": "#ffb060",
-   "energy": 0.25,
-   "flicker": "none",
-   "front": false
+   "x": 300,
+   "y": 68,
+   "r": 48,
+   "color": "#ffd9a0",
+   "energy": 0.11,
+   "flicker": "none"
   },
   {
-   "x": 580.0,
-   "y": 78,
-   "r": 18,
+   "x": 474,
+   "y": 64,
+   "r": 48,
+   "color": "#ffd9a0",
+   "energy": 0.11,
+   "flicker": "none"
+  },
+  {
+   "x": 588,
+   "y": 160,
+   "r": 30,
    "color": "#ffcf8a",
-   "energy": 0.3,
-   "flicker": "none",
-   "front": false
+   "energy": 0.2,
+   "flicker": "none"
   },
   {
-   "x": 230,
-   "y": 34,
-   "r": 28,
-   "color": "#ffe0a0",
-   "energy": 0.42,
-   "flicker": "none",
-   "front": false
+   "x": 482,
+   "y": 172,
+   "r": 30,
+   "color": "#ffb060",
+   "energy": 0.16,
+   "flicker": "none"
   },
   {
-   "x": 400,
-   "y": 34,
-   "r": 28,
-   "color": "#ffe0a0",
-   "energy": 0.42,
+   "x": 388,
+   "y": 120,
+   "r": 70,
+   "color": "#ffc880",
+   "energy": 0.1,
    "flicker": "none",
-   "front": false
+   "rim": 0.3
   },
   {
-   "x": 560,
-   "y": 34,
-   "r": 28,
-   "color": "#ffe0a0",
-   "energy": 0.42,
+   "x": 192.8,
+   "y": 138.2,
+   "r": 40,
+   "color": "#ff4a3a",
+   "energy": 0.16,
    "flicker": "none",
-   "front": false
+   "link": null,
+   "requires": "tess_raid_done | stage>=floodgate"
+  },
+  {
+   "x": 196,
+   "y": 122,
+   "r": 46,
+   "color": "#ff4a34",
+   "energy": 0.22,
+   "flicker": "none",
+   "rim": 0.4,
+   "requires": "tess_raid_done | stage>=floodgate"
   }
  ],
- "ambient": [],
+ "ambient": [
+  {
+   "type": "dust_motes",
+   "x": 80,
+   "y": 170,
+   "w": 130,
+   "h": 110,
+   "rate": 1.4
+  },
+  {
+   "type": "dust_motes",
+   "x": 400,
+   "y": 180,
+   "w": 160,
+   "h": 110,
+   "rate": 1.0
+  }
+ ],
  "reflect": [
   {
    "rect": [
-    0.0,
-    236.0,
-    640.0,
-    124.0
+    0,
+    236,
+    640,
+    124
    ],
    "alpha": 0.08
   }
  ],
- "haze": {
-  "color": "#f4a87a",
-  "far": 0.06,
-  "mid": 0.03
- },
- "grade": {
-  "lift": "#120a14",
-  "gain": "#fff0dc",
-  "saturation": 1.04,
-  "contrast": 1.04,
-  "vignette": 0.2
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -72,
+   "y": -39,
+   "density": 3
+  }
  },
  "life": [
   {
-   "type": "window",
-   "rect": [
-    213.0,
-    113.0,
-    20.0,
-    6.0
+   "type": "flicker",
+   "name": "fairy",
+   "pattern": "blink",
+   "file": "off_fairy.webp",
+   "x": 537.333,
+   "y": 105.333,
+   "density": 3,
+   "period": 2.2,
+   "duty": 0.55
+  },
+  {
+   "type": "flicker",
+   "name": "fairy2",
+   "pattern": "blink",
+   "file": "off_fairy2.webp",
+   "x": 560.333,
+   "y": 114.333,
+   "density": 3,
+   "period": 2.2,
+   "duty": 0.55
+  },
+  {
+   "type": "anim",
+   "file": "an_onair_deck.webp",
+   "x": 154.0,
+   "y": 174.667,
+   "density": 3,
+   "cell": [
+    27,
+    27
    ],
-   "kind": "tv",
-   "lit": true
+   "cols": 8,
+   "frames": 8,
+   "fps": 5,
+   "unless": "stage==tess_raid"
+  },
+  {
+   "type": "anim",
+   "file": "an_reels.webp",
+   "x": 267.0,
+   "y": 153.667,
+   "density": 3,
+   "cell": [
+    102,
+    79
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 9
+  },
+  {
+   "type": "anim",
+   "file": "an_funk.webp",
+   "x": 449.667,
+   "y": 136.333,
+   "density": 3,
+   "cell": [
+    47,
+    59
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 7,
+   "mode": "pingpong",
+   "wait": [
+    2,
+    7
+   ],
+   "unless": "stage==tess_raid"
+  },
+  {
+   "type": "anim",
+   "file": "an_listener_deck.webp",
+   "x": 523.667,
+   "y": 185.667,
+   "density": 3,
+   "cell": [
+    52,
+    35
+   ],
+   "cols": 8,
+   "frames": 8,
+   "fps": 5
+  },
+  {
+   "type": "anim",
+   "file": "an_listener.webp",
+   "x": 502.667,
+   "y": 165.667,
+   "density": 3,
+   "cell": [
+    88,
+    169
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 5,
+   "wait": [
+    0,
+    0
+   ],
+   "runs": 2,
+   "unless": "stage==tess_raid"
+  },
+  {
+   "type": "sway",
+   "file": "sp_tired.webp",
+   "x": 474,
+   "y": -46.0,
+   "pivot": [
+    33,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.8
+  },
+  {
+   "type": "spin",
+   "file": "sp_fan.webp",
+   "x": 560,
+   "y": 24.8,
+   "pivot": [
+    72,
+    26.4
+   ],
+   "density": 3,
+   "speed": 110,
+   "squash": 0.309
   }
  ]
 }

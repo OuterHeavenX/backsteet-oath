@@ -661,6 +661,12 @@ func _moving_parts() -> void:
 	var a0 := life.spin_angle("test")
 	await frames(30)
 	check(life.spin_angle("test") != a0, "wheel: it turns")
+	var there: Array = life._facing("../_life/train2_el.webp", 1.0)
+	var back: Array = life._facing("../_life/train2_el.webp", -1.0)
+	check(there[0] != null and back[0] != null and there[0] != back[0] and float(back[1]) == 1.0 and float(back[2]) == -1.0,
+		"train: its own picture for the way left, not a mirrored one")
+	var plain: Array = life._facing("../_life/car2_a.webp", -1.0)
+	check(plain[0] != null and float(plain[1]) == -1.0 and float(plain[2]) == 1.0, "car without a second picture: mirrored")
 	life.set_spin("test", 0.0, 0.3)
 	await frames(40)
 	a0 = life.spin_angle("test")

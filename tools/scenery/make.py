@@ -503,6 +503,9 @@ def cmd_layer(a):
         if a.final:
             size = out.save(img, os.path.join(out.BG, '_district', os.path.basename(L['file'])))
             say(n, img.shape, f'{size / 1024:.0f} KB')
+        else:
+            os.makedirs(out.DRAFTS, exist_ok=True)
+            Image.fromarray(post.to8(img)).save(os.path.join(out.DRAFTS, os.path.splitext(os.path.basename(L['file']))[0] + '.png'))
         f = os.path.join(OUT, f'{a.id}_{n}.png')
         bg = out.backdrop([M for M in lays if M.get('parallax', 0) < L.get('parallax', 0)], 0, W, y0, y1, den)
         bg.alpha_composite(Image.fromarray(post.to8(img)))
