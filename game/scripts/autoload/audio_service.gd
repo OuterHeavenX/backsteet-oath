@@ -80,6 +80,12 @@ func _stream(path: String) -> AudioStream:
 	_cache[path] = s
 	return s
 
+## The web version gets its sounds bit by bit (packs.gd): what was not there may be there now.
+func forget_missing() -> void:
+	for k in _cache.keys():
+		if _cache[k] == null:
+			_cache.erase(k)
+
 func play_music(id: String, fade: float = 0.8) -> void:
 	if id == _current_music and _active_music.playing:
 		return

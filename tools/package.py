@@ -7,7 +7,7 @@ Usage: python3 tools/package.py [version] [--no-export] [--reimport-textures]
                         per platform; an import cache made before that change keeps the larger files until
                         this flag, or deleting game/.godot, forces a re-import: about 7 minutes on 4 cores)
 Outputs (release/):
-  backstreet-oath-v<ver>-web.zip              index.html, later.pck + files at the archive root (itch.io HTML upload)
+  backstreet-oath-v<ver>-web.zip              index.html, later1.pck .. + files at the archive root (itch.io HTML upload)
   backstreet-oath-v<ver>-linux-x86_64.zip     BackstreetOath/ with binary (+x), .pck, start.sh (+x), docs
   backstreet-oath-v<ver>-windows-x86_64.zip   BackstreetOath/ with .exe, .pck, docs
   backstreet-oath-v<ver>-source.zip           git archive of HEAD
@@ -81,7 +81,7 @@ def main():
                 if f.endswith(".ctex"):
                     os.remove(os.path.join(imp, f))
         subprocess.run([GODOT, "--headless", "--import"], cwd=GAME, capture_output=True, timeout=3600)
-        export_web.export(os.path.join(BUILD, "web"))      # index.pck and later.pck
+        export_web.export(os.path.join(BUILD, "web"))      # index.pck and later1.pck, later2.pck, ..
         export("Linux", os.path.join(BUILD, "linux", "BackstreetOath.x86_64"))
         export("Windows", os.path.join(BUILD, "windows", "BackstreetOath.exe"))
     outs = []
@@ -89,7 +89,7 @@ def main():
     web = os.path.join(REL, f"backstreet-oath-v{ver}-web.zip")
     with zipfile.ZipFile(web, "w") as z:
         for f in sorted(os.listdir(os.path.join(BUILD, "web"))):
-            if f.startswith("index.") or f == "later.pck":
+            if f.startswith("index.") or (f.startswith("later") and f.endswith(".pck")):
                 add(z, os.path.join(BUILD, "web", f), f)
     outs.append(web)
     docs = ["README.md", "CONTROLS.md", "STEAM_DECK.md", "THIRD_PARTY_NOTICES.md", "KNOWN_ISSUES.md", "CHANGELOG.md"]

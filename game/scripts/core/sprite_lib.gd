@@ -176,6 +176,13 @@ static func tex(path: String) -> Texture2D:
 	_tex[path] = t
 	return t
 
+## The web version gets its pictures bit by bit (packs.gd): what was not there may be there now.
+static func forget_missing() -> void:
+	for d in [_tex, _json, _chars]:
+		for k in d.keys():
+			if d[k] == null or (d[k] is Dictionary and d[k].is_empty()):
+				d.erase(k)
+
 static func icon(id: String) -> Texture2D:
 	var t := tex("res://assets/icons2/%s.png" % id)
 	if t == null:

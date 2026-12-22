@@ -1,13 +1,14 @@
 extends Node
-## The web version comes in two files: index.pck (the game with the first districts) and later.pck (the pictures of the
-## other districts). The second one is fetched in the background as soon as the title screen stands, so the game starts as
-## fast as before and no file gets too big for its host. Exports for computers are one file; this script then does nothing.
-## tools/export_web.py builds both files and writes which rooms are in the second one to data/web_packs.json.
+## The web version comes in several files: index.pck (the game with the first districts) and later1.pck, later2.pck, ..
+## (pictures, music and people of the other districts). They are fetched in the background, one after the other, as soon as
+## the title screen stands, so the game starts as fast as before and no file gets too big for its host. Exports for computers
+## are one file; this script then does nothing. tools/export_web.py builds the files and writes what is in them to
+## data/web_packs.json.
 
 const LIST := "res://data/web_packs.json"
 const RETRY := 4.0
 
-var packs: Array = []        # [{file, size, rooms, state: "waiting" | "loading" | "ready", got, pause}]
+var packs: Array = []        # [{file, size, key, rooms, stage, state: "waiting" | "loading" | "ready", got, pause, wanted}]
 var _screen: CanvasLayer
 var _text: Label
 var _bar: ColorRect
@@ -28,29 +29,38 @@ func _ready() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for p in d.get("packs", []):
-		packs.append({"file": str(p.file), "size": int(p.get("size", 0)), "rooms": p.get("rooms", []), "state": "waiting", "got": 0, "pause": 0.0})
+		packs.append({"file": str(p.file), "size": int(p.get("size", 0)), "key": str(p.get("key", "")), "rooms": p.get("rooms", []),
+			"stage": str(p.get("stage", "")), "state": "waiting", "got": 0, "pause": 0.0, "wanted": false})
 
-## The file this room's pictures are in, if it has not arrived yet; {} = the room can be shown.
+## The file this room cannot do without and that has not arrived yet; {} = the room can be shown. From a file's `stage` on
+## its people walk about everywhere.
 func missing(room_id: String) -> Dictionary:
 	for p in packs:
-		if p.state != "ready" and room_id in p.rooms:
+		if p.state != "ready" and (room_id in p.rooms or (p.get("stage", "") != "" and GameState.check("stage>=" + p.stage))):
 			return p
 	return {}
 
-## Begins to fetch what is missing. Called by the title screen; calling it again does no harm.
+## Begins to fetch what is missing, the nearest district first. Called by the title screen; calling it again does no harm.
 func start() -> void:
-	for p in packs:
-		if p.state == "waiting":
-			_fetch(p)
+	_next()
 	set_process(not packs.is_empty())
+
+## One file after the other; one that somebody is waiting for does not queue.
+func _next() -> void:
+	var busy := packs.any(func(p): return p.state == "loading")
+	for p in packs:
+		if p.state == "waiting" and p.pause <= 0.0 and (not busy or p.get("wanted", false)):
+			_fetch(p)
+			busy = true
 
 func _fetch(p: Dictionary) -> void:
 	p.state = "loading"
 	p.got = 0
 	# The page reads the file piece by piece (for the bar), then puts it into the engine's file system.
-	JavaScriptBridge.eval("""(function(f, n){
+	# The key makes sure that a file of the version before is not taken out of the browser's cache.
+	JavaScriptBridge.eval("""(function(f, n, k){
 		var S = (window.boPacks = window.boPacks || {}), s = S[f] = {got: 0, state: 'loading'};
-		fetch(f).then(function(r){
+		fetch(f + '?' + k).then(function(r){
 			if (!r.ok) throw new Error('status ' + r.status);
 			var want = r.headers.get('content-encoding') ? 0 : +r.headers.get('content-length') || 0;
 			var b = new Uint8Array(want || n || 1048576), o = 0, d = r.body.getReader();
@@ -66,7 +76,7 @@ func _fetch(p: Dictionary) -> void:
 			});
 		}).then(function(b){ engine.copyToFS('/tmp/' + f, b.buffer); s.state = 'here'; })
 		.catch(function(e){ s.state = 'failed'; s.why = '' + e; });
-	})('%s', %d);""" % [p.file, p.size], true)
+	})('%s', %d, '%s');""" % [p.file, p.size, p.get("key", "")], true)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -78,8 +88,6 @@ func _process(delta: float) -> void:
 	for p in packs:
 		if p.state == "waiting":
 			p.pause -= dt
-			if p.pause <= 0.0:
-				_fetch(p)
 		if p.state == "loading":
 			var s := str(JavaScriptBridge.eval("(function(s){return s ? s.state + ' ' + s.got + ' ' + (s.why || '') : ''})((window.boPacks || {})['%s'])" % p.file, true)).split(" ")
 			if s.size() >= 2:
@@ -87,7 +95,9 @@ func _process(delta: float) -> void:
 			if s[0] == "here":
 				if ProjectSettings.load_resource_pack("/tmp/" + p.file, false):
 					p.state = "ready"
-					LoadMarks.note("pack_ready")
+					SpriteLib.forget_missing()
+					Audio.forget_missing()
+					LoadMarks.note("pack_ready" if packs.all(func(q): return q.state == "ready") else "pack_part")
 				else:
 					s[0] = "failed"
 			if s[0] == "failed":
@@ -95,9 +105,9 @@ func _process(delta: float) -> void:
 				p.state = "waiting"
 				p.pause = RETRY
 		open = open or p.state != "ready"
-	if _screen and _screen.visible:
-		_draw()
-	if not open:
+	if open:
+		_next()
+	else:
 		set_process(false)
 
 ## Call it while the screen is black: returns true at once if the room's pictures are here, otherwise shows how far they are.
@@ -106,6 +116,7 @@ func _process(delta: float) -> void:
 func need(room_id: String, may_stay: bool = false) -> bool:
 	if missing(room_id).is_empty():
 		return true
+	missing(room_id).wanted = true
 	start()
 	_build_screen()
 	if _waiting == 0:
@@ -118,6 +129,7 @@ func need(room_id: String, may_stay: bool = false) -> bool:
 	var had := 0
 	while not (missing(room_id).is_empty() or _stay):
 		var p := missing(room_id)
+		p.wanted = true
 		quiet = 0.0 if int(p.got) > had else quiet + get_process_delta_time()
 		had = int(p.got)
 		_offer(may_stay and quiet > patience)
@@ -164,9 +176,7 @@ func _build_screen() -> void:
 	_button.visible = false
 	v.add_child(_button)
 
-func _draw(p: Dictionary = {}) -> void:
-	if p.is_empty():
-		return
+func _draw(p: Dictionary) -> void:
 	var k := clampf(float(p.got) / maxf(float(p.size), 1.0), 0.0, 1.0)
 	_text.text = "Waiting for the connection…" if p.state == "waiting" else "The next district is on its way: %d%%" % int(k * 100.0)
 	_bar.size = Vector2(240.0 * k, 4)

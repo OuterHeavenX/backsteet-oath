@@ -189,6 +189,7 @@ func _physics_process(_d: float) -> void:
 		_release_all()
 		return
 	_watch_fight(room, p)
+	_watch_files(room)
 	var target := _pick_enemy(room, p)
 	if _dodge(room, p):
 		counters.combat += 1
@@ -233,6 +234,28 @@ func _watch_fight(room: Node, p: Player) -> void:
 			print("[bot]   %s %s wave=%s at %s z=%.1f vz=%.1f state=%s/%d hp=%d spent=%d lying=%s dead=%s frozen=%s invuln=%d team=%d hold=%s entering=%s landing=%s leash=%s spot=%s errand=%s intent=%s pending=%s token=%s calling=%d bow=%d anim=%s vel=%s counted=%s" % [
 				a.enemy_id, a.name, a.wave_id, str(a.position.round()), a.z, a.vz, a.state, a.state_t, a.hp, a.spent_hits, str(a.lying), str(a.dead), str(a.frozen), a.invuln, a.team, str(a.hold), str(a.entering), str(a.landing),
 				str(a.leash), str(a.seek_spot), str(a.errand), a.intent, a.pending_attack, str(a.token), a.calling, a.bow_t, a.scripted_anim, str(a.vel.round()), str(a.counted)])
+
+## AUTOPLAY_LATER=<file of tools/export_web.py --list>: names every picture and every song that is asked for before the web
+## version is sure to have it (packs.gd). Whoever shows up here belongs into index.pck, or the file has to come earlier.
+var later: Array = []
+var early := {}
+func _watch_files(room: Node) -> void:
+	if frames % 20 != 0 or OS.get_environment("AUTOPLAY_LATER") == "":
+		return
+	if later.is_empty():
+		later = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("AUTOPLAY_LATER")))
+		for p in later:
+			p.has = {}
+			for f in p.files:
+				p.has["res://" + str(f)] = true
+	for p in later:
+		if room.room_id in p.rooms or (p.stage != "" and GameState.check("stage>=" + p.stage)):
+			continue
+		for path in SpriteLib._tex.keys() + Audio._cache.keys():
+			if p.has.has(path) and not early.has(path):
+				early[path] = true
+				notes.append("%s needed %s in stage %s" % [room.room_id, path, GameState.stage])
+				print("[bot] TOO EARLY: %s (%s) in %s, stage %s" % [path, p.file, room.room_id, GameState.stage])
 
 ## AUTOPLAY_KEEP=<folder>: a save of every stage the bot reaches, so that a later run can start there (AUTOPLAY_SAVE).
 func _keep() -> void:
