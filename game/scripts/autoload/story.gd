@@ -979,10 +979,22 @@ func ending_cards(lines: Array, over_room: bool = false) -> void:
 	world.ui_layer.add_child(overlay)
 	world.ui_layer.move_child(overlay, 0)
 	overlay.visible = not over_room
+	var photos: PhotoPile = null
+	if PhotoPile.wanted(lines):
+		photos = PhotoPile.new()
+		photos.still = Settings.flash < 0.5
+		world.ui_layer.add_child(photos)
+		world.ui_layer.move_child(photos, world.dialogue.get_index())       # over the black bars, under the words
+		photos.follow(world.dialogue)
 	Audio.play_music("ending", 1.0)
 	await SceneFlow.fade_in(0.8)
 	await world.dialogue.play(lines)
+	if photos and world.dialogue.idx >= lines.size():        # looked at to the end, not skipped
+		photos.leave_a_light(SceneFlow.top_layer())
 	await SceneFlow.fade_out(0.8)
+	if photos:
+		await photos.light_out()
+		photos.queue_free()
 	overlay.queue_free()
 	GameState.hp = GameState.max_hp()
 	SaveService.save_game()

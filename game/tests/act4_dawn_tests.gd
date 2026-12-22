@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## The end of Act IV (scripts/act4/dawn.gd): sunrise on the pier, the evening on Kettle Street, the last picture, the cards.
 
 const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
-	"closed_cards", "table", "welcome", "again"]
+	"closed_cards", "table", "photographs", "welcome", "again"]
 const DAWN := ["a4_four_seen", "boss_georgina"]
 const EVENING := ["a4_four_seen", "boss_georgina", "a4_evening"]
 
@@ -359,6 +359,39 @@ func _table() -> void:
 		check(l[1] in ["neutral", "happy", "sad", "surprised", "angry"], "table: %s has a mood (%s)" % [l[0], l[1]])
 		check(l[0] == "narrator" or Content.character_name(l[0]) != "", "table: %s is somebody" % l[0])
 	check(str(full[-1][0]) == "tuck", "table: Mr. Tuck has the last one")
+	for l in full + plain:
+		var pic := PhotoPile.picture_of(l)
+		check(pic != "", "table: %s's card names its photograph" % l[0])
+		if PhotoPile.has("tuck_back"):         # drawn: then all of them are
+			check(PhotoPile.has(pic), "table: the photograph %s is there" % pic)
+
+## The photographs fall on a pile with the cards, the pile does not grow for ever, and it is gone when the cards are over.
+func _photographs() -> void:
+	if not PhotoPile.has("tuck_back"):
+		check(not PhotoPile.wanted(dawn().cards()), "photographs: none drawn yet, none wanted")
+		return
+	SceneFlow.busy = true
+	await start("oq_kettle", "x:150", "a4_sunrise", EVENING + ["a4_walk_seen"])
+	auto_dialogue = false
+	dawn()._ending()
+	check(await until(func(): return w.dialogue.active, 900), "photographs: the first card")
+	var pile: PhotoPile = w.ui_layer.get_children().filter(func(c): return c is PhotoPile)[0]
+	check(pile.pile.size() == 1 and pile.pile[0].id == PhotoPile.picture_of(w.dialogue.lines[0]), "photographs: its photograph")
+	check(pile.get_index() < w.dialogue.get_index() and pile.get_index() > w.hud.get_index(), "photographs: over the film bars, under the words")
+	var rows: int = w.dialogue.lines.size()
+	for i in rows - 1:
+		w.dialogue.advance_cd = 0.0
+		w.dialogue.shown = 9999.0
+		w.dialogue._advance()
+		await frames(3)
+	check(pile.count >= rows - 1 and pile.pile.size() == PhotoPile.KEEP, "photographs: %d fell, %d lie there" % [pile.count, pile.pile.size()])
+	check(pile.pile[-1].id == "tuck_back", "photographs: the ticket house is the last")
+	auto_dialogue = true
+	check(await until(func(): return w.top_menu() is RunSummaryMenu, 1200), "photographs: then the numbers of the run")
+	check(not is_instance_valid(pile) and SceneFlow.top_layer().get_child_count() == 1, "photographs: nothing of them is left")
+	w.top_menu().close()
+	await frames(20)
+	SceneFlow.busy = false
 
 func _welcome() -> void:
 	said.clear()

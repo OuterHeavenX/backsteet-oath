@@ -4,7 +4,7 @@ Format: README.md in this folder. Four tables more than the README names, becaus
 - TOASTS[id] = text      small text at the edge of the screen, nothing stops
 - LOCKS['room what']     what a shut exit says
 - HUD[id] = text         counters and title cards ({n} is the only thing the game fills in)
-- CARDS = [[condition, text, picture hint], ..]   the ending cards in order; the first row of a pair that holds is shown
+- CARDS = [[condition, text, picture hint, picture], ..]   the ending cards in order; the first row of a pair that holds is shown
 Speaker 'tess' is Tess in denim, 'tess_fair' in the rose satin jacket (from a4_arch to a4_gondola), 'tess_radio' her voice
 from a loudspeaker. 'narrator' in CAPTIONS is the song: a lead instrument plays the voice, the words are only shown.
 The boxes show plain text only: a stressed word is in CAPITALS, as in the shipped lines, and Georgina stresses nothing
@@ -1341,47 +1341,48 @@ LINES['case4_money_after'] = [
 
 # ==================================================================== 20. the ending cards, in order
 # Speaker and mood of the shipped cards stand in the hint. Backdrop of all: the lit pier from the sea (bw_gondola, `wide`,
-# without the two figures), music `ending`, a tap for each. Where two rows differ only in "!", one of them is shown.
+# without the two figures), music `ending`, a tap for each; the fourth word is the photograph that falls on the pile
+# (game/assets/cards/<it>.webp). Where two rows differ only in "!", one of them is shown.
 CARDS += [
     ['', "Greyline's permits were revoked, and this time they stayed revoked. Everett Quill represents himself. He says the client is "
-         "difficult.", "narrator neutral. A brass plate being unscrewed from a marble wall."],
+         "difficult.", "narrator neutral. A brass plate being unscrewed from a marble wall.", "quill_plate"],
     ['', "Georgina Crane told the grand jury everything. It took nine days. On Mondays Dot takes the bus. She brings a plate.",
-     "georgina neutral. A bus seat, a plate under a napkin on the lap of an apron."],
+     "georgina neutral. A bus seat, a plate under a napkin on the lap of an apron.", "georgina_bus"],
     ['fell_exposed | fell_paid', "She also gave them Ambrose Fell's address. He was pruning.", "fell surprised. Roses, a pair of shears, a hat "
-     "on the gatepost that is not his."],
+     "on the gatepost that is not his.", "fell_roses"],
     ['a4_box_benny', "Victor Rook pleaded guilty. At sentencing he asked the judge for one thing: that Benny's Rec Center stay open. The "
-     "lease turned up in a box. It says BENNY on it now.", "rook sad. The gym door, a cardboard box marked BENNY on the step."],
+     "lease turned up in a box. It says BENNY on it now.", "rook sad. The gym door, a cardboard box marked BENNY on the step.", "rook_box"],
     ['!a4_box_benny', "Victor Rook pleaded guilty. At sentencing he asked the judge for one thing: that Benny's Rec Center stay open.",
-     "rook sad. The gym door, light behind it."],
+     "rook sad. The gym door, light behind it.", "rook_gym"],
     ['', "Eli Mercer testified against Greyline. The neighborhood held a pancake breakfast every Sunday until his mother's bills were paid.",
-     "eli happy, as shipped."],
+     "eli happy, as shipped.", "eli_pancakes"],
     ['', "Mara Quinn rebuilt the garage. The new sign says QUINN & MERCER REPAIRS. Eli is a terrible mechanic. Mara keeps him anyway.",
-     "mara happy, as shipped."],
+     "mara happy, as shipped.", "mara_garage"],
     ['', "Tess Navarro won Rosie's Records back with a deed signed by a woman three weeks dead. Kettle Street After Dark still runs midnight "
-         "to three. They can hear it uptown.", "tess happy. The antenna on top of the wheel, a red lamp at its tip."],
+         "to three. They can hear it uptown.", "tess happy. The antenna on top of the wheel, a red lamp at its tip.", "tess_wheel"],
     ['a4_box_odette', "Jett Vance started a free rooftop club for Neon Mile kids. His grandmother still lives on Velvet Street. So do eleven "
-     "other people.", "jett happy. Velvet Street, twelve lit windows, no two lamps alike."],
+     "other people.", "jett happy. Velvet Street, twelve lit windows, no two lamps alike.", "jett_twelve"],
     ['!a4_box_odette', "Jett Vance started a free rooftop club for Neon Mile kids. His grandmother still lives on Velvet Street.",
-     "jett happy. Velvet Street, one plum door."],
-    ['', "Gus Pereira testified too, then retired to his brother's bait shop. The clam chowder got even better.", "gus happy, as shipped."],
-    ['', "The Pike sisters went legit. Mostly. Their fish stand is the best on the canal.", "lou happy, as shipped."],
-    ['', "Duke Brannigan paid for every broken window on Kettle Street. Personally. With a squeegee.", "duke sad, as shipped."],
+     "jett happy. Velvet Street, one plum door.", "jett_street"],
+    ['', "Gus Pereira testified too, then retired to his brother's bait shop. The clam chowder got even better.", "gus happy, as shipped.", "gus_chowder"],
+    ['', "The Pike sisters went legit. Mostly. Their fish stand is the best on the canal.", "lou happy, as shipped.", "pikes_fish"],
+    ['', "Duke Brannigan paid for every broken window on Kettle Street. Personally. With a squeegee.", "duke sad, as shipped.", "duke_squeegee"],
     ['a4_box_henderson', "Otto Kragg became foreman of the crew rebuilding the rail houses. On time and under budget. The Hendersons got the "
-     "first key.", "otto neutral. A new front door on Rail Street, a key with a ribbon."],
+     "first key.", "otto neutral. A new front door on Rail Street, a key with a ribbon.", "otto_key"],
     ['!a4_box_henderson', "Otto Kragg became foreman of the crew rebuilding the rail houses. On time and under budget.", "otto neutral, as "
-     "shipped."],
-    ['', "Captain Holt now runs security for the Canal Market. Nobody kicks over the fish.", "sabine neutral, as shipped."],
-    ['', "Officer Price made detective. Officially, she still never met Nico Vale.", "price happy, as shipped."],
+     "shipped.", "otto_houses"],
+    ['', "Captain Holt now runs security for the Canal Market. Nobody kicks over the fish.", "sabine neutral, as shipped.", "holt_market"],
+    ['', "Officer Price made detective. Officially, she still never met Nico Vale.", "price happy, as shipped.", "price_badge"],
     ['a4_box_precinct', "Eleven officers returned their envelopes. The captain asked if he could keep the fruit basket.",
-     "price neutral. Follows her card as a second tap. A desk with eleven envelopes in a row, and a fruit basket held very tightly."],
+     "price neutral. Follows her card as a second tap. A desk with eleven envelopes in a row, and a fruit basket held very tightly.", "price_envelopes"],
     ['a4_box_strand', "Lamplight Pier opens every evening except when it rains. It has not yet closed for rain. Nobody can find what it owed.",
-     "birdie happy. Umbrellas on the carousel, everybody riding."],
+     "birdie happy. Umbrellas on the carousel, everybody riding.", "pier_umbrellas"],
     ['!a4_box_strand', "Lamplight Pier opens every evening except when it rains. It has not yet closed for rain.",
-     "birdie happy. Umbrellas on the carousel, everybody riding."],
+     "birdie happy. Umbrellas on the carousel, everybody riding.", "pier_umbrellas"],
     ['a4_box_spoon', "Dot framed one letter from Greyline. It hangs over the fryer.", "dot happy. A frame, spotted with fat. 'A GENEROUS "
-     "OFFER'."],
+     "OFFER'.", "dot_frame"],
     ['', "Mr. Tuck keeps the ticket house on Seagate Steps. The card in the window says BACK.", "tuck neutral. The ticket window from "
-     "outside, one white cuff, no gloves. Last card: the light in the little house stays on when the picture fades."],
+     "outside, one white cuff, no gloves. Last card: the light in the little house stays on when the picture fades.", "tuck_back"],
 ]
 
 # ==================================================================== 21. remarks for whoever builds the scenes and draws the portraits

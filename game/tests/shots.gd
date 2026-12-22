@@ -47,6 +47,13 @@ func _ready() -> void:
 		var parts := s.split(":")
 		match parts[0]:
 			"wait": await get_tree().create_timer(float(parts[1])).timeout
+			"part":
+				# part:<name>:<method>  calls a method of a part of Act IV, with the room if it takes one (part:dawn:_ending)
+				var one: Act4Part = Act4.parts[parts[1]]
+				if one.get_method_argument_count(parts[2]) > 0:
+					one.call(parts[2], w.room)
+				else:
+					one.call(parts[2])
 			"until", "do":
 				# until:<expression> waits until it holds (20 s at most), do:<expression> runs it once; both know room, player and boss
 				var ex := Expression.new()

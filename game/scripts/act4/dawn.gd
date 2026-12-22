@@ -817,7 +817,8 @@ func cards() -> Array:
 	for row in Content.cards:
 		if GameState.check(str(row[0])):
 			var note := str(row[2]).split(" ")
-			out.append([note[0], note[1].trim_suffix(".").trim_suffix(",") if note.size() > 1 else "neutral", str(row[1])])
+			out.append([note[0], note[1].trim_suffix(".").trim_suffix(",") if note.size() > 1 else "neutral", str(row[1]),
+				{"picture": str(row[3]) if row.size() > 3 else ""}])
 	return out
 
 # ---------------------------------------------------------------- and afterwards

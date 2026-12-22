@@ -55,6 +55,10 @@ func fade_in(t: float = 0.3) -> void:
 	await tw.finished
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+## For the one thing that is still to be seen when the screen is dark.
+func top_layer() -> CanvasLayer:
+	return _layer
+
 func is_black() -> bool:
 	return _rect.color.a > 0.99
 

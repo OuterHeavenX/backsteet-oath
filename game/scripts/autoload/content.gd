@@ -20,7 +20,7 @@ var bubbles: Dictionary = {}        # id -> [[speaker, text], ..]: words over he
 var captions: Dictionary = {}       # id -> [[speaker, text, seconds], ..]: lines that turn by themselves
 var looks: Dictionary = {}          # name of a prop's "talk" -> [[condition, text or conversation], ..]
 var short: Dictionary = {}          # id -> one line for a toast, a lock, the HUD ({n} = a number)
-var cards: Array = []               # the ending cards of Act IV: [condition, text, picture]
+var cards: Array = []               # the ending cards of Act IV: [condition, text, who and mood and what the picture shows, picture]
 var npc_talk: Dictionary = {}       # npc id -> Array of {if, say}
 var encounters: Dictionary = {}
 var quests: Dictionary = {}
