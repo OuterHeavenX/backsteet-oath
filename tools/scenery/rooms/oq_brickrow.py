@@ -9,7 +9,7 @@ Stories: 1. Greyline has pinned WE BUY HOUSES to every door and every owner has 
 frame of wool: NO THANK YOU DEAR). 2. No. 4 practises the tuba, No. 6 has hung a pillow in the window next to it. 3. No. 8: seven pairs of boots
 in a row. 4. Mrs. Alvarez keeps hens on her roof and lets the eggs down in a basket. 5. Wet cement in front of the garage office, 1971:
 two pairs of small hands, N and E. 6. The bridge at the end keeps score: BRIDGE 14, TRUCKS 0. 7. Bell Mart: whatever they nail over it,
-the old name comes through."""
+the old name comes through, and as long as it is only boards the street answers the Bells on them."""
 import math
 import random
 
@@ -634,6 +634,44 @@ def alvarez(K):
 
 
 # ================================================================================================= Bell Mart / Brightside Grill, x 1000..1240
+@art2d.cached
+def by_hand(rows, c='#241c2c', bg=None, w=300, h=356, v=1):
+    """what a neighbour has to say, with a marker: on paper (bg), or straight on the wood. Every line sits a little crooked"""
+    r = random.Random(repr(rows))
+    im = Image.new('RGBA', (w, h), bg or (0, 0, 0, 0))
+    q = (h - 12) / len(rows)
+    for i, t in enumerate(rows):
+        m = Image.new('L', (w, round(q * 1.6)), 0)
+        d = ImageDraw.Draw(m)
+        f = art2d.fit(d, t, MARK, w * .90, q * .96)
+        d.text((w / 2 + r.uniform(-.02, .02) * w, m.height / 2), t, font=f, fill=255, anchor='mm')
+        m = m.rotate(r.uniform(-2.2, 2.2), Image.BICUBIC)
+        ink = Image.new('RGBA', m.size, c)
+        ink.putalpha(art2d._rough(m, t, 3, 2, 44))
+        y = round(6 + (i + .5) * q - m.height / 2)
+        im.alpha_composite(ink.crop((0, max(0, -y), w, m.height)), (0, max(0, y)))
+    return im
+
+
+def candle(K):
+    """on the step: a candle in a jar, and two milk bottles that somebody has brought back"""
+    g = G('candle')
+    x, d, z = X(1102.5), -.20, .115
+    g.lathe([(.078, 0), (.086, .02), (.086, .165), (.072, .195), (.075, .220), (.067, .220), (.066, .196), (.078, .162), (.078, .012), (0, .012)], x, d, z, glass('#ffd8a0', .08), 18)
+    g.lathe([(.052, .012), (.052, .090), (0, .094)], x, d, z, emit('#ffb860', 7, 1.7), 12)
+    g.lathe([(0, .100), (.018, .116), (.012, .142), (0, .172)], x, d, z, emit('#ff9c3c', 1100, 6., True), 8)             # the flame lights the step, the slats and the bottles
+    for k, u in enumerate((1117.6, 1122.4)):
+        g.lathe([(.050, 0), (.053, .15), (.028, .22), (.034, .262), (0, .262)], X(u), d + .07 * k, z, flat(('#c6d6d0', '#b4c8c2')[k], .12, .4), 14)
+    g.tube([(X(1117.6), d, z + .25), (X(1117.6) - .02, d, z + .37)], .019, flat('#6aa24a'), 6)
+    g.ball(X(1117.6) + .045, d, z + .30, .030, flat('#6aa24a'), 7, rz=.016)
+    for k in range(6):
+        t = k * math.pi * 2 / 6
+        g.ball(X(1117.6) - .02 + .046 * math.cos(t), d - .02, z + .385 + .046 * math.sin(t), .032, flat('#f8f2e6'), 7)
+    g.ball(X(1117.6) - .02, d - .05, z + .385, .030, flat('#f0b428'), 7)
+    g.build()
+    K.glow(1102.5, 207, 26, '#ffb050', .20, 'flame', rim=.3, unless='brightside_open | brightside_closed')
+
+
 def mart(K):
     s_ = {'brightside_open': 'open', 'brightside_shut': 'shut'}.get(K.state)
     old = own(K, 101)
@@ -644,6 +682,12 @@ def mart(K):
     K.rng = random.Random(102)
     f.cornice(brackets=7, mat=paint('#5a7a64', .6, .5, .7, under='#b8a890'))
     f.roof(2.0, mat=tar('#7a666a'))
+    # the step everybody was told to mind
+    with aside(1):
+        q = G('step')
+        q.box(X(1112) - .60, X(1112) + .60, -.38, .10, 0, .115, stone('#b9a994'))
+        q.box(X(1112) - .60, X(1112) + .60, -.40, -.38, .085, .115, stone('#cdbda6'))
+        q.build()
     # ---- the side door of all three lives
     if s_ != 'open':
         g.quad(X(1060) - .6, X(1060) + .6, 2.0, 2.5, .5, flat('#241f33'))
@@ -689,6 +733,14 @@ def mart(K):
         P('gig', 1206, 148, .60, .02)
         P('union', 1222, 152, .56, -.04)
         f.picture(art2d.graffiti('DOGS', 'throw', ('#e8584a', '#b02a30', '#1c1420'), 3), 1212, 183, .98, .48, .03, out=.05)
+        # the street answers
+        with aside(2):
+            f.picture(by_hand(('WE STILL', 'OWE YOU', 'FOR THE', 'MILK.', 'NO. 14')), 1163.6, 181, 1.06, 1.26, .015, out=.05, name='card sharp')
+            f.picture(by_hand(('31 YEARS.', 'NOT ONE', 'BAD EGG.', 'MRS. ALVAREZ'), '#2f4a86', '#f6e6a4', 240, 200), 1024, 182, .92, .77, -.05, out=.05)
+            f.picture(by_hand(('WE MIND THE', 'STEP. STILL.', 'NO. 8'), '#b03a30', '#f1ece0', 250, 150), 1111, 184, .86, .52, -.04, out=-.09)
+            for u, y in ((1024, 171.8), (1100.5, 177.6), (1121.5, 176.8)):                                     # tape
+                geo.card(art2d.label(' ', '#d8ccaa', '#d8ccaa', w=60, h=24, border=False), X(u), Z(y), .15, .055, y=-.056 if u < 1050 else .084, rot=.1 if u < 1110 else -.2, name='card noink')
+            candle(K)
         # soda clock, stopped at closing time
         g.lathe([(0, -.05), (.26, -.05), (.30, -.10), (.34, 0)], X(1091), 0, Z(133), paint('#c8302e', .4, .4, .5), 28, 'y')
         g.lathe([(0, -.012), (.25, -.012), (.25, 0)], X(1091), -.05, Z(133), flat('#f0e6d0', .4), 28, 'y')
@@ -1109,3 +1161,6 @@ def build(K):
     K.add_life('pigeons', x=80, y=229.3, count=4)
     K.add_life('pigeons', x=800, y=233, count=4)
     K.add_ambient('leaves', 900, 290, w=500)
+    if K.state:                                             # what has a condition of its own is noted down once, with the empty picture: make.py would add it again for every state
+        for q in (K.glows, K.ambient):
+            q[:] = [e for e in q if 'requires' not in e and 'unless' not in e]
