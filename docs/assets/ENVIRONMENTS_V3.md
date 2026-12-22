@@ -24,6 +24,15 @@ Apache 2.0, listed there with their copyright lines); the game contains only pic
 layers with their parallax, the light map that tints people, glows, moving parts, pieces in front of the fight and the
 story states. A state is a small region of the picture that is shown or hidden by a condition of the story.
 
+**What changes with the story** is a state too: gates, shutters, the ladder in the vault, the captain's empty booth. A lamp that
+goes out is kept as pure dimming and laid over whatever stands there by then. A moving part that reaches the rim of its
+little window fades out there instead of ending in an edge.
+
+**Kiki's walls** are states of their rooms (`kit/murals.py`): Wet Paint at the Market Gate (`rooms/cm_gate.py`), IRON HEARTS
+(`iy_foundry`), STARLIGHT NEVER SLEEPS (`nm_arcade`), BELLWETHER ISN'T FOR SALE over Greyline's hoarding (`fr_dockgate`) and the
+mosaic STILL RUNNING (`ul_station`). `game/scripts/autoload/chains.gd` uncovers them in eight strips while she paints; its table
+`PAINT` holds the left edge and the width of each wall and has to follow if a wall moves.
+
 **Format:** WebP masters at quality 95, three texels to a game unit (skylines two), no picture side longer than 2048
 texels; Godot stores them again as lossy WebP at 0.82. `game/assets/bg2/*/room.json` and the `.import` files are written by
 the tool.

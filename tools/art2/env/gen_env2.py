@@ -896,18 +896,7 @@ def write_ledger(built):
         '- `room.json` gains `clouds`, `haze`, `grade` and a `life` list (windows matched to painted glass, lanes,',
         '  pigeons, birds, sway, water, shafts, neon sign animation), per docs/visual/ASSET_CONTRACT_V2.md section 2b.',
         '',
-        '## Story-gated overlays (`records_front.py`)',
-        "- `oq_kettle` gets `rosie_open.png`, Rosie's Records drawn open (lit window, door), cropped to the pixels that",
-        '  differ from the closed shop and placed with a transparent `spacer_1782.png`. Its layer in `room.json` has',
-        '  `"requires": "tess_met"`, so the shop opens once Tess is met. `gen_env2.py` re-runs `records_front.py` whenever',
-        '  it regenerates `oq_kettle`.',
-        "- `oq_brickrow` gets `brightside_open.png` and `brightside_shut.png` (`brightside_front.py`), the old Bell Mart",
-        '  block as the Brightside Grill during the Diner War: `"requires": "brightside_open", "unless": "brightside_closed"`',
-        '  and `"requires": "brightside_closed"`. `gen_env2.py` re-runs it whenever it regenerates `oq_brickrow`.',
-        "- `iy_foundry`, `nm_arcade`, `fr_dockgate` and `ul_station` each get one of Kiki's district murals",
-        '  (`murals_chain.py`, side-quest chain "Bellwether in Colour"): `mural_paint1..4.png` with a spacer, each',
-        '  layer `"requires": "quest:paintN=done"`. `gen_env2.py` re-runs it for whichever of the four it regenerates;',
-        '  see docs/assets/MURALS_CHAIN.md.',
+        '## Number 9',
         "- `ul_train` is Number 9 (`train.py`, side-quest chain \"The Last Run\"): facade `train_car` (three cars, the",
         "  last with the motorman's cab), ground `train_floor`, and a `room_tunnel` repeat layer behind the window",
         '  cut-outs with `"scroll": 700`, which room_visuals.gd slides on its own so the tunnel streams past. Its light',
@@ -962,32 +951,6 @@ def main():
             os.makedirs(a.preview, exist_ok=True)
             preview(rid, js, a.preview)
     write_ledger(built)
-    if 'oq_kettle' in ids:
-        # Same for Kettle Street: Rosie's Records with the shutter up is a story-gated layer (requires tess_met)
-        import subprocess
-        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'records_front.py')],
-                       check=True)
-        print("re-applied the oq_kettle Rosie's Records layer (tools/art2/env/records_front.py)")
-    if 'cm_gate' in ids:
-        # Regenerating the Market Gate rewrites its room.json and PNGs, which drops the story-gated mural layers
-        # (side job "Wet Paint"). Put them back so a regeneration can never silently lose them.
-        import subprocess
-        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mural.py')], check=True)
-        print('re-applied the cm_gate mural layers (tools/art2/env/mural.py)')
-    if 'oq_brickrow' in ids:
-        # Brickrow Lane: the Brightside Grill (side-quest chain "The Diner War") is two story-gated layers
-        import subprocess
-        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'brightside_front.py')],
-                       check=True)
-        print('re-applied the oq_brickrow Brightside Grill layers (tools/art2/env/brightside_front.py)')
-    walls = {'iy_foundry': 'paint1', 'nm_arcade': 'paint2', 'fr_dockgate': 'paint3', 'ul_station': 'paint4'}
-    redo = [walls[r] for r in walls if r in ids]
-    if redo:
-        # Kiki's district murals (side-quest chain "Bellwether in Colour"): one story-gated layer per wall
-        import subprocess
-        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'murals_chain.py'),
-                        '--only', ','.join(redo)], check=True)
-        print("re-applied Kiki's chain murals (tools/art2/env/murals_chain.py): " + ', '.join(redo))
 
 
 if __name__ == '__main__':

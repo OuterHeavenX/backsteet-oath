@@ -229,6 +229,11 @@ func _check_leftovers(bdir: String) -> void:
 				named[bdir + f.substr(3) if f.begins_with("../") else folder + sub + f] = true
 			see.call(folder + sub)
 	see.call(bdir + "_district/")
+	see.call(bdir + "_life/")
+	for f in ["pigeon2.webp", "bird2.webp", "silhouette.png"]:       # room_life.gd knows these by itself
+		named[bdir + "_life/" + f] = true
+	for f in named.keys():                                           # "_l" is the same thing seen from its other side
+		named["%s_l.%s" % [f.get_basename(), f.get_extension()]] = true
 	var left := there.filter(func(f): return not named.has(f))
 	check(there.size() > 1000 and left.is_empty(), "every picture of the scenery is shown somewhere, not so: %s" % ", ".join(left.slice(0, 8)))
 

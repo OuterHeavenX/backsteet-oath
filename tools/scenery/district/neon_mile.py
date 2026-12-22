@@ -1,5 +1,5 @@
 """Neon Mile: a wet night. The signs are the light: low clouds glow magenta over the city, windows and roof signs as far as one can see.
-The moon is only a pale place in the cloud. Greyline's tower stands uptown and has a layer of its own, which only some rooms show."""
+The moon is only a pale place in the cloud. Greyline's tower is seen from the roofs only (rooms/nm_rooftops.py brings it along)."""
 import math
 
 from scn import core, geo, rig
@@ -46,14 +46,11 @@ LAYERS = [
     _layer('mid2', .4, '#4c2e7a', exposure=.98, haze=.48, haze_from=-3., haze_to=13., ink_a=.5, bloom=.5),
     _layer('mid', .62, '#34255e', exposure=.96, haze=.26, haze_from=-2., haze_to=13., ink_a=.75, bloom=.5),
 ]
-UPTOWN = _layer('uptown', .21, '#6a3a8c', **dict(FAR, haze=.40))
-MOODS = dict(uptown=dict(LAYERS=LAYERS[:2] + [UPTOWN] + LAYERS[2:]))   # only so that `make.py layer neon_mile all` paints it too
 
 
 def pick(*names):
-    """LAYERS = neon_mile.pick('sky', 'far', 'uptown', 'mid2', 'mid'): 'uptown' adds the lit tower of the Greyline company (far away at x 420
-    of its layer) for the rooms where the story wants it seen; the standard LAYERS leave it out"""
-    return [q for q in MOODS['uptown']['LAYERS'] if q['name'] in names]
+    """LAYERS = neon_mile.pick('sky', 'far', 'mid2'): fewer layers for a room that stands higher than the street"""
+    return [q for q in LAYERS if q['name'] in names]
 
 
 def sky(W, y0, y1, den):
@@ -92,14 +89,6 @@ def far(K):
     st.at(262, sw.searchlights, y=9., h=8., n=2, spread=.42, a=.26, z=sk.ztop(80, 9.))
     st.at(870, sw.searchlights, y=9., h=8., n=1, spread=.5, a=.24, z=sk.ztop(76, 9.))
     st.at(430, sw.aerial_mast, top=10, y=6., k=.36)
-    st.build()
-
-
-def uptown(K):
-    """the Greyline tower alone: taller than everything, cold white where all the others are pink"""
-    _air(K, 1.0)
-    st = sk.Strip(K, 7, .36)
-    st.at(420, sw.crown_tower, w=30, top=-8, y=5., z=-3.)
     st.build()
 
 

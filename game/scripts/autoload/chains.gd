@@ -344,7 +344,7 @@ func _diner_brawl(room: Node) -> void:
 	Story.busy = false
 
 # ============================================================================ Bellwether in Colour (Kiki)
-## Each wall (tools/art2/env/murals_chain.py, in world units): where the mural starts and how wide it is, the
+## Each wall (tools/scenery/kit/murals.py, in world units): where the mural starts and how wide it is, the
 ## street's own tier, and the crew that comes to stop her.
 const PAINT := {
 	"paint1": {"room": "iy_foundry", "l": 1175.0, "w": 180.0, "tier": 3, "item": "furnace_orange",

@@ -27,7 +27,7 @@ the licence texts `OFL.txt` and `APACHE-2.0.txt` beside it.
 |---|---|---|
 | v2 character atlases and portraits (density 2) | `tools/art2/chars/` | Project-owned |
 | **v3 rooms, distant layers, moving parts, props, things of the scenes, ending photographs, title screen** | `tools/scenery/` | Project-owned |
-| v2 rooms, district parallax layers, props, lightmaps (replaced by v3) | `tools/art2/env/` | Project-owned |
+| v2 rooms, district parallax layers, lightmaps (replaced by v3, no longer in the game), v2 props | `tools/art2/env/` | Project-owned |
 | v2 effects, weapons, pickups, icons, UI, map, logo, title art | `tools/art2/ui/` | Project-owned (logo and labels use the OFL fonts above) |
 | rc3 character sheets, portraits, dog sprite (kept as fallback) | `tools/art/gen_characters.py` | Project-owned |
 | rc3 rooms, parallax, props, title backdrop, map | `tools/art/gen_environments.py` | Project-owned |
@@ -37,8 +37,8 @@ the licence texts `OFL.txt` and `APACHE-2.0.txt` beside it.
 | Cover / key art | `tools/make_cover.py`, composed from the assets above | Project-owned |
 | Story, dialogue, names, maps, data | Written for this project | Project-owned |
 
-No ROM-extracted, purchased or AI-generated art or audio is used. No paid generation service was used. The only
-downloaded third-party assets are the OFL fonts above. Detailed per-file ledgers:
+No ROM-extracted or purchased art or audio is used, and nothing that came out of an image, video or music generator: every
+picture and every sound is computed by the scripts named above. The only downloaded third-party assets are the fonts above. Detailed per-file ledgers:
 - v3 scenery: `docs/assets/ENVIRONMENTS_V3.md`;
 - v2 art: `docs/assets/CHARACTERS_V2.md`, `docs/assets/ENVIRONMENTS_V2.md` and `docs/assets/UI_FX_V2.md`;
 - rc3 art: `docs/assets/CHARACTER_ASSETS.md`, `docs/assets/ENVIRONMENT_ASSETS.md` and `docs/assets/ITEMS_UI_ASSETS.md`;

@@ -960,14 +960,10 @@ func _make_shaft(e: Dictionary) -> void:
 		"w": float(e.get("w", 90)) * 0.8, "h": float(e.get("h", 240)) * 0.8, "rate": 0.6}, base_front, base_front)
 
 # ------------------------------------------------------------------ pigeons
-## Animals: pigeon = 8 frames (2 standing, 2 pecking, 4 flying), bird = 4 frames flying. Rooms made by tools/scenery use the
-## pictures drawn for them; "file" names another animal with the same frames (gulls at the harbour).
+## Animals: pigeon = 8 frames (2 standing, 2 pecking, 4 flying), bird = 4 frames flying; "file" names another animal with the
+## same frames (gulls at the harbour).
 func _animal(e: Dictionary, kind: String) -> Dictionary:
-	if vis.art >= RoomVisuals.BAKED:
-		var tex := SpriteLib.tex(vis._path(str(e.get("file", "../_life/%s2.webp" % kind))))
-		if tex:
-			return {"tex": tex, "density": float(e.get("density", 3)), "new": true}
-	return {"tex": SpriteLib.tex("res://assets/bg2/_life/%s.png" % kind), "density": 2.0, "new": false}
+	return {"tex": SpriteLib.tex(vis._path(str(e.get("file", "../_life/%s2.webp" % kind)))), "density": float(e.get("density", 3)), "new": true}
 
 func _make_pigeons(e: Dictionary) -> void:
 	var animal := _animal(e, "pigeon")

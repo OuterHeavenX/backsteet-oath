@@ -374,7 +374,7 @@ for qid, name, req, who, item, where, wall, crew, (cash, xp) in PAINT:
                    "Meet Kiki at %s and hold off the %s while she paints." % (wall, crew)]),
         ('reward', rw), ('reward_text', rt)])
 
-# The walls (tools/art2/env/murals_chain.py): Kiki meets Nico there once he has the paint.
+# The walls (tools/scenery/kit/murals.py): Kiki meets Nico there once he has the paint.
 EVENTS['iy_foundry'] = [OD([('id', 'pt_wall1'), ('at', 1100), ('requires', 'quest:paint1=step1')])]
 EVENTS['nm_arcade'] = [OD([('id', 'pt_wall2'), ('at', 960), ('requires', 'quest:paint2=step1')])]
 EVENTS['fr_dockgate'] = [OD([('id', 'pt_wall3'), ('at', 700), ('requires', 'quest:paint3=step1')])]
@@ -521,7 +521,7 @@ EVENTS['ul_tunnel'] = [OD([('id', 'tr_walk%d' % i), ('at', at), ('requires', 'qu
 NPCS['ul_station'] = [OD([('id', 'otis'), ('x', 430), ('y', 232), ('mode', 'idle'), ('requires', 'stage>=floodgate'),
                           ('hide_if', 'quest:train3=active')])]
 
-# Number 9 (tools/art2/env/train.py): a scene-only room, entered from Otis's platform and never by an exit.
+# Number 9 (tools/scenery/rooms/ul_train.py): a scene-only room, entered from Otis's platform and never by an exit.
 ROOMS = OD()
 ROOMS['ul_train'] = OD([
     ('name', 'Number 9'), ('district', 'underline'), ('kind', 'exterior'), ('width', 1440), ('theme', 'underline'),

@@ -28,10 +28,12 @@ func _ready() -> void:
 		var st := OS.get_environment("SHOT_STAGE")
 		if st != "":
 			GameState.stage = st
-		# SHOT_QUESTS=mural,radio:active  -> side jobs to start in a given state (default: done)
+		# SHOT_QUESTS=mural,radio:active,paint2:active:1:400  -> side jobs to start in a given state (default: done), at this step, with
+		# this much of Kiki's wall painted (per mille)
 		for q in OS.get_environment("SHOT_QUESTS").split(",", false):
 			var qp := q.split(":")
-			GameState.quests[qp[0]] = {"state": qp[1] if qp.size() > 1 else "done", "step": 0, "data": {}}
+			GameState.quests[qp[0]] = {"state": qp[1] if qp.size() > 1 else "done", "step": int(qp[2]) if qp.size() > 2 else 0,
+					"data": {"paint": int(qp[3])} if qp.size() > 3 else {}}
 		GameState.room = room_id
 		GameState.spawn = OS.get_environment("SHOT_SPAWN") if OS.get_environment("SHOT_SPAWN") != "" else "west"
 	if OS.get_environment("SHOT_NG") != "":

@@ -49,7 +49,7 @@ paint; walking up to it starts the job and locks the street.
 | 1. Iron Hearts | Wet Paint, Otto | Bay 2 at the Foundry Yard | Furnace orange from Hank's canteen | Yard Boys | $70, 200 XP |
 | 2. Never Sleeps | Part 1, Jett | The Saints' tag wall on Arcade Row | Glow Golf UV lamps from Marv at the Starlight | Neon Saints | $90, 260 XP |
 | 3. Not For Sale | Part 2, Sabine | Greyline's PRIVATE PROPERTY hoarding at Dock Gate | Marine paint from Gus at the bait shop | Gray Jackets | $110, 320 XP |
-| 4. Still Running | Part 3 (and Kowal) | The CLOSED bay at Kessler St. Station | Otis's photo of Car 4, 1962 | Moles | $160, 450 XP, Kiki's Paint Jacket (ATK +2, DEF +2, AGI +1) |
+| 4. Still Running | Part 3 (and Kowal) | The CLOSED bay at Kessler St. Station | Otis's photo of Car 4, 1931 | Moles | $160, 450 XP, Kiki's Paint Jacket (ATK +2, DEF +2, AGI +1) |
 
 Marv answers the high-score case first if it is open. Otis hands over his photo on the same platform as the last
 wall, so Kiki walks down to meet Nico there, and Otis comes over to see the finished train.
@@ -102,8 +102,9 @@ answered to "don't live down here", the opening for Act IV. Cases use tier 6 cre
 - Characters: Gil Vance (boss), inspector Pell, Rail Dog Lutz (boss: long grey coat, flat cap, beard), Ambrose
   Fell (boss: cream suit, round glasses, grey moustache, green bow tie); Digger Vos and the Chop Boss are named
   gang heavies.
-- Places: Brightside's storefront over Bell Mart (shown while the war is on), four mural overlays, and Number 9
-  (`tools/art2/env/train.py`: three maroon-and-cream cars, the tunnel a scrolling layer behind the windows).
+- Places: Brightside's storefront over Bell Mart (a state of `tools/scenery/rooms/oq_brickrow.py`, shown while the war is on),
+  Kiki's four walls (`tools/scenery/kit/murals.py`, one state in each of their rooms) and Number 9
+  (`tools/scenery/rooms/ul_train.py`: three maroon-and-cream cars, the tunnel two scrolling layers behind the windows).
 - Icons for the new key items and gear.
 
 ## Save compatibility

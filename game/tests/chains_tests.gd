@@ -537,7 +537,7 @@ func test_paint_offer() -> void:
 	check(room().find_npc("kiki") == null, "no Kiki on the platform before Otis's photo")
 	await talk("otis")
 	await until(idle, 1500)
-	check(GameState.has_key("line_photo") and Quests.step("paint4") == 1, "Otis's photo from 1962")
+	check(GameState.has_key("line_photo") and Quests.step("paint4") == 1, "Otis's photo from 1931")
 	var k: NPC = room().find_npc("kiki")
 	check(k != null and k.position.x > room().cam_right() - 40.0, "Kiki comes down to meet Nico, from off-screen")
 	check(await until(func(): return k != null and is_instance_valid(k) and absf(k.position.x - Chains._paint_x("paint4", 0.0)) < 4.0, 900),
@@ -694,7 +694,7 @@ func _otis_q(extra: Dictionary) -> Dictionary:
 
 func _train_layer() -> Dictionary:
 	for L in room().vis.layers:
-		if str(L.get("name", "")) == "room_tunnel":
+		if str(L.get("name", "")) == "tunnel":
 			return L
 	return {}
 

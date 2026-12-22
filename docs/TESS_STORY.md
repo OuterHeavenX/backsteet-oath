@@ -67,9 +67,8 @@ Comparisons such as `stage>=market` keep their meaning: each new stage sits befo
 - Data: written by `tools/content/tess_story_data.py` (dialogue, Tess's chat chain, stages, objectives, notes,
   items, rooms, waves, credits). It is idempotent: run it again after editing it.
 - Art: Tess's sprite and portrait (`tools/art2/chars/specs_extra.py`, red headphones round her neck); the shop
-  interior, the roof and the open storefront (`tools/art2/env/records.py`); the storefront overlay on Kettle
-  Street that appears once Tess is met (`tools/art2/env/records_front.py`, run by `gen_env2.py` whenever
-  `oq_kettle` is regenerated); four item icons.
+  interior and the roof (`tools/scenery/rooms/int_records.py`, `oq_roof.py`); the open shop front on Kettle Street that
+  appears once Tess is met (state `rosie_open` of `tools/scenery/rooms/oq_kettle.py`); four item icons.
 - Tests: `game/tests/tess_tests.tscn` plays every beat, both reunion versions, the gating above, the ending lines,
   the epilogue and 1.3 saves.
 

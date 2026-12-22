@@ -9,6 +9,8 @@
 y is the lower edge of the picture: the feet of a bird stand 1 unit above it, the wheels of a car 3, those of a train 1 to 2.
 The game mirrors what travels to the left, so its lettering reads backwards; the pictures ending in _l were made for that direction
 (car2_taxi_l, car2_van_l, train2_el_l, train2_freight_l: never mirror them). car2_a to car2_d and all birds carry no words.
+No street of the game has a lane for the cars or a place for the crow at the moment, so their pictures are not in _life: a room
+that wants one paints it first (make.py life car2_a --final). unit_tests names every picture in _life that no room shows.
 
 The same birds as parts of a set:
     bird(K, 'gull', 320, 96, d=.2, pose='cry')          # a still one: feet on screen line 96, .2 m behind the wall plane
