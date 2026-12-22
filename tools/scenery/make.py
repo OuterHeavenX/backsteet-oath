@@ -463,6 +463,8 @@ def final_room(a):
     moods = [dict(name=n, **{k: m[k] for k in ('requires', 'unless') if k in m}) for n, m in getattr(K.mod, 'MOODS', {}).items()]
     if moods and not a.mood:
         meta['moods'] = moods
+    from scn import relight
+    relight.run(folder, meta, say)
     out.dump(os.path.join(folder, 'room.json'), meta)
     total = sum(os.path.getsize(os.path.join(folder, f)) for f in os.listdir(folder) if f.endswith(('.webp', '.png')))
     out.swap_room(folder, os.path.join(out.BG, a.id, a.mood or ''), keep=getattr(K.mod, 'KEEP', ()))
@@ -473,6 +475,32 @@ def final_room(a):
         if old.get('art') == 3 and old.get('moods') != moods:
             out.dump(main, dict(old, moods=moods))
     say(f'{who}: written, {total / 1024:.0f} KB')
+
+
+def cmd_relight(a):
+    """lamps that fail, painted over something the story has changed since: kept as dimming (see scn/relight.py). `room --final` does it by itself"""
+    from scn import out, relight
+    for who in a.names or sorted(os.listdir(out.BG)):
+        rid, _, mood = who.partition('@')
+        for sub in [mood] if mood else [''] + [m['name'] for m in _meta(os.path.join(out.BG, rid)).get('moods', [])]:
+            folder = os.path.join(out.BG, rid, sub)
+            meta = _meta(folder)
+            if meta.get('art') != 3:
+                continue
+            if a.final:
+                if relight.run(folder, meta, lambda s: say(rid + ('@' + sub if sub else '') + s)):
+                    out.dump(os.path.join(folder, 'room.json'), meta)
+            else:
+                for e, over, _, g in relight.ghosts(folder, meta):
+                    say(f"{rid + ('@' + sub if sub else ''):20s} {e.get('name', e['file']):14s} over {', '.join(n for n, _ in over)}  {g:.0f} u2")
+
+
+def _meta(folder):
+    f = os.path.join(folder, 'room.json')
+    if not os.path.exists(f):
+        return {}
+    with open(f) as fh:
+        return json.load(fh)
 
 
 def cmd_api(a):
@@ -774,6 +802,9 @@ def main():
     common(p)
     p = sub.add_parser('api')
     p.add_argument('modules', nargs='*')
+    p = sub.add_parser('relight')
+    p.add_argument('names', nargs='*')
+    p.add_argument('--final', action='store_true')
     p = sub.add_parser('lint')
     p.add_argument('modules', nargs='+')
     p = sub.add_parser('clouds')

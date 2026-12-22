@@ -154,6 +154,14 @@ void fragment() {
 	COLOR = vec4(tint.rgb, glint * alpha * edge);
 }
 """
+const DIM_SHADER := """shader_type canvas_item;
+render_mode blend_mul, unshaded;
+uniform float amount = 0.0;
+void fragment() {
+	vec4 left = texture(TEXTURE, UV);
+	COLOR = vec4(mix(vec3(1.0), left.rgb, left.a * amount), 1.0);
+}
+"""
 const SIGN_SHADER := """shader_type canvas_item;
 render_mode blend_add;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
@@ -637,15 +645,23 @@ func _make_sway(e: Dictionary, fg_root: Node2D) -> void:
 		sways.append({"spr": s, "amp": deg_to_rad(float(e.get("amp", 3.0))), "speed": float(e.get("speed", 1.0)), "ph": ph})
 
 # ------------------------------------------------------------------ lamps that go out, drawn animations, wheels, boats
-## The picture shows the wall with this lamp out; it is faded in over the lit base whenever the lamp fails.
+## The picture shows the wall with this lamp out; it is faded in over the lit base whenever the lamp fails. Where the story
+## changes something under it, the picture only says how much light is left ("dim": true), and multiplies what is there.
 ## buzz: a tube that stutters now and then (every = [a, b] seconds) / blink: a sign (period, duty, phase) / chase: bulbs
 ## running round a sign (step of steps, period) / slow: somebody switches a light (every) / tv: a television in a dark room.
 func _make_flicker(e: Dictionary) -> void:
 	var pattern := str(e.get("pattern", "buzz"))
 	var every: Array = e.get("every", [25.0, 70.0] if pattern == "slow" else [6.0, 20.0])
 	for s in _part(e):
-		s.modulate.a = 0.0
-		patches.append({"spr": s, "pattern": pattern, "name": str(e.get("name", "")), "a": 0.0, "off": false,
+		var mat: ShaderMaterial = null
+		if e.get("dim", false):
+			mat = ShaderMaterial.new()
+			mat.shader = _shader(DIM_SHADER)
+			mat.set_shader_parameter("amount", 0.0)
+			s.material = mat
+		else:
+			s.modulate.a = 0.0
+		patches.append({"spr": s, "mat": mat, "pattern": pattern, "name": str(e.get("name", "")), "a": 0.0, "off": false,
 			"every": every, "timer": randf_range(float(every[0]) * 0.3, float(every[1])), "burst": 0.0, "next": 0.0,
 			"period": float(e.get("period", 2.4)), "duty": float(e.get("duty", 0.7)), "phase": float(e.get("phase", 0.0)),
 			"step": int(e.get("step", 0)), "steps": maxi(1, int(e.get("steps", 1))), "ph": randf() * 10.0})
@@ -690,8 +706,12 @@ func _update_patches(dt: float) -> void:
 							P.off = not P.off
 							P.next = randf_range(0.03, 0.12) if P.off else randf_range(0.02, 0.22)
 						target = (0.9 if P.off else 0.1) if P.burst > 0.0 else 0.0
-		P.a = move_toward(float(P.a), target, rate * dt)
-		(P.spr as Sprite2D).modulate.a = P.a
+		var was: float = P.a
+		P.a = move_toward(was, target, rate * dt)
+		if P.mat == null:
+			(P.spr as Sprite2D).modulate.a = P.a
+		elif P.a != was:
+			(P.mat as ShaderMaterial).set_shader_parameter("amount", P.a)
 		if P.name != "":
 			lamps[P.name] = 1.0 - float(P.a)
 

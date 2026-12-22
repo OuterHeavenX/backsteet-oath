@@ -400,7 +400,8 @@
    "file": "off_liverail.webp",
    "x": 537.333,
    "y": 80.333,
-   "density": 3
+   "density": 3,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -421,7 +422,8 @@
    "file": "off_tired.webp",
    "x": 692.333,
    "y": 22.333,
-   "density": 3
+   "density": 3,
+   "dim": true
   },
   {
    "type": "anim",

@@ -298,7 +298,8 @@
    "y": 105.333,
    "density": 3,
    "period": 2.2,
-   "duty": 0.55
+   "duty": 0.55,
+   "dim": true
   },
   {
    "type": "flicker",

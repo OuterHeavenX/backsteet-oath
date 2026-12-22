@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvilhrvbenw1s"
-path="res://.godot/imported/fg_shade.png-ce59a426048302e68fc4da5e9a9042d2.ctex"
+uid="uid://d4kqa2pghe7or"
+path="res://.godot/imported/prop_1.webp-9a09738fd648f06bdad5c90873649432.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/int_arcade/fg_shade.png"
-dest_files=["res://.godot/imported/fg_shade.png-ce59a426048302e68fc4da5e9a9042d2.ctex"]
+source_file="res://assets/bg2/int_arcade/prop_1.webp"
+dest_files=["res://.godot/imported/prop_1.webp-9a09738fd648f06bdad5c90873649432.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

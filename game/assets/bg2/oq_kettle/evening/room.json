@@ -482,7 +482,8 @@
    "y": 144.333,
    "density": 3,
    "period": 2.4,
-   "duty": 0.8
+   "duty": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -579,7 +580,8 @@
    "every": [
     7,
     19
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "flicker",
@@ -593,7 +595,8 @@
     8,
     22
    ],
-   "unless": "stage==tess_raid"
+   "unless": "stage==tess_raid",
+   "dim": true
   },
   {
    "type": "anim",

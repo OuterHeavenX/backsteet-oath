@@ -1,154 +1,693 @@
 {
  "room": "int_arcade",
  "width": 800,
- "density": 2,
+ "art": 3,
+ "density": 3,
  "layers": [
+  {
+   "name": "sky",
+   "file": "../_district/neon_mile_sky.webp",
+   "files": [
+    "../_district/neon_mile_sky.webp"
+   ],
+   "parallax": 0.05,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "far",
+   "file": "../_district/neon_mile_far.webp",
+   "files": [
+    "../_district/neon_mile_far.webp"
+   ],
+   "parallax": 0.2,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid2",
+   "file": "../_district/neon_mile_mid2.webp",
+   "files": [
+    "../_district/neon_mile_mid2.webp"
+   ],
+   "parallax": 0.4,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid",
+   "file": "../_district/neon_mile_mid.webp",
+   "files": [
+    "../_district/neon_mile_mid.webp"
+   ],
+   "parallax": 0.62,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
   {
    "name": "base",
    "files": [
-    "base_0.png"
+    "base_0.webp",
+    "base_1.webp"
    ],
    "parallax": 1.0,
-   "y": 0,
+   "x": -30,
+   "y": -28,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "backroom",
+   "files": [
+    "state_backroom.webp"
+   ],
+   "parallax": 1.0,
+   "x": 618.333,
+   "y": 104.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "arcade_backroom"
+  },
+  {
+   "name": "log_framed",
+   "files": [
+    "state_log_framed.webp"
+   ],
+   "parallax": 1.0,
+   "x": 282.333,
+   "y": 112.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "quest:score=done"
   }
  ],
  "fg": [
   {
-   "file": "fg_shade.png",
-   "x": 240.0,
-   "y": 52.0,
-   "parallax": 1.15,
-   "fade": false
-  },
-  {
-   "file": "fg_shade.png",
-   "x": 600.0,
-   "y": 52.0,
-   "parallax": 1.15,
-   "fade": false
+   "file": "fg_machines.webp",
+   "x": 635.5,
+   "y": 376.0,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
   }
  ],
  "lightmap": {
   "file": "light.png",
   "cell": 8
  },
- "ambient_color": "#d0b8ff",
  "rim": {
-  "color": "#ffd8a8",
+  "color": "#ff8ad0",
   "dir": [
    0.3,
-   1.0
+   0.9
   ],
-  "strength": 0.3
+  "strength": 0.46
+ },
+ "cast_shadow": {
+  "dir": [
+   0,
+   0.28
+  ],
+  "alpha": 0.12
+ },
+ "grade": {
+  "lift": "#0c0820",
+  "gain": "#fbf6ff",
+  "saturation": 1.05,
+  "contrast": 1.03,
+  "vignette": 0.22
+ },
+ "clouds": {
+  "files": [
+   "../_life/cloud2_a.webp",
+   "../_life/cloud2_b.webp",
+   "../_life/cloud2_c.webp",
+   "../_life/cloud2_d.webp",
+   "../_life/cloud2_e.webp",
+   "../_life/cloud2_f.webp"
+  ],
+  "density": 2,
+  "count": 4,
+  "y": [
+   -14,
+   36
+  ],
+  "speed": [
+   1.5,
+   4.0
+  ],
+  "parallax": 0.08,
+  "tint": "#7a3f94",
+  "alpha": 0.42
  },
  "glows": [
   {
-   "x": 400.0,
-   "y": 30,
-   "r": 160,
-   "color": "#ff4ab0",
-   "energy": 0.5,
-   "flicker": "neon",
-   "front": false
+   "x": 48,
+   "y": 150,
+   "r": 44,
+   "color": "#8a50ff",
+   "energy": 0.16,
+   "flicker": "none",
+   "link": "uvlamp"
   },
   {
-   "x": 400.0,
-   "y": 152,
-   "r": 480.0,
+   "x": 170,
+   "y": 122,
+   "r": 38.7,
+   "color": "#ffd83a",
+   "energy": 0.14,
+   "flicker": "neon"
+  },
+  {
+   "x": 170,
+   "y": 150,
+   "r": 24,
+   "color": "#ffd070",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 248.0,
+   "y": 101.0,
+   "r": 34,
+   "color": "#b08aff",
+   "energy": 0.14,
+   "flicker": "neon"
+  },
+  {
+   "x": 248,
+   "y": 100,
+   "r": 46,
+   "color": "#c89aff",
+   "energy": 0.14,
+   "flicker": "none"
+  },
+  {
+   "x": 356.5,
+   "y": 168.6,
+   "r": 34,
+   "color": "#ff9ac0",
+   "energy": 0.15,
+   "flicker": "neon"
+  },
+  {
+   "x": 401.5,
+   "y": 168.6,
+   "r": 34,
+   "color": "#8ab8ff",
+   "energy": 0.15,
+   "flicker": "neon"
+  },
+  {
+   "x": 500,
+   "y": 24,
+   "r": 91.6,
+   "color": "#ff4ab0",
+   "energy": 0.14,
+   "flicker": "none",
+   "rim": 0.5,
+   "link": "starlight"
+  },
+  {
+   "x": 500,
+   "y": 44,
+   "r": 52.0,
    "color": "#4ae0ff",
-   "energy": 0.12,
-   "flicker": "neon",
-   "front": false
+   "energy": 0.14,
+   "flicker": "none",
+   "rim": 0.5,
+   "link": "arcade"
   },
   {
-   "x": 400.0,
-   "y": 156,
-   "r": 480.0,
-   "color": "#ff4ab0",
-   "energy": 0.12,
-   "flicker": "neon",
-   "front": false
+   "x": 500,
+   "y": 98,
+   "r": 74,
+   "color": "#ffc878",
+   "energy": 0.2,
+   "flicker": "none"
   },
   {
-   "x": 400.0,
+   "x": 500,
+   "y": 30,
+   "r": 80,
+   "color": "#ff5ab4",
+   "energy": 0.14,
+   "flicker": "none",
+   "link": "starlight"
+  },
+  {
+   "x": 500,
+   "y": 150,
+   "r": 54,
+   "color": "#ffd8a0",
+   "energy": 0.13,
+   "flicker": "none"
+  },
+  {
+   "x": 608,
+   "y": 167.1,
+   "r": 30,
+   "color": "#ff9ae0",
+   "energy": 0.16,
+   "flicker": "neon"
+  },
+  {
+   "x": 608,
+   "y": 170,
+   "r": 26,
+   "color": "#a080ff",
+   "energy": 0.14,
+   "flicker": "none"
+  },
+  {
+   "x": 716,
+   "y": 146,
+   "r": 41.8,
+   "color": "#30d8ff",
+   "energy": 0.14,
+   "flicker": "neon"
+  },
+  {
+   "x": 775,
    "y": 160,
-   "r": 480.0,
-   "color": "#f8e040",
+   "r": 30,
+   "color": "#ff9ad0",
    "energy": 0.12,
-   "flicker": "neon",
-   "front": false
+   "flicker": "none"
+  },
+  {
+   "x": 664,
+   "y": 176,
+   "r": 26,
+   "color": "#90ffb0",
+   "energy": 0.18,
+   "flicker": "none",
+   "requires": "arcade_backroom"
   }
  ],
- "ambient": [],
+ "ambient": [
+  {
+   "type": "dust_motes",
+   "x": 430,
+   "y": 120,
+   "w": 150,
+   "h": 120,
+   "rate": 1.0
+  }
+ ],
  "reflect": [],
- "haze": {
-  "color": "#6a2a6a",
-  "far": 0.06,
-  "mid": 0.03
- },
- "grade": {
-  "lift": "#14081f",
-  "gain": "#ecfbff",
-  "saturation": 1.08,
-  "contrast": 1.04,
-  "vignette": 0.2
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -13,
+   "y": -58,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -13,
+   "y": -58,
+   "density": 3
+  },
+  "2": {
+   "file": "prop_2.webp",
+   "x": -13,
+   "y": -58,
+   "density": 3
+  },
+  "3": {
+   "file": "prop_3.webp",
+   "x": -72,
+   "y": -39,
+   "density": 3
+  },
+  "4": {
+   "file": "prop_4.webp",
+   "x": -13,
+   "y": -58,
+   "density": 3
+  },
+  "5": {
+   "file": "prop_5.webp",
+   "x": -13,
+   "y": -58,
+   "density": 3
+  }
  },
  "life": [
   {
-   "type": "window",
-   "rect": [
-    302.0,
-    72.0,
-    116.0,
-    56.0
-   ],
-   "kind": "tv",
-   "lit": true
+   "type": "flicker",
+   "name": "orbit0",
+   "pattern": "chase",
+   "file": "off_orbit0.webp",
+   "x": 332.333,
+   "y": 8.333,
+   "density": 3,
+   "step": 0,
+   "steps": 3,
+   "period": 1.5,
+   "dim": true
   },
   {
-   "type": "sign",
-   "rect": [
-    319.0,
-    24.0,
-    161.5,
-    12.0
-   ],
+   "type": "flicker",
+   "name": "orbit1",
+   "pattern": "chase",
+   "file": "off_orbit1.webp",
+   "x": 332.333,
+   "y": 8.333,
+   "density": 3,
+   "step": 1,
+   "steps": 3,
+   "period": 1.5,
+   "dim": true
+  },
+  {
+   "type": "flicker",
+   "name": "orbit2",
+   "pattern": "chase",
+   "file": "off_orbit2.webp",
+   "x": 332.333,
+   "y": 8.333,
+   "density": 3,
+   "step": 2,
+   "steps": 3,
+   "period": 1.5,
+   "dim": true
+  },
+  {
+   "type": "flicker",
+   "name": "twinkle",
+   "pattern": "blink",
+   "file": "off_twinkle.webp",
+   "x": 686.333,
+   "y": 44.333,
+   "density": 3,
+   "period": 2.6,
+   "duty": 0.55
+  },
+  {
+   "type": "flicker",
+   "name": "uvlamp",
    "pattern": "buzz",
-   "color": "#ff4ab0"
+   "file": "off_uvlamp.webp",
+   "x": 0.333,
+   "y": 52.333,
+   "density": 3,
+   "every": [
+    9,
+    26
+   ]
   },
   {
-   "type": "sign",
-   "rect": [
-    0,
-    149.6,
-    800,
-    2.0
-   ],
-   "pattern": "chase",
-   "color": "#4ae0ff"
+   "type": "flicker",
+   "name": "tokens",
+   "pattern": "buzz",
+   "file": "off_tokens.webp",
+   "x": 151.667,
+   "y": 145.333,
+   "density": 3,
+   "every": [
+    7,
+    24
+   ]
   },
   {
-   "type": "sign",
-   "rect": [
-    0,
-    153.6,
-    800,
-    2.0
-   ],
-   "pattern": "chase",
-   "color": "#ff4ab0"
+   "type": "flicker",
+   "name": "scores",
+   "pattern": "blink",
+   "file": "off_scores.webp",
+   "x": 192.667,
+   "y": 77.333,
+   "density": 3,
+   "period": 1.3,
+   "duty": 0.68
   },
   {
-   "type": "sign",
-   "rect": [
-    0,
-    157.6,
-    800,
-    2.0
+   "type": "flicker",
+   "name": "lava_sign",
+   "pattern": "buzz",
+   "file": "off_lava_sign.webp",
+   "x": 414.333,
+   "y": 53.333,
+   "density": 3,
+   "every": [
+    12,
+    36
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "lava2_sign",
+   "pattern": "buzz",
+   "file": "off_lava2_sign.webp",
+   "x": 518.333,
+   "y": 53.333,
+   "density": 3,
+   "every": [
+    12,
+    36
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "starlight",
+   "pattern": "buzz",
+   "file": "off_starlight.webp",
+   "x": 397.333,
+   "y": -8.667,
+   "density": 3,
+   "every": [
+    12,
+    40
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "arcade",
+   "pattern": "buzz",
+   "file": "off_arcade.webp",
+   "x": 448.333,
+   "y": 15.333,
+   "density": 3,
+   "every": [
+    12,
+    40
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "underdoor",
+   "pattern": "slow",
+   "file": "off_underdoor.webp",
+   "x": 628.333,
+   "y": 180.333,
+   "density": 3,
+   "every": [
+    6,
+    15
    ],
-   "pattern": "chase",
-   "color": "#f8e040"
+   "unless": "arcade_backroom"
+  },
+  {
+   "type": "flicker",
+   "name": "reclamp",
+   "pattern": "blink",
+   "file": "off_reclamp.webp",
+   "x": 680.667,
+   "y": 110.333,
+   "density": 3,
+   "period": 1.6,
+   "duty": 0.5
+  },
+  {
+   "type": "anim",
+   "file": "an_glitter.webp",
+   "x": 294.667,
+   "y": -5.333,
+   "density": 3,
+   "cell": [
+    104,
+    104
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 6
+  },
+  {
+   "type": "anim",
+   "file": "an_flash.webp",
+   "x": 93.667,
+   "y": 145.667,
+   "density": 3,
+   "cell": [
+    125,
+    194
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 9,
+   "wait": [
+    6,
+    16
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_coin.webp",
+   "x": 151.667,
+   "y": 106.667,
+   "density": 3,
+   "cell": [
+    110,
+    92
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4
+  },
+  {
+   "type": "anim",
+   "file": "an_scores_run.webp",
+   "x": 190.667,
+   "y": 66.667,
+   "density": 3,
+   "cell": [
+    344,
+    215
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 5
+  },
+  {
+   "type": "anim",
+   "file": "an_games.webp",
+   "x": 332.667,
+   "y": 152.667,
+   "density": 3,
+   "cell": [
+    277,
+    77
+   ],
+   "cols": 7,
+   "frames": 8,
+   "fps": 6
+  },
+  {
+   "type": "anim",
+   "file": "an_lava.webp",
+   "x": 423.667,
+   "y": 71.667,
+   "density": 3,
+   "cell": [
+    143,
+    176
+   ],
+   "cols": 8,
+   "frames": 8,
+   "fps": 2.5
+  },
+  {
+   "type": "anim",
+   "file": "an_lava2.webp",
+   "x": 539.667,
+   "y": 71.667,
+   "density": 3,
+   "cell": [
+    74,
+    176
+   ],
+   "cols": 8,
+   "frames": 8,
+   "fps": 2.5
+  },
+  {
+   "type": "anim",
+   "file": "an_popcorn.webp",
+   "x": 441.0,
+   "y": 151.333,
+   "density": 3,
+   "cell": [
+    65,
+    54
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 7
+  },
+  {
+   "type": "anim",
+   "file": "an_claw.webp",
+   "x": 592.333,
+   "y": 148.333,
+   "density": 3,
+   "cell": [
+    102,
+    96
+   ],
+   "cols": 10,
+   "frames": 10,
+   "fps": 4,
+   "wait": [
+    2,
+    7
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_stick.webp",
+   "x": 700.667,
+   "y": 127.667,
+   "density": 3,
+   "cell": [
+    92,
+    98
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 3
+  },
+  {
+   "type": "sway",
+   "file": "sp_mobile.webp",
+   "x": 176,
+   "y": -20,
+   "pivot": [
+    72,
+    9
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.32
+  },
+  {
+   "type": "spin",
+   "file": "sp_sails.webp",
+   "x": 48,
+   "y": 157.92,
+   "pivot": [
+    93,
+    89.7
+   ],
+   "density": 3,
+   "speed": 16
+  },
+  {
+   "type": "sway",
+   "file": "sp_rocketride.webp",
+   "x": 775,
+   "y": 201.6,
+   "pivot": [
+    87,
+    79.8
+   ],
+   "density": 3,
+   "amp": 3.2,
+   "speed": 1.5
   }
  ]
 }

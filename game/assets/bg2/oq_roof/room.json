@@ -195,7 +195,8 @@
    "density": 3,
    "period": 3.4,
    "duty": 0.45,
-   "phase": 0.01
+   "phase": 0.01,
+   "dim": true
   },
   {
    "type": "flicker",

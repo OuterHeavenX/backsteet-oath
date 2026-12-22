@@ -246,7 +246,8 @@
    "every": [
     4,
     11
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "anim",

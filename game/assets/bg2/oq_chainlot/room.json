@@ -357,7 +357,8 @@
    "every": [
     8,
     20
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "flicker",
@@ -382,7 +383,8 @@
    "density": 3,
    "period": 2.6,
    "duty": 0.62,
-   "phase": 0.0
+   "phase": 0.0,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -394,7 +396,8 @@
    "density": 3,
    "period": 2.6,
    "duty": 0.62,
-   "phase": 0.5
+   "phase": 0.5,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -418,7 +421,8 @@
    "every": [
     5,
     13
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "anim",

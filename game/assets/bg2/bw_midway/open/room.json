@@ -519,7 +519,8 @@
    "density": 3,
    "step": 0,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -531,7 +532,8 @@
    "density": 3,
    "step": 1,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -543,7 +545,8 @@
    "density": 3,
    "step": 2,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -555,7 +558,8 @@
    "density": 3,
    "step": 0,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -567,7 +571,8 @@
    "density": 3,
    "step": 1,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -579,7 +584,8 @@
    "density": 3,
    "step": 2,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -627,7 +633,8 @@
    "density": 3,
    "step": 0,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -639,7 +646,8 @@
    "density": 3,
    "step": 1,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "flicker",
@@ -651,7 +659,8 @@
    "density": 3,
    "step": 2,
    "steps": 3,
-   "period": 0.8
+   "period": 0.8,
+   "dim": true
   },
   {
    "type": "anim",

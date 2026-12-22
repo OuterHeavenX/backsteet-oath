@@ -639,7 +639,8 @@
    "every": [
     7,
     19
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "anim",

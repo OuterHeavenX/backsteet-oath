@@ -545,7 +545,8 @@
    "file": "off_quaylamp.webp",
    "x": 1042.333,
    "y": 96.333,
-   "density": 3
+   "density": 3,
+   "dim": true
   },
   {
    "type": "flicker",

@@ -149,6 +149,10 @@ func _ready() -> void:
 				v.life = RoomLife.new()
 				w.room.add_child(v.life)
 				v.life.build(v, lm, v.bg_root_ref, v.fg_root_ref)
+			"dark":                              # dark:<name>: every lamp of the room whose name begins like this goes out and stays out
+				for P in w.room.vis.life.patches:
+					if str(P.name).begins_with(parts[1]):
+						P.merge({"pattern": "blink", "period": 4.0, "duty": 0.0}, true)
 			"bosshp":
 				for b in w.room.boss_actors:
 					if is_instance_valid(b):

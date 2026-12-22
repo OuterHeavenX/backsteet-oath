@@ -138,6 +138,9 @@ Some layer names are used by the game's code (`rosie_open`, `brightside_open`, `
 * The picture of a wide state is cut into pieces of at most 2046 pixels by itself (`files` in `room.json`): older tablets cannot load anything wider than 2048. A layer higher than
   that (the 31 floors behind the windows of `up_lift`) becomes several layers of the same name, one above the other (`out.stack`).
 * Two states that can be on together must not overlap, or one names the other in `over`.
+* A lamp that fails (`K.flicker`) and whose light reaches into the region of a state is kept as pure dimming (`"dim": true` in `room.json`): the engine multiplies it with whatever is there,
+  so no trace of the shut door shows when the lamp beside the open one goes out. `room --final` does this by itself (`scn/relight.py`). `make.py relight` lists lamps that still
+  lack it, `make.py relight [rooms] --final` repairs finished rooms without rendering. To see it in the game: the photo step `dark:<lamp>` puts a lamp out for good.
 
 ### Moods: another picture of the whole room
 

@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0g71n0ylkey6"
-path="res://.godot/imported/base_0.png-4af57c1be720d5d691b49880b00f5aef.ctex"
+uid="uid://bqdtt2nrgopbw"
+path="res://.godot/imported/sp_sails.webp-30096d3cf3b598639b97bed2495a10b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/int_arcade/base_0.png"
-dest_files=["res://.godot/imported/base_0.png-4af57c1be720d5d691b49880b00f5aef.ctex"]
+source_file="res://assets/bg2/int_arcade/sp_sails.webp"
+dest_files=["res://.godot/imported/sp_sails.webp-30096d3cf3b598639b97bed2495a10b1.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

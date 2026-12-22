@@ -218,7 +218,8 @@
    "y": 154.333,
    "density": 3,
    "period": 1.3,
-   "duty": 0.5
+   "duty": 0.5,
+   "dim": true
   },
   {
    "type": "anim",
