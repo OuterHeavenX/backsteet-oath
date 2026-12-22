@@ -435,10 +435,11 @@ def shadow_only(objs):
 
 
 def only(objs):
-    """hides everything else from the camera (its light and shadows stay); returns a function that undoes it"""
+    """hides everything else from the camera (its light and shadows stay); returns a function that undoes it. Lamps made for these
+    objects alone burn only now: a moving part or a foreground piece can bring its own light, as it does in the previews"""
     keep, saved = set(objs), []
     for o in bpy.context.scene.objects:
-        if o.type in ('LIGHT', 'CAMERA'):
+        if o.type == 'CAMERA' or o.type == 'LIGHT' and o not in keep:
             continue
         saved.append((o, o.visible_camera, o.hide_render))
         o.visible_camera = o in keep

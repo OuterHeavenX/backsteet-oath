@@ -916,6 +916,8 @@ def front(K):
             g.lathe([(.31, -.3), (.32, .5), (.315, 1.05), (.285, 1.12), (.28, 16.)], X(u), d, 0, m, 16)
             extra(g, X(u), d)
             g.build()
+            for i in range(5):                                       # below the deck it is as dark as a hole; above, the sun finds the wood
+                geo.light('POINT', (X(u) - 1.3, d - 1.5, .6 + i * 2.1), 34, '#ffa070', .4)
         return o
     crust_dark = pr.crust('#3a2830', 1.1, .6, None)
 

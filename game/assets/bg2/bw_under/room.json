@@ -33,7 +33,7 @@
   {
    "file": "fg_pile_a.webp",
    "x": 228.5,
-   "y": 397,
+   "y": 397.0,
    "parallax": 1.0,
    "fade": true,
    "density": 2
@@ -41,7 +41,7 @@
   {
    "file": "fg_pile_a.webp",
    "x": 1008.5,
-   "y": 397,
+   "y": 397.0,
    "parallax": 1.0,
    "fade": true,
    "density": 2
@@ -49,7 +49,7 @@
   {
    "file": "fg_pile_b.webp",
    "x": 612.5,
-   "y": 397,
+   "y": 397.0,
    "parallax": 1.0,
    "fade": true,
    "density": 2
@@ -57,7 +57,7 @@
   {
    "file": "fg_pile_b.webp",
    "x": 1332.5,
-   "y": 397,
+   "y": 397.0,
    "parallax": 1.0,
    "fade": true,
    "density": 2

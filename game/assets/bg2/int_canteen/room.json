@@ -1,167 +1,457 @@
 {
  "room": "int_canteen",
  "width": 640,
- "density": 2,
+ "art": 3,
+ "density": 3,
  "layers": [
+  {
+   "name": "sky",
+   "file": "../_district/ironworks_sky.webp",
+   "files": [
+    "../_district/ironworks_sky.webp"
+   ],
+   "parallax": 0.05,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "far",
+   "file": "../_district/ironworks_far.webp",
+   "files": [
+    "../_district/ironworks_far.webp"
+   ],
+   "parallax": 0.2,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid2",
+   "file": "../_district/ironworks_mid2.webp",
+   "files": [
+    "../_district/ironworks_mid2.webp"
+   ],
+   "parallax": 0.4,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid",
+   "file": "../_district/ironworks_mid.webp",
+   "files": [
+    "../_district/ironworks_mid.webp"
+   ],
+   "parallax": 0.62,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
   {
    "name": "base",
    "files": [
-    "base_0.png"
+    "base_0.webp",
+    "base_1.webp"
    ],
    "parallax": 1.0,
-   "y": 0,
+   "x": -110,
+   "y": -28,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "eli_gone_a",
+   "files": [
+    "state_eli_gone_a.webp"
+   ],
+   "parallax": 1.0,
+   "x": 150.333,
+   "y": 110.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_rook"
+  },
+  {
+   "name": "jobs_on",
+   "files": [
+    "state_jobs_on.webp"
+   ],
+   "parallax": 1.0,
+   "x": 538.667,
+   "y": 128.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_otto"
   }
  ],
  "fg": [
   {
-   "file": "fg_tube.png",
-   "x": 192.0,
-   "y": 30.0,
-   "parallax": 1.15,
-   "fade": false
-  },
-  {
-   "file": "fg_tube.png",
-   "x": 480.0,
-   "y": 30.0,
-   "parallax": 1.15,
-   "fade": false
+   "file": "fg_trays.webp",
+   "x": 262.0,
+   "y": 365.55,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
   }
  ],
  "lightmap": {
   "file": "light.png",
   "cell": 8
  },
- "ambient_color": "#e8fff4",
  "rim": {
-  "color": "#ffd8a8",
+  "color": "#ffc890",
   "dir": [
-   0.3,
-   1.0
+   0.35,
+   0.9
   ],
-  "strength": 0.3
+  "strength": 0.42
+ },
+ "cast_shadow": {
+  "dir": [
+   -0.22,
+   0.3
+  ],
+  "alpha": 0.16
+ },
+ "grade": {
+  "lift": "#0a0c14",
+  "gain": "#fff8ec",
+  "saturation": 1.0,
+  "contrast": 1.02,
+  "vignette": 0.22
+ },
+ "clouds": {
+  "files": [
+   "../_life/cloud2_a.webp",
+   "../_life/cloud2_b.webp",
+   "../_life/cloud2_c.webp",
+   "../_life/cloud2_d.webp",
+   "../_life/cloud2_e.webp",
+   "../_life/cloud2_f.webp"
+  ],
+  "density": 2,
+  "count": 5,
+  "y": [
+   -8,
+   46
+  ],
+  "speed": [
+   1.5,
+   4.0
+  ],
+  "parallax": 0.08,
+  "tint": "#64708e",
+  "alpha": 0.5
  },
  "glows": [
   {
-   "x": 75.0,
-   "y": 64.0,
-   "r": 72.0,
-   "color": "#d8d0c0",
+   "x": 460.5,
+   "y": 171.1,
+   "r": 40,
+   "color": "#ff8a3c",
    "energy": 0.22,
+   "flicker": "flame",
+   "rim": 0.5
+  },
+  {
+   "x": 314,
+   "y": 132.0,
+   "r": 26,
+   "color": "#ffe0a0",
+   "energy": 0.16,
    "flicker": "none",
-   "front": false
+   "link": "headlamp"
   },
   {
-   "x": 110,
-   "y": 13,
-   "r": 43.2,
-   "color": "#e8fff0",
-   "energy": 0.4,
-   "flicker": "fluor",
-   "front": false
+   "x": 168,
+   "y": 74,
+   "r": 48,
+   "color": "#ffd49a",
+   "energy": 0.11,
+   "flicker": "none"
   },
   {
-   "x": 320,
-   "y": 13,
-   "r": 43.2,
-   "color": "#e8fff0",
-   "energy": 0.4,
-   "flicker": "fluor",
-   "front": false
+   "x": 300,
+   "y": 66,
+   "r": 48,
+   "color": "#ffd49a",
+   "energy": 0.11,
+   "flicker": "none"
   },
   {
-   "x": 530,
-   "y": 13,
-   "r": 43.2,
-   "color": "#e8fff0",
-   "energy": 0.4,
-   "flicker": "fluor",
-   "front": false
+   "x": 466,
+   "y": 68,
+   "r": 48,
+   "color": "#ffd49a",
+   "energy": 0.11,
+   "flicker": "none"
+  },
+  {
+   "x": 577,
+   "y": 56,
+   "r": 48,
+   "color": "#ffd49a",
+   "energy": 0.11,
+   "flicker": "none"
+  },
+  {
+   "x": 85,
+   "y": 70,
+   "r": 56,
+   "color": "#8aa8e0",
+   "energy": 0.12,
+   "flicker": "none"
+  },
+  {
+   "x": 575,
+   "y": 100,
+   "r": 60,
+   "color": "#ffd090",
+   "energy": 0.12,
+   "flicker": "none"
   }
  ],
  "ambient": [
   {
+   "type": "drip",
+   "x": 108.6,
+   "y": 168.3,
+   "fall": 7,
+   "rate": 0.22
+  },
+  {
+   "type": "steam",
+   "x": 219.0,
+   "y": 183.2,
+   "rate": 0.9
+  },
+  {
+   "type": "steam",
+   "x": 242.4,
+   "y": 183.2,
+   "rate": 0.9
+  },
+  {
+   "type": "steam",
+   "x": 265.7,
+   "y": 183.2,
+   "rate": 0.9
+  },
+  {
+   "type": "steam",
+   "x": 289.0,
+   "y": 183.2,
+   "rate": 0.9
+  },
+  {
+   "type": "embers",
+   "x": 460.5,
+   "y": 169.1,
+   "rate": 0.25
+  },
+  {
+   "type": "steam",
+   "x": 349,
+   "y": 168.1,
+   "rate": 0.7
+  },
+  {
+   "type": "steam",
+   "x": 371,
+   "y": 173.1,
+   "rate": 0.9
+  },
+  {
+   "type": "steam",
+   "x": 382,
+   "y": 115.6,
+   "rate": 0.5
+  },
+  {
+   "type": "steam",
+   "x": 499,
+   "y": 167.8,
+   "rate": 0.6
+  },
+  {
    "type": "smoke",
-   "x": 84.0,
-   "y": 52.0,
+   "x": 54,
+   "y": 34,
    "rate": 0.3
   },
   {
-   "type": "steam",
-   "x": 230.0,
-   "y": 140.0,
-   "rate": 0.3
-  },
-  {
-   "type": "steam",
-   "x": 280.0,
-   "y": 140.0,
-   "rate": 0.3
-  },
-  {
-   "type": "steam",
-   "x": 330.0,
-   "y": 140.0,
-   "rate": 0.3
-  },
-  {
-   "type": "steam",
-   "x": 380.0,
-   "y": 140.0,
-   "rate": 0.3
-  },
-  {
-   "type": "steam",
-   "x": 430.0,
-   "y": 140.0,
-   "rate": 0.3
+   "type": "dust_motes",
+   "x": 330,
+   "y": 190,
+   "w": 300,
+   "h": 100,
+   "rate": 0.9
   }
  ],
- "reflect": [
-  {
-   "rect": [
-    0.0,
-    236.0,
-    640.0,
-    124.0
-   ],
-   "alpha": 0.1
+ "reflect": [],
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -83,
+   "y": -40,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -8,
+   "y": -25,
+   "density": 3
   }
- ],
- "haze": {
-  "color": "#b8987e",
-  "far": 0.06,
-  "mid": 0.03
- },
- "grade": {
-  "lift": "#0a0e1a",
-  "gain": "#ffe9d2",
-  "saturation": 0.98,
-  "contrast": 1.04,
-  "vignette": 0.2
  },
  "life": [
   {
-   "type": "window",
-   "rect": [
-    31,
-    35,
-    88,
-    58
-   ],
-   "kind": "shop",
-   "lit": true
+   "type": "shaft",
+   "x": 85,
+   "y": 26,
+   "w": 120,
+   "h": 290,
+   "angle": -9,
+   "color": "#a8c0f0",
+   "energy": 0.1
   },
   {
-   "type": "shaft",
-   "x": 75.0,
-   "y": 35,
-   "w": 110.0,
-   "h": 283,
-   "angle": -8.0,
-   "color": "#e0e8f0",
-   "energy": 0.14
+   "type": "flicker",
+   "name": "furnace",
+   "pattern": "slow",
+   "file": "off_furnace.webp",
+   "x": 30.333,
+   "y": 39.333,
+   "density": 3,
+   "every": [
+    3,
+    6
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "headlamp",
+   "pattern": "buzz",
+   "file": "off_headlamp.webp",
+   "x": 295.333,
+   "y": 110.333,
+   "density": 3,
+   "every": [
+    7,
+    15
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_fire.webp",
+   "x": 445.0,
+   "y": 161.667,
+   "density": 3,
+   "cell": [
+    91,
+    53
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 7
+  },
+  {
+   "type": "anim",
+   "file": "an_lid.webp",
+   "x": 339.0,
+   "y": 165.333,
+   "density": 3,
+   "cell": [
+    61,
+    49
+   ],
+   "cols": 5,
+   "frames": 5,
+   "fps": 9,
+   "wait": [
+    2,
+    5
+   ],
+   "runs": 3
+  },
+  {
+   "type": "anim",
+   "file": "an_dough.webp",
+   "x": 396.0,
+   "y": 118.0,
+   "density": 3,
+   "cell": [
+    130,
+    69
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 0.8,
+   "mode": "pingpong"
+  },
+  {
+   "type": "spin",
+   "file": "sp_flywheel.webp",
+   "x": 424.0,
+   "y": 175.19,
+   "pivot": [
+    27.0,
+    24.6
+   ],
+   "density": 3,
+   "speed": 170
+  },
+  {
+   "type": "sway",
+   "file": "sp_lamp_a.webp",
+   "x": 300,
+   "y": -46.0,
+   "pivot": [
+    39,
+    9.0
+   ],
+   "density": 3,
+   "amp": 1.1,
+   "speed": 0.8
+  },
+  {
+   "type": "spin",
+   "file": "sp_fan.webp",
+   "x": 236,
+   "y": 38.8,
+   "pivot": [
+    84,
+    32.4
+   ],
+   "density": 3,
+   "speed": 70,
+   "squash": 0.309
+  },
+  {
+   "type": "sway",
+   "file": "sp_gloves_a.webp",
+   "x": 199.47,
+   "y": 76.01,
+   "pivot": [
+    55.4,
+    18.0
+   ],
+   "density": 3,
+   "amp": 2.2,
+   "speed": 0.6
+  },
+  {
+   "type": "sway",
+   "file": "sp_gloves_b.webp",
+   "x": 285.6,
+   "y": 77.35,
+   "pivot": [
+    73.8,
+    19.0
+   ],
+   "density": 3,
+   "amp": 2.2,
+   "speed": 0.8
   }
  ]
 }

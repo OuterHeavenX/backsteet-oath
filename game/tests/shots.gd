@@ -80,6 +80,10 @@ func _ready() -> void:
 			"release": _act(parts[1], false)
 			"shot":
 				await _shot(parts[1])
+			"quiet":            # quiet: no tutorial boxes; quiet:all: no words and bars over the picture either
+				Settings.show_hints = false
+				if parts.size() > 1:
+					w.hud.visible = false
 			"cash": GameState.cash = int(parts[1])
 			"shopask":
 				# shopask:<upgrade|food|respec|skill>:<id>:<row text prefix>: select a row and press it, as a tap would
