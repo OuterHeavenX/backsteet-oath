@@ -455,7 +455,7 @@ def build_pair(who, pool, preview=None):
     t0 = time.time()
     cid = 'pair_%s_%s' % who
     A = pair.anims()
-    names = [n for n in pair.ORDER if n in A]
+    names = ['dance'] if who in pair.GUESTS else pair.ORDER + (pair.WHEEL if who in pair.WHEEL_PAIRS else [])
     results = pool.map(_pair_frame, [(who, n, i) for n in names for i in range(len(A[n]['frames']))], chunksize=1)
     frames, metas, anim_frames = [], [], {n: [] for n in names}
     for (name, idx, data, size, meta) in results:

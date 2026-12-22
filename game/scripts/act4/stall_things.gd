@@ -209,7 +209,7 @@ class Rim extends Node2D:
 		var s: Sprite2D = get_parent()
 		var r := s.region_rect
 		for i in 8:
-			draw_texture_rect_region(s.texture, Rect2(Vector2.from_angle(TAU * i / 8.0) * 0.8 / absf(s.scale.x) - r.size * 0.5, r.size), r, INK)
+			draw_texture_rect_region(s.texture, Rect2(s.offset + Vector2.from_angle(TAU * i / 8.0) * 0.8 / absf(s.scale.x) - r.size * 0.5, r.size), r, INK)
 
 ## The walrus on its way from hand to hand: `position` is where somebody stands, `up` how high they hold it.
 class Plush extends Node2D:

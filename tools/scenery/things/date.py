@@ -9,7 +9,7 @@ fair_slate   Pepper's slate: eleven strokes
 night_barge  far out on the black water, before somebody walks through it and switches on the lamps
 
 What is only drawn and not photographed (python things/date.py [names] [--final]) is made here too, with the pens of the character generator (tools/art2/chars):
-strip_paper, strip_gloss (dust, a scratch, somebody's finger), strip_thumb, arm_his, arm_hers, arm_cloth (the hands over the walrus), wheel_two"""
+strip_paper, strip_gloss (dust, a scratch, somebody's finger), strip_thumb, wheel_two"""
 import fcntl
 import hashlib
 import json
@@ -906,52 +906,6 @@ def strip_thumb():
     return [cv.downsample()], den, -x0 * den, -y0 * den
 
 
-def _arm(who, sh, lap, to, hand, bones=(11., 10.), n=8):
-    """a whole arm for every step of the way from the lap to the walrus: the sleeve folds anew each time"""
-    draw, gen, poses, raster, joints = pens()
-    spec, den, pics = gen.spec_for(who), 6, []
-    x0, x1 = min(sh[0], to[0], lap[0]) - 13., max(sh[0], to[0], lap[0]) + 13.
-    y0, y1 = -42., -4.
-    f = 1. if to[0] > sh[0] else -1.
-    for i in range(n):
-        t = (i + 1) / n
-        t = t * t * (3 - 2 * t)
-        h = (lap[0] + (to[0] - lap[0]) * t, lap[1] + (to[1] - lap[1]) * t - 5.5 * math.sin(math.pi * t))
-        a, b = bones
-        dx, dy = h[0] - sh[0], h[1] - sh[1]
-        w = max(math.hypot(dx, dy) - 2., 1.)                      # the wrist is two units short of the hand
-        w = min(w, a + b - .3)
-        q = math.atan2(dy, dx)
-        g = math.acos(max(-1, min(1, (a * a + w * w - b * b) / (2 * a * w))))
-        el = (sh[0] + a * math.cos(q + f * g), sh[1] + a * math.sin(q + f * g))
-        wr = (sh[0] + w * math.cos(q), sh[1] + w * math.sin(q))
-        cv = raster.Canvas(x0, y0, x1, y1, den=den)
-        cv.line_scale = 2.6
-        look, s = draw.Look(spec), joints.solve(poses.Rx(), joints.body_for(spec))
-        s.sh_n, s.elb_n, s.wr_n = sh, el, wr
-        e = math.atan2(wr[1] - el[1], wr[0] - el[0])
-        if t > .6:                                                # the hand comes down on top of it
-            e += f * .55 * (t - .6) / .4
-        s.fist_n = (wr[0] + 2.2 * math.cos(e), wr[1] + 2.2 * math.sin(e))
-        s.pose = dict(s.pose, hand_n=hand if t > .3 else 'relax')
-        draw.Frame(cv, look, s, {}).arm('n')
-        cv.finish(outline_tx=den * .62, rim_tx=den * .3)
-        pics.append(cv.downsample())
-    return pics, den, -x0 * den, -y0 * den
-
-
-def arm_his():
-    return _arm('nico', (-22.4, -29.6), (-15.5, -13.5), (.5, -20.2), 'open')
-
-
-def arm_hers():
-    return _arm('tess_fair', (24.6, -29.2), (16.5, -13.5), (-.6, -22.3), 'open')
-
-
-def arm_cloth():
-    return _arm('tess_fair', (12.6, -30.4), (8.5, -14.), (-6.6, -24.4), 'open')
-
-
 def wheel_two():
     """the two of them at the top of the wheel, from the sea: seven units high, dark before the light of the cabin. 0 two people .. 4 one shape"""
     den, up, k = 8, 4, .20
@@ -978,7 +932,7 @@ def wheel_two():
     return pics, den, 11 * den, 11 * den
 
 
-DRAWN = dict(strip_paper=strip_paper, strip_gloss=strip_gloss, strip_thumb=strip_thumb, arm_his=arm_his, arm_hers=arm_hers, arm_cloth=arm_cloth, wheel_two=wheel_two)
+DRAWN = dict(strip_paper=strip_paper, strip_gloss=strip_gloss, strip_thumb=strip_thumb, wheel_two=wheel_two)
 
 
 def main():

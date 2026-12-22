@@ -16,9 +16,15 @@ const BOOTH := Vector2(1390, 222)
 const BOX := Vector2(760, 238)           # the ticket box of the carousel
 const ORGAN := Vector2(880, 236)
 const LIGHT := Vector2(560, 285)
-const ON_BENCH := [Vector2(440, 246), Vector2(500, 246)]
-const HIPS := 10.8                       # who turns round on the bench turns on the spot: the picture of it sits this far beside its middle
-const WALRUS_SEAT := Vector2(470, 247)
+const BENCH := Vector2(480, 246)         # the middle of the bench: there the pictures of the two are drawn
+const ON_BENCH := [Vector2(463.4, 246), Vector2(496.6, 246)]     # where the picture of the two hands finds them
+const WALRUS_SEAT := Vector2(526, 247)   # her other side: it has the window from the start
+## Who is in the hall at five to twelve: the sheet, where they stand once there is a floor to dance on, which way they look and how
+## much they rock with the organ. Two who stand together rock in step; the two pictures of couples dance themselves.
+const GUESTS := [["townb", 300, 223, 1, 1.0], ["townd", 313, 225, 1, 1.0], ["gus", 350, 235, 1, 0.4], ["pair_townc_towna", 404, 231, 1, 0.0],
+	["rosa", 463, 227, 1, 0.3], ["townc", 477, 229, -1, 0.3], ["pair_townb_townd", 546, 233, -1, 0.0], ["towna", 598, 228, -1, 0.8],
+	["townd", 634, 229, -1, 1.0], ["townc", 647, 227, -1, 1.0], ["marv", 812, 225, 1, 0.5], ["towna", 827, 228, 1, 0.5],
+	["rosa", 946, 226, -1, 0.0], ["townb", 960, 229, -1, 0.6]]
 
 ## What they say on the way: words, where, and what must have happened. Each once.
 const FAIR := [["a4_fair_gate", 1820.0, ""], ["a4_fair_dodgems", 1660.0, ""], ["a4_fair_ducks", 1235.0, ""],
@@ -140,7 +146,7 @@ func _join(room: Node, side: int = 0) -> void:
 ## The plush walrus is under his arm from the bottles to the ticket box, and from there to the wheel: whoever stands still has it
 ## in his picture (hold_prize), whoever walks gets it drawn. The stalls hang it on him too; then theirs is the one.
 func _carry(room: Node, p: Player) -> void:
-	if not dating() or not has("a4_bottles_done") or _boxed != null or room.room_id == "bw_gondola":
+	if not dating() or not has("a4_bottles_done") or _boxed != null or room.room_id == "bw_gondola" or Act4.parts["stalls"].owed:
 		if p.rest_pose == "hold_prize":
 			p.rest_pose = ""
 		if is_instance_valid(_walrus):
@@ -289,6 +295,19 @@ func _her(room: Node, at: Vector2 = Vector2.INF, facing: int = 0) -> NPC:
 	if facing != 0:
 		t.facing = facing
 	return t
+
+## Several people go at the same time, [who, where to, how fast, (walk)]. On when every walk has ended, not when they are nearly
+## there: a walk that still runs would take back the place, the look or the pose the scene gives them next.
+func _all_there(room, places: Array, limit: float = 14.0) -> bool:
+	var left := [places.size()]
+	for pl in places:
+		_goes(room, pl, left)
+	await until(room, func(): return left[0] <= 0, limit)
+	return valid(room)
+
+func _goes(room, pl: Array, left: Array) -> void:
+	await walk(room, pl[0], pl[1], pl[2], str(pl[3]) if pl.size() > 3 else "walk")
+	left[0] -= 1
 
 ## Backwards, without letting him out of her eyes.
 func _back(room, a: Actor, to: Vector2, speed: float) -> bool:
@@ -462,8 +481,7 @@ func _booth(room: Node) -> void:
 	_later_gone = false
 	_beside.wait_at = Vector2.INF
 	_begin(room)
-	open(room, BOOTH.x, 1.1)
-	room.focus_camera(BOOTH.x, 1.1, 215.0)
+	open(room, BOOTH.x, 1.2)
 	if not await hear_out(room):
 		return
 	var p: Player = room.player
@@ -471,14 +489,17 @@ func _booth(room: Node) -> void:
 	var flip := figure(room, "strand_tumbler")       # he holds the curtain and looks discreetly at the sky
 	if flip:
 		pose(flip, "look_up")
-	# she takes his sleeve and pulls; one step he did not plan
-	if not await walk(room, t, Vector2(BOOTH.x + 8.0, clampf(p.position.y - 18.0, 236.0, 262.0)), 90.0):
+	# she takes his sleeve and pulls; a step or two he did not plan, up to the curtain: there their faces are above the words
+	var by := 1.0 if p.position.x < BOOTH.x else -1.0
+	if not await walk(room, t, p.position + Vector2(15.0 * by, -3.0), 130.0):
 		return
 	face_each_other(p, t)
-	if not await pause(room, 0.2):
+	pose(t, "hold_sleeve")
+	if not await pause(room, 0.35):
 		return
+	pose(t, "")
 	_sound(["cloth", "whoosh"], -14.0)
-	if not await walk(room, p, p.position + (t.position - p.position).limit_length(15.0), 95.0):
+	if not await _all_there(room, [[t, Vector2(BOOTH.x + 11.0 * by, 246), 95.0], [p, Vector2(BOOTH.x - 11.0 * by, 249), 95.0]]):
 		return
 	face_each_other(p, t)
 	var n := await ask(room, "a4_booth_ask", ["Get in.", "In a minute."])
@@ -494,8 +515,7 @@ func _booth(room: Node) -> void:
 	flag("a4_booth_done")
 	GameState.give_gear("photo_strip")
 	GameState.stats["a4_photo"] = "llll"
-	walk(room, t, Vector2(BOOTH.x + 6.0, 230), 90.0)
-	if not await walk(room, p, Vector2(BOOTH.x - 8.0, 232), 90.0) or not await pause(room, 0.15):
+	if not await _all_there(room, [[t, Vector2(BOOTH.x + 6.0, 230), 90.0], [p, Vector2(BOOTH.x - 8.0, 232), 90.0]]) or not await pause(room, 0.15):
 		return
 	# ---- behind the curtain
 	var c := Things.Curtain.new()
@@ -632,28 +652,44 @@ func _ready_the_hall(room: Node) -> void:
 	b.mode = "idle"
 	b.rest_pose = "stand"
 	b.facing = -1
-	var x := [318.0, 352.0, 398.0, 440.0, 486.0, 606.0, 642.0, 688.0, 722.0, 816.0, 936.0, 968.0]
-	for i in x.size():
-		var near: bool = x[i] > 380.0 and x[i] < 730.0
-		var g := person(room, "guest_%d" % i, Vector2(x[i], 238.0 + (i % 3) * 5.0 if near else 224.0), {"sprite": ["towna", "townb", "townc", "townd"][i % 4],
-			"facing": 1 if x[i] < LIGHT.x else -1, "pose": "stand"})
+	var danced := has("a4_dance_done")
+	for i in GUESTS.size():
+		var who: Array = GUESTS[i]
+		var on_the_floor: bool = not danced and who[1] > 380 and who[1] < 740      # they make room for the two later
+		var g := person(room, "guest_%d" % i, Vector2(who[1], who[2] + (9.0 + i % 3 * 4.0 if on_the_floor else 0.0)), {"sprite": who[0], "facing": who[3], "pose": "dance" if str(who[0]).begins_with("pair_") else "stand"})
 		g.talkable = false
+	_rock_them(room)
 	_bulbs = Things.Bulbs.new()
 	room.add_child(_bulbs)
 	if has("a4_dance_done"):
 		_bulbs.all_on()
 
+## They rock from foot to foot with the organ, and the couples turn now and then.
+func _rock_them(room: Node) -> void:
+	var s := 0.0
+	while valid(room) and room.find_npc("guest_0") != null:
+		s += 1.0 / 60.0
+		for i in GUESTS.size():
+			var g: NPC = room.find_npc("guest_%d" % i)
+			if g == null:
+				continue
+			g.lean = 0.055 * float(GUESTS[i][4]) * sin(TAU * s / (OurSong.BAR * 2.0) + GUESTS[i][1] * 0.02) if g.scripted_anim != "walk" else 0.0
+			if str(GUESTS[i][0]).begins_with("pair_") and fposmod(s + i, OurSong.BAR * 4.0) < 1.0 / 60.0:
+				g.facing = -g.facing
+		await one(room)
+
 func a4_dance(room: Node) -> void:
 	_begin(room)
-	open(room, 690.0, 1.0)
+	open(room, 692.0, 1.15)
 	var p: Player = room.player
 	var t := _her(room)
 	if _bulbs == null:
 		_ready_the_hall(room)
 	Audio.run_down(2.8)                # the fair outside runs down like a clock
-	walk(room, t, Vector2(702, 270), 76.0)
-	var to := Vector2(746, 254)        # (whoever comes from Wheel Pier has the whole hall to cross)
-	if not await walk(room, p, to, clampf(p.position.distance_to(to) / 2.6, STROLL, 190.0), "stroll"):
+	var way := func(a: Actor, to: Vector2) -> float: return clampf(a.position.distance_to(to) / 2.6, STROLL, 190.0)      # from Wheel Pier it is the whole hall
+	var his := Vector2(732, 249)       # high enough for the box with the two answers
+	var hers := Vector2(696, 252)
+	if not await _all_there(room, [[p, his, way.call(p, his), "stroll"], [t, hers, way.call(t, hers)]]):
 		return
 	face(p, 1)                         # somewhere to put the walrus
 	if not await pause(room, 0.6):
@@ -665,17 +701,26 @@ func a4_dance(room: Node) -> void:
 	var n := await ask(room, "a4_dance_ask", ["May I?", "I don't dance."])
 	if not valid(room):
 		return
-	for g in room.npcs:                # they make room
-		if is_instance_valid(g) and g.npc_id.begins_with("guest_") and g.position.y > 230.0:
-			walk(room, g, Vector2(g.position.x, 222.0), 26.0)
+	for i in GUESTS.size():            # they make room
+		var g: NPC = room.find_npc("guest_%d" % i)
+		if g != null and absf(g.position.y - GUESTS[i][2]) > 1.0:
+			_steps_back(room, g, float(GUESTS[i][2]))
 	if await _dance(room, n == 1):
 		await _name(room)
+
+## Backwards: nobody turns their back on a dance floor.
+func _steps_back(room: Node, g: NPC, y: float) -> void:
+	while valid(room) and is_instance_valid(g) and g.position.y > y:
+		g.position.y = maxf(g.position.y - 0.4, y)
+		await one(room)
 
 func _set_down(room: Node) -> void:
 	_boxed = Things.walrus(18.0)
 	_boxed.position = BOX
 	_boxed.offset.y -= 30.0 / _boxed.scale.y
-	_boxed.flip_h = true               # facing the floor
+	if _boxed.region_enabled:          # its face is turned to the floor
+		_boxed.region_rect.position.x = _boxed.region_rect.size.x
+	_boxed.scale.x = -absf(_boxed.scale.x)
 	room.world_node.add_child(_boxed)
 
 ## The two of them in one picture, or, as long as nobody has drawn it, two people who hold each other's hands.
@@ -736,11 +781,11 @@ class Two:
 		her.lean = lean
 		her.spin = spin
 
-	func let_go() -> void:
+	func let_go(at_once: bool = false) -> void:
 		if pair != null and is_instance_valid(pair):
 			pair.lean = 0.0
 			pair.spin = 0.0
-			room.pair_end()
+			room.pair_end(at_once)
 		pair = null
 		for a in [him, her]:
 			if is_instance_valid(a):
@@ -837,7 +882,7 @@ func _until_he_comes(room: Node, song, spot, skips: int) -> bool:
 		Things.lit(room, [t])
 		Things.lit(room, [p], clampf(1.6 - Vector2((p.position.x - spot.position.x) / 48.0, (p.position.y - spot.position.y) / 22.0).length(), 0.0, 1.0))
 		var way: Vector2 = p.position - t.position
-		if absf(way.x) < 34.0 and absf(way.y) < 36.0:
+		if absf(way.x) < 34.0 and absf(way.y) < 46.0:
 			break
 		if ticks == 480:
 			_over_heads(room, "a4_dance_fetch")
@@ -873,7 +918,7 @@ func _carried(room: Node, two: Two, song, spot, short: bool, skips: int):
 	var turned := 60
 	var said := {}
 	var owed: Array = []
-	var words: Array = Content.captions.get("a4_song_short" if short else "a4_song", [])
+	var words: Array = Content.captions.get("a4_song_short" if short else "a4_song_heard", [])
 	var next := 0
 	var line = null
 	while song.at < OurSong.WEST and _skips == skips:
@@ -979,11 +1024,16 @@ func _west(room: Node, two: Two, song, spot, line, skips: int) -> bool:
 		return false
 	if _skips > skips:
 		return true
-	# she laughs until she has to hold on to him
-	two.let_go()
+	# she laughs until she has to hold on to him. He stays where he is, an arm's length away, and has it coming
+	two.let_go(true)
+	two.lean = 0.0
+	two.gap = 13.0
+	two.place()
+	two.him.set_calm({"speed": 0.0, "pose": "shy", "act": false})
 	pose(two.her, "laugh")
-	if not await pause(room, 1.5):
+	if not await _hold(room, two, song, spot, 1.8, skips):
 		return false
+	two.him.set_calm({})
 	two.take("forehead")
 	song.begin(OurSong.LAST, 0.5)
 	if not await _hold(room, two, song, spot, OurSong.CHORD - OurSong.LAST, skips):
@@ -994,6 +1044,8 @@ func _west(room: Node, two: Two, song, spot, line, skips: int) -> bool:
 	if not await _hold(room, two, song, spot, 1.1, skips):
 		return false
 	_sound(["applause", "crowd_cheer"], -14.0)       # softly, as one does after midnight
+	for i in [1, 2, 4, 7, 8, 11]:
+		pose(room.find_npc("guest_%d" % i), "victory" if i in [2, 8] else "talk")
 	return await _hold(room, two, song, spot, 2.6, skips)
 
 ## They stand in the light while the organ goes on; at least `secs`, and until nobody is speaking.
@@ -1006,6 +1058,7 @@ func _hold(room: Node, two: Two, song, spot, secs: float, skips: int) -> bool:
 		if song.tick():
 			spot.beat(0.6)
 		two.place()
+		spot.position = spot.position.lerp(two.at, 0.2)
 		room.focus_camera(two.at.x, 1.15, 250.0)
 	return valid(room)
 
@@ -1046,11 +1099,9 @@ func _name(room: Node) -> void:
 	if not await pause(room, 0.5):
 		return
 	room.focus_camera(850.0, 1.25, 235.0)
-	walk(room, t, Vector2(830, 272), 84.0)
-	if not await walk(room, p, Vector2(800, 285), 84.0):
-		return
-	await until(room, func(): return t.position.distance_to(Vector2(830, 272)) < 2.0, 3.0)
-	if not valid(room):
+	for i in GUESTS.size():
+		pose(room.find_npc("guest_%d" % i), "")
+	if not await _all_there(room, [[t, Vector2(830, 272), 84.0], [p, Vector2(800, 285), 84.0]]):
 		return
 	face(p, 1)
 	face(t, 1)
@@ -1120,8 +1171,8 @@ func _climb_on(room: Node) -> void:
 	_sound(["ride_motor"], -10.0)
 	var i := 0
 	for g in room.npcs.duplicate():
-		if is_instance_valid(g) and g.npc_id.begins_with("guest_") and g.position.x > 380.0 and g.position.x < 830.0:
-			_get_on(room, g, Vector2(470.0 + i * 24.0, 222.0), 0.4 * i)
+		if is_instance_valid(g) and g.npc_id.begins_with("guest_") and g.position.x > 420.0 and g.position.x < 690.0 and g.rest_pose != "dance":      # (whoever dances goes on dancing)
+			_get_on(room, g, Vector2(490.0 + i * 28.0, 224.0), 0.4 * i)
 			i += 1
 
 func _get_on(room: Node, g: NPC, at: Vector2, after: float) -> void:
@@ -1136,7 +1187,7 @@ func _get_on(room: Node, g: NPC, at: Vector2, after: float) -> void:
 		room.remove_npc(g)
 
 # ================================================================ 6. the top of the wheel
-## Both on the bench, facing the sea, the walrus between them. Already so when the picture comes up.
+## Both on the bench, each at a window, the walrus on her other side. Already so when the picture comes up.
 func _sit_down(room: Node) -> NPC:
 	var p: Player = room.player
 	var t: NPC = room.find_npc("tess")
@@ -1152,9 +1203,9 @@ func _sit_down(room: Node) -> NPC:
 	p.rest_pose = ""
 	if not is_instance_valid(_boxed):
 		_boxed = Things.walrus(18.0)
+		_boxed.offset.y -= 16.0 / _boxed.scale.y
 		room.world_node.add_child(_boxed)
 	_boxed.position = WALRUS_SEAT
-	_boxed.offset.y = -_boxed.texture.get_height() * 0.5 - 16.0 / _boxed.scale.y if _boxed.texture else 0.0
 	room.focus_camera(480.0, 1.0, 180.0)
 	return t
 
@@ -1205,43 +1256,39 @@ func a4_gondola(room: Node) -> void:
 	if not await pause(room, 0.8):
 		return
 	# ---- shot 3: the only thing that is asked of anybody
-	var hands := Things.Hands.new()
-	hands.position = WALRUS_SEAT + Vector2(0, 0.5)
-	hands.a = Vector2(-23, -30)
-	hands.b = Vector2(23, -30)
-	hands.modulate = room.light_at(hands.position)      # their sleeves are in the same light as the rest of them
-	room.world_node.add_child(hands)
-	if not await _hand(room, hands, t):
+	if not await _hand(room):
 		return
 	# ---- shot 4: the top is close, the wheel slows
 	room.focus_camera(480.0, 1.3, 205.0)
 	_spin(room, "wheel", 4.0, 3.0)
 	if not await pause(room, 2.0) or not await talk(room, "a4_gondola_delivery"):
 		return
+	_two(room, "hands_look")
 	if not await talk(room, "a4_gondola_tube" if has("tess_roof_done") else "a4_gondola_card"):
 		return
-	var laughing := {"on": false}
-	if not await talk(room, "a4_gondola_love", {}, {1: func(): _laugh(room, t, laughing), 2: func(): laughing.on = false}):
+	# on her second guess she laughs. On his last line she stops, and the picture does not move
+	if not await talk(room, "a4_gondola_love", {}, {1: func(): _two(room, "hands_laugh"), 2: func(): _two(room, "hands_still")}):
 		return
-	laughing.on = false
+	_two(room, "hands_still")
 	if not await pause(room, 1.6):
 		return
 	if _skips < 2:
 		_sound(["cabin_creak", "door"], -20.0)
 	if not await pause(room, 1.4) or not await talk(room, "a4_gondola_sign"):
 		return
-	# ---- shot 5: all of him, for the first time since they got in
-	face(p, 1)
+	# ---- shot 5: all of him, for the first time since they got in, and the picture comes closer
+	_two(room, "hands_both")
+	_glide().tween_property(room, "cam_zoom", 1.6, 9.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if not await pause(room, 0.7) or not await talk(room, "a4_gondola_ask"):
 		return
-	if not await _nearer(room, p, t, hands):
+	if not await _nearer(room):
 		return
 	# ---- cut. Shot 6: the wheel from the sea, and one gondola at the very top
-	if _skips < 2 and not await _from_the_sea(room, [p, t, _boxed, hands, mist]):
-		return
+	if _skips < 2:
+		room.pair_end(true)
+		if not await _from_the_sea(room, [p, t, _boxed, mist]):
+			return
 	# ---- shot 8: the wheel turns again, the city comes up
-	if is_instance_valid(hands):
-		hands.queue_free()
 	if is_instance_valid(mist):
 		mist.queue_free()
 	if not await _down_again(room, p, t):
@@ -1256,24 +1303,18 @@ func _rock(room: Node) -> void:
 		room.cam_focus = 480.0 + 2.4 * sin(s * 0.9) + 0.8 * sin(s * 2.3)
 		await one(room)
 
-## Nobody has drawn a laugh for somebody who sits: her shoulders shake.
-func _laugh(room: Node, t: NPC, state: Dictionary) -> void:
-	state.on = true
-	var s := 0.0
-	while state.on and valid(room) and is_instance_valid(t):
-		s += 1.0 / 60.0
-		t.lean = -0.05 + 0.022 * sin(s * 26.0) * exp(-0.35 * s)
-		await one(room)
-	if valid(room) and is_instance_valid(t):
-		t.lean = 0.0
+## The two of them on the bench, in one picture; it stays the same couple, only what they do changes.
+func _two(room: Node, what: String) -> void:
+	if _skips < 2 and valid(room):
+		room.pair_start("nico", "tess", what, BENCH)
 
-## One hand over the walrus: hold GUARD, or a finger on the sign. If he does not, she does it after six seconds.
-func _hand(room: Node, hands, t: NPC) -> bool:
+## Her hand on the bench between them: hold GUARD, or a finger on the sign. If he does not take it, she takes his after six seconds.
+func _hand(room: Node) -> bool:
 	if _skips >= 2:
 		return valid(room)
 	var skips := _skips
 	var sign_up := Things.HoldHere.new()
-	sign_up.position = WALRUS_SEAT + Vector2(0, -62)
+	sign_up.position = BENCH + Vector2(0, -66)
 	room.add_child(sign_up)
 	var his := {"hand": false}
 	sign_up.done.connect(func(): his.hand = true)
@@ -1287,59 +1328,35 @@ func _hand(room: Node, hands, t: NPC) -> bool:
 	sign_up.queue_free()
 	if is_instance_valid(_skipper):
 		_skipper.visible = true
+	_sound(["cloth"], -20.0)
 	if his.hand:
 		# nobody says anything. She looks at the two hands, and out of the window again, and does not let go
-		hands.want[0] = 1.0
-		if not await pause(room, 0.7):
+		_two(room, "hands_his")
+		if not await pause(room, 1.7):
 			return false
-		hands.want[1] = 1.0
-		_turns(t, -1)
-		if not await pause(room, 1.6):
+		_two(room, "hands_down")
+		if not await pause(room, 2.0):
 			return false
-		_turns(t, 1)
+		_two(room, "hands")
 		return await pause(room, 0.8)
-	hands.want[1] = 1.0
-	_turns(t, -1)
-	if not await pause(room, 0.5):
+	_two(room, "hands_hers")
+	if not await pause(room, 0.9):
 		return false
-	hands.want[0] = 1.0
 	if not await _over_heads(room, "a4_gondola_hand"):
 		return false
-	_turns(t, 1)
 	return valid(room)
 
-## She looks the other way with her hand on his: her shoulder stays where the painted arm begins, only her knees go round.
-func _turns(t: NPC, way: int) -> void:
-	face(t, way)
-	t.position.x = ON_BENCH[1].x - (HIPS if way < 0 else 0.0)
-
-## Without taking her eyes off him she puts the walrus on her other side; then one hand on his jacket, the clean one.
-func _nearer(room: Node, p: Player, t: NPC, hands) -> bool:
-	_turns(t, -1)
-	hands.want = [0.0, 0.0]
-	if not await pause(room, 0.35):
+## Without taking her eyes off him she gives the walrus a push, and it looks out of the window; then one hand on his jacket, the
+## clean one.
+func _nearer(room: Node) -> bool:
+	_two(room, "hands_both")
+	if _skips < 2 and is_instance_valid(_boxed):
+		_sound(["cloth", "ui_move"], -18.0)
+		Things.look_away(_boxed)
+	if not await pause(room, 0.9):
 		return false
-	hands.his = 0.0
-	face(p, 1)
-	if is_instance_valid(_boxed):
-		var from: Vector2 = _boxed.position
-		var to := Vector2(ON_BENCH[1].x + 27.0, WALRUS_SEAT.y)
-		var tw := _glide()
-		tw.tween_method(func(u: float): _boxed.position = from.lerp(to, u) + Vector2(0, 0.6), 0.0, 1.0, 0.75).set_trans(Tween.TRANS_SINE)
-	if not await pause(room, 0.95):
-		return false
-	var tw2 := _glide().set_parallel(true)
-	tw2.tween_property(t, "position:x", 477.0, 0.7).set_trans(Tween.TRANS_SINE)
-	tw2.tween_property(p, "position:x", 455.0, 0.7).set_trans(Tween.TRANS_SINE)
-	if not await pause(room, 0.5):
-		return false
-	hands.position = Vector2(469.8, 248.5)      # her shoulder, once she sits there
-	hands.a = Vector2(-13, -27)
-	hands.b = Vector2(13, -31)
-	hands.cloth = true
-	hands.hers = 0.0
-	hands.want = [0.0, 1.0]
-	return await pause(room, 0.95)
+	_two(room, "hands_cloth")
+	return await pause(room, 2.0)
 
 func _from_the_sea(room: Node, hide: Array) -> bool:
 	_settle()
@@ -1350,7 +1367,8 @@ func _from_the_sea(room: Node, hide: Array) -> bool:
 	flag("a4_wide")
 	if room.get("vis"):
 		room.vis.refresh_state(0.0)
-	room.focus_camera(480.0, 1.0, 216.0)
+	var near := func(k: float): room.focus_camera(480.0, lerpf(1.0, 2.15, k), lerpf(180.0, 152.0, k))
+	near.call(0.12)
 	room._update_camera(true)
 	var sea := Things.FromTheSea.new()
 	sea.position = Vector2(480, 235)
@@ -1367,6 +1385,8 @@ func _from_the_sea(room: Node, hide: Array) -> bool:
 		if ticks == 0 or ticks == 300:
 			var row: Array = words[ticks / 300]
 			world.hud.caption("", Story.format_text(str(row[1])), float(row[2]))
+		# up to the one gondola while two shapes become one, and back again as the lamps run down the rim
+		near.call(lerpf(0.12, 1.0, smoothstep(0.0, 1.0, ticks / 190.0)) * (1.0 - smoothstep(0.0, 1.0, clampf((ticks - 310) / 300.0, 0.0, 1.0))))
 		if ticks == 180:
 			sea.one_want = 1.0
 		sea.run = smoothstep(0.0, 1.0, clampf((ticks - 260) / 370.0, 0.0, 1.0))
@@ -1400,6 +1420,7 @@ func _down_again(room: Node, p: Player, t: NPC) -> bool:
 	_cabin = true
 	_rock(room)
 	room.focus_camera(480.0, 1.2, 200.0)
+	room.pair_end(true)
 	for a in [p, t]:
 		a.visible = true
 		a.facing = 1
@@ -1407,7 +1428,6 @@ func _down_again(room: Node, p: Player, t: NPC) -> bool:
 	t.position = Vector2(484, 246)
 	if is_instance_valid(_boxed):
 		_boxed.visible = true
-		_boxed.position = Vector2(ON_BENCH[1].x + 27.0, WALRUS_SEAT.y)
 	if room.pair_start("nico", "tess", "shoulder", Vector2(475, 246)) == null:
 		pose(p, "sit")
 		pose(t, "sit")

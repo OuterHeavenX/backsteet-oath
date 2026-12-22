@@ -19,6 +19,10 @@ from rig import P, solve, anchor
 from poses import RELAX, SEAT
 
 ORDER = ['dance', 'hug', 'kiss', 'shoulder', 'forehead', 'dance_twirl', 'dance_dip']
+# what only happens at the top of the wheel, and only in these clothes
+WHEEL = ['hands', 'hands_his', 'hands_hers', 'hands_look', 'hands_down', 'hands_laugh', 'hands_still', 'hands_both', 'hands_cloth']
+WHEEL_PAIRS = [('nico', 'tess_fair')]
+GUESTS = [('townb', 'townd'), ('townc', 'towna')]      # who only dances at the edge of the floor
 
 
 # ----------------------------------------------------------------------------- one canvas, two people
@@ -301,6 +305,57 @@ def anims():
         dip(0.96, 'happy', 'laugh', 0.85, a=dict(tilt=6.0), b=dict(free, tilt=-9.0)),
         dip(0.45, 'happy', 'happy', 0.2, b=dict(free, hf_at=('abs', 0.0, -23.0), fist_ang_f=60.0))],
         seq=[0, 1, 2, 3, 3, 4, 4, 3, 3, 4, 2, 5, 5], fps=10, loop=False, vel=[(0, 0), (0.6, 0), (1.0, 0), (0, 0), (0, 0), (-0.8, 0)], drag=0.7, then=('dance', 2))
+
+    # ---- hands ..: on the bench of the wheel, seat 11 u. Each of them looks out of a window of their own and their near hands
+    # lie in each other on the seat between them. Whoever turns round turns on the spot: the hips stay where they are.
+    HIPS, JOIN = 11.7, (0.0, -14.2)
+
+    def seated(who, way, k=0.0, hand=JOIN, x=HIPS, **kw):
+        """way: 1 looks right, -1 left. hand: where the near hand is, from the middle of the picture (None: in the lap)"""
+        hx = -x if who == 'a' else x
+        own = dict(lean=8.0 if way < 0 else 9.0, tilt=-2.0, fn=(4.6, 0.0), ff=(7.6, 0.0), hf_at=('thigh_f', 0.95, 0.6)) if who == 'a' else \
+            dict(lean=2.0 if way > 0 else -2.0, tilt=-1.0, fn=(7.2, 0.0), ff=(4.2, 0.0), toe_n=-14.0, hf_at=('thigh_f', 0.55, 0.7))
+        q = Q(hx + 3.6 * way, way < 0, seat=SEAT, hip=(-3.6, 0.0), hand_n='relax', hand_f='relax', expr='easy' if who == 'a' else 'wry')
+        q.update(own)
+        q['lean'] -= 0.9 * k
+        q['head'] = (0.0, -0.25 * k)
+        if hand is None:
+            q.update(hn_at=('thigh_n', 0.82, 0.6) if who == 'a' else ('thigh_n', 0.5, 0.8))
+        else:
+            to = q['x'] - hand[0] if q['flip'] else hand[0] - q['x']
+            q.update(hn_at=('abs', to, hand[1]), eb_n='down' if to > 0.0 else 'back', fist_ang_n=20.0 if to > 0.0 else 160.0)
+        q.update(kw)
+        return q
+
+    def bench(a, b, order='a b a.arm_n b.arm_n'):
+        return dict(a=a, b=b, order=order)
+    out = [bench(seated('a', -1, k), seated('b', 1, k)) for k in (0.0, 1.0)]
+    A['hands'] = dict(frames=out, seq=[0, 0, 0, 1, 1, 1], fps=4, loop=True, drag=0.4)
+    A['hands_his'] = dict(frames=[bench(seated('a', -1, 0.0, (-3.4, -16.6), 13.0), seated('b', 1, 0.0, None, 13.0)),
+                                  bench(seated('a', -1, 0.4, (-0.6, -13.6), 12.4), seated('b', 1, 0.0, (6.8, -17.8), 12.4))],
+                          fps=4, loop=False, drag=0.4, then=('hands', 3))
+    A['hands_hers'] = dict(frames=[bench(seated('a', -1, 0.0, None, 13.0), seated('b', 1, 0.0, (3.4, -16.6), 13.0)),
+                                   bench(seated('a', -1, 0.4, (-6.8, -17.8), 12.4), seated('b', 1, 0.0, (0.6, -13.6), 12.4))],
+                           fps=4, loop=False, drag=0.4, then=('hands', 3))
+    # she turns to him, he goes on looking out. hands_down: first she looks at the two hands
+    def turned_to(k, a=None, **b):
+        return bench(seated('a', -1, k, **(a or {})), seated('b', -1, k, **dict(dict(tilt=1.0, look=(1.0, 0.1), expr='tender'), **b)), 'b a b.arm_n a.arm_n')
+    A['hands_look'] = dict(frames=[turned_to(0.0), turned_to(1.0, tilt=2.0)], seq=[0, 0, 0, 1, 1, 1], fps=4, loop=True, drag=0.4)
+    A['hands_down'] = dict(frames=[turned_to(0.2, tilt=9.0, look=(0.6, 0.9))], seq=[0, 0, 0, 0, 0], fps=4, loop=False, drag=0.4, then=('hands_look', 3))
+    A['hands_laugh'] = dict(frames=[turned_to(0.0, lean=-7.0, tilt=-8.0, expr='laugh'), turned_to(1.0, lean=-4.0, tilt=-3.0, expr='laugh')], fps=7, loop=True, drag=0.6)
+    his = dict(expr='shy', tilt=3.0, look=(0.8, 0.7))
+    A['hands_still'] = dict(frames=[turned_to(0.0, his, expr='awe', tilt=-1.0), turned_to(1.0, his, expr='awe', tilt=0.0)], seq=[0, 0, 0, 0, 1, 1, 1, 1], fps=4, loop=True, drag=0.3)
+    # and he turns to her, all of him
+    A['hands_both'] = dict(frames=[bench(seated('a', 1, k, expr='tender', tilt=1.0, look=(1.0, 0.1)), seated('b', -1, k, expr=e, tilt=t, look=(1.0, 0.0)), 'b a b.arm_n a.arm_n')
+                                   for k, e, t in ((0.0, 'awe', -3.0), (1.0, 'tender', 0.0), (0.5, 'tender', 1.0))],
+                           seq=[0, 0, 0, 0, 1, 1, 1, 2, 2, 2], loop_from=4, fps=4, loop=True, drag=0.4)
+    # one hand on his jacket, the clean one
+    def cloth(d, k, ea, eb, **b):
+        return dict(a=seated('a', 1, k, (1.4 - d, -15.0), x=HIPS - d, lean=10.0 + 2.0 * d, tilt=2.0 + 2.0 * d, expr=ea, look=(1.0, 0.1)),
+                    b=dict(seated('b', -1, k, None, x=HIPS - d, lean=1.0 + 3.0 * d, tilt=-2.0 - 2.0 * d, expr=eb, look=(1.0, -0.1)), hn_at=None,
+                           hn_on=('chest', 5.6, 3.4), eb_n='down', fist_ang_n=-10.0, **b), order='b a a.arm_n b.arm_n')
+    A['hands_cloth'] = dict(frames=[cloth(0.4, 0.0, 'tender', 'tender'), cloth(1.4, 0.4, 'tender', 'tender'), cloth(2.2, 0.8, 'tender', 'bliss')],
+                            seq=[0, 0, 0, 1, 1, 2, 2, 2, 2], loop_from=6, fps=5, loop=True, drag=0.4)
 
     for n in A:
         A[n]['spots'] = (A[n]['frames'][0]['a']['x'], A[n]['frames'][0]['b']['x'])

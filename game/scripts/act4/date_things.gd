@@ -1,6 +1,6 @@
 extends RefCounted
 ## Things the date needs and no room picture and no sheet has: the strip from the photo booth, its curtain and the shoes below it,
-## the light on the dance floor, the rows of bulbs, the brass plate of the organ roll, two hands over a plush walrus, the wheel
+## the light on the dance floor, the rows of bulbs, the brass plate of the organ roll, the wheel
 ## from the sea, a barge that switches on its lights. Used by date.gd. strip() is for everybody who wants to show the photo.
 ## Most of them have a picture by now (tools/scenery/things/date.py); what is drawn here with lines and boxes is what is left when one is missing.
 
@@ -25,14 +25,26 @@ static func shine() -> CanvasItemMaterial:
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	return m
 
-## The plush walrus, standing on its node; `h` units high.
+## The plush walrus, standing on its node; `h` units high. The same one that hung on the hook.
 static func walrus(h: float = 18.0) -> Sprite2D:
 	var s := Sprite2D.new()
-	s.texture = SpriteLib.icon("walrus_plush")
+	load("res://scripts/act4/stall_things.gd").Plush.dress(s, h)
 	if s.texture:
 		s.offset = Vector2(0, -s.texture.get_height() * 0.5)
-		s.scale = Vector2.ONE * h / float(s.texture.get_height())
 	return s
+
+## It turns its face to the window and minds its own business.
+static func look_away(s: Sprite2D) -> void:
+	if not is_instance_valid(s) or not s.region_enabled or s.region_rect.position.x > 0.0:
+		return
+	var wide := s.scale.x
+	var tw := s.create_tween()
+	tw.tween_property(s, "scale:x", wide * 0.72, 0.16).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func():
+		s.region_rect.position.x = s.region_rect.size.x
+		for rim in s.get_children():
+			rim.queue_redraw())
+	tw.tween_property(s, "scale:x", wide, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 ## Whoever stands in the light of the floor is not as dark as the hall. `k` = how much of it falls on them.
 static func lit(room: Node, who: Array, k: float = 1.0) -> void:
@@ -500,43 +512,6 @@ class Plate extends Control:
 		draw_string(f, Vector2(150 - w * 0.5, 44), "WALK ME WEST", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.24, 0.15, 0.06))
 
 # ---------------------------------------------------------------- the top of the wheel
-## Two arms that meet over the walrus: his from the left, hers from the right. `his` and `hers` run from 0 (in the lap) to 1.
-class Hands extends Node2D:
-	var a: Vector2            # his shoulder, seen from this node
-	var b: Vector2            # hers
-	var his := 0.0
-	var hers := 0.0
-	var want := [0.0, 0.0]
-	var cloth := false        # her hand is on his jacket instead
-
-	func _process(delta: float) -> void:
-		his = move_toward(his, want[0], delta * 2.4)
-		hers = move_toward(hers, want[1], delta * 2.4)
-		queue_redraw()
-
-	func _draw() -> void:
-		if SpriteLib.has_thing("arm_his"):      # a drawing for every step of the way from the lap to the walrus
-			if his > 0.0:
-				SpriteLib.draw_thing(self, "arm_his", clampi(int(his * 8.0), 0, 7))
-			if hers > 0.0:
-				SpriteLib.draw_thing(self, "arm_cloth" if cloth else "arm_hers", clampi(int(hers * 8.0), 0, 7))
-			return
-		var meet := Vector2(0, -21)
-		if his > 0.0:
-			_arm(a, a.lerp(meet + Vector2(-1.5, 0), smoothstep(0.0, 1.0, his)), Color(0.86, 0.66, 0.24), Color(0.85, 0.62, 0.47))
-		if hers > 0.0:
-			_arm(b, b.lerp(a + Vector2(5, 3) if cloth else meet + Vector2(1.5, -1.0), smoothstep(0.0, 1.0, hers)), Color(0.85, 0.42, 0.52), Color(0.80, 0.55, 0.38))
-
-	func _arm(from: Vector2, to: Vector2, sleeve: Color, skin: Color) -> void:
-		var bend := (from + to) * 0.5 + Vector2(0, 5)
-		var ink := Color(0.12, 0.08, 0.14)
-		draw_polyline(PackedVector2Array([from, bend, to]), ink, 7.0)
-		draw_circle(bend, 3.5, ink)
-		draw_circle(to, 3.9, ink)
-		draw_polyline(PackedVector2Array([from, bend, to]), sleeve, 5.0)
-		draw_circle(bend, 2.5, sleeve)
-		draw_circle(to, 3.0, skin)
-
 ## The one sign that asks for something up there: a hand. Hold GUARD, or a finger on it.
 class HoldHere extends Node2D:
 	signal done
@@ -742,8 +717,8 @@ class Skipper extends CanvasLayer:
 		if _live() and not touch:
 			_btn.text = "SKIP >> " + str(InputPrompts.tag("guard"))
 		var w := maxf(_btn.get_minimum_size().x + 4.0, 64.0)
-		# while Nico can move the pause button is up there on a touch screen
-		UIKit.place(_btn, Control.PRESET_TOP_RIGHT, -(w + 12.0), 46.0 if _live() and touch else 8.0, w, 24.0)
+		# while Nico can move the objective stands up there, and on a touch screen the pause button
+		UIKit.place(_btn, Control.PRESET_TOP_RIGHT, -(w + 12.0), 46.0 if _live() else 8.0, w, 24.0)
 		if _live() and Input.is_action_pressed("guard") and not touch:
 			_held += 1
 			if _held == 45:
