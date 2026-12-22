@@ -1,39 +1,46 @@
-# Known Issues & Limitations (1.7.2-rc1)
+# Known Issues & Limitations (1.8.0-rc1)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
-run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.md`).
+run and every test suite pass on this build (see `CHANGELOG.md` for the numbers).
 
 ## Release gates still open
-- **Human playtest not performed.** Nobody has played 1.7.2-rc1, or any version, start to finish. A five-person
-  first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot
-  takes 47 to 52 in-game minutes without shopping (it was 56 in 1.3; this pass removed some repeated street
-  fights on purpose). This is the reason for the `-rc` label.
-- **The 1.4 design changes are hypotheses.** The closer fight camera, the tips, the attack tells, Kowal's lights
-  and the Storage Floor run are tested for correctness, not for whether people understand or enjoy them. See
-  `docs/polish/FOLLOW_UPS.md`.
-- **No GPU performance measurement yet.** Every number so far comes from a GPU-less machine using software
-  rendering (see `docs/polish/PERF_REPORT.md`). Players can report real numbers with Settings → Show FPS or from
-  the run summary card. *Effects: Reduced* and *Colour grade & bloom: Off* are the fallbacks for slow devices.
-- **The new bloom pass is unproven on real GPU drivers.** It was only seen on two software renderers. If streets
-  look wrong with Settings → Colour grade & bloom on, turn it off and report the device.
-- **Audio has not been listened to.** This includes the three new attack cues, which are only known to be
-  numerically different from each other.
-- **Not tested on physical devices:** Steam Deck hardware, iPhone/Safari, Android phones and real gamepads. Desktop
-  Chromium (software WebGL) and touch emulation were tested; real devices may behave differently.
+- **Human playtest not performed.** Nobody has played 1.8.0-rc1, or any version, start to finish. A five-person
+  first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot takes
+  about BOTMIN in-game minutes for the four acts without shopping or side jobs (about 60 for the three acts of 1.7.2).
+  This is the reason for the `-rc` label.
+- **No measurement on a real GPU, tablet or phone yet.** Every number so far comes from a machine without a graphics
+  card, with software rendering (see `docs/polish/PERF_REPORT.md`). This matters more than before: the new rooms are
+  heavier (see below). Players can report real numbers with Settings → Show FPS or from the run summary card.
+  *Effects: Reduced* and *Colour grade & bloom: Off* are the fallbacks for slow devices.
+- **The bloom pass and the new water are unproven on real GPU drivers.** They were only seen on software renderers. If
+  streets or the sea look wrong with *Effects: Full*, switch to *Reduced* and report the device.
+- **Audio has not been listened to.** Levels, lengths and loops are measured; whether the music is any good is not known.
+- **Not tested on physical devices:** Steam Deck hardware, iPad and iPhone (Safari), Android phones and real gamepads.
+  Desktop Chromium (software WebGL) and touch emulation were tested; real devices may behave differently. Thumb
+  comfort is unknown; *Settings → Touch layout → Over the street* brings back the older layout.
 - **Windows build** is exported but was not launched (no Windows machine available).
-- **The new phone touch layout has only been tested in emulation** (Playwright touch on Pixel 7, iPhone 14 and
-  iPad Pro 11 screen sizes). Thumb comfort on a real phone is unknown; *Settings → Touch layout → Over the street*
-  brings back the previous layout.
-- **itch.io not updated by this build.** 1.7.2-rc1's zips are on the `release-builds` branch and its web build is
-  at https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, served from that branch). The itch.io page holds
-  whatever was last uploaded by hand.
-- **Menu drag-scrolling has only been tested in emulation.** A finger that starts on a card now scrolls the list
-  (Chromium with emulated touch on Pixel 7 and iPad Pro 11 screen sizes). How it feels in Safari on a real iPad
-  is unknown.
+- **itch.io not updated by this build.** The page holds whatever was last uploaded by hand.
+
+## 1.8.0-rc1 (Act IV and the new look of the town)
+- **Nobody has played it.** Scenes, fights and side jobs are checked by tests, by photographs of the running game and by
+  automatic runs, not by a person. Whether the jokes land, the love story works and the stalls at the fair are fun is unknown.
+- **Balance is measured on bots only.** They reach the end at level 18. The wrecking ball takes them three to four minutes, Everett Quill
+  up to four when he is only kicked. The two later patrols of Velvet Street may be hard for a Nico at level 14.
+- **Weight on a tablet is unknown.** In an emulated iPad a new street takes about half a second to build (a tenth of a
+  second before) and about 54 MB more texture memory than its old version; the frame rate there was the same. If a room
+  stutters or the page reloads by itself, please report the device and the room.
+- **The first download of the web version is larger:** WEBFIRST MB before the title screen (57.5 MB in 1.7.2), and WEBLATER MB more while
+  playing, of which Act IV comes last. Losing the connection in the middle was tried in an emulated browser only.
+- **The games of the fair, Birdie's barrels and the wrecking ball have not been tried by touch by anybody.** The tests press
+  the same buttons, but thumbs are slower than tests.
+- **The dance follows the song by the clock of the sound system.** How well the two stay together in a browser is not known.
+- **Nothing is saved between Victor Rook's defeat and the first morning of Act IV,** as in 1.7.2: whoever closes the game
+  during that ending meets him again.
+- **Small things:** Dot's line about the hammering is missed by leaving the diner within six seconds. The umbrella man
+  keeps his umbrella in the picture after he has lost it. On narrow screens a speech bubble can cover a face for a moment.
 
 ## 1.7.2-rc1 (buying inside the shop)
-- **Published.** 1.7.2-rc1's zips are on the `release-builds` branch and its web build is playable at
-  https://outerheavenx.github.io/backsteet-oath/. The itch.io page has not been updated by this build.
+- **Superseded by 1.8.0-rc1.**
 - **Only tried in emulation** (Chromium with emulated touch, iPad Pro 11 and iPhone 14 landscape). How the Buy
   button feels on a real iPad is not confirmed.
 - **Plain dishes still buy on one tap.** A dish that can't be taken out is eaten as soon as its row is pressed,
@@ -86,15 +93,11 @@ run and every test suite pass on this build (see `docs/polish/VALIDATION_REPORT.
 - The new spin-kick, slide and uppercut animations exist only for Nico.
 
 ## Visual limitations (honest ceiling)
-- All art is procedural vector illustration from this project's generators, not hand-painted.
+- All art comes from this project's own scripts: people are drawn by a generator, rooms are 3D sets photographed by Blender.
   - Hands, anatomy and cloth are simplified.
   - All fighters share one rig, and archetypes share attack animations.
-  - Distant skylines are flat silhouettes, and some floors are mild patterns.
+  - Small lettering far back in the pictures is not always readable on a phone.
 - `jump_punch` and the from-behind hit read weaker than the other animations.
-- Old Quarter skies are a cooler dusk (violet above an amber horizon) than the art-direction target's amber.
-- The web download is 62.8 MB (74.5 MB in 1.3) after a lossless texture setting change; it is still large because
-  of the 2× art. The Windows zip is 90.5 MB and no longer needs splitting for GitHub's 100 MB file limit.
-
 
 ## Minor issues
 - Difficulty rises from the Neon Mile on for players who never buy food or manuals: a bot that never shops is
