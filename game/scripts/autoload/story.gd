@@ -114,6 +114,7 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	busy = false
 	_spawn_followers(room)
 	_calm_card(room)
+	_garage_smoke(room)
 	_mural_notice(room)
 	Courier.on_room_enter(room)
 	Chains.on_room_enter(room)
@@ -512,9 +513,12 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			GameState.set_flag("act1_done")
 			GameState.set_flag("act2_started")
 			_note("satchel")
-			_set_stage("ironworks")
+			GameState.set_stage("ironworks")
 			if GameState.has_flag("tess_met") and _valid(room):
-				await _say("tess_radio_1")
+				await _radio_night(room, beaten)
+				if not _valid(room):
+					return
+			_set_stage("ironworks")
 		"otto":
 			await _say("otto_defeat")
 			GameState.defeat_boss("otto")
@@ -525,7 +529,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			if GameState.has_flag("tess_met") and _valid(room):
 				await _say("tess_radio_2")
 		"jett":
-			await _say("jett_defeat")
+			await _say_with(room, "jett_defeat", {7: _teddy_runs_in.bind(room, beaten)})
 			GameState.defeat_boss("jett")
 			GameState.give_key("count_book")
 			GameState.give_key("eviction_notice")
@@ -577,6 +581,117 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 	world.play_room_music(1.2)
 	busy = false
 	world.autosave()
+
+## A conversation in which something happens with certain boxes: {number of the box, from 0: Callable}. What a skipped box
+## would have done is done at the end: whoever was to leave is gone all the same.
+func _say_with(room: Node, id: String, cues: Dictionary) -> void:
+	var left := cues.duplicate()
+	var box: DialogueBox = world.dialogue
+	var turn := func(_notes):
+		if _valid(room) and left.has(box.idx):
+			var cue: Callable = left[box.idx]
+			left.erase(box.idx)
+			cue.call()
+	box.line_shown.connect(turn)
+	await _say(id)
+	box.line_shown.disconnect(turn)
+	for cue in left.values():
+		cue.call()
+
+const NIGHT := Color(0.55, 0.7, 1.25)
+const NIGHT_LAMPS := [[Vector2(361, 170), 74.0, 0.3], [Vector2(520, 150), 44.0, 0.85], [Vector2(572, 52), 40.0, 0.8]]
+const NIGHT_STALL := Rect2(326, 138, 71, 52)      # the kippers, and whoever sells them
+
+## A window with the light on: the same piece of the painted street, as bright as by day, before the darkened one.
+func _lit_window(room: Node, r: Rect2, col: Color) -> Sprite2D:
+	for L in room.vis.layers:
+		for s in (L.node.get_children() if L.name == "base" else []):
+			var at: Rect2 = Rect2(s.position, s.texture.get_size() * s.scale) if s is Sprite2D and s.texture != null else Rect2()
+			if at.encloses(r):
+				var w := Sprite2D.new()
+				w.texture = s.texture
+				w.centered = false
+				w.region_enabled = true
+				w.region_rect = Rect2((r.position - at.position) / s.scale, r.size / s.scale)
+				w.scale = s.scale
+				w.position = r.position
+				w.modulate = col
+				room.vis.glow_back_ref.add_child(w)
+				return w
+	return null
+
+## 12:40 at night on the same pier: the sisters have gone home, one stall still has its lamp and its radio on, and Nico is up.
+## It ends in the light of the next day, at the same stall.
+func _radio_night(room: Node, gang: Array) -> void:
+	await SceneFlow.fade_out(0.7)
+	if not _valid(room):
+		SceneFlow.fade_in(0.3)
+		return
+	for a in gang:
+		if is_instance_valid(a):
+			room.remove_actor(a)
+	var p: Player = room.player
+	p.position = Vector2(312, 250)
+	room.act(p, "pockets", 1)
+	room.modulate = NIGHT
+	room.vis.set_darkness(0.36, 0.01)
+	var warm := Color(1.0, 0.74, 0.42) / NIGHT      # lamps stay warm in the blue
+	var lamps: Array = []
+	for l in NIGHT_LAMPS:
+		var g: Sprite2D = room.vis.new_glow(l[1])
+		room.vis.paint_glow(g, warm, l[2])
+		g.position = l[0]
+		room.glow_front.add_child(g)
+		lamps.append(g)
+	var lit := _lit_window(room, NIGHT_STALL, warm)
+	if lit != null:
+		lamps.append(lit)
+	room.vis.add_follow_light(p, 110.0, warm, 0.34, Vector2(40, -8), true)
+	room.focus_camera(400)
+	room._update_camera(true)
+	Audio.play_music("safe_hub", 0.8)
+	Audio.sfx("radio_static", -14.0)
+	await SceneFlow.fade_in(0.8)
+	if _valid(room):
+		await _say("tess_radio_1")
+	await SceneFlow.fade_out(0.7)
+	if _valid(room):
+		for g in lamps:
+			g.queue_free()
+		for g in room.vis.glows.duplicate():
+			if g.get("follow") == p:
+				g.spr.queue_free()
+				room.vis.glows.erase(g)
+		room.vis.set_darkness(1.0, 0.01)
+		room.modulate = Color.WHITE
+		room.act(p, "")
+	await SceneFlow.fade_in(0.8)
+
+## The paper boy comes running up behind Nico with the bad news, out of breath, and runs ahead again. Whoever skipped the talk
+## does not wait for him.
+func _teddy_runs_in(room: Node, beaten: Array) -> void:
+	var p: Player = room.player
+	if not world.dialogue.active or room.find_npc("teddy") != null or beaten.is_empty() or not is_instance_valid(beaten[0]):
+		return
+	var from := -1.0 if minf(p.position.x, beaten[0].position.x) > 90.0 else 1.0      # out of the alley, unless they stand at that wall
+	var edge: float = room.cam_left() - 20.0 if from < 0.0 else room.cam_right() + 20.0
+	var stop: float = (minf(p.position.x, beaten[0].position.x) if from < 0.0 else maxf(p.position.x, beaten[0].position.x)) + from * 48.0
+	var y := clampf(p.position.y + 8.0, room.walk_top + 6.0, room.walk_bot - 6.0)
+	var t: NPC = room.spawn_npc("teddy", "teddy", Vector2(edge, y), {"mode": "idle", "talk": false, "facing": int(-from)})
+	t.scripted_anim = "run"
+	if signf(p.position.x - stop) == -from and absf(p.position.x - stop) < 90.0:
+		p.facing = int(from)
+	await room.walk_to(t, Vector2(stop, y), 210.0)
+	if _valid(room) and is_instance_valid(t):
+		t.scripted_anim = ""
+	while _valid(room) and room.cutscene:
+		await get_tree().physics_frame
+	if _valid(room) and is_instance_valid(t):
+		t.scripted_anim = "run"
+		t.mode = "leave"
+		await room.walk_to(t, Vector2(clampf(edge + from * 60.0, 14.0, room.width - 14.0), y), 190.0)
+		if _valid(room) and is_instance_valid(t):
+			room.remove_npc(t)
 
 ## Neighbours come out as soon as Duke is down: the first visible sign that the street has changed.
 ## They are the same two residents the Chain Lot keeps from then on (encounters.json, requires boss_duke).
@@ -655,16 +770,11 @@ func boss_retreat(room: Node, b: Boss) -> void:
 	b.frozen = true
 	b.state = "cutscene"
 	b.scripted_anim = "victory"
-	await _say("jett_retreat")
+	room.focus_camera((b.position.x + room.player.position.x) / 2.0)
+	await _say_with(room, "jett_retreat", {4: _over_the_rail.bind(room, b)})
 	if not _valid(room):
 		return
-	b.frozen = false
-	b.scripted_anim = "jump"
-	var tw := create_tween()
-	tw.tween_property(b, "position", b.position + Vector2(140, -40), 0.6)
-	tw.tween_callback(func():
-		if _valid(room) and is_instance_valid(b):
-			room.remove_actor(b))
+	room.release_camera()
 	GameState.add_xp(60)
 	room.float_text(room.player.position + Vector2(0, -60), "+60 XP", UIKit.XPC)
 	GameState.set_flag("met_jett")
@@ -674,6 +784,35 @@ func boss_retreat(room: Node, b: Boss) -> void:
 	_set_stage("pikes")
 	busy = false
 	world.autosave()
+
+## Jett's way out: a few steps to the edge of the water, over the rail, and down behind it. What is below the edge cannot be
+## seen, so his picture ends there.
+func _over_the_rail(room: Node, b: Actor) -> void:
+	if not _valid(room) or not is_instance_valid(b):
+		return
+	var side := 1 if b.position.x >= room.player.position.x else -1
+	if b.position.x + side * 100.0 < 40.0 or b.position.x + side * 100.0 > room.width - 40.0:
+		side = -side
+	var from: Vector2 = room.clamp_ground(Vector2(b.position.x + side * 40.0, 0.0))
+	var rim := from.y - 16.0
+	b.facing = side
+	b.scripted_anim = "run"
+	var tw := b.create_tween()
+	tw.tween_property(b, "position", from, maxf(b.position.distance_to(from) / 230.0, 0.1))
+	tw.tween_callback(func():
+		b.scripted_anim = "jump"
+		b.no_shadow = true
+		Audio.sfx("jump", -4.0))
+	tw.tween_method(func(k: float):
+		b.position = from + Vector2(side * 54.0 * k, (rim - 4.0 - from.y) * k)
+		b.z = 230.0 * k - 292.0 * k * k
+		if k > 0.4:
+			RenderingServer.canvas_item_set_custom_rect(b.get_canvas_item(), true, Rect2(-90, -300, 180, 300.0 + rim - b.position.y))
+			RenderingServer.canvas_item_set_clip(b.get_canvas_item(), true), 0.0, 1.0, 0.62)
+	tw.tween_callback(func():
+		Audio.sfx("land", -6.0)
+		if _valid(room):
+			room.remove_actor(b))
 
 func _jett_duel(room: Node) -> void:
 	busy = true
@@ -748,7 +887,7 @@ func _switch_fight(room: Node) -> void:
 		room.player.facing = 1
 		gus.facing = -1
 		room.focus_camera(gus.position.x - 20.0)
-	await _say("gus_rescue")
+	await _say("gus_rescue" if GameState.has_flag("tess_list_done") else "gus_rescue_plain")
 	if not _valid(room):
 		return
 	room.release_camera()
@@ -767,22 +906,24 @@ func _arcade_jett(room: Node) -> void:
 	busy = true
 	room.set_cutscene(true)
 	room.vis.show_state("backroom")      # he comes out of it, and the door stays open
-	var j: NPC = room.spawn_npc("jett", "jett", Vector2(700, 250), {"mode": "idle", "talk": false})
-	await _wait(room, 0.5)
+	var j: NPC = room.spawn_npc("jett", "jett", Vector2(664, 238), {"mode": "idle", "talk": false, "facing": -1})
+	var p: Player = room.player
+	room.focus_camera(500)
+	room.walk_to(j, Vector2(636, 254), 40.0)
+	p.scripted_anim = "run"      # the whole length of the hall lies between them
+	await room.walk_to(p, Vector2(500, 304), 230.0)
+	await room.walk_to(p, Vector2(574, 272), 150.0)
 	if not _valid(room):
 		return
-	await _say("arcade_jett")
-	if not _valid(room):
-		return
-	j.scripted_anim = "run"
-	var tw := create_tween()
-	tw.tween_property(j, "position", Vector2(90, room.walk_bot), 0.7)
-	await tw.finished
-	if _valid(room) and is_instance_valid(j):
-		room.remove_npc(j)
+	p.scripted_anim = ""
+	p.facing = 1
+	await _say_with(room, "arcade_jett", {4: _jett_bolts.bind(room, j)})
 	if not _valid(room):
 		return
 	if GameState.has_flag("tess_met") and not GameState.has_key("transmitter_tube"):
+		await room.walk_to(p, Vector2(630, 250), 90.0)      # what the open door shows
+		if not _valid(room):
+			return
 		await _say("tess_tube_found" if GameState.has_flag("tess_neon_done") else "tess_tube_found_plain")
 		GameState.give_key("transmitter_tube")
 		if not _valid(room):
@@ -793,22 +934,81 @@ func _arcade_jett(room: Node) -> void:
 	busy = false
 	world.autosave()
 
+## Past Nico, who turns too late, and out by the front door.
+func _jett_bolts(room: Node, j: Actor) -> void:
+	if not _valid(room) or not is_instance_valid(j):
+		return
+	j.facing = -1
+	j.scripted_anim = "run"
+	var tw := j.create_tween()
+	tw.tween_property(j, "position", Vector2(566, 292), 0.28)
+	tw.tween_callback(func(): room.player.facing = -1)
+	tw.tween_property(j, "position", Vector2(120, 300), 1.3)
+	tw.tween_callback(func():
+		if _valid(room):
+			room.remove_npc(j))
+
 # ---------------------------------------------------------------- setback
+## The men at the garage: who, where they come from, where to. Two carry boxes out of the roll-up doors, one keeps watch.
+const LOOTERS := [["grays_brawler", Vector2(556, 224), Vector2(516, 256)], ["grays_blocker", Vector2(742, 224), Vector2(692, 262)],
+	["grays_weapon", Vector2(640, 240), Vector2(640, 240)]]
+
+## What they set fire to still smokes when he comes home, up past the roofs.
+func _garage_smoke(room: Node) -> void:
+	if room.room_id != "oq_brickrow" or GameState.stage != "return_home" or not room.vis.v2:
+		return
+	for c in [[552.0, 5.0], [758.0, 3.0]]:
+		var s: CPUParticles2D = room.vis._make_ambient({"type": "smoke", "x": c[0], "y": 134, "w": 20, "h": 4, "rate": c[1] if Settings.effects_full() else c[1] * 0.5},
+			room.vis.glow_back_ref, room.vis.glow_back_ref)
+		if s == null:
+			return
+		s.lifetime = 9.0
+		s.preprocess = 9.0
+		s.spread = 5.0
+		s.gravity = Vector2(1.6, -0.6)
+		s.initial_velocity_min = 13.0
+		s.initial_velocity_max = 18.0
+		s.scale_amount_min *= 3.0
+		s.scale_amount_max *= 3.4
+		var ramp := Gradient.new()      # dark where it comes out, pale in the evening light further up
+		ramp.offsets = PackedFloat32Array([0.0, 0.05, 0.35, 1.0])
+		ramp.colors = PackedColorArray([Color(0.14, 0.11, 0.14, 0.0), Color(0.17, 0.14, 0.18, 0.6), Color(0.7, 0.59, 0.64, 0.5), Color(0.92, 0.79, 0.78, 0.0)])
+		s.color_ramp = ramp
+
 func _setback_arrive(room: Node) -> void:
 	busy = true
 	Audio.play_music("setback", 0.6)
 	room.set_cutscene(true)
-	room.focus_camera(640)
-	var mott_preview: Enemy = room.spawn_enemy("sergeant", Vector2(700, 280), {})
+	room.focus_camera(600)
+	var first := not GameState.has_flag("setback_seen")
+	var mott_preview: Enemy = room.spawn_enemy("sergeant", Vector2(572, 282), {})
 	mott_preview.facing = -1
-	await _wait(room, 0.8)
-	if not _valid(room):
-		return
-	if not GameState.has_flag("setback_seen"):
+	var men: Array = []
+	for m in LOOTERS:
+		var e: Enemy = room.spawn_enemy(m[0], m[1], {"tier": 4})
+		e.leash = true
+		e.hold = true
+		men.append(e)
+		if first and m[1] != m[2]:
+			e.equip_weapon("crate")
+			room.walk_to(e, m[2], 44.0)
+	if first:      # he runs the last bit home
+		room.player.scripted_anim = "run"
+		await room.walk_to(room.player, Vector2(452, 286), 200.0)
+		room.player.scripted_anim = ""
+		if not _valid(room):
+			return
 		await _say("setback_arrive")
 		GameState.set_flag("setback_seen")
+	else:
+		await _wait(room, 0.8)
 	if not _valid(room):
 		return
+	for e in men:
+		if is_instance_valid(e):
+			e.hold = false
+			if e.held == "crate":
+				e.drop_weapon()
 	room.release_camera()
 	room.set_cutscene(false)
 	Audio.play_music("boss", 0.5)
@@ -816,8 +1016,7 @@ func _setback_arrive(room: Node) -> void:
 	room.boss_active = true
 	world.boss_bar([mott_preview])
 	room.lock_exits(true, "Save the garage!")
-	var ok := await _fight(room, [{"id": "grays_brawler", "tier": 4}, {"id": "grays_blocker", "tier": 4}, {"id": "grays_weapon", "tier": 4}], "", [1, -1, 1])
-	if not ok:
+	if not await _await_clear(room, men):
 		return
 	while _valid(room) and is_instance_valid(mott_preview) and not mott_preview.dead:
 		await get_tree().physics_frame
@@ -832,6 +1031,16 @@ func _setback_arrive(room: Node) -> void:
 	world.toast("Get inside the garage!", UIKit.MUSTARD)
 	busy = false
 	world.autosave()
+
+## Rook leaves while the line about it is read: what Mara and Nico say then, they say without him.
+func _rook_goes(room: Node, rook: NPC) -> void:
+	if not _valid(room) or not is_instance_valid(rook):
+		return
+	await room.walk_to(rook, Vector2(60, room.walk_bot - 2), 70.0)
+	if _valid(room) and is_instance_valid(rook):
+		room.remove_npc(rook)
+		if room.cutscene:
+			room.player.facing = 1
 
 func _setback_garage(room: Node) -> void:
 	busy = true
@@ -853,12 +1062,9 @@ func _setback_garage(room: Node) -> void:
 	if not _valid(room):
 		return
 	room.player.facing = -1
-	await _say("rook_garage")
+	await _say_with(room, "rook_garage", {8: _rook_goes.bind(room, rook)})
 	if not _valid(room):
 		return
-	await room.walk_to(rook, Vector2(60, room.walk_bot - 2), 60.0)
-	if _valid(room) and is_instance_valid(rook):
-		room.remove_npc(rook)
 	GameState.give_key("cassette")
 	await _say("underline_plan")
 	if not _valid(room):
@@ -1201,16 +1407,26 @@ func _tess_reunion(room: Node) -> void:
 	room.set_cutscene(true)
 	GameState.set_flag("tess_met")
 	room.vis.refresh_state()      # the shutter goes up
-	var t: NPC = room.spawn_npc("tess", "tess", Vector2(TESS_SHOP_X + (0.0 if early else 36.0), 238), {"mode": "idle", "talk": false, "facing": -1})
+	var t: NPC = room.spawn_npc("tess", "tess", Vector2(TESS_SHOP_X + (0.0 if early else 36.0), 230 if early else 238), {"mode": "idle", "talk": false, "facing": -1})
+	t.equip_weapon("bat" if early else "broom")
+	if early:
+		t.weapon_spr.visible = false      # on her shoulder it is part of her picture
+		room.act(t, "bat", -1)
 	await room.walk_to(p, Vector2(TESS_SHOP_X - 52, 268), 85.0)
 	if not _valid(room):
 		return
 	p.facing = 1
+	if early:
+		room.act(t, "bat_tap", -1)      # so that he sees what she has there
+		Audio.sfx("bat_tap", -8.0)
 	await _say("tess_reunion" if early else "tess_reunion_late")
 	if not _valid(room):
 		return
 	_note("tess")
-	await room.walk_to(t, Vector2(TESS_SHOP_X, 226), 50.0)
+	t.weapon_spr.visible = true      # she takes it in with her
+	var door := Vector2(TESS_SHOP_X, 219)
+	t.create_tween().tween_property(t, "modulate:a", 0.0, 0.25).set_delay(t.position.distance_to(door) / 80.0)
+	await room.walk_to(t, door, 50.0)
 	if _valid(room) and is_instance_valid(t):
 		room.remove_npc(t)
 	if not _valid(room):

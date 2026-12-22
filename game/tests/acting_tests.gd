@@ -99,6 +99,7 @@ func _ready() -> void:
 	await test_arrest()
 	await test_six_fifteen()
 	await test_price()
+	await test_first_acts()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -992,3 +993,128 @@ func test_price() -> void:
 	await _skip_at(9)
 	await until(func(): return not Story.busy and not w.dialogue.active, 600)
 	check(GameState.has_flag("met_price") and not r.cutscene and "ledger_needed" in GameState.notes, "and he knows about the ledger")
+
+# ---------------------------------------------------------------- Acts I and II: what the words say is to be seen
+## Goes on to line n of the conversation that is open (or opens next). False when it ended before.
+func _to_line(n: int) -> bool:
+	await until(func(): return w.dialogue.active, 1200)
+	while w.dialogue.active and w.dialogue.idx < n:
+		w.dialogue.shown = w.dialogue.full_text.length()
+		w.dialogue.advance_cd = 0.0
+		w.dialogue._advance()
+		await frames(2)
+	await frames(2)
+	return w.dialogue.active
+
+func _beaten(ids: Array, at_x: float) -> void:
+	for id in ids:
+		var b := room().spawn_enemy(id, Vector2(at_x + 30.0 * ids.find(id), 270), {})
+		b.dead = true
+	room().player.position = Vector2(at_x - 90.0, 280)
+
+func test_first_acts() -> void:
+	var idle := func(): return not Story.busy and not w.dialogue.active and not room().cutscene
+	# the first meeting: "standing in the doorway with a baseball bat"
+	await start_world(at("oq_kettle", "door:diner", ["intro_seen", "intro_done", "tutor_v2"], "find_mara"))
+	room().player.position = Vector2(960, 290)
+	await _skip_at(1)
+	for i in 60:
+		_knock_out_all()
+		await frames(10)
+		if GameState.has_flag("tess_met"):
+			break
+	check(await _to_line(0) and room().find_npc("tess").anim == "bat_tap", "Tess stands in her door with the bat")
+	check(await _to_line(13) and room().find_npc("tess").anim == "bat" and room().find_npc("tess").facing == 1, "she keeps it on her shoulder when she turns away")
+	await _skip_at(0)
+	await until(idle, 900)
+	_tidy("the first meeting")
+	check(room().find_npc("tess") == null, "and takes it inside")
+	# Jett leaves the canal while the line about it is read, also when the talk was skipped
+	for n in [4, 1]:
+		await start_world(at("cm_canalwalk", "x:1250", PAST_DUKE + ["jett_intro_seen"], "market"))
+		await until(func(): return not room().boss_actors.is_empty() and not Story.busy, 400)
+		Story.boss_retreat(room(), room().boss_actors[0])
+		await _to_line(n)
+		if n == 4:
+			await frames(90)
+			check(w.dialogue.active and room().actor_for("jett") == null, "Jett is over the rail before the line ends")
+		await _skip_at(0)
+		await until(idle, 300)
+		check(await until(func(): return room().actor_for("jett") == null, 120) and GameState.stage == "pikes", "Jett is gone, skipped at line %d" % n)
+	# "That night": the radio plays on a dark pier without the sisters, and daylight comes back
+	for skip in [false, true]:
+		await start_world(at("cm_pier", "x:500", PAST_DUKE + ["met_jett", "pikes_intro_seen"], "pikes"))
+		_beaten(["rhea", "lou"], 660.0)
+		Story.boss_defeated(room(), {"id": "pikes"}, [])
+		await _skip_at(4)
+		await until(func(): return w.dialogue.active and w.dialogue.full_text.begins_with("That night"), 600)
+		check(room().vis.darkness < 0.5 and room().modulate.b > room().modulate.r * 1.5, "the radio plays at night (%.2f)" % room().vis.darkness)
+		check(not room().actors.any(func(a): return a is Boss), "the Pike sisters have gone home")
+		await _skip_at(0 if skip else 5)
+		await until(idle, 900)
+		check(is_equal_approx(room().vis.darkness, 1.0) and room().modulate == Color.WHITE and room().glow_front.get_children().all(func(g): return not g.is_queued_for_deletion()),
+			"it is day again (skipped: %s)" % skip)
+		check(GameState.stage == "ironworks" and GameState.has_flag("act2_started") and room().player.scripted_anim == "" and not SceneFlow.is_black(), "and the story goes on")
+	# the arcade: both in the picture from the first box, and he bolts while the line says so
+	await start_world(at("int_arcade", "south", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "tess_neon_done"], "neon"))
+	await _to_line(0)
+	var jett := room().find_npc("jett")
+	check(room().on_screen(jett, 40.0) and room().on_screen(room().player, 40.0) and absf(jett.position.x - room().player.position.x) < 90.0, "Nico and Jett stand before each other")
+	await _to_line(4)
+	await frames(100)
+	check(w.dialogue.active and (room().find_npc("jett") == null or jett.position.x < 200.0), "Jett is out of the picture before the line ends")
+	await _skip_at(0)
+	await _skip_at(0)
+	await until(idle, 900)
+	check(GameState.stage == "rooftops" and room().find_npc("jett") == null, "the arcade: the story goes on")
+	# the roof: Teddy comes running into the picture; nobody waits for him when the talk was skipped before
+	for n in [7, 2]:
+		await start_world(at("nm_rooftops", "x:900", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "arcade_backroom"], "rooftops"))
+		for id in ["r1", "r2", "r3"]:
+			room().waves_done[id] = true
+		_beaten(["jett"], 980.0)
+		Story.boss_defeated(room(), {"id": "jett"}, [])
+		await _to_line(n)
+		await frames(100)
+		var teddy := room().find_npc("teddy")
+		if n == 7:
+			check(teddy != null and room().on_screen(teddy, 20.0) and room().on_screen(room().actor_for("jett"), 20.0) and absf(teddy.position.x - room().player.position.x) < 80.0, "Teddy stands before Nico with his news")
+		else:
+			check(teddy == null, "no Teddy before his line")
+		await _skip_at(0)
+		await until(idle, 600)
+		check(await until(func(): return room().find_npc("teddy") == null, 400) and GameState.stage == "return_home", "the roof, left at line %d: Teddy has run ahead" % n)
+	# the garage: "hauling boxes out the roll-up door"
+	await start_world(at("oq_brickrow", "x:130", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "boss_jett"], "return_home"))
+	await _to_line(0)
+	var men := room().actors.filter(func(a): return a is Enemy and a.team == Actor.TEAM_ENEMY)
+	check(men.size() == 4 and men.filter(func(a): return a.held == "crate").size() == 2, "Mott and three men, two of them with boxes (%d)" % men.size())
+	check(men.all(func(a): return room().on_screen(a, 10.0)) and room().on_screen(room().player, 20.0), "all of them in the picture, and Nico")
+	await _skip_at(0)
+	await until(func(): return not room().cutscene, 200)
+	check(men.all(func(a): return a.held != "crate" and not a.hold), "they put the boxes down to fight")
+	for i in 90:
+		_knock_out_all()
+		await frames(10)
+		if GameState.has_flag("setback_fought"):
+			break
+	check(GameState.has_flag("setback_fought") and not room().exits_locked, "the garage is saved")
+	# the second try: no talk, no boxes, the same four
+	await start_world(at("oq_brickrow", "x:130", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "boss_jett", "setback_seen"], "return_home"))
+	await until(func(): return not room().boss_actors.is_empty(), 300)
+	men = room().actors.filter(func(a): return a is Enemy and a.team == Actor.TEAM_ENEMY)
+	check(men.size() == 4 and not w.dialogue.active and men.all(func(a): return a.held != "crate" and not a.hold), "the second try at the garage goes straight to the fight")
+	# inside: Rook "walks out into the evening", and Mara speaks about him when he is gone
+	for n in [9, 3]:
+		await start_world(at("int_garage", "south", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "boss_jett", "setback_seen", "setback_fought"], "return_home"))
+		await _skip_at(0)
+		await until(func(): return room().find_npc("rook") != null and w.dialogue.active, 600)
+		await _to_line(8 if n == 9 else n)
+		if n == 9:
+			await frames(150)
+			check(w.dialogue.active and room().find_npc("rook") == null and room().player.facing == 1, "Rook has left when Mara asks about him")
+		await _skip_at(0)
+		await _skip_at(0)
+		await _skip_at(0)
+		await until(idle, 900)
+		check(await until(func(): return room().find_npc("rook") == null, 200) and GameState.has_flag("act3_started") and GameState.has_key("cassette"), "the garage, skipped at line %d: Rook goes and the story goes on" % n)
