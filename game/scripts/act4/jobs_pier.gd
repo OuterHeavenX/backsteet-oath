@@ -142,7 +142,9 @@ func _physics_process(_delta: float) -> void:
 
 # ================================================================ Harold
 func use_harold(room: Node, prop: Prop) -> void:
-	if GameState.check(NOT_NOW):
+	if room.enemies_alive() > 0 or not room.active_waves.is_empty():
+		toast("harold_fight", UIKit.CREAM)
+	elif GameState.check(NOT_NOW):
 		await _fortune(room, prop)
 	elif Quests.is_active("harold1"):
 		if Quests.step("harold1") > 0:

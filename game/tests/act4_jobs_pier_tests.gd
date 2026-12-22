@@ -83,12 +83,25 @@ func skip_now() -> void:
 	await frames(4)
 
 # ================================================================ Harold
+func start_talk_in_a_fight() -> void:
+	GameState.stage = "a4_uptown"
+	GameState.defeat_boss("birdie")
+	check(Quests.available("harold1"), "fight: he has a job for him")
+	await use("harold")
+	check(not Quests.is_active("harold1") and boxes.is_empty(), "fight: but not while somebody swings at them")
+	GameState.stage = "a4_pier"
+	GameState.bosses.erase("birdie")
+	GameState.set_flag("boss_birdie", false)
+
 func _fortune() -> void:
 	await start("bw_midway", "x:930", "a4_pier", ["a4_ladder_seen", "a4_ladder_done"])
 	boxes = []
 	check(await use("harold"), "fortune: he takes a dime")
 	check(not Quests.is_active("harold1") and boxes.is_empty(), "fortune: before the carousel he has no job for him")
 	check(not Story.busy and nico().control_enabled, "fortune: nobody has to wait for the card")
+	var foe: Enemy = room().spawn_enemy("strands_brawler", nico().position + Vector2(200, 0), {})
+	await start_talk_in_a_fight()
+	room().remove_actor(foe)
 	for s in ["a4_tell", "a4_date", "a4_sunrise"]:
 		check(not GameState.check("stage==%s & !stage==%s" % [s, s]), "fortune: %s" % s)
 	await start("bw_midway", "x:930", "a4_date", ["a4_arch_done"])

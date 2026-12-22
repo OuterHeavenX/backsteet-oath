@@ -87,6 +87,7 @@ BUBBLES['a4_off_3'] = [[T, "Who put the taffy to bed?"]]
 BUBBLES['a4_tess_throws'] = [[T, "I've got it."]]
 BUBBLES['a4_tess_holds'] = [[T, "I've got this one. You've got him."]]
 TOASTS['a4_breaker'] = "The breaker is glowing. ACTION, or just hit it."
+TOASTS['harold_fight'] = "Harold never tells fortunes in the middle of a fight."
 LOCKS['bw_midway a4_lights'] = "Get the lights on!"
 SCENES['a4_lights'] = [
     ('do', "Event at x 1840, walking west from the gate. Dusk, sheets on everything except the stretch x 0-480, which has been lit since "
