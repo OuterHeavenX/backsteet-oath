@@ -31,7 +31,7 @@ from scn import core, geo, rig
 from scn.all import *
 from scn.shade import Sh, cached, image
 
-FINAL = '--final' in sys.argv or '--post' in sys.argv
+FINAL = any(q in sys.argv for q in ('--final', '--post', '--redo'))
 DEN = 3.                                                       # texels per unit of the final pictures (make.py: 3, or --d)
 if '--d' in sys.argv and float(sys.argv[sys.argv.index('--d') + 1]) != 1:
     DEN = float(sys.argv[sys.argv.index('--d') + 1])

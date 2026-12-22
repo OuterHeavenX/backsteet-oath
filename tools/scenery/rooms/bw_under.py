@@ -31,7 +31,7 @@ from scn.shade import Sh, cached
 import bpy
 from mathutils import Matrix
 
-FINAL = '--final' in sys.argv or '--post' in sys.argv
+FINAL = any(q in sys.argv for q in ('--final', '--post', '--redo'))
 TAU = 2 * math.pi
 NIGHT_CAM = 9640                                                # turns the painted night until the moon's path lies behind the heart
 PREVIEW = ['nico', 'tess', 'townb', 'dogs_heavy', 'towna']

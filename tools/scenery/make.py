@@ -224,7 +224,7 @@ def some_parts(a):
             data['fg'] = [e for e in data['fg'] if e['file'] != n] + [
                 dict(file=n, x=round(x + (b[0] + b[1]) / 2 - q['ox'], 2), y=out.front_y(round(y + b[3] - q['oy'], 2), pic, 2), parallax=q['parallax'], fade=q['fade'], density=2, **q['gate']) for x, y in q['at']]
         else:
-            e = dict(type=q['type'], file=n, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **q['more'])
+            e = dict(type=q['type'], file=n, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **out.pieces(pic), **q['more'])
             i = next((i for i, o in enumerate(data['life']) if o.get('file') == n), None)
             if i is None:
                 data['life'].append(e)
@@ -464,7 +464,7 @@ def final_room(a):
             pic, _ = take(K, pre + 'sp_' + q['name'], b)
             undo()
             f = out.sprite(pic, folder, f'{pre}sp_{q["name"]}')
-            life.append(dict(type=q['type'], file=f, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **q['more'], **gate))
+            life.append(dict(type=q['type'], file=f, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **out.pieces(pic), **q['more'], **gate))
             mine[q['name']] = life[-1]
             n[2] += 1
         say('%d flickers, %d animations, %d moving sprites' % tuple(n))

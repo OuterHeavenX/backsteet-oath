@@ -620,7 +620,9 @@ func _host(e: Dictionary, fg_root: Node2D = null) -> Node2D:
 		hosts[par] = n
 	return hosts[par]
 
-## Sprites for one moving part: one, or on a distant layer that repeats every `repeat` units as many as the room can show.
+## Sprites for one moving part: one, or on a distant layer that repeats every `repeat` units as many as the room can show. A part wider
+## than one picture may be comes in `pieces` (<name>_0.webp, <name>_1.webp ..), which stand side by side and turn about the same point.
+const PIECE := 2046
 func _part(e: Dictionary, fg_root: Node2D = null) -> Array:
 	var out := []
 	var tex := SpriteLib.tex(vis._path(str(e.get("file", ""))))
@@ -631,14 +633,18 @@ func _part(e: Dictionary, fg_root: Node2D = null) -> Array:
 	var n := 1
 	if every > 0.0:
 		n = int(ceilf((float(room.width) * float(e.get("parallax", 1.0)) + 900.0) / every)) + 1
-	for i in n:
+	var pieces := int(e.get("pieces", 1))
+	for i in n * pieces:
+		var k := i % pieces
 		var s := Sprite2D.new()
-		s.texture = tex
+		s.texture = tex if k == 0 else SpriteLib.tex(vis._path(str(e.file).replace("_0.webp", "_%d.webp" % k)))
 		s.centered = false
 		if e.has("pivot"):
 			s.offset = -Vector2(float(e.pivot[0]), float(e.pivot[1]))
+		s.offset.x += k * PIECE
 		s.scale = Vector2.ONE / d
-		s.position = Vector2(float(e.get("x", 0)) + i * every, float(e.get("y", 0)))
+		@warning_ignore("integer_division")
+		s.position = Vector2(float(e.get("x", 0)) + (i / pieces) * every, float(e.get("y", 0)))
 		s.z_index = int(e.get("z", 0))
 		_host(e, fg_root).add_child(s)
 		vis.add_gate(s, e)

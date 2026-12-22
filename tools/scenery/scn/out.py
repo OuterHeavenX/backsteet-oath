@@ -101,8 +101,8 @@ def tiles(img, folder, name):
 
 
 def sprite(img, folder, name):
-    """a moving part as <name>.webp. One wider than a tile is cut into <name>_0.webp, <name>_1.webp ..: only a layer can show it then (`files`), as the town below the
-    big wheel does. Returns the (first) file name"""
+    """a moving part as <name>.webp. One wider than a tile is cut into <name>_0.webp, <name>_1.webp ..; its entry then says into how many (pieces(), room_life.gd
+    _part), or a layer shows them (`files`), as the town below the big wheel does. Returns the (first) file name"""
     if img.shape[1] > TILE:
         return tiles(img, folder, name)[0][0]
     if img.shape[0] > 2048:                                  # higher than a tile: one above the other, see stack()
@@ -111,6 +111,11 @@ def sprite(img, folder, name):
         return name + '_v0.webp'
     save(img, os.path.join(folder, name + '.webp'))
     return name + '.webp'
+
+
+def pieces(img):
+    """what the entry of a moving part needs to know about a picture sprite() has cut"""
+    return dict(pieces=-(-img.shape[1] // TILE)) if img.shape[1] > TILE else {}
 
 
 def front_y(y, pic, den, edge=360.):
