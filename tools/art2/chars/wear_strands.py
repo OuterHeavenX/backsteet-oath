@@ -13,7 +13,7 @@ import rig
 import wear
 from draw import GOLD, METAL, cloth
 from poses import P, S
-from raster import Mat, catmull, ellipse_pts, hexc, lerp_c, light_of, ribbon, rot, seg_quad, shade_of
+from raster import AWAY, INK, SS, Group, Mat, _erode, _shift, catmull, ellipse_pts, hexc, lerp_c, light_of, ribbon, rot, seg_quad, shade_of
 from rig import add, lerp, mul, norm, perp, sub
 
 SKY, DEEP, CREAM, CORAL, GINGER, SILVER, STRAW = '#5cb8ee', '#2f7fcf', '#fbf0d4', '#ee5242', '#e0702c', '#d9dce8', '#f2cc6c'
@@ -29,6 +29,84 @@ rig.BODY['ed'] = dict(rig.BODY['big'], w=1.78, chest=7.9, back=7.4, waist=7.2, h
 
 
 # ============================================================================= tools
+
+def overlay(f):
+    """A group for stitches, folds and strings on top of what is drawn: no outline, and nothing beside the figure."""
+    g = f.cv.group(inner_line=False)
+    g.loose = True
+    done = g.commit
+
+    def commit():
+        g.img_a *= f.cv.a > 0.5
+        done()
+    g.commit = commit
+    return g
+
+
+def _box(m, pad=0):
+    ys = np.flatnonzero(m.any(axis=1))
+    if not len(ys):
+        return None
+    xs = np.flatnonzero(m[ys[0]:ys[-1] + 1].any(axis=0))
+    return slice(max(ys[0] - pad, 0), ys[-1] + 1 + pad), slice(max(xs[0] - pad, 0), xs[-1] + 1 + pad)
+
+
+class QuickGroup(Group):
+    """The same pictures as raster.Group, worked out only where something is painted: these people wear a lot of small things."""
+
+    def fill(self, m, mat, shade=0.9, hi=0.35, flat=False, clip=None, deep=0.0, light_dir=None):
+        if clip is not None:
+            m = m * clip
+        bx = _box(m)
+        if bx is None:
+            return m
+        q, away, ppu = m[bx], AWAY if light_dir is None else -np.asarray(light_dir), self.cv.ppu
+        col = np.broadcast_to(np.array(mat.base, np.float32) / 255.0, q.shape + (3,)).copy()
+        dark = (q > 0.5) & (_shift(q, away * shade * ppu) < 0.5) if shade > 0 and not flat else None
+        if dark is not None:
+            col[dark] = np.array(mat.shadow, np.float32) / 255.0
+        if hi > 0 and not flat:
+            lit = (q > 0.5) & (_shift(q, -away * hi * ppu) < 0.5)
+            if dark is not None:
+                lit &= ~dark
+            col[lit] = np.array(mat.light, np.float32) / 255.0
+        self._lay(bx, col, q)
+        if self.ink is None:
+            self.ink = mat.ink
+        return m
+
+    def line(self, pts, w_tx, rgb, alpha=1.0, closed=False, clip_to_group=True):
+        return super().line(pts, w_tx, rgb, alpha, closed, clip_to_group and not getattr(self, 'loose', False))
+
+    def paint_flat(self, m, rgb, alpha=1.0):
+        bx = _box(m)
+        if bx is not None:
+            self._lay(bx, np.array(rgb, np.float32) / 255.0, m[bx] * alpha)
+
+    def _lay(self, bx, col, m):
+        a = m[..., None]
+        self.img_col[bx] = self.img_col[bx] * (1 - a) + col * a
+        self.img_a[bx] = self.img_a[bx] * (1 - m) + m
+
+    def commit(self):
+        cv, bx = self.cv, _box(self.img_a, 14 * SS)
+        if bx is None:
+            return
+        ga, ca, cc = self.img_a[bx], cv.a[bx], cv.col[bx]
+        solid = (ga > 0.5).astype(np.float32)
+        below = ca > 0.5
+        if self.occlude > 0:
+            occ = (_shift(solid, -AWAY * self.occ_tx * SS) > 0.5) & (solid < 0.5) & below
+            cc[occ] = cc[occ] * np.array([1 - self.occlude * 0.95, 1 - self.occlude, 1 - self.occlude * 0.75], np.float32)
+        col = self.img_col[bx].copy()
+        if self.inner_line and below.any():
+            er = _erode(solid, max(1, int(round(self.line_tx * SS * cv.line_scale))))
+            col[(solid > 0.5) & (er < 0.5) & below] = np.array(self.ink if self.ink is not None else INK, np.float32) / 255.0
+        a = ga[..., None]
+        cv.col[bx] = cc * (1 - a) + col * a
+        cv.a[bx] = ca * (1 - ga) + ga
+        cv.own(self.img_a)
+
 
 def xy(cv):
     if not hasattr(cv, '_xy'):
@@ -163,6 +241,7 @@ def band(f, a, c, ra, rc, mat, lines=0, shade=0.5, hi=0.35, slant=0.0):
 def strand_face(f, steps):
     """One nose for all of them: round, proud, turned up, a little red at the tip."""
     L = f.L
+    f.cv.group = lambda **kw: QuickGroup(f.cv, **kw)
 
     def nose(g):
         big = 1.12 if L.spec['id'] in ('birdie', 'strands_heavy') else 1.0
@@ -200,7 +279,7 @@ def handlebar(f, steps):
 
     def mouth(g, e):
         H = f.H
-        f.H = lambda p: H((p[0], p[1] + 0.115))
+        f.H = lambda p: H((p[0] - 0.02, p[1] + 0.155))
         old(g, e)
         del f.H
     f.mouth = mouth
@@ -346,7 +425,7 @@ def _hat(cx, cy, k, ang, tiny=False):
         if f.s.pose.get('hat_off'):
             return
         if tiny:
-            g = f.cv.group(inner_line=False)
+            g = overlay(f)
             g.line(f.HP(catmull([(cx - 0.30, cy + 0.02), (-0.30, -0.30), (-0.10, 0.42), (0.18, 0.92), (0.42, 1.06)], False, 5)), 0.8, (96, 60, 60), 0.95)
             g.img_a *= f.cv.a > 0.5
             g.commit()
@@ -409,7 +488,7 @@ def two_buns(f, steps):
 
     def hair():
         old()
-        g = f.cv.group(inner_line=False)
+        g = overlay(f)
         for (x, y), r in ((a, 0.30), (c, 0.25)):
             sp = [(x + math.cos(t) * r * t / 9.4, y + math.sin(t) * r * t / 9.4) for t in np.linspace(1.5, 9.4, 26)]
             g.line(f.HP(sp), 0.65, f.L.hair.shadow, 0.95)
@@ -430,7 +509,7 @@ def top_bun(f, steps):
     def hair():
         old()
         hm = f.L.hair
-        g = f.cv.group(inner_line=False)
+        g = overlay(f)
         for r in (0.44, 0.27):
             g.line(f.HP(ellipse_pts(x + 0.02, y + 0.02, r * 1.15, r * 0.95, 0.0, 26, 0.5, 5.4)), 0.75, hm.shadow, 0.95)
         for k in (0.0, 0.26, 0.52):
@@ -472,6 +551,7 @@ def tail_of_hair(f, steps):
         R = f.R
         pts = [a, add(a, (-0.75 * R + d[0] * 0.3, -0.10 * R + d[1] * 0.3)), add(a, (-1.25 * R + d[0] * 0.7, 0.55 * R + d[1] * 0.6)),
                add(a, (-1.20 * R + d[0], 1.25 * R + d[1] * 0.9)), add(a, (-1.55 * R + d[0] * 1.3, 1.80 * R + d[1] * 1.1))]
+        pts = [p if p[1] < 1.0 else (p[0] - 0.7 * (p[1] - 1.0), 1.0 + 0.12 * (p[1] - 1.0)) for p in pts]
         c = catmull(pts, False, 5)
         w = [R * float(np.interp(i / (len(c) - 1), [0, 0.25, 0.6, 1], [0.16, 0.34, 0.30, 0.04])) for i in range(len(c))]
         g = f.cv.group()
@@ -709,6 +789,7 @@ def sash(f, steps):
         for ln, w0, ph in ((9.0, 1.25, 0.0), (7.0, 1.1, 1.0)):
             pts = [k, add(k, (-2.0 + d[0] * 0.4 - ph, 2.2 + d[1] * 0.3 - ph * 0.6)), add(k, (-2.7 + d[0] + d2[0] * 0.3 - ph * 1.5, ln * 0.62 + d[1] * 0.6)),
                    add(k, (-4.2 + d[0] * 1.4 + d2[0] * 0.6 - ph * 1.6, ln + d[1]))]
+            pts = [p if p[1] < 1.0 else (p[0] - 0.6 * (p[1] - 1.0), 1.0 + 0.12 * (p[1] - 1.0)) for p in pts]
             c = catmull(pts, False, 5)
             g = f.cv.group()
             g.fill(g.mask(polys=[ribbon(c, [w0 * (0.55 + 0.6 * i / len(c)) for i in range(len(c))])]), m, shade=0.5, hi=0.3)
@@ -741,7 +822,7 @@ def back_boater(f, steps):
     def string():
         if f.s.pose.get('hat_off'):
             return
-        g = f.cv.group(inner_line=False)
+        g = overlay(f)
         g.line(catmull([at(f, 1.0, -f.b['back'] * 0.9), at(f, -0.3, -0.5), at(f, 1.6, f.b['chest'] * 0.4)], False, 5), 1.0, deep, 1.0)
         g.img_a *= f.cv.a > 0.5
         g.commit()
@@ -765,9 +846,8 @@ def boards(f, steps):
     s, b = f.s, f.b
     up = s.pose.get('board_up', 0.0)
     ln = s.lean
-    k = min(1.0, max(0.0, (abs(ln) - 26.0) / 34.0))
+    k = min(1.0, max(0.0, (ln - 66.0) / 24.0 if ln > 0 else (-ln - 26.0) / 34.0))       # they hang; only when he falls they fall with him
     d = f.drag('hem', 1.0)
-    sit = 0.0
 
     def plank(corners, thick, word, arrow, tilt):
         """corners: top left, top right, bottom right, bottom left, from the neck base, y down."""
@@ -810,7 +890,8 @@ def boards(f, steps):
         plank([(x0, 0.6 + lift), (x1, -0.2 + lift), (x1 + 1.5 - up, 24.6 + lift), (x0 + 1.3 - up, 25.6 + lift)], (0.75, 0.2), 'THISWAY', 1, d[0] * 0.8)
 
     def back():
-        plank([(-bk - 4.8, -0.4), (-bk + 1.4, 0.6), (-bk + 0.2, 25.4), (-bk - 6.4, 24.4)], (-0.75, 0.15), 'THISWAY', 0, d[0] * 1.2)
+        q = 5.2 * k if ln < 0 else 0.0                  # he lies on it
+        plank([(-bk - 4.8 + q, -0.4), (-bk + 1.4 + q, 0.6), (-bk + 0.2 + q, 25.4), (-bk - 6.4 + q * 1.2, 24.4)], (-0.75, 0.15), 'THISWAY', 0, d[0] * 1.2)
 
     def straps():
         g = f.cv.group()
@@ -823,9 +904,10 @@ def boards(f, steps):
     steps = insert(steps, 'outerwear', 'straps', straps)
     order = [n for n, _ in steps]
     if up > 0:                                          # before everything but the hands
-        steps = [(n, g) for n, g in steps if n not in ('arm_n',)]
-        i = [n for n, _ in steps].index('tails_f')
-        steps[i + 1:i + 1] = [('board_f', front), ('arm_n', lambda: f.arm('n'))]
+        arm = dict(steps)['arm_n']
+        steps = [(n, g) for n, g in steps if n != 'arm_n']
+        i = [n for n, _ in steps].index('whiskers')
+        steps[i + 1:i + 1] = [('board_f', front), ('arm_n', arm)]
         return steps
     return insert(steps, 'arm_n' if order.index('arm_n') > order.index('extras') else 'head', 'board_f', front, before=True)
 
@@ -844,7 +926,7 @@ def short_jersey(f, steps):
         h = -u - 0.5 * (v / f.b['chest']) ** 2
         g.paint_flat(((h > 3.7) & (h < 4.6) & (g.img_a > 0.5)) * 1.0, deep)
         g.commit()
-        g = f.cv.group(inner_line=False)
+        g = overlay(f)
         # strained folds from the arm hole
         for a, c in (((3.4, 1.2), (4.6, 4.2)), ((5.0, 0.4), (6.0, 4.0)), ((7.4, -1.6), (8.2, 2.4))):
             g.line([at(f, *a), at(f, *c)], 0.8, f.L.shirt.shadow, 0.9)
@@ -906,7 +988,7 @@ def dungarees(f, steps):
         hj, kn, an, r0, r1, r2 = leg_of(f, side)
         a = lerp(kn, an, 0.62)
         band(f, a, lerp(kn, an, 0.96), r2 + 0.75, r2 + 0.65, f._far(Mat(sky), far), lines=1)
-        g = f.cv.group(inner_line=False)
+        g = overlay(f)
         n = perp(norm(sub(kn, hj)))
         k = add(lerp(hj, kn, 0.86), mul(n, 0.1))
         if not far:
@@ -1049,7 +1131,7 @@ def neckerchief(f, steps):
         for u, v in ((1.0, -2.4), (0.8, -0.6), (1.4, 1.0), (2.2, 2.0), (0.6, 2.4), (0.9, -4.0)):
             g.dot(*at(f, u, v), 0.36, white, clip_to_group=True)
         g.commit()
-        bow_of(f, at(f, 2.0, c * 0.50), 1.75, m, tails=True, ang=math.radians(f.s.lean))
+        bow_of(f, at(f, 2.7, c * 0.80), 2.0, m, tails=True, ang=math.radians(f.s.lean))
     return insert(steps, 'extras', 'kerchief', draw)
 
 
@@ -1097,7 +1179,7 @@ def pepper_apron(f, steps):
         g.fill(g.mask(polys=[[T(-1.9, 0), T(2.0, 0), T(1.7, 3.0), T(-1.6, 3.0)]]), Mat(white), shade=0.4, hi=0.0)
         g.line([T(-1.8, 0.6), T(1.9, 0.6)], 0.8, hexc(PINK), 1.0)
         g.commit()
-        g = f.cv.group(inner_line=False)
+        g = overlay(f)
         o = hp(f, 4.4, 0)
         g.line([hp(f, 4.4, -b['waist'] - 0.4), o, hp(f, 4.4, b['waist'] + 0.5)], 2.4, white, 1.0)
         g.line([hp(f, 3.8, -b['waist'] - 0.4), hp(f, 3.8, 0), hp(f, 3.8, b['waist'] + 0.5)], 0.7, m.shadow, 1.0)
@@ -1151,7 +1233,14 @@ def taffy(f, steps):
         g.dot(c[0] - 0.7, c[1] - 0.8, 0.4, (255, 244, 250))
         g.line([add(c, (-0.6, 0.6)), add(c, (0.8, 0.0))], 0.7, m.shadow, 0.9)
         g.commit()
-    return after(steps, ('arm_n',), ex)(f)
+
+    def hem(name, cov):
+        far = arm_side(name) == 'f'
+        sh, el, wr, r0, r1, r2 = arm_of(f, arm_side(name))
+        band(f, lerp(sh, el, 0.46), lerp(sh, el, 0.62), r0 + 0.5, r0 * 0.93 + 0.6, f._far(Mat(hexc(PINK)), far), lines=0)
+        if not far:
+            ex(name, cov)
+    return after(steps, ('arm_n', 'arm_f'), hem)(f)
 
 
 # ============================================================================= things in the hand
@@ -1163,7 +1252,7 @@ def _gift(f):
     g = f.cv.group()
     if kind == 'ticket':
         def T(x, y):
-            return add(c, rot((x, y), -0.35))
+            return add(add(c, (1.0, -2.2)), rot((x, y), -0.55))
         t = Mat(coral)
         g.fill(g.mask(polys=[[T(-2.8, -1.5), T(2.8, -1.5), T(2.4, -0.7), T(2.8, 0.0), T(2.4, 0.7), T(2.8, 1.5), T(-2.8, 1.5), T(-2.4, 0.7), T(-2.8, 0.0), T(-2.4, -0.7)]]),
                t, shade=0.3, hi=0.25)
@@ -1269,7 +1358,7 @@ def seqs(frames, seq=None, **kw):
 
 def bow_pose(hat=True, big=1.0):
     """A showman's bow: the hat comes off, sweeps out, and he folds at the hip. The last picture is held."""
-    h = dict(hat_off=True) if hat else {}
+    h = dict(hat_off=True, bounds=(-26.0, -52.0, 33.0, 1.0)) if hat else {}
     ft = dict(fn=(4.2, 0.0), ff=(-3.8, 0.0), toe_f=10.0)
     first = dict(hn_at=('head', 0.78, -0.66), hand_n='relax', eb_n='down', fist_ang_n=-70.0) if hat else dict(hn=(12.0, -37.0), hand_n='open', eb_n='down')
     return dict(frames=[
@@ -1287,7 +1376,7 @@ def hammer_pose():
     """Nailing something above the head: the far hand holds it, the mallet swings back and taps."""
     def h(x, y, ang, **kw):
         return S(**dict(dict(hip=(0.2, -17.9), lean=1.0, tilt=-17.0, look=(1.0, -0.9), expr='busy', hn=(x, y), hand_n='fist', eb_n='back', near_arm_back=True,
-                             hf=(11.4, -45.5), hand_f='relax', eb_f='down', fn=(3.0, 0.0), ff=(-3.0, 0.0), toe_n=8.0, toe_f=10.0, mallet=ang), **kw))
+                             hf=(11.4, -45.5), hand_f='relax', eb_f='down', fn=(3.0, 0.0), ff=(-3.0, 0.0), toe_n=8.0, toe_f=10.0, mallet=ang, bounds=(-16.0, -64.0, 20.0, 1.0)), **kw))
     return seqs([h(-3.6, -43.5, -128.0, lean=-2.0), h(1.0, -46.5, -84.0), h(5.6, -45.5, -38.0, lean=4.0, hip=(0.5, -18.2)), h(4.4, -46.0, -58.0, lean=3.0, expr='smile')],
                 seq=[0, 0, 0, 1, 2, 3, 3, 1], fps=10, contact=2, vel=[(0, 0), (0.5, 0), (1.0, 0), (0, 0)])
 
@@ -1347,8 +1436,8 @@ def board_man(A):
     base = dict(hand_n='fist', hand_f='fist', board_up=1.0, expr='scared')
     G = lambda **kw: P(**dict(poses.STYLE_BASE['blocker'], **dict(base, **kw)))
     A['guard'] = dict(A['guard'], frames=[
-        G(hip=(-1.4, -13.6), lean=7.0, tilt=6.0, hn=(5.2, -24.0), hf=(9.0, -27.0), board_up=0.75),
-        G(hip=(-1.6, -12.2), lean=8.0, tilt=9.0, hn=(5.0, -22.0), hf=(9.0, -25.0))])
+        G(hip=(-1.4, -13.6), lean=7.0, tilt=6.0, hn=(3.6, -25.0), hf=(9.0, -27.0), board_up=0.75),
+        G(hip=(-1.6, -12.2), lean=8.0, tilt=9.0, hn=(3.2, -23.0), hf=(9.0, -25.0))])
     return A
 
 
@@ -1362,7 +1451,7 @@ def little_ed(A):
                     seq=[0, 0, 1, 1, 0, 0, 2, 2, 0, 2, 2, 1, 3, 3, 3, 0])
 
     def sit(k, **kw):
-        return S(**dict(dict(seat=14.0, hip=(-3.0, 0.0), lean=12.0 - k, tilt=10.0 + 0.6 * k, look=(0.7, 0.8), expr='shy', fn=(5.0, 0.0), ff=(8.0, 0.0), toe_n=-6.0,
+        return S(**dict(dict(seat=14.0, hip=(-4.0, 3.6), lean=12.0 - k, tilt=10.0 + 0.6 * k, look=(0.7, 0.8), expr='shy', fn=(6.6, 0.0), ff=(9.6, 0.0), toe_n=-6.0,
                              hn_at=('thigh_n', 0.86, 1.0), hf_at=('thigh_n', 1.02, 1.4), hand_n='relax', hand_f='relax', eb_n='back', eb_f='back'), **kw))
     A['sit'] = seqs([sit(0.0), sit(1.0), sit(0.4, blink=True), sit(0.6, tilt=-1.0, look=(0.9, -0.5))], seq=[0, 0, 1, 1, 0, 0, 1, 1, 2, 0, 1, 1, 3, 3, 3, 0])
     st = dict(hip=(0.0, -17.5), lean=3.0, tilt=5.0, fn=(2.2, 0.0), ff=(-3.0, 0.0), hn=(4.6, -18.0), hf=(6.2, -18.6), hand_n='relax', hand_f='relax', eb_n='back', eb_f='back',
@@ -1403,6 +1492,8 @@ def birdie(A):
                               G(hip=(0.8, -15.6), lean=13.0, tilt=8.0, hn=(9.4, -24.4), hf=(9.0, -29.0), eb_n='fwd', eb_f='fwd', expr='bliss', fn=(7.0, 0.0), fist_ang_n=170.0,
                                 fist_ang_f=175.0, **wide)],
                       contact=2, fps=6, loop=False, vel=[(-0.5, 0), (1.5, 0), (0.5, 0)])
+    up = [dict(hn=(-9.5, -47.0), hf=(9.0, -52.0), eb_n='back', eb_f='fwd', arm_n=(1.0, 1.05)), dict(hn=(-6.0, -49.5), hf=(12.5, -51.5), eb_n='back', eb_f='fwd', arm_n=(1.0, 1.05))]
+    A['throw'] = dict(A['throw'], frames=[dict(f, **u) for f, u in zip(A['throw']['frames'], up)] + A['throw']['frames'][2:])
     A['hold'] = dict(A['carry_walk'], frames=[A['throw']['frames'][1], G(**dict(dict(A['throw']['frames'][1]), hip=(-0.5, -16.8), expr='grin'))], fps=3, loop=True,
                      vel=[(0, 0.2), (0, -0.2)])
     A['hold'].pop('stride', None)
@@ -1415,7 +1506,7 @@ def birdie(A):
     A['sit'] = seqs([foot(0.0), foot(1.0), foot(0.5, expr='pain_open'), foot(0.3, expr='laugh', tilt=-6.0)], seq=[0, 1, 0, 1, 2, 1, 0, 1, 0, 3, 3, 0], fps=6)
 
     def nap(k, **kw):
-        return S(**dict(dict(seat=14.0, hip=(-3.4, 0.0), lean=6.0 - 5.0 * k, tilt=24.0 - 5.0 * k, expr='breath' if k > 0.6 else 'bliss', fn=(5.4, 0.0), ff=(9.0, 0.0), toe_n=-10.0,
+        return S(**dict(dict(seat=14.0, hip=(-4.0, 2.4), lean=6.0 - 5.0 * k, tilt=24.0 - 5.0 * k, expr='breath' if k > 0.6 else 'bliss', fn=(7.0, 0.0), ff=(10.4, 0.0), toe_n=-10.0,
                              toe_f=-14.0, hn_at=('chest', 11.2, 4.2), hf_at=('chest', 10.2, 5.6), hand_n='relax', hand_f='relax', fist_ang_n=10.0, fist_ang_f=20.0, eb_n='back',
                              eb_f='down', snore=0.15 + 0.85 * k), **kw))
     A['sleep'] = seqs([nap(0.0), nap(0.45), nap(1.0), nap(0.5, snore=0.6)], seq=[0, 0, 0, 1, 1, 2, 2, 2, 3, 3], fps=3, drag=0.3)
