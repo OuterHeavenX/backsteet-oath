@@ -1533,9 +1533,27 @@ def pepper(A):
     return A
 
 
+def roomy(body, anims):
+    """The same movements on a larger sheet of paper: tails, sashes, boards and bottles reach further than arms and legs."""
+    def fn(A):
+        A, b = anims(A) or A, rig.body_for(dict(body=body))
+        for name, an in list(A.items()):
+            if not isinstance(an, dict) or 'frames' not in an:
+                continue
+            fr = []
+            for p in an['frames']:
+                s = rig.solve(p, b)
+                xs, ys = zip(s.head_c, s.hip, s.neck_base)
+                o = p.get('bounds') or (0.0, 0.0, 0.0, 0.0)
+                fr.append(dict(p, bounds=(min(min(xs) - 30.0, o[0]), min(min(ys) - 26.0, o[1]), max(max(xs) + 26.0, o[2]), max(5.0, o[3]))))
+            A[name] = dict(an, frames=fr)
+        return A
+    return fn
+
+
 wear.STYLE['birdie'] = 'heavy'
-wear.ANIMS.update(strands_brawler=barker, strands_flanker=six('ticket'), strands_blocker=board_man, strands_heavy=little_ed,
-                  strands_weapon=six('ticket', hat=False), strands_thrower=six('ball'), birdie=birdie, pepper=pepper)
+wear.ANIMS.update(strands_brawler=barker, strands_flanker=roomy('slim', six('ticket')), strands_blocker=roomy('normal', board_man), strands_heavy=roomy('ed', little_ed),
+                  strands_weapon=roomy('slim', six('ticket', hat=False)), strands_thrower=roomy('slim', six('ball')), birdie=roomy('birdie', birdie), pepper=roomy('slim', pepper))
 for _n in ('bow', 'hammer', 'crawl', 'sleep', 'hold'):
     if _n not in wear.ORDER:
         wear.ORDER.append(_n)
