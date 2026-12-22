@@ -1132,9 +1132,9 @@
   ],
   "ending_diner": [
    [
-    "dot",
-    "happy",
-    "Well, look at this. A full house. First time in a year."
+    "narrator",
+    "neutral",
+    "And one evening, the Lucky Spoon was full again."
    ],
    [
     "eli",
@@ -2626,7 +2626,7 @@
    [
     "dogs",
     "angry",
-    "Number four on the list. Rosie's Records. You want the left window or the right?"
+    "Top of the list. Rosie's Records. You want the left window or the right?"
    ],
    [
     "dogs",
@@ -2789,7 +2789,7 @@
    [
     "tess",
     "sad",
-    "Mom had a stroke in January. At the funeral a Greyline lawyer shook my hand, said how sorry he was, and gave me a deed. Mom 'sold' them the shop in December."
+    "Mom had a stroke in November. At the funeral a Greyline lawyer shook my hand, said how sorry he was, and gave me a deed. Mom 'sold' them the shop in December."
    ],
    [
     "nico",
@@ -3216,7 +3216,7 @@
    [
     "narrator",
     "neutral",
-    "ROSIE'S RECORDS, 41 KETTLE STREET. Signed: Rosalind Navarro. Dated February 9th. Three weeks after her funeral."
+    "ROSIE'S RECORDS, 41 KETTLE STREET. Signed: Rosalind Navarro. Dated February 9th. Three weeks after she died."
    ],
    [
     "nico",
@@ -4041,7 +4041,7 @@
    [
     "marv",
     "surprised",
-    "The blacklights? From Glow Golf? Kid, nobody's asked about Glow Golf since 1991."
+    "The blacklights? From Glow Golf? Kid, nobody's asked about Glow Golf since 1981."
    ],
    [
     "marv",
@@ -4183,7 +4183,7 @@
    [
     "kiki",
     "neutral",
-    "Last one. Kessler Street Station. The bay with the CLOSED sign. Nobody's seen a train down there in fifty years."
+    "Last one. Kessler Street Station. The bay with the CLOSED sign. Nobody's seen a train down there in seventeen years."
    ],
    [
     "kiki",
@@ -4210,7 +4210,7 @@
    [
     "otis",
     "sad",
-    "This is me in '62, on my first morning. Car 4. Look at that paint. Maroon and cream, like a good suit."
+    "This is me in '31, on my first morning. Car 4. Look at that paint. Maroon and cream, like a good suit."
    ],
    [
     "otis",
@@ -4282,7 +4282,7 @@
    [
     "otis",
     "neutral",
-    "Heard something from up top. Greyline's sending a scrap crew for Number 9 on Friday. Last train on the line. She's been sitting in the vault siding since '79."
+    "Heard something from up top. Greyline's sending a scrap crew for Number 9 on Friday. Last train on the line. She's been sitting in the vault siding since '71."
    ],
    [
     "otis",
@@ -4410,7 +4410,7 @@
    [
     "otis",
     "neutral",
-    "Now somebody's got to walk the line. Fifty years of junk between here and the vault, and I'm not as quick as I was."
+    "Now somebody's got to walk the line. Seventeen years of junk between here and the vault, and I'm not as quick as I was."
    ]
   ],
   "train3_offer": [
@@ -4488,7 +4488,7 @@
    [
     "narrator",
     "neutral",
-    "Three maroon cars under fifty years of dust. The cab lamp is cracked. Otis puts his hand flat on her nose."
+    "Three maroon cars under seventeen years of dust. The cab lamp is cracked. Otis puts his hand flat on her nose."
    ],
    [
     "otis",
@@ -4541,7 +4541,7 @@
    [
     "otis",
     "happy",
-    "She's moving! Fifty years, and she's moving!"
+    "She's moving! Seventeen years, and she's moving!"
    ],
    [
     "narrator",
@@ -4642,7 +4642,7 @@
    [
     "price",
     "neutral",
-    "First one: the fish hall fire at the Canal Market, '04. Nobody hurt, thank God, but forty stalls gone overnight. Arson, I always said. Nobody would talk."
+    "First one: the fish hall fire at the Canal Market, '68. Nobody hurt, thank God, but forty stalls gone overnight. Arson, I always said. Nobody would talk."
    ],
    [
     "price",
@@ -4724,7 +4724,7 @@
    [
     "price",
     "neutral",
-    "Second case. Ray Dukes, foreman at the Ironworks. He disappeared in '09, a week before the union vote."
+    "Second case. Ray Dukes, foreman at the Ironworks. He disappeared in '73, a week before the union vote."
    ],
    [
     "price",
@@ -4784,7 +4784,7 @@
    [
     "price",
     "neutral",
-    "One more before I go knocking. A witness in the fish hall case, Lena Ortiz, was run down on the Neon Mile in '05."
+    "One more before I go knocking. A witness in the fish hall case, Lena Ortiz, was run down on the Neon Mile in '69."
    ],
    [
     "price",
@@ -4794,7 +4794,7 @@
    [
     "price",
     "neutral",
-    "Find their logbook for spring '05. Their boss keeps it on him."
+    "Find their logbook for spring '69. Their boss keeps it on him."
    ]
   ],
   "case3_wait": [
@@ -5001,10 +5001,3256 @@
     "sad",
     "I heard Fell's car left Dock Gate in one piece. I'm sure you had your reasons."
    ]
+  ],
+  "a4_open_dot": [
+   [
+    "dot",
+    "neutral",
+    "Hon, either that's the roof or somebody's nailing my door shut."
+   ],
+   [
+    "nico",
+    "neutral",
+    "The roof just said 'pardon the noise'."
+   ],
+   [
+    "dot",
+    "angry",
+    "Then it's the door. Go and pardon them back."
+   ]
+  ],
+  "a4_hammer": [
+   [
+    "desk",
+    "neutral",
+    "Your building closes at sunrise on the first. Do mind the step."
+   ],
+   [
+    "dot",
+    "angry",
+    "I've minded that step for fifty years."
+   ],
+   [
+    "nico",
+    "angry",
+    "That's Greyline's paper. They revoked your permits."
+   ],
+   [
+    "desk",
+    "neutral",
+    "This isn't a permit, sir. It's an order. It was signed in '79."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I'm a courier. That's the wrong address."
+   ],
+   [
+    "desk",
+    "neutral",
+    "Three doors and one young man, gentlemen. In any order."
+   ]
+  ],
+  "a4_fence_law": [
+   [
+    "tess",
+    "neutral",
+    "By-law Nine. A street that's led nowhere for nine years may be closed. They fenced off the pier in '79 and waited."
+   ],
+   [
+    "nico",
+    "surprised",
+    "That pier's been shut since we were fourteen."
+   ],
+   [
+    "tess",
+    "happy",
+    "So it's rested. If it's licensed, open, lit and has patrons when that sun comes up, this street leads somewhere."
+   ]
+  ],
+  "a4_fence_horse": [
+   [
+    "price",
+    "neutral",
+    "It's signed G.C., like Duke's list. I looked them up. Forty-one G.C.s. One is a racehorse."
+   ],
+   [
+    "nico",
+    "neutral",
+    "What did the horse say?"
+   ],
+   [
+    "price",
+    "neutral",
+    "He wants a lawyer."
+   ]
+  ],
+  "a4_fence_list": [
+   [
+    "price",
+    "neutral",
+    "Duke gave me this. Every house on the street, in order. 'Empty by the first. G.C.'"
+   ]
+  ],
+  "a4_fence_horse_list": [
+   [
+    "price",
+    "neutral",
+    "Same initials on the order. I looked them up. Forty-one G.C.s. One is a racehorse."
+   ],
+   [
+    "nico",
+    "neutral",
+    "What did the horse say?"
+   ],
+   [
+    "price",
+    "neutral",
+    "He wants a lawyer."
+   ]
+  ],
+  "a4_fence_rook": [
+   [
+    "price",
+    "neutral",
+    "Rook knows which. But Greyline holds the lease on Benny's. One word from Rook and the gym's a car park."
+   ],
+   [
+    "price",
+    "happy",
+    "So he asked for a pencil."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "A page from a police notebook, in pencil: 'You keep walking east, Nico. Ask what's west.'"
+   ]
+  ],
+  "a4_fence_cool_1": [
+   [
+    "tess",
+    "neutral",
+    "You. The shop's open. That still doesn't mean you're invited."
+   ]
+  ],
+  "a4_fence_cool_2": [
+   [
+    "tess",
+    "neutral",
+    "We're not talking. We're opening a fence."
+   ]
+  ],
+  "a4_fence_nomet_pot": [
+   [
+    "dot",
+    "surprised",
+    "Oh. Oh, this one needs coffee. I'll put a pot on, hon."
+   ]
+  ],
+  "a4_fence_nomet": [
+   [
+    "tess",
+    "neutral",
+    "Nico Vale. You're two years late and you're standing on my notice."
+   ],
+   [
+    "nico",
+    "sad",
+    "Tess. I heard-"
+   ],
+   [
+    "tess",
+    "sad",
+    "Mom died. January 17th. I came home to bury her. You didn't."
+   ]
+  ],
+  "a4_fence_nomet_rook": [
+   [
+    "price",
+    "neutral",
+    "It's signed G.C. Rook knows who. But Greyline holds the lease on Benny's. One word from Rook and the gym's a car park."
+   ],
+   [
+    "price",
+    "happy",
+    "So he asked for a pencil."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "A page from a police notebook, in pencil: 'You keep walking east, Nico. Ask what's west.'"
+   ]
+  ],
+  "a4_fence_nomet_rook_list": [
+   [
+    "price",
+    "neutral",
+    "Rook knows who that is. But Greyline holds the lease on Benny's. One word from Rook and the gym's a car park."
+   ],
+   [
+    "price",
+    "happy",
+    "So he asked for a pencil."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "A page from a police notebook, in pencil: 'You keep walking east, Nico. Ask what's west.'"
+   ]
+  ],
+  "a4_view_j": [
+   [
+    "tess",
+    "neutral",
+    "You filed all of it under J."
+   ],
+   [
+    "nico",
+    "neutral",
+    "It's jazz."
+   ],
+   [
+    "tess",
+    "angry",
+    "There are twenty-six letters, Nico. They're all free."
+   ]
+  ],
+  "a4_view_late": [
+   [
+    "tess",
+    "neutral",
+    "You still walk like you're late."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I am late."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Not as late as Mom. Price found a deed for No. 41 in Kowal's vault, down the tunnel. Signed February 9th. She'd been dead three weeks."
+   ],
+   [
+    "nico",
+    "sad",
+    "Even then she'd have read it first."
+   ]
+  ],
+  "a4_view_sea": [
+   [
+    "nico",
+    "surprised",
+    "It's smaller."
+   ],
+   [
+    "tess",
+    "neutral",
+    "You're bigger. Don't get used to it."
+   ]
+  ],
+  "a4_catchup_1": [
+   [
+    "tess",
+    "sad",
+    "You missed the lawyer. He shook my hand at Mom's funeral and gave me a deed."
+   ],
+   [
+    "tess",
+    "angry",
+    "It says she sold them the shop in December. In December she couldn't hold a pen."
+   ]
+  ],
+  "a4_catchup_vault": [
+   [
+    "tess",
+    "neutral",
+    "Price found another one in Kowal's vault, down the tunnel. Same shop, same signature. February 9th."
+   ],
+   [
+    "tess",
+    "angry",
+    "Mom died on January 17th. She'd been dead three weeks."
+   ]
+  ],
+  "a4_catchup_2": [
+   [
+    "tess",
+    "neutral",
+    "And for two years somebody paid her bills. Money orders from the city, no name. She called him her secret admirer."
+   ],
+   [
+    "nico",
+    "sad",
+    "...That was me."
+   ],
+   [
+    "tess",
+    "surprised",
+    "That was YOU?"
+   ]
+  ],
+  "a4_lady": [
+   [
+    "georgina",
+    "neutral",
+    "She had her own horse, you know. That girl."
+   ],
+   [
+    "nico",
+    "neutral",
+    "You knew her?"
+   ],
+   [
+    "georgina",
+    "neutral",
+    "Slightly."
+   ],
+   [
+    "tuck",
+    "neutral",
+    "The car is waiting, madam."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "Then it is doing its job."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "Mind the tide, young man. It doesn't stop for people."
+   ]
+  ],
+  "a4_tess_gate": [
+   [
+    "tess",
+    "neutral",
+    "Bolted from inside. There's a stair to the beach back there and a ladder under the boards. First one down wins."
+   ]
+  ],
+  "a4_late_1": [
+   [
+    "nico",
+    "surprised",
+    "Who wrote LATE?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "You were. Forty minutes."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I was fourteen."
+   ],
+   [
+    "tess",
+    "happy",
+    "You were consistent."
+   ]
+  ],
+  "a4_late_2": [
+   [
+    "nico",
+    "neutral",
+    "That's the week we made our tape. You still fade it out early."
+   ],
+   [
+    "tess",
+    "neutral",
+    "The end's private."
+   ]
+  ],
+  "a4_late_3": [
+   [
+    "tess",
+    "neutral",
+    "Forty minutes I can live with. Next time somebody offers you a deal about me, I hear it first."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Same day. You can sign for it."
+   ]
+  ],
+  "a4_late_truth_1": [
+   [
+    "tess",
+    "sad",
+    "I carved that. Forty minutes late, and I was mad for a week. What do I carve for two years, Nico?"
+   ],
+   [
+    "nico",
+    "sad",
+    "Rook had your mom's debts. All of them. Take you with me, or tell you why, and Rosie loses the shop by Friday."
+   ],
+   [
+    "tess",
+    "angry",
+    "You could have told me that. I had a bat."
+   ],
+   [
+    "nico",
+    "sad",
+    "That's why I didn't."
+   ]
+  ],
+  "a4_late_truth_2": [
+   [
+    "tess",
+    "sad",
+    "I stood at that stop with two suitcases until 7:30."
+   ],
+   [
+    "nico",
+    "sad",
+    "I watched you from the back window. All the way to the bridge."
+   ]
+  ],
+  "a4_late_truth_3": [
+   [
+    "tess",
+    "neutral",
+    "Two years of money orders. You couldn't put in a note?"
+   ],
+   [
+    "nico",
+    "sad",
+    "I'm better with other people's mail."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Next time somebody offers you a deal about me, I hear it first."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Same day. You can sign for it."
+   ]
+  ],
+  "a4_ladder_after_1": [
+   [
+    "tess",
+    "neutral",
+    "I had them."
+   ],
+   [
+    "nico",
+    "neutral",
+    "There were five."
+   ],
+   [
+    "tess",
+    "happy",
+    "I had two of them. You're improving."
+   ]
+  ],
+  "a4_ladder_after_2": [
+   [
+    "nico",
+    "neutral",
+    "You said my name on the air last week."
+   ],
+   [
+    "tess",
+    "neutral",
+    "I say lots of names."
+   ],
+   [
+    "nico",
+    "happy",
+    "Twice."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Total coincidence."
+   ]
+  ],
+  "birdie_intro": [
+   [
+    "birdie",
+    "neutral",
+    "Nine years of men with clipboards. Have you got a clipboard, son?"
+   ],
+   [
+    "nico",
+    "surprised",
+    "...It's for deliveries."
+   ],
+   [
+    "birdie",
+    "happy",
+    "CATCH!"
+   ]
+  ],
+  "birdie_defeat_1": [
+   [
+    "birdie",
+    "neutral",
+    "I've been opening tomorrow for nine years. Nobody ever came to say which tomorrow."
+   ],
+   [
+    "tess",
+    "happy",
+    "Day after tomorrow. One night, till the sun's up. All we need is the licence."
+   ],
+   [
+    "birdie",
+    "neutral",
+    "Greyline borrowed the file in '79. They said they'd bring it back tomorrow."
+   ],
+   [
+    "nico",
+    "neutral",
+    "There's a name painted out on your arch."
+   ],
+   [
+    "birdie",
+    "neutral",
+    "The Cranes? Old man died broke in '40. There was a girl. Nobody ever heard."
+   ]
+  ],
+  "birdie_defeat_2": [
+   [
+    "tess",
+    "surprised",
+    "That's my mother. She told me she sang in a choir."
+   ],
+   [
+    "birdie",
+    "neutral",
+    "Not in that jacket. She left it on a hook in '69. I kept the moths off."
+   ]
+  ],
+  "birdie_defeat_3": [
+   [
+    "birdie",
+    "neutral",
+    "Last waltz of the night, that tune. We stopped playing it when the man who wrote it stopped coming."
+   ],
+   [
+    "tess",
+    "sad",
+    "What's it called?"
+   ],
+   [
+    "birdie",
+    "happy",
+    "It's on the lid. Lid's rusted shut. Give me two days and some oil."
+   ]
+  ],
+  "a4_birdie_lid": [
+   [
+    "birdie",
+    "happy",
+    "The lid moved, son. A hair. I've had slower dances."
+   ]
+  ],
+  "a4_pepper_enemy": [
+   [
+    "pepper",
+    "neutral",
+    "We're enemies. That's four dollars."
+   ]
+  ],
+  "a4_pepper_peace": [
+   [
+    "pepper",
+    "happy",
+    "We're friends now. That's four dollars."
+   ]
+  ],
+  "a4_kids_photo": [
+   [
+    "narrator",
+    "neutral",
+    "Forty photographs of children. In one: two of them, one candy floss. AUG. '79. THEY OWE ME FOR ELEVEN RIDES."
+   ]
+  ],
+  "a4_kids_photo_tess": [
+   [
+    "narrator",
+    "neutral",
+    "Forty photographs of children. In one: two of them, one candy floss. AUG. '79. THEY OWE ME FOR ELEVEN RIDES."
+   ],
+   [
+    "tess",
+    "neutral",
+    "That was my candy floss."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I was holding it for you."
+   ]
+  ],
+  "a4_e1_dot_0": [
+   [
+    "dot",
+    "neutral",
+    "It's not the roof, hon. I looked up."
+   ]
+  ],
+  "a4_e1_dot": [
+   [
+    "dot",
+    "neutral",
+    "I've got a pie in the oven and an order on the door, hon. The pie's first."
+   ]
+  ],
+  "a4_e1_mara_0": [
+   [
+    "mara",
+    "angry",
+    "That's the wrong hammer for a door. I'm not even mad about the door."
+   ]
+  ],
+  "a4_e1_mara": [
+   [
+    "mara",
+    "neutral",
+    "Nine years I've been parking against that fence."
+   ]
+  ],
+  "a4_e1_eli_0": [
+   [
+    "eli",
+    "sad",
+    "Nobody hammers that politely. I don't like it."
+   ]
+  ],
+  "a4_e1_eli": [
+   [
+    "eli",
+    "sad",
+    "I looked up By-law Nine. It's real. I hate it."
+   ]
+  ],
+  "a4_e1_jett": [
+   [
+    "jett",
+    "happy",
+    "Nana says they send her flowers. She sends them back. With notes."
+   ]
+  ],
+  "a4_e1_benny": [
+   [
+    "benny",
+    "neutral",
+    "Victor's keeping his mouth shut for this roof. First time he ever did."
+   ]
+  ],
+  "a4_e1_price_0": [
+   [
+    "price",
+    "neutral",
+    "I sat down four minutes ago, kid. Go and see if it's a crime."
+   ]
+  ],
+  "a4_e1_price": [
+   [
+    "price",
+    "neutral",
+    "Forty-one G.C.s, kid. I'm on twenty-six."
+   ]
+  ],
+  "a4_e1_alvarez": [
+   [
+    "alvarez",
+    "happy",
+    "Biscuit bit a man in gloves. The man apologised to Biscuit."
+   ]
+  ],
+  "a4_e1_gus": [
+   [
+    "gus",
+    "neutral",
+    "They said Greyline was finished. Finished what?"
+   ]
+  ],
+  "a4_nana_1": [
+   [
+    "odette",
+    "neutral",
+    "You're the delivery boy. My Jett does an impression of you. It's unkind. It's very good."
+   ],
+   [
+    "nico",
+    "surprised",
+    "Mrs. Vance?"
+   ],
+   [
+    "odette",
+    "neutral",
+    "Odette. There's a Vance sells hamburgers. No relation. We had it checked."
+   ],
+   [
+    "odette",
+    "neutral",
+    "Those papers make twelve. They offered me a view. I said I've got a view. I look at them."
+   ]
+  ],
+  "a4_nana_2": [
+   [
+    "nico",
+    "neutral",
+    "Who lives in the white ones?"
+   ],
+   [
+    "odette",
+    "neutral",
+    "Nobody. Mr. Osei had that one. Piano, every Sunday, the same wrong note. You'd be surprised what you miss."
+   ],
+   [
+    "odette",
+    "happy",
+    "The car at the end goes up the hill. When you get there, wipe your feet. On them."
+   ]
+  ],
+  "a4_model_1": [
+   [
+    "nico",
+    "surprised",
+    "Mara? How'd you get up here?"
+   ],
+   [
+    "mara",
+    "neutral",
+    "Toolbox. Nobody stops a toolbox. Now look at this. White towers, private beach, tiny umbrellas."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Where's Kettle Street?"
+   ],
+   [
+    "mara",
+    "angry",
+    "The gray ramp. LOADING BAY 4. That's Dot, that's Tess, that's everybody. We're where the trucks turn round."
+   ]
+  ],
+  "a4_model_2": [
+   [
+    "mara",
+    "neutral",
+    "And there's the name, in brass. G.C. Grand Crescent. It's not a person. It's a building."
+   ],
+   [
+    "nico",
+    "neutral",
+    "So we've been mad at a building."
+   ],
+   [
+    "mara",
+    "happy",
+    "I've been mad at buildings before. You start with the pipes."
+   ]
+  ],
+  "a4_tuck": [
+   [
+    "tuck",
+    "neutral",
+    "Good evening again, sir. Tuck, head concierge. I carried the umbrella at the seaside."
+   ],
+   [
+    "nico",
+    "neutral",
+    "It wasn't raining."
+   ],
+   [
+    "tuck",
+    "neutral",
+    "One likes to be ready, sir. The lift behind me is for guests. I am for everybody else."
+   ]
+  ],
+  "a4_lift": [
+   [
+    "nico",
+    "surprised",
+    "I know that one."
+   ],
+   [
+    "walter",
+    "neutral",
+    "No, sir. Nobody does."
+   ],
+   [
+    "walter",
+    "sad",
+    "It's thirty-one floors long, sir. Everybody gets off before the end."
+   ]
+  ],
+  "bin_henderson": [
+   [
+    "narrator",
+    "neutral",
+    "HENDERSON, in strips. Enough is left to read: 'one house', 'one match', 'paid'."
+   ]
+  ],
+  "bin_odette": [
+   [
+    "narrator",
+    "neutral",
+    "ODETTE V., in strips. Eleven names and where they were sent. Laid side by side, it reads like a street."
+   ]
+  ],
+  "bin_strand": [
+   [
+    "narrator",
+    "neutral",
+    "STRAND, in strips. What the pier owed is confetti now. Good luck to whoever has to add it up."
+   ]
+  ],
+  "bin_benny": [
+   [
+    "narrator",
+    "neutral",
+    "BENNY, in strips. One long one is still whole. It says CAR PARK, and who asked for it."
+   ]
+  ],
+  "bin_spoon": [
+   [
+    "narrator",
+    "neutral",
+    "LUCKY SPOON, in strips, except for one letter. The shredder choked on the gravy."
+   ]
+  ],
+  "bin_precinct": [
+   [
+    "narrator",
+    "neutral",
+    "PRECINCT, in strips. Eleven badge numbers. You can shred a number. It's still a number."
+   ]
+  ],
+  "quill_intro": [
+   [
+    "quill",
+    "neutral",
+    "Mr. Vale. My condolences."
+   ],
+   [
+    "nico",
+    "surprised",
+    "Nobody's died."
+   ],
+   [
+    "quill",
+    "happy",
+    "I like to be early."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Which of you is which?"
+   ],
+   [
+    "stone",
+    "neutral",
+    "That's privileged."
+   ]
+  ],
+  "quill_intro_fell": [
+   [
+    "quill",
+    "happy",
+    "You and I have done business before. Six hundred dollars. I keep receipts."
+   ]
+  ],
+  "quill_defeat_1": [
+   [
+    "quill",
+    "neutral",
+    "You looked under L. Everybody looks under L. It's under C. It never lapsed, by the way. Nobody asked."
+   ],
+   [
+    "nico",
+    "surprised",
+    "'A. CRANE & DAUGHTER, 1928, and whoever keeps the lamps after them.' ...That's Birdie."
+   ]
+  ],
+  "quill_defeat_2": [
+   [
+    "nico",
+    "happy",
+    "It's for you."
+   ],
+   [
+    "tess",
+    "neutral",
+    "You shook my hand at my mother's funeral."
+   ],
+   [
+    "quill",
+    "neutral",
+    "I shake everyone's hand. It's billable."
+   ],
+   [
+    "tess",
+    "angry",
+    "The deed you gave me says December. The one in your tunnel says February. She'd been dead three weeks."
+   ],
+   [
+    "quill",
+    "neutral",
+    "We like to have a spare."
+   ],
+   [
+    "tess",
+    "neutral",
+    "...Nico. Is there anything heavy near him?"
+   ],
+   [
+    "nico",
+    "happy",
+    "I already used it."
+   ]
+  ],
+  "a4_crown_sofa": [
+   [
+    "georgina",
+    "neutral",
+    "Mr. Vale. Do sit. Everyone is afraid of the sofa."
+   ],
+   [
+    "nico",
+    "surprised",
+    "You're the lady from the steps."
+   ]
+  ],
+  "a4_crown_1": [
+   [
+    "georgina",
+    "neutral",
+    "Georgina Crane. I only use the initials on paper."
+   ],
+   [
+    "nico",
+    "neutral",
+    "We thought you were a building."
+   ],
+   [
+    "georgina",
+    "happy",
+    "I own forty. People do confuse us."
+   ]
+  ],
+  "a4_crown_fell_arrested": [
+   [
+    "georgina",
+    "neutral",
+    "The roses are tired. Ambrose did the flowers. He's away."
+   ]
+  ],
+  "a4_crown_fell_exposed": [
+   [
+    "georgina",
+    "neutral",
+    "The roses are tired. Ambrose did them beautifully... until your girl read him out on the radio."
+   ]
+  ],
+  "a4_crown_fell_paid": [
+   [
+    "georgina",
+    "happy",
+    "Ambrose does the flowers. He says you can be reasoned with."
+   ]
+  ],
+  "a4_crown_fell_none": [
+   [
+    "georgina",
+    "neutral",
+    "You're looking at the roses. Ambrose does the flowers."
+   ]
+  ],
+  "a4_crown_2": [
+   [
+    "georgina",
+    "neutral",
+    "People say you can't go home again. Of course you can. You make an offer."
+   ]
+  ],
+  "a4_crown_3": [
+   [
+    "georgina",
+    "sad",
+    "Number twelve. I was twelve when we left, on the 6:15. Forty years to buy her back, and she doesn't go round any more."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I left on that bus too, lady. I came back. You know what it cost me? Bus fare."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "Here is my offer. Number forty-one stays: shop, girl, little aerial. The pier stays dark, and she never hears why."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "You've kept one secret for her own good. You're good at it."
+   ],
+   [
+    "nico",
+    "angry",
+    "That was Rook."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "Victor carried it. The wording was mine."
+   ],
+   [
+    "nico",
+    "angry",
+    "Where's your phone?"
+   ],
+   [
+    "georgina",
+    "neutral",
+    "I had it taken out. The nearest is in the staff kitchen. You'll get as far as the door, and think of something kinder."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Time me."
+   ]
+  ],
+  "a4_phone_1": [
+   [
+    "tess",
+    "neutral",
+    "Vale? Floor 31 went dead on me. I've been ringing every phone in that building."
+   ],
+   [
+    "nico",
+    "neutral",
+    "G.C. is Georgina Crane. It's Rook's deal again. You keep the shop, the street goes, and I don't tell you why."
+   ],
+   [
+    "tess",
+    "neutral",
+    "How long have you known?"
+   ]
+  ],
+  "a4_phone_fast": [
+   [
+    "nico",
+    "neutral",
+    "{told}. I ran."
+   ],
+   [
+    "tess",
+    "happy",
+    "...Personal best."
+   ]
+  ],
+  "a4_phone_mid": [
+   [
+    "nico",
+    "neutral",
+    "{told}. I ran."
+   ],
+   [
+    "tess",
+    "happy",
+    "...Still a personal best. Breathe, Nico."
+   ]
+  ],
+  "a4_phone_slow": [
+   [
+    "nico",
+    "sad",
+    "{told}. I walked some of it."
+   ],
+   [
+    "tess",
+    "neutral",
+    "That's not two years."
+   ],
+   [
+    "nico",
+    "neutral",
+    "No."
+   ]
+  ],
+  "a4_phone_2": [
+   [
+    "tess",
+    "neutral",
+    "What did you say to her?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "'Where's your phone?'"
+   ],
+   [
+    "nico",
+    "neutral",
+    "And there's a man in the lift who plays our song."
+   ],
+   [
+    "tess",
+    "surprised",
+    "...Say that one again."
+   ]
+  ],
+  "a4_phone_fell": [
+   [
+    "nico",
+    "sad",
+    "One more. I took six hundred dollars from Fell. Before the fence."
+   ],
+   [
+    "tess",
+    "sad",
+    "...That one's late."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Give it to Ray's wife."
+   ]
+  ],
+  "a4_phone_3": [
+   [
+    "tess",
+    "neutral",
+    "Georgina. With a G. ...Come home, I have to look at something. You can walk."
+   ]
+  ],
+  "a4_tell_here_1": [
+   [
+    "nico",
+    "neutral",
+    "G.C. is Georgina Crane. It's Rook's deal again. You keep the shop, the street goes, and I don't tell you why."
+   ],
+   [
+    "tess",
+    "neutral",
+    "How long have you known?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "{told}. I ran."
+   ],
+   [
+    "tess",
+    "happy",
+    "You ran. Past a perfectly good phone."
+   ],
+   [
+    "nico",
+    "neutral",
+    "And there's a man in the lift who plays our song."
+   ],
+   [
+    "tess",
+    "surprised",
+    "...Say that one again."
+   ]
+  ],
+  "a4_frame_1": [
+   [
+    "tess",
+    "neutral",
+    "That's me. T, every birthday, till I was fourteen. Now look under it."
+   ],
+   [
+    "nico",
+    "surprised",
+    "G. 1933 to '39."
+   ],
+   [
+    "tess",
+    "neutral",
+    "I thought it was a boy called Gee. I was jealous of him."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Not Gee. G.C."
+   ]
+  ],
+  "a4_frame_2": [
+   [
+    "dot",
+    "neutral",
+    "That's Georgie Crane. She had pancakes the morning she left."
+   ],
+   [
+    "tess",
+    "surprised",
+    "You KNEW?"
+   ],
+   [
+    "dot",
+    "neutral",
+    "Nobody asked me, hon. You asked a policewoman."
+   ]
+  ],
+  "a4_frame_3": [
+   [
+    "tess",
+    "sad",
+    "...She wants my house because it's hers."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Yours goes higher."
+   ],
+   [
+    "tess",
+    "neutral",
+    "They can't close us before sunrise. If you've got errands, run them. Then come and open a fair."
+   ]
+  ],
+  "velvet1_offer": [
+   [
+    "odette",
+    "neutral",
+    "Forty windows over there. On, off, on, all in the same second. Not one of them is having an evening."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Who switches them?"
+   ],
+   [
+    "odette",
+    "neutral",
+    "A clock. A man comes on Thursdays to dust it."
+   ],
+   [
+    "odette",
+    "happy",
+    "I have four lamps and no two match. Put them in four of those windows. I want to see this street blink out of turn."
+   ],
+   [
+    "nico",
+    "surprised",
+    "The houses aren't locked?"
+   ],
+   [
+    "odette",
+    "neutral",
+    "Who'd steal nothing?"
+   ]
+  ],
+  "velvet1_wait": [
+   [
+    "odette",
+    "neutral",
+    "Four lamps, four white windows. Not the brick ones. The brick ones have people in them."
+   ]
+  ],
+  "velvet1_return": [
+   [
+    "odette",
+    "happy",
+    "Look at that. A goose, a ship and a fringe, all out of step. You could have an argument in there now."
+   ],
+   [
+    "nico",
+    "happy",
+    "You miss the arguments?"
+   ],
+   [
+    "odette",
+    "neutral",
+    "Through these walls? Every word."
+   ]
+  ],
+  "velvet2_offer": [
+   [
+    "odette",
+    "neutral",
+    "Three families. Greyline moved them somewhere nicer. That's all the letter said. 'Somewhere nicer.' No address."
+   ],
+   [
+    "odette",
+    "neutral",
+    "So I kept their mail. I only read one. It was open."
+   ],
+   [
+    "nico",
+    "surprised",
+    "It was open?"
+   ],
+   [
+    "odette",
+    "happy",
+    "It was when I'd finished."
+   ],
+   [
+    "odette",
+    "neutral",
+    "Mr. Osei eats at the Yard Canteen. Mrs. Lind is at Benny's, hitting something. Mr. Baptiste is at the arcade."
+   ],
+   [
+    "odette",
+    "neutral",
+    "Take them their letters. Tell them there's a lamp on."
+   ]
+  ],
+  "velvet2_wait": [
+   [
+    "odette",
+    "neutral",
+    "Osei at the Yard Canteen, Lind at Benny's, Baptiste at the Starlight Arcade. The bus stops right there."
+   ]
+  ],
+  "velvet2_osei": [
+   [
+    "nico",
+    "neutral",
+    "Mail, Mr. Osei. From Velvet Street."
+   ],
+   [
+    "osei",
+    "surprised",
+    "Somewhere nicer, they said. I live over a forge. The cups walk."
+   ],
+   [
+    "nico",
+    "neutral",
+    "There's a lamp on in your window. It's a goose."
+   ],
+   [
+    "osei",
+    "happy",
+    "Then somebody had better be in. Coat, hat, metronome. There. I'm packed."
+   ]
+  ],
+  "velvet2_lind": [
+   [
+    "nico",
+    "neutral",
+    "Mrs. Lind? Velvet Street says there's a lamp on."
+   ],
+   [
+    "lind",
+    "neutral",
+    "Somewhere nicer. It's over a bowling alley. Ten pins, every night, till two. So I come here and hit back."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Can you pack?"
+   ],
+   [
+    "lind",
+    "happy",
+    "I've got two bags here. One's been packed since March. The other one's Benny's."
+   ]
+  ],
+  "velvet2_baptiste": [
+   [
+    "nico",
+    "neutral",
+    "Mr. Baptiste? There's a letter. And a lamp on."
+   ],
+   [
+    "baptiste",
+    "neutral",
+    "Somewhere nicer. I'm sixty-eight and I live above a pinball hall. I hold the record. I hate it."
+   ],
+   [
+    "nico",
+    "happy",
+    "Odette says come home."
+   ],
+   [
+    "baptiste",
+    "happy",
+    "Let me lose this ball. ...There. Packed."
+   ]
+  ],
+  "velvet2_return": [
+   [
+    "nico",
+    "happy",
+    "They're coming home. All three."
+   ],
+   [
+    "odette",
+    "neutral",
+    "Osei too? Then somebody will offer to tune that piano. Nobody is to tune that piano."
+   ],
+   [
+    "odette",
+    "happy",
+    "Now we need a van. Come by when you have an evening. And elbows."
+   ]
+  ],
+  "velvet3_offer": [
+   [
+    "odette",
+    "neutral",
+    "Three families, one van, one piano. And here come the gloves, to say the lift is for guests."
+   ],
+   [
+    "nico",
+    "neutral",
+    "There's no lift in these houses."
+   ],
+   [
+    "odette",
+    "happy",
+    "I told them that. They've gone to look it up."
+   ],
+   [
+    "odette",
+    "neutral",
+    "Keep them off the van till everything's inside."
+   ]
+  ],
+  "velvet3_wait": [
+   [
+    "odette",
+    "neutral",
+    "The van's still half full and the gloves are still at the door. Have another go at them."
+   ]
+  ],
+  "velvet3_return_1": [
+   [
+    "odette",
+    "neutral",
+    "Hush. Listen."
+   ]
+  ],
+  "velvet3_return_2": [
+   [
+    "odette",
+    "happy",
+    "There it is. There's the wrong note."
+   ],
+   [
+    "nico",
+    "happy",
+    "That's terrible."
+   ],
+   [
+    "odette",
+    "happy",
+    "That's Sunday."
+   ]
+  ],
+  "velvet4_offer": [
+   [
+    "odette",
+    "neutral",
+    "Your mechanic had that brass line up by lunch. Two hundred yards. It went round my stoop like I was a puddle."
+   ],
+   [
+    "odette",
+    "neutral",
+    "Now it's a heap, and somebody has to say what it is. I've said plenty on this street. You say."
+   ]
+  ],
+  "velvet4_sell": [
+   [
+    "odette",
+    "happy",
+    "Three hundred dollars. Do you know what they paid to put it down? Buy yourself a coat that shuts."
+   ]
+  ],
+  "velvet4_numbers": [
+   [
+    "odette",
+    "happy",
+    "No two the same size. I was firm with her about that. Nobody here will ever be 'the white one' again."
+   ]
+  ],
+  "velvet4_hopscotch": [
+   [
+    "odette",
+    "happy",
+    "One to ten, in solid brass. It's still a line. Only now you have to hop."
+   ]
+  ],
+  "velvet4_done": [
+   [
+    "odette",
+    "neutral",
+    "Here. Plum wool. I knit these at people. This one I knitted at you."
+   ],
+   [
+    "nico",
+    "happy",
+    "It fits."
+   ],
+   [
+    "odette",
+    "neutral",
+    "Of course it fits. I've been looking at you for days."
+   ]
+  ],
+  "velvet4_wait": [
+   [
+    "odette",
+    "neutral",
+    "That brass isn't going to decide for itself. It's tried."
+   ]
+  ],
+  "trolley_offer": [
+   [
+    "mags",
+    "neutral",
+    "Twelve cleaners, every night. They mop up after dinner. Nobody has ever once brought them any."
+   ],
+   [
+    "nico",
+    "neutral",
+    "And tonight?"
+   ],
+   [
+    "mags",
+    "happy",
+    "Tonight there's soup, the gloves are lying down, and I've found myself a plumber with two arms."
+   ],
+   [
+    "mags",
+    "neutral",
+    "Across the plaza, through the doors, the table by the lifts. One wheel has opinions. Don't let it tip."
+   ]
+  ],
+  "trolley_wait": [
+   [
+    "mags",
+    "neutral",
+    "Soup doesn't walk, plumber. Across the plaza, into the Atrium. Gently."
+   ]
+  ],
+  "trolley_tip": [
+   [
+    "mags",
+    "neutral",
+    "I heard that from in here. There's another pot. There's always another pot."
+   ]
+  ],
+  "trolley_done": [
+   [
+    "narrator",
+    "neutral",
+    "Twelve mops go down. Nobody says a word until the second spoon."
+   ],
+   [
+    "porter",
+    "surprised",
+    "Is there a thirteenth bowl? ...It isn't lemon, is it?"
+   ],
+   [
+    "nico",
+    "happy",
+    "It's soup."
+   ],
+   [
+    "porter",
+    "happy",
+    "Thank heaven."
+   ]
+  ],
+  "dot_a4_2": [
+   [
+    "dot",
+    "neutral",
+    "Greyline's been on hold with that girl since six, hon. I sent her a sandwich."
+   ]
+  ],
+  "tess_a4_2": [
+   [
+    "tess",
+    "neutral",
+    "Go on up. I'll be on the phone to them. All of them."
+   ]
+  ],
+  "mara_a4_2_before": [
+   [
+    "mara",
+    "neutral",
+    "There's a car on that hill with a very nice motor. I'm going up for a look. With a toolbox."
+   ]
+  ],
+  "mara_a4_2": [
+   [
+    "mara",
+    "angry",
+    "I saw their model. There's a tiny ramp where Dot is."
+   ]
+  ],
+  "eli_a4_2": [
+   [
+    "eli",
+    "neutral",
+    "I kept their books. They file everything. That's how you get them."
+   ]
+  ],
+  "jett_a4_2_before": [
+   [
+    "jett",
+    "happy",
+    "My nana's at number twelve, Velvet Street. Plum door. She'll say something about your shoes."
+   ]
+  ],
+  "jett_a4_2": [
+   [
+    "jett",
+    "happy",
+    "You met Nana? Did she feed you? No? She's deciding."
+   ]
+  ],
+  "benny_a4_2": [
+   [
+    "benny",
+    "neutral",
+    "Read that note again, kid. He was always better with a pencil."
+   ]
+  ],
+  "price_a4_2": [
+   [
+    "price",
+    "neutral",
+    "If you get upstairs, look for a shelf with my files on it."
+   ]
+  ],
+  "price_a4_2_after": [
+   [
+    "price",
+    "happy",
+    "We got cut off. I said don't go up those stairs. ...You went up those stairs."
+   ]
+  ],
+  "alvarez_a4_2": [
+   [
+    "alvarez",
+    "neutral",
+    "Biscuit won't walk past that gate. He sits down and looks at the sea."
+   ]
+  ],
+  "gus_a4_2": [
+   [
+    "gus",
+    "neutral",
+    "Low water at ten. That pier's got legs like a heron."
+   ]
+  ],
+  "odette_a4_2": [
+   [
+    "odette",
+    "neutral",
+    "Jett rang. He wants to know if I've fed you. I said you look late, not hungry."
+   ]
+  ],
+  "odette_a4_3": [
+   [
+    "odette",
+    "neutral",
+    "There's a fair, I hear. I'm not leaving this house for it. Tell it I'll wave."
+   ]
+  ],
+  "odette_velvet3": [
+   [
+    "odette",
+    "happy",
+    "Sundays at four. He's never late and he's never right."
+   ]
+  ],
+  "odette_velvet4": [
+   [
+    "odette",
+    "happy",
+    "That cardigan was knitted straight. Do it a favor and stand up in it."
+   ]
+  ],
+  "walter_a4_2": [
+   [
+    "walter",
+    "neutral",
+    "Up or down, sir? It's always been one or the other."
+   ]
+  ],
+  "mags_a4_1": [
+   [
+    "mags",
+    "neutral",
+    "My youngest was a Chain Dog. Was. He folds napkins now. You should see the edges."
+   ]
+  ],
+  "mags_a4_ring": [
+   [
+    "mags",
+    "neutral",
+    "It's been ringing since the lights went. I don't pick it up. It isn't for me."
+   ]
+  ],
+  "mags_a4_told": [
+   [
+    "mags",
+    "happy",
+    "Forty years of kitchens. I've seen plenty of men run out of one. Never saw one run in."
+   ]
+  ],
+  "mags_trolley": [
+   [
+    "mags",
+    "happy",
+    "Twelve bowls came back licked. First clean plates I ever got from upstairs."
+   ]
+  ],
+  "a4_otto": [
+   [
+    "otto",
+    "neutral",
+    "Good crew. They know where every bolt is. An hour ago they were taking them out."
+   ],
+   [
+    "nico",
+    "happy",
+    "And they changed sides for one more dollar."
+   ],
+   [
+    "otto",
+    "happy",
+    "I'd have paid thirteen."
+   ]
+  ],
+  "a4_antenna": [
+   [
+    "nico",
+    "surprised",
+    "That's ninety feet."
+   ],
+   [
+    "tess",
+    "happy",
+    "That's why it's called an antenna. On the floor it's a stick."
+   ],
+   [
+    "tess",
+    "neutral",
+    "From the roof I reach the bottom of the hill. From up there I get uptown. And everybody with a boat."
+   ],
+   [
+    "tess",
+    "neutral",
+    "They can lose a file. They can't lose a broadcast."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Half the windows on Duke's list are empty now. So I've filled them. Otto ran one lead from the street to the pier. Just in case."
+   ],
+   [
+    "nico",
+    "neutral",
+    "In case of what?"
+   ],
+   [
+    "tess",
+    "happy",
+    "Ten o'clock. Under the arch. I'll be the one who's early."
+   ]
+  ],
+  "a4_arch": [
+   [
+    "nico",
+    "surprised",
+    "You're early."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "Forty minutes."
+   ],
+   [
+    "nico",
+    "surprised",
+    "You're wearing it."
+   ],
+   [
+    "tess_fair",
+    "neutral",
+    "It's Mom's. It still smells like the pier. Yours smells like a bus."
+   ],
+   [
+    "nico",
+    "neutral",
+    "This IS the clean one."
+   ],
+   [
+    "tess_fair",
+    "neutral",
+    "The law says 'patrons'. Plural. You're one, I'm one. Legally, that's a date."
+   ],
+   [
+    "nico",
+    "happy",
+    "That's the most legal I've ever been."
+   ]
+  ],
+  "a4_booth_ask": [
+   [
+    "tess_fair",
+    "happy",
+    "Four poses, one dime. I've got the dime. You've got the face."
+   ]
+  ],
+  "a4_booth_look": [
+   [
+    "tess_fair",
+    "happy",
+    "You're not looking at the camera in this one."
+   ],
+   [
+    "nico",
+    "neutral",
+    "It said four poses."
+   ],
+   [
+    "tess_fair",
+    "neutral",
+    "That's not a pose."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "Here. You keep it. Don't deliver it to anybody."
+   ]
+  ],
+  "a4_booth_posed": [
+   [
+    "tess_fair",
+    "happy",
+    "You're not looking at the camera in this one."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I was busy."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "There's no ROOM in there to be busy."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "Here. You keep it. Don't deliver it to anybody."
+   ]
+  ],
+  "a4_strikes_ask": [
+   [
+    "strand_barker",
+    "happy",
+    "Ladies and gentlemen! Strikes win prizes! The plates are my aunt's, so throw like you mean it!"
+   ]
+  ],
+  "a4_strikes_skip": [
+   [
+    "nico",
+    "surprised",
+    "Where did you learn that?"
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "Shortstop. Three years."
+   ]
+  ],
+  "a4_strikes_prize": [
+   [
+    "nico",
+    "neutral",
+    "That's a seal."
+   ],
+   [
+    "strand_barker",
+    "neutral",
+    "It's a walrus. Tusks are extra."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "I won him. You carry him."
+   ]
+  ],
+  "a4_ducks_ask": [
+   [
+    "strand_juggler",
+    "happy",
+    "Five balls! A dollar a duck! I dropped the sixth one somewhere!"
+   ]
+  ],
+  "a4_dance_ask": [
+   [
+    "tess_fair",
+    "neutral",
+    "Five to twelve. The board outside says last waltz."
+   ]
+  ],
+  "a4_name_1": [
+   [
+    "tess_fair",
+    "surprised",
+    "It has a name."
+   ],
+   [
+    "nico",
+    "neutral",
+    "...I went east."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "You went EAST. You're going to be unbearable about it."
+   ],
+   [
+    "birdie",
+    "neutral",
+    "She sang it for ten years. Then he got in a lift and didn't get out. She told people it was a choir so nobody would ask her to sing it."
+   ],
+   [
+    "tess_fair",
+    "neutral",
+    "Is he my-"
+   ],
+   [
+    "birdie",
+    "neutral",
+    "No. Your father was a drummer. He was worse."
+   ],
+   [
+    "tess_fair",
+    "neutral",
+    "She never told me she was good."
+   ]
+  ],
+  "a4_name_2": [
+   [
+    "tess_fair",
+    "surprised",
+    "W. Moss. Nico. The LIFT."
+   ],
+   [
+    "nico",
+    "neutral",
+    "After sunrise."
+   ],
+   [
+    "tess_fair",
+    "neutral",
+    "Both of us."
+   ]
+  ],
+  "a4_gondola_window": [
+   [
+    "tess_fair",
+    "neutral",
+    "Which window's mine?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "The one that's on."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I used to look for it from the city."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "You can't see it from the city."
+   ],
+   [
+    "nico",
+    "neutral",
+    "No. I checked."
+   ]
+  ],
+  "a4_gondola_delivery": [
+   [
+    "nico",
+    "neutral",
+    "I've got one more delivery. It's two years late."
+   ]
+  ],
+  "a4_gondola_tube": [
+   [
+    "tess_fair",
+    "happy",
+    "Is it a radio tube?"
+   ]
+  ],
+  "a4_gondola_card": [
+   [
+    "tess_fair",
+    "happy",
+    "Is it a postcard?"
+   ]
+  ],
+  "a4_gondola_love": [
+   [
+    "nico",
+    "neutral",
+    "No."
+   ],
+   [
+    "tess_fair",
+    "happy",
+    "A money order?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "I love you. That's the whole package."
+   ]
+  ],
+  "a4_gondola_sign": [
+   [
+    "tess_fair",
+    "surprised",
+    "...Do I have to sign for it?"
+   ]
+  ],
+  "a4_gondola_ask": [
+   [
+    "nico",
+    "neutral",
+    "Can I kiss you?"
+   ],
+   [
+    "tess_fair",
+    "surprised",
+    "You're ASKING?"
+   ],
+   [
+    "nico",
+    "happy",
+    "I'm trying it out."
+   ]
+  ],
+  "a4_gondola_night": [
+   [
+    "tess_fair",
+    "neutral",
+    "I'm going to need a microphone for this. Give me a night."
+   ],
+   [
+    "nico",
+    "happy",
+    "Take your time. I'm early, for once."
+   ]
+  ],
+  "a4_four": [
+   [
+    "dot",
+    "happy",
+    "It's four in the morning and nobody's gone home, hon."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Eli says they count if they're asleep."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Do they?"
+   ],
+   [
+    "tess",
+    "happy",
+    "They're very committed patrons."
+   ],
+   [
+    "dot",
+    "neutral",
+    "Two hours. Then we're a street."
+   ]
+  ],
+  "georgina_intro": [
+   [
+    "georgina",
+    "neutral",
+    "Good morning, Mr. Vale. I would stand away from the rail. It is the first thing to go."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "Thirty-nine men on the payroll and not one works past midnight. My father taught me this machine when I was nine."
+   ],
+   [
+    "nico",
+    "neutral",
+    "It's a nice machine."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "It is a very nice machine."
+   ]
+  ],
+  "a4_dawn_1": [
+   [
+    "tess",
+    "neutral",
+    "You signed my mother's name."
+   ],
+   [
+    "georgina",
+    "neutral",
+    "I sign a great many names."
+   ],
+   [
+    "tess",
+    "neutral",
+    "She was three weeks dead."
+   ]
+  ],
+  "a4_dawn_names": [
+   [
+    "price",
+    "neutral",
+    "The Hendersons. Gus Pereira. Rosalind Navarro."
+   ]
+  ],
+  "a4_dawn_names_ray": [
+   [
+    "price",
+    "neutral",
+    "Ray Dukes. The Hendersons. Gus Pereira. Rosalind Navarro."
+   ]
+  ],
+  "a4_dawn_names_lena": [
+   [
+    "price",
+    "neutral",
+    "Ray Dukes. Lena Ortiz. The Hendersons. Gus Pereira. Rosalind Navarro."
+   ]
+  ],
+  "a4_dawn_2": [
+   [
+    "georgina",
+    "sad",
+    "...Which of them were mine?"
+   ],
+   [
+    "price",
+    "neutral",
+    "All of them. That's what a signature is."
+   ]
+  ],
+  "a4_dawn_3": [
+   [
+    "dot",
+    "neutral",
+    "Table three. One short stack, fifteen cents. Forty-nine years on the spike, Georgie."
+   ],
+   [
+    "georgina",
+    "sad",
+    "I looked back. Nobody waved."
+   ],
+   [
+    "dot",
+    "sad",
+    "I had four plates on my arm. I couldn't wave."
+   ],
+   [
+    "georgina",
+    "sad",
+    "...I don't carry change."
+   ]
+  ],
+  "a4_shadows_1": [
+   [
+    "nico",
+    "neutral",
+    "You said my name on the air."
+   ],
+   [
+    "tess",
+    "neutral",
+    "Total coincidence."
+   ],
+   [
+    "nico",
+    "surprised",
+    "You're not fading it."
+   ]
+  ],
+  "a4_shadows_2": [
+   [
+    "tess",
+    "neutral",
+    "I love you. I wanted to say it once without a microphone."
+   ],
+   [
+    "tess",
+    "happy",
+    "You're in my light."
+   ],
+   [
+    "nico",
+    "happy",
+    "YOUR light?"
+   ]
+  ],
+  "harold1_offer": [
+   [
+    "harold",
+    "neutral",
+    "FIVE OF MY CARDS BLEW AWAY."
+   ],
+   [
+    "nico",
+    "surprised",
+    "You're in a glass box."
+   ],
+   [
+    "harold",
+    "neutral",
+    "IT WAS WINDY IN THE BOX."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Where did they go?"
+   ],
+   [
+    "harold",
+    "neutral",
+    "DOWN. ROUND. UP. WET. SOUP."
+   ],
+   [
+    "nico",
+    "happy",
+    "I've had worse addresses."
+   ]
+  ],
+  "harold1_wait": [
+   [
+    "harold",
+    "neutral",
+    "DOWN. ROUND. UP. WET. SOUP. THAT IS TWO DIMES."
+   ]
+  ],
+  "harold1_card1": [
+   [
+    "narrator",
+    "neutral",
+    "A damp card, purple ink: YOU WILL FIND THIS."
+   ]
+  ],
+  "harold1_card2": [
+   [
+    "narrator",
+    "neutral",
+    "A card under a horse's hoof: YOU ARE GOING IN CIRCLES. ENJOY THEM."
+   ]
+  ],
+  "harold1_card3": [
+   [
+    "narrator",
+    "neutral",
+    "A card stuck in the mailbox: A LADY IS KNITTING AT YOU."
+   ]
+  ],
+  "harold1_card4": [
+   [
+    "narrator",
+    "neutral",
+    "A card floating face up: DO NOT SIT ON THE BENCH. IT IS FOR DISPLAY."
+   ]
+  ],
+  "harold1_card5": [
+   [
+    "narrator",
+    "neutral",
+    "A card under a soup bowl: DO NOT ORDER THE OLIVE."
+   ]
+  ],
+  "harold1_return": [
+   [
+    "harold",
+    "neutral",
+    "FIVE. I COUNTED ON MY FLIPPERS."
+   ],
+   [
+    "nico",
+    "neutral",
+    "You've got two flippers."
+   ],
+   [
+    "harold",
+    "neutral",
+    "IT TOOK A WHILE."
+   ],
+   [
+    "nico",
+    "happy",
+    "So what do I get?"
+   ],
+   [
+    "harold",
+    "neutral",
+    "OLDER. ALSO SIXTY DOLLARS."
+   ]
+  ],
+  "harold2_offer": [
+   [
+    "nico",
+    "neutral",
+    "This one's blank."
+   ],
+   [
+    "harold",
+    "neutral",
+    "IT SAYS I AM OUT OF INK."
+   ],
+   [
+    "nico",
+    "neutral",
+    "What color?"
+   ],
+   [
+    "harold",
+    "neutral",
+    "PURPLE. A WALRUS HAS STANDARDS."
+   ],
+   [
+    "harold",
+    "neutral",
+    "GREYLINE'S MAIL ROOM BOUGHT THE LAST OF IT. THE MANAGER GOLFS."
+   ],
+   [
+    "nico",
+    "happy",
+    "Of course he does."
+   ]
+  ],
+  "harold2_wait": [
+   [
+    "harold",
+    "neutral",
+    "PURPLE. NOT LILAC."
+   ]
+  ],
+  "harold2_return": [
+   [
+    "harold",
+    "neutral",
+    "AH. 1928. A GOOD YEAR."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "A new card drops. Fresh purple, in a slanting hand, as if somebody hummed while he wrote it."
+   ]
+  ],
+  "harold2_return_roll": [
+   [
+    "nico",
+    "surprised",
+    "That's the hand on the organ roll. W. Moss wrote you, too."
+   ],
+   [
+    "harold",
+    "neutral",
+    "SHE GOT THE WALTZ. I GOT THE JOKES."
+   ]
+  ],
+  "harold2_return_early": [
+   [
+    "nico",
+    "neutral",
+    "Same hand on every card. Who writes these?"
+   ],
+   [
+    "harold",
+    "neutral",
+    "HE WENT UP. HE HAS NOT COME DOWN."
+   ]
+  ],
+  "harold3_offer": [
+   [
+    "tess",
+    "neutral",
+    "Put your jacket on. We're fetching a pianist."
+   ],
+   [
+    "nico",
+    "surprised",
+    "He's still up there? Greyline's shut."
+   ],
+   [
+    "tess",
+    "neutral",
+    "They shut the building. Nobody told the lift."
+   ],
+   [
+    "nico",
+    "neutral",
+    "What do we say to him?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "I've been practicing that since sunrise. I've got as far as hello."
+   ]
+  ],
+  "harold3_wait": [
+   [
+    "tess",
+    "neutral",
+    "The Atrium, then the lift. I'm right behind you. I'm still on hello."
+   ]
+  ],
+  "harold3_lift": [
+   [
+    "walter",
+    "neutral",
+    "Which floor, please?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "Hello."
+   ],
+   [
+    "tess",
+    "neutral",
+    "...I'm Rosie Navarro's daughter."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "He stops playing. It is the first time anybody has heard the lift."
+   ],
+   [
+    "walter",
+    "sad",
+    "You stand like her. As if the floor owed you money."
+   ],
+   [
+    "walter",
+    "neutral",
+    "I'm afraid the management won't care for this, miss."
+   ]
+  ],
+  "harold3_ask": [
+   [
+    "tess",
+    "neutral",
+    "Nineteen years. Why didn't you ever get off?"
+   ],
+   [
+    "walter",
+    "neutral",
+    "Nobody ever asked me to get off."
+   ],
+   [
+    "tess",
+    "neutral",
+    "I'm asking."
+   ],
+   [
+    "walter",
+    "sad",
+    "And Rosie? Is she-"
+   ],
+   [
+    "tess",
+    "sad",
+    "In January."
+   ],
+   [
+    "walter",
+    "sad",
+    "...I used to listen for her. On every floor."
+   ],
+   [
+    "tess",
+    "neutral",
+    "She told everybody it was a choir."
+   ],
+   [
+    "walter",
+    "happy",
+    "A choir! She'd have hated a choir."
+   ],
+   [
+    "nico",
+    "neutral",
+    "Ground floor, Mr. Moss?"
+   ],
+   [
+    "walter",
+    "happy",
+    "Yes. I believe that's where they keep the door."
+   ]
+  ],
+  "harold3_return": [
+   [
+    "birdie",
+    "neutral",
+    "You're late, Moss."
+   ],
+   [
+    "walter",
+    "neutral",
+    "Nineteen years. The lift was slow."
+   ],
+   [
+    "birdie",
+    "happy",
+    "Lid's oiled. The stool still wobbles."
+   ],
+   [
+    "walter",
+    "happy",
+    "Good. I never could find the beat without it."
+   ]
+  ],
+  "harold4_offer": [
+   [
+    "walter",
+    "neutral",
+    "She was nineteen. She said waltzes were for old people. I wrote one so she'd be wrong."
+   ],
+   [
+    "nico",
+    "neutral",
+    "And was she?"
+   ],
+   [
+    "walter",
+    "happy",
+    "She sang it for ten years. She never once admitted it."
+   ],
+   [
+    "walter",
+    "neutral",
+    "I'd like to play it right, one more time. Here, for the street? Or on the young lady's radio?"
+   ]
+  ],
+  "harold4_wait": [
+   [
+    "walter",
+    "neutral",
+    "No hurry, sir. I've got the hang of waiting."
+   ]
+  ],
+  "harold4_organ_1": [
+   [
+    "walter",
+    "neutral",
+    "You turn the pages, sir. When I nod."
+   ],
+   [
+    "nico",
+    "surprised",
+    "I can't read music."
+   ],
+   [
+    "walter",
+    "happy",
+    "Neither can the horses. Watch the head, not the notes."
+   ]
+  ],
+  "harold4_organ_2": [
+   [
+    "tess",
+    "neutral",
+    "She was wrong, Mr. Moss."
+   ],
+   [
+    "walter",
+    "happy",
+    "...Would you put that in writing, miss?"
+   ]
+  ],
+  "harold4_air_1": [
+   [
+    "tess_radio",
+    "happy",
+    "Kettle Street After Dark. With me is Mr. Walter Moss. He's never been on the radio, and he put on a tie for it."
+   ],
+   [
+    "walter",
+    "neutral",
+    "Can they see it?"
+   ],
+   [
+    "tess_radio",
+    "neutral",
+    "No."
+   ],
+   [
+    "walter",
+    "happy",
+    "They'll hear it."
+   ]
+  ],
+  "harold4_air_2": [
+   [
+    "tess_radio",
+    "neutral",
+    "That's every line lit. Caller one, you're... Ma'am? Are you all right?"
+   ],
+   [
+    "walter",
+    "neutral",
+    "That's the last line. It does that."
+   ],
+   [
+    "tess",
+    "neutral",
+    "She was wrong, Mr. Moss."
+   ],
+   [
+    "walter",
+    "happy",
+    "...Would you put that in writing, miss?"
+   ]
+  ],
+  "harold4_done": [
+   [
+    "walter",
+    "happy",
+    "The walrus lent me this for the small notes. He says keep it. He says you need it more."
+   ]
+  ],
+  "tuesday_offer": [
+   [
+    "tess",
+    "happy",
+    "It's Tuesday."
+   ],
+   [
+    "nico",
+    "neutral",
+    "It's Thursday."
+   ],
+   [
+    "tess",
+    "neutral",
+    "That isn't the point. Under the arch. Two things and a bench."
+   ]
+  ],
+  "tuesday_wait": [
+   [
+    "tess",
+    "neutral",
+    "Two things and a bench. I didn't make the rules. I did, but still."
+   ]
+  ],
+  "tuesday_1": [
+   [
+    "nico",
+    "neutral",
+    "Two suitcases, that morning. What was in the second one?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "Records."
+   ],
+   [
+    "nico",
+    "surprised",
+    "A whole suitcase of records."
+   ],
+   [
+    "tess",
+    "happy",
+    "You were supposed to carry it."
+   ],
+   [
+    "nico",
+    "neutral",
+    "...I'd carry it now."
+   ],
+   [
+    "tess",
+    "happy",
+    "It's behind the counter. You trip over it every day."
+   ]
+  ],
+  "tuesday_2": [
+   [
+    "tess",
+    "happy",
+    "A lady rang in from uptown. She wanted to know where I'd been all these years."
+   ],
+   [
+    "nico",
+    "neutral",
+    "What did you tell her?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "Turn the dial right until it won't go any further. That's me."
+   ],
+   [
+    "nico",
+    "neutral",
+    "And?"
+   ],
+   [
+    "tess",
+    "happy",
+    "She asked for a waltz. They ALL ask for the waltz."
+   ]
+  ],
+  "tuesday_3": [
+   [
+    "tess",
+    "neutral",
+    "I sang it today. In the shop. Door shut, sign turned."
+   ],
+   [
+    "nico",
+    "neutral",
+    "And?"
+   ],
+   [
+    "tess",
+    "neutral",
+    "Suds & Duds stopped the dryers. Then they clapped. Through the wall."
+   ],
+   [
+    "nico",
+    "happy",
+    "So you're good."
+   ],
+   [
+    "tess",
+    "neutral",
+    "I'm loud. Mom was good."
+   ],
+   [
+    "nico",
+    "happy",
+    "Nobody stops a dryer for loud."
+   ]
+  ],
+  "tuesday_4": [
+   [
+    "tess",
+    "neutral",
+    "You're tapping."
+   ],
+   [
+    "nico",
+    "neutral",
+    "I'm sitting."
+   ],
+   [
+    "tess",
+    "happy",
+    "Most of you is. Your foot's on a delivery."
+   ],
+   [
+    "nico",
+    "neutral",
+    "There's nothing to deliver."
+   ],
+   [
+    "tess",
+    "neutral",
+    "How's that feel?"
+   ],
+   [
+    "nico",
+    "happy",
+    "Like the bus is late and I don't mind."
+   ]
+  ],
+  "tuesday_5": [
+   [
+    "nico",
+    "neutral",
+    "Dot took the Monday bus again. With a plate under a napkin."
+   ],
+   [
+    "tess",
+    "neutral",
+    "What do they talk about?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "Nothing. Dot waits for the plate."
+   ],
+   [
+    "tess",
+    "neutral",
+    "And Georgina just eats?"
+   ],
+   [
+    "nico",
+    "neutral",
+    "Last week she asked for syrup."
+   ],
+   [
+    "tess",
+    "happy",
+    "...For her, that's a speech."
+   ]
+  ],
+  "tuesday_6": [
+   [
+    "tess",
+    "neutral",
+    "He needs a name. You can't live with a walrus and call him 'the walrus'."
+   ],
+   [
+    "nico",
+    "neutral",
+    "He's got one."
+   ],
+   [
+    "tess",
+    "surprised",
+    "Since when?"
+   ],
+   [
+    "nico",
+    "happy",
+    "Wes."
+   ],
+   [
+    "tess",
+    "happy",
+    "The man you were jealous of for nine years."
+   ],
+   [
+    "nico",
+    "happy",
+    "I got to know him."
+   ]
+  ],
+  "a4_chat_dot_urn": [
+   [
+    "dot",
+    "happy",
+    "Drink up, hon. That pot's got two hours in it, and so have you."
+   ]
+  ],
+  "a4_chat3_dot": [
+   [
+    "dot",
+    "happy",
+    "Kitchen's closing early, hon. First time since '38. I'm told there's a fair."
+   ]
+  ],
+  "a4_chat3_mara": [
+   [
+    "mara",
+    "neutral",
+    "I wired the wheel. If it hums, don't lean on it."
+   ]
+  ],
+  "a4_chat3_eli": [
+   [
+    "eli",
+    "surprised",
+    "They gave me a lever. Nobody should give me a lever."
+   ]
+  ],
+  "a4_chat3_eli_early": [
+   [
+    "eli",
+    "neutral",
+    "Mara says the wheel only has one lever. I asked which one. She just looked at me."
+   ]
+  ],
+  "a4_chat3_jett": [
+   [
+    "jett",
+    "happy",
+    "I'm sitting in somebody's window tonight. Tess said bring a lamp. Don't ask me."
+   ]
+  ],
+  "a4_chat3_benny": [
+   [
+    "benny",
+    "happy",
+    "Twenty kids, one fair, no ring. I'm bringing ice."
+   ]
+  ],
+  "a4_chat3_price": [
+   [
+    "price",
+    "neutral",
+    "I'm off duty till sunrise. Then I'm really not."
+   ]
+  ],
+  "a4_chat3_alvarez": [
+   [
+    "alvarez",
+    "happy",
+    "I'm taking my knitting to Kettle Street tonight. I'm not allowed to say why."
+   ]
+  ],
+  "a4_chat3_gus": [
+   [
+    "gus",
+    "neutral",
+    "I'm bringing the boat round. Fish don't sleep either."
+   ]
+  ],
+  "a4_chat3_otto": [
+   [
+    "otto",
+    "neutral",
+    "Four men, one night, every bolt. Building's just wrecking with better manners."
+   ]
+  ],
+  "a4_chat_birdie_asleep": [
+   [
+    "birdie",
+    "neutral",
+    "Zzz... tusks are extra... zzz."
+   ]
+  ],
+  "a4_chat_birdie_wheel": [
+   [
+    "birdie",
+    "happy",
+    "Go on. The wheel won't ride itself. Well. With Eli on it, it might."
+   ]
+  ],
+  "a4_chat_birdie_floor": [
+   [
+    "birdie",
+    "happy",
+    "Floor's swept, organ's wound. What are you talking to ME for?"
+   ]
+  ],
+  "a4_chat3_birdie": [
+   [
+    "birdie",
+    "neutral",
+    "The lid's nearly loose. You bring me my lamps, I'll bring you a name."
+   ]
+  ],
+  "a4_chat_tess_booth": [
+   [
+    "tess_fair",
+    "happy",
+    "Booth. Dime. You. In that order."
+   ]
+  ],
+  "a4_chat_tess_bottles": [
+   [
+    "tess_fair",
+    "happy",
+    "I was promised plates. Loud ones."
+   ]
+  ],
+  "a4_chat_tess_organ": [
+   [
+    "tess_fair",
+    "neutral",
+    "I can hear an organ. So can you. Stop pretending."
+   ]
+  ],
+  "a4_chat_tess_wheel": [
+   [
+    "tess_fair",
+    "neutral",
+    "Ninety feet. After you."
+   ]
+  ],
+  "a4_chat_tess_4am": [
+   [
+    "tess",
+    "neutral",
+    "Finish your coffee. I want you awake for this."
+   ]
+  ],
+  "a4_post_tess": [
+   [
+    "tess",
+    "happy",
+    "I play it at three. All of it."
+   ]
+  ],
+  "a4_post_birdie": [
+   [
+    "birdie",
+    "happy",
+    "We opened yesterday, and we open tomorrow. I'm getting the hang of it."
+   ]
+  ],
+  "a4_post_tuck": [
+   [
+    "tuck",
+    "neutral",
+    "Good evening, sir. There is no queue. I find I rather miss it."
+   ]
+  ],
+  "a4_post_odette": [
+   [
+    "odette",
+    "neutral",
+    "No flowers this week. I may have to buy my own."
+   ]
+  ],
+  "a4_post_mags": [
+   [
+    "mags",
+    "happy",
+    "First night we ever served the front of the house. They asked for seconds."
+   ]
+  ],
+  "a4_post_pepper": [
+   [
+    "pepper",
+    "happy",
+    "You're family now. Family pays four dollars."
+   ]
+  ],
+  "a4_post_walter_organ": [
+   [
+    "walter",
+    "happy",
+    "The left pedal sticks, sir. So did I, for nineteen years."
+   ]
+  ],
+  "a4_post_walter_air": [
+   [
+    "walter",
+    "happy",
+    "I had a letter from a listener, sir. She asked what floor I was on."
+   ]
+  ],
+  "a4_post_barker": [
+   [
+    "strand_barker",
+    "happy",
+    "Ladies! And gentlemen! We've got BOTH now!"
+   ]
+  ],
+  "a4_chat_barker_4am": [
+   [
+    "strand_barker",
+    "neutral",
+    "Ladies and gentlemen... shh. They're asleep. They're all asleep."
+   ]
+  ],
+  "a4_post_tumbler": [
+   [
+    "strand_tumbler",
+    "happy",
+    "Nine years of handstands for seagulls. They never clapped. Not once."
+   ]
+  ],
+  "a4_post_juggler": [
+   [
+    "strand_juggler",
+    "happy",
+    "I only dropped two tonight! Out of THREE!"
+   ]
+  ],
+  "a4_post_ed": [
+   [
+    "strand_ed",
+    "neutral",
+    "Hit the pad. Not me. People hit me."
+   ]
+  ],
+  "a4_welcome": [
+   [
+    "dot",
+    "happy",
+    "Sit down, hon. You've got nowhere to be. How's that feel?"
+   ]
+  ],
+  "a4_record": [
+   [
+    "tess",
+    "neutral",
+    "The label's been missing since before I could read. So I made it a new one."
+   ],
+   [
+    "nico",
+    "happy",
+    "'Walk Me West.'"
+   ],
+   [
+    "tess",
+    "happy",
+    "Three words. I'm getting better at those."
+   ]
+  ],
+  "case1_offer_after": [
+   [
+    "price",
+    "neutral",
+    "She told the grand jury everything except three weeks. For those she said, ask Ambrose."
+   ],
+   [
+    "price",
+    "neutral",
+    "Nico. Sit down a minute. I've been going through Rook's ledger, the copy Eli made."
+   ],
+   [
+    "price",
+    "sad",
+    "Twenty years of payments. Most of them I can't touch. But three land in the same week as cases I never closed."
+   ],
+   [
+    "price",
+    "neutral",
+    "First one: the fish hall fire at the Canal Market, '68. Nobody hurt, thank God, but forty stalls gone overnight. Arson, I always said. Nobody would talk."
+   ],
+   [
+    "price",
+    "happy",
+    "People talk to you. Mr. Fong, Sal and old Mr. Hollis were all there that night. Ask them what they saw."
+   ],
+   [
+    "nico",
+    "neutral",
+    "And if they saw something?"
+   ],
+   [
+    "price",
+    "neutral",
+    "Then you bring it to me, and this time I write it down properly."
+   ]
+  ],
+  "case4_offer_after": [
+   [
+    "price",
+    "neutral",
+    "Thursday. Fell's car comes down to Dock Gate with a driver and a couple of Rook's old Gray Jackets."
+   ],
+   [
+    "price",
+    "happy",
+    "I've got backup now. Honest ones. I'd still rather he talked to you first."
+   ],
+   [
+    "price",
+    "neutral",
+    "Get to him. Get him talking. Whatever happens after that is your call. You've earned that much."
+   ]
+  ],
+  "case4_arrest_after": [
+   [
+    "narrator",
+    "neutral",
+    "Price is already walking up from the gate. She must have followed the car the whole way."
+   ],
+   [
+    "price",
+    "neutral",
+    "Ambrose Fell. You're under arrest for Ray Dukes and Lena Ortiz, and I'll think of a few more on the drive."
+   ],
+   [
+    "fell",
+    "happy",
+    "You think I was the top of anything, Officer? You've already got the top. I hear she keeps a very tidy cell."
+   ],
+   [
+    "price",
+    "neutral",
+    "I've been uptown. Nico, take this. My old coat. It's been in my locker since I made sergeant. You've earned it."
+   ]
+  ],
+  "case4_tess_after": [
+   [
+    "nico",
+    "neutral",
+    "No deal. Everything in that car goes to the radio."
+   ],
+   [
+    "fell",
+    "surprised",
+    "The radio? You can't put that on the radio!"
+   ],
+   [
+    "fell",
+    "angry",
+    "You think I was the top of anything? You've met the top. She had the manners. I had the shears."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "Fell leaves the files and runs for the gate. That night, Tess reads every page on air."
+   ],
+   [
+    "tess",
+    "neutral",
+    "This is the late show. Pour a coffee, Bellwether. This one's long, and every word of it is true."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "In the morning there's a coat waiting for you at the Lucky Spoon, with a note in Price's handwriting: 'Good call.'"
+   ]
+  ],
+  "case4_money_after": [
+   [
+    "narrator",
+    "neutral",
+    "The envelope is thick. Fell smiles like a man who has done this before."
+   ],
+   [
+    "fell",
+    "happy",
+    "Sensible boy. The people I answered to could have used sensible boys."
+   ],
+   [
+    "narrator",
+    "neutral",
+    "His car pulls out through the gate. Somewhere across town, Price is waiting in a booth at the Lucky Spoon."
+   ]
   ]
  },
  "npc": {
   "dot": [
+   {
+    "if": "stage==a4_west & !a4_hammer_seen",
+    "say": "a4_e1_dot_0",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_west | stage==a4_pier",
+    "say": "a4_e1_dot",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "dot_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_sunrise",
+    "say": "a4_chat_dot_urn",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_dot",
+    "a4": true
+   },
    {
     "if": "boss_rook",
     "say": "dot_6"
@@ -5066,6 +8312,21 @@
   ],
   "gus": [
    {
+    "if": "stage==a4_west | stage==a4_pier",
+    "say": "a4_e1_gus",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "gus_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_gus",
+    "a4": true
+   },
+   {
     "if": "boss_rook",
     "say": "gus_bait_2"
    },
@@ -5078,6 +8339,21 @@
    }
   ],
   "benny": [
+   {
+    "if": "stage==a4_pier",
+    "say": "a4_e1_benny",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "benny_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_benny",
+    "a4": true
+   },
    {
     "if": "boss_rook",
     "say": "benny_4"
@@ -5123,6 +8399,31 @@
   ],
   "mara": [
    {
+    "if": "stage==a4_west",
+    "say": "a4_e1_mara_0",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_pier",
+    "say": "a4_e1_mara",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_uptown & !a4_model_seen",
+    "say": "mara_a4_2_before",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "mara_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_mara",
+    "a4": true
+   },
+   {
     "if": "boss_rook",
     "say": "mara_4"
    },
@@ -5144,10 +8445,55 @@
   ],
   "eli": [
    {
+    "if": "stage==a4_west",
+    "say": "a4_e1_eli_0",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_pier",
+    "say": "a4_e1_eli",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "eli_a4_2",
+    "a4": true
+   },
+   {
+    "if": "a4_lights_done & !act4_done",
+    "say": "a4_chat3_eli",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_eli_early",
+    "a4": true
+   },
+   {
     "say": "eli_post"
    }
   ],
   "jett": [
+   {
+    "if": "stage==a4_west | stage==a4_pier",
+    "say": "a4_e1_jett",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell & a4_nana_met",
+    "say": "jett_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "jett_a4_2_before",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_jett",
+    "a4": true
+   },
    {
     "say": "jett_post"
    }
@@ -5158,6 +8504,11 @@
    }
   ],
   "otto": [
+   {
+    "if": "a4_crew_done & !act4_done",
+    "say": "a4_chat3_otto",
+    "a4": true
+   },
    {
     "say": "otto_post"
    }
@@ -5173,6 +8524,21 @@
    }
   ],
   "alvarez": [
+   {
+    "if": "stage==a4_west & quest:dog=done | stage==a4_pier & quest:dog=done",
+    "say": "a4_e1_alvarez",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell & quest:dog=done",
+    "say": "alvarez_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done & quest:dog=done",
+    "say": "a4_chat3_alvarez",
+    "a4": true
+   },
    {
     "if": "quest:dog=done",
     "say": "alvarez_post"
@@ -5201,6 +8567,31 @@
    }
   ],
   "price": [
+   {
+    "if": "stage==a4_west",
+    "say": "a4_e1_price_0",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_pier",
+    "say": "a4_e1_price",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell & a4_line_dead",
+    "say": "price_a4_2_after",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "price_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_price",
+    "a4": true
+   },
    {
     "if": "fell_arrested",
     "say": "price_arrest"
@@ -5381,6 +8772,51 @@
   ],
   "tess": [
    {
+    "if": "stage==a4_pier & a4_view_seen & !a4_late_seen",
+    "say": "a4_tess_gate",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_tell & !a4_told",
+    "say": "a4_tell_here_1",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_uptown | stage==a4_tower",
+    "say": "tess_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_date & a4_arch_done & !a4_booth_done",
+    "say": "a4_chat_tess_booth",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_date & a4_booth_done & !a4_bottles_done",
+    "say": "a4_chat_tess_bottles",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_date & a4_bottles_done & !a4_dance_done",
+    "say": "a4_chat_tess_organ",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_date & a4_dance_done",
+    "say": "a4_chat_tess_wheel",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_sunrise",
+    "say": "a4_chat_tess_4am",
+    "a4": true
+   },
+   {
+    "if": "act4_done",
+    "say": "a4_post_tess",
+    "a4": true
+   },
+   {
     "if": "boss_rook",
     "say": "tess_chat_5"
    },
@@ -5404,6 +8840,3506 @@
    {
     "say": "pell_chat_1"
    }
+  ],
+  "pepper": [
+   {
+    "if": "!boss_birdie",
+    "say": "a4_pepper_enemy",
+    "a4": true
+   },
+   {
+    "if": "boss_birdie & !act4_done",
+    "say": "a4_pepper_peace",
+    "a4": true
+   },
+   {
+    "if": "act4_done",
+    "say": "a4_post_pepper",
+    "a4": true
+   }
+  ],
+  "birdie": [
+   {
+    "if": "boss_birdie & stage<a4_fair",
+    "say": "a4_birdie_lid",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_sunrise",
+    "say": "a4_chat_birdie_asleep",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_date & a4_dance_done",
+    "say": "a4_chat_birdie_wheel",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_date",
+    "say": "a4_chat_birdie_floor",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "a4_chat3_birdie",
+    "a4": true
+   },
+   {
+    "if": "act4_done",
+    "say": "a4_post_birdie",
+    "a4": true
+   }
+  ],
+  "odette": [
+   {
+    "if": "quest:velvet4=done",
+    "say": "odette_velvet4",
+    "a4": true
+   },
+   {
+    "if": "quest:velvet3=done",
+    "say": "odette_velvet3",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_uptown & stage<=a4_tell",
+    "say": "odette_a4_2",
+    "a4": true
+   },
+   {
+    "if": "stage>=a4_fair & !act4_done",
+    "say": "odette_a4_3",
+    "a4": true
+   },
+   {
+    "if": "act4_done",
+    "say": "a4_post_odette",
+    "a4": true
+   }
+  ],
+  "walter": [
+   {
+    "if": "!quest:harold3=done",
+    "say": "walter_a4_2",
+    "a4": true
+   },
+   {
+    "if": "quest:harold4=done & walter_organ",
+    "say": "a4_post_walter_organ",
+    "a4": true
+   },
+   {
+    "if": "quest:harold4=done & walter_air",
+    "say": "a4_post_walter_air",
+    "a4": true
+   }
+  ],
+  "mags": [
+   {
+    "if": "stage==a4_tell & !a4_told",
+    "say": "mags_a4_ring",
+    "a4": true
+   },
+   {
+    "if": "quest:trolley=done",
+    "say": "mags_trolley",
+    "a4": true
+   },
+   {
+    "if": "a4_told & !act4_done",
+    "say": "mags_a4_told",
+    "a4": true
+   },
+   {
+    "if": "!a4_told",
+    "say": "mags_a4_1",
+    "a4": true
+   },
+   {
+    "if": "act4_done",
+    "say": "a4_post_mags",
+    "a4": true
+   }
+  ],
+  "tuck": [
+   {
+    "if": "act4_done",
+    "say": "a4_post_tuck",
+    "a4": true
+   }
+  ],
+  "strand_barker": [
+   {
+    "if": "act4_done",
+    "say": "a4_post_barker",
+    "a4": true
+   },
+   {
+    "if": "stage==a4_sunrise",
+    "say": "a4_chat_barker_4am",
+    "a4": true
+   }
+  ],
+  "strand_tumbler": [
+   {
+    "if": "stage>=a4_date",
+    "say": "a4_post_tumbler",
+    "a4": true
+   }
+  ],
+  "strand_juggler": [
+   {
+    "if": "stage>=a4_date",
+    "say": "a4_post_juggler",
+    "a4": true
+   }
+  ],
+  "strand_ed": [
+   {
+    "if": "stage>=a4_date",
+    "say": "a4_post_ed",
+    "a4": true
+   }
   ]
- }
+ },
+ "a4_ids": [
+  "a4_open_dot",
+  "a4_hammer",
+  "a4_fence_law",
+  "a4_fence_horse",
+  "a4_fence_list",
+  "a4_fence_horse_list",
+  "a4_fence_rook",
+  "a4_fence_cool_1",
+  "a4_fence_cool_2",
+  "a4_fence_nomet_pot",
+  "a4_fence_nomet",
+  "a4_fence_nomet_rook",
+  "a4_fence_nomet_rook_list",
+  "a4_view_j",
+  "a4_view_late",
+  "a4_view_sea",
+  "a4_catchup_1",
+  "a4_catchup_vault",
+  "a4_catchup_2",
+  "a4_lady",
+  "a4_tess_gate",
+  "a4_late_1",
+  "a4_late_2",
+  "a4_late_3",
+  "a4_late_truth_1",
+  "a4_late_truth_2",
+  "a4_late_truth_3",
+  "a4_ladder_after_1",
+  "a4_ladder_after_2",
+  "birdie_intro",
+  "birdie_defeat_1",
+  "birdie_defeat_2",
+  "birdie_defeat_3",
+  "a4_birdie_lid",
+  "a4_pepper_enemy",
+  "a4_pepper_peace",
+  "a4_kids_photo",
+  "a4_kids_photo_tess",
+  "a4_e1_dot_0",
+  "a4_e1_dot",
+  "a4_e1_mara_0",
+  "a4_e1_mara",
+  "a4_e1_eli_0",
+  "a4_e1_eli",
+  "a4_e1_jett",
+  "a4_e1_benny",
+  "a4_e1_price_0",
+  "a4_e1_price",
+  "a4_e1_alvarez",
+  "a4_e1_gus",
+  "a4_nana_1",
+  "a4_nana_2",
+  "a4_model_1",
+  "a4_model_2",
+  "a4_tuck",
+  "a4_lift",
+  "bin_henderson",
+  "bin_odette",
+  "bin_strand",
+  "bin_benny",
+  "bin_spoon",
+  "bin_precinct",
+  "quill_intro",
+  "quill_intro_fell",
+  "quill_defeat_1",
+  "quill_defeat_2",
+  "a4_crown_sofa",
+  "a4_crown_1",
+  "a4_crown_fell_arrested",
+  "a4_crown_fell_exposed",
+  "a4_crown_fell_paid",
+  "a4_crown_fell_none",
+  "a4_crown_2",
+  "a4_crown_3",
+  "a4_phone_1",
+  "a4_phone_fast",
+  "a4_phone_mid",
+  "a4_phone_slow",
+  "a4_phone_2",
+  "a4_phone_fell",
+  "a4_phone_3",
+  "a4_tell_here_1",
+  "a4_frame_1",
+  "a4_frame_2",
+  "a4_frame_3",
+  "velvet1_offer",
+  "velvet1_wait",
+  "velvet1_return",
+  "velvet2_offer",
+  "velvet2_wait",
+  "velvet2_osei",
+  "velvet2_lind",
+  "velvet2_baptiste",
+  "velvet2_return",
+  "velvet3_offer",
+  "velvet3_wait",
+  "velvet3_return_1",
+  "velvet3_return_2",
+  "velvet4_offer",
+  "velvet4_sell",
+  "velvet4_numbers",
+  "velvet4_hopscotch",
+  "velvet4_done",
+  "velvet4_wait",
+  "trolley_offer",
+  "trolley_wait",
+  "trolley_tip",
+  "trolley_done",
+  "dot_a4_2",
+  "tess_a4_2",
+  "mara_a4_2_before",
+  "mara_a4_2",
+  "eli_a4_2",
+  "jett_a4_2_before",
+  "jett_a4_2",
+  "benny_a4_2",
+  "price_a4_2",
+  "price_a4_2_after",
+  "alvarez_a4_2",
+  "gus_a4_2",
+  "odette_a4_2",
+  "odette_a4_3",
+  "odette_velvet3",
+  "odette_velvet4",
+  "walter_a4_2",
+  "mags_a4_1",
+  "mags_a4_ring",
+  "mags_a4_told",
+  "mags_trolley",
+  "a4_otto",
+  "a4_antenna",
+  "a4_arch",
+  "a4_booth_ask",
+  "a4_booth_look",
+  "a4_booth_posed",
+  "a4_strikes_ask",
+  "a4_strikes_skip",
+  "a4_strikes_prize",
+  "a4_ducks_ask",
+  "a4_dance_ask",
+  "a4_name_1",
+  "a4_name_2",
+  "a4_gondola_window",
+  "a4_gondola_delivery",
+  "a4_gondola_tube",
+  "a4_gondola_card",
+  "a4_gondola_love",
+  "a4_gondola_sign",
+  "a4_gondola_ask",
+  "a4_gondola_night",
+  "a4_four",
+  "georgina_intro",
+  "a4_dawn_1",
+  "a4_dawn_names",
+  "a4_dawn_names_ray",
+  "a4_dawn_names_lena",
+  "a4_dawn_2",
+  "a4_dawn_3",
+  "a4_shadows_1",
+  "a4_shadows_2",
+  "harold1_offer",
+  "harold1_wait",
+  "harold1_card1",
+  "harold1_card2",
+  "harold1_card3",
+  "harold1_card4",
+  "harold1_card5",
+  "harold1_return",
+  "harold2_offer",
+  "harold2_wait",
+  "harold2_return",
+  "harold2_return_roll",
+  "harold2_return_early",
+  "harold3_offer",
+  "harold3_wait",
+  "harold3_lift",
+  "harold3_ask",
+  "harold3_return",
+  "harold4_offer",
+  "harold4_wait",
+  "harold4_organ_1",
+  "harold4_organ_2",
+  "harold4_air_1",
+  "harold4_air_2",
+  "harold4_done",
+  "tuesday_offer",
+  "tuesday_wait",
+  "tuesday_1",
+  "tuesday_2",
+  "tuesday_3",
+  "tuesday_4",
+  "tuesday_5",
+  "tuesday_6",
+  "a4_chat_dot_urn",
+  "a4_chat3_dot",
+  "a4_chat3_mara",
+  "a4_chat3_eli",
+  "a4_chat3_eli_early",
+  "a4_chat3_jett",
+  "a4_chat3_benny",
+  "a4_chat3_price",
+  "a4_chat3_alvarez",
+  "a4_chat3_gus",
+  "a4_chat3_otto",
+  "a4_chat_birdie_asleep",
+  "a4_chat_birdie_wheel",
+  "a4_chat_birdie_floor",
+  "a4_chat3_birdie",
+  "a4_chat_tess_booth",
+  "a4_chat_tess_bottles",
+  "a4_chat_tess_organ",
+  "a4_chat_tess_wheel",
+  "a4_chat_tess_4am",
+  "a4_post_tess",
+  "a4_post_birdie",
+  "a4_post_tuck",
+  "a4_post_odette",
+  "a4_post_mags",
+  "a4_post_pepper",
+  "a4_post_walter_organ",
+  "a4_post_walter_air",
+  "a4_post_barker",
+  "a4_chat_barker_4am",
+  "a4_post_tumbler",
+  "a4_post_juggler",
+  "a4_post_ed",
+  "a4_welcome",
+  "a4_record",
+  "case1_offer_after",
+  "case4_offer_after",
+  "case4_arrest_after",
+  "case4_tess_after",
+  "case4_money_after"
+ ],
+ "bubbles": {
+  "a4_nails_suds": [
+   [
+    "suds",
+    "You're nailing my dryer vent!"
+   ],
+   [
+    "desk",
+    "It is a sealed dryer vent now, madam."
+   ]
+  ],
+  "a4_nails_henderson": [
+   [
+    "henderson",
+    "They burned one on us already."
+   ]
+  ],
+  "a4_nails_abel": [
+   [
+    "abel",
+    "Some of us are seventy-four!"
+   ],
+   [
+    "desk",
+    "Many happy returns, sir."
+   ]
+  ],
+  "a4_nails_garage": [
+   [
+    "garage_man",
+    "Not on the garage! It's NEW!"
+   ],
+   [
+    "desk",
+    "And very nice it is, sir."
+   ]
+  ],
+  "a4_nails_tess": [
+   [
+    "tess",
+    "Vale! One left! He's got MY door!"
+   ]
+  ],
+  "a4_nails_dot_1": [
+   [
+    "dot",
+    "It's good paper. I'll line the pie tins."
+   ]
+  ],
+  "a4_nails_dot_2": [
+   [
+    "dot",
+    "Two. I've got a lot of pie tins."
+   ]
+  ],
+  "a4_nails_dot_3": [
+   [
+    "dot",
+    "That's the set."
+   ]
+  ],
+  "a4_nails_end": [
+   [
+    "dot",
+    "There's more of them by the fence, hon."
+   ],
+   [
+    "dot",
+    "They've formed a line. I think it's for you."
+   ]
+  ],
+  "a4_k2": [
+   [
+    "desk",
+    "One at a time, gentlemen."
+   ],
+   [
+    "nico",
+    "Who's first?"
+   ],
+   [
+    "desk",
+    "You are, sir. Every time."
+   ]
+  ],
+  "a4_fence_pot": [
+   [
+    "dot",
+    "Paper reads worse on an empty stomach."
+   ],
+   [
+    "dot",
+    "I'll put a pot on, hon."
+   ]
+  ],
+  "a4_fence_down_1": [
+   [
+    "tess",
+    "They left us their hammers."
+   ],
+   [
+    "nico",
+    "Very good hammers."
+   ]
+  ],
+  "a4_fence_down_2": [
+   [
+    "dot",
+    "Nine years I've had that sunset second-hand."
+   ],
+   [
+    "nico",
+    "I stopped seeing that fence."
+   ],
+   [
+    "tess",
+    "That's what it was for."
+   ]
+  ],
+  "a4_view_go": [
+   [
+    "tess",
+    "I'll get the gate."
+   ],
+   [
+    "tess",
+    "Shout if somebody hits you."
+   ]
+  ],
+  "a4_s1": [
+   [
+    "strand_barker",
+    "Ladies and gentlemen! The fair is CLOSED!"
+   ],
+   [
+    "nico",
+    "There's just me."
+   ],
+   [
+    "strand_barker",
+    "Ladies and gentleMAN!"
+   ],
+   [
+    "strand_tumbler",
+    "Come back never!"
+   ]
+  ],
+  "a4_s1_end": [
+   [
+    "strands",
+    "Auntie's going to hear about this!"
+   ],
+   [
+    "strands",
+    "Auntie hears EVERYTHING!"
+   ]
+  ],
+  "a4_u1": [
+   [
+    "strand_barker",
+    "Somebody's under our fair!"
+   ],
+   [
+    "strand_tumbler",
+    "Down the hatch, cousins!"
+   ]
+  ],
+  "a4_late_tape": [
+   [
+    "tess",
+    "Here. Mom's mixtape."
+   ],
+   [
+    "tess",
+    "'Songs for Fighting the Landlord.'"
+   ],
+   [
+    "tess",
+    "She'd want it to go somewhere loud."
+   ]
+  ],
+  "a4_late_go": [
+   [
+    "tess",
+    "Ladder's that way. Stay on the dry side."
+   ]
+  ],
+  "a4_u2": [
+   [
+    "strand_ed",
+    "Can't let you up. Auntie said. Sorry."
+   ],
+   [
+    "tess",
+    "He's enormous."
+   ],
+   [
+    "nico",
+    "He's sorry, though."
+   ]
+  ],
+  "a4_ladder_1": [
+   [
+    "tess",
+    "They ironed the dust sheets."
+   ],
+   [
+    "strand_barker",
+    "Ladies and gentlemen! LOOK who it is!"
+   ],
+   [
+    "strand_barker",
+    "You owe us for eleven rides!"
+   ]
+  ],
+  "a4_ladder_2": [
+   [
+    "nico",
+    "I was fourteen!"
+   ],
+   [
+    "strand_tumbler",
+    "You were TALL!"
+   ],
+   [
+    "tess",
+    "He really wasn't."
+   ],
+   [
+    "strand_barker",
+    "Places, cousins!"
+   ]
+  ],
+  "a4_play_call": [
+   [
+    "tess",
+    "Here! Over the plate!"
+   ],
+   [
+    "tess",
+    "Belt high, Vale!"
+   ],
+   [
+    "tess",
+    "Throw it, don't deliver it!"
+   ]
+  ],
+  "a4_play_hit": [
+   [
+    "tess",
+    "Double play!"
+   ],
+   [
+    "strand_juggler",
+    "Oh, that was GOOD."
+   ]
+  ],
+  "a4_play_wide": [
+   [
+    "tess",
+    "Same lane, Vale. SAME one."
+   ]
+  ],
+  "a4_sheets": [
+   [
+    "nico",
+    "Who's Wes, anyway?"
+   ],
+   [
+    "tess",
+    "Who?"
+   ],
+   [
+    "nico",
+    "In our song. 'Walk me, Wes.'"
+   ],
+   [
+    "tess",
+    "There's a scratch, Nico. It could be anybody."
+   ]
+  ],
+  "a4_sheets_tape": [
+   [
+    "nico",
+    "You still fade our tape out early."
+   ],
+   [
+    "tess",
+    "The end's private."
+   ],
+   [
+    "nico",
+    "And who's Wes? 'Walk me, Wes.'"
+   ],
+   [
+    "tess",
+    "There's a scratch, Nico. It could be anybody."
+   ]
+  ],
+  "a4_m2": [
+   [
+    "strand_ed",
+    "Me again."
+   ],
+   [
+    "tess",
+    "Did he GROW?"
+   ],
+   [
+    "strand_ed",
+    "Auntie made stew."
+   ]
+  ],
+  "a4_m2_end": [
+   [
+    "strand_barker",
+    "Auntie! They won't stop!"
+   ],
+   [
+    "birdie",
+    "Then send them IN, dear."
+   ]
+  ],
+  "birdie_again": [
+   [
+    "birdie",
+    "Again? That's the spirit, son."
+   ]
+  ],
+  "birdie_barrel": [
+   [
+    "strands",
+    "Barrel, Auntie!"
+   ]
+  ],
+  "birdie_toss": [
+   [
+    "birdie",
+    "CATCH!"
+   ]
+  ],
+  "birdie_caught": [
+   [
+    "nico",
+    "Signed for!"
+   ]
+  ],
+  "birdie_count": [
+   [
+    "narrator",
+    "1"
+   ],
+   [
+    "narrator",
+    "2"
+   ],
+   [
+    "narrator",
+    "3"
+   ]
+  ],
+  "birdie_back_1": [
+   [
+    "birdie",
+    "Oh, he's GOOD!"
+   ]
+  ],
+  "birdie_back_2": [
+   [
+    "birdie",
+    "Again! AGAIN!"
+   ]
+  ],
+  "birdie_sit": [
+   [
+    "birdie",
+    "My FOOT!"
+   ],
+   [
+    "birdie",
+    "...Lovely arm, son."
+   ]
+  ],
+  "birdie_missed": [
+   [
+    "birdie",
+    "Use your hands, son! You've got two!"
+   ]
+  ],
+  "birdie_dodged": [
+   [
+    "birdie",
+    "It's CATCH, son. Not WATCH."
+   ]
+  ],
+  "birdie_clap": [
+   [
+    "birdie",
+    "Big hand, everybody!"
+   ]
+  ],
+  "birdie_hug": [
+   [
+    "birdie",
+    "Come here, you!"
+   ]
+  ],
+  "birdie_stalk": [
+   [
+    "birdie",
+    "I used to lift pianos, son!"
+   ]
+  ],
+  "birdie_music": [
+   [
+    "birdie",
+    "Somebody start the music!"
+   ],
+   [
+    "nico",
+    "It's broken."
+   ],
+   [
+    "tess",
+    "No. It's ours."
+   ]
+  ],
+  "birdie_mine": [
+   [
+    "tess",
+    "MINE!"
+   ]
+  ],
+  "birdie_yours": [
+   [
+    "tess",
+    "YOURS!"
+   ]
+  ],
+  "birdie_wrong_lane": [
+   [
+    "tess",
+    "MINE, Vale. It's a short word."
+   ]
+  ],
+  "birdie_ours": [
+   [
+    "tess",
+    "OURS!"
+   ]
+  ],
+  "birdie_ours_hit": [
+   [
+    "birdie",
+    "NOW you're playing!"
+   ]
+  ],
+  "birdie_ours_missed": [
+   [
+    "tess",
+    "...Mostly mine."
+   ]
+  ],
+  "birdie_down": [
+   [
+    "birdie",
+    "Nobody's sent one back since '61!"
+   ]
+  ],
+  "birdie_belt": [
+   [
+    "birdie",
+    "Here, son. It goes with the medals. Nineteen. One's for pie."
+   ],
+   [
+    "nico",
+    "Which one?"
+   ],
+   [
+    "birdie",
+    "The big one."
+   ]
+  ],
+  "birdie_defeat_end": [
+   [
+    "tess",
+    "You get the licence. I'll take their phones."
+   ],
+   [
+    "birdie",
+    "Mind yourself up there. They count the spoons."
+   ]
+  ],
+  "v1_start": [
+   [
+    "desk",
+    "Good evening, sir. Are you expected?"
+   ],
+   [
+    "nico",
+    "I'm a delivery."
+   ],
+   [
+    "desk",
+    "Deliveries wait in line, sir."
+   ],
+   [
+    "nico",
+    "There's no line."
+   ],
+   [
+    "desk",
+    "There is now, sir."
+   ]
+  ],
+  "v2_start": [
+   [
+    "desk",
+    "Papers for the lady at number twelve."
+   ]
+  ],
+  "v2_door_1": [
+   [
+    "odette",
+    "Wrong house."
+   ],
+   [
+    "desk",
+    "I do beg your pardon."
+   ]
+  ],
+  "v2_door_2": [
+   [
+    "desk",
+    "It says twelve on the door, madam."
+   ],
+   [
+    "odette",
+    "It's an old door."
+   ]
+  ],
+  "v2_door_3": [
+   [
+    "desk",
+    "When might madam be in?"
+   ],
+   [
+    "odette",
+    "When you're out."
+   ]
+  ],
+  "v2_door_4": [
+   [
+    "odette",
+    "Try a white one. They never argue."
+   ]
+  ],
+  "v2_down": [
+   [
+    "desk",
+    "I appear... to have been served."
+   ]
+  ],
+  "radio_no6_out": [
+   [
+    "nico",
+    "Just what?"
+   ]
+  ],
+  "ride_start": [
+   [
+    "desk",
+    "Guests to the front, staff to the rear. And sir is...?"
+   ],
+   [
+    "nico",
+    "A parcel."
+   ],
+   [
+    "desk",
+    "Parcels travel outside, sir."
+   ]
+  ],
+  "ride_dog": [
+   [
+    "nico",
+    "Evening."
+   ]
+  ],
+  "ride_other_car": [
+   [
+    "desk",
+    "Car two, sir. With the compliments of the kitchen."
+   ],
+   [
+    "desk",
+    "Changing cars, sir. Do excuse me."
+   ]
+  ],
+  "ride_end": [
+   [
+    "desk",
+    "Greyline Plaza. Do watch... your step."
+   ]
+  ],
+  "p2_start": [
+   [
+    "desk",
+    "Do mind the water feature, sir."
+   ]
+  ],
+  "p3_start": [
+   [
+    "desk",
+    "Might we play through, sir?"
+   ]
+  ],
+  "p3_past": [
+   [
+    "desk",
+    "Sir is out of bounds."
+   ]
+  ],
+  "a4_cake": [
+   [
+    "porter",
+    "You! You carry things! Carry this!"
+   ],
+   [
+    "nico",
+    "Where to?"
+   ],
+   [
+    "porter",
+    "The lifts! The thirty-first floor ordered a LEMON cake."
+   ],
+   [
+    "nico",
+    "And this one's...?"
+   ],
+   [
+    "porter",
+    "Not lemon. Walk quickly, sir."
+   ]
+  ],
+  "cake_rope": [
+   [
+    "desk",
+    "The cake is coming through. The rope, if you please."
+   ]
+  ],
+  "cake_tip_1": [
+   [
+    "townb",
+    "Cake! How thoughtful. Do buy yourself something small."
+   ]
+  ],
+  "cake_tip_2": [
+   [
+    "townd",
+    "We simply adore what you people do. What is it you people do?"
+   ]
+  ],
+  "cake_tip_3": [
+   [
+    "townb",
+    "Is that for me?"
+   ],
+   [
+    "nico",
+    "No."
+   ],
+   [
+    "townb",
+    "The story of my evening. Here's a dollar."
+   ]
+  ],
+  "cake_nico": [
+   [
+    "nico",
+    "...I should have carried cake from the start."
+   ]
+  ],
+  "cake_arrive": [
+   [
+    "desk",
+    "For the thirty-first floor. Five dollars, sir, and our gratitude."
+   ],
+   [
+    "desk",
+    "...Sir. This is not lemon."
+   ]
+  ],
+  "cake_thrown": [
+   [
+    "desk",
+    "One does not throw a cake, sir."
+   ]
+  ],
+  "cake_down": [
+   [
+    "desk",
+    "Sir has put down the cake. On the marble."
+   ]
+  ],
+  "cake_hit": [
+   [
+    "desk",
+    "Sir. With a cake in your arms."
+   ]
+  ],
+  "cake_late": [
+   [
+    "desk",
+    "The thirty-first floor has telephoned, sir. It has stopped hoping."
+   ]
+  ],
+  "cake_again": [
+   [
+    "porter",
+    "Sir! You forgot the cake!"
+   ]
+  ],
+  "lobby_start": [
+   [
+    "desk",
+    "Gentlemen. A line, if you please."
+   ]
+  ],
+  "bell_run_1": [
+   [
+    "desk",
+    "Ringing for assistance, sir."
+   ]
+  ],
+  "bell_run_2": [
+   [
+    "desk",
+    "Ringing again, sir."
+   ]
+  ],
+  "bell_run_3": [
+   [
+    "desk",
+    "I do apologise for the noise, sir."
+   ]
+  ],
+  "bell_rung": [
+   [
+    "desk",
+    "You rang?"
+   ]
+  ],
+  "bell_stopped_1": [
+   [
+    "desk",
+    "Oh, thank you, sir."
+   ]
+  ],
+  "bell_stopped_2": [
+   [
+    "desk",
+    "I never wanted to do bells, sir."
+   ]
+  ],
+  "bell_stopped_3": [
+   [
+    "desk",
+    "My mother will be so pleased, sir."
+   ]
+  ],
+  "a4_jam_nico": [
+   [
+    "nico",
+    "She didn't say my name."
+   ]
+  ],
+  "bell_mine": [
+   [
+    "desk",
+    "You rang, sir?"
+   ]
+  ],
+  "tuck_supper": [
+   [
+    "tuck",
+    "My supper, if you please."
+   ]
+  ],
+  "supper_nico": [
+   [
+    "desk",
+    "For the thirty-first floor, sir?"
+   ],
+   [
+    "nico",
+    "That's me."
+   ],
+   [
+    "tuck",
+    "That was the trout, sir."
+   ]
+  ],
+  "supper_tuck": [
+   [
+    "tuck",
+    "Do excuse me, sir. It's the trout."
+   ]
+  ],
+  "tuck_down": [
+   [
+    "tuck",
+    "I shall have to ask you... to use... the other lift."
+   ]
+  ],
+  "tuck_gloves": [
+   [
+    "tuck",
+    "Do take the gloves, sir. They were never made for this."
+   ]
+  ],
+  "lift_f4": [
+   [
+    "walter",
+    "Fourth floor. Doors, and the men who hold them."
+   ]
+  ],
+  "lift_hint": [
+   [
+    "walter",
+    "The brass button shuts the doors, sir. Nobody ever presses it."
+   ]
+  ],
+  "lift_f8": [
+   [
+    "walter",
+    "Eighth floor. Coats."
+   ]
+  ],
+  "lift_f12": [
+   [
+    "walter",
+    "Twelfth. Umbrellas. It has never once rained on twelve."
+   ]
+  ],
+  "lift_f20": [
+   [
+    "walter",
+    "Twentieth. Indoor golf. I'd stay low, sir."
+   ]
+  ],
+  "lift_f27": [
+   [
+    "walter",
+    "Twenty-seventh. Supper, sir. From a distance."
+   ]
+  ],
+  "lift_shut_1": [
+   [
+    "desk",
+    "We'll take the next one, sir."
+   ]
+  ],
+  "lift_shut_2": [
+   [
+    "desk",
+    "Not at all, sir. After you."
+   ]
+  ],
+  "lift_brisk": [
+   [
+    "walter",
+    "Very brisk, sir."
+   ]
+  ],
+  "lift_31": [
+   [
+    "walter",
+    "Thirty-one. Records. That's you, sir."
+   ],
+   [
+    "nico",
+    "You didn't finish it."
+   ],
+   [
+    "walter",
+    "No, sir."
+   ]
+  ],
+  "a4_lift_down": [
+   [
+    "walter",
+    "Down, sir?"
+   ],
+   [
+    "nico",
+    "As fast as it goes."
+   ],
+   [
+    "walter",
+    "It has one speed, sir. I can play quicker."
+   ]
+  ],
+  "paper_start": [
+   [
+    "desk",
+    "Only filing, sir."
+   ],
+   [
+    "nico",
+    "That's a shredder."
+   ],
+   [
+    "desk",
+    "We file very thoroughly, sir."
+   ]
+  ],
+  "paper_run_2": [
+   [
+    "desk",
+    "We are not running, sir. We are filing briskly."
+   ]
+  ],
+  "paper_run_3": [
+   [
+    "desk",
+    "The last two, gentlemen. Do mind the corners."
+   ]
+  ],
+  "paper_hit": [
+   [
+    "desk",
+    "I was... carrying that, sir."
+   ]
+  ],
+  "quill_talk": [
+   [
+    "quill",
+    "Strictly speaking, you are trespassing. I always speak strictly."
+   ],
+   [
+    "quill",
+    "I advise you to settle, Mr. Vale. On the floor."
+   ],
+   [
+    "quill",
+    "This conversation is being billed."
+   ],
+   [
+    "quill",
+    "I have never lost a case. I have mislaid one or two."
+   ],
+   [
+    "quill",
+    "Everything in here is in triplicate. Except you."
+   ],
+   [
+    "quill",
+    "The client is elsewhere. The client is always elsewhere."
+   ]
+  ],
+  "quill_cane": [
+   [
+    "quill",
+    "May I approach?"
+   ],
+   [
+    "quill",
+    "Point of order."
+   ]
+  ],
+  "quill_papers": [
+   [
+    "quill",
+    "You have been served."
+   ],
+   [
+    "quill",
+    "Sign here. And here. And here."
+   ]
+  ],
+  "quill_objection_harrow": [
+   [
+    "harrow",
+    "OBJECTION!"
+   ],
+   [
+    "quill",
+    "Sustained."
+   ]
+  ],
+  "quill_objection_stone": [
+   [
+    "stone",
+    "OBJECTION!"
+   ],
+   [
+    "quill",
+    "Thank you, Mr. Stone."
+   ]
+  ],
+  "quill_filed_harrow": [
+   [
+    "harrow",
+    "I appear to be under H."
+   ]
+  ],
+  "quill_filed_stone": [
+   [
+    "stone",
+    "It's dark in S, Mr. Quill."
+   ]
+  ],
+  "quill_out_harrow": [
+   [
+    "harrow",
+    "I rest... my case."
+   ]
+  ],
+  "quill_out_stone": [
+   [
+    "stone",
+    "No further... questions."
+   ]
+  ],
+  "quill_retainer_harrow": [
+   [
+    "quill",
+    "Your retainer, Mr. Harrow. Do get up."
+   ]
+  ],
+  "quill_retainer_stone": [
+   [
+    "quill",
+    "Your retainer, Mr. Stone. You're on the clock."
+   ]
+  ],
+  "quill_paid_harrow": [
+   [
+    "harrow",
+    "Much obliged. Where were we?"
+   ]
+  ],
+  "quill_paid_stone": [
+   [
+    "stone",
+    "Refreshed, Mr. Quill."
+   ]
+  ],
+  "quill_burst_harrow": [
+   [
+    "quill",
+    "That was petty cash!"
+   ],
+   [
+    "harrow",
+    "No fee, no feet."
+   ]
+  ],
+  "quill_burst_stone": [
+   [
+    "quill",
+    "That was petty cash!"
+   ],
+   [
+    "stone",
+    "Then I'll lie here."
+   ]
+  ],
+  "quill_shelf": [
+   [
+    "quill",
+    "My precedents!"
+   ]
+  ],
+  "quill_half": [
+   [
+    "quill",
+    "I shall be billing you for this."
+   ]
+  ],
+  "quill_down_twins": [
+   [
+    "harrow",
+    "We bill by the hour."
+   ],
+   [
+    "stone",
+    "That was the hour."
+   ]
+  ],
+  "a4_missing": [
+   [
+    "price",
+    "It's Price. There's a shelf up there marked MISSING. What's the handwriting like?"
+   ],
+   [
+    "nico",
+    "Angry."
+   ],
+   [
+    "price",
+    "That's my handwriting. That's my whole year."
+   ],
+   [
+    "price",
+    "Vale, whatever you do, don't go up tho-"
+   ],
+   [
+    "nico",
+    "Go up where?"
+   ]
+  ],
+  "run_crown": [
+   [
+    "georgina",
+    "Do mind the steps, Mr. Vale."
+   ]
+  ],
+  "run_archive": [
+   [
+    "harrow",
+    "Kitchen phone. Across the plaza."
+   ],
+   [
+    "stone",
+    "No charge."
+   ]
+  ],
+  "run_lobby_1": [
+   [
+    "desk",
+    "Kitchen, sir. Across the plaza."
+   ]
+  ],
+  "run_lobby_2": [
+   [
+    "tuck",
+    "The revolving door sticks, sir. Push."
+   ]
+  ],
+  "run_plaza_1": [
+   [
+    "desk",
+    "The fairway is clear, sir."
+   ]
+  ],
+  "run_plaza_2": [
+   [
+    "desk",
+    "The door with the light on, sir."
+   ]
+  ],
+  "run_wrong_way": [
+   [
+    "desk",
+    "The car is full of cake, sir."
+   ]
+  ],
+  "a4_phone_mags": [
+   [
+    "mags",
+    "I heard nothing. Eat something on the way."
+   ]
+  ],
+  "velvet1_fight": [
+   [
+    "desk",
+    "The windows are arranged, sir."
+   ],
+   [
+    "nico",
+    "Not any more."
+   ]
+  ],
+  "velvet3_start": [
+   [
+    "desk",
+    "The lift is for guests, sir."
+   ],
+   [
+    "nico",
+    "There IS no lift!"
+   ]
+  ],
+  "velvet3_30": [
+   [
+    "lind",
+    "I've got the heavy end! You hit somebody!"
+   ]
+  ],
+  "velvet3_60": [
+   [
+    "baptiste",
+    "Left! The other left! Mind the lamp!"
+   ]
+  ],
+  "velvet3_90": [
+   [
+    "osei",
+    "Gently! She's never been in tune, but she's never been DROPPED!"
+   ]
+  ],
+  "trolley_start": [
+   [
+    "nico",
+    "Table for twelve."
+   ]
+  ],
+  "trolley_plaza": [
+   [
+    "desk",
+    "Soup is served from the left, sir."
+   ]
+  ],
+  "trolley_half": [
+   [
+    "nico",
+    "Easy. Easy. ...That wheel does have opinions."
+   ]
+  ],
+  "trolley_lobby": [
+   [
+    "desk",
+    "That trolley is for guests, sir."
+   ],
+   [
+    "nico",
+    "So are they. Tonight."
+   ]
+  ],
+  "a4_otto_start": [
+   [
+    "strike_man",
+    "Nothing personal, pal. It's hourly."
+   ],
+   [
+    "otto",
+    "Kid! Mind their hands. I'm hiring."
+   ]
+  ],
+  "a4_otto_1": [
+   [
+    "strike_man",
+    "Eleven bucks an hour, man. I got two girls and a truck payment."
+   ],
+   [
+    "otto",
+    "Twelve. Same work. Backwards."
+   ]
+  ],
+  "a4_otto_2": [
+   [
+    "strike_man",
+    "Twelve?"
+   ],
+   [
+    "otto",
+    "Twelve."
+   ]
+  ],
+  "a4_otto_3": [
+   [
+    "strike_man",
+    "Twelve?"
+   ],
+   [
+    "otto",
+    "Twelve."
+   ]
+  ],
+  "a4_otto_4": [
+   [
+    "strike_man",
+    "Twelve?"
+   ],
+   [
+    "otto",
+    "Twelve."
+   ]
+  ],
+  "a4_lights_start": [
+   [
+    "nico",
+    "You look-"
+   ],
+   [
+    "tess",
+    "Lights first. Compliments later."
+   ]
+  ],
+  "a4_brk1": [
+   [
+    "strand_barker",
+    "Ladies and gentlemen: the DODGEMS! They hum!"
+   ]
+  ],
+  "a4_brk2": [
+   [
+    "strand_tumbler",
+    "The ducks! The ducks are GOING!"
+   ]
+  ],
+  "a4_brk3": [
+   [
+    "strand_ed",
+    "...Pretty."
+   ]
+  ],
+  "a4_switch_1": [
+   [
+    "desk",
+    "Lights out, sir. It has been past closing since '79."
+   ]
+  ],
+  "a4_switch_2": [
+   [
+    "desk",
+    "Allow me, sir. You've left something on."
+   ]
+  ],
+  "a4_switch_3": [
+   [
+    "desk",
+    "They'll only want dusting, sir."
+   ]
+  ],
+  "a4_off_1": [
+   [
+    "tess",
+    "Who put my dodgems to bed?"
+   ]
+  ],
+  "a4_off_2": [
+   [
+    "tess",
+    "Who put my ducks to bed?"
+   ]
+  ],
+  "a4_off_3": [
+   [
+    "tess",
+    "Who put the taffy to bed?"
+   ]
+  ],
+  "a4_tess_throws": [
+   [
+    "tess",
+    "I've got it."
+   ]
+  ],
+  "a4_tess_holds": [
+   [
+    "tess",
+    "I've got this one. You've got him."
+   ]
+  ],
+  "a4_alone_pepper": [
+   [
+    "pepper",
+    "Fresh taffy! Fresh... oh. Not without her."
+   ]
+  ],
+  "a4_alone_juggler": [
+   [
+    "strand_juggler",
+    "Win a duck! Win a... no. Not without her."
+   ]
+  ],
+  "a4_alone_tumbler": [
+   [
+    "strand_tumbler",
+    "Four poses, one dime! One pose, one... Not without her."
+   ]
+  ],
+  "a4_alone_otto": [
+   [
+    "otto",
+    "Not without her."
+   ]
+  ],
+  "a4_fair_gate": [
+   [
+    "tess_fair",
+    "Stay close. If I lose you I'm not putting out an announcement."
+   ]
+  ],
+  "a4_fair_dodgems": [
+   [
+    "tess_fair",
+    "You drive like you deliver."
+   ],
+   [
+    "nico",
+    "On time?"
+   ],
+   [
+    "tess_fair",
+    "Into things."
+   ]
+  ],
+  "a4_fair_ducks": [
+   [
+    "tess_fair",
+    "Nine years in the dark and they still come round again."
+   ],
+   [
+    "nico",
+    "Stubborn."
+   ],
+   [
+    "tess_fair",
+    "I like them."
+   ]
+  ],
+  "a4_fair_harold": [
+   [
+    "tess_fair",
+    "Don't ask Harold about us."
+   ],
+   [
+    "nico",
+    "What did he say?"
+   ],
+   [
+    "tess_fair",
+    "He said ASK AGAIN."
+   ]
+  ],
+  "a4_fair_taffy": [
+   [
+    "nico",
+    "We owe her for eleven rides."
+   ],
+   [
+    "tess_fair",
+    "Twelve, after tonight."
+   ]
+  ],
+  "a4_fair_waffles": [
+   [
+    "tess_fair",
+    "You're carrying it like a parcel."
+   ],
+   [
+    "nico",
+    "It is a parcel."
+   ],
+   [
+    "tess_fair",
+    "It's a WALRUS."
+   ]
+  ],
+  "a4_booth_in": [
+   [
+    "tess_fair",
+    "Move over."
+   ],
+   [
+    "nico",
+    "There is no over."
+   ]
+  ],
+  "a4_booth_mid": [
+   [
+    "tess_fair",
+    "That's my foot."
+   ]
+  ],
+  "a4_strikes_ready": [
+   [
+    "tess_fair",
+    "Only counts if it comes through me. Watch the bat, not the jacket."
+   ]
+  ],
+  "a4_strikes_miss": [
+   [
+    "tess_fair",
+    "That one was yours."
+   ],
+   [
+    "tess_fair",
+    "I was over HERE."
+   ],
+   [
+    "tess_fair",
+    "Wrong address."
+   ],
+   [
+    "tess_fair",
+    "I'm the one with the bat."
+   ],
+   [
+    "tess_fair",
+    "You nearly hit Ed. Ed cries."
+   ],
+   [
+    "tess_fair",
+    "Two years on a bike and no aim at all."
+   ],
+   [
+    "tess_fair",
+    "That plate had it coming. Still no."
+   ],
+   [
+    "tess_fair",
+    "Were you waving at somebody?"
+   ]
+  ],
+  "a4_strikes_hit": [
+   [
+    "tess_fair",
+    "THERE."
+   ],
+   [
+    "tess_fair",
+    "Delivered."
+   ],
+   [
+    "tess_fair",
+    "Again. Same place. Oh, no, I've moved."
+   ],
+   [
+    "tess_fair",
+    "Three plates. That's a family of plates."
+   ],
+   [
+    "tess_fair",
+    "Don't look so surprised."
+   ],
+   [
+    "tess_fair",
+    "Mom would have whistled."
+   ]
+  ],
+  "a4_strikes_time": [
+   [
+    "strand_barker",
+    "Ten seconds! Hold on to your aunts!"
+   ]
+  ],
+  "a4_strikes_win": [
+   [
+    "strand_barker",
+    "The SIREN! Somebody hide the good plates!"
+   ]
+  ],
+  "a4_strikes_lose": [
+   [
+    "tess_fair",
+    "We scared them, at least."
+   ],
+   [
+    "strand_barker",
+    "House rule: scared counts!"
+   ]
+  ],
+  "a4_striker_low": [
+   [
+    "strand_ed",
+    "WET SOCK."
+   ]
+  ],
+  "a4_striker_mid": [
+   [
+    "strand_ed",
+    "PIANO TEACHER."
+   ]
+  ],
+  "a4_striker_high": [
+   [
+    "strand_ed",
+    "STEVEDORE. Nearly."
+   ]
+  ],
+  "a4_striker_bell": [
+   [
+    "strand_ed",
+    "BELL! He did the BELL!"
+   ]
+  ],
+  "a4_striker_bell_tess": [
+   [
+    "tess_fair",
+    "Don't look at me like that. ...All right. That was good."
+   ]
+  ],
+  "a4_striker_birdie": [
+   [
+    "birdie",
+    "It's the lever. It's always been the lever."
+   ]
+  ],
+  "a4_ducks_hit": [
+   [
+    "strand_juggler",
+    "Duck!"
+   ],
+   [
+    "strand_juggler",
+    "Another duck!"
+   ],
+   [
+    "tess_fair",
+    "Sorry, duck."
+   ]
+  ],
+  "a4_ducks_miss": [
+   [
+    "strand_juggler",
+    "That was the wall, sir. We like the wall."
+   ],
+   [
+    "tess_fair",
+    "It's looking at you."
+   ],
+   [
+    "tess_fair",
+    "They've had a hard decade."
+   ]
+  ],
+  "a4_ducks_end": [
+   [
+    "strand_juggler",
+    "They'll be round again! They always are!"
+   ]
+  ],
+  "a4_dance_dont": [
+   [
+    "tess_fair",
+    "I know. I've SEEN you. Come here."
+   ]
+  ],
+  "a4_dance_fetch": [
+   [
+    "tess_fair",
+    "I'll lead."
+   ]
+  ],
+  "a4_dance_feet": [
+   [
+    "nico",
+    "Where do my feet go?"
+   ],
+   [
+    "tess_fair",
+    "Not there."
+   ]
+  ],
+  "a4_dance_terrible": [
+   [
+    "tess_fair",
+    "You're terrible at this."
+   ],
+   [
+    "nico",
+    "I know."
+   ],
+   [
+    "tess_fair",
+    "Don't stop."
+   ]
+  ],
+  "a4_dance_dip": [
+   [
+    "tess_fair",
+    "Was that on PURPOSE?"
+   ]
+  ],
+  "a4_dance_twirl": [
+   [
+    "tess_fair",
+    "Again."
+   ]
+  ],
+  "a4_dance_west": [
+   [
+    "nico",
+    "...West. It's WEST. I thought there was a guy."
+   ]
+  ],
+  "a4_dance_guy": [
+   [
+    "tess_fair",
+    "...Wes."
+   ],
+   [
+    "tess_fair",
+    "Nine years. You were jealous of a DIRECTION."
+   ]
+  ],
+  "a4_name_birdie": [
+   [
+    "birdie",
+    "She thought you could hear it."
+   ]
+  ],
+  "a4_name_token": [
+   [
+    "birdie",
+    "Good for one ride. Eli's got the lever. Hold on to something."
+   ]
+  ],
+  "a4_gondola_hand": [
+   [
+    "tess_fair",
+    "You can breathe, you know."
+   ]
+  ],
+  "a4_horn": [
+   [
+    "tess",
+    "That's not a gull."
+   ]
+  ],
+  "a4_crane_ring": [
+   [
+    "georgina",
+    "Do look down, Mr. Vale. Everybody looks up."
+   ]
+  ],
+  "a4_crane_caught": [
+   [
+    "georgina",
+    "It doesn't stop for people. I did mention it."
+   ]
+  ],
+  "a4_crane_first": [
+   [
+    "tess",
+    "It's stuck! Hit it!"
+   ],
+   [
+    "georgina",
+    "Kindly don't lean on that."
+   ]
+  ],
+  "a4_crane_hit_1": [
+   [
+    "georgina",
+    "That is 1928 iron. You are hitting an heirloom."
+   ]
+  ],
+  "a4_crane_hit_2": [
+   [
+    "georgina",
+    "My father would have liked you. He was no judge of people."
+   ]
+  ],
+  "a4_crane_half": [
+   [
+    "georgina",
+    "Very well. The long way round."
+   ]
+  ],
+  "a4_tuck_line": [
+   [
+    "tuck",
+    "Good morning, sir. A straight line, gentlemen. Straighter."
+   ]
+  ],
+  "a4_tuck_swept": [
+   [
+    "tuck",
+    "Perhaps not quite so straight."
+   ]
+  ],
+  "a4_tuck_bell": [
+   [
+    "tuck",
+    "...You rang, sir?"
+   ]
+  ],
+  "a4_crane_jump": [
+   [
+    "georgina",
+    "You jump like a carousel horse. Up, down, and no further on."
+   ]
+  ],
+  "a4_crane_play": [
+   [
+    "tess",
+    "Throw me something!"
+   ]
+  ],
+  "a4_crane_jam": [
+   [
+    "tess",
+    "It's in the rail! Go!"
+   ],
+   [
+    "georgina",
+    "That rail was always in the way."
+   ]
+  ],
+  "a4_tess_goes": [
+   [
+    "tess",
+    "I've got to go to work."
+   ]
+  ],
+  "a4_tuck_out": [
+   [
+    "tuck",
+    "I believe I shall take the evening off, sir."
+   ]
+  ],
+  "a4_crane_dark": [
+   [
+    "georgina",
+    "A dark pier is a closed pier. You are quite alone out there, Mr. Vale."
+   ]
+  ],
+  "a4_roll_1": [
+   [
+    "tess_radio",
+    "Number eight."
+   ],
+   [
+    "abel",
+    "Occupied! I'm seventy-four. I'm always occupied!"
+   ]
+  ],
+  "a4_again_1": [
+   [
+    "abel",
+    "Occupied! AGAIN! I'm STILL seventy-four!"
+   ]
+  ],
+  "a4_roll_2": [
+   [
+    "tess_radio",
+    "Number twelve."
+   ],
+   [
+    "oq_stoop",
+    "Occupied. Whatever."
+   ]
+  ],
+  "a4_again_2": [
+   [
+    "oq_stoop",
+    "Occupied. AGAIN. What. Ever."
+   ]
+  ],
+  "a4_roll_3": [
+   [
+    "tess_radio",
+    "Number sixteen."
+   ],
+   [
+    "garage_man",
+    "Occupied! By a CAR! It's NEW!"
+   ]
+  ],
+  "a4_again_3": [
+   [
+    "garage_man",
+    "Occupied! AGAIN! Mind the PAINT!"
+   ]
+  ],
+  "a4_roll_4": [
+   [
+    "tess_radio",
+    "Thirty-seven. The Lucky Spoon."
+   ],
+   [
+    "dot",
+    "Occupied since 1938. Eat something, hon."
+   ]
+  ],
+  "a4_again_4": [
+   [
+    "dot",
+    "Occupied! AGAIN! And I've got a pie in, hon."
+   ]
+  ],
+  "a4_roll_5": [
+   [
+    "tess_radio",
+    "Twenty-two."
+   ],
+   [
+    "alvarez",
+    "I live on Brickrow! I am VISITING! Occupied!"
+   ],
+   [
+    "biscuit",
+    "Arf!"
+   ]
+  ],
+  "a4_again_5": [
+   [
+    "alvarez",
+    "Occupied! AGAIN! I dropped a STITCH!"
+   ]
+  ],
+  "a4_roll_6": [
+   [
+    "tess_radio",
+    "Thirty-nine. The laundry."
+   ],
+   [
+    "suds",
+    "Occupied! Rinse cycle!"
+   ]
+  ],
+  "a4_again_6": [
+   [
+    "suds",
+    "Occupied! AGAIN! Spin cycle!"
+   ]
+  ],
+  "a4_roll_7": [
+   [
+    "tess_radio",
+    "Twenty-six."
+   ],
+   [
+    "duke",
+    "Occupied. I broke this window. I'm IN this window."
+   ]
+  ],
+  "a4_again_7": [
+   [
+    "duke",
+    "Occupied! AGAIN! I've fixed worse. I've BROKEN worse."
+   ]
+  ],
+  "a4_roll_8": [
+   [
+    "tess_radio",
+    "Forty-three."
+   ],
+   [
+    "mara",
+    "Occupied. I brought tools. Heads up."
+   ]
+  ],
+  "a4_again_8": [
+   [
+    "mara",
+    "Occupied! AGAIN! I brought spare fuses!"
+   ]
+  ],
+  "a4_roll_9": [
+   [
+    "tess_radio",
+    "Thirty-one."
+   ],
+   [
+    "jett",
+    "Occupied. My grandma says hi. By phone. She's not leaving her house either."
+   ]
+  ],
+  "a4_again_9": [
+   [
+    "jett",
+    "Occupied! AGAIN! Grandma says that was rude."
+   ]
+  ],
+  "a4_roll_10": [
+   [
+    "tess_radio",
+    "Thirty-three."
+   ],
+   [
+    "henderson",
+    "They burned one house on us. This one's occupied."
+   ]
+  ],
+  "a4_again_10": [
+   [
+    "henderson",
+    "Occupied! AGAIN! We've had practice."
+   ]
+  ],
+  "a4_roll_11": [
+   [
+    "tess_radio",
+    "Thirty-five."
+   ],
+   [
+    "eli_mom",
+    "Occupied! Eli, stand up straight!"
+   ]
+  ],
+  "a4_again_11": [
+   [
+    "eli_mom",
+    "Occupied! AGAIN! Eli, don't slouch!"
+   ]
+  ],
+  "a4_roll_12": [
+   [
+    "tess_radio",
+    "Forty-one. Top of the list."
+   ],
+   [
+    "pip",
+    "Occupied! By ME!"
+   ]
+  ],
+  "a4_again_12": [
+   [
+    "pip",
+    "Occupied! AGAIN! STILL me!"
+   ]
+  ],
+  "a4_again": [
+   [
+    "narrator",
+    "Occupied! AGAIN!"
+   ]
+  ],
+  "a4_crane_at_1": [
+   [
+    "georgina",
+    "One lamp is not a pier, Mr. Vale."
+   ]
+  ],
+  "a4_crane_at_4": [
+   [
+    "georgina",
+    "...Since 1938. I remember the paint."
+   ]
+  ],
+  "a4_crane_at_8": [
+   [
+    "georgina",
+    "I sent them LETTERS. One does not answer a letter with a wrench."
+   ]
+  ],
+  "a4_crane_at_12": [
+   [
+    "georgina",
+    "...There is a child in forty-one."
+   ]
+  ],
+  "a4_crane_out": [
+   [
+    "georgina",
+    "That one is closed."
+   ],
+   [
+    "georgina",
+    "Closed again."
+   ],
+   [
+    "georgina",
+    "Do tell them how late it is."
+   ]
+  ],
+  "a4_crane_stand": [
+   [
+    "tess_radio",
+    "Stand on it!"
+   ]
+  ],
+  "a4_crane_wheel": [
+   [
+    "georgina",
+    "That is not what the wheel is FOR!"
+   ],
+   [
+    "eli",
+    "It only has the ONE lever!"
+   ]
+  ],
+  "a4_crane_again": [
+   [
+    "georgina",
+    "You do come back, Mr. Vale. I had heard that about you."
+   ]
+  ],
+  "a4_dawn_clerk": [
+   [
+    "eli",
+    "Two hundred and twelve patrons. I counted twice."
+   ],
+   [
+    "clerk",
+    "Sunrise. Licensed, open, lit, with patrons. Kettle Street leads... to the sea. Noted."
+   ]
+  ],
+  "a4_dawn_price": [
+   [
+    "price",
+    "Somebody signed for every file on that shelf. I brought the two who didn't."
+   ]
+  ],
+  "a4_dawn_envelope": [
+   [
+    "price",
+    "An envelope came for Ray Dukes's wife. For once it was the right kind."
+   ]
+  ],
+  "a4_dawn_rights": [
+   [
+    "price",
+    "You have the right to remain silent."
+   ],
+   [
+    "georgina",
+    "I never have."
+   ]
+  ],
+  "a4_dawn_bed": [
+   [
+    "tess",
+    "Nobody's leaving. They're just going to bed."
+   ]
+  ],
+  "a4_walk_duke": [
+   [
+    "duke",
+    "That pane's mine. I break it, I buy it. I bought it."
+   ]
+  ],
+  "a4_walk_mara": [
+   [
+    "mara",
+    "Look at him. Not one parcel."
+   ]
+  ],
+  "a4_walk_dot": [
+   [
+    "dot",
+    "Kitchen's open till the sun's done, hon."
+   ]
+  ],
+  "a4_walk_birdie": [
+   [
+    "birdie",
+    "Lamps at eight! I could use a delivery boy!"
+   ]
+  ],
+  "a4_ours": [
+   [
+    "tess",
+    "OURS!"
+   ]
+  ],
+  "harold2_fight": [
+   [
+    "desk",
+    "That ribbon is requisitioned, sir. In triplicate."
+   ],
+   [
+    "nico",
+    "Sign here."
+   ]
+  ],
+  "harold2_down": [
+   [
+    "desk",
+    "I shall... need... a receipt."
+   ]
+  ],
+  "harold3_fight": [
+   [
+    "desk",
+    "The music stays with the building, sir."
+   ],
+   [
+    "tess",
+    "He's not music. He's a MAN."
+   ]
+  ],
+  "tuesday_arch": [
+   [
+    "nico",
+    "You're early."
+   ],
+   [
+    "tess",
+    "You're earlier."
+   ]
+  ],
+  "tuesday_one": [
+   [
+    "tess",
+    "That's one."
+   ]
+  ],
+  "tuesday_two": [
+   [
+    "tess",
+    "That's two. Bench."
+   ]
+  ],
+  "wheel_again": [
+   [
+    "tess",
+    "Still on."
+   ],
+   [
+    "nico",
+    "Still on."
+   ]
+  ]
+ },
+ "captions": {
+  "a4_open_radio": [
+   [
+    "tess_radio",
+    "Kettle Street, if you're hearing hammers, that's not your radio.",
+    4.5
+   ]
+  ],
+  "a4_open_radio_met": [
+   [
+    "tess_radio",
+    "And if anybody knows a man with a bicycle: tell him the bus is quicker.",
+    4.5
+   ]
+  ],
+  "a4_open_radio_plain": [
+   [
+    "tess_radio",
+    "The bus still stops here. For now.",
+    3.5
+   ]
+  ],
+  "radio_no6_1": [
+   [
+    "tess_radio",
+    "This is Kettle Street After Dark. It isn't dark yet. I'm starting early.",
+    4.2
+   ],
+   [
+    "tess_radio",
+    "If there's a letter from Greyline on your kitchen table, call me. I'm collecting the set.",
+    4.8
+   ],
+   [
+    "tess_radio",
+    "If you're on Velvet Street, turn me up. I hear your new neighbors are very quiet.",
+    4.6
+   ]
+  ],
+  "radio_no6_2": [
+   [
+    "tess_radio",
+    "Somebody asked me today how far this station goes.",
+    3.0
+   ],
+   [
+    "tess_radio",
+    "I get as far as the bottom of the hill, and then it's just-",
+    3.4
+   ]
+  ],
+  "a4_jam": [
+   [
+    "tess_radio",
+    "Good evening, Greyline.",
+    2.2
+   ],
+   [
+    "tess_radio",
+    "I have two hundred listeners on hold for your complaints line.",
+    3.8
+   ],
+   [
+    "tess_radio",
+    "And if a delivery boy down there hears his name tonight, that is a total coincidence.",
+    5.0
+   ]
+  ],
+  "a4_jam_hold": [
+   [
+    "tess_radio",
+    "Line one is Mrs. Henderson. She made notes.",
+    3.0
+   ],
+   [
+    "tess_radio",
+    "Please hold.",
+    1.8
+   ]
+  ],
+  "a4_rook_call": [
+   [
+    "tess_radio",
+    "Good evening, Bellwether. Tonight you're listening to a tape. I've got somewhere to be.",
+    3.6
+   ],
+   [
+    "tess_radio",
+    "One caller before the music. Go ahead, you're on.",
+    2.6
+   ],
+   [
+    "rook",
+    "I'd like to dedicate one.",
+    2.2
+   ],
+   [
+    "tess_radio",
+    "Name?",
+    1.2
+   ],
+   [
+    "rook",
+    "No.",
+    1.4
+   ],
+   [
+    "tess_radio",
+    "...They only give you one phone call in there.",
+    2.8
+   ],
+   [
+    "rook",
+    "Yes.",
+    1.6
+   ],
+   [
+    "tess_radio",
+    "Then who's it for?",
+    1.8
+   ],
+   [
+    "rook",
+    "It's for the kid in the corner. Chin down.",
+    2.8
+   ],
+   [
+    "rook",
+    "...Hands up.",
+    2.4
+   ],
+   [
+    "tess_radio",
+    "And?",
+    1.4
+   ],
+   [
+    "rook",
+    "He knows the rest.",
+    2.8
+   ]
+  ],
+  "a4_song": [
+   [
+    "narrator",
+    "Walk me west, where the street runs out,",
+    10.0
+   ],
+   [
+    "narrator",
+    "Where the lamps lean down to the sea.",
+    10.0
+   ],
+   [
+    "narrator",
+    "If you're early, don't hang about.",
+    10.0
+   ],
+   [
+    "narrator",
+    "If you're late, walk west to me.",
+    10.0
+   ]
+  ],
+  "a4_song_short": [
+   [
+    "narrator",
+    "If you're early, don't hang about.",
+    7.0
+   ],
+   [
+    "narrator",
+    "If you're late, walk west to me.",
+    8.0
+   ]
+  ],
+  "a4_gondola_song": [
+   [
+    "narrator",
+    "If you're early, don't hang about.",
+    5.0
+   ],
+   [
+    "narrator",
+    "If you're late, walk west to me.",
+    6.0
+   ]
+  ],
+  "a4_gondola_below": [
+   [
+    "mara",
+    "Eli. It's stopped. With them at the TOP.",
+    2.6
+   ],
+   [
+    "eli",
+    "I've never operated anything correctly in my life. You're welcome.",
+    4.2
+   ]
+  ],
+  "a4_call": [
+   [
+    "tess_radio",
+    "Kettle Street.",
+    1.8
+   ],
+   [
+    "tess_radio",
+    "Nobody fights alone.",
+    2.6
+   ],
+   [
+    "tess_radio",
+    "If you're there, plug something in.",
+    2.8
+   ]
+  ],
+  "a4_eleven": [
+   [
+    "tess_radio",
+    "There's a man on this pier.",
+    2.2
+   ],
+   [
+    "tess_radio",
+    "I've got something to say to him and I'm not saying it to you people.",
+    2.6
+   ],
+   [
+    "tess_radio",
+    "His name is Nico Vale.",
+    2.2
+   ],
+   [
+    "tess_radio",
+    "I love him.",
+    2.4
+   ],
+   [
+    "tess_radio",
+    "That was not a coincidence.",
+    2.4
+   ],
+   [
+    "tess_radio",
+    "Now plug something in.",
+    2.2
+   ]
+  ],
+  "a4_walk_1": [
+   [
+    "narrator",
+    "Walk me west, where the street runs out,",
+    4.0
+   ]
+  ],
+  "a4_walk_2": [
+   [
+    "narrator",
+    "Where the lamps lean down to the sea.",
+    4.0
+   ]
+  ],
+  "a4_walk_3": [
+   [
+    "narrator",
+    "If you're early, don't hang about.",
+    4.0
+   ]
+  ],
+  "a4_walk_4": [
+   [
+    "narrator",
+    "If you're late, walk west to me.",
+    4.0
+   ]
+  ],
+  "a4_tape": [
+   [
+    "tape_girl",
+    "Is it still going?",
+    2.4
+   ],
+   [
+    "tape_boy",
+    "I think you have to turn it off.",
+    2.8
+   ],
+   [
+    "tape_girl",
+    "I know how to turn it off.",
+    2.4
+   ],
+   [
+    "tape_boy",
+    "...So why don't you?",
+    3.0
+   ],
+   [
+    "tape_girl",
+    "Shut up, Nico.",
+    2.4
+   ],
+   [
+    "narrator",
+    "Click.",
+    1.6
+   ]
+  ]
+ },
+ "looks": {
+  "telescope": [
+   [
+    "stage<a4_fair",
+    "The end of the pier. Somebody has hung up washing."
+   ],
+   [
+    "act4_done",
+    "Kettle Street. You can see the diner's lights from here."
+   ],
+   [
+    "stage==a4_sunrise",
+    "The barge has its lights on. It's closer than a barge should be."
+   ],
+   [
+    "stage==a4_date",
+    "She's waving. Not at you. At the telescope."
+   ],
+   [
+    "stage==a4_fair",
+    "A barge. A long way out. It hasn't moved all day."
+   ]
+  ],
+  "harold": [
+   [
+    "stage<a4_uptown",
+    "YOU OWE FOR ELEVEN RIDES."
+   ],
+   [
+    "stage<a4_fair",
+    "NEVER SHAKE HANDS WITH A MAN WHO COUNTS THEM."
+   ],
+   [
+    "act4_done",
+    "OPEN TOMORROW. YES, THAT ONE."
+   ],
+   [
+    "stage==a4_sunrise",
+    "SOMETHING HEAVY IS COMING INTO YOUR LIFE."
+   ],
+   [
+    "stage==a4_date & !a4_arch_done",
+    "NOT WITHOUT HER."
+   ],
+   [
+    "stage==a4_date",
+    "HOLD THE WALRUS AND THE GIRL'S HAND. DO NOT MIX THEM UP."
+   ],
+   [
+    "stage==a4_fair",
+    "SHE ALREADY TOLD YOU. YOU WERE TALKING."
+   ]
+  ],
+  "dodgems": [
+   [
+    "stage<a4_fair",
+    "Eight cars. Every bumper has the same phone number painted on it. QUINN GARAGE."
+   ],
+   [
+    "stage==a4_date & !a4_arch_done",
+    "\"Not without her.\""
+   ],
+   [
+    "stage==a4_sunrise",
+    "A patron in every car, all asleep. One of them is still steering."
+   ],
+   [
+    "",
+    "Eight cars. Every bumper has the same phone number painted on it. QUINN GARAGE."
+   ]
+  ],
+  "lemon": [
+   [
+    "stage<a4_fair",
+    "LEMON ICE, 10c. Somebody has painted the ten over a five. Twice."
+   ],
+   [
+    "stage==a4_date & !a4_arch_done",
+    "\"Not without her.\""
+   ],
+   [
+    "",
+    "LEMON ICE, 10c. Somebody has painted the ten over a five. Twice."
+   ]
+  ],
+  "waffles": [
+   [
+    "stage<a4_fair",
+    "One waffle, shaped like a walrus. Tusks are extra."
+   ],
+   [
+    "stage==a4_date & !a4_arch_done",
+    "\"Not without her.\""
+   ],
+   [
+    "",
+    "One waffle, shaped like a walrus. Tusks are extra."
+   ]
+  ],
+  "medals": [
+   [
+    "boss_birdie",
+    "Nineteen medals, a bill from 1951, and no belt any more: five men in white jackets and a girl in a rose satin one."
+   ],
+   [
+    "",
+    "Nineteen medals. A bill from 1951: BIRDIE STRAND LIFTS A PIANO. AND THE PIANIST. A photograph, half behind a belt."
+   ]
+  ],
+  "kids_photo": [
+   [
+    "a4_late_seen & !boss_birdie",
+    "a4_kids_photo_tess"
+   ],
+   [
+    "!a4_booth_done",
+    "a4_kids_photo"
+   ],
+   [
+    "a4_booth_done",
+    "Two kids, one candy floss, AUG. '79. THEY OWE ME FOR ELEVEN RIDES. Pinned next to it: four new pictures. TWELVE."
+   ]
+  ],
+  "striker": [
+   [
+    "stage<a4_fair",
+    "HIGH STRIKER, from WET SOCK to STEVEDORE. The bell wears a little dust sheet of its own."
+   ],
+   [
+    "stage==a4_date & !a4_arch_done",
+    "\"Not without her.\""
+   ]
+  ],
+  "ducks": [
+   [
+    "stage<a4_fair",
+    "Tin ducks, nose to tail under a sheet. They stopped halfway round in '79."
+   ],
+   [
+    "stage==a4_date & !a4_arch_done",
+    "\"Not without her.\""
+   ],
+   [
+    "stage==a4_sunrise",
+    "The ducks are still going round. Nobody has the heart to stop them."
+   ]
+  ],
+  "booth": [
+   [
+    "stage<a4_fair",
+    "FOUR POSES, ONE DIME. The curtain is drawn. No shoes under it."
+   ],
+   [
+    "stage==a4_date & !a4_arch_done",
+    "\"Not without her.\""
+   ],
+   [
+    "a4_booth_done & !act4_done",
+    "Somebody has left the curtain open. The seat is still warm."
+   ],
+   [
+    "act4_done",
+    "FOUR POSES, ONE DIME. Or three poses, and one that isn't."
+   ]
+  ],
+  "breaker1": [
+   [
+    "stage<a4_fair",
+    "The switch for this stretch of lamps. A card hangs on it: TOMORROW."
+   ],
+   [
+    "a4_brk1",
+    "It hums. In a good way."
+   ]
+  ],
+  "breaker2": [
+   [
+    "stage<a4_fair",
+    "Another switch, another card: TOMORROW."
+   ],
+   [
+    "a4_brk2",
+    "It hums. The ducks hum back."
+   ]
+  ],
+  "breaker3": [
+   [
+    "stage<a4_fair",
+    "The third switch. The card says TOMORROW. Under it, in pencil: OR THE DAY AFTER."
+   ],
+   [
+    "a4_brk3",
+    "It hums. Somebody has hung a coat on it already."
+   ]
+  ],
+  "line": [
+   [
+    "",
+    "PROPERTY LINE. Somebody has drawn a hopscotch grid across it."
+   ]
+  ],
+  "pond": [
+   [
+    "",
+    "WATER BY APPOINTMENT. There are no ducks. They didn't call ahead."
+   ]
+  ],
+  "display": [
+   [
+    "",
+    "A velvet bench. FOR DISPLAY. Nobody has ever found out of what."
+   ]
+  ],
+  "founders": [
+   [
+    "a4_crown_seen",
+    "THE FOUNDERS. The empty oval is hers. She never sat for it."
+   ],
+   [
+    "",
+    "THE FOUNDERS. Three bronze heads and one empty oval. The plate under it says G.C."
+   ]
+  ],
+  "bell": [
+   [
+    "a4_lobby_clear",
+    "One clear note. Nobody comes. Best service they've had all year."
+   ],
+   [
+    "a4_cake_done",
+    "PLEASE RING FOR ANYTHING. The bellhop would rather you didn't."
+   ],
+   [
+    "",
+    "PLEASE RING FOR ANYTHING. You have both arms full."
+   ]
+  ],
+  "lift_button": [
+   [
+    "a4_lift_done",
+    "CLOSE. The doors have seen enough of you for one evening."
+   ],
+   [
+    "",
+    "CLOSE. The shiniest button in the building. Nobody has ever pressed it."
+   ]
+  ],
+  "missing": [
+   [
+    "!a4_line_dead",
+    "MISSING. One long shelf of police files. Somebody has signed for every one of them."
+   ],
+   [
+    "",
+    "Every police file that ever got lost. The newest ones are in Price's handwriting. It looks angry."
+   ]
+  ],
+  "crank1": [
+   [
+    "boss_quill",
+    "A to G. The handle says HANDLE WITH CARE. The shelf went for a walk anyway."
+   ]
+  ],
+  "crank2": [
+   [
+    "boss_quill",
+    "Forty-nine photographs of Kettle Street, one a year. All taken from the bus stop."
+   ]
+  ],
+  "crank3": [
+   [
+    "boss_quill",
+    "Two hooks, no jackets. The drawer marked C is still open."
+   ]
+  ],
+  "bin": [
+   [
+    "!a4_box_henderson",
+    "bin_henderson"
+   ],
+   [
+    "!a4_box_odette",
+    "bin_odette"
+   ],
+   [
+    "!a4_box_strand",
+    "bin_strand"
+   ],
+   [
+    "!a4_box_benny",
+    "bin_benny"
+   ],
+   [
+    "!a4_box_spoon",
+    "bin_spoon"
+   ],
+   [
+    "!a4_box_precinct",
+    "bin_precinct"
+   ],
+   [
+    "",
+    "Paper snow. Six names came in here, and all six are getting out again."
+   ]
+  ],
+  "horse12": [
+   [
+    "",
+    "No. 12. The gold is worn off where a child's knees go."
+   ]
+  ],
+  "kitchen_phone": [
+   [
+    "a4_told",
+    "OUTSIDE LINE. The receiver still smells of soup and running."
+   ],
+   [
+    "",
+    "STAFF CALLS, OUTSIDE LINE. Under it, in pencil: YOUR MOTHER WOULD LIKE TO HEAR FROM YOU."
+   ]
+  ],
+  "bottles": [
+   [
+    "stage==a4_date & !a4_arch_done",
+    "\"Not without her.\""
+   ]
+  ],
+  "urn": [
+   [
+    "stage==a4_sunrise",
+    "Dot's coffee. It's been up all night too. (Full health.)"
+   ]
+  ],
+  "table_three": [
+   [
+    "act4_done",
+    "RESERVED. GEORGIE. NO RUSH."
+   ]
+  ],
+  "ticket_house": [
+   [
+    "act4_done",
+    "The card in the window. The last three words are crossed out. BACK."
+   ],
+   [
+    "stage>=a4_fair",
+    "BACK IN 5 MINUTES. It has said so since 1979."
+   ]
+  ],
+  "bandstand": [
+   [
+    "stage>=a4_date",
+    "LAST WALTZ 11.55. The chalk is new. The time isn't."
+   ]
+  ],
+  "pole12": [
+   [
+    "act4_done",
+    "No. 12, back on her pole. The gold is worn off where a child's knees go."
+   ]
+  ]
+ },
+ "short": {
+  "a4_hint_nails": "Hit a man with a hammer and he stops hammering.",
+  "a4_hint_queue": "A line is a bowling alley. A running {punch} or a jump kick takes all of them.",
+  "a4_hint_bow": "They bow when they land one. That's your cue.",
+  "a4_goal_nails": "Three men, three doors. Stop the nailing.",
+  "a4_goal_fence": "West, to the fence.",
+  "a4_goal_ladder": "The ladder at the far end goes up to the Midway.",
+  "a4_goal_carousel": "Follow the organ: the glass hall at the west end.",
+  "a4_got_order": "Got the Order of Clearance.",
+  "a4_got_note": "Got Rook's Note.",
+  "a4_got_list": "Got Duke's Window List.",
+  "a4_got_tape": "Got Rosie's Mixtape (TEC +2, AGI +1).",
+  "a4_got_belt": "Got Birdie's Medal Belt (ATK +3, HP +10).",
+  "a4_got_photo": "Got the Photograph, 1959.",
+  "a4_fence_open": "Kettle Street is open to the west.",
+  "a4_tess_ally": "Tess is with you.",
+  "a4_hint_tide": "The tide carries everybody east. The upper half of the beach stays dry.",
+  "a4_hint_play": "Throw it to Tess.",
+  "a4_gate_open": "The gate to Seagate Steps is open. The bus stops there now.",
+  "a4_harold": "Harold takes a dime and thinks it over.",
+  "birdie_hint_catch": "The gold lane is yours. Hold {guard} in it: catch the barrel and send it back.",
+  "birdie_hint_clap": "{jump} over the wave.",
+  "birdie_hint_pair": "Pink lane: hers. Blue lane: yours.",
+  "birdie_hint_ours": "Stand in the gold ring. {punch} when the circles meet.",
+  "hud a4_act": "ACT IV / WEST",
+  "hud a4_three_days": "THREE DAYS",
+  "hud a4_nails": "NOTICES {n}/3",
+  "lock oq_kettle west": "Light comes through the boards. So does a seagull, faintly.",
+  "lock oq_kettle a4_k1": "They're still nailing!",
+  "lock oq_kettle a4_k2": "\"Do mind the step, sir.\"",
+  "lock bw_steps west": "CLOSED FOR THE SEASON. The sign doesn't say which season.",
+  "lock bw_steps s1": "\"Fair's closed! Come back never!\"",
+  "lock bw_under u1": "They come down between the piles!",
+  "lock bw_under u2": "Little Ed is holding the ladder.",
+  "lock bw_midway east": "Bolted from this side. Tess is working on it.",
+  "lock bw_midway m1": "Family meeting. You are the subject.",
+  "lock bw_midway m2": "Little Ed again. Bigger.",
+  "lock bw_carousel west": "No lamps past here yet. The dark starts at the second plank.",
+  "lock bw_carousel boss": "\"You don't leave in the middle of a game, son.\"",
+  "velvet_bus": "The bus stops here now: Velvet Street.",
+  "velvet_on": "The hill car leaves from the east end of the street.",
+  "ride_rings": "The other car! Keep out of the rings.",
+  "plaza_jets": "The water comes up where it shimmers.",
+  "plaza_golf": "A ball stops at the first column. The middle has none.",
+  "cake": "Carry the cake to the lifts. Everybody loves cake.",
+  "bell": "Catch the bellhop before he rings.",
+  "bell_yours": "The bell is yours now. Ring it, then run through the line.",
+  "supper": "Get to the tray before it gets to him.",
+  "lobby_clear": "The lift is free. Records is on Floor 31.",
+  "paper": "Stop the boxes. The cranks work.",
+  "box_henderson": "HENDERSON: one house, burned to order. They kept the receipt.",
+  "box_odette": "ODETTE V.: every family they moved off Velvet Street, and where to.",
+  "box_strand": "STRAND: what the pier owes. The sum was changed four times, always upwards.",
+  "box_benny": "BENNY: the lease on the gym. Somebody has penciled CAR PARK on it.",
+  "box_spoon": "LUCKY SPOON: polite letters to Dot. She wrote her answers on the backs.",
+  "box_precinct": "PRECINCT: eleven envelopes, eleven badge numbers, one fruit basket.",
+  "box_lost": "Too late. That one is in the bin now, in strips.",
+  "paper_some_lost": "What went in is still in the bin. Strips can be read.",
+  "quill_crank": "Stand in a ring at the shelves and press ACTION.",
+  "quill_envelope": "A white envelope wakes a twin. Get to Quill first.",
+  "velvet1_lamp_1": "A brass goose with a bulb in it. No. 10 looks embarrassed, then pleased.",
+  "velvet1_lamp_2": "A lamp with a fringe. The curtain has never met a fringe.",
+  "velvet1_lamp_3": "A reading lamp with a bent neck. It looks busy already.",
+  "velvet1_lamp_4": "A ship in a bottle, lit from inside. It looks as if it's going somewhere.",
+  "hud a4_two_days": "TWO DAYS",
+  "hud tell_clock": "YOU HAVEN'T TOLD HER",
+  "hud tell_way": "Kitchen phone: DELIVERIES, on the plaza.",
+  "hud velvet3_meter": "MOVED IN",
+  "lock up_velvet v1": "\"Residents only, sir.\"",
+  "lock up_velvet v2": "He's walking to Odette's door!",
+  "lock up_velvet a4_nana": "Somebody is unlocking a plum door.",
+  "lock up_incline a4_ride": "The gates are shut until the top.",
+  "lock up_plaza west": "\"The car is full of cake, sir.\"",
+  "lock up_plaza p2": "\"Do mind the water feature.\"",
+  "lock up_plaza p3": "\"The House is not receiving, sir.\"",
+  "lock up_lobby a4_lobby": "\"The doors are for people who are leaving, sir.\"",
+  "lock up_lobby lift": "\"The lifts are for people with appointments, sir.\"",
+  "lock up_lift a4_lift": "Not between floors.",
+  "lock up_lift archive": "Not there yet. The pianist turns a page.",
+  "lock up_archive a4_paper": "Those boxes first!",
+  "lock up_archive stairs": "PRIVATE. The lettering is very sure of itself.",
+  "lock up_crown a4_crown": "\"Do stay a moment longer, Mr. Vale.\"",
+  "a4_breaker": "The breaker is glowing. ACTION, or just hit it.",
+  "a4_date_first": "Ten o'clock, under the arch. That's one whole fair from here.",
+  "a4_booth_keys": "PUNCH, KICK or JUMP for a pose. Or don't.",
+  "a4_booth_got": "Photo Strip. A keepsake.",
+  "a4_next_bottles": "Milk Bottle Alley is at the west end. She's already swinging something.",
+  "a4_strikes_keys": "PUNCH throws. Up and down pick the lane. Wait until she's set.",
+  "a4_next_dance": "Somebody is tuning the organ in the carousel hall.",
+  "a4_striker_keys": "Stand on the pad and hit it while the light is at the top.",
+  "a4_striker_won": "$30. The board now says NICO.",
+  "a4_name_got": "Organ Roll. Brass Ride Token, a keepsake.",
+  "a4_next_wheel": "The wheel is through the far doors.",
+  "a4_hint_ring": "Keep walking. When the ring turns red, step off it.",
+  "a4_hint_stuck": "It's stuck. Hit it.",
+  "a4_hint_sweep": "JUMP, or leave the lane.",
+  "a4_hint_east": "East. Homeward.",
+  "a4_hint_dark": "Lead the ring west, away from the lamps.",
+  "a4_hint_cross": "Stand on the gold cross. When it turns red, step off.",
+  "a4_meatloaf": "Meatloaf, in foil. Still hot. From Kettle Street. (+60)",
+  "a4_wrench": "A wrench. Scratched into the handle: BRING THIS BACK. M.Q.",
+  "harold4_got": "Harold's Monocle (TEC +3, AGI +1).",
+  "wheel_again_alone": "From up here every street goes somewhere.",
+  "a4_record_got": "The Record. A keepsake.",
+  "a4_walk_objective": "Walk her west.",
+  "hud a4_fair": "TONIGHT",
+  "hud a4_hired": "HIRED {n}/4",
+  "hud a4_lights": "LIGHTS {n}/3",
+  "hud a4_strikes": "STRIKES {n}/{of}",
+  "hud a4_ducks": "DUCKS {n}/5",
+  "hud a4_sunrise": "FOUR IN THE MORNING",
+  "hud a4_first": "THE FIRST",
+  "hud a4_stamp_five": "NOTED",
+  "lock bw_midway a4_lights": "Get the lights on!",
+  "lock bw_steps a4_date": "Kettle Street can wait for one waltz.",
+  "lock bw_wheel a4_crane": "If you leave, so do the lamps.",
+  "lock oq_kettle a4_walk": "Later. It won't wait.",
+  "lock oq_kettle a4_walk east": "Other way."
+ },
+ "cards": [
+  [
+   "",
+   "Greyline's permits were revoked, and this time they stayed revoked. Everett Quill represents himself. He says the client is difficult.",
+   "narrator neutral. A brass plate being unscrewed from a marble wall."
+  ],
+  [
+   "",
+   "Georgina Crane told the grand jury everything. It took nine days. On Mondays Dot takes the bus. She brings a plate.",
+   "georgina neutral. A bus seat, a plate under a napkin on the lap of an apron."
+  ],
+  [
+   "fell_exposed | fell_paid",
+   "She also gave them Ambrose Fell's address. He was pruning.",
+   "fell surprised. Roses, a pair of shears, a hat on the gatepost that is not his."
+  ],
+  [
+   "a4_box_benny",
+   "Victor Rook pleaded guilty. At sentencing he asked the judge for one thing: that Benny's Rec Center stay open. The lease turned up in a box. It says BENNY on it now.",
+   "rook sad. The gym door, a cardboard box marked BENNY on the step."
+  ],
+  [
+   "!a4_box_benny",
+   "Victor Rook pleaded guilty. At sentencing he asked the judge for one thing: that Benny's Rec Center stay open.",
+   "rook sad. The gym door, light behind it."
+  ],
+  [
+   "",
+   "Eli Mercer testified against Greyline. The neighborhood held a pancake breakfast every Sunday until his mother's bills were paid.",
+   "eli happy, as shipped."
+  ],
+  [
+   "",
+   "Mara Quinn rebuilt the garage. The new sign says QUINN & MERCER REPAIRS. Eli is a terrible mechanic. Mara keeps him anyway.",
+   "mara happy, as shipped."
+  ],
+  [
+   "",
+   "Tess Navarro won Rosie's Records back with a deed signed by a woman three weeks dead. Kettle Street After Dark still runs midnight to three. They can hear it uptown.",
+   "tess happy. The antenna on top of the wheel, a red lamp at its tip."
+  ],
+  [
+   "a4_box_odette",
+   "Jett Vance started a free rooftop club for Neon Mile kids. His grandmother still lives on Velvet Street. So do eleven other people.",
+   "jett happy. Velvet Street, twelve lit windows, no two lamps alike."
+  ],
+  [
+   "!a4_box_odette",
+   "Jett Vance started a free rooftop club for Neon Mile kids. His grandmother still lives on Velvet Street.",
+   "jett happy. Velvet Street, one plum door."
+  ],
+  [
+   "",
+   "Gus Pereira testified too, then retired to his brother's bait shop. The clam chowder got even better.",
+   "gus happy, as shipped."
+  ],
+  [
+   "",
+   "The Pike sisters went legit. Mostly. Their fish stand is the best on the canal.",
+   "lou happy, as shipped."
+  ],
+  [
+   "",
+   "Duke Brannigan paid for every broken window on Kettle Street. Personally. With a squeegee.",
+   "duke sad, as shipped."
+  ],
+  [
+   "a4_box_henderson",
+   "Otto Kragg became foreman of the crew rebuilding the rail houses. On time and under budget. The Hendersons got the first key.",
+   "otto neutral. A new front door on Rail Street, a key with a ribbon."
+  ],
+  [
+   "!a4_box_henderson",
+   "Otto Kragg became foreman of the crew rebuilding the rail houses. On time and under budget.",
+   "otto neutral, as shipped."
+  ],
+  [
+   "",
+   "Captain Holt now runs security for the Canal Market. Nobody kicks over the fish.",
+   "sabine neutral, as shipped."
+  ],
+  [
+   "",
+   "Officer Price made detective. Officially, she still never met Nico Vale.",
+   "price happy, as shipped."
+  ],
+  [
+   "a4_box_precinct",
+   "Eleven officers returned their envelopes. The captain asked if he could keep the fruit basket.",
+   "price neutral. Follows her card as a second tap. A desk with eleven envelopes in a row, and a fruit basket held very tightly."
+  ],
+  [
+   "a4_box_strand",
+   "Lamplight Pier opens every evening except when it rains. It has not yet closed for rain. Nobody can find what it owed.",
+   "birdie happy. Umbrellas on the carousel, everybody riding."
+  ],
+  [
+   "!a4_box_strand",
+   "Lamplight Pier opens every evening except when it rains. It has not yet closed for rain.",
+   "birdie happy. Umbrellas on the carousel, everybody riding."
+  ],
+  [
+   "a4_box_spoon",
+   "Dot framed one letter from Greyline. It hangs over the fryer.",
+   "dot happy. A frame, spotted with fat. 'A GENEROUS OFFER'."
+  ],
+  [
+   "",
+   "Mr. Tuck keeps the ticket house on Seagate Steps. The card in the window says BACK.",
+   "tuck neutral. The ticket window from outside, one white cuff, no gloves. Last card: the light in the little house stays on when the picture fades."
+  ]
+ ]
 }

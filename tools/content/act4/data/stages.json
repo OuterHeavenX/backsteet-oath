@@ -1,0 +1,37 @@
+{
+ "acts": {
+  "a4_west": "ACT IV"
+ },
+ "order": [
+  "rook",
+  "a4_west",
+  "a4_pier",
+  "a4_uptown",
+  "a4_tower",
+  "a4_tell",
+  "a4_fair",
+  "a4_date",
+  "a4_sunrise",
+  "epilogue"
+ ],
+ "objectives": {
+  "a4_west": "Somebody is hammering on Kettle Street. Step outside the Lucky Spoon and see.",
+  "a4_pier": "Go through the fence at the west end of Kettle Street and find whoever still lives on the pier.",
+  "a4_uptown": "The pier's licence is at Greyline. Take Velvet Street, off the Marquee Strip, up to the Plaza.",
+  "a4_tower": "Find the pier's licence in Greyline's records, on Floor 31.",
+  "a4_tell": "Tell Tess. Now. There's a phone in the staff kitchen.",
+  "a4_fair": "The deadline is sunrise. Open the pier: meet Tess and the Strands on the Midway.",
+  "a4_date": "The pier is open. Tess is under the arch on Seagate Steps. Don't be late.",
+  "a4_sunrise": "Keep the pier lit until the sun comes up."
+ },
+ "details": {
+  "a4_west": "The Front Desk is nailing papers to doors. Walk west along the street and stop them.",
+  "a4_pier": "The gate is locked. There are stairs to the beach on Seagate Steps, and a ladder up from under the boards.",
+  "a4_uptown": "The brass gate is at the east end of the Marquee Strip, past the lounge. The bus stops there.",
+  "a4_tower": "Atrium, lift, Floor 31. The staff will be very polite about it.",
+  "a4_tell": "Floor 31's phone went through the shredder. The only other outside line is in the staff kitchen: the door DELIVERIES, on the plaza.",
+  "a4_fair": "It must be licensed, open, lit and have patrons when the sun comes up. The licence is in your jacket. Three to go. Nobody can close you before sunrise.",
+  "a4_date": "Walk with her: the photo booth, the bottle stall, the carousel, then the wheel. Everything else is optional and open all night.",
+  "a4_sunrise": "Two hours to go. Coffee is on the Midway. Georgina Crane is at the end of the pier with a wrecking ball."
+ }
+}

@@ -1,0 +1,1625 @@
+{
+ "rooms": {
+  "oq_kettle (add)": {
+   "npcs": [
+    {
+     "id": "dot",
+     "x": 430,
+     "y": 234,
+     "mode": "idle",
+     "facing": 1,
+     "requires": "stage==a4_west",
+     "talk": false
+    },
+    {
+     "id": "tess",
+     "x": 960,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage==a4_west & tess_met",
+     "talk": false
+    },
+    {
+     "id": "desk",
+     "sprite": "desk_brawler",
+     "x": 560,
+     "y": 236,
+     "mode": "idle",
+     "requires": "stage==a4_west & !a4_hammer_seen",
+     "talk": false
+    },
+    {
+     "id": "desk",
+     "sprite": "desk_brawler",
+     "x": 700,
+     "y": 236,
+     "mode": "idle",
+     "requires": "stage==a4_west & !a4_hammer_seen",
+     "talk": false
+    },
+    {
+     "id": "desk",
+     "sprite": "desk_weapon",
+     "x": 1030,
+     "y": 236,
+     "mode": "idle",
+     "requires": "stage==a4_west & !a4_hammer_seen",
+     "talk": false
+    },
+    {
+     "id": "pip",
+     "x": 1030,
+     "y": 238,
+     "mode": "idle",
+     "requires": "a4_evening & !act4_done",
+     "talk": false
+    },
+    {
+     "id": "biscuit",
+     "x": 812,
+     "y": 238,
+     "mode": "idle",
+     "requires": "a4_evening & !act4_done",
+     "talk": false
+    },
+    {
+     "id": "alvarez",
+     "x": 790,
+     "y": 238,
+     "mode": "idle",
+     "requires": "a4_evening & !act4_done",
+     "talk": false
+    },
+    {
+     "id": "mara",
+     "x": 640,
+     "y": 238,
+     "mode": "idle",
+     "requires": "a4_evening & !act4_done",
+     "talk": false
+    },
+    {
+     "id": "dot",
+     "x": 460,
+     "y": 238,
+     "mode": "idle",
+     "requires": "a4_evening & !act4_done",
+     "talk": false
+    },
+    {
+     "id": "birdie",
+     "x": 250,
+     "y": 238,
+     "mode": "idle",
+     "requires": "a4_evening & !act4_done",
+     "talk": false
+    }
+   ],
+   "waves": [
+    {
+     "id": "a4_k1",
+     "at": 620,
+     "from_east": true,
+     "requires": "stage==a4_west & a4_hammer_seen",
+     "lock": true,
+     "lock_text": "They're still nailing!",
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "tier": 7,
+       "x": 560,
+       "y": 236,
+       "errand": {
+        "kind": "nail",
+        "ticks": 240,
+        "spots": [
+         [
+          460,
+          232
+         ],
+         [
+          700,
+          232
+         ],
+         [
+          1030,
+          232
+         ]
+        ]
+       }
+      },
+      {
+       "id": "desk_brawler",
+       "tier": 7,
+       "x": 700,
+       "y": 236,
+       "errand": {
+        "kind": "nail",
+        "ticks": 240,
+        "spots": [
+         [
+          460,
+          232
+         ],
+         [
+          700,
+          232
+         ],
+         [
+          1030,
+          232
+         ]
+        ]
+       }
+      },
+      {
+       "id": "desk_weapon",
+       "tier": 7,
+       "x": 1030,
+       "y": 236,
+       "weapon": "mallet",
+       "errand": {
+        "kind": "nail",
+        "ticks": 240,
+        "spots": [
+         [
+          460,
+          232
+         ],
+         [
+          700,
+          232
+         ],
+         [
+          1030,
+          232
+         ]
+        ]
+       }
+      }
+     ],
+     "on_clear": true
+    },
+    {
+     "id": "a4_k2",
+     "at": 360,
+     "from_east": true,
+     "requires": "stage==a4_west & a4_nails_done",
+     "lock": true,
+     "lock_text": "\"Do mind the step, sir.\"",
+     "from": "both",
+     "on_clear": true,
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "tier": 7
+      },
+      {
+       "id": "desk_blocker",
+       "tier": 7
+      },
+      {
+       "id": "desk_brawler",
+       "tier": 7
+      },
+      {
+       "id": "desk_flanker",
+       "tier": 7
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_hammer",
+     "at": 620,
+     "from_east": true,
+     "requires": "stage==a4_west & !a4_hammer_seen",
+     "calm": true
+    },
+    {
+     "id": "a4_walk",
+     "at": 0,
+     "requires": "a4_evening & !act4_done"
+    },
+    {
+     "id": "a4_shadows",
+     "at": 130,
+     "from_east": true,
+     "requires": "a4_evening & !act4_done"
+    }
+   ]
+  },
+  "bw_steps": {
+   "npcs": [
+    {
+     "id": "tess",
+     "x": 1150,
+     "y": 240,
+     "mode": "idle",
+     "requires": "stage==a4_pier & !a4_view_seen",
+     "talk": false
+    },
+    {
+     "id": "tess",
+     "x": 90,
+     "y": 240,
+     "mode": "idle",
+     "requires": "stage==a4_pier & a4_view_seen & !a4_late_seen"
+    },
+    {
+     "id": "tess",
+     "sprite": "tess_fair",
+     "x": 960,
+     "y": 238,
+     "mode": "idle",
+     "facing": 1,
+     "requires": "stage==a4_date & !a4_arch_done",
+     "talk": false
+    },
+    {
+     "id": "tuck",
+     "x": 745,
+     "y": 238,
+     "mode": "idle",
+     "requires": "act4_done"
+    }
+   ],
+   "waves": [
+    {
+     "id": "s1",
+     "at": 900,
+     "from_east": true,
+     "requires": "stage==a4_pier",
+     "lock": true,
+     "lock_text": "\"Fair's closed! Come back never!\"",
+     "enemies": [
+      [
+       "strands_brawler",
+       2
+      ],
+      [
+       "strands_flanker",
+       1
+      ],
+      [
+       "strands_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "st1",
+     "at": 1180,
+     "from_east": true,
+     "requires": "stage==a4_fair & !a4_crew_done",
+     "lock": true,
+     "lock_text": "Otto is talking to them.",
+     "say": "Strike Crew! It all comes down tonight!",
+     "enemies": [
+      {
+       "id": "yard_brawler",
+       "name": "Strike Crew",
+       "hp_mult": 0.6
+      },
+      {
+       "id": "yard_brawler",
+       "name": "Strike Crew",
+       "hp_mult": 0.6
+      },
+      {
+       "id": "yard_heavy",
+       "name": "Strike Crew",
+       "hp_mult": 0.6
+      },
+      {
+       "id": "saints_flanker",
+       "name": "Strike Crew",
+       "hp_mult": 0.6
+      }
+     ],
+     "on_clear": true
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_catchup",
+     "at": 1180,
+     "from_east": true,
+     "requires": "stage==a4_pier & !a4_view_seen & !tess_roof_done"
+    },
+    {
+     "id": "a4_view",
+     "at": 1180,
+     "from_east": true,
+     "requires": "stage==a4_pier & !a4_view_seen & tess_roof_done"
+    },
+    {
+     "id": "a4_lady",
+     "at": 860,
+     "from_east": true,
+     "calm": true,
+     "requires": "stage==a4_pier & a4_view_seen & !a4_lady_seen"
+    },
+    {
+     "id": "a4_arch",
+     "at": 900,
+     "requires": "stage==a4_date & !a4_arch_done"
+    }
+   ]
+  },
+  "bw_under": {
+   "npcs": [
+    {
+     "id": "tess",
+     "x": 664,
+     "y": 244,
+     "mode": "idle",
+     "facing": 1,
+     "requires": "stage==a4_pier & !a4_late_seen",
+     "talk": false
+    }
+   ],
+   "waves": [
+    {
+     "id": "u1",
+     "at": 1050,
+     "from_east": true,
+     "requires": "stage==a4_pier",
+     "lock": true,
+     "lock_text": "They come down between the piles!",
+     "from": "back",
+     "enemies": [
+      [
+       "strands_flanker",
+       2
+      ],
+      [
+       "strands_brawler",
+       1
+      ],
+      [
+       "strands_thrower",
+       1
+      ]
+     ],
+     "drop": 45
+    },
+    {
+     "id": "u2",
+     "at": 480,
+     "from_east": true,
+     "requires": "stage==a4_pier & a4_late_seen",
+     "lock": true,
+     "lock_text": "Little Ed is holding the ladder.",
+     "enemies": [
+      {
+       "id": "strands_heavy",
+       "name": "Little Ed",
+       "x": 170,
+       "y": 236
+      },
+      [
+       "strands_flanker",
+       2
+      ],
+      [
+       "strands_brawler",
+       1
+      ],
+      [
+       "strands_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "up1",
+     "at": 900,
+     "from_east": true,
+     "requires": "act4_done",
+     "respawn": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_flanker",
+       1
+      ]
+     ]
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_late",
+     "at": 760,
+     "from_east": true,
+     "calm": true,
+     "requires": "stage==a4_pier & !a4_late_seen"
+    }
+   ],
+   "machines": [
+    {
+     "id": "tide",
+     "kind": "push",
+     "rects": [
+      [
+       0,
+       1440,
+       305,
+       344
+      ]
+     ],
+     "every": 540,
+     "warn": 70,
+     "active": 60,
+     "push": 90,
+     "dir": 1,
+     "sfx": "surf"
+    }
+   ]
+  },
+  "bw_midway": {
+   "npcs": [
+    {
+     "id": "otto",
+     "x": 1700,
+     "y": 238,
+     "mode": "idle",
+     "requires": "a4_crew_done & !act4_done"
+    },
+    {
+     "id": "strand_tumbler",
+     "sprite": "strands_flanker",
+     "x": 1430,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage>=a4_date"
+    },
+    {
+     "id": "strand_juggler",
+     "sprite": "strands_thrower",
+     "x": 1200,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage>=a4_date"
+    },
+    {
+     "id": "strand_ed",
+     "sprite": "strands_heavy",
+     "x": 610,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage>=a4_date"
+    },
+    {
+     "id": "strand_barker",
+     "sprite": "strands_brawler",
+     "x": 470,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage>=a4_date"
+    },
+    {
+     "id": "dot",
+     "x": 1290,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage==a4_sunrise"
+    },
+    {
+     "id": "birdie",
+     "x": 500,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage==a4_sunrise"
+    },
+    {
+     "id": "tess",
+     "x": 1760,
+     "y": 240,
+     "mode": "idle",
+     "facing": 1,
+     "requires": "stage==a4_fair & !a4_lights_done",
+     "talk": false
+    }
+   ],
+   "waves": [
+    {
+     "id": "m1",
+     "at": 0,
+     "requires": "stage==a4_pier & a4_ladder_seen",
+     "lock": true,
+     "lock_text": "Family meeting. You are the subject.",
+     "from": "both",
+     "on_clear": true,
+     "enemies": [
+      [
+       "strands_brawler",
+       2
+      ],
+      [
+       "strands_flanker",
+       2
+      ],
+      [
+       "strands_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "m2",
+     "at": 430,
+     "from_east": true,
+     "requires": "stage==a4_pier & a4_ladder_done",
+     "lock": true,
+     "lock_text": "Little Ed again. Bigger.",
+     "enemies": [
+      [
+       "strands_heavy",
+       1
+      ],
+      [
+       "strands_brawler",
+       2
+      ],
+      [
+       "strands_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "l1",
+     "manual": true,
+     "from": "left",
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "errand": {
+        "kind": "switch",
+        "ticks": 120,
+        "spots": [
+         [
+          1560,
+          236
+         ]
+        ]
+       }
+      },
+      [
+       "desk_brawler",
+       1
+      ],
+      [
+       "desk_flanker",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "l2",
+     "manual": true,
+     "from": "left",
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "errand": {
+        "kind": "switch",
+        "ticks": 120,
+        "spots": [
+         [
+          1080,
+          236
+         ]
+        ]
+       }
+      },
+      [
+       "desk_brawler",
+       1
+      ],
+      [
+       "desk_blocker",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "l3",
+     "manual": true,
+     "from": "left",
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "errand": {
+        "kind": "switch",
+        "ticks": 120,
+        "spots": [
+         [
+          650,
+          236
+         ]
+        ]
+       }
+      },
+      [
+       "desk_flanker",
+       1
+      ],
+      [
+       "desk_blocker",
+       1
+      ]
+     ]
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_ladder",
+     "at": 0,
+     "requires": "stage==a4_pier & !a4_ladder_seen"
+    },
+    {
+     "id": "a4_lights",
+     "at": 1840,
+     "from_east": true,
+     "requires": "stage==a4_fair & a4_crew_done & !a4_lights_done"
+    },
+    {
+     "id": "a4_antenna",
+     "at": 0,
+     "requires": "stage==a4_fair & a4_lights_done"
+    },
+    {
+     "id": "a4_booth",
+     "at": 1390,
+     "from_east": true,
+     "requires": "stage==a4_date & a4_arch_done & !a4_booth_done"
+    },
+    {
+     "id": "a4_strikes",
+     "at": 480,
+     "from_east": true,
+     "requires": "stage==a4_date & a4_booth_done & !a4_bottles_done"
+    },
+    {
+     "id": "a4_four",
+     "at": 0,
+     "requires": "stage==a4_sunrise & !a4_four_seen"
+    }
+   ],
+   "pickups": [
+    {
+     "weapon": "milk_bottle",
+     "x": 940,
+     "y": 300
+    },
+    {
+     "weapon": "milk_bottle",
+     "x": 1060,
+     "y": 262
+    },
+    {
+     "weapon": "milk_bottle",
+     "x": 1120,
+     "y": 326
+    },
+    {
+     "weapon": "milk_bottle",
+     "x": 400,
+     "y": 300
+    },
+    {
+     "weapon": "baseball",
+     "x": 1240,
+     "y": 316
+    }
+   ]
+  },
+  "bw_carousel": {
+   "npcs": [
+    {
+     "id": "birdie",
+     "x": 1010,
+     "y": 238,
+     "mode": "idle",
+     "requires": "boss_birdie & !stage==a4_sunrise"
+    },
+    {
+     "id": "walter",
+     "x": 880,
+     "y": 236,
+     "mode": "idle",
+     "requires": "quest:harold3=done"
+    }
+   ],
+   "waves": [],
+   "boss": {
+    "id": "birdie",
+    "at": 700,
+    "from_east": true,
+    "requires": "stage==a4_pier",
+    "bosses": [
+     "birdie"
+    ],
+    "intro": "birdie_intro",
+    "music": "boss",
+    "x": 470
+   },
+   "events": [
+    {
+     "id": "a4_dance",
+     "at": 640,
+     "from_east": true,
+     "requires": "stage==a4_date & a4_bottles_done & !a4_dance_done"
+    }
+   ]
+  },
+  "bw_wheel": {
+   "npcs": [
+    {
+     "id": "eli",
+     "x": 1612,
+     "y": 236,
+     "mode": "idle",
+     "facing": -1,
+     "requires": "stage==a4_date"
+    },
+    {
+     "id": "eli",
+     "x": 1612,
+     "y": 236,
+     "mode": "idle",
+     "facing": -1,
+     "requires": "stage==a4_sunrise",
+     "talk": false
+    }
+   ],
+   "waves": [
+    {
+     "id": "w1",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_blocker",
+       "name": "Mr. Tuck",
+       "sprite": "tuck",
+       "weapon": "umbrella",
+       "hp_mult": 1.6,
+       "attacks": [
+        [
+         "tuck_thrust",
+         3
+        ],
+        [
+         "swing_long",
+         1
+        ]
+       ]
+      },
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_flanker",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "w2",
+     "manual": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       1
+      ],
+      [
+       "desk_flanker",
+       1
+      ],
+      [
+       "desk_heavy",
+       1
+      ]
+     ],
+     "from": "left"
+    }
+   ],
+   "boss": {
+    "id": "georgina",
+    "at": 560,
+    "from_east": true,
+    "requires": "stage==a4_sunrise & !a4_ball_p2",
+    "bosses": [
+     "georgina"
+    ],
+    "intro": "georgina_intro",
+    "music": "crane",
+    "x": 300
+   },
+   "events": [
+    {
+     "id": "a4_crane_again",
+     "at": 0,
+     "requires": "stage==a4_sunrise & a4_ball_p2 & !boss_georgina"
+    },
+    {
+     "id": "a4_dawn",
+     "at": 0,
+     "requires": "boss_georgina & !a4_evening"
+    }
+   ]
+  },
+  "bw_gondola": {
+   "npcs": [],
+   "waves": [],
+   "events": [
+    {
+     "id": "a4_gondola",
+     "at": 0,
+     "requires": "stage==a4_date & a4_dance_done & !a4_date_done"
+    },
+    {
+     "id": "wheel_again",
+     "at": 0,
+     "requires": "act4_done"
+    }
+   ]
+  },
+  "int_taffy": {
+   "npcs": [
+    {
+     "id": "pepper",
+     "x": 400,
+     "y": 246,
+     "mode": "behind_counter",
+     "shop": "taffy"
+    }
+   ],
+   "waves": [],
+   "events": []
+  },
+  "up_velvet": {
+   "npcs": [
+    {
+     "id": "odette",
+     "x": 1010,
+     "y": 236,
+     "mode": "idle",
+     "requires": "a4_nana_met"
+    }
+   ],
+   "waves": [
+    {
+     "id": "v1",
+     "at": 380,
+     "requires": "stage==a4_uptown",
+     "lock": true,
+     "lock_text": "\"Residents only, sir.\"",
+     "enemies": [
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_flanker",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "v2",
+     "at": 880,
+     "requires": "stage==a4_uptown",
+     "lock": true,
+     "lock_text": "He's walking to Odette's door!",
+     "on_clear": true,
+     "say": "\"Papers for the lady at number twelve.\"",
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "name": "Process Server",
+       "hp_mult": 1.4,
+       "errand": {
+        "kind": "serve",
+        "ticks": 180,
+        "spots": [
+         [
+          1010,
+          232
+         ]
+        ]
+       }
+      },
+      {
+       "id": "desk_blocker",
+       "protects": "desk_brawler"
+      },
+      {
+       "id": "desk_blocker",
+       "protects": "desk_brawler"
+      },
+      [
+       "desk_thrower",
+       1
+      ],
+      [
+       "desk_weapon",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "vp1",
+     "at": 500,
+     "requires": "act4_done",
+     "respawn": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       1
+      ],
+      [
+       "desk_flanker",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "vp2",
+     "at": 1300,
+     "requires": "act4_done",
+     "respawn": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       1
+      ],
+      [
+       "desk_weapon",
+       1
+      ],
+      [
+       "desk_thrower",
+       1
+      ]
+     ]
+    }
+   ],
+   "events": []
+  },
+  "up_incline": {
+   "npcs": [],
+   "waves": [
+    {
+     "id": "i1",
+     "manual": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_flanker",
+       1
+      ],
+      [
+       "desk_blocker",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "i2",
+     "manual": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       1
+      ],
+      [
+       "desk_heavy",
+       1
+      ],
+      [
+       "desk_thrower",
+       1
+      ]
+     ]
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_ride",
+     "at": 110,
+     "requires": "stage==a4_uptown & !a4_ride_done"
+    }
+   ]
+  },
+  "up_plaza": {
+   "npcs": [
+    {
+     "id": "mara",
+     "x": 520,
+     "y": 238,
+     "mode": "idle",
+     "requires": "stage==a4_uptown & !a4_model_seen",
+     "talk": false
+    }
+   ],
+   "waves": [
+    {
+     "id": "p2",
+     "at": 1000,
+     "requires": "stage==a4_uptown",
+     "lock": true,
+     "lock_text": "\"Do mind the water feature.\"",
+     "enemies": [
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_heavy",
+       1
+      ],
+      [
+       "desk_blocker",
+       1
+      ],
+      [
+       "desk_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "p3",
+     "at": 1560,
+     "requires": "stage==a4_uptown",
+     "lock": true,
+     "lock_text": "\"The House is not receiving, sir.\"",
+     "enemies": [
+      {
+       "id": "desk_weapon",
+       "x": 1850,
+       "y": 246
+      },
+      {
+       "id": "desk_weapon",
+       "x": 1850,
+       "y": 322
+      },
+      [
+       "desk_brawler",
+       1
+      ],
+      [
+       "desk_blocker",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "pp1",
+     "at": 900,
+     "requires": "act4_done",
+     "respawn": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_blocker",
+       1
+      ]
+     ]
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_model",
+     "at": 400,
+     "calm": true,
+     "requires": "stage==a4_uptown & !a4_model_seen"
+    }
+   ],
+   "machines": [
+    {
+     "id": "jets",
+     "kind": "launch",
+     "rects": [
+      [
+       790,
+       850,
+       246,
+       336
+      ],
+      [
+       880,
+       940,
+       246,
+       336
+      ],
+      [
+       970,
+       1030,
+       246,
+       336
+      ],
+      [
+       1060,
+       1120,
+       246,
+       336
+      ]
+     ],
+     "every": 210,
+     "warn": 70,
+     "active": 24,
+     "take": 0.06,
+     "sfx": "splash",
+     "wave": "p2"
+    }
+   ]
+  },
+  "up_lobby": {
+   "npcs": [],
+   "waves": [
+    {
+     "id": "a1",
+     "manual": true,
+     "enemies": [
+      [
+       "desk_brawler",
+       2
+      ],
+      [
+       "desk_blocker",
+       1
+      ],
+      [
+       "desk_thrower",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "hop",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_flanker",
+       "name": "Bellhop",
+       "x": 1400,
+       "y": 236,
+       "hp_mult": 0.3,
+       "errand": {
+        "kind": "ring",
+        "ticks": 30,
+        "spots": [
+         [
+          670,
+          264
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "bell1",
+     "manual": true,
+     "enemies": [
+      [
+       "desk_flanker",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "bell2",
+     "manual": true,
+     "enemies": [
+      [
+       "desk_flanker",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "bell3",
+     "manual": true,
+     "enemies": [
+      [
+       "desk_flanker",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "tuck1",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_blocker",
+       "name": "Mr. Tuck",
+       "sprite": "tuck",
+       "weapon": "umbrella",
+       "hp_mult": 2.2,
+       "attacks": [
+        [
+         "tuck_thrust",
+         3
+        ],
+        [
+         "swing_long",
+         1
+        ]
+       ]
+      },
+      [
+       "desk_brawler",
+       2
+      ]
+     ]
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_cake",
+     "at": 120,
+     "requires": "stage==a4_tower & !a4_cake_done"
+    },
+    {
+     "id": "a4_lobby",
+     "at": 120,
+     "requires": "stage==a4_tower & a4_cake_done & !a4_lobby_clear"
+    }
+   ]
+  },
+  "up_lift": {
+   "npcs": [
+    {
+     "id": "walter",
+     "x": 290,
+     "y": 238,
+     "mode": "idle",
+     "hide_if": "quest:harold3=done"
+    }
+   ],
+   "waves": [
+    {
+     "id": "f4",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_brawler",
+       "x": 870,
+       "y": 222
+      }
+     ],
+     "gap": 40
+    },
+    {
+     "id": "f8",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_flanker",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_flanker",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_brawler",
+       "x": 870,
+       "y": 222
+      }
+     ],
+     "gap": 40
+    },
+    {
+     "id": "f12",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_blocker",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_thrower",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_brawler",
+       "x": 870,
+       "y": 222
+      }
+     ],
+     "gap": 40
+    },
+    {
+     "id": "f20",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_weapon",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_weapon",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_flanker",
+       "x": 870,
+       "y": 222
+      }
+     ],
+     "gap": 40
+    },
+    {
+     "id": "f27",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_thrower",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_blocker",
+       "x": 870,
+       "y": 222
+      },
+      {
+       "id": "desk_thrower",
+       "x": 870,
+       "y": 222
+      }
+     ],
+     "gap": 40
+    }
+   ],
+   "events": [
+    {
+     "id": "a4_lift",
+     "at": 0,
+     "requires": "stage==a4_tower & !a4_lift_done"
+    },
+    {
+     "id": "a4_lift_down",
+     "at": 0,
+     "requires": "stage==a4_tell & !a4_told"
+    }
+   ]
+  },
+  "up_archive": {
+   "npcs": [],
+   "waves": [
+    {
+     "id": "paper1",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "x": 330,
+       "y": 250,
+       "errand": {
+        "kind": "shred",
+        "ticks": 90,
+        "spots": [
+         [
+          944,
+          246
+         ],
+         [
+          976,
+          246
+         ]
+        ],
+        "box": "henderson"
+       }
+      },
+      {
+       "id": "desk_brawler",
+       "x": 330,
+       "y": 322,
+       "errand": {
+        "kind": "shred",
+        "ticks": 90,
+        "spots": [
+         [
+          944,
+          246
+         ],
+         [
+          976,
+          246
+         ]
+        ],
+        "box": "odette"
+       }
+      },
+      {
+       "id": "desk_blocker",
+       "x": 700,
+       "y": 270
+      },
+      {
+       "id": "desk_blocker",
+       "x": 860,
+       "y": 300
+      }
+     ]
+    },
+    {
+     "id": "paper2",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "x": 430,
+       "y": 322,
+       "errand": {
+        "kind": "shred",
+        "ticks": 90,
+        "spots": [
+         [
+          944,
+          246
+         ],
+         [
+          976,
+          246
+         ]
+        ],
+        "box": "strand"
+       }
+      },
+      {
+       "id": "desk_flanker",
+       "x": 430,
+       "y": 250,
+       "errand": {
+        "kind": "shred",
+        "ticks": 90,
+        "spots": [
+         [
+          944,
+          246
+         ],
+         [
+          976,
+          246
+         ]
+        ],
+        "box": "benny"
+       }
+      }
+     ]
+    },
+    {
+     "id": "paper3",
+     "manual": true,
+     "enemies": [
+      {
+       "id": "desk_brawler",
+       "x": 530,
+       "y": 250,
+       "errand": {
+        "kind": "shred",
+        "ticks": 90,
+        "spots": [
+         [
+          944,
+          246
+         ],
+         [
+          976,
+          246
+         ]
+        ],
+        "box": "spoon"
+       }
+      },
+      {
+       "id": "desk_flanker",
+       "x": 530,
+       "y": 322,
+       "errand": {
+        "kind": "shred",
+        "ticks": 90,
+        "spots": [
+         [
+          944,
+          246
+         ],
+         [
+          976,
+          246
+         ]
+        ],
+        "box": "precinct"
+       }
+      }
+     ]
+    }
+   ],
+   "boss": {
+    "id": "quill",
+    "at": 560,
+    "requires": "stage==a4_tower & a4_paper_done",
+    "bosses": [
+     "quill"
+    ],
+    "intro": "quill_intro",
+    "music": "boss",
+    "x": 760
+   },
+   "events": [
+    {
+     "id": "a4_paper",
+     "at": 170,
+     "requires": "stage==a4_tower & !a4_paper_done"
+    },
+    {
+     "id": "a4_missing",
+     "at": 0,
+     "requires": "boss_quill & !a4_line_dead"
+    }
+   ]
+  },
+  "up_crown": {
+   "npcs": [],
+   "waves": [],
+   "events": [
+    {
+     "id": "a4_crown",
+     "at": 200,
+     "requires": "stage==a4_tower & !a4_crown_seen"
+    }
+   ]
+  },
+  "int_kitchen": {
+   "npcs": [
+    {
+     "id": "mags",
+     "x": 400,
+     "y": 246,
+     "mode": "behind_counter",
+     "shop": "staff"
+    }
+   ],
+   "waves": [],
+   "events": [
+    {
+     "id": "a4_phone",
+     "at": 500,
+     "requires": "stage==a4_tell"
+    }
+   ]
+  }
+ }
+}

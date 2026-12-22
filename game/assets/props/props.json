@@ -76,6 +76,39 @@
    14
   ]
  },
+ "bottle_bucket": {
+  "anchor": [
+   7,
+   12
+  ],
+  "file": "res://assets/props/bottle_bucket.png",
+  "footprint": [
+   12,
+   6
+  ]
+ },
+ "brass_line": {
+  "anchor": [
+   3,
+   6
+  ],
+  "file": "res://assets/props/brass_line.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
+ "breaker_box": {
+  "anchor": [
+   7,
+   34
+  ],
+  "file": "res://assets/props/breaker_box.png",
+  "footprint": [
+   10,
+   4
+  ]
+ },
  "bus_stop": {
   "anchor": [
    31,
@@ -109,6 +142,17 @@
    18
   ]
  },
+ "champagne_cart": {
+  "anchor": [
+   14,
+   32
+  ],
+  "file": "res://assets/props/champagne_cart.png",
+  "footprint": [
+   16,
+   8
+  ]
+ },
  "chimney": {
   "anchor": [
    15,
@@ -118,6 +162,28 @@
   "footprint": [
    22,
    10
+  ]
+ },
+ "coffee_urn": {
+  "anchor": [
+   8,
+   30
+  ],
+  "file": "res://assets/props/coffee_urn.png",
+  "footprint": [
+   10,
+   6
+  ]
+ },
+ "column": {
+  "anchor": [
+   12,
+   110
+  ],
+  "file": "res://assets/props/column.png",
+  "footprint": [
+   20,
+   8
   ]
  },
  "counter_arcade": {
@@ -148,6 +214,17 @@
    41
   ],
   "file": "res://assets/props/counter_canteen.png",
+  "footprint": [
+   160,
+   14
+  ]
+ },
+ "counter_desk": {
+  "anchor": [
+   82,
+   36
+  ],
+  "file": "res://assets/props/counter_desk.png",
   "footprint": [
    160,
    14
@@ -197,6 +274,17 @@
    14
   ]
  },
+ "counter_taffy": {
+  "anchor": [
+   82,
+   36
+  ],
+  "file": "res://assets/props/counter_taffy.png",
+  "footprint": [
+   160,
+   14
+  ]
+ },
  "crate": {
   "anchor": [
    12,
@@ -228,6 +316,28 @@
   "footprint": [
    54,
    12
+  ]
+ },
+ "desk_bell": {
+  "anchor": [
+   5,
+   8
+  ],
+  "file": "res://assets/props/desk_bell.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
+ "desk_phone": {
+  "anchor": [
+   7,
+   12
+  ],
+  "file": "res://assets/props/desk_phone.png",
+  "footprint": [
+   0,
+   0
   ]
  },
  "dumpster": {
@@ -294,6 +404,28 @@
   "footprint": [
    38,
    14
+  ]
+ },
+ "harold": {
+  "anchor": [
+   17,
+   60
+  ],
+  "file": "res://assets/props/harold.png",
+  "footprint": [
+   26,
+   10
+  ]
+ },
+ "horse_12": {
+  "anchor": [
+   18,
+   48
+  ],
+  "file": "res://assets/props/horse_12.png",
+  "footprint": [
+   30,
+   10
   ]
  },
  "hydrant": {
@@ -373,6 +505,39 @@
    12
   ]
  },
+ "lift_button": {
+  "anchor": [
+   5,
+   12
+  ],
+  "file": "res://assets/props/lift_button.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
+ "lift_piano": {
+  "anchor": [
+   32,
+   40
+  ],
+  "file": "res://assets/props/lift_piano.png",
+  "footprint": [
+   60,
+   16
+  ]
+ },
+ "look_spot": {
+  "anchor": [
+   1,
+   2
+  ],
+  "file": "res://assets/props/look_spot.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
  "mailbox": {
   "anchor": [
    9,
@@ -404,6 +569,17 @@
   "footprint": [
    76,
    14
+  ]
+ },
+ "medal_wall": {
+  "anchor": [
+   30,
+   40
+  ],
+  "file": "res://assets/props/medal_wall.png",
+  "footprint": [
+   0,
+   0
   ]
  },
  "mooring_post": {
@@ -472,6 +648,39 @@
    8
   ]
  },
+ "phone_receiver": {
+  "anchor": [
+   6,
+   8
+  ],
+  "file": "res://assets/props/phone_receiver.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
+ "photo_booth": {
+  "anchor": [
+   20,
+   62
+  ],
+  "file": "res://assets/props/photo_booth.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
+ "photo_wall": {
+  "anchor": [
+   30,
+   40
+  ],
+  "file": "res://assets/props/photo_wall.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
  "pipe_stack": {
   "anchor": [
    33,
@@ -489,6 +698,17 @@
    25
   ],
   "file": "res://assets/props/planter.png",
+  "footprint": [
+   24,
+   8
+  ]
+ },
+ "planter_tall": {
+  "anchor": [
+   13,
+   40
+  ],
+  "file": "res://assets/props/planter_tall.png",
   "footprint": [
    24,
    8
@@ -538,6 +758,50 @@
    12
   ]
  },
+ "shelf_crank": {
+  "anchor": [
+   6,
+   30
+  ],
+  "file": "res://assets/props/shelf_crank.png",
+  "footprint": [
+   8,
+   4
+  ]
+ },
+ "shelf_missing": {
+  "anchor": [
+   30,
+   64
+  ],
+  "file": "res://assets/props/shelf_missing.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
+ "shredder": {
+  "anchor": [
+   17,
+   36
+  ],
+  "file": "res://assets/props/shredder.png",
+  "footprint": [
+   30,
+   10
+  ]
+ },
+ "sign_stand": {
+  "anchor": [
+   8,
+   34
+  ],
+  "file": "res://assets/props/sign_stand.png",
+  "footprint": [
+   8,
+   4
+  ]
+ },
  "stool": {
   "anchor": [
    8,
@@ -547,6 +811,28 @@
   "footprint": [
    8,
    4
+  ]
+ },
+ "striker_pad": {
+  "anchor": [
+   12,
+   6
+  ],
+  "file": "res://assets/props/striker_pad.png",
+  "footprint": [
+   0,
+   0
+  ]
+ },
+ "telescope": {
+  "anchor": [
+   8,
+   30
+  ],
+  "file": "res://assets/props/telescope.png",
+  "footprint": [
+   10,
+   6
   ]
  },
  "tire_stack": {
@@ -593,6 +879,28 @@
    6
   ]
  },
+ "velvet_bench": {
+  "anchor": [
+   22,
+   18
+  ],
+  "file": "res://assets/props/velvet_bench.png",
+  "footprint": [
+   38,
+   6
+  ]
+ },
+ "velvet_rope": {
+  "anchor": [
+   14,
+   24
+  ],
+  "file": "res://assets/props/velvet_rope.png",
+  "footprint": [
+   24,
+   4
+  ]
+ },
  "vending_machine": {
   "anchor": [
    15,
@@ -613,6 +921,17 @@
   "footprint": [
    16,
    6
+  ]
+ },
+ "wall_phone": {
+  "anchor": [
+   6,
+   20
+  ],
+  "file": "res://assets/props/wall_phone.png",
+  "footprint": [
+   0,
+   0
   ]
  },
  "workbench": {

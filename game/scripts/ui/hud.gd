@@ -21,6 +21,8 @@ var boss_trail: ColorRect
 var boss_hp_text: Label
 var bosses: Array = []
 var toast_box: VBoxContainer
+var caption_box: VBoxContainer
+var caption_tw: Tween
 var levelup: PanelContainer
 var levelup_t := 0.0
 var hint_label: Label
@@ -356,6 +358,32 @@ func _draw_bulbs() -> void:
 		bulbs.draw_circle(at, 3.3, Color(0.30, 0.25, 0.30).lerp(Color(1.0, 0.86, 0.48), on), true, -1.0, true)
 		bulbs.draw_circle(at + Vector2(-0.9, -1.0), 1.0, Color(1, 1, 1, 0.35 + 0.6 * on), true, -1.0, true)
 		bulbs.draw_rect(Rect2(at.x - 1.6, 1.0, 3.2, 3.0), Color(0.45, 0.36, 0.22))
+
+## Words that turn by themselves while the game goes on: a radio, a loudspeaker, a song. One at a time, low on the screen.
+func caption(who: String, text: String, secs: float) -> void:
+	if caption_box == null:
+		caption_box = UIKit.vbox(-1)
+		caption_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption_box.alignment = BoxContainer.ALIGNMENT_END
+		UIKit.place(caption_box, Control.PRESET_CENTER_BOTTOM, -190, -64, 380, 58)
+		add_child(caption_box)
+	for c in caption_box.get_children():
+		c.queue_free()
+		caption_box.remove_child(c)
+	if text == "":
+		return
+	if who != "":
+		caption_box.add_child(UIKit.outlined(UIKit.label(who, UIKit.MUSTARD, 10, HORIZONTAL_ALIGNMENT_CENTER), 5))
+	var l := UIKit.outlined(UIKit.wrap_label(text, 380, UIKit.CREAM), 6)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption_box.add_child(l)
+	caption_box.modulate.a = 0.0
+	if caption_tw:
+		caption_tw.kill()
+	caption_tw = caption_box.create_tween()
+	caption_tw.tween_property(caption_box, "modulate:a", 1.0, 0.18)
+	caption_tw.tween_interval(maxf(0.1, secs - 0.4))
+	caption_tw.tween_property(caption_box, "modulate:a", 0.0, 0.22)
 
 func show_hint(t: String, dur: float = 6.0) -> void:
 	if not Settings.show_hints:

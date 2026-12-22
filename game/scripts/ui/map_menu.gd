@@ -3,8 +3,8 @@ extends Menu
 ## District map with current location. In bus mode, lists unlocked stops for fast travel.
 
 var bus_mode := false
-const DISTRICTS := ["old_quarter", "canal_market", "ironworks", "neon_mile", "underline", "floodgate", "warehouse"]
-const DEFAULT_POS := {"old_quarter": [60, 150], "canal_market": [135, 120], "ironworks": [215, 150], "neon_mile": [290, 110], "floodgate": [365, 150], "warehouse": [430, 125], "underline": [329, 203]}
+const DISTRICTS := ["old_quarter", "canal_market", "ironworks", "neon_mile", "underline", "floodgate", "warehouse", "uptown", "boardwalk"]
+const DEFAULT_POS := {"old_quarter": [60, 150], "canal_market": [135, 120], "ironworks": [215, 150], "neon_mile": [290, 110], "floodgate": [365, 150], "warehouse": [430, 125], "underline": [329, 203], "uptown": [370, 50], "boardwalk": [56, 196]}
 
 func build() -> void:
 	var cur_d: String = Content.room(GameState.room).get("district", "old_quarter")

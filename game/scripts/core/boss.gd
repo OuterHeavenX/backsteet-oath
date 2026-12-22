@@ -22,6 +22,8 @@ var snuff_last_x := 0.0
 var snuffing := false
 var dark_t := 0
 var dark_waves := 0
+var brain: Act4Boss = null           # Act IV: a script of his own, see act4/boss_brain.gd
+var brain_on := false
 
 func setup_boss(id: String) -> void:
 	setup_enemy(id, Content.enemies.bosses[id].get("tier", 1))
@@ -61,8 +63,16 @@ func setup_boss(id: String) -> void:
 		"heavy":
 			armor_light = true
 			kb_scale = 0.5
+	var own := "res://scripts/act4/boss_%s.gd" % script_id
+	if ResourceLoader.exists(own):
+		brain = load(own).new()
+		brain.b = self
+		brain.setup()
 
 func boss_update() -> void:
+	if brain:
+		brain.update()
+		return
 	if evade_cd > 0:
 		evade_cd -= 1
 	if tired > 0:
@@ -139,6 +149,13 @@ func boss_update() -> void:
 ## to put out a lit light: a walk and a slow telegraphed swing that leaves her winded afterwards.
 ## The clocks run in real time (every tick), whatever she is doing; only choosing a light needs her free.
 func think() -> void:
+	if brain and not dead and room:
+		if not brain_on:
+			brain_on = true
+			brain.begin()
+		brain.t += 1
+		if not brain.tick():
+			return
 	if script_id == "kowal" and phase == 2 and not dead and room and not room.work_lights.is_empty() and room.lights_contest:
 		if room.lit_lights() == 0:
 			dark_t += 1
@@ -216,6 +233,8 @@ func _summon(ids: Array, line: String) -> void:
 
 func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int, force: bool) -> void:
 	super.take_damage_and_react(attacker, d, raw, dir, force)
+	if brain:
+		brain.was_hit(attacker, d)
 	if snuffing and state != "attack":
 		# knocked out of the swing: the light stays on
 		snuffing = false
@@ -239,6 +258,14 @@ func become_phase_two() -> void:
 	held_max = 9999
 	hazard_t = 120
 	invuln = 40
+
+## Act IV bosses have a say in what a blow is worth.
+func receive_hit(attacker: Actor, d: Dictionary, raw: float, dir: int) -> String:
+	if brain and not dead:
+		raw = brain.hurt(attacker, d, raw)
+		if raw < 0.0:
+			return "miss"
+	return super.receive_hit(attacker, d, raw, dir)
 
 func setup_visual_swap(id: String) -> void:
 	apply_sheet(SpriteLib.character(id))
@@ -271,6 +298,9 @@ func _counter_attack() -> String:
 
 func on_attack_end() -> void:
 	super.on_attack_end()
+	if brain:
+		brain.attack_over(atk_id)
+		return
 	# recovery windows after big moves
 	match atk_id:
 		"kowal_snuff":
@@ -310,14 +340,15 @@ func choose_attack() -> String:
 	var key := script_id
 	if script_id == "rook":
 		key = "rook1" if phase == 1 else "rook2"
-	if not MOVESETS.has(key):
+	var moves: Array = brain.moves() if brain else MOVESETS.get(key, [])
+	if moves.is_empty():
 		return super.choose_attack()
 	var dist := absf(target.position.x - position.x) if target else 999.0
 	if script_id == "otto" and target and target.state == "guard" and dist < 40 and not cooldowns.has("e_grab"):
 		return "e_grab"
 	var total := 0.0
 	var opts: Array = []
-	for m in MOVESETS[key]:
+	for m in moves:
 		var id: String = m[0]
 		if cooldowns.has(id):
 			continue
@@ -330,7 +361,7 @@ func choose_attack() -> String:
 		opts.append([id, wgt])
 		total += wgt
 	if opts.is_empty():
-		return MOVESETS[key][0][0]
+		return moves[0][0]
 	var r := randf() * total
 	for o in opts:
 		r -= float(o[1])
@@ -368,6 +399,8 @@ func _attack_state() -> void:
 		room.shake(4)
 
 func spawn_projectile() -> void:
+	if brain and brain.throw(atk_id):
+		return
 	if atk_id == "lou_lob" and target:
 		room.spawn_lob(self, "crate", target.position)
 		return
@@ -375,6 +408,8 @@ func spawn_projectile() -> void:
 
 func on_defeated() -> void:
 	super.on_defeated()
+	if brain:
+		brain.beaten()
 	if partner and is_instance_valid(partner) and not partner.dead:
 		partner.aggression = 1.0
 		partner.ai_speed *= 1.2

@@ -26,7 +26,7 @@ const RANKS := [
 	{"name": "Lightning", "runs": 15, "golds": 8, "gear": "lightning_jacket"},
 ]
 ## Streets a parcel is never addressed to: Teddy's own corner, Big Mo's arena and the last warehouse floor.
-const NO_DROP := ["cm_gate", "nm_backalley", "rw_floor"]
+const NO_DROP := ["cm_gate", "nm_backalley", "rw_floor", "bw_carousel", "bw_wheel", "bw_gondola", "up_incline", "up_lobby", "up_lift", "up_archive", "up_crown"]
 
 var world: Node
 var _hud_shown := false

@@ -77,6 +77,12 @@
     "east": {
      "to": "oq_brickrow",
      "spawn": "west"
+    },
+    "west": {
+     "to": "bw_steps",
+     "spawn": "east",
+     "requires": "a4_fence_open",
+     "locked_text": "Light comes through the boards. So does a seagull, faintly."
     }
    },
    "props": [
@@ -135,6 +141,12 @@
      "x": 1040,
      "y": 336
     }
+   ],
+   "music_if": [
+    [
+     "a4_evening & !act4_done",
+     "walk_me_west"
+    ]
    ]
   },
   "oq_brickrow": {
@@ -1067,6 +1079,15 @@
      "to": "int_pharmacy",
      "spawn": "south",
      "label": "Rosa's Pharmacy"
+    },
+    {
+     "id": "velvet",
+     "x": 1690,
+     "to": "up_velvet",
+     "spawn": "west",
+     "label": "Velvet Street",
+     "requires": "stage>=a4_uptown",
+     "locked_text": "RESIDENTS ONLY. Somebody has scratched \"Says who?\" under it."
     }
    ],
    "exits": {
@@ -1924,6 +1945,15 @@
      "type": "stool",
      "x": 430,
      "y": 276
+    },
+    {
+     "type": "look_spot",
+     "x": 80,
+     "y": 262,
+     "talk": "table_three",
+     "label": "Table three",
+     "requires": "act4_done",
+     "a4": true
     }
    ]
   },
@@ -2431,7 +2461,7 @@
      "to": "oq_roof",
      "spawn": "south",
      "label": "Stairs to the roof",
-     "requires": "tess_roof_done",
+     "requires": "tess_roof_done | tess_truth_told",
      "locked_text": "Tess's apartment and the roof are up there. Not without an invitation."
     }
    ],
@@ -2727,6 +2757,971 @@
    "doors": [],
    "exits": {},
    "props": []
+  },
+  "bw_steps": {
+   "name": "Seagate Steps",
+   "district": "boardwalk",
+   "kind": "exterior",
+   "width": 1280,
+   "theme": "boardwalk",
+   "music": "boardwalk",
+   "ambient": "surf_loop",
+   "bus_stop": true,
+   "fight_zoom": 1.0,
+   "music_if": [
+    [
+     "a4_lights_done",
+     "fair"
+    ]
+   ],
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "beach",
+     "x": 300,
+     "to": "bw_under",
+     "spawn": "east",
+     "label": "Down to the beach"
+    }
+   ],
+   "exits": {
+    "east": {
+     "to": "oq_kettle",
+     "spawn": "west"
+    },
+    "west": {
+     "to": "bw_midway",
+     "spawn": "east",
+     "requires": "bw_gate_open",
+     "locked_text": "CLOSED FOR THE SEASON. The sign doesn't say which season."
+    }
+   },
+   "props": [
+    {
+     "type": "crate",
+     "x": 240,
+     "y": 250
+    },
+    {
+     "type": "telescope",
+     "x": 430,
+     "y": 223,
+     "talk": "telescope",
+     "label": "Telescope"
+    },
+    {
+     "type": "bench",
+     "x": 520,
+     "y": 225
+    },
+    {
+     "type": "crate",
+     "x": 700,
+     "y": 332
+    },
+    {
+     "type": "trash_can",
+     "x": 820,
+     "y": 226
+    },
+    {
+     "type": "lamp_post",
+     "x": 850,
+     "y": 221
+    },
+    {
+     "type": "bus_stop",
+     "x": 1130,
+     "y": 222
+    }
+   ]
+  },
+  "bw_under": {
+   "name": "Under the Boards",
+   "district": "boardwalk",
+   "kind": "exterior",
+   "width": 1440,
+   "theme": "boardwalk",
+   "music": "boardwalk",
+   "ambient": "surf_loop",
+   "music_if": [
+    [
+     "a4_lights_done",
+     "fair"
+    ]
+   ],
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "ladder",
+     "x": 120,
+     "to": "bw_midway",
+     "spawn": "door:ladder",
+     "label": "Ladder to the Midway"
+    }
+   ],
+   "exits": {
+    "east": {
+     "to": "bw_steps",
+     "spawn": "door:beach"
+    }
+   },
+   "props": [
+    {
+     "type": "crate",
+     "x": 420,
+     "y": 332
+    },
+    {
+     "type": "barrel",
+     "x": 560,
+     "y": 246
+    },
+    {
+     "type": "crate",
+     "x": 900,
+     "y": 250
+    },
+    {
+     "type": "fish_crate",
+     "x": 1080,
+     "y": 332
+    }
+   ],
+   "fight_zoom": 1.0
+  },
+  "bw_midway": {
+   "name": "The Midway",
+   "district": "boardwalk",
+   "kind": "exterior",
+   "width": 1920,
+   "theme": "boardwalk",
+   "music": "boardwalk",
+   "ambient": "surf_loop",
+   "fight_zoom": 1.0,
+   "music_if": [
+    [
+     "a4_lights_done",
+     "fair"
+    ]
+   ],
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "taffy",
+     "x": 760,
+     "to": "int_taffy",
+     "spawn": "south",
+     "label": "Strand's Taffy Kitchen"
+    },
+    {
+     "id": "ladder",
+     "x": 1000,
+     "to": "bw_under",
+     "spawn": "door:ladder",
+     "label": "Ladder to the beach"
+    }
+   ],
+   "exits": {
+    "east": {
+     "to": "bw_steps",
+     "spawn": "west",
+     "requires": "bw_gate_open",
+     "locked_text": "Bolted from this side. Tess is working on it."
+    },
+    "west": {
+     "to": "bw_carousel",
+     "spawn": "east"
+    }
+   },
+   "props": [
+    {
+     "type": "look_spot",
+     "x": 95,
+     "y": 224,
+     "talk": "waffles",
+     "label": "Waffles"
+    },
+    {
+     "type": "trash_can",
+     "x": 130,
+     "y": 226
+    },
+    {
+     "type": "bottle_bucket",
+     "x": 440,
+     "y": 228
+    },
+    {
+     "type": "striker_pad",
+     "x": 560,
+     "y": 230,
+     "talk": "striker",
+     "label": "High Striker"
+    },
+    {
+     "type": "breaker_box",
+     "x": 650,
+     "y": 222,
+     "talk": "breaker3",
+     "label": "Breaker"
+    },
+    {
+     "type": "lamp_post",
+     "x": 870,
+     "y": 221
+    },
+    {
+     "type": "harold",
+     "x": 930,
+     "y": 224,
+     "talk": "harold",
+     "label": "Harold Knows"
+    },
+    {
+     "type": "look_spot",
+     "x": 1042,
+     "y": 224,
+     "talk": "lemon",
+     "label": "Lemon stand"
+    },
+    {
+     "type": "breaker_box",
+     "x": 1080,
+     "y": 222,
+     "talk": "breaker2",
+     "label": "Breaker"
+    },
+    {
+     "type": "trash_can",
+     "x": 1120,
+     "y": 226
+    },
+    {
+     "type": "look_spot",
+     "x": 1235,
+     "y": 224,
+     "talk": "ducks",
+     "label": "Duck gallery"
+    },
+    {
+     "type": "coffee_urn",
+     "x": 1325,
+     "y": 226,
+     "talk": "urn",
+     "label": "Coffee",
+     "requires": "stage==a4_sunrise"
+    },
+    {
+     "type": "photo_booth",
+     "x": 1390,
+     "y": 222,
+     "talk": "booth",
+     "label": "Photo booth"
+    },
+    {
+     "type": "crate",
+     "x": 1450,
+     "y": 250
+    },
+    {
+     "type": "breaker_box",
+     "x": 1560,
+     "y": 222,
+     "talk": "breaker1",
+     "label": "Breaker"
+    },
+    {
+     "type": "look_spot",
+     "x": 1660,
+     "y": 222,
+     "talk": "dodgems",
+     "label": "Dodgems"
+    },
+    {
+     "type": "lamp_post",
+     "x": 1770,
+     "y": 221
+    }
+   ]
+  },
+  "bw_carousel": {
+   "name": "The Carousel",
+   "district": "boardwalk",
+   "kind": "exterior",
+   "width": 1120,
+   "theme": "boardwalk",
+   "music": "boardwalk",
+   "fight_zoom": 1.0,
+   "music_if": [
+    [
+     "a4_lights_done",
+     "fair"
+    ]
+   ],
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [],
+   "exits": {
+    "east": {
+     "to": "bw_midway",
+     "spawn": "west"
+    },
+    "west": {
+     "to": "bw_wheel",
+     "spawn": "east",
+     "requires": "a4_lights_done",
+     "locked_text": "No lamps past here yet. The dark starts at the second plank."
+    }
+   },
+   "props": [
+    {
+     "type": "medal_wall",
+     "x": 225,
+     "y": 222,
+     "talk": "medals",
+     "label": "The wall"
+    },
+    {
+     "type": "barrel",
+     "x": 850,
+     "y": 248
+    },
+    {
+     "type": "barrel",
+     "x": 960,
+     "y": 248
+    }
+   ]
+  },
+  "bw_wheel": {
+   "name": "Wheel Pier",
+   "district": "boardwalk",
+   "kind": "exterior",
+   "width": 1920,
+   "theme": "boardwalk",
+   "music": "fair",
+   "ambient": "surf_loop",
+   "fight_zoom": 1.0,
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "gondola",
+     "x": 1500,
+     "to": "bw_gondola",
+     "spawn": "x:480",
+     "label": "The wheel",
+     "requires": "stage==a4_date & a4_dance_done | act4_done",
+     "locked_text": "Eli waves you off. \"Not yet. Both of you or neither.\"",
+     "hide_if": "stage==a4_sunrise"
+    }
+   ],
+   "exits": {
+    "east": {
+     "to": "bw_carousel",
+     "spawn": "west"
+    }
+   },
+   "props": [
+    {
+     "type": "mooring_post",
+     "x": 120,
+     "y": 222
+    },
+    {
+     "type": "bench",
+     "x": 300,
+     "y": 226
+    },
+    {
+     "type": "mooring_post",
+     "x": 470,
+     "y": 222
+    },
+    {
+     "type": "bench",
+     "x": 700,
+     "y": 226
+    },
+    {
+     "type": "desk_bell",
+     "x": 960,
+     "y": 236,
+     "talk": "bell",
+     "label": "Ring",
+     "requires": "stage==a4_sunrise"
+    },
+    {
+     "type": "bench",
+     "x": 1020,
+     "y": 226
+    },
+    {
+     "type": "breaker_box",
+     "x": 1130,
+     "y": 222
+    },
+    {
+     "type": "trash_can",
+     "x": 1890,
+     "y": 226
+    }
+   ]
+  },
+  "bw_gondola": {
+   "name": "Top of the Wheel",
+   "district": "boardwalk",
+   "kind": "exterior",
+   "width": 960,
+   "theme": "boardwalk",
+   "music": "fair",
+   "ambient": "surf_loop",
+   "scene": true,
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "off",
+     "x": 60,
+     "to": "bw_wheel",
+     "spawn": "door:gondola",
+     "label": "Step off"
+    }
+   ],
+   "exits": {},
+   "props": []
+  },
+  "int_taffy": {
+   "name": "Strand's Taffy Kitchen",
+   "district": "boardwalk",
+   "kind": "interior",
+   "width": 640,
+   "theme": "taffy_interior",
+   "music": "safe_hub",
+   "walk": [
+    232,
+    344
+   ],
+   "safe": true,
+   "doors": [],
+   "exits": {
+    "south": {
+     "to": "bw_midway",
+     "spawn": "door:taffy",
+     "x0": 40,
+     "x1": 130
+    }
+   },
+   "props": [
+    {
+     "type": "stool",
+     "x": 330,
+     "y": 276
+    },
+    {
+     "type": "counter_taffy",
+     "x": 400,
+     "y": 262
+    },
+    {
+     "type": "photo_wall",
+     "x": 540,
+     "y": 234,
+     "talk": "kids_photo",
+     "label": "The photographs"
+    }
+   ],
+   "hub": true
+  },
+  "up_velvet": {
+   "name": "Velvet Street",
+   "district": "uptown",
+   "kind": "exterior",
+   "width": 1760,
+   "theme": "uptown",
+   "music": "uptown",
+   "ambient": "street_loop",
+   "bus_stop": true,
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [],
+   "exits": {
+    "west": {
+     "to": "nm_marquee",
+     "spawn": "door:velvet"
+    },
+    "east": {
+     "to": "up_incline",
+     "spawn": "west"
+    }
+   },
+   "props": [
+    {
+     "type": "trash_can",
+     "x": 90,
+     "y": 226
+    },
+    {
+     "type": "lamp_post",
+     "x": 240,
+     "y": 221
+    },
+    {
+     "type": "hydrant",
+     "x": 540,
+     "y": 228
+    },
+    {
+     "type": "bench",
+     "x": 620,
+     "y": 226
+    },
+    {
+     "type": "brass_line",
+     "x": 780,
+     "y": 228,
+     "talk": "line",
+     "label": "PROPERTY LINE",
+     "hide_if": "quest:velvet4=done"
+    },
+    {
+     "type": "planter",
+     "x": 1140,
+     "y": 228
+    },
+    {
+     "type": "mailbox",
+     "x": 1290,
+     "y": 223
+    },
+    {
+     "type": "planter",
+     "x": 1400,
+     "y": 228
+    },
+    {
+     "type": "bus_stop",
+     "x": 1620,
+     "y": 222
+    }
+   ]
+  },
+  "up_incline": {
+   "name": "The Hill Incline",
+   "district": "uptown",
+   "kind": "exterior",
+   "width": 960,
+   "theme": "uptown",
+   "music": "uptown",
+   "fight_zoom": 1.0,
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [],
+   "exits": {
+    "west": {
+     "to": "up_velvet",
+     "spawn": "east"
+    },
+    "east": {
+     "to": "up_plaza",
+     "spawn": "west"
+    }
+   },
+   "props": [
+    {
+     "type": "velvet_bench",
+     "x": 360,
+     "y": 226
+    },
+    {
+     "type": "bench",
+     "x": 640,
+     "y": 226
+    }
+   ]
+  },
+  "up_plaza": {
+   "name": "Greyline Plaza",
+   "district": "uptown",
+   "kind": "exterior",
+   "width": 1920,
+   "theme": "uptown",
+   "music": "uptown",
+   "ambient": "fountain_loop",
+   "fight_zoom": 1.0,
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "deliveries",
+     "x": 1240,
+     "to": "int_kitchen",
+     "spawn": "south",
+     "label": "DELIVERIES"
+    }
+   ],
+   "exits": {
+    "west": {
+     "to": "up_incline",
+     "spawn": "east",
+     "requires": "!stage==a4_tell",
+     "locked_text": "\"The car is full of cake, sir.\""
+    },
+    "east": {
+     "to": "up_lobby",
+     "spawn": "west"
+    }
+   },
+   "props": [
+    {
+     "type": "planter_tall",
+     "x": 220,
+     "y": 226
+    },
+    {
+     "type": "sign_stand",
+     "x": 1330,
+     "y": 222,
+     "talk": "pond",
+     "label": "Notice"
+    },
+    {
+     "type": "velvet_bench",
+     "x": 1420,
+     "y": 226,
+     "talk": "display",
+     "label": "FOR DISPLAY"
+    },
+    {
+     "type": "column",
+     "x": 1470,
+     "y": 246
+    },
+    {
+     "type": "column",
+     "x": 1520,
+     "y": 322
+    },
+    {
+     "type": "column",
+     "x": 1570,
+     "y": 246
+    },
+    {
+     "type": "column",
+     "x": 1620,
+     "y": 322
+    },
+    {
+     "type": "column",
+     "x": 1670,
+     "y": 246
+    },
+    {
+     "type": "column",
+     "x": 1720,
+     "y": 322
+    }
+   ]
+  },
+  "up_lobby": {
+   "name": "The Atrium",
+   "district": "uptown",
+   "kind": "exterior",
+   "width": 1440,
+   "theme": "uptown",
+   "music": "uptown",
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "lift",
+     "x": 1180,
+     "to": "up_lift",
+     "spawn": "door:lobby",
+     "label": "Lift",
+     "requires": "a4_lobby_clear",
+     "locked_text": "\"The lifts are for people with appointments, sir.\""
+    }
+   ],
+   "exits": {
+    "west": {
+     "to": "up_plaza",
+     "spawn": "east"
+    }
+   },
+   "props": [
+    {
+     "type": "velvet_rope",
+     "x": 240,
+     "y": 240
+    },
+    {
+     "type": "sign_stand",
+     "x": 410,
+     "y": 222,
+     "talk": "founders",
+     "label": "The founders"
+    },
+    {
+     "type": "counter_desk",
+     "x": 670,
+     "y": 248,
+     "talk": "bell",
+     "label": "The desk bell"
+    },
+    {
+     "type": "velvet_rope",
+     "x": 860,
+     "y": 240
+    },
+    {
+     "type": "champagne_cart",
+     "x": 1330,
+     "y": 244
+    }
+   ]
+  },
+  "up_lift": {
+   "name": "Going Up",
+   "district": "uptown",
+   "kind": "exterior",
+   "width": 960,
+   "theme": "uptown",
+   "music": "uptown",
+   "fight_zoom": 1.0,
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "lobby",
+     "x": 90,
+     "to": "up_lobby",
+     "spawn": "door:lift",
+     "label": "Lobby"
+    },
+    {
+     "id": "archive",
+     "x": 870,
+     "to": "up_archive",
+     "spawn": "door:lift",
+     "label": "Floor 31",
+     "requires": "a4_lift_done",
+     "locked_text": "Not there yet. The pianist turns a page."
+    }
+   ],
+   "exits": {},
+   "props": [
+    {
+     "type": "lift_piano",
+     "x": 240,
+     "y": 240
+    },
+    {
+     "type": "lift_button",
+     "x": 620,
+     "y": 222,
+     "talk": "lift_button",
+     "label": "CLOSE"
+    }
+   ]
+  },
+  "up_archive": {
+   "name": "Floor 31: Records",
+   "district": "uptown",
+   "kind": "exterior",
+   "width": 1120,
+   "theme": "uptown",
+   "music": "uptown",
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "lift",
+     "x": 90,
+     "to": "up_lift",
+     "spawn": "door:archive",
+     "label": "Lift"
+    },
+    {
+     "id": "stairs",
+     "x": 1040,
+     "to": "up_crown",
+     "spawn": "door:stairs",
+     "label": "Private stairs",
+     "requires": "boss_quill",
+     "locked_text": "PRIVATE. The lettering is very sure of itself."
+    }
+   ],
+   "exits": {},
+   "props": [
+    {
+     "type": "shelf_missing",
+     "x": 210,
+     "y": 226,
+     "talk": "missing",
+     "label": "MISSING"
+    },
+    {
+     "type": "shelf_crank",
+     "x": 300,
+     "y": 224,
+     "talk": "crank1",
+     "label": "Crank"
+    },
+    {
+     "type": "filing_cabinet",
+     "x": 440,
+     "y": 226
+    },
+    {
+     "type": "shelf_crank",
+     "x": 560,
+     "y": 224,
+     "talk": "crank2",
+     "label": "Crank"
+    },
+    {
+     "type": "shelf_crank",
+     "x": 820,
+     "y": 224,
+     "talk": "crank3",
+     "label": "Crank"
+    },
+    {
+     "type": "desk_phone",
+     "x": 880,
+     "y": 224,
+     "hide_if": "a4_line_dead"
+    },
+    {
+     "type": "phone_receiver",
+     "x": 930,
+     "y": 226,
+     "requires": "a4_line_dead"
+    },
+    {
+     "type": "shredder",
+     "x": 960,
+     "y": 228,
+     "talk": [
+      [
+       "boss_quill",
+       "bin"
+      ]
+     ],
+     "label": "The bin"
+    }
+   ]
+  },
+  "up_crown": {
+   "name": "The Crown",
+   "district": "uptown",
+   "kind": "exterior",
+   "width": 960,
+   "theme": "uptown",
+   "music": "uptown",
+   "scene": true,
+   "music_if": [
+    [
+     "stage==a4_tower",
+     ""
+    ]
+   ],
+   "walk": [
+    218,
+    344
+   ],
+   "doors": [
+    {
+     "id": "stairs",
+     "x": 90,
+     "to": "up_archive",
+     "spawn": "door:stairs",
+     "label": "Down"
+    }
+   ],
+   "exits": {},
+   "props": [
+    {
+     "type": "horse_12",
+     "x": 700,
+     "y": 232,
+     "talk": "horse12",
+     "label": "No. 12",
+     "hide_if": "act4_done"
+    }
+   ]
+  },
+  "int_kitchen": {
+   "name": "Staff Kitchen",
+   "district": "uptown",
+   "kind": "interior",
+   "width": 640,
+   "theme": "staff_interior",
+   "music": "safe_hub",
+   "walk": [
+    232,
+    344
+   ],
+   "safe": true,
+   "doors": [],
+   "exits": {
+    "south": {
+     "to": "up_plaza",
+     "spawn": "door:deliveries",
+     "x0": 40,
+     "x1": 130
+    }
+   },
+   "props": [
+    {
+     "type": "stool",
+     "x": 330,
+     "y": 276
+    },
+    {
+     "type": "counter_canteen",
+     "x": 400,
+     "y": 262
+    },
+    {
+     "type": "wall_phone",
+     "x": 560,
+     "y": 236,
+     "talk": "kitchen_phone",
+     "label": "Phone"
+    }
+   ],
+   "hub": true
   }
  }
 }

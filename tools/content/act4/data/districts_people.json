@@ -1,0 +1,152 @@
+{
+ "districts": {
+  "uptown": {
+   "boss": "georgina",
+   "calm": "thin",
+   "card": "The Front Desk is working out its notice. Very politely."
+  },
+  "boardwalk": {
+   "boss": "birdie",
+   "calm": "thin",
+   "card": "The Strands have stopped throwing bottles. Mostly."
+  }
+ },
+ "district_tier": {
+  "uptown": 7,
+  "boardwalk": 7
+ },
+ "notes": {
+  "a4_order": "An Order of Clearance: at sunrise on the first the city closes Kettle Street. It leads nowhere, says By-law Nine.",
+  "a4_plan": "Licensed, open, lit, patrons. If the pier is all four at that sunrise, Kettle Street leads somewhere.",
+  "a4_licence": "The licence was filed under C: A. CRANE & DAUGHTER, 1928, and whoever keeps the lamps after them.",
+  "a4_gc": "G.C. is Georgina Crane. She was born at 41 Kettle Street.",
+  "a4_song": "Our song has a name. Walk Me West. Words and music, W. Moss. Rosie Navarro sang it every night until 1969.",
+  "a4_ending": "Kettle Street leads to the sea."
+ },
+ "characters": {
+  "georgina": {
+   "name": "Georgina Crane",
+   "portrait": "georgina"
+  },
+  "birdie": {
+   "name": "Birdie Strand",
+   "portrait": "birdie"
+  },
+  "quill": {
+   "name": "Everett Quill",
+   "portrait": "quill"
+  },
+  "harrow": {
+   "name": "Mr. Harrow",
+   "portrait": "twins"
+  },
+  "stone": {
+   "name": "Mr. Stone",
+   "portrait": "twins"
+  },
+  "tuck": {
+   "name": "Mr. Tuck",
+   "portrait": "tuck"
+  },
+  "pepper": {
+   "name": "Cousin Pepper",
+   "portrait": "pepper"
+  },
+  "mags": {
+   "name": "Mags Doyle",
+   "portrait": "mags"
+  },
+  "odette": {
+   "name": "Odette Vance",
+   "portrait": "odette"
+  },
+  "walter": {
+   "name": "Walter Moss",
+   "portrait": "walter"
+  },
+  "harold": {
+   "name": "Harold",
+   "portrait": "harold"
+  },
+  "tess_fair": {
+   "name": "Tess Navarro",
+   "portrait": "tess_fair"
+  },
+  "desk": {
+   "name": "Front Desk",
+   "portrait": "desk"
+  },
+  "porter": {
+   "name": "Porter",
+   "portrait": "desk"
+  },
+  "strands": {
+   "name": "Strand Cousin",
+   "portrait": "strands"
+  },
+  "strand_barker": {
+   "name": "Cousin Gabby",
+   "portrait": "strands"
+  },
+  "strand_tumbler": {
+   "name": "Cousin Flip",
+   "portrait": "strands"
+  },
+  "strand_juggler": {
+   "name": "Cousin Oops",
+   "portrait": "strands"
+  },
+  "strand_ed": {
+   "name": "Little Ed",
+   "portrait": "strands"
+  },
+  "clerk": {
+   "name": "City Clerk",
+   "portrait": ""
+  },
+  "abel": {
+   "name": "Mr. Abel",
+   "portrait": ""
+  },
+  "henderson": {
+   "name": "Mrs. Henderson",
+   "portrait": ""
+  },
+  "eli_mom": {
+   "name": "Mrs. Mercer",
+   "portrait": ""
+  },
+  "osei": {
+   "name": "Mr. Osei",
+   "portrait": ""
+  },
+  "lind": {
+   "name": "Mrs. Lind",
+   "portrait": ""
+  },
+  "baptiste": {
+   "name": "Mr. Baptiste",
+   "portrait": ""
+  },
+  "tape_girl": {
+   "name": "Girl on the tape",
+   "portrait": "tape"
+  },
+  "tape_boy": {
+   "name": "Boy on the tape",
+   "portrait": "tape"
+  },
+  "garage_man": {
+   "name": "The man from No. 16",
+   "portrait": ""
+  },
+  "suds": {
+   "name": "Suds & Duds",
+   "portrait": ""
+  },
+  "strike_man": {
+   "name": "Strike Crew",
+   "portrait": "yard"
+  }
+ }
+}

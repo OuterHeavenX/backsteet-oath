@@ -18,6 +18,14 @@
   "dockgate",
   "warehouse",
   "rook",
+  "a4_west",
+  "a4_pier",
+  "a4_uptown",
+  "a4_tower",
+  "a4_tell",
+  "a4_fair",
+  "a4_date",
+  "a4_sunrise",
   "epilogue"
  ],
  "acts": {
@@ -25,7 +33,8 @@
   "find_mara": "ACT I",
   "ironworks": "ACT II",
   "underline": "ACT III",
-  "epilogue": "EPILOGUE"
+  "epilogue": "EPILOGUE",
+  "a4_west": "ACT IV"
  },
  "objectives": {
   "intro": "Break up the shake-down outside the Lucky Spoon.",
@@ -44,6 +53,14 @@
   "dockgate": "Break through the Greyline gate at Dockside.",
   "warehouse": "Find Eli inside Rook's warehouse.",
   "rook": "Stop Victor Rook on the warehouse floor.",
+  "a4_west": "Somebody is hammering on Kettle Street. Step outside the Lucky Spoon and see.",
+  "a4_pier": "Go through the fence at the west end of Kettle Street and find whoever still lives on the pier.",
+  "a4_uptown": "The pier's licence is at Greyline. Take Velvet Street, off the Marquee Strip, up to the Plaza.",
+  "a4_tower": "Find the pier's licence in Greyline's records, on Floor 31.",
+  "a4_tell": "Tell Tess. Now. There's a phone in the staff kitchen.",
+  "a4_fair": "The deadline is sunrise. Open the pier: meet Tess and the Strands on the Midway.",
+  "a4_date": "The pier is open. Tess is under the arch on Seagate Steps. Don't be late.",
+  "a4_sunrise": "Keep the pier lit until the sun comes up.",
   "epilogue": "Bellwether is safe. Finish side jobs, try the Alley Cat Cup, enjoy the neighborhood.",
   "underline": "Take the Underline: down the Neon Mile rooftops' fire escape and through the old subway under the river to Floodgate.",
   "tess_raid": "Gray Jackets are raiding Tess's station! Take the bus from Floodgate Bridge to Kettle Street."
@@ -65,6 +82,14 @@
   "dockgate": "Officer Price needs Rook's original ledger to make arrests. Captain Holt guards the gate.",
   "warehouse": "Holt said Eli is in the holding office past the storage floor, and Rook keeps the ledger on him.",
   "rook": "Eli and Mara are cracking Rook's safe. Rook waits on the main floor.",
+  "a4_west": "The Front Desk is nailing papers to doors. Walk west along the street and stop them.",
+  "a4_pier": "The gate is locked. There are stairs to the beach on Seagate Steps, and a ladder up from under the boards.",
+  "a4_uptown": "The brass gate is at the east end of the Marquee Strip, past the lounge. The bus stops there.",
+  "a4_tower": "Atrium, lift, Floor 31. The staff will be very polite about it.",
+  "a4_tell": "Floor 31's phone went through the shredder. The only other outside line is in the staff kitchen: the door DELIVERIES, on the plaza.",
+  "a4_fair": "It must be licensed, open, lit and have patrons when the sun comes up. The licence is in your jacket. Three to go. Nobody can close you before sunrise.",
+  "a4_date": "Walk with her: the photo booth, the bottle stall, the carousel, then the wheel. Everything else is optional and open all night.",
+  "a4_sunrise": "Two hours to go. Coffee is on the Midway. Georgina Crane is at the end of the pier with a wrecking ball.",
   "epilogue": "Thanks for playing! Everyone is back in their old spots. The Alley Cat Cup can be replayed for cash.",
   "underline": "The fire escape at the east end of the Neon Mile rooftops drops into Kessler St. Station. Follow the tunnels east. A tunnel crew called the Moles guards Greyline's cargo.",
   "tess_raid": "Climb the service ladder at the east end of the vault to Floodgate Bridge and take the bus home. Rosie's Records is on Kettle Street."
@@ -89,7 +114,13 @@
   "tess": "Tess Navarro is back on Kettle Street, running Rosie's Records and a late-night radio show. She has not forgiven Nico for the 6:15.",
   "tess_deed_claim": "Greyline says Rosie Navarro sold them her shop in December. Rosie couldn't hold a pen in December.",
   "tess_truth": "Two years ago Rook bought Rosie's debts and made Nico leave town alone, or Rosie would lose the shop.",
-  "tess_deed": "Rosie's 'signature' on Greyline's deed is dated three weeks after her funeral. Tess has it now."
+  "tess_deed": "Rosie's 'signature' on Greyline's deed is dated three weeks after her funeral. Tess has it now.",
+  "a4_order": "An Order of Clearance: at sunrise on the first the city closes Kettle Street. It leads nowhere, says By-law Nine.",
+  "a4_plan": "Licensed, open, lit, patrons. If the pier is all four at that sunrise, Kettle Street leads somewhere.",
+  "a4_licence": "The licence was filed under C: A. CRANE & DAUGHTER, 1928, and whoever keeps the lamps after them.",
+  "a4_gc": "G.C. is Georgina Crane. She was born at 41 Kettle Street.",
+  "a4_song": "Our song has a name. Walk Me West. Words and music, W. Moss. Rosie Navarro sang it every night until 1969.",
+  "a4_ending": "Kettle Street leads to the sea."
  },
  "credits": [
   "#BACKSTREET OATH",
@@ -167,6 +198,16 @@
    "boss": "sabine",
    "calm": "thin",
    "card": "The Gray Jackets have lost the bridge."
+  },
+  "uptown": {
+   "boss": "georgina",
+   "calm": "thin",
+   "card": "The Front Desk is working out its notice. Very politely."
+  },
+  "boardwalk": {
+   "boss": "birdie",
+   "calm": "thin",
+   "card": "The Strands have stopped throwing bottles. Mostly."
   }
  }
 }

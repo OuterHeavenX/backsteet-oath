@@ -1,0 +1,412 @@
+{
+ "items": {
+  "salt_taffy": {
+   "name": "Salt Taffy",
+   "kind": "food",
+   "price": 4,
+   "heal": 30,
+   "bonus": {},
+   "takeout": true,
+   "icon": "salt_taffy",
+   "desc": "Heals 30. Takes four minutes to finish and says so on the bag."
+  },
+  "lemon_ice": {
+   "name": "Lemon Ice",
+   "kind": "food",
+   "price": 6,
+   "heal": 40,
+   "bonus": {
+    "agi": 1
+   },
+   "icon": "lemon_ice",
+   "desc": "Heals 40, AGI +1. Sharp enough to cut a price."
+  },
+  "funnel_cake": {
+   "name": "Funnel Cake",
+   "kind": "food",
+   "price": 8,
+   "heal": 60,
+   "bonus": {
+    "hp": 2
+   },
+   "takeout": true,
+   "icon": "funnel_cake",
+   "desc": "Heals 60, HP +2. You will be wearing the sugar until Tuesday."
+  },
+  "fried_clams": {
+   "name": "Fried Clams",
+   "kind": "food",
+   "price": 12,
+   "heal": 85,
+   "bonus": {
+    "def": 1
+   },
+   "icon": "fried_clams",
+   "desc": "Heals 85, DEF +1. Pepper caught them. Pepper is proud."
+  },
+  "strongwoman_stew": {
+   "name": "Strongwoman Stew",
+   "kind": "food",
+   "price": 15,
+   "heal": 110,
+   "bonus": {
+    "atk": 1
+   },
+   "icon": "strongwoman_stew",
+   "desc": "Heals 110, ATK +1. Birdie's recipe. The spoon stands up by itself."
+  },
+  "staff_soup": {
+   "name": "Staff Soup",
+   "kind": "food",
+   "price": 5,
+   "heal": 45,
+   "bonus": {},
+   "takeout": true,
+   "icon": "staff_soup",
+   "desc": "Heals 45. The best thing in the building. No guest has ever seen it."
+  },
+  "wedding_cake": {
+   "name": "Yesterday's Wedding Cake",
+   "kind": "food",
+   "price": 7,
+   "heal": 55,
+   "bonus": {
+    "hp": 2
+   },
+   "icon": "wedding_cake",
+   "desc": "Heals 55, HP +2. They called it off. The cake is fine about it."
+  },
+  "night_coffee": {
+   "name": "Night Coffee",
+   "kind": "food",
+   "price": 4,
+   "heal": 25,
+   "bonus": {},
+   "takeout": true,
+   "icon": "night_coffee",
+   "desc": "Heals 25. Has been awake since Thursday."
+  },
+  "beef_ends": {
+   "name": "Beef Ends",
+   "kind": "food",
+   "price": 12,
+   "heal": 90,
+   "bonus": {
+    "atk": 1
+   },
+   "icon": "beef_ends",
+   "desc": "Heals 90, ATK +1. The good bit, which upstairs sends back."
+  },
+  "one_olive": {
+   "name": "One Olive",
+   "kind": "food",
+   "price": 40,
+   "heal": 1,
+   "bonus": {},
+   "icon": "one_olive",
+   "desc": "Heals 1. It is an olive. It comes with its own plate."
+  },
+  "medal_belt": {
+   "name": "Birdie's Medal Belt",
+   "kind": "gear",
+   "icon": "medal_belt",
+   "bonus": {
+    "atk": 3,
+    "hp": 10
+   },
+   "desc": "ATK +3, HP +10. Nineteen medals. One is for pie."
+  },
+  "white_gloves": {
+   "name": "White Gloves",
+   "kind": "gear",
+   "icon": "white_gloves",
+   "bonus": {
+    "def": 3,
+    "tec": 1
+   },
+   "desc": "DEF +3, TEC +1. Mr. Tuck's. Spotless, somehow."
+  },
+  "harold_monocle": {
+   "name": "Harold's Monocle",
+   "kind": "gear",
+   "icon": "harold_monocle",
+   "bonus": {
+    "tec": 3,
+    "agi": 1
+   },
+   "desc": "TEC +3, AGI +1. The walrus sees further than you do."
+  },
+  "nana_cardigan": {
+   "name": "Odette's Cardigan",
+   "kind": "gear",
+   "icon": "nana_cardigan",
+   "bonus": {
+    "def": 3,
+    "hp": 10
+   },
+   "desc": "DEF +3, HP +10. Plum wool. Knitted at people."
+  },
+  "walrus_plush": {
+   "name": "Plush Walrus",
+   "kind": "gear",
+   "icon": "walrus_plush",
+   "bonus": {},
+   "desc": "A keepsake. She won it. You carried it. It is a walrus. Tusks were extra."
+  },
+  "photo_strip": {
+   "name": "Photo Strip",
+   "kind": "gear",
+   "icon": "photo_strip",
+   "bonus": {},
+   "desc": "A keepsake. Four pictures. You're not looking at the camera in the last one."
+  },
+  "ride_token": {
+   "name": "Brass Ride Token",
+   "kind": "gear",
+   "icon": "ride_token",
+   "bonus": {},
+   "desc": "A keepsake. GOOD FOR ONE RIDE. It has been good for one ride since 1928."
+  },
+  "the_record": {
+   "name": "The Record",
+   "kind": "gear",
+   "icon": "the_record",
+   "bonus": {},
+   "desc": "A keepsake. The label is blank, except for three words in Tess's handwriting: Walk Me West."
+  },
+  "clearance_order": {
+   "name": "Order of Clearance",
+   "kind": "key",
+   "icon": "clearance_order",
+   "desc": "Kettle Street closes at sunrise on the first. It is very good paper."
+  },
+  "rook_note": {
+   "name": "Rook's Note",
+   "kind": "key",
+   "icon": "rook_note",
+   "desc": "In pencil: 'You keep walking east, Nico. Ask what's west.'"
+  },
+  "band_photo": {
+   "name": "Photograph, 1959",
+   "kind": "key",
+   "icon": "band_photo",
+   "desc": "Five men in white jackets and a girl in a rose satin one. Rosie, nineteen."
+  },
+  "pier_licence": {
+   "name": "Pier Licence, 1928",
+   "kind": "key",
+   "icon": "pier_licence",
+   "desc": "A. CRANE & DAUGHTER, and whoever keeps the lamps after them."
+  },
+  "organ_roll": {
+   "name": "Organ Roll",
+   "kind": "key",
+   "icon": "organ_roll",
+   "desc": "WALK ME WEST. W. MOSS. Purple ink."
+  },
+  "georgie_ticket": {
+   "name": "Table Three, 1939",
+   "kind": "key",
+   "icon": "georgie_ticket",
+   "desc": "One short stack, fifteen cents. Paid."
+  },
+  "fortune_card": {
+   "name": "Fortune Cards",
+   "kind": "key",
+   "icon": "fortune_card",
+   "desc": "Harold's. One says YOU WILL FIND THIS."
+  },
+  "ink_ribbon": {
+   "name": "Purple Ink Ribbon",
+   "kind": "key",
+   "icon": "ink_ribbon",
+   "desc": "The walrus is particular."
+  },
+  "window_lamp": {
+   "name": "Odette's Lamps",
+   "kind": "key",
+   "icon": "window_lamp",
+   "desc": "Four lamps. No two match. That is the point."
+  },
+  "velvet_mail": {
+   "name": "Velvet Street Mail",
+   "kind": "key",
+   "icon": "velvet_mail",
+   "desc": "Three letters Odette kept. She has only read one."
+  }
+ },
+ "shops": {
+  "taffy": {
+   "name": "Strand's Taffy",
+   "keeper": "pepper",
+   "kind": "food",
+   "stock": [
+    "salt_taffy",
+    "lemon_ice",
+    "funnel_cake",
+    "fried_clams",
+    "strongwoman_stew"
+   ],
+   "greet": "Mind the hooks. Mind the copper. That's four dollars."
+  },
+  "staff": {
+   "name": "Staff Kitchen",
+   "keeper": "mags",
+   "kind": "food",
+   "stock": [
+    "staff_soup",
+    "night_coffee",
+    "wedding_cake",
+    "beef_ends",
+    "one_olive"
+   ],
+   "greet": "Sit. Eat. If anybody asks, you're a plumber."
+  }
+ },
+ "quests": {
+  "harold1": {
+   "name": "Harold Knows",
+   "giver": "harold",
+   "requires": "boss_birdie & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Five of the walrus's fortune cards blew away.",
+   "steps": [
+    "Find five cards: under the boards, at the carousel, on Velvet Street, on the plaza, in the staff kitchen.",
+    "Give the cards back to Harold."
+   ],
+   "reward": {
+    "cash": 60,
+    "xp": 300
+   }
+  },
+  "harold2": {
+   "name": "Fresh Ink",
+   "giver": "harold",
+   "requires": "quest:harold1=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Harold is out of purple ink. Only Greyline's mail room still buys it.",
+   "steps": [
+    "Take the ink ribbon from the Mail Room Manager on Greyline Plaza.",
+    "Bring the ribbon to Harold."
+   ],
+   "reward": {
+    "cash": 90,
+    "xp": 380
+   }
+  },
+  "harold3": {
+   "name": "Going Down",
+   "giver": "tess",
+   "requires": "act4_done",
+   "desc": "W. Moss is the pianist in Greyline's lift. He has been going up and down for nineteen years.",
+   "steps": [
+    "Ride Greyline's lift with Tess and fetch Walter Moss.",
+    "Bring Walter to the band organ at the carousel."
+   ],
+   "reward": {
+    "cash": 120,
+    "xp": 600
+   }
+  },
+  "harold4": {
+   "name": "Words and Music",
+   "giver": "walter",
+   "requires": "quest:harold3=done",
+   "desc": "Walter wrote the waltz for Rosie Navarro when she was nineteen. Nobody has heard him play it since 1969.",
+   "steps": [
+    "Decide where Walter plays it: at the organ, or live on Tess's show."
+   ],
+   "reward": {
+    "cash": 150,
+    "xp": 700,
+    "gear": "harold_monocle"
+   }
+  },
+  "velvet1": {
+   "name": "Somebody's Home",
+   "giver": "odette",
+   "requires": "a4_nana_met & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Forty empty windows switch in the same second. Odette wants four to look lived in.",
+   "steps": [
+    "Put Odette's lamps in four windows on Velvet Street.",
+    "Tell Odette the lamps are lit."
+   ],
+   "reward": {
+    "cash": 80,
+    "xp": 320
+   }
+  },
+  "velvet2": {
+   "name": "Change of Address",
+   "giver": "odette",
+   "requires": "quest:velvet1=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Three families were moved off Velvet Street. Odette has kept their mail.",
+   "steps": [
+    "Deliver the letters: Mr. Osei, Yard Canteen; Mrs. Lind, Benny's; Mr. Baptiste, Starlight Arcade.",
+    "Tell Odette they're coming home."
+   ],
+   "reward": {
+    "cash": 90,
+    "xp": 380
+   }
+  },
+  "velvet3": {
+   "name": "Moving Day",
+   "giver": "odette",
+   "requires": "quest:velvet2=done & stage>=a4_fair & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Three families, one van, and a Front Desk that says the lift is for guests.",
+   "steps": [
+    "Keep the Front Desk off the van until everything is inside.",
+    "Have a word with Odette."
+   ],
+   "reward": {
+    "cash": 150,
+    "xp": 600
+   }
+  },
+  "velvet4": {
+   "name": "Round Her Stoop",
+   "giver": "odette",
+   "requires": "quest:velvet3=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Mara has pulled up two hundred yards of brass line. Somebody has to decide what it is now.",
+   "steps": [
+    "Decide what becomes of the brass line."
+   ],
+   "reward": {
+    "xp": 700,
+    "gear": "nana_cardigan"
+   }
+  },
+  "trolley": {
+   "name": "Table for Twelve",
+   "giver": "mags",
+   "requires": "a4_lobby_clear & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "The Atrium's night cleaners have never once been served dinner.",
+   "steps": [
+    "Walk the soup trolley from the kitchen door to the Atrium. Don't let it tip."
+   ],
+   "reward": {
+    "cash": 80,
+    "xp": 350,
+    "bag": {
+     "staff_soup": 2
+    }
+   }
+  },
+  "tuesday": {
+   "name": "Same Time Tuesday",
+   "giver": "tess",
+   "requires": "act4_done",
+   "desc": "It isn't always Tuesday. She says that isn't the point.",
+   "steps": [
+    "Meet Tess under the arch and do two things at the fair."
+   ],
+   "reward": {
+    "xp": 60,
+    "bag": {
+     "funnel_cake": 1
+    }
+   },
+   "reward_text": "Funnel Cake, 60 XP, and Tuesday",
+   "repeatable": true
+  }
+ }
+}

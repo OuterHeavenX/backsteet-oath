@@ -194,6 +194,8 @@ func _show_line() -> void:
 	full_text = Story.format_text(line[2] if line.size() > 2 else "")
 	var ch: Dictionary = Content.characters.get(speaker, {})
 	name_label.text = ch.get("name", speaker.capitalize()) if speaker != "narrator" else ""
+	if line.size() > 3 and line[3] is Dictionary and line[3].has("as"):
+		name_label.text = str(line[3]["as"])      # nobody has introduced themselves yet
 	var pid: String = ch.get("portrait", "")
 	var pinfo := SpriteLib.portrait_info(pid) if pid != "" else {"texture": null}
 	var ptex: Texture2D = pinfo.texture

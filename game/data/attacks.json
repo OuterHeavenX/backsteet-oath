@@ -1754,6 +1754,70 @@
    "sfx": "weapon_hit_blunt",
    "telegraph": true,
    "hitstop": 3
+  },
+  "birdie_toss": {
+   "anim": "throw",
+   "startup": 30,
+   "active": 2,
+   "recovery": 40,
+   "power": 0,
+   "projectile": true,
+   "telegraph": true,
+   "sfx": "throw"
+  },
+  "quill_cane": {
+   "anim": "swing",
+   "startup": 14,
+   "active": 4,
+   "recovery": 22,
+   "power": 9,
+   "x": [
+    4,
+    46
+   ],
+   "z": [
+    12,
+    44
+   ],
+   "depth": 9,
+   "hitstun": 24,
+   "kb": 110,
+   "sfx": "weapon_hit_blunt",
+   "telegraph": true,
+   "hitstop": 4
+  },
+  "quill_papers": {
+   "anim": "throw",
+   "startup": 26,
+   "active": 2,
+   "recovery": 30,
+   "power": 6,
+   "projectile": true,
+   "telegraph": true,
+   "sfx": "throw"
+  },
+  "tuck_thrust": {
+   "anim": "swing",
+   "startup": 18,
+   "active": 5,
+   "recovery": 26,
+   "power": 11,
+   "x": [
+    6,
+    62
+   ],
+   "z": [
+    12,
+    46
+   ],
+   "depth": 9,
+   "hitstun": 28,
+   "kb": 190,
+   "launch": 120,
+   "knockdown": true,
+   "sfx": "weapon_hit_blunt",
+   "telegraph": true,
+   "hitstop": 5
   }
  }
 }

@@ -1,0 +1,102 @@
+{
+ "oq_kettle": {
+  "exits": {
+   "west": {
+    "to": "bw_steps",
+    "spawn": "east",
+    "requires": "a4_fence_open",
+    "locked_text": "Light comes through the boards. So does a seagull, faintly."
+   }
+  },
+  "npcs": {
+   "duke": {
+    "hide_if": "stage==a4_west"
+   }
+  },
+  "music_if": [
+   [
+    "a4_evening & !act4_done",
+    "walk_me_west"
+   ]
+  ],
+  "events": [
+   {
+    "id": "tess_reunion",
+    "at": 940,
+    "requires": "intro_done & !tess_met & !stage==a4_west"
+   }
+  ]
+ },
+ "nm_marquee": {
+  "doors": [
+   {
+    "id": "velvet",
+    "x": 1690,
+    "to": "up_velvet",
+    "spawn": "west",
+    "label": "Velvet Street",
+    "requires": "stage>=a4_uptown",
+    "locked_text": "RESIDENTS ONLY. Somebody has scratched \"Says who?\" under it."
+   }
+  ]
+ },
+ "int_records": {
+  "doors": [
+   {
+    "id": "roof",
+    "requires": "tess_roof_done | tess_truth_told"
+   }
+  ],
+  "npcs": {
+   "tess": {
+    "hide_if": "stage==a4_west | stage==a4_pier | stage==a4_fair | stage==a4_date | stage==a4_sunrise"
+   }
+  },
+  "events": [
+   {
+    "id": "a4_frame",
+    "at": 480,
+    "requires": "stage==a4_tell & a4_told"
+   },
+   {
+    "id": "a4_tell_here",
+    "at": 0,
+    "requires": "stage==a4_tell & !a4_told"
+   }
+  ]
+ },
+ "int_diner": {
+  "npcs": {
+   "eli": {
+    "hide_if": "a4_lights_done & !act4_done"
+   },
+   "price": {
+    "requires": "act3_done | game_complete"
+   }
+  },
+  "props": [
+   {
+    "type": "look_spot",
+    "x": 80,
+    "y": 262,
+    "talk": "table_three",
+    "label": "Table three",
+    "requires": "act4_done"
+   }
+  ]
+ },
+ "int_garage": {
+  "npcs": {
+   "eli": {
+    "hide_if": "a4_lights_done & !act4_done"
+   }
+  }
+ },
+ "iy_foundry": {
+  "npcs": {
+   "otto": {
+    "hide_if": "a4_crew_done & !act4_done"
+   }
+  }
+ }
+}

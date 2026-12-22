@@ -16,6 +16,11 @@ var shops: Dictionary = {}
 var services: Dictionary = {}
 var characters: Dictionary = {}
 var dialogue: Dictionary = {}       # id -> Array of lines
+var bubbles: Dictionary = {}        # id -> [[speaker, text], ..]: words over heads while the game goes on
+var captions: Dictionary = {}       # id -> [[speaker, text, seconds], ..]: lines that turn by themselves
+var looks: Dictionary = {}          # name of a prop's "talk" -> [[condition, text or conversation], ..]
+var short: Dictionary = {}          # id -> one line for a toast, a lock, the HUD ({n} = a number)
+var cards: Array = []               # the ending cards of Act IV: [condition, text, picture]
 var npc_talk: Dictionary = {}       # npc id -> Array of {if, say}
 var encounters: Dictionary = {}
 var quests: Dictionary = {}
@@ -69,6 +74,11 @@ func reload() -> void:
 	var dl := _load("res://data/dialogue.json")
 	dialogue = dl.get("lines", {})
 	npc_talk = dl.get("npc", {})
+	bubbles = dl.get("bubbles", {})
+	captions = dl.get("captions", {})
+	looks = dl.get("looks", {})
+	cards = dl.get("cards", [])
+	short = dl.get("short", {})
 	encounters = _load("res://data/encounters.json").get("rooms", {})
 	quests = _load("res://data/quests.json").get("quests", {})
 	story = _load("res://data/story.json")
@@ -141,7 +151,7 @@ func district_name(d: String) -> String:
 	return {
 		"old_quarter": "Old Quarter", "canal_market": "Canal Market", "ironworks": "Ironworks Yard",
 		"neon_mile": "Neon Mile", "floodgate": "Floodgate Road", "warehouse": "Rook's Warehouse",
-		"underline": "The Underline"
+		"underline": "The Underline", "uptown": "Uptown", "boardwalk": "The Boardwalk"
 	}.get(d, d.capitalize())
 
 # ---------------------------------------------------------------- validation

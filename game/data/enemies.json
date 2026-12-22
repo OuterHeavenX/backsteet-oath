@@ -64,7 +64,9 @@
   "neon_mile": 4,
   "floodgate": 5,
   "warehouse": 6,
-  "underline": 5
+  "underline": 5,
+  "uptown": 7,
+  "boardwalk": 7
  },
  "archetypes": {
   "brawler": {
@@ -294,6 +296,151 @@
     "wrench"
    ],
    "throw": "brick"
+  },
+  "desk": {
+   "name": "The Front Desk",
+   "weapons": [
+    "golf_club",
+    "umbrella",
+    "golf_club"
+   ],
+   "throw": "cloche",
+   "queue": true,
+   "says": {
+    "brawler": [
+     "Allow me, sir.",
+     "After you, sir.",
+     "Do watch your head, sir.",
+     "The way out is this way, sir."
+    ],
+    "flanker": [
+     "Your coat, sir?",
+     "May I take that, sir? And that?",
+     "I'll have sir brought round."
+    ],
+    "blocker": [
+     "Do mind the rain, sir.",
+     "Dreadful weather, sir.",
+     "One does like to stay dry, sir."
+    ],
+    "heavy": [
+     "Is that heavy, sir? Good.",
+     "Where would sir like this?",
+     "Sir travels light. I'll help."
+    ],
+    "weapon": [
+     "Fore.",
+     "Playing through, sir.",
+     "Sir is in the rough."
+    ],
+    "thrower": [
+     "Your supper, sir.",
+     "Compliments of the chef, sir.",
+     "Careful, sir. The plate is hot."
+    ]
+   },
+   "next": [
+    "Next, please.",
+    "I believe I'm next.",
+    "Thank you for waiting, sir.",
+    "Who's next? Ah. I am."
+   ]
+  },
+  "strands": {
+   "name": "The Strands",
+   "weapons": [
+    "mallet",
+    "bat",
+    "broom"
+   ],
+   "throw": "milk_bottle",
+   "announce": true,
+   "calls": {
+    "e_jab": [
+     "Ladies and gentlemen: my elbow!",
+     "Watch my left!",
+     "Nothing up my sleeve!"
+    ],
+    "e_cross": [
+     "And now the right!",
+     "The other elbow!"
+    ],
+    "e_hook": [
+     "Round the corner!",
+     "The scenic route!"
+    ],
+    "e_kick": [
+     "Behold: a shoe!",
+     "Size eleven!"
+    ],
+    "e_heavy_punch": [
+     "Stand well back, folks!",
+     "Test my strength!",
+     "One ticket to the moon!"
+    ],
+    "e_grab": [
+     "Family photo!",
+     "Hold still for the picture!"
+    ],
+    "e_charge": [
+     "Coming through! Sorry!",
+     "Mind your backs!"
+    ],
+    "e_throw": [
+     "Fresh milk!",
+     "Three throws a dime!",
+     "Mind the glass, sir!"
+    ],
+    "e_jump_kick": [
+     "And UP we go!",
+     "Without a net!",
+     "Eyes on the sky!"
+    ],
+    "e_swing": [
+     "Ring that bell!",
+     "Who's a winner?"
+    ],
+    "e_shove": [
+     "Read the board, sir!",
+     "This way out!"
+    ],
+    "any": [
+     "Ladies and gentlemen!",
+     "For my next trick!",
+     "Drum roll, please!",
+     "Never tried before!"
+    ]
+   },
+   "says": {
+    "brawler": [
+     "Thank you! Thank you!",
+     "You're too kind!",
+     "Two shows a night!"
+    ],
+    "flanker": [
+     "Ta-da!",
+     "I landed it!",
+     "No wires, folks!"
+    ],
+    "thrower": [
+     "Oops.",
+     "I MEANT that one!",
+     "...Did that hit him?"
+    ],
+    "heavy": [
+     "Sorry.",
+     "Are you all right?",
+     "Was that too hard?"
+    ],
+    "blocker": [
+     "It's on the board, sir!",
+     "Both sides! Read both sides!"
+    ],
+    "weapon": [
+     "Ding!",
+     "We have a WINNER!"
+    ]
+   }
   }
  },
  "bosses": {
@@ -499,6 +646,49 @@
    "cash": 0,
    "tier": 6,
    "script": "mae"
+  },
+  "birdie": {
+   "name": "Birdie Strand",
+   "title": "Strongest Woman on the Coast, 1951 to 1969",
+   "sprite": "birdie",
+   "hp": 740,
+   "def": 12,
+   "power": 2.05,
+   "speed": 70,
+   "xp": 800,
+   "cash": 120,
+   "tier": 7,
+   "script": "birdie",
+   "height": 52,
+   "band": true
+  },
+  "quill": {
+   "name": "Everett Quill",
+   "title": "Attorney for the House",
+   "sprite": "quill",
+   "hp": 420,
+   "def": 13,
+   "power": 2.1,
+   "speed": 84,
+   "xp": 900,
+   "cash": 0,
+   "tier": 7,
+   "script": "quill",
+   "band": true
+  },
+  "georgina": {
+   "name": "Georgina Crane",
+   "title": "Owner, Greyline",
+   "sprite": "ball",
+   "hp": 720,
+   "def": 14,
+   "power": 2.3,
+   "speed": 0,
+   "xp": 1200,
+   "cash": 0,
+   "tier": 7,
+   "script": "crane",
+   "height": 40
   }
  }
 }

@@ -10,10 +10,13 @@
     "bait":     {"name": "Bait & Tackle", "keeper": "gus", "kind": "food", "stock": ["jerky", "fish_taco", "thermos_soup", "clam_chowder", "bandage"], "greet": "My brother's shop. Eat something, you look like a wet cat."},
     "rec":      {"name": "Benny's Rec Center", "keeper": "benny", "kind": "skills", "stock": [["shoulder", ""], ["rising", ""], ["sweep", "act1_done"], ["counter", "act2_started"], ["oath", "act3_started"], ["triple", "level>=16"], ["hurricane", "level>=19"], ["reversal", "level>=23"]], "greet": "Hands up, chin down. What do you want to learn?"},
     "books":    {"name": "Hollis Books", "keeper": "hollis", "kind": "skills", "stock": [["heel", ""], ["rapid", ""], ["retrieve", "act1_done"], ["giant", "act2_started"], ["slam", "boss_otto"], ["slide", "level>=17"], ["backbreaker", "level>=21"], ["dragon", "level>=26"]], "greet": "Fighting manuals, second shelf. Mind the first editions."},
-    "garage":   {"name": "Quinn Garage Workbench", "keeper": "mara", "kind": "upgrades", "stock": ["grip", "links", "arm", "harness"], "greet": "Bring it here. I can make anything hit harder."}
+    "garage":   {"name": "Quinn Garage Workbench", "keeper": "mara", "kind": "upgrades", "stock": ["grip", "links", "arm", "harness"], "greet": "Bring it here. I can make anything hit harder."},
+    "taffy":    {"name": "Strand's Taffy", "keeper": "pepper", "kind": "food", "stock": ["salt_taffy", "lemon_ice", "funnel_cake", "fried_clams", "strongwoman_stew"], "greet": "Mind the hooks. Mind the copper. That's four dollars."},
+    "staff":    {"name": "Staff Kitchen", "keeper": "mags", "kind": "food", "stock": ["staff_soup", "night_coffee", "wedding_cake", "beef_ends", "one_olive"], "greet": "Sit. Eat. If anybody asks, you're a plumber."}
   },
   "services": {
     "respec": {"price": 25, "requires": "act1_done"},
-    "bus": {"stops": {"oq_kettle": "Kettle Street", "cm_gate": "Market Gate", "iy_gate": "Yard Gate", "nm_marquee": "Marquee Strip", "fr_bridge": "Floodgate Bridge"}, "price": 2, "requires": "boss_duke"}
+    "bus": {"stops": {"oq_kettle": "Kettle Street", "cm_gate": "Market Gate", "iy_gate": "Yard Gate", "nm_marquee": "Marquee Strip", "fr_bridge": "Floodgate Bridge", "bw_steps": "Seagate Steps", "up_velvet": "Velvet Street"},
+            "stops_if": {"bw_steps": "bw_gate_open", "up_velvet": "a4_nana_met"}, "price": 2, "requires": "boss_duke"}
   }
 }

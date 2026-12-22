@@ -70,6 +70,9 @@ def sha(path):
     return h.hexdigest()
 
 def main():
+    # grey boxes instead of rooms, tinted copies instead of people: never in a release
+    if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "content", "act4", "standins.py"), "--list"]).returncode:
+        sys.exit("There are still stand-in pictures in game/assets (see above): finish the art first.")
     os.makedirs(REL, exist_ok=True)
     if "--no-export" not in sys.argv:
         if "--reimport-textures" in sys.argv:

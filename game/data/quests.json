@@ -374,7 +374,7 @@
    "name": "Cold Cases: The Fish Hall Fire",
    "giver": "price",
    "requires": "game_complete",
-   "desc": "Rook's ledger paid someone the week the Canal Market fish hall burned in '04. Price never closed the case.",
+   "desc": "Rook's ledger paid someone the week the Canal Market fish hall burned in '68. Price never closed the case.",
    "steps": [
     "Ask the witnesses about the fire: Mr. Fong, Sal and Mr. Hollis.",
     "Bring what they told you to Officer Price at the Lucky Spoon."
@@ -389,7 +389,7 @@
    "name": "Cold Cases: The Foreman",
    "giver": "price",
    "requires": "quest:case1=done",
-   "desc": "Ironworks foreman Ray Dukes disappeared in '09, a week before the union vote.",
+   "desc": "Ironworks foreman Ray Dukes disappeared in '73, a week before the union vote.",
    "steps": [
     "Search the crates on the Rail Spur for Ray Dukes's locker tag.",
     "Ask Hank at the canteen about Ray Dukes.",
@@ -405,7 +405,7 @@
    "name": "Cold Cases: Hit and Run",
    "giver": "price",
    "requires": "quest:case2=done",
-   "desc": "Lena Ortiz, a witness in the fish hall case, was run down on the Neon Mile in '05. The car was never found.",
+   "desc": "Lena Ortiz, a witness in the fish hall case, was run down on the Neon Mile in '69. The car was never found.",
    "steps": [
     "Take the logbook from the Saints' chop crew behind Arcade Row.",
     "Bring the logbook to Price."
@@ -429,6 +429,150 @@
     "xp": 700
    },
    "reward_text": "$150, 700 XP, and whatever you choose"
+  },
+  "harold1": {
+   "name": "Harold Knows",
+   "giver": "harold",
+   "requires": "boss_birdie & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Five of the walrus's fortune cards blew away.",
+   "steps": [
+    "Find five cards: under the boards, at the carousel, on Velvet Street, on the plaza, in the staff kitchen.",
+    "Give the cards back to Harold."
+   ],
+   "reward": {
+    "cash": 60,
+    "xp": 300
+   }
+  },
+  "harold2": {
+   "name": "Fresh Ink",
+   "giver": "harold",
+   "requires": "quest:harold1=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Harold is out of purple ink. Only Greyline's mail room still buys it.",
+   "steps": [
+    "Take the ink ribbon from the Mail Room Manager on Greyline Plaza.",
+    "Bring the ribbon to Harold."
+   ],
+   "reward": {
+    "cash": 90,
+    "xp": 380
+   }
+  },
+  "harold3": {
+   "name": "Going Down",
+   "giver": "tess",
+   "requires": "act4_done",
+   "desc": "W. Moss is the pianist in Greyline's lift. He has been going up and down for nineteen years.",
+   "steps": [
+    "Ride Greyline's lift with Tess and fetch Walter Moss.",
+    "Bring Walter to the band organ at the carousel."
+   ],
+   "reward": {
+    "cash": 120,
+    "xp": 600
+   }
+  },
+  "harold4": {
+   "name": "Words and Music",
+   "giver": "walter",
+   "requires": "quest:harold3=done",
+   "desc": "Walter wrote the waltz for Rosie Navarro when she was nineteen. Nobody has heard him play it since 1969.",
+   "steps": [
+    "Decide where Walter plays it: at the organ, or live on Tess's show."
+   ],
+   "reward": {
+    "cash": 150,
+    "xp": 700,
+    "gear": "harold_monocle"
+   }
+  },
+  "velvet1": {
+   "name": "Somebody's Home",
+   "giver": "odette",
+   "requires": "a4_nana_met & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Forty empty windows switch in the same second. Odette wants four to look lived in.",
+   "steps": [
+    "Put Odette's lamps in four windows on Velvet Street.",
+    "Tell Odette the lamps are lit."
+   ],
+   "reward": {
+    "cash": 80,
+    "xp": 320
+   }
+  },
+  "velvet2": {
+   "name": "Change of Address",
+   "giver": "odette",
+   "requires": "quest:velvet1=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Three families were moved off Velvet Street. Odette has kept their mail.",
+   "steps": [
+    "Deliver the letters: Mr. Osei, Yard Canteen; Mrs. Lind, Benny's; Mr. Baptiste, Starlight Arcade.",
+    "Tell Odette they're coming home."
+   ],
+   "reward": {
+    "cash": 90,
+    "xp": 380
+   }
+  },
+  "velvet3": {
+   "name": "Moving Day",
+   "giver": "odette",
+   "requires": "quest:velvet2=done & stage>=a4_fair & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Three families, one van, and a Front Desk that says the lift is for guests.",
+   "steps": [
+    "Keep the Front Desk off the van until everything is inside.",
+    "Have a word with Odette."
+   ],
+   "reward": {
+    "cash": 150,
+    "xp": 600
+   }
+  },
+  "velvet4": {
+   "name": "Round Her Stoop",
+   "giver": "odette",
+   "requires": "quest:velvet3=done & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "Mara has pulled up two hundred yards of brass line. Somebody has to decide what it is now.",
+   "steps": [
+    "Decide what becomes of the brass line."
+   ],
+   "reward": {
+    "xp": 700,
+    "gear": "nana_cardigan"
+   }
+  },
+  "trolley": {
+   "name": "Table for Twelve",
+   "giver": "mags",
+   "requires": "a4_lobby_clear & !stage==a4_tell & !stage==a4_date & !stage==a4_sunrise",
+   "desc": "The Atrium's night cleaners have never once been served dinner.",
+   "steps": [
+    "Walk the soup trolley from the kitchen door to the Atrium. Don't let it tip."
+   ],
+   "reward": {
+    "cash": 80,
+    "xp": 350,
+    "bag": {
+     "staff_soup": 2
+    }
+   }
+  },
+  "tuesday": {
+   "name": "Same Time Tuesday",
+   "giver": "tess",
+   "requires": "act4_done",
+   "desc": "It isn't always Tuesday. She says that isn't the point.",
+   "steps": [
+    "Meet Tess under the arch and do two things at the fair."
+   ],
+   "reward": {
+    "xp": 60,
+    "bag": {
+     "funnel_cake": 1
+    }
+   },
+   "reward_text": "Funnel Cake, 60 XP, and Tuesday",
+   "repeatable": true
   }
  }
 }

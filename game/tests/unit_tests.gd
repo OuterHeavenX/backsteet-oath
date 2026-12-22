@@ -53,12 +53,12 @@ func test_content() -> void:
 	for e in errs:
 		print("  content: ", e)
 	check(errs.is_empty(), "content cross-references valid (%d issues)" % errs.size())
-	check(Content.rooms.size() == 36, "36 rooms defined (30 + the Underline + Rosie's Records and roof + Number 9)")
+	check(Content.rooms.size() == 51, "51 rooms defined (36 of Acts I to III + the 15 of Act IV)")
 	var ext := 0
 	for r in Content.rooms.values():
 		if r.kind == "exterior":
 			ext += 1
-	check(ext >= 18 and ext <= 24, "18-24 exterior rooms (%d)" % ext)
+	check(ext >= 18 and ext <= 37, "18-37 exterior rooms (%d)" % ext)
 	check(Content.skills.size() == 16, "16 manuals")
 	var foods := 0
 	for it in Content.items.values():
@@ -66,7 +66,7 @@ func test_content() -> void:
 			foods += 1
 	check(foods >= 18, "18+ foods (%d)" % foods)
 	check(Content.weapons.size() >= 12, "12+ weapons")
-	check(Content.quests.size() == 27, "27 side quests (11 jobs and the four chains in docs/SIDE_CHAINS.md)")
+	check(Content.quests.size() == 37, "37 side quests (11 jobs, the four chains in docs/SIDE_CHAINS.md, 10 in docs/ACT_FOUR.md)")
 	check(Content.enemies.bosses.size() >= 6, "6+ bosses")
 	for stage in Content.story.order:
 		check(Content.story.objectives.has(stage), "objective text for " + stage)
@@ -260,7 +260,7 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 					var st := q.substr(5).replace("=", "").replace("<", "").replace(">", "").strip_edges()
 					if st not in Content.story.order:
 						problems.append("unknown stage in condition: " + str(g.get(k)))
-	var list: Array = Content.rooms[r].get("props", []) if Content.rooms.has(r) else []
+	var list: Array = Content.rooms[r].get("props", []) if Content.rooms.has(r) and not rm.get("standin", false) else []
 	var pics: Dictionary = rm.get("props", {})
 	for i in list.size():
 		var typ := str(list[i].type)

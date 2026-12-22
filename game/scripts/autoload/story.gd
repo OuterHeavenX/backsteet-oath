@@ -70,15 +70,16 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	_mural_notice(room)
 	Courier.on_room_enter(room)
 	Chains.on_room_enter(room)
-	if GameState.has_flag("game_complete") and not GameState.has_flag("postgame_welcomed") and room.room_id == "int_diner":
+	Act4.on_room_enter(room)
+	if GameState.has_flag("act4_done") and not GameState.has_flag("postgame_welcomed") and room.room_id == "int_diner":
 		GameState.set_flag("postgame_welcomed")
 		await get_tree().create_timer(0.6, false).timeout
 		if _valid(room):
 			await _say("postgame_welcome")
 	await get_tree().process_frame
 
-func on_room_exit(_room: Node) -> void:
-	pass
+func on_room_exit(room: Node) -> void:
+	Act4.on_room_exit(room)
 
 ## Called by Room when the player reaches an encounter event marker.
 func on_event(room: Node, id: String) -> void:
@@ -106,7 +107,9 @@ func on_event(room: Node, id: String) -> void:
 		"tess_neon": await _tess_neon(room)
 		"tess_roof": await _tess_roof(room)
 		"tess_raid": await _tess_raid(room)
-		_: await Chains.on_event(room, id)
+		_:
+			if not await Act4.on_event(room, id):
+				await Chains.on_event(room, id)
 
 # ---------------------------------------------------------------- helpers for scripted fights
 func _spawn_from_side(room: Node, id: String, side: int, opts: Dictionary = {}) -> Enemy:
@@ -348,6 +351,8 @@ func use_prop(room: Node, pr: Prop) -> void:
 	var id := GameState.pick(pr.talk, "")
 	if prop_uses.has(id):
 		await prop_uses[id].call(room, pr)
+	elif await Act4.look(room, id):
+		pass
 	elif Content.dialogue.has(id):
 		await _say(id)
 
@@ -360,8 +365,12 @@ func _boss_tip(id: String) -> void:
 		"sabine": "Sabine counters blocked hits. Sweep, throw, or hit her from behind, and dodge the shield charge.",
 		"rook": "Rook blocks and counters. Bait his attacks, guard, and punish the openings."
 	}
-	if tips.has(id):
-		world.hint(tips[id], 8.0)
+	var text := str(tips.get(id, ""))
+	for b in (world.room.boss_actors if text == "" and world.room else []):
+		if is_instance_valid(b) and b.brain:
+			text = b.brain.tip()
+	if text != "":
+		world.hint(text, 8.0)
 
 func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 	busy = true
@@ -449,6 +458,9 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 		"rook":
 			await _rook_ending(room)
 			return
+		_:
+			if await Act4.boss_defeated(room, str(cfg.id)):
+				return       # its scene has put everything in order, music and doors included
 	if not _valid(room):
 		return
 	for b in beaten:
@@ -845,6 +857,7 @@ func _mara_arrives(room: Node) -> void:
 
 func on_wave_clear(room: Node, wid: String) -> void:
 	Chains.on_wave_clear(room, wid)
+	await Act4.on_wave_clear(room, wid)
 	if room.room_id == "rw_office" and wid == "o1":
 		await _eli_found(room)
 	elif room.room_id == "oq_chainlot" and wid == "tag1":
@@ -899,20 +912,13 @@ func _rook_ending(room: Node) -> void:
 		return
 	GameState.defeat_boss("rook")
 	GameState.give_key("ledger")
-	GameState.set_flag("game_complete")
+	GameState.set_flag("act3_done")
 	_note("ending")
-	GameState.set_stage("epilogue")
+	GameState.set_stage("a4_west")
 	await SceneFlow.fade_out(1.0)
-	var overlay := _ending_backdrop()
-	world.ui_layer.add_child(overlay)
-	world.ui_layer.move_child(overlay, 0)
-	Audio.play_music("ending", 1.0)
-	await SceneFlow.fade_in(0.8)
-	await world.dialogue.play(ending_card_lines())
-	await SceneFlow.fade_out(0.8)
-	overlay.queue_free()
 	world.room.set_cutscene(false)
 	world._load_room("int_diner", "south")
+	Audio.play_music("ending", 1.0)
 	var diner: Node = world.room
 	diner.set_cutscene(true)
 	_seat_ending_guests(diner)
@@ -921,8 +927,31 @@ func _rook_ending(room: Node) -> void:
 	await get_tree().create_timer(0.8).timeout
 	if GameState.has_flag("tess_raid_done"):
 		await _tess_epilogue()
-	GameState.room = "int_diner"
-	GameState.spawn = "south"
+	await _act_four()
+
+## Rook is beaten, the diner was full, the 6:15 has gone. Somebody is hammering outside: the story goes on.
+func _act_four() -> void:
+	await SceneFlow.fade_out(0.9)
+	if world.room:
+		world.room.set_cutscene(false)
+	GameState.hp = GameState.max_hp()
+	busy = false
+	world._load_room("int_diner", "south")
+	Act4.begin()
+	world.autosave()
+	world.hud.show_card("ACT IV", "WEST", UIKit.MUSTARD)
+	await SceneFlow.fade_in(1.0)
+
+## The cards after the last scene of the story, the numbers of the run, the credits.
+func ending_cards(lines: Array) -> void:
+	var overlay := _ending_backdrop()
+	world.ui_layer.add_child(overlay)
+	world.ui_layer.move_child(overlay, 0)
+	Audio.play_music("ending", 1.0)
+	await SceneFlow.fade_in(0.8)
+	await world.dialogue.play(lines)
+	await SceneFlow.fade_out(0.8)
+	overlay.queue_free()
 	GameState.hp = GameState.max_hp()
 	SaveService.save_game()
 	credits_return = "world"
@@ -1799,6 +1828,9 @@ func talk(room: Node, npc: NPC) -> void:
 		return
 	busy = true
 	var id := npc.npc_id
+	if await Act4.talk(room, npc):
+		busy = false
+		return
 	if not (id == "dot" and _dot_meal_due()) and await Chains.talk(room, npc):
 		busy = false
 		return
@@ -2149,14 +2181,16 @@ func can_retry_here(room: Node) -> bool:
 		return true
 	return not Content.room(room.room_id).get("safe", false) and room.room_id != "nm_backalley"
 
-func retry_spawn(_room: Node) -> String:
-	return GameState.spawn
+func retry_spawn(room: Node) -> String:
+	var own: String = Act4.retry_spawn(room)
+	return own if own != "" else GameState.spawn
 
 ## `retrying`: Nico gets up where he fell (world.retry_here) rather than at the hub.
 func on_defeat_reset(retrying: bool = false) -> void:
 	busy = false
 	Courier.on_defeat()
 	Chains.on_defeat_reset(retrying)
+	Act4.on_defeat(world.room if world else null, retrying)
 	if GameState.has_flag("cup_running"):
 		GameState.set_flag("cup_running", false)
 		if Quests.state("cup") != "done":

@@ -243,6 +243,130 @@
   "fell": {
    "name": "Ambrose Fell",
    "portrait": "fell"
+  },
+  "georgina": {
+   "name": "Georgina Crane",
+   "portrait": "georgina"
+  },
+  "birdie": {
+   "name": "Birdie Strand",
+   "portrait": "birdie"
+  },
+  "quill": {
+   "name": "Everett Quill",
+   "portrait": "quill"
+  },
+  "harrow": {
+   "name": "Mr. Harrow",
+   "portrait": "twins"
+  },
+  "stone": {
+   "name": "Mr. Stone",
+   "portrait": "twins"
+  },
+  "tuck": {
+   "name": "Mr. Tuck",
+   "portrait": "tuck"
+  },
+  "pepper": {
+   "name": "Cousin Pepper",
+   "portrait": "pepper"
+  },
+  "mags": {
+   "name": "Mags Doyle",
+   "portrait": "mags"
+  },
+  "odette": {
+   "name": "Odette Vance",
+   "portrait": "odette"
+  },
+  "walter": {
+   "name": "Walter Moss",
+   "portrait": "walter"
+  },
+  "harold": {
+   "name": "Harold",
+   "portrait": "harold"
+  },
+  "tess_fair": {
+   "name": "Tess Navarro",
+   "portrait": "tess_fair"
+  },
+  "desk": {
+   "name": "Front Desk",
+   "portrait": "desk"
+  },
+  "porter": {
+   "name": "Porter",
+   "portrait": "desk"
+  },
+  "strands": {
+   "name": "Strand Cousin",
+   "portrait": "strands"
+  },
+  "strand_barker": {
+   "name": "Cousin Gabby",
+   "portrait": "strands"
+  },
+  "strand_tumbler": {
+   "name": "Cousin Flip",
+   "portrait": "strands"
+  },
+  "strand_juggler": {
+   "name": "Cousin Oops",
+   "portrait": "strands"
+  },
+  "strand_ed": {
+   "name": "Little Ed",
+   "portrait": "strands"
+  },
+  "clerk": {
+   "name": "City Clerk",
+   "portrait": ""
+  },
+  "abel": {
+   "name": "Mr. Abel",
+   "portrait": ""
+  },
+  "henderson": {
+   "name": "Mrs. Henderson",
+   "portrait": ""
+  },
+  "eli_mom": {
+   "name": "Mrs. Mercer",
+   "portrait": ""
+  },
+  "osei": {
+   "name": "Mr. Osei",
+   "portrait": ""
+  },
+  "lind": {
+   "name": "Mrs. Lind",
+   "portrait": ""
+  },
+  "baptiste": {
+   "name": "Mr. Baptiste",
+   "portrait": ""
+  },
+  "tape_girl": {
+   "name": "Girl on the tape",
+   "portrait": "tape"
+  },
+  "tape_boy": {
+   "name": "Boy on the tape",
+   "portrait": "tape"
+  },
+  "garage_man": {
+   "name": "The man from No. 16",
+   "portrait": ""
+  },
+  "suds": {
+   "name": "Suds & Duds",
+   "portrait": ""
+  },
+  "strike_man": {
+   "name": "Strike Crew",
+   "portrait": "yard"
   }
  }
 }

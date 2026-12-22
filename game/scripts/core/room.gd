@@ -182,7 +182,8 @@ func _placeholder_parallax() -> Texture2D:
 
 const DISTRICT_TINT := {
 	"old_quarter": Color(1.0, 0.93, 0.86), "canal_market": Color(1.0, 1.0, 1.0), "ironworks": Color(1.0, 0.86, 0.76),
-	"neon_mile": Color(0.66, 0.64, 0.86), "floodgate": Color(0.64, 0.7, 0.84), "warehouse": Color(0.78, 0.76, 0.84)
+	"neon_mile": Color(0.66, 0.64, 0.86), "floodgate": Color(0.64, 0.7, 0.84), "warehouse": Color(0.78, 0.76, 0.84),
+	"uptown": Color(0.80, 0.84, 1.0), "boardwalk": Color(1.0, 0.92, 0.84)
 }
 
 func prop_tint() -> Color:
@@ -526,6 +527,32 @@ func call_out(who: Actor, text: String, secs: float = 1.2, col: Color = Color(0.
 	fx_root.add_child(c)
 	c.setup(who, text, int(secs * 60.0), col)
 	bubbles.append(c)
+
+## A voice from a place where nobody stands: a window, a door, behind a gate. `at` is where the bubble points.
+func call_from(at: Vector2, text: String, secs: float = 1.8, col: Color = Color(0.99, 0.97, 0.90)) -> void:
+	bubbles = bubbles.filter(func(b): return is_instance_valid(b) and not b.is_queued_for_deletion())
+	for b in bubbles:
+		if b.spot != Vector2.INF and b.spot.distance_to(at) < 24.0:
+			b.queue_free()
+	if text == "":
+		return
+	var c := CallBubble.new()
+	c.spot = at
+	c.room = self
+	fx_root.add_child(c)
+	c.setup(null, text, int(secs * 60.0), col)
+	bubbles.append(c)
+
+## One big word in the air of the room ("OURS!"), its middle at `at`.
+func big_word(text: String, at: Vector2, secs: float = 1.0, col: Color = Color(1.0, 0.86, 0.32), size: int = 30) -> void:
+	var w := BigWord.new()
+	w.text = text
+	w.life = int(secs * 60.0)
+	w.col = col
+	w.size = size
+	w.position = at
+	w.z_index = 32
+	fx_root.add_child(w)
 
 func do_hitstop(n: int) -> void:
 	hitstop = maxi(hitstop, n)
