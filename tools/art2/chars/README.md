@@ -58,6 +58,30 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 | `slam`, `carry` | Birdie | 3 | her clap; her hug (`e_grab` plays `carry`) | |
 | `laugh`, `wave` | Birdie, Pepper | 4 | | |
 
+The Front Desk (`wear_desk.py`; the six = doorman `desk_brawler`, valet `_flanker`, umbrella man `_blocker`, porter `_heavy`, caddy `_weapon`, waiter `_thrower`; and `tuck`, `porter`):
+
+| name | who | pictures | what for | hands, seat, distance |
+|-|-|-|-|-|
+| `stand` | the six, Tuck, the young porter | 6, 5 | hands behind the back, rises on his toes now and then; the waiter's napkin over his arm; the young porter his hands before the apron, looks round for the right floor | |
+| `attention` | the six, Tuck, the young porter | 3 | a start, then heels together, chin up, hands at the seams; held | the umbrella man has his umbrella upright beside his foot |
+| `bow` | the six, Tuck, the young porter | 4, once | a deep bow, one hand before the waist, one behind; 0.8 s, the last picture is held (`victory` is the same) | nothing further than 16 in front |
+| `look_up` | the six, Tuck, the young porter | 3 | hands behind the back, head back, eyes on something high | |
+| `cap_off` | the six, Tuck, the young porter | 4 or 3, once | takes the cap off and holds it before the chest; waiter and Tuck a hand on the heart; 0.8 s, then held | cap 10 to 22 in front, 25 up |
+| `hammer` | doorman | 5, once | nails a notice; the mallet is the one in his hand (`equip_weapon`), not in the picture; 21 ticks | hit at tick 9: hand 13 in front, 38 up, mallet head 25 to 30 in front, 42 up |
+| `knock` | doorman | 3, once | two polite knocks, then he listens; 28 ticks | door 17 to 18 in front, 37 up; knocks at ticks 5 and 14 |
+| `dust_off` | doorman | 4, once | brushes a speck from the sleeve of the man beside him, twice, and is content; 52 ticks | the sleeve 18 in front, 30 to 33 up |
+| `touch_cap` | doorman | 4, once | two fingers to the peak, a small nod; 38 ticks, then held | |
+| `wave` | caddy | 4 | shy, small, looks at his shoes in between; the club under his far arm is in the picture | hand 11 in front, 36 up |
+| `offer` | waiter, Tuck, the young porter | 3 | held out: waiter a card on a small plate, Tuck his folded white gloves (bare hands), the porter a ticket | hand 15 in front, 28 up; Tuck 17 and 33; the porter 14 and 26 |
+| `sit`, `sit_talk` | Tuck | 4 | bolt upright on a low sofa, the napkin still in his collar; the sofa is not in the picture | seat 14 up; hips 3 behind the anchor, feet 5 to 7 in front; his coat tails lie 10 to 14 behind |
+| `eat` | Tuck | 4 | stands, soup plate in the far hand, spoon in the near one, napkin in the collar; closes his eyes after each spoonful | plate 10 to 16 in front, 30 up |
+| `gloves` | Tuck | 6, once | sits on the floor and pulls off his white gloves finger by finger, then bare hands on his knees; 5 s, the last part goes on breathing | on the floor, no seat; hips 6 behind, feet reach 17 in front |
+| `wave` | Tuck | 4 | from the wrist, as one waves to a departing car | hand 13 in front, 43 up |
+| `guard` | umbrella man, Tuck | 2 | the open umbrella, burgundy and cream, before him | reaches 30 in front, from 9 to 50 up |
+| `carry`, `carry_walk` | the young porter | 2, 6 | a box on both hands before him; the box is not in the picture | hands 12 in front, 23 up; stride 26 |
+
+Pose key `weapon_behind`: what the game puts into the hand is drawn behind the figure in this picture (a club over the shoulder, a shut umbrella behind an open one).
+
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 
 ## The couple
