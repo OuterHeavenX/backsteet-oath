@@ -580,7 +580,15 @@ func _dot_goes(room, d: NPC) -> void:
 
 ## The umbrella while it is open, over both of them. (Looking to the right; the man's own sheet only has it as a shield.)
 class Canopy extends Node2D:
+	const Painted := preload("res://scripts/act4/stall_things.gd")
+	var t := 0
+	func _physics_process(_d: float) -> void:
+		t += 1
+		if t == 4 or t == 9:          # it goes up in two jerks
+			queue_redraw()
 	func _draw() -> void:
+		if Painted.Ink.draw(self, "tuck_umbrella", 0 if t < 4 else (1 if t < 9 else 2)):
+			return
 		var cloth := PackedVector2Array([Vector2(-12, -58)])
 		for i in 13:                    # the arch, then the scalloped edge back
 			cloth.append(Vector2(6, -58) + Vector2(-18, 0).rotated(PI * i / 12.0) * Vector2(1.0, 0.72))

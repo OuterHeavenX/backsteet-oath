@@ -14,6 +14,9 @@ const WALL_Y := 226.0
 const RAIL_Y := 250.0
 const BESIDE := 44.0         # from the crank to the middle of the shelf
 const HOME_TICKS := 90
+const Painted := preload("res://scripts/act4/stall_things.gd")
+const HUB := Vector2(0, -24.1)          # the middle of its hand wheel, as tools/scenery/things/tower.py builds it
+const RIM := 8.4                        # and how big that is: it turns as far as the shelf rolls
 
 var room: Node
 var crank: Prop
@@ -29,6 +32,8 @@ var touched := Callable()    # (fighter, shelf) -> bool; true = somebody else ha
 var arms: Array = []         # who is filed in it: only the arms are to be seen
 var met: Array = []
 var ring: CombatMarks.Ring
+var pic := "shelf_a"        # its picture: the letters of its crank
+var shoe := false           # it stands on Quill's other shoe
 var _books: Array = []
 
 static func put(r: Node, c: Prop, way: int) -> RollingShelf:
@@ -38,6 +43,13 @@ static func put(r: Node, c: Prop, way: int) -> RollingShelf:
 	s.dir = way
 	s.home = Vector2(c.position.x + BESIDE * way, WALL_Y)
 	s.position = s.home
+	s.pic = "shelf_a" if c.position.x < 430.0 else ("shelf_h" if c.position.x < 700.0 else "shelf_q")
+	if SpriteLib.has_thing("shelf_rail"):
+		var rails := Rails.new()
+		rails.position = Vector2(s.home.x, RAIL_Y)
+		rails.scale.x = way
+		rails.z_index = -5
+		r.world_node.add_child(rails)
 	r.world_node.add_child(s)
 	s.ring = CombatMarks.Ring.new()
 	s.ring.position = Vector2(c.position.x, WALL_Y + 9.0)
@@ -84,6 +96,7 @@ func pull() -> bool:
 func settle(out: bool = false) -> void:
 	t = -1
 	met = []
+	shoe = out
 	position = Vector2(home.x, RAIL_Y if out else WALL_Y)
 	modulate.a = 1.0
 	queue_redraw()
@@ -120,7 +133,10 @@ func _physics_process(_d: float) -> void:
 ## Nobody is ever lost behind it.
 func _fade() -> void:
 	var hides: bool = position.y > WALL_Y + 6.0 and room.actors.any(func(a): return a.visible and a.position.y < position.y and absf(a.position.x - position.x) < W * 0.5 + 6.0)
+	var whole := modulate.a > 0.99
 	modulate.a = move_toward(modulate.a, 0.5 if hides else 1.0, 0.08)
+	if whole != (modulate.a > 0.99):
+		queue_redraw()
 
 func _run_over() -> void:
 	for a in room.actors.duplicate():
@@ -153,7 +169,48 @@ func _show_ring() -> void:
 	if ring.visible:
 		ring.look(Color(CombatMarks.USE_COL, 0.55 + 0.4 * sin(room.ticks * 0.12)), 20.0, 1.8)
 
+## The rails in the floor. Two of the three shelves share a stretch, so only the ones that roll to the right have the words between them.
+class Rails extends Node2D:
+	func _draw() -> void:
+		SpriteLib.draw_thing(self, "shelf_rail", 0 if scale.x > 0.0 else 1, Vector2.ZERO, Color(1, 1, 1, 0.9))
+
+## What lies on it hangs back when it starts, and comes after it when it stops: 0 = nothing leans, 1 = to the left, 2 = to the right.
+func _lean() -> int:
+	if t < 6 or t > rattle + roll + 12:
+		return 0
+	if t <= rattle:
+		return [0, 1, 0, 2][(t / 4) % 4]
+	return 1 if (t <= rattle + roll) == (dir > 0) else 2
+
+## With a line round it, except while one can look through it: then the line would show through as well.
+func _paint(id: String, frame: int = 0, at: Vector2 = Vector2.ZERO, wide: float = 0.8) -> void:
+	if modulate.a > 0.99:
+		Painted.Ink.draw(self, id, frame, at, wide)
+	else:
+		SpriteLib.draw_thing(self, id, frame, at)
+
+func _draw_painted() -> void:
+	RecordsThings.shade(self, Vector2(0, -4), Vector2(36, 9), 0.4)
+	if shoe:
+		draw_set_transform(Vector2(-25, 0), 0.0, Vector2(-1, 1))
+		_paint("quill_shoe", 0, Vector2.ZERO, 0.6)
+	for i in arms.size():                # between the files on its left, between the files on its right
+		var side := -1.0 if i == 0 else 1.0
+		draw_set_transform(Vector2(side * 17.0, -36.0), side * (0.72 + 0.34 * sin(room.ticks * 0.2 + i * 2.0)))
+		_paint("filed_arm", 1 if (room.ticks / 45 + i) % 3 == 2 else 0)
+	draw_set_transform(Vector2.ZERO)
+	_paint(pic, _lean())
+	var a := PI * inverse_lerp(WALL_Y, RAIL_Y, position.y) + (position.x - home.x) / RIM
+	draw_set_transform(HUB + Vector2(1.0, 1.6), a)
+	SpriteLib.draw_thing(self, "shelf_wheel", 0, Painted.Ink.UP, Color(0.02, 0.08, 0.07, 0.4))
+	draw_set_transform(HUB, a)
+	_paint("shelf_wheel", 0, Painted.Ink.UP, 0.5)
+	draw_set_transform(Vector2.ZERO)
+
 func _draw() -> void:
+	if SpriteLib.has_thing(pic):
+		_draw_painted()
+		return
 	if t >= 0:
 		var a := minf(home.x, home.x + dir * TRAVEL) - W * 0.5 - position.x
 		for y in [-3.0, 2.0]:
