@@ -196,17 +196,29 @@ func _line(room: Node) -> void:
 			if n.state != "getup" and _step(n, _place(i), 92.0):
 				n.facing = -1
 
-## He takes a ladder, climbs up under the letters and hammers. `there`: he has been at it for a while.
+## He fetches a ladder from the inside of the arch, puts it up under the letters, climbs and hammers. `there`: he has been
+## at it for a while.
 func _up(room: Node, n: NPC, i: int, there: bool = false) -> void:
 	var x: float = LADDERS[i % LADDERS.size()]
 	var foot := Vector2(x, room.walk_top + 2.0)
-	if not (there and _painted(room, "a4_crew_done")):
-		crew.ladders.append(Things.Ladder.put(room, x, room.walk_top + 1.0))
 	if there:
 		n.position = foot
 		n.z = RUNG
-	elif not await walk(room, n, foot, 96.0):
-		return
+		if not _painted(room, "a4_crew_done"):
+			crew.ladders.append(Things.Ladder.put(room, x, room.walk_top + 1.0))
+	else:
+		if not await walk(room, n, Vector2(DESK.x + 4.0, room.walk_top + 2.0), 96.0):
+			return
+		var l := Things.Ladder.put(room, x, room.walk_top + 1.0)
+		crew.ladders.append(l)
+		l.carry(n)
+		if not await walk(room, n, foot, 80.0):
+			return
+		if is_instance_valid(l):
+			l.stand()
+			sound(["wood_knock", "weapon_hit_blunt"], -16.0)
+		if not await wait(room, 0.4):
+			return
 	n.set_meta("scripted_freeze", true)
 	n.frozen = true
 	while n.z < RUNG:

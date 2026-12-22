@@ -148,17 +148,44 @@ class Due extends Shine:
 		draw_polyline(pts, Color(0.08, 0.04, 0.08, 0.7 * a), 4.6, true)
 		draw_polyline(pts, Color(1.0, 0.86, 0.42, a), 2.4, true)
 
-## A wooden ladder against the arch; `y` is where it stands on the ground.
+## A wooden ladder against the arch; `y` is where it stands on the ground. carry(): somebody has it on his shoulder,
+## stand(): he puts it up.
 class Ladder extends Node2D:
+	const SHOULDER := 31.0
 	var tall := 78.0
+	var who: Actor
+	var up := 1.0                # 1: it stands, 0: it lies on a shoulder
+	var side := 1.0
+	var foot := Vector2.ZERO
 
 	static func put(room: Node, x: float, y: float) -> Ladder:
 		var l := Ladder.new()
 		l.position = Vector2(x, y)
+		l.foot = l.position
 		room.world_node.add_child(l)
 		return l
 
+	func carry(a: Actor) -> void:
+		who = a
+		up = 0.0
+		_process(0.0)
+
+	func stand() -> void:
+		who = null
+
+	func _process(dt: float) -> void:
+		if is_instance_valid(who):
+			side = float(who.facing)
+			position = who.position + Vector2(0, 0.6)
+			queue_redraw()
+		elif up < 1.0:
+			up = minf(1.0, up + dt * 3.4)
+			position = position.lerp(foot, up)
+			queue_redraw()
+
 	func _draw() -> void:
+		var low := 1.0 - up
+		draw_set_transform_matrix(Transform2D(low * PI * 0.5 * side, Vector2(0, -SHOULDER * low)) * Transform2D(0.0, Vector2(0, tall * 0.5 * low)))
 		for s in [-1.0, 1.0]:
 			draw_line(Vector2(s * 7.0, 0), Vector2(s * 5.5, -tall), DARK, 3.6, true)
 			draw_line(Vector2(s * 7.0, 0), Vector2(s * 5.5, -tall), WOOD, 2.0, true)
