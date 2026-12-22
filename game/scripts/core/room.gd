@@ -1288,7 +1288,7 @@ func boss_summon(b: Boss, ids: Array, line: String) -> void:
 	var side := 1
 	for id in ids:
 		var x := cam_right() + 20 if side > 0 else cam_left() - 20
-		var e := spawn_enemy(id, Vector2(clampf(x, 10, width - 10), randf_range(walk_top + 10, walk_bot - 10)), {})
+		var e := spawn_enemy(id, Vector2(clampf(x, edge_west() + 10, edge_east() - 10), randf_range(walk_top + 10, walk_bot - 10)), {})
 		e.entering = true
 		e.leash = true
 		side = -side

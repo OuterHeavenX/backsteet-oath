@@ -113,6 +113,8 @@ func _ready() -> void:
 	await _errands()
 	await _bands()
 	await _double_play()
+	await _moving_parts()
+	await _screen()
 	print("ACT FOUR TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(1 if fails else 0)
 
@@ -566,4 +568,74 @@ func _double_play() -> void:
 	p.throw_held()
 	await frames(40)
 	check(d.hp < before and d.state != "knockdown", "double play: without her a throw is a throw")
+	Content.encounters["cm_canalwalk"] = keep
+
+# ------------------------------------------------------------------------------------------------ wheels, rides, captions
+func _moving_parts() -> void:
+	await start_world(at("oq_kettle", "x:700", ALL, "epilogue"))
+	var r := room()
+	var life: RoomLife = r.vis.life
+	var pic := "../_life/bird.png"
+	life._make_spin({"type": "spin", "name": "test", "file": pic, "x": 700, "y": 150, "density": 2, "squash": 0.25, "speed": 60, "copies": 12, "pivot": [0, 0],
+		"hang": [{"files": [pic], "count": 10, "r": 100, "density": 2, "ring": true, "skip": [3], "bob": [3, 2.0]},
+			{"files": [pic], "count": 10, "r": 60, "density": 2, "ring": true, "z_near": 3, "z_far": 1}]})
+	var wheel: Sprite2D = life.spins[-1].spr
+	check(wheel.get_child_count() == 11, "wheel: one slice used twelve times")
+	var horses: Array = life.drifts.filter(func(d): return d.get("wheel") == wheel)
+	check(horses.size() == 19, "carousel: two rings of ten, one place empty (%d)" % horses.size())
+	await frames(20)
+	var ok := true
+	var ways := {}
+	for h in horses:
+		var s: Sprite2D = h.spr
+		var a: float = h.at + wheel.rotation
+		ok = ok and s.z_index == (h.z_near if sin(a) > 0.0 else h.z_far) and absf(s.position.x - cos(a) * h.r) < 0.5
+		if absf(sin(a)) > 0.3:
+			ways["%s %s" % [sin(a) > 0.0, s.scale.x > 0.0]] = true
+	check(ok, "carousel: the near half in front, everybody at their place")
+	check(ways.size() == 2 and not (ways.has("true true") and ways.has("false true")), "carousel: the far half runs the other way %s" % [ways.keys()])
+	var a0 := life.spin_angle("test")
+	await frames(30)
+	check(life.spin_angle("test") != a0, "wheel: it turns")
+	life.set_spin("test", 0.0, 0.3)
+	await frames(40)
+	a0 = life.spin_angle("test")
+	await frames(20)
+	check(is_equal_approx(life.spin_angle("test"), a0), "wheel: the story can stop it")
+	var far: Dictionary = r.vis.layers.filter(func(L): return L.name != "base")[0]
+	r.vis.rise([far.name], 60.0, 0.5)
+	await frames(45)
+	check(is_equal_approx((far.node as Node2D).position.y, 60.0), "ride: the far picture sinks (%.1f)" % (far.node as Node2D).position.y)
+
+func _screen() -> void:
+	var keep := quiet("cm_canalwalk")
+	await start_world(at("cm_canalwalk", "x:700", ALL, "epilogue"))
+	auto_dialogue = false
+	var done := [false]
+	var talk := func():
+		await w.say_lines([["narrator", "neutral", "One.", {"hold": 0.2}], ["narrator", "neutral", "Two.", {"until": 2.0}], ["narrator", "neutral", "Three."]])
+		done[0] = true
+	talk.call()
+	check(await until(func(): return w.dialogue.idx == 1, 180), "captions: a line goes on by itself")
+	check(w.dialogue.hint.text == "", "captions: no word about tapping")
+	check(await until(func(): return w.dialogue.idx == 2, 240) and w.dialogue.play_t >= 1.95, "captions: a line that waits for its moment (%.2f)" % w.dialogue.play_t)
+	await frames(60)
+	check(not done[0] and w.dialogue.idx == 2, "captions: an ordinary line waits for the player")
+	act("ui_accept", true)
+	await frames(2)
+	act("ui_accept", false)
+	await frames(20)
+	act("ui_accept", true)
+	await frames(2)
+	act("ui_accept", false)
+	await frames(6)
+	check(done[0], "captions: and goes on when asked")
+	auto_dialogue = true
+	w.hud.set_bulbs(3, 12)
+	check(w.hud.bulbs.visible and w.hud.bulbs_lit == 3.0, "lamps: shown as they are")
+	w.hud.set_bulbs(4, 12)
+	await frames(60)
+	check(is_equal_approx(w.hud.bulbs_lit, 4.0), "lamps: the next one goes on")
+	w.hud.set_bulbs(0, 0)
+	check(not w.hud.bulbs.visible, "lamps: gone")
 	Content.encounters["cm_canalwalk"] = keep

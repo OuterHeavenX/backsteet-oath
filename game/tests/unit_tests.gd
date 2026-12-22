@@ -207,7 +207,7 @@ func test_assets_v2() -> void:
 
 ## Rooms made by tools/scenery: every picture exists, every prop has its own picture standing where the prop stands,
 ## story conditions name real stages, and the moving parts stay within what the engine draws cheaply.
-const LIFE_TYPES := ["window", "sway", "water", "sign", "shaft", "pigeons", "pedestrians", "traffic", "train", "birds", "flicker", "anim", "spin", "drift"]
+const LIFE_TYPES := ["window", "sway", "water", "sign", "shaft", "pigeons", "pedestrians", "traffic", "train", "birds", "flicker", "anim", "spin", "drift", "still"]
 const SHARED_PROPS := ["crate", "barrel", "fish_crate", "trash_can"]
 
 func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:

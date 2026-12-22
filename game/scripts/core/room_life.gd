@@ -191,7 +191,7 @@ var shaders_t: Array = []      # ShaderMaterials that need `t`
 var patches: Array = []        # [{spr, pattern, name, a, ...}] lamps that go out
 var lamps: Dictionary = {}     # name -> how bright the lamp of that patch is right now (1 on .. 0 out)
 var reels: Array = []          # [{spr, cell, cols, order, fps, wait, t, pause, ...}] drawn animations
-var spins: Array = []          # [{spr, speed}]
+var spins: Array = []          # [{name, spr, speed, want, acc}]
 var drifts: Array = []         # [{spr, home, to, ...}]
 var hosts: Dictionary = {}     # parallax -> Node2D for moving parts that belong to a distant layer
 var pigeons: Array = []        # [{node, birds:[{spr, vel, flying, home}], x, y, timer}]
@@ -243,6 +243,7 @@ func build(v: RoomVisuals, m: Dictionary, bg_root: Node2D, fg_root: Node2D) -> v
 			"flicker": _make_flicker(e)
 			"anim": _make_reel(e)
 			"spin": _make_spin(e)
+			"still": _part(e)            # a picture that only has to lie in front of something that moves (`z`)
 			"drift": _make_drift(e)
 			"water": _make_water(e)
 			"sign": _make_sign(e)
@@ -568,6 +569,7 @@ func _part(e: Dictionary, fg_root: Node2D = null) -> Array:
 			s.offset = -Vector2(float(e.pivot[0]), float(e.pivot[1]))
 		s.scale = Vector2.ONE / d
 		s.position = Vector2(float(e.get("x", 0)) + i * every, float(e.get("y", 0)))
+		s.z_index = int(e.get("z", 0))
 		_host(e, fg_root).add_child(s)
 		vis.add_gate(s, e)
 		out.append(s)
@@ -676,7 +678,9 @@ func _update_reels(dt: float) -> void:
 			s.region_rect = Rect2((i % int(R.cols)) * R.cw, (i / int(R.cols)) * R.ch, R.cw, R.ch)
 
 ## Wheels and fans. The picture was taken from slightly above, so a wheel facing us is a little flat (`squash`): it is
-## stretched round, turned, and flattened again.
+## stretched round, turned, and flattened again. `copies`: the picture is one slice of the wheel, used that many times
+## around (a big wheel does not fit into one picture). `name`: the story can change its speed with set_spin().
+## `hang`: one thing or a list of things that travel on the rim and stay upright, see _make_gondolas().
 func _make_spin(e: Dictionary) -> void:
 	var q := float(e.get("squash", 1.0))
 	for s in _part(e):
@@ -687,14 +691,46 @@ func _make_spin(e: Dictionary) -> void:
 		s.reparent(axle, false)
 		s.position = Vector2.ZERO
 		s.scale.y /= q
-		spins.append({"spr": s, "speed": deg_to_rad(float(e.get("speed", 20.0)))})
-		if e.has("hang"):              # gondolas: pictures that stay upright on the rim: [{file, r, count, x0, y0, density}]
-			_make_gondolas(e.hang, axle, s, q)
+		for i in range(1, int(e.get("copies", 1))):
+			var c := Sprite2D.new()
+			c.texture = s.texture
+			c.centered = false
+			c.offset = s.offset
+			c.rotation = TAU * i / int(e.copies)
+			s.add_child(c)
+		var sp := deg_to_rad(float(e.get("speed", 20.0)))
+		spins.append({"name": str(e.get("name", "")), "spr": s, "speed": sp, "want": sp, "acc": 0.0})
+		s.rotation = deg_to_rad(float(e.get("turn", 0.0)))
+		if e.has("hang"):
+			for h in (e.hang if e.hang is Array else [e.hang]):
+				_make_gondolas(h, axle, s, q)
 
+## Lets a wheel of that name run up or down to a new speed (degrees per second, negative = the other way round).
+func set_spin(wheel: String, speed: float, secs: float = 1.5) -> void:
+	for S in spins:
+		if S.name == wheel:
+			S.want = deg_to_rad(speed)
+			S.acc = absf(S.want - S.speed) / maxf(secs, 0.01)
+
+## How far that wheel has turned (radians), for things that travel with it.
+func spin_angle(wheel: String) -> float:
+	for S in spins:
+		if S.name == wheel and is_instance_valid(S.spr):
+			return (S.spr as Sprite2D).rotation
+	return 0.0
+
+## Things on the rim: {files, count, r, density, pivot [px], phase, swing (radians)}. Gondolas only hang there. The horses of a
+## carousel need more: `ring` true sorts them (the far half behind the middle, darker by `shade`), narrows those that
+## run towards us or away (to `edge` of their width), and turns round those that run the other way; `bob` = [units, secs]
+## moves them up and down; `skip` = places that stay empty; `z_near` and `z_far` say in front of which other parts of the
+## ride (their `z`) they run: outer ring 4 and 0, inner ring 3 and 1, the mirrors in the middle 2, the canopy 4 after them.
 func _make_gondolas(h: Dictionary, axle: Node2D, wheel: Sprite2D, q: float) -> void:
 	var files: Array = h.get("files", [])
 	var n := int(h.get("count", 8))
+	var bob: Array = h.get("bob", [0, 2])
 	for i in n:
+		if float(i) in h.get("skip", []) or i in h.get("skip", []):
+			continue
 		var tex := SpriteLib.tex(vis._path(str(files[i % files.size()]))) if not files.is_empty() else null
 		if tex == null:
 			return
@@ -706,8 +742,12 @@ func _make_gondolas(h: Dictionary, axle: Node2D, wheel: Sprite2D, q: float) -> v
 		s.scale = Vector2.ONE / float(h.get("density", 2))
 		s.scale.y /= q
 		axle.add_child(s)
+		vis.add_gate(s, h)
+		var ring: bool = h.get("ring", false)
 		drifts.append({"spr": s, "wheel": wheel, "r": float(h.get("r", 60.0)), "at": TAU * i / n + deg_to_rad(float(h.get("phase", 0.0))),
-			"ph": randf() * TAU})
+			"ph": randf() * TAU, "swing": float(h.get("swing", 0.0 if ring else 0.06)), "ring": ring, "sx": s.scale.x, "q": q,
+			"edge": float(h.get("edge", 0.45)), "shade": float(h.get("shade", 0.6)), "bob": float(bob[0]), "bobt": maxf(0.1, float(bob[1])),
+			"i": i, "z_near": int(h.get("z_near", 4)), "z_far": int(h.get("z_far", 0))})
 
 ## Boats, blimps, balloons: to = [dx, dy] and period (there and back) or speed with mode "pass" (across, then wait = [a, b]
 ## seconds out of sight); bob = [units, seconds, degrees] on top of it.
@@ -721,15 +761,33 @@ func _make_drift(e: Dictionary) -> void:
 			"period": maxf(0.1, float(e.get("period", 10.0))), "speed": float(e.get("speed", 12.0)), "bob": float(bob[0]), "bobt": maxf(0.1, float(bob[1])),
 			"tilt": deg_to_rad(float(bob[2])), "ph": ph * TAU, "k": ph, "pause": 0.0, "wait": wait, "scale0": s.scale})
 
+func wheel_speed(w: Sprite2D) -> float:
+	for S in spins:
+		if S.spr == w:
+			return S.speed
+	return 0.0
+
 func _update_drifts(dt: float) -> void:
 	for S in spins:
+		if S.speed != S.want:
+			S.speed = move_toward(S.speed, S.want, S.acc * dt)
 		(S.spr as Sprite2D).rotation = fposmod((S.spr as Sprite2D).rotation + S.speed * dt, TAU)
 	for D in drifts:
 		var s: Sprite2D = D.spr
 		if D.has("wheel"):
 			var a: float = D.at + (D.wheel as Sprite2D).rotation
 			s.position = Vector2(cos(a), sin(a)) * D.r
-			s.rotation = 0.06 * sin(t * 1.3 + D.ph)
+			s.rotation = D.swing * sin(t * 1.3 + D.ph)
+			if D.ring:
+				var near := sin(a)
+				var way := -near * (1.0 if wheel_speed(D.wheel) >= 0.0 else -1.0)
+				s.position.y += D.bob * sin(t * TAU / D.bobt + D.i * 2.4) / D.q
+				s.scale.x = D.sx * lerpf(D.edge, 1.0, absf(near)) * (1.0 if way >= 0.0 else -1.0)
+				var c := lerpf(D.shade, 1.0, near * 0.5 + 0.5)
+				s.self_modulate = Color(c, c, c)
+				var z: int = D.z_near if near > 0.0 else D.z_far
+				if s.z_index != z:
+					s.z_index = z
 			continue
 		var p: Vector2 = D.home
 		if D.pass:

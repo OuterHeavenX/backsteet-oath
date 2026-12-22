@@ -2,6 +2,8 @@ class_name DialogueBox
 extends Control
 ## Portrait dialogue with typewriter text. Advance: Punch/Confirm/Grab/tap. Skip all: Back/Cancel.
 ## Lines: [speaker, emotion, text]. Choices return the selected index.
+## A line that goes on by itself has a fourth entry: {"hold": secs} after its text stands there, or {"until": secs} since the
+## conversation began (words to a song). Tapping still goes on at once; whoever reads ahead finds the last line waiting.
 
 signal finished
 signal line_advanced
@@ -32,6 +34,8 @@ var hbox: HBoxContainer
 var portrait_spacer: Control
 var portrait_left := true
 var talk_t := 0.0
+var play_t := 0.0            # seconds since the conversation began
+var full_t := 0.0            # seconds since the present line stood there in full
 var frame_over: TextureRect
 
 func _init() -> void:
@@ -137,6 +141,7 @@ func _ready() -> void:
 func play(new_lines: Array) -> void:
 	lines = new_lines
 	idx = 0
+	play_t = 0.0
 	skip_requested = false
 	active = true
 	visible = true
@@ -219,12 +224,33 @@ func _show_line() -> void:
 	text_label.text = full_text
 	text_label.add_theme_color_override("font_color", UIKit.CREAM if speaker != "narrator" else Color(0.85, 0.85, 0.95))
 	shown = 0.0
+	full_t = 0.0
 	text_label.visible_characters = 0
 	advance_cd = 0.12
 	match InputPrompts.kind:
 		"touch": hint.text = "Tap to continue"
 		"gamepad": hint.text = "(A) Next   (B) Skip"
 		_: hint.text = "%s or [Enter] Next   [Esc] Skip" % InputPrompts.tag("punch")
+	if not _timing().is_empty():
+		hint.text = ""
+
+func _timing() -> Dictionary:
+	if idx < lines.size() and lines[idx].size() > 3 and lines[idx][3] is Dictionary:
+		return lines[idx][3]
+	return {}
+
+func _run_timing(delta: float) -> void:
+	play_t += delta
+	var t := _timing()
+	if t.is_empty() or choosing:
+		return
+	if shown >= full_text.length():
+		full_t += delta
+	if (t.has("until") and play_t >= float(t.until)) or (t.has("hold") and shown >= full_text.length() and full_t >= float(t.hold)):
+		shown = full_text.length()
+		text_label.visible_characters = -1
+		advance_cd = 0.0
+		_advance()
 
 func _process(delta: float) -> void:
 	if not active:
@@ -251,6 +277,8 @@ func _process(delta: float) -> void:
 			Audio.sfx("dialogue_blip", -16.0, 0.08)
 		if shown >= full_text.length():
 			text_label.visible_characters = -1
+	if not get_tree().paused:
+		_run_timing(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not active or choosing:

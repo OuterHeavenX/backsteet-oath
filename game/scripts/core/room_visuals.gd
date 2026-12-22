@@ -351,6 +351,7 @@ func update(cam_left: float, view_w: float, actors: Array, dt: float) -> void:
 			else:
 				(G.spr as Sprite2D).visible = false
 	var cam_c := cam_left + view_w * 0.5
+	_run_rise(dt)
 	for L in layers:
 		_place_layer(L, cam_left, view_w)
 	for F in _fading:
@@ -408,14 +409,36 @@ func _place_layer(L: Dictionary, cam_left: float, view_w: float) -> void:
 	if L.repeat and L.spr:
 		var s: Sprite2D = L.spr
 		var dens := 1.0 / s.scale.x
-		node.position = Vector2(cam_left, 0)
+		node.position = Vector2(cam_left, float(L.get("rise", 0.0)))
 		s.position = Vector2(0, float(L.y))
 		var off: float = cam_left * par * dens
 		if float(L.scroll) != 0.0 and float(L.w_tx) > 0.0:
 			off = fposmod(off + float(L.scroll) * t * dens, float(L.w_tx))
 		s.region_rect = Rect2(off, 0, (view_w + 4.0) * dens, s.texture.get_height())
 	else:
-		node.position = Vector2(cam_left * (1.0 - par), 0)
+		node.position = Vector2(cam_left * (1.0 - par), float(L.get("rise", 0.0)))
+
+## The far layers of these names sink by `dy` units within `secs` seconds, and whatever moves on them goes along: the city
+## under a lift, or under the wheel. The pictures need enough above the frame.
+func rise(names: Array, dy: float, secs: float) -> void:
+	for L in layers:
+		if L.name in names:
+			L["rise_from"] = float(L.get("rise", 0.0))
+			L["rise_to"] = L.rise_from + dy
+			L["rise_t"] = 0.0
+			L["rise_secs"] = maxf(secs, 0.01)
+
+func _run_rise(dt: float) -> void:
+	for L in layers:
+		if not L.has("rise_to"):
+			continue
+		L.rise_t += dt
+		var k := clampf(L.rise_t / L.rise_secs, 0.0, 1.0)
+		L["rise"] = lerpf(L.rise_from, L.rise_to, smoothstep(0.0, 1.0, k))
+		if life and life.hosts.has(L.parallax):
+			(life.hosts[L.parallax] as Node2D).position.y = L.rise
+		if k >= 1.0:
+			L.erase("rise_to")
 
 ## Dims the whole room (backgrounds, props and actors through light_at) over `secs` seconds.
 func set_darkness(level: float, secs: float = 0.6) -> void:

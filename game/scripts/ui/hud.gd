@@ -28,6 +28,10 @@ var hint_panel: PanelContainer
 var hint_t := 0.0
 var top_panel: PanelContainer
 var timer_label: Label
+var bulbs: Control              # a row of lamps under the clock that go on one by one
+var bulbs_total := 0
+var bulbs_lit := 0.0
+var bulbs_want := 0
 var shown_hp := 0.0
 var cash_flash := 0.0
 var plate: Control
@@ -171,6 +175,13 @@ func _ready() -> void:
 	timer_label.add_theme_constant_override("outline_size", 4)
 	add_child(timer_label)
 
+	bulbs = Control.new()
+	bulbs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.place(bulbs, Control.PRESET_CENTER_TOP, -90, 25, 180, 12)
+	bulbs.draw.connect(_draw_bulbs)
+	bulbs.visible = false
+	add_child(bulbs)
+
 	toast_box = UIKit.vbox(2)
 	UIKit.place(toast_box, Control.PRESET_CENTER_TOP, -160, 34, 320, 0)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -293,7 +304,10 @@ func _process(delta: float) -> void:
 	elif _panel_mode != "":
 		_set_panel("", "")
 	# toasts stack under the tip panel while it is up, so the two never overlap
-	var toast_y := 34.0
+	if bulbs.visible and bulbs_lit != float(bulbs_want):
+		bulbs_lit = move_toward(bulbs_lit, float(bulbs_want), delta * 3.0)
+		bulbs.queue_redraw()
+	var toast_y := 34.0 if not bulbs.visible else 46.0
 	if hint_panel.visible:
 		toast_y = hint_panel.offset_top + hint_panel.size.y + 3.0
 	if toast_box.offset_top != toast_y:
@@ -302,6 +316,29 @@ func _process(delta: float) -> void:
 
 func set_timer(t: String) -> void:
 	timer_label.text = t
+
+## A row of `total` lamps, the first `lit` of them on. 0 lamps = none on the screen.
+func set_bulbs(lit: int, total: int = 12) -> void:
+	bulbs_total = total
+	bulbs_want = lit
+	if not bulbs.visible:
+		bulbs_lit = lit
+	bulbs.visible = total > 0
+	bulbs.queue_redraw()
+
+func _draw_bulbs() -> void:
+	var step := 14.0
+	var x0 := bulbs.size.x * 0.5 - step * (bulbs_total - 1) * 0.5
+	bulbs.draw_line(Vector2(x0 - 8, 2), Vector2(x0 + step * (bulbs_total - 1) + 8, 2), Color(0.05, 0.03, 0.07, 0.85), 2.0, true)
+	for i in bulbs_total:
+		var on := clampf(bulbs_lit - i, 0.0, 1.0)
+		var at := Vector2(x0 + step * i, 7.0)
+		if on > 0.0:
+			bulbs.draw_circle(at, 7.0 + 5.0 * (1.0 - on), Color(1.0, 0.72, 0.28, 0.22 * on), true, -1.0, true)
+		bulbs.draw_circle(at, 4.4, Color(0.05, 0.03, 0.07, 0.9), true, -1.0, true)
+		bulbs.draw_circle(at, 3.3, Color(0.30, 0.25, 0.30).lerp(Color(1.0, 0.86, 0.48), on), true, -1.0, true)
+		bulbs.draw_circle(at + Vector2(-0.9, -1.0), 1.0, Color(1, 1, 1, 0.35 + 0.6 * on), true, -1.0, true)
+		bulbs.draw_rect(Rect2(at.x - 1.6, 1.0, 3.2, 3.0), Color(0.45, 0.36, 0.22))
 
 func show_hint(t: String, dur: float = 6.0) -> void:
 	if not Settings.show_hints:
