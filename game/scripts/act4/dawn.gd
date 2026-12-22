@@ -159,10 +159,10 @@ func _dawn(room: Node) -> bool:
 	if not await wait(room, 3.0):
 		return false
 	room.pair_end()
-	if not await wait(room, 0.6) or not await walk(room, t, Vector2(1336, 285), 40.0):
+	if not await wait(room, 0.6) or not await walk(room, t, Vector2(1322, 285), 40.0):
 		return false
-	t.facing = 1
-	_as(p, ["hold_sleeve", "hold_hand"], 1)
+	_as(t, ["hold_hand_back", ""], 1)          # both look at the clerk; her hand stays in his
+	_as(p, ["hold_hand", ""], 1)
 
 	# 2. The clerk, who has a stamp and an ink pad, and the fifth stamp of the plan
 	if not await _there(room, clerk, Vector2(1420, 262)) or not await _there(room, eli, Vector2(1446, 262)):
@@ -198,6 +198,7 @@ func _dawn(room: Node) -> bool:
 		return false
 
 	# 4. The names
+	pose(t, "")
 	t.facing = -1
 	pose(p, "")
 	if not await _there(room, price, Vector2(1390, 300)) or not await bubbles(room, "a4_dawn_price"):

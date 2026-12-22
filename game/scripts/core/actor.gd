@@ -880,7 +880,10 @@ func release_carried() -> void:
 # ---------------------------------------------------------------- visuals
 ## Poses that need the hands: whoever holds a pipe is not seen holding it meanwhile.
 const HANDS_BUSY := ["sit", "sit_talk", "wave", "lean", "lean_on", "laugh", "shy", "point_up", "cheer", "stroll", "stroll_hold",
-	"stroll_hold_back", "hold_hand", "hold_hand_back", "offer", "hold_prize", "phone", "headphones", "kneel_fix", "slump"]
+	"stroll_hold_back", "hold_hand", "hold_hand_back", "offer", "hold_prize", "phone", "headphones", "kneel_fix", "slump",
+	"eat", "gloves", "knock", "dust_off", "touch_cap", "pockets", "hold_sleeve", "climb", "lock_up"]
+## Whose sheet has the thing in every picture already: the game does not draw it a second time.
+const DRAWN_WITH := {"desk_blocker": "umbrella", "tuck": "umbrella"}
 
 ## Frame order of a speaker's gestures (into the four "talk" frames: 0 rest, 1 and 2 palm up, 3 a point): the hand stays
 ## up through a sentence and drops at the end of a phrase instead of beating time.
@@ -1169,7 +1172,7 @@ func _update_visual() -> void:
 	_update_lighting()
 	# weapon attachment
 	if held != "" and weapon_spr.visible:
-		weapon_spr.self_modulate.a = 0.0 if anim in HANDS_BUSY else 1.0
+		weapon_spr.self_modulate.a = 0.0 if anim in HANDS_BUSY or DRAWN_WITH.get(char_id, "") == held else 1.0
 		var hp_pt := hand_point()
 		var grip: Vector2 = weapon_spr.get_meta("grip", Vector2(3, 3))
 		if is_carrying_heavy():
