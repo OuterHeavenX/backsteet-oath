@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Act IV, Kettle Street: the first moments in the diner and elsewhere, the hammers, the queue, and the fence in all its versions.
 
 const PARTS := ["act_three", "diner", "diner_left", "radio", "radio_closed", "street_save", "hammer", "nails_alone", "nails_lost", "tess_calls", "line", "line_near", "by_bus",
-	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "fence_skip", "closed", "skipped", "from_east", "rush_job", "quests", "modes"]
+	"fence", "fence_list", "fence_cool", "fence_nomet", "fence_nomet_list", "fence_fell", "fence_skip", "closed", "skipped", "from_east", "rush_job", "quests", "modes", "neighbors"]
 const STREET := "oq_kettle"
 const DONE := ["a4_hammer_seen", "a4_nails_done"]
 const FRESH := ["-a4_west_seen", "-act3_done"]
@@ -330,6 +330,21 @@ func _nails_lost() -> void:
 	check(room().room_id == STREET and GameState.has_flag("a4_nails_done"), "nails_lost: the win was saved")
 	check(room().npcs.filter(func(n): return n.has_meta("line")).size() == 3, "nails_lost: the line stands by the fence")
 	check("line" in Story.objective_text(), "nails_lost: and the objective says so")
+
+## People walk by, but never two of the same look at once; and the boy from the stoop stays at home while the notices go up.
+func _neighbors() -> void:
+	await street("x:620", DONE)
+	check(npc("oq_stoop") == null, "neighbors: nobody on the stoop that evening")
+	var most := 0
+	var twins := 0
+	for i in 600:
+		await frames(10)
+		var looks: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.npc_id == "passerby" and room().on_screen(n, 0.0)).map(func(n): return n.char_id)
+		most = maxi(most, looks.size())
+		twins += int(looks.any(func(l): return looks.count(l) > 1))
+	check(most >= 2 and twins == 0, "neighbors: up to %d walk by, and no two look the same (%d times)" % [most, twins])
+	await start(STREET, "x:620", "a4_pier", DONE + ["a4_fence_open"])
+	check(npc("oq_stoop") != null, "neighbors: later he sits there again")
 
 func _tess_calls() -> void:
 	for met in [true, false]:

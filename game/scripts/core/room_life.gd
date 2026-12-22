@@ -1118,7 +1118,7 @@ func _update_passersby(dt: float) -> void:
 	x = clampf(x, 16.0, room.width - 16.0)
 	var y: float = room.walk_top + randf_range(3.0, 16.0)
 	# nobody who is in the picture already: two of the same look like a copying error
-	var seen: Array = room.npcs.filter(func(o): return is_instance_valid(o) and room.on_screen(o, -40.0)).map(func(o): return str(o.sheet.get("id", "")))
+	var seen: Array = room.npcs.filter(func(o): return is_instance_valid(o) and room.on_screen(o, -40.0)).map(func(o): return o.char_id)
 	var others := PASSERS.filter(func(k): return not k in seen)
 	if others.is_empty():
 		return
