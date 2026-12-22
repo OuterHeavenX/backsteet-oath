@@ -23,10 +23,11 @@ const ALIASES := {
 	"hurt": ["hurt_high"], "hurt_high": ["hurt"], "hurt_low": ["hurt"], "hurt_back": ["hurt_high", "hurt"],
 	"carry_walk": ["carry"], "land": [], "jump": ["idle"],
 	# acting: a character whose sheet has no such pose stands at ease (or walks) instead of putting the fists up
-	"sit": ["stand"], "sit_talk": ["talk"], "wave": ["talk"], "lean": ["stand"], "laugh": ["talk"], "shy": ["stand"],
-	"look_up": ["stand"], "point_up": ["talk"], "cheer": ["victory"], "stroll": ["walk"], "hold_hand": ["stand"],
-	"stroll_hold": ["walk"], "offer": ["talk"], "hold_prize": ["stand"], "phone": ["talk"], "headphones": ["stand"],
-	"kneel_fix": ["pickup"], "slump": ["cower"]
+	"sit": ["stand"], "sit_talk": ["talk"], "wave": ["talk"], "lean": ["stand"], "lean_on": ["stand"], "laugh": ["talk"],
+	"shy": ["stand"], "look_up": ["stand"], "point_up": ["talk"], "cheer": ["victory"], "stroll": ["walk"],
+	"hold_hand": ["stand"], "hold_hand_back": ["stand"], "stroll_hold": ["walk"], "stroll_hold_back": ["walk"],
+	"offer": ["talk"], "hold_prize": ["stand"], "phone": ["talk"], "headphones": ["stand"], "kneel_fix": ["pickup"],
+	"slump": ["cower"]
 }
 
 static func _read_json(path: String) -> Variant:
@@ -47,7 +48,8 @@ static func clear_room_cache() -> void:
 
 ## Normalised character sheet (v2 packed atlas or v1 grid):
 ## {v2, texture, scale, rects[Rect2 tx], offs[Vector2 tx], hand[[Vector2 u, deg, front]], head[Vector2 u],
-##  anims{name: {frames, fps, loop, stride, contact}}, height}
+##  anims{name: {frames, fps, loop, stride, contact, loop_from}}, height}; the same frame may come back in an
+## animation, and the steps before loop_from are the way into a pose: they play once.
 static func character(id: String) -> Dictionary:
 	if _chars.has(id):
 		return _chars[id]
@@ -82,7 +84,8 @@ static func _char_v2(id: String, meta: Dictionary) -> Dictionary:
 		for i in a.get("frames", []):
 			fr.append(int(i))
 		anims[k] = {"frames": fr, "fps": float(a.get("fps", 10)), "loop": bool(a.get("loop", k in LOOPS)),
-			"stride": float(a.get("stride", 0.0)), "contact": int(a.get("contact", mini(1, fr.size() - 1)))}
+			"stride": float(a.get("stride", 0.0)), "contact": int(a.get("contact", mini(1, fr.size() - 1))),
+			"loop_from": clampi(int(a.get("loop_from", 0)), 0, maxi(fr.size() - 1, 0))}
 	_add_stand(anims, hand)
 	return {"v2": true, "texture": load(CHAR2_DIR + id + ".png"), "scale": sc, "rects": rects, "offs": offs,
 		"hand": hand, "head": head, "anims": anims, "height": float(meta.get("height", 96)) * sc}

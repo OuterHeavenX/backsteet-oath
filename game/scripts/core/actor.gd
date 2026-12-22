@@ -114,6 +114,7 @@ var cur_frame := 0          # global atlas frame
 var loop_t := 0.0           # frames elapsed in time-driven loops
 var cycle := 0.0            # cycles elapsed in stride-driven loops
 var breath_t := 0.0         # seconds spent holding a single relaxed frame
+var rest_t := 99            # ticks since this body last moved
 var last_pos := Vector2.ZERO
 var land_t := 0
 var hurt_kind := "hurt_high"
@@ -889,11 +890,26 @@ func _stand_anim() -> Array:
 		return ["talk", "talk", room.talk_pace()]
 	return ["stand", "loop", 0]
 
+## What a scene's stroll turns into while the person is not moving.
+const STROLL_REST := {"stroll": "stand", "stroll_hold": "hold_hand", "stroll_hold_back": "hold_hand_back"}
+
+## The pose a scene asked for (scripted_anim). Whoever sits or stands and has a line to say talks with their hands while it
+## is typed; a stroll keeps step with the ground and comes to rest when the walker stops.
+func _scripted_pose() -> Array:
+	var pose := scripted_anim
+	if STROLL_REST.has(pose):
+		if rest_t < 6:
+			return [pose, "stride", 0]
+		pose = STROLL_REST[pose]
+	if pose in ["sit", "stand"] and is_speaking():
+		return ["sit_talk" if pose == "sit" else "talk", "talk", room.talk_pace()]
+	return [pose, "loop", 0]
+
 func _anim_for_state() -> Array:
 	# returns [anim_name, mode, value]; mode: "loop" (time), "stride" (distance), "fixed" (index), "progress" (0..1),
 	# "talk" (the gesture beat of a speaker; value = pace)
 	if scripted_anim != "":
-		return [scripted_anim, "loop", 0]
+		return _scripted_pose()
 	match state:
 		"idle":
 			if carried_actor or is_carrying_heavy():
@@ -1077,13 +1093,15 @@ func _update_visual() -> void:
 	var n := maxi(1, frames.size())
 	if name != anim:
 		anim = name
-		loop_t = 0.0
+		# people who only stand or sit about do not breathe and blink in step with each other
+		loop_t = float(posmod(int(position.x), 11)) if name == "stand" or name == "sit" else 0.0
 		cycle = 0.0
 		anim_frame = 0
 	var moved := (position - last_pos).length()
 	last_pos = position
 	if moved > 40.0:
 		moved = 0.0
+	rest_t = 0 if moved > 0.05 else rest_t + 1
 	match mode:
 		"fixed":
 			anim_frame = clampi(int(pair[2]), 0, n - 1)
@@ -1104,7 +1122,10 @@ func _update_visual() -> void:
 			anim_frame = mini(TALK_BEAT[int(loop_t) % TALK_BEAT.size()], n - 1)
 		_:
 			loop_t += float(ad.get("fps", 8.0)) / 60.0
-			anim_frame = int(loop_t) % n if ad.get("loop", true) else mini(int(loop_t), n - 1)
+			anim_frame = int(loop_t)
+			if anim_frame >= n:
+				var from := int(ad.get("loop_from", 0))
+				anim_frame = from + (anim_frame - n) % (n - from) if ad.get("loop", true) else n - 1
 	_set_frame(int(frames[anim_frame]) if frames.size() > 0 else 0)
 	if land_t > 0:
 		land_t -= 1

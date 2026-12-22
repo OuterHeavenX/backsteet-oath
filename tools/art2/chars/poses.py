@@ -703,3 +703,276 @@ def civilian_anims():
               'carry', 'carry_walk', 'guard'):
         A[k] = F[k]
     return A
+
+
+# ----------------------------------------------------------------------------- acting: conversations, dates, quiet scenes
+
+SEAT = 11.0                 # seat above the floor (u): sit, sit_talk and the pair pose 'shoulder', the same for every body
+RAIL = 27.0                 # rail behind 'lean', rail or counter under the forearms of 'lean_on' (u)
+HOLD = (11.0, -18.6)        # held hands meet here: 11 u in front of (hold_hand) or behind (hold_hand_back) the anchor
+
+FULL_CAST = ('nico', 'tess')                            # every scene animation
+SMALL_CAST = ('mara', 'eli', 'dot', 'kiki', 'benny')    # the everyday ones
+EVERYDAY = ('stand', 'sit', 'sit_talk', 'wave', 'cheer', 'phone')
+SCENE_ORDER = ['stand', 'sit', 'sit_talk', 'wave', 'lean', 'lean_on', 'laugh', 'shy', 'look_up', 'point_up', 'cheer',
+               'stroll', 'hold_hand', 'hold_hand_back', 'stroll_hold', 'stroll_hold_back', 'offer', 'hold_prize',
+               'phone', 'headphones', 'kneel_fix', 'slump']
+
+
+def S(**kw):
+    """Acting pose: the relaxed stance; hands stay on their wrists however far away their target is."""
+    d = dict(RELAX, act=True, expr='easy')
+    d.update(kw)
+    return P(**d)
+
+
+# how each of them stands when nobody is watching
+STANDS = {
+    # a courier with a fighter's shoulders who does not know what to do with his hands: one holds the other
+    'nico': dict(hip=(0.2, -17.7), lean=3.5, twist=0.2, fn=(1.6, 0.0), ff=(-4.4, 0.0), toe_f=12.0, hn=(5.2, -18.4),
+                 hf=(6.4, -18.8), hand_n='relax', hand_f='fist', eb_n='back', eb_f='back'),
+    # weight on one leg, a fist on the hip, chin up
+    'tess': dict(hip=(-0.5, -17.9), lean=-0.5, twist=0.15, tilt=-3.0, fn=(-0.4, 0.0), ff=(3.4, 0.0), toe_f=-10.0,
+                 hn_at=('hip', 0.25, 1.4), hand_n='fist', eb_n='back', hf=(2.4, -17.2)),
+    'mara': dict(hip=(-0.2, -17.8), lean=1.5, fn=(0.6, 0.0), ff=(-4.0, 0.0), toe_f=10.0, hn=(3.0, -16.8),
+                 hf_at=('hip', 0.5, 1.4), hand_f='fist'),
+    'eli': dict(hip=(0.0, -17.7), lean=5.0, tilt=2.0, fn=(0.8, 0.0), ff=(-3.8, 0.0), toe_f=8.0, hn_at=('hip', 0.45, 0.4),
+                hand_n='pocket', hf_at=('hip', 0.8, 0.4), hand_f='pocket'),
+    'dot': dict(hip=(0.0, -17.6), lean=4.0, fn=(1.6, 0.0), ff=(-2.6, 0.0), hn=(5.6, -20.2), hf=(6.6, -20.6),
+                hand_n='relax', hand_f='relax'),
+    'kiki': dict(hip=(-0.4, -17.8), lean=0.0, tilt=-2.0, fn=(-0.2, 0.0), ff=(3.6, 0.0), toe_f=-8.0,
+                 hn_at=('hip', 0.3, 1.2), hand_n='fist', hf=(4.4, -18.0), hand_f='fist'),
+    'benny': dict(hip=(0.0, -17.5), lean=1.0, fn=(2.6, 0.0), ff=(-3.6, 0.0), hn_at=('hip', 0.35, 1.6), hand_n='fist',
+                  hf=(2.0, -17.4)),
+}
+
+# how each of them sits (hip x only: the seat sets the height)
+SITS = {
+    'nico': dict(lean=9.0, tilt=-3.0, fn=(4.6, 0.0), ff=(7.6, 0.0), hn_at=('thigh_n', 0.82, 0.6), hf_at=('thigh_f', 0.95, 0.6),
+                 hand_n='relax', hand_f='relax'),
+    'tess': dict(lean=-3.0, tilt=-1.0, fn=(7.2, 0.0), ff=(4.2, 0.0), toe_n=-14.0, hn_at=('hip', -0.55, -2.4),
+                 hand_n='relax', hf_at=('thigh_f', 0.55, 0.7), hand_f='relax'),
+    'dot': dict(lean=3.0, fn=(5.0, 0.0), ff=(6.4, 0.0), hn_at=('thigh_n', 0.62, 1.0), hf_at=('thigh_n', 0.72, 1.4)),
+    'kiki': dict(lean=0.0, tilt=-2.0, fn=(4.0, 0.0), ff=(7.4, 0.0), hn_at=('thigh_n', 0.7, 0.6), hf_at=('thigh_f', 0.8, 1.0),
+                 hand_f='fist'),
+    'benny': dict(lean=3.0, fn=(5.4, 0.0), ff=(8.4, 0.0), hn_at=('thigh_n', 0.75, 0.8), hf_at=('thigh_f', 0.85, 0.8)),
+}
+
+
+def scene_anims(who='nico'):
+    """The animations of the quiet scenes (docs: README.md in this folder).
+
+    Extra keys next to frames / fps / loop / vel / stride: 'seq' = the order the drawn frames are shown in (a pose
+    may come back, which costs no picture), 'loop_from' = first step of the loop, the steps before it are the way
+    into the pose and play once, 'drag' = how much of the hair's spring motion to use."""
+    tess, nico = who == 'tess', who == 'nico'
+    A = {}
+    still = [(0.0, 0.0)] * 12
+
+    def S(**kw):                # Tess is dry even when nothing happens
+        return globals()['S'](**dict(dict(expr='wry') if tess else {}, **kw))
+
+    # ---- stand: weight on one leg, breathing, a blink, now and then a small thing of their own
+    st = STANDS.get(who, {})
+    sh = st.get('hip', RELAX['hip'])
+    sl, stl = st.get('lean', RELAX['lean']), st.get('tilt', 0.0)
+
+    def stand(k, **kw):
+        d = dict(st, hip=(sh[0], sh[1] - 0.34 * k), lean=sl - 0.7 * k, tilt=stl + 0.5 * k)
+        d.update(kw)
+        return S(**d)
+    if nico:
+        own = stand(0.4, hn=(4.6, -20.6), hf=(8.4, -20.2), hand_n='relax', hand_f='open', look=(1.0, 0.9), tilt=7.0)
+    elif tess:
+        own = stand(0.5, toe_f=-24.0, tilt=5.0, look=(0.2, -0.2), expr='listen')
+    else:
+        own = stand(0.5, tilt=stl + 4.0, look=(0.1, 0.4))
+    A['stand'] = dict(frames=[stand(0.0), stand(0.5), stand(1.0), stand(1.0, look=(0.0, 0.0), tilt=stl - 1.5),
+                              stand(0.2, blink=True), own],
+                      seq=[0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 4, 0, 1, 3, 3, 3, 1, 0, 0, 1, 2, 4, 1, 0, 5, 5, 5, 5, 0],
+                      fps=5, loop=True, vel=still, drag=0.5)
+
+    # ---- sit: on a bench or stool, seat 11 u above the floor
+    si = SITS.get(who, dict(lean=2.0, fn=(4.4, 0.0), ff=(7.0, 0.0), hn_at=('thigh_n', 0.75, 0.6), hf_at=('thigh_f', 0.85, 0.6)))
+    shx = si.get('hip', (-3.6, 0.0))[0]
+    sil, sit_ = si.get('lean', 2.0), si.get('tilt', 0.0)
+
+    def sit(k, **kw):
+        d = dict(si, seat=SEAT, hip=(shx, 0.0), lean=sil - 1.1 * k, tilt=sit_ + 0.6 * k, head=(0.0, -0.25 * k))
+        d.update(kw)
+        return S(**d)
+    sit_own = dict(toe_n=-24.0, tilt=sit_ - 3.0, look=(0.4, -0.5)) if tess else dict(tilt=sit_ + 4.0, look=(1.0, 0.8))
+    A['sit'] = dict(frames=[sit(0.0), sit(0.5), sit(1.0), sit(0.3, blink=True), sit(0.5, **sit_own)],
+                    seq=[0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 3, 0, 1, 2, 2, 1, 0, 4, 4, 4, 1, 0], fps=5, loop=True, vel=still,
+                    drag=0.5)
+    ges = dict(hn_at=None, hand_n='open', eb_n='down')
+    A['sit_talk'] = dict(frames=[
+        sit(0.0),
+        sit(0.6, expr='talk', hn=(7.6, -24.6), **ges),
+        sit(0.8, expr='talk_b', hn=(8.6, -26.4), tilt=sit_ - 3.0, **ges),
+        sit(0.3, expr='talk', hn=(6.6, -20.6), tilt=sit_ + 1.0, **dict(ges, hand_n='relax'))],
+        fps=6, loop=True, vel=still, drag=0.5)
+
+    # ---- wave: the near arm up in front, the hand swinging from the elbow
+    def wave(x, y, ang, **kw):
+        return S(**dict(dict(hip=(0.2, -17.8), lean=1.0, hn=(x, y), hand_n='open', eb_n='down', fist_ang_n=ang, expr='happy',
+                             tilt=-4.0, ff=(-3.8, 0.0), toe_f=14.0, near_arm_back=True), **kw))
+    A['wave'] = dict(frames=[wave(9.6, -30.0, -50.0, expr='smile', tilt=0.0, near_arm_back=False), wave(11.4, -39.4, -112.0),
+                             wave(13.0, -38.4, -84.0, hip=(0.3, -18.0)), wave(14.0, -36.4, -54.0, tilt=-6.0)],
+                     seq=[0, 1, 2, 3, 2, 1, 2, 3, 2, 1, 1, 2, 2], loop_from=1, fps=9, loop=True, vel=still)
+
+    # ---- cheer: gathers itself, then both fists up, bouncing on the toes
+    A['cheer'] = dict(frames=[
+        S(hip=(-0.4, -15.4), lean=9.0, hn=(7.4, -25.0), hf=(9.4, -26.6), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
+          fn=(3.6, 0.0), expr='grin', tilt=4.0),
+        S(hip=(0.0, -18.2), lean=-3.0, hn=(12.4, -40.4), hf=(-13.6, -38.4), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
+          fn=(2.6, 0.0), ff=(-3.0, 0.0), toe_n=16.0, toe_f=22.0, expr='laugh', tilt=-8.0, near_arm_back=True),
+        S(hip=(0.1, -17.2), lean=-1.0, hn=(13.0, -36.4), hf=(-12.6, -35.2), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
+          fn=(3.0, 0.0), ff=(-3.0, 0.0), expr='laugh', tilt=-4.0, near_arm_back=True),
+        S(hip=(0.0, -17.9), lean=-4.0, hn=(11.6, -41.4), hf=(-13.4, -36.8), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down',
+          fn=(2.6, 0.0), ff=(-3.0, 0.0), toe_n=8.0, toe_f=16.0, expr='happy', tilt=-10.0, near_arm_back=True)],
+        seq=[0, 1, 1, 2, 3, 3, 2], loop_from=1, fps=8, loop=True, vel=[(0, 1), (0, -3), (0, 1), (0, -2)], contact=1)
+
+    # ---- phone: receiver at the ear
+    def phone(k, **kw):
+        return S(**dict(dict(hip=(-0.2, -17.7 - 0.3 * k), lean=2.0 - 0.6 * k, tilt=3.0, hn_at=('head', 0.12, 0.86), hand_n='fist',
+                             eb_n='fwd', arm_n=(0.62, 1.0), fist_ang_n=-116.0, hf_at=('hip', 0.8, 0.4), hand_f='pocket',
+                             prop=('receiver',), fn=(0.8, 0.0), ff=(-3.8, 0.0), toe_f=10.0), **kw))
+    A['phone'] = dict(frames=[phone(0.0, look=(0.2, 0.2)), phone(1.0, look=(0.2, 0.2)), phone(0.5, expr='talk'),
+                              phone(0.4, expr='talk_b', hf_at=None, hf=(8.4, -21.0), hand_f='open', eb_f='down', tilt=0.0)],
+                      seq=[0, 0, 1, 1, 0, 2, 3, 2, 3, 3, 2, 0, 1, 1, 0, 0], fps=5, loop=True, vel=still, drag=0.5)
+    if who not in FULL_CAST:
+        return {k: A[k] for k in EVERYDAY}
+
+    # ---- lean: back against a rail 27 u high, ankles crossed. She owns the place: both arms along the rail.
+    #      He tries the same with one arm and keeps the other hand in his pocket.
+    arms = dict(hn=(-13.0, -24.4), eb_n='back', hand_n='relax', fist_ang_n=112.0)
+    if tess:
+        arms.update(hf=(9.4, -24.4), eb_f='fwd', hand_f='relax', fist_ang_f=70.0)
+    else:
+        arms.update(hf_at=('hip', 0.9, 0.4), hand_f='pocket')
+
+    def lean(k, **kw):
+        return S(**dict(dict(arms, hip=(0.4, -17.0 - 0.2 * k), lean=-13.0 - 0.6 * k, tilt=8.0 + 0.5 * k, fn=(6.6, 0.0), ff=(4.2, 0.0)),
+                        **kw))
+    A['lean'] = dict(frames=[lean(0.0), lean(1.0), lean(0.4, blink=True), lean(0.6, look=(0.2, -0.8), tilt=2.0, expr='smile')],
+                     seq=[0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2, 0, 0, 1, 1, 3, 3, 3, 3, 3, 1], fps=4, loop=True, vel=still, drag=0.4)
+
+    # ---- lean_on: bent over a rail or a counter 27 u high, forearms on it, hands together. In front of the counter: feet on
+    #      its base line. Behind it: 8 u further away
+    def lean_on(k, **kw):
+        return S(**dict(dict(hip=(-5.0, -16.9 - 0.15 * k), lean=24.0 - 0.8 * k, tilt=-8.0 + 0.6 * k, fn=(-1.4, 0.0), ff=(-6.4, 0.0),
+                             toe_f=14.0, hn=(10.4, -28.5), hf=(11.6, -29.2), eb_n='down', eb_f='down', arm_n=(1.0, 0.72),
+                             arm_f=(1.0, 0.8), hand_n='relax', hand_f='fist', fist_ang_n=4.0, fist_ang_f=0.0), **kw))
+    A['lean_on'] = dict(frames=[lean_on(0.0), lean_on(1.0), lean_on(0.4, blink=True), lean_on(0.6, tilt=-14.0, expr='smile')],
+                        seq=[0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2, 0, 0, 1, 1, 3, 3, 3, 3, 3, 1], fps=4, loop=True, vel=still, drag=0.4)
+
+    # ---- laugh: head back, then folded over the hand on the belly
+    A['laugh'] = dict(frames=[
+        S(hip=(-0.4, -17.8), lean=-7.0, tilt=-13.0, hn_at=('chest', 9.4, 2.7), hand_n='open', fist_ang_n=38.0, eb_n='back', hf=(3.4, -17.6), expr='laugh',
+          fn=(3.0, 0.0), ff=(-2.6, 0.0)),
+        S(hip=(-0.4, -17.3), lean=-3.5, tilt=-8.0, hn_at=('chest', 9.4, 2.7), hand_n='open', fist_ang_n=38.0, eb_n='back', hf=(4.4, -18.4), expr='laugh',
+          fn=(3.0, 0.0), ff=(-2.6, 0.0)),
+        S(hip=(-1.6, -16.6), lean=15.0, tilt=4.0, hn_at=('chest', 9.4, 2.5), hand_n='open', fist_ang_n=52.0, eb_n='back', hf=(7.4, -19.0), expr='laugh',
+          fn=(2.6, 0.0), ff=(-3.4, 0.0), toe_f=10.0),
+        S(hip=(-1.6, -16.2), lean=18.5, tilt=7.0, hn_at=('chest', 9.4, 2.5), hand_n='open', fist_ang_n=52.0, eb_n='back', hf=(8.0, -17.8), expr='laugh',
+          fn=(2.6, 0.0), ff=(-3.4, 0.0), toe_f=14.0)],
+        seq=[0, 1, 0, 1, 0, 2, 3, 2, 3, 2, 1], fps=9, loop=True, vel=still, drag=0.7)
+
+    # ---- shy: a hand on the neck, eyes on the floor, then a quick look up
+    def shy(k, **kw):
+        return S(**dict(dict(hip=(0.0, -17.4 - 0.2 * k), lean=4.0, tilt=12.0 - 2.0 * k, hn_at=('head', -0.34, 0.98), hand_n='relax',
+                             eb_n='back', arm_n=(0.9, 0.95), fist_ang_n=-38.0, hf=(3.2, -17.4), fn=(0.8, 0.0), ff=(-3.4, 0.0), toe_f=16.0, expr='shy',
+                             look=(0.5, 1.0)), **kw))
+    A['shy'] = dict(frames=[shy(0.0), shy(1.0, hn_at=('head', -0.44, 0.92)), shy(0.5, tilt=3.0, look=(0.9, -0.7)),
+                            shy(0.6, tilt=5.0, blink=True)],
+                    seq=[0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 2, 3, 0, 0], fps=5, loop=True, vel=still, drag=0.5)
+
+    # ---- look_up: at the sky, at the big wheel
+    def look_up(k, **kw):
+        return S(**dict(dict(hip=(0.2, -17.7 - 0.3 * k), lean=-4.0 - 0.6 * k, tilt=-19.0 - 1.0 * k, look=(0.8, -1.0), expr='awe',
+                             hn=(1.6, -17.2), hf=(-1.4, -17.6), fn=(2.8, 0.0), ff=(-2.8, 0.0)), **kw))
+    A['look_up'] = dict(frames=[look_up(0.0), look_up(1.0), look_up(0.6, expr='smile', look=(0.3, -1.0), tilt=-16.0)],
+                        seq=[0, 0, 0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 1, 1], fps=4, loop=True, vel=still, drag=0.4)
+
+    # ---- point_up: there!
+    A['point_up'] = dict(frames=[
+        S(hn=(8.6, -27.0), hand_n='point', eb_n='down', tilt=-6.0, look=(1.0, -0.6), expr='awe'),
+        S(hip=(0.5, -18.1), lean=2.0, hn=(11.8, -40.6), hand_n='point', eb_n='down', tilt=-17.0, look=(1.0, -1.0), expr='grin', near_arm_back=True,
+          ff=(-3.4, 0.0), toe_f=20.0, hf=(-2.4, -18.4)),
+        S(hip=(0.4, -17.8), lean=1.0, hn=(12.2, -39.4), hand_n='point', eb_n='down', tilt=-14.0, look=(0.4, -1.0), expr='smile', near_arm_back=True,
+          ff=(-3.4, 0.0), toe_f=12.0, hf=(-2.0, -18.0))],
+        seq=[0, 1, 1, 1, 1, 2, 2, 2, 2], loop_from=1, fps=5, loop=True, vel=still)
+
+    # ---- stroll: hands in the pockets; stroll_hold / hold_hand: one hand held out to the side for somebody
+    def walk(near=None, **kw):
+        fr, v = cycle(8, 30.0, 0.62, 2.2, 1.0, 'civ', 'smile' if near else 'easy', base=RELAX)
+        for f in fr:
+            f.update(act=True, hand_f='pocket', hf_at=('hip', 0.8, 0.4), twist=f['twist'] * 0.6)
+            if near is None:
+                f.update(hand_n='pocket', hn_at=('hip', 0.45, 0.4))
+            else:
+                f.update(near)
+            f.update(kw)
+        return dict(frames=fr, fps=10, loop=True, stride=30.0, vel=v)
+    fwd = dict(hn_at=('abs', HOLD[0], HOLD[1]), hand_n='relax', eb_n='down', fist_ang_n=8.0)
+    back = dict(hn_at=('abs', -HOLD[0], HOLD[1]), hand_n='relax', eb_n='back', fist_ang_n=172.0)
+    A['stroll'] = walk()
+    A['stroll_hold'] = walk(fwd, hf_at=None, hf=(3.4, -17.2), hand_f='relax')
+    A['stroll_hold_back'] = walk(back, hf_at=None, hf=(3.6, -17.4), hand_f='relax')
+
+    free = dict(hf_at=None, hf=(2.8, -17.2), hand_f='relax') if tess else dict(hf_at=('hip', 0.8, 0.4), hand_f='pocket')
+
+    def hold(k, h, **kw):
+        return stand(k, **dict(dict(h, **free), **dict(dict(expr='smile'), **kw)))
+    A['hold_hand'] = dict(frames=[hold(0.0, fwd), hold(1.0, fwd), hold(0.5, fwd, tilt=3.0, look=(1.0, 0.4), expr='tender')],
+                          seq=[0, 0, 0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 1, 1], fps=4, loop=True, vel=still, drag=0.4)
+    A['hold_hand_back'] = dict(frames=[hold(0.0, back), hold(1.0, back), hold(0.5, back, tilt=2.0, look=(-0.8, 0.2), expr='tender')],
+                               seq=[0, 0, 0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 1, 1], fps=4, loop=True, vel=still, drag=0.4)
+
+    # ---- offer: something small, held out in both hands
+    def offer(x, y, **kw):
+        return S(**dict(dict(hn=(x, y), hf=(x + 1.4, y - 0.9), hand_n='open', hand_f='open', eb_n='down', eb_f='down', prop=('card',),
+                             fist_ang_n=-8.0, fist_ang_f=-8.0, lean=7.0, fn=(2.4, 0.0), ff=(-4.0, 0.0), toe_f=12.0), **kw))
+    A['offer'] = dict(frames=[offer(6.6, -23.0, tilt=6.0, look=(1.0, 0.9), lean=4.0), offer(11.6, -24.4, expr='smile'),
+                              offer(11.4, -23.9, expr='shy', tilt=5.0, look=(1.0, -0.6), hip=(0.0, -17.4))],
+                      seq=[0, 0, 1, 1, 1, 1, 2, 2, 2, 2], loop_from=2, fps=5, loop=True, vel=still, drag=0.5)
+
+    # ---- hold_prize: both arms round a plush seal in a sailor's cap
+    def prize(k, sw, **kw):
+        return S(**dict(dict(hip=(0.15 * sw, -17.6 - 0.25 * k), lean=-3.0 + 1.6 * sw, tilt=2.0 + 2.0 * sw, prop=('plush',),
+                             hn_at=('chest', 9.4, 8.2), hand_n='open', eb_n='back', fist_ang_n=-24.0, hf_at=('chest', 5.6, 8.6), hand_f='open',
+                             eb_f='down', fn=(2.6, 0.0), ff=(-3.0, 0.0), expr='smile', prop_ang=3.0 * sw), **kw))
+    A['hold_prize'] = dict(frames=[prize(0.0, -1.0), prize(1.0, 0.0), prize(0.0, 1.0, expr='bliss', tilt=9.0),
+                                   prize(0.8, 0.0, expr='happy', tilt=-3.0)],
+                           seq=[0, 0, 1, 1, 2, 2, 2, 1, 0, 0, 1, 3, 3, 3, 1], fps=5, loop=True, vel=still, drag=0.6)
+
+    if tess:
+        # ---- headphones: one hand on the cup, swaying with the record
+        def phones(k, **kw):
+            return S(**dict(dict(hip=(0.9 * k, -17.5 - 0.25 * abs(k)), lean=1.0 + 3.0 * k, tilt=6.0 - 7.0 * k, phones=True,
+                                 hn_at=('head', -0.42, 0.42), hand_n='relax', eb_n='back', fist_ang_n=-52.0, hf=(3.6 + 1.4 * k, -18.6),
+                                 fn=(2.2, 0.0), ff=(-2.6, 0.0), toe_f=8.0 - 8.0 * k, toe_n=-8.0 * max(0.0, -k), expr='bliss'), **kw))
+        A['headphones'] = dict(frames=[phones(-1.0), phones(-0.1), phones(1.0), phones(0.1, expr='listen', look=(0.6, -0.4))],
+                               seq=[0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 3], fps=6, loop=True, vel=still, drag=0.7)
+
+        # ---- kneel_fix: on one knee in front of an opened transmitter
+        def fix(hx, hy, **kw):
+            return S(**dict(dict(hip=(-3.6, -10.0), lean=20.0, tilt=5.0, fn=(4.4, 0.0), ff=(-9.4, -3.0), toe_f=62.0, lift_f=True,
+                                 hn=(hx, hy), hf=(14.4, -9.4), hand_n='fist', hand_f='relax', eb_n='down', eb_f='down',
+                                 prop=('radio', 'driver'), prop_x=11.0, prop_ang=52.0, look=(1.0, 0.9), expr='busy',
+                                 bounds=(0.0, -19.0, 26.0, 1.0)), **kw))
+        A['kneel_fix'] = dict(frames=[fix(10.4, -10.0), fix(10.9, -9.4, prop_ang=70.0, lean=21.0),
+                                      fix(9.6, -12.4, prop_ang=20.0, tilt=0.0, prop_on=False, look=(1.0, 0.5)),
+                                      fix(9.8, -12.8, prop_ang=12.0, tilt=-9.0, expr='smile', look=(1.0, 0.2), lean=17.0)],
+                              seq=[0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 2, 2, 2, 0, 1, 0, 1, 3, 3, 3, 3, 3], fps=6, loop=True, vel=still,
+                              drag=0.5)
+
+    # ---- slump: on the floor with the back against a wall, one knee up
+    def slump(k, **kw):
+        return S(**dict(dict(hip=(-6.0, -3.5), lean=-7.0 - 1.6 * k, tilt=16.0 - 4.0 * k, fn=(5.0, 0.0), ff=(9.4, -0.3), toe_f=-34.0,
+                             kb_n='fwd', kb_f='fwd', hn_at=('thigh_n', 0.94, 1.0), hand_n='relax', fist_ang_n=48.0, eb_n='down',
+                             hf_at=('hip', 0.9, 0.6), hand_f='relax', eb_f='back', expr='tired', look=(0.8, 0.8)), **kw))
+    A['slump'] = dict(frames=[slump(0.0), slump(1.0, expr='breath'), slump(0.6, tilt=-6.0, look=(0.6, -0.5))],
+                      seq=[0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 2, 2, 2, 2, 2, 1], fps=4, loop=True, vel=still, drag=0.4)
+    return A

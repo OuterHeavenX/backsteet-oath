@@ -81,9 +81,11 @@ func _ready() -> void:
 	Settings.show_hints = true
 	Settings.difficulty = "normal"
 	test_sheets()
+	test_scene_anims()
 	await test_conversation()
 	await test_fight()
 	await test_speakers()
+	await test_poses()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -113,6 +115,43 @@ func test_sheets() -> void:
 			"%s: a pose it does not have falls back to standing at ease" % id)
 	var dog := SpriteLib.character("biscuit")
 	check(not dog.anims.has("stand") and SpriteLib.anim_def(dog, "stand") == dog.anims.idle, "Biscuit stands like a dog")
+
+## The poses made for quiet scenes (tools/art2/chars/README.md) and who has them.
+const EVERYDAY := ["stand", "sit", "sit_talk", "wave", "cheer", "phone"]
+const LOVERS := ["lean", "lean_on", "laugh", "shy", "look_up", "point_up", "stroll", "hold_hand", "hold_hand_back",
+	"stroll_hold", "stroll_hold_back", "offer", "hold_prize", "slump"]
+
+func test_scene_anims() -> void:
+	for id in ["nico", "tess", "mara", "eli", "dot", "kiki", "benny"]:
+		var s := SpriteLib.character(id)
+		var want: Array = EVERYDAY.duplicate()
+		if id in ["nico", "tess"]:
+			want.append_array(LOVERS)
+		if id == "tess":
+			want.append_array(["headphones", "kneel_fix"])
+		for a in want:
+			check(s.anims.has(a), "%s has %s" % [id, a])
+			if not s.anims.has(a):
+				continue
+			var ad: Dictionary = s.anims[a]
+			var drawn := {}
+			for f in ad.frames:
+				drawn[f] = true
+				if f < 0 or f >= s.rects.size():
+					check(false, "%s %s: frame %d is in the sheet" % [id, a, f])
+			check(drawn.size() >= 3 and ad.loop and ad.fps >= 4.0 and ad.fps <= 10.0, "%s %s is animated (%d pictures, %.0f fps)" % [id, a, drawn.size(), ad.fps])
+			check(ad.loop_from < ad.frames.size(), "%s %s comes back to one of its own steps" % [id, a])
+			check((ad.stride > 0.0) == a.begins_with("stroll"), "%s %s: only a stroll covers ground" % [id, a])
+			for f in ad.frames:
+				# everything stays on the ground point: something touches the floor in every picture
+				var bottom: float = s.offs[f].y + s.rects[f].size.y
+				if bottom < 0.0 or bottom > 12.0:
+					check(false, "%s %s: feet on the ground (%.0f)" % [id, a, bottom])
+					break
+		# the talk frame still sets the height, and whoever sits is a good deal smaller
+		check(absf(s.offs[int(s.anims.talk.frames[0])].y * s.scale + s.height) < 1.1, "%s: the first talk frame sets the height" % id)
+		var sit: int = s.anims.sit.frames[0]
+		check(-s.offs[sit].y * s.scale < s.height - 4.0, "%s is lower sitting than standing" % id)
 
 # ---------------------------------------------------------------- conversations
 func test_conversation() -> void:
@@ -249,3 +288,63 @@ func test_speakers() -> void:
 	check(near.anim == "talk" and far.anim == "stand", "one Chain Dog talks, the other one listens (%s, %s)" % [near.anim, far.anim])
 	w.dialogue._end()
 	await frames(2)
+
+# ---------------------------------------------------------------- poses
+func test_poses() -> void:
+	await start_world(at("int_records", "south", PAST_DUKE, "market"))
+	var r := room()
+	var p := r.player
+	var t := r.find_npc("tess")
+	r.set_cutscene(true)
+	t.scripted_anim = "sit"
+	await frames(3)
+	check(t.anim == "sit", "Tess sits (%s)" % t.anim)
+	w.say_lines([["tess", "neutral", "A line that is long enough to be typed for quite a few frames while she is sitting down."],
+		["nico", "neutral", "And an answer that is also long enough to be typed for quite a few frames."]])
+	await frames(4)
+	check(t.anim == "sit_talk", "whoever sits and speaks talks sitting (%s)" % t.anim)
+	w.dialogue.advance_cd = 0.0
+	w.dialogue._advance()
+	await frames(2)
+	check(t.anim == "sit", "and sits still again at the end of the line (%s)" % t.anim)
+	await press("ui_cancel")
+	await frames(2)
+	r.set_cutscene(true)
+	# the way into a pose plays once
+	p.scripted_anim = "wave"
+	await frames(2)
+	var first := p.anim_frame
+	var again := 0
+	for i in 200:
+		await frames(1)
+		if i > 20 and p.anim_frame == 0:
+			again += 1
+	check(p.anim == "wave" and first == 0 and again == 0, "a wave raises the arm once and then only the hand moves (%d %d)" % [first, again])
+	# strolling keeps step with the ground, and a stroller who stops stands
+	p.scripted_anim = "stroll"
+	p.position = Vector2(200, 280)
+	await frames(8)
+	check(p.anim == "stand", "a stroller who is not moving stands (%s)" % p.anim)
+	var used := {}
+	p.frozen = true
+	for i in 90:
+		p.position.x += 0.7
+		await frames(1)
+		used[p.anim_frame] = true
+	check(p.anim == "stroll" and used.size() == 8, "and strolls while moving (%s, %d steps)" % [p.anim, used.size()])
+	p.frozen = false
+	p.scripted_anim = "stroll_hold"
+	await frames(10)
+	check(p.anim == "hold_hand", "a couple that stops keeps holding hands (%s)" % p.anim)
+	p.scripted_anim = "no_such_pose"
+	await frames(2)
+	check(SpriteLib.anim_def(p.sheet, p.anim) == p.sheet.anims.idle and p.body.visible, "a pose nobody has drawn shows the idle, not a hole")
+	p.scripted_anim = ""
+	t.scripted_anim = ""
+	r.set_cutscene(false)
+	await frames(2)
+	# two people standing about do not blink in step
+	var a := r.spawn_npc("mara", "mara", Vector2(300, 260), {"mode": "idle", "talk": false})
+	var b := r.spawn_npc("eli", "eli", Vector2(325, 260), {"mode": "idle", "talk": false})
+	await frames(3)
+	check(a.anim == "stand" and b.anim == "stand" and absf(a.loop_t - b.loop_t) > 0.5, "neighbours do not breathe in step")

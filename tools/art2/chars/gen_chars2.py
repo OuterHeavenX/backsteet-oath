@@ -51,7 +51,8 @@ EXT = {
 FIGHTER_ORDER = ['idle', 'walk', 'run', 'jump', 'land', 'punch_a', 'punch_b', 'punch_c', 'kick', 'kick_c',
                  'jump_kick', 'jump_punch', 'run_punch', 'dropkick', 'guard', 'hurt_high', 'hurt_low', 'hurt_back',
                  'knockdown', 'getup', 'dizzy', 'pickup', 'carry', 'carry_walk', 'throw', 'swing', 'sweep',
-                 'rising_kick', 'slam', 'victory', 'talk', 'cower', 'spin_kick', 'slide', 'uppercut']
+                 'rising_kick', 'slam', 'victory', 'talk', 'cower', 'spin_kick', 'slide', 'uppercut'] + \
+    poses.SCENE_ORDER      # the quiet scenes: sit, wave, lean ... (README.md); appended, so older frames keep their numbers
 
 SPRINGS = {           # k, damping, gain, clamp (u)
     'hair': (0.34, 0.52, 1.7, 5.0),
@@ -89,15 +90,20 @@ def style_for(cid):
 
 def anims_for(spec):
     if spec.get('civilian'):
-        return poses.civilian_anims()
-    return poses.fighter_anims(style_for(spec['id']), SIG.get(spec['id']), techniques=spec['id'] == 'nico')
+        A = poses.civilian_anims()
+    else:
+        A = poses.fighter_anims(style_for(spec['id']), SIG.get(spec['id']), techniques=spec['id'] == 'nico')
+    if spec['id'] in poses.FULL_CAST + poses.SMALL_CAST:
+        A.update(poses.scene_anims(spec['id']))
+    return A
 
 
 # ----------------------------------------------------------------------------- secondary motion
 
 def secondary(A, solved, leg_r):
-    """Spring-lagged drag vectors per frame for hair / tails / hem / chain."""
+    """Spring-lagged drag vectors per frame for hair / tails / hem / chain. A['drag'] scales them (scene anims)."""
     n = len(solved)
+    amount = A.get('drag', 1.0)
     vel = A.get('vel') or [(0.0, 0.0)] * n
     loop = A.get('loop', False)
     out = [dict() for _ in range(n)]
@@ -128,7 +134,7 @@ def secondary(A, solved, leg_r):
                 L = math.hypot(dx, dy)
                 if L > clamp:
                     dx, dy = dx * clamp / L, dy * clamp / L
-                out[i][key] = (dx, dy)
+                out[i][key] = (dx * amount, dy * amount)
     return out
 
 
@@ -150,6 +156,9 @@ def pose_bounds(s, b):
     hx, hy = s.head_c
     xs += [hx - R * 2.6, hx + R * 1.8]
     ys += [hy - R * 2.7, hy + R * 1.6]
+    if s.pose.get('bounds'):                    # room for a prop that stands beside the figure
+        xs += [s.pose['bounds'][0], s.pose['bounds'][2]]
+        ys += [s.pose['bounds'][1], s.pose['bounds'][3]]
     m = 7.0 * max(1.0, b['w'])
     x0 = math.floor((min(xs) - m) * 2) / 2.0
     x1 = math.ceil((max(xs) + m) * 2) / 2.0
@@ -208,7 +217,31 @@ def pack(sizes, width):
     return pos, y + shelf_h + PAD
 
 
-def build_character(cid, pool, preview=None):
+def anim_entry(a, drawn):
+    """JSON entry of one animation. 'seq' = the order the drawn frames are shown in (they may come back), 'loop_from' = the
+    step a loop returns to: the steps before it play once (actor.gd)."""
+    e = {'frames': [drawn[k] for k in a['seq']] if 'seq' in a else drawn, 'fps': a.get('fps', 12), 'loop': bool(a.get('loop', False))}
+    if a.get('loop_from'):
+        e['loop_from'] = a['loop_from']
+    return e
+
+
+def _reuse(cid, jobs, redraw):
+    """The pictures already in the packed sheet, for a rebuild that only redraws some animations (--redraw):
+    {(name, index): (image, meta)}; empty when the sheet was packed from other tables."""
+    p = os.path.join(OUT_SPR, cid)
+    if not redraw or not os.path.exists(p + '.json'):
+        return {}
+    js = json.load(open(p + '.json'))
+    if len(js['frames']) != len(jobs):
+        print('%s: other pictures than before, everything is drawn again' % cid)
+        return {}
+    im = Image.open(p + '.png').convert('RGBA')
+    return {(n, i): (im.crop((x, y, x + w, y + h)), dict(ox=ox, oy=oy, hand=hand, head=head))
+            for (_, n, i), (x, y, w, h, ox, oy), hand, head in zip(jobs, js['frames'], js['hand'], js['head']) if n not in redraw}
+
+
+def build_character(cid, pool, preview=None, redraw=()):
     t0 = time.time()
     spec = spec_for(cid)
     b = body_for(spec)
@@ -216,10 +249,12 @@ def build_character(cid, pool, preview=None):
     civ = bool(spec.get('civilian'))
     names = [n for n in FIGHTER_ORDER if n in A]
     jobs = [(cid, n, i) for n in names for i in range(len(A[n]['frames']))]
-    results = pool.map(render_frame, jobs, chunksize=2)
+    done = _reuse(cid, jobs, redraw)
+    for (name, idx, data, size, meta) in pool.map(render_frame, [j for j in jobs if j[1:] not in done], chunksize=2):
+        done[name, idx] = (Image.frombytes('RGBA', size, data), meta)
     frames, metas, anim_frames = [], [], {n: [] for n in names}
-    for (name, idx, data, size, meta) in results:
-        img = Image.frombytes('RGBA', size, data)
+    for (_, name, idx) in jobs:
+        img, meta = done[name, idx]
         anim_frames[name].append(len(frames))
         frames.append(img)
         metas.append(meta)
@@ -237,7 +272,7 @@ def build_character(cid, pool, preview=None):
     anims = {}
     for n in names:
         a = A[n]
-        e = {'frames': anim_frames[n], 'fps': a.get('fps', 12), 'loop': bool(a.get('loop', False))}
+        e = anim_entry(a, anim_frames[n])
         if 'stride' in a:
             e['stride'] = round(a['stride'] * leg_r, 2)
         if 'contact' in a:
@@ -330,13 +365,80 @@ def build_dog(pool, preview=None):
     return js
 
 
+def _crop(cv, label):
+    """Downsample and trim a finished canvas -> (image bytes, size, frame offset from the anchor)."""
+    img = cv.downsample()
+    ox, oy = cv.origin_tx()
+    a = np.asarray(img)[..., 3]
+    ys, xs = np.nonzero(a > 0)
+    if xs.min() <= 0 or ys.min() <= 0 or xs.max() >= img.width - 1:
+        print('WARNING clipped frame', label, file=sys.stderr)
+    x_0, x_1 = max(xs.min() - 1, 0), min(xs.max() + 2, img.width)
+    y_0, y_1 = max(ys.min() - 1, 0), min(ys.max() + 2, img.height)
+    crop = img.crop((x_0, y_0, x_1, y_1))
+    return crop.tobytes(), crop.size, dict(ox=int(x_0 - round(ox)), oy=int(y_0 - round(oy)))
+
+
+def _pair_frame(args):
+    who, name, idx = args
+    import pair
+    specs = [spec_for(c) for c in who]
+    bodies = [body_for(s) for s in specs]
+    A = pair.anims()[name]
+    secs = []
+    for i, key in enumerate('ab'):              # hair and cloth of each of them follow their own movement
+        leg_r = bodies[i]['stand_hip'] / (NORMAL['thigh'] + NORMAL['shin'] + NORMAL['ankle'])
+        solved = [pair.solve_pair((f['a'], f['b']), bodies)[i] for f in A['frames']]
+        secs.append(secondary(A, solved, leg_r)[idx])
+    cv, solved = pair.render(A['frames'][idx], [Look(s) for s in specs], bodies, secs, pose_bounds, DEN, Frame)
+    data, size, meta = _crop(cv, 'pair %s %s %d' % ('+'.join(who), name, idx))
+    q = A['frames'][idx]['a']
+    hx, hy = solved[0].head_c
+    meta['head'] = [round((q['x'] + hx) * DEN, 1), round(hy * DEN, 1)]
+    return (name, idx, data, size, meta)
+
+
+def build_pair(who, pool, preview=None):
+    """Two people in one picture (pair.py): pair_<a>_<b>.png/.json in the atlas format of any other character. Each
+    animation also says where the two are in the picture (spots, units from the middle), so the game can keep them on their
+    own sides."""
+    import pair
+    t0 = time.time()
+    cid = 'pair_%s_%s' % who
+    A = pair.anims()
+    names = [n for n in pair.ORDER if n in A]
+    results = pool.map(_pair_frame, [(who, n, i) for n in names for i in range(len(A[n]['frames']))], chunksize=1)
+    frames, metas, anim_frames = [], [], {n: [] for n in names}
+    for (name, idx, data, size, meta) in results:
+        anim_frames[name].append(len(frames))
+        frames.append(Image.frombytes('RGBA', size, data))
+        metas.append(meta)
+    pos, H = pack([f.size for f in frames], 1024)
+    H = int(math.ceil(H / 8.0) * 8)
+    atlas = Image.new('RGBA', (1024, H), (0, 0, 0, 0))
+    for f, p in zip(frames, pos):
+        atlas.alpha_composite(f, p)
+    anims = {n: dict(anim_entry(A[n], anim_frames[n]), spots=list(A[n]['spots'])) for n in names}
+    anims['idle'] = dict(anims[names[0]])
+    js = {'id': cid, 'version': 2, 'density': DEN, 'height': int(-metas[0]['oy'] - 1), 'pair': list(who),
+          'frames': [[p[0], p[1], f.size[0], f.size[1], m['ox'], m['oy']] for f, p, m in zip(frames, pos, metas)],
+          'hand': [[0, -40, 0, 1] for _ in frames], 'head': [m['head'] for m in metas], 'anims': anims}
+    atlas.save(os.path.join(OUT_SPR, cid + '.png'), optimize=True)
+    with open(os.path.join(OUT_SPR, cid + '.json'), 'w') as fh:
+        json.dump(js, fh, separators=(',', ':'))
+    print('%-14s %3d frames  atlas %dx%d  %.1fs' % (cid, len(frames), 1024, H, time.time() - t0))
+    if preview:
+        make_previews(cid, frames, metas, anim_frames, anims, preview, names=names)
+    return js
+
+
 def foot_drift(A, metas, anim_frames, leg_r):
     """Max world-x drift (tx) of a planted foot across consecutive planted frames."""
     out = {}
-    for n in ('walk', 'run', 'carry_walk'):
-        if n not in anim_frames:
+    for n in ('walk', 'run', 'carry_walk', 'stroll', 'stroll_hold', 'stroll_hold_back'):
+        idxs = anim_frames.get(n, [])
+        if not idxs or 'feet' not in metas[idxs[0]]:            # not there, or taken over from the old sheet
             continue
-        idxs = anim_frames[n]
         stride = A[n]['stride'] * leg_r
         k = len(idxs)
         worst = 0.0
@@ -397,12 +499,17 @@ def make_previews(cid, frames, metas, anim_frames, anims, outdir, names=None):
 
 # ----------------------------------------------------------------------------- portraits
 
-PEXPR = ['neutral', 'happy', 'angry', 'surprised', 'sad']
+PEXPR = ['neutral', 'happy', 'angry', 'surprised', 'sad']       # the order dialogue_box.gd (EMOTIONS) counts on
+IN_LOVE = ('nico', 'tess')                                      # these two, in whatever they wear, have 'tender' as well
+
+
+def portrait_exprs(cid):
+    return PEXPR + ['tender'] if cid.split('_')[0] in IN_LOVE else PEXPR
 
 
 def render_portrait(cid):
     import portrait
-    return portrait.render(spec_for(cid), PEXPR)
+    return portrait.render(spec_for(cid), portrait_exprs(cid))
 
 
 def build_portraits(ids):
@@ -410,7 +517,7 @@ def build_portraits(ids):
     import portrait
     for cid in ids:
         src = GANG_PORTRAIT.get(cid, cid)          # gang portraits (dogs, rats ...) use their v1 model
-        strip = portrait.render(spec_for(src), PEXPR)
+        strip = portrait.render(spec_for(src), portrait_exprs(cid))
         strip.save(os.path.join(OUT_POR, cid + '.png'), optimize=True)
         print('portrait', cid, strip.size)
 
@@ -423,6 +530,9 @@ def main():
     ap.add_argument('--new', action='store_true', help='v2-only ids (specs_extra.py) + their portraits')
     ap.add_argument('--portraits', default=None)
     ap.add_argument('--no-portraits', action='store_true')
+    ap.add_argument('--pair', default='', help='two ids in one picture, e.g. nico,tess (several: nico,tess;nico_fair,tess_fair)')
+    ap.add_argument('--redraw', default='', help='with --only: draw just these animations again and take the others over from the sheet '
+                                                 'as it is (after a change to a few poses; not after a change to draw.py or a look)')
     ap.add_argument('--preview', default=None)
     ap.add_argument('--jobs', type=int, default=4)
     a = ap.parse_args()
@@ -447,7 +557,10 @@ def main():
             if cid == 'biscuit':
                 build_dog(pool, a.preview)
             else:
-                build_character(cid, pool, a.preview)
+                build_character(cid, pool, a.preview, [n for n in a.redraw.split(',') if n])
+        for who in a.pair.split(';'):
+            if who:
+                build_pair(tuple(who.split(',')), pool, a.preview)
     if pids and not a.no_portraits:
         build_portraits(pids)
 
