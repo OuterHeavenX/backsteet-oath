@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## Act IV: every new place can be entered and left again, and every kind of finished 1.7.2 save finds the way into the act.
 
-const PARTS := ["places", "old_saves", "rook_leads_on", "quiet_evenings"]
+const PARTS := ["places", "old_saves", "rook_leads_on", "quiet_evenings", "helpers"]
 const FIXTURES := "res://tests/fixtures/saves_1_7_2/save_%s.json"
 
 func _places() -> void:
@@ -63,3 +63,25 @@ func _quiet_evenings() -> void:
 		GameState.reset_new_game()
 		GameState.stage = s
 		check(GameState.quiet_streets(), "quiet: no patrol during %s" % s)
+
+## What part.gd offers to all scenes.
+func _helpers() -> void:
+	await start("bw_steps", "x:700", "a4_pier", ["a4_view_seen"])
+	Story.busy = true
+	var p: Act4Part = Act4.parts["west"]
+	var t: NPC = p.bat(room())
+	await frames(30)
+	check(t != null and t.mode == "batter" and room().batter == t and t.held == "bat", "helpers: Tess fights along")
+	p.bat(room(), false)
+	check(room().batter == null and t.held == "", "helpers: and stops")
+	p.open(room(), 900.0, 1.0)
+	check(room().cutscene, "helpers: a scene begins")
+	p.stamps("OPEN", 1.0)
+	var got := {}
+	var run := func(): got["room"] = await p.go("bw_midway", "east")
+	run.call()
+	await until(func(): return got.has("room"), 900)
+	check(got.get("room") != null and room().room_id == "bw_midway", "helpers: the scene goes on in the next room")
+	await p.dark(false, 0.1)
+	p.close(room())
+	check(not room().cutscene and not Story.busy, "helpers: and ends there")

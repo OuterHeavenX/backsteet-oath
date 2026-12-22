@@ -160,6 +160,24 @@ func walk(room, who, to: Vector2, speed: float = 70.0, anim: String = "walk") ->
 		a.scripted_anim = was
 	return valid(room)
 
+## Tess fights along: her bat turns every throw of his that passes her into a Double Play. on = false: she only stands there.
+func bat(room, on: bool = true, at: Vector2 = Vector2.INF) -> NPC:
+	var t: NPC = room.find_npc("tess")
+	if on:
+		if t == null:
+			t = person(room, "tess", at if at != Vector2.INF else room.clamp_ground(room.player.position - Vector2(room.player.facing * 40.0, 0)))
+		t.mode = "batter"
+		if t.held == "":
+			t.equip_weapon("bat")
+		room.batter = t
+	elif t:
+		t.mode = "idle"
+		t.held = ""
+		t.weapon_spr.visible = false
+		if room.batter == t:
+			room.batter = null
+	return t
+
 func face(a, dir: int) -> void:
 	if a != null and is_instance_valid(a):
 		a.facing = dir
@@ -209,6 +227,35 @@ func dark(on: bool, secs: float = 0.6) -> void:
 		await SceneFlow.fade_out(secs)
 	else:
 		await SceneFlow.fade_in(secs)
+
+## To another room in the middle of a scene: the screen goes black, the room is loaded, the new one is returned. The scene then
+## puts everybody in place and calls dark(false). Null when the player has quit meanwhile.
+func go(id: String, spawn: String, secs: float = 0.5) -> Node:
+	await SceneFlow.fade_out(secs)
+	await Packs.need(id)
+	if world == null or not is_instance_valid(world):
+		return null
+	if world.room and is_instance_valid(world.room):
+		world.room.set_cutscene(false)
+	world._load_room(id, spawn)
+	await get_tree().process_frame
+	return world.room if world and is_instance_valid(world.room) else null
+
+## A piece of music for a scene; "" = back to what the room plays.
+func music(id: String = "", fade: float = 0.8) -> void:
+	if id != "":
+		Audio.play_music(id, fade)
+	elif world:
+		world.play_room_music(fade)
+
+## The card with the four stamps of the plan. `fresh` = the one that comes down now, with a thump ("" = just show it).
+func stamps(fresh: String = "", secs: float = 3.0) -> void:
+	var red := []
+	for row in [["LICENSED", "boss_quill"], ["OPEN", "a4_crew_done"], ["LIT", "a4_lights_done & !a4_dark"], ["PATRONS", "a4_arch_done"]]:
+		if GameState.check(row[1]) and row[0] != fresh:
+			red.append(row[0])
+	if world:
+		world.hud.show_stamps(red, fresh, secs)
 
 func card(title: String, sub: String = "") -> void:
 	if world:

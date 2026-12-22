@@ -1,6 +1,6 @@
 # Act IV: how its scenes are made
 
-One file per stretch of the evening (`west birdie velvet lobby records crew date dawn jobs`), all `extends Act4Part`.
+One file per stretch of the evening (`west steps birdie velvet lobby records tell crew date stalls crane dawn`, then the side jobs), all `extends Act4Part`.
 `act4.gd` finds a function by its **name** and calls it; its head lists the names. A new file has to be added to `PARTS`.
 
 **Where things stand, in the order of their authority**
@@ -52,6 +52,10 @@ engine cannot do it, as long as the story stays the same. Say so in your report.
 |`face(a, 1)`, `face_each_other(a, b)`, `pose(a, name)`|see also Acting|
 |`open`, `close`, `await dark(true)`, `await dark(false)`|control and camera; black screen|
 |`await fight(room, wid)`|a `manual` wave, until all are down|
+|`bat(room)`, `bat(room, false)`|Tess fights along with her bat (Double Play), or stops|
+|`var r = await go("bw_midway", "east")`, then `await dark(false)`|the scene goes on in another room|
+|`music("walk_me_west")`, `music()`|a piece for the scene; back to the room's own|
+|`stamps("LIT")`|the card with the four stamps, one coming down now; which are red already follows from the flags|
 |`flag(f, on)`, `has(f)`, `stage(s)`, `save()`|`stage` also saves. `GameState.check("a4_told & !a4_frame_seen")` reads any condition|
 |`await until(room, func(): return .., secs)`|a condition, with an end in sight|
 |`num("birdie", "warn")`|a number of this act|
