@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvt5qfts6kdf3"
-path="res://.godot/imported/sp_gleam2_1.webp-b360643dc983c5dd3525a9992491a7a1.ctex"
+uid="uid://c3s2e8ipmuips"
+path="res://.godot/imported/sp_gleam2.webp-09d9db6dee99cdd30250e4f9c5506787.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bg2/bw_wheel/sp_gleam2_1.webp"
-dest_files=["res://.godot/imported/sp_gleam2_1.webp-b360643dc983c5dd3525a9992491a7a1.ctex"]
+source_file="res://assets/bg2/bw_wheel/sp_gleam2.webp"
+dest_files=["res://.godot/imported/sp_gleam2.webp-09d9db6dee99cdd30250e4f9c5506787.ctex"]
 
 [params]
 
