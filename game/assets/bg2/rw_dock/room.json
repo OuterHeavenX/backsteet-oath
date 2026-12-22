@@ -1,139 +1,173 @@
 {
  "room": "rw_dock",
  "width": 1600,
- "density": 2,
+ "art": 3,
+ "density": 3,
  "layers": [
   {
    "name": "sky",
+   "file": "../_district/warehouse_sky.webp",
    "files": [
-    "../_district/warehouse_sky.png"
+    "../_district/warehouse_sky.webp"
    ],
    "parallax": 0.05,
-   "y": 0,
+   "y": -28,
+   "density": 2,
    "repeat": true
   },
   {
    "name": "far",
+   "file": "../_district/warehouse_far.webp",
    "files": [
-    "../_district/warehouse_far.png"
+    "../_district/warehouse_far.webp"
    ],
-   "parallax": 0.25,
-   "y": 0,
+   "parallax": 0.2,
+   "y": -28,
+   "density": 2,
+   "repeat": true
+  },
+  {
+   "name": "mid2",
+   "file": "../_district/warehouse_mid2.webp",
+   "files": [
+    "../_district/warehouse_mid2.webp"
+   ],
+   "parallax": 0.4,
+   "y": -28,
+   "density": 2,
    "repeat": true
   },
   {
    "name": "mid",
+   "file": "../_district/warehouse_mid.webp",
    "files": [
-    "../_district/warehouse_mid.png"
+    "../_district/warehouse_mid.webp"
    ],
-   "parallax": 0.5,
-   "y": 0,
+   "parallax": 0.62,
+   "y": -28,
+   "density": 2,
    "repeat": true
   },
   {
    "name": "base",
    "files": [
-    "base_0.png",
-    "base_1.png"
+    "base_0.webp",
+    "base_1.webp",
+    "base_2.webp"
    ],
    "parallax": 1.0,
-   "y": 0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "gate_whole",
+   "files": [
+    "state_gate_whole.webp"
+   ],
+   "parallax": 1.0,
+   "x": 198.0,
+   "y": 34.0,
+   "density": 3,
+   "repeat": false,
+   "unless": "mara_arrived"
+  },
+  {
+   "name": "gate_smashed",
+   "files": [
+    "state_gate_smashed.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0.0,
+   "y": 2.667,
+   "density": 3,
+   "repeat": false,
+   "requires": "mara_arrived"
+  },
+  {
+   "name": "eli_gone_a",
+   "files": [
+    "state_eli_gone_a.webp"
+   ],
+   "parallax": 1.0,
+   "x": 1014.333,
+   "y": 114.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_rook"
   }
  ],
  "fg": [
   {
-   "file": "fg_pallets.png",
-   "x": 300.0,
-   "y": 384.0,
+   "file": "fg_pallets_a.webp",
+   "x": 307.0,
+   "y": 366.45,
    "parallax": 1.25,
-   "fade": true
+   "fade": true,
+   "density": 2
   },
   {
-   "file": "fg_pallets.png",
-   "x": 920.0,
-   "y": 384.0,
+   "file": "fg_pallets_b.webp",
+   "x": 927.0,
+   "y": 366.45,
    "parallax": 1.25,
-   "fade": true
+   "fade": true,
+   "density": 2
   },
   {
-   "file": "fg_hook.png",
+   "file": "fg_hook_a.webp",
    "x": 560.0,
-   "y": 130.0,
+   "y": 54,
    "parallax": 1.18,
-   "fade": false
+   "fade": true,
+   "density": 2
   },
   {
-   "file": "fg_hook.png",
-   "x": 1320.0,
-   "y": 130.0,
+   "file": "fg_hook_b.webp",
+   "x": 1322.0,
+   "y": 54,
    "parallax": 1.18,
-   "fade": false
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_reel.webp",
+   "x": 1170.0,
+   "y": 369.0,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_posts.webp",
+   "x": 1500.0,
+   "y": 366.93,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_drums.webp",
+   "x": 699.5,
+   "y": 367.15,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
   }
  ],
  "lightmap": {
   "file": "light.png",
   "cell": 8
  },
- "ambient_color": "#d0f0e0",
  "rim": {
-  "color": "#c8ffe0",
+  "color": "#c4ffe0",
   "dir": [
-   0.2,
-   1.0
+   0.5,
+   0.9
   ],
-  "strength": 0.4
+  "strength": 0.44
  },
- "glows": [
-  {
-   "x": 100,
-   "y": 154,
-   "r": 60,
-   "color": "#c8ffe0",
-   "energy": 0.3,
-   "flicker": "fluor",
-   "front": false
-  },
-  {
-   "x": 540,
-   "y": 154,
-   "r": 60,
-   "color": "#c8ffe0",
-   "energy": 0.3,
-   "flicker": "fluor",
-   "front": false
-  },
-  {
-   "x": 980,
-   "y": 154,
-   "r": 60,
-   "color": "#c8ffe0",
-   "energy": 0.3,
-   "flicker": "fluor",
-   "front": false
-  },
-  {
-   "x": 1420,
-   "y": 154,
-   "r": 60,
-   "color": "#c8ffe0",
-   "energy": 0.3,
-   "flicker": "fluor",
-   "front": false
-  }
- ],
- "ambient": [],
- "reflect": [
-  {
-   "rect": [
-    0.0,
-    230.0,
-    1600.0,
-    110.0
-   ],
-   "alpha": 0.1
-  }
- ],
  "cast_shadow": {
   "dir": [
    0.0,
@@ -141,83 +175,535 @@
   ],
   "alpha": 0.0
  },
+ "grade": {
+  "lift": "#08110e",
+  "gain": "#eefff4",
+  "saturation": 1.0,
+  "contrast": 1.05,
+  "vignette": 0.24
+ },
  "clouds": {
   "files": [
-   "../_life/cloud_a.png",
-   "../_life/cloud_b.png",
-   "../_life/cloud_c.png",
-   "../_life/cloud_d.png",
-   "../_life/cloud_e.png"
+   "../_life/cloud2_a.webp",
+   "../_life/cloud2_b.webp",
+   "../_life/cloud2_c.webp",
+   "../_life/cloud2_d.webp",
+   "../_life/cloud2_e.webp",
+   "../_life/cloud2_f.webp"
   ],
+  "density": 2,
   "count": 4,
   "y": [
-   6,
-   50
+   -8,
+   44
   ],
   "speed": [
-   2,
-   5
+   2.0,
+   5.0
   ],
   "parallax": 0.08,
-  "tint": "#30444a",
-  "alpha": 0.6
+  "tint": "#24424e",
+  "alpha": 0.45
  },
- "haze": {
-  "color": "#3e5450",
-  "far": 0.06,
-  "mid": 0.03
- },
- "grade": {
-  "lift": "#0a110c",
-  "gain": "#ecfff0",
-  "saturation": 0.94,
-  "contrast": 1.04,
-  "vignette": 0.22
+ "glows": [
+  {
+   "x": 72,
+   "y": -16.5,
+   "r": 46,
+   "color": "#e6f2ff",
+   "energy": 0.22,
+   "flicker": "fluor"
+  },
+  {
+   "x": 111,
+   "y": 92,
+   "r": 26,
+   "color": "#e8ffe0",
+   "energy": 0.2,
+   "flicker": "fluor"
+  },
+  {
+   "x": 421,
+   "y": 134,
+   "r": 34,
+   "color": "#ffd890",
+   "energy": 0.14,
+   "flicker": "none"
+  },
+  {
+   "x": 210,
+   "y": 150,
+   "r": 58,
+   "color": "#ffcf94",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 542,
+   "y": 146,
+   "r": 60,
+   "color": "#ffb890",
+   "energy": 0.15,
+   "flicker": "none"
+  },
+  {
+   "x": 760,
+   "y": 160,
+   "r": 46,
+   "color": "#ffc470",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 964,
+   "y": 148,
+   "r": 62,
+   "color": "#ffe0b0",
+   "energy": 0.15,
+   "flicker": "none"
+  },
+  {
+   "x": 1414,
+   "y": 146,
+   "r": 62,
+   "color": "#dcf2d0",
+   "energy": 0.15,
+   "flicker": "none"
+  },
+  {
+   "x": 1558,
+   "y": 178,
+   "r": 60,
+   "color": "#ffcf80",
+   "energy": 0.2,
+   "flicker": "none"
+  },
+  {
+   "x": 72.8,
+   "y": 171.9,
+   "r": 26.0,
+   "color": "#ffe6a8",
+   "energy": 0.2,
+   "flicker": "none",
+   "requires": "mara_arrived"
+  },
+  {
+   "x": -84.0,
+   "y": 189.2,
+   "r": 13.0,
+   "color": "#ff4a34",
+   "energy": 0.14,
+   "flicker": "none",
+   "requires": "mara_arrived"
+  },
+  {
+   "x": 74.2,
+   "y": 181.8,
+   "r": 40,
+   "color": "#ffe6b0",
+   "energy": 0.24,
+   "flicker": "none",
+   "requires": "mara_arrived"
+  }
+ ],
+ "ambient": [
+  {
+   "type": "smoke",
+   "x": 385.0,
+   "y": -1.6,
+   "rate": 0.6
+  },
+  {
+   "type": "smoke",
+   "x": 540.0,
+   "y": 0.7,
+   "rate": 0.5
+  },
+  {
+   "type": "dust_motes",
+   "x": 760,
+   "y": 160,
+   "w": 70,
+   "h": 30,
+   "rate": 0.4
+  },
+  {
+   "type": "drip",
+   "x": 748,
+   "y": 60,
+   "rate": 0.3
+  },
+  {
+   "type": "steam",
+   "x": 54.5,
+   "y": 176.1,
+   "w": 16,
+   "h": 8,
+   "rate": 1.6,
+   "requires": "mara_arrived"
+  },
+  {
+   "type": "sparks",
+   "x": 122,
+   "y": 120,
+   "rate": 0.25,
+   "requires": "mara_arrived"
+  }
+ ],
+ "reflect": [
+  {
+   "rect": [
+    0,
+    230,
+    1600.0,
+    110
+   ],
+   "alpha": 0.08
+  },
+  {
+   "rect": [
+    818.3,
+    308.8,
+    55.4,
+    6.5
+   ],
+   "alpha": 0.18
+  },
+  {
+   "rect": [
+    1215.3,
+    281.5,
+    45.4,
+    5.0
+   ],
+   "alpha": 0.18
+  },
+  {
+   "rect": [
+    1479.8,
+    319.5,
+    40.3,
+    5.0
+   ],
+   "alpha": 0.18
+  },
+  {
+   "rect": [
+    159.0,
+    327.5,
+    42.0,
+    5.0
+   ],
+   "alpha": 0.18
+  }
+ ],
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -18,
+   "y": -19,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -33,
+   "y": -60,
+   "density": 3
+  },
+  "2": {
+   "file": "prop_2.webp",
+   "x": -24,
+   "y": -46,
+   "density": 3
+  },
+  "4": {
+   "file": "prop_4.webp",
+   "x": -10,
+   "y": -29,
+   "density": 3
+  }
  },
  "life": [
   {
-   "type": "window",
-   "rect": [
-    52.0,
-    124.0,
-    96.0,
-    58.0
+   "type": "birds",
+   "y": [
+    6,
+    40
    ],
-   "kind": "shop",
-   "lit": true
+   "rate": 0.03
   },
   {
-   "type": "window",
-   "rect": [
-    492.0,
-    124.0,
-    96.0,
-    58.0
-   ],
-   "kind": "shop",
-   "lit": true
+   "type": "flicker",
+   "name": "letter_y",
+   "pattern": "buzz",
+   "file": "off_letter_y.webp",
+   "x": 1288.333,
+   "y": 70.333,
+   "density": 3,
+   "every": [
+    2,
+    7
+   ]
   },
   {
-   "type": "window",
-   "rect": [
-    932.0,
-    124.0,
-    96.0,
-    58.0
-   ],
-   "kind": "shop",
-   "lit": true
+   "type": "flicker",
+   "name": "marlo0",
+   "pattern": "chase",
+   "file": "off_marlo0.webp",
+   "x": 483.0,
+   "y": 100.333,
+   "density": 3,
+   "step": 0,
+   "steps": 3,
+   "period": 1.8
   },
   {
-   "type": "window",
-   "rect": [
-    1372.0,
-    124.0,
-    96.0,
-    58.0
+   "type": "flicker",
+   "name": "marlo1",
+   "pattern": "chase",
+   "file": "off_marlo1.webp",
+   "x": 483.0,
+   "y": 100.333,
+   "density": 3,
+   "step": 1,
+   "steps": 3,
+   "period": 1.8
+  },
+  {
+   "type": "flicker",
+   "name": "marlo2",
+   "pattern": "chase",
+   "file": "off_marlo2.webp",
+   "x": 483.0,
+   "y": 100.333,
+   "density": 3,
+   "step": 2,
+   "steps": 3,
+   "period": 1.8
+  },
+  {
+   "type": "flicker",
+   "name": "moonlamp",
+   "pattern": "slow",
+   "file": "off_moonlamp.webp",
+   "x": 984.333,
+   "y": 104.333,
+   "density": 3,
+   "every": [
+    8,
+    20
    ],
-   "kind": "shop",
-   "lit": true
+   "dim": true
+  },
+  {
+   "type": "flicker",
+   "name": "tube7",
+   "pattern": "buzz",
+   "file": "off_tube7.webp",
+   "x": 1349.333,
+   "y": 97.333,
+   "density": 3,
+   "every": [
+    5,
+    13
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "charge0",
+   "pattern": "blink",
+   "file": "off_charge0.webp",
+   "x": 1096.333,
+   "y": 110.333,
+   "density": 3,
+   "period": 1.7,
+   "duty": 0.6
+  },
+  {
+   "type": "flicker",
+   "name": "charge1",
+   "pattern": "blink",
+   "file": "off_charge1.webp",
+   "x": 1112.333,
+   "y": 110.333,
+   "density": 3,
+   "period": 2.3,
+   "duty": 0.6
+  },
+  {
+   "type": "anim",
+   "file": "an_clerk.webp",
+   "x": 411.333,
+   "y": 117.333,
+   "density": 3,
+   "cell": [
+    106,
+    103
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4.0,
+   "mode": "loop",
+   "wait": [
+    3,
+    9
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_gull sign.webp",
+   "x": 1325.667,
+   "y": 61.333,
+   "density": 3,
+   "cell": [
+    103,
+    74
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 2.4,
+   "wait": [
+    1.5,
+    6.0
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_pole.webp",
+   "x": 241.333,
+   "y": 134.667,
+   "density": 3,
+   "cell": [
+    45,
+    97
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 9
+  },
+  {
+   "type": "anim",
+   "file": "an_thump.webp",
+   "x": 282.667,
+   "y": 107.667,
+   "density": 3,
+   "cell": [
+    271,
+    227
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 12,
+   "wait": [
+    6,
+    15
+   ],
+   "runs": 2
+  },
+  {
+   "type": "anim",
+   "file": "an_tapping.webp",
+   "x": 756.667,
+   "y": 159.667,
+   "density": 3,
+   "cell": [
+    43,
+    46
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 7,
+   "mode": "pingpong"
+  },
+  {
+   "type": "spin",
+   "file": "sp_dockfan.webp",
+   "x": 650,
+   "y": 93.3,
+   "pivot": [
+    51,
+    48.9
+   ],
+   "density": 3,
+   "speed": 60,
+   "squash": 0.951
+  },
+  {
+   "type": "sway",
+   "file": "sp_paperbirds.webp",
+   "x": 962,
+   "y": 109.85,
+   "pivot": [
+    51,
+    8.5
+   ],
+   "density": 3,
+   "amp": 5,
+   "speed": 0.7
+  },
+  {
+   "type": "sway",
+   "file": "sp_dockchain.webp",
+   "x": 1383,
+   "y": 104,
+   "pivot": [
+    15,
+    12
+   ],
+   "density": 3,
+   "amp": 2.11,
+   "speed": 0.73
+  },
+  {
+   "type": "sway",
+   "file": "sp_strip2.webp",
+   "x": 1542.89,
+   "y": 141.57,
+   "pivot": [
+    20.7,
+    7.7
+   ],
+   "density": 3,
+   "amp": 1.6,
+   "speed": 0.72
+  },
+  {
+   "type": "sway",
+   "file": "sp_strip4.webp",
+   "x": 1558.0,
+   "y": 141.57,
+   "pivot": [
+    21.0,
+    7.7
+   ],
+   "density": 3,
+   "amp": 2.4,
+   "speed": 0.94
+  },
+  {
+   "type": "sway",
+   "file": "sp_strip7.webp",
+   "x": 1580.67,
+   "y": 141.57,
+   "pivot": [
+    20.0,
+    7.7
+   ],
+   "density": 3,
+   "amp": 1.3,
+   "speed": 1.27
+  },
+  {
+   "type": "flicker",
+   "name": "towlamp",
+   "pattern": "blink",
+   "file": "gate_smashed_off_towlamp.webp",
+   "x": 0.0,
+   "y": 90.333,
+   "density": 3,
+   "period": 1.3,
+   "duty": 0.55,
+   "requires": "mara_arrived"
   }
  ]
 }

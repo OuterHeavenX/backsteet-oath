@@ -149,6 +149,33 @@ def stack(layers, folder):
     return res
 
 
+def hem(shape, den, wide=3.5, first=.7):
+    """1 inside, falling to 0 at the rim: light that reaches farther than the region of a moving part must not end there like cut with scissors"""
+    h, w = shape
+    y, x = np.arange(h, dtype=np.float32), np.arange(w, dtype=np.float32)
+    f = lambda q, n: np.clip((np.minimum(q, n - 1 - q) / den - first) / wide, 0, 1)
+    q = np.minimum(f(y, h)[:, None], f(x, w)[None, :])
+    return q * q * (3 - 2 * q)
+
+
+def resew(path, cell, cols, frames, den, wide=3.5):
+    """the same for a finished picture of a moving part: every side of its cells where the picture runs into the rim. Returns those sides"""
+    im = np.asarray(Image.open(path).convert('RGBA'), np.float32) / 255
+    (w, h), sides = cell, []
+    A = [im[(i // cols) * h:(i // cols + 1) * h, (i % cols) * w:(i % cols + 1) * w, 3] for i in range(frames)]
+    q = np.ones((h, w), np.float32)
+    ramp = lambda n: (lambda r: r * r * (3 - 2 * r))(np.clip(((np.arange(n, dtype=np.float32) - 1) / den - .7) / wide, 0, 1))
+    for nm, edge, k in (('top', lambda a: a[2], ramp(h)[:, None]), ('bottom', lambda a: a[-3], ramp(h)[::-1, None]),
+                        ('left', lambda a: a[:, 2], ramp(w)[None, :]), ('right', lambda a: a[:, -3], ramp(w)[None, ::-1])):
+        if max(float((edge(a) > .75).sum()) for a in A) > 5 * den:
+            q, sides = q * k, sides + [nm]
+    if sides:
+        for a in A:
+            a *= q
+        save(im, path)
+    return sides
+
+
 def atlas(cells, base, den, path, box, thr=.035, extra=False):
     """packs the frames of an animated patch into one picture, cropped to what moves (extra: to what the base does not show).
     Returns the entry for room.json"""
@@ -160,7 +187,7 @@ def atlas(cells, base, den, path, box, thr=.035, extra=False):
     if not m.any():
         m[:] = True
     m = nd.binary_dilation(nd.binary_opening(m, iterations=1), iterations=int(2 * den))
-    k = np.clip(nd.gaussian_filter(m.astype(np.float32), .8 * den) * 1.2, 0, 1)
+    k = np.clip(nd.gaussian_filter(m.astype(np.float32), .8 * den) * 1.2, 0, 1) * hem(m.shape, den)
     ys, xs = np.where(k > .01)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     w, h = x1 - x0 + 2, y1 - y0 + 2                       # one empty texel around every cell
@@ -331,6 +358,7 @@ def sheet(ims, width=1600, gap=6):
 
 
 def dump(path, meta):
+    meta = {k: v for k, v in meta.items() if v is not None}                     # META of a room: clouds=None takes the clouds of its district away
     with open(path, 'w') as fh:
         json.dump(meta, fh, indent=1, default=lambda n: round(n.item(), 4))   # a number out of numpy
         fh.write('\n')

@@ -239,7 +239,7 @@ func build(v: RoomVisuals, m: Dictionary, bg_root: Node2D, fg_root: Node2D) -> v
 	_passers_on = not PerfDebug.off("passers")
 	if not PerfDebug.off("haze"):
 		_apply_haze()
-	if meta.has("clouds") and full and not PerfDebug.off("clouds"):
+	if meta.get("clouds") is Dictionary and full and not PerfDebug.off("clouds"):      # a closed hall says null
 		_make_clouds(meta.clouds, bg_root)
 	for e in meta.get("life", []):
 		if typeof(e) != TYPE_DICTIONARY:
@@ -265,7 +265,7 @@ func build(v: RoomVisuals, m: Dictionary, bg_root: Node2D, fg_root: Node2D) -> v
 			"pigeons": _make_pigeons(e)
 			"pedestrians", "traffic", "train", "birds":
 				if full: _make_lane(e, bg_root)
-	if meta.has("grade") and full and Settings.post_fx and not PerfDebug.off("grade"):
+	if meta.get("grade") is Dictionary and full and Settings.post_fx and not PerfDebug.off("grade"):
 		_make_grade(meta.grade)
 
 ## Hands a picture of this room to a scene that moves it by itself (the barge of the last fight): from now on no story condition hides

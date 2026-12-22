@@ -1153,6 +1153,7 @@ def front(K):
             for e in (-.19, .19):
                 g.rod((x + q + e, d + .25, .8), (x + q + e * 1.2, d + .2, 1.36), .026, W, 6), g.rod((x + q + e, d + .55, .8), (x + q + e * 1.2, d + .6, 1.40), .026, W, 6)
         g.build()
+        geo.light('AREA', (X(300) - 1.0, D(388) - 2.0, 2.8), 80, '#dcffe8', 1.1, (math.radians(48), 0, math.radians(-24)), 1.1)
     K.front('chairs', [(300, 388)], o, parallax=1.25)
     for nm, u, kind in (('pallets_a', 930, 'wrapped'), ('pallets_b', 1546, 'cartons')):
         with grab() as o:

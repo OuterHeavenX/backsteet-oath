@@ -1,155 +1,470 @@
 {
  "room": "rw_floor",
  "width": 1120,
- "density": 2,
+ "art": 3,
+ "density": 3,
  "layers": [
   {
    "name": "base",
    "files": [
-    "base_0.png",
-    "base_1.png"
+    "base_0.webp",
+    "base_1.webp"
    ],
    "parallax": 1.0,
-   "y": 0,
+   "x": 0,
+   "y": -28,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "gate_light",
+   "files": [
+    "state_gate_light.webp"
+   ],
+   "parallax": 1.0,
+   "x": 904.333,
+   "y": 32.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_rook"
+  },
+  {
+   "name": "eli_gone_a",
+   "files": [
+    "state_eli_gone_a.webp"
+   ],
+   "parallax": 1.0,
+   "x": 87.0,
+   "y": 134.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_rook"
   }
  ],
  "fg": [
   {
-   "file": "fg_pallets.png",
-   "x": 300.0,
-   "y": 384.0,
+   "file": "fg_pallets.webp",
+   "x": 238.0,
+   "y": 365.77,
    "parallax": 1.25,
-   "fade": true
+   "fade": true,
+   "density": 2
   },
   {
-   "file": "fg_pallets.png",
-   "x": 920.0,
-   "y": 384.0,
+   "file": "fg_reel.webp",
+   "x": 937.5,
+   "y": 365.7,
    "parallax": 1.25,
-   "fade": true
-  },
-  {
-   "file": "fg_hook.png",
-   "x": 560.0,
-   "y": 130.0,
-   "parallax": 1.18,
-   "fade": false
+   "fade": true,
+   "density": 2
   }
  ],
  "lightmap": {
   "file": "light.png",
   "cell": 8
  },
- "ambient_color": "#d0f0e0",
  "rim": {
-  "color": "#c8ffe0",
+  "color": "#ccffe8",
   "dir": [
-   0.2,
+   -0.1,
    1.0
   ],
-  "strength": 0.4
+  "strength": 0.46
  },
- "glows": [
-  {
-   "x": 200,
-   "y": 60,
-   "r": 70,
-   "color": "#e0fff0",
-   "energy": 0.35,
-   "flicker": "fluor",
-   "front": false
-  },
-  {
-   "x": 560,
-   "y": 60,
-   "r": 70,
-   "color": "#e0fff0",
-   "energy": 0.35,
-   "flicker": "fluor",
-   "front": false
-  },
-  {
-   "x": 920,
-   "y": 60,
-   "r": 70,
-   "color": "#e0fff0",
-   "energy": 0.35,
-   "flicker": "fluor",
-   "front": false
-  }
- ],
- "ambient": [],
- "reflect": [
-  {
-   "rect": [
-    0.0,
-    230.0,
-    1120.0,
-    110.0
-   ],
-   "alpha": 0.1
-  }
- ],
  "cast_shadow": {
   "dir": [
    0.0,
    0.2
   ],
-  "alpha": 0.0
- },
- "haze": {
-  "color": "#3e5450",
-  "far": 0.06,
-  "mid": 0.03
+  "alpha": 0.12
  },
  "grade": {
-  "lift": "#0a110c",
-  "gain": "#ecfff0",
-  "saturation": 0.94,
-  "contrast": 1.04,
-  "vignette": 0.22
+  "lift": "#070e12",
+  "gain": "#f0fff6",
+  "saturation": 1.0,
+  "contrast": 1.05,
+  "vignette": 0.26
+ },
+ "ambient": [
+  {
+   "type": "dust_motes",
+   "x": 180,
+   "y": 170,
+   "w": 120,
+   "h": 130,
+   "rate": 0.5
+  },
+  {
+   "type": "dust_motes",
+   "x": 560,
+   "y": 170,
+   "w": 260,
+   "h": 130,
+   "rate": 0.5
+  },
+  {
+   "type": "dust_motes",
+   "x": 900,
+   "y": 170,
+   "w": 120,
+   "h": 130,
+   "rate": 0.5
+  },
+  {
+   "type": "drip",
+   "x": 176,
+   "y": 40,
+   "rate": 0.25
+  }
+ ],
+ "glows": [
+  {
+   "x": 352.3,
+   "y": 0.1,
+   "r": 12,
+   "color": "#ffb030",
+   "energy": 0.2,
+   "flicker": "none",
+   "link": "crane_lamp"
+  },
+  {
+   "x": 218,
+   "y": 60,
+   "r": 46,
+   "color": "#dcffe4",
+   "energy": 0.12,
+   "flicker": "none",
+   "link": "tired"
+  },
+  {
+   "x": 560,
+   "y": 60,
+   "r": 80,
+   "color": "#e6ffdc",
+   "energy": 0.2,
+   "flicker": "none"
+  },
+  {
+   "x": 910,
+   "y": 60,
+   "r": 46,
+   "color": "#dcffe4",
+   "energy": 0.12,
+   "flicker": "none"
+  },
+  {
+   "x": 560,
+   "y": 250,
+   "r": 150,
+   "color": "#e6ffdc",
+   "energy": 0.08,
+   "flicker": "none"
+  },
+  {
+   "x": 842,
+   "y": 130,
+   "r": 62,
+   "color": "#ffc27a",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 882,
+   "y": 97.5,
+   "r": 26,
+   "color": "#ff3a28",
+   "energy": 0.2,
+   "flicker": "none",
+   "link": "alarm"
+  },
+  {
+   "x": 995,
+   "y": 190,
+   "r": 64,
+   "color": "#8a70ff",
+   "energy": 0.2,
+   "flicker": "slow",
+   "requires": "boss_rook"
+  }
+ ],
+ "reflect": [
+  {
+   "rect": [
+    819.1,
+    325.1,
+    53.8,
+    5.8
+   ],
+   "alpha": 0.18
+  },
+  {
+   "rect": [
+    383.0,
+    331.5,
+    42.0,
+    5.0
+   ],
+   "alpha": 0.18
+  },
+  {
+   "rect": [
+    0,
+    230,
+    1120.0,
+    110
+   ],
+   "alpha": 0.1
+  }
+ ],
+ "props": {
+  "0": {
+   "file": "prop_0.webp",
+   "x": -24,
+   "y": -46,
+   "density": 3
+  },
+  "1": {
+   "file": "prop_1.webp",
+   "x": -24,
+   "y": -46,
+   "density": 3
+  }
  },
  "life": [
   {
    "type": "shaft",
-   "x": 110.0,
-   "y": 0.0,
-   "w": 70.0,
-   "h": 274.0,
-   "angle": -10.6,
-   "color": "#c8e0e8",
-   "energy": 0.12
+   "x": 133.0,
+   "y": 68.0,
+   "w": 76.0,
+   "h": 232.0,
+   "angle": -20,
+   "color": "#b4dcea",
+   "energy": 0.16
   },
   {
    "type": "shaft",
-   "x": 390.0,
-   "y": 0.0,
-   "w": 70.0,
-   "h": 274.0,
-   "angle": -10.6,
-   "color": "#c8e0e8",
-   "energy": 0.12
+   "x": 303.0,
+   "y": 68.0,
+   "w": 76.0,
+   "h": 232.0,
+   "angle": -20,
+   "color": "#b4dcea",
+   "energy": 0.16
   },
   {
    "type": "shaft",
-   "x": 670.0,
-   "y": 0.0,
-   "w": 70.0,
-   "h": 274.0,
-   "angle": -10.6,
-   "color": "#c8e0e8",
-   "energy": 0.12
+   "x": 817.0,
+   "y": 68.0,
+   "w": 76.0,
+   "h": 232.0,
+   "angle": -20,
+   "color": "#b4dcea",
+   "energy": 0.16
   },
   {
    "type": "shaft",
-   "x": 950.0,
-   "y": 0.0,
-   "w": 70.0,
-   "h": 274.0,
-   "angle": -10.6,
-   "color": "#c8e0e8",
-   "energy": 0.12
+   "x": 1000.0,
+   "y": 68.0,
+   "w": 76.0,
+   "h": 232.0,
+   "angle": -20,
+   "color": "#b4dcea",
+   "energy": 0.16
+  },
+  {
+   "type": "flicker",
+   "name": "crane_lamp",
+   "pattern": "blink",
+   "file": "off_crane_lamp.webp",
+   "x": 337.333,
+   "y": -13.667,
+   "density": 3,
+   "period": 1.1,
+   "duty": 0.5,
+   "phase": 0.82
+  },
+  {
+   "type": "flicker",
+   "name": "tired",
+   "pattern": "buzz",
+   "file": "off_tired.webp",
+   "x": 159.333,
+   "y": 28.333,
+   "density": 3,
+   "every": [
+    5,
+    14
+   ]
+  },
+  {
+   "type": "flicker",
+   "name": "chesslamp",
+   "pattern": "slow",
+   "file": "off_chesslamp.webp",
+   "x": 792.667,
+   "y": 152.333,
+   "density": 3,
+   "every": [
+    8,
+    20
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_banner.webp",
+   "x": 679.333,
+   "y": 99.667,
+   "density": 3,
+   "cell": [
+    122,
+    126
+   ],
+   "cols": 8,
+   "frames": 8,
+   "fps": 5,
+   "wait": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_alarm.webp",
+   "x": 850.333,
+   "y": 66.667,
+   "density": 3,
+   "cell": [
+    176,
+    143
+   ],
+   "cols": 8,
+   "frames": 8,
+   "fps": 10
+  },
+  {
+   "type": "anim",
+   "file": "an_pigeon.webp",
+   "x": 474.667,
+   "y": -8.667,
+   "density": 3,
+   "cell": [
+    43,
+    44
+   ],
+   "cols": 5,
+   "frames": 5,
+   "fps": 5,
+   "mode": "pingpong",
+   "wait": [
+    3,
+    9
+   ]
+  },
+  {
+   "type": "sway",
+   "file": "sp_crane_hook.webp",
+   "x": 340,
+   "y": 24.71,
+   "pivot": [
+    24,
+    8.1
+   ],
+   "density": 3,
+   "amp": 1.4,
+   "speed": 0.55
+  },
+  {
+   "type": "sway",
+   "file": "sp_chains.webp",
+   "x": 180,
+   "y": -20,
+   "pivot": [
+    15,
+    12
+   ],
+   "density": 3,
+   "amp": 1.94,
+   "speed": 0.82
+  },
+  {
+   "type": "sway",
+   "file": "sp_chains1.webp",
+   "x": 189,
+   "y": -20,
+   "pivot": [
+    15,
+    12
+   ],
+   "density": 3,
+   "amp": 1.62,
+   "speed": 0.85
+  },
+  {
+   "type": "sway",
+   "file": "sp_chain_b.webp",
+   "x": 748,
+   "y": -20,
+   "pivot": [
+    15,
+    12
+   ],
+   "density": 3,
+   "amp": 2.38,
+   "speed": 0.63
+  },
+  {
+   "type": "sway",
+   "file": "sp_gloves0.webp",
+   "x": 441.0,
+   "y": 170,
+   "pivot": [
+    21.0,
+    6
+   ],
+   "density": 3,
+   "amp": 2.6,
+   "speed": 0.5
+  },
+  {
+   "type": "sway",
+   "file": "sp_gloves4.webp",
+   "x": 535.0,
+   "y": 170,
+   "pivot": [
+    21.0,
+    6
+   ],
+   "density": 3,
+   "amp": 1.6,
+   "speed": 0.78
+  },
+  {
+   "type": "sway",
+   "file": "sp_hanger.webp",
+   "x": 700,
+   "y": 150,
+   "pivot": [
+    30,
+    6
+   ],
+   "density": 3,
+   "amp": 3.4,
+   "speed": 0.6
+  },
+  {
+   "type": "anim",
+   "file": "gate_light_an_patrol.webp",
+   "x": 931.667,
+   "y": 110.0,
+   "density": 3,
+   "cell": [
+    398,
+    625
+   ],
+   "cols": 2,
+   "frames": 2,
+   "fps": 2.2,
+   "requires": "boss_rook"
   }
  ]
 }

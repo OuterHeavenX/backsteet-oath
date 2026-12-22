@@ -670,6 +670,7 @@ def front(K):
         for i in range(6):
             g.rbox(u - .82, d + .4, .70 + .035 * i, .42, .30, .03, .1 * (i % 3) - .1, flat(('#cfc7ac', '#b8b49c')[i % 2]))
         g.build()
+        geo.light('AREA', (u - 1.0, d - 2.0, 2.6), 95, '#e6ffe4', 1.1, (math.radians(48), 0, math.radians(-24)), 1.1)      # out of the tubes' reach: a lamp of its own
     K.front('desk', [(180, 392)], o, parallax=1.22)
     with grab() as o:
         g, d, u = G('fg boxes'), D(392), X(742)
@@ -677,6 +678,7 @@ def front(K):
             g.box(u + a - w / 2, u + a + w / 2, d, d + .7, z, z + h, flat(c, .9)), g.box(u + a - w / 2 - .03, u + a + w / 2 + .03, d - .03, d + .73, z + h - .12, z + h, flat(shade(c, .06), .9))
             g.box(u + a - .16, u + a + .16, d - .034, d - .03, z + .16, z + .30, flat('#d0c8ac'))
         g.build()
+        geo.light('AREA', (u + 1.0, d - 2.0, 2.6), 95, '#ffe6d0', 1.1, (math.radians(48), 0, math.radians(24)), 1.1)
     K.front('boxes', [(742, 392)], o, parallax=1.22)
 
 
