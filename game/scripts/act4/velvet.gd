@@ -3,12 +3,14 @@ extends Act4Part
 ## tools/content/act4/text_uptown.py, the plan is docs/ACT_FOUR.md (3.4, and 5.2 numbers 4 to 7), how scenes are made is in
 ## README.md beside this file. What is drawn by code here (the light in the door, the other car, ..) is in velvet_things.gd.
 ##
-## up_velvet: TWO DAYS - three men in a line (v1) - the radio of No. 6 - the man with the papers (v2) - Odette (a4_nana)
+## oq_kettle: TWO DAYS, and Tess on Dot's radio: here the second evening begins (birdie.gd ends the first)
+## up_velvet: three men in a line (v1) - the radio of No. 6 - the man with the papers (v2) - Odette (a4_nana)
 ## up_incline: the ride with the other car (a4_ride)     up_plaza: the model (a4_model) - the fountain (p2) - the golfers (p3)
 
 const Things := preload("res://scripts/act4/velvet_things.gd")
 
 const RADIO := Vector2(500, 170)       # the open window of No. 6
+const DOTS_RADIO := 520.0              # in the window of the Lucky Spoon
 const DOOR := Vector2(1010, 219)       # the foot of Odette's plum door, No. 12
 const TEE_X := 1700.0                  # where the golfers stand
 const OUT_OF_BOUNDS := 1590.0          # past this they fight
@@ -26,6 +28,7 @@ var balls := 0              # golf balls, this visit
 
 func enter(room) -> void:
 	match str(room.room_id):
+		"oq_kettle": _kettle(room)
 		"up_velvet": _velvet(room)
 		"up_incline": _incline(room)
 		"up_plaza": _plaza(room)
@@ -127,6 +130,25 @@ func _standing(room, wid: String) -> Array:
 		men[i].facing = there[i].facing
 		room.remove_npc(there[i])
 	return men
+
+# ---------------------------------------------------------------- Kettle Street, two days later
+## Whoever comes out of Birdie's hall has seen the card on black. A save from before the evening ended there gets it when he walks
+## in here, or on Velvet Street if he never does. What she says first belongs to this street; No. 6 has the rest of it.
+func _kettle(room) -> void:
+	if GameState.stage != "a4_uptown":
+		return
+	if not has("a4_two_days_seen"):
+		flag("a4_two_days_seen")
+		_two_days(room)
+		if not await wait(room, 3.0):
+			return
+	if has("a4_radio_0") or has("a4_radio_1"):
+		return
+	if not await until(room, func(): return not room.cutscene and not Story.busy and not SceneFlow.is_black()) or not await wait(room, 0.6):
+		return
+	flag("a4_radio_0")
+	_sound("radio", -6.0)
+	await _on_air(room, "radio_spoon", DOTS_RADIO)
 
 # ---------------------------------------------------------------- Velvet Street
 func _velvet(room) -> void:
@@ -236,7 +258,8 @@ func _radio(room) -> void:
 		if not await until(room, func(): return free.call() and room.waves_done.has("v1") and room.player.position.x >= 420.0):
 			return
 		flag("a4_radio_1")
-		await _on_air(room, "radio_no6_1")
+		if has("a4_radio_0") or await _on_air(room, "radio_spoon"):      # he has not come by the Lucky Spoon: then here
+			await _on_air(room, "radio_no6_1")
 		if not valid(room):
 			return
 	if has("a4_radio_2"):
@@ -266,12 +289,12 @@ func _hush() -> void:
 	on_air = false
 
 ## Captions that come from the window: the further away he is, the fainter they get. True when all of it was said.
-func _on_air(room, id: String) -> bool:
+func _on_air(room, id: String, x: float = RADIO.x) -> bool:
 	on_air = true
 	for row in Content.captions.get(id, []):
 		world.hud.caption(Content.character_name(str(row[0])), Story.format_text(str(row[1])), float(row[2]))
 		for i in int(float(row[2]) * 60.0):
-			var k := clampf(1.05 - absf(room.player.position.x - RADIO.x) / 1900.0, 0.55, 1.0)
+			var k := clampf(1.05 - absf(room.player.position.x - x) / 1900.0, 0.55, 1.0)
 			for c in world.hud.caption_box.get_children():
 				c.modulate.a = k
 			if not await _ticks(room) or not on_air:
@@ -470,6 +493,7 @@ func _nana(room) -> void:
 	_bus_lamp(room)
 	unlock(room)
 	close(room)
+	world.hud.refresh_objective()
 	toast("velvet_bus", UIKit.MUSTARD)
 	if await wait(room, 1.6):
 		toast("velvet_on")

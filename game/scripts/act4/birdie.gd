@@ -6,8 +6,9 @@ extends Act4Part
 ## Cousin Pepper's kitchen: her row of CHAT, then her shop. The rest of it is data.
 
 const LEVER := Vector2(760, 238)
-const HER_PLACE := Vector2(1010, 238)      # by the paint pots, from now on (encounters.json)
 const HALF_DARK := 0.72
+const NEXT_EVENING := ["oq_kettle", "door:diner"]      # where the second evening begins (velvet.gd, _kettle)
+const DateThings := preload("res://scripts/act4/date_things.gd")      # words on black
 
 func enter(room: Node) -> void:
 	if room.room_id != "bw_carousel":
@@ -91,7 +92,13 @@ func beaten_birdie(room: Node) -> void:
 	var b := _body(room)
 	var at: Vector2 = b.position if b else Vector2(470, 270)
 	open(room, at.x)
+	# whoever closes the game in the middle of this wakes up at the beginning of the next evening
+	var here := [GameState.room, GameState.spawn]
+	GameState.room = NEXT_EVENING[0]
+	GameState.spawn = NEXT_EVENING[1]
 	save()
+	GameState.room = here[0]
+	GameState.spawn = here[1]
 	if p.state in ["guard", "attack", "walk", "run"]:
 		p.set_state("idle")
 	Audio.play_music("boardwalk", 1.2)
@@ -153,18 +160,19 @@ func beaten_birdie(room: Node) -> void:
 	pose(birdie, "offer")
 	toast("a4_got_belt", UIKit.MUSTARD)
 	Audio.sfx("cash_big")
-	walk(room, tess, Vector2(216, 238), 40.0)      # she has not heard a word of that
+	walk(room, tess, Vector2(226, 236), 40.0)      # she has not heard a word of that
 	if not await bubbles(room, "birdie_belt"):
 		return
 	pose(birdie, "")
-	face(tess, 1)
-	pose(tess, "look_up")
+	pose(tess, "back")                # right before the photograph; she turns round when Birdie answers
 	if not await wait(room, 2.0):
 		return
 	if not await say(room, "birdie_defeat_2"):
 		return
+	pose(tess, "")
+	face(tess, 1)
 	# from the hook beside the frame: rose satin, under tissue paper
-	if not await walk(room, birdie, Vector2(246, 241), 60.0):
+	if not await walk(room, birdie, Vector2(256, 241), 60.0):
 		return
 	face_each_other(birdie, tess)
 	pose(birdie, "offer")
@@ -188,33 +196,56 @@ func beaten_birdie(room: Node) -> void:
 	if not await wait(room, 0.9):
 		return
 	pose(birdie, "")
-	close(room)
-	stage("a4_uptown")            # says where to go now, and saves
-	_goodbye(room, birdie, tess)
+	await _goodbye(room, birdie, tess)
 
-## Control is his again. Tess goes out by the east door, the jacket over her arm. Birdie sees her off and then to the organ.
+## Tess goes out by the east door, the jacket over her arm. Birdie sees her off, and then she is off to the organ: that is the
+## end of the evening.
 func _goodbye(room: Node, birdie: NPC, tess: NPC) -> void:
-	_leaves(room, tess)
-	birdie.talkable = false
-	if await bubbles(room, "birdie_defeat_end"):
-		_to_the_organ(room, birdie)
-
-func _leaves(room: Node, tess: NPC) -> void:
-	if await walk(room, tess, Vector2(room.width - 14.0, 262.0), 92.0):
-		gone(room, "tess")
-
-func _to_the_organ(room: Node, birdie: NPC) -> void:
-	if not await walk(room, birdie, Vector2(872, 240), 84.0):
+	room.focus_camera(400.0, 1.0)
+	walk(room, tess, Vector2(room.width - 14.0, 262.0), 92.0)
+	face(room.player, 1)
+	face(birdie, 1)
+	if not await bubbles(room, "birdie_defeat_end"):
 		return
-	for i in 2:                    # two knocks on the lid, and it breathes
+	walk(room, birdie, Vector2(872, 240), 84.0)
+	if await wait(room, 0.7):
+		await _two_days(room)
+
+## Black. Two knocks on the lid, and it breathes; the card; and the next evening begins in front of the Lucky Spoon.
+func _two_days(room: Node) -> void:
+	flag("a4_two_days_seen")
+	Audio.stop_music(1.6)
+	await SceneFlow.fade_out(1.5)
+	if not valid(room):
+		return
+	for i in 2:
 		Audio.sfx("block")
 		if not await wait(room, 0.34):
 			return
 	Audio.sfx("organ_wheeze", -8.0)
-	if not await walk(room, birdie, HER_PLACE, 70.0):
+	if not await wait(room, 0.8):
 		return
-	face(birdie, -1)
-	birdie.talkable = true
+	var sheet := DateThings.Sheet.new(125)            # above the black
+	world.add_child(sheet)
+	var title := DateThings.Title.new(short("hud a4_two_days"))
+	sheet.put(title)
+	create_tween().tween_property(title, "modulate:a", 1.0, 0.5)
+	GameState.hp = GameState.max_hp()                 # two nights' sleep
+	var street := await go(NEXT_EVENING[0], NEXT_EVENING[1], 0.0)
+	if street == null:
+		if is_instance_valid(sheet):
+			sheet.queue_free()
+		return
+	open(street)
+	await wait(street, 2.4)
+	if is_instance_valid(sheet):
+		create_tween().tween_property(title, "modulate:a", 0.0, 0.5)
+		sheet.get_tree().create_timer(0.6).timeout.connect(sheet.queue_free)
+	Audio.sfx("door", -8.0)
+	await dark(false, 1.2)
+	if valid(street):
+		close(street)
+		stage("a4_uptown")            # says where to go now, and saves
 
 ## She stays where she fell: without this the body would blink and go.
 func _body(room: Node) -> Boss:

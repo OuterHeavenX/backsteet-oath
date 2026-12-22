@@ -33,7 +33,7 @@ For three acts Nico walks east, because the west end of Kettle Street is a fence
 |Jett's grandmother|Odette Vance, the last brick house on the white half of Velvet Street|`a4_nana`|
 |"Our song"|"Walk Me West", sung by Tess's mother every night until 1969|`birdie_defeat`, `a4_name`|
 
-**When.** Evening 1: `a4_west`, `a4_pier`. Evening 2: `a4_uptown`, `a4_tower`, `a4_tell`. Evening 3 into the dawn of the first: `a4_fair`, `a4_date`, `a4_sunrise`. Evening of the first: the closing image. It is the last week of August 1988. HUD cards: "THREE DAYS", "TWO DAYS", "TONIGHT", "FOUR IN THE MORNING", "THE FIRST".
+**When.** Evening 1: `a4_west`, `a4_pier`. Evening 2: `a4_uptown`, `a4_tower`, `a4_tell`. Evening 3 into the dawn of the first: `a4_fair`, `a4_date`, `a4_sunrise`. Evening of the first: the closing image. It is the last week of August 1988. HUD cards: "THREE DAYS", "TWO DAYS", "TONIGHT", "FOUR IN THE MORNING", "THE FIRST". The first evening ends with Birdie: "TWO DAYS" stands on black, and the second begins in front of the Lucky Spoon.
 
 **Length** (estimate, to be measured in grey boxes on a real iPad): 60 to 80 minutes for the main path, of which about a fifth is reading; 35 to 50 minutes more for the side jobs.
 

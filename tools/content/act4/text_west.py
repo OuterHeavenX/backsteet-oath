@@ -702,7 +702,7 @@ BUBBLES['birdie_belt'] = [
 ]
 LINES['birdie_defeat_2'] = [
     ['tess', SUR, "That's my mother. She told me she sang in a choir."],
-    ['birdie', NEU, "Not in that jacket. She left it on a hook in '69. I kept the moths off."],
+    ['birdie', NEU, "Not in that jacket. She left it on a hook in '69. I kept the moths off.", {'act': {'tess': ['', 'birdie']}}],
 ]
 LINES['birdie_defeat_3'] = [
     ['birdie', NEU, "Last waltz of the night, that tune. We stopped playing it when the man who wrote it stopped coming."],
@@ -784,7 +784,8 @@ SCENES['birdie_defeat'] = [
            "a4_got_belt. Behind it, for the first time whole, the photograph (x 225, y 150 to 182): five men in white "
            "jackets and a girl in a rose satin one. State belt_off."),
     ('bubbles', 'birdie_belt'),
-    ('do', "Tess has not heard a word of that. She stands before the photograph. 2 s."),
+    ('do', "Tess has not heard a word of that. She stands right before the photograph, (226, 236), seen from behind. 2 s. She "
+           "turns round when Birdie answers."),
     ('say', 'birdie_defeat_2'),
     ('do', "Birdie reaches past the frame: on a hook hangs the jacket, rose satin, under tissue paper. She lays it over Tess's "
            "arms. Tess does not put it on; she holds it as if it could wake up (3 s, only the organ). Then she turns her head "
@@ -792,10 +793,13 @@ SCENES['birdie_defeat'] = [
     ('say', 'birdie_defeat_3'),
     ('do', "Birdie knocks on the lid of the organ, twice. Behind the frame a small print of the same photograph is stuck; she "
            "gives it to Nico (offer), the big one stays on the wall. Toast a4_got_photo. The stretch of lamps at her end of the "
-           "Midway comes on (state lamps_w there). Control on, exits "
-           "open, autosave, objective of stage a4_uptown. From now on Birdie stands at (1010, 238). Tess goes out east, the "
-           "jacket over her arm, the bubbles over their heads."),
+           "Midway comes on (state lamps_w there). From now on Birdie stands at (1010, 238). Tess goes out east, the jacket "
+           "over her arm, the bubbles over their heads."),
     ('bubbles', 'birdie_defeat_end'),
+    ('do', "Birdie goes to her organ, and that is the end of the evening: the picture goes dark, two knocks on the lid, a wheeze. On "
+           "black the card a4_two_days (text_uptown.py), 2.4 s. The second evening begins in front of the Lucky Spoon (door "
+           "x 460): control on, exits open, autosave, objective of stage a4_uptown, Tess on Dot's radio (SCENES a4_radio). "
+           "Whoever closes the game in the middle of this scene wakes up there too, and gets the card there."),
 ]
 
 # ------------------------------------------------------------------------------------------------------------- int_taffy

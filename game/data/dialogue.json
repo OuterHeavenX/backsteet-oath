@@ -5886,7 +5886,15 @@
    [
     "birdie",
     "neutral",
-    "Not in that jacket. She left it on a hook in '69. I kept the moths off."
+    "Not in that jacket. She left it on a hook in '69. I kept the moths off.",
+    {
+     "act": {
+      "tess": [
+       "",
+       "birdie"
+      ]
+     }
+    }
    ]
   ],
   "birdie_defeat_3": [
@@ -11843,17 +11851,19 @@
     3.5
    ]
   ],
-  "radio_no6_1": [
+  "radio_spoon": [
    [
     "tess_radio",
-    "This is Kettle Street After Dark. It isn't dark yet. I'm starting early.",
+    "This is Kettle Street After Dark. It's barely dark. I'm starting early.",
     4.2
    ],
    [
     "tess_radio",
     "If there's a letter from Greyline on your kitchen table, call me. I'm collecting the set.",
     4.8
-   ],
+   ]
+  ],
+  "radio_no6_1": [
    [
     "tess_radio",
     "If you're on Velvet Street, turn me up. I hear your new neighbors are very quiet.",

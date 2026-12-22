@@ -59,9 +59,11 @@ LINES['a4_nana_2'] = [
     ['odette', 'happy', "The car at the end goes up the hill. When you get there, wipe your feet. On them."],
 ]
 
-CAPTIONS['radio_no6_1'] = [
-    ['tess_radio', "This is Kettle Street After Dark. It isn't dark yet. I'm starting early.", 4.2],
+CAPTIONS['radio_spoon'] = [
+    ['tess_radio', "This is Kettle Street After Dark. It's barely dark. I'm starting early.", 4.2],
     ['tess_radio', "If there's a letter from Greyline on your kitchen table, call me. I'm collecting the set.", 4.8],
+]
+CAPTIONS['radio_no6_1'] = [
     ['tess_radio', "If you're on Velvet Street, turn me up. I hear your new neighbors are very quiet.", 4.6],
 ]
 CAPTIONS['radio_no6_2'] = [
@@ -72,16 +74,22 @@ BUBBLES['radio_no6_out'] = [['nico', "Just what?"]]
 
 HUD['a4_two_days'] = "TWO DAYS"
 
+SCENES['a4_two_days'] = [
+    ('do', "The second evening begins on Kettle Street, in front of the Lucky Spoon. After Birdie (SCENES birdie_defeat) the card "
+           "a4_two_days has stood on black. Any other save in stage a4_uptown without the flag a4_two_days_seen gets it as a title "
+           "card, 2.5 s, when it first walks in here or on Velvet Street. Control on. Dot's radio in the window, once:"),
+    ('captions', 'radio_spoon'),
+]
 SCENES['v1'] = [
-    ('do', "The first time he comes through the brass gate in stage a4_uptown: title card a4_two_days, 2.5 s, like THREE DAYS the "
-           "evening before and TONIGHT the evening after. Early evening; the street lamps come on, the windows are on already."),
+    ('do', "Early evening; the first time the street lamps come on while he walks in, the windows are on already."),
     ('do', "Wave v1, x 380, plain. Three men stand across the pavement at x 520, y 250, 280 and 310, and bow. Nico keeps "
            "control. On 'There is now, sir' the three step into one line in his lane: that is their queue."),
     ('bubbles', 'v1_start'),
 ]
 SCENES['a4_radio'] = [
     ('do', "Nothing stops for this. The radio stands in the open window of No. 6, x 500, y 170; the captions come from "
-           "there and get quieter with the distance. Part 1 the first time Nico passes x 420 with v1 down."),
+           "there and get quieter with the distance. Part 1 the first time Nico passes x 420 with v1 down (and radio_spoon "
+           "before it, if he has not heard that on Kettle Street)."),
     ('captions', 'radio_no6_1'),
     ('do', "Part 2 the first time he passes x 1240 after a4_nana. On the last word, x 1300, static eats her voice and the "
            "static fades out by x 1450. Nico looks back over his shoulder for a second (only if he stands still)."),

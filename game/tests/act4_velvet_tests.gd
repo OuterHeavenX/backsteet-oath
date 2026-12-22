@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## Act IV, evening 2, first half: Velvet Street, the ride up the hill, the plaza. See scripts/act4/velvet.gd.
 
-const PARTS := ["line", "line_hit", "lamps", "server", "server_hit", "nana", "nana_closed", "nana_late", "skipped", "radio", "ride", "ride_slow", "ride_lost",
+const PARTS := ["two_days", "line", "line_hit", "lamps", "server", "server_hit", "nana", "nana_closed", "nana_late", "skipped", "radio", "ride", "ride_slow", "ride_lost",
 	"ride_closed", "ride_ko", "model", "model_closed", "jets", "golf", "golf_past", "column", "lost_on_the_way", "strong", "relaxed", "through", "later"]
 const UP := "a4_uptown"
 const RIDE := ["a4_nana_met", "a4_two_days_seen", "a4_radio_1", "a4_radio_2"]
@@ -69,6 +69,62 @@ func words(id: String) -> Array:
 
 func heard(id: String) -> bool:
 	return words(id).all(func(t): return t in said)
+
+# ---------------------------------------------------------------- Kettle Street, two days later
+## What is said on the air, in order, and whether the card has slid in, from now on.
+func on_the_air(n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		await frames(1)
+		if w.hud.card.visible and w.hud.card_name == "TWO DAYS" and not "TWO DAYS" in out:
+			out.append("TWO DAYS")
+		if w.hud.caption_box != null and w.hud.caption_box.modulate.a > 0.5:
+			for l in w.hud.caption_box.get_children():
+				if l is Label and l.text.length() > 20 and not l.text in out:
+					out.append(l.text)
+	return out
+
+func aired(id: String) -> Array:
+	return Content.captions.get(id, []).map(func(r): return Story.format_text(str(r[1])))
+
+## The first evening ends with Birdie (act4_birdie_tests, _two_days). Here are the saves from before that: made anywhere on the way.
+## Each gets the card once and everything Tess says once, wherever he walks in first.
+func _two_days() -> void:
+	await start("oq_kettle", "west", UP)
+	var got := await on_the_air(900)
+	check(got == ["TWO DAYS"] + aired("radio_spoon"), "two_days: from the pier to Kettle Street, the card and then her voice (%s)" % [got])
+	check(nico().control_enabled and not room().exits_locked, "two_days: nothing holds him")
+	w.change_room("bw_steps", "east")
+	await until(func(): return room() != null and room().room_id == "bw_steps" and not SceneFlow.is_black(), 600)
+	check(room().room_id == "bw_steps", "two_days: the way back to the pier is open")
+	w.change_room("oq_kettle", "west")
+	await until(func(): return room() != null and room().room_id == "oq_kettle" and not SceneFlow.is_black(), 600)
+	got = await on_the_air(400)
+	check(got.is_empty(), "two_days: nothing comes twice (%s)" % [got])
+	w.change_room("up_velvet", "west")
+	await until(func(): return room() != null and room().room_id == "up_velvet" and not SceneFlow.is_black(), 600)
+	waves(["v1", "v2"])
+	await put(430)
+	got = await on_the_air(900)
+	check(got == aired("radio_no6_1"), "two_days: No. 6 has only the rest of it (%s)" % [got])
+	# by bus from the pier: Kettle Street is left out
+	await start("up_velvet", "west", UP)
+	got = await on_the_air(120)
+	check(got == ["TWO DAYS"], "two_days: the card on Velvet Street (%s)" % [got])
+	await frames(120)
+	waves(["v1", "v2"])
+	await put(430)
+	got = await on_the_air(1200)
+	check(got == aired("radio_spoon") + aired("radio_no6_1"), "two_days: and all of what she says (%s)" % [got])
+	w.change_room("oq_kettle", "east")
+	await until(func(): return room() != null and room().room_id == "oq_kettle" and not SceneFlow.is_black(), 600)
+	got = await on_the_air(400)
+	check(got.is_empty(), "two_days: and nothing of it on Kettle Street later (%s)" % [got])
+	# another evening is none of this
+	for s in ["a4_pier", "a4_tower", "a4_fair"]:
+		await start("oq_kettle", "door:diner", s)
+		got = await on_the_air(300)
+		check(not "TWO DAYS" in got and not aired("radio_spoon")[0] in got, "two_days: not in stage %s (%s)" % [s, got])
 
 # ---------------------------------------------------------------- Velvet Street
 func _line() -> void:
