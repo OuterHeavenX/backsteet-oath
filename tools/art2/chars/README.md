@@ -58,7 +58,6 @@ The Strands (`wear_strands.py`; the six = barker `strands_brawler`, tumbler `_fl
 | `slam`, `carry` | Birdie | 3 | her clap; her hug (`e_grab` plays `carry`) | |
 | `laugh`, `wave` | Birdie, Pepper | 4 | | |
 
-All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 
 ## The couple
