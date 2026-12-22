@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## Floor 31: the Paper Trail, Quill and the twins, the licence, the telephone. See act4_base.gd.
 
 const PARTS := ["trail", "idle", "cranks", "early", "trail_lost", "intro", "objection", "envelope", "shelf", "defeat", "stairs", "resume",
-	"again", "bin", "punch", "kick", "relaxed", "band", "ng", "only_kick", "only_punch", "bot", "bot_punch", "bot_kick", "bot_floor"]
+	"again", "bin", "punch", "kick", "relaxed", "band", "ng", "only_kick", "only_punch", "bot", "bot_punch", "bot_kick", "bot_boxes", "bot_floor"]
 const LIFT := ["a4_cake_done", "a4_bell_out", "a4_lobby_clear", "a4_lift_done"]
 const PAPER := ["a4_cake_done", "a4_bell_out", "a4_lobby_clear", "a4_lift_done", "a4_paper_done"]
 const BOXES := ["henderson", "odette", "strand", "benny", "spoon", "precinct"]
@@ -462,6 +462,14 @@ class Bot extends "res://tests/autoplay.gd":
 	var only := ""                  # "punch" or "kick": he has no other button
 	func _tap(a: String) -> void:
 		super._tap(only if only != "" and a in ["punch", "kick"] else a)
+	var chases := false             # he goes for the boxes first, like somebody who has read the words on the screen
+	func _pick_enemy(room: Node, p: Player) -> Actor:
+		var best: Actor = null
+		if chases:
+			for a in room.actors:
+				if a is Enemy and not a.dead and a.has_meta("box_pic") and (best == null or p.position.distance_to(a.position) < p.position.distance_to(best.position)):
+					best = a
+		return best if best else super._pick_enemy(room, p)
 	## One tick of his. False while there is nobody to fight.
 	func turn(room: Room, me: Player) -> bool:
 		frames += 1
@@ -515,6 +523,45 @@ func _bot_punch() -> void:
 func _bot_kick() -> void:
 	await _bot_against_quill("kick", false)
 	await _bot_against_quill("kick", true)
+
+## How many boxes somebody saves who never touches a crank: after the boxes at a run, after them at a walk, or just at the nearest man.
+func _bot_boxes() -> void:
+	for how in ["running", "walking", "nearest"]:
+		var all := 0
+		for seed_n in [1, 2, 3]:
+			seed(seed_n)
+			await start("up_archive", "door:lift", "a4_tower", LIFT, {})
+			var bot := Bot.new()
+			bot.w = w
+			bot.chases = how != "nearest"
+			var n := 0
+			var said := ""
+			var had := 0
+			while n < 60 * 150 and not GameState.has_flag("a4_paper_done"):
+				n += 1
+				if saved().size() != had:
+					had = saved().size()
+					said += " +%.1f (x %d)" % [n / 60.0, int(nico().position.x)]
+				if said.count("-") < part().lost.size():
+					said += " -%.1f" % (n / 60.0)
+				if not bot.turn(room(), nico()):
+					bot._move(Vector2(1.0 if nico().position.x < 900.0 else 0.0, 0.0))
+				if how == "running":
+					var to: Actor = bot._pick_enemy(room(), nico())
+					bot._set_axis("run", to != null and to.has_meta("box_pic") and absf(to.position.x - nico().position.x) > 40.0)
+				if n % 1200 == 0 and n >= 4800:
+					for e in enemies():
+						said += " | %s %s %s hp %d vel %s atk %s" % [e.enemy_id, Vector2i(e.position), e.state, e.hp, Vector2i(e.vel), str(e.errand.size())]
+					said += " | nico %s %s" % [Vector2i(nico().position), nico().state]
+				await frames(1)
+			print("NOTE boxes, %s %d: saved %d of 6 in %d s:%s" % [how, seed_n, saved().size(), n / 60, said])
+			check(GameState.has_flag("a4_paper_done"), "boxes: it comes to an end (%s %d)" % [how, seed_n])
+			all += saved().size()
+			bot._set_axis("run", false)
+			bot._release_all()
+			bot.free()
+			hands_off()
+		check(all >= {"running": 9, "walking": 5, "nearest": 0}[how], "boxes: %s he saves %d of 18" % [how, all])
 
 ## The whole floor in one go, from the lift to the Crown, with his real health and TRY AGAIN.
 func _bot_floor() -> void:
