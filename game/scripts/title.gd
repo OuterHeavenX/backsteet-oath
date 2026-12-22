@@ -13,6 +13,7 @@ var drift_t := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().create_timer(1.0).timeout.connect(Packs.start)      # web: the later districts, once the title stands
 	get_tree().paused = false
 	get_tree().root.theme = UIKit.build_theme()
 	UIKit.apply(self)

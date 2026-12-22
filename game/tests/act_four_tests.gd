@@ -98,23 +98,16 @@ func quiet(id: String) -> Dictionary:
 
 const ALL := ["boss_duke", "met_jett", "tess_met"]
 
+const PARTS := ["arena", "waves", "marks", "props_and_music", "bosses", "bus", "queue", "shows", "errands", "bands", "double_play", "moving_parts", "screen", "two_files"]
+
 func _ready() -> void:
 	await get_tree().process_frame
 	Settings.show_hints = false
 	Settings.difficulty = "normal"
-	await _arena()
-	await _waves()
-	await _marks()
-	await _props_and_music()
-	await _bosses()
-	await _bus()
-	await _queue()
-	await _shows()
-	await _errands()
-	await _bands()
-	await _double_play()
-	await _moving_parts()
-	await _screen()
+	var only := OS.get_environment("ONLY").split(",", false)      # ONLY=queue,shows runs these parts alone
+	for part in PARTS:
+		if only.is_empty() or part in only:
+			await call("_" + part)
 	print("ACT FOUR TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(1 if fails else 0)
 
@@ -639,3 +632,23 @@ func _screen() -> void:
 	w.hud.set_bulbs(0, 0)
 	check(not w.hud.bulbs.visible, "lamps: gone")
 	Content.encounters["cm_canalwalk"] = keep
+
+## The web version: a street whose pictures are still on their way (Packs). Here the file is only pretended.
+func _two_files() -> void:
+	var keep := quiet("cm_canalwalk")
+	var keep2 := quiet("cm_pier")
+	await start_world(at("cm_canalwalk", "x:700", ALL, "epilogue"))
+	check(Packs.packs.is_empty() and Packs.missing("cm_pier").is_empty(), "two files: nothing to wait for on a computer")
+	var pack := {"file": "none.pck", "size": 1000, "rooms": ["cm_pier"], "state": "loading", "got": 420, "pause": 0.0}
+	Packs.packs = [pack]
+	check(Packs.missing("cm_canalwalk").is_empty() and Packs.missing("cm_pier") == pack, "two files: which street is missing")
+	w.change_room("cm_pier", "west")
+	await frames(90)
+	check(room().room_id == "cm_canalwalk" and Packs._screen.visible and "42%" in Packs._text.text, "two files: the door waits and says so (%s)" % Packs._text.text)
+	if OS.has_environment("PACKS_SHOT"):
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("PACKS_SHOT"))
+	pack.state = "ready"
+	check(await until(func(): return room() != null and room().room_id == "cm_pier" and not w.transitioning, 120) and not Packs._screen.visible, "two files: and opens when it is there")
+	Packs.packs = []
+	Content.encounters["cm_canalwalk"] = keep
+	Content.encounters["cm_pier"] = keep2

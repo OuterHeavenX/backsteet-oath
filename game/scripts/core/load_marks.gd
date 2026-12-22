@@ -18,6 +18,11 @@ static func wanted() -> bool:
 		return q != null and "bo_debug" in str(q)
 	return "--bo-debug" in OS.get_cmdline_user_args()
 
+## A marker from somewhere else in the game (the second file of the web version has arrived).
+static func note(name: String) -> void:
+	if wanted():
+		print("BO_MARK %s ms=%d" % [name, Time.get_ticks_msec()])
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 

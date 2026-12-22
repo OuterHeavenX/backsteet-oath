@@ -14,6 +14,10 @@ const { chromium, devices } = require('playwright');
   page.on('console', m => logs.push(m.text()));
   page.on('pageerror', e => logs.push('pageerror: ' + e.message));
   const wait = ms => page.waitForTimeout(ms);
+  // BLOCK_PACK=<seconds>: the second file of the web version cannot be reached for that long (a picture of the wait is taken)
+  const block = +(process.env.BLOCK_PACK || 0) * 1000, born = Date.now();
+  let refused = 0;
+  if (block) await page.route('**/later.pck', r => { if (Date.now() - born < block) { refused++; r.abort(); } else r.continue(); });
   const waitFor = async (pred, ms) => { const t = Date.now(); while (Date.now() - t < ms && !pred()) await wait(150); return pred(); };
   const talk = () => { const l = logs.filter(x => x.startsWith('BO_TALK')); return l.length ? l[l.length - 1] : ''; };
   await page.goto(`${url}?bo_debug=1&bo_rooms=${rooms}`);
@@ -27,6 +31,7 @@ const { chromium, devices } = require('playwright');
   await waitFor(() => talk() === 'BO_TALK open', 25000); await wait(500);
   const top = gh - 360 >= 72 ? 0 : Math.floor((gh - 360) / 2);
   for (let i = 0; i < 30 && talk() !== 'BO_TALK closed'; i++) { await tap(gw - 44, Math.max(top, 0) + 20); }
+  if (block) { await wait(6000); await page.screenshot({ path: `${out}/web_waiting.png` }); }
   for (const r of list) {
     const seen = () => logs.filter(l => l.startsWith(`BO_ROOM ${r} `)).length > (r === 'oq_kettle' ? 1 : 0);
     if (!await waitFor(seen, 40000)) { console.log(r, 'NOT REACHED'); break; }
@@ -35,7 +40,8 @@ const { chromium, devices } = require('playwright');
     for (let i = 0; i < 12 && talk() === 'BO_TALK open'; i++) await tap(gw - 44, Math.max(top, 0) + 20);
   }
   const mem = await page.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1);
-  console.log(logs.filter(l => /^BO_ROOM|^BO_PERF/.test(l)).join('\n'));
+  console.log(logs.filter(l => /^BO_ROOM|^BO_PERF|pack_ready|did not arrive/.test(l)).join('\n'));
+  if (block) console.log('later.pck refused', refused, 'times');
   console.log('js_heap_mb', mem, '| errors:', logs.filter(l => /rror/.test(l)).join(' / ') || 'none');
   await browser.close();
 })();

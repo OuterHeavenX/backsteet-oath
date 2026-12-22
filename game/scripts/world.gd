@@ -219,6 +219,7 @@ func change_room(id: String, spawn: String) -> void:
 		room.player.control_enabled = false
 		GameState.hp = room.player.hp
 	await SceneFlow.fade_out(0.22)
+	await Packs.need(id)
 	Story.on_room_exit(room)
 	_load_room(id, spawn)
 	await get_tree().process_frame
@@ -438,6 +439,7 @@ func respawn_at_hub(loss: int) -> void:
 	close_all_menus()
 	Story.on_defeat_reset()
 	await SceneFlow.fade_out(0.3)
+	await Packs.need(GameState.hub_room)
 	_load_room(GameState.hub_room, "south")
 	await get_tree().process_frame
 	await SceneFlow.fade_in(0.4)

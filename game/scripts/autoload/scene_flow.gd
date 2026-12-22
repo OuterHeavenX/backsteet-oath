@@ -56,6 +56,8 @@ func goto(scene_path: String, t: float = 0.35) -> void:
 		return
 	busy = true
 	await fade_out(t)
+	if scene_path.ends_with("world.tscn"):
+		await Packs.need(GameState.room)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene_path)
 	await get_tree().process_frame
