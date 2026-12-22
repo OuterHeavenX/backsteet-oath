@@ -9,17 +9,23 @@ Stories, from left to right: MABEL and DORIS work, PEARL has a cold and wears a 
 FEET; the flood lines without years (TUESDAY, THE BAD ONE, NOT AGAIN); the bait shop whose porch is half a rowing boat, MIND THE HOOKS, and what
 the hooks have caught so far (a grey jacket, a hat); its second window is shuttered until Holt's men are gone, then a red boat stands in it;
 the cork in the flood wall that everybody is asked to leave alone; a fleet of paper boats folded from eviction notices; the box of
-notices that has burst; the watchman on top of the containers who lets a pail down for his chowder."""
+notices that has burst; the family that got such a notice and has moved into the box above it, NO. 1, TOP FLOOR (a rope ladder, an elevator for
+the cat, and everything a house front needs in chalk, as high as a child can reach); the watchman on top of the containers who lets a pail
+down for his chowder."""
+import contextlib
 import random
 
 import bpy
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+from kit import art2d
 from kit import shopfit as sf
 from kit import street as st
 from kit import water as wt
 from kit import works as wk
 from kit.arch import *
+from kit.inside import cat
+from kit.under import patchwork
 from scn.all import *
 
 PREVIEW = ['nico', 'grays_blocker', 'jett', 'price', 'grays_brawler', 'grays_heavy']
@@ -674,9 +680,10 @@ def flood_wall(K):
     g.box(x0, x1, -.05, 0, Z(114), Z(83), m)
     for a, b, y0, y1 in ((1132, 1278, 82, 84.5), (1132, 1278, 112.5, 115), (1132, 1134.5, 82, 115), (1275.5, 1278, 82, 115)):
         g.box(X(a), X(b), -.12, -.02, Z(y1), Z(y0), m)
-    ink = flat('#2c4246', .7)
-    text('BELLWETHER', X(1205), Z(96.5), .34, ink, SLAB, y=-.05, ext=.03, bev=.003, width=3.5, name='text sharp')
-    text('RIVER AUTHORITY', X(1205), Z(109), .22, ink, SLAB, y=-.05, ext=.025, bev=.002, width=3.9, name='text sharp')
+    g.box(X(1134.5), X(1275.5), -.056, -.05, Z(112.5), Z(84.5), concrete('#4f6264', .5, 0, .1, wet=.4))
+    ink = paint('#e6e4d2', .55, .10, .20, under='#9aa49c')
+    text('BELLWETHER', X(1205), Z(94.6), .34, ink, SLAB, y=-.056, ext=.05, bev=.004, width=3.5, name='text sharp')
+    text('RIVER AUTHORITY', X(1205), Z(106.6), .22, ink, SLAB, y=-.056, ext=.045, bev=.003, width=3.9, name='text sharp')
     # somebody with a roller and a sense of proportion
     card(sea_line(), X(1213), Z(130), 4.6, .70, y=-.012, name='card sharp')
     # control box with its door open; the handle is worn by one hand
@@ -765,20 +772,348 @@ def den(K, g, u, z):
     K.glow(u, SY(z + 1.3, 0), 34, '#ffc070', .18)
 
 
+# ------------------------------------------------------------------------------------------------- NO. 1, TOP FLOOR, x 1384..1552
+NAME = (-.91, 1.93, .78)                                                            # the shipping line's name on the lower box: small and high, the rest of the wall belongs to the family
+
+
+@contextlib.contextmanager
+def own(K, seed):
+    """a part with its own dice, so that everything after it comes out the same whether it is built or not"""
+    s = K.rng.getstate()
+    K.rng.seed(seed)
+    try:
+        yield
+    finally:
+        K.rng.setstate(s)
+
+
+@art2d.cached
+def coloured_in(name='GREYLINE', k=2):
+    """the letters of the shipping line as a child has filled them with chalk; lies exactly over works._mark. The last ones are still to do"""
+    src = Image.open(wk._mark('tri', name)).convert('RGBA')
+    f, r = art2d.font('BowlbyOne-Regular.ttf', 150), random.Random(3)
+    x0 = 230 - ImageDraw.Draw(Image.new('L', (8, 8))).textbbox((0, 0), name, font=f)[0]
+    out = Image.new('RGBA', src.size, (0, 0, 0, 0))
+    for i, c in enumerate(('#ff7a9a', '#ffd23c', '#58c8f0', '#7ada7a', '#ff9a4a', '#c79af0')):
+        a, b = x0 + f.getlength(name[:i]), x0 + f.getlength(name[:i + 1])
+        if i == 5:
+            b = a + (b - a) * 2
+        m = Image.new('L', src.size, 0)
+        d, y, side, pts = ImageDraw.Draw(m), 14., 0, []
+        end = src.height * (.98 if i < 4 else .60 if i == 4 else .0)
+        while y < end:                                                               # one long scribble, to and fro
+            pts.append(((a - 6 if side else b + 6) + r.uniform(-5, 5), y + (0 if side else -17)))
+            y, side = y + r.uniform(6.5, 9.), 1 - side
+        if len(pts) > 1:
+            d.line(pts, fill=255, width=11, joint='curve')
+        box = Image.new('L', src.size, 0)
+        ImageDraw.Draw(box).rectangle((a + 1, 0, b - 2, src.height), fill=255)
+        m = ImageChops.multiply(ImageChops.multiply(m, src.getchannel('A').filter(ImageFilter.MaxFilter(7))), box)
+        q = Image.new('RGBA', src.size, c)
+        q.putalpha(m)
+        out.alpha_composite(q)
+    return out
+
+
+@art2d.cached
+def chalk_front(w=700, h=330, v=1):
+    """what a child has drawn on the steel, as high as it can reach: a house front (door with a round window, window with curtains and geraniums),
+    the four who live here, a sun, grass. 250 dots are one metre"""
+    im, r = Image.new('RGBA', (w, h), (0, 0, 0, 0)), random.Random(8)
+    WH, RED_, YE, BL, GR, PK = '#f4f2ea', '#f0625a', '#ffd84a', '#7ac8f0', '#8ad67a', '#ff9ac0'
+
+    def stroke(pts, c=WH, k=8, wob=2.2):
+        """a line that was drawn slowly, tongue between the teeth"""
+        m = Image.new('L', (w, h), 0)
+        q = []
+        for (a, b), (e, f) in zip(pts, pts[1:]):
+            n = max(1, int(math.hypot(e - a, f - b) / 16))
+            q += [(a + (e - a) * i / n + r.gauss(0, wob * .5), b + (f - b) * i / n + r.gauss(0, wob * .5)) for i in range(n)]
+        q.append(pts[-1])
+        d = ImageDraw.Draw(m)
+        d.line(q, fill=255, width=k, joint='curve')
+        for a, b in (q[0], q[-1]):
+            d.ellipse((a - k / 2, b - k / 2, a + k / 2, b + k / 2), fill=255)
+        L = Image.new('RGBA', (w, h), c)
+        L.putalpha(m)
+        im.alpha_composite(L)
+
+    def scribble(x0, y0, x1, y1, c, step=9, k=7):
+        """fills a rectangle to and fro"""
+        y, side, q = y0, 0, []
+        while y < y1:
+            q.append(((x0 if side else x1) + r.uniform(-4, 4), min(y1, max(y0, y + (0 if side else -8)))))
+            y, side = y + step * r.uniform(.8, 1.2), 1 - side
+        stroke(q, c, k, 1.)
+    ring = lambda x, y, a, b=None, n=16: [(x + a * math.cos(i * 6.283 / n), y + (b or a) * math.sin(i * 6.283 / n)) for i in range(n + 1)]
+    H0 = h - 14
+    # grass from end to end
+    for x in range(8, w - 8, 13):
+        stroke([(x, H0 + 8), (x + r.uniform(-7, 7), H0 - r.uniform(6, 24))], GR, 6, .5)
+    # the door
+    a, b, t = 296, 456, 26
+    scribble(a + 10, t + 12, b - 10, H0 - 2, RED_, 10, 9)
+    stroke([(a, H0), (a, t), (b, t), (b, H0)], WH, 11)
+    stroke([(a - 14, H0 + 2), (b + 14, H0 + 2)], WH, 11)
+    d = ImageDraw.Draw(im)
+    cx = (a + b) / 2
+    d.ellipse((cx - 38, t + 32, cx + 38, t + 108), fill=BL)
+    stroke(ring(cx, t + 70, 38), WH, 9)
+    stroke([(cx, t + 34), (cx, t + 106)], WH, 6)
+    stroke([(cx - 36, t + 70), (cx + 36, t + 70)], WH, 6)
+    d = ImageDraw.Draw(im)
+    d.ellipse((b - 40, 176, b - 18, 198), fill=YE)
+    stroke([(cx - 24, 190), (cx, 166), (cx, 240)], YE, 13, .8)
+    stroke([(cx - 20, 242), (cx + 20, 242)], YE, 12, .8)
+    # the window, its curtains, its geraniums
+    a, b, t, e = 552, 682, 96, 212
+    d.rectangle((a, t, b, e), fill='#ffe9a0')
+    for sd in (0, 1):
+        q = [(a, t), (a + 46, t), (a + 10, e)] if sd == 0 else [(b, t), (b - 46, t), (b - 10, e)]
+        d.polygon(q, fill=PK)
+    stroke([(a, t), (b, t), (b, e), (a, e), (a, t)], WH, 9)
+    stroke([((a + b) / 2, t), ((a + b) / 2, e)], WH, 6)
+    stroke([(a - 10, e + 12), (b + 10, e + 12)], WH, 9)
+    for i in range(5):
+        x = a + 12 + i * 27
+        stroke([(x, e + 8), (x + r.uniform(-4, 4), e - 18)], GR, 6, .5)
+        d = ImageDraw.Draw(im)
+        d.ellipse((x - 11, e - 34, x + 11, e - 12), fill=RED_)
+    # the four who live here: mother, father, somebody very big between them, and the cat
+    def body(x, top, c, k, skirt):
+        hd = 21 * k
+        y1 = top + 2 * hd
+        hip = H0 - (H0 - y1) * (.30 if skirt else .44)
+        if skirt:
+            dd = ImageDraw.Draw(im)
+            dd.polygon([(x, y1), (x + 30 * k, hip), (x - 30 * k, hip)], fill=c)
+        stroke([(x, y1), (x, hip)], c, 10)
+        for sd in (-1, 1):
+            stroke([(x, y1 + 16 * k), (x + sd * 34 * k, y1 + 40 * k)], c, 8)
+            stroke([(x + sd * 6, hip), (x + sd * 15 * k, H0)], c, 8)
+        dd = ImageDraw.Draw(im)
+        dd.ellipse((x - hd, top, x + hd, top + 2 * hd), fill=WH)
+        for sd in (-1, 1):
+            dd.ellipse((x + sd * 8 * k - 3, top + hd * .72, x + sd * 8 * k + 3, top + hd * .72 + 7), fill='#2a3440')
+        dd.arc((x - 10 * k, top + hd * .7, x + 10 * k, top + hd * 1.5), 20, 160, fill='#2a3440', width=4)
+    body(48, 118, PK, 1.0, True)
+    body(206, 106, BL, 1.03, False)
+    body(128, 156, YE, .92, True)
+    x, y = 262, H0 - 34                                                              # the cat is orange and has five legs
+    d = ImageDraw.Draw(im)
+    d.ellipse((x - 26, y - 14, x + 18, y + 14), fill='#ff9a3c')
+    d.ellipse((x + 4, y - 32, x + 32, y - 4), fill='#ff9a3c')
+    for sd in (0, 1):
+        d.polygon([(x + 6 + sd * 14, y - 26), (x + 8 + sd * 18, y - 44), (x + 18 + sd * 13, y - 28)], fill='#ff9a3c')
+    for q in (-20, -11, -2, 6, 13):
+        stroke([(x + q, y + 6), (x + q, H0)], '#ff9a3c', 5, .5)
+    stroke([(x - 24, y - 4), (x - 38, y - 26), (x - 30, y - 44)], '#ff9a3c', 6, .5)
+    d = ImageDraw.Draw(im)
+    d.text((116, 74), 'US', font=art2d.font(HAND, 70), fill=WH, anchor='mm')
+    # a sun (the corner belongs to somebody's notice)
+    d.ellipse((204, 18, 252, 66), fill=YE)
+    for i in range(9):
+        q = .3 + i * .698
+        stroke([(228 + 33 * math.cos(q), 42 + 33 * math.sin(q)), (228 + 47 * math.cos(q), 42 + 47 * math.sin(q))], YE, 6, .3)
+    # RING, and where
+    d.text((620, 46), 'RING', font=art2d.font(HAND, 54), fill=WH, anchor='mm')
+    stroke([(548, 40), (532, 40), (520, 50)], WH, 7, .5)
+    stroke([(537, 56), (519, 54), (523, 36)], WH, 7, .5)
+    im.putalpha(art2d._rough(im.getchannel('A'), 'us', 3, 30, 120).point(lambda q: int(q * .93)))
+    return im
+
+
+@art2d.cached
+def wallpaper(w=520, h=560):
+    """roses in stripes: the roll was left over from the last apartment"""
+    im, r = Image.new('RGBA', (w, h), '#e8d8b4'), random.Random(4)
+    d = ImageDraw.Draw(im)
+    for x in range(0, w, 52):
+        d.rectangle((x, 0, x + 25, h), fill='#dcc39a')
+    for i in range(10):
+        for j in range(12):
+            x, y = 26 + i * 52 + 13, 20 + j * 50 + (25 if i % 2 else 0)
+            for q in range(5):
+                a = q * 1.257 + i
+                d.ellipse((x + 7 * math.cos(a) - 6, y + 7 * math.sin(a) - 6, x + 7 * math.cos(a) + 6, y + 7 * math.sin(a) + 6), fill='#c8605a')
+            d.ellipse((x - 4, y - 4, x + 4, y + 4), fill='#f0c8a0')
+            d.ellipse((x + 10, y + 8, x + 22, y + 16), fill='#7a9a5a')
+    return im
+
+
+@art2d.cached
+def paper_window(w=300, h=250):
+    """the box has no window on this side, so somebody has painted one: sea, sail, no Greyline"""
+    im = Image.new('RGBA', (w, h), '#8ad0ee')
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, h * .56, w, h), fill='#3a86b4')
+    d.ellipse((190, 26, 246, 82), fill='#ffd84a')
+    d.polygon([(110, 60), (110, 140), (62, 140)], fill='#ffffff')
+    d.polygon([(118, 74), (118, 140), (152, 140)], fill='#f0625a')
+    d.polygon([(56, 148), (160, 148), (142, 170), (74, 170)], fill='#8a4a2c')
+    for i in range(6):
+        d.arc((20 + i * 44, 186 + 10 * (i % 2), 60 + i * 44, 206 + 10 * (i % 2)), 200, 340, fill='#d8f0f8', width=5)
+    d.rectangle((0, 0, w - 1, h - 1), outline='#f4ecd8', width=16)
+    d.rectangle((w / 2 - 6, 0, w / 2 + 6, h), fill='#f4ecd8')
+    return im
+
+
+@art2d.cached
+def cat_drawing(s=160):
+    """a portrait of the cat, in crayon"""
+    im = Image.new('RGBA', (s, s), '#f6f0de')
+    d = ImageDraw.Draw(im)
+    d.polygon([(30, 74), (36, 18), (76, 50)], fill='#e8802c')
+    d.polygon([(130, 74), (124, 18), (84, 50)], fill='#e8802c')
+    d.ellipse((26, 40, 134, 140), fill='#f0923a')
+    for x in (58, 102):
+        d.ellipse((x - 11, 74, x + 11, 98), fill='#2a3440')
+    d.line([(66, 116), (80, 108), (94, 116)], fill='#2a3440', width=7)
+    return im
+
+
+def family(K, u, z):
+    """the box above is an apartment: wallpaper, a painted window, a colander for a lampshade, geraniums, and two who look out"""
+    g, x, d = G('top floor'), X(u), .02
+    x0, x1, f, b = x - 1.07, x + 1.07, z + .152, d + 2.3
+    card(wallpaper(), x, f + 1.16, 2.14, 2.32, y=b - .012, name='card')
+    card(paper_window(), x + .06, f + 1.10, .66, .55, y=b - .03, name='card sharp')
+    for sd in (-1, 1):                                                               # with real curtains
+        curtain(g, x + .06 + sd * .36 - .09, x + .06 + sd * .36 + .09, f + .76, f + 1.46, b - .07, cloth('#c8463c'), 2, .03)
+    g.rod((x - .46, b - .08, f + 1.47), (x + .58, b - .08, f + 1.47), .014, brass(), 6)
+    # a bed along the back wall, under all the blankets they had
+    g.box(x0 + .03, x0 + 1.18, b - .80, b - .05, f, f + .30, wood('#8a5a34'))
+    g.box(x0 + .05, x0 + 1.16, b - .82, b - .06, f + .30, f + .42, cloth('#e8e0cc'))
+    g.sheet(lambda a, v: (x0 + .36 + .82 * a, b - .84 + .78 * v, f + .44 + .035 * math.sin(a * 8 + v * 3)), 12, 5, patchwork(size=.19, grime=.15))
+    g.sheet(lambda a, v: (x0 + .36 + .82 * a, b - .845 - .01 * math.sin(a * 26), f + .45 - .30 * v), 12, 2, patchwork(size=.19, grime=.15))
+    g.ball(x0 + .20, b - .44, f + .50, .17, cloth('#f0ead8'), 10, rz=.075, ry=.24)
+    # chest with the radio on it, a photograph
+    g.box(x + .42, x1 - .02, b - .48, b - .04, f, f + .62, wood('#6a4a34'))
+    for k in (0, 1):
+        g.box(x + .46, x1 - .06, b - .495, b - .48, f + .06 + k * .28, f + .30 + k * .28, wood('#7f5a3c'))
+        g.ball(x + .73, b - .505, f + .18 + k * .28, .020, brass(), 7)
+    st.boombox(g, x + .74, b - .30, f + .62, '#c8463a')
+    card(cat_drawing(), x + .84, f + 1.24, .32, .32, y=b - .03, rot=.06, name='card sharp')
+    # a rug braided from rags
+    for i, (q, c) in enumerate(((.56, '#a8433c'), (.46, '#e0c080'), (.36, '#3f7f8a'), (.25, '#e0c080'), (.14, '#a8433c'))):
+        g.lathe([(0, .004 + i * .004), (q, .003 + i * .004)], x + .05, d + .92, f, cloth(c), 26)
+    # curtain instead of a door, drawn back; a colander that has been promoted
+    curtain(g, x0 + .01, x0 + .27, f + .01, f + 2.30, d + .13, cloth('#d88a24'), 3, .045)
+    g.rod((x0, d + .13, f + 2.27), (x1, d + .13, f + 2.27), .014, brass(), 6)
+    lx, ly, lz = x + .52, d + .62, f + 1.92
+    g.rod((lx, ly, lz + .16), (lx, ly, f + 2.40), .007, rubber(), 5)
+    g.lathe([(.04, .15), (.11, .12), (.17, .02), (.175, 0), (.165, 0), (.10, .10), (0, .12)], lx, ly, lz, metal('#b8c0c0', .3, .05, .2), 18)
+    g.ball(lx, ly, lz + .01, .055, emit('#ffd890', 16, 3.4), 10)
+    geo.light('POINT', (lx, ly - .10, lz - .16), 62, '#ffc88a', .09)
+    geo.light('POINT', (x - .3, d + 1.45, f + 1.7), 26, '#ffc88a', .20)
+    # geraniums on the outside, and a boat that will be next
+    bx0, bx1 = x + .30, x1 + .02
+    g.box(bx0, bx1, d - .30, d - .05, z - .02, z + .20, wood('#c8c0a8', .7, .6, .5))
+    for a in (bx0 + .10, bx1 - .10):
+        g.box(a - .02, a + .02, d - .28, d, z - .06, z - .02, iron())
+    for i in range(5):
+        a = bx0 + .09 + i * .155
+        g.leaves(a, d - .18, z + .19, .10, .14, leaf('#3f8a4a', '#6ab05a'), 16, .085)
+        for j in range(3):
+            g.ball(a + (j - 1) * .055, d - .24 - .02 * (j % 2), z + .36 + .05 * (j % 2), .042, flat(('#e8483a', '#f06a5a', '#e8483a')[(i + j) % 3], .7), 7)
+    q = x - .20
+    P1, P2 = flat('#f4f0e0', .8), flat('#cfd2cc', .8)
+    g.poly([(q - .19, d + .02, f + .12), (q - .10, d - .05, f + .005), (q + .10, d - .05, f + .005), (q + .19, d + .02, f + .12), (q, d - .06, f + .07)], P1)
+    g.poly([(q - .10, d + .01, f + .08), (q + .10, d + .01, f + .08), (q, d + .06, f + .28)], P2)
+    g.build()
+    yt, yb = SY(z + 2.46, 0) + 1, SY(z + .15, 0) - 1
+    living('father', 'townb', X(u - 13), d + 1.05, f, anim='talk', n=4, fps=3., dress=5, flip=False, clip=(u - 27, u - 1, yt, yb), wait=[5., 12.])
+    living('child', 'towna', X(u + 17), d + .42, f + .02, anim='victory', n=4, fps=4., k=.60, dress=4, flip=True, clip=(u + 7, u + 28, yt + 10, yb), wait=[3., 9.])
+    K.glow(u, SY(z + 1.4, 0), 36, '#ffc88a', .18)
+
+
+def doorstep(K):
+    """the wall of the lower box, as far up as a child can reach, and the way upstairs"""
+    H = 2.6
+    g = G('doorstep')
+    name = wk._mark('tri', 'GREYLINE')
+    iw, ih = Image.open(name).size
+    h = min(1.02, (6.06 - 1.3) / iw * ih) * NAME[2]
+    card(coloured_in(), X(1466) + NAME[0], NAME[1], h * iw / ih, h, y=.0045, name='card sharp')
+    card(chalk_front(), X(1388) + 1.4, .165 + .66, 2.8, 1.32, y=.003, name='card sharp')
+    # a real bell beside the door that is not one
+    x, z = X(1388) + 1.99, 1.06
+    B, I = brass(), iron()
+    g.box(x - .05, x + .05, -.012, .004, z + .02, z + .20, I)
+    g.tube([(x, .0, z + .16), (x, -.09, z + .19), (x, -.12, z + .13)], .016, I, 6)
+    g.lathe([(.100, 0), (.092, .015), (.066, .05), (.055, .10), (.030, .125), (0, .13)], x, -.12, z, B, 18)
+    g.ball(x, -.12, z - .012, .026, I, 8)
+    g.wire((x, -.12, z - .02), (x + .015, -.13, z - .30), 0., .008, flat('#e8dcc0'))
+    g.ball(x + .015, -.13, z - .32, .034, flat('#e0463a', .4), 9)
+    # the mailbox: a post, a tunnel with a flag, a board that says how to find them
+    x, y = X(1480), -.20
+    W_, M = wood('#8f7a5c', .6, .8, .8), paint('#3a78a8', .35, .25, .3, coat=.2)
+    g.box(x - .05, x + .05, y - .02, y + .08, 0, .98, W_)
+    prof = [(x - .17, .98), (x + .17, .98)] + [(x + .17 * math.cos(a), 1.16 + .17 * math.sin(a)) for a in (i * math.pi / 10 for i in range(11))]
+    g.slab(prof, y - .16, y + .16, M)
+    prof = [(x - .145, 1.0), (x + .145, 1.0)] + [(x + .145 * math.cos(a), 1.16 + .145 * math.sin(a)) for a in (i * math.pi / 10 for i in range(11))]
+    g.slab(prof, y - .172, y - .16, paint('#4f92c4', .35, .15, .2, coat=.2))
+    g.box(x - .035, x + .035, y - .19, y - .172, 1.255, 1.285, chrome())
+    text('1', x, 1.12, .17, flat('#fff6dc', .5), SLAB, y=y - .173, ext=.003, bev=0, name='text sharp')
+    g.box(x + .17, x + .20, y - .06, y - .03, 1.06, 1.42, flat('#d83a30', .4))
+    g.box(x + .17, x + .33, y - .06, y - .03, 1.31, 1.42, flat('#d83a30', .4))
+    pl(g, note((('NO. 1', SLAB, 76, 42, INK), ('TOP FLOOR', CAPS, 66, 110, RED)), '#f0e6c8', 300, 150), 1480, SY(.70, y - .05), .80, .40, y - .05, -.03)
+    # the stairs: rope, seven rungs, the barrel is the first step
+    R_, y = rope_c(), -.12
+    for sd in (-1, 1):
+        a = X(1503) + sd * .185
+        g.tube([(a, .10, H + .17), (a, -.05, H + .19), (a, y, H + .02), (a + .012, y, 2.0), (a - .010, y, 1.3), (a + .006, y, .50)], .024, R_, 6)
+        g.ball(a + .006, y, .49, .045, R_, 7)
+        g.ball(a, .08, H + .19, .040, I, 7)
+    for i in range(8):
+        z = .62 + i * .285
+        g.box(X(1503) - .235, X(1503) + .235, y - .035, y + .035, z - .022, z + .022, wood(('#b08a5c', '#9a7850', '#c89a64')[i % 3], .5, .6, .5))
+    g.build()
+
+
+def elevator(K, u, z):
+    """a basket on a line, for bread, for coal, and for somebody who does not take the ladder"""
+    x, d, top = X(u), -.50, z + 2.40
+    g, R_, I = G('hoist'), rope_c(), iron()
+    g.box(x - .05, x + .05, d - .10, .16, top + .02, top + .12, wood('#7a5a3c', .6, .8, .8))
+    g.lathe([(.10, -.030), (.075, -.012), (.075, .012), (.10, .030), (0, .030)], x, d, top - .05, steel(), 16, 'y')
+    g.box(x - .012, x + .012, d - .05, d + .05, top - .06, top + .04, I)
+    for sd in (-1, 1):
+        g.tube([(x + sd * .075, d, top - .05), (x + sd * .070, d, .26)], .011, R_, 5)
+    g.lathe([(.13, 0), (.135, .02), (.13, .22), (.12, .23), (0, .23)], x, d, 0, paint('#d8a03c', .4, .5, .6), 16)       # a can full of concrete holds it down
+    g.tube([(x - .07, d, .22), (x - .05, d, .30), (x + .05, d, .30), (x + .07, d, .22)], .012, I, 5)
+    g.build()
+    with grab() as o:
+        q, b = G('basket'), .74
+        e = d - .04
+        wt.basket(q, x, e, b, .28, .26, c='#3f8f9a')
+        for sd in (-1, 1):
+            q.tube([(x + sd * .27, e, b + .25), (x + sd * .20, e + .02, b + .60), (x, e + .03, b + .90)], .013, R_, 5)
+        q.ball(x, e + .03, b + .91, .035, R_, 7)
+        q.build()
+        cat(K, u, b + .13, e + .02, c='#f0923a', k=1.55)
+        card(note((('ELEVATOR', CAPS, 78, 40, INK),), '#f4ecd0', 300, 80), x, b + .10, .64, .17, y=e - .29, rot=-.03, name='card sharp')
+    K.sprite('elevator', 'drift', u, SY(1.3, d), o, to=[0, -58], period=34, bob=[.3, 3.1, .7], z=1)
+
+
 def containers(K):
     g = G('containers')
     H = 2.6
     bow(K)
     wk.container(g, 1343, 0, 0, line='RIVERLINE', view='end', ajar=104, fill='notices', lit=26)
-    wk.container(g, 1466, 0, 0, line='GREYLINE', view='side', dents=1)
+    wk.container(g, 1466, 0, 0, line='GREYLINE', view='side', dents=1, at=NAME)
     wk.container(g, 1396, .06, H, line='MARIGOLD', view='side', dents=0)
-    wk.container(g, 1518, .02, H, line='BELLWETHER', view='end')
+    wk.container(g, 1518, .02, H, line='BELLWETHER', view='end', ajar=112, fill=None)
     wk.container(g, 1746, 0, 0, line='BELLWETHER', view='side', dents=2)
     wk.container(g, 1870, .04, 0, line='GREYLINE', view='end')
     wk.container(g, 1944, .10, 0, line='RIVERLINE', view='end')
     wk.container(g, 1712, .05, H, line='RIVERLINE', view='end')
     wk.container(g, 1836, .0, H, line='GREYLINE', view='side', dents=1)
     den(K, g, 1800, 2 * H)
+    with own(K, 1988):
+        family(K, 1518, H)
+        doorstep(K)
+        elevator(K, 1521.5, H)
     # the burst box: notices for the whole street
     r = random.Random(9)
     for i, (u, y, a) in enumerate(((1322, 217, .1), (1344, 218, -.12), (1333, 216, .3))):
