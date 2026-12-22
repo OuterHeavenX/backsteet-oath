@@ -21,7 +21,8 @@ Small stories
   for the mailbox.
 * No. 12: MIND THE STEP. I DO. How tall Jett was, in pencil, on the door post. A watering can that is empty. She has knitted a cosy for the chimney pot.
 States: velvet1 = Odette's four lamps (goose, fringe, reading lamp, ship in a bottle) and a few windows out of step; velvet3 = people live here (Mr. Osei's
-piano and metronome in No. 10, next to Odette's wall); velvet4 = the brass is gone (from the morning after velvet3: it lies there as a heap), the grid runs through to HOME."""
+piano and metronome in No. 10, next to Odette's wall); velvet4 = the brass is gone (from the morning after velvet3: it lies there as a heap), the grid runs through to HOME, and somebody
+has swapped paving stones across the line until nobody can say where it ran; velvet4_road = the same for road and near pavement."""
 import contextlib
 import math
 import random
@@ -46,7 +47,8 @@ HILL = (150, -52)                                                      # the hil
 
 STATES = dict(velvet1=dict(region=(788, 1564, 60, 226), requires='quest:velvet1=done'),
               velvet3=dict(region=(784, 1564, 60, 226), requires='quest:velvet3=done', over='velvet1'),
-              velvet4=dict(region=(612, 1574, 140, 264), requires='quest:velvet4=done | a4_brass_up', over='velvet3'))
+              velvet4=dict(region=(612, 1574, 140, 264), requires='quest:velvet4=done | a4_brass_up', over='velvet3'),
+              velvet4_road=dict(region=(704, 868, 244, 388), requires='quest:velvet4=done | a4_brass_up', over='velvet4'))
 
 
 def _layers():
@@ -66,7 +68,7 @@ LAYERS = _layers()
 
 
 def level(K):
-    return {'velvet1': 1, 'velvet3': 3, 'velvet4': 4}.get(K.state, 0)
+    return {'velvet1': 1, 'velvet3': 3, 'velvet4': 4, 'velvet4_road': 4}.get(K.state, 0)
 
 
 def light(K):
@@ -191,9 +193,11 @@ def ground(K, L):
         st.chalk(K, 'heart', 596, 235, 13, 9, '#ff9ab8')
         st.words(K, 'WHY?', 296, 279, 30, 9, '#c0bccc', font_='PermanentMarker-Regular.ttf')
         st.words(K, 'quiet please', 1216, 279, 92, 11, '#7c88ac', font_=ms.FIRM)
-    g = G('roadcut noink flat')                                         # the new asphalt starts here, to the millimetre
-    g.quadz(X(CUT - .5), X(CUT + .5), D(343, st.ROAD), D(251, st.ROAD), st.ROAD + .004, flat('#22263c', .9))
-    g.build()
+    line = flat('#22263c', .9)
+    if L < 4:                                                           # (once the brass is gone see darned)
+        g = G('roadcut noink flat')                                     # the new asphalt starts here, to the millimetre
+        g.quadz(X(CUT - .5), X(CUT + .5), D(343, st.ROAD), D(251, st.ROAD), st.ROAD + .004, line)
+        g.build()
     if L >= 4:                                                          # only a pale scar is left of it
         with swap(ms, flat=lambda *a, **k: flat('#727a96', .9)):
             ms.brass_line(K, CUT, 1560, around=(975, 1045), gone=True, words=())
@@ -205,6 +209,42 @@ def ground(K, L):
     else:
         hop(K, 690, 232, 0, CUT - 3, st.line_paint('#e8e4f0', .26), '#e8e4f0')
         hop(K, 690, 232, CUT + 2, 1e9, st.line_paint('#c0c8de', .50), '#b8c0d8', home=True)
+
+
+def darned(K):
+    """the street has been darned like a sock: stones from the left lie right of the cut, stones from the right lie left of it, the two tars have run
+    into each other, and it has rained on both"""
+    g, joint = G('swapped noink flat'), flat('#3a3a4e', .9)
+
+    def lay(rows, a, b):
+        for y0, y1, w, extra in rows:                                   # w > 0: old stones go on so far to the right, w < 0: new ones to the left
+            over = K.rng.uniform(7, 15)                                 # and always a little beyond the cut, or it would show as a joint
+            for u0, u1, m in ((CUT - over if w > 0 else CUT + w, CUT + w if w > 0 else CUT + over, a if w > 0 else b),) + extra:
+                g.quadz(X(u0) - .014, X(u1) + .014, D(y1) - .02, D(y0) + .02, .0037, joint)
+                g.quadz(X(u0), X(u1), D(y1), D(y0), .0041, m)
+    mid = [ms.wetstone(c, 1.7, 3.5, .55, .05) for c in ('#868696', '#8a8e9e')]   # some of the stones have been walked on already, some not yet
+    low = [ms.wetstone(c, 1.7, 3.5, .5, .05) for c in ('#63637a', '#6a6f84')]
+    lay(((214.4, 222.0, 24, ()), (222.0, 231.0, -28, ((822, 838, mid[0]), (734, 752, mid[1]))), (231.0, 240.5, 33, ((816, 836, mid[1]),)), (240.5, 248.2, -19, ((796, 822, mid[0]),))), mid[0], mid[1])
+    lay(((346.4, 354.0, -34, ((790, 812, low[0]),)), (354.0, 363.0, 23, ((735, 756, low[0]), (803, 826, low[1]))), (363.0, 373.5, -17, ((722, 763, low[0]), (791, 818, low[0]))), (373.5, 392.0, 31, ((742, 768, low[0]), (811, 834, low[1])))),
+        low[0], low[1])
+    yc, yl = D(st.KERB), D(st.LOW, st.ROAD)                              # the kerbs change hands somewhere else
+    g.box(X(CUT), X(CUT + 36), yc - .303, yc + .003, -.3, .0145, stone('#8d8890', speck=.35, blocks=(1.3, .5)))
+    g.box(X(CUT - 25), X(CUT), yl - .303, yl + .003, -.3, .0145, ms.white('#c4cad6', (1.8, .6)))
+    g.build()
+    g, z = G('two tars noink flat'), st.ROAD
+    ol, nw = asphalt('#3c4054', wet=.58, crack=.5), asphalt('#3c4054', wet=.52, crack=0.)
+    edge = lambda y: 19 * math.sin(y * .098 + .4) + 7 * math.sin(y * .27 + 2.) + 2.6 * math.sin(y * .83)
+    y, h = 252.6, .9
+    while y < 342.4:
+        for m, f in ((ol, max), (nw, min)):
+            a, b = f(edge(y), 0.), f(edge(y + h), 0.)
+            if a or b:
+                q = [(X(CUT), D(y + h, z), z + .0022), (X(CUT + b), D(y + h, z), z + .0022), (X(CUT + a), D(y, z), z + .0022), (X(CUT), D(y, z), z + .0022)]
+                g.poly(q if m is ol else q[::-1], m)
+        y += h
+    g.build()
+    for u, y, w, h in ((788, 266, 64, 9), (768, 297, 48, 8), (792, 327, 76, 11)):
+        st.puddle(K, u, y, w, h)
 
 
 def hop(K, u0, y, a, b, m, c, home=False):
@@ -874,3 +914,6 @@ def build(K):
     K.add_life('birds', y=[8, 40], rate=.05, tint='#c8d0f0')
     K.add_life('pigeons', x=664, y=233, count=4)
     K.add_ambient('leaves', 700, 90, w=80, h=60, rate=.25)
+    if L >= 4:                                                          # last, so that nothing else in the picture changes with it
+        with dice(K, 44):
+            darned(K)
