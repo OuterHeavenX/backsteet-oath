@@ -26,6 +26,7 @@ func setup_npc(id: String, sprite_id: String, pos: Vector2, opts: Dictionary) ->
 	home = pos
 	display_name = Content.character_name(id)
 	mode = opts.get("mode", "idle")
+	rest_pose = opts.get("pose", "")
 	shop = opts.get("shop", "")
 	facing = int(opts.get("facing", -1))
 	talkable = opts.get("talk", true)
@@ -57,7 +58,7 @@ func think() -> void:
 	match mode:
 		"idle", "behind_counter":
 			vel = vel.move_toward(Vector2.ZERO, 400 * DT)
-			if room and room.player and absf(room.player.position.x - position.x) < 70 and mode == "idle":
+			if room and room.player and absf(room.player.position.x - position.x) < 70 and mode == "idle" and rest_pose == "":
 				facing = 1 if room.player.position.x > position.x else -1
 		"wander":
 			wander_t -= 1

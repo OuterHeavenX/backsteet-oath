@@ -2045,10 +2045,11 @@
     {
      "id": "tess",
      "x": 400,
-     "y": 246,
+     "y": 254,
      "mode": "behind_counter",
-     "facing": 1,
-     "requires": "tess_met & !stage==tess_raid"
+     "facing": -1,
+     "requires": "tess_met & !stage==tess_raid",
+     "pose": "lean_on"
     }
    ],
    "events": [

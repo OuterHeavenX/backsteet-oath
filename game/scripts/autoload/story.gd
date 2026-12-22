@@ -913,8 +913,11 @@ func _rook_ending(room: Node) -> void:
 ## keyed to a flag or a stage, so a skipped or interrupted scene and a save from before 1.6 land in the same place.
 const TESS_SHOP_X := 1030.0
 const TESS_BOOTH := Vector2(196, 238)
-const TESS_DINER_SEAT := Vector2(500, 292)
+const TESS_DINER_SEAT := Vector2(102, 250)      # the right-hand bench of the booth, facing the table
 const TESS_BUS_STOP := Vector2(176, 246)
+const TESS_BUS_BENCH := Vector2(150, 223)
+## Rosie's two lawn chairs (painted at the back wall of the roof): the ground point of whoever sits in one.
+const ROOF_CHAIRS := [Vector2(330, 214), Vector2(362, 214)]
 
 ## Wait for every visible enemy in the room to go down. Returns false if the room went away.
 func _await_clear(room: Node, list: Array) -> bool:
@@ -988,6 +991,8 @@ func _tess_list(room: Node) -> void:
 		return
 	var t: NPC = room.find_npc("tess")
 	var spot := Vector2(t.position.x - 44, 264) if t else Vector2(356, 264)
+	if t:
+		t.facing = -1
 	await room.walk_to(room.player, spot, 85.0)
 	if not _valid(room):
 		return
@@ -1063,6 +1068,8 @@ func _tess_roof(room: Node) -> void:
 		return
 	var t: NPC = room.find_npc("tess")
 	var spot := Vector2(t.position.x - 44, 264) if t else Vector2(356, 264)
+	if t:
+		t.facing = -1
 	await room.walk_to(room.player, spot, 85.0)
 	if not _valid(room):
 		return
@@ -1078,9 +1085,11 @@ func _tess_roof(room: Node) -> void:
 	var roof: Node = world.room
 	busy = true
 	roof.set_cutscene(true)
-	roof.player.position = Vector2(300, 268)
-	roof.player.facing = 1
-	var t2: NPC = roof.spawn_npc("tess", "tess", Vector2(350, 266), {"mode": "idle", "talk": false, "facing": -1})
+	# He is in the orange lawn chair, she still has the headphones on; the notes in dialogue.json seat her next to him
+	roof.player.position = ROOF_CHAIRS[1]
+	var t2: NPC = roof.spawn_npc("tess", "tess", ROOF_CHAIRS[0], {"mode": "idle", "talk": false, "facing": 1})
+	roof.act(roof.player, "sit", -1)
+	roof.act(t2, "headphones", 1)
 	roof.focus_camera(320)
 	await SceneFlow.fade_in(0.8)
 	if not _valid(roof):
@@ -1091,6 +1100,13 @@ func _tess_roof(room: Node) -> void:
 	GameState.give_gear("rosie_mixtape")
 	_note("tess_truth")
 	_set_stage("underline")
+	# they get up; she goes on the air from up here, he listens and looks at the red lamp on the mast
+	roof.walk_to(t2, Vector2(318, 266), 70.0)
+	await roof.walk_to(roof.player, Vector2(368, 268), 70.0)
+	if not _valid(roof):
+		return
+	roof.act(t2, "headphones", 1)
+	roof.act(roof.player, "look_up", 1)
 	await _say("tess_radio_3")
 	if not _valid(roof):
 		return
@@ -1111,6 +1127,7 @@ func _tess_raid(room: Node) -> void:
 	var t: NPC = room.find_npc("tess")
 	if t == null:
 		t = room.spawn_npc("tess", "tess", TESS_BOOTH, {"mode": "idle", "talk": false, "facing": 1})
+	t.rest_pose = "headphones"      # on the air through the whole fight, and again when Nico has left for the bridge
 	var mott: Enemy = room.spawn_enemy("sergeant", Vector2(500, 290), {"hp_mult": 2.0})
 	mott.facing = -1
 	var guards: Array = [mott]
@@ -1170,9 +1187,10 @@ func _tess_epilogue() -> void:
 	var rider: NPC = street.find_npc("oq_busrider")
 	if rider:
 		street.remove_npc(rider)
-	street.player.position = TESS_BUS_STOP + Vector2(56, 22)
+	street.player.position = TESS_BUS_STOP + Vector2(24, -14)
 	street.player.facing = -1
-	street.spawn_npc("tess", "tess", TESS_BUS_STOP + Vector2(0, 14), {"mode": "idle", "talk": false, "facing": 1})
+	var t: NPC = street.spawn_npc("tess", "tess", TESS_BUS_BENCH, {"mode": "idle", "talk": false, "facing": 1})
+	street.act(t, "sit")            # on the bench where she once waited with two suitcases
 	street.focus_camera(TESS_BUS_STOP.x + 140)
 	Audio.play_music("ending", 1.0)
 	await SceneFlow.fade_in(1.0)
@@ -1267,7 +1285,7 @@ func _seat_ending_guests(diner: Node) -> void:
 	if booth != null:
 		diner.remove_npc(booth)
 	if GameState.has_flag("tess_raid_done") and diner.find_npc("tess") == null:
-		diner.spawn_npc("tess", "tess", TESS_DINER_SEAT, {"mode": "idle", "talk": false, "facing": -1})
+		diner.spawn_npc("tess", "tess", TESS_DINER_SEAT, {"mode": "idle", "talk": false, "facing": -1, "pose": "sit"})
 	var i := 0
 	for qid in ending_guests():
 		var who := str(Content.lines("ending_guest_" + qid)[0][0])

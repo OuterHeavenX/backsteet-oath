@@ -283,6 +283,7 @@ func add_actor(a: Actor) -> void:
 	actors.append(a)
 
 func remove_actor(a: Actor) -> void:
+	_part_from(a)
 	actors.erase(a)
 	tokens.erase(a)
 	if is_instance_valid(a):
@@ -738,6 +739,8 @@ func move_actor(a: Actor, d: Vector2) -> Vector2:
 		right = width + 80.0
 	nx = clampf(nx, left, right)
 	var ny := clampf(p.y + d.y, walk_top, walk_bot)
+	if cutscene:      # a scene may seat somebody behind the walkable ground: they walk back out, they do not jump
+		ny = clampf(p.y + d.y, minf(walk_top, p.y), maxf(walk_bot, p.y))
 	if a.state == "thrown" or _blocked_box(p.x, p.y, hw, a):
 		return Vector2(nx, ny)  # never trap anything already overlapping geometry
 	if _blocked_box(nx, p.y, hw, a):
@@ -1421,8 +1424,10 @@ func talk_to(n: Node) -> void:
 		world.open_bus()
 		return
 	if n is NPC:
-		n.facing = 1 if player.position.x > n.position.x else -1
-		player.facing = -n.facing
+		var side := 1 if player.position.x > n.position.x else -1
+		if n.rest_pose != "sit":      # whoever sits at a table stays turned to it
+			n.facing = side
+		player.facing = -side
 		Story.talk(self, n)
 
 # ---------------------------------------------------------------- acting
@@ -1483,9 +1488,152 @@ func talk_pace() -> float:
 		"sad", "tender": return 0.7
 	return 1.0
 
+# ---------------------------------------------------------------- staging
+## What people do in a scene: act() puts somebody into a pose, pair_start() shows two people as one picture, and the acting
+## notes of a dialogue line (direct) do both. A scene need not tidy up. Whatever begins during a cutscene ends with it, so a
+## skipped one leaves nobody sitting in the street, hidden or missing; what begins while the player has control stays until
+## act_end(). Poses, seat heights and distances: tools/art2/chars/README.md.
+var couple: Couple = null
+var _leaving: Couple = null         # these two have let go and are still stepping apart
+var _posed: Dictionary = {}         # actor -> {"pose": ..., "live": begun while the player had control}
+var _gestures: Dictionary = {}      # actor -> the pose they go back to when the line on screen is over
+
+## Gestures belong to the line of dialogue that asks for them. Every other pose stays until the next one.
+const GESTURES := ["wave", "laugh", "shy", "look_up", "point_up", "cheer", "offer"]
+
+## Puts somebody into a pose: room.act("tess", "sit"). who: a character id or the Actor. look: 1 right, -1 left, "nico"
+## towards him, "-nico" with the back to him. The pose "" gives them back to themselves.
+func act(who: Variant, pose: String, look: Variant = 0) -> Actor:
+	var a: Actor = who if who is Actor else actor_for(str(who))
+	if a == null:
+		return null
+	_part_from(a)
+	a.scripted_anim = pose
+	_posed[a] = {"pose": pose, "live": not cutscene}
+	_gestures.erase(a)
+	if look is String or look is StringName:
+		var to := actor_for(str(look).trim_prefix("-"))
+		if to != null and absf(to.position.x - a.position.x) > 0.5:
+			a.facing = 1 if (to.position.x > a.position.x) != str(look).begins_with("-") else -1
+	elif int(look) != 0:
+		a.facing = signi(int(look))
+	return a
+
+## Ends every pose and the couple at once (only_scene: just those that began during a cutscene).
+func act_end(only_scene: bool = false) -> void:
+	_let_go()
+	if couple and not (only_scene and couple.live):
+		pair_end(true)
+	var stay := {}
+	for a in _posed:
+		if only_scene and _posed[a].live:
+			stay[a] = _posed[a]
+		elif is_instance_valid(a) and a.scripted_anim == _posed[a].pose:      # somebody told to walk off meanwhile walks on
+			a.scripted_anim = ""
+	_posed = stay
+	_gestures.clear()
+
+## Shows two people as one picture ("dance", "hug", "kiss", "shoulder", "forehead") half-way between them, or at `at` (a
+## point on the ground). They should stand close already, 22 units apart (14 on a bench): the last bit is a quick step.
+## Called again with the same two it only changes what they do. Whoever is on the left stays on the left. The two go where
+## the couple goes, so move it as you like (position, walk_to). Null, and nobody is hidden, when one of them is not in the
+## room or nobody has drawn the two.
+func pair_start(id_a: String, id_b: String, pose: String, at: Vector2 = Vector2.INF) -> Couple:
+	var a := actor_for(id_a)
+	var b := actor_for(id_b)
+	if a == null or b == null or a == b:
+		return null
+	if couple and couple.has(a) and couple.has(b):
+		if at != Vector2.INF:
+			couple.position = at
+		couple.show_pose(pose)
+		return couple
+	pair_end(true)
+	_let_go()
+	if Couple.picture_of(a, b) == "":
+		var c := a      # one picture serves both orders of the names
+		a = b
+		b = c
+		if Couple.picture_of(a, b) == "":
+			return null
+	couple = Couple.new()
+	couple.live = not cutscene
+	couple.join(self, a, b, pose, at)
+	add_actor(couple)
+	return couple
+
+## Brings the two back: they step apart to the distance they had before (at_once: without the step).
+func pair_end(at_once: bool = false) -> void:
+	if couple == null:
+		return
+	_let_go()
+	_leaving = couple
+	couple = null
+	_leaving.part(at_once)
+
+## However far apart they are, the two first walk up to each other (or to `at`): await room.pair_meet("nico", "tess", "hug").
+func pair_meet(id_a: String, id_b: String, pose: String, at: Vector2 = Vector2.INF, speed: float = 60.0) -> Couple:
+	var a := actor_for(id_a)
+	var b := actor_for(id_b)
+	if a == null or b == null or a == b:
+		return null
+	var mid := at if at != Vector2.INF else (a.position + b.position) * 0.5
+	var gap := Vector2(-11.0 if a.position.x <= b.position.x else 11.0, 0.0)
+	walk_to(a, mid + gap, speed)
+	await walk_to(b, mid - gap, speed)
+	while is_instance_valid(a) and a.get_meta("cutscene_active", false):
+		await get_tree().physics_frame
+	return pair_start(id_a, id_b, pose, at) if is_instance_valid(a) and is_instance_valid(b) else null
+
+func _part_from(a: Actor) -> void:
+	if couple and couple.has(a):
+		pair_end(true)
+	if is_instance_valid(_leaving) and _leaving.has(a):
+		_let_go()
+
+func _let_go() -> void:
+	if is_instance_valid(_leaving) and not _leaving.is_queued_for_deletion():
+		_leaving.part(true)
+	_leaving = null
+
+## The acting notes of the dialogue line that has just come up, "act" in the fourth part of a line in dialogue.json:
+##   ["tess", "happy", "Ha... Nico, that's terrible.", {"act": {"tess": "laugh"}}]
+## A pose alone, or [pose, look] as in act(). Two names with a plus are a couple: {"nico+tess": "kiss"}, or
+## ["shoulder", x] with the middle of the picture at x; {"nico+tess": ""} lets them go again. A line without notes, and the
+## end of the conversation, end the gestures of the line before.
+func direct(notes: Dictionary) -> void:
+	for a in _gestures:
+		if is_instance_valid(a) and _posed.has(a) and a.scripted_anim == _posed[a].pose:
+			a.scripted_anim = _gestures[a]
+			_posed[a].pose = _gestures[a]
+	_gestures.clear()
+	for who in notes:
+		var note: Array = notes[who] if notes[who] is Array else [notes[who]]
+		var pose := str(note[0])
+		var names := str(who).split("+")
+		if names.size() == 2:
+			if pose == "":
+				pair_end()
+				continue
+			var at := Vector2.INF
+			var one := actor_for(names[0])
+			if note.size() > 1 and one != null:
+				at = Vector2(float(note[1]), float(note[2]) if note.size() > 2 else one.position.y)
+			pair_start(names[0], names[1], pose, at)
+			continue
+		var a := actor_for(str(who))
+		if a == null:
+			continue
+		var before := a.scripted_anim
+		act(a, pose, note[1] if note.size() > 1 else 0)
+		if pose in GESTURES:
+			_gestures[a] = before
+
 # ---------------------------------------------------------------- cutscene helpers
 func set_cutscene(on: bool) -> void:
 	cutscene = on
+	if not on:
+		act_end(true)
 	if player:
 		player.control_enabled = not on
 		if on:
@@ -1496,6 +1644,10 @@ func set_cutscene(on: bool) -> void:
 			player.lock_input(8)
 
 func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
+	# whoever is told to walk lets go and gets up first; only a stroll can be walked in
+	_part_from(a)
+	if a.scripted_anim != "" and not a is Couple and float(SpriteLib.anim_def(a.sheet, a.scripted_anim).get("stride", 0.0)) <= 0.0:
+		a.scripted_anim = ""
 	a.set_meta("cutscene_active", true)
 	a.frozen = false
 	var guard := 0

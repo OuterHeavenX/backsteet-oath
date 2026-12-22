@@ -2668,17 +2668,32 @@
    [
     "nico",
     "sad",
-    "I heard about your mom. I'm so sorry, Tess."
+    "I heard about your mom. I'm so sorry, Tess.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
     "sad",
-    "You heard. Great. Everybody heard. Some people even came to the funeral."
+    "You heard. Great. Everybody heard. Some people even came to the funeral.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "nico",
     "sad",
-    "...I know."
+    "...I know.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
@@ -2713,7 +2728,15 @@
    [
     "narrator",
     "neutral",
-    "She lets the shutter down halfway. Then she thinks better of it and leaves it up."
+    "She lets the shutter down halfway. Then she thinks better of it and leaves it up.",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "-nico"
+      ]
+     }
+    }
    ]
   ],
   "tess_reunion_late": [
@@ -2730,12 +2753,22 @@
    [
     "nico",
     "sad",
-    "I heard about your mom. I'm so sorry, Tess."
+    "I heard about your mom. I'm so sorry, Tess.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
     "sad",
-    "You heard. Great. Everybody heard. Some people even came to the funeral."
+    "You heard. Great. Everybody heard. Some people even came to the funeral.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
@@ -2774,17 +2807,32 @@
    [
     "nico",
     "neutral",
-    "Duke had this on him. You're at the top."
+    "Duke had this on him. You're at the top.",
+    {
+     "act": {
+      "nico": "offer"
+     }
+    }
    ],
    [
     "narrator",
     "neutral",
-    "Tess reads the list twice. Her jaw tightens."
+    "Tess reads the list twice. Her jaw tightens.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ],
    [
     "tess",
     "angry",
-    "'Empty by the first.' That's eleven days."
+    "'Empty by the first.' That's eleven days.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ],
    [
     "tess",
@@ -2799,7 +2847,12 @@
    [
     "tess",
     "angry",
-    "Rosie couldn't hold a pen in December. I came home to bury her and I never left. I'm fighting it in court with a borrowed lawyer and a lot of coffee."
+    "Rosie couldn't hold a pen in December. I came home to bury her and I never left. I'm fighting it in court with a borrowed lawyer and a lot of coffee.",
+    {
+     "act": {
+      "tess": "stand"
+     }
+    }
    ],
    [
     "tess",
@@ -2824,17 +2877,32 @@
    [
     "nico",
     "sad",
-    "...Huh."
+    "...Huh.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
     "neutral",
-    "Anyway. A caller saw Wharf Rats carry a courier satchel into the Canal Market. If that's Eli's, start there. Bus stop's out front."
+    "Anyway. A caller saw Wharf Rats carry a courier satchel into the Canal Market. If that's Eli's, start there. Bus stop's out front.",
+    {
+     "act": {
+      "tess": ""
+     }
+    }
    ],
    [
     "tess",
     "sad",
-    "And... thanks. For the list. I mean it. I'm just bad at saying things to you."
+    "And... thanks. For the list. I mean it. I'm just bad at saying things to you.",
+    {
+     "act": {
+      "tess": "shy"
+     }
+    }
    ]
   ],
   "tess_radio_1": [
@@ -2962,22 +3030,45 @@
    [
     "nico",
     "sad",
-    "Tess, it's complicated."
+    "Tess, it's complicated.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
     "angry",
-    "It's a BUS, Nico. It has a schedule. It's the least complicated thing in Bellwether."
+    "It's a BUS, Nico. It has a schedule. It's the least complicated thing in Bellwether.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "nico",
     "sad",
-    "I can't tell you. Not yet."
+    "I can't tell you. Not yet.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
     "sad",
-    "...Then don't bring me anything."
+    "...Then don't bring me anything.",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "-nico"
+      ]
+     }
+    }
    ],
    [
     "narrator",
@@ -3045,17 +3136,32 @@
    [
     "nico",
     "neutral",
-    "It's not anything. It's an 833A. It had your name on it."
+    "It's not anything. It's an 833A. It had your name on it.",
+    {
+     "act": {
+      "nico": "offer"
+     }
+    }
    ],
    [
     "narrator",
     "neutral",
-    "Tess turns the tube over in her hands for a long time."
+    "Tess turns the tube over in her hands for a long time.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ],
    [
     "tess",
     "sad",
-    "...Help me put it in. The transmitter's up on the roof."
+    "...Help me put it in. The transmitter's up on the roof.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ]
   ],
   "tess_roof": [
@@ -3077,7 +3183,15 @@
    [
     "tess",
     "neutral",
-    "Say what you came to say, Nico. Mom always said you looked like a kid holding a frog behind his back."
+    "Say what you came to say, Nico. Mom always said you looked like a kid holding a frog behind his back.",
+    {
+     "act": {
+      "tess": [
+       "sit",
+       "nico"
+      ]
+     }
+    }
    ],
    [
     "nico",
@@ -3122,7 +3236,15 @@
    [
     "narrator",
     "neutral",
-    "For a while there is just the hum of the transmitter."
+    "For a while there is just the hum of the transmitter.",
+    {
+     "act": {
+      "nico": [
+       "sit",
+       1
+      ]
+     }
+    }
    ],
    [
     "tess",
@@ -3142,7 +3264,15 @@
    [
     "nico",
     "happy",
-    "That's why I didn't tell you."
+    "That's why I didn't tell you.",
+    {
+     "act": {
+      "nico": [
+       "sit",
+       "tess"
+      ]
+     }
+    }
    ],
    [
     "tess",
@@ -3162,12 +3292,29 @@
    [
     "narrator",
     "neutral",
-    "She leans into his shoulder. Neither of them says anything about it. Below, Kettle Street turns its lights off one window at a time."
+    "She leans into his shoulder. Neither of them says anything about it. Below, Kettle Street turns its lights off one window at a time.",
+    {
+     "act": {
+      "nico+tess": [
+       "shoulder",
+       356
+      ]
+     }
+    }
    ],
    [
     "tess",
     "happy",
-    "Here. Mom's mixtape. 'Songs for Fighting the Landlord.' She'd want it to go somewhere loud."
+    "Here. Mom's mixtape. 'Songs for Fighting the Landlord.' She'd want it to go somewhere loud.",
+    {
+     "act": {
+      "nico+tess": "",
+      "nico": [
+       "sit",
+       "tess"
+      ]
+     }
+    }
    ],
    [
     "narrator",
@@ -3177,12 +3324,28 @@
    [
     "tess",
     "neutral",
-    "Go get Eli. I've got a show to do. Tonight I read Greyline's name on the air until somebody makes me stop."
+    "Go get Eli. I've got a show to do. Tonight I read Greyline's name on the air until somebody makes me stop.",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ],
    [
     "nico",
     "surprised",
-    "That makes you a target."
+    "That makes you a target.",
+    {
+     "act": {
+      "nico": [
+       "stand",
+       "tess"
+      ]
+     }
+    }
    ],
    [
     "tess",
@@ -3287,7 +3450,15 @@
    [
     "tess",
     "surprised",
-    "You came back. From... where were you?"
+    "You came back. From... where were you?",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ],
    [
     "nico",
@@ -3297,17 +3468,32 @@
    [
     "narrator",
     "neutral",
-    "Nico hands her the deed."
+    "Nico hands her the deed.",
+    {
+     "act": {
+      "nico": "offer"
+     }
+    }
    ],
    [
     "tess",
     "surprised",
-    "February 9th. Mom died on January 17th."
+    "February 9th. Mom died on January 17th.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ],
    [
     "tess",
     "sad",
-    "She signed it three weeks after she died."
+    "She signed it three weeks after she died.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ],
    [
     "nico",
@@ -3317,7 +3503,12 @@
    [
     "tess",
     "happy",
-    "Ha... Nico, that's terrible. That's the best terrible thing anybody's ever said to me."
+    "Ha... Nico, that's terrible. That's the best terrible thing anybody's ever said to me.",
+    {
+     "act": {
+      "tess": "laugh"
+     }
+    }
    ],
    [
     "tess",
@@ -3337,7 +3528,15 @@
    [
     "narrator",
     "neutral",
-    "She flips a switch. The ON AIR bulb lights up red."
+    "She flips a switch. The ON AIR bulb lights up red.",
+    {
+     "act": {
+      "tess": [
+       "headphones",
+       -1
+      ]
+     }
+    }
    ],
    [
     "tess_radio",
@@ -3352,12 +3551,25 @@
    [
     "nico",
     "surprised",
-    "Where did you hear that?"
+    "Where did you hear that?",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       "nico"
+      ]
+     }
+    }
    ],
    [
     "tess",
     "happy",
-    "You used to mumble it in your sleep on the school bus. Go. I'll keep playing records until you're back."
+    "You used to mumble it in your sleep on the school bus. Go. I'll keep playing records until you're back.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ]
   ],
   "alliance_tess": [
@@ -3455,27 +3667,62 @@
    [
     "nico",
     "neutral",
-    "There's a radio school in the city. You could still go. I'd carry the suitcases."
+    "There's a radio school in the city. You could still go. I'd carry the suitcases.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
     "happy",
-    "I went, Nico. I graduated. Second in my class. The first guy was a jerk."
+    "I went, Nico. I graduated. Second in my class. The first guy was a jerk.",
+    {
+     "act": {
+      "nico": "shy"
+     }
+    }
    ],
    [
     "tess",
     "neutral",
-    "I don't need the city. I've got a station. A shop. A whole street that calls in at three in the morning to tell me their cat came home."
+    "I don't need the city. I've got a station. A shop. A whole street that calls in at three in the morning to tell me their cat came home.",
+    {
+     "act": {
+      "tess": "stand"
+     }
+    }
    ],
    [
     "narrator",
     "neutral",
-    "The bus hisses to a stop and the doors fold open. The driver looks at them over his glasses. 'Getting on?'"
+    "The bus hisses to a stop and the doors fold open. The driver looks at them over his glasses. 'Getting on?'",
+    {
+     "act": {
+      "tess": [
+       "stand",
+       1
+      ],
+      "nico": [
+       "stand",
+       1
+      ]
+     }
+    }
    ],
    [
     "nico",
     "happy",
-    "No, thanks. We live here."
+    "No, thanks. We live here.",
+    {
+     "act": {
+      "nico": [
+       "stand",
+       "tess"
+      ]
+     }
+    }
    ],
    [
     "narrator",
@@ -3495,7 +3742,12 @@
    [
     "tess",
     "happy",
-    "I know. It's going to be great."
+    "I know. It's going to be great.",
+    {
+     "act": {
+      "tess": "laugh"
+     }
+    }
    ]
   ],
   "tess_chat_1": [
@@ -3544,22 +3796,42 @@
    [
     "tess",
     "surprised",
-    "Is that an 833A? Sparky's been out of those for weeks."
+    "Is that an 833A? Sparky's been out of those for weeks.",
+    {
+     "act": {
+      "nico": "offer"
+     }
+    }
    ],
    [
     "nico",
     "neutral",
-    "It had your name on it. Literally. In marker."
+    "It had your name on it. Literally. In marker.",
+    {
+     "act": {
+      "nico": "offer"
+     }
+    }
    ],
    [
     "narrator",
     "neutral",
-    "Tess turns the tube over in her hands for a long time."
+    "Tess turns the tube over in her hands for a long time.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ],
    [
     "tess",
     "sad",
-    "...Help me put it in. The transmitter's up on the roof."
+    "...Help me put it in. The transmitter's up on the roof.",
+    {
+     "act": {
+      "tess": "offer"
+     }
+    }
    ]
   ],
   "diner1_offer": [

@@ -152,6 +152,30 @@ func _ready() -> void:
 			"story0":
 				# story0:<method>  start a Story scene that takes no arguments (e.g. story0:_tess_epilogue)
 				Story.call(parts[1])
+			"npc":
+				# npc:<id>:<x>:<y>  somebody who only stands there
+				w.room.spawn_npc(parts[1], parts[1], Vector2(float(parts[2]), float(parts[3])), {"mode": "idle", "talk": false})
+			"act":
+				# act:<who>:<pose>[:<look>]  a pose for a scene (Room.act); look: 1, -1, "nico", "-nico"
+				w.room.act(parts[1], parts[2], (int(parts[3]) if parts[3].is_valid_int() else parts[3]) if parts.size() > 3 else 0)
+			"pair":
+				# pair:<a>:<b>:<pose>[:<x>:<y>]  two people as one picture; "pair" alone brings them back
+				if parts.size() > 3:
+					w.room.pair_start(parts[1], parts[2], parts[3], Vector2(float(parts[4]), float(parts[5])) if parts.size() > 5 else Vector2.INF)
+				else:
+					w.room.pair_end()
+			"line":
+				# line:<n>  waits for the next conversation if none is open and goes on to its line n (from 0); line:end closes it
+				var limit := Time.get_ticks_msec() + 15000
+				while not w.dialogue.active and Time.get_ticks_msec() < limit:
+					await get_tree().process_frame
+				while w.dialogue.active and parts[1] != "end" and w.dialogue.idx < int(parts[1]):
+					w.dialogue.shown = w.dialogue.full_text.length()
+					w.dialogue.advance_cd = 0.0
+					w.dialogue._advance()
+					await get_tree().physics_frame
+				if parts[1] == "end":
+					w.dialogue._end()
 			"talk":
 				# talk:<npc id>  start a conversation with an NPC in the room (as if the player walked up and pressed Action)
 				var who = w.room.find_npc(parts[1])

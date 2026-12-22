@@ -4,9 +4,11 @@ extends Control
 ## Lines: [speaker, emotion, text]. Choices return the selected index.
 
 signal finished
+signal line_shown(notes: Dictionary)      # a line has come up; its acting notes ({} without any), see Room.direct
 signal line_advanced
 
-const EMOTIONS := {"neutral": 0, "happy": 1, "angry": 2, "surprised": 3, "sad": 4}
+const EMOTIONS := {"neutral": 0, "happy": 1, "angry": 2, "surprised": 3, "sad": 4, "tender": 5}
+const PLAINER := {"tender": "happy"}      # the face of somebody whose portrait does not have that one
 ## SKIP's size and its distance from the top-right corner of the screen (kept clear of rounded screen corners).
 const SKIP_SIZE := Vector2(64, 24)
 const SKIP_MARGIN := Vector2(12, 8)
@@ -209,7 +211,7 @@ func _show_line() -> void:
 		at.atlas = ptex
 		var e := int(EMOTIONS.get(emo, 0))
 		if ptex.get_width() < (e + 1) * ps:
-			e = 0
+			e = int(EMOTIONS[PLAINER.get(emo, "neutral")])
 		at.region = Rect2(e * ps, 0, ps, ps)
 		portrait.texture = at
 		portrait.flip_h = not portrait_left
@@ -228,10 +230,16 @@ func _show_line() -> void:
 	shown = 0.0
 	text_label.visible_characters = 0
 	advance_cd = 0.12
+	line_shown.emit(_acting(line))
 	match InputPrompts.kind:
 		"touch": hint.text = "Tap to continue"
 		"gamepad": hint.text = "(A) Next   (B) Skip"
 		_: hint.text = "%s or [Enter] Next   [Esc] Skip" % InputPrompts.tag("punch")
+
+## What people do during a line: the entry "act" in the fourth part of the line, {"act": {"tess": "laugh"}}.
+static func _acting(line: Array) -> Dictionary:
+	var extra: Variant = line[3] if line.size() > 3 else null
+	return extra.get("act", {}) if extra is Dictionary else {}
 
 ## True while the current speaker is talking: their text is still being typed (or a question was just asked).
 func is_talking() -> bool:

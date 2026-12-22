@@ -62,6 +62,9 @@ static func character(id: String) -> Dictionary:
 	_chars[id] = data
 	return data
 
+static func has_sheet(id: String) -> bool:
+	return FileAccess.file_exists(CHAR2_DIR + id + ".json") and ResourceLoader.exists(CHAR2_DIR + id + ".png")
+
 static func _char_v2(id: String, meta: Dictionary) -> Dictionary:
 	var dens := float(meta.get("density", 2))
 	var sc := 1.0 / dens
@@ -86,6 +89,8 @@ static func _char_v2(id: String, meta: Dictionary) -> Dictionary:
 		anims[k] = {"frames": fr, "fps": float(a.get("fps", 10)), "loop": bool(a.get("loop", k in LOOPS)),
 			"stride": float(a.get("stride", 0.0)), "contact": int(a.get("contact", mini(1, fr.size() - 1))),
 			"loop_from": clampi(int(a.get("loop_from", 0)), 0, maxi(fr.size() - 1, 0))}
+		if a.has("spots"):
+			anims[k]["spots"] = Vector2(float(a.spots[0]), float(a.spots[1]))      # two people in one picture: who is where
 	_add_stand(anims, hand)
 	return {"v2": true, "texture": load(CHAR2_DIR + id + ".png"), "scale": sc, "rects": rects, "offs": offs,
 		"hand": hand, "head": head, "anims": anims, "height": float(meta.get("height", 96)) * sc}

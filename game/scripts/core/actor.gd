@@ -88,7 +88,8 @@ var carrier: Actor = null
 var carry_t := 0
 var thrower: Actor = null
 var frozen := false
-var scripted_anim := ""
+var scripted_anim := ""             # a pose or movement a scene asks for (Room.act); wins over everything else
+var rest_pose := ""                 # what somebody does who only waits, e.g. "sit" for a guest on a stool ("" = stand)
 var hurt_low := false
 var projectile_spawned := false
 var telegraph_t := 0
@@ -202,6 +203,7 @@ func _set_frame(f: int) -> void:
 	refl.offset = o
 
 var _shadow_base := 1.0
+var shadow_w := 1.0         # extra width of the contact shadow (two people in one picture)
 
 ## Room lighting: lightmap tint at the feet, rim light from the nearest glow, cast shadow and reflection.
 func _update_lighting() -> void:
@@ -884,19 +886,18 @@ func is_speaking() -> bool:
 ## What somebody who is only standing shows: the guard in a fight, the relaxed "stand" in a scene, and the "talk"
 ## gestures while they speak.
 func _stand_anim() -> Array:
+	if rest_pose != "":
+		return _pose(rest_pose)
 	if not at_ease() or not sheet.get("anims", {}).has("stand"):
 		return ["idle", "loop", 0]
-	if is_speaking():
-		return ["talk", "talk", room.talk_pace()]
-	return ["stand", "loop", 0]
+	return _pose("stand")
 
 ## What a scene's stroll turns into while the person is not moving.
 const STROLL_REST := {"stroll": "stand", "stroll_hold": "hold_hand", "stroll_hold_back": "hold_hand_back"}
 
-## The pose a scene asked for (scripted_anim). Whoever sits or stands and has a line to say talks with their hands while it
-## is typed; a stroll keeps step with the ground and comes to rest when the walker stops.
-func _scripted_pose() -> Array:
-	var pose := scripted_anim
+## A pose the way it is played. Whoever sits or stands and has a line to say talks with their hands while it is typed; a
+## stroll keeps step with the ground and comes to rest when the walker stops.
+func _pose(pose: String) -> Array:
 	if STROLL_REST.has(pose):
 		if rest_t < 6:
 			return [pose, "stride", 0]
@@ -909,7 +910,7 @@ func _anim_for_state() -> Array:
 	# returns [anim_name, mode, value]; mode: "loop" (time), "stride" (distance), "fixed" (index), "progress" (0..1),
 	# "talk" (the gesture beat of a speaker; value = pace)
 	if scripted_anim != "":
-		return _scripted_pose()
+		return _pose(scripted_anim)
 	match state:
 		"idle":
 			if carried_actor or is_carrying_heavy():
@@ -1141,7 +1142,7 @@ func _update_visual() -> void:
 	visual.rotation = _attack_lean() * float(vis_facing)
 	# contact shadow shrinks with height
 	var s := clampf(1.0 - z / 140.0, 0.45, 1.0)
-	shadow.scale = Vector2(s, s) * (1.25 if height > 50 else 1.0) * _shadow_base
+	shadow.scale = Vector2(s * shadow_w, s) * (1.25 if height > 50 else 1.0) * _shadow_base
 	shadow.visible = state != "removed"
 	_update_lighting()
 	# weapon attachment
