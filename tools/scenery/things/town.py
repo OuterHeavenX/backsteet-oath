@@ -435,29 +435,54 @@ def van_load(K, i, ox, oy):
     g.build()
 
 
-def van(K, i):
+def last_look(ox, oy):
+    """the far door, wide open: what one looks at before one drives off"""
+    g = G('last look')
+    n, o = len(g.v), wood('#d0a468', .4, .7, .4, .7, along='z')
+    x, y = ox + A0, oy + W_
+    g.box(x - 1.05, x, y - .05, y, Z0 + .02, Z0 + H_ - .05, o)
+    for zz in (Z0 + .06, Z0 + H_ - .17):
+        g.box(x - 1.05, x, y - .065, y - .05, zz, zz + .08, paint(RED_, .5, .4, .5))
+    g.box(x - .86, x - .22, y - .062, y - .05, Z0 + .58, Z0 + 1.66, flat('#f6eedc', .8))
+    for sx in (-.86, -.22):
+        g.ball(x + sx * .97, y - .066, Z0 + 1.62, .018, flat('#c8302e', .4), 8)
+    g.turn(math.radians(-12), x, y, n)
+    with moved(T(x, y) @ turn(-12) @ T(-x, -y)):
+        for k, (t, c) in enumerate((('LAST LOOK', '#a82c24'), ('CAT', INK), ('KETTLE', INK), ('MOTHER', INK))):
+            words(t, x - (.54 if k == 0 else .60), y - .068, Z0 + 1.50 - k * .24, .14, c, MARK, w=(.54, .27, .40, .42)[k])
+            if k in (2, 3):
+                words('V', x - .30, y - .068, Z0 + 1.52 - k * .24, .15, '#2f7a4a', MARK, w=.09)
+        words('?', x - .30, y - .068, Z0 + 1.28, .17, '#c8302e', MARK, w=.08)
+    g.build()
+
+
+def unseen(objects):
+    """they keep their light and their shadows and are not in the picture"""
+    for q in objects:
+        q.visible_camera = False
+
+
+def van_leaf(K, i):
+    """the far door by itself, in the light it has beside the van: people at the ramp stand in front of it"""
+    with grab() as o:
+        van(K, 3, False)
+    unseen(o)
+    with moved(van_place(K)):
+        last_look(X(K.u), D(K.y))
+
+
+def van(K, i, leaf=True):
     ox, oy = X(K.u), D(K.y)
+    if leaf:
+        with grab() as o:                                               # the far door is a picture of its own: van_leaf
+            with moved(van_place(K)):
+                last_look(ox, oy)
+        unseen(o)
     with moved(van_place(K)):
         with swap(vh, _boxbody=hold):
             vh.box_truck(K, K.u, K.y, 'movers', 1, color=CREAM_, cab=RED_, dirt=.55, L=L_, H=H_, wall=None)
         van_load(K, i, ox, oy)
         g = G('van bits')
-        # the far door, wide open: the last look
-        n, o = len(g.v), wood('#d0a468', .4, .7, .4, .7, along='z')
-        x, y = ox + A0, oy + W_
-        g.box(x - 1.05, x, y - .05, y, Z0 + .02, Z0 + H_ - .05, o)
-        for zz in (Z0 + .06, Z0 + H_ - .17):
-            g.box(x - 1.05, x, y - .065, y - .05, zz, zz + .08, paint(RED_, .5, .4, .5))
-        g.box(x - .86, x - .22, y - .062, y - .05, Z0 + .58, Z0 + 1.66, flat('#f6eedc', .8))
-        for sx in (-.86, -.22):
-            g.ball(x + sx * .97, y - .066, Z0 + 1.62, .018, flat('#c8302e', .4), 8)
-        g.turn(math.radians(-12), x, y, n)
-        with moved(T(x, y) @ turn(-12) @ T(-x, -y)):
-            for k, (t, c) in enumerate((('LAST LOOK', '#a82c24'), ('CAT', INK), ('KETTLE', INK), ('MOTHER', INK))):
-                words(t, x - (.54 if k == 0 else .60), y - .068, Z0 + 1.50 - k * .24, .14, c, MARK, w=(.54, .27, .40, .42)[k])
-                if k in (2, 3):
-                    words('V', x - .30, y - .068, Z0 + 1.52 - k * .24, .15, '#2f7a4a', MARK, w=.09)
-            words('?', x - .30, y - .068, Z0 + 1.28, .17, '#c8302e', MARK, w=.08)
         # the driver: his boots out of the window, his terms on the door
         bx, by = ox + CAB + .44, oy
         for k, (dx, r_) in enumerate(((0., .10), (.24, -.22))):
@@ -1197,6 +1222,7 @@ V, P_, L__ = 'up_velvet', 'up_plaza', 'up_lobby'
 THINGS = dict(
     van=dict(fn=van, room=V, u=1200, y=250, cell=(-130, 96, -152, 14), frames=5),
     van_ramp=dict(fn=van_ramp, room=V, u=1200, y=250, cell=(-134, -40, -46, 14)),
+    van_leaf=dict(fn=van_leaf, room=V, u=1200, y=250, cell=(-130, -58, -132, -30)),
     load=dict(fn=load, room=V, u=1060, y=236, cell=(-24, 24, -42, 18), frames=9, den=4),
     piano_dolly=dict(fn=piano_dolly, room=V, u=940, y=243, cell=(-36, 36, -62, 8), den=4),
     moved_pram=dict(fn=moved_pram, room=V, u=1352, y=224, cell=(-42, 42, -74, 8), den=4),
