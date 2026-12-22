@@ -80,6 +80,7 @@ func _trail() -> void:
 	check(not GameState.has_flag("a4_paper_done"), "trail: not over before the men are down")
 	await _finish_trail()
 	check(GameState.has_flag("a4_paper_done") and not room().exits_locked, "trail: done, the doors are open")
+	check(room().vis.gated.any(func(g): return g.name == "snow_deep" and g.node.visible), "trail: the paper lies round the shredder")
 	check(GameState.cash >= cash, "trail: money %d to %d" % [cash, GameState.cash])
 	await put(300)
 	await until(func(): return npc("quill") != null and npc("quill").position.distance_to(Vector2(760, 270)) < 3.0 and npc("stone") != null and npc("stone").position.x < 801.0, 600)
@@ -361,6 +362,7 @@ func _resume() -> void:
 	await until(func(): return part().phone == null, 1500)
 	await frames(150)
 	check(room().props.any(func(p): return p.type == "phone_receiver"), "resume: and ends in the shredder")
+	check(room().vis.gated.any(func(g): return g.name == "line_dead" and g.node.visible), "resume: the lamp over OH NO burns")
 
 func _again() -> void:
 	check(await _to_fight(), "again: the fight runs")
