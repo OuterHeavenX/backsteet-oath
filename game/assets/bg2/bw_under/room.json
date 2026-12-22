@@ -31,33 +31,193 @@
  ],
  "fg": [
   {
-   "file": "fg_pile_a.webp",
+   "file": "fg_pile_a0.webp",
+   "x": 230.5,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_a1.webp",
+   "x": 230.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_a2.webp",
    "x": 228.5,
-   "y": 397.0,
+   "y": 297,
    "parallax": 1.0,
    "fade": true,
    "density": 2
   },
   {
-   "file": "fg_pile_a.webp",
-   "x": 1008.5,
-   "y": 397.0,
+   "file": "fg_pile_a3.webp",
+   "x": 230.0,
+   "y": 255,
    "parallax": 1.0,
    "fade": true,
    "density": 2
   },
   {
-   "file": "fg_pile_b.webp",
-   "x": 612.5,
-   "y": 397.0,
+   "file": "fg_pile_a4.webp",
+   "x": 230.0,
+   "y": 213,
    "parallax": 1.0,
    "fade": true,
    "density": 2
   },
   {
-   "file": "fg_pile_b.webp",
-   "x": 1332.5,
-   "y": 397.0,
+   "file": "fg_pile_a5.webp",
+   "x": 230.0,
+   "y": 171,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b0.webp",
+   "x": 610.0,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b1.webp",
+   "x": 610.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b2.webp",
+   "x": 610.0,
+   "y": 297,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b3.webp",
+   "x": 610.0,
+   "y": 255,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b4.webp",
+   "x": 610.0,
+   "y": 213,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_b5.webp",
+   "x": 610.0,
+   "y": 171,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c0.webp",
+   "x": 1010.0,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c1.webp",
+   "x": 1010.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c2.webp",
+   "x": 1010.0,
+   "y": 297,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c3.webp",
+   "x": 1010.0,
+   "y": 255,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c4.webp",
+   "x": 1010.0,
+   "y": 213,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_c5.webp",
+   "x": 1010.0,
+   "y": 171,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d0.webp",
+   "x": 1330.0,
+   "y": 395.5,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d1.webp",
+   "x": 1330.0,
+   "y": 339,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d2.webp",
+   "x": 1330.0,
+   "y": 297,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d3.webp",
+   "x": 1331.0,
+   "y": 255,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d4.webp",
+   "x": 1330.0,
+   "y": 213,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_pile_d5.webp",
+   "x": 1330.0,
+   "y": 171,
    "parallax": 1.0,
    "fade": true,
    "density": 2
@@ -78,7 +238,7 @@
  "cast_shadow": {
   "dir": [
    1.589,
-   0.28
+   -0.28
   ],
   "alpha": 0.24
  },
@@ -269,7 +429,7 @@
    "y": 200.667,
    "density": 3,
    "cell": [
-    39,
+    38,
     53
    ],
    "cols": 4,
@@ -285,12 +445,12 @@
   {
    "type": "anim",
    "file": "an_coin.webp",
-   "x": 397.0,
-   "y": 132.667,
+   "x": 397.333,
+   "y": 134.0,
    "density": 3,
    "cell": [
-    42,
-    263
+    40,
+    257
    ],
    "cols": 10,
    "frames": 10,
@@ -304,12 +464,12 @@
   {
    "type": "anim",
    "file": "an_nest.webp",
-   "x": 520.667,
-   "y": 120.667,
+   "x": 521.0,
+   "y": 121.0,
    "density": 3,
    "cell": [
-    68,
-    50
+    64,
+    46
    ],
    "cols": 2,
    "frames": 2,
@@ -323,12 +483,12 @@
   {
    "type": "anim",
    "file": "an_lobster.webp",
-   "x": 1032.333,
+   "x": 1033.0,
    "y": 161.0,
    "density": 3,
    "cell": [
-    52,
-    67
+    49,
+    63
    ],
    "cols": 4,
    "frames": 4,
@@ -343,12 +503,12 @@
   {
    "type": "anim",
    "file": "an_ripple_a.webp",
-   "x": 978.667,
-   "y": 110.0,
+   "x": 979.0,
+   "y": 110.667,
    "density": 3,
    "cell": [
-    248,
-    57
+    246,
+    53
    ],
    "cols": 6,
    "frames": 6,
@@ -358,11 +518,11 @@
    "type": "anim",
    "file": "an_ripple_b.webp",
    "x": 1108.0,
-   "y": 109.333,
+   "y": 109.667,
    "density": 3,
    "cell": [
-    123,
-    57
+    122,
+    55
    ],
    "cols": 6,
    "frames": 6,
@@ -372,11 +532,11 @@
    "type": "anim",
    "file": "an_feet_a.webp",
    "x": 216.0,
-   "y": 105.667,
+   "y": 107.0,
    "density": 3,
    "cell": [
     277,
-    65
+    57
    ],
    "cols": 7,
    "frames": 10,
@@ -391,11 +551,11 @@
    "type": "anim",
    "file": "an_feet_b.webp",
    "x": 486.667,
-   "y": 105.667,
+   "y": 107.0,
    "density": 3,
    "cell": [
     270,
-    65
+    57
    ],
    "cols": 7,
    "frames": 10,
@@ -410,11 +570,11 @@
    "type": "anim",
    "file": "an_feet_c.webp",
    "x": 1189.0,
-   "y": 108.333,
+   "y": 108.667,
    "density": 3,
    "cell": [
-    308,
-    55
+    307,
+    51
    ],
    "cols": 6,
    "frames": 10,
