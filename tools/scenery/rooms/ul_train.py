@@ -424,7 +424,7 @@ SEATS = {}                                                              # the up
 def car_one(K):
     with fitted(rattan=lambda: SEATS['one']):
         sb.car(K, 'one', 0, left='end', dest='LAST TRAIN', power=66, live=(1, 4, 6), cracked=0, marks={6: 'patch'}, fans=(True, None), things=((3, 'bear'),),
-               cards=(None, ad('REAR DOOR BANGS', 'IT IS NOT YOU', '#e6dcbc', '#9a2c34', '#28406a', 'BebasNeue', 62), 'sea', ad('LOST: ONE GLOVE', 'FOUND: ONE GLOVE. NOT THE SAME.', '#2c5c4c', '#f4ecd0', '#f0c040', 'BebasNeue', 54),
+               cards=(None, ad('REAR DOOR BANGS', 'IT IS NOT YOU', '#e6dcbc', '#9a2c34', '#28406a', 'BebasNeue', 62), 'sea', ad('LOST: ONE SHOE', 'FOUND: ONE SHOE. NOT THE SAME.', '#2c5c4c', '#f4ecd0', '#f0c040', 'BebasNeue', 54),
                       'sleep', 'fizz', 'bread'))
     g = G('one things')
     sb.leftbehind(g, 240, 'paper', words='LAST TRAIN TONIGHT')

@@ -5,7 +5,7 @@ Light: night. Four cold shafts of moon slant from the high windows, all from the
 warm thing in the hall is the desk lamp in Rook's glass box on stilts.
 
 Stories, from left to right
-* DAYS SINCE SOMEBODY SAID NO: 0. Under it Eli's posters, one of them struck out in red.
+* TIMES ANYBODY HAS SAID NO: 0. Under it Eli's posters, one of them struck out in red.
 * Crates to three heights, all for UPTOWN: MARBLE (REAL), MARBLE (NOT), VIEW, 1 PC., and a small one that holds THANK-YOU NOTES, UNUSED.
 * CHIN DOWN. HANDS UP. in old gym paint under the banner; Greyline has rolled gray over it and it came back. Below hang the children's gloves
   of the junior league, a name on every pair. The peg of ROOK, V. is there too: also a child's size.
@@ -267,7 +267,7 @@ def company(K):
 # ================================================================================================= the strip under the wall
 def west(K):
     g = G('west board')
-    wk.accident_board(g, 90, 121, 0, 1.45, head=('DAYS SINCE', 'SOMEBODY SAID NO'))
+    wk.accident_board(g, 90, 121, 0, 1.45, head=('TIMES ANYBODY', 'HAS SAID NO'))
     wk.works_clock(g, 178, 118, .32, time=(11, 56), lit=.5)
     wk.buckets(g, 188, 168, 2)
     g.build()
@@ -486,7 +486,7 @@ def gate(K):
     wk.links(g, [(xm - gap - .10, -.06, 1.40), (xm, -.08, 1.16), (xm + gap + .10, -.06, 1.40)], .05)
     g.box(xm - .08, xm + .08, -.13, -.05, 1.00, 1.16, brass())
     g.build()
-    hang(note((('HARBOUR GATE', CAPS, 50, 32, '#f0ead4'), ('KEEP SHUT.', SLAB, 40, 80, '#f0ead4'), ('KEEP QUIET.', SLAB, 40, 124, '#f0ead4')), '#4a5a54', 320, 156, '#f0ead4'), 1030, 142, 1.28, .62, -.02, .012)
+    hang(note((('HARBOR GATE', CAPS, 50, 32, '#f0ead4'), ('KEEP SHUT.', SLAB, 40, 80, '#f0ead4'), ('KEEP QUIET.', SLAB, 40, 124, '#f0ead4')), '#4a5a54', 320, 156, '#f0ead4'), 1030, 142, 1.28, .62, -.02, .012)
     if not on:
         q = G('moon gap')
         q.quad(xm - gap, xm + gap, 0, h, .27, emit(MOON, .8, .55))

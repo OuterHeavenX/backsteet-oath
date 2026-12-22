@@ -262,7 +262,7 @@ def sign(K):
         g.box(x0 + .30, x1 - .30, -.32, -.23, z - .30, z + .30, paint('#7a2a2a', .5, .55, .7, under='#8a6a4c'))
         g.build()
         geo.text('QUINN GARAGE', xm, z + .05, .28, flat('#e8d4a4', .7), 'AlfaSlabOne-Regular.ttf', y=-.33, ext=.008, width=3.0, name='text sharp')
-        geo.card(art2d.label('SINCE 1959', '#7a2a2a', '#f0dcae', w=260, h=52, border=False), xm, z - .19, 1.1, .20, y=-.328, name='card sharp')
+        geo.card(art2d.label('SINCE 1951', '#7a2a2a', '#f0dcae', w=260, h=52, border=False), xm, z - .19, 1.1, .20, y=-.328, name='card sharp')
 
 
 def tools(K):

@@ -830,7 +830,7 @@ def more(K):
     for a, b, sag in (((X(540), DW + 1.5, Z(30, DW + 1.5)), (X(838), DW + 1.1, Z(16, DW + 1.1)), .5), ((X(996), DW + 1.2, Z(14, DW + 1.2)), (X(1494), 1.2, Z(22, 1.2)), .9), ((X(78), 6.4, Z(10, 6.4)), (X(384), DW + 1.7, Z(24, DW + 1.7)), .7)):
         g.wire(a, b, sag, .012, rubber(), 24)
     g.build()
-    hang(note((('STAFF ONLY', CAPS, 60, 38, RED), ('YOU ARE NOT STAFF', CAPS, 38, 84, INK)), '#e8e4d4', 230, 112), 1084, 151, .72, .35, DW - .06, .02)
+    hang(note((('STAFF ONLY', CAPS, 60, 38, RED), ('ASK FOR BERT', CAPS, 38, 84, INK)), '#e8e4d4', 230, 112), 1084, 151, .72, .35, DW - .06, .02)
 
 
 def foot(K):

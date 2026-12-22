@@ -291,8 +291,8 @@ def shell(K):
 
 
 # ================================================================================================= x 0..150: twelve coats
-COATS = (('MAGS', 'coat', '#7a3a34'), ('JOAN', 'coat', '#4a5e74'), ('LEN', 'oilskin', '#d8a838'), ('PIP', 'jacket', '#5a7a5a'), ('ABEL', 'coat', '#4a4038'), ('RUTH', 'coat', '#8a6a48'),
-         ('BIG LEN', 'coat', '#3a4456'), ('OTIS B.', 'jacket', '#8a4a3a'), ('NAN', 'coat', '#6a5a7a'), ('SAUL', 'coat', '#5a6a4a'), ('DEE', 'oilskin', '#c87a3a'), ('MY YOUNGEST', 'vest', '#1c1a20'))
+COATS = (('MAGS', 'coat', '#7a3a34'), ('JOAN', 'coat', '#4a5e74'), ('LEN', 'oilskin', '#d8a838'), ('PIP', 'jacket', '#5a7a5a'), ('ABEL', 'coat', '#4a4038'), ('RITA', 'coat', '#8a6a48'),
+         ('BIG LEN', 'coat', '#3a4456'), ('OSCAR', 'jacket', '#8a4a3a'), ('NAN', 'coat', '#6a5a7a'), ('SAUL', 'coat', '#5a6a4a'), ('DEE', 'oilskin', '#c87a3a'), ('MY YOUNGEST', 'vest', '#1c1a20'))
 
 
 def coats(K):

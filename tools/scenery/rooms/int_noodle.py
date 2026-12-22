@@ -143,7 +143,7 @@ def fire_photo_png(w=420, h=270):
 def clipping_png(w=220, h=300):
     im = Image.new('RGBA', (w, h), '#e8dcb8')
     d = ImageDraw.Draw(im)
-    d.text((w / 2, 20), 'THE HARBOUR CALL', font=art2d.fit(d, 'THE HARBOUR CALL', RYE, w * .92, 40), fill=INK, anchor='mm')
+    d.text((w / 2, 20), 'THE HARBOR CALL', font=art2d.fit(d, 'THE HARBOR CALL', RYE, w * .92, 40), fill=INK, anchor='mm')
     d.line((10, 36, w - 10, 36), fill=INK, width=3)
     for i, t in enumerate(('FISH HALL', 'BURNS')):
         d.text((w / 2, 64 + i * 46), t, font=art2d.fit(d, t, SLAB, w * .92, 48), fill='#1c1414', anchor='mm')
@@ -500,7 +500,7 @@ def aim_at(a, b):
 
 
 def right(K):
-    ins.calendar(K, 569, 128, pic='cup', month='OCTOBER', ring=17, word='DUCK!')
+    ins.calendar(K, 569, 128, pic='cup', month='AUGUST', ring=17, word='DUCK!')
     ins.telephone(K, 460, 140, c='#2a2428')
     put(paper_png((('TAKE-OUT?', BEBAS, 60, 10, '#b02a24'), ('WALK.', BEBAS, 60, 68, '#b02a24')), '#fff2d0', 200, 130), 461, 120, .52, .34, .03, rot=.04, glow=.15)
     sf.rice_sacks(K, 440, y=211, n=1, labels=(('COFFEE', 'FOR DOT'),), pet=None, name='dotsack')

@@ -543,7 +543,7 @@ def pontoon(K, u0, u1, y, w=1.5, h=.34, gangway=None, c='#a08262', tyres=2, z=No
     return d, wz + h
 
 
-def flood_marks(K, u, marks=((196, '1954'), (205, '1931')), d=0., staff=True, y=214):
+def flood_marks(K, u, marks=((196, '1953'), (205, '1931')), d=0., staff=True, y=214):
     """the town remembers its floods: a cut line and a plate for each year at its screen line on a wall at depth d, with a tide staff beside them"""
     x, g = X(u), G('flood marks')
     for yy, t in marks:
@@ -4228,7 +4228,7 @@ def sheet_flood(K):
     flood_wall(K, 0, 640, 3.6)
     outfall(K, 74, 176, .95, name='out1')
     outfall(K, 170, 186, .6, name='out2')
-    flood_marks(K, 218, ((150, '1954'), (172, '1931')))
+    flood_marks(K, 218, ((150, '1953'), (172, '1931')))
     flood_gate(K, 390, 120, name='gate2')
     flood_gate(K, 530, 90, label='GATE 3', c='#4a7a8a', name='gate3')
     gutter_spill(K, 304, 112, name='spill')

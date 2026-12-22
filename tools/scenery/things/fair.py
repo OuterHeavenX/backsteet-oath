@@ -802,7 +802,7 @@ def dukes_ladder(K, i):
 def tow_truck(K, i):
     """Mara's truck takes the fence out of town. On the bonnet the horseshoe that Horse 12 has not missed yet"""
     f, zr, y = -1, -.13, D(K.y, -.13)
-    vh.tow_truck(K, K.u, K.y, face=f, dirt=.40, beacon=None, hook=None, who=None, title='MERCER', sub='TOWING', z=zr)
+    vh.tow_truck(K, K.u, K.y, face=f, dirt=.40, beacon=None, hook=None, who=None, title='QUINN', sub='TOWING', z=zr)
     P = lambda a, b, z: (X(K.u) + f * a, y + b, zr + z)
     g = G('horseshoe')
     cx, cy, cz = P(1.72, .80, 1.76)

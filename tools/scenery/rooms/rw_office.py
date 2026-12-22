@@ -444,7 +444,7 @@ def company(K):
     geo.aim(geo.light('SPOT', (X(292), -.9, Z(34)), 60, '#ffe2a8', .12, spot=120), (X(292), 0, Z(56)))
     sf.key_wall(K, 232, 348, 66, 122, name='keys')
     sf.suggestion_box(K, 250, 150, name='letter')
-    sf.note(K, 293, 144, 'UPTOWN OFFICE|3RD FLOOR|ASK FOR G.C.', 1.45, tape=True, pin=None)
+    sf.note(K, 293, 144, 'UPTOWN OFFICE|TOP FLOOR|ASK FOR G.C.', 1.45, tape=True, pin=None)
     ins.watercooler(K, 294, name='cooler')
     sf.dying_plant(K, 332, name='lastleaf')
     # behind the guards' desk
@@ -453,7 +453,7 @@ def company(K):
 
 
 def guards(K):
-    sf.chart(K, 713, 140, ('TONIGHT', 'WATCH THE KID > 2 MEN', 'WATCH THE MEN > OTIS', 'WATCH THE DOOR > ?', 'COFFEE > OTIS'), 1.95, .98, accent='DOOR')
+    sf.chart(K, 713, 140, ('TONIGHT', 'WATCH THE KID > 2 MEN', 'WATCH THE MEN > BERT', 'WATCH THE DOOR > ?', 'COFFEE > BERT'), 1.95, .98, accent='DOOR')
     ins.fusebox(K, 712, 88, label='SHUTTER', top=30, name='pilot')
     g = G('on the cabinets')
     r = random.Random(3)

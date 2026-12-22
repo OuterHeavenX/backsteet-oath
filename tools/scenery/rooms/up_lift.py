@@ -6,7 +6,7 @@ windows with velvet curtains and pelmets. The view is bricks.
 The light: the chandelier, warm, from the middle; hidden lamps in the cornice that make the blue glow; at the right the cold light of the shaft.
 
 Small stories
-* THE VIEW. Three windows on a shaft. On the ledge somebody's lunch: a tin, a sandwich with one bite, a flask, a hard hat and a card, BACK IN 5. ED.
+* THE VIEW. Three windows on a shaft. On the ledge somebody's lunch: a tin, a sandwich with one bite, a flask, a hard hat and a card, LUNCH. ED.
   It has been longer than five. A pigeon lives there. On the way up Ed has written on the wall, floor by floor (see STORIES); 13 has been painted over,
   but there is a curtain and a light in it. On 31 the pigeon has moved into the lunch tin with her family.
 * The dial: 1, 4, 8, 12, a polished place where 13 was, 20, 27, 31. The hand and the number are drawn by the game (game/scripts/act4/lift_ride.gd).
@@ -1015,7 +1015,7 @@ def shaft(K):
                         t, c = STORIES[n]
                         geo.card(word_png(t, c, HAND, 360, 110, .12, n), X(740), zf(n, 152), 1.30, .40, y=D0 - .012, glow=.30, rot=(.05, -.04)[n % 2], name='card sharp flat')
                 if part == 'a':
-                    geo.card(paper_png((('BACK IN 5.', HAND, 58, 42, '#2a2a5a'), ('ED', HAND, 56, 100, '#a8282a')), '#fff4d0', 220, 140), X(744), zf(1, 144), .98, .62, y=D0 - .03, rot=-.05, glow=.42, name='card sharp')
+                    geo.card(paper_png((('LUNCH.', HAND, 58, 42, '#2a2a5a'), ('ED', HAND, 56, 100, '#a8282a')), '#fff4d0', 220, 140), X(744), zf(1, 144), .98, .62, y=D0 - .03, rot=-.05, glow=.42, name='card sharp')
                     g = G('hard hat')
                     x, z = X(776) + .16, zf(1, 178)
                     g.lathe([(.20, 0), (.20, .015), (.145, .02), (.14, .09), (.09, .15), (0, .17)], x - .02, D0 - .20, z, paint('#f0b030', .3, .1, .1), 18)

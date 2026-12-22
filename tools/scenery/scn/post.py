@@ -28,6 +28,62 @@ def load(path):
     return ch
 
 
+def size(path):
+    """(width, height) of a kept render without reading its pixels"""
+    import OpenEXR
+    lo, hi = OpenEXR.File(path, separate_channels=True, header_only=True).parts[0].header['dataWindow']
+    return int(hi[0] - lo[0]) + 1, int(hi[1] - lo[1]) + 1
+
+
+def save(path, ch):
+    """writes channels as `load` returned them, in the layout Blender uses: one part per pass"""
+    import OpenEXR
+    parts = {}
+    for k, v in ch.items():
+        half = any(w in k for w in ('.Combined.', '.Noisy Image.', '.Diffuse Color.', '.Emission.'))
+        parts.setdefault(k.rsplit('.', 1)[0], {})[k] = np.ascontiguousarray(v, np.float16 if half else np.float32)
+    head = lambda n: dict(name=n, compression=OpenEXR.ZIPS_COMPRESSION, type=OpenEXR.scanlineimage)
+    OpenEXR.File([OpenEXR.Part(head(n), c, n) for n, c in parts.items()]).write(path)
+
+
+def lay(ch, new, x, y, feather):
+    """puts the freshly rendered channels `new` into the picture `ch` with their corner at texel (x, y). Colour runs into the old
+    picture over `feather` texels, except along the picture's own border; depth and object numbers change in the middle of that seam.
+    Returns how much the two differ along the seam: more than about .03 means that the old picture is of an older set"""
+    k0 = next(iter(ch))
+    H, W = ch[k0].shape
+    h, w = new[k0].shape
+    xx, yy = np.arange(w) + .5, np.arange(h) + .5
+    m = np.ones((h, w), np.float32)
+    for inside, d, across in ((x > 0, xx, True), (x + w < W, w - xx, True), (y > 0, yy, False), (y + h < H, h - yy, False)):
+        if inside:
+            f = np.clip(d / feather, 0, 1).astype(np.float32)
+            m = np.minimum(m, f[None, :] if across else f[:, None])
+    seam = m < 1
+    hard = m > .5
+    old = {k: v[y:y + h, x:x + w] for k, v in ch.items()}
+    ids = next(k for k in ch if 'Object Index' in k)
+    a, b = np.round(old[ids]).astype(np.int64), np.round(new[ids]).astype(np.int64)
+    name, top = {}, int(np.round(ch[ids]).max()) + 1                    # a set with one object more numbers everything behind it differently
+    for i in np.unique(b):
+        v, n = np.unique(a[(b == i) & seam], return_counts=True)
+        if not n.size:
+            v, n = np.unique(a[b == i], return_counts=True)
+            if n.max() < .5 * n.sum():
+                v = np.array([top])
+                top += 1
+        name[i] = int(v[n.argmax()] if v.size > 1 else v[0])
+    now = np.zeros_like(new[ids])
+    for i, j in name.items():
+        now[b == i] = j
+    rgb = [k for k in ch if '.Combined.' in k and k[-1] in 'RGB']
+    off = max(float(np.abs(np.minimum(old[k], 1.5) - np.minimum(new[k], 1.5))[seam].mean()) for k in rgb) if seam.any() else 0.
+    for k in ch:
+        v = now if k == ids else new[k]
+        old[k][:] = np.where(hard, v, old[k]) if ('Object Index' in k or 'Depth' in k) else old[k] * (1 - m) + v * m
+    return off
+
+
 def _pick(ch, name, comps):
     return np.stack([ch[[k for k in ch if k.endswith('.' + name + '.' + c)][0]] for c in comps], -1)
 

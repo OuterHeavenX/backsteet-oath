@@ -359,7 +359,7 @@ def nave(K):
     g = G('shelves')
     stack(g, 362, 420, WD + .55, 92, 8, r, 'KETTLE ST')
     stack(g, 560, 618, WD + .55, 92, 8, r, 'CANAL WALK')
-    stack(g, 416, 450, WD + 1.35, 102, 8, r, 'BRICK ROW')
+    stack(g, 416, 450, WD + 1.35, 102, 8, r, 'BRICKROW')
     stack(g, 530, 564, WD + 1.35, 102, 8, r, 'RAIL ST')
     stack(g, 446, 466, WD + 2.3, 116, 8, r)
     stack(g, 514, 534, WD + 2.3, 116, 8, r)

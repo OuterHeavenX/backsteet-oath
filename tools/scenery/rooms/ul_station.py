@@ -14,7 +14,7 @@ THE STORIES
 * Boot prints come down the stairs, cross the ticket hall and go straight over the platform's edge, along a plank with a hand rail made of rope.
 * The Moles' night watch hangs in a hammock between a column and a drain pipe, boots out, helmet over his eyes: WAKE ME IF THEY COME.
   When Kowal has fallen the hammock is empty, the blanket is folded, and they have left one lamp.
-* The Moles keep a slate: DAYS SINCE THE LAST TRAIN, 6,214. It says 0 from the day Number 9 comes home (quest train4):
+* The Moles keep a slate: DAYS SINCE THE LAST TRAIN, 6,177 (since September 1971). It says 0 from the day Number 9 comes home (quest train4):
   she stands at the platform every night, lights on, doors where Nico steps off."""
 import contextlib
 import random
@@ -296,7 +296,7 @@ def hall(K):
     ul.globe(K, s, 103, 100, color='#cfe8d4', power=30)
     s.enamel(48, 47, 'TO STREET', 2.1, .42, arrow='u')
     # the ticket window. Somebody lives behind the curtain and is in no hurry
-    ul.ticket(K, s, 161, w=2.7, power=54, note=('BACK IN', '5 MINUTES'))
+    ul.ticket(K, s, 161, w=2.7, power=54, note=('CLOSED', "SINCE '71"))
     x, d = X(161), s.d
 
     def cloth_(i):
@@ -454,7 +454,7 @@ def wall(K):
 def days(K):
     """the Moles count. On the evening when Number 9 comes home they wipe the slate"""
     x, z, d = X(1057), Z(133, 4.3), 4.26
-    n = '0' if K.state == 'nine_days' else '6,214'
+    n = '0' if K.state == 'nine_days' else '6,177'
     g = G('slate')
     g.box(x - .92, x + .92, d - .03, d + .02, z - .66, z + .66, wood('#8a6a44', .6, .4, .5))
     g.build()

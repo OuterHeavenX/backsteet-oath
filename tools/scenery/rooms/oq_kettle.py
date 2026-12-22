@@ -137,8 +137,7 @@ def brownstones(K):
     g.build()
     # notices
     w = Face(94, 300, 40, name='bills')
-    w.picture(art2d.poster('lostcat'), 172, 170, .36, .50, -.04, fade=.25)
-    w.picture(art2d.label('BUS STOP  9  14  31', '#e8e4d8', '#1e4a6a'), 172, 150, .5, .2)
+    w.picture(art2d.poster('lostcat'), 234.6, 163, .34, .48, -.04, fade=.25)
 
 
 # ================================================================================================= the Lucky Spoon, x 304..616
@@ -881,7 +880,7 @@ def kettle_arms(K):
     # the great flood, and what became of the caretaker's paint
     g.box(X(1418), X(1423.5), -.07, -.05, .90, 1.06, BR_)
     g.box(X(1407), X(1450), -.062, -.05, .885, .895, flat('#3a4a5a'))
-    geo.card(art2d.label('HIGH WATER 1954', '#c89a4a', '#2a2030'), X(1420.8), .98, .185, .13, y=-.075, name='card sharp')
+    geo.card(art2d.label('HIGH WATER 1953', '#c89a4a', '#2a2030'), X(1420.8), .98, .185, .13, y=-.075, name='card sharp')
     b.done()
     w = Face(1318, 1600, 8, d=-.05, name='w')
     w.picture(art2d.label('NO LOITERING  NO BALL GAMES', '#e8e4d8', '#8a2a28', w=300), 1449, 150, .62, .20)

@@ -419,7 +419,7 @@ def east_end(K):
     g = G('timetable frame')
     g.box(x - .35, x + .35, d - .02, d + .03, z - .52, z + .52, pr._iron('#457c78'))
     g.build()
-    geo.card(pr.placard(('1979', 'KETTLE ST|7.10', 'HARBOUR|8.40', 'EVERY DAY', 'EXCEPT DAYS'), 210, 310, '#efe6cc', '#3a4a6a', head='#b04038', wear=.5), x, z, .62, .94, d - .035, .8, name='times sharp')
+    geo.card(pr.placard(('1979', 'KETTLE ST|7.10', 'HARBOR|8.40', 'EVERY DAY', 'EXCEPT DAYS'), 210, 310, '#efe6cc', '#3a4a6a', head='#b04038', wear=.5), x, z, .62, .94, d - .035, .8, name='times sharp')
     geo.card(art2d.graffiti('ha', 'tag', ('#2f50b0', '#2f50b0', '#2f50b0')), x + .21, z + .345, .22, .19, d - .042, .8, name='ha sharp')
     f = Face(1203, 1350, 34, brick('#9a5444', '#7a4038', grime=.9, soot=.3), trim=stone('#c0a890'), name='gable')
     f.quoins()

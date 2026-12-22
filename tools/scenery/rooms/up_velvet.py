@@ -350,7 +350,7 @@ def bricks(K):
         ms.washing_line(K, 420, 700, 130, 7)
     w = Face(60, 762, 40, d=-.008, name='pinned')
     w.picture(slate_png(('HEMS WHILE', 'YOU WAIT'), 420, 140, '#f2e4c4', '#7a2a30'), 104, 126.5, 1.72, .56, 0., glow=.14)
-    w.picture(slate_png(('TESS AT TEN.', 'BRING A CHAIR.')), 462, 194.5, 1.62, .48, .01, glow=.10)
+    w.picture(slate_png(('TESS AT 12.', 'BRING A CHAIR.')), 462, 194.5, 1.62, .48, .01, glow=.10)
     w.picture(buy_png(), 666.5, 166, .74, 1.0, .02, glow=.16)
     w.g.build()
     g = G('stuff')

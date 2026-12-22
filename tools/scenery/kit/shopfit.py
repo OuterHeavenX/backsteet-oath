@@ -1412,7 +1412,7 @@ def number_plates(K, u0, u1, y0, y1, n=6):
 
 
 @_art
-def _tractor_cal(head='MISS OCTOBER', days=31, first=6, done=17):
+def _tractor_cal(head='MISS AUGUST', days=31, first=1, done=17):
     im = Image.new('RGBA', (200, 300), '#f4efe4')
     d = ImageDraw.Draw(im)
     for k in range(120):
@@ -7565,7 +7565,7 @@ def _keyboard_art(w, h, rows, gone):
     return im
 
 
-KEYS = ((('KETTLE STREET', (31, 33, 35, 37, 39, 41)), ('RAIL STREET', (4, 6, 8, 10, 12))), (('VELVET STREET', (11, 13, 15, 17, 19)), ('BRICK ROW', (2, 4, 6, 8, 10, 12))))
+KEYS = ((('KETTLE STREET', (31, 33, 35, 37, 39, 41)), ('RAIL STREET', (4, 6, 8, 10, 12))), (('VELVET STREET', (11, 13, 15, 17, 19)), ('BRICKROW', (2, 4, 6, 8, 10, 12))))
 
 
 def key_wall(K, u0, u1, y0, y1, rows=KEYS, gone=(37,), words="WON'T|SELL", swing=39, name='keys'):
@@ -8078,7 +8078,7 @@ def sheet_bait(K):
     surprised_fish(K, 474, 54)
     bait_tanks(K, 428, 532)
     chowder_corner(K, 578)
-    note(K, 268, 152, 'BACK IN 5 MIN|(5 FISH)', .9, tape=True, pin=None)
+    note(K, 268, 152, 'GONE FISHING|(5 FISH)', .9, tape=True, pin=None)
     person('townb', X(360), D(236), dress=2)
     person('townc', X(236), D(230), flip=True, dress=1)
 
@@ -8096,7 +8096,7 @@ def sheet_office(K):
     golden_shovel(K, 380, 78)
     drafting_table(K, 414)
     blueprint_bin(K, 456)
-    chart(K, 462, 122, ('RENT', 'KETTLE ST > DOUBLE', 'BRICK ROW > DOUBLE', 'MERCY > .00'), 1.7, .95)
+    chart(K, 462, 122, ('RENT', 'KETTLE ST > DOUBLE', 'BRICKROW > DOUBLE', 'MERCY > .00'), 1.7, .95)
     props.build('filing_cabinet', X(492), D(226), {})
     g = G('side table')
     g.box(X(508), X(552), -.62, 0, .74, .80, wood('#7a5a40'))

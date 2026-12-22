@@ -6,7 +6,7 @@ Light: moon and rain through the windows of the far wall, green and cool; agains
 people fight in front of it. At the east end the plain white light of the office.
 
 Stories, from left to right: KETTLE 27, an armchair, a lamp, a television that is still on, and LOT 1, CAT, asleep | the board TAKEN IN 4118, GIVEN BACK 1
-(THE CAT. IT CAME BACK.) | the bundle of KETTLE ST signs, tied with string | front doors, filed like records; the last still says BACK IN 5 MIN |
+(THE CAT. IT CAME BACK.) | the bundle of KETTLE ST signs, tied with string | front doors, filed like records; the last still says AT DOT'S. BACK SOON |
 children's bicycles, UNCLAIMED | a shelf that gave way and is held up by law books, TEMPORARY | the break room, 4 MIN. | LINE 2 | the packing bench: RULE 1:
 NO FAMILY PHOTOS, and whoever packs here has hung up every one of them | four letters from four shops that somebody has put side by side | all the clocks |
 window boxes, NOT ON THE LIST. WATERED ANYWAY. | crates for UPTOWN: 1 STREET LAMP (CHARMING) | Eli's poster, and from the night shift: HE LEAVES THE PEAS."""
@@ -395,7 +395,7 @@ def street_(K):
     a, m, b = X(262) + .08, X(346), X(430) - .08
     # the bundle: six plates of Kettle Street, tied with string like old newspapers
     z, x, g = zs[0], X(305), G('street plates')
-    back = [('BRICK ROW', '#7a4a34', X(292), 1.14, .05), ('BRINE ST', '#2c4a72', X(322), 1.24, -.09), ('TAR LANE', '#5a5a3c', X(281), .84, .10)]
+    back = [('BRICKROW LN', '#7a4a34', X(292), 1.14, .05), ('BRINE ST', '#2c4a72', X(322), 1.24, -.09), ('TAR LANE', '#5a5a3c', X(281), .84, .10)]
     for t, c, q, h, rot in back:
         card(art2d.street(t, c), q, z + h, 1.7, .40, y=.80 + .03 * abs(rot), rot=rot, name='card sharp')
     for i in range(6, 0, -1):
@@ -432,7 +432,7 @@ def street_(K):
     g.box(x0 + .28, x0 + .54, d - .02, d, z + .66, z + .70, brass())
     g.lathe([(.045, 0), (.045, .16), (.022, .22), (.024, .26), (0, .26)], x0 - .10, d - .12, z, flat('#e8ece4', .2), 12)
     g.build()
-    card(note((('BACK', HAND, 60, 34, '#2c4a8a'), ('IN 5 MIN', HAND, 60, 86, '#2c4a8a')), '#f4f0e0', 170, 120), x0 + .41, z + 1.38, .50, .36, y=d - .02, rot=.06, name='card sharp')
+    card(note((("AT DOT'S.", HAND, 52, 34, '#2c4a8a'), ('BACK SOON', HAND, 52, 86, '#2c4a8a')), '#f4f0e0', 170, 120), x0 + .41, z + 1.38, .50, .36, y=d - .02, rot=.06, name='card sharp')
     warm(m, b, zs[1], 40, '#ffd9a0')
     # above: a sign that never got the message, and sofas
     z = zs[1]

@@ -1,5 +1,5 @@
 """CAPTAIN HOLT KEEPS THE MARKET. Six in the morning, the first sun is on the awnings and on her: upright as a post between two crates in
-which even the fish stand to attention. Round everything runs a line of chalk. 63 DAYS SINCE ANYBODY KICKED THE FISH.
+which even the fish stand to attention. Round everything runs a line of chalk. 63 DAYS AND NOBODY HAS KICKED A FISH.
 Light: blue morning shade on the ground, one stripe of first sun from the left that finds the captain, gold on the roofs.
 For who looks twice: the pigeons keep to their lane, in single file; the last fish of the parade is a very small recruit; one orange is
 missing from the top of the pyramid, and there is a chalk ring where it has to go back."""
@@ -85,7 +85,7 @@ def notice(K):
     for s in (-1, 1):
         g.wire((X(u) + s * .66, d + .02, z + .29), (X(u) + s * .72, d + .02, z + 1.1), 0, .010, wt.manila())
     g.build()
-    words(['DAYS SINCE ANYBODY', 'KICKED THE FISH'], u + 6.6, z, 1.12, .44, d - .008, (0, 0, 0, 0), ['#f6ecd0', '#f6ecd0'], BEBAS, px=900, pad=.03)
+    words(['DAYS AND NOBODY', 'HAS KICKED A FISH'], u + 6.6, z, 1.12, .44, d - .008, (0, 0, 0, 0), ['#f6ecd0', '#f6ecd0'], BEBAS, px=900, pad=.03)
     words(['63'], u - 16., z, .42, .46, d - .012, '#f6ecd0', ['#c02a20'], MARK, px=300, pad=.03, rot=.05, name='number card sharp')
 
 

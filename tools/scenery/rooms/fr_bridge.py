@@ -4,7 +4,7 @@ dock road stands on end against the sky, red lamps blinking, and nobody but the 
 Light: grey-teal from the whole ceiling of cloud, no cast shadows, everything wet. Warm are only the sodium lamps, the hatch
 from the Underline and the tender's window.
 
-Stories, from left to right: the service hatch with light from below; the fair poster at the bus stop that promises every lamp lit; the
+Stories, from left to right: the service hatch with light from below; the fair poster at the bus stop, SUMMER '79, still in its case (after the fair: a new one that promises every lamp lit); the
 brass plate; the painter's cradle, where the new green paint stops in the middle of a girder (WET PAINT SINCE MARCH); rods, stool and a
 bucket full of rain (BACK WHEN DRY); the tender's cabin (BRIDGE UP, KETTLE ON); the pickup that has waited so long for the leaf that a gull
 is breeding on its roof (EGGS. PLEASE WAIT); the height bar with the tally of the roofs it has taken."""
@@ -31,6 +31,7 @@ STATES = dict(
     bridge_down=dict(region=LEAF, requires='boss_sabine'),        # and open again afterwards; both cover the same rectangle
     eli_gone_a=dict(region=(1034, 1062, 182, 212), requires='boss_rook'),      # Eli is home: nobody needs the posters any more
     eli_gone_b=dict(region=(602, 630, 184, 216), requires='boss_rook'),
+    fair_on=dict(region=(152, 208, 150, 226), requires='a4_lights_done'),       # a new poster in the case: every lamp lit
 )
 CREAM, INK, RED, SLATE = '#efe6d0', '#1c1f24', '#b03a2c', '#56616a'
 SLAB, CAPS, HAND = 'AlfaSlabOne-Regular.ttf', 'BebasNeue-Regular.ttf', 'PermanentMarker-Regular.ttf'
@@ -56,8 +57,8 @@ def note(rows, bg='#f0ead8', w=200, h=140, border=None, nails=False):
 
 
 @art2d.cached
-def fair():
-    """the boardwalk fair: a wheel of lamps over a dark sea"""
+def fair(old=False):
+    """the boardwalk fair: a wheel of lamps over a dark sea. old = the poster of the last summer, which nobody has taken out of its case"""
     w, h = 300, 440
     im = Image.new('RGBA', (w, h), '#23365c')
     d = ImageDraw.Draw(im)
@@ -74,7 +75,7 @@ def fair():
     d.polygon([(cx - 8, cy), (cx + 8, cy), (cx + 58, 320), (cx + 42, 320)], fill='#e8dcc0')
     d.polygon([(cx - 8, cy), (cx + 8, cy), (cx - 42, 320), (cx - 58, 320)], fill='#e8dcc0')
     d.rectangle((0, 316, w, h), fill='#c8402e')
-    for t, f, s, y, c in (('BOARDWALK', SLAB, 60, 36, '#ffe0a0'), ('FAIR', SLAB, 66, 82, '#ffe0a0'), ('EVERY LAMP LIT', CAPS, 54, 352, '#fff2d8'), ('RIDE THE 6', CAPS, 46, 404, '#ffd060')):
+    for t, f, s, y, c in (('BOARDWALK', SLAB, 60, 36, '#ffe0a0'), ('FAIR', SLAB, 66, 82, '#ffe0a0'), ("SUMMER '79" if old else 'EVERY LAMP LIT', CAPS, 54, 352, '#fff2d8'), ('RIDE THE 6', CAPS, 46, 404, '#ffd060')):
         d.text((w / 2, y), t, font=art2d.fit(d, t, f, w - 26, s), fill=c, anchor='mm')
     return im
 
@@ -279,7 +280,8 @@ def bus_corner(K):
         g.box(x + sd * .44 - .05, x + sd * .44 + .05, d - .06, d, 0, .42, fr)
     g.box(x - .62, x + .62, d - .16, d + .04, 2.06, 2.13, fr)
     g.build()
-    card(fair(), x, 1.24, .98, 1.50, d - .108, glow=0., name='card sharp')
+    new = K.state == 'fair_on'
+    card(fair(not new), x, 1.24, .98, 1.50, d - .108, glow=0., fade=0. if new else .16, tint=None if new else '#d8ccc0', name='card sharp')
     with grab() as o:
         g = G('case tube')
         g.box(x - .46, x + .46, d - .20, d - .15, 2.02, 2.055, emit('#fff0d0', 6, 3.))
@@ -540,7 +542,7 @@ def bridge(K):
         g.box(x - .04, x + .04, d, d + .08, 0, 2.3, galv())
         g.build()
         card(note((('DOCK ROAD', CAPS, 58, 34, '#eef2f2'), ('CLOSED', CAPS, 72, 90, '#eef2f2'), ('greyline', 'Righteous-Regular.ttf', 40, 138, '#c8d4d8')), SLATE, 230, 164), x - .12, 1.98, 1.02, .72, d - .02, name='card sharp')
-        card(note((('SAYS WHO?', HAND, 48, 30, RED),), CREAM, 200, 60), x - .1, 1.46, .86, .27, d - .03, rot=.06, name='card sharp')
+        card(note((('WE NOTICED.', HAND, 48, 30, RED),), CREAM, 200, 60), x - .1, 1.46, .86, .27, d - .03, rot=.06, name='card sharp')
 
 
 # ================================================================================================= x 1384..1760: the dock side

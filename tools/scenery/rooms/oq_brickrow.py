@@ -408,7 +408,7 @@ def garage(K):
     else:
         for k in range(5):
             g.poly([(X(630) + k * .16, .10, Z(178)), (X(630) + k * .16 + .16, .10, Z(178)), (X(630) + k * .16 + .1, .10, Z(178) + .2 + .13 * (k % 3))], flat('#bfe0e8', .05, .9))
-    f.picture(art2d.bill((('TYRES', SLAB, 46, 10, '#2a2430'), ('NEW 38', BEB, 44, 74, '#2a2430'), ('NEARLY 19', BEB, 44, 120, '#2a2430'), ('HOPEFUL 6', BEB, 44, 166, '#c8302e')), '#e8c24a', 200, 220), 609, 145, .50, .54, out=.02)
+    f.picture(art2d.bill((('TIRES', SLAB, 46, 10, '#2a2430'), ('NEW 38', BEB, 44, 74, '#2a2430'), ('NEARLY 19', BEB, 44, 120, '#2a2430'), ('HOPEFUL 6', BEB, 44, 166, '#c8302e')), '#e8c24a', 200, 220), 609, 145, .50, .54, out=.02)
     if K.state != 'eli_gone_a':
         f.picture(art2d.poster('missing'), 609.5, 169, .44, .60, -.02, out=.02)
     f.picture(art2d.graffiti('MARA', 'tag', ('#f0d060', '#000', '#000'), 5), 547, 187, .9, .3, .03, out=-.085)
@@ -578,7 +578,7 @@ def alvarez(K):
     g.slab([(xa - .14, z0 + 1.36), (xb + .14, z0 + 1.36), ((xa + xb) / 2, z0 + 1.82)], d - .15, d + 1.1, RD)
     g.box(xa + .16, xa + .56, d - .02, d, z0 + .40, z0 + .92, flat('#2a1a1c'))
     g.slab([(xa + .18, z0 + .42), (xa + .54, z0 + .42), (xa + .54, z0 + .40), (xa + .18, z0 + .40)][::-1], d - .1, d, WD)
-    text('LAS SENORAS', (xa + xb) / 2 + .02, z0 + 1.12, .15, flat('#fff0d0'), font=BEB, y=d - .01, ext=.004, width=1.0)
+    text('LAS SEÑORAS', (xa + xb) / 2 + .02, z0 + 1.12, .15, flat('#fff0d0'), font=BEB, y=d - .01, ext=.004, width=1.0)
     xc, xd = xb + .1, X(988)                                             # the run
     for x in (xc, (xc + xd) / 2, xd):
         g.box(x - .03, x + .03, d - .03, d + .03, z0, z0 + 1.15, WD)
@@ -872,7 +872,7 @@ def rec(K):
     sf.banner(K, 1453, 1509, 141, 'SOUP. SIT.', h=.34, bg='#f0dca0', name=None)
     K.add_ambient('steam', 1476, 160, rate=.5)
     # ---- notices, the case beside the door, the ball court on the end wall
-    f.picture(sheet_note(('YOUTH BOXING 6 PM', 'WED DANCE. THU SOUP.', 'LOST: ONE GLOVE', 'FOUND: 40 GLOVES'), '#f4ecd4', '#2a3a5a', w=240, h=220), 1364.8, 168, .52, .60, out=.05)
+    f.picture(sheet_note(('YOUTH BOXING 6 PM', 'WED DANCE. FRI SOUP.', 'LOST: ONE GLOVE', 'FOUND: 40 GLOVES'), '#f4ecd4', '#2a3a5a', w=240, h=220), 1364.8, 168, .52, .60, out=.05)
     g.box(X(1364.8) - .29, X(1364.8) + .29, -.03, 0, Z(168) - .33, Z(168) + .33, wood('#7a4a2a'))
     if K.state != 'eli_gone_b':
         f.picture(art2d.poster('missing'), 1435.5, 168, .44, .60, .03, out=.02)
@@ -882,7 +882,7 @@ def rec(K):
         g.box(a, b, -.006, 0, c, e, chalk)
     for k in range(2):
         g.ring((x0 + x1) / 2, 0, Z(155), .10 + .16 * k, .13 + .16 * k, -.006, 0, chalk, 24)
-    f.picture(sheet_note(('RECORD: 212', 'BENNY, 1958', 'AGE 9'), '#00000000', '#ece6ee', w=200, h=140, f=MARK), 1539, 186, .80, .52, .02, out=.02)
+    f.picture(sheet_note(('RECORD: 212', 'BENNY, 1933', 'AGE 9'), '#00000000', '#ece6ee', w=200, h=140, f=MARK), 1539, 186, .80, .52, .02, out=.02)
     f.done()
     q = G('rec foot')                                                   # bikes of the youth boxing class
     st.bike(q, 1276, 217.4, c='#c83a34')

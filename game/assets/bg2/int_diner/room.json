@@ -97,7 +97,7 @@
   {
    "file": "fg_sauces.webp",
    "x": 470.0,
-   "y": 378.08,
+   "y": 383.0,
    "parallax": 1.2,
    "fade": true,
    "density": 2
@@ -353,12 +353,12 @@
   {
    "type": "anim",
    "file": "an_pass_wheel.webp",
-   "x": 422.667,
-   "y": 94.667,
+   "x": 423.333,
+   "y": 95.0,
    "density": 3,
    "cell": [
-    89,
-    65
+    85,
+    62
    ],
    "cols": 12,
    "frames": 12,
@@ -372,11 +372,11 @@
   {
    "type": "anim",
    "file": "an_pass_cook.webp",
-   "x": 390.0,
+   "x": 390.333,
    "y": 112.667,
    "density": 3,
    "cell": [
-    99,
+    97,
     103
    ],
    "cols": 4,
@@ -410,12 +410,12 @@
   {
    "type": "anim",
    "file": "an_bar_mixer.webp",
-   "x": 403.667,
-   "y": 161.333,
+   "x": 404.0,
+   "y": 162.0,
    "density": 3,
    "cell": [
-    42,
-    49
+    40,
+    46
    ],
    "cols": 4,
    "frames": 4,
@@ -429,12 +429,12 @@
   {
    "type": "anim",
    "file": "an_supper_a.webp",
-   "x": 475.667,
-   "y": 171.667,
+   "x": 476.333,
+   "y": 172.667,
    "density": 3,
    "cell": [
-    89,
-    157
+    85,
+    154
    ],
    "cols": 6,
    "frames": 6,
@@ -448,12 +448,12 @@
   {
    "type": "anim",
    "file": "an_supper_b.webp",
-   "x": 521.0,
-   "y": 171.667,
+   "x": 516.333,
+   "y": 175.333,
    "density": 3,
    "cell": [
-    103,
-    155
+    104,
+    156
    ],
    "cols": 4,
    "frames": 4,

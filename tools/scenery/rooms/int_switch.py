@@ -620,7 +620,7 @@ def breakers(K):
             g.tube([(x, -.20, z), (x + a * .3, -.24 - o, z - n * .25), (x + a * .8, -.24 - o * .8, z - n * .7), (x + a, -.24 - o * .5, z - n)], .016, copper() if c == '#c0764a' else flat(c, .5), 5)
         g.slab([(x0 + .02, z0 - .35), (x0 + .70, z0 - .20), (x0 + .55, z0 + .62), (x0 - .10, z0 + .46)], -.42, -.39, paint('#3a4650', .45, .4, .5))    # a cover hangs by one screw
         g.build()
-    pic = ins.calendar(K, 771, 128, w=.92, pic='boat', month='OCTOBER', ring=17, word='FISH!')
+    pic = ins.calendar(K, 771, 128, w=.92, pic='boat', month='AUGUST', ring=17, word='FISH!')
     put(sign_png((('GONE FISHING', SLAB, 60, 38, '#28508a'), ('- R. PEREIRA', MARK, 52, 92, '#a8302a')), '#fff4d8', 340, 124), 773, 154, 1.25, .43, .04, rot=-.03, glow=.2)
     with own(K, 48):
         ins.lockers(K, 772, n=2, h=.78, open_=9, c='#4a5e66', names=('PEREIRA', 'NIGHT'), top=False)

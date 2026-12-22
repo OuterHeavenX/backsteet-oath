@@ -185,7 +185,7 @@ def parish(K):
         g.slab([(x - .09, Z(136) - .10), (x, Z(136) - .32), (x + .09, Z(136) - .10)], -.17, -.15, w)
     g.build()
     ins.piano(K, 66, None, '#6a3a26', name='metronome')
-    sf.chalkboard(K, 62, 112, 116, 148, rows=('THIS WEEK', 'MON > BOXING', 'WED > DANCE', 'THU > BINGO', 'FRI > SOUP'))
+    sf.chalkboard(K, 62, 112, 116, 148, rows=('THIS WEEK', 'MON > BOXING', 'WED > DANCE', 'THU > LADDER', 'FRI > SOUP'))
     # the hymn board
     P = sheet_png((('HYMNS', RYE, 34, 6, '#ffd98a'), ('14', BEBAS, 46, 46, '#f4ecd8'), ('203', BEBAS, 46, 92, '#f4ecd8'), ('ROUNDS', RYE, 28, 146, '#ffd98a'), ('3', BEBAS, 46, 178, '#ff8a6a')), '#4a2a20', 110, 230, '#8a5a34')
     put(P, 47, 131, .50, 1.05, .05)

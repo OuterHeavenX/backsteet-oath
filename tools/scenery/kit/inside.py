@@ -3425,14 +3425,14 @@ def _chart(w=260, h=190):
     d.ellipse(s(208, 158, 248, 186), outline='#4a3428', width=2)
     d.polygon(s(228, 154, 232, 172, 228, 190, 224, 172), fill='#a8342e')
     d.polygon(s(210, 172, 228, 168, 246, 172, 228, 176), fill='#4a3428')
-    art2d.line(d, 'BELLWETHER HARBOUR', 'Rye-Regular.ttf', 30, 326, '#4a3428', 420)
+    art2d.line(d, 'BELLWETHER HARBOR', 'Rye-Regular.ttf', 30, 326, '#4a3428', 420)
     d.rectangle(s(2, 2, w - 3, h - 3), outline='#4a3428', width=4)
     return im.resize((w, h), Image.LANCZOS).convert('RGBA')
 
 
 NOTES = (                                       # (paper, ink, lines, kind): kind strips = tear-off telephone numbers
     ('#f4eedc', '#2a2433', ('DRUMMER', 'WANTED', 'OWN VAN'), 'strips'), ('#f0dc6a', '#8a2a2a', ('PIANO', 'FOR SALE', 'ONE KEY SHORT'), ''),
-    ('#cfe4ea', '#26406a', ('LOST:', 'LEFT GLOVE', 'HAVE RIGHT'), ''), ('#f4eedc', '#2a2433', ('ROOM FREE', 'NO TUBAS', 'KETTLE ST'), 'strips'),
+    ('#cfe4ea', '#26406a', ('LOST:', 'ONE TUBA', 'NO HURRY'), ''), ('#f4eedc', '#2a2433', ('ROOM FREE', 'NO TUBAS', 'KETTLE ST'), 'strips'),
     ('#f0c8c0', '#7a2a3a', ('KITTENS', 'FREE', 'BRING BOX'), 'cat'), ('#d8ecc8', '#2a5a3a', ('SOFTBALL', 'SUNDAY 10', 'BRING BASES'), ''),
     ('#f4eedc', '#a8322e', ('WHO TOOK', 'MY SOUP?', '- HAL'), ''), ('#e8e4f0', '#3a2a5a', ('CHOIR', 'THURSDAYS', 'BASS NEEDED'), 'strips'),
     ('#f4eedc', '#2a2433', ('FOUND:', '1 TOOTH', 'ASK AT DESK'), ''), ('#f0dc6a', '#2a2433', ('DANCE', 'SAT. 8 PM', 'UPSTAIRS'), ''),
@@ -3477,8 +3477,8 @@ def _note(i, w=120, h=150):
 
 
 @art2d.cached
-def _monthly(pic='boat', month='OCTOBER', ring=21, word='PIE!', w=150, h=210):
-    """calendar sheet: a picture, a month, days crossed out, one day that matters"""
+def _monthly(pic='boat', month='AUGUST', ring=21, word='PIE!', w=150, h=210, first=0):
+    """calendar sheet: a picture, a month, days crossed out, one day that matters. The story plays in August 1988, which began on a Monday (first = 0)"""
     im, d, s = _canvas(w, h, '#f2ecdc', 2)
     bg = dict(boat=('#7ab8d0', '#f0e0b8'), wheel=('#f0a860', '#f8e0a0'), house=('#a8c8a0', '#f0e8c0'), cat=('#d8a0a8', '#f8e8d0'), pie=('#e8c890', '#fff0d0'), cup=('#c88a5a', '#f8e0c0')).get(pic, ('#8ab0c8', '#f0e0c0'))
     for i in range(int(h * .52) * 2):
@@ -3488,8 +3488,8 @@ def _monthly(pic='boat', month='OCTOBER', ring=21, word='PIE!', w=150, h=210):
     art2d.line(d, month, 'BebasNeue-Regular.ttf', h * .24, h * 1.03, '#fff4e0', w * 2)
     cw, ch = w / 7.6, h * .062
     for k in range(31):
-        x, y = w * .04 + cw * ((k + 6) % 7 + .5), h * .68 + ch * ((k + 6) // 7 + .1)
-        d.text(s(x, y), str(k + 1), font=art2d.font('BebasNeue-Regular.ttf', 21), fill='#b8342e' if (k + 6) % 7 == 6 else '#3a3040', anchor='mm')
+        x, y = w * .04 + cw * ((k + first) % 7 + .5), h * .68 + ch * ((k + first) // 7 + .1)
+        d.text(s(x, y), str(k + 1), font=art2d.font('BebasNeue-Regular.ttf', 21), fill='#b8342e' if (k + first) % 7 == 6 else '#3a3040', anchor='mm')
         if k + 1 < ring - 4:
             d.line(s(x - 4, y - 4, x + 4, y + 4), fill='#6a6070', width=2)
         if k + 1 == ring:
@@ -4819,7 +4819,7 @@ def tallclock(K, u, y=None, c='#6a3624', time=(4, 25), name=None):
     p.build()
 
 
-def calendar(K, u, y, w=.36, pic='boat', month='OCTOBER', ring=17, word='PIE!', d=0., rot=.03):
+def calendar(K, u, y, w=.36, pic='boat', month='AUGUST', ring=17, word='PIE!', d=0., rot=.03):
     """picture calendar on a nail, days crossed out and one day ringed in red. pic = boat, wheel, house, cat, pie, cup"""
     x, z, h = X(u), Z(y, d), w * 1.4
     g = G('calendar')

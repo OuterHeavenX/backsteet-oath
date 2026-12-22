@@ -5,7 +5,7 @@ the heads of the people. Between the two, as small as a lit matchbox, the bait s
 Light: grey-teal from a low ceiling of cloud, a soft push from the upper left, no hard shadows, everything wet. Warm are the hall of
 the pumps (amber), the bait shop (yellow), two sodium lamps, the turning beacons over the flood gates and the watchman's den.
 
-Stories, from left to right: MABEL and DORIS work, PEARL has a cold and wears a scarf, the clerk sits up with her; the board DAYS SINCE WET
+Stories, from left to right: MABEL and DORIS work, PEARL has a cold and wears a scarf, the clerk sits up with her; the board WET
 FEET; the flood lines without years (TUESDAY, THE BAD ONE, NOT AGAIN); the bait shop whose porch is half a rowing boat, MIND THE HOOKS, and what
 the hooks have caught so far (a grey jacket, a hat); its second window is shuttered until Holt's men are gone, then a red boat stands in it;
 the cork in the flood wall that everybody is asked to leave alone; a fleet of paper boats folded from eviction notices; the box of
@@ -257,7 +257,7 @@ def pump_house(K):
     f.lamp(144.5, 122, 'gooseneck', power=42)
     f.lamp(261.5, 122, 'gooseneck', power=42)
     # between the windows
-    wk.accident_board(g, 144.5, 156, 211, .92, 0., ('DAYS SINCE', 'WET FEET'))
+    wk.accident_board(g, 144.5, 156, 2, .92, 0., ('WET FEET', 'THIS YEAR'))
     wk.gauge(g, 261.5, 146, .21, 'RIVER', .82, -.02, .74, K=K, name='river')
     pl(g, note((('IF IT GOES RED', CAPS, 50, 42, CREAM), ('MOVE UPSTAIRS', CAPS, 50, 98, '#f0c060')), '#2f4a48', 260, 140), 261.5, 168, .98, .53)
     # suction pipes: the street drinks here

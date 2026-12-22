@@ -321,7 +321,7 @@ def drawn(f):
     """like art2d.cached, but a changed drawing is drawn again by itself"""
     @functools.wraps(f)
     def g(*a, **k):
-        key = hashlib.md5(repr((a, sorted(k.items()), _sig(f.__code__), ART)).encode()).hexdigest()[:12]
+        key = hashlib.md5(repr((a, sorted(k.items()), _sig(f.__code__), f.__defaults__, ART)).encode()).hexdigest()[:12]
         p = os.path.join(art2d.DIR, f'{f.__name__.lstrip("_")}_{key}.png')
         if not os.path.exists(p):
             f(*a, **k).save(p + f'.{os.getpid()}', 'PNG')
@@ -1151,10 +1151,10 @@ def ul_safety(kind='hats'):
     elif kind == 'days':
         p = Pen(200, 280, '#e8e4d8')
         p.rect(0, 0, 200, 78, '#2c6a4c')
-        p.text('DAYS SINCE THE', 'BebasNeue', 34, 100, 26, '#f4f0e0', 184)
-        p.text('LAST ACCIDENT', 'BebasNeue', 34, 100, 56, '#f4f0e0', 184)
+        p.text('ACCIDENTS', 'BebasNeue', 34, 100, 26, '#f4f0e0', 184)
+        p.text('THIS WEEK', 'BebasNeue', 34, 100, 56, '#f4f0e0', 184)
         p.rect(48, 94, 152, 222, '#22201c', 4)
-        p.text('0', 'BebasNeue', 150, 100, 158, '#f0c040')
+        p.text('7', 'BebasNeue', 150, 100, 158, '#f0c040')
         p.text('GOOD JOB, CARL', 'PermanentMarker', 20, 100, 250, '#8a2430', 180, rot=3)
     else:
         p = Pen(200, 280, '#28406a')
@@ -1170,7 +1170,7 @@ def ul_safety(kind='hats'):
 
 
 @drawn
-def ul_calendar(month='OCTOBER', days=31, first=2, done=17, pic='boat'):
+def ul_calendar(month='AUGUST', days=31, first=1, done=17, pic='boat'):
     """tear-off calendar with days crossed out, 160 x 240"""
     p = Pen(160, 240, '#f0ead8')
     p.rect(0, 0, 160, 104, '#3a7a88')
@@ -4126,7 +4126,7 @@ def cases(K, u0, u1, y=217, rows=2, seed=None, tarp=True, open_=True):
     g.build()
 
 
-def fileboxes(K, u, y=217, labels=('EVICTIONS', 'NOTICES', 'KETTLE ST', 'BRICK ROW', 'CANAL WALK', 'SIGNED', 'NOT SIGNED'), cols=3, spill=True, seed=None):
+def fileboxes(K, u, y=217, labels=('EVICTIONS', 'NOTICES', 'KETTLE ST', 'BRICKROW', 'CANAL WALK', 'SIGNED', 'NOT SIGNED'), cols=3, spill=True, seed=None):
     """cartons full of other people's homes: file boxes with labels, one tipped over, its papers on the floor"""
     r, x, f = R() if seed is None else random.Random(seed), X(u), D(y)
     g, i = G('fileboxes'), 0

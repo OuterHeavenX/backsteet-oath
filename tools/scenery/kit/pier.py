@@ -1209,7 +1209,7 @@ def shelter(K, x, w=90, y=217, h=2.45, lit=False, timetable=True, bench=True, po
             g = G('timetable')
             g.box(tx - .36, tx + .36, d1 - .10, d1 - .045, 1.02, 2.02, m)
             g.build()
-            geo.card(placard(('1979', 'KETTLE ST|7.10', 'HARBOUR|8.40', 'EVERY DAY', 'EXCEPT DAYS'), 210, 290, '#efe6cc', '#3a4a6a', head='#b04038', wear=.7), tx, 1.52, .64, .92, d1 - .11, .8, name='timetable sharp')
+            geo.card(placard(('1979', 'KETTLE ST|7.10', 'HARBOR|8.40', 'EVERY DAY', 'EXCEPT DAYS'), 210, 290, '#efe6cc', '#3a4a6a', head='#b04038', wear=.7), tx, 1.52, .64, .92, d1 - .11, .8, name='timetable sharp')
             geo.card(art2d.graffiti('ha', 'tag', ('#2f50b0', '#2f50b0', '#2f50b0')), tx + .20, 1.86, .24, .18, d1 - .118, .8, name='ha sharp')
     if lit:
         with grab() as q:

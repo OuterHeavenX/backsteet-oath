@@ -8,7 +8,7 @@ Small stories
 * West: Greyline has bought No. 3 (notice, new plywood). On the second floor somebody has hung a bed sheet out of the window: STILL HERE. The old painted advert
   points the way to the ironworks.
 * HOLE IN THE WALL: somebody really knocked a hole in the wall and sells doughnuts through it. Doughnut 35c, the hole 5c.
-* ORPHEUM: the ladder still stands there, the last letters crooked, a coffee on the rung: BACK IN 5 MIN. A cobweb says otherwise. The box of spare letters explains the
+* ORPHEUM: the ladder still stands there, the last letters crooked, a coffee on the rung: STILL WORKING. A cobweb says otherwise. The box of spare letters explains the
   spelling of FIGHT NITE: OUT OF G. OUT OF H.
 * SPARKY'S TV: a wall of sets that all play, with holes in it where the Saints helped themselves on Monday. SORRY. NO TUBES. ASK THE SAINTS. One set shows the street.
 * The narrowest house of the Mile has five floors and no lift: groceries go up in a basket on a string.
@@ -224,11 +224,11 @@ def orpheum(K):
     for i, (c, k, t) in enumerate((('E', -.17, .2), ('X', .02, -.3), ('Q', .17, .15))):
         text(c, X(708) + k * 1.4, .48, .24, paint('#1a1420' if i != 1 else '#c81a2a', .4, .1, .2), 'BebasNeue-Regular.ttf', y=-.32, ext=.01, rot=t)
     c = at(10.4 / 12)
-    for i in range(5):                                                   # and the spider's opinion of five minutes
+    for i in range(5):                                                   # and the spider's opinion of that
         g.wire((x - .17 + .05 * i, c[0] - .02, c[1] + .1), (x + .17, c[0] - .02, c[1] - .16 + .05 * i), .02, .0035, flat('#d8d0e0'))
     g.build()
     ne._tag('OUT OF G.|OUT OF H.', 708, SY(.20, -.51), .74, .38, -.512, '#f0e8d4', '#28203a', MARK, 0., .2)
-    ne._tag('BACK IN|5 MIN', 690, SY(at(7.6 / 12)[1], at(7.6 / 12)[0] - .04), .66, .46, at(7.6 / 12)[0] - .05, '#f0e08a', '#c0283a', MARK, .06, .25)
+    ne._tag('STILL|WORKING', 690, SY(at(7.6 / 12)[1], at(7.6 / 12)[0] - .04), .66, .46, at(7.6 / 12)[0] - .05, '#f0e08a', '#c0283a', MARK, .06, .25)
 
 
 # ================================================================================================= x 700..984: pizza, SPARKY'S

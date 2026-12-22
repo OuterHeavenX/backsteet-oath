@@ -1722,8 +1722,8 @@ def _teddy(g, a, b, z, k=1.):
 
 
 def tow_truck(K, u, y=219, face=1, color='#3a7f88', odd='#d09a34', dirt=.7, lit=False, who=None, one=False, beacon='tow beacon', hook='tow hook', tow=None, steam=False,
-              title='MERCER', sub='TOWING', power=60, **at):
-    """Mara's tow truck: round old cab, MERCER TOWING on the door, one mudguard from another truck, crane with a swinging hook, amber
+              title='QUINN', sub='TOWING', power=60, **at):
+    """Mara's tow truck: round old cab, QUINN TOWING on the door, one mudguard from another truck, crane with a swinging hook, amber
     beacon (names for the game, None = still), a one-eyed teddy on the bumper. one = near headlamp broken and taped, tow = kind of car
     on the hook ('hatch', 'sedan' ..), steam = the radiator boils"""
     v = Veh('tow truck', u, y, 2.0, face, **at)
@@ -1744,7 +1744,7 @@ def tow_truck(K, u, y=219, face=1, color='#3a7f88', odd='#d09a34', dirt=.7, lit=
     g.slab([(.80, 2.06), (1.06, 1.94), (1.07, 1.965), (.84, 2.10)], .36, W - .36, m)                      # sun visor
     v.text(title, .61, 1.12, .185, CREAM, SLAB, w=.84)
     v.text(sub, .61, .92, .13, '#f0c050', w=.50)
-    v.text('EST. 1954', .61, .79, .075, CREAM, w=.32)
+    v.text('EST. 1951', .61, .79, .075, CREAM, w=.32)
     # bonnet, radiator, a spanner for an ornament
     v.bulge, v.ends, v.turn = [(.7, .52), (1.15, .46), (1.45, .52)], (1.0, 2.62, .05, .40), .30
     top = [(1.18, 1.43), (1.90, 1.40), (2.30, 1.33), (2.54, 1.20), (2.62, 1.02)]

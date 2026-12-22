@@ -6,7 +6,7 @@ Light: the last sun falls through the street window on the left, the kitchen is 
 heart above it. Red vinyl and shade below y 160, so that heads and the counter stand out.
 
 Stories on the walls
-* The photographs: Dot on opening day 1961, two boys who ate here for years (Nico and Eli), the ball club that never won.
+* The photographs: Dot on opening day 1938, two boys who ate here for years (Nico and Eli), the ball club that never won.
 * THE FIRST DOLLAR hangs in a frame, with an IOU beneath it: somebody borrowed it in 1974.
 * The fish over the booth PAID HIS TAB. The certificate says grade A, the plate below it: YES, THE KITCHEN TOO.
 * PIE FIXES MOST THINGS on the pie case. The community board looks for a cat (it sleeps on the radiator two steps to the left);
@@ -122,7 +122,7 @@ def left(K):
     # the wall telephone beside the window
     sf.wall_phone(K, 19, 142, numbers=())
     # photographs: opening day, two boys, the club
-    sf.photo(K, 167, 68, .62, .46, who=(('dot', 'victory', 1, False),), words='OPENING DAY 1961')
+    sf.photo(K, 167, 68, .62, .46, who=(('dot', 'victory', 1, False),), words='OPENING DAY 1938')
     sf.photo(K, 193, 71, .52, .56, who=(('nico', 'victory', 1, False), ('eli', 'talk', 0, True)), tone=None, bg='#d8b070', words='TWO SPOONS, ONE PIE', rot=.04)
     ins.frames(K, 158, 208, 87, 119, ('team', 'cook', 'tram', 'dog'), size=(.34, .50))
     ins.noticeboard(K, 181, 136, 1.45, .84, posters=('lostcat', 'fair'))
@@ -198,7 +198,7 @@ def middle(K, r):
     x, z = X(238), Z(127)
     g.box(x - .30, x + .30, -.03, 0, z - .19, z + .19, wood('#4a2c1c', rough=.4))
     g.build()
-    geo.card(sf._note('FIRST|DOLLAR 1961', '#a8c0a0', '#24402c', w=170, h=90), x, z, .52, .30, y=-.036, name='card sharp')
+    geo.card(sf._note('FIRST|DOLLAR 1938', '#a8c0a0', '#24402c', w=170, h=90), x, z, .52, .30, y=-.036, name='card sharp')
     geo.card(sf._note("IOU $1|DOT, '74", '#f2e08a', '#2a2430', w=110, h=90), x + .02, z - .36, .42, .30, y=-.02, rot=-.08, name='card sharp')
 
 
@@ -278,7 +278,7 @@ def overhead(K):
 
 
 def tram(K):
-    """a toy tram runs on the ledge under the ceiling, from one wall to the other, as it has since 1961"""
+    """a toy tram runs on the ledge under the ceiling, from one wall to the other, as it has since 1938"""
     y0 = 48.
     with grab() as o:
         g = G('toy tram')

@@ -7,6 +7,8 @@
   python make.py room bw_midway@night                    one of the room's complete pictures (MOODS: night, fair open, sunrise)
   python make.py room oq_kettle --final                  full quality, writes game/assets/bg2/oq_kettle
   python make.py room oq_kettle --post                   repeats the paint step on the last final render, writes the files
+  python make.py room oq_kettle --redo auto              the same, with what has changed in the set drawn anew first (a sign that got other
+                                                         words: seconds instead of minutes); --redo "330,380,60,96" = this rectangle
   python make.py layer old_quarter far [--final]         one skyline layer of a district ("all" = every layer)
   python make.py props crate bench [--final]             shared prop sprites (no names = all of them)
   python make.py card tuck_back [--final]                a photograph for the ending cards (cards/<id>.py)
@@ -143,6 +145,7 @@ def cmd_room(a):
     a.mood = a.mood or None
     if a.parts:
         return some_parts(a)
+    a.post = a.post or bool(a.redo)
     if a.final or a.post:
         return final_room(a)
     K = load_room(a.id, a.state, not a.noprops, a.mood)
@@ -303,7 +306,7 @@ def cmd_card(a):
 
 def final_room(a):
     """everything the game needs for one room, or for one of its moods (a complete set of pictures in a folder of its own)"""
-    from scn import core, geo, out, post
+    from scn import core, geo, listing, out, post
     den, spp = a.d if a.d != 1 else 3, a.spp        # 8 samples and the denoiser look the same as 16 (compared on a shop front)
     who = a.id + ('@' + a.mood if a.mood else '')
     folder = out.fresh_folder(os.path.join(core.CACHE, 'new', who))         # takes the place of the room's folder when all is done
@@ -311,13 +314,72 @@ def final_room(a):
     os.makedirs(keep, exist_ok=True)
     exr = lambda n: os.path.join(keep, f'{who}__{n}.exr')
 
+    given = [tuple(float(v) for v in q.split(',')) for q in (a.redo or '').split() if q != 'auto']
+    notes = {}                                                          # state -> (rectangles, separate pictures) to draw anew
+    lst = lambda K: os.path.join(keep, f'{who}__set_{K.state or "base"}.json.gz')
+
+    def look_up(K):
+        """compares the set with the list that was written when it was last drawn, and writes the new list"""
+        if a.post and not a.redo:
+            return
+        now = listing.of(K)
+        if a.redo and 'auto' in a.redo.split():
+            if not os.path.exists(lst(K)):
+                sys.exit(f'{who}: no list of the set as it was; write one with the older version of its files: make.py listing {who}')
+            boxes, parts, lamps = listing.compare(listing.load(lst(K)), now)
+            say(f'{K.state or "base"}: {len(boxes)} places changed {[tuple(round(v) for v in q) for q in boxes]}, separate pictures {parts}' + (f', {lamps} LAMPS CHANGED: better render the whole room' if lamps else ''))
+            notes[K.state] = given + boxes, parts
+        elif a.redo:
+            notes[K.state] = given, []
+        done.append((lst(K), now))
+    done = []
+
+    def mend(K, name, box):
+        """draws what changed anew inside a kept render, wherever that shows it"""
+        ch = None
+        redo, parts = notes.get(K.state, ((), ()))
+        own = name[len(K.state) + 1:] if K.state and name.startswith(K.state + '_') else name
+        if own in parts:
+            os.remove(exr(name))
+            return
+        if own.startswith(('prop', 'sp_')):                             # alone in their pictures, the set around them does not show
+            return
+        for x0, x1, y0, y1 in redo:
+            b = snap((max(x0 - 6, box[0]), min(x1 + 6, box[1]), max(y0 - 6, box[2]), min(y1 + 6, box[3])), den)
+            if b[1] - b[0] < 7 or b[3] - b[2] < 7:                       # not in this picture, or only its seam
+                continue
+            tmp = os.path.join(core.CACHE, f'redo_{os.getpid()}.exr')
+            with Slot():
+                core.camera(*b, den, spp)
+                core.render(tmp)
+            ch = ch or post.load(exr(name))
+            off = post.lay(ch, post.load(tmp), round((b[0] - box[0]) * den), round((b[2] - box[2]) * den), 5 * den)
+            os.remove(tmp)
+            say(f'  {name}: {b} drawn anew, seam {off:.3f}' + ('  DOES NOT FIT: render the whole room' if off > .03 else ''))
+        if ch:
+            post.save(exr(name), ch)
+
+    def kept(name, box):
+        """is there a render of exactly this region? One from before the region changed is of no use any more"""
+        if not os.path.exists(exr(name)):
+            return False
+        want_px = round((box[1] - box[0]) * den), round((box[3] - box[2]) * den)
+        if post.size(exr(name)) == want_px:
+            return True
+        say(f'  {name}: the kept render has another size, drawn anew')
+        os.remove(exr(name))
+        return False
+
     def take(K, name, box, look=None):
-        if a.post and os.path.exists(exr(name)):
+        if a.redo and kept(name, box):
+            mend(K, name, box)
+        if a.post and kept(name, box):
             return post.process(post.passes(exr(name)), den, dict(K.look, **(look or {})), facade=120.), None
         with Slot():
             return shoot(K, box, den, spp, exr(name), look)
 
     K = load_room(a.id, mood=a.mood)
+    look_up(K)
     sx0, sx1 = span(K)
     box = (sx0, sx1, out.Y0, out.Y1)
     geo.show_props(K, False)
@@ -442,6 +504,7 @@ def final_room(a):
     states, fulls = {n: st for n, st in want(K, 'STATES', {}).items() if a.mood in st.get('moods', (a.mood,))}, {}
     for name, st in states.items():
         K2 = load_room(a.id, name, mood=a.mood)
+        look_up(K2)
         geo.show_props(K2, False)
         over = st.get('over')
         r, full = patch(K2, 'state_' + name, st['region'], fulls.get(over, img))
@@ -487,7 +550,26 @@ def final_room(a):
             old = json.load(fh)
         if old.get('art') == 3 and old.get('moods') != moods:
             out.dump(main, dict(old, moods=moods))
+    for f, pieces in done:
+        listing.save(f, pieces)
     say(f'{who}: written, {total / 1024:.0f} KB')
+
+
+def cmd_listing(a):
+    """writes down what stands where in finished rooms (scn/listing.py), for `room <id> --redo auto` after a change. `room --final` does it by itself"""
+    from scn import core, listing
+    for who in a.names:
+        rid, _, mood = who.partition('@')
+        mod = importlib.import_module('rooms.' + rid)
+        for m in [mood] if mood else [None] + list(getattr(mod, 'MOODS', {})):
+            K = load_room(rid, mood=m)
+            name = rid + ('@' + m if m else '')
+            states = [None] + [n for n, st in want(K, 'STATES', {}).items() if m in st.get('moods', (m,))]
+            for s in states:
+                K = load_room(rid, s, mood=m) if s else K
+                pieces = listing.of(K)
+                listing.save(os.path.join(core.CACHE, 'final', f'{name}__set_{s or "base"}.json.gz'), pieces)
+                say(name, s or 'base', sum(map(len, pieces.values())), 'pieces')
 
 
 def cmd_relight(a):
@@ -792,6 +874,7 @@ def main():
     p.add_argument('--state')
     p.add_argument('--y', type=float, nargs=2)
     p.add_argument('--post', action='store_true')
+    p.add_argument('--redo', help='a finished room again, but only what changed is drawn anew: auto = finds it by itself, or rectangles "x0,x1,y0,y1 .."')
     p.add_argument('--raw', action='store_true', help='base only, without the props')
     p.add_argument('--noprops', action='store_true')
     p.add_argument('--front', action='store_true', help='also shows the foreground pieces (K.front)')
@@ -818,6 +901,8 @@ def main():
     p = sub.add_parser('relight')
     p.add_argument('names', nargs='*')
     p.add_argument('--final', action='store_true')
+    p = sub.add_parser('listing')
+    p.add_argument('names', nargs='+')
     p = sub.add_parser('lint')
     p.add_argument('modules', nargs='+')
     p = sub.add_parser('clouds')

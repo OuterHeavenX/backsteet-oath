@@ -6,8 +6,8 @@ The light: a high warm sun from the upper left in clean sea air; gold stone, tea
 
 Left to right, and what the walls tell:
 * PELL & SONS, ship chandlers since 1888. The sons went to sea, somebody struck them out and painted DAUGHTERS. Teddy's news kiosk
-  leans on the wall (BACK IN 5 MIN), a small white greyline notice announces a survey and has been answered by hand.
-* The arch: the courier board with its bell, the flood mark of 1954, OPEN SIX TILL THE FISH IS GONE, and the wall itself, tagged or done.
+  leans on the wall (HELP YOURSELF), a small white greyline notice announces a survey and has been answered by hand.
+* The arch: the courier board with its bell, the flood mark of 1953, OPEN SIX TILL THE FISH IS GONE, and the wall itself, tagged or done.
 * Fong's Noodles: ducks (one of them rubber), steam, a calendar of 1988. Upstairs a sofa is on its way in through a window that is
   narrower than the sofa. A gull has taken a seat.
 * Stalls, four trades to a row, no two alike, the canal in the gaps.
@@ -444,8 +444,8 @@ def kiosk(K):
     b = G('kiosk board')
     b.box(X(172), X(200), d0 - .10, d0 - .05, 1.97, 2.14, P)
     b.build()
-    card(art2d.newspaper('MARKET IS 100. FISH OLDER.', 'BELLWETHER COURIER'), x0 + .42, .40, .44, .60, y=d0 - .05, rot=.02, name='card sharp')
-    card(note((('BACK IN', HAND, 44, 44, INK), ('5 MIN', HAND, 58, 100, '#c8402e')), '#fff4c8'), x1 - .34, 1.02, .34, .24, y=d0 - .02, rot=-.06, name='card sharp')
+    card(art2d.newspaper('MARKET IS 100. FISH OLDER.', 'BELLWETHER POST'), x0 + .42, .40, .44, .60, y=d0 - .05, rot=.02, name='card sharp')
+    card(note((('HELP', HAND, 52, 44, INK), ('YOURSELF', HAND, 50, 100, '#c8402e')), '#fff4c8'), x1 - .34, 1.02, .34, .24, y=d0 - .02, rot=-.06, name='card sharp')
     g = G('kiosk things')
     st.pigeon(g, 176, d0 + .2, 2.45)
     g.lathe([(.05, 0), (.05, .06), (.16, .5), (.17, .55), (0, .56)], X(218), -.38, 0, wood('#a07850'), 12)
@@ -590,7 +590,7 @@ def arch(K):
         g.tube([(x, -.05, zb), (x, 0, Z(103))], .012, iron(), 4)
     g.build()
     card(note((('OPEN 6 A.M.', SLAB, 62, 44, CREAM), ('TILL THE FISH IS GONE', CAPS, 58, 108, '#f0c050')), '#1f5a6a', 480, 144, '#f0c050'), (a + b) / 2, (za + zb) / 2, b - a - .04, zb - za - .04, y=-.075, name='card sharp')
-    wt.flood_marks(K, 515, ((196, '1954'),), d=-.165, staff=False)
+    wt.flood_marks(K, 515, ((196, '1953'),), d=-.165, staff=False)
     g = G('board')
     g.box(X(223), X(241), -.24, -.165, Z(196, -.2), Z(158, -.2), wood('#6a4a34'))
     g.lathe([(.12, 0), (.10, .03), (.06, .12), (.03, .16), (0, .17)], X(247), -.30, Z(166, -.3), brass(), 16)

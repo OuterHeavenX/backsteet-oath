@@ -135,14 +135,14 @@ POSTERS = {        # name: (background, picture, colours, lines (text, font, siz
     'gig': ('#e8c24a', None, None, [('LIVE!', 'AlfaSlabOne-Regular.ttf', 58, 14, INK), ('THE', 'BebasNeue-Regular.ttf', 26, 92, INK), ('STATIC', 'AlfaSlabOne-Regular.ttf', 44, 116, RED), ('SPARROWS', 'BebasNeue-Regular.ttf', 44, 170, INK), ('FRI  9 PM  $3', 'BebasNeue-Regular.ttf', 28, 232, INK)]),
     'lostcat': (CREAM, ('cat', 40, 62, 160, 182), ('#4a4048', CREAM), [('LOST CAT', 'AlfaSlabOne-Regular.ttf', 34, 14, INK), ('REWARD: PIE', 'BebasNeue-Regular.ttf', 30, 190, RED), ('KETTLE 4-1188', 'BebasNeue-Regular.ttf', 26, 228, INK)]),
     'rooms': ('#c8d8e0', ('house', 50, 120, 150, 230), (BLU, '#c8d8e0'), [('ROOMS', 'AlfaSlabOne-Regular.ttf', 46, 14, BLU), ('TO LET', 'BebasNeue-Regular.ttf', 42, 72, BLU), ('SEE SUPER', 'BebasNeue-Regular.ttf', 30, 240, INK)]),
-    'missing': (CREAM, ('face', 50, 62, 150, 172), ('#5a5058', '#2a2430'), [('MISSING', 'AlfaSlabOne-Regular.ttf', 38, 12, RED), ('ELI, 16', 'BebasNeue-Regular.ttf', 40, 182, INK), ('ASK FOR MARA', 'BebasNeue-Regular.ttf', 26, 228, INK)]),
+    'missing': (CREAM, ('face', 50, 62, 150, 172), ('#5a5058', '#2a2430'), [('MISSING', 'AlfaSlabOne-Regular.ttf', 38, 12, RED), ('ELI MERCER', 'BebasNeue-Regular.ttf', 40, 182, INK), ('ASK FOR MARA', 'BebasNeue-Regular.ttf', 26, 228, INK)]),
     'fight': ('#c8302e', ('fist', 40, 70, 160, 190), (CREAM, '#c8302e'), [('FIGHT', 'AlfaSlabOne-Regular.ttf', 54, 6, CREAM), ('NIGHT', 'AlfaSlabOne-Regular.ttf', 46, 188, CREAM), ('SAT  $5', 'BebasNeue-Regular.ttf', 28, 242, YEL)]),
     'dance': ('#3a2a5a', ('record', 45, 74, 155, 184), ('#120c1c', PNK), [('DANCE', 'Shrikhand-Regular.ttf', 52, 8, '#5ae0e0'), ('TILL LATE', 'BebasNeue-Regular.ttf', 38, 192, YEL), ('LADIES FREE', 'BebasNeue-Regular.ttf', 26, 238, CREAM)]),
     'radio': ('#1e2a4a', ('mic', 50, 78, 150, 196), (YEL, '#1e2a4a'), [('1620 AM', 'AlfaSlabOne-Regular.ttf', 44, 14, CREAM), ('MIDNIGHT', 'BebasNeue-Regular.ttf', 40, 198, PNK), ('TO THREE', 'BebasNeue-Regular.ttf', 30, 240, CREAM)]),
     'vote': ('#2a4a8a', ('star', 60, 70, 140, 150), (CREAM, RED), [('VOTE', 'AlfaSlabOne-Regular.ttf', 60, 4, CREAM), ('HALLORAN', 'BebasNeue-Regular.ttf', 48, 160, CREAM), ('FOR WARD 9', 'BebasNeue-Regular.ttf', 32, 220, YEL)]),
     'canal': ('#2a7a80', ('boat', 40, 70, 160, 190), (CREAM, YEL), [('CANAL', 'Lobster-Regular.ttf', 58, 6, CREAM), ('FISH FRY', 'BebasNeue-Regular.ttf', 44, 192, CREAM), ('SUNDAY NOON', 'BebasNeue-Regular.ttf', 26, 242, YEL)]),
     'union': ('#e8dcc0', ('fist', 50, 80, 150, 190), (RED, '#e8dcc0'), [('LOCAL 88', 'AlfaSlabOne-Regular.ttf', 40, 12, RED), ('MEETING', 'BebasNeue-Regular.ttf', 46, 190, INK), ('THURS 7 PM', 'BebasNeue-Regular.ttf', 28, 240, INK)]),
-    'fair': ('#f0a050', ('wheel', 30, 66, 170, 206), (INK, RED), [('BOARDWALK', 'Shrikhand-Regular.ttf', 34, 8, RED), ('FAIR', 'AlfaSlabOne-Regular.ttf', 52, 206, INK), ('ALL SUMMER', 'BebasNeue-Regular.ttf', 24, 0, '#f0a050')]),
+    'fair': ('#f0a050', ('wheel', 38, 50, 162, 174), (INK, RED), [('BOARDWALK', 'Shrikhand-Regular.ttf', 34, 4, RED), ('FAIR', 'AlfaSlabOne-Regular.ttf', 52, 168, INK), ("SUMMER '79", 'BebasNeue-Regular.ttf', 40, 231, RED)]),
     'greyline': ('#d8dce0', ('skyline', 0, 110, 200, 210), ('#5a6472', '#8a96a4'), [('A NEW', 'PoiretOne-Regular.ttf', 40, 14, '#2a3440'), ('BELLWETHER', 'BebasNeue-Regular.ttf', 44, 58, '#2a3440'), ('GREYLINE', 'BebasNeue-Regular.ttf', 40, 220, '#2a3440')]),
     'coffee': ('#6a3a28', ('cup', 50, 80, 150, 180), (CREAM, '#e8b880'), [('HOT', 'AlfaSlabOne-Regular.ttf', 58, 6, CREAM), ('COFFEE', 'AlfaSlabOne-Regular.ttf', 42, 186, YEL), ('25 CENTS', 'BebasNeue-Regular.ttf', 28, 240, CREAM)]),
     'pie': ('#e8dcc0', ('pie', 40, 70, 160, 180), ('#a8622e', RED), [('PIE!', 'Shrikhand-Regular.ttf', 62, 0, RED), ('BAKED DAILY', 'BebasNeue-Regular.ttf', 36, 188, INK), ('1.25', 'AlfaSlabOne-Regular.ttf', 36, 228, INK)]),
@@ -153,10 +153,14 @@ POSTERS = {        # name: (background, picture, colours, lines (text, font, siz
 }
 
 
-@cached
 def poster(name, w=200, h=280):
     """one of POSTERS by name"""
-    bg, pic, pc, lines = POSTERS[name]
+    return _poster(name, POSTERS[name], w, h)
+
+
+@cached
+def _poster(name, row, w, h):
+    bg, pic, pc, lines = row
     im = Image.new('RGBA', (200, 280), bg)
     d = ImageDraw.Draw(im)
     if pic:
