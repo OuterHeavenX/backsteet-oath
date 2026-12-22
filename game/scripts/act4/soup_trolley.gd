@@ -7,6 +7,9 @@ const STEEL := Color(0.74, 0.78, 0.84)
 const STEEL_DARK := Color(0.42, 0.46, 0.54)
 const CHINA := Color(0.95, 0.95, 0.92)
 const SOUP := Color(0.86, 0.50, 0.20)
+const INK := Color(0.10, 0.07, 0.15)
+const LATE := "a4_bell_out & !act4_done"      # lobby.gd: the tower after hours has another light
+const TURN := 1.8              # units of way from one picture of the wheels to the next (4 of them go round)
 
 var way: Array = []            # the points it rolls along, from west to east
 var at := Vector2.ZERO         # where it is; nobody moves it but itself
@@ -23,6 +26,7 @@ var _shake := 0.0
 var _fall := 0.0
 var _clock := 0.0
 var _beat := 0
+var _pic := ""                 # its photograph in the light of this room (tools/scenery/things/town.py), "" = drawn below
 
 static func put(r: Node, where: Vector2, points: Array) -> NPC:
 	var s = new()
@@ -35,9 +39,16 @@ static func put(r: Node, where: Vector2, points: Array) -> NPC:
 	s.heavy = true
 	s.visual.visible = false       # it borrows somebody's bones, not her looks
 	s.shadow.scale = Vector2.ONE * s._shadow_base * 1.7
+	s._pic = _picture(r)
 	r.add_actor(s)
 	r.npcs.append(s)
 	return s
+
+static func _picture(r: Node) -> String:
+	var id := "trolley_lobby" if r.room_id == "up_lobby" else "trolley_plaza"
+	if GameState.check(LATE) and SpriteLib.has_thing(id + "_late"):
+		id += "_late"
+	return id if SpriteLib.has_thing(id) else ""
 
 ## The point of the way at `x`.
 static func on_way(points: Array, x: float) -> Vector2:
@@ -72,7 +83,9 @@ func tick() -> void:
 	_update_visual()
 
 func _update_visual() -> void:
-	modulate = room.light_at(at) if room and room.has_method("light_at") else Color.WHITE
+	modulate = room.light_at(at) if _pic == "" and room and room.has_method("light_at") else Color.WHITE
+	if _pic != "" and over:
+		shadow.modulate.a = 1.0 - _fall              # it does not stand there any more; what lies there has its own
 	queue_redraw()
 
 func receive_hit(_attacker: Actor, _d: Dictionary, _raw: float, dir: int) -> String:
@@ -114,6 +127,9 @@ func _draw() -> void:
 	if over:
 		a = _side * lerpf(0.26, 1.45, _fall * _fall)
 	var foot := Vector2(_side * 14.0, 0.0)         # it goes over the wheels of that side
+	if _pic != "":
+		_painted(Transform2D(a, foot - foot.rotated(a)), rolls)
+		return
 	draw_set_transform(foot - foot.rotated(a), a, Vector2.ONE)
 	var wheel := sin(_clock * 14.0) * 1.3 * rolls    # one wheel has opinions
 	for w in [Vector2(-13, -3), Vector2(13.0 + wheel, -3.0 - absf(wheel) * 0.4)]:
@@ -147,14 +163,60 @@ func _draw() -> void:
 	if tip > 0.0:
 		_level(Vector2(0, -60))
 
+## The photograph on its wheels; the bowls, the ladle and the steam are on their own, as before. Once it lies there is another one.
+func _painted(at_foot: Transform2D, rolls: float) -> void:
+	if over and _fall >= 1.0:
+		SpriteLib.draw_thing(self, _pic.replace("trolley", "tipped"), 0 if _side > 0.0 else 1)
+		return
+	draw_set_transform_matrix(at_foot)
+	SpriteLib.draw_thing(self, _pic, int(at.x / TURN))
+	var rattle := (0.25 + 1.3 * tip) * rolls + 1.6 * _shake
+	if not over:
+		for i in 12:                                 # four below, eight beside the pot
+			var c := Vector2(-11.0 + i * 7.2, -7.6) if i < 4 else Vector2(5.4 + (i % 2) * 8.0, -26.0 - floorf((i - 4) / 2.0) * 2.4)
+			SpriteLib.draw_thing(self, "soup_bowl", 0, c + Vector2(sin(_clock * 31.0 + i * 2.1), cos(_clock * 37.0 + i * 1.7)) * rattle * 0.5, _dusk())
+	draw_set_transform_matrix(at_foot * Transform2D(sin(_clock * 11.0) * rattle * 0.10, Vector2(-5.0, -41.4)))
+	SpriteLib.draw_thing(self, "soup_ladle", 0, Vector2.ZERO, _dusk())
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if over:
+		return
+	var soft: Texture2D = SpriteLib.tex("res://assets/fx2/glow_soft.png")
+	for i in 5:                                      # steam
+		var k := fposmod(_clock * 0.36 + i * 0.2, 1.0)
+		var p := at_foot * Vector2(-6.5, -44.0) + Vector2(sin(k * 5.0 + i * 2.0) * 3.4, -k * 22.0)
+		var r := (3.0 + k * 6.0) * Vector2.ONE * 1.6
+		if soft:
+			draw_texture_rect(soft, Rect2(p - r, r * 2.0), false, Color(1, 1, 1, 0.30 * sin(k * PI)))
+	if tip > 0.0:
+		_level(Vector2(0, -60))
+
+## Bowls, ladle and soup have one picture only; after hours they take the light with a tint.
+func _dusk() -> Color:
+	return Color(0.86, 0.78, 0.90) if _pic.ends_with("_late") else Color.WHITE
+
 ## How far it may still lean, without a word: a spirit level.
 func _level(c: Vector2) -> void:
 	var from := -PI * 0.5 - 0.9
-	draw_arc(c + Vector2(0, 8), 13.0, from, from + 1.8, 24, Color(0.06, 0.05, 0.10, 0.75), 4.2, true)
-	draw_arc(c + Vector2(0, 8), 13.0, from, from + 1.8 * tip, 24, Color(0.55, 0.85, 0.50).lerp(Color(1.0, 0.36, 0.26), tip), 2.4, true)
+	var mid := c + Vector2(0, 8)
+	for look in [[INK, 6.6, 1.8], [Color(0.32, 0.28, 0.40), 3.6, 1.8], [Color(0.55, 0.85, 0.50).lerp(Color(1.0, 0.36, 0.26), tip), 3.6, 1.8 * tip]]:
+		draw_arc(mid, 13.0, from, from + look[2], 24, look[0], look[1], true)
+		for end in [from, from + look[2]]:           # round ends
+			draw_circle(mid + Vector2.from_angle(end) * 13.0, look[1] * 0.5, look[0], true, -1.0, true)
 
 func _spilled() -> void:
 	var k := clampf(_fall * 1.6 - 0.5, 0.0, 1.0)
+	if _pic != "":
+		for i in 4:                                  # the shadow of what lies there
+			_oval(Vector2(_side * 34.0, -1.0), Vector2(34.0, 7.0) * (1.0 - 0.13 * i) * _fall, Color(0.05, 0.03, 0.11, 0.12))
+		if k > 0.02:
+			draw_set_transform(Vector2(_side * (36.0 + 10.0 * k), 3.0), 0.0, Vector2(_side * k, k))
+			SpriteLib.draw_thing(self, "soup_spill", 0, Vector2.ZERO, _dusk())
+		for i in 12:                                 # they fly, then they lie: every third one on its face
+			var down := Vector2(_side * (12.0 + (16.0 + i * 5.3) * k), 3.0 + ((i * 7) % 11) - sin(k * PI) * (9.0 + i % 4 * 3.0))
+			draw_set_transform(down, _side * (1.0 - k) * (2.0 + i % 3), Vector2.ONE)
+			SpriteLib.draw_thing(self, "soup_bowl", 0 if k < 0.6 else 3 if i % 3 == 0 else 2, Vector2.ZERO, _dusk())
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	_oval(Vector2(_side * (30.0 + 8.0 * k), 3.0), Vector2(34.0, 7.0) * k, SOUP.darkened(0.15))
 	_oval(Vector2(_side * (28.0 + 8.0 * k), 2.0), Vector2(27.0, 4.6) * k, SOUP)
 	for i in 12:

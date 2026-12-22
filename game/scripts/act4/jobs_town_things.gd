@@ -1,7 +1,8 @@
 extends RefCounted
 ## What the side jobs uptown need and no picture has: Odette's four lamps on four sills, the removal van and what comes out of it, a
-## piano, a heap of brass and what becomes of it, the cleaners' table. All of it is drawn here, in world units, the foot of a
-## thing at its position. Used by jobs_town.gd.
+## piano, a heap of brass and what becomes of it, the cleaners' table. The foot of a thing is its position. Most of them have been
+## photographed (tools/scenery/things/town.py); what is drawn here in lines and boxes stands in for them as long as a picture is
+## missing. Used by jobs_town.gd.
 
 const BRASS := Color(0.86, 0.66, 0.28)
 const BRASS_LIGHT := Color(1.0, 0.88, 0.56)
@@ -18,11 +19,37 @@ static func put(room: Node, thing: Node2D, at: Vector2, flat: bool = false, tint
 		room.add_child(thing)
 	else:
 		room.world_node.add_child(thing)
-	if tint:
+	if tint and not (thing is Sketch and thing.painted()):
 		thing.modulate = room.light_at(at)
 	return thing
 
 class Sketch extends "res://scripts/act4/crew_things.gd".Shine:
+	const LATE := "a4_bell_out & !act4_done"      # lobby.gd: the hours in which the tower sleeps
+
+	## The name of its picture. The light of its room is in there already, so it takes no tint.
+	func picture() -> String:
+		return ""
+
+	func painted() -> bool:
+		return picture() != "" and SpriteLib.has_thing(picture())
+
+	func _ready() -> void:
+		if painted():
+			modulate = Color.WHITE
+
+	## Some things have a second picture for the light after hours.
+	func by_hour(id: String) -> String:
+		return id + "_late" if SpriteLib.has_thing(id + "_late") and GameState.check(LATE) else id
+
+	## The soft shadow under a painted thing: the cut-out has none.
+	func shade(c: Vector2, r: Vector2, a: float = 0.32) -> void:
+		for i in 4:
+			oval(c, r * (1.0 - 0.13 * i), Color(0.05, 0.03, 0.11, a * 0.36))
+
+	## A breath of steam.
+	func puff(c: Vector2, r: float, a: float) -> void:
+		halo(c, Vector2(r, r) * 1.7, Color(1, 1, 1, a))
+
 	func oval(c: Vector2, r: Vector2, col: Color) -> void:
 		var pts := PackedVector2Array()
 		for i in 22:
@@ -44,6 +71,11 @@ class Lamp extends Sketch:
 	var kind := 0                # 0 the goose, 1 the fringe, 2 the bent neck, 3 the ship in a bottle
 	var lit := false
 	var level := 0.0
+	const WINDOW := [5.475, -5.4, 4.17, -9.17]      # from where he stands to the middle of the window behind which it burns
+
+	## A whole window with the lamp in it, exactly over the one in the room's picture. 0 dark, 1 lit.
+	func picture() -> String:
+		return ["lamp_goose", "lamp_fringe", "lamp_reader", "lamp_bottle"][kind]
 
 	func _process(dt: float) -> void:
 		var to := 1.0 if lit else 0.0
@@ -52,6 +84,13 @@ class Lamp extends Sketch:
 			queue_redraw()
 
 	func _draw() -> void:
+		if painted():
+			var at := Vector2(WINDOW[kind], 0)
+			halo(at + Vector2(0, -14), Vector2(34, 34), Color(1.0, 0.80, 0.45, 0.42 * level))
+			SpriteLib.draw_thing(self, picture(), 0, at)
+			SpriteLib.draw_thing(self, picture(), 1, at, Color(1, 1, 1, level))
+			halo(at + Vector2(0, -10), Vector2(20, 20), Color(1.0, 0.86, 0.55, 0.20 * level))
+			return
 		if level > 0.0:
 			halo(Vector2(0, -9), Vector2(36, 28), Color(1.0, 0.80, 0.45, 0.42 * level))
 		var warm := Color(0.45, 0.36, 0.30).lerp(Color(1.0, 0.92, 0.66), level)
@@ -89,15 +128,46 @@ class Van extends Sketch:
 	const FOOT := Rect2(-64, -34, 128, 34)       # the ground it takes, from its position
 	const SIDE := Color(0.93, 0.87, 0.72)
 	const RED := Color(0.72, 0.25, 0.20)
+	const LAMPS := [Vector2(-53.6, -27.5), Vector2(69, -43.3)]      # of the painted one: tail and front
+	const LEFT := [0.78, 0.52, 0.28, 0.14]       # more than this: frame 0 (up to the roof), 1, 2, 3 (only the piano); then blankets and the cat
 	var held := false
 	var full := 1.0              # how much is still inside
 	var t := 0.0
+
+	func picture() -> String:
+		return "van"
+
+	## The painted ramp is a thing of its own: people walk in front of it and behind it. The shadow lies under everybody.
+	func _ready() -> void:
+		super()
+		if painted():
+			y_sort_enabled = true
+			var ramp := Part.new()
+			ramp.id = "van_ramp"
+			ramp.position = Vector2(-88, -11)
+			add_child(ramp)
+			var under := Part.new()
+			under.z_index = -10
+			add_child(under)
 
 	func _process(dt: float) -> void:
 		t += dt
 		queue_redraw()
 
+	func _blink(at: Vector2) -> void:
+		halo(at, Vector2(17, 13), Color(1.0, 0.56, 0.16, 0.85))
+		draw_circle(at, 2.0, Color(1.0, 0.86, 0.50), true, -1.0, true)
+
 	func _draw() -> void:
+		if painted():
+			var inside := 0
+			while inside < LEFT.size() and full <= LEFT[inside]:
+				inside += 1
+			SpriteLib.draw_thing(self, "van", inside)
+			if held and fmod(t, 0.7) < 0.38:
+				for at in LAMPS:
+					_blink(at)
+			return
 		oval(Vector2(-4, -1), Vector2(78, 6), Color(0, 0, 0, 0.34))
 		poly([Vector2(-80, -15), Vector2(-64, -12), Vector2(-88, 0), Vector2(-106, 0)], WOOD)             # the ramp
 		wire([Vector2(-80, -15), Vector2(-106, 0)], WOOD_DARK, 1.0)
@@ -126,18 +196,35 @@ class Van extends Sketch:
 			draw_circle(Vector2(x, -8), 1.6, Color(0.30, 0.31, 0.36))
 		if held and fmod(t, 0.7) < 0.38:
 			for x in [-63.0, 67.0]:
-				halo(Vector2(x, -15), Vector2(17, 13), Color(1.0, 0.56, 0.16, 0.85))
-				draw_circle(Vector2(x, -15), 2.0, Color(1.0, 0.86, 0.50))
+				_blink(Vector2(x, -15))
+
+	## The ramp (sorted by its own foot, drawn from the van's), or the shadow of it all.
+	class Part extends Sketch:
+		var id := ""
+
+		func _draw() -> void:
+			if id != "":
+				SpriteLib.draw_thing(self, id, 0, -position)
+				return
+			shade(Vector2(-84, -4), Vector2(24, 5), 0.24)
+			draw_set_transform(Vector2(6, -14), -0.13)
+			shade(Vector2.ZERO, Vector2(80, 14), 0.46)
+			draw_set_transform(Vector2.ZERO)
 
 ## What one person carries, at the height of the hands.
 class Load extends Sketch:
-	const KINDS := ["chair", "box", "cage", "lamp", "case", "rug"]
+	const KINDS := ["chair", "box", "cage", "lamp", "case", "rug", "clock", "cactus", "fish"]
 	var kind := "chair":
 		set(k):
 			kind = k
 			queue_redraw()
 
+	func picture() -> String:
+		return "load"
+
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "load", KINDS.find(kind)):
+			return
 		match kind:
 			"chair":
 				for x in [-5.0, 4.0]:
@@ -146,7 +233,7 @@ class Load extends Sketch:
 				box(4.2, -16, 5.8, -3, WOOD)
 				box(-5.4, -16, -3.8, -3, WOOD_DARK)
 				box(-5, -15, 5.4, -12, WOOD)
-			"box":
+			"box", "clock", "cactus", "fish":
 				box(-8, -8, 8, 5, Color(0.70, 0.54, 0.36))
 				box(-1.4, -8, 1.4, 5, Color(0.84, 0.74, 0.56))
 			"cage":
@@ -172,7 +259,25 @@ class Load extends Sketch:
 
 ## Mr. Osei's piano on its little wheels.
 class Piano extends Sketch:
+	var t := 0.0
+
+	func picture() -> String:
+		return "piano_dolly"
+
+	func _process(dt: float) -> void:
+		t += dt
+		if painted():
+			queue_redraw()
+
 	func _draw() -> void:
+		if painted():
+			shade(Vector2(0, -3), Vector2(31, 5), 0.42)
+			var x := position.x                          # small wheels, old paving
+			draw_set_transform(Vector2(0, -0.5 * absf(sin(x * 0.21))), 0.007 * sin(x * 0.13))
+			SpriteLib.draw_thing(self, "piano_dolly")
+			halo(Vector2(-16.3, -43), Vector2(11, 11) * (1.0 + 0.12 * sin(t * 9.0) * sin(t * 5.3)), Color(1.0, 0.78, 0.40, 0.50))      # the one that burns
+			draw_set_transform(Vector2.ZERO)
+			return
 		oval(Vector2(0, 0), Vector2(28, 3.4), Color(0, 0, 0, 0.32))
 		for x in [-20.0, 20.0]:
 			draw_circle(Vector2(x, -2), 2.4, DARK)
@@ -190,7 +295,16 @@ class Piano extends Sketch:
 
 ## A pram and a bicycle: somebody lives here. Only until the room's own picture has them.
 class Moved extends Sketch:
+	func picture() -> String:
+		return "moved_pram"
+
 	func _draw() -> void:
+		if painted():
+			shade(Vector2(-4, -3), Vector2(31, 5))
+			shade(Vector2(-150, -3), Vector2(31, 5))
+			SpriteLib.draw_thing(self, "moved_pram")
+			SpriteLib.draw_thing(self, "moved_bike", 0, Vector2(-149, 0))      # between two doors
+			return
 		for x in [-6.0, 7.0]:
 			draw_arc(Vector2(x, -4), 4.0, 0, TAU, 20, DARK, 1.2, true)
 		poly([Vector2(-11, -17), Vector2(11, -17), Vector2(8, -8), Vector2(-8, -8)], Color(0.24, 0.34, 0.52))
@@ -224,9 +338,13 @@ class Notes extends Sketch:
 			if n[2]:
 				at = Vector2(n[1] + 16.0 * k, -10.0 * sin(k * PI) + 34.0 * k * k)
 				col = Color(1.0, 0.45, 0.36, 1.0 - k * k)
-			draw_set_transform(at, 0.9 * k if n[2] else 0.0, Vector2.ONE * 1.5)
-			oval(Vector2(0, 0), Vector2(2.4, 1.7), col)
-			wire([Vector2(2.1, -0.4), Vector2(2.1, -8), Vector2(5.2, -5.6)], col, 0.9)
+			draw_set_transform(at, 0.9 * k if n[2] else 0.12 * sin(k * 9.0), Vector2.ONE * 1.6)
+			for look in [[Color(0.10, 0.07, 0.15, col.a), 0.8], [col, 0.0]]:      # ink around it, like everything here
+				var fat: float = look[1]
+				oval(Vector2.ZERO, Vector2(2.6 + fat, 1.9 + fat), look[0])
+				wire([Vector2(2.2, -0.4), Vector2(2.2, -8.4), Vector2(3.4, -6.6), Vector2(5.4, -5.4), Vector2(5.0, -3.4)], look[0], 1.1 + fat * 2.0)
+				draw_circle(Vector2(5.0, -3.4), 0.55 + fat, look[0], true, -1.0, true)
+				draw_circle(Vector2(2.2, -8.4), 0.55 + fat, look[0], true, -1.0, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## A piano upstairs, as long as there is no recording of it: one struck bell, low, a note at a time.
@@ -257,11 +375,19 @@ class Keys extends Node:
 class Heap extends Sketch:
 	var t := 0.0
 
+	func picture() -> String:
+		return "heap"
+
 	func _process(dt: float) -> void:
 		t += dt
 		queue_redraw()
 
 	func _draw() -> void:
+		if painted():
+			shade(Vector2(2, -3), Vector2(40, 7), 0.40)
+			SpriteLib.draw_thing(self, "heap")
+			_glint()
+			return
 		oval(Vector2(0, 0), Vector2(34, 6), Color(0, 0, 0, 0.32))
 		for i in 15:
 			var w := 30.0 - (i * 5) % 13
@@ -274,23 +400,38 @@ class Heap extends Sketch:
 			wire(pts, [BRASS_DARK, BRASS, BRASS_LIGHT][i % 3], 1.8 if i % 3 == 0 else 1.3)
 		wire([Vector2(24, -2), Vector2(38, -9), Vector2(44, -7)], BRASS, 1.4)
 		wire([Vector2(-22, -4), Vector2(-39, -1)], BRASS_LIGHT, 1.2)
+		_glint()
+
+	func _glint() -> void:
 		var k := fmod(t, 3.2)
 		if k < 0.5:
 			halo(Vector2(-8.0 + k * 40.0, -15), Vector2(12, 9), Color(1.0, 0.92, 0.62, 0.8 * sin(k * TAU)))
 
-## Twelve numbers beside twelve doors, cut out of the line. No two the same size.
+## Twelve numbers on twelve houses, cut out of the line. No two the same size. The middle of the lower edge of each: on the doors,
+## and hers, the biggest, on the bricks under her window (the door is full of advice).
 class Numbers extends Sketch:
-	const DOORS := [206.0, 271.0, 546.0, 624.0, 808.0, 1010.0, 1078.0, 1161.0, 1245.0, 1328.0, 1411.0, 1495.0]
+	const SPOTS := [Vector2(197.5, 165), Vector2(308.5, 163), Vector2(534.5, 166), Vector2(723.5, 164), Vector2(808.5, 168), Vector2(1043.5, 204),
+		Vector2(1078, 167), Vector2(1161, 168.5), Vector2(1245, 167), Vector2(1328, 168.5), Vector2(1411, 167.5), Vector2(1495, 166)]
 	const SIZES := [15.0, 11.0, 18.0, 12.5, 16.0, 21.0, 10.0, 17.0, 13.0, 19.0, 14.0, 9.0]
 
+	func picture() -> String:
+		return "number"
+
 	func _draw() -> void:
+		if painted():
+			for i in SPOTS.size():
+				for look in [[Vector2(0.8, 1.1), Color(0.08, 0.05, 0.14, 0.6)], [Vector2.ZERO, Color(1.16, 1.12, 1.04)]]:
+					draw_set_transform(SPOTS[i] + look[0], [-0.05, 0.03, 0.0, 0.06][i % 4])
+					SpriteLib.draw_thing(self, "number", i, Vector2.ZERO, look[1])
+			draw_set_transform(Vector2.ZERO)
+			return
 		var f: Font = UIKit.font_big
 		if f == null:
 			return
-		for i in DOORS.size():
+		for i in SPOTS.size():
 			var s: float = SIZES[i] / 48.0
 			var word := str(i * 2 + 2)
-			var at := Vector2(DOORS[i] + 14.0, 181.0 + (i * 5) % 7)
+			var at: Vector2 = SPOTS[i] - Vector2(SIZES[i] * 0.3 * word.length(), 0)
 			for shift in [[Vector2(0.9, 1.1), Color(0.10, 0.07, 0.05, 0.7)], [Vector2(-0.4, -0.5), BRASS_LIGHT], [Vector2.ZERO, BRASS]]:
 				draw_set_transform(at + shift[0], [-0.05, 0.03, 0.0, 0.06][i % 4], Vector2(s, s))
 				draw_string(f, Vector2.ZERO, word, HORIZONTAL_ALIGNMENT_LEFT, -1, 48, shift[1])
@@ -302,7 +443,13 @@ class Hopscotch extends Sketch:
 	const D := 9.0
 	const CELLS := [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.0], [3, 1.0], [4, 0.5], [5, 0.0], [5, 1.0], [6, 0.0], [6, 1.0]]
 
+	## The painted one lies line for line on the chalk in the room's picture.
+	func picture() -> String:
+		return "hopscotch"
+
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "hopscotch"):
+			return
 		var f: Font = UIKit.font_bold
 		for i in CELLS.size():
 			var p := Vector2((CELLS[i][0] - 3.5) * W, (CELLS[i][1] - 1.0) * D)
@@ -327,12 +474,29 @@ class Table extends Sketch:
 	var cake := false
 	var t := 0.0
 
+	func picture() -> String:
+		return by_hour("table")
+
 	func _process(dt: float) -> void:
 		t += dt
 		if bowls > 0:
 			queue_redraw()
 
 	func _draw() -> void:
+		if painted():
+			shade(Vector2(0, -3), Vector2(HALF + 8, 7), 0.40)
+			SpriteLib.draw_thing(self, picture())
+			var dusk := Color(0.86, 0.78, 0.90) if picture().ends_with("_late") else Color.WHITE
+			for row in 2:                                   # the far row first
+				for i in range(row, bowls, 2):
+					var at := Vector2(-52.0 + (i / 2) * 18.0 + row * 7.0, -21.4 + row * 2.9)
+					SpriteLib.draw_thing(self, "soup_bowl", 1, at, dusk)
+					for n in 2:
+						var up := fposmod(t * 0.42 + i * 0.17 + n * 0.5, 1.0)
+						puff(at + Vector2(sin(up * 5.0 + i) * 1.8, -6.0 - up * 13.0), 2.0 + up * 3.4, 0.30 * sin(up * PI))
+			if cake:
+				SpriteLib.draw_thing(self, "cake_lemon", 0, Vector2(54, -20), dusk)
+			return
 		oval(Vector2(0, 0), Vector2(HALF + 6, 6), Color(0, 0, 0, 0.30))
 		for x in [-54.0, 52.0]:
 			box(x, -12, x + 2.4, 0, STEEL_)
@@ -361,8 +525,18 @@ class Mop extends Sketch:
 		set(n):
 			many = n
 			queue_redraw()
+	var look := 0                # which of the four: no two people hold the same one
+
+	func picture() -> String:
+		return "mop"
 
 	func _draw() -> void:
+		if many > 1 and SpriteLib.has_thing("mops_twelve"):
+			shade(Vector2(0, -3), Vector2(50, 5))
+			SpriteLib.draw_thing(self, by_hour("mops_twelve"))
+			return
+		if SpriteLib.draw_thing(self, "mop", look):
+			return
 		for i in many:
 			var x := (i - (many - 1) * 0.5) * 5.4
 			var top := Vector2(x + 4.0 - (i % 3), -46.0 - (i * 5) % 7)
@@ -374,5 +548,7 @@ class Mop extends Sketch:
 ## A soup spoon in the porter's hand.
 class Spoon extends Sketch:
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "soup_spoon"):
+			return
 		draw_line(Vector2(0, 0), Vector2(3, -9), Color(0.86, 0.89, 0.94), 1.2, true)
 		oval(Vector2(3.6, -11), Vector2(1.8, 2.6), Color(0.86, 0.89, 0.94))

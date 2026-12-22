@@ -575,7 +575,7 @@ func _moved_in(room, about: bool) -> void:
 	if about:
 		for id in HOME:
 			person(room, id, HOME[id], {"mode": "wander", "facing": 1})
-	if _moved == null and not _painted(room, "velvet3"):
+	if _moved == null and (Quests.state("velvet3") != "done" or not _painted(room, "velvet3")):
 		_moved = Things.put(room, Things.Moved.new(), Vector2(1352, 224))
 
 ## Sundays at four. The tune, note by note: [half tones from the first, seconds until the next]; -1 seconds means the wrong one.
@@ -808,6 +808,7 @@ func _cleaners(room) -> void:
 			n.modulate = BLUE
 		var mop := Things.Mop.new()
 		mop.position = Vector2(8.0 * n.facing, 1)
+		mop.look = i
 		n.add_child(mop)
 		_hall.append({"npc": n, "mop": mop})
 

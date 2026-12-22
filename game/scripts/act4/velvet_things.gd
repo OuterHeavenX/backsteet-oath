@@ -1,7 +1,8 @@
 extends RefCounted
 ## What the scenes of velvet.gd need to have drawn by code: things that move or come and go, on top of the painted rooms.
 ## Each is a Node2D for room.world_node, which sorts by depth. Those with a `mark` follow a LaneHazard, so that they wait
-## with it during hit-stop and menus.
+## with it during hit-stop and menus. Most have a photograph (tools/scenery/things/town.py, uptown.py); the lines and boxes
+## stand in for it as long as it is missing.
 
 const BRASS := Color(0.86, 0.68, 0.34)
 const BRASS_DARK := Color(0.42, 0.29, 0.14)
@@ -9,8 +10,8 @@ const BURGUNDY := Color(0.42, 0.10, 0.17)
 const CREAM := Color(0.97, 0.93, 0.82)
 const WARM := Color(1.0, 0.84, 0.54)
 
-## The plum door of No. 12, its foot at `position`. open: 0 = shut, 0.25 = a hand's breadth, 1 = all the way. Only the gap and
-## the light that falls out of it are drawn; the shut door is part of the picture.
+## The plum door of No. 12, its foot at `position`. open: 0 = shut, 0.25 = a hand's breadth, 1 = all the way. Only the open door
+## and the light that falls out of it are drawn; the shut one is part of the picture. The painted one has its hinges on the left.
 class Door extends Node2D:
 	var tw: Tween
 	var open := 0.0:
@@ -28,6 +29,12 @@ class Door extends Node2D:
 		if open <= 0.01:
 			return
 		var w := 28.0 * open
+		if SpriteLib.has_thing("door_twelve"):
+			var near := Color(WARM, 0.40 * minf(1.0, open * 4.0))
+			var far := Color(WARM, 0.0)
+			draw_polygon(PackedVector2Array([Vector2(14 - w, 0), Vector2(14, 0), Vector2(17 + 12 * open, 38), Vector2(9 - w * 1.6, 38)]), PackedColorArray([near, near, far, far]))
+			SpriteLib.draw_thing(self, "door_twelve", 0 if open < 0.2 else 1 if open < 0.4 else 2 if open < 0.62 else 3 if open < 0.87 else 4)
+			return
 		draw_rect(Rect2(-14, -64, w, 64), Color(WARM, 0.94))
 		draw_rect(Rect2(-14 + w, -64, 2.5, 64), Color(0.24, 0.08, 0.22))
 		draw_colored_polygon(PackedVector2Array([Vector2(-14, 0), Vector2(-14 + w, 0), Vector2(-8 + w * 1.7, 34), Vector2(-16 - 10 * open, 34)]), Color(WARM, 0.30))
@@ -42,7 +49,7 @@ class Gate extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
-		if shut <= 0.02:
+		if shut <= 0.02 or SpriteLib.draw_thing(self, "car_gate", ceili(shut * 8.0) - 1):
 			return
 		var n := 9
 		var last := Vector2.ZERO
@@ -109,6 +116,7 @@ class Toss extends Node2D:
 	var from := Vector2.ZERO
 	var spr := Sprite2D.new()
 	var k := 0.0
+	const TURNS := 1.5           # somersaults of the painted one, twelve pictures each
 
 	func throw(r: Node, h: LaneHazard, at: Vector2) -> void:
 		room = r
@@ -119,8 +127,13 @@ class Toss extends Node2D:
 		spr.texture = info.texture
 		spr.scale = Vector2(info.scale, info.scale)
 		spr.position = Vector2(0, at.y - h.position.y)
+		spr.visible = not SpriteLib.has_thing("cloche")
 		add_child(spr)
 		room.world_node.add_child(self)
+
+	func _draw() -> void:
+		if not spr.visible:
+			SpriteLib.draw_thing(self, "cloche", int(k * TURNS * 12.0), spr.position)
 
 	func _process(_dt: float) -> void:
 		if not is_instance_valid(mark) or mark.over_now or mark.t > mark.warn:
@@ -133,6 +146,7 @@ class Toss extends Node2D:
 		position = Vector2(at.x, mark.position.y)
 		spr.position.y = at.y - mark.position.y - sin(PI * k) * 64.0
 		spr.rotation = k * 9.0
+		queue_redraw()
 
 ## One row of the fountain when it blows: columns of water at the depth of this node. They rise with the strike of `mark`.
 class Spout extends Node2D:
@@ -156,6 +170,12 @@ class Spout extends Node2D:
 		if age < 0:
 			return
 		var k := minf(age / 7.0, 1.0) * clampf((44.0 - age) / 18.0, 0.0, 1.0)
+		if SpriteLib.has_thing("spout"):
+			for i in xs.size():
+				draw_set_transform(Vector2(xs[i], 0), 0.0, Vector2((0.72 + 0.28 * k) * (-1.0 if i % 2 else 1.0), k * (1.0 + 0.10 * sin(age * 0.7 + i * 2.1))))
+				SpriteLib.draw_thing(self, "spout", age / 4 + i, Vector2.ZERO, Color(1, 1, 1, minf(1.0, k * 2.5)))
+			draw_set_transform(Vector2.ZERO)
+			return
 		for i in xs.size():
 			var h := (74.0 + 8.0 * sin(age * 0.7 + i * 2.1)) * k
 			var x: float = xs[i]
@@ -188,6 +208,13 @@ class Ball extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		if SpriteLib.has_thing("golf_ball"):
+			draw_set_transform(Vector2(1, 0), 0.0, Vector2(1.0, 0.36))
+			draw_circle(Vector2.ZERO, 6.0, Color(0.05, 0.03, 0.11, 0.22), true, -1.0, true)
+			draw_circle(Vector2.ZERO, 4.4, Color(0.05, 0.03, 0.11, 0.28), true, -1.0, true)
+			draw_set_transform(Vector2.ZERO)
+			SpriteLib.draw_thing(self, "golf_ball", roundi(turn / TAU * 8.0))
+			return
 		draw_circle(Vector2(1, 0), 4.6, Color(0, 0, 0, 0.35), true, -1.0, true)
 		draw_circle(Vector2(0, -4), 4.6, Color(0.16, 0.13, 0.18), true, -1.0, true)
 		draw_circle(Vector2(0, -4), 3.8, Color(0.98, 0.98, 0.96), true, -1.0, true)
