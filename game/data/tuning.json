@@ -84,7 +84,7 @@
   "golf": {"every": 150, "warn": 70, "speed": 260, "take": 0.07},
   "serve": {"again": 240},
   "van": {"seconds": [48, 40], "near": 40, "men": [4, 3]},
-  "trolley": {"speed": 38, "near": 90, "blow": [0.2, 0.13], "pot": 0.85},
+  "trolley": {"speed": 38, "near": 90, "blow": [20, 13], "pot": 0.85},
   "ride": {"dog": 12, "other": 35, "pass": 6, "rings": 5, "every": 40, "warn": 72, "rx": 36, "ry": 15, "take": 0.05}
  },
  "touch": {

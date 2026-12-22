@@ -102,10 +102,10 @@ func retry_up_lobby() -> String:
 	return _back
 
 # ---------------------------------------------------------------- small tools
-func _get(qid: String, key: String) -> int:
+func _kept(qid: String, key: String) -> int:
 	return int(GameState.quests.get(qid, {}).get("data", {}).get(key, 0))
 
-func _put(qid: String, key: String, v: int) -> void:
+func _keep(qid: String, key: String, v: int) -> void:
 	if GameState.quests.has(qid):
 		if not GameState.quests[qid].has("data"):
 			GameState.quests[qid]["data"] = {}
@@ -180,14 +180,14 @@ func _hush(on: bool) -> void:
 func _street(room: Node) -> void:
 	var quiet: bool = GameState.quiet_streets()
 	for i in WINDOWS.size():
-		if _get("velvet1", "lamps") & (1 << i):
+		if _kept("velvet1", "lamps") & (1 << i):
 			if Quests.state("velvet1") != "done" or not _painted(room, "velvet1"):
 				_lamp(room, i).lit = true
 			if _life(room) and Quests.is_active("velvet1"):
 				_life(room).stray(1, WINDOWS[i])
 	if Quests.state("velvet3") == "done" or _running("velvet3", 1):
 		_moved_in(room, not quiet)
-	if Quests.state("velvet4") == "done" or _get("velvet4", "pick") > 0:
+	if Quests.state("velvet4") == "done" or _kept("velvet4", "pick") > 0:
 		_show_brass(room)
 	elif not quiet and (Quests.available("velvet4") or Quests.is_active("velvet4")):
 		_heap = Things.put(room, Things.Heap.new(), HEAP)
@@ -242,7 +242,7 @@ func talk_odette(room: Node, npc: NPC) -> bool:
 # ---------------------------------------------------------------- velvet1: four lamps
 func _window_marks(room) -> void:
 	for i in WINDOWS.size():
-		if not _get("velvet1", "lamps") & (1 << i):
+		if not _kept("velvet1", "lamps") & (1 << i):
 			var pr := _mark(room, Vector2(WINDOWS[i], STAND), "velvet_lamp", str(Content.item("window_lamp").get("name", "")))
 			pr.set_meta("window", i)
 
@@ -258,7 +258,7 @@ func use_velvet_lamp(room: Node, prop: Prop) -> void:
 	if not _running("velvet1", 0) or room.combat_active():
 		return
 	var i := int(prop.get_meta("window", 0))
-	var bits := _get("velvet1", "lamps")
+	var bits := _kept("velvet1", "lamps")
 	var lamp := _lamp(room, i)
 	Story.busy = true
 	Audio.sfx("wood_knock", -8.0)
@@ -276,10 +276,10 @@ func use_velvet_lamp(room: Node, prop: Prop) -> void:
 	if _life(room):
 		_life(room).stray(1, WINDOWS[i])
 	_unmark(room, prop)
-	_put("velvet1", "lamps", bits | (1 << i))
+	_keep("velvet1", "lamps", bits | (1 << i))
 	GameState.take_key("window_lamp")
 	toast("velvet1_lamp_%d" % (i + 1))
-	if _get("velvet1", "lamps") == 15:
+	if _kept("velvet1", "lamps") == 15:
 		await wait(room, 0.8)
 		if valid(room):
 			Quests.set_step("velvet1", 1)
@@ -324,7 +324,7 @@ func _somewhere_nicer(room: Node) -> void:
 		return
 	for id in MAIL:
 		var m: Dictionary = MAIL[id]
-		if m.room == str(room.room_id) and not _get("velvet2", "mail") & int(m.bit):
+		if m.room == str(room.room_id) and not _kept("velvet2", "mail") & int(m.bit):
 			var n := person(room, id, m.at, {"talk": true, "facing": m.facing})
 			if m.pose != "" and n.has_pose(m.pose):
 				n.rest_pose = m.pose
@@ -342,15 +342,15 @@ func talk_baptiste(room: Node, npc: NPC) -> bool:
 
 func _letter(room, npc: NPC) -> bool:
 	var bit := int(MAIL[npc.npc_id].bit)
-	if not _running("velvet2", 0) or _get("velvet2", "mail") & bit:
+	if not _running("velvet2", 0) or _kept("velvet2", "mail") & bit:
 		return false
 	npc.talkable = false
 	face_each_other(room.player, npc)
 	if not await say(room, "velvet2_" + npc.npc_id):
 		return true
-	_put("velvet2", "mail", _get("velvet2", "mail") | bit)
+	_keep("velvet2", "mail", _kept("velvet2", "mail") | bit)
 	GameState.take_key("velvet_mail")
-	if _get("velvet2", "mail") == 7:
+	if _kept("velvet2", "mail") == 7:
 		Quests.set_step("velvet2", 1)
 	save()
 	_packs_up(room, npc)
@@ -402,7 +402,7 @@ func _van_up(room) -> void:
 		l.visible = false
 		_movers.append({"npc": p, "door": DOORS[id], "out": true, "load": l, "who": n, "trip": 0})
 		n += 1
-	_van.full = 1.0 - _get("velvet3", "in") / 1000.0
+	_van.full = 1.0 - _kept("velvet3", "in") / 1000.0
 	if _running("velvet3", 0):
 		_mark(room, TAIL, "velvet_van", str(Content.quests.velvet3.name))
 
@@ -425,7 +425,7 @@ func _keep_them_off(room) -> void:
 	_back = "x:1000"
 	lock(room, str(Content.quests.velvet3.steps[0]))
 	_call_out(room, "velvet3_start")
-	var inn := _get("velvet3", "in") / 1000.0
+	var inn := _kept("velvet3", "in") / 1000.0
 	var seconds := maxf(num("van", "seconds", 48.0), 1.0)
 	var reach := num("van", "near", 40.0)
 	var most := int(num("van", "men", 4.0))
@@ -453,7 +453,7 @@ func _keep_them_off(room) -> void:
 		_van.held = held
 		if not held:
 			inn = minf(1.0, inn + DT / seconds)
-			_put("velvet3", "in", int(inn * 1000.0))
+			_keep("velvet3", "in", int(inn * 1000.0))
 			_van.full = 1.0 - inn
 		if inn >= PIANO_FROM and piano == null:
 			piano = Things.put(room, Things.Piano.new(), Vector2(TAIL.x - 30.0, PIANO_Y))
@@ -610,7 +610,7 @@ func _piano(room) -> bool:
 
 # ---------------------------------------------------------------- velvet4: the brass
 func _what_is_it(room) -> void:
-	var pick := _get("velvet4", "pick")
+	var pick := _kept("velvet4", "pick")
 	if pick == 0:
 		var words := "velvet4_wait"
 		if not Quests.is_active("velvet4"):
@@ -620,7 +620,7 @@ func _what_is_it(room) -> void:
 		pick = 1 + clampi(await ask(room, words, PICKS), 0, PICKS.size() - 1)
 		if not valid(room):
 			return
-		_put("velvet4", "pick", pick)
+		_keep("velvet4", "pick", pick)
 		if pick == 1:
 			GameState.add_cash(300)
 			Audio.sfx("cash_big")
@@ -643,7 +643,7 @@ func _what_is_it(room) -> void:
 
 ## What the street has got out of it. (Sold: nothing at all.)
 func _show_brass(room) -> void:
-	match _get("velvet4", "pick"):
+	match _kept("velvet4", "pick"):
 		2: Things.put(room, Things.Numbers.new(), Vector2.ZERO, true)
 		3: Things.put(room, Things.Hopscotch.new(), GRID, true)
 
@@ -666,15 +666,15 @@ func talk_mags(room: Node, npc: NPC) -> bool:
 
 ## It stands where it was left, in the room where it was left.
 func _soup(room: Node, here: int) -> void:
-	if not _running("trolley", 0) or GameState.quiet_streets() or _get("trolley", "at") != here:
+	if not _running("trolley", 0) or GameState.quiet_streets() or _kept("trolley", "at") != here:
 		return
 	var way: Array = SOUP[here].way
-	_trolley = SoupTrolley.put(room, SoupTrolley.on_way(way, float(_get("trolley", "x"))), way)
+	_trolley = SoupTrolley.put(room, SoupTrolley.on_way(way, float(_kept("trolley", "x"))), way)
 	_trolley.speed = num("trolley", "speed", 38.0)
 	_trolley.near = num("trolley", "near", 90.0)
 	# every pot that went over leaves him a little more: nobody has to be good at this
-	_trolley.blow = maxf(num("trolley", "blow", 0.2) * pow(num("trolley", "pot", 0.85), _get("trolley", "pots")), 0.06)
-	_trolley.tip = clampf(_get("trolley", "tip") / 100.0, 0.0, 0.9)
+	_trolley.blow = maxf(num("trolley", "blow", 20.0) / 100.0 * pow(num("trolley", "pot", 0.85), _kept("trolley", "pots")), 0.06)
+	_trolley.tip = clampf(_kept("trolley", "tip") / 100.0, 0.0, 0.9)
 	_street_is_ours(room)
 	if here == 1:
 		_cleaners(room)
@@ -685,7 +685,7 @@ func _walk_it(room, t: NPC, here: int) -> void:
 	var met := {}
 	for i in men.size():
 		met[i] = t.at.x > men[i][0]
-	var begun: bool = here == 1 or t.at.x > SOUP[0].way[0].x + 2.0 or _get("trolley", "pots") > 0
+	var begun: bool = here == 1 or t.at.x > SOUP[0].way[0].x + 2.0 or _kept("trolley", "pots") > 0
 	var half: bool = here == 0 or t.at.x > HALFWAY
 	var locked := false
 	while await _tick(room) and is_instance_valid(t):
@@ -704,8 +704,8 @@ func _walk_it(room, t: NPC, here: int) -> void:
 				locked = false
 				unlock(room)
 			# only what is won is kept: whoever goes away in the middle of a fight finds it before that fight
-			_put("trolley", "x", int(t.at.x))
-			_put("trolley", "tip", int(t.tip * 100.0))
+			_keep("trolley", "x", int(t.at.x))
+			_keep("trolley", "tip", int(t.tip * 100.0))
 		for i in men.size():
 			if not met[i] and t.at.x >= men[i][0] and room.enemies_alive() <= 1 and not _coming:
 				met[i] = true
@@ -734,8 +734,8 @@ func _ambush(room, row: Array) -> void:
 ## Into the tower, a few steps ahead of him.
 func _through_the_doors(room, t: NPC) -> void:
 	t.going = false
-	_put("trolley", "at", 1)
-	_put("trolley", "x", 0)
+	_keep("trolley", "at", 1)
+	_keep("trolley", "x", 0)
 	_back = ""
 	Audio.sfx("door", -4.0)
 	var tw := t.create_tween().set_parallel()
@@ -759,10 +759,10 @@ func _spill(room, t: NPC) -> void:
 	Audio.sfx("plates")
 	Audio.sfx("splash", -2.0)
 	room.shake(6)
-	_put("trolley", "at", 0)
-	_put("trolley", "x", 0)
-	_put("trolley", "tip", 0)
-	_put("trolley", "pots", _get("trolley", "pots") + 1)
+	_keep("trolley", "at", 0)
+	_keep("trolley", "x", 0)
+	_keep("trolley", "tip", 0)
+	_keep("trolley", "pots", _kept("trolley", "pots") + 1)
 	if not await wait(room, 0.5):
 		return
 	_hush(true)

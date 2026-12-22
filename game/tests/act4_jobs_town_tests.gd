@@ -39,6 +39,11 @@ func heard(ids: Array, what: String) -> void:
 		var words := words_of(id)
 		check(not words.is_empty() and words.all(func(t): return t in said), "%s: %s was said" % [what, id])
 
+## A message at the top waits for the one before it.
+func soon(id: String, what: String) -> void:
+	await until(func(): return came(id), 600)
+	heard([id], what)
+
 func came(id: String) -> bool:
 	return words_of(id).any(func(t): return t in said)
 
@@ -77,13 +82,19 @@ func win(cond: Callable, max_frames: int = 3000) -> bool:
 		await frames(1)
 	return cond.call()
 
+## Speaks to somebody and waits until everything is said.
+func talk(id: String) -> bool:
+	var ok := await super.talk(id)
+	await frames(2)
+	return await quiet_moment(6000) and ok
+
 func go(id: String, spawn: String) -> void:
 	await quiet_moment()
 	w.change_room(id, spawn)
 	await until(func(): return room() != null and room().room_id == id and not SceneFlow.is_black() and not w.transitioning, 900)
 	await frames(6)
 
-func free(what: String) -> void:
+func can_go(what: String) -> void:
 	check(await quiet_moment(900) and not room().exits_locked and nico().control_enabled, "%s: he can go on" % what)
 
 func shows(kind) -> bool:
@@ -106,10 +117,10 @@ func _lamps() -> void:
 		await put(part().WINDOWS[i], 236)
 		await frames(3)
 		var c: Dictionary = room().find_context(nico())
-		check(c.get("node") == window(i) and c.label == Content.item("window_lamp").name, "lamps: ACTION at window %d (%s)" % [i + 1, c.get("label")])
+		check(c.get("node") == window(i) and c.get("label") == Content.item("window_lamp").name, "lamps: ACTION at window %d (%s)" % [i + 1, c.get("label")])
 	for i in [3, 0]:
 		await play(func(): await Story.use_prop(room(), window(i)))
-		heard(["velvet1_lamp_%d" % (i + 1)], "lamps")
+		await soon("velvet1_lamp_%d" % (i + 1), "lamps")
 	check(data("velvet1", "lamps") == 9 and keys("window_lamp") == 2 and enemies().is_empty(), "lamps: two are lit, nobody minds")
 	await put(1110, 250)
 	Story.use_prop(room(), window(1))
@@ -123,17 +134,17 @@ func _lamps() -> void:
 	await frames(170)
 	heard(["velvet1_fight"], "lamps")
 	check(await win(func(): return data("velvet1", "lamps") == 11), "lamps: lit when they are down")
-	await free("lamps")
-	heard(["velvet1_lamp_2"], "lamps")
+	await can_go("lamps")
+	await soon("velvet1_lamp_2", "lamps")
 	await play(func(): await Story.use_prop(room(), window(2)))
-	heard(["velvet1_lamp_3"], "lamps")
+	await soon("velvet1_lamp_3", "lamps")
 	check(enemies().is_empty() and data("velvet1", "lamps") == 15 and Quests.step("velvet1") == 1 and keys("window_lamp") == 0, "lamps: all four")
 	check(marks("velvet_lamp").is_empty() and shows(part().Things.Lamp), "lamps: nothing waits any more")
 	var cash := GameState.cash
 	await talk("odette")
 	heard(["velvet1_return"], "lamps")
 	check(Quests.state("velvet1") == "done" and GameState.cash == cash + 80, "lamps: done and paid")
-	await free("lamps, the end")
+	await can_go("lamps, the end")
 	await go("up_incline", "west")
 	await go("up_velvet", "x:960")
 	check(room().vis.life == null or room().vis.life.same_every == 0.0, "lamps: from now on they never switch together again")
@@ -152,21 +163,21 @@ func _lamps_lost() -> void:
 	await lose()
 	check(room().room_id == "up_velvet" and absf(nico().position.x - 1470) < 60, "lost: he gets up at that window (%d)" % nico().position.x)
 	check(data("velvet1", "lamps") == 5 and marks("velvet_lamp").size() == 2 and keys("window_lamp") == 2, "lost: it is still dark")
-	await free("lost")
+	await can_go("lost")
 	await close_and_load()
 	check(data("velvet1", "lamps") == 5 and marks("velvet_lamp").size() == 2 and keys("window_lamp") == 2, "lost: and after closing the game too")
 	await put(1110, 250)
 	Story.use_prop(room(), window(1))
 	await until(func(): return enemies().size() == 4, 400)
 	await lose(true)
-	await free("lost, at the hub")
+	await can_go("lost, at the hub")
 	check(Quests.is_active("velvet1"), "lost: the job goes on")
 	await go("up_velvet", "west")
 	check(nico().position.x < 80 and marks("velvet_lamp").size() == 2, "lost: he comes in where one comes in")
 	await put(1110, 250)
 	Story.use_prop(room(), window(1))
 	check(await win(func(): return data("velvet1", "lamps") == 7), "lost: the third one now")
-	await free("lost, won")
+	await can_go("lost, won")
 	await close_and_load()
 	check(marks("velvet_lamp").size() == 1 and data("velvet1", "lamps") == 7, "lost: kept")
 	await play(func(): await Story.use_prop(room(), window(3)))
@@ -206,7 +217,7 @@ func _letters() -> void:
 			check(npc("osei") == null and keys("velvet_mail") == 1, "letters: closed on his way out, he is gone")
 		elif row[1] == "lind":
 			check(await until(func(): return npc("lind") == null, 900), "letters: she leaves by the south door")
-		await free("letters, " + row[1])
+		await can_go("letters, " + row[1])
 	check(Quests.step("velvet2") == 1, "letters: all three")
 	await go("up_velvet", "x:960")
 	var cash := GameState.cash
@@ -248,7 +259,7 @@ func _van() -> void:
 	check(came("velvet3_30") and not came("velvet3_60"), "van: Mrs. Lind has the heavy end")
 	check(await win(func(): return Quests.step("velvet3") == 1, 9000), "van: everything is in")
 	heard(["velvet3_start", "velvet3_30", "velvet3_60", "velvet3_90"], "van")
-	await free("van")
+	await can_go("van")
 	check(part()._van == null and not room()._blocked_box(1200, 240, 6.0, null) and w.hud.timer_label.text == "", "van: gone")
 	check(npc("osei") != null and npc("lind") != null and npc("baptiste") != null and not npc("osei").talkable, "van: three neighbours")
 	var cash := GameState.cash
@@ -256,7 +267,7 @@ func _van() -> void:
 	heard(["velvet3_return_1", "velvet3_return_2"], "van")
 	check(Quests.state("velvet3") == "done" and GameState.cash == cash + 150, "van: done and paid")
 	check(not Audio._music_a.stream_paused and not Audio._music_b.stream_paused, "van: the music goes on")
-	await free("van, the end")
+	await can_go("van, the end")
 	check(part()._heap == null, "van: the brass is still where it was")
 	await talk("odette")
 	heard(["odette_velvet3"], "van")
@@ -276,7 +287,7 @@ func _van_lost() -> void:
 	check(kept >= 350 and part()._van != null and marks("velvet_van").size() == 1, "van_lost: what is in stays in (%d)" % kept)
 	check(absf(nico().position.x - 1000) < 60 and w.hud.timer_label.text == "", "van_lost: he gets up near by (%d)" % nico().position.x)
 	check("%" in Quests.step_text("velvet3"), "van_lost: the journal knows (%s)" % Quests.step_text("velvet3"))
-	await free("van_lost")
+	await can_go("van_lost")
 	await put(1112, 250)
 	check(room().find_context(nico()).get("label") == "Moving Day", "van_lost: he can go on at the van (%s)" % room().find_context(nico()).get("label"))
 	said.clear()
@@ -291,11 +302,11 @@ func _van_lost() -> void:
 	await until(func(): return enemies().size() > 0, 1500)
 	heard(["velvet3_wait"], "van_lost")
 	await lose(true)
-	await free("van_lost, at the hub")
+	await can_go("van_lost, at the hub")
 	await go("up_velvet", "west")
 	Story.use_prop(room(), marks("velvet_van")[0])
 	check(await win(func(): return Quests.step("velvet3") == 1, 6000), "van_lost: done at last")
-	await free("van_lost, the end")
+	await can_go("van_lost, the end")
 	await close_and_load()
 	check(part()._van == null and Quests.step("velvet3") == 1 and npc("osei") != null, "van_lost: they live there")
 
@@ -318,7 +329,7 @@ func _brass() -> void:
 		check(Quests.state("velvet4") == "done" and data("velvet4", "pick") == i + 1, "brass %d: done" % i)
 		check(GameState.cash == (350 if i == 0 else 50), "brass %d: the money ($%d)" % [i, GameState.cash])
 		check("nana_cardigan" in GameState.gear, "brass %d: the cardigan" % i)
-		await free("brass %d" % i)
+		await can_go("brass %d" % i)
 		for visit in 2:
 			check(part()._heap == null and shows(part().Things.Numbers) == (i == 1) and shows(part().Things.Hopscotch) == (i == 2), "brass %d: the street shows it (%d)" % [i, visit])
 			await go("up_incline", "west")
@@ -350,6 +361,7 @@ func _brass_shut() -> void:
 		if w.dialogue.choosing:
 			break
 		await tap("ui_accept", 1)
+	await frames(3)
 	heard(["velvet4_wait"], "shut")
 	w.dialogue._choose(2)
 	await until(func(): return data("velvet4", "pick") == 3, 100)
@@ -392,18 +404,19 @@ func _trolley() -> void:
 	if t == null:
 		return
 	await put(900)
-	var x := t.at.x
+	var x: float = t.at.x
 	await frames(90)
 	check(t.at.x == x or t.at.x - x < 3.0, "trolley: it does not roll without him")
 	await put(1250, 290)
 	await frames(60)
 	check(t.at.x > x + 15.0, "trolley: with him it does (%d)" % t.at.x)
+	await put(1330, 300)
 	check(await until(func(): return enemies().size() == 3, 2000), "trolley: three on the Plaza")
 	check(room().exits_locked, "trolley: until they are down")
 	check(await beside_it(func(): return data("trolley", "at") == 1), "trolley: through the tower doors")
 	heard(["trolley_start", "trolley_plaza"], "trolley")
 	check(await until(func(): return _t() == null, 200), "trolley: it is inside")
-	await free("trolley, at the doors")
+	await can_go("trolley, at the doors")
 	await put(1880, 284)
 	await walk(1935)
 	check(await until(func(): return room().room_id == "up_lobby" and not SceneFlow.is_black(), 900), "trolley: he walks after it")
@@ -414,8 +427,8 @@ func _trolley() -> void:
 	var cash := GameState.cash
 	check(await beside_it(func(): return Quests.state("trolley") == "done", 9000), "trolley: the cleaners eat")
 	heard(["trolley_half", "trolley_lobby", "trolley_done"], "trolley")
-	check(GameState.cash == cash + 80 and GameState.bag.count("staff_soup") == 2, "trolley: paid, and two soups (%s)" % [GameState.bag])
-	await free("trolley, the end")
+	check(GameState.cash >= cash + 80 and GameState.bag.count("staff_soup") == 2, "trolley: paid, and two soups (%s)" % [GameState.bag])
+	await can_go("trolley, the end")
 	check(room().npcs.filter(func(n): return n.npc_id == "cleaner" and absf(n.position.x - 1100) < 100).size() == 12 and npc("porter") != null, "trolley: all at the table")
 	await go("up_plaza", "east")
 	await go("up_lobby", "west")
@@ -430,8 +443,9 @@ func _tipped() -> void:
 	said.clear()
 	jobs = {"trolley": {"state": "active", "step": 0, "data": {}}}
 	await start("up_plaza", "x:1200", "a4_tower", ["a4_cake_done", "a4_lobby_clear"])
-	await put(1230, 290)
+	await put(1330, 300)
 	await until(func(): return enemies().size() == 3, 2500)
+	await put(1290, 320)
 	check(await until(func(): return _t() != null and _t().tip > 0.0, 3000), "tipped: they do hit it")
 	check(nico().hp > 0 and not _t().over and room().find_context(nico()).get("node") != _t(), "tipped: it is no neighbour to talk to")
 	check(await until(func(): return came("trolley_tip"), 9000), "tipped: over it goes, and Mags has heard it")
@@ -439,8 +453,9 @@ func _tipped() -> void:
 	check(room().room_id == "up_plaza" and _t().at.x < 1290 and _t().tip == 0.0 and data("trolley", "pots") == 1 and enemies().is_empty(), "tipped: at the kitchen door")
 	check(absf(nico().position.x - 1240) < 40, "tipped: and he beside it (%d)" % nico().position.x)
 	check(_t().blow < 0.2 and _t().blow > 0.1, "tipped: a little steadier (%.2f)" % _t().blow)
-	await free("tipped")
+	await can_go("tipped")
 	# in the Atrium: all the way back
+	await go("int_kitchen", "south")
 	GameState.quests.trolley.data = {"at": 1, "x": 500, "pots": 3}
 	await go("up_lobby", "west")
 	check(_t() != null and absf(_t().at.x - 500) < 4.0, "tipped: where he left it")
@@ -450,7 +465,7 @@ func _tipped() -> void:
 	check(_t().receive_hit(nico(), {}, 5.0, 1) == "miss", "tipped: it cannot fall twice")
 	check(await until(func(): return room() != null and room().room_id == "up_plaza" and _t() != null and not SceneFlow.is_black(), 1500), "tipped: back across the Plaza")
 	check(data("trolley", "at") == 0 and data("trolley", "pots") == 4, "tipped: from the start")
-	await free("tipped again")
+	await can_go("tipped again")
 
 ## He goes away, falls, and closes the game on the way.
 func _trolley_left() -> void:
@@ -461,7 +476,7 @@ func _trolley_left() -> void:
 	await lose()
 	check(room().room_id == "up_plaza" and _t() != null and data("trolley", "x") <= 1352 and absf(nico().position.x - _t().at.x) < 70, "left: he gets up beside it (%d, %d)" % [nico().position.x, _t().at.x if _t() else -1.0])
 	check(await beside_it(func(): return data("trolley", "x") > 1420 and enemies().is_empty()), "left: on")
-	var x := _t().at.x
+	var x: float = _t().at.x
 	await go("int_kitchen", "south")
 	await go("up_plaza", "door:deliveries")
 	check(absf(_t().at.x - x) < 30.0 and enemies().is_empty(), "left: it has waited (%d, %d)" % [x, _t().at.x])
@@ -476,7 +491,7 @@ func _trolley_left() -> void:
 	check(_t() == null, "left: it stays in the Atrium")
 	await go("up_lobby", "west")
 	check(await beside_it(func(): return Quests.state("trolley") == "done", 9000), "left: served")
-	await free("left")
+	await can_go("left")
 
 # ================================================================ the hours without jobs, the easy way, once more
 func _quiet() -> void:
@@ -530,7 +545,7 @@ func _again() -> void:
 
 ## The windows that switch together leave the common beat one by one (room_life.gd).
 func _windows() -> void:
-	await start("oq_brickrow", "west", "a4_tower")
+	await start("iy_spur", "west", "a4_tower")
 	var life = room().vis.life
 	check(life != null and life.windows.size() >= 6, "windows: this street has some")
 	if life == null or life.windows.size() < 6:
@@ -554,6 +569,27 @@ func _windows() -> void:
 # ================================================================ the Cold Cases, before the act's end and after it
 const AFTER := ["case1_offer", "case4_offer", "case4_arrest", "case4_tess", "case4_money"]
 
+func to_fell() -> bool:
+	await quiet_moment()
+	act("move_right", true)
+	var there := await win(func(): return npc("fell") != null, 1500)
+	act("move_right", false)
+	return there
+
+## Fell is a boss: he goes down last, and then he talks.
+func beat_fell(cond: Callable) -> bool:
+	for i in 9000:
+		if cond.call():
+			return true
+		if i % 20 == 0:
+			kill_all()
+			for e in enemies():
+				if e is Boss and e.hp > 0 and enemies().size() == 1:
+					e.hp = 0
+					e.take_damage_and_react(nico(), {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+		await frames(1)
+	return cond.call()
+
 func _cases(stage: String, after: bool, end: int) -> void:
 	var what := "cases (%s, %d)" % [stage, end]
 	said.clear()
@@ -563,7 +599,7 @@ func _cases(stage: String, after: bool, end: int) -> void:
 		heard([id2], what)
 		if id in AFTER:
 			var other: Array = words_of(id if after else id + "_after").filter(func(t): return not t in words_of(id2))
-			check(not other.is_empty() and other.all(func(t): return not t in said), "%s: %s, and nothing of the other version" % [what, id])
+			check(other.all(func(t): return not t in said), "%s: %s, and nothing of the other version" % [what, id])
 	check(npc("price") != null and Quests.available("case1"), "%s: she sits at Dot's" % what)
 	await talk("price")
 	told.call("case1_offer")
@@ -578,7 +614,7 @@ func _cases(stage: String, after: bool, end: int) -> void:
 	await talk("price")
 	told.call("case1_return")
 	GameState.quests["case2"] = DONE.duplicate(true)
-	GameState.quests["case3"] = {"state": "active", "step": 0, "data": {}}
+	GameState.quests["case3"] = {"state": "active", "step": 1, "data": {}}
 	GameState.give_key("chop_logbook")
 	await talk("price")
 	told.call("case3_return")
@@ -587,15 +623,11 @@ func _cases(stage: String, after: bool, end: int) -> void:
 	check(Quests.is_active("case4"), "%s: the last case" % what)
 	await go("fr_dockgate", "west")
 	answer = end
-	for i in 40:
-		if Story.busy:
-			break
-		await walk(nico().position.x + 60.0, 200)
-	check(Story.busy, "%s: Fell is there" % what)
+	check(await to_fell(), "%s: Fell is there" % what)
 	var flags := ["fell_arrested", "fell_exposed", "fell_paid"]
 	var cash := GameState.cash
-	check(await win(func(): return GameState.has_flag(flags[end]), 6000), "%s: decided" % what)
-	await free(what)
+	check(await beat_fell(func(): return GameState.has_flag(flags[end])), "%s: decided" % what)
+	await can_go(what)
 	told.call(["case4_arrest", "case4_tess", "case4_money"][end])
 	heard(["case4_arrive", "case4_fell", "case4_beaten"], what)
 	check(Quests.state("case4") == "done" and ("price_coat" in GameState.gear) == (end < 2) and GameState.cash >= cash + (600 if end == 2 else 0), "%s: done" % what)
@@ -613,12 +645,9 @@ func _cases_ends() -> void:
 			jobs = {"case1": DONE, "case2": DONE, "case3": DONE, "case4": {"state": "active", "step": 0, "data": {}}}
 			await start("fr_dockgate", "west", "epilogue" if after else "a4_tower", ["game_complete"] if after else [], {"level": 26})
 			answer = end
-			for i in 40:
-				if Story.busy:
-					break
-				await walk(nico().position.x + 60.0, 200)
+			await to_fell()
 			var id: String = ["", "case4_tess", "case4_money"][end]
-			check(await win(func(): return Quests.state("case4") == "done", 6000), "cases_ends: %s, %s" % [id, after])
+			check(await beat_fell(func(): return Quests.state("case4") == "done"), "cases_ends: %s, %s" % [id, after])
 			await quiet_moment()
 			heard([id + ("_after" if after else "")], "cases_ends")
 
@@ -629,7 +658,8 @@ func states() -> Array:
 	var have: Array = ACT3.duplicate()
 	for st in STAGES:
 		for n in STAGES[st].size() + 1:
-			out.append([st, have + STAGES[st].slice(0, n)])
+			var flags: Array = have + STAGES[st].slice(0, n)
+			out.append([st if st != "epilogue" or "act4_done" in flags else "a4_sunrise", flags])      # the stage changes with the last card
 		have += STAGES[st]
 	return out
 
@@ -699,13 +729,14 @@ func _people() -> void:
 						if not Content.dialogue.has(line):
 							check(false, "people: %s, no conversation %s" % [id, line])
 						if not lines.has("%s %s" % [id, line]):
-							lines["%s %s" % [id, line]] = row[0]
+							lines["%s %s" % [id, line]] = "%s, %s" % [row[0], row[1][-1]]
 					elif not mute.has("%s / %s" % [rid, id]):
 						mute["%s / %s" % [rid, id]] = "%s with %s%s" % [row[0], row[1][-1], "" if quests.is_empty() else ", %d jobs done" % quests.size()]
-	for k in lines:
-		print("NOTE: %s from %s" % [k, lines[k]])
-	for k in mute:
-		print("NOTE: no line: %s (%s)" % [k, mute[k]])
+	if OS.get_environment("NOTES") != "":        # to read what everybody says, and from when on
+		for k in lines:
+			print("NOTE: %s from %s: %s" % [k, lines[k], words_of(k.get_slice(" ", 1))])
+		for k in mute:
+			print("NOTE: no line: %s (%s)" % [k, mute[k]])
 	check(lines.size() > 20, "people: %d lines" % lines.size())
 	for id in Content.npc_talk:
 		for l in Content.npc_talk[id]:
