@@ -17,7 +17,7 @@ import numpy as np
 from scn import core, geo, post, rig
 from scn.all import *
 from scn.skypaint import Sky, fractal, pnoise, smooth
-from kit import skyline as sk, skyport as sp, skyworks as sw
+from kit import art2d, skyline as sk, skyport as sp, skyworks as sw
 
 HORIZON, SHORE, PIER = 112., 137., 560.
 TRACK = ((664., 184.), (480., 74.))                           # lower and upper end of the incline on the layer `hill`
@@ -323,6 +323,213 @@ def city_below(W, y0, y1, den):
 
 def city_late(W, y0, y1, den):
     return _city(W, y0, y1, den, True)
+
+
+# ---------------------------------------------------------------------------------------------- the pier, once they have switched it on again
+LIT = 'a4_lights_done | act4_done'
+HUB = (PIER - 34 + 108 * .755, SHORE + 3 - 19 * .755 - 14.5)   # the wheel of _city: its axle, its radius
+RAD = 12.
+DECK = lambda t, up=0.: (PIER - 34 + 108 * t, SHORE + 3 - 19 * t - up)
+GOLDS, ROSES = ('#ffe8a8', '#ffb848'), ('#ff8ac0', '#8ae8ff', '#ffd060')                                # the bulbs of the wheel, as Kettle Street sees them
+
+
+def _shine(e, den, parts):
+    """lamps on black -> the light they make: core, halo, air. Float RGB"""
+    from PIL import Image, ImageFilter
+    L = np.zeros((e.height, e.width, 3), np.float32)
+    for rad, k in parts:
+        q = max(1, int(rad * den / 5))
+        b = e.resize((max(1, e.width // q), max(1, e.height // q)), Image.BOX).filter(ImageFilter.GaussianBlur(rad * den / q)) if rad else e
+        L = 1 - (1 - L) * (1 - np.clip(np.asarray(b.resize(e.size, Image.BICUBIC), np.float32) / 255 * k, 0, 1))
+    return L
+
+
+def _over(c, a, L):
+    """light laid over a drawing with alpha -> RGBA picture"""
+    from PIL import Image
+    t = 1 - (1 - c * a[..., None]) * (1 - L)
+    al = 1 - (1 - a) * (1 - L.max(-1))
+    al = np.where(al < .012, 0, al)
+    return Image.fromarray((np.concatenate([np.clip(t / np.maximum(al, 1e-3)[..., None], 0, 1), al[..., None]], -1) * 255 + .5).astype(np.uint8))
+
+
+@art2d.cached
+def pier_png(den=8, x0=PIER - 92, y0=80., w=186, h=84):
+    """the black gap with its lamps on: stalls under strings of bulbs on the shore, the beads of the deck, the carousel's dome, the lantern at
+    the end, and what the sea makes of all that"""
+    from PIL import Image, ImageDraw
+    r, W, H = random.Random(12), int(w * den), int(h * den)
+    im, li = Image.new('RGBA', (W, H)), Image.new('RGB', (W, H))
+    d, e = ImageDraw.Draw(im), ImageDraw.Draw(li)
+    P = lambda x, y: ((x - x0) * den, (y - y0) * den)
+    box = lambda D, a, b, c, f, col: D.rectangle([*P(a, b), *P(c, f)], fill=col)
+    dot = lambda x, y, q, c: e.ellipse([*P(x - q, y - q), *P(x + q, y + q)], fill=c)
+
+    def string(a, b, sag, step, q, cols):                     # bulbs on a wire between two points
+        n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+        for i in range(n + 1):
+            t = i / n
+            dot(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + sag * 4 * t * (1 - t), q, cols[i % len(cols)])
+    # the shore: a big top, a slide with a spiral of bulbs, the arch one goes in by; before them stalls, no two alike, and a warm street
+    def stall(x, y, s, w, c, f, k=.8):
+        box(d, x, y - s, x + w, y, '#241a30')
+        box(e, x + s * .14, y - s * .60, x + w - s * .14, y - s * .14, hex_(c, k))
+        n = max(3, int(w / s * 3.2))
+        for i in range(n):                                    # a striped awning
+            p, q = x - .14 * s + (w + .28 * s) * i / n, x - .14 * s + (w + .28 * s) * (i + 1) / n
+            d.polygon([P(p + .12 * s, y - s * 1.06), P(q - .02 * s, y - s * 1.06), P(q, y - s * .60), P(p, y - s * .60)], fill=f if i % 2 == 0 else '#c8b89c')
+        if r.random() < .6:                                   # somebody is hungry
+            q = r.uniform(x + s * .2, x + w - s * .3)
+            box(d, q, y - s * .34, q + s * .15, y + s * .10, '#1c1426')
+
+    def hex_(c, k):
+        return tuple(int(v * 255 * k) for v in post.rgbf(c))
+    for y, a, b, k in ((143.2, 56, 38, .20), (148.7, 63, 44, .30), (153.3, 68, 50, .42)):                 # pools of light on trodden ground
+        for _ in range(34):
+            x, q = PIER + r.uniform(-a, b), r.uniform(1.6, 5.)
+            e.ellipse([*P(x - q, y - .30), *P(x + q, y + .34)], fill=hex_('#c87a44', k * r.uniform(.5, 1.)))
+    x, y = PIER - 38, 148.4                                   # the big top
+    d.polygon([P(x - 11, y), P(x - 11, y - 4.4), P(x - 7, y - 6.8), P(x, y - 11.5), P(x + 7, y - 6.8), P(x + 11, y - 4.4), P(x + 11, y)], fill='#3a2038')
+    for i in range(-3, 4):
+        d.polygon([P(x, y - 11.5), P(x + i * 3 - .8, y - 4.4), P(x + i * 3 + .8, y - 4.4)], fill='#8a4048')
+        string((x, y - 11.3), (x + i * 3.6, y - 4.6 - .5 * (3 - abs(i))), .7, 1.5, .24, GOLDS)
+    string((x - 11, y - 4.4), (x + 11, y - 4.4), 0, 1.25, .28, GOLDS)
+    for i in range(-3, 4):
+        box(e, x + i * 3 - .5, y - 3.2, x + i * 3 + .6, y - .4, hex_('#ffb060', .42 + .16 * (i % 2)))
+    box(e, x - 1.6, y - 3.6, x + 1.6, y - .1, hex_('#ffd890', .85))
+    dot(x, y - 12.4, .5, '#ff8ac0')
+    x, y = PIER + 27, 149.0                                   # the slide
+    d.polygon([P(x - 2.9, y), P(x - 1.6, y - 13), P(x + 1.6, y - 13), P(x + 2.9, y)], fill='#4a2438')
+    d.polygon([P(x - 2.3, y - 13), P(x, y - 16), P(x + 2.3, y - 13)], fill='#8a3a40')
+    for i in range(44):
+        t = i / 43
+        q = 1.7 + 2.2 * t
+        if math.sin(t * 25) > -.35:
+            dot(x + q * math.cos(t * 25), y - 12.6 + 12 * t, .27, GOLDS[i % 2])
+    dot(x, y - 16.4, .5, '#8ae8ff')
+    for x, wd, c, k in ((-58, 5.4, '#ffb858', .6), (-22, 4.6, '#ff9c58', .7), (-15.5, 6.2, '#ffd68c', .6), (3, 5.2, '#ffb858', .7), (10.4, 7.6, '#ff8a78', .55), (34, 5.6, '#ffcf70', .65)):
+        stall(PIER + x, 148.4, 3.4, wd, c, r.choice(('#a83440', '#2a7a84', '#b8842c')), k)
+    x = PIER - 70
+    for wd, c, gap in ((6.4, '#ffb858', 2.2), (5.0, '#ff9c58', 4.6), (9.0, '#ffd68c', 1.4), (5.6, '#ff9a80', 5.2), (7.2, '#ffcf70', 1.8), (5.2, '#ffb050', 17.5), (6.0, '#ffd68c', 2.6), (8.6, '#ff9c58', 1.6), (5.4, '#ffcf70', 5.4),
+                      (6.6, '#ffb858', 0)):
+        stall(x, 152.8 + r.uniform(-.5, .3), r.uniform(4.0, 5.0), wd, c, r.choice(('#a83440', '#2a7a84', '#b8842c', '#74407e')), r.uniform(.62, .9))
+        x += wd + gap
+    for a, b, y, g, q in ((-66, -12, 146.6, 9.5, .26), (4, 48, 146.2, 8.5, .26), (-20, 22, 141.2, 7., .22), (-60, -28, 139.8, 8., .2), (28, 44, 140.4, 8., .2)):      # bulbs from pole to pole
+        n = max(1, round((b - a) / g))
+        for i in range(n):
+            string((PIER + a + (b - a) * i / n, y), (PIER + a + (b - a) * (i + 1) / n, y), 1.5, 1.2, q, GOLDS)
+    x, y = PIER - 4, 153.4                                    # the arch
+    for i in range(25):
+        t = math.pi * i / 24
+        dot(x + 6.6 * math.cos(t), y - 4.6 - 6.6 * math.sin(t), .42, GOLDS[i % 2])
+    for s in (-6.6, 6.6):
+        string((x + s, y - 4.6), (x + s, y), 0, 1.0, .36, GOLDS)
+    string((x - 5.6, y - 5.2), (x + 5.6, y - 5.2), -1.2, 1.1, .34, ('#ff8ac0',))
+    # the deck: beads along its edge, lamps on posts, loops from lamp to lamp
+    string(DECK(.02, .3), DECK(1., .3), 0, 1.7, .40, (GOLDS[1], GOLDS[0], GOLDS[1]))
+    posts = [.06 + .094 * i for i in range(11)]
+    for a, b in zip(posts, posts[1:]):
+        string(DECK(a, 4.4), DECK(b, 4.4), 1.5, 1.15, .24, GOLDS)
+    for t in posts:
+        dot(*DECK(t, 4.6), .62, '#fff0c8')
+    for t, a, b in ((.16, 5, 7), (.21, 5, 7), (.30, 9, 4), (.52, 7, 3.4), (.60, 6, 4), (.90, 6, 3)):    # gate towers and stalls
+        x, y = DECK(t)
+        box(e, x - a * .34, y - b * .52, x + a * .34, y - .5, r.choice(('#ffb858', '#ffd08a', '#ff9c60')))
+        string((x - a / 2, y - b * .62), (x, y - b * 1.02), 0, .9, .26, GOLDS)
+        string((x, y - b * 1.02), (x + a / 2, y - b * .62), 0, .9, .26, GOLDS)
+    x, y = DECK(.40)                                          # the carousel
+    box(e, x - 5.6, y - 3.3, x + 5.6, y - .5, '#ffc268')
+    for i in range(6):                                        # horses, passing the light
+        box(d, x - 5 + i * 1.9, y - 2.4, x - 4.1 + i * 1.9, y - .9, '#5a3020')
+    for i in range(7):
+        t = math.pi * (i + .5) / 7
+        string((x, y - 8.6), (x + 6.5 * math.cos(t), y - 4.0 - .9 * math.sin(t)), -.7 * math.sin(t), 1.0, .25, GOLDS)
+    dot(x, y - 10.8, .55, '#ff9ab8')
+    for s in (-6.5, 6.5):                                     # the legs of the wheel
+        string((HUB[0], HUB[1] + 2), (HUB[0] + s, HUB[1] + 14.4), 0, 1.6, .28, (GOLDS[1],))
+    x, y = DECK(.985)                                         # the lantern at the very end
+    box(e, x - .8, y - 7.6, x + .8, y - 5.8, '#fff4d8')
+    a = np.asarray(im, np.float32) / 255
+    L = _shine(li, den, ((0, 1.), (.32, .95), (1.1, .75), (3.6, .55), (10., .42)))
+    # the sea takes every lamp of the deck and draws it long, and the waves cut it to pieces
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / den
+    xx, yy = xx + x0, yy + y0
+    t = (xx - (PIER - 34)) / 108
+    top = SHORE + 3 - 19 * t + 1.2
+    shore = SHORE + 1.6
+    g = np.random.default_rng(4)
+    n = np.asarray(Image.fromarray((g.random((int(h * 1.6), w // 7)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
+    col = np.asarray(Image.fromarray((g.random((1, w // 2)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
+    q = np.clip((yy - top) / 15, 0, 1)
+    k = smooth(0, .8, yy - top) * (1 - q) ** 1.5 * smooth(shore + .4, shore - 1.2, yy) * smooth(.12, .30, t) * smooth(1.06, .97, t)
+    k = k * smooth(.36, .66, n) * (.45 + .75 * smooth(.35, .75, col)) * (1 + 1.1 * np.exp(-((xx - HUB[0]) / 9) ** 2))
+    L = 1 - (1 - L) * (1 - np.clip(k, 0, .95)[..., None] * post.rgbf('#ffb654'))
+    # warm air: round the wheel, and low over everything
+    air = .30 * np.exp(-(((xx - HUB[0]) / 21) ** 2 + ((yy - HUB[1]) / 17) ** 2)) + .22 * np.exp(-(((xx - PIER) / 52) ** 2 + ((yy - 143) / 13) ** 2))
+    edge = np.clip(np.minimum(np.minimum(xx - x0, x0 + w - xx), np.minimum(yy - y0, y0 + h - yy)) / 16, 0, 1)
+    L = 1 - (1 - L) * (1 - (air * edge)[..., None] * post.rgbf('#ff9a4c'))
+    return _over(a[..., :3], a[..., 3], L)
+
+
+@art2d.cached
+def rim_png(den=12, q=16.):
+    """the wheel's own bulbs, the middle of the picture is the axle: it turns"""
+    from PIL import Image, ImageDraw
+    n = int(2 * q * den)
+    li = Image.new('RGB', (n, n))
+    e = ImageDraw.Draw(li)
+    at = lambda R, t: ((q + R * math.cos(t)) * den, (q + R * math.sin(t)) * den)
+
+    def dot(R, t, s, c):
+        x, y = at(R, t)
+        e.ellipse([x - s * den, y - s * den, x + s * den, y + s * den], fill=c)
+    for R, w, c in ((RAD, .34, '#a8642c'), (RAD * .82, .18, '#7a4620')):
+        e.ellipse([(q - R) * den, (q - R) * den, (q + R) * den, (q + R) * den], outline=c, width=int(w * den))
+    for i in range(12):
+        t = math.pi * i / 6
+        e.line([at(0, t), at(RAD, t)], fill='#6a3c1c', width=int(.16 * den))
+        for k in range(5):
+            dot(RAD * (.24 + .145 * k), t, .27, ROSES[i % 3])
+    for i in range(36):
+        dot(RAD, math.pi * i / 18, .46 if i % 3 == 0 else .36, GOLDS[i % 2])
+    for i in range(8):
+        dot(1.5, math.pi * i / 4, .30, GOLDS[0])
+    dot(0, 0, .6, '#fff4d8')
+    L = _shine(li, den, ((0, 1.), (.30, .95), (1.0, .7), (3.0, .5)))
+    return _over(np.zeros_like(L), np.zeros(L.shape[:2], np.float32), L)
+
+
+@art2d.cached
+def wink_png(seed, den=8, x0=PIER - 64, y0=112., w=142, h=44):
+    """a handful of bulbs a little brighter than the others, for a second"""
+    from PIL import Image, ImageDraw
+    r = random.Random(seed)
+    li = Image.new('RGB', (int(w * den), int(h * den)))
+    e = ImageDraw.Draw(li)
+    pts = [DECK(.06 + .094 * i, 4.6) for i in range(11) if i % 2 == seed % 2]
+    pts += [(r.uniform(PIER - 56, PIER + 40), r.choice((137.4, 140.6, 144.5))) for _ in range(7)] + [DECK(r.uniform(.05, .95), .3) for _ in range(4)]
+    for x, y in pts:
+        x, y, s = (x - x0) * den, (y - y0) * den, r.uniform(.42, .66) * den
+        e.ellipse([x - s, y - s, x + s, y + s], fill=r.choice(('#fff6dc', '#ffe8a8', '#ffd0a0')))
+    L = _shine(li, den, ((0, 1.), (.5, 1.), (1.6, .9), (4.2, .8)))
+    return _over(np.zeros_like(L), np.zeros(L.shape[:2], np.float32), L)
+
+
+def pier_open(K, dx=0., dy=0., repeat=1024, requires=LIT):
+    """the pier in the layer city_below is a black gap until somebody lights it: then these pictures hang on the same parallax. dx, dy = how far this
+    room has moved the layer; repeat = its width where it repeats, None where it hangs once"""
+    from kit import skysea as ss
+    more = dict(parallax=.12, requires=requires, **({'repeat': repeat} if repeat else {}))
+
+    def hang(n, kind, f, x, y, w, h, d, **m):
+        c = geo.card(f, X(x + dx), Z(y + dy, d), w / 28., h / 26.63, d, name=n + ' noink flat')
+        c.data.materials[0] = ss.shown(K, f)
+        c.visible_diffuse = c.visible_glossy = c.visible_shadow = False
+        K.sprite(n, kind, x + dx, y + dy, [c], **dict(more, **m))
+    hang('pier_lit', 'drift', pier_png(), PIER + 1, 122, 186, 84, 62., to=[0, 0])
+    hang('pier_rim', 'spin', rim_png(), HUB[0], HUB[1], 32, 32, 61., speed=4.5, squash=1.)
+    for i, per in enumerate((3.4, 4.7)):
+        hang(f'pier_wink{i}', 'flicker', wink_png(i + 1), PIER + 7, 134, 142, 44, 60. - i, pattern='blink', period=per, duty=.55, phase=.3 * i)
 
 
 # ---------------------------------------------------------------------------------------------- cloud below the edge
