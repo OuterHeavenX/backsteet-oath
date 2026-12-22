@@ -985,3 +985,4 @@ def build(K):
     ms.bulb(X(872), -1.2, 2.3, 34, '#ffd49a', .4)
     K.glow(866, 172, 40, '#ffe0b0', .14)
     K.glow(690, 60, 120, '#a8c4ff', .08)
+    uptown.pier_open(K, dy=-46)                               # the layer `skyline` hangs that much higher; they sink with it
