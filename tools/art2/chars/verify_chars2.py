@@ -18,7 +18,7 @@ bad = 0
 ids = sys.argv[1:] or sorted(f[:-5] for f in os.listdir(D) if f.endswith('.json'))
 RANGES = {'normal': (92, 100), 'slim': (92, 100), 'tall': (96, 108), 'heavy': (104, 116), 'big': (104, 120),
           'kid': (76, 84), 'elder': (84, 100), 'ed': (104, 120),         # ed = Little Ed, a wider 'big'
-          'quill': (96, 108), 'twins': (104, 120), 'georgina': (84, 100), 'clerk': (76, 92)}   # as tall, big, elder; the clerk is meant to be small
+          'quill': (96, 108), 'twins': (104, 120), 'georgina': (84, 100), 'georgina_coat': (80, 92), 'clerk': (76, 92)}   # as tall, big, elder; the clerk is meant to be small
 
 
 def body_height(cid):
@@ -60,7 +60,8 @@ for cid in ids:
         if not e['frames'] or max(e['frames']) >= n or not 0 <= e.get('loop_from', 0) < len(e['frames']):
             errs.append('bad frame list ' + k)
     if 'pair' in js:
-        for k, m in PAIR.items():
+        import pair
+        for k, m in (dict(stand=2, walk=8) if tuple(js['pair']) in pair.ARM else PAIR).items():
             if k not in a or len(set(a[k]['frames'])) < m or len(a[k].get('spots', ())) != 2:
                 errs.append('pair ' + k)
         for i, f in enumerate(js['frames']):

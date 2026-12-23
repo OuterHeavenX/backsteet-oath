@@ -144,6 +144,22 @@ def render(frame, looks, bodies, secs, bounds, den, make_frame):
     return cv, solved
 
 
+# two arm in arm, who only stand and walk (rows of their own), and what they wear under a sheet that has the plain names
+ARM = {('nico', 'georgina'): ('nico', 'georgina_coat')}
+BOW = [('nico', 'tess')]                               # hand in hand before an audience
+
+
+def rows(who):
+    """The rows of the sheet of a couple, in their order."""
+    if who in ARM:
+        return ['stand', 'walk']
+    if who in GUESTS:
+        return ['dance']
+    if who in FAMILY:
+        return ['squeeze']
+    return ORDER + (WHEEL if who in WHEEL_PAIRS else []) + (['bow'] if who in BOW else [])
+
+
 FEET = dict(a=(-6.6, -11.2), b=(6.9, 11.1))     # near and far foot of each of them, the same whether they dance, kiss or stand
                                                 # forehead to forehead: a couple that goes from one to the other stays put
 
@@ -365,6 +381,39 @@ def anims():
                            hn_on=('chest', 5.6, 3.4), eb_n='down', fist_ang_n=-10.0, **b), order='b a a.arm_n b.arm_n')
     A['hands_cloth'] = dict(frames=[cloth(0.4, 0.0, 'tender', 'tender'), cloth(1.4, 0.4, 'tender', 'tender'), cloth(2.2, 0.8, 'tender', 'bliss')],
                             seq=[0, 0, 0, 1, 1, 2, 2, 2, 2], loop_from=6, fps=5, loop=True, drag=0.4)
+
+    # ---- stand, walk: Nico and Georgina arm in arm, both look the same way; he on the far side, a little ahead, her far hand in the crook of
+    # his arm. Her step sets the pace: 21 u of the ground for both, whatever the length of their legs
+    from poses import cycle
+    LEG = {'a': 1.045, 'b': 0.93}                                   # leg length against the body the poses are written for (rig.BODY)
+    XA, XB = 6.0, -6.4
+
+    def linked(a, b):
+        a = dict(dict(Q(XA), twist=0.1, hn_at=('chest', 9.0, 7.0), hand_n='relax', eb_n='back', fist_ang_n=-24.0, look=(1.0, 0.0), expr='easy'), **a)
+        b = dict(dict(Q(XB), twist=0.3, hf_on=('chest', 9.6, 4.4), hand_f='relax', eb_f='down', fist_ang_f=8.0, look=(1.0, 0.0), expr='composed'), **b)
+        return dict(a=a, b=b, order='a a.arm_n b.arm_f b')
+
+    def still(k, **kw):
+        return linked(dict(hip=(0.0, -17.7 - 0.25 * k), lean=2.0, tilt=0.5 * k, fn=(1.4, 0.0), ff=(-3.0, 0.0), hf=(2.0, -17.4)), dict(hip=(0.0, -17.5 - 0.25 * k), lean=2.0, tilt=1.0, fn=(1.4, 0.0), ff=(-2.0, 0.0), hn=(3.4, -17.2), **kw))
+    A['stand'] = dict(frames=[still(0.0), still(1.0)], seq=[0, 0, 0, 0, 1, 1, 1, 1], fps=4, loop=True, drag=0.4)
+    PACE = 21.0
+    fa, _ = cycle(8, PACE / LEG['a'], 0.66, 1.6, 2.0, 'civ', 'easy', base=RELAX)
+    fb, _ = cycle(8, PACE / LEG['b'], 0.66, 1.4, 2.0, 'civ', 'composed', base=RELAX)
+    A['walk'] = dict(frames=[linked({k: v for k, v in p.items() if k in ('hip', 'lean', 'tilt', 'fn', 'ff', 'toe_n', 'toe_f', 'lift_n', 'lift_f', 'ptwist', 'hf', 'hand_f', 'eb_f')},
+                                    {k: v for k, v in q.items() if k in ('hip', 'lean', 'tilt', 'fn', 'ff', 'toe_n', 'toe_f', 'lift_n', 'lift_f', 'ptwist', 'hn', 'hand_n', 'eb_n')}) for p, q in zip(fa, fb)],
+                     fps=9, loop=True, stride=PACE, drag=0.6)
+
+    # ---- bow: hand in hand, side by side before the audience: a look at each other, the joined hands go up, and both bow, he deeper than she
+    def bow(jx, jy, a, b, order='b.arm_n b a.arm_f a a.arm_n'):
+        ja, jb = ('abs', jx + 10.4, jy), ('abs', jx - 10.6, jy)
+        return dict(a=dict(dict(Q(-10.4), hf_at=ja, hand_f='relax', eb_f='down', fist_ang_f=0.0, hn=(2.6, -17.0), hand_n='relax', eb_n='back', twist=0.3), **a),
+                    b=dict(dict(Q(10.6), hn_at=jb, hand_n='relax', eb_n='back', fist_ang_n=180.0, hf=(3.0, -17.4), hand_f='relax', eb_f='back', twist=0.3), **b), order=order)
+    A['bow'] = dict(frames=[
+        bow(0.4, -18.0, dict(expr='tender', look=(1.0, 0.3), tilt=3.0), dict(flip=True, hn_at=('abs', 10.2, -18.0), fist_ang_n=0.0, eb_n='down', expr='tender', look=(1.0, -0.2), tilt=-2.0)),
+        bow(0.2, -31.0, dict(expr='happy', tilt=-6.0, lean=-1.0, hip=(0.0, -18.0)), dict(expr='happy', tilt=-7.0, lean=-2.0, hip=(0.0, -18.0), eb_n='down', fist_ang_n=-160.0)),
+        bow(1.6, -20.0, dict(expr='smile', lean=26.0, tilt=6.0, hip=(-1.4, -17.6)), dict(expr='smile', lean=20.0, tilt=5.0, hip=(-1.2, -17.5))),
+        bow(2.6, -13.6, dict(expr='bliss', lean=54.0, tilt=8.0, hip=(-3.0, -17.2), hn=(4.6, -13.0)), dict(expr='bliss', lean=46.0, tilt=8.0, hip=(-2.8, -17.2), hf=(6.0, -13.4)))],
+        fps=5, loop=False, drag=0.7)
 
     for n in A:
         A[n]['spots'] = (A[n]['frames'][0]['a']['x'], A[n]['frames'][0]['b']['x'])
