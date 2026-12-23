@@ -248,6 +248,7 @@ func begin_stop(s: LineStop) -> void:
 		for i in 2:
 			var from: Vector2 = s.nico.position
 			_boxes.append(_room.spawn_weapon_pickup("hatbox", _room.clamp_ground(from + Vector2(-46.0 - 34.0 * i, 12.0 - 26.0 * i)), 1, 26.0))
+		_show("trams")
 	if has("insomnia"):
 		_say("insomnia", "WIDE AWAKE")
 	elif has("landlords") and int(s.info().get("coins", 0)) > 0:
@@ -326,11 +327,22 @@ func tick() -> void:
 func _fighters(room: Node) -> Array:
 	return room.actors.filter(func(a): return a is Enemy and a.team == Actor.TEAM_ENEMY and not a.dead and not a.hold and a.errand.is_empty() and a.is_hittable())
 
+## Whoever sleeps through a fight sleeps through the records as well.
+func _asleep(e: Enemy) -> bool:
+	return "sleep" in [e.scripted_anim, e.rest_pose]
+
 ## Its word over his head (or at `at`), and its disc jumps.
 func _say(id: String, text: String, at: Vector2 = Vector2.INF) -> void:
 	var room: Node = line.world.room
 	room.float_text(at if at != Vector2.INF else room.player.position + Vector2(0, -66), text, TEXT)
 	_show(id)
+
+## One large word above him that stays on the screen when he stands at its edge.
+func _big(text: String, secs: float) -> void:
+	var room: Node = line.world.room
+	var at: Vector2 = room.player.position + Vector2(0, -108)
+	at.x = clampf(at.x, room.cam_left() + 120.0, maxf(room.cam_left() + 120.0, room.cam_right() - 120.0))
+	room.big_word(text, at, secs, TEXT, 22)
 
 func _show(id: String) -> void:
 	told[id] = int(told.get(id, 0)) + 1
@@ -375,6 +387,8 @@ func _on_trick(what: String, target: Node, res: String, _floored: bool) -> void:
 		_row_t = int(num("onemore", "pause", 120.0))
 		if _row % 5 == 0:
 			_say("onemore", "ONE MORE! +%d%%" % int(100.0 * minf(num("onemore", "most", 0.8), _row * num("onemore", "step", 0.04))))
+	if what == "thrown" and has("trams"):
+		_say("trams", "LAST STOP!", target.position + Vector2(0, -62))
 	if has("dancing"):
 		_mark(target.position + Vector2(0, -50), "note", 1.0)
 		_show("dancing")
@@ -391,7 +405,7 @@ func _for_the_room(target: Enemy) -> void:
 	_mark(target.position, "ring", reach)
 	_say("arguments", "AND ANOTHER THING!")
 	for e in _room.actors.duplicate():
-		if e is Enemy and e != target and e.team == Actor.TEAM_ENEMY and not e.dead and e.position.distance_to(target.position) <= reach:
+		if e is Enemy and e != target and not _asleep(e) and e.team == Actor.TEAM_ENEMY and not e.dead and e.position.distance_to(target.position) <= reach:
 			e.receive_hit(p, {"power": 0.0, "kb": 90.0, "hitstun": 20, "hitstop": 0, "sfx": "punch_heavy", "echo": true}, _raw, 1 if e.position.x >= target.position.x else -1)
 
 # ---------------------------------------------------------------- somebody goes down
@@ -399,16 +413,17 @@ func _on_floored(who: Enemy, by: Actor, _blow_: Dictionary) -> void:
 	if who.team != Actor.TEAM_ENEMY:
 		return
 	var p: Player = _room.player
-	if has("breakfasts") and p.hp > 0 and p.hp < p.max_hp:
+	if has("breakfasts") and p.hp > 0:
 		var got := GameState.heal(maxi(1, int(round(p.max_hp * num("breakfasts", "heal", 0.03)))))
 		p.hp = GameState.hp
-		_say("breakfasts", "+%d  EGG" % got)
-		Audio.sfx("eat", -10.0)
+		_say("breakfasts", "+%d  EGG" % got if got > 0 else "KEEP IT WARM")
+		if got > 0:
+			Audio.sfx("eat", -10.0)
 	if has("chacha"):
 		var reach := num("chacha", "reach", 34.0)
 		var dir := 1 if by != null and is_instance_valid(by) and who.position.x >= by.position.x else -1
 		for e in _room.actors:
-			if e is Enemy and e != who and e.team == Actor.TEAM_ENEMY and not e.is_boss and not e.dead and e.state != "knockdown" and e.position.distance_to(who.position) <= reach \
+			if e is Enemy and e != who and not _asleep(e) and e.team == Actor.TEAM_ENEMY and not e.is_boss and not e.dead and e.state != "knockdown" and e.position.distance_to(who.position) <= reach \
 					and not _falling.any(func(f): return f[1] == e):
 				_falling.append([7, e, dir])
 	if has("sundays") and who.hp <= 0:
@@ -457,7 +472,7 @@ func knocked_out() -> bool:
 	_say("mother", "")
 	spent["mother"] = true
 	p.get_up(roundi(p.max_hp * num("mother", "health", 0.5)))
-	room.big_word("IT'S PAST EIGHT!", p.position + Vector2(0, -108), 1.4, TEXT, 22)
+	_big("IT'S PAST EIGHT!", 1.4)
 	Audio.sfx("heal")
 	_push_back(room, 90.0, 24)
 	return true
@@ -516,7 +531,7 @@ func _quiet(room: Node) -> void:
 		if men.is_empty():
 			return
 		room.hushed = true
-		room.big_word("SHHH.", room.player.position + Vector2(0, -108), 1.2, TEXT, 22)
+		_big("SHHH.", 1.2)
 		_show("quiet")
 	if room.ticks % 20 == 0:
 		for e in _fighters(room):
@@ -525,7 +540,7 @@ func _quiet(room: Node) -> void:
 	_hush -= 1
 	if _hush <= 0:
 		room.hushed = false
-		room.float_text(room.player.position + Vector2(0, -66), "...", TEXT)
+		room.float_text(room.player.position + Vector2(0, -66), "BACK TO WORK.", TEXT)
 
 func _no_hurry(room: Node) -> void:
 	for h in room.lane_hazards:
@@ -548,7 +563,7 @@ func _tuba(room: Node) -> void:
 	var reach := num("parades", "reach", 170.0)
 	Audio.sfx("tuba_blat", 2.0)
 	_mark(room.player.position, "ring", reach)
-	room.big_word("MIND THE TUBA!", room.player.position + Vector2(0, -108), 1.0, TEXT, 22)
+	_big("MIND THE TUBA!", 1.0)
 	room.shake(3)
 	_show("parades")
 	_push_back(room, reach, int(num("parades", "daze", 60.0)))

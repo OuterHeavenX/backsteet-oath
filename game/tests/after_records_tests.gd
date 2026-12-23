@@ -56,9 +56,16 @@ func _hurt_him(share: float) -> void:
 func _each_a() -> void:
 	var l := await _begin(16)
 	await _one(l, "arguments", "punch")
-	await _one(l, "breakfasts", "kick", func(): _low_for(10.0, 0.9))
+	await _one(l, "breakfasts", "kick", func(): _egg())
 	await _one(l, "chacha", "punch", func(): _huddle())
 	await _one(l, "firstflat", "kick")
+
+func _egg() -> void:
+	_hurt_him(0.5)
+	var hp := nico().hp
+	enemies()[0].receive_hit(nico(), {"power": 1.0, "knockdown": true}, 1.0, -1)
+	check(nico().hp == hp + int(round(nico().max_hp * 0.03)) and GameState.hp == nico().hp, "breakfasts: three percent (%d, %d)" % [hp, nico().hp])
+	god = true
 
 ## All of them stand close together.
 func _huddle() -> void:
@@ -75,9 +82,9 @@ func _each_b() -> void:
 	await _one(l, "onemore", "kick")
 
 ## He stays low, but nobody floors him.
-func _low_for(secs: float, share: float = 0.3) -> void:
+func _low_for(secs: float) -> void:
 	for i in int(secs * 60.0):
-		_hurt_him(share)
+		_hurt_him(0.3)
 		await get_tree().physics_frame
 	god = true
 
@@ -129,7 +136,6 @@ func _throw() -> void:
 	p.throw_held()
 	var q: Projectile = room().projectiles[-1]
 	check(q.pierce and absf(q.vx) > 500.0, "trams: twice as fast, through everybody (%d)" % q.vx)
-	After.parts.line.records.told["trams"] = 1
 
 func _floor() -> void:
 	await frames(20)
