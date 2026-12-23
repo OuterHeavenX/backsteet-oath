@@ -201,7 +201,7 @@ func _small() -> void:
 		check(c != null, "roof: the city is there")
 		if c == null:
 			continue
-		var all := After.lamps.count()
+		var all: int = After.lamps.count()
 		check(all >= n and c._dots.size() == all, "roof: %d lights for %d lamps" % [c._dots.size(), all])
 		check(c._dots.all(func(d): return Rect2(0, 96, 640, 88).has_point(d.at)), "roof: every light lies in the city")
 		var dark: int = c._dots.filter(func(d): return d.on > c._t).size()
