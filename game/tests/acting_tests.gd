@@ -1288,6 +1288,20 @@ func test_last_look() -> void:
 			there[0] = true
 		go.call()
 		check(await until(func(): return there[0], 260) and absf(room().player.position.x - him.position.x) < 70.0, "%s: Nico comes out from behind what he stands at %s" % [row[1], room().player.position.round()])
+	# nobody whom a scene sends somewhere walks on the spot: round what stands in the way, or not at all when there is no way
+	for row in [["iy_foundry", Vector2(304, 228), Vector2(204, 270), true], ["fr_dockgate", Vector2(845, 220), Vector2(700, 262), true], ["oq_kettle", Vector2(500, 280), Vector2(500, 120), false]]:
+		await start_world(at(row[0], "x:600", LATE, "x"))
+		var one: Actor = room().player
+		one.position = row[1]
+		room().set_cutscene(true)
+		var came := [false]
+		var walk := func():
+			await room().walk_to(one, row[2], 90.0)
+			came[0] = true
+		walk.call()
+		check(await until(func(): return came[0], 330) and (one.position.distance_to(row[2]) < 4.0) == row[3], "%s: a scene sends him from %s to %s and he %s %s" % [row[0], row[1], row[2],
+			"gets there" if row[3] else "gives up in time", one.position.round()])
+		check(one.state == "idle" and not one.get_meta("cutscene_active", false), "%s: and then he stands" % row[0])
 	# introductions: he looks at them and they at him, also at the far end of the room
 	for row in [["oq_chainlot", "chain_dogs"], ["iy_foundry", "foundry"]]:
 		for x in [1400, 960]:

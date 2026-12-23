@@ -2019,8 +2019,14 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 	a.frozen = false
 	var guard := 0
 	var patience := maxi(600, int(a.position.distance_to(target) / maxf(speed, 1.0) * 120.0))      # a long slow stroll takes its time
+	var stuck := 0                # ticks on the spot, against something that stands there
+	var stops: Array = []         # the way round it
+	var asked := false
 	while is_instance_valid(a) and a.position.distance_to(target) > 3.0 and guard < patience:
-		var d := (target - a.position).normalized()
+		if not stops.is_empty() and a.position.distance_to(stops[0]) <= 3.0:
+			stops.pop_front()
+		var to: Vector2 = target if stops.is_empty() else stops[0]
+		var d := (to - a.position).normalized()
 		a.vel = Vector2(d.x * speed, d.y * speed * 0.7)
 		# two who stroll hand in hand keep the same pace: the player brakes harder than a neighbour, which would part them
 		a.led = a.vel if Actor.STROLL_REST.has(a.scripted_anim) else Vector2.ZERO
@@ -2028,8 +2034,18 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 			a.facing = 1 if d.x > 0 else -1
 		if a.state == "idle":
 			a.set_state("walk")
-		guard += 1
+		var was := a.position
 		await get_tree().physics_frame
+		if get_tree().paused:
+			continue
+		guard += 1
+		stuck = stuck + 1 if is_instance_valid(a) and a.state in ["walk", "run"] and a.position.distance_to(was) < 0.02 else 0
+		if stuck > 20:
+			stuck = 0
+			stops = way_round(a.position, target) if not asked else []
+			asked = true
+			if stops.is_empty():          # no way there: whoever waits for them has waited long enough
+				break
 	if is_instance_valid(a):
 		a.vel = Vector2.ZERO
 		a.led = Vector2.ZERO
@@ -2037,6 +2053,25 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 		a.set_meta("cutscene_active", false)
 		if a != player and cutscene:
 			a.frozen = true
+
+## True when somebody can walk straight from one place to the other.
+func free_way(from: Vector2, to: Vector2, half: float = 9.0) -> bool:
+	for i in range(1, 41):
+		if point_blocked(from.lerp(to, i / 40.0), half):
+			return false
+	return true
+
+## The stops on the way round whatever stands between them: sideways out from behind it if need be, then up or down, then along. Empty = none.
+func way_round(from: Vector2, to: Vector2) -> Array:
+	for out in [0, 16, -16, 32, -32, 48, -48, 64, -64, 96, -96]:
+		var x: float = from.x + out
+		if x < 14.0 or x > width - 14.0:
+			continue
+		for y in [to.y, 262.0, 274.0, 286.0]:
+			var way := [from, Vector2(x, from.y), Vector2(x, y), Vector2(to.x, y), to]
+			if range(4).all(func(i): return free_way(way[i], way[i + 1], 6.5)):      # (they may stand right beside it: no wider than they are)
+				return way.slice(1, 4)
+	return []
 
 ## Holds the camera on x; with a zoom above 0 it also moves in or out to that zoom (and stays there until release_camera).
 ## `level` = the height it looks at then (the middle of the picture); without it the street keeps its lower edge.

@@ -460,24 +460,6 @@ func _in_the_open(room: Node, at: Vector2) -> bool:
 				return false
 	return true
 
-func _free_way(room: Node, from: Vector2, to: Vector2, half: float = 9.0) -> bool:
-	for i in range(1, 41):
-		if room.point_blocked(from.lerp(to, i / 40.0), half):
-			return false
-	return true
-
-## The stops on his way round whatever stands between him and `to`: sideways out from behind it if he must, then up or down, then along.
-func _way_round(room: Node, from: Vector2, to: Vector2) -> Array:
-	for out in [0, 16, -16, 32, -32, 48, -48, 64, -64, 96, -96]:
-		var x: float = from.x + out
-		if x < 14.0 or x > room.width - 14.0:
-			continue
-		for y in [to.y, 262.0, 274.0, 286.0]:
-			var way := [from, Vector2(x, from.y), Vector2(x, y), Vector2(to.x, y), to]
-			if range(4).all(func(i): return _free_way(room, way[i], way[i + 1], 6.5)):      # (he may stand right beside it: no wider than he is)
-				return way.slice(1, 4)
-	return []
-
 ## The nearest place to spots[0] where it and all the others, moved along with it, are in the open.
 func _open_spot(room: Node, spots: Array) -> Vector2:
 	var ways: Array = []
@@ -520,8 +502,8 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 		var tw := a.create_tween()
 		tw.tween_property(a, "position", to, maxf(0.35, a.position.distance_to(to) / 160.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var pace := clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0)
-	if not _free_way(room, p.position, spot):      # nobody stands behind a stack of crates and walks on the spot
-		for stop in _way_round(room, p.position, spot):
+	if not room.free_way(p.position, spot):      # nobody stands behind a stack of crates and walks on the spot
+		for stop in room.way_round(p.position, spot):
 			await room.walk_to(p, stop, pace)
 	await room.walk_to(p, spot, pace)
 	if _valid(room) and is_instance_valid(p):
