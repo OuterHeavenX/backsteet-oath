@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.8.0-rc1 (2026-12-23): Act IV, "West", and a new look for the whole town
+Published in the browser: the play link https://outerheavenx.github.io/backsteet-oath/ serves this build
+(checked byte for byte against the smoke-tested export). The zips are not uploaded yet: they are larger than the 100 MB a file
+in a branch may have.
+
 Step 4 of the longer-game plan, together with a complete scenery upgrade. Design: `docs/ACT_FOUR.md`; the art
 pipeline: `tools/scenery/README.md`.
 - **Act IV: West.** The fence at the west end of Kettle Street comes down, and behind it lies the sea and a dead

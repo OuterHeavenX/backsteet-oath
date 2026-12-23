@@ -4,6 +4,9 @@ No known blocker or major bugs remain in the main campaign or on the tested plat
 run and every test suite pass on this build (see `CHANGELOG.md` for the numbers).
 
 ## Release gates still open
+- **The zips of 1.8.0-rc1 are not up yet.** The play link https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, branch `release-builds`)
+  serves 1.8.0-rc1. Its zips (136 to 235 MB) are too large for a branch, so `release-builds` still holds those of 1.7.2-rc1;
+  the itch.io page holds whatever was last uploaded by hand.
 - **Human playtest not performed.** Nobody has played 1.8.0-rc1, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot takes
   about 100 in-game minutes for the four acts without shopping or side jobs (about 60 for the three acts of 1.7.2).
@@ -40,6 +43,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
   speech bubble can cover a face for a moment.
 
 ## 1.7.2-rc1 (buying inside the shop)
+- **Superseded by 1.8.0-rc1** on `main` and the play link. Its zips are still on `release-builds`.
 - **Superseded by 1.8.0-rc1.**
 - **Only tried in emulation** (Chromium with emulated touch, iPad Pro 11 and iPhone 14 landscape). How the Buy
   button feels on a real iPad is not confirmed.
