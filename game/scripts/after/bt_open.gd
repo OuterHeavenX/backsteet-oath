@@ -297,6 +297,7 @@ func over(how: String, r: int) -> void:
 	var s: Dictionary = tent.own().get("sheet", {})
 	var best := int(tent.book().get("open_best", 0))
 	var res := pay(how)
+	tent._hush()
 	res.merge({"title": "ROUND %d" % won if won >= from else str(s.get("lost", "")), "sub": str(tent.own().get("posters", {}).get("bt_open_ring", [""])[0]),
 		"mark": "NEW BEST" if best > record and record > 0 else "", "lost": how == "out", "for": "the rounds", "third": ["BEST", str(best)],
 		"rows": [["BRAVOS  %d" % int(tent.show.stars.get("bravo", 0)), "Best run of blows  %d" % tent.top_blows]],

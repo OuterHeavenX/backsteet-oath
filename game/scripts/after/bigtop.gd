@@ -63,6 +63,7 @@ func evening(i: int) -> Dictionary:
 ## Up with the curtain. `from`: 0, 1 the bouts, 2 the main event; alone = he chose to play only what is left from there.
 func raise(i: int, from: int = 0, alone: bool = false) -> void:
 	if evening(i).is_empty() or not After.start(self):
+		_left = {}
 		return
 	_fresh(i, from, alone)
 	var r := run
@@ -94,6 +95,7 @@ func left_open() -> Dictionary:
 
 func open_ring(from: int = 1) -> void:
 	if not After.start(self):
+		_left = {}
 		return
 	_fresh(NO_OPEN, 0, false)
 	var r := run
@@ -101,6 +103,7 @@ func open_ring(from: int = 1) -> void:
 	o.name = "OpenRing"
 	o.tent = self
 	o.begin(from, _left)
+	_left = {}                       # used up: AGAIN starts with empty hands
 	if not await _black(r, o.faces()):
 		o.free()
 		return
@@ -224,7 +227,11 @@ func _sweep() -> void:
 		_nuts.gone()
 	_nuts = null
 	room.clear_lane_hazards()
-	for x in room.bubbles:
+	_hush()
+
+## No bubble hangs over the sheet, or over the next try.
+func _hush() -> void:
+	for x in world.room.bubbles:
 		if is_instance_valid(x):
 			x.queue_free()
 
@@ -915,6 +922,7 @@ func _xp(share: float) -> int:
 	return int(GameState.xp_needed(GameState.level) * share * GameState.ng_mult("reward"))
 
 func _sheet(won_it: bool) -> String:
+	_hush()
 	var s: Dictionary = own().get("sheet", {})
 	var stars: Dictionary = own().get("stars", {})
 	var n := int(show.stars.get("bravo", 0))

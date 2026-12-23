@@ -59,9 +59,12 @@ func enter(r: int) -> bool:
 ## makes it shorter.
 func goodbye(r: int) -> bool:
 	b.hold = true
-	if not await tent.tap_wait(70.0 / 60.0, r) or not is_instance_valid(b):
+	if not b.state in ["idle", "walk"] and not await tent.tap_wait(70.0 / 60.0, r) or not is_instance_valid(b):
 		return false
 	b.lie_time = 0
+	if b.partner != null and is_instance_valid(b.partner):      # the sisters get up together
+		b.partner.hold = true
+		b.partner.lie_time = 0
 	if not await tent.until(room, func(): return not is_instance_valid(b) or b.state in ["idle", "walk"], 1.5) and not tent.mine(r):
 		return false
 	if not tent.mine(r) or not await _hat_right(r):

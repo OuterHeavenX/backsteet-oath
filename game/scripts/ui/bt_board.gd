@@ -250,6 +250,7 @@ func _go(text: String, what: Dictionary, pos: Vector2, w: float, col: Color = Co
 		fs -= 0.5
 	l.add_theme_font_size_override("font_size", SheetKit.fs(fs))
 	l.clip_text = true
+	b.clip_text = true          # its own words, unseen, would hold it open wider than its place
 	b.fit()
 	b.position = pos
 	b.size = Vector2(w, FOOT)

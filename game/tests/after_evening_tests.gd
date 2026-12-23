@@ -108,6 +108,8 @@ func _posters() -> void:
 	for i in [3, 8, 9]:
 		m.bring(i)
 		await frames(8)
+		for l in m.front.get_children():
+			check(l.position.x + l.size.x <= get_viewport().get_visible_rect().size.x - 8.0, "posters: %d keeps inside the edge (%s)" % [i, l])
 		await snap("posters_%d" % i)
 		if i == 3:
 			check(see("GO ON: SECOND BOUT") and see("ONLY THE GUEST") and see("RAISE THE CURTAIN"), "posters: three ways into evening three")
@@ -216,6 +218,7 @@ func _sisters() -> void:
 	await beat_all("punch", func(): return t.state == "over", 16000)
 	check(await until(func(): return w.top_menu() is ResultSheet, 1500), "sisters: both shake hands")
 	check(t._met(2) == 2, "sisters: and are friends")
+	check(t.guests.all(func(g): return g.b.state in ["idle", "walk"]), "sisters: nobody is left on the floor")
 	w.top_menu().hurry()
 	await frames(30)
 	await press_sheet("more")
@@ -466,8 +469,11 @@ func _open_low() -> void:
 	await mow(func(): return w.top_menu() is ResultSheet, 9000)
 	check(w.top_menu().data.title == "ROUND 10" and not w.top_menu().data.lost, "open: a bow after ten (%s)" % w.top_menu().data.title)
 	check(t.left_open().is_empty(), "open: nothing is left open")
-	await press_sheet("stay")
-	await frames(60)
+	await press_sheet("go")
+	check(await until(func(): return t.ring != null and t.ring.at == 1 and t.state == "bout", 900), "open: AGAIN after GO ON starts at the first round")
+	check(int(t.ring.safe.xp) == 0 and t._left.is_empty(), "open: and with nothing in his pocket, so nothing is paid twice")
+	t.give_up()
+	await frames(80)
 	answer = 0
 	tidy("open low")
 
