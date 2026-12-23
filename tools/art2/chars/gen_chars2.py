@@ -214,7 +214,7 @@ def render_frame(args):
             0 if (p['near_arm_back'] or p.get('near_arm_under') or p.get('weapon_behind')) else 1]
     if p.get('carry_pt'):                       # hands left and right of a big hat: what is carried lies between them, above it
         hand[:2] = [round(p['carry_pt'][0] * DEN, 1), round(p['carry_pt'][1] * DEN, 1)]
-    head = [round(s.head_c[0] * DEN, 1), round(s.head_c[1] * DEN, 1)]
+    head = [round(s.head_c[0] * DEN, 1), round(s.head_c[1] * DEN, 1), round(float(s.head_ang), 1)]
     meta = dict(ox=int(x_0 - round(ox)), oy=int(y_0 - round(oy)), hand=hand, head=head,
                 feet=[(s.ank_n[0], s.ank_n[1]), (s.ank_f[0], s.ank_f[1])], lift=(p['lift_n'] or p['fn'][1] < -0.6,
                                                                                    p['lift_f'] or p['ff'][1] < -0.6))
