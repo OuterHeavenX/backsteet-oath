@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Line 4 to the sea: a service (scripts/after/line.gd), its stops (stop_<id>.gd) and platforms.
 
-const PARTS := ["frame", "lose", "platforms", "guardian", "dodgers"]
+const PARTS := ["frame", "lose", "platforms", "guardian", "dodgers", "drill_men"]
 
 func _frame() -> void:
 	await evening("sx_landing", "x:500", {"level": 18, "lamps": 28, "after": {"line_ever": {"services": 2}}})
@@ -104,3 +104,26 @@ func _dodgers() -> void:
 	check(l.records.on.is_empty(), "records: the service is over")
 	check(l.lost_next().get("id", "") == "runner", "somebody lost: the runner is the first")
 	tidy("dodgers, records")
+
+## Whoever practices the full minute takes his time: at heat 5 the drill must not bring eleven of them.
+func _drill_men() -> void:
+	for where in ["stop", "platform"]:
+		await evening("sx_landing", "x:500", {"level": 20, "lamps": 28, "after": {"line_ever": {"services": 9}}})
+		GameState.set_flag("sx_day")
+		var l: Node = After.parts.line
+		var worth := [null]
+		var most := [0]
+		l.stopped.connect(func(v): worth[0] = v, CONNECT_ONE_SHOT)
+		if where == "stop":
+			l.play_stop("drill", {"sec": 2, "heat": 5})
+		else:
+			l.play_platform("sx_canal", "drill", {"sec": 2, "heat": 5})
+		await until(func(): return l.stop != null, 900)
+		check(await brawl("punch", func():
+			if l.stop != null and is_instance_valid(l.stop):
+				most[0] = maxi(most[0], l.stop.men.size())
+				for e in l.stop.standing():
+					e.hp = mini(e.hp, 10)
+			return worth[0] != null, 14000), "drill_men, %s: it ends" % where)
+		check(most[0] == 7 and worth[0] is Dictionary and worth[0].get("coins", 0) == 3, "drill_men, %s: five and two (%d, %s)" % [where, most[0], worth[0]])
+		await quiet_moment()

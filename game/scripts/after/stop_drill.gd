@@ -36,6 +36,6 @@ func play() -> Dictionary:
 	notice(1)
 	if not await until(func(): return standing().size() <= 1):
 		return {}
-	if not await fight(_men(crew()), {"sides": [-1, 1], "gap": 0.2}):
+	if not await fight(_men(mini(int(n("second", 2.0)), crew())), {"sides": [-1, 1], "gap": 0.2}):
 		return {}
 	return {"coins": int(info().get("coins", 3))} if await until(func(): return standing().is_empty()) else {}

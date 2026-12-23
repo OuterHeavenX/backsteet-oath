@@ -88,7 +88,9 @@ func rush() -> bool:
 	notice()
 	if nico.position.x < s.y:
 		room.set_arena(s.x, s.y)
-	if not await until(func(): return standing().size() <= 1) or not await fight(ids(crew())):
+	# whoever practices the full minute takes his time: eleven of them were three minutes
+	var more := mini(crew(), int(line.num("platform", "drill_second", 2.0))) if kind == "drill" else crew()
+	if not await until(func(): return standing().size() <= 1) or not await fight(ids(more)):
 		return false
 	return await until(func(): return standing().is_empty())
 

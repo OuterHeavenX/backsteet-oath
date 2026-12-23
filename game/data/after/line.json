@@ -37,13 +37,14 @@
     "fresh": 160,
     "drill_hp": 1.0
    },
-   "platform": {"rush": 3, "dodgers": 3, "drill": 3, "guard": 4, "guardian": 4, "quiet": 1, "guard_share": 0.6},
+   "platform": {"rush": 3, "dodgers": 3, "drill": 3, "guard": 4, "guardian": 4, "quiet": 1, "guard_share": 0.6, "drill_second": 2},
    "senior": {"hp": 2.2, "quick": 1.35, "twice": 0.3, "loud": [60, 70, 48], "soft": 0.5, "hp_relaxed": 1.6},
    "record": {"most": 3},
    "lost": {"speed": 62, "secs": 75, "near": 110, "sits": 120, "late": 150},
    "tea": {"share": 0.45},
    "box": {"show": [34, 44]},
-   "lastcall": {"ticks": 480}
+   "lastcall": {"ticks": 480},
+   "drill": {"second": 2}
   },
   "stops": {
    "check": {
