@@ -5,6 +5,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 res://tests/autoplay.tscn
 ## Writes a JSON report to user://autoplay_report.json (or $AUTOPLAY_REPORT).
 ##   AUTOPLAY_SAVE=res://tests/fixtures/saves_1_7_2/save_rook.json   starts from that save instead of a new game
+##   AUTOPLAY_NG=1             begins a New Game+ with that save (one of a finished game)
 ##   AUTOPLAY_TO=act3_done     ends as soon as this flag is set (default: the end of the story, act4_done)
 ##   AUTOPLAY_MINUTES=60       gives up after that much game time (default 150)
 ##   AUTOPLAY_FILM=<folder>    photographs the game while it is played (tools/film.sh)
@@ -79,6 +80,9 @@ func _ready() -> void:
 	var from := OS.get_environment("AUTOPLAY_SAVE")
 	if from != "":
 		GameState.from_dict(JSON.parse_string(FileAccess.get_file_as_string(from)).data)
+		if OS.get_environment("AUTOPLAY_NG") != "":
+			GameState.start_new_game_plus()
+			Story.new_game()
 		for f in GameState.flags:
 			known_flags[f] = true
 	w = load("res://scenes/world.tscn").instantiate()

@@ -378,11 +378,11 @@ func pick(v, fallback: String = "") -> String:
 func band() -> int:
 	return 2 if has_flag("a4_band2") else (1 if has_flag("a4_band1") else 0)
 
-## One of the three numbers in tuning.json act4.band.<key>, for the present band.
 ## Evenings of Act IV on which nobody starts anything in the street: no patrols, no ambushes, no deliveries.
 func quiet_streets() -> bool:
 	return stage in ["a4_tell", "a4_date", "a4_sunrise"] or (has_flag("a4_evening") and not has_flag("act4_done"))
 
+## One of the three numbers in tuning.json act4.band.<key>, for the present band.
 func band_value(key: String, fallback: float) -> float:
 	var b: Dictionary = Content.tuning.get("act4", {}).get("band", {})
 	var v = b.get(key)
