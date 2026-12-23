@@ -70,6 +70,7 @@ func clear() -> void:
 	if is_instance_valid(b):
 		b.scripted_anim = ""
 		b.heavy = false
+		b.overhead = 0.0
 
 ## Ticks until the next one: own.num.<group>.first and .every (clock_of), shorter in the open ring ("guest_clock").
 func due() -> int:
@@ -282,10 +283,14 @@ func tell(i: int, secs: float = 1.8) -> void:
 			who = a
 	if who == null:
 		return
+	var text := Story.format_text(str(rows[i][1]))
+	if who.state == "knockdown":           # a bubble leaves whoever falls: said from the floor it belongs to the place
+		room.call_from(who.position + Vector2(0, -24), text, secs)
+		return
 	var open: Array = room.bubbles.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion() and x.who != who)
 	if open.size() >= 3:
 		open[0].queue_free()
-	room.call_out(who, Story.format_text(str(rows[i][1])), secs)
+	room.call_out(who, text, secs)
 
 ## Takes a share of somebody's full health and floors him, whatever he is doing just now.
 func cost(who: Actor, part: float, dir: int, how: Dictionary = {}) -> void:

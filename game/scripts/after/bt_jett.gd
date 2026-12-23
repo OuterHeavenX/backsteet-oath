@@ -15,7 +15,7 @@ func setup() -> void:
 	super()
 	words = "bt_jett"
 	b.combo_limit = 5
-	b.evade = 0.5
+	b.evade = 0.4
 
 func due() -> int:
 	return clock_of("bar")
@@ -153,9 +153,9 @@ func _in_the_sawdust() -> void:
 		return
 	act = "stand"
 	pose = "dizzy"
-	if not await when(func(): return b.lying, 90) and over():
-		return
 	away(bar)
+	if not await when(func(): return b.state == "idle", 120) and over():
+		return
 	tell(1)
 	room.spawn_fx("stars", Vector2(0, -b.height - 4), 0.0, b, int(tn("bar", "down", 150.0)))
 	await open_for(int(tn("bar", "down", 150.0)), "dizzy")

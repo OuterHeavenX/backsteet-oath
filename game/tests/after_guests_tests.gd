@@ -48,6 +48,10 @@ func _things(what: String) -> Array:
 func _told(t: Node, kind: String) -> int:
 	return t.show.told.filter(func(x): return x[0] == kind).size()
 
+## Does a bubble with these words stand in the ring?
+func _says(text: String) -> bool:
+	return room().bubbles.any(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion() and x._label.text.replace("\n", " ").contains(text))
+
 func _place(a: Actor, x: float, y: float) -> void:
 	a.position = Vector2(x, y)
 	a.vel = Vector2.ZERO
@@ -207,6 +211,8 @@ func _duke() -> void:
 	g.cost(g.b, 0.01, 1)
 	await until(func(): return not is_instance_valid(g.ring), 100)
 	check(t.show.stars.get("pancake", 0) == 1 and _things("pancake").size() == 1, "duke: floored in front of it: it lies in the sawdust")
+	await frames(8)
+	check(_says("Five-second rule!"), "duke: \"Five-second rule!\", from the floor")
 	await snap("duke_4_floor")
 	await _over(g)
 	# nose to nose in a corner: the ring still opens away from both
@@ -285,6 +291,11 @@ func _pikes() -> void:
 			await snap("pikes_3_return")
 		check(await until(func(): return lou.b.state == "knockdown", 200), "pikes: into Lou, who threw her")
 		check(lou.b.hp < hp and x > 640.0, "pikes: that hurt")
+		await until(func(): return lou.b.lying, 60)
+		await frames(8)
+		check(_says("BRENDA!"), "pikes: \"BRENDA! How could you!\"")
+		if sender == 1:
+			await snap("pikes_5_brenda")
 		await _over(lou)
 		await frames(100)
 	# over it
@@ -395,7 +406,7 @@ func _otto() -> void:
 func _jett() -> void:
 	var t: Node = await _guest_in(4)
 	var g: BtGuest = t.guests[0]
-	check(g.b.evade == 0.5, "jett: he dodges every second blow")
+	check(g.b.evade == 0.4, "jett: he dodges two blows in five")
 	# stepped aside three times: he bows
 	_place(nico(), 560, 290)
 	_place(g.b, 700, 280)
@@ -433,7 +444,8 @@ func _jett() -> void:
 	check(off, "jett: JUMP, then KICK, and he is off the bar")
 	await frames(6)
 	await snap("jett_4_off")
-	check(await until(func(): return g.act == "stand" and g.b.state == "idle", 200), "jett: \"I MEANT to!\"")
+	check(await until(func(): return _says("I MEANT to!"), 150), "jett: \"I MEANT to!\"")
+	check(await until(func(): return g.act == "stand" and g.b.state == "idle", 200), "jett: he sits up")
 	check(g.b.is_hittable() and g.b.z == 0.0, "jett: he sits in the sawdust, wide open")
 	await frames(20)
 	await snap("jett_5_stars")

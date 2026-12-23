@@ -117,6 +117,7 @@ func trick() -> void:
 	act = "stand"
 	s.act = "stand"
 	pose = "carry"
+	b.overhead = 20.0
 	tuna = AfterThing.put(room, "tuna", b.position + Vector2(0, 1), {"size": Vector2(44, 16), "color": Color("6d8fb0"), "lift": 50.0})
 	tell(0)
 	Audio.sfx("tell_heavy", -4.0, 0.0)
@@ -152,6 +153,7 @@ func _catch(s: BtGuest) -> void:
 	var v := tn("tuna", "speed", 200.0)
 	for n in int(tn("tuna", "crossings", 4.0)):
 		from.pose = "throw"
+		from.b.overhead = 0.0
 		Audio.sfx("throw")
 		var end := await _fly(from, to, v)
 		if end == "over":
@@ -236,7 +238,7 @@ func _returned(to: BtGuest, v: float) -> void:
 		cost(to.b, tn("tuna", "back", 0.12), dir, {"sfx": "tuna_slap"})
 	show.answer(to.b.boss_id)
 	crowd()
-	if over():
+	if not await when(func(): return to.b.lying or to.b.state in ["idle", "walk"], 60) and over():
 		return
 	tell(3 if to.b.boss_id == "lou" else 4)
 	await _drops()
