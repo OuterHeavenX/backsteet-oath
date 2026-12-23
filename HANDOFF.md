@@ -18,7 +18,8 @@ Complete and verified by automation:
 - Engine, campaign, side quests, ending/credits/postgame, UI, saves, settings, touch.
 - All assets are original and procedurally generated (see `tools/`).
 - Tests: `res://tests/*_tests.tscn`, numbers of the last full run in `CHANGELOG.md`; the autoplay bot completes all four acts.
-- Web, Linux and Windows exports and versioned zips are built. The web and Linux zips were checked after extraction.
+- Web, Linux and Windows exports and versioned zips come from `tools/package.py`. What was checked on the packed files stands in
+  `release/README.md` on `release-builds`.
 
 ## Open items (release gates)
 1. **Human playtest:** nobody has played any version start to finish (`docs/polish/PLAYTEST_KIT.md`).
@@ -50,7 +51,8 @@ Debug builds only: F1 overlay, F2 +XP, F3 next room, F4 spawn enemies, F5 heal, 
 - **Art direction:** `docs/ART_DIRECTION.md`.
 - **Engine/art interface:** `docs/visual/ASSET_CONTRACT_V2.md`. Any hand-made sheet or room that follows it drops in
   without code changes.
-- **Generators:** `tools/art2/{chars,env,ui}`. After regenerating, run `tools/art2/optimize_textures.py`.
+- **Generators:** `tools/art2/{chars,ui}`; rooms come from `tools/scenery` since 1.8.0 (`tools/art2/env` is kept for reference: do not run it,
+  it deletes files of the new rooms). After regenerating characters or interface, run `tools/art2/optimize_textures.py`.
 - **Engine pieces:**
   - `scripts/core/sprite_lib.gd` (v2 loaders, with fallback to the rc3 art);
   - `actor.gd` (frame mapping, lighting shader, shadows and reflections);

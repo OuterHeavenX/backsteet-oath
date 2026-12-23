@@ -46,7 +46,7 @@ Comparisons such as `stage>=market` keep their meaning: each new stage sits befo
 | 11 | Kettle Street, Rosie's Records | **The raid.** Gray Jackets on the street (two locked waves), Sergeant Mott inside smashing records, Tess barricaded in the booth still broadcasting. | Street waves + Mott rematch (double HP, boss bar) with two tier-5 Gray Jackets. Retrying after a knockout restarts in the shop. |
 | 12 | Rosie's Records | Nico gives her the deed. She goes on air and calls Kettle Street to Floodgate Bridge. Stage `floodgate`. | |
 | 13 | Floodgate Bridge | The alliance arrives "because the girl on the radio said so"; Dot, Benny and neighbours are in the crowd lines. | Alliance dialogue variant, after the raid only. |
-| 14 | Ending | Ending card for Tess; Tess at the diner; **epilogue at the 6:15 bus stop**: the bus comes, they let it go. | New scene before the run summary. All three only after the raid. |
+| 14 | Ending | Tess at the diner; **epilogue at the 6:15 bus stop**: the bus comes, they let it go. | Only after the raid. Since 1.8.0 Act IV begins right after it, and her ending card comes at the end of that act, for everybody. |
 
 ## Save compatibility
 - New flags only (`tess_met`, `tess_list_done`, `tess_neon_done`, `tess_roof_done`, `tess_raid_done`), three new
@@ -57,7 +57,7 @@ Comparisons such as `stage>=market` keep their meaning: each new stage sits befo
     version without the fight once Duke is down.
   - No reunion, no tube in the Starlight back room. No tube, no roof stage: the garage leads straight to the
     Underline. No roof scene, no raid: Kowal's defeat leads straight to Floodgate Bridge.
-  - Tess appears at the alliance, on the ending card, at the diner and in the epilogue only after the raid.
+  - Tess appears at the alliance, at the diner and in the epilogue only after the raid.
 - Old saves' `waves.oq_kettle.k0` entries (the street fight the reunion replaced) are harmless.
 - New Game+ clears flags, so the story replays.
 
@@ -72,5 +72,5 @@ Comparisons such as `stage>=market` keep their meaning: each new stage sits befo
 - Tests: `game/tests/tess_tests.tscn` plays every beat, both reunion versions, the gating above, the ending lines,
   the epilogue and 1.3 saves.
 
-## Not in this step
-Act IV (the boardwalk fair date) comes with the Act IV districts.
+## The second half
+It came with Act IV in 1.8.0 (the evening at the fair, the sunrise, the walk home): `docs/ACT_FOUR.md`, section 7.

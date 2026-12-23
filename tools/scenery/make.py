@@ -4,7 +4,7 @@
   python make.py room oq_kettle                          quick look at the whole room (density 1)
   python make.py room oq_kettle --view 300 700 --d 2     closer look at x 300..700
   python make.py room oq_kettle --state rosie_open       the room in a story state
-  python make.py room bw_midway@night                    one of the room's complete pictures (MOODS: night, fair open, sunrise)
+  python make.py room bw_midway@open                     one of the room's complete pictures (MOODS: fair open, night, sunrise)
   python make.py room oq_kettle --final                  full quality, writes game/assets/bg2/oq_kettle
   python make.py room oq_kettle --post                   repeats the paint step on the last final render, writes the files
   python make.py room oq_kettle --redo auto              the same, with what has changed in the set drawn anew first (a sign that got other

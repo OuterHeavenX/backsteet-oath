@@ -1,6 +1,12 @@
 # ACT IV: WEST
 
-The design of Act IV of Backstreet Oath, and the only source for it.
+The design of Act IV of Backstreet Oath.
+
+**This is the plan from before the work** and is kept as it was; where it and the game differ, the game is right. What became different:
+the words and stage directions are in `tools/content/act4/text_*.py` and the numbers in `tools/content/act4/data/`, and both go before this text;
+the scenes are fourteen files in `game/scripts/act4/` (about 20,600 lines with bosses and things) instead of one `act4.gd` of 950; some places and
+numbers moved while building (the bot's targets are in `game/tests/autoplay.gd`); the web version comes in four files; and nothing was tried on
+a real iPad, although the text asks for it. The guide to what was built: `game/scripts/act4/README.md`.
 
 **How to read it.** Sizes are game units (u): the screen is 640x360, a person is 48 u tall, the wall foot is y 214, people walk between y 218 and y 344. 60 ticks are one second. `code` words are final ids. B F K H W T mean brawler, flanker, blocker, heavy, weapon man, thrower. "(unsure)" marks anything not tested. JSON blocks are ready to paste; a script has checked them against the shipped data. Keys the engine does not know yet are in the table of section 13. New rooms need no `facades` or `ground`.
 
