@@ -167,13 +167,14 @@ def quay(K, u0, u1, tree=None):
 
 
 def canal(K):
-    wt.surface(K, None, None, WL, 402, 'canal', z=-.8, spark=.62, refl=.60, wave=.46,
-               live=[(0, 760, 153, 186), (776, 1146, 153, 214), (776, 1146, 218, 246), (1160, 1920, 153, 186), (0, 1920, 358, 388)])
+    wt.surface(K, None, None, WL, 402, 'canal', z=-.8, spark=.62, refl=.60, wave=.46, dull=((749, 34), (1148, 34)),       # at the mill and at the quay's end
+               live=[(0, 1920, 153, 246), (0, 1920, 358, 388)])
     wt.far_bank(K, 0, 338, WL, gaps=[(320, 460)], top=(8, 44), shops=('SAIL LOFT', 'TEA ROOM', 'ROOMS'), sofa=False, water=.18, boats=.7)
     wt.far_bank(K, 448, 640, WL, gaps=[(380, 446)], top=(10, 40), shops=('BUTTONS',), sofa=False, water=.3, boats=.7, trees=.5)
     # the old town behind the bridge is a picture layer: these shapes stand in for it in the mirror of the water
     with grab() as o:
-        g, r, u = G('mirror houses'), random.Random(9), 752
+        g, r, u = G('mirror houses'), random.Random(9), 736
+        g.box(X(736), X(1160), D(WL, -.8) + .44, D(WL, -.8) + .47, -.8, -.8 + 1.35 * E_, stone('#8f877c', grime=.4))          # its quay goes on from bank to bank
         while u < 1175:
             w, h = r.uniform(24, 42), r.uniform(1.9, 3.3)
             g.box(X(u), X(u + w), D(WL, -.8) + .5, D(WL, -.8) + .7, -.8, h, flat(hexmix(r.choice(['#d89a80', '#e2be7c', '#92b4a4', '#c88078', '#e6d6b0', '#8aa6b4']), '#a8c4bc', .42), .8))
@@ -187,6 +188,16 @@ def canal(K):
     for q in o:
         q.visible_camera = q.visible_shadow = q.visible_diffuse = False
     wt.far_bank(K, 1150, 1474, WL, top=(20, 54), shops=('NET & TWINE', 'KITES'), sofa=False, water=.18, boats=.7)
+    dice = K.rng.getstate()                                                          # everything after this keeps its own
+    h = G('quay end noink')                                                          # green hangs over the end of the quay, or it looks cut off
+    d, _, zq = far()
+    wt._tree(h, random.Random(6), X(1155), d + .62, zq, 1.7, E_)
+    r = random.Random(8)
+    for i in range(26):
+        u = 1153 + 24 * r.random() ** 1.5
+        h.leaves(X(u), d - .04, Z(134 + r.uniform(0, 13) * (1 - (u - 1153) / 30), d), .07, .07, leaf('#4a7a3c', '#86a850'), 7, .05)
+    h.build()
+    K.rng.setstate(dice)
     quay(K, 1474, 1564)
     quay(K, 1800, 1920, tree=1796)
     wt.far_bank(K, 1564, 1800, WL, gaps=[(1772, 2000)], top=(16, 54), shops=('SOUP', 'CLOGS'), sofa=False, water=.18, boats=.7)
