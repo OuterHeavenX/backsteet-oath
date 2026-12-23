@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from vec import hx, mix, bez, rot_pts, ell_pts, INK, F_COND_B
+from vec import hx, mix, bez, rot_pts, ell_pts, INK, F_COND_B, Layer
 from gen_items import Item, WHITE
 
 
@@ -100,4 +100,49 @@ def w_bucket_paint():
     return it.done(), (20, 23), (36, 19)
 
 
-WEAPONS = {f.__name__[2:]: f for f in (w_signal_pole, w_hatbox, w_cream_pie, w_sausages, w_bucket_paint)}
+def w_tuna():
+    """Brenda. Forty pounds, held by the tail, one eye on whoever is holding her. Be nice."""
+    it = Item(84, 42)
+    L = it.L
+    back, belly, fin, gold = hx('#2f5690'), hx('#dfe8f0'), hx('#24406e'), hx('#f2bc34')
+    # the crescent of the tail, behind both hands
+    it.part(L.poly(bez((13.6, 20.2), (9, 16), (7.6, 9), (3.4, 4.6)) + bez((3.4, 4.6), (10.4, 7.0), (14.4, 13), (18, 18.6)) + bez((18, 23.4), (14.4, 29), (10.6, 34.6), (3.8, 37.0)) + bez((3.8, 37.0), (7.8, 32), (9.4, 26), (13.6, 21.8))), fin, sh_off=1.2, li_off=.9)
+    # second dorsal and anal fin, long and yellow, and the row of finlets
+    it.part(L.poly([(40.5, 9.4)] + bez((40.5, 9.4), (36, 6), (32.6, 3.6), (28.6, 3.0)) + bez((28.6, 3.0), (32.4, 7), (33.4, 9.6), (34, 11.6))), gold, sh_off=.9, li_off=.6)
+    it.part(L.poly([(41, 32.0)] + bez((41, 32.0), (36, 35.4), (33, 38), (28.4, 39.0)) + bez((28.4, 39.0), (32, 35), (33.4, 32.4), (34, 30.2))), gold, sh_off=.9, li_off=.6)
+    for x, y0, y1 in ((20.4, 17.0, 25.0), (24.0, 15.2, 26.8), (27.8, 13.4, 28.6)):
+        it.part(L.poly([(x + 2.4, y0 + .8), (x - 1.6, y0 - 2.8), (x - .2, y0 + 1.4)]), gold, sh_off=0, li_off=0)
+        it.part(L.poly([(x + 2.4, y1 - .8), (x - 1.6, y1 + 2.8), (x - .2, y1 - 1.4)]), gold, sh_off=0, li_off=0)
+    it.part(L.poly([(61, 5.6)] + bez((61, 5.6), (55, .6), (52, .8), (48.6, 1.2)) + bez((48.6, 1.2), (49, 4), (46, 6.4), (43, 8.4))), fin, sh_off=1.0, li_off=.6)
+    top = bez((14, 19.0), (28, 12), (42, 4.4), (58, 4.6)) + bez((58, 4.6), (69, 5), (76, 12.4), (80.2, 19.4))
+    low = bez((79.2, 22.6), (74, 30), (66, 36.6), (56, 36.6)) + bez((56, 36.6), (42, 36.6), (28, 28.6), (14, 23.0))
+    body = it.part(L.poly(top + low), back, sh_off=0, li_off=1.2)
+    line = bez((14, 21.6), (30, 20.6), (44, 18.4), (58, 18.8)) + bez((58, 18.8), (68, 19), (74, 21), (80, 21.8))
+    under = L.poly(line + low) * body
+    it.part(under, belly, contour=False, sh_off=4.2, li_off=0)
+    L.fill(L.stroke([(x, y - .7) for x, y in line], 1.7) * body, hx('#6fa3cf'))
+    L.fill(L.stroke([(x, y + .9) for x, y in line], .9) * body, WHITE, .85)
+    for i in range(6):                                                                         # the light on her side
+        L.fill(L.stroke([(33 + i * 5, 25.2 + (i % 2) * 1.6), (35.4 + i * 5, 24.8 + (i % 2) * 1.6)], .7) * under, hx('#9fb4c8'), .8)
+    it.spec(52, 8.4, 9, 1.1, .6, -2)
+    # gill, fin at her side
+    it.line(bez((64.6, 9.6), (60.4, 15), (60.6, 25), (65, 30.6)), 1.2, hx('#1c2c50'))
+    it.part(L.poly([(60, 21.4)] + bez((60, 21.4), (52, 19.8), (45, 21.4), (39.4, 26.2)) + bez((39.4, 26.2), (48, 26.6), (55, 26), (59.6, 25.2))), hx('#37649c'), sh_off=1.1, li_off=.8)
+    # her opinion
+    it.line(bez((79.6, 21.4), (76.6, 22.6), (74, 24.2), (72, 27.0)), 1.3, hx('#1a1a30'))
+    it.line(bez((73.4, 28.6), (72, 28.0), (71, 27.2), (70.6, 25.8)), .8, hx('#7f8ea6'))
+    it.part(L.circle(70, 15.6, 4.5), hx('#fdf8ea'), sh_off=0, li_off=0, ink=INK)
+    L.fill(L.circle(68.0, 15.9, 2.35), hx('#1a1222'))                                             # looks back along her own side
+    L.fill(L.circle(67.4, 15.0, .8), WHITE)
+    it.line([(65.4, 11.6), (70.0, 10.5), (74.4, 12.6)], 1.8, hx('#1c2c50'))
+    # the price is still on her
+    it.line(bez((21, 23.6), (22.4, 27), (23.4, 28.4), (25.0, 29.2)), .8, hx('#f0e6cc'))
+    it.part(L.poly(rot_pts([(20.2, 29.0), (32.8, 29.0), (32.8, 37.0), (20.2, 37.0)], 7, 26.5, 33)), hx('#fbf0d0'), sh_off=0, li_off=0, ink=INK)
+    L.fill(L.text('40', F_COND_B, 8.6, 26.5, 33.1), hx('#b82c2c'))
+    big = Layer(88, 48, L.ss)                                                                  # room for the line around her
+    big.over(L, 2, 3)
+    big.outline(2.0, INK)
+    return big.image(), (17, 24), (80, 24)
+
+
+WEAPONS = {f.__name__[2:]: f for f in (w_signal_pole, w_hatbox, w_cream_pie, w_sausages, w_bucket_paint, w_tuna)}

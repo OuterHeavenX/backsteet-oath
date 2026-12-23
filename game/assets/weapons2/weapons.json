@@ -346,5 +346,17 @@
    18
   ],
   "density": 2
+ },
+ "tuna": {
+  "file": "res://assets/weapons2/tuna.png",
+  "grip": [
+   17,
+   24
+  ],
+  "tip": [
+   80,
+   24
+  ],
+  "density": 2
  }
 }
