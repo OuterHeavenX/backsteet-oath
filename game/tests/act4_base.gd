@@ -34,6 +34,13 @@ func _ready() -> void:
 	await get_tree().process_frame
 	Settings.show_hints = false
 	Settings.difficulty = "normal"
+	if OS.get_environment("TOUCH") != "":      # photographs (after_base.gd, snap) as they look on a tablet: the pad and the five buttons
+		Settings.touch_controls = "on"
+		InputPrompts.kind = "touch"
+		InputPrompts.set_process_input(false)
+	if OS.get_environment("LARGE") != "":
+		Settings.large_text = true
+		UIKit.build_theme()
 	var only := OS.get_environment("ONLY").split(",", false)
 	for part in get_script().get_script_constant_map().get("PARTS", []):
 		if only.is_empty() or part in only:
