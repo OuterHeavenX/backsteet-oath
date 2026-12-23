@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## (scripts/after/story.gd). Every scene: due when it is due and never otherwise, played to its end, skipped at the first box, and the
 ## same book, places and rules afterwards.
 
-const PARTS := ["due", "calls", "roofcall", "again", "list", "welcome", "tent", "walter", "card", "off_a", "off_b", "off_c", "off_d", "off_roof", "off_skip", "small", "m25", "m50", "m75",
+const PARTS := ["due", "calls", "roofcall", "raid", "again", "list", "welcome", "tent", "walter", "card", "off_a", "off_b", "off_c", "off_d", "off_roof", "off_skip", "small", "m25", "m50", "m75",
 	"hush", "save", "town_a", "town_b", "things", "ngplus"]
 
 var skip_at := -1                # SKIP at this box of every conversation; -1 = let them talk
@@ -152,6 +152,29 @@ func _roofcall() -> void:
 		After.parts.calls.give_up()
 		await frames(200)
 	skip_at = -1
+
+## The raid is over in the room he stands in: the telephone waits until he comes through the door again.
+func _raid() -> void:
+	await start("int_canteen", "x:300", "tess_raid", ["tess_roof_done", "-tess_raid_done", "-act4_done", "-game_complete"], {"level": 11})
+	GameState.set_flag("calls_told", false)
+	_listen()
+	await w.change_room("int_records", "south")
+	for i in 3000:
+		await frames(1)
+		if GameState.has_flag("tess_raid_done"):
+			break
+		if i % 20 == 0:
+			for e in room().actors.duplicate():
+				if e is Enemy and not e.dead and e.team == Actor.TEAM_ENEMY and e.hp > 0:
+					e.hp = 0
+					e.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 100, "launch": 120}, 0.0, 1, false)
+	check(GameState.has_flag("tess_raid_done"), "raid: it is over")
+	check(await quiet_moment(1800), "raid: the scene behind it ends")
+	await frames(300)
+	check(not Story.busy and After.job == null and not GameState.has_flag("calls_told"), "raid: and the telephone does not ring into it (%s)" % GameState.stage)
+	await w.change_room("oq_kettle", "x:900")
+	await w.change_room("int_records", "south")
+	check(await until(func(): return GameState.has_flag("calls_told"), 600), "raid: the next time it does")
 
 ## In New Game+ she tells it again, and the board opens: he has met the four men long ago.
 func _again() -> void:

@@ -43,6 +43,8 @@ func ah_visit(room) -> bool:
 	_visits(room)
 	if not quiet(room) or (After.job != null and After.job != After.parts.get("calls")):
 		return false
+	if room.get_meta("ah_stage", GameState.stage) != GameState.stage:
+		return false                         # the story itself has just moved on in here (the raid is over): not a word until he comes in again
 	if room.get_meta("ah_words", false):       # Dot has a word with him first; then he gets a moment for himself
 		room.set_meta("ah_words", false)
 		await until(room, func(): return has("postgame_welcomed") and not world.dialogue_active() and not Story.busy, 60.0)
@@ -150,6 +152,7 @@ func _deeds() -> int:
 # ---------------------------------------------------------------- what stays in the rooms, and small things that happen by themselves
 func enter(room: Node) -> void:
 	_tick = 0
+	room.set_meta("ah_stage", GameState.stage)
 	_bits.clear()
 	if int(book().get("list", 0)) > 0 and not has("act4_done"):
 		book()["again"] = 1                  # a new story has begun: Eli will have to find his list once more
