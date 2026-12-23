@@ -363,7 +363,7 @@ def curtain_(flip=False, w=150, h=470):
 def outlines(row, w=600, h=120):
     """S7: pencil outlines, five to a board. In sixth place a careful outline of nothing at all"""
     p = ul.Pen(w, h)
-    c, lw = '#584430', 5
+    c, lw = '#3c2c20', 6
     for i in range(5):
         x, y, n = 60 + i * 120, 62, row * 5 + i
         if n == 0:                                                             # number 88 on its pin
@@ -638,14 +638,14 @@ def mouth(K):
     for i in range(n):
         p, cu, fy, d, k = ringp(i)
         q, cu2, fy2, d2, k2 = ringp(i + 1)
-        mt = flat(hexmix('#54443c', '#070809', min(1, .52 + 1.3 * T[i])), .75)
-        rb = flat(hexmix('#7a6456', '#090a0b', min(1, .34 + 1.4 * T[i])), .6)
+        mt = flat(hexmix('#54443c', '#070809', min(1, .80 + .8 * T[i])), .75)
+        rb = flat(hexmix('#7a6456', '#090a0b', min(1, .55 + 1.2 * T[i])), .6)
         for a, b, c_, e in zip(p, p[1:], q[1:], q):
             g.poly([a, b, c_, e], mt)
         ri, *_ = ringp(i, .10)
         for a, b, c_, e in zip(p, p[1:], ri[1:], ri):
             g.poly([(v[0], v[1] - .02, v[2]) for v in (a, b, c_, e)], rb)
-        ff = flat(hexmix('#7c6858', '#070809', min(1, .20 + 1.9 * T[i])), .9)
+        ff = flat(hexmix('#7c6858', '#070809', min(1, .45 + 1.9 * T[i])), .9)
         w0, w1 = r0 * k * .75, r0 * k2 * .75
         for e_ in range(5 if i < 5 else 0):                                     # ties
             t_ = (e_ + .5) / 5
@@ -1177,7 +1177,7 @@ def shelf(K):
     f, wd = WD - .36, wood('#7c5032', .45, .35, .5)
     g = G('lost shelf')
     x0, x1 = X(571), X(637)
-    g.box(x0, x1, WD - .08, WD - .062, Z(152, WD - .08), Z(112, WD - .08), wood('#a87c50', .6, .3, .4))
+    g.box(x0, x1, WD - .08, WD - .062, Z(152, WD - .08), Z(112, WD - .08), wood('#dcb884', .6, .1, .2))
     for y in (138, 152):
         g.box(x0, x1, f, WD - .06, Z(y, f), Z(y - 2, f), wd)
     for x in (x0, x1 - .05):
@@ -1187,7 +1187,7 @@ def shelf(K):
     g.build()
     pic(plate(('LOST PROPERTY',), 620, 96, k=1.05), 573, 635, 113.2, 122.8, f - .012, name='lost sharp', rough=.35)
     for row, y in enumerate((124.4, 138.4)):
-        pic(outlines(row), 574, 634, y, y + 11.4, WD - .09, name='pencil sharp flat')
+        pic(outlines(row), 574, 634, y, y + 11.4, WD - .09, name='pencil sharp flat', glow=.10)
     # the bench
     g = G('bench')
     ul.bench(g, 604, 213, w=2.32, back='#7a4a30', name='LINE 4')
