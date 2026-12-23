@@ -96,6 +96,7 @@ func ring(id: String, heat: int = 0) -> CallKind:
 	return c.kind
 
 var rode_by: Array = []                 # what stood behind every door he took
+var wants_door := Callable()            # (ids of the doors) -> index: which one he takes; without it `door` of ride_on
 
 ## A ride on Line 4 (scripts/after/line.gd) with one thumb and one button, until `cond` holds: he walks to a door and strikes there,
 ## fights, and walks west when nobody is left. `at_tube`: "send", "ride" or "home"; `door`: which of them, from the east.
@@ -119,7 +120,8 @@ func ride_on(button: String, cond: Callable, max_frames: int = 20000, at_tube: C
 		elif line_.step == "doors" and not at_doors():
 			steer(Vector2.ZERO)
 		elif at_doors() and line_.signs.taken == "":
-			var c: Dictionary = line_.signs.cards[mini(door, line_.signs.cards.size() - 1)]
+			var no: int = int(wants_door.call(line_.signs.cards.map(func(x): return str(x.row.id)))) if wants_door.is_valid() else door
+			var c: Dictionary = line_.signs.cards[clampi(no, 0, line_.signs.cards.size() - 1)]
 			var d: float = c.x - nico().position.x
 			if absf(d) > 26.0:
 				steer(Vector2(signf(d), 0))

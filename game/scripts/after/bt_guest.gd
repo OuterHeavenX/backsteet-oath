@@ -404,3 +404,5 @@ static func away(thing) -> void:
 			thing.gone()
 		elif thing is LaneHazard:
 			thing.cancel()
+		elif thing is Node:
+			thing.queue_free()

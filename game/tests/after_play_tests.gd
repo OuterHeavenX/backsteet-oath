@@ -414,7 +414,7 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 			ended = true
 			await press_sheet("go" if l.id != "" and randf() < 0.35 and not After.lamps.burns(l.id) else "stay")
 		elif m is LineCards:
-			await _tube(m)
+			await _tube(m, str(l.id))
 		elif m is BtBoard:
 			m._born = -9999
 			m._answer({"do": "raise", "no": clampi(int(str(l.id).substr(3, 1)), 1, 8) if str(l.id).begins_with("bt_") else After.parts.bigtop.due_no(), "from": 0} if not ended else {"do": ""})
@@ -444,8 +444,10 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 			await brawl(button, func(): return w.top_menu() != null or After.job != j or Story.busy, 1200)
 			still = 0
 		elif j == After.parts.line:
-			rode_by = []
-			await ride_on(button, func(): return w.top_menu() is ResultSheet or w.top_menu() is LineCards or After.job != j, 6000, func(): return "send", randi() % 3)
+			var any := randi() % 3
+			wants_door = func(ids): return _door(str(l.id), ids, any)
+			await ride_on(button, func(): return w.top_menu() is ResultSheet or w.top_menu() is LineCards or After.job != j, 6000)
+			wants_door = Callable()
 			still = 0
 		elif j != null:
 			still = 0
@@ -460,10 +462,16 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 		await frames(3)
 	steer(Vector2.ZERO)
 
-## At the tube: with an empty bag he rides on, a full one he sends up half of the time, and somebody who is nearly down goes home.
-func _tube(m: LineCards) -> void:
+## The door he takes: the one the lamp he is after asks for, else any.
+const DOORS := {"sx_lost5": "lost", "sx_lost10": "lost", "sx_asleep": "hush", "sx_records": "phone"}
+func _door(id: String, ids: Array, any: int) -> int:
+	return ids.find(DOORS[id]) if DOORS.get(id, "") in ids else any
+
+## At the tube: with an empty bag he rides on, a full one he sends up half of the time, and somebody who is nearly down goes home. For one
+## lamp nothing may go up on the way.
+func _tube(m: LineCards, id: String = "") -> void:
 	var cards: Array = m.data.cards.map(func(x): return str(x.id))
-	var word := "home" if not "ride" in cards or nico().hp < GameState.max_hp() * 0.35 else ("send" if "send" in cards and randf() < 0.5 else "ride")
+	var word := "home" if not "ride" in cards or nico().hp < GameState.max_hp() * 0.35 else ("send" if "send" in cards and id != "sx_through" and randf() < 0.5 else "ride")
 	m._born = -9999
 	m._choose(word)
 	await frames(6)

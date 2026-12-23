@@ -7,6 +7,7 @@ const WHISTLES := [0.75, 0.5, 0.25]
 const TURNS := [0, 1, 2, 1]          # the pancake in the air: flat, on edge, brown side up
 
 var pancake: AfterThing
+var pan: Pan
 var ring: LaneHazard
 var pups: Array = []
 var _whistled := 0
@@ -22,8 +23,10 @@ func due() -> int:
 func clear() -> void:
 	super()
 	away(pancake)
+	away(pan)
 	away(ring)
 	pancake = null
+	pan = null
 	ring = null
 
 # ---------------------------------------------------------------- the pups
@@ -55,6 +58,7 @@ func trick() -> void:
 	Audio.sfx("tell_heavy", -4.0, 0.0)
 	act = "stand"
 	pose = "throw"
+	pan = Pan.new(b)
 	pancake = AfterThing.put(room, "pancake", b.position + Vector2(b.facing * 14.0, 1.0), {"size": Vector2(16, 14), "color": Color("d79a45"), "lift": 40.0})
 	Audio.sfx("whoosh")
 	for i in 20:
@@ -81,6 +85,7 @@ func trick() -> void:
 		pancake.frame = TURNS[(left / 4) % 4]
 	var his := _under(nico())
 	var mine := _under(b)
+	away(pan)
 	away(ring)
 	if his:
 		await _he_eats()
@@ -144,3 +149,25 @@ func _nobody_eats(at: Vector2) -> void:
 	room.spawn_fx("dust", at, 0.0)
 	tell(3)
 	await open_for(int(tn("pancake", "floor", 40.0)), "cower")
+
+## In place of the sausages, for as long as he looks after the breakfast.
+class Pan extends Node2D:
+	var who: Actor
+
+	func _init(a: Actor) -> void:
+		who = a
+		a.visual.add_child(self)
+		a.weapon_spr.visible = false
+		_process(0.0)
+
+	func _process(_d: float) -> void:
+		if is_instance_valid(who):
+			position = who.hand_point()
+			rotation = deg_to_rad(who.hand_angle())
+
+	func _draw() -> void:
+		SpriteLib.draw_thing(self, "pan", 0)
+
+	func _exit_tree() -> void:
+		if is_instance_valid(who):
+			who.weapon_spr.visible = who.held != ""

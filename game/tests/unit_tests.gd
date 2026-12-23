@@ -359,7 +359,7 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 
 ## Single things of the scenes (tools/scenery/things): what a script asks for is there, and nothing is there that no script asks for.
 const WAITING := ["mirror_win", "more", "mugs", "tally5", "train_near_open"]                         # painted; the scenes that show them are being built
-const UNPAINTED := ["blanket_lap", "bouquet", "bucket", "coin_hat", "corner_stool", "deck_chair", "earth_heap", "harold_box", "line_phone", "mole_hole", "molehill", "notice_paper", "pancake", "party_cake", "peanuts", "pie_splash", "pier_stone", "rope_ladder", "ticket_up", "trampoline", "trapeze", "triangle", "trunk_cart", "tuna"]      # asked for; still on the easel (until then a drawn shape or a box stands there)
+const UNPAINTED := []      # asked for; still on the easel (until then a drawn shape or a box stands there)
 func test_things() -> void:
 	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SpriteLib.THING_DIR + "things.json"))
 	var code := ""
