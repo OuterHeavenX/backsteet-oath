@@ -2,12 +2,12 @@
 
 Built with Godot 4.7.2-stable. All builds here are release candidates: none has been through a human playtest yet.
 
-**Play in the browser:** https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages serves the unzipped 1.8.0-rc1 web
+**Play in the browser:** https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages serves the unzipped 1.8.0-rc2 web
 build kept at the top level of this branch; `_config.yml` leaves this `release/` folder out of the site). The web build has four data
 files now, `index.pck` and `later1.pck` to `later3.pck`; the last three are fetched while you play.
 
-## 1.8.0-rc1: Act IV, "West", and a new look for the whole town (play it in the browser)
-Built from `main` (commit `117bad4`). The title screen shows `v1.8.0-rc1` in the bottom-left corner.
+## 1.8.0-rc2: Act IV, "West", and a new look for the whole town (play it in the browser)
+Built from `main` (commit `9bfe4e6`). The title screen shows `v1.8.0-rc2` in the bottom-left corner.
 
 - **Act IV: West.** The fence at the west end of Kettle Street comes down, and behind it lies the sea and a dead funfair, Lamplight Pier.
   Greyline's order to clear it takes effect at sunrise on the first, in three days. Fifteen new places on the boardwalk and uptown, two new gangs
@@ -20,13 +20,14 @@ Built from `main` (commit `117bad4`). The title screen shows `v1.8.0-rc1` in the
 - **Every scene can be skipped,** also the long ones without a text box: tap SKIP in the corner, or press Esc or (B). If no button
   is there, the first tap or press brings it up. Where Nico can still move (the dance, the walk home) hold GUARD.
 - **Saves of 1.7.2 load** at the same place and go on into the new act (tested with ten saves of that version).
+- **Since 1.8.0-rc1:** the title menu fits on the screen with a finished game; before, its last entry was cut off on a tablet.
 
 Before that: 1.7 brought four long side-quest chains, buying inside the shop and the SKIP button in the corner; 1.6 Tess Navarro's story;
 1.5 level 30, six techniques and Teddy's courier jobs; 1.4 new menus and touch controls. Full list: `CHANGELOG.md` on `main`.
 
-**The zips of 1.8.0-rc1 are not up yet.** They are larger than the 100 MB a file in a branch may have (web 136 MB, Linux 154 MB, Windows
+**The zips of 1.8.0-rc2 are not up yet.** They are larger than the 100 MB a file in a branch may have (web 136 MB, Linux 154 MB, Windows
 163 MB, source 235 MB). Until they have a place, play it in the browser, or build them from `main` with
-`python3 tools/package.py 1.8.0-rc1 --reimport-textures`. The zips of 1.7.2-rc1 stay in this folder, see below.
+`python3 tools/package.py 1.8.0-rc2 --reimport-textures`. The zips of 1.7.2-rc1 stay in this folder, see below.
 
 Checked on the web files at the top level of this branch: they load in headless Chromium, reach player control after New Game, and the SKIP
 button and the touch controls answer to an emulated tablet. Every test suite passed on the game code they were built from, and three automatic
