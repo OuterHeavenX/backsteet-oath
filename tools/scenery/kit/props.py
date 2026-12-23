@@ -1156,11 +1156,11 @@ def p_vending_machine(g, x, d, p):
     g.box(x + .225, x + .375, d - .030, d - .016, .620, .690, emit('#ffd060', 3, 1.7) if out_ else flat('#4a2a28', .4))
     g.box(x + .255, x + .345, d - .020, d - .016, .555, .590, dark())
     # the lower half has been hit so often that it has a waist
-    cx, cz = x + .20, .235
+    cx, cz = x + .20, .205
 
     def fn(u, v):
         a, z = x - w + 2 * w * u, .045 + .42 * v
-        q = math.exp(-((a - cx) ** 2 + (z - cz) ** 2) / .0135)
+        q = math.exp(-((a - cx) ** 2 + (z - cz) ** 2) / .0100)
         return a - .055 * u ** 6 * math.exp(-((z - cz) / .095) ** 2), d + .115 * q + .012 * math.sin(a * 21) * q, z
     g.sheet(fn, 30, 16, m)
     g.box(x - .36, x - .03, d - .014, d, .15, .405, chrome())
@@ -1169,7 +1169,7 @@ def p_vending_machine(g, x, d, p):
     g.lathe([(0, 0), (.040, .001), (.047, .012), (.047, .165), (.036, .18), (0, .181)], x - .20, d - .02, .185, metal('#f08a28', .3, 0., .1), 14)
     g.lathe([(.0482, .058), (.0482, .115)], x - .20, d - .02, .185, flat('#fbeed0', .4), 14)
     g.v[n0:] = [(x - .20 + (a - x + .20) * .84 - (e - .185) * .54, b, .185 + (a - x + .20) * .54 + (e - .185) * .84) for a, b, e in g.v[n0:]]
-    geo.card(soda_kick(word), x + .21, .275, .43, .358, y=d - .005, name='card sharp')
+    geo.card(soda_kick(word), x + .21, .288, .43, .358, y=d - .006, glow=.22, name='card sharp')
     geo.light('AREA', (x - .05, d - .28, 1.25), 17, '#ffc58c', .6, (math.radians(-90), 0, 0), .7)
     geo.light('AREA', (x - .12, d - .05, 1.0), 5, '#ffdca8', .5, (math.radians(24), 0, 0), .06)            # over the cans
 
