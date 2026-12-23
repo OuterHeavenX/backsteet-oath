@@ -8,11 +8,11 @@ Rebuild everything with `python3 tools/audio/gen_audio.py` (Python 3 + numpy + f
 
 - Music: `game/assets/audio/music/<id>.ogg`, Ogg Vorbis q5, 44.1 kHz **stereo**.
 - SFX: `game/assets/audio/sfx/<id>.ogg`, Ogg Vorbis q5, 44.1 kHz **mono**.
-- Looping music is an exact whole number of bars; the file length *is* the loop. In Godot import the looping files with **Loop = on, Loop Offset = 0** (AudioStreamOggVorbis `loop = true`). `victory`, `defeat` and `tape` are one-shots. The `*_loop` SFX also loop with offset 0.
+- Looping music is an exact whole number of bars; the file length *is* the loop. In Godot import the looping files with **Loop = on, Loop Offset = 0** (AudioStreamOggVorbis `loop = true`). `victory`, `defeat` , `polka` and `tape` are one-shots. The `*_loop` SFX also loop with offset 0.
 - Seamless loops: the arrangement is rendered past the loop end and the tail is wrapped onto the start; echo, room reverb, EQ and limiting are applied circularly, so the last sample flows into the first.
-- Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and `walk_me_west` -17, `setback`/`defeat`/`tape` -18 for their quieter mood, `crane` -15.5) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
+- Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and `walk_me_west` -17, `line`, `timetable` and `polka` about -17, `setback`/`defeat`/`tape`/`late_piano` -18 for their quieter mood, `crane` -15.5; `bigtop` and `bigtop_drums` share one fixed gain so that they can be crossfaded) with a soft limiter, peaks below -1 dBFS after encoding. One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); ambient loops sit at -25..-28 LUFS so they can play under music.
 
-Total size of all OGG files: **25.11 MB** (165 files).
+Total size of all OGG files: **31.88 MB** (197 files).
 
 ## Music
 
@@ -39,8 +39,14 @@ Total size of all OGG files: **25.11 MB** (165 files).
 | `crane` | `music/crane.ogg` | 73.47 s | yes | 72 | 176.40 | D harmonic minor | The wrecking ball on the pier: grinding waltz in D minor with iron and chains; in the middle the song answers in D major | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `victory` | `music/victory.ogg` | 3.95 s | no | - | 150.00 | C major | Short brass/pulse fanfare after a boss win | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `defeat` | `music/defeat.ogg` | 3.99 s | no | - | 120.27 | A minor | Short sad descending jingle | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `line` | `music/line.ogg` | 90.00 s | yes | 48 | 96.00 | B minor | Line 4 under the harbor: our song in B minor, never home; vibraphone, clarinet, brushes, a walking bass, and the wheels of a train for a drum | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `timetable` | `music/timetable.ogg` | 90.00 s | yes | 36 | 120.00 | B minor | The same line on Arthur's board, 5/4: pizzicato, a wooden clock, muted brass from bar 17; two bars are one minute, the last beat before every full minute is empty | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bigtop` | `music/bigtop.ogg` | 96.00 s | yes | 120 | 150.00 | G major | A galop for the circus ring out of the middle of our song: piano, plucked bass, trumpet; the band leaves room for a drummer who is not there | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `bigtop_drums` | `music/bigtop_drums.ogg` | 96.00 s | yes | 120 | 150.00 | G major | The same take, sample for sample, with the drummer: he answers every 16 bars and has the last beat | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `late_piano` | `music/late_piano.ogg` | 72.00 s | yes | 24 | 60.00 | D major | Off the air: the first line of our song a note at a time, left hand in tenths, waiting on A7 with the fourth | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `polka` | `music/polka.ogg` | 8.00 s | no | - | 120.00 | G major | Eight bars of a polka from an old record, tuba and clarinet; the needle jumps in bar 5 | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 
-BPM values are exact: the 16th-note is a whole number of samples (nominal tempo nudged by < 0.3 %).
+BPM values are exact: the 16th-note is a whole number of samples (nominal tempo nudged by < 0.3 %). In `line`, `timetable` and `polka` the tempo itself is exact instead: 90.000, 90.000 and 8.000 s; two bars of `timetable` are 300 ticks of the game.
 
 ## Sound effects
 
@@ -190,6 +196,32 @@ BPM values are exact: the 16th-note is a whole number of samples (nominal tempo 
 | `street_loop` | `sfx/street_loop.ogg` | 10.000 s | yes | Seamless city ambience: distant traffic, murmur, passing cars | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `industrial_loop` | `sfx/industrial_loop.ogg` | 10.000 s | yes | Seamless factory ambience: hum, press thumps, steam, clinks | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 | `neon_buzz_loop` | `sfx/neon_buzz_loop.ogg` | 6.000 s | yes | Seamless neon-sign hum with flicker crackles | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `crowd_murmur_loop` | `sfx/crowd_murmur_loop.ogg` | 8.000 s | yes | Seamless murmur of a tent full of people, a cough, a chair | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `crowd_clap_loop` | `sfx/crowd_clap_loop.ogg` | 4.000 s | yes | Seamless: sixty people clap along, two beats a second | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `crowd_ooh` | `sfx/crowd_ooh.ogg` | 1.200 s | no | The whole tent says ooh, up a third | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `drum_roll` | `sfx/drum_roll.ogg` | 3.200 s | no | A snare roll that swells and stops dead | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `tuna_slap` | `sfx/tuna_slap.ogg` | 0.350 s | no | A blow with a wet fish | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `piano_run` | `sfx/piano_run.ogg` | 1.000 s | no | A thumb nail over all the white keys, down and up | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `piano_drop` | `sfx/piano_drop.ogg` | 2.400 s | no | A piano comes down; one high string takes its time | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `spring` | `sfx/spring.ogg` | 0.600 s | no | A trampoline | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `gong_soft` | `sfx/gong_soft.ogg` | 4.000 s | no | A gong with a felt beater: the end of a stop | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `flap_board` | `sfx/flap_board.ogg` | 0.900 s | no | The letters of a station board turn over | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `door_iron` | `sfx/door_iron.ogg` | 0.800 s | no | An iron door rattles up to its stop | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `shutter_rise` | `sfx/shutter_rise.ogg` | 2.400 s | no | A shutter goes up: five slats, a chain, a brass stop; the first 0.9 s are the jam | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `tube_whoosh` | `sfx/tube_whoosh.ogg` | 1.400 s | no | A capsule in a brass tube | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `ticket_punch` | `sfx/ticket_punch.ogg` | 0.120 s | no | A ticket is punched | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `salt_step` | `sfx/salt_step.ogg` | 0.180 s | no | A step on salt | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `icicle` | `sfx/icicle.ogg` | 0.900 s | no | An icicle of salt lets go, falls and breaks; one piece is an A | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `whale` | `sfx/whale.ogg` | 5.000 s | no | Something large on the other side of the tunnel wall | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `train_horn` | `sfx/train_horn.ogg` | 2.200 s | no | The horn of Number 9: a D major chord, not quite together | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `fingers` | `sfx/fingers.ogg` | 10.900 s | no | Four fingers on wood, eight bars of 3/4 at 132, complete; stopped at 10.45 s the last beat is missing | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `beat_last` | `sfx/beat_last.ogg` | 0.700 s | no | One brush on one snare: the last beat | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `meow` | `sfx/meow.ogg` | 0.600 s | no | One cat, offended | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `tuba_blat` | `sfx/tuba_blat.ogg` | 0.800 s | no | A tuba whose lips give way | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `handcar_loop` | `sfx/handcar_loop.ogg` | 1.875 s | yes | Seamless handcar on rails: exactly one bar of `line` | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `water_low` | `sfx/water_low.ogg` | 16.000 s | yes | Seamless slow water under a vault; four drops in four buckets every 8 s | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `purr` | `sfx/purr.ogg` | 2.000 s | yes | Seamless purring; slower it snores | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
+| `tunnel_radio` | `sfx/tunnel_radio.ogg` | 4.000 s | yes | Seamless air of a small loudspeaker in a tiled hall: hiss, mains, a second speaker 90 ms away | procedurally synthesized by tools/audio/gen_audio.py, original, project-owned |
 
 ## Level report (measured from the decoded OGG files)
 
@@ -218,6 +250,12 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `crane` | music | -1.93 | -17.38 | -15.6 | 0.19 | 1307 |
 | `victory` | music | -4.33 | -19.80 | -14.0 | - | 71 |
 | `defeat` | music | -7.00 | -20.29 | -16.2 | - | 81 |
+| `line` | music | -2.97 | -18.91 | -17.0 | 0.35 | 1149 |
+| `timetable` | music | -1.18 | -19.35 | -16.7 | 0.12 | 1202 |
+| `bigtop` | music | -3.69 | -19.37 | -17.0 | 0.04 | 1480 |
+| `bigtop_drums` | music | -1.78 | -17.79 | -15.8 | 0.12 | 1533 |
+| `late_piano` | music | -3.97 | -22.92 | -18.4 | 0.01 | 785 |
+| `polka` | music | -4.87 | -19.69 | -14.3 | - | 114 |
 | `punch_light` | sfx | -1.26 | -11.44 | -13.9 | - | 5 |
 | `punch_heavy` | sfx | -1.19 | -9.18 | -11.2 | - | 7 |
 | `kick_light` | sfx | -1.12 | -11.11 | -13.4 | - | 6 |
@@ -362,5 +400,31 @@ Peak = sample peak dBFS, RMS = whole-file RMS dBFS, LUFS = integrated loudness f
 | `street_loop` | sfx | -12.60 | -27.44 | -27.2 | 0.03 | 102 |
 | `industrial_loop` | sfx | -9.07 | -24.15 | -25.1 | 0.20 | 102 |
 | `neon_buzz_loop` | sfx | -16.08 | -27.98 | -28.0 | 1.94 | 68 |
+| `crowd_murmur_loop` | sfx | -14.23 | -27.33 | -28.0 | 0.14 | 62 |
+| `crowd_clap_loop` | sfx | -5.51 | -25.72 | -24.2 | 0.22 | 39 |
+| `crowd_ooh` | sfx | -4.69 | -20.72 | -17.0 | - | 15 |
+| `drum_roll` | sfx | -7.85 | -24.43 | -17.1 | - | 34 |
+| `tuna_slap` | sfx | -1.28 | -13.70 | -13.7 | - | 7 |
+| `piano_run` | sfx | -7.17 | -21.09 | -18.0 | - | 13 |
+| `piano_drop` | sfx | -1.90 | -20.10 | -14.5 | - | 16 |
+| `spring` | sfx | -5.28 | -18.70 | -16.9 | - | 6 |
+| `gong_soft` | sfx | -5.38 | -23.96 | -18.0 | - | 29 |
+| `flap_board` | sfx | -7.80 | -22.02 | -20.1 | - | 14 |
+| `door_iron` | sfx | -6.63 | -16.73 | -15.0 | - | 11 |
+| `shutter_rise` | sfx | -5.52 | -18.73 | -16.0 | - | 26 |
+| `tube_whoosh` | sfx | -9.51 | -25.01 | -19.2 | - | 17 |
+| `ticket_punch` | sfx | -1.87 | -17.12 | -20.1 | - | 5 |
+| `salt_step` | sfx | -7.23 | -23.22 | -24.2 | - | 6 |
+| `icicle` | sfx | -4.26 | -22.64 | -17.0 | - | 9 |
+| `whale` | sfx | -9.21 | -23.70 | -20.0 | - | 15 |
+| `train_horn` | sfx | -4.29 | -17.81 | -15.0 | - | 26 |
+| `fingers` | sfx | -5.70 | -25.78 | -20.9 | - | 52 |
+| `beat_last` | sfx | -2.42 | -21.88 | -17.2 | - | 11 |
+| `meow` | sfx | -12.07 | -18.33 | -16.9 | - | 10 |
+| `tuba_blat` | sfx | -7.20 | -15.33 | -16.0 | - | 14 |
+| `handcar_loop` | sfx | -6.00 | -24.33 | -26.0 | 0.68 | 22 |
+| `water_low` | sfx | -12.60 | -27.59 | -28.0 | 0.26 | 143 |
+| `purr` | sfx | -10.36 | -24.97 | -26.0 | 0.12 | 22 |
+| `tunnel_radio` | sfx | -18.23 | -31.09 | -30.2 | 0.29 | 43 |
 
 Verification: all checks passed (format, channels, sample rate, whole-bar loop lengths, loop seams, peaks <= -1 dBFS, SFX length limits).
