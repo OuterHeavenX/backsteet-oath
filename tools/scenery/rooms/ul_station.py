@@ -283,13 +283,13 @@ def emblem(n=112, k=7):
 
 
 @ul.drawn
-def this_way(t, right=True, w=620, h=300):
+def this_way(t, right=True, w=620, h=300, seed=6):
     """painted for the crowds of 1924"""
     p, s = ul.Pen(w, h, k=2), 1 if right else -1
     cx = w / 2 + s * w * .33
     p.poly([(cx + s * a * 84, h / 2 + e * 100) for a, e in ((-1, -.26), (.05, -.26), (.05, -.9), (1, 0), (.05, .9), (.05, .26), (-1, .26))], '#d8c27a')
     p.text(t, 'BebasNeue', 236, w / 2 - s * w * .17, h / 2, '#d8c27a', w * .60)
-    return _worn(p.done(), len(t), .74, 60)
+    return _worn(p.done(), seed, .74, 60)
 
 
 @ul.drawn
@@ -356,7 +356,7 @@ def dropped(w=1300, h=560, seed=3, n=26):
 def underfoot(K):
     """the floor in front has its own old things to tell"""
     geo.floor_card(emblem(), X(720), D(292), 4.7, 4.7, rough=.42, name='floor noink flat')
-    geo.floor_card(this_way('STREET', False), X(452), D(330), 3.5, 1.9)
+    geo.floor_card(this_way('STREET', False, seed=14), X(452), D(315), 3.5, 1.9)      # clear of the bench in front
     geo.floor_card(this_way('TRAINS'), X(1378), D(262), 3.5, 1.9)
     geo.floor_card(chalk_train(), X(1192), D(318), 4.6, 2.5)
     geo.floor_card(dropped(), X(560), D(262), 9.4, 3.8, fade=.02)

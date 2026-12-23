@@ -15,7 +15,8 @@ STORIES  Left to right: a door with NO LAMPS PAST HERE; a notice about feeding t
 The ride in `ride` is made of parts for the engine (room_life.gd, _make_spin and _make_gondolas): the floor disc turns ('spin', name "carousel", 60 degrees a
 second, the game stops and starts it), poles and horses hang on it in two rings, drum (z 2) and roof (z 4) are pictures the horses pass behind. The horses are
 photographed one by one in a small studio far to the left of the room (STUDIO). The near half of the ring runs to the LEFT, and the engine mirrors what runs left: that is
-why the pictures in the studio look right and their name plates are written backwards."""
+why the pictures in the studio look right and their name plates are written backwards. Everything with words on it has a second picture (`right`), written the
+usual way, for the far half, where it runs to the right and is not mirrored."""
 import math
 import random
 import sys
@@ -821,7 +822,8 @@ def ride(K):
         g = G('disc flat noink')
         deck_disc(g, R_DECK - 1, ZP)
         g.build()
-    K.sprite('carousel', 'spin', CX, CY, o, speed=60, squash=Q, hang=studio(K))
+    hang, K.second = studio(K)
+    K.sprite('carousel', 'spin', CX, CY, o, speed=60, squash=Q, hang=hang)
     K.sprites[-1]['more']['name'] = 'carousel'                # the name the story knows it by (set_spin)
     with grab() as o:
         drum(K, lit)
@@ -847,7 +849,8 @@ def ride(K):
 
 
 def studio(K):
-    """photographs the horses, the poles, the tag and the points of light one by one; returns what hangs on the disc (`hang` in room_life.gd)"""
+    """photographs the horses, the poles, the tag and the points of light one by one; returns what hangs on the disc (`hang` in room_life.gd)
+    and what photographs everything with words a second time: `build` calls it last, so that nothing else changes its number"""
     n = [0]
 
     def shot(name, make):
@@ -862,9 +865,9 @@ def studio(K):
         return dict(file=f'sp_{name}.webp', pivot=[round((U(x) - b[0]) * DEN, 1), round((SY(z, 0.) - b[2]) * DEN, 1)])
 
     def horse_(who, s, up, i):
-        def make(x, y, z):
+        def make(x, y, z, back=True):
             g = G('horse')
-            steed(g, x, y, z + up, s, who, 1, .35 + .15 * (i % 3), i % 2, back=True, pole=None)
+            steed(g, x, y, z + up, s, who, 1, .35 + .15 * (i % 3), i % 2, back=back, pole=None)
             g.build()
         return make
 
@@ -873,14 +876,14 @@ def studio(K):
         pole_to(g, x, y, z, z + Z_EAVE + .3 - ZP)
         g.build()
 
-    def tag_(x, y, z):
-        tag12(G('tag'), x, y, z + 1.35, True)
+    def tag_(x, y, z, back=True):
+        tag12(G('tag'), x, y, z + 1.35, back)
 
     def points_(k):
         def make(x, y, z):
             pic4(points(k), [(x + p, 0, z + q) for p, q in ((-1.64, -.62), (1.64, -.62), (1.64, .62), (-1.64, .62))], 0, 'points noink', veil(points(k), 1.25))
         return make
-    out = []
+    out, again = [], []                                       # again: what is photographed a second time, with its words the right way round
     pt = [shot(f'points{k}', points_(k)) for k in range(3)]
     # a file has one pivot, so every picture hangs in a ring of its own with the other places left out
     for k in range(3):
@@ -889,16 +892,25 @@ def studio(K):
     for r, ph, zn, zf in ((R_OUT, PH_OUT, 4, 0), (R_IN, PH_IN, 3, 1)):
         out.append(dict(files=[p['file']], pivot=p['pivot'], count=10, r=r, phase=ph, density=DEN, ring=True, edge=.9, shade=.6, z_near=zn, z_far=zf))
     for i, who in enumerate(OUTER):
-        me = lambda f, **k: out.append(dict(files=[f['file']], pivot=f['pivot'], count=10, skip=[j for j in range(10) if j != i], r=R_OUT, phase=PH_OUT, density=DEN, ring=True, edge=.45, shade=.58, z_near=4, z_far=0, **k))
+        def me(name, make, i=i, **k):
+            f = shot(name, make)
+            again.append((len(out), name, make))
+            out.append(dict(files=[f['file']], pivot=f['pivot'], count=10, skip=[j for j in range(10) if j != i], r=R_OUT, phase=PH_OUT, density=DEN, ring=True, edge=.45, shade=.58, z_near=4, z_far=0, **k))
         if who:
-            me(shot('horse%d' % i, horse_(who, S_OUT, UP_OUT, i)), bob=[4, 3.0])
+            me('horse%d' % i, horse_(who, S_OUT, UP_OUT, i), bob=[4, 3.0])
         else:
-            me(shot('tag12', tag_), unless='act4_done')
-            me(shot('horse12', horse_(('No. 12', '#e8b84a', '#fff0c8', '#a8283a', '#e88a9c', 'roses'), S_OUT, UP_OUT, 1)), bob=[4, 3.0], requires='act4_done')
+            me('tag12', tag_, unless='act4_done')
+            me('horse12', horse_(('No. 12', '#e8b84a', '#fff0c8', '#a8283a', '#e88a9c', 'roses'), S_OUT, UP_OUT, 1), bob=[4, 3.0], requires='act4_done')
     for i, who in enumerate(INNER):
-        f = shot('small%d' % i, horse_(who, S_IN, UP_IN, i + 1))
+        make = horse_(who, S_IN, UP_IN, i + 1)
+        f = shot('small%d' % i, make)
+        again.append((len(out), 'small%d' % i, make))
         out.append(dict(files=[f['file']], pivot=f['pivot'], count=10, skip=[j for j in range(10) if j % 5 != i], r=R_IN, phase=PH_IN, density=DEN, ring=True, edge=.45, shade=.6, z_near=3, z_far=1, bob=[3.4, 2.6]))
-    return out
+
+    def second():
+        for k, name, make in again:
+            out[k]['right'] = shot(name + '_r', lambda x, y, z, make=make: make(x, y, z, False))
+    return out, second
 
 
 # ================================================================================================= the hall
@@ -1657,3 +1669,5 @@ def build(K):
     organ(K)
     workshop(K)
     air(K)
+    if K.mood == 'ride':
+        K.second()

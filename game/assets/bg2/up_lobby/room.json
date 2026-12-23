@@ -38,6 +38,18 @@
    "y": -28,
    "density": 3,
    "repeat": false
+  },
+  {
+   "name": "serving5",
+   "files": [
+    "state_serving5.webp"
+   ],
+   "parallax": 1.0,
+   "x": 934.333,
+   "y": 125.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
   }
  ],
  "fg": [

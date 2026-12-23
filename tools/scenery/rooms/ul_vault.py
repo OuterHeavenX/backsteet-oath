@@ -84,14 +84,14 @@ def note(lines, u, y, d, w, h, bg='#c8a878', fg='#2a2028', rot=0., px=260, name=
 
 # ================================================================================================= pictures
 @ul.drawn
-def banner_pic(w=200, h=500):
+def banner_pic(w=200, h=560):
     """church banner of a firm: the triangle and the name from top to bottom"""
     p = ul.Pen(w, h, '#34485a')
     p.rect(9, -10, w - 9, h - 60, None, 0, '#c8a040', 5)
     p.poly([(38, 128), (96, 34), (162, 128)], '#e8e6d8')
     p.poly([(78, 128), (112, 72), (128, 96), (104, 128)], '#34485a')
     for i, c in enumerate('GREYLINE'):
-        p.text(c, 'BebasNeue', 56, w / 2, 158 + i * 37, '#f4f0e0')
+        p.text(c, 'BebasNeue', 47, w / 2, 160 + i * 43, '#f4f0e0')
     p.poly([(0, h), (0, h - 50), (w / 2, h), (w, h - 50), (w, h)], (0, 0, 0, 0))
     im = p.done()
     a = np.asarray(im).copy()
@@ -402,7 +402,7 @@ def nave(K):
 
 def banners(K):
     for i, u in enumerate((334, 651)):
-        z1, d, w, h = Z(46, WD - .34), WD - .34, 1.12, 3.0
+        z1, d, w, h = Z(46, WD - .34), WD - .34, 1.12, 3.36
         g = G('banner rod')
         g.rod((X(u) - .62, d, z1 + .03), (X(u) + .62, d, z1 + .03), .026, brass(), 8)
         for s_ in (-1, 1):

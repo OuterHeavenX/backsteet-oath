@@ -11,11 +11,11 @@ OWN = ('requires', 'unless', 'entry')
 
 
 def bare(e):
-    return json.dumps({k: v for k, v in e.items() if k not in OWN}, sort_keys=True)
+    return json.dumps({k: v for k, v in e.items() if k not in OWN}, sort_keys=True, default=float)
 
 
 def whole(e):
-    return json.dumps(e, sort_keys=True)
+    return json.dumps(e, sort_keys=True, default=float)
 
 
 def painted(e):

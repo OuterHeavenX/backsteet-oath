@@ -11,7 +11,8 @@ it | 3 MARLO'S SHOES, sign, giant shoe and all | 4 a shutter half way up: a nigh
 nursery: pram, rocking horse, small chairs, a moon that is still plugged in | 6 three gangs' names under Greyline's gray paint, NICE TRY |
 the board TONIGHT that lists all seven | 7 the boat LATE LUNCH and a crate for ROOK, FLOOR ONLY | the strip curtain to the storage floor.
 
-After Act IV (bound_home) the neon greyline is off, TONIGHT is crossed out, and seven hands have chalked HOME behind the seven lines."""
+After Act IV (bound_home) the neon greyline is off, TONIGHT is crossed out, and seven hands have chalked HOME behind the seven lines. The chairs
+and the piano have gone already (barber_home, piano_home): bare floors, the marks they left, a LOT tag nobody needs. THE REST: FRIDAY."""
 import random
 
 import bpy
@@ -36,6 +37,8 @@ STATES = dict(
     gate_smashed=dict(region=GATE, requires='mara_arrived'),                        # "Mara's patched-up tow truck smashes straight through"
     eli_gone_a=dict(region=(1022, 1054, 122, 164), requires='boss_rook'),           # Eli is home: nobody needs the poster any more
     bound_home=dict(region=(1234, 1390, 58, 212), requires='act4_done'),            # the neon is off, and everything on the board goes home
+    barber_home=dict(region=(158, 262, 94, 188), requires='act4_done', over='gate_smashed'),        # the first two loads are gone: three chairs ..
+    piano_home=dict(region=(708, 814, 94, 188), requires='act4_done'),              # .. and a piano
 )
 SUNLIT = [(636, 860, 286, 330), (1150, 1300, 276, 318)]
 SLAB, CAPS, HAND = 'AlfaSlabOne-Regular.ttf', 'BebasNeue-Regular.ttf', 'PermanentMarker-Regular.ttf'
@@ -124,15 +127,16 @@ def tonight(home=False, w=520, h=430):
     d.line((20, 68, w - 20, 66), fill='#d8d2c0', width=4)
     rows = (('1', 'CHAIRS', 'UPTOWN'), ('2', 'STUCK', '?'), ('3', 'SHOES', 'DUMP'), ('4', 'PIANO', 'IN A MINUTE'), ('5', 'NURSERY', 'UPTOWN'),
             ('6', 'PAINT', 'AGAIN'), ('7', 'BOAT', 'MR. ROOK'))
+    pitch = 42 if home else 47                                                      # there was still room for a line under it
     for i, (a, b, c) in enumerate(rows):
-        y = 95 + i * 47
+        y = 95 + i * pitch
         d.text((36, y), a, font=art2d.font(SLAB, 42), fill='#f0c24a', anchor='mm')
         d.text((68, y), b, font=art2d.font(CAPS, 50), fill='#f2ecd8', anchor='lm')
         if not home:
             d.text((w - 18, y), c, font=art2d.fit(d, c, HAND, 230, 40), fill='#e88a6a' if c in ('DUMP', '?', 'IN A MINUTE', 'AGAIN') else '#a8d8c4', anchor='rm')
     if home:
         for i, (_, _, c) in enumerate(rows):                                        # wiped with a sleeve, still to be guessed
-            y = 95 + i * 47
+            y = 95 + i * pitch
             d.text((w - 18, y), c, font=art2d.fit(d, c, HAND, 230, 40), fill='#3c4c46', anchor='rm')
         for a, b in (((130, 50), (392, 20)), ((136, 20), (396, 54))):               # not tonight
             for k in (-2, 0, 2):
@@ -143,7 +147,11 @@ def tonight(home=False, w=520, h=430):
             t = Image.new('RGBA', (250, 100), (0, 0, 0, 0))
             ImageDraw.Draw(t).text((125, 50), 'HOME' if 'Yellow' not in f else 'Home', font=art2d.font(f, s), fill=c, anchor='mm')
             t = t.rotate((3, -2, 1, 4, -3, 2, -1)[i], resample=Image.BICUBIC)
-            im.alpha_composite(t, ((262, 276, 254, 270, 264, 250, 266)[i], 95 + i * 47 - 50))
+            im.alpha_composite(t, ((262, 276, 254, 270, 264, 250, 266)[i], 95 + i * pitch - 50))
+        for y, x1 in ((95, 200), (95 + 3 * pitch, 168)):                            # two of them are there already
+            for k in (-2, 0, 2):
+                d.line((56, y + 3 + k, x1, y - 4 + k), fill='#f4f0e4', width=3)
+        d.text((w / 2, h - 34), 'THE REST: FRIDAY. - MARA', font=art2d.fit(d, 'THE REST: FRIDAY. - MARA', HAND, w - 60, 46), fill='#a8dcf0', anchor='mm')
     return im
 
 
@@ -405,8 +413,36 @@ def barber_chair(g, x, d, c, turn=0.):
         g.turn(turn, x, d, n0)
 
 
+def emptied(K, n, d1, marks, drag, tag_at):
+    """a room after the lorry has been: worn places where things stood (x, depth, radius), the tracks over which they left, and the number nobody needs any more"""
+    g, dark, pale = G('marks noink flat'), flat('#5c564c', .95), flat('#aaa496', .9)
+    for x, d, q in marks:
+        g.lathe([(q, 0), (q + .035, 0)], x, d, ZL + .004, dark, 28)
+        g.lathe([(0, 0), (q, 0)], x, d, ZL + .003, pale, 28)
+    for a, d, b in drag:                                                             # from where it stood to the plate at the edge
+        for s in (-.13, .13):
+            q = [(a + s + (b - a) * t * t, d + (DW - .06 - d) * t) for t in (i / 10 for i in range(11))]
+            for (xa, ya), (xb, yb) in zip(q, q[1:]):
+                g.poly([(xb - .02, yb, ZL + .006), (xb + .02, yb, ZL + .006), (xa + .02, ya, ZL + .006), (xa - .02, ya, ZL + .006)], dark)
+    g.build()
+    u, dd, rot = tag_at                                                              # it has fallen, and leans at the foot of the wall
+    hang(note((('LOT', CAPS, 44, 32, SLATE), (str(n), SLAB, 78, 92, SLATE)), '#eef0ea', 110, 140), u, SY(ZL + .23, dd), .32, .41, dd, rot)
+
+
 def barber(K):
     x0, x1, d1 = den_(1, roomwall('#a8b8a0', '#ffd8a0', .55, ZL, ZL + 3.), 130, '#ffcf94')
+    if K.state == 'barber_home':
+        g = G('pale place noink flat')                                               # the mirror hung over the wall's dirt
+        g.quad(X(210) - 1.30, X(210) + .50, ZL + .66, ZL + 1.58, d1 - .004, flat('#c8d2bc', .9))
+        g.build()
+        emptied(K, 1, d1, [(X(u), DW + dd, .27) for u, dd in ((180, .95), (208, 1.25), (237, .90))], [(X(180), DW + .95, X(192)), (X(208), DW + 1.25, X(206)), (X(237), DW + .90, X(224))], (226, d1 - .42, .32))
+        g = G('broom')                                                               # he has swept before he went
+        g.tube([(X(247), d1 - .55, ZL + .12), (X(251), d1 - .06, ZL + 1.55)], .020, wood('#c8a068'), 7)
+        g.box(X(247) - .19, X(247) + .19, d1 - .62, d1 - .50, ZL + .09, ZL + .17, wood('#8a5a34'))
+        g.box(X(247) - .18, X(247) + .18, d1 - .61, d1 - .51, ZL, ZL + .09, flat('#c8a858', .9))
+        g.build()
+        K.glow(210, 150, 58, '#ffcf94', .16)
+        return
     g, x = G('barber'), X(210)
     for u, c, dd, t in ((180, '#a8342c', .95, .25), (208, '#2f7a78', 1.25, -.1), (237, '#d8c8a0', .90, -.3)):
         barber_chair(g, X(u), DW + dd, c, t)
@@ -551,6 +587,15 @@ def shoes(K):
 def piano(K):
     """the shutter is half way up: somebody in a Greyline jacket has been going to load it for an hour"""
     x0, x1, d1 = den_(4, roomwall('#8a7458', '#ffc870', .5, ZL, ZL + 3.), 100, '#ffc880', 2.0, wood('#7a5a40', along='y'))
+    if K.state == 'piano_home':                                                      # and the guard has gone home as well
+        shutter(4, 2.12, '#6d7f86', ((.7, 2.35, .3, .06),))
+        g = G('pale place noink flat')
+        g.quad(X(752) - .76, X(752) + .76, ZL, ZL + 1.28, d1 - .004, flat('#b49a74', .9))
+        g.build()
+        emptied(K, 4, d1, [(X(752), d1 - 1.02, .17)], [(X(752) - .55, d1 - .45, X(748) - .4), (X(752) + .55, d1 - .45, X(752) + .5)], (788, d1 - .42, -.30))
+        K.glow(760, 160, 46, '#ffc470', .16)
+        K.add_ambient('dust_motes', 760, 160, w=70, h=30, rate=.4)
+        return
     shutter(4, 1.52, '#6d7f86', ((.7, 2.2, .3, .06),))
     with own(K, 44), grab() as o:
         ins.piano(K, 752, None, '#6a3626', name=None, stool=False)
@@ -1191,7 +1236,7 @@ def build(K):
         yard(K)
         pier(K)
     with own(K, 3):
-        gate_smashed(K) if st_ == 'gate_smashed' else gate_whole(K)
+        gate_smashed(K) if st_ in ('gate_smashed', 'barber_home') else gate_whole(K)
     with own(K, 4):
         platform(K)
     with own(K, 5):

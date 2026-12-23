@@ -212,24 +212,24 @@ def ground(K, L):
 
 
 def darned(K):
-    """the street has been darned like a sock: stones from the left lie right of the cut, stones from the right lie left of it, the two tars have run
-    into each other, and it has rained on both"""
-    g, joint = G('swapped noink flat'), flat('#3a3a4e', .9)
-
-    def lay(rows, a, b):
-        for y0, y1, w, extra in rows:                                   # w > 0: old stones go on so far to the right, w < 0: new ones to the left
-            over = K.rng.uniform(7, 15)                                 # and always a little beyond the cut, or it would show as a joint
-            for u0, u1, m in ((CUT - over if w > 0 else CUT + w, CUT + w if w > 0 else CUT + over, a if w > 0 else b),) + extra:
-                g.quadz(X(u0) - .014, X(u1) + .014, D(y1) - .02, D(y0) + .02, .0037, joint)
-                g.quadz(X(u0), X(u1), D(y1), D(y0), .0041, m)
-    mid = [ms.wetstone(c, 1.7, 3.5, .55, .05) for c in ('#868696', '#8a8e9e')]   # some of the stones have been walked on already, some not yet
-    low = [ms.wetstone(c, 1.7, 3.5, .5, .05) for c in ('#63637a', '#6a6f84')]
-    lay(((214.4, 222.0, 24, ()), (222.0, 231.0, -28, ((822, 838, mid[0]), (734, 752, mid[1]))), (231.0, 240.5, 33, ((816, 836, mid[1]),)), (240.5, 248.2, -19, ((796, 822, mid[0]),))), mid[0], mid[1])
-    lay(((346.4, 354.0, -34, ((790, 812, low[0]),)), (354.0, 363.0, 23, ((735, 756, low[0]), (803, 826, low[1]))), (363.0, 373.5, -17, ((722, 763, low[0]), (791, 818, low[0]))), (373.5, 392.0, 31, ((742, 768, low[0]), (811, 834, low[1])))),
-        low[0], low[1])
-    yc, yl = D(st.KERB), D(st.LOW, st.ROAD)                              # the kerbs change hands somewhere else
-    g.box(X(CUT), X(CUT + 36), yc - .303, yc + .003, -.3, .0145, stone('#8d8890', speck=.35, blocks=(1.3, .5)))
-    g.box(X(CUT - 25), X(CUT), yl - .303, yl + .003, -.3, .0145, ms.white('#c4cad6', (1.8, .6)))
+    """the street has been mended by people who know how: whole stones out of the middle of the cut and new ones in, from joint to joint of the old
+    paving, every one a little nearer in colour to the side it lies on; one kerbstone each. The two tars have run into each other, and it has rained on both"""
+    g, mortar = G('mended noink flat'), flat('#50536c', .9)
+    tone = lambda a, b, t: ms.wetstone(hexmix(a, b, t), 400., 400., .55, .0)          # one stone is one stone: no joints of its own
+    far, near = ('#7c7484', '#8f96a8'), ('#595669', '#70788c')
+    for (a, b), y0, y1, stones in (
+            (far, 214.4, 231., ((740.6, 774, .34), (774, 809.2, .72))),
+            (far, 231., 243.9, ((708.4, 741, .16), (741, 779, .42), (779, 818, .62), (818, 856.7, .86))),
+            (near, 344.3, 361., ((740.6, 774, .30),)), (near, 344.3, 365.3, ((774, 809.2, .70),)),
+            (near, 361., 392., ((708.4, 741, .14), (741, 774, .38))), (near, 365.3, 392., ((774, 802, .60), (802, 833., .82)))):
+        for u0, u1, t in stones:
+            g.quadz(X(u0) - .016, X(u1) + .016, D(y1) - .016 * (y1 < 244), D(y0) + .016, .0037, mortar)
+            g.quadz(X(u0) + .006, X(u1) - .006, D(y1) + .012, D(y0) - .012, .0041, tone(a, b, t))
+    g.build()
+    g = G('mended kerb flat')
+    yc, yl = D(st.KERB), D(st.LOW, st.ROAD)
+    for y, u0, u1 in ((yc, 764.4, 806.4), (yl, 746.1, 806.1)):
+        g.box(X(u0), X(u1), y - .303, y + .003, -.3, .0145, ms.white(hexmix('#8d8890', '#c4cad6', .38), (400., .6)))
     g.build()
     g, z = G('two tars noink flat'), st.ROAD
     ol, nw = asphalt('#3c4054', wet=.58, crack=.5), asphalt('#3c4054', wet=.52, crack=0.)
@@ -733,17 +733,17 @@ def forty(K, L):
     del K.flickers[n0:]                                                 # the game switches the forty windows itself (kind same, room_life.gd)
     for q in K.glows[m0:]:
         q.pop('link', None)
+    trees = (1116, 1199.4, 1268, 1366, 1449, 1532.7) if L < 3 else (1116, 1199.4, 1268, 1524, 1545)     # two have been pushed together, one went on the van by mistake
     for u, y, w, h in white_spots():
-        K.add_life('window', rect=[round(u - w / 2, 1), y, w, h], kind='same', lit=True)
+        ball = [[t - .2, 186.5, 8.1] for t in trees if y == 150 and abs(t - u) < w / 2 + 8]     # the dark of a pane ends where a tree stands before it
+        K.add_life('window', rect=[round(u - w / 2, 1), y, w, h - (y == 150)], kind='same', lit=True, **(dict(before=ball) if ball else {}))
     doors = [1060 + bay * i + 5 + bay * .155 for i in range(6)]
     for i, t in enumerate(('no washing', 'no cats', 'no chalk', 'no prams', 'no bicycles', 'thank you')):
         steel_words(K, 1060 + bay * i, 1060 + bay * (i + 1), t, L)
     papers(doors, L)
     uplights([min(max(1060 + bay * i, 1066), 1554) for i in range(7)], L)
-    if L < 3:
-        ms.bay_trees(K, (1116, 1199.4, 1268, 1366, 1449, 1532.7), h=.85)
-    else:
-        ms.bay_trees(K, (1116, 1199.4, 1268, 1524, 1545), h=.85)        # two have been pushed together, one went on the van by mistake
+    ms.bay_trees(K, trees, h=.85)
+    if L >= 3:
         g = G('living')
         for i, t in enumerate(('RING TWICE', 'LIND', 'WE LIVE HERE', 'BAPTISTE', 'MIND THE CAT', 'COME IN')):
             ms._plate(g, X(doors[i]), 1.46, .80, .24, t, .085, k=.70)

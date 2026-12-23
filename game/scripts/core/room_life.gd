@@ -525,9 +525,19 @@ func _make_window(e: Dictionary) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	base_front.add_child(root)
 	vis.add_gate(root, e)
-	var light := ColorRect.new()
-	light.size = rect.size
-	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# What stands before the window (before = [[x, y, radius], ..]: a clipped tree) stays free of the dark, and a figure passes behind it.
+	var pane := PackedVector2Array([Vector2.ZERO, Vector2(rect.size.x, 0), rect.size, Vector2(0, rect.size.y)])
+	var free_h := rect.size.y
+	for b in e.get("before", []):
+		var disc := PackedVector2Array()
+		for i in 24:
+			disc.append(Vector2(float(b[0]), float(b[1])) - rect.position + Vector2.from_angle(i * TAU / 24.0) * float(b[2]))
+		var rest := Geometry2D.clip_polygons(pane, disc)
+		if not rest.is_empty():
+			pane = rest[0]
+		free_h = minf(free_h, float(b[1]) - float(b[2]) - rect.position.y)
+	var light := Polygon2D.new()
+	light.polygon = pane
 	light.color = Color(0, 0, 0, 0)
 	root.add_child(light)
 	var sil: Sprite2D = null
@@ -542,7 +552,12 @@ func _make_window(e: Dictionary) -> void:
 		sil.offset = Vector2(-stex.get_width() / 12.0, -stex.get_height())
 		sil.position = Vector2(-999, rect.size.y + 2)
 		sil.modulate = Color(0.05, 0.03, 0.06, 0.55)
-		root.add_child(sil)
+		var clip := Control.new()
+		clip.size = Vector2(rect.size.x, free_h)
+		clip.clip_contents = true
+		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(clip)
+		clip.add_child(sil)
 	var kind := str(e.get("kind", "home"))
 	var lit := bool(e.get("lit", true))
 	windows.append({"root": root, "light": light, "sil": sil, "kind": kind, "lit": lit, "on": lit,
@@ -561,7 +576,7 @@ func start_same(every: float) -> void:
 
 ## `n` of the windows that switch together go their own way from now on, the ones nearest to `x` first (one lamp, one window).
 func stray(n: int, x: float) -> void:
-	var same: Array = windows.filter(func(W): return W.kind == "same")
+	var same: Array = windows.filter(func(W): return W.kind == "same" and W.root.visible)
 	var far := func(W) -> float: return absf(W.root.position.x + W.w * 0.5 - x)
 	same.sort_custom(func(a, b): return far.call(a) < far.call(b))
 	for W in same.slice(0, n):
@@ -570,7 +585,7 @@ func stray(n: int, x: float) -> void:
 func _update_windows(dt: float) -> void:
 	var out := same_every > 0.0 and fmod(t - same_from, same_every) < 0.5
 	for W in windows:
-		var light: ColorRect = W.light
+		var light: Polygon2D = W.light
 		if W.kind == "same":
 			light.color = Color(0.06, 0.05, 0.12, 0.62) if out else Color(0, 0, 0, 0)
 			continue
@@ -813,6 +828,7 @@ func spin_angle(wheel: String) -> float:
 ## run towards us or away (to `edge` of their width), and turns round those that run the other way; `bob` = [units, secs]
 ## moves them up and down; `skip` = places that stay empty; `z_near` and `z_far` say in front of which other parts of the
 ## ride (their `z`) they run: outer ring 4 and 0, inner ring 3 and 1, the mirrors in the middle 2, the canopy 4 after them.
+## `right` = {file, pivot}: the picture for the half that runs to the right and is not mirrored, so that a name plate reads there too.
 func _make_gondolas(h: Dictionary, axle: Node2D, wheel: Sprite2D, q: float) -> void:
 	var files: Array = h.get("files", [])
 	var n := int(h.get("count", 8))
@@ -837,6 +853,10 @@ func _make_gondolas(h: Dictionary, axle: Node2D, wheel: Sprite2D, q: float) -> v
 			"ph": randf() * TAU, "swing": float(h.get("swing", 0.0 if ring else 0.06)), "ring": ring, "sx": s.scale.x, "q": q,
 			"edge": float(h.get("edge", 0.45)), "shade": float(h.get("shade", 0.6)), "bob": float(bob[0]), "bobt": maxf(0.1, float(bob[1])),
 			"i": i, "z_near": int(h.get("z_near", 4)), "z_far": int(h.get("z_far", 0))})
+		if h.has("right"):
+			var other := SpriteLib.tex(vis._path(str(h.right.file)))
+			if other:
+				drifts[-1].sides = {true: [other, -Vector2(float(h.right.pivot[0]), float(h.right.pivot[1]))], false: [tex, s.offset]}
 
 ## Boats, blimps, balloons: to = [dx, dy] and period (there and back) or speed with mode "pass" (across, then wait = [a, b]
 ## seconds out of sight); bob = [units, seconds, degrees] on top of it. phase = 0..1 of the way at the start (default: anywhere):
@@ -873,6 +893,9 @@ func _update_drifts(dt: float) -> void:
 				var way := -near * (1.0 if wheel_speed(D.wheel) >= 0.0 else -1.0)
 				s.position.y += D.bob * sin(t * TAU / D.bobt + D.i * 2.4) / D.q
 				s.scale.x = D.sx * lerpf(D.edge, 1.0, absf(near)) * (1.0 if way >= 0.0 else -1.0)
+				if D.has("sides") and s.texture != D.sides[way >= 0.0][0]:
+					s.texture = D.sides[way >= 0.0][0]
+					s.offset = D.sides[way >= 0.0][1]
 				var c := lerpf(D.shade, 1.0, near * 0.5 + 0.5)
 				s.self_modulate = Color(c, c, c)
 				var z: int = D.z_near if near > 0.0 else D.z_far

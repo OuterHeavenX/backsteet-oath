@@ -16,7 +16,7 @@ Small stories
   Mr. Lyne's nose is golden: people rub it for luck before they ask for something. Under the oval stands the chair she never sat in.
 * The clocks: BELLWETHER, MONEY (its hand is in a hurry) and LUNCH, which is always five past one. Late, BELLWETHER says five past one too: for once LUNCH is right.
 * COMPLAINTS is a brass slot; right under it stands the waste-paper basket.
-* NOW SERVING 3. The gentleman on the sofa behind his newspaper holds number 4117. His paper says WAITING TIMES IMPROVE. Late: NOW SERVING 4.
+* NOW SERVING 3. The gentleman on the sofa behind his newspaper holds number 4117. His paper says WAITING TIMES IMPROVE. Late: NOW SERVING 4. After Act IV: 5.
 * PLEASE DO. NOT. Four orchids, one orchid.
 * Behind the third column: a mop bucket, and in it a paperback with a spoon as a bookmark.
 * A golden spade: USED ONCE.
@@ -79,6 +79,7 @@ def light_late(K):
     geo.light('AREA', (X(1020), BACK + .6, 7.), 170, '#6a5cd0', 13., (math.radians(-80), 0, 0), 8.)
 
 
+STATES = dict(serving5=dict(region=(942, 998, 133, 162), requires='act4_done', moods=(None,)))      # there is progress
 MOODS = dict(late=dict(uptown.HOURS['late'], requires='a4_bell_out & !act4_done', light=light_late,
                        LOOK=dict(uptown.LATE_LOOK, exposure=1.16, light_tint='#ff9a90', bloom=.62),
                        META=dict(uptown.LATE_META, cast_shadow=dict(dir=[.0, .28], alpha=.14)),
@@ -941,7 +942,7 @@ def waiting(K):
     g.box(x - .20, x + .20, dd - .075, dd - .06, zc - .36, zc + .09, flat('#0c0e18', .3))
     g.build()
     words('NOW SERVING', x, zc + .24, .20, emit('#f4e4c0', 2, 1.4), dd - .07, CAPS, 1.40)
-    words('4' if L else '3', x, zc - .135, .40, emit('#ffd070', 3, 2.0), dd - .085, FIRM)
+    words('5' if K.state == 'serving5' else '4' if L else '3', x, zc - .135, .40, emit('#ffd070', 3, 2.0), dd - .085, FIRM)
 
 
 def bucket(K):

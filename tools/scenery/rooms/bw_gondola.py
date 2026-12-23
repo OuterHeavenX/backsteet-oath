@@ -681,7 +681,8 @@ def atlas(v):
     m, r = Map(), random.Random(1953)
     m.base = pic.resize((m.w, m.h), Image.BICUBIC)
     m.d = ImageDraw.Draw(m.base)
-    hills = [(x, HZ - 2.2 - 3.2 * math.sin(x * .013 + 1) ** 2 - 1.6 * math.sin(x * .041) ** 2) for x in range(20, MX1 + 1, 6)]
+    swell = lambda x: min(1., (x - 20) / 110) ** .8                                                         # to the left they run out into the sea
+    hills = [(x, HZ + 1.4 - swell(x) * (3.6 + 3.2 * math.sin(x * .013 + 1) ** 2 + 1.6 * math.sin(x * .041) ** 2)) for x in range(20, MX1 + 1, 6)]
     m.poly([(20, HZ + 2)] + hills + [(MX1, HZ + 2)], '#4a3a70')                                          # the country behind
     _ground(m, r)
     for _ in range(2600):                                         # beyond, only dust of light
@@ -794,7 +795,7 @@ def far_sprite(K, name, kind, objs, x, y, **more):
 
 def city(K):
     box = (-14 if FINAL else MX0, MY0, MX1, MY1)
-    c = hang(K, piece(0, box), box, 90., 'city')
+    c = hang(K, piece(0, box, V), box, 90., 'city')               # (V has to be said: what is left out does not count for the cache)
     K.sprite('city', 'drift', 480, 0, [c], to=[0, 0], requires=NEVER)
     LAYERS[0]['x'], LAYERS[0]['y'] = box[0], box[1]
     q = geo.bounds([c], pad=2)
