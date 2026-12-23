@@ -805,10 +805,15 @@ def shop_open(K, f, fronts, GR, raid):
             xm = (X(a) + X(b)) / 2
             g.tube([(xm - .16, -.06, Z(128.4)), (xm - .14, -.10, Z(128.4)), (xm + .14, -.10, Z(128.4)), (xm + .16, -.06, Z(128.4))], .012, steel(), 6)
     if not raid:
-        with grab() as o:                                   # two short lines beside the lamp post, so that nothing stands in front of them
-            x = X(986)
-            text('RECORDS', x, Z(138.5), .30, emit('#ff5fa0', 14, 3.8), font='Righteous-Regular.ttf', neon=.016, y=.12, width=X(42))
-            text('new & used', x, Z(151), .20, emit('#6af0ff', 11, 3.2), font='Pacifico-Regular.ttf', neon=.011, y=.12, width=X(34))
+        x = X(986)                                          # two short lines beside the lamp post, so that nothing stands in front of them,
+        q = G('neon board')                                 # on a dark board: before the bright sleeves nobody could read them
+        q.rbox(x, .17, Z(157, .17), X(43), .03, Z(130.5, .17) - Z(157, .17), 0, flat('#17121f', .6))
+        for u in (972, 1000):
+            q.tube([(X(u), .17, Z(130.5, .17)), (X(u), .17, s.z1)], .008, iron(), 4)
+        q.build()
+        with grab() as o:
+            text('RECORDS', x, Z(138.2, .12), .36, emit('#ff5fa0', 7, 2.4), font='BebasNeue-Regular.ttf', y=.13, ext=.006, bev=0, width=X(38), name='neon sharp')
+            text('NEW & USED', x, Z(150.4, .12), .30, emit('#5fe4f6', 5, 2.0), font='BebasNeue-Regular.ttf', y=.13, ext=.006, bev=0, width=X(38), name='neon sharp')
             geo.light('AREA', (x, -.2, Z(143)), 18, '#ff5fa0', 1.5, (math.radians(-90), 0, 0), .4)
         K.flicker('records', (961, 1012, 126, 160), o, 'buzz', every=[8, 22])
         K.glow(986, 143, 34, '#ff5fa0', .22, link='records')
