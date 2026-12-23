@@ -29,6 +29,7 @@ exports at the same time: the script changes the export presets while it works a
 | `rooms_test.js <url> <dir> room,room ["<device>"]` | Walks through rooms: time to build, memory, frame rate, what the graphics driver says. With `BLOCK_PACK=<seconds>` the later files cannot be fetched for that long; `cm_gate~` = he takes the offer to stay where he is |
 | `scene_test.js <url> <dir> <runs.json> [pages] [name,name]` | Photographs any moment, with the same steps as `tools/shots.sh` |
 | `after_test.js <url> <dir> ["<device>"]` | The evenings of a finished game with a finger: the lamp map, a call, the page closed in the middle of it, the same game again, hanging up. Finds buttons by their words (`BO_MENU`, `scripts/core/load_marks.gd`) |
+| `upgrade_test.js <old export> <new export> <dir> [save.json ..]` | Does a game survive an update: saved by the old version in the page, continued by the new one at the same address. It serves both folders itself (`--debug` exports); `SLOW=3` on a busy computer |
 | `suite_test.js <url> <suite> ['{"ONLY":"calls"}'] [minutes] [dir]` | Plays a suite of `game/tests` in the page, for example `after_play_tests`: whole evenings, drawn by WebGL |
 
 A device is a Playwright name such as `iPad Pro 11 landscape` or `iPhone 14 landscape`.

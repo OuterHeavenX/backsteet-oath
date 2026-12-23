@@ -192,6 +192,36 @@ func enter(room: Node) -> void:
 			if After.job == null and has("sx_sea_open") and not has("sx_day") and not After.parts.opening.arthur_sits():
 				After.parts.arthur.at_board(room)
 
+## From the second evening to the sixth, in the last third of the main event, somebody drums along: brushes, very light, under Walter's
+## piano. Whoever looks sees a man on the riser in the dark. Nobody says a word about it, and when the ring is empty his stool still turns.
+var sits_in := false
+func _drums_along(room) -> void:
+	var b: Node = After.parts.bigtop
+	var on: bool = After.job == b and room.room_id == "bw_bigtop" and b.company == null and int(b.no) >= 2 and int(b.no) <= 6 and not has("ah_drum_on") and b.state == "guest"
+	if on and not sits_in:
+		var left := 0.0
+		var whole := 1.0
+		for g in b.guests:
+			if is_instance_valid(g.b):
+				whole += float(g.b.max_hp)
+				left += 0.0 if g.out else float(maxi(0, g.b.hp))
+		on = whole > 1.0 and left < whole / 3.0
+	if on == sits_in:
+		return
+	sits_in = on
+	if room.room_id == "bw_bigtop":
+		room.vis.show_state("drum_on", on)                      # the cloth is off, and somebody puts it back afterwards
+		room.vis.show_state("an_drummer", on)
+	if on:
+		room.vis.life.play("an_drummer", "play")
+		Audio.other_take("bigtop", "bigtop_drums", 2.4)
+	else:
+		Audio.other_take("bigtop_drums", "bigtop", 1.0)
+		if room.room_id == "bw_bigtop":
+			var s = st._bit(room, STOOL, _stool, {"live": true, "stay": true})
+			s.z_index = -2
+			get_tree().create_timer(5.0).timeout.connect(_away.bind(s))
+
 ## They are not always there: on every `each`-th visit only, from the first. False = this time they are not (and would be otherwise).
 func _now_and_then(room, key: String, each: int, who: Array, due: bool) -> bool:
 	if not due:
@@ -218,6 +248,7 @@ func _physics_process(_d: float) -> void:
 		_up_the_stairs(world.room)
 	if _tick % 20 == 0 and world != null and is_instance_valid(world) and valid(world.room):
 		_still_waits(world.room)
+		_drums_along(world.room)
 
 func _fingers_later(db: float) -> void:
 	var room: Node = world.room

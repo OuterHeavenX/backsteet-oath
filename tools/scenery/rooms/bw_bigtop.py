@@ -641,9 +641,8 @@ def drums(K, z0):
         for a in (-1, 1):
             g.rod((X(519) - .16 * a, d - .42, z + .92), (X(519) + .14 * a, d - .30, z + .99), .010, wood('#d8b070'), 5)
         g.build()
-    if sh and on:
-        pass
-    if sh:                                                                        # out of the light: brushes, two hands, a brown sleeve, no face
+    if sh and on:                                                                 # out of the light: brushes, two hands, a brown sleeve, no face; only in the state,
+        # or the drums behind him are those under the cloth
         o = dict(hat=None, hair='curly', hcol='#2a1a20', fhair=None, glasses=None, skin='medium', shirt='#5a3a28', extras=[], **{'jacket.color': '#7a4a2c', 'jacket.kind': 'jacket', 'jacket.sleeves': 'long'})
         base = dict(bt.FREE, hand_n='fist', hand_f='fist', expr='listen', lean=6., tilt=10.)
         fr = [dict(base, hn=a, hf=b, tilt=10. + i % 2 * 2) for i, (a, b) in enumerate((((11., -21.), (13.4, -25.)), ((11.6, -24.4), (13., -21.)), ((9.4, -21.4), (14.4, -23.)), ((11., -25.), (12.4, -21.4))))]

@@ -315,6 +315,15 @@ func play_from(id: String, from: float, fade: float = 0.15) -> void:
 func music_at() -> float:
 	return _active_music.get_playback_position() if _active_music.playing else -1.0
 
+## The same piece in another take, from the same beat on (the tent with its drummer and without him). Nothing if something else is playing.
+func other_take(from: String, to: String, fade: float = 1.6) -> void:
+	if _current_music != from or not _active_music.playing or not has_music(to):
+		return
+	var at := music_at()
+	play_music(to, fade)
+	if _active_music.playing and at > 0.0:
+		_active_music.seek(fmod(at, maxf(1.0, _active_music.stream.get_length())))
+
 ## The piece runs down like a clock that nobody winds: slower, lower, out.
 func run_down(secs: float = 2.5) -> void:
 	_current_music = ""

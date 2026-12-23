@@ -1987,8 +1987,6 @@ func _wedding(room) -> void:
 
 ## The photograph in the empty frame of the wall of the shop, from the evening after.
 func _wed_photo(room) -> void:
-	var b = _story()._bit(room, Vector2(520.6, 200), func(n): SpriteLib.draw_thing(n, "wedding_small", 0, Vector2(0, -116)), {"stay": true})
-	b.modulate = Color(0.95, 0.9, 0.86)
 	if int(book().get("wed_file", 0)) == 0 and room.find_npc("tess") != null:
 		book()["wed_file"] = 1
 		(func():

@@ -146,12 +146,14 @@ func _black(r: int, come: Array) -> bool:
 	_empty_hands(true)
 	_write()
 	room.vis.set_mood(MOOD, 0.01)
+	if no >= 2 and no <= 6:
+		Audio.prepare_music("bigtop_drums")            # in the last third of the main event somebody drums along (callers.gd)
 	_lights(true)
 	world.play_room_music(0.4)
 	return true
 
 func plays() -> String:
-	return "" if state == "" else ("bigtop_drums" if has("ah_drum_on") else "bigtop")
+	return "" if state == "" else ("bigtop_drums" if has("ah_drum_on") or After.parts.callers.sits_in else "bigtop")
 
 ## The sheets of this evening from bout `from` on: those of the bouts and of the guest, unpacked on black. The last evening has too many
 ## people for that and fetches them bout by bout; its company brings its own.

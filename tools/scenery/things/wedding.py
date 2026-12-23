@@ -1,11 +1,9 @@
-"""The wedding photograph once more, small, for the one frame at Rosie's that has always been empty (make.py thing wedding).
-
-wedding_small   20 x 16 units, a paper print with a white edge in the light of int_records; the foot is the middle of its lower edge
+"""The wedding photograph once more, small, for the one frame at Rosie's that has always been empty.
 
 It is cut out of the finished photograph (game/assets/cards/wedding.webp, cards/wedding.py): the two, Dot on her chair, the table, the door behind
-them. Of the thirty others only the colors are left at this size. print_small() is the picture itself, for a wall that is painted whole:
+them. Of the thirty others only the colors are left at this size. print_small() is the picture, for the state wed_photo of rooms/int_records.py:
     from things.wedding import print_small
-    geo.card(print_small(), x, z, X(20), 16 / 26.63, y=-.014, rough=.35, glow=.16, name='photo sharp')"""
+    geo.card(print_small(), x, z, X(20), 16 / 26.63, y=-.014, rough=.35, glow=.34, name='photo sharp')"""
 import os
 
 from PIL import Image, ImageEnhance, ImageFilter
@@ -35,10 +33,4 @@ def print_small():
     return _print(os.path.getsize(CARD))
 
 
-def wedding_small(K, i):
-    y = -.014
-    z = Z(K.y, y)
-    geo.card(print_small(), X(K.u), z + 8 / 26.63, X(20), 16 / 26.63, y=y, rough=.35, glow=.34, name='photo noink sharp solid')
-
-
-THINGS = dict(wedding_small=dict(fn=wedding_small, room='int_records', u=520.6, y=84., cell=(-13, 13, -19, 3), den=6))
+THINGS = {}                         # nothing of its own: the print hangs in the painted frame (rooms/int_records.py, state wed_photo)

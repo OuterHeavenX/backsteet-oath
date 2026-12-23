@@ -596,13 +596,13 @@
   },
   {
    "type": "anim",
-   "file": "an_an_drummer.webp",
-   "x": 490.667,
+   "file": "drum_on_an_an_drummer.webp",
+   "x": 493.333,
    "y": 100.667,
    "density": 3,
    "cell": [
-    176,
-    158
+    143,
+    123
    ],
    "cols": 4,
    "frames": 4,

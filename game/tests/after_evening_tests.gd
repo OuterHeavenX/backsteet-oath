@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## One evening of the Big Top from the poster to the house lights (scripts/after/bigtop.gd), the posters (ui/bt_board.gd), the open
 ## ring (bt_open.gd), the people in the tent, and everything that can go wrong on the way: scripts/after/*.gd of the tent.
 
-const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers"]
+const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers", "sits_in"]
 
 func tent() -> Node:
 	return After.parts.bigtop
@@ -94,6 +94,32 @@ func _board() -> void:
 	await frames(20)
 	check(w.top_menu() == null and After.job == null, "board: and away")
 	tidy("board")
+
+## From the second evening on somebody drums along in the last third of the main event, until the story has told who.
+func _sits_in() -> void:
+	var c: Node = After.parts.callers
+	for no in [2, 3, 7]:
+		await in_tent({"won": range(1, no).map(func(i): return "bt_%da" % i)})
+		tent().raise(no, 2, true)
+		check(await until(func(): return tent().state == "guest", 4000), "sits in, evening %d: the main event" % no)
+		god = true
+		await frames(60)
+		check(not c.sits_in, "sits in, evening %d: nobody at first" % no)
+		for g in tent().guests:
+			g.b.hp = int(g.b.max_hp * 0.3)
+		await frames(50)
+		check(c.sits_in == (no < 7), "sits in, evening %d: %s" % [no, "somebody drums along" if no < 7 else "in the seventh he does not come"])
+		check((Audio._current_music == "bigtop_drums") == (no < 7), "sits in, evening %d: one hears it (%s)" % [no, Audio._current_music])
+		var there: Array = room().vis.life.reels.filter(func(x): return x.name == "an_drummer" and is_instance_valid(x.spr) and x.spr.is_visible_in_tree())
+		check((there.size() > 0) == (no < 7), "sits in, evening %d: one sees him (%d)" % [no, there.size()])
+		await frames(90)
+		await snap("sits_in_%d" % no)
+		tent().give_up()
+		await press_sheet("stay")
+		await until(func(): return After.job == null, 1200)
+		await frames(50)
+		check(not c.sits_in, "sits in, evening %d: and he is gone" % no)
+		tidy("sits in, evening %d" % no)
 
 func _posters() -> void:
 	var all: Array = []
