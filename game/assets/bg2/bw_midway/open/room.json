@@ -110,6 +110,18 @@
    "density": 3,
    "repeat": false,
    "requires": "stage==a4_sunrise"
+  },
+  {
+   "name": "hat_tree",
+   "files": [
+    "state_hat_tree.webp"
+   ],
+   "parallax": 1.0,
+   "x": 674.333,
+   "y": 140.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:prizes"
   }
  ],
  "fg": [
@@ -374,6 +386,15 @@
    "energy": 0.22,
    "flicker": "none",
    "rim": 0.6
+  },
+  {
+   "x": 706,
+   "y": 176,
+   "r": 34,
+   "color": "#ffd8a0",
+   "energy": 0.08,
+   "flicker": "none",
+   "requires": "gate:prizes"
   }
  ],
  "ambient": [
@@ -1053,6 +1074,188 @@
    "density": 3,
    "amp": 3.2,
    "speed": 0.7
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_crown.webp",
+   "x": 706,
+   "y": 157.5,
+   "pivot": [
+    24,
+    16.5
+   ],
+   "density": 3,
+   "name": "hat_crown",
+   "z": 1,
+   "requires": "gate:prizes & !prize_crown"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_propeller.webp",
+   "x": 697,
+   "y": 164,
+   "pivot": [
+    27,
+    18
+   ],
+   "density": 3,
+   "name": "hat_propeller",
+   "z": 1,
+   "requires": "gate:prizes & !prize_propeller"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_cone.webp",
+   "x": 715,
+   "y": 164,
+   "pivot": [
+    30,
+    24
+   ],
+   "density": 3,
+   "name": "hat_cone",
+   "z": 1,
+   "requires": "gate:prizes & !prize_cone"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_tophat.webp",
+   "x": 692.5,
+   "y": 171.5,
+   "pivot": [
+    31.5,
+    22.5
+   ],
+   "density": 3,
+   "name": "hat_tophat",
+   "z": 1,
+   "requires": "gate:prizes & !prize_tophat"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_popcorn.webp",
+   "x": 706,
+   "y": 171.5,
+   "pivot": [
+    30,
+    22.5
+   ],
+   "density": 3,
+   "name": "hat_popcorn",
+   "z": 1,
+   "requires": "gate:prizes & !prize_popcorn"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_boater.webp",
+   "x": 719.5,
+   "y": 171.5,
+   "pivot": [
+    31.5,
+    16.5
+   ],
+   "density": 3,
+   "name": "hat_boater",
+   "z": 1,
+   "requires": "gate:prizes & !prize_boater"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_colander.webp",
+   "x": 698.5,
+   "y": 179,
+   "pivot": [
+    31.5,
+    21
+   ],
+   "density": 3,
+   "name": "hat_colander",
+   "z": 1,
+   "requires": "gate:prizes & !prize_colander"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_walrus.webp",
+   "x": 713.5,
+   "y": 179,
+   "pivot": [
+    31.5,
+    21
+   ],
+   "density": 3,
+   "name": "hat_walrus",
+   "z": 1,
+   "requires": "gate:prizes & !prize_walrus"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_miner.webp",
+   "x": 692,
+   "y": 186.5,
+   "pivot": [
+    33,
+    19.5
+   ],
+   "density": 3,
+   "name": "hat_miner",
+   "z": 1,
+   "requires": "gate:prizes & !prize_miner"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_bobble.webp",
+   "x": 706,
+   "y": 186.5,
+   "pivot": [
+    27,
+    22.5
+   ],
+   "density": 3,
+   "name": "hat_bobble",
+   "z": 1,
+   "requires": "gate:prizes & !prize_bobble"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_lampshade.webp",
+   "x": 720,
+   "y": 186.5,
+   "pivot": [
+    30,
+    22.5
+   ],
+   "density": 3,
+   "name": "hat_lampshade",
+   "z": 1,
+   "requires": "gate:prizes & !prize_lampshade"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_motorman.webp",
+   "x": 698,
+   "y": 193,
+   "pivot": [
+    33,
+    18
+   ],
+   "density": 3,
+   "name": "hat_motorman",
+   "z": 1,
+   "requires": "gate:prizes & !prize_motorman"
+  },
+  {
+   "type": "still",
+   "file": "sp_hat_paper.webp",
+   "x": 714,
+   "y": 193,
+   "pivot": [
+    30,
+    18
+   ],
+   "density": 3,
+   "name": "hat_paper",
+   "z": 1,
+   "requires": "gate:prizes & !prize_paper"
   }
  ]
 }
