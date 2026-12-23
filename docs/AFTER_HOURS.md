@@ -11,37 +11,37 @@ What Bellwether does in the evening when a story is over. Three things that can 
 
 Sizes are screen units: the screen is 640 x 360, a person is 48 tall, the walls stand on y 214 (interiors 196), people walk between y 218 and 344. 60 ticks are one second.
 
-## 1. Who owns which file
+## 1. What is in which file
 
-`game/scripts/after/` (the header comment of every file says how it is used; read it before you ask the code):
+Everything of this plan is built. The code lies in `game/scripts/after/` (its `README.md` is the guide for whoever changes something; the header comment of every file says how it is used), the screens in `game/scripts/ui/`, the tests in `game/tests/after_<suite>_tests.gd`.
 
-|File|What|State|
+|File|What|Suite|
 |-|-|-|
-|`after.gd` `part.gd` `pay.gd` `night.gd` `strings.gd` `lamps.gd` `prizes.gd`|the core: jobs, pay, night, strings of lights, lamps, tickets and hats|done; change only what you must, in a commit of its own|
-|`piece.gd`|what a call and a stop have in common: `alive() wait(ticks) until(cond, limit) put() send() standing() down() notice()`|done|
-|`thing.gd`|`AfterThing.put(room, "van", at, {size solid hit use ..})`: everything that stands in a room and can be struck, walked round, used, pushed; a plain box with its name on it until the picture exists|done|
-|`calls.gd` `call_kind.gd`|one call from tap to sheet; the base of all kinds|done, belongs to C1|
-|`call_board.gd` `call_twists.gd` `call_lamp.gd`|the board of cards, heat, streets' tricks and friends, the lamp scene|C1|
-|`call_clear.gd` `call_shutter.gd` `call_paint.gd` `call_chase.gd` `call_duel.gd`, part `words.gd` (the eight words that stay on the walls)|kinds|C2|
-|`call_dark.gd` `call_walk.gd` `call_carry.gd` `call_haul.gd`|kinds|C3|
-|`call_hat.gd`, `hat_<oq cm iy nm ul fr bw up>.gd`, part `hats.gd` (where they stand afterwards, what they say and do for him)|the eight men in hats|C4|
-|`call_odd.gd`, `odd_<id>.gd`, part `odds.gd` (what each of them leaves behind in the city)|twelve odd calls|C5|
-|`bt_applause.gd` `bt_rules.gd`, `hud.gd` (sign, flowers)|the house: applause, sign, gifts, star, shouts, Tess at her desk; the rules|T1 (quiet house done)|
-|`bigtop.gd` `bt_open.gd`, `ui/bt_board.gd`, `enter`/`goodbye` in `bt_guest.gd`|the evening from curtain to sheet, the posters, the open ring, the people in the tent|T4 (frame done)|
-|`bt_guest.gd`, `bt_duke bt_pikes bt_otto bt_jett .gd`|guests|T2 (base done)|
-|`bt_kowal bt_mae bt_birdie .gd`|guests|T3|
-|`bt_benny bt_company .gd`|the last evening, the bow. Everybody who only looks in for one trick is the plain guest of T2 and T3 with `visit` set (ticks until his trick)|T5|
-|`line.gd`, `line_bag.gd`, `line_doors.gd`, `ui/line_*.gd`|the service: start board, doors, bag, tube, cards, stations, saving, waking up in the landing|L1 (frame done)|
-|`line_records.gd`, `stop_phone.gd`, `line_landing.gd`, `line_wishes.gd`|the twenty records and what they do, the telephone, the people and things of the landing, Arthur's wishes|L6 (frame of the records done)|
-|`stop_<check gate trunks lost tea dark box>.gd` with what they become after Opening Day|stops|L2|
-|`stop_<tide mail hush lastcall car express choir cake whale moles>.gd`|stops|L3|
-|`core/punctual.gd`, `stop_senior.gd` `stop_drill.gd`, part `guards.gd`, `boss_porter.gd` `boss_signals.gd` `platform_<sx_salt sx_canal>.gd`, `data/after/inspectors.json`|the minute, the gang, two guardians, the rules of their rooms|L4|
-|part `arthur.gd`, `boss_crisp.gd` `boss_arthur.gd` `platform_<sx_kettle sx_sea>.gd`|two guardians, their rooms, the timetable drill|L5|
-|`story.gd`|beginnings, off the air, 25, 50 and 75 lamps, what people say, New Game+|S1 (frame done)|
-|`callers.gd`|the drummer; the telephone in the winding house, what lies in each station, the hatch, Arthur, his bench, Ticket No. 1|S2 (frame done)|
-|`opening.gd`|letters, Opening Day, reply, roof, wedding|S3|
+|`after.gd` `part.gd` `pay.gd` `night.gd` `whistle.gd`|the core: jobs that begin and end, what they pay, night in a street, the whistle that calls a friend|`unit saves packs`|
+|`lamps.gd` `strings.gd` `city_lights.gd` `pennies.gd`; `ui/lamp_menu.gd lamp_city.gd`|the hundred lamps, the strings over the streets, the lights seen from the roof, 24 pennies; the lamp map|`lamps ui`|
+|`prizes.gd`; `ui/prize_menu.gd`|tickets, hats, records, useful things|`prizes ui`|
+|`piece.gd` `thing.gd`; `ui/result_sheet.gd card_board.gd job_hud.gd`|what a call and a stop have in common; what stands in a room and can be struck, used, pushed; sheet, cards, HUD|`unit ui`|
+|`calls.gd` `call_board.gd` `call_twists.gd` `call_lamp.gd`|one call from tap to sheet, the board of cards, heat, what makes a street another one, the lamp that comes on|`calls board`|
+|`call_kind.gd` `call_work.gd` `call_clear call_shutter call_paint call_chase call_duel .gd`, `words.gd` `stand.gd` `edge_mark.gd`|the base of all kinds and the five that are fights; the eight words that stay on the walls|`corner`|
+|`call_dark call_walk call_carry call_haul .gd`, `lane_kind.gd` `armful.gd`|the four kinds in which something else counts than fists|`lanes`|
+|`call_hat.gd` `hat_man.gd` `hat_<oq cm iy nm ul fr bw up>.gd` `hats.gd`|the eight men in hats, and what they do for him afterwards|`hats`|
+|`call_odd.gd` `odd_base.gd` `odd_things.gd` `odd_<id>.gd` `odds.gd`|twelve odd calls and what each leaves behind in the city|`odd`|
+|`bigtop.gd` `bt_show.gd` `bt_open.gd`; `ui/bt_board.gd`|the evening from curtain to sheet, the open ring, the posters|`bigtop evening`|
+|`bt_applause.gd` `bt_rules.gd`; `ui/trick_sign.gd`|the house: applause, sign, gifts, stars; the rules of the evenings|`house`|
+|`bt_guest.gd` `bt_duke bt_pikes bt_otto bt_jett bt_kowal bt_mae bt_birdie .gd`|the guests; who only looks in for one trick is the same guest with `visit` set|`guests guests2`|
+|`bt_benny.gd` `bt_company.gd`|the last evening and the bow|`company`|
+|`line.gd` `line_bag.gd` `line_doors.gd`; `ui/line_board.gd line_cards.gd`|the service: board, doors, bag, tube, cards, stations, saving, waking up in the landing|`service line`|
+|`line_records.gd` `line_wishes.gd` `landing.gd` `stop_phone.gd`|twenty records and what they do, the stationmaster's wishes, the people and things of the landing, the telephone|`records`|
+|`line_stop.gd` `line_things.gd` `line_props.gd` `stop_<check gate trunks lost tea dark box>.gd`|the base of all stops; the stops of the first sections and what they become after Opening Day|`stops`|
+|`stop_<tide mail hush lastcall car express choir cake whale moles>.gd`|the stops further down|`stops2`|
+|`core/punctual.gd` `guards.gd` `line_manners.gd` `boss_porter.gd` `boss_signals.gd` `stop_senior.gd` `stop_drill.gd` `line_platform.gd` `platform_<sx_salt sx_canal>.gd`; `data/after/inspectors.json`|the minute, the gang, the first two guardians, the platforms|`guards`|
+|`arthur.gd` `kettle_floor.gd` `boss_crisp.gd` `boss_arthur.gd` `platform_<sx_kettle sx_sea>.gd`; `ui/line_flaps.gd`|the last two guardians, their rooms, the timetable drill|`arthur`|
+|`story.gd`|beginnings, off the air, 25, 50 and 75 lamps, what people say, New Game+|`story evenings`|
+|`callers.gd`|the drummer; the telephone in the winding house, what lies in each station, the hatch, Arthur, his bench, Ticket No. 1|`callers`|
+|`opening.gd` `day_guest.gd` `train_nine.gd`; `ui/letter_card.gd sign_field.gd`|twelve letters, Opening Day, the reply, the roof, the wedding|`opening`|
+|all of it|one player who plays on from a finished game, lamp by lamp|`play`|
 
-**Rules for everybody.** Only your own files. A change in a file of somebody else or in the old engine is as small as possible, has a commit of its own, and stands in your report. Data files are shared: change your own tables only, with `lay.dump` (see your briefing), never by a one-off script that rewrites the file. Names of pictures, sounds, poses and hats are those of `7_names.md` and of section 3; nobody invents one: draw a plain shape and report it. Everything Nico can get stuck in is tested to end.
+**Whoever changes something:** the texts, numbers and ids live in the data files, one entry a line; the names of pictures, sounds, poses and hats are those of `7_names.md` and of section 3. Everything Nico can get stuck in is tested to end.
 
 ## 2. The core in short
 

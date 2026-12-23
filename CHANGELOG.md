@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.9.0-rc1 (2026-12-23): A Hundred Lamps
+Step 5 of the longer-game plan: what Bellwether does in the evening when its story is over. Three things that can be played again and
+again, a list that holds them together, and a story that goes on between them. Design: `docs/AFTER_HOURS.md`; how its code is
+built: `game/scripts/after/README.md`. A finished game of any earlier version goes on right here.
+- **A hundred lamps.** The twelve lamps of the pier were only the beginning. In the diner Eli has a list of a hundred, and with every
+  one that goes on a bulb lights up on the strings that now hang over the streets of the whole town. The lamp map (on the city map
+  and in the pause menu) shows them all, says what the next one asks for, and takes Nico there. At 25, 50, 75 and 100 lamps something
+  happens that is more than a light.
+- **Night Calls: the gangs flare up again.** Tess takes calls on 1620 AM, and streets that were calm for a long time are not. Three cards lie
+  on her desk at a time, for eight districts: 54 calls of nine kinds (clear a street, hold a shutter, take the brushes from painters,
+  run after a thief, a fair duel, a blackout, see somebody home, carry a birthday cake through a brawl, empty a moving van faster than
+  it is filled), eight gentlemen in remarkable hats who each fight in a way of their own, and twelve odd calls in which hardly anybody is hit. Rain, sleepers, a
+  neighbor at the window or Tess herself make the same street another one. Whoever wins may take the next call hotter: stronger
+  people, better pay, up to heat 10. The phone rings for the first time at the end of the third act.
+- **The Big Top: a second fight ladder.** Birdie finds her grandfather's tent. Eight evenings of three bouts, and the house does not
+  want a beating, it wants a show: other tricks count for more, the same one twice for less, and when the sign says BRAVO flowers and
+  peanuts fly. The guests are old acquaintances (Duke, the Pike sisters, Otto, Jett, Ruth Kowal, Mae, Birdie, Benny), each with a number
+  nobody has seen from them before. Every evening has three stars. After the last one the ring stays open: round after round, as long as he stands.
+- **Line 4 to the Sea: deeper tunnels.** Behind the winding house of the Underline a lift goes down to a line that was delivered in 1939 and
+  never opened. A service is a chain of stops behind doors that say what waits there: some twenty kinds, from a ticket check to a runaway car
+  and a platform full of sleepers. What he earns goes into a bag; a brass tube at each station sends it up, and a knockout before that costs
+  half of it. Inspectors in white gloves strike on the minute, together. Four stations, four people who guard them, and the last one is not to be hit.
+  Twenty records from the shop, played in the tunnel, change the rules three at a time.
+- **The story goes on.** Somebody rings line three every night and only taps. Ten quiet moments with Tess when the show is off the air. Twelve
+  letters that lay in a mail car for fifty years. An opening day. And after the hundredth lamp an evening that needs no fists at all.
+- **Tickets and hats.** The evenings pay in experience, money and fair tickets. On the Midway stands a hat tree: thirteen hats to buy, seventeen
+  that have to be earned, for Nico, for Tess and for the dog, seven records for the shop, and six useful things (an elastic string that keeps
+  a hat on, a thermos, an extra pocket, a whistle that calls a friend, a night bus pass, and Brenda, a tuna).
+- **After level 30** the bar goes on filling: every full one is a night stripe and ten tickets.
+- **Seven new places,** built like the rest of the town: the Lower Landing, the Bore, Salt Street, Canal Low Level, Kettle Street's lower
+  station, Lamplight Pier below the sea with its glass wall, and the tent with its house of three hundred. Most of them exist in several states, from the
+  first visit in the dark to opening day. 24 streets have strings of lights, old rooms change with what is brought back to them.
+- **A new gang with manners** (the inspectors), twelve new figures, new poses for the guests, thirty hats that fly off
+  when somebody is hit, and 147 painted single things: from a wedding cake to a lobster that must not be put down.
+- **Six pieces of music and 26 sounds,** synthesized like the others (measured for level and length; nobody has listened to them critically yet).
+- **The web version comes in five files.** The fifth holds the seven new places and arrives while Act IV is played; a door that leads there
+  before that waits like the others and offers to stay.
+- **Repairs on the way:** an attack that did not exist kept an enemy's turn forever, and the others stood and waited; the data check now names such a row.
+  Three bosses' health bars no longer stay on the screen after a lost fight that is not repeated.
+
 ## 1.8.0-rc2 (2026-12-23): the title menu fits with a finished game
 Published in the browser: the play link https://outerheavenx.github.io/backsteet-oath/ serves this build
 (checked byte for byte against the smoke-tested export). The zips are not uploaded yet, see 1.8.0-rc1.
