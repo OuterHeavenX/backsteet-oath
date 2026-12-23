@@ -11,7 +11,7 @@ children's bicycles, UNCLAIMED | a shelf that gave way and is held up by law boo
 NO FAMILY PHOTOS, and whoever packs here has hung up every one of them | four letters from four shops that somebody has put side by side | all the clocks |
 window boxes, NOT ON THE LIST. WATERED ANYWAY. | crates for UPTOWN: 1 STREET LAMP (CHARMING) | Eli's poster, and from the night shift: HE LEAVES THE PEAS.
 
-After Act IV (given_back) the shelves of Kettle Street are empty: KETTLE ST WENT HOME, wallpaper with pale places, GIVEN BACK 4117. The one that is
+After Act IV (given_back) the shelves of Kettle Street are empty: KETTLE ST WENT HOME, wallpaper with pale places, GIVEN BACK 2690 (the rest rides Friday). The one that is
 missing is lot 1. THE CAT. LIKES IT HERE."""
 import contextlib
 import random
@@ -32,7 +32,7 @@ from scn.all import *
 PREVIEW = ['nico', 'grays_brawler', 'grays_thrower', 'grays_heavy', 'grays_flanker', 'mara']
 STATES = dict(
     eli_gone_a=dict(region=(1794, 1842, 140, 190), requires='boss_rook'),           # Eli is home: nobody needs the poster any more
-    given_back=dict(region=(60, 438, 56, 300), requires='act4_done'),               # Kettle Street has its things again. All but one
+    given_back=dict(region=(60, 438, 56, 300), requires='act4_done'),               # Kettle Street has its things again, the rest rides Friday
 )
 LAYERS = []
 LOOK = dict(warehouse.LOOK, exposure=1.38, white=5.2, sat=1.12, contrast=1.08, haze=.52, haze_color='#22484c', shadow_tint='#143848', light_tint='#fff0d0', haze_from=2.2, haze_to=13., bloom=.6, tint=.11)
@@ -491,7 +491,7 @@ def tallyboard(K):
     for q in (-.7, .7):
         g.tube([(X(u) + q, d + .03, z + .64), (X(u) + q, d + .03, 9.4)], .012, steel(), 4)
     g.build()
-    hang(tally('4117', ('THE CAT.', 'LIKES IT HERE.')) if K.state == 'given_back' else tally(), u, y, 1.62, 1.215, d)
+    hang(tally('2690', ('THE CAT.', 'LIKES IT HERE.')) if K.state == 'given_back' else tally(), u, y, 1.62, 1.215, d)
     geo.light('SPOT', (X(u), -1.5, z + 1.1), 60, '#fff0cc', .2, aim_(X(u), -1.5, z + 1.1, X(u), d, z), spot=62)
 
 
