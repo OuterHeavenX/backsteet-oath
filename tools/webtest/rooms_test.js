@@ -62,7 +62,7 @@ const fs = require('fs');
   // what the graphics driver says, each message once; that a photograph made it wait (ReadPixels) is the test's own doing, and so is
   // the browser's "too many errors" when nothing else was said
   const gl = new Map();
-  for (const l of logs) if (/WebGL|GL_|INVALID_/.test(l) && !/ReadPixels|too many errors/.test(l)) { const k = l.replace(/0x[0-9a-f]+/g, '..').slice(0, 200); gl.set(k, (gl.get(k) || 0) + 1); }
+  for (const l of logs) if (/WebGL|GL_|INVALID_/.test(l) && !/ReadPixels|too many errors|Using Device/.test(l)) { const k = l.replace(/0x[0-9a-f]+/g, '..').slice(0, 200); gl.set(k, (gl.get(k) || 0) + 1); }
   console.log('graphics driver:', [...gl].map(([k, n]) => `${n} x ${k}`).join(' / ') || `nothing (${logs.filter(l => /ReadPixels/.test(l)).length} waits for photographs)`);
   console.log('js_heap_mb', mem, '| errors:', logs.filter(l => /rror/.test(l) && !/too many errors/.test(l)).join(' / ') || 'none');
   await browser.close();
