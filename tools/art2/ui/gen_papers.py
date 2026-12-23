@@ -21,7 +21,7 @@ from line_kit import U, F, wave, turn
 INK_BLUE, SEPIA, PLUM, LINE_BLUE, STAMP_RED = hx('#2a3f7c'), hx('#5a3a26'), hx('#7a4a68'), hx('#35609c'), hx('#c8322a')
 FIELDS = {
     'paper_letter': {'address': [92, 66, 226, 124]},
-    'paper_reply': {'text': [18, 20, 170, 142], 'stamp': 'printed'},
+    'paper_reply': {'text': [18, 20, 160, 142], 'below the stamp': [18, 64, 226, 142]},
     'paper_note': {'text': [14, 40, 186, 106]},
     'paper_program': {'names': [[20, 74 + 17 * i, 140, 88 + 17 * i] for i in range(6)], 'evening': [96, 44, 142, 60]},
 }

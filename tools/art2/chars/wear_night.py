@@ -847,7 +847,7 @@ def rain_umbrella(f, mat):
     wood = Mat((150, 92, 52), (102, 58, 44), (204, 146, 92))
     p = Pen(f, T)                                                                              # the handle runs down the cheek and hooks under the chin
     q = smooth([(-0.42, -0.10), (-0.40, 0.70), (-0.16, 1.32), (0.36, 1.62), (0.86, 1.44)], False, 6)
-    p.fill(ribbon(q, [0.17] * len(q)), wood, 0.05, 0.05)
+    p.fill(ribbon(q, [0.10] * len(q)), Mat((214, 150, 92), (158, 98, 66), (246, 196, 136)), 0.03, 0.03)
     p.done()
     p = Pen(f, T)
     p.fill([(-0.10, -2.4), (0.10, -2.4), (0.10, -0.42), (-0.10, -0.42)], METAL, 0.05, 0.05)
