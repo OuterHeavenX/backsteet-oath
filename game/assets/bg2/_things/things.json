@@ -242,7 +242,7 @@
  "trapeze": {"w": 183, "h": 397, "ox": 92.0, "oy": 386.0, "den": 4, "frames": 1},
  "treat_lemon": {"w": 74, "h": 95, "ox": 37.0, "oy": 225.0, "den": 6, "frames": 5},
  "treat_waffle": {"w": 77, "h": 97, "ox": 38.0, "oy": 223.0, "den": 6, "frames": 5},
- "triangle": {"w": 140, "h": 114, "ox": 70.0, "oy": 5.0, "den": 5, "frames": 2},
+ "triangle": {"w": 140, "h": 116, "ox": 70.0, "oy": 5.0, "den": 5, "frames": 2},
  "trolley_lobby": {"w": 179, "h": 184, "ox": 106.0, "oy": 185.0, "den": 4, "frames": 4},
  "trolley_lobby_late": {"w": 179, "h": 184, "ox": 106.0, "oy": 185.0, "den": 4, "frames": 4},
  "trolley_plaza": {"w": 179, "h": 184, "ox": 106.0, "oy": 185.0, "den": 4, "frames": 4},

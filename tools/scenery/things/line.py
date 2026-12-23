@@ -105,7 +105,7 @@ def wheel(g, x, y, r, tyre, disc, w=.05):
 
 
 # ================================================================================================ luggage
-TRUNKS = dict(a=('#9a5a30', '#d8a060', '#6a3820'), b=('#3f7a54', '#d8b878', '#28503a'), c=('#c43c34', '#e8c070', '#7a2024'))
+TRUNKS = dict(a=('#9a5a30', '#d8a060', '#6a3820'), b=('#4c9a68', '#e8c888', '#2c5c42'), c=('#c43c34', '#e8c070', '#7a2024'))
 
 
 def trunk(a, u, h, w, t, dp, kind='a', d=0., small=False, plain=False, name='trunk'):
@@ -1328,18 +1328,18 @@ def deck_chair(K, i):
         g.ball(*P(12, 10.2 - .2, -.14), .036, gold(), 8)
         g.build()
         sh = blanket_png(420, 300, 7, 5)
-        way = [(-10, 9.0), (-2, 9.6), (8, 14.0), (18, 16.4), (27.5, 17.0)]
+        way = [(-17, 8.4), (-6, 9.4), (6, 13.6), (17, 16.4), (27.5, 17.0)]
 
         def bl(u, v):
             q = u * 4
             j = min(int(q), 3)
             f = q - j
             x, h = way[j][0] + (way[j + 1][0] - way[j][0]) * f, way[j][1] + (way[j + 1][1] - way[j][1]) * f
-            return P(x + 1.0 * math.sin(v * 5 + u * 3) * (1 - v), h + 8.0 - 18.0 * (1 - v) + 1.4 * math.sin(u * 13) * (1 - v) * .5, -.18 - .06 * math.sin(u * 15) * (1 - v) + .12 * v * v)
+            return P(x + 1.0 * math.sin(v * 5 + u * 3) * (1 - v), h + 7.4 - (18.0 + 5.0 * (1 - u)) * (1 - v) + 1.4 * math.sin(u * 13) * (1 - v) * .5, -.32 - .06 * math.sin(u * 15) * (1 - v) + .12 * v * v)
         leaf_(sh, bl, 36, 14, '#8a2a28', name='leaf blanket', glow=.10)
         g = G('arm')
-        g.tube([P(-15, 21.6, -.24), P(3, 22.6, -.24)], .052, wd, 9)
-        g.tube([P(-13, 21.4, -.22), P(-9, 5, -.16)], .040, wd2, 8)
+        g.tube([P(-15, 20.0, -.44), P(3, 21.0, -.44)], .052, wd, 9)
+        g.tube([P(-18, -1, -.10), P(-13, 20.2, -.42)], .040, wd2, 8)
         x, y = P(-37, 0)[0], P(0, 0, -.05)[1]                           # a thermos, a cup, and it steams for company
         z = lambda h: P(0, h)[2]
         g.lathe([(0, 0), (3.0 * M, 0), (3.0 * M, 11.4 * H), (2.0 * M, 13 * H), (2.0 * M, 13.6 * H)], x, y, z(-3.0), dry('#3f9a80', .4), 20)
@@ -1400,10 +1400,10 @@ def triangle(K, i):
     R = lambda u, h: (u * math.cos(t) + h * math.sin(-t) * -1, h * math.cos(t) - u * math.sin(t) * -1)
     P = lambda u, h, d=0.: a.p(*R(u, h), d)
     g = G('triangle')
-    st_ = emit('#c8d8ea', .5, .62) if i == 0 else emit('#fff0a8', .9, 1.25)
+    st_ = emit('#d8e6f6', .5, .80) if i == 0 else emit('#fff0a8', .9, 1.25)
     g.tube([P(0, 0), P(-.9, -3.2), P(0, -6.2), P(.9, -3.2), P(0, 0)], .020, dry('#e03a30', .8), 6)
     g.ball(*P(0, -.2), .034, dry('#e03a30', .8), 8)
-    g.tube([P(1.0, -6.9), P(.2, -6.0), P(-.8, -6.8), P(-7.4, -17.8), P(-7.2, -19.2), P(-6.2, -19.6), P(6.2, -19.6), P(7.6, -19.0), P(7.4, -17.6), P(2.6, -9.4)], .042, st_, 9)
+    g.tube([P(1.0, -6.9), P(.2, -6.0), P(-.8, -6.8), P(-7.4, -17.8), P(-7.2, -19.2), P(-6.2, -19.6), P(6.2, -19.6), P(7.6, -19.0), P(7.4, -17.6), P(2.6, -9.4)], .052, st_, 9)
     if i:
         for u, h, s in ((-11.0, -11.5, -1), (11.0, -11.0, 1), (12.0, -17.0, 1), (-12.0, -17.0, -1)):
             dz = 1.6 if h > -14 else -.6
@@ -1553,7 +1553,8 @@ def party_cake(K, i):
 
 
 # ================================================================================================ all of it
-SMALL, SOFT, FIND = dict(ink_w=1.05, ink_a=.92), dict(ink_w=.85, ink_a=.88), dict(ink_w=1.15, ink_a=.95, paint=.2)
+# the tunnels are lit warmer and brighter than ul_station, and what rolls between white caps has to be seen: a stop more light than the room
+PLAIN, SOFT, FIND = dict(ink_w=.85, ink_a=.88), dict(ink_w=.85, ink_a=.88, exposure=1.46), dict(ink_w=1.15, ink_a=.95, paint=.2, exposure=1.42)
 UL = dict(room='ul_station', u=320, y=262, den=4, look=SOFT)
 WALL = dict(UL, y=150)
 BED = dict(UL, cell=(-32, 32, -66, 5), frames=2)
@@ -1576,7 +1577,7 @@ THINGS = dict(
     find_pin88=dict(ONE, fn=find_pin88), find_form=dict(ONE, fn=find_form), find_map=dict(ONE, fn=find_map), find_flower=dict(ONE, fn=find_flower),
     find_bill=dict(ONE, fn=find_bill), find_stand=dict(ONE, fn=find_stand), find_list=dict(ONE, fn=find_list), find_needle=dict(ONE, fn=find_needle),
     find_whistle=dict(ONE, fn=find_whistle), find_badge=dict(ONE, fn=find_badge),
-    pier_stone=T_(pier_stone, (-44, 44, -21, 31), y=280), mole_hole=T_(mole_hole, (-54, 54, -104, 8), y=218, den=3), earth_heap=T_(earth_heap, (-38, 38, -40, 10), y=232),
-    deck_chair=T_(deck_chair, (-46, 40, -66, 9), frames=2), triangle=T_(triangle, (-17, 17, -5, 27), WALL, frames=2, den=5),
+    pier_stone=T_(pier_stone, (-44, 44, -21, 31), look=PLAIN, y=280), mole_hole=T_(mole_hole, (-54, 54, -104, 8), look=PLAIN, y=218, den=3), earth_heap=T_(earth_heap, (-38, 38, -40, 10), look=PLAIN, y=232),
+    deck_chair=T_(deck_chair, (-46, 40, -66, 13), frames=2), triangle=T_(triangle, (-17, 17, -5, 27), WALL, frames=2, den=5),
     line_phone=T_(line_phone, (-26, 26, -54, 6), y=215, frames=4), notice_paper=T_(notice_paper, (-16, 16, -19, 19), WALL),
     blanket_lap=T_(blanket_lap, (-21, 21, -30, 5)), party_cake=T_(party_cake, (-28, 28, -60, 8)))
