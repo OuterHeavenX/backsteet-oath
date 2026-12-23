@@ -95,6 +95,82 @@
    "density": 3,
    "repeat": false,
    "requires": "act4_done"
+  },
+  {
+   "name": "hatch",
+   "files": [
+    "state_hatch.webp"
+   ],
+   "parallax": 1.0,
+   "x": 392.333,
+   "y": 176.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:line & sx_hatch"
+  },
+  {
+   "name": "wed_photo",
+   "files": [
+    "state_wed_photo.webp"
+   ],
+   "parallax": 1.0,
+   "x": 498.333,
+   "y": 52.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah:wed"
+  },
+  {
+   "name": "bag_door",
+   "files": [
+    "state_bag_door.webp"
+   ],
+   "parallax": 1.0,
+   "x": 90.333,
+   "y": 184.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & !ah:off>=3",
+   "entry": true
+  },
+  {
+   "name": "bag_hook",
+   "files": [
+    "state_bag_hook.webp"
+   ],
+   "parallax": 1.0,
+   "x": 535.333,
+   "y": 118.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah:off>=3",
+   "entry": true
+  },
+  {
+   "name": "feather",
+   "files": [
+    "state_feather.webp"
+   ],
+   "parallax": 1.0,
+   "x": 343.0,
+   "y": 196.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah:off>=8",
+   "entry": true
+  },
+  {
+   "name": "mic_plug",
+   "files": [
+    "state_mic_plug.webp"
+   ],
+   "parallax": 1.0,
+   "x": 250.667,
+   "y": 190.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah:off==9 & ah:m75 & lamps>=88",
+   "entry": true
   }
  ],
  "fg": [
@@ -249,6 +325,16 @@
    "flicker": "none",
    "rim": 0.4,
    "requires": "tess_raid_done | stage>=floodgate"
+  },
+  {
+   "x": 440,
+   "y": 212,
+   "r": 34,
+   "color": "#ffb45a",
+   "energy": 0.2,
+   "flicker": "none",
+   "rim": 0.5,
+   "requires": "gate:line & sx_hatch"
   }
  ],
  "ambient": [
@@ -310,7 +396,8 @@
    "y": 114.333,
    "density": 3,
    "period": 2.2,
-   "duty": 0.55
+   "duty": 0.55,
+   "dim": true
   },
   {
    "type": "anim",
