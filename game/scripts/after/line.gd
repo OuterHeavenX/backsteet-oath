@@ -794,6 +794,8 @@ func _platform(r: int) -> bool:
 	_heal(room, 1.0 if first or records.heals_fully() else (0.30 if kind == "quiet" else bag.n("station_heal", 0.25)))
 	_milestones(where)
 	wishes.book_platform(where, kind, falls[0])
+	if worth.has("late"):
+		wishes.book_late(int(worth.late))
 	_wish_true()
 	_step("cards")
 	if not first:

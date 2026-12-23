@@ -18,14 +18,14 @@
    }
   },
   "bosses": {
-   "boggs": {"name": "Wendell Boggs", "title": "Head Porter", "sprite": "boggs", "hp": 900, "def": 10, "power": 1.9, "speed": 52, "xp": 520, "cash": 110, "tier": 6, "script": "porter", "height": 56, "brain": "res://scripts/after/boss_porter.gd"},
+   "boggs": {"name": "Wendell Boggs", "title": "Head Porter", "sprite": "boggs", "hp": 1480, "def": 10, "power": 1.9, "speed": 52, "xp": 520, "cash": 110, "tier": 6, "script": "porter", "height": 56, "brain": "res://scripts/after/boss_porter.gd"},
    "reed": {
     "name": "Miss Reed",
     "title": "Signals",
     "sprite": "reed",
-    "hp": 620,
+    "hp": 1350,
     "def": 9,
-    "power": 1.8,
+    "power": 1.1,
     "speed": 76,
     "xp": 520,
     "cash": 110,
@@ -37,5 +37,26 @@
    },
    "crisp": {"name": "Miss Enid Crisp", "title": "Inspector-in-Chief", "sprite": "crisp", "hp": 1400, "def": 10, "power": 1.9, "speed": 96, "xp": 560, "cash": 120, "tier": 6, "script": "crisp", "height": 50, "brain": "res://scripts/after/boss_crisp.gd"}
   }
- }
+ },
+ "attacks": {
+  "insp_punch": {"anim": "punch_c", "startup": 16, "active": 4, "recovery": 26, "power": 10, "x": [4, 34], "z": [14, 44], "depth": 8, "hitstun": 30, "kb": 170, "launch": 130, "knockdown": true, "sfx": "ticket_punch", "telegraph": true, "hitstop": 6},
+  "insp_gate": {"anim": "swing", "startup": 18, "active": 6, "recovery": 26, "power": 8, "x": [2, 46], "z": [6, 46], "depth": 14, "hitstun": 24, "kb": 260, "sfx": "weapon_hit_metal", "telegraph": true, "hitstop": 5},
+  "boggs_lift": {"anim": "carry", "startup": 24, "active": 4, "recovery": 30, "power": 0, "x": [0, 30], "z": [0, 44], "depth": 9, "hitstun": 10, "kb": 0, "unblockable": true, "sfx": "grab", "telegraph": true, "hitstop": 3},
+  "reed_pole": {"anim": "swing", "startup": 18, "active": 5, "recovery": 26, "power": 11, "x": [4, 62], "z": [8, 44], "depth": 9, "hitstun": 28, "kb": 170, "launch": 120, "knockdown": true, "sfx": "weapon_hit_blunt", "telegraph": true, "hitstop": 6, "shake": 1}
+ },
+ "bubbles": {
+  "boggs_catch": [["boggs", "Got it. Where to?"], ["boggs", "Who packed this? Stones?"], ["boggs", "I had it. I had it."]],
+  "boggs_roll": [["boggs", "Who packed this? Stones?"], ["boggs", "Careful! That's somebody's."]],
+  "boggs_lift": [["boggs", "This way, young man."], ["boggs", "Up we go."]],
+  "boggs_manners": [["boggs", "Not with Mrs. Abernathy there."], ["boggs", "Mind the lady."]],
+  "boggs_all": [["boggs", "All of it, then!"]],
+  "boggs_again": [["boggs", "Again? With pleasure."]],
+  "reed_amber": [["reed", "That was amber at best."]],
+  "reed_red": [["reed", "Red is not a suggestion."], ["reed", "Breathing is permitted."], ["reed", "Seventeen years. Not one signal passed at danger."]],
+  "reed_foot": [["reed", "I saw that foot."]],
+  "reed_clear": [["reed", "Thank you."]],
+  "reed_flash": [["reed", "Stand still for the lamp."]],
+  "reed_again": [["reed", "Again? With pleasure."]]
+ },
+ "short": {"sx_tip_boggs": "He's a porter. Give him luggage.", "sx_tip_reed": "Red: let go of the stick."}
 }
