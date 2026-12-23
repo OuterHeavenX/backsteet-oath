@@ -27,6 +27,18 @@
    "y": -28,
    "density": 3,
    "repeat": false
+  },
+  {
+   "name": "tent",
+   "files": [
+    "state_tent.webp"
+   ],
+   "parallax": 1.0,
+   "x": 770.333,
+   "y": 96.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:bigtop"
   }
  ],
  "fg": [
@@ -321,6 +333,35 @@
    "color": "#ffb040",
    "energy": 0.13,
    "flicker": "none"
+  },
+  {
+   "x": 950,
+   "y": 182,
+   "r": 62,
+   "color": "#ffbc68",
+   "energy": 0.2,
+   "flicker": "none",
+   "rim": 0.5,
+   "requires": "gate:bigtop"
+  },
+  {
+   "x": 848,
+   "y": 184,
+   "r": 74,
+   "color": "#ff9c78",
+   "energy": 0.11,
+   "flicker": "none",
+   "rim": 0.35,
+   "requires": "gate:bigtop"
+  },
+  {
+   "x": 953,
+   "y": 135,
+   "r": 44,
+   "color": "#ffd890",
+   "energy": 0.12,
+   "flicker": "none",
+   "requires": "gate:bigtop"
   }
  ],
  "ambient": [
@@ -368,6 +409,14 @@
    "y": 130,
    "w": 170,
    "h": 90
+  },
+  {
+   "type": "dust_motes",
+   "x": 950,
+   "y": 176,
+   "w": 60,
+   "h": 60,
+   "requires": "gate:bigtop"
   }
  ],
  "reflect": [],
@@ -383,7 +432,8 @@
    ],
    "tint": "#ffc0a0",
    "alpha": 0.12,
-   "parallax": 0.9992
+   "parallax": 0.9992,
+   "unless": "gate:bigtop"
   },
   {
    "type": "birds",
@@ -753,6 +803,78 @@
     6,
     0
    ]
+  },
+  {
+   "type": "water",
+   "rect": [
+    1044,
+    158,
+    107,
+    26
+   ],
+   "tint": "#ffc0a0",
+   "alpha": 0.12,
+   "parallax": 0.9992,
+   "requires": "gate:bigtop"
+  },
+  {
+   "type": "flicker",
+   "name": "tent_bulb",
+   "pattern": "buzz",
+   "file": "tent_off_tent_bulb.webp",
+   "x": 922.333,
+   "y": 110.333,
+   "density": 3,
+   "every": [
+    4,
+    11
+   ],
+   "requires": "gate:bigtop"
+  },
+  {
+   "type": "anim",
+   "file": "tent_an_tent_w.webp",
+   "x": 790.667,
+   "y": 156.667,
+   "density": 3,
+   "cell": [
+    378,
+    185
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 1.7,
+   "requires": "gate:bigtop"
+  },
+  {
+   "type": "anim",
+   "file": "tent_an_tent_e.webp",
+   "x": 990.667,
+   "y": 157.333,
+   "density": 3,
+   "cell": [
+    157,
+    181
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 1.7,
+   "requires": "gate:bigtop"
+  },
+  {
+   "type": "anim",
+   "file": "tent_an_tent_queue.webp",
+   "x": 923.333,
+   "y": 142.667,
+   "density": 3,
+   "cell": [
+    161,
+    224
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 2.2,
+   "requires": "gate:bigtop"
   }
  ]
 }

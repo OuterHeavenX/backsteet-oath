@@ -32,7 +32,12 @@ PREVIEW = ['tess', 'nico', 'dogs_heavy', 'townb', 'dogs_brawler']
 LAYERS = pick('dusk', 'sea', 'wheel')
 STATES = dict(
     bunting=dict(region=(856, 1084, 96, 304), requires='a4_crew_done', moods=(None,)),          # four men on ladders: crew.gd puts them at LADDERS
-    tuck_back=dict(region=(680, 750, 140, 284), requires='act4_done', moods=('open',)))
+    tuck_back=dict(region=(680, 750, 140, 284), requires='act4_done', moods=('open',)),
+    # A Hundred Lamps
+    sandwich=dict(region=(352, 396, 176, 250), requires='gate:bigtop', moods=('open',)),
+    lid=dict(region=(534, 626, 212, 250), requires='gate:line & sx_sea_open', moods=('open',)),
+    plaque=dict(region=(536, 578, 188, 211), requires='act4_done & ah:plaque', moods=('open',)),
+    bench_two=dict(region=(543, 570, 156, 200), requires='act4_done & ah:bench', moods=('open',), over='plaque'))
 MOODS = dict(open=dict(requires='a4_lights_done', **dict(HOURS['night'], light=lambda K: night(K, key=.66, wash=('#ffc070', '#ffb45c', '#ffb050', '#ff9c78')), LAYERS=pick('night', 'sea', 'wheel', still=False))))
 
 TAU = 2 * math.pi
@@ -253,7 +258,17 @@ def view_rail(K):
     x0, x1, z0, z1 = X(489), X(551), Z(196, d - .1), Z(184.5, d - .1)
     g.box(x0 - .03, x1 + .03, d - .085, d - .05, z0 - .03, z1 + .03, wood('#5a3a30', along='x'))
     g.lathe([(.05, 0), (.055, .02), (.055, .14), (.045, .16), (.05, .18)], X(557), d - .06, 1.10, glass('#cfe8e0', .3), 10)
-    for i, (p, q, cc) in enumerate(((-.07, .20, '#e87a9a'), (.02, .26, '#f0d060'), (.08, .18, '#e87a9a'))):
+    kinds = ((-.07, .20, '#e87a9a'), (.02, .26, '#f0d060'), (.08, .18, '#e87a9a'))
+    if K.state == 'bench_two':                                   # two people bring flowers, and now they know it
+        kinds = ((-.13, .17, '#e87a9a'), (-.05, .30, '#f0d060'), (.0, .19, '#e87a9a'))
+        for k, (p, q) in enumerate(((.09, .40), (.17, .30), (.15, .16))):
+            c = X(557) + p, d - .09, 1.24 + q
+            g.tube([(X(557) + .01, d - .06, 1.14), (X(557) + p * .5, d - .08, 1.24 + q * .35), c], .010, leaf(), 4)
+            for e in range(6):
+                t = e * TAU / 6 + k
+                g.ball(c[0] + .052 * math.cos(t), c[1], c[2] + .052 * math.sin(t), .034, flat('#4a8af0', .8), 7)
+            g.ball(c[0], c[1] - .03, c[2], .030, flat('#fff6d8', .8), 7)
+    for i, (p, q, cc) in enumerate(kinds):
         g.tube([(X(557), d - .06, 1.14), (X(557) + p * .5, d - .07, 1.24 + q * .3), (X(557) + p, d - .08, 1.22 + q)], .008, leaf(), 4)
         g.ball(X(557) + p, d - .08, 1.24 + q, .042, flat(cc), 7)
     g.build()
@@ -294,6 +309,187 @@ def plate():
     for y, t in ((34, 'FOR ARTHUR, WHO HATED THE SEA'), (86, 'AND CAME EVERY DAY')):
         d.text((350, y), t, fill='#2e1c18', font=f, anchor='mm')
     return im.convert('RGBA')
+
+
+# ================================================================================================= A Hundred Lamps
+@art2d.cached
+def panel(v=4):
+    """BIG TOP, and which way: Birdie's brush, in a hurry"""
+    from PIL import Image, ImageDraw
+    W, H = 460, 620
+    im = Image.new('RGBA', (W, H), '#fbeccb')
+    d = ImageDraw.Draw(im)
+    for i in range(0, W, 92):
+        d.rectangle((i, 0, i + 45, 40), fill='#d8343c'), d.rectangle((i + 46, H - 30, i + 92, H), fill='#d8343c')
+    f = lambda n, q: art2d.font(n, q)
+    for t, y, q in (('BIG', 118, 172), ('TOP', 262, 172)):
+        g = f('Rye-Regular.ttf', q)
+        d.text((W / 2 + 7, y + 7), t, font=g, fill='#f0b440', anchor='mm', stroke_width=4, stroke_fill='#f0b440')
+        d.text((W / 2, y), t, font=g, fill='#b41f30', anchor='mm', stroke_width=4, stroke_fill='#b41f30')
+    d.line([(400, 382), (250, 372), (110, 384)], fill='#25538a', width=30, joint='curve')
+    d.polygon([(46, 386), (140, 330), (134, 440)], fill='#25538a')
+    d.line([(300, 398), (322, 440)], fill='#25538a', width=7)                                     # it ran
+    for t, y, q in (('DOWN THE STAIRS.', 478, 74), ('MIND THE WEED.', 550, 74)):
+        d.text((W / 2, y), t, font=f('BebasNeue-Regular.ttf', q), fill='#3a2030', anchor='mm', stroke_width=1, stroke_fill='#3a2030')
+    d.rectangle((3, 3, W - 4, H - 4), outline='#7a2a30', width=10)
+    return im
+
+
+def sandwich(K):
+    x, d, w, h, a = X(369), D(223.5), .41, 1.17, .16
+    wd = wood('#b8784a', along='z')
+    g = G('sandwich')
+    for f, y0 in ((1, 0.), (-1, .62)):                           # two boards that lean on each other
+        for s in (-1, 1):
+            g.tube([(x + s * w, d + y0, .0), (x + s * w, d + y0 + f * a, h + .02)], .026, wd, 6)
+    g.poly([(x + w, d + .62, .10), (x - w, d + .62, .10), (x - w, d + .62 - a, h), (x + w, d + .62 - a, h)], wood('#8a5838'))
+    g.tube([(x + w + .01, d + .06, .42), (x + w + .03, d + .30, .36), (x + w + .01, d + .56, .42)], .012, wt.manila('#d8b880'), 5)
+    g.tube([(x - w - .02, d + a - .02, h + .02), (x + w + .02, d + a - .02, h + .02)], .035, wd, 7)
+    for k, (p, l) in enumerate(((.30, .20), (.35, .32), (.41, .16))):                              # weed: whoever carried it up had not minded it
+        g.tube([(x + p, d + a - .06, h + .04), (x + p + .02, d + a - .10, h - l * .5), (x + p - .01 * k, d + a - .10, h - l)], [.030, .026, .008], flat('#3f7a4a', .5), 5)
+    g.build()
+    from scn.shade import picture
+    ob = geo.card(panel(), x, h / 2 + .04, w * 2, h - .06, d, .85, glow=.16, name='sandwich sharp')
+    for v in ob.data.vertices:                                   # it leans back a little
+        v.co.y += (v.co.z / h) * a - .012
+    q = light('POINT', (x - .3, d - 1.0, 1.3), 7, '#ffd8a0', .2)
+    q.visible_glossy = False
+
+
+@art2d.cached
+def lid_art(v=5):
+    """an iron lid that nobody has looked at since 1939, because the bench stands so close"""
+    from PIL import Image, ImageDraw
+    n = 720
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = n / 2
+    E = lambda r, **k: d.ellipse((c - r, c - r, c + r, c + r), **k)
+    E(356, fill='#2a2638'), E(334, fill='#6e6680'), E(306, fill='#423c54')
+    for i in range(-8, 9):
+        for j in range(-8, 9):
+            x, y = c + i * 40 + 20 * (j % 2), c + j * 36
+            if math.hypot(x - c, y - c) < 280:
+                d.polygon([(x - 13, y), (x, y - 8), (x + 13, y), (x, y + 8)], fill='#5c556e')
+    E(298, outline='#8a829c', width=6)
+    for t, y, q in (('LINE 4.', 236, 212), ('STAFF', 502, 212)):
+        f = art2d.font('BebasNeue-Regular.ttf', q)
+        L = Image.new('RGBA', (int(f.getlength(t)) + 20, 200), (0, 0, 0, 0))
+        e = ImageDraw.Draw(L)
+        e.text((14, 108), t, font=f, fill='#1c1828', anchor='lm', stroke_width=3, stroke_fill='#1c1828')
+        e.text((8, 98), t, font=f, fill='#e2d6da', anchor='lm', stroke_width=2, stroke_fill='#e2d6da')
+        L = L.resize((470 if t[0] == 'L' else 440, 188), Image.LANCZOS)
+        im.alpha_composite(L, (int(c - L.width / 2), int(y - 94)))
+    return im
+
+
+@art2d.cached
+def soles(v=2):
+    """two prints of a rubber boot, wet"""
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.new('RGBA', (300, 200), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x, y in ((20, 24), (150, 112)):
+        d.ellipse((x, y, x + 92, y + 58), fill=(24, 14, 46, 235)), d.ellipse((x + 92, y + 8, x + 134, y + 50), fill=(24, 14, 46, 235))
+        for k in range(4):
+            d.line((x + 18 + k * 17, y + 8, x + 18 + k * 17, y + 50), fill=(150, 120, 160, 120), width=5)
+    return im.filter(ImageFilter.GaussianBlur(2))
+
+
+def lid(K):
+    x, y, r = X(586), D(230), .93
+    g = G('lid frame')
+    ir = metal('#6a6278', .5, .6, .5)
+    g.lathe([(r + .09, .0), (r + .08, .035), (r + .01, .040), (r, .02)], x, y, 0, metal('#4a4458', .6, .6, .5), 48)
+    g.lathe([(r - .02, 0), (r - .01, .05), (r - .06, .062)], x, y, 0, ir, 48)
+    for s in (-1, 1):                                            # the ring lies on its side, polished by gloves
+        g.ball(x + s * .11, y - .02, .075, .035, ir, 8)
+    g.tube([(x + .17 * math.cos(t), y - .02 - .30 * abs(math.sin(t)) * (1 if math.sin(t) > 0 else .15), .095 + .16 * max(0, math.sin(t))) for t in (TAU * i / 26 for i in range(27))], .032, flat('#f0b860', .35), 7)
+    g.build()
+    geo.floor_card(lid_art(), x, y, (r - .03) * 2, (r - .03) * 2, .064, rough=.5, glow=.10)
+    for u, v, a in ((552.5, 227.5, .1), (543, 224.8, -.05)):
+        geo.floor_card(soles(), X(u), D(v), .40, .72, .030, rough=.6, rot=a)
+    # somebody is at home: a thread of light where the lid does not quite close
+    g = G('crack noink')
+    m = emit('#ffbe60', 5, 2.4)
+    pts = [(x + (r + .015) * math.cos(t), y + (r + .015) * math.sin(t), .052) for t in (math.pi * (1.02 + .36 * i / 14) for i in range(15))]
+    g.tube(pts, [.006 + .020 * math.sin(math.pi * i / 14) for i in range(15)], m, 5)
+    g.build()
+    q = light('POINT', (x - .95, y - .85, .22), 2.2, '#ffb858', .1)
+    q.visible_glossy = False
+
+
+@art2d.cached
+def still_does(v=2):
+    from PIL import Image, ImageDraw
+    im = Image.new('RGBA', (640, 180), '#f2c864')
+    d = ImageDraw.Draw(im)
+    for i in range(180):
+        d.line((0, i, 640, i), fill=tuple(int(v_ * (1.10 - .26 * i / 180)) for v_ in (244, 204, 108)))
+    d.polygon([(420, 0), (500, 0), (400, 180), (320, 180)], fill='#ffe9a4')
+    d.rectangle((5, 5, 634, 174), outline='#9a6420', width=6)
+    d.text((320, 96), 'STILL DOES.', fill='#2e1c18', font=art2d.font('BebasNeue-Regular.ttf', 150), anchor='mm', stroke_width=2, stroke_fill='#2e1c18')
+    for x in (32, 608):
+        for y in (32, 148):
+            d.ellipse((x - 13, y - 13, x + 13, y + 13), fill='#fff4cc', outline='#7a5424', width=3)
+            d.line((x - 8, y, x + 8, y), fill='#7a5424', width=4)
+    return im
+
+
+def plaque(K):
+    d = D(213) - .10
+    x0, x1, z0, z1 = X(540.5), X(572.5), Z(206.4, d), Z(197.6, d)                                    # beside the bench: behind its back nobody could read it
+    g = G('plaque')
+    g.box(x0, x1, d + .002, d + .03, z0, z1, brass())
+    for s in (.2, .8):
+        x = x0 + (x1 - x0) * s
+        g.box(x - .02, x + .02, d + .01, d + .025, z1 - .02, z1 + .08, brass())
+    g.build()
+    geo.card(still_does(), (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, d, .4, glow=.22, name='still does sharp')
+
+
+def bench_things(K):
+    """what a scene lays on Arthur's bench or under it; the bench itself is a prop and stands before the picture"""
+    on = 'act4_done & ah:bench'
+    sets = [life.bird(K, 'gull', 478, 219, p, 1, D(219) - .02) for p in ('stand', 'look', 'stand', 'look')]
+
+    def patient(i):
+        for j, obs in enumerate(sets):
+            for o in obs:
+                o.hide_render = j != i
+    if K.mood == 'open':
+        K.anim('bench_gull', geo.bounds([o for q in sets for o in q], 2.), 4, 1.2, patient, extra=True, wait=[2., 7.], requires=on)
+    else:
+        patient(-1)
+    with grab() as o:                                            # his half: a cushion with an anchor. He will not say who made it
+        g = G('cushion')
+        x, d, z = X(508), D(225) + .30, .475
+        c, n = cloth('#e8dcc0'), flat('#234a86', .8)
+        g.slab([(x + .19 * math.copysign(abs(math.cos(t)) ** .5, math.cos(t)), z + .13 + .13 * math.copysign(abs(math.sin(t)) ** .55, math.sin(t))) for t in (TAU * e / 28 for e in range(28))], d - .05, d + .05, c)
+        y = d - .06
+        g.tube([(x, y, z + .21), (x, y, z + .06)], .014, n, 6)
+        g.tube([(x - .045, y, z + .175), (x + .045, y, z + .175)], .012, n, 6)
+        g.tube([(x + .085 * math.cos(t), y, z + .125 + .075 * math.sin(t)) for t in (math.pi * (1.08 + .84 * i / 10) for i in range(11))], .014, n, 6)
+        g.ring(x, 0, z + .222, .010, .024, y - .01, y + .01, n, 12)
+        g.build()
+    K.sprite('bench_cushion', 'still', 508, 212, o, z=21, requires='never')
+    with grab() as o:                                            # side by side, in the order in which they were taken off
+        g = G('boots')
+        rub, lea = paint('#3a7a52', .3, .25, .3), paint('#7a2c3a', .25, .3, .3)
+        for i, u in enumerate((498.5, 503.0)):
+            x, d = X(u), D(224.5)
+            g.lathe([(.055, 0), (.060, .10), (.066, .30), (.074, .31), (.068, .33), (.05, .32)], x, d + .06, .03, rub, 14)
+            g.ball(x + .045, d + .02, .055, .085, rub, 12, rz=.055, ry=.075)
+            g.box(x - .07, x + .13, d - .06, d + .13, 0, .022, flat('#f0dcb0', .8))
+        for i, u in enumerate((512.0, 516.4)):
+            x, d = X(u), D(224.5)
+            g.lathe([(.040, 0), (.043, .08), (.050, .19), (.046, .20)], x, d + .05, .03, lea, 12)
+            g.ball(x + .040, d + .02, .045, .070, lea, 12, rz=.040, ry=.055)
+            g.box(x - .055, x - .015, d - .01, d + .09, 0, .035, flat('#2a1820', .6))
+            for k in range(3):
+                g.ball(x + .028, d + .0, .09 + .05 * k, .013, flat('#fff0c8', .3), 6)
+        g.build()
+    K.sprite('bench_shoes', 'still', 508, 226, o, requires='never')
 
 
 def P(u, y, d):
@@ -561,7 +757,7 @@ def front(K):
 def air(K):
     on = lit(K)
     K.add_life('birds', y=[14, 74], rate=.08, tint='#6a5a9a' if on else '#ffd8c0')
-    K.add_life('pigeons', x=560, y=236, count=3, file='../_life/gull2.webp')
+    K.add_life('pigeons', x=664 if K.state == 'lid' else 560, y=236, count=3, file='../_life/gull2.webp')
     K.add_ambient('paper', 620, 300, w=520)
     if on:
         for x, y, r, c, e in ((155, 112, 80, '#ffb8d0', .10), (300, 200, 40, '#ffc070', .08), (346, 124, 44, '#ffd08a', .20), (28, 150, 44, '#ffc070', .10)):
@@ -582,5 +778,9 @@ def build(K):
     tickets(K)
     entrance(K)
     east_end(K)
+    for n, fn in (('sandwich', sandwich), ('lid', lid), ('plaque', plaque)):
+        if K.state == n or (n == 'plaque' and K.state == 'bench_two'):
+            fn(K)
+    bench_things(K)
     front(K)
     air(K)

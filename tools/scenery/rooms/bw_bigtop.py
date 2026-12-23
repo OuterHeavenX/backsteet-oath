@@ -92,7 +92,10 @@ def show_light(K):
         geo.aim(o, (X(u), .6, 2.2))
 
 
-MOODS = dict(show=dict(requires='never', light=show_light, STATES=dict(_strings(), **_DRUM), **HOURS['bw_bigtop']['show']))
+# somebody is in the ring, or over somebody's head: the same places without them. A script hides the strip (an_benny, an_tess, an_walter) and shows the patch
+_EMPTY = dict(stool_empty=dict(region=(312, 356, 162, 224), requires='never'), desk_empty=dict(region=(760, 822, 96, 172), requires='never'),
+              stand_empty=dict(region=(364, 434, 94, 170), requires='never'))
+MOODS = dict(show=dict(requires='never', light=show_light, STATES=dict(_strings(), **_DRUM, **_EMPTY), **HOURS['bw_bigtop']['show']))
 
 
 def is_show(K):
@@ -513,6 +516,8 @@ def band(K):
     for e in o:
         e.location.z += up
         e.location.y += dp + .12
+        if K.state == 'stand_empty':
+            bpy.data.objects.remove(e)
     g = G('milk')
     x, d, zz = X(414), dp + .30, up + 1.24
     g.lathe([(.045, 0), (.05, .15), (.044, .15), (.04, .02)], x, d, zz, flat('#e8f0f0', .1), 12)
@@ -521,12 +526,14 @@ def band(K):
     g.lathe([(.03, .0), (.03, .44)], X(389), dp + .1, up, iron(), 8)
     for t in (.4, 2.5, 4.6):
         g.rod((X(389), dp + .1, up + .12), (X(389) + .2 * math.cos(t), dp + .1 + .2 * math.sin(t), up), .018, iron(), 5)
-    g.build()
+    if K.state != 'stand_empty':
+        g.build()
     bass(K, X(470), 1.55, up)
     drums(K, up)
     if sh:
         geo.light('POINT', (X(420), .2, up + 1.7), 16, '#ffb860', .08)
-    walter(K, up, dp)
+    if K.state != 'stand_empty':
+        walter(K, up, dp)
 
 
 KEYS = [((13.4, -19.4), (11.0, -20.6)), ((12.2, -20.6), (12.6, -19.4)), ((14.0, -20.4), (10.2, -19.4)), ((11.6, -19.4), (13.2, -20.8))]
@@ -925,7 +932,8 @@ def podium(K):
     fr += [dict(base, expr='laugh', tilt=-9., lean=-3., look=(1., -.4)), dict(base, expr='laugh', tilt=-6., lean=0., look=(1., -.4))]
     fr += [dict(base, expr='tender', tilt=-1., look=(1., .7)), dict(base, expr='shy', tilt=3., look=(1., .8))]
     td = 1.30
-    bt.player(K, 'an_tess', 'tess', fr, 793, deck_y(z, td) - 6.5, td, (762, 818, 106, 158), dict(listen=[0, 2, 1.2], talk=[2, 6, 5], laugh=[6, 8, 5], look=[8, 10, 1]), sh, flip=True, extra=headphones,
+    if K.state != 'desk_empty':
+        bt.player(K, 'an_tess', 'tess', fr, 793, deck_y(z, td) - 6.5, td, (762, 818, 106, 158), dict(listen=[0, 2, 1.2], talk=[2, 6, 5], laugh=[6, 8, 5], look=[8, 10, 1]), sh, flip=True, extra=headphones,
               dim=.84 if sh else 1.02, edge=(-1, '#ffc070', .55) if sh else None)
     g = G('her chair')
     g.box(X(797) - .24, X(797) + .24, td + .22, td + .28, z + .50, z + 1.10, cloth('#8a2c3a'))
@@ -1635,7 +1643,8 @@ def build(K):
     front_row(K)
     fronts(K)
     if sh:
-        benny(K)
+        if K.state != 'stool_empty':
+            benny(K)
         beams(K)
         K.glow(640, 82, 90, '#ffd08a', .10, rim=.3)
         K.glow(640, 262, 250, '#ffe8c0', .07, rim=.5)
