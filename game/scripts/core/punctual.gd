@@ -416,6 +416,8 @@ class Face extends Node2D:
 			position = ground + Vector2(0, -z - 5.0)
 		if watch.minutes > 0 and watch.t == 0 and watch.open:
 			beat = 1.0
+		# in the moments that count nobody's words lie over it (a bubble has 30)
+		z_index = 31 if k != null and (watch.open or int(Punctual.num("minute", 240.0)) - watch.t <= GLOW) else 26
 		beat = maxf(0.0, beat - 0.03)
 		queue_redraw()
 
