@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Night Calls: one call from tap to tap (scripts/after/calls.gd), the board, and the kinds of calls.
 
-const PARTS := ["frame", "lose", "hang", "way"]
+const PARTS := ["frame", "lose", "hang", "way", "hangway"]
 
 func _frame() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18, "lamps": 14})
@@ -61,20 +61,37 @@ func _lose() -> void:
 func _way() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18})
 	var c: Node = After.parts.calls
+	c.scripts = {"clear": "res://tests/after_two_streets.gd"}
 	var k: CallKind = await ring("nc_oq_ball")
 	var foes := enemies()
-	check(await brawl("punch", func(): return k.down() >= 1, 3000), "way: one is down")
+	check(foes.size() == 2, "way: two men in the first street")
+	check(await brawl("punch", func(): return c.state == "way", 3000), "way: one is down, and on it goes")
 	var left: int = c.clock
-	check(await c.go_on("oq_brickrow", "x:300", k.r), "way: into the next street")
-	check(room().room_id == "oq_brickrow" and GameState.night and room().closed and c.state == "call", "way: by night, and closed")
+	check(await until(func(): return c.state == "call", 600), "way: into the next street")
+	check(room().room_id == "oq_brickrow" and GameState.night and room().closed and nico().control_enabled, "way: by night, and closed")
 	check(left - c.clock < 20, "way: the time of the record stood still (%d)" % (left - c.clock))
-	check(enemies().size() == 3 and k.standing().size() == 3 and not foes.any(func(e): return is_instance_valid(e)), "way: whoever stood in the last street stayed there")
+	check(enemies().size() == 2 and k.standing().size() == 2 and not foes.any(func(e): return is_instance_valid(e)), "way: whoever stood in the last street stayed there")
 	check(c.plays() == Content.room("oq_chainlot").get("music", "") and k.form() == "A", "way: the record is still the same")
-	c.give_up()
-	check(await until(func(): return After.job == null and not w.transitioning, 600), "way: he hangs up")
+	check(await brawl("kick", func(): return c.state == "over", 3000), "way: and won there")
+	await press_sheet("stay")
+	check(await until(func(): return After.job == null and not w.transitioning, 600), "way: he stays")
 	await frames(60)
-	check(room().room_id == "oq_brickrow" and c.plays() == "", "way: and stands in the second street by day")
+	check(room().room_id == "oq_brickrow" and not GameState.night and c.plays() == "", "way: in the second street, by day")
 	tidy("way")
+
+## The same, and he hangs up in the second street.
+func _hangway() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	c.scripts = {"clear": "res://tests/after_two_streets.gd"}
+	await ring("nc_oq_ball")
+	await brawl("punch", func(): return c.state == "way", 3000)
+	await until(func(): return c.state == "call", 600)
+	c.give_up()
+	check(await until(func(): return After.job == null and not w.transitioning, 600), "hangway: he hangs up")
+	await frames(60)
+	check(room().room_id == "oq_brickrow" and c.plays() == "" and not GameState.night, "hangway: and stands in the second street by day")
+	tidy("hangway")
 
 func _hang() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18})

@@ -27,6 +27,7 @@ var _dead_said: Array = []
 var _bells: Array = []
 var _black: CanvasLayer
 var _song := ""                      # what the record is, as long as it plays
+var scripts: Dictionary = {}         # for tests: kind -> a script that is played instead
 
 func _ready() -> void:
 	board.calls = self
@@ -43,6 +44,11 @@ func find(id: String) -> Dictionary:
 					res["kind"] = "hat" if t == "hats" else "odd"
 				return res
 	return {}
+
+## The script that plays this call; "" = nobody has written it.
+func script_of(c: Dictionary) -> String:
+	var p: String = scripts.get(str(c.kind), KIND % str(c.kind))
+	return p if ResourceLoader.exists(p) else ""
 
 ## What he knows of this call: [how often he has won it, the most bells].
 func known(id: String) -> Array:
@@ -83,7 +89,7 @@ func record(c: Dictionary) -> int:
 ## From the tap on the card to the sheet, and on to the next one: nobody waits for it. again = TRY AGAIN: straight there, no words.
 func take(id: String, h: int = 0, again: bool = false) -> void:
 	var c := find(id)
-	if c.is_empty() or (After.job != self and After.why_not() != ""):
+	if c.is_empty() or script_of(c) == "" or (After.job != self and After.why_not() != ""):
 		return
 	book()["out"] = id
 	if not After.start(self):
@@ -150,7 +156,7 @@ func plays() -> String:
 
 func _kind(c: Dictionary, r: int) -> CallKind:
 	_drop_kind()
-	var k: CallKind = load(KIND % str(c.kind)).new()
+	var k: CallKind = load(script_of(c)).new()
 	k.name = "Kind"
 	k.part = self
 	k.row = c
