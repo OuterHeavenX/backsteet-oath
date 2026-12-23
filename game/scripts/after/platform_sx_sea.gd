@@ -25,7 +25,7 @@ const AT_WORK := {"LUGGAGE": "lift", "TEA": "offer", "WINDOWS": "look_up", "ROLL
 const WEEKDAY := [[2, "LUGGAGE"], [4, "TEA"], [6, "WINDOWS"], [8, "LUGGAGE"], [10, "ROLL CALL"], [12, "RELIEF"]]
 const RUSH := ["LAMPS", "LUGGAGE", "TEA", "WINDOWS", "ROLL CALL", "LUGGAGE", "RELIEF"]
 const CREW := ["insp_brawler", "insp_flanker", "insp_blocker"]
-const AGAIN := [6, 3]            # so much he has in hand at most after the first and the second call
+const AGAIN := [3, 1]            # so much he has in hand at most after the first and the second call
 const BACK := [15, 10]           # and so many minutes the clock goes back: 6:00, 6:05. The whole evening never lasts five of ours
 const FIVE := 5
 
@@ -464,6 +464,10 @@ func _done(r: Dictionary) -> void:
 		e.hold = false
 		e.scripted_anim = ""
 
+## For his practice the staff are at their posts as in the old days, whoever else has come without a ticket tonight.
+func dodging() -> bool:
+	return kind != "guard" and super()
+
 ## The man at the place of this row; null when Arthur sees to it himself, or when he is gone.
 func _foe(r: Dictionary) -> Enemy:
 	return r.man if is_instance_valid(r.man) and r.man is Enemy else null
@@ -696,17 +700,17 @@ func _relief() -> void:
 func _known(e: Enemy, opts: Dictionary) -> Enemy:
 	if mode in ["615", "drill"]:
 		e.defeated.connect(func(who_):
-			if who_.last_attacker == nico:
+			if who_.last_attacker == nico and mode == "615":
 				_fallen += 1
 			if ruling:
 				_to_sit.append([log.ticks + 96, who_.position.x, who_.char_id]))
 	return super(e, opts)
 
 func _crew(id: String, at: Vector2) -> Enemy:
-	return put(id, at, {"hp_mult": n("hp_mult", 0.8)})
+	return put(id, at, {"hp_mult": n("drill_hp" if mode == "drill" else "hp_mult", 0.8)})
 
 func _crew_from_side(id: String, side: int) -> Enemy:
-	return send(id, side, {"hp_mult": n("hp_mult", 0.8)})
+	return send(id, side, {"hp_mult": n("drill_hp" if mode == "drill" else "hp_mult", 0.8)})
 
 ## There is always somebody left who has a train to defend. But a relief that is not in the timetable costs a minute, too: whoever only
 ## knocks down whoever is nearest makes him late as well, just not as fast.
@@ -714,7 +718,7 @@ func _top_up() -> void:
 	var free := standing().filter(func(e): return not _has_job(e)).size()
 	var want := int(line.own().num.arthur.crew[phase - 1]) - 1
 	_alone = _alone + 1 if free < want and standing().size() < FIVE - 1 and not stopped else 0
-	if _alone > (int(n("fresh", 420.0)) if free > 0 else 150):
+	if _alone > (int(n("fresh", 420.0)) if free > 0 else 90):
 		_alone = 0
 		if _fallen > 0:
 			_fallen -= 1

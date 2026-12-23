@@ -99,7 +99,7 @@ func talk_arthur(room: Node, npc: NPC) -> bool:
 		return true
 	_declined = not go_on
 	if go_on:
-		await drill(room)
+		drill.call_deferred(room)               # not before this conversation is over: nothing begins while somebody speaks
 	return true
 
 ## The timetable drill outside any service: as often as he likes, from where he stands.

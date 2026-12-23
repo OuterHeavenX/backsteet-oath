@@ -143,6 +143,12 @@ func _draw() -> void:
 	for s in stains:
 		var id := "tea_puddle" if s.wet else "foot_stain"
 		var a := clampf(float(s.left) * 1.1, 0.0, 1.0)
+		# a dark patch under the picture: on this floor everybody has to see it from the other end of the platform
+		var wide := 27.0 if s.wet else 20.0
+		draw_set_transform(s.at, 0.0, Vector2(1.0, 0.34))
+		draw_circle(Vector2.ZERO, wide, Color(0.30, 0.24, 0.26, 0.34 * a), true, -1.0, true)
+		draw_circle(Vector2(wide * 0.12, 0), wide * 0.72, Color(0.30, 0.22, 0.22, 0.30 * a), true, -1.0, true)
+		draw_set_transform(Vector2.ZERO)
 		if not SpriteLib.draw_thing(self, id, 0, s.at, Color(1, 1, 1, a)):
 			draw_set_transform(s.at, 0.0, Vector2(1.0, 0.33))
 			draw_circle(Vector2.ZERO, 23.0 if s.wet else 15.0, Color(0.42, 0.33, 0.28, 0.7 * a))

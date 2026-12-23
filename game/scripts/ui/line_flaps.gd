@@ -13,6 +13,7 @@ extends Control
 const W := 300.0
 const H := 60.0
 const TOP := 5.0
+const FREE := 201.0              # so far reach Nico's face, bar and money; on a narrow screen the board makes room for them
 const CREAM := Color(0.95, 0.92, 0.82)
 const COLS := {"ON TIME": Color(0.56, 0.86, 0.60), "LATE": Color(1.0, 0.72, 0.26), "CANCELLED": Color(1.0, 0.45, 0.34)}
 
@@ -42,12 +43,26 @@ static func put(on: HUD, stop: Node) -> LineFlaps:
 	b._hang(true)
 	return b
 
+## The middle of the screen, or as far to the right as it has to be. The lamps go with it.
+func _stand() -> void:
+	var x := maxf(0.0, FREE + W * 0.5 - hud.size.x * 0.5)
+	if offset_left != x - W * 0.5:
+		offset_left = x - W * 0.5
+		offset_right = x + W * 0.5
+		hud.bulbs.offset_left = x - 90.0
+		hud.bulbs.offset_right = x + 90.0
+
 ## The row of lamps hangs under the board as long as there is one, and messages begin below both.
 func _hang(on: bool) -> void:
 	var y := TOP + H + 1.0 if on else 25.0
 	hud.bulbs.offset_top = y
 	hud.bulbs.offset_bottom = y + 12.0
 	hud.bulbs_words = y - 25.0 + 14.0 if on else 0.0
+	if on:
+		_stand()
+	else:
+		hud.bulbs.offset_left = -90.0
+		hud.bulbs.offset_right = 90.0
 
 func away() -> void:
 	if is_queued_for_deletion():
@@ -90,6 +105,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(whose) or not whose.is_inside_tree():
 		away()
 		return
+	_stand()
 	var again := false
 	for t in [_turn, _rows_turn]:
 		for i in 3:
@@ -134,6 +150,7 @@ func _card(r: Rect2, now: String, was: String, k: float) -> void:
 
 func _row(i: int, r: Rect2) -> void:
 	draw_rect(r, Color(0.115, 0.11, 0.13))
+	draw_line(Vector2(r.position.x, r.get_center().y), Vector2(r.end.x, r.get_center().y), Color(0, 0, 0, 0.6), 1.0)      # behind the letters: across them a 6 reads as an 8
 	var k: float = _rows_turn[i]
 	var from: Array = _rows_was if k < 0.5 else _rows
 	var q := absf(cos(k * PI)) if k < 1.0 else 1.0
@@ -146,4 +163,3 @@ func _row(i: int, r: Rect2) -> void:
 		draw_string(UIKit.font_bold, Vector2(r.position.x + 40.0, mid + 3.7), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, 88, 10, UIKit.MUSTARD if row.size() > 3 and row[3] else CREAM)
 		draw_string(UIKit.font_bold, Vector2(r.end.x - 66.0, mid + 3.5), state, HORIZONTAL_ALIGNMENT_RIGHT, 62, 9, COLS.get("LATE" if state.begins_with("LATE") else state, CREAM))
 		draw_set_transform(Vector2.ZERO)
-	draw_line(Vector2(r.position.x, mid), Vector2(r.end.x, mid), Color(0, 0, 0, 0.6), 1.0)

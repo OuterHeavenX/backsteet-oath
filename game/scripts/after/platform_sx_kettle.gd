@@ -24,7 +24,8 @@ class Tiles extends Control:
 			dirt = n
 			queue_redraw()
 	func _process(delta: float) -> void:
-		position = Vector2(hud.boss_box.position.x, hud.boss_box.position.y - 11.0)
+		# in her bar between the name and the percent: above it they would hide whoever stands in front
+		position = Vector2(hud.boss_box.position.x + 8.0, hud.boss_box.position.y + 5.0)
 		size = Vector2(hud.boss_box.size.x, 12.0)
 		if _hit > 0.0:
 			_hit = maxf(0.0, _hit - delta * 2.0)
