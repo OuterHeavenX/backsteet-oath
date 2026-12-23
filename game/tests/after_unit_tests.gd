@@ -67,6 +67,31 @@ func _hats() -> void:
 	await quiet_moment()
 	var dog := npc("biscuit")
 	check(dog != null and dog.hat == "cone", "hats: Biscuit has his on in the next street as well")
+	# his own hat comes off for a scene: neither sheet is unpacked a second time for that
+	GameState.after.wear["nico"] = "cone"
+	room().dress_player()
+	var both := func() -> bool: return SpriteLib.sheets().has("nico") and SpriteLib.sheets().has("nico_hat")
+	check(nico().hat == "cone" and both.call(), "hats: on his head, and both sheets are at hand")
+	var flat: Dictionary = SpriteLib.character("nico_hat")
+	room().set_cutscene(true)
+	check(nico().hat == "" and both.call(), "hats: off for a scene")
+	await room().change_cast(["dogs_brawler"])
+	check(both.call(), "hats: also when others come into the street")
+	room().set_cutscene(false)
+	check(nico().hat == "cone" and is_same(nico().sheet, flat), "hats: on again, the same sheet as before")
+	GameState.after.wear["nico"] = ""
+	room().dress_player()
+	check(nico().hat == "" and not SpriteLib.sheets().has("nico_hat"), "hats: hung on the hook, and nothing of it stays in memory")
+	# whoever threw somebody may be gone before that one lands
+	var up := dummy(nico().position.x + 90.0, nico().position.y)
+	var by := dummy(nico().position.x + 60.0, nico().position.y)
+	up.thrower = by
+	up.set_state("thrown")
+	up.z = 12.0
+	room().actors.erase(by)
+	by.free()
+	await frames(40)
+	check(is_instance_valid(up) and up.state != "thrown", "hats: a flying man comes down although his thrower is gone (%s)" % (up.state if is_instance_valid(up) else "gone"))
 
 func _offers() -> void:
 	await evening("oq_kettle", "x:700")

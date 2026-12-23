@@ -1503,6 +1503,8 @@ func at_rest() -> void:
 ## curtain or on black. Without it a long evening in one room keeps everybody it has ever seen, 5 to 9 MB each.
 func change_cast(come: Array) -> void:
 	for id in SpriteLib.sheets():
+		if GameState.worn(str(id).trim_suffix("_hat")) != "":
+			continue                             # with and without his hat (Actor.wear_hat)
 		var s := SpriteLib.character(id)
 		if not id in come and not actors.any(func(a): return is_instance_valid(a) and not a.is_queued_for_deletion() and is_same(a.sheet, s)):
 			SpriteLib.forget_character(id)

@@ -224,7 +224,8 @@ func wear_hat(id: String, size: float = 1.0) -> void:
 	var flat := char_id + "_hat"
 	if SpriteLib.has_sheet(flat) and (now == "") != (hat == ""):
 		apply_sheet(SpriteLib.character(flat if now != "" else char_id))
-		SpriteLib.forget_character(char_id if now != "" else flat)
+		if GameState.worn(char_id) == "":        # his own hat comes off for every scene: then both sheets stay at hand, to unpack one takes longer than a frame
+			SpriteLib.forget_character(char_id if now != "" else flat)
 	hat = now
 	for s in _hats:
 		s.queue_free()
@@ -571,6 +572,8 @@ func _carried_state() -> void:
 
 func _thrown_state() -> void:
 	# flying body: hits the thrower's enemies (this actor's friends), then lands hard
+	if not is_instance_valid(thrower):
+		thrower = null                   # whoever threw is gone already
 	if room:
 		for t in room.actors:
 			if t == self or t == thrower or t.team != team or not t.is_hittable():
