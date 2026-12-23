@@ -329,7 +329,7 @@ func _bit(room, at: Vector2, paint: Callable, opts: Dictionary = {}) -> Bit:
 	if opts.get("add", false):
 		b.material = CanvasItemMaterial.new()
 		b.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	else:
+	elif not opts.get("own_light", false):              # a painted thing has its light in it
 		b.modulate = room.light_at(Vector2(at.x, maxf(at.y, 220.0)))
 	room.world_node.add_child(b)
 	if not opts.get("stay", false):
@@ -345,6 +345,11 @@ const INK := Color("1c1226")
 const PAPER := Color("f2e6c8")
 
 func _paper(n: CanvasItem, at: Vector2, size: Vector2, lines: int = 2) -> void:
+	if SpriteLib.has_thing("request_card"):              # to be read from the left also when she looks that way
+		n.draw_set_transform(at, 0.0, Vector2(signf((n as Node2D).scale.x), 1.0))
+		SpriteLib.draw_thing(n, "request_card", 0 if size.y < 8.0 else (2 if size.y < 10.5 else 3))
+		n.draw_set_transform(Vector2.ZERO)
+		return
 	n.draw_rect(Rect2(at - size * 0.5, size).grow(0.8), INK)
 	n.draw_rect(Rect2(at - size * 0.5, size), PAPER)
 	for i in lines:
@@ -477,9 +482,11 @@ func ah_list(room) -> void:
 	var dot: NPC = room.find_npc("dot")
 	room.act(eli, "sit", 1)
 	_bit(room, Vector2(80, 253), func(n):
+		if SpriteLib.draw_thing(n, "gray_files", 0, Vector2(-2, -22)):
+			return
 		for i in 4:
 			n.draw_rect(Rect2(-13 + (i % 2) * 2, -25 - i * 3, 22, 3).grow(0.6), INK)
-			n.draw_rect(Rect2(-13 + (i % 2) * 2, -25 - i * 3, 22, 3), Color("8d93a0").darkened(0.08 * (i % 2))))
+			n.draw_rect(Rect2(-13 + (i % 2) * 2, -25 - i * 3, 22, 3), Color("8d93a0").darkened(0.08 * (i % 2))), {"own_light": true})
 	await _go(room, p, Vector2(184, 270), 95.0)
 	face(p, -1)
 	var on: bool = await _talk(room, "ah_list_1", {3: func(): face(mara, 1), 4: func(): room.act(eli, "sit", 1), 5: func(): face(p, 1); face(mara, 1)})
@@ -561,8 +568,8 @@ func _curb(room, on: bool) -> Bit:
 	if on:
 		var f := _bit(room, Vector2(131, 200), func(n):
 			var k := _strikes(b)
-			n.draw_circle(Vector2(1, -98), 17.0, Color(1.0, 0.72, 0.36, 0.30 * k))
-			n.draw_circle(Vector2(1, -98), 9.0, Color(1.0, 0.80, 0.46, 0.45 * k))
+			for i in 9:                                 # soft: no ring to be seen
+				n.draw_circle(Vector2(1, -98), 20.0 - i * 2.1, Color(1.0, 0.74, 0.38, 0.075 * k))
 			n.draw_colored_polygon(PackedVector2Array([Vector2(-60, 34), Vector2(24, 34), Vector2(70, 128), Vector2(-46, 128)]), Color(1.0, 0.66, 0.30, 0.13 * k))
 			n.draw_colored_polygon(PackedVector2Array([Vector2(-44, 40), Vector2(12, 40), Vector2(46, 112), Vector2(-30, 112)]), Color(1.0, 0.70, 0.34, 0.10 * k)),
 			{"add": true, "live": true, "stay": true})
@@ -577,6 +584,8 @@ func _strikes(b) -> float:
 	return 0.85 if s < 0.12 else (0.05 if s < 0.40 else (0.9 if s < 0.52 else (0.1 if s < 0.90 else 1.0)))
 
 func _draw_curb(n: Bit, on: bool) -> void:
+	if SpriteLib.draw_thing(n, "curb_lamp", 1 if on and _strikes(n) >= 0.5 else 0):
+		return
 	n.draw_line(Vector2(0, 0), Vector2(0, -45), Color("241a30"), 2.2)
 	n.draw_line(Vector2(0, -45), Vector2(3, -48), Color("241a30"), 1.8)
 	n.draw_rect(Rect2(-3.5, -51, 9, 4), Color("241a30"))
@@ -605,7 +614,7 @@ func ah_tent(room) -> void:
 	var p: Player = room.player
 	var b := person(room, "birdie", Vector2(1010, 250), {"facing": -1})
 	room.act(b, "hold", -1)
-	var tent := _bit(room, Vector2(1010, 249.0), Callable(), {"live": true})
+	var tent := _bit(room, Vector2(1010, 249.0), Callable(), {"live": true, "own_light": true})
 	var held := [false]
 	tent.paint = func(n): _canvas(n, b, p if held[0] else null)
 	await _go(room, p, Vector2(944, 250), 95.0)
@@ -652,6 +661,18 @@ func _canvas(n: Bit, b, p) -> void:
 		return
 	var from: Vector2 = b.position - n.position + Vector2(26 * -b.facing, -60)
 	var to: Vector2 = (p.position - n.position + Vector2(0, -52)) if p != null else b.position - n.position + Vector2(38 * b.facing, -34)
+	if SpriteLib.has_thing("canvas_roll"):
+		var tail := from + Vector2(5.0 * signf(to.x - from.x), 9.0)
+		var out := -signf(to.x - from.x)
+		var rope := PackedVector2Array()
+		for i in 19:
+			rope.append(tail.bezier_interpolate(Vector2(tail.x + out * 13, tail.y * 0.35), Vector2(tail.x + out * 6, 3), Vector2(tail.x + out * 38, 3), i / 18.0))
+		n.draw_polyline(rope, INK, 3.2, true)
+		n.draw_polyline(rope, Color("b8935a"), 1.8, true)
+		n.draw_set_transform((from + to) * 0.5, (to - from).angle() if to.x > from.x else (from - to).angle(), Vector2(clampf((from.distance_to(to) + 14.0) / 84.0, 0.7, 1.3), 1.0))
+		SpriteLib.draw_thing(n, "canvas_roll", 0 if p != null else 1)
+		n.draw_set_transform(Vector2.ZERO)
+		return
 	var top: Array = []
 	var low: Array = []
 	for i in 13:
@@ -701,16 +722,16 @@ func ah_card(room) -> void:
 	save()
 	_open(room, 462.0)
 	var p: Player = room.player
-	var o := person(room, "otis", Vector2(434, 226), {"facing": 1})
-	room.act(o, "kneel", 1)
+	var o := person(room, "otis", Vector2(424, 226), {"facing": 1})
+	room.act(o, "feel", 1)
 	_bit(room, Vector2(500, 230), _bucket, {"live": true})
-	await _go(room, p, Vector2(472, 228), 85.0)
+	await _go(room, p, Vector2(476, 228), 85.0)
 	_hum(room)
 	await _rest(room, 0.6)
 	if valid(room):
-		room.act(p, "kneel", -1)
-	await _talk(room, "ah_card", {2: func(): room.act(o, "one_knee", 1), 4: func(): room.act(o, "look_up" if o.has_pose("look_up") else "one_knee", 1),
-		5: func(): room.act(p, "one_knee", -1), 6: func(): room.act(o, "kneel", 1), 7: func(): room.act(o, "one_knee", 1)})
+		room.act(p, "feel", -1)
+	await _talk(room, "ah_card", {2: func(): room.act(o, "feel", 1), 4: func(): room.act(o, "one_knee", 1),
+		5: func(): room.act(p, "one_knee", -1), 6: func(): room.act(o, "feel", 1), 7: func(): room.act(o, "one_knee", 1)})
 	_humming = false
 	if not valid(room):
 		return
@@ -815,20 +836,25 @@ func ah_off2(room) -> void:
 		_look(room, seat.x + 8.0)
 	var p: Player = room.player
 	p.position = seat
-	room.act(p, "sit", 1)
-	var t := _tess(room, seat + Vector2(27, 14), -1)
-	room.act(t, "kneel", -1)
-	_bit(room, t.position + Vector2(17, 5), func(n): _icon(n, "bandage", Vector2.ZERO, 15.0))
+	room.act(p, "hold_still", 1)
+	var t := _tess(room, seat + Vector2(25, 2), -1)
+	room.act(t, "tend", -1)
+	_bit(room, seat + Vector2(47, 7), func(n):             # the tin stands open on the floor, behind her feet
+		n.draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.28))
+		n.draw_circle(Vector2.ZERO, 9.5, Color(0.05, 0.02, 0.08, 0.3))
+		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 0.82)
+		if not SpriteLib.draw_thing(n, "aid_tin"):
+			_icon(n, "bandage", Vector2(0, -7), 15.0), {"own_light": not up and SpriteLib.has_thing("aid_tin")})
 	await _rest(room, 0.5)
-	var on: bool = await _talk(room, "ah_off2", {2: func(): room.act(t, "one_knee", -1); _bandage(room), 3: func(): room.act(t, "kneel", -1),
-		4: func(): room.act(t, "one_knee", -1), 5: func(): room.act(p, "sit", 1)})
+	var on: bool = await _talk(room, "ah_off2", {2: func(): room.act(t, "tend", -1); _bandage(room)})
 	if on:
 		await _rest(room, 0.5)
 		if valid(room):
-			room.act(t, "hold_sleeve", -1)           # up again, and she has not let go of the hand yet
-			room.act(p, "", 1)
-			p.position = Vector2(seat.x, room.walk_top + 6.0)
-			t.position = p.position + Vector2(24, 0)
+			room.act(t, "hold_hand", -1)             # up again, and she has not let go of the hand yet
+			room.act(p, "hold_hand", 1)
+			var to := Vector2(seat.x, room.walk_top + 6.0)
+			create_tween().tween_property(p, "position", to, 0.18)
+			create_tween().tween_property(t, "position", to + Vector2(21, 0), 0.18)
 		await _rest(room, 1.0)
 	_off_end(room, BOOTH, Vector2(seat.x, room.walk_top + 6.0) if valid(room) else Vector2.INF)
 
@@ -839,9 +865,13 @@ func _bandage(room) -> void:
 			return
 	var b := _bit(room, room.player.position, func(n):
 		var h: Vector2 = n.at_hand()
-		n.draw_circle(h, 3.6, INK)
-		n.draw_circle(h, 2.9, Color("f6f0e4"))
-		n.draw_line(h + Vector2(-2.2, -1), h + Vector2(2.2, 0.6), Color("c9bfae"), 0.8), {"on": room.player, "stay": true})
+		var out := Vector2(1, 0.1) if str(n.hand.scripted_anim).begins_with("hold_") else Vector2(0.2, 1)
+		n.draw_set_transform(h - out * 0.9, out.angle(), Vector2(0.86, 1.0))      # round the palm; his fingers look out of it
+		n.draw_circle(Vector2.ZERO, 3.3, INK)
+		n.draw_circle(Vector2.ZERO, 2.7, Color("f6f0e4"))
+		for x in [-0.9, 0.8]:
+			n.draw_line(Vector2(x - 0.5, -2.2), Vector2(x + 0.3, 2.2), Color("c2b49e"), 0.6)
+		n.draw_set_transform(Vector2.ZERO), {"on": room.player, "stay": true})
 	b.set_meta("bandage", true)
 
 ## His bag has stood by the street door since the ending. It is packed.
@@ -887,7 +917,7 @@ func _furnish(room, between: bool = false) -> void:
 		if c is Bit and c.has_meta("furniture"):
 			c.free()
 	if GameState.check("gate:calls"):
-		_bit(room, Vector2(221, 200), _photograph, {"stay": true}).set_meta("furniture", true)
+		_bit(room, Vector2(221, 200), _photograph, {"stay": true, "own_light": true}).set_meta("furniture", true)
 	if not has("act4_done"):
 		return
 	var no := int(book().get("off", 0))
@@ -897,6 +927,8 @@ func _furnish(room, between: bool = false) -> void:
 
 ## 1959, pinned to the pane of the booth: Rosie in front, five men in white jackets behind her.
 func _photograph(n: CanvasItem) -> void:
+	if SpriteLib.draw_thing(n, "photo_1959", 0, Vector2(0, -22)):
+		return
 	n.draw_set_transform(Vector2(0, -22), -0.05, Vector2.ONE)
 	n.draw_rect(Rect2(-8, -6, 16, 12), INK)
 	n.draw_rect(Rect2(-7.3, -5.3, 14.6, 10.6), Color("efe3c6"))
@@ -912,6 +944,9 @@ func _photograph(n: CanvasItem) -> void:
 
 func _feather(n: CanvasItem, at: Vector2, turn: float) -> void:
 	n.draw_set_transform(at, turn, Vector2.ONE)
+	if SpriteLib.draw_thing(n, "white_feather"):
+		n.draw_set_transform(Vector2.ZERO)
+		return
 	n.draw_colored_polygon(PackedVector2Array([Vector2(-8, 0), Vector2(-3, -3), Vector2(5, -2.4), Vector2(9, 0), Vector2(4, 1.8), Vector2(-3, 2)]), INK)
 	n.draw_colored_polygon(PackedVector2Array([Vector2(-7, 0), Vector2(-3, -2.2), Vector2(4.6, -1.6), Vector2(8, 0), Vector2(4, 1.1), Vector2(-3, 1.2)]), Color("fbf7ee"))
 	n.draw_line(Vector2(-10, 0.6), Vector2(6, -0.2), Color("b9b2a8"), 0.7)
@@ -924,7 +959,7 @@ func ah_off4(room) -> void:
 	_look(room, 500.0)
 	var p: Player = room.player
 	var t := _tess(room, Vector2(586, 226), -1)
-	_bit(room, t.position, func(n): _paper(n, n.at_hand() + Vector2(2, -2), Vector2(8, 10)), {"on": t})
+	_bit(room, t.position, func(n): _paper(n, n.at_hand() + Vector2(2, -2), Vector2(8, 10)), {"on": t, "own_light": true})
 	p.position = Vector2(330, 286)
 	_go(room, t, Vector2(552, 242), 34.0)
 	await _go(room, p, Vector2(476, 248), 85.0)
@@ -984,12 +1019,14 @@ func ah_off5(room) -> void:
 		on = await _talk(room, "ah_off5_b", {0: func(): room.act(t, "laugh", 1); room.act(p, "laugh", -1)})
 		if on:
 			_bit(room, t.position, func(n): _icon(n, "the_record", n.at_hand() + Vector2(2, 7), 15.0), {"on": t})
-			await _go(room, t, Vector2(478, 243), 60.0)
-			if valid(room):                          # U is on the second shelf from the bottom
-				room.act(t, "kneel", -1)
+			await _go(room, t, UNCLES, 95.0)
+			if valid(room):                          # U is on the second shelf from the bottom, as high as she can reach
+				room.act(t, "point_up", -1)
 				Audio.sfx("paper_slide", -8.0)
 			await _rest(room, 0.9)
 	_off_end(room, COUNTER)
+
+const UNCLES := Vector2(394, 238)
 
 ## Ninety seconds of trumpet, and she looks at the clock.
 func ah_off6(room) -> void:
@@ -1017,7 +1054,7 @@ func ah_off7(room) -> void:
 	var p: Player = room.player
 	var t := _at_the_booth(room)
 	room.act(t, "", -1)
-	_bit(room, t.position, func(n): _paper(n, n.at_hand() + Vector2(2, -2), Vector2(9, 7)), {"on": t})
+	_bit(room, t.position, func(n): _paper(n, n.at_hand() + Vector2(2, -2), Vector2(9, 7)), {"on": t, "own_light": true})
 	await _go(room, p, DOOR, 85.0)
 	face(p, -1)
 	var on: bool = await _talk(room, "ah_off7", {0: func(): room.act(t, "offer", 1), 2: func(): room.act(t, "", -1), 4: func(): room.act(t, "", 1),
@@ -1025,11 +1062,12 @@ func ah_off7(room) -> void:
 	if on and valid(room):
 		_drop_bits()
 		_look(room, 306.0)
-		_go(room, p, Vector2(320, 243), 75.0)
-		await _go(room, t, Vector2(292, 243), 75.0)
+		_go(room, p, Vector2(327, 243), 75.0)
+		await _go(room, t, Vector2(285, 243), 75.0)
 		if valid(room):
-			p.position = Vector2(320, 243)
-			room.act(t, "kneel", 1)
+			p.position = Vector2(327, 243)
+			_bit(room, Vector2(307, 242), func(n): SpriteLib.draw_thing(n, "record_box", 1), {"own_light": true})      # N to Z: T, for trumpet
+			room.act(t, "tend", 1)
 			room.act(p, "kneel", -1)
 			Audio.sfx("paper_slide", -12.0)
 		await _rest(room, 3.0)
@@ -1056,14 +1094,13 @@ func ah_off8(room) -> void:
 		room.shake(3)
 	await _rest(room, 0.7)
 	var pad := func():
-		room.act(t, "", 1)
-		_bit(room, t.position, func(n): _paper(n, n.at_hand() + Vector2(2, -2), Vector2(9, 11), 3), {"on": t})
-	var on: bool = await _talk(room, "ah_off8", {0: func(): room.act(p, "", 1), 3: func(): room.act(p, "pockets", 1), 5: pad, 6: func(): room.act(t, "", -1),
+		room.act(t, "write", 1)
+	var on: bool = await _talk(room, "ah_off8", {0: func(): room.act(p, "", 1), 3: func(): room.act(p, "pockets", 1), 5: pad, 6: func(): room.act(t, "write", -1),
 		7: func(): room.act(p, "laugh", 1), 8: func(): room.act(t, "laugh", -1)})
 	if on and valid(room):
 		_bit(room, Vector2(549, 262), func(n):         # it comes down between them, from side to side
 			var k := minf(n.t / 2.2, 1.0)
-			_feather(n, Vector2(sin(n.t * 3.2) * 11.0 * (1.0 - k * 0.6), lerpf(-120.0, -4.0, k)), sin(n.t * 3.2) * 0.5), {"live": true})
+			_feather(n, Vector2(sin(n.t * 3.2) * 11.0 * (1.0 - k * 0.6), lerpf(-120.0, -4.0, k)), sin(n.t * 3.2) * 0.5), {"live": true, "own_light": true})
 		await _rest(room, 0.5)
 		if valid(room):
 			room.act(t, "look_up", -1)
@@ -1117,10 +1154,9 @@ func ah_off10(room) -> void:
 	var cards := [true]
 	_bit(room, t.position, func(n):
 		var h: Vector2 = n.at_hand() if cards[0] else Vector2(-7, -22)
-		_paper(n, h + Vector2(1, -5), Vector2(9, 7), 2), {"on": t})
-	var painted: bool = After.parts.callers._painted(room, "mic_plug")      # the end of its cable, on the edge of the counter
-	room.vis.show_state("mic_plug", true, true)
-	_bit(room, BOOTH + Vector2(0, 6), _microphone.bind(painted))
+		_paper(n, h + Vector2(1, -5), Vector2(9, 7), 2), {"on": t, "own_light": true})
+	_bit(room, BOOTH + Vector2(0, 6), _microphone, {"own_light": true})
+	room.vis.show_state("mic_plug", false, true)          # there is only one of them
 	p.position = Vector2(300, 262)
 	room.act(t, "talk", -1)
 	_go(room, p, DOOR + Vector2(10, 4), 40.0)
@@ -1133,21 +1169,18 @@ func ah_off10(room) -> void:
 		6: func(): room.act(p, "pockets", -1), 7: func(): room.act(t, "headphones", -1)})
 	if on:
 		await _rest(room, 0.9)
-	if valid(room):
-		room.vis.show_state("mic_plug", false)            # plugged in again: she is on the air
 	_off_end(room, BOOTH, Vector2.INF, true)
 
-## It stands before her, and its cable ends right beside him: on the counter, or on the floor as long as nobody has painted that.
-func _microphone(n: Bit, painted: bool) -> void:
+## It stands before her, and its cable ends on the floor, right at his feet.
+func _microphone(n: Bit) -> void:
+	if SpriteLib.draw_thing(n, "mic_stand"):
+		return
 	var foot := Vector2(-17, 0)
-	if painted:
-		n.draw_polyline(PackedVector2Array([foot + Vector2(0, -2), foot + Vector2(8, 5), Vector2(8, 7), Vector2(26, 3), Vector2(42, -8), Vector2(54, -24), Vector2(62, -33), Vector2(70, -35)]), INK, 1.6)
-	else:
-		n.draw_polyline(PackedVector2Array([foot + Vector2(0, -2), foot + Vector2(8, 5), Vector2(8, 7), Vector2(24, 4), Vector2(38, 8), Vector2(45, 7)]), INK, 1.6)
-		n.draw_rect(Rect2(45, 4.6, 7, 4.8), INK)
-		n.draw_rect(Rect2(46, 5.6, 5, 2.8), Color("d8cfc0"))
-		n.draw_line(Vector2(52, 6), Vector2(55, 6), Color("d8b060"), 1.0)
-		n.draw_line(Vector2(52, 8), Vector2(55, 8), Color("d8b060"), 1.0)
+	n.draw_polyline(PackedVector2Array([foot + Vector2(0, -2), foot + Vector2(8, 5), Vector2(8, 7), Vector2(24, 4), Vector2(38, 8), Vector2(45, 7)]), INK, 1.6)
+	n.draw_rect(Rect2(45, 4.6, 7, 4.8), INK)
+	n.draw_rect(Rect2(46, 5.6, 5, 2.8), Color("d8cfc0"))
+	n.draw_line(Vector2(52, 6), Vector2(55, 6), Color("d8b060"), 1.0)
+	n.draw_line(Vector2(52, 8), Vector2(55, 8), Color("d8b060"), 1.0)
 	n.draw_rect(Rect2(foot + Vector2(-6, -2), Vector2(12, 3)), INK)
 	n.draw_line(foot, foot + Vector2(0, -36), INK, 2.0)
 	n.draw_circle(foot + Vector2(1, -39), 4.2, INK)
@@ -1168,11 +1201,12 @@ func ah_m25(room) -> void:
 		city.hold(str(burning.find_key(burning.values().max())), 250.0, 420.0)      # the last one is still dark
 	var t := _tess(room, Story.ROOF_CHAIRS[0], 1)
 	room.act(t, "sit", 1)
-	var plate := _bit(room, Vector2(346, 215), Callable())
+	var plate := _bit(room, Vector2(346, 215), Callable(), {"own_light": true})
 	var his := [false]
 	plate.paint = func(n):
+		SpriteLib.draw_thing(n, "plate_roof", 0, Vector2(0, -11))
 		for i in 3:
-			_sandwich(n, Vector2(-7 + i * 7, -13) if i < 2 or not his[0] else Vector2(10, -20), i)
+			_sandwich(n, Vector2(-7 + i * 7, -13) if i < 2 or not his[0] else Vector2(12, -17), i)
 	p.position = Vector2(240, 268)
 	_bit(room, p.position, func(n): SpriteLib.draw_thing(n, "paper_cup", 0, n.at_hand() + Vector2(1, 33)), {"on": p})
 	await _go(room, p, Vector2(366, 264), 90.0)
@@ -1221,6 +1255,8 @@ func _wants_up() -> bool:
 	return ["move_left", "move_right", "move_up", "move_down", "punch", "kick", "jump", "guard", "interact"].any(func(a): return Input.is_action_pressed(a))
 
 func _sandwich(n: CanvasItem, at: Vector2, i: int) -> void:
+	if SpriteLib.draw_thing(n, "third_sandwich", i, at + Vector2(0, 1)):
+		return
 	n.draw_rect(Rect2(at + Vector2(-3, -6), Vector2(6, 7)), INK)
 	for row in [[-5.2, 1.6, "e8bd78"], [-3.6, 1.0, "7fae52"], [-2.6, 1.2, "c8503c"], [-1.4, 1.6, "e8bd78"]]:
 		n.draw_rect(Rect2(at.x - 2.3 + 0.2 * i, at.y + float(row[0]), 4.4, float(row[1])), Color(str(row[2])))
@@ -1234,6 +1270,7 @@ func ah_m50(room) -> void:
 	_open(room, 366.0, 1.5, 232.0)
 	var p: Player = room.player
 	var dot := person(room, "dot", Vector2(380, 246), {"facing": -1})
+	dot.apply_sheet(SpriteLib.character("dot_coat"))      # she has only just come from the bus
 	_bit(room, Vector2(424, 263), func(n): _icon(n, "egg_basket", Vector2(0, -23), 24.0))
 	await _go(room, p, Vector2(334, 284), 100.0)
 	face(p, 1)
@@ -1279,6 +1316,7 @@ func ah_m75(room) -> void:
 		4: func(): face(price, -1), 5: func(): face(price, 1), 6: func(): face(price, -1)})
 	if on:
 		_go(room, eli, Vector2(150, 330), 120.0)
+		room.act(price, "wave", -1)              # after him, very friendly
 		await _rest(room, 1.1)
 	if valid(room):
 		_done()

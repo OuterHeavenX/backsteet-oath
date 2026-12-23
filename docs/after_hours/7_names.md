@@ -134,6 +134,40 @@ Stills of the room `bw_bigtop`, mood `show`, `requires='never'` (the script show
 
 The sky over the Neon Mile: `game/assets/fx2/stars.webp`, 640 x 240 u at density 2.
 
+### Things of the story scenes: group `story` (light of the room each is used in)
+
+Anchor: foot = the middle of the lower edge, hand = the hand that holds it. `_bit(.., {"own_light": true})` in `story.gd` leaves them untinted.
+
+|Name|Size, frames|Anchor, what, who draws it|
+|-|-|-|
+|`record_case`|28 x 21|foot. The suitcase full of records beside the hatch; `callers.gd _suitcase`|
+|`arthur_trunk`|34 x 15|foot. Canvas over wood, packed since 1939, label THE SEA; `callers.gd _trunk`|
+|`hand_flowers`|18 x 22|hand. Late summer flowers tied with string; `callers.gd _flowers`|
+|`hand_lantern`|10 x 16, 2|hand. The flame moves, the glow stays in the script; `callers.gd _lantern`|
+|`record_box`|26 x 24, 2|foot. 0 red, A - M; 1 blue, N - Z; `callers.gd _box`|
+|`drum_stool`|16 x 16, 4|foot. One turn, a quarter per frame; `callers.gd _stool`|
+|`aid_tin`|19 x 18|foot. First aid, open, on the floor beside Nico's chair; `story.gd ah_off2`|
+|`long_lever`|15 x 25|foot, the hub 15 up. Post and quadrant in the winding house; `callers.gd _long_lever`|
+|`lever_arm`|5 x 24|the hub, upright, the script turns it; `callers.gd _long_lever`|
+|`broom`|14 x 46|the middle where the bristles touch the floor, upright, the script turns it; `callers.gd _broom`|
+|`cable_coil`|46 x 34|hand. Half wound up, its end trails to the right; `callers.gd _cable`|
+|`mic_stand`|78 x 54|the foot of the stand is 17 to the left of the anchor, the red plug ends 55 to the right; `story.gd _microphone`|
+|`canvas_roll`|84 x 36, 2|middle. 0 hangs between two people, 1 lies over one shoulder; `story.gd _canvas`|
+|`photo_1959`|16 x 12|middle, den 6. Pinned to the pane of the booth; `story.gd _photograph`|
+|`white_feather`|20 x 6|middle, den 6; `story.gd _feather`|
+|`curb_lamp`|9 x 52, 2|foot. 0 dark, 1 burning; its light stays in the script; `story.gd _draw_curb`|
+|`gray_files`|24 x 16|foot = the table top; `story.gd ah_list`|
+|`third_sandwich`|7 x 8, 3|foot. 1 has a bite out of it; `story.gd _sandwich`|
+|`plate_roof`|25 x 8|foot. Below them; `story.gd ah_m25`|
+|`letter_bundle`|13 x 12|middle, den 6. Forty-nine letters and red signal wire; `opening.gd _bundle`|
+|`arrived_plate`|72 x 11|middle. Lies over the right half of the board, its letters where the painted board of the evenings after has them; `opening.gd _arrived_plate`|
+|`roof_note`|26 x 18|middle, den 6. FOR N. ROOF. BRING THE CLIPBOARD.; `opening.gd _note_on_the_booth`|
+|`air_lamp`|7 x 9, 2|foot. The red lamp on her transmitter: 0 off, 1 on (the name `signal_lamp` belongs to group `line`); `opening.gd _red_lamp`|
+|`request_card`|9 x 7, 4|middle, den 6. 0 a card, 1 its empty back, 2 a telegram (8 x 10), 3 the pad (9 x 11); `story.gd _paper`, `opening.gd _cards`, `_sailing`|
+|`spoon_plate`|13 x 5, 2|middle, den 6. A plate of the Lucky Spoon: 0 empty, 1 something hot on it; `day_guest.gd plate`|
+|`lamp_wreath`|24 x 26|middle. Nine paper flowers round the head lamp of Number Nine; `train_nine.gd _flowers`|
+|`wet_sack`|16 x 21|foot. CITY MAIL off its hook; the drops stay in the script; `callers.gd _wet_bag`|
+
 ## 7.2 Weapons (`game/assets/weapons2/`, icons `icons2/w_<id>.png`), by hand with `tools/art2/ui/gen_items.py`
 
 `signal_pole` (length 55, lamp 3.5 below the tip, like the one in the sheets `insp_weapon` and `reed`), `hatbox`, `cream_pie`, `sausages`, `bucket_paint` (a bucket of paint, thrown over heads). The first four have stand-ins.

@@ -10,7 +10,7 @@ extends Node2D
 ##   await dot.go(Vector2(520, 220), 90.0)
 ##   DayGuest.forget()                 the day is over
 
-const POSES := ["stand", "walk", "talk", "look_up", "wave", "cheer", "sit", "attention", "hold", "salute"]
+const POSES := ["stand", "walk", "talk", "look_up", "wave", "cheer", "sit", "attention", "hold", "salute", "drive", "cap_off"]
 static var _cut: Dictionary = {}          # sheet -> {pose: {fps, from, frames: [[texture, where it lies, size]]}}
 
 var room: Node
@@ -162,12 +162,14 @@ func _draw() -> void:
 	else:
 		var f: Array = a.frames[clampi(_last, 0, a.frames.size() - 1)]
 		draw_texture_rect(f[0], Rect2(f[1], f[2]), false)
-	for i in plates:                        # along the arm, one behind the other
-		plate(self, Vector2(6.0 + i * 5.0, -27.0 - i * 1.5), i % 2 == 0)
+	for i in plates:                        # on her hands, one on the other, and none of them ever falls
+		plate(self, Vector2(14.0 + i % 2 * 2.0, (-13.5 if pose == "sit" else -18.5) - i * 2.9), true)
 	draw_set_transform(Vector2.ZERO)
 
 ## A plate from the Lucky Spoon seen from the side; `full` = there is something hot on it.
 static func plate(n: CanvasItem, at: Vector2, full: bool = false) -> void:
+	if SpriteLib.draw_thing(n, "spoon_plate", 1 if full else 0, at):
+		return
 	n.draw_rect(Rect2(at + Vector2(-6, -1), Vector2(12, 2.6)), Color("1c1226"))
 	n.draw_rect(Rect2(at + Vector2(-5.3, -0.6), Vector2(10.6, 1.5)), Color("f6f0e4"))
 	if full:

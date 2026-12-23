@@ -613,12 +613,12 @@ def lamps_of_the_town():
     pts = [(884, 96), (1035, 100), (1186, 94)]
     W = [(X(u), Z(v, y)) for u, v in pts]
     g = G('string')
-    f = lambda j, t: (W[j][0] + (W[j + 1][0] - W[j][0]) * t, W[j][1] + (W[j + 1][1] - W[j][1]) * t - .95 * 4 * t * (1 - t))
+    f = lambda j, t: (W[j][0] + (W[j + 1][0] - W[j][0]) * t, W[j][1] + (W[j + 1][1] - W[j][1]) * t - (1.10, .95)[j] * 4 * t * (1 - t))      # the left one hangs lower: clear of the I of ROSIE'S
     for j in (0, 1):
         g.tube([(*f(j, t / 24)[:1], y, f(j, t / 24)[1]) for t in range(25)], .011, flat('#3a2a3a'), 5)
     ink = flat('#2a2030', .4)
     k = 0
-    for j, t, kind in ((0, .10, 'bulb'), (0, .30, 'paper'), (0, .52, 'cage'), (0, .75, 'star'), (1, .22, 'miner'), (1, .45, 'ship'), (1, .68, 'globe'), (1, .90, 'fair')):
+    for j, t, kind in ((0, .10, 'bulb'), (0, .30, 'paper'), (0, .41, 'star'), (0, .52, 'cage'), (1, .22, 'miner'), (1, .45, 'ship'), (1, .68, 'globe'), (1, .90, 'fair')):
         x, z = f(j, t)
         z -= .03
         g.tube([(x, y, z + .03), (x, y, z - .05)], .010, ink, 5)

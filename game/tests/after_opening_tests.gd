@@ -166,11 +166,18 @@ func _day_5() -> void:
 	await snap("d5_fish")
 	await hands(func(): return w.dialogue.active and w.dialogue.idx >= 6, 2400, "still")
 	await snap("d5_letters")
+	await hands(func(): return not w.dialogue.active or w.dialogue.idx >= 8, 900, "still")
+	await snap("d5_price")
 	check(sheets_live() <= 8, "five: at most eight sheets (%d)" % sheets_live())
 	await hands(func(): return book().has("hour") and room().couple != null, 1800)
 	check(room().couple != null and not room().cutscene, "five: the hour begins, and he has the stick")
 	await frames(40)
 	await snap("d5_hour")
+	room().couple.position.x = 420.0                 # the board: ARRIVED
+	w.hud.visible = false
+	await frames(150)
+	await snap("d5_board")
+	w.hud.visible = true
 	op().dropped()
 
 ## Six windows, in his own order, with a save in the middle.
@@ -327,11 +334,16 @@ func _deliver(no: int, id: String, r: String, x: int) -> void:
 	(func():
 		await Story.talk(room(), n)
 		over[0] = true).call()
+	if no == 1:
+		await frames(20)
+		check(npc("price").scripted_anim == "sit", "letter 1: Price is on her stool")
 	await hands(func(): return w.ui_layer.get_children().any(func(c): return c is LetterCard) or over[0], 1200, "still")
 	check(not over[0], "letter %d: there is a card" % no)
 	if no in [1, 9]:
 		await frames(24)
 		await snap("letter_%d" % no)
+	if no == 1 and await hands(func(): return w.dialogue.active and w.dialogue.idx >= 1 and not w.ui_layer.get_children().any(func(c): return c is LetterCard), 2400, "still"):
+		await snap("letter_1_price")
 	check(await hands(func(): return over[0], 3000, "still"), "letter %d: read out" % no)
 	await quiet_moment()
 
@@ -458,6 +470,9 @@ func _roof() -> void:
 	await snap("roof_city")
 	await hands(func(): return w.dialogue.active and w.dialogue.idx >= 4, 2400, "still")
 	await snap("roof_1")
+	await hands(func(): return not w.dialogue.active, 2400, "still")
+	await frames(170)
+	await snap("roof_cards")
 	await hands(func(): return w.ui_layer.get_children().any(func(c): return c is SignField), 4000, "still")
 	await frames(30)
 	var f: SignField = w.ui_layer.get_children().filter(func(c): return c is SignField)[0]
