@@ -1,5 +1,86 @@
 # Changelog
 
+## 1.8.0-rc1 (2026-12-23): Act IV, "West", and a new look for the whole town
+Step 4 of the longer-game plan, together with a complete scenery upgrade. Design: `docs/ACT_FOUR.md`; the art
+pipeline: `tools/scenery/README.md`.
+- **Act IV: West.** The fence at the west end of Kettle Street comes down, and behind it lies the sea and a dead
+  funfair, Lamplight Pier. Greyline's Order of Clearance takes effect at sunrise on the first, in three days. If the
+  pier is licensed, open, lit and has patrons by then, the order is waste paper. Eight new story stages lead from the
+  fence over the pier, up Velvet Street and into Greyline's tower, back to the fair's opening night and through to the
+  sunrise after it.
+- **Fifteen new places:** the pier's steps, its underside, the midway, the carousel, the big wheel and its top
+  gondola, Birdie's taffy kitchen; Velvet Street, the Hill Incline (a funicular), Greyline Plaza, the lobby of the
+  tower, an elevator with a grand piano, the paper archive on Floor 31, the crown room and the staff kitchen. The boardwalk and
+  uptown are on the map and on the bus line.
+- **Two new gangs with manners of their own:** the Front Desk queues politely and fights one after the other; the
+  Strands announce every trick before they do it. The Strike Crew comes to take down the arch, and Otto has a word with them. **Three new bosses:** Birdie
+  Strand on her running carousel, the lawyer Everett Quill with the twins Harrow and Stone in the archive, and
+  Georgina Crane's wrecking ball on the wheel pier, where the whole town answers the roll call.
+- **Tess, second half.** The love story runs through all of it: she is the voice on the air, she has a plan of her
+  own, and the evening at the fair is a playable date: bottles, ducks and a strip of four photographs, a dance to
+  "Walk Me West", and the talk at the top of the wheel. Then four in the morning, the sunrise, and the walk home that
+  Nico didn't take two years ago. The ending is a pile of photographs that depends on how each district's story ended.
+- **Ten new side jobs** on the pier and uptown (Harold the walrus in four parts, Velvet Street in four parts, the
+  soup trolley, the bench on Tuesdays), four keepsakes and four pieces of gear. Price has her Cold Cases as
+  soon as Rook is beaten, and other words for them after the act.
+- **Every scene can be skipped,** also the long ones without a text box: tap SKIP in the corner, or press Esc or (B). If no button
+  is there, the first tap or press brings it up. Where Nico can still move (the dance, the walk home) hold GUARD. The credits have
+  that button now too, a finger held on the picture speeds them up (on a tablet there was no way out of them), and they roll
+  over the painted street.
+- **A new look for the whole town.** Every street and every room is now a small 3D set, lit and photographed by the
+  project's own tools and finished with ink and paint: shop windows with rooms behind them, wet streets that mirror
+  the neon, lamps, laundry, trains, gulls, cats and people at their windows. All 36 older places were rebuilt around
+  their old doors, exits and fights, and Kiki's five murals with them. A new title screen shows Kettle Street, and
+  after the act it shows the pier with its lights on.
+- **Every place has a before and an after.** Rosie's has its roller shutters down until Tess is back; Duke's wreck becomes the children's
+  stand; what Greyline had locked up in its depot goes home to Kettle Street; the boats, the ironworks and the station fill up again.
+- **The pictures follow the story.** Gates, bridges, ladders and shutters change while Nico stands there: Duke goes
+  down, and the gate behind him swings open on the Canal Market. The sea under the pier has foam, glints and wet sand,
+  and the ground shows what is coming before a wave or a water jet.
+- **New acting:** people talk with lowered fists, sit, wave, lean, dance, hug and sleep; every figure of the new act
+  has its own poses.
+- **21 pieces of music and 144 sounds,** all synthesized by the project's scripts (measured for level and length;
+  nobody has listened to them critically yet).
+- **The web version comes in four files.** The first one holds the Old Quarter and the Canal Market; the other three arrive
+  while you play. If one is late, a waiting screen says so and offers to stay where you are; a download that hangs on weak wifi
+  is asked for again after half a minute.
+- **The web version forgets songs again.** A browser keeps every song it has played unpacked in memory, about 30 MB each;
+  with all 21 that would be half a gigabyte by the end of an evening. Now the last three stay, and a boss's song is
+  unpacked while the screen is black instead of at the moment they step in. Songs also loop without a gap there, and one
+  that is still playing goes on when Nico walks through a door instead of starting over.
+- **Conversations are easier to watch:** the picture moves so that everybody who speaks stands above the text box, speech
+  bubbles no longer cover each other, messages and the LEVEL UP card wait until a talk is over, a beaten boss speaks from the
+  ground, and goals name the street or room Nico stands in.
+- **The game notices when a device cannot keep up:** after a quarter of a minute of slow play it names, once, the setting that makes the
+  picture lighter. With *Effects: Reduced* the places keep their painted look; cast shadows, reflections, drifting clouds, steam and sparks go.
+- **Repairs on the way:** a fight could stand still for good when the last enemy hid behind another (seen once in 24
+  automatic runs); a scene whose room is left now ends with that room instead of talking on in the next one; the film
+  bars come from the edge of the screen on 4:3 displays; nothing sticks out above or below the picture there; everyday tips retire once they have been read; a fight that
+  holds Nico at the end of a street says why.
+- **No more dead ends and no more waiting:** whoever ran out of Rook's office in the second before Eli spoke never found him
+  again, not even after loading; now he can always be found, also in a save that is already stuck there. Closing the game
+  during the ending of the third act leads back into the diner and no longer to Rook. The way out of a room stays
+  shut until the scene that belongs to the fight has been played: running on in that second used to undo the victory. When Nico goes
+  down in the same moment as the last of them, the talk waits for the next try instead of opening over the menu. Nobody walks on the
+  spot against a crate in a scene any more. The clock of the Alley Cat Cup and the paint on Kiki's walls stand still while the game is paused.
+- **Rook lets you read.** Between the two halves of his fight he went on hitting while his text box was open and the player
+  had no controls, in every version so far: whoever read slowly was knocked out in the middle of his sentence. Now he waits, and nobody
+  can hurt Nico any more while a scene has the controls.
+- **The older acts are as hard as they were.** The same automatic player that is knocked out 15 to 18 times in the first
+  three acts of 1.7.2 (three runs) is knocked out 14 to 17 times here (five runs), and needs 55 to 59 minutes of game time instead of 60 to 63.
+  All four acts take it about 101 minutes and 24 knockouts without shopping, 83 minutes and 8 knockouts if it spends half its
+  cash on food, and 91 minutes and 6 knockouts on Relaxed without shopping (no side jobs, no reading; a person takes longer).
+- **The older acts are staged better:** Tess holds the bat in her doorway and walks off with it over her shoulder, Jett comes over the
+  rail, the radio plays over a dark blue pier and over the roof at midnight, smoke hangs over the garage in the setback, Mara runs past Nico and
+  really hugs Eli, and the crew comes to the bridge one after the other, on its lines. Bosses speak to Nico's face; beaten ones give up on the ground or
+  on their knees, in the open and not behind a stack of crates, and both Pike sisters are there for it.
+- **American spelling** in everything players read, down to the painted signs. Only the staff of Greyline's tower still says "lift" and "queue".
+- **Saves:** new stages, flags, quests and items only. Saves of 1.7.2 load at the same place and go on into the new
+  act (tested with ten saves of the released version, one for each stage from the rooftops of the Neon Mile to the ending).
+- **Tests:** 12,706 unit checks and 8,400 checks in 29 suites that play the game, all green on the final state; three complete automatic games of all four
+  acts (without shopping, with food, on Relaxed); the browser version by emulated touch: start, sound, menus, shop, saves, credits, rooms of every
+  district and 30 scenes. Everything was drawn by software: nothing here was tried on a real tablet, phone, graphics card or Steam Deck.
+
 ## 1.7.2-rc1 (2026-12-21): buying inside the shop
 Published: the zips are on the `release-builds` branch and the play link https://outerheavenx.github.io/backsteet-oath/
 serves this build (checked byte for byte against the smoke-tested export).

@@ -6,7 +6,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 ## Release gates still open
 - **Human playtest not performed.** Nobody has played 1.8.0-rc1, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot takes
-  about BOTMIN in-game minutes for the four acts without shopping or side jobs (about 60 for the three acts of 1.7.2).
+  about 100 in-game minutes for the four acts without shopping or side jobs (about 60 for the three acts of 1.7.2).
   This is the reason for the `-rc` label.
 - **No measurement on a real GPU, tablet or phone yet.** Every number so far comes from a machine without a graphics
   card, with software rendering (see `docs/polish/PERF_REPORT.md`). This matters more than before: the new rooms are
@@ -31,7 +31,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **Weight on a tablet is unknown.** In an emulated iPad a new street takes about half a second to build (a tenth of a
   second before) and about 54 MB more texture memory than its old version; the frame rate there was the same. If a room
   stutters or the page reloads by itself, please report the device and the room.
-- **The first download of the web version is larger:** WEBFIRST MB before the title screen (57.5 MB in 1.7.2), and WEBLATER MB more while
+- **The first download of the web version is larger:** 63 MB before the title screen (57.5 MB in 1.7.2), and 95 MB more while
   playing, of which Act IV comes last. Losing the connection in the middle was tried in an emulated browser only.
 - **The games of the fair, Birdie's barrels and the wrecking ball have not been tried by touch by anybody.** The tests press
   the same buttons, but thumbs are slower than tests.
@@ -101,7 +101,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 
 ## Minor issues
 - Difficulty rises from the Neon Mile on for players who never buy food or manuals. Over all four acts a bot that never shops is
-  knocked out WHOLEKO times, one that spends half its cash on food SHOPKO times, and one on Relaxed RELAXKO times. Food,
+  knocked out 24 times, one that spends half its cash on food 8 times, and one on Relaxed 6 times. Food,
   Dot's free plate and Relaxed difficulty are the intended relief.
 - Permanent food bonuses are cheap relative to income (about $250 buys all of them). Whether that is a problem
   needs player evidence; see `docs/polish/ECONOMY_REVIEW.md`.
