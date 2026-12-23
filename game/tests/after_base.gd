@@ -95,6 +95,60 @@ func ring(id: String, heat: int = 0) -> CallKind:
 	await frames(30)
 	return c.kind
 
+var took: Array = []                 # what stood behind every door he took
+
+## A ride on Line 4 (scripts/after/line.gd) with one thumb and one button, until `cond` holds: he walks to a door and strikes there,
+## fights, and walks west when nobody is left. `at_tube`: "send", "ride" or "home"; `door`: which of them, from the east.
+func ride_on(button: String, cond: Callable, max_frames: int = 20000, at_tube: Callable = func(): return "send", door: int = 0) -> bool:
+	var line_: Node = After.parts.line
+	var t := 0
+	var stands := 0
+	var was_x := 0.0
+	while t < max_frames and not cond.call():
+		var m: Control = w.top_menu() if is_instance_valid(w) else null
+		if m is LineCards:
+			m._born = -9999
+			m._choose(at_tube.call())
+		elif m is CardBoard and not m.cards.is_empty():
+			m._born = -9999
+			m._choose(str(m.cards[0].info.id))
+		elif m is LineBoard or m is ResultSheet:
+			return cond.call()
+		elif room() == null or nico() == null or w.transitioning or line_._black != null:
+			steer(Vector2.ZERO)
+		elif line_.step == "doors" and not at_doors():
+			steer(Vector2.ZERO)
+		elif at_doors() and line_.signs.taken == "":
+			var c: Dictionary = line_.signs.cards[mini(door, line_.signs.cards.size() - 1)]
+			var d: float = c.x - nico().position.x
+			if absf(d) > 26.0:
+				steer(Vector2(signf(d), 0))
+			else:
+				steer(Vector2.ZERO)
+				await tap(button, 2)
+				if line_.signs != null and line_.signs.taken != "":
+					took.append(line_.signs.taken)
+		elif enemies().is_empty():
+			# round whatever stands in his way
+			stands = stands + 1 if absf(nico().position.x - was_x) < 0.5 else maxi(0, stands - 1)
+			was_x = nico().position.x
+			var round_ := 0.0 if stands < 6 else (1.0 if (stands / 40) % 2 == 0 else -1.0)
+			steer(Vector2(-1, round_) if not w.dialogue.active and not room().cutscene else Vector2.ZERO)
+		else:
+			await brawl(button, func(): return cond.call() or enemies().is_empty() or w.top_menu() != null or line_._black != null, 40)
+			t += 36
+		await frames(3)
+		t += 3
+	steer(Vector2.ZERO)
+	if not cond.call():
+		print("NOTE stuck after %d: step %s, stop %s, menu %s, paused %s, black %s, nico %s, foes %s, box %s, scene %s" % [t, line_.step, line_.stop, w.top_menu(), get_tree().paused, line_._black, nico().position if nico() else Vector2.ZERO,
+			enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state, e.leaving]), w.dialogue.active, room() != null and room().cutscene])
+	return cond.call()
+
+func at_doors() -> bool:
+	var line_: Node = After.parts.line
+	return line_.step == "doors" and line_.signs != null and is_instance_valid(line_.signs) and line_.signs.cards.all(func(c): return c.up >= 1.0) and line_._black == null
+
 ## Presses the button of the open result sheet once it can be pressed: "go", "stay" or "more".
 func press_sheet(button: String = "stay") -> void:
 	if await until(func(): return w.top_menu() is ResultSheet, 900):

@@ -3,8 +3,9 @@ extends "res://tests/after_base.gd"
 ## one button. It finds what one job leaves behind for the next, and says how long everything takes, what it pays and what stays in memory.
 ##   COUNT=40 calls (the usual run: 3)   LEVEL=18   LAMPS=14   HEAT=..   BUTTON=punch|kick|both   SEED=1   GOD=0 (he can be knocked out)
 ##   ROWS=nc_a,nc_b (only these calls, one after the other, instead of what the board deals)
+## The part `whole`: from a finished game of 1.8.0 on, lamp by lamp, whatever burns next (see there).
 
-const PARTS := ["calls", "calls2", "calls3", "tent"]
+const PARTS := ["calls", "calls2", "calls3", "tent", "whole"]
 
 var c: Node
 var button := "punch"
@@ -255,3 +256,216 @@ func _tent() -> void:
 		check(await until(func(): return After.job == null and not w.transitioning, 1800), "evening %d: it is over" % i)
 		await frames(90)
 		tidy("evening %d" % i)
+
+# ---------------------------------------------------------------- the whole part
+## Somebody who has finished the story opens the list, picks one of the dark lamps, takes the way it offers, plays what comes, and goes
+## wherever a scene waits for him. One line for every step with the minutes of the game, and a sum at the end.
+##   SAVE=finished_all|finished   UNTIL=100 lamps (the usual run: three more)   MINUTES=900   TRIES=3 for each lamp   BUTTON SEED GOD as above
+var _from := 0                       # the tick it began with
+var _tries := {}                     # lamp -> how often he has gone for it
+var _seen := {}                      # scene -> minute
+var _sheets := 0
+var _downs := 0
+
+func _minutes() -> float:
+	return (Engine.get_physics_frames() - _from) / 3600.0
+
+func _whole() -> void:
+	var file: String = OS.get_environment("SAVE") if OS.get_environment("SAVE") != "" else "finished_all"
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves_1_8_0/save_%s.json" % file))
+	if w and is_instance_valid(w):
+		w.queue_free()
+		await frames(2)
+	GameState.reset_new_game()
+	GameState.from_dict(d.data)
+	Story.busy = false
+	await _world()
+	seed(env("SEED", 1))
+	god = env("GOD", 1) == 1
+	button = OS.get_environment("BUTTON") if OS.get_environment("BUTTON") in ["punch", "kick"] else "punch"
+	c = After.parts.calls
+	_from = Engine.get_physics_frames()
+	var goal := env("UNTIL", 0)
+	var grown := [GameState.level, GameState.xp, GameState.stripes()]
+	print("NOTE from %s: level %d, %d lamps, $%d" % [file, GameState.level, After.lamps.count(), GameState.cash])
+	var idle := 0
+	while _minutes() < env("MINUTES", 900):
+		if not check2(await _calm(), "whole: he has his hands free again (%s)" % _state()):
+			break
+		if await _scene_waits():
+			continue
+		if goal == 0:                        # the usual run: it goes on, and that is all it wants to know
+			goal = After.lamps.count() + 3
+		if After.lamps.count() >= goal:
+			break
+		var l := _next_lamp()
+		if l.is_empty():
+			print("NOTE no dark lamp is left that he knows a way to: %s" % [After.lamps.list().filter(func(x): return not After.lamps.burns(x.id)).map(func(x): return x.id)])
+			break
+		_tries[l.id] = int(_tries.get(l.id, 0)) + 1
+		var before: int = After.lamps.count()
+		var at := _minutes()
+		var way: Dictionary = After.lamps.way(l)
+		if way.has("do"):
+			way.do.call()
+		await _whatever(l)
+		var got: int = After.lamps.count() - before
+		idle = 0 if got > 0 else idle + 1
+		print("NOTE %6.1f min  %-14s %d. try %5.1f min  %+d lamps = %3d  level %d.%02d  %d tickets  $%d  %s%s" % [_minutes(), l.id, _tries[l.id], _minutes() - at, got, After.lamps.count(), GameState.level,
+			int(100.0 * GameState.xp / GameState.xp_needed(GameState.level)), Pay.have(), GameState.cash, room().room_id if room() != null else "?", "" if After.lamps.burns(l.id) else "   (still dark)"])
+	print("NOTE whole: %.1f minutes, %d lamps, level %d, %.0f XP, %d tickets, $%d, %d sheets, %d times on the floor, scenes %s" % [_minutes(), After.lamps.count(), GameState.level, Pay.grown(grown), Pay.have(),
+		GameState.cash, _sheets, _downs, _seen])
+	print("NOTE whole: %s" % str(_weight()))
+	check(After.lamps.count() >= goal or OS.get_environment("UNTIL") != "", "whole: three more lamps (%d of %d)" % [After.lamps.count(), goal])
+
+func _state() -> String:
+	return "job %s, busy %s, scene %s, box %s, black %s, under way %s, menu %s, room %s, nico %s" % [After.job.name if After.job != null else "none", Story.busy, room() != null and room().cutscene, w.dialogue.active,
+		SceneFlow.is_black(), w.transitioning, w.top_menu(), room().room_id if room() != null else "none", nico().position if nico() != null else null]
+
+## Everything that is still open is put away, everything that still talks is heard.
+func _calm() -> bool:
+	var free := 0
+	for i in 5400:
+		var m: Control = w.top_menu()
+		if m is ResultSheet:
+			await press_sheet("stay")
+		elif m is CardBoard or m is LineBoard or m is LampMenu or m != null:
+			_put_away(m)
+			await frames(6)
+		elif After.job == null and room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black() and not w.transitioning:
+			free += 1
+			if free > 40:
+				return true
+		else:
+			free = 0
+			if i % 90 == 89 and After.job != null and not w.dialogue.active:
+				await tap(button, 2)
+		await frames(1)
+	return false
+
+func _put_away(m: Control) -> void:
+	if m is BtBoard or (m is CardBoard and not m is LineCards):
+		m._born = -9999
+		m._choose("")
+	elif m is LineBoard:
+		m._choose(false)
+	else:
+		m.close()
+
+## A scene that waits in some room (story.gd, own.due): he goes there.
+func _scene_waits() -> bool:
+	var story: Node = After.parts.story
+	for row in Content.after.story.due:
+		var where: String = story._place(row) if story.has_method("_place") else str(row[1])
+		var id: String = story.due(where)
+		if id != str(row[0]) or int(_seen.get(id, 0)) >= 2:
+			continue
+		_seen[id] = int(_seen.get(id, 0)) + 1
+		var at := _minutes()
+		await w.change_room(where, "x:%d" % int(float(Content.room(where).width) * 0.5))
+		var done: bool = await until(func(): return story.due(where) != id, 7200)
+		check(done, "whole: the scene %s is played when he comes to %s (%s)" % [id, where, _state()])
+		check(await _calm(), "whole: %s lets him go again (%s)" % [id, _state()])
+		print("NOTE %6.1f min  %-14s scene in %s, %.1f min" % [_minutes(), id, where, _minutes() - at])
+		return true
+	return false
+
+## One of the dark lamps he knows a way to, those first that he has tried least.
+func _next_lamp() -> Dictionary:
+	var best: Array = []
+	var least := env("TRIES", 3)
+	for l in After.lamps.list():
+		if After.lamps.burns(l.id) or not After.lamps.way(l).has("do"):
+			continue
+		var n := int(_tries.get(l.id, 0))
+		if n < least:
+			least = n
+			best = []
+		if n == least and n < env("TRIES", 3):
+			best.append(l)
+	return best[randi() % best.size()] if not best.is_empty() else {}
+
+## The lamp's way has brought him somewhere, or straight into something: he plays it, whatever it is, until nothing happens any more.
+func _whatever(l: Dictionary, limit: int = 90000) -> void:
+	var from := Engine.get_physics_frames()
+	var still := 0
+	var looked := 0
+	var ended := false
+	while Engine.get_physics_frames() - from < limit:
+		var m: Control = w.top_menu()
+		var j: Node = After.job
+		if m is ResultSheet:
+			_sheets += 1
+			ended = true
+			await press_sheet("go" if randf() < 0.35 and not After.lamps.burns(l.id) else "stay")
+		elif m is LineCards:
+			await _tube(m)
+		elif m is BtBoard:
+			m._born = -9999
+			m._answer({"do": "raise", "no": clampi(int(str(l.id).substr(3, 1)), 1, 8) if str(l.id).begins_with("bt_") else After.parts.bigtop.due_no(), "from": 0} if not ended else {"do": ""})
+		elif m is LineBoard:
+			if ended:
+				m._choose(false)
+			else:
+				m.at = "landing" if str(l.id) in ["sx_through"] or randf() < 0.4 else After.parts.line.last_from()
+				m.heat = randi() % (After.parts.line.top_heat() + 1)
+				m._choose(true)
+		elif m is CardBoard:
+			var open: Array = m.data.cards.filter(func(x): return x.get("open", true)).map(func(x): return str(x.id))
+			m._born = -9999
+			m._choose(str(open[0] if randf() < 0.8 else open[randi() % open.size()]) if not ended and not open.is_empty() else "")
+		elif m != null:
+			_put_away(m)
+		elif room() == null or nico() == null or w.transitioning or w.dialogue.active or room().cutscene or Story.busy:
+			steer(Vector2.ZERO)
+			still = 0
+		elif j == c:
+			if c.state in ["call", "way"] and c.kind != null:
+				await _play(24000)
+			elif Engine.get_physics_frames() % 40 < 3:
+				await tap(button, 2)
+			still = 0
+		elif j == After.parts.bigtop:
+			await brawl(button, func(): return w.top_menu() != null or After.job != j or Story.busy, 1200)
+			still = 0
+		elif j == After.parts.line:
+			took = []
+			await ride_on(button, func(): return w.top_menu() is ResultSheet or w.top_menu() is LineCards or After.job != j, 6000, func(): return "send", randi() % 3)
+			still = 0
+		elif j != null:
+			still = 0
+		else:
+			still += 1
+			if still == 60 and not ended:
+				_look_round(looked)
+				looked += 1
+				still = 0 if looked < 6 else still
+			if still > 240 or (ended and still > 60):
+				break
+		await frames(3)
+	steer(Vector2.ZERO)
+
+## At the tube: with an empty bag he rides on, a full one he sends up half of the time, and somebody who is nearly down goes home.
+func _tube(m: LineCards) -> void:
+	var cards: Array = m.data.cards.map(func(x): return str(x.id))
+	var word := "home" if not "ride" in cards or nico().hp < GameState.max_hp() * 0.35 else ("send" if "send" in cards and randf() < 0.5 else "ride")
+	m._born = -9999
+	m._choose(word)
+	await frames(6)
+
+## He is where the way has led him, and nothing has begun by itself: the board of this place, whoever stands near, whatever can be used.
+func _look_round(turn: int) -> void:
+	var here: String = room().room_id
+	if here == "bw_bigtop":
+		After.parts.bigtop.program()
+	elif here == "sx_landing":
+		After.parts.line.open_board()
+	else:
+		var near: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.talkable) + room().props.filter(func(p): return p.talk != "" and p.can_use())
+		near = near.filter(func(n): return absf(n.position.x - nico().position.x) < 320.0)
+		near.sort_custom(func(a, b): return absf(a.position.x - nico().position.x) < absf(b.position.x - nico().position.x))
+		if turn < near.size():
+			if near[turn] is NPC:
+				Story.talk(room(), near[turn])
+			else:
+				Story.use_prop(room(), near[turn])

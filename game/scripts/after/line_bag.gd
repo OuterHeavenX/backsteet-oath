@@ -8,8 +8,8 @@ extends RefCounted
 ##   var d := bag.take(0.5)       {xp, cash, tickets} in whole numbers, and it is empty; what is not taken stays below
 ##   bag.through() bag.through(1)      the factor now, and with one more station passed
 ##
-## LineBag.Hud is what a service shows on the screen: the satchel under his plate, the way to the next station, heat and records, the rule
-## of a stop, coins on their way into the bag, the gold arrow.
+## LineBag.Hud is what a service shows on the screen: the satchel under his plate, the way to the next station, the heat, the rule of a
+## stop, coins on their way into the bag, the gold arrow. (The records turn at the top right: LineRecords.Discs.)
 
 var line: AfterPart
 
@@ -150,13 +150,8 @@ class Hud extends Control:
 		var times_: String = LineBag.times(line.bag.through())
 		if times_ != "x1":
 			_words(UIKit.font_big, Vector2(x + 18.0, 92), times_, 12.0, UIKit.MUSTARD, 5)
-		x = 8.0                                # a line of its own: on a narrow screen the left sign begins right beside it
 		if line.heat > 0:
-			x += _words(UIKit.font_bold, Vector2(x, 109), "HEAT %d" % line.heat, 9.0, UIKit.DANGER.lightened(0.3)) + 8.0
-		for id in line.records.on:
-			var tex := SpriteLib.icon(str(line.records.rows().get(id, {}).get("disc", "")))
-			draw_texture_rect(tex, Rect2(x, 98, 15, 15), false, Color.WHITE if line.records.has(id) else Color(0.4, 0.4, 0.45, 0.7))
-			x += 17.0
+			_words(UIKit.font_bold, Vector2(8, 109), "HEAT %d" % line.heat, 9.0, UIKit.DANGER.lightened(0.3))      # a line of its own: on a narrow screen the left sign begins right beside it
 		if _rule_t > 0.0 and rule_text != "":
 			_draw_rule()
 		if _arrow:

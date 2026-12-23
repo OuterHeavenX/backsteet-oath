@@ -334,7 +334,10 @@ func _asleep(e: Enemy) -> bool:
 ## Its word over his head (or at `at`), and its disc jumps.
 func _say(id: String, text: String, at: Vector2 = Vector2.INF) -> void:
 	var room: Node = line.world.room
-	room.float_text(at if at != Vector2.INF else room.player.position + Vector2(0, -66), text, TEXT)
+	if at == Vector2.INF:                # long words stay on the screen when he stands at its edge
+		at = room.player.position + Vector2(0, -66)
+		at.x = clampf(at.x, room.cam_left() + 60.0, maxf(room.cam_left() + 60.0, room.cam_right() - 60.0))
+	room.float_text(at, text, TEXT)
 	_show(id)
 
 ## One large word above him that stays on the screen when he stands at its edge.

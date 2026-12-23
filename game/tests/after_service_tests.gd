@@ -9,7 +9,6 @@ const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "cho
 var l: Node:
 	get: return After.parts.line
 var last_home := {}
-var took: Array = []                 # what stood behind every door it took
 
 func _landing(opts: Dictionary = {}, ever := {}, flags: Array = []) -> void:
 	var o := {"level": 18, "lamps": 28}
@@ -36,55 +35,6 @@ func _stop_over(worth: Dictionary) -> void:
 
 const OPEN := ["sx_salt_seen", "sx_salt_open", "sx_canal_seen", "sx_canal_open", "sx_kettle_seen", "sx_kettle_open", "sx_sea_seen", "sx_sea_open"]
 const FOUND := ["runner", "tuesday", "tour", "groom", "plumber", "mime", "census", "courier2", "teacher", "trainee"]
-
-## One thumb, one button, until `cond` holds. `at_tube`: "send", "ride" or "home"; `door`: which of them, from the east.
-func ride_on(button: String, cond: Callable, max_frames: int = 20000, at_tube: Callable = func(): return "send", door: int = 0) -> bool:
-	var t := 0
-	var stands := 0
-	var was_x := 0.0
-	while t < max_frames and not cond.call():
-		var m: Control = w.top_menu() if is_instance_valid(w) else null
-		if m is LineCards:
-			m._born = -9999
-			m._choose(at_tube.call())
-		elif m is CardBoard and not m.cards.is_empty():
-			m._born = -9999
-			m._choose(str(m.cards[0].info.id))
-		elif m is LineBoard or m is ResultSheet:
-			return cond.call()
-		elif room() == null or nico() == null or w.transitioning or l._black != null:
-			steer(Vector2.ZERO)
-		elif l.step == "doors" and not at_doors():
-			steer(Vector2.ZERO)
-		elif at_doors() and l.signs.taken == "":
-			var c: Dictionary = l.signs.cards[mini(door, l.signs.cards.size() - 1)]
-			var d: float = c.x - nico().position.x
-			if absf(d) > 26.0:
-				steer(Vector2(signf(d), 0))
-			else:
-				steer(Vector2.ZERO)
-				await tap(button, 2)
-				if l.signs != null and l.signs.taken != "":
-					took.append(l.signs.taken)
-		elif enemies().is_empty():
-			# round whatever stands in his way
-			stands = stands + 1 if absf(nico().position.x - was_x) < 0.5 else maxi(0, stands - 1)
-			was_x = nico().position.x
-			var round_ := 0.0 if stands < 6 else (1.0 if (stands / 40) % 2 == 0 else -1.0)
-			steer(Vector2(-1, round_) if not w.dialogue.active and not room().cutscene else Vector2.ZERO)
-		else:
-			await brawl(button, func(): return cond.call() or enemies().is_empty() or w.top_menu() != null or l._black != null, 40)
-			t += 36
-		await frames(3)
-		t += 3
-	steer(Vector2.ZERO)
-	if not cond.call():
-		print("NOTE stuck after %d: step %s, stop %s, menu %s, paused %s, black %s, nico %s, foes %s, box %s, scene %s" % [t, l.step, l.stop, w.top_menu(), get_tree().paused, l._black, nico().position if nico() else Vector2.ZERO,
-			enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state, e.leaving]), w.dialogue.active, room() != null and room().cutscene])
-	return cond.call()
-
-func at_doors() -> bool:
-	return l.step == "doors" and l.signs != null and is_instance_valid(l.signs) and l.signs.cards.all(func(c): return c.up >= 1.0) and l._black == null
 
 func _begin(from: String = "landing", hot: int = 0) -> void:
 	l.begin(from, hot)
@@ -584,7 +534,7 @@ func _loop() -> void:
 	check(l.dodging() and l.heat == 2, "loop: people without a ticket")
 	check(await ride_on("punch", func(): return l.stop is LinePlatform, 30000), "loop: four stops")
 	check(room().room_id == "sx_salt", "loop: and it comes out before Salt Street")
-	check(took.size() == 4, "loop: four doors (%s)" % [took])
+	check(took.size() == 4 or "moles" in took, "loop: four doors, or a hole that saves him the rest (%s)" % [took])
 	check(await ride_on("punch", func(): return w.top_menu() is LineCards, 12000), "loop: at the tube")
 	var had: Dictionary = l.bag.whole()
 	check(await ride_on("punch", func(): return at_doors() and l.sec == 6, 3000, func(): return "ride"), "loop: RIDE ON")
