@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Night Calls: one call from tap to tap (scripts/after/calls.gd), the board, and the kinds of calls.
 
-const PARTS := ["frame", "lose", "hang"]
+const PARTS := ["frame", "lose", "hang", "way"]
 
 func _frame() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18, "lamps": 14})
@@ -48,6 +48,25 @@ func _lose() -> void:
 	check(await until(func(): return After.job == null and not w.transitioning, 600), "lose: he stays")
 	await frames(60)
 	tidy("lose")
+
+## A call that goes on in the next street: the record plays on, its time stands still, and only who was beaten counts.
+func _way() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	var k: CallKind = await ring("nc_oq_ball")
+	var foes := enemies()
+	check(await brawl("punch", func(): return k.down() == 1, 3000), "way: one is down")
+	var left: int = c.clock
+	check(await c.go_on("oq_brickrow", "x:300", k.r), "way: into the next street")
+	check(room().room_id == "oq_brickrow" and GameState.night and room().closed and c.state == "call", "way: by night, and closed")
+	check(left - c.clock < 20, "way: the time of the record stood still (%d)" % (left - c.clock))
+	check(enemies().size() == 3 and k.standing().size() == 3 and not foes.any(func(e): return is_instance_valid(e)), "way: whoever stood in the last street stayed there")
+	check(c.plays() == Content.room("oq_chainlot").get("music", "") and k.form() == "A", "way: the record is still the same")
+	c.give_up()
+	check(await until(func(): return After.job == null and not w.transitioning, 600), "way: he hangs up")
+	await frames(60)
+	check(room().room_id == "oq_brickrow" and c.plays() == "", "way: and stands in the second street by day")
+	tidy("way")
 
 func _hang() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18})

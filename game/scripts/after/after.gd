@@ -5,7 +5,9 @@ extends PartsHost
 ##
 ## What the player has done lies in GameState.after (it survives New Game+), see part.gd, book().
 
-const PARTS := ["lamps", "prizes", "calls", "bigtop", "line", "story", "opening"]
+## A piece may lie in several files: hats.gd and odds.gd belong to the calls, guards.gd and arthur.gd to the line, opening.gd to the story
+## (AfterPart.root()). A name whose file does not exist yet does no harm.
+const PARTS := ["lamps", "prizes", "calls", "hats", "odds", "bigtop", "line", "guards", "arthur", "story", "opening"]
 
 var lamps: Node:                      # After.lamps.count(), see lamps.gd
 	get: return parts.get("lamps")

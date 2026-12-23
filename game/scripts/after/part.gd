@@ -34,6 +34,10 @@ func get_up(room: Node, share: float = 1.0) -> void:
 	if valid(room) and is_instance_valid(room.player):
 		room.player.get_up(roundi(GameState.max_hp() * share))
 
+## What plays in every room this piece's job goes through: "" = the room's own music, "none" = nothing.
+func plays() -> String:
+	return ""
+
 ## Every tick of the fight while this piece's job runs: not in a pause, not in the moment of a hard blow.
 func tick(_room: Node) -> void:
 	pass

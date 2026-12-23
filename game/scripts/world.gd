@@ -240,6 +240,9 @@ func play_room_music(fade: float = 0.8) -> void:
 	var id := GameState.pick(rd.music_if, plain) if rd.has("music_if") else plain
 	if id == plain and After.prizes != null:
 		id = After.prizes.song(rd, plain)      # a record he has bought, played by the whole street
+	var song: String = After.job.plays() if After.job != null else ""
+	if song != "":
+		id = "" if song == "none" else song    # a call, a bout or a ride plays its own, from room to room
 	if id == "":
 		Audio.stop_music(fade)
 	else:

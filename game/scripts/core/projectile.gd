@@ -209,10 +209,14 @@ func _check_hits() -> void:
 	if team != Actor.TEAM_PLAYER:
 		return
 	for p in room.props:
-		if not p.breakable or p.broken:
+		if p.broken or not (p.breakable or p.on_hit.is_valid()) or hit.has(p.get_instance_id()):
 			continue
 		if absf(p.position.x - position.x) < p.half_w + 6 and absf(p.position.y - p.depth_r - position.y) < p.depth_r + 8 and z < 30:
-			p.break_open()
+			hit[p.get_instance_id()] = true
+			if p.breakable:
+				p.break_open()
+			else:
+				p.receive_hit(owner_actor if is_instance_valid(owner_actor) else null, {}, raw, 1 if vx > 0 else -1)      # a thing of a scene that answers blows
 			if kind == "break":
 				_break()
 			else:

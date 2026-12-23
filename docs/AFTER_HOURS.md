@@ -19,20 +19,21 @@ Sizes are screen units: the screen is 640 x 360, a person is 48 tall, the walls 
 |-|-|-|
 |`after.gd` `part.gd` `pay.gd` `night.gd` `strings.gd` `lamps.gd` `prizes.gd`|the core: jobs, pay, night, strings of lights, lamps, tickets and hats|done; change only what you must, in a commit of its own|
 |`piece.gd`|what a call and a stop have in common: `alive() wait(ticks) until(cond, limit) put() send() standing() down() notice()`|done|
+|`thing.gd`|`AfterThing.put(room, "van", at, {size solid hit use ..})`: everything that stands in a room and can be struck, walked round, used, pushed; a plain box with its name on it until the picture exists|done|
 |`calls.gd` `call_kind.gd`|one call from tap to sheet; the base of all kinds|done, belongs to C1|
 |`call_board.gd` `call_twists.gd` `call_lamp.gd`|the board of cards, heat, streets' tricks and friends, the lamp scene|C1|
 |`call_clear.gd` `call_shutter.gd` `call_paint.gd` `call_chase.gd` `call_duel.gd`|kinds|C2|
 |`call_dark.gd` `call_walk.gd` `call_carry.gd` `call_haul.gd`|kinds|C3|
-|`call_hat.gd`, `hat_<oq cm iy nm ul fr bw up>.gd`|the eight men in hats|C4|
-|`call_odd.gd`, `odd_<id>.gd`|twelve odd calls|C5|
+|`call_hat.gd`, `hat_<oq cm iy nm ul fr bw up>.gd`, part `hats.gd` (where they stand afterwards, what they say and do for him)|the eight men in hats|C4|
+|`call_odd.gd`, `odd_<id>.gd`, part `odds.gd` (what each of them leaves behind in the city)|twelve odd calls|C5|
 |`bigtop.gd` `bt_applause.gd` `bt_rules.gd` `bt_open.gd`, `ui/bt_board.gd`|the evening, the house, the rules, the open ring, the posters|T1 (frame done)|
 |`bt_guest.gd`, `bt_duke bt_pikes bt_otto bt_jett .gd`|guests|T2 (base done)|
 |`bt_kowal bt_mae bt_birdie bt_benny bt_company .gd`|guests, the last evening, the bow|T3|
 |`line.gd`, `line_bag.gd`, `line_doors.gd`, `ui/line_*.gd`|the service: record, doors, bag, tube, cards, stations, landing, saving|L1 (frame done)|
 |`stop_<check gate trunks lost phone tea dark box>.gd`|stops|L2|
 |`stop_<tide mail hush car express senior choir cake whale moles lastcall drill>.gd`|stops|L3|
-|`core/punctual.gd`, `guards.gd`, `boss_porter.gd` `boss_signals.gd` `platform_<sx_salt sx_canal>.gd`, `data/after/inspectors.json`|the minute, the gang, two guardians, the rules of their rooms|L4|
-|`boss_crisp.gd` `boss_arthur.gd` `platform_<sx_kettle sx_sea>.gd`|two guardians, their rooms, the timetable drill|L5|
+|`core/punctual.gd`, part `guards.gd`, `boss_porter.gd` `boss_signals.gd` `platform_<sx_salt sx_canal>.gd`, `data/after/inspectors.json`|the minute, the gang, two guardians, the rules of their rooms|L4|
+|part `arthur.gd`, `boss_crisp.gd` `boss_arthur.gd` `platform_<sx_kettle sx_sea>.gd`|two guardians, their rooms, the timetable drill|L5|
 |`story.gd`|beginnings, off the air, the drummer, the telephone, the hatch|S1 (frame done)|
 |`opening.gd`|letters, Ticket No. 1, Opening Day, reply, roof, wedding, what people say|S2|
 
@@ -41,6 +42,8 @@ Sizes are screen units: the screen is 640 x 360, a person is 48 tall, the walls 
 ## 2. The core in short
 
 - **A job.** `After.start(self)` (false = something else runs), then `run += 1; var r := run`, and behind every await `if not mine(r): return`. `await After.finish(self, res, ["next", ..])` pays, looks at the lamps, saves, shows `ResultSheet` and returns the word on the button; unless that word is in the list the job is over. `After.over(self)` ends it without a sheet. While a job runs `GameState.busy_evening` is true: no patrols, ambushes, parcels or room events.
+- **A part** is a file named in `After.PARTS`; functions with the right name are found by themselves (`talk_<npc> use_<prop> enter(room) intro_<boss> beaten_<boss> errand_<kind> <event>`, list in `core/parts_host.gd`). A second file of a piece says whose book it shares: `func root() -> String: return "calls"`.
+- **Music:** `plays()` of the running job names the song for every room it goes through (`""` = the room's own, `"none"` = silence).
 - **Knocked out.** `knocked_out(room) -> true`, its own sheet, `get_up(room)`; the next try is started with `call_deferred`, never inside.
 - **After a job the street is clean**: `Room.at_rest()` takes away arena, closed exits, rules, offers, things, darkness. The test helper `tidy()` checks it.
 - **Foes:** `Pay.foes(floor, heat)` gives tier and factors; `beat()` in `part.gd` and `put()`/`send()` in `piece.gd` never let a fight hang (after 20 s without a blow they walk in again, after a minute the furthest goes home).
@@ -133,9 +136,9 @@ Way out of every station: door x 200, tube x 128, mouth x 8 to 88. Arrivals: bor
 ## 6. Night Calls
 
 The frame (`calls.gd`): `take(id, heat)` → black, two boxes (`air`, later `again`), `Packs.need`, `Night.begin`, bus, `kind.dress(room)`, record, `await kind.play()`, HANDLED., `kind.after(won)`, sheet, next. `kind` has `row` (its line in `own.calls`, `own.hats`, `own.odd`), `heat`, `men`, `n(key)` (its numbers in `own.num.<kind>`), `tess(key)` (Tess's lines in `own.kinds.<kind>`), `care()` (its own bell), `counter()` (the words at the top), `share()`.
-**Form** A the first two times a kind is won, then A and B in turn (`c.form()`, C1), described kind by kind in 1_calls 6. **Tests:** `await ring(id, heat)`, `await brawl("punch", cond)`, `await press_sheet("go")`, `tidy()`.
+**Form** A the first two times a kind is won, then A and B in turn (`form()`), described kind by kind in 1_calls 6. **Tests:** `await ring(id, heat)`, `await brawl("punch", cond)`, `await press_sheet("go")`, `tidy()`.
 The street tables (`own.streets`: `pools shelves windows breakers`) are screen units of the real rooms. The `street` twist of a district is a `LaneHazard` for both teams (1_calls 8.1). Friends come at heat 5 and with the whistle; they are allies (`Story.spawn_ally`), leave with their `out` line.
-A call that goes through several streets: `room` is where the bus stops, the next streets come from its `path`/`route`; between two streets `await calls.go_on(room_id, spawn)` (C1 writes it: short black, `dress` again, the clock stands still).
+A call that goes through several streets: `room` is where the bus stops, the next streets come from its `path`/`route`; between two streets `if not await calls.go_on(room_id, spawn, r): return "lost"` (short black, `dress` again, the record plays on and its time stands still, whoever stayed behind is no longer counted). The street is closed: the kind itself sees that he has reached its end.
 
 ## 7. The Big Top
 

@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -84,6 +84,40 @@ func _offers() -> void:
 	check(nico().context_short() == "THROW", "offers: only there")
 	room().withdraw("shake")
 	check(room().offers.is_empty(), "offers: taken back")
+
+## A thing that any blow and anything thrown strikes, that stands in the way, that can be used, and that is gone when the job is.
+func _things() -> void:
+	await evening("oq_kettle", "x:700")
+	var p := nico()
+	var n := {"hit": 0, "use": 0}
+	var t := AfterThing.put(room(), "no_such_picture", p.position + Vector2(34, 0), {"size": Vector2(40, 50), "solid": Vector2(36, 10),
+			"hit": func(_who): n.hit += 1, "use": ["BANG", "Bang on it", func(): n.use += 1]})
+	await frames(4)
+	check(p.context_short() == "BANG", "things: ACTION is offered")
+	for b in ["punch", "kick", "interact"]:
+		p.facing = 1
+		await tap(b)
+		await frames(40)
+	check(n.hit == 2 and n.use == 1, "things: PUNCH and KICK strike it, ACTION uses it (%s)" % [n])
+	var x := p.position.x
+	steer(Vector2.RIGHT)
+	await frames(60)
+	steer(Vector2.ZERO)
+	check(p.position.x < t.position.x - 10.0, "things: he cannot walk through it (%d of %d)" % [p.position.x, t.position.x])
+	check(not await_moved(t), "things: it stands")
+	var there: bool = await t.move_to(t.position.x + 60.0, 240.0)
+	check(there and t.position.x > x + 80.0, "things: it slides")
+	n.hit = 0
+	p.equip_weapon("brick")
+	p.facing = 1
+	await tap("interact")
+	check(await until(func(): return n.hit == 1, 90), "things: a brick strikes it as well")
+	room().at_rest()
+	await frames(3)
+	check(not is_instance_valid(t) and room().offers.is_empty() and room().props.all(func(q): return is_instance_valid(q)), "things: gone with the job")
+
+func await_moved(t: Node2D) -> bool:
+	return absf(t.position.x - nico().position.x) > 200.0
 
 func _hearts() -> void:
 	await evening("oq_kettle", "x:700")

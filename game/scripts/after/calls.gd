@@ -6,6 +6,7 @@ extends AfterPart
 ##   After.parts.calls.take("nc_oq_suds")        the call begins: black, two boxes, the bus, the street by night
 ##   After.parts.calls.open_board()              the three cards
 ##   await After.parts.calls.ended               (for tests) a call is over and its sheet closed: true = won
+##   if not await calls.go_on("oq_brickrow", "x:40", r): return "lost"      a call that runs through several streets: the next one
 ##
 ## A call has no save of its own: whoever closes the game in the middle stands where he took it, and it is the first card again
 ## (book().out).
@@ -14,7 +15,7 @@ signal ended(won: bool)
 
 const KIND := "res://scripts/after/call_%s.gd"
 
-var state := ""                      # "" nothing runs, "air" on the way, "call" he is at it, "over" the sheet
+var state := ""                      # "" nothing runs, "air" on the way, "call" he is at it, "way" between two of its streets, "over" the sheet
 var kind: CallKind = null
 var row: Dictionary = {}
 var heat := 0
@@ -25,6 +26,7 @@ var _dead := 0                       # ticks until Tess has to say something aga
 var _dead_said: Array = []
 var _bells: Array = []
 var _black: CanvasLayer
+var _song := ""                      # what the record is, as long as it plays
 
 func _ready() -> void:
 	board.calls = self
@@ -110,12 +112,33 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 	long = record(c)
 	clock = long
 	_dead = 0
-	Audio.play_music(str(c.get("song", Content.room(str(c.room)).get("music", "old_quarter"))), 0.1)
+	_song = str(c.get("song", Content.room(str(c.room)).get("music", "old_quarter")))
+	Audio.play_music(_song, 0.1)
 	if int(_map("met").get(str(c.kind), 0)) < 3:
 		kind.tess("hint")
 	var res: String = await kind.play()
 	if mine(r):
 		await _over(res == "won", r)
+
+## The call goes on in the next street: a short black, then dress() again. The record plays on, but its time stands still meanwhile.
+## Whoever still stands in the last street stays there and is no longer counted. False = this try is over.
+func go_on(id: String, spawn: String, r: int) -> bool:
+	if not mine(r) or kind == null or state != "call":
+		return false
+	state = "way"
+	kind.men = kind.men.filter(func(e): return not is_instance_valid(e) or e.dead or e.counted)
+	Night.begin()
+	var there: bool = await world.change_room(id, spawn)
+	if not mine(r):
+		return false
+	state = "call"
+	return there
+
+func plays() -> String:
+	match state:
+		"air": return "none"             # it begins when he stands in the street
+		"call", "way": return _song if clock > 0 or long == 0 else "none"
+	return ""
 
 func _kind(c: Dictionary, r: int) -> CallKind:
 	_drop_kind()
@@ -137,7 +160,7 @@ func _drop_kind() -> void:
 
 ## Every street of the call, while the screen is black (World._load_room).
 func dress(room: Node) -> void:
-	if not state in ["air", "call"] or kind == null:
+	if not state in ["air", "call", "way"] or kind == null:
 		return
 	_no_curtain()
 	for n in room.npcs.duplicate():      # it is midnight: whoever stands here by day is asleep

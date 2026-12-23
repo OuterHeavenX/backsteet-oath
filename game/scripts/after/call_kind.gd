@@ -7,6 +7,8 @@ extends AfterPiece
 ##
 ## The order: dress(room) while the screen is black, in every street of the call; play() once, from the moment Nico can move until it
 ## returns "won" or "lost"; tick() in every tick of the fight; clear() when it is over, however it ended; after(won) before the sheet.
+## A call through several streets: `if not await calls.go_on(next, "x:40", r): return "lost"`, and dress() comes again in the next one.
+## Things that can be struck, walked round and used: AfterThing.put(room, "van", at, {..}) (thing.gd).
 
 ## Who is still out at one in the morning, by the place on the lamp map: gang, and the paper cap or boater all of them wear.
 const GANGS := {"old_quarter": ["dogs", "paper"], "canal_market": ["rats", ""], "ironworks": ["yard", ""], "neon_mile": ["saints", ""],
@@ -59,6 +61,12 @@ func after(_won: bool) -> void:
 ## A number of this kind: own.num.<kind>.<key> in data/after/calls.json; a pair is [normal, relaxed].
 func n(key: String, fallback: float = 0.0) -> float:
 	return calls.num(str(row.get("kind", "")), key, fallback)
+
+## Form "A" the first two times this kind is won, from then on "B" and "A" take turns; at heat 10 always "B". What B is stands in the
+## design (1_calls.md 6); a kind without one does not ask. A row may say it itself ("form").
+func form() -> String:
+	var met := int(calls._map("met").get(str(row.get("kind", "")), 0))
+	return str(row.get("form", "B" if heat >= 10 or (met >= 2 and met % 2 == 0) else "A"))
 
 # ---------------------------------------------------------------- who is there
 func place() -> String:
