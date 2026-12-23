@@ -95,7 +95,19 @@
     "again": [["nc_somers", "surprised", "He's out again. He's taken the briefcase this time."]],
     "gone": "Mr. Somers walked home by himself. He stopped at every crossing and looked both ways.",
     "groups": [["oq_chainlot", 546, 2], ["oq_brickrow", 776, 2], ["oq_brickrow", 325, 2]],
-    "stands": 240
+    "stands": 240,
+    "nerves": 3,
+    "says": {
+     "start": ["Zzz. ...Gentlemen, if you'll open your folders..."],
+     "touch": ["Mm. Put it on my desk.", "Mm? Is it Thursday?", "Who moved the stairs?"],
+     "sleep": ["Zzz... page four...", "Zzz... I'll take that as a yes.", "Zzz... good question, Dennis.", "Zzz... motion carried."],
+     "wait": ["Yes, dear.", "In a minute, dear.", "Zzz... I am waiting."],
+     "go": ["Yes, dear."],
+     "lost": ["Where... why am I holding a slipper?"],
+     "far": ["Zzz... after you..."],
+     "home": ["Meeting adjourned. Zzz."]
+    },
+    "rec": 115
    },
    {
     "place": "old_quarter",
@@ -152,7 +164,10 @@
     ],
     "end": ["abel", "happy", "Seventy-five! I wished for a good fight and a cake. I saw the fight from the window."],
     "again": [["dot", "neutral", "Mr. Abel says one birthday wasn't enough. He's seventy-five, hon. I'm not arguing with him."]],
-    "gone": "Dot carried the cake herself, with a skillet in the other hand. Not a candle went out."
+    "gone": "Dot carried the cake herself, with a skillet in the other hand. Not a candle went out.",
+    "left": [75, 50, 25, 0],
+    "says": {"crack": ["Whoosh. That was his twenties.", "There go the good years.", "...Happy birthday to the pavement."], "near": ["Is it somebody's birthday?", "What flavor?", "Make a wish! ...I'll start."], "home": ["Seventy-five! Who counted?"]},
+    "rec": 95
    },
    {
     "place": "canal_market",
@@ -213,7 +228,10 @@
     ],
     "end": ["nc_amsel", "happy", "Eleven minutes late, on the dot. She cried a little. So did I. Good hands, that boy."],
     "again": [["nc_amsel", "neutral", "Miss Hollis sent the clock back. She says it was only ten minutes late. I've had a word with it."]],
-    "gone": "Mr. Amsel pushed the clock over himself, in a baby carriage. It struck all the way. People took their hats off."
+    "gone": "Mr. Amsel pushed the clock over himself, in a baby carriage. It struck all the way. People took their hats off.",
+    "left": [11, 9, 5, 0],
+    "says": {"crack": ["Tick. ...Tick-tick.", "It's catching up!", "It's ON TIME. Take it back."], "near": ["That can't be the time.", "Whose clock is that?", "Is it noon? It's DARK."], "home": ["Eleven minutes late. Oh, it's perfect."]},
+    "rec": 150
    },
    {
     "place": "canal_market",
@@ -234,7 +252,19 @@
     ],
     "end": ["nc_groom", "happy", "She said yes! She said it to your delivery boy first, it was dark. But then she said it to me."],
     "again": [["nc_groom", "happy", "It's our anniversary. One week. She wants me to do it again, exactly the same, with the men and everything."]],
-    "gone": "She got tired of waiting and came to him. He'd already knelt. In a puddle. She said yes to all of it."
+    "gone": "She got tired of waiting and came to him. He'd already knelt. In a puddle. She said yes to all of it.",
+    "says": {
+     "start": ["How's my hair? Don't answer that."],
+     "touch": ["The ring! ...I've got the ring.", "I've got my GOOD shoes on!", "Not the flowers!", "My speech! It was in that sleeve!", "I need a second."],
+     "cold": ["What if she says no?", "...What if she says YES?", "I left the iron on.", "Do I look like a husband?", "I've forgotten her name. ...Joan. It's Joan."],
+     "again": ["You're right. You're right.", "Other way. Yes.", "I don't even own an iron."],
+     "wait": ["Waiting. I'm good at waiting."],
+     "go": ["Going. I'm going."],
+     "lost": ["I'll take the bus! It's a SIGN!"],
+     "far": ["Don't leave me alone with me!"],
+     "home": ["Joan? ...Hi. I had a speech."]
+    },
+    "rec": 170
    },
    {
     "place": "canal_market",
@@ -252,7 +282,10 @@
     ],
     "end": ["nc_boats", "neutral", "Four boats out, four boats in. Not the same couples. They all seem very happy."],
     "again": [["nc_boats", "surprised", "The lamps are out again. I've got nine boats on the water tonight. Nine! Word got around."], ["tess_radio", "happy", "Three breakers, Nico. Hurry, or I'll have to marry somebody on the air."]],
-    "gone": "The couples rowed home by ear. There was a lot of 'Is that you?' and a lot of 'No.'"
+    "gone": "The couples rowed home by ear. There was a lot of 'Is that you?' and a lot of 'No.'",
+    "names": ["ONE BOAT IN", "TWO BOATS IN", "ALL FOUR IN"],
+    "hum_at": [960, 250],
+    "hums": ["Do you mind? We're at the chorus."]
    },
    {
     "place": "canal_market",
@@ -270,7 +303,11 @@
     "air": [["rhea", "angry", "Somebody's stealing our stall. Ours. Piece by piece. Do you have any idea how that feels?"], ["tess_radio", "neutral", "Rhea, half this city knows how that feels. He's on his way. Count your fish."]],
     "end": ["lou", "surprised", "All back. The counter, the ice, the fish. And two bicycles we've never seen before. We're giving them BACK, Rhea."],
     "again": [["rhea", "neutral", "They're at the stall again. Lou wants to call the police. I've never seen Lou want to call the police."], ["tess_radio", "happy", "Tell Lou it's all right to want that. Nico's closer."]],
-    "gone": "Lou sat on the counter and sang until they put everything back. Lou knows one song."
+    "gone": "Lou sat on the counter and sang until they put everything back. Lou knows one song.",
+    "pics": ["haul_counter", "haul_scales", "haul_ice", "haul_stool", "haul_eel", "haul_sign"],
+    "house": "lou",
+    "talks": {"THE EEL": ["(The eel looks out. The eel has seen worse.)"], "THE SIGN": ["FRESH. MOSTLY."]},
+    "says": {"house": ["That's MY stool! ...It's all my stool!", "Rhea! I've got it! Cover me!", "Left side, I know, LEFT side."], "off": ["It's going to smell in there forever."], "home": ["Two bicycles? Those aren't ours. ANY more."]}
    },
    {
     "place": "canal_market",
@@ -358,7 +395,10 @@
     ],
     "end": ["nc_switch4", "neutral", "All green. One's yellow. That one's always been yellow."],
     "again": [["nc_switch4", "neutral", "Switch House 4. It's dark again. I know where everything is by now. I'd just like to see it."]],
-    "gone": "The night man found all three breakers by falling over them. He's keeping a list of what hurts."
+    "gone": "The night man found all three breakers by falling over them. He's keeping a list of what hurts.",
+    "names": ["GREEN", "GREEN", "...YELLOW"],
+    "hum_at": [960, 224],
+    "hums": ["I'm IN the refrigerator. It's off. I'm still hot."]
    },
    {
     "place": "ironworks",
@@ -417,7 +457,14 @@
     ],
     "end": ["otto", "neutral", "Not a mast broke. ...Nobody saw you carry that, right? Good. Me neither."],
     "again": [["otto", "neutral", "I made another one. There's a smaller bottle in it. With a ship. ...Don't say anything."], ["tess_radio", "happy", "I'm not saying anything. ...Nico, he made a SMALLER one."]],
-    "gone": "Otto carried it himself, four steps at a time, and sat down after each four. He got there at dawn."
+    "gone": "Otto carried it himself, four steps at a time, and sat down after each four. He got there at dawn.",
+    "left": [3, 2, 1, 0],
+    "says": {
+     "crack": ["Man overboard.", "She's down by the bow.", "That's a raft in a bottle."],
+     "near": ["How'd you get it IN there?", "Is it a small ship or a big bottle?", "My uncle had one. He was in it.", "Wait. Wait. How?"],
+     "home": ["Over the stove. Left a bit. Don't tell Otto I cried."]
+    },
+    "rec": 140
    },
    {
     "place": "neon_mile",
@@ -434,7 +481,11 @@
     "air": [["nc_sparky", "neutral", "Sparky's TV, Repairs and Regrets. They're carrying out the window display. One of them's still on. I was watching that."], ["tess_radio", "neutral", "Nico, try to get it back before the end of the picture."]],
     "end": ["nc_sparky", "neutral", "All back in the window. I missed the end, but I can guess. She married the other one."],
     "again": [["nc_sparky", "surprised", "The sets are walking again. It's the same picture. This time I'd really like to see who she marries."]],
-    "gone": "Sparky watched the end of the picture through the back of the van. They let him sit on the bumper."
+    "gone": "Sparky watched the end of the picture through the back of the van. They let him sit on the bumper.",
+    "pics": ["haul_tvbig", "haul_tvon", "haul_radios", "haul_antenna", "haul_armchair", "haul_box"],
+    "house": "townb",
+    "talks": {"THE ONE THAT'S ON": ["\"I can't marry you, Roger.\"", "\"Then who IS that, Roger?\"", "\"...That's not Roger.\""], "TWO RADIOS": ["Weather: some.", "This is Tess. Why am I bouncing?"]},
+    "says": {"house": ["Don't turn it off! She's about to say it!", "Careful, that one has regrets!", "Hold it still, I'm watching!"], "off": ["\"Goodbye, Roger.\" (Click.)"], "home": ["Shh. Shh! ...Oh, the OTHER one."]}
    },
    {
     "place": "neon_mile",
@@ -445,7 +496,7 @@
     "path": [["nm_marquee", 490, 1760], ["nm_arcade", 0, 1415]],
     "trait": "corpse",
     "sheet": "towna",
-    "hat": "stage_dagger",
+    "hat": "dagger",
     "mix": "m1",
     "who": "nc_corpse",
     "card": "I'm the body in Act Two",
@@ -455,7 +506,19 @@
     ],
     "end": ["nc_corpse", "happy", "Two men fainted. Nine years on the stage, and nobody ever fainted. Can he walk me home every night?"],
     "again": [["nc_corpse", "happy", "It's the body again. They've given me a line now. I say 'Argh.' I'd like to practice it on the way home."]],
-    "gone": "The body walked home alone. The whole Mile stepped aside. She nodded left and right."
+    "gone": "The body walked home alone. The whole Mile stepped aside. She nodded left and right.",
+    "says": {
+     "start": ["Don't mind the knife. Nobody minds the knife at work."],
+     "touch": ["Careful! I'm dead!", "Not the costume, it's rented!", "I die at NINE, not now!", "Stop it, I've got a matinee.", "I felt that. I'm not supposed to."],
+     "fright": ["She's DEAD! She's WALKING!", "There's a KNIFE in her!", "I didn't do it!", "AAAH! ...Evening, miss. AAAH!", "I'm calling my mother!", "Nope. No. Nope."],
+     "argh": ["Argh. ...Thank you.", "Was it the eyes?", "You should see it from the balcony.", "That's a review.", "Argh. Too much?"],
+     "wait": ["I'll play dead."],
+     "go": ["I rise."],
+     "lost": ["I'll take the bus! They'll have to give me a seat!"],
+     "far": ["You're walking too fast for a body!"],
+     "home": ["This is me. You've been a lovely audience."]
+    },
+    "rec": 120
    },
    {
     "place": "neon_mile",
@@ -492,7 +555,10 @@
     ],
     "end": ["nc_ardent", "happy", "HO EL. Beautiful. One day, the T."],
     "again": [["nc_ardent", "neutral", "Somebody gave us a T. It's from a tire shop. Now the whole sign's gone out. I think the others are offended."]],
-    "gone": "The porter stood on the steps all night and shouted HOTEL. They're full."
+    "gone": "The porter stood on the steps all night and shouted HOTEL. They're full.",
+    "names": ["H", "HO", "HO EL"],
+    "hum_at": [676, 224],
+    "hums": ["It ate my quarter. I'm humming at it till it gives in."]
    },
    {
     "place": "neon_mile",
@@ -527,7 +593,10 @@
     ],
     "end": ["nc_orpheum", "neutral", "Thirty-one plates, not a chip. She missed him with every single one. Either she's tired, or she's forgiven him."],
     "again": [["nc_orpheum", "surprised", "Stage door. We need plates again. She's stopped missing."], ["tess_radio", "surprised", "Is he all right? ...Is the show any better? ...Fine. Nico, thirty-one plates."]],
-    "gone": "They did Act Three with thirty-one pancakes. Nobody left early. They're keeping it in."
+    "gone": "They did Act Three with thirty-one pancakes. Nobody left early. They're keeping it in.",
+    "left": [31, 22, 9, 0],
+    "says": {"crack": ["That was Act One.", "She'll have to throw forks.", "That's the whole third act."], "near": ["Hey, dinner!", "Whose dishes are those?", "Thirty-one? Who's coming?"], "home": ["Not a chip. Now stand back, she's warming up."]},
+    "rec": 120
    },
    {
     "place": "neon_mile",
@@ -578,7 +647,10 @@
     "air": [["otis", "neutral", "Kessler Street Station. Somebody's been at the breakers. It's blacker than '71 down here, and I was there for '71."], ["tess_radio", "neutral", "Stay where you are, Otis. Nico, he'll be the one with the whistle."]],
     "end": ["otis", "happy", "There she is. You forget how green she is."],
     "again": [["otis", "surprised", "Dark again. I've been giving a gentleman directions for ten minutes. I think he's the fire hose."]],
-    "gone": "Otis found the breakers by himself. Forty years on one platform. They were where he left them."
+    "gone": "Otis found the breakers by himself. Forty years on one platform. They were where he left them.",
+    "names": ["ONE GREEN LAMP", "TWO GREEN LAMPS", "THERE SHE IS"],
+    "hum_at": [260, 224],
+    "hums": ["Zzz-hmm... Next stop... zzz... my stop."]
    },
    {
     "place": "underline",
@@ -596,7 +668,18 @@
     "air": [["line_inspector", "neutral", "Transit inspector. I'm to walk Tunnel 3 and write down what I see. I'd like to see fewer men with shovels."], ["tess_radio", "neutral", "Let him measure whatever he wants, Nico. That's how we get trains."]],
     "end": ["line_inspector", "neutral", "'Walls dry. Track sound. One courier, excellent.' There was a box for remarks. Nobody ever uses the box."],
     "again": [["line_inspector", "neutral", "Transit inspector. They've asked me to measure it again. It'll be the same length. I'd like to be sure."]],
-    "gone": "The inspector measured the men with the shovels. They stood up straight for it."
+    "gone": "The inspector measured the men with the shovels. They stood up straight for it.",
+    "says": {
+     "start": ["Tunnel 3. Commencing. ...Write 'commencing.'"],
+     "touch": ["That's going in the report.", "One hand. Dirty. Noted.", "Sir, I am on duty!", "Two shovels. I asked for fewer.", "I'll need that sleeve back."],
+     "measure": ["Two hundred and ten. Dry.", "Mold. Friendly.", "Track: present.", "Eleven feet. It was eleven feet last time, too."],
+     "wait": ["Waiting. Twenty-two seconds is customary."],
+     "go": ["Proceeding."],
+     "lost": ["I'll take the bus! That's going in the report, too!"],
+     "far": ["You are ahead of the schedule!"],
+     "home": ["Walls dry. Courier: one. Excellent."]
+    },
+    "rec": 120
    },
    {
     "place": "underline",
@@ -613,7 +696,11 @@
     "air": [["nc_bather", "neutral", "Tunnel 3. It's bath night, and they're carrying off the tub. I'm in it. I'm dressed. It's a cold tunnel."], ["tess_radio", "surprised", "And he took the telephone with him. Nico, bring that man back to his wall."]],
     "end": ["nc_bather", "happy", "Back against the wall, and it's still warm. Somebody hung a towel up. Nobody ever hung a towel up."],
     "again": [["nc_bather", "neutral", "It's the man in the tub. I'm moving again. I've brought a book this time."]],
-    "gone": "They set the tub down by themselves. It's heavy with a man in it, and he'd started giving directions."
+    "gone": "They set the tub down by themselves. It's heavy with a man in it, and he'd started giving directions.",
+    "pics": ["haul_tub", "haul_mat", "haul_soap", "haul_tubstool", "haul_duck", "haul_towel"],
+    "house": "townd",
+    "talks": {"THE TUB": ["Left a bit. Mind the rail.", "Somebody's letting the draft in.", "You're doing fine, boys. Wrong way, but fine.", "Has anybody got the soap?"], "THE DUCK": ["Squeak."]},
+    "says": {"house": ["He'll want his towel!", "I've got the duck! I've got the duck!", "Coming through! Bath night!"], "off": ["I'll be back by Thursday! It's bath night!"], "home": ["Still warm. Who's got the towel?"]}
    },
    {
     "place": "underline",
@@ -632,7 +719,14 @@
     ],
     "end": ["nc_gardener", "happy", "It's on the top step now, looking at the moon. We've decided not to eat it."],
     "again": [["nc_gardener", "neutral", "There's a second one. Smaller. It's heard about the sky from the first one."]],
-    "gone": "Eleven people carried the tomato up together. They took turns."
+    "gone": "Eleven people carried the tomato up together. They took turns.",
+    "left": [3, 2, 1, 0],
+    "says": {
+     "crack": ["Sorry, little fella.", "It's all right. It's got two more.", "It never saw the sky."],
+     "near": ["Careful! There's a TOMATO!", "I'm not stepping on that. Are you?", "Is it ripe? Don't look at it."],
+     "home": ["Look up, sweetheart. That's the moon."]
+    },
+    "rec": 120
    },
    {
     "place": "underline",
@@ -688,11 +782,11 @@
     "kind": "walk",
     "room": "fr_bridge",
     "at": 90,
-    "rec": 110,
+    "rec": 90,
     "path": [["fr_bridge", 120, 1010]],
     "trait": "gaps",
     "sheet": "townc",
-    "hat": "cap",
+    "hat": "flatcap",
     "mix": "m1",
     "who": "nc_tender",
     "card": "He's afraid of the gaps",
@@ -702,7 +796,19 @@
     ],
     "end": ["nc_tender", "happy", "He's here. Kettle's on. He says he crossed the last one by himself. He says you looked away on purpose."],
     "again": [["nc_tender", "neutral", "Bridge hut. He's at the stop again. He's fine with the gaps now. He says he'd still like the company."], ["tess_radio", "neutral", "Then talk to him, Nico. You can do that. I've heard you."]],
-    "gone": "The old tender went out and met him halfway. They crossed the last gap with their eyes shut, both of them."
+    "gone": "The old tender went out and met him halfway. They crossed the last gap with their eyes shut, both of them.",
+    "joints": [440, 880],
+    "says": {
+     "start": ["There's two gaps. I counted from the bus."],
+     "touch": ["Is he from the gap?!", "I'm new!", "I've got a thermos! It's all I've got!", "It's my first NIGHT!", "I want my hut!"],
+     "gap": ["That's one. I can hear it being empty.", "I'll do this one. ...Don't look."],
+     "over": ["Thank you. You've got a good arm.", "I did it! ...Did you look? Don't tell me."],
+     "wait": ["Here? Is here solid?"],
+     "go": ["All right. All right, all right."],
+     "lost": ["I'll take the bus! Buses don't have gaps!"],
+     "far": ["Is there another gap up there?"],
+     "home": ["There's a light on. There's a KETTLE on."]
+    }
    },
    {
     "place": "floodgate",
@@ -754,7 +860,9 @@
     ],
     "end": ["pump_clerk", "happy", "All three turning. Doris started first. Don't tell Mabel."],
     "again": [["pump_clerk", "sad", "They're out again. I've been talking to them so they don't worry. I've run out of things to say."]],
-    "gone": "The clerk turned all three by hand and talked to them while he did it. Pearl's cold is better."
+    "gone": "The clerk turned all three by hand and talked to them while he did it. Pearl's cold is better.",
+    "hum_at": [965, 228],
+    "hums": ["That's not a breaker, that's Pearl. *Cough.* Bless you, Pearl."]
    },
    {
     "place": "floodgate",
@@ -793,7 +901,11 @@
     ],
     "end": ["strand_barker", "happy", "Every duck home, folks! Nose to tail! One's facing the wrong way, and honestly, he looks happier!"],
     "again": [["strand_barker", "surprised", "Ladies and gentlemen! The ducks! AGAIN! At this point they know the way!"], ["tess_radio", "neutral", "Nico, turn them around at the corner."]],
-    "gone": "Gabby sold the inland cousins tickets to steal the ducks. Eleven of them paid."
+    "gone": "Gabby sold the inland cousins tickets to steal the ducks. Eleven of them paid.",
+    "pics": ["haul_pond", "haul_ducks", "haul_ducks", "haul_bell", "haul_bear", "haul_oneduck"],
+    "house": "strands_flanker",
+    "talks": {"THE POND": ["Splosh.", "Splosh. (Quack.)"], "THE BELL": ["Ding.", "Ding. Ding."], "ONE DUCK": ["(He's facing the other way.)"]},
+    "says": {"house": ["Ladies and gentlemen: a DUCK!", "Nose to tail! NOSE to TAIL!", "For my next trick, I put it BACK!"], "off": ["Ladies and gentlemen... the ducks have left the building."], "home": ["Every duck home! ...Is that one winking?"]}
    },
    {
     "place": "boardwalk",
@@ -812,7 +924,15 @@
     ],
     "end": ["nc_lobster", "neutral", "He went in without looking back. They never do. ...Vacancies: six."],
     "again": [["nc_lobster", "neutral", "Lobster Hotel. He came back. He says it was wet. He'd like to give it one more try."]],
-    "gone": "The guest walked to the sea by himself. It took till morning. He stopped twice to look at the lights."
+    "gone": "The guest walked to the sea by himself. It took till morning. He stopped twice to look at the lights.",
+    "left": [3, 2, 1, 0],
+    "says": {
+     "crack": ["He says he'll be writing a letter.", "He'd like to speak to the manager.", "He's walking. He says he's WALKING."],
+     "near": ["Is that dinner?", "Why's he looking at me?", "Table for one?"],
+     "pinch": ["SNAP.", "Snap, snap.", "SNAP. (Rude.)"],
+     "home": ["Splash. ...He didn't tip."]
+    },
+    "rec": 120
    },
    {
     "place": "boardwalk",
@@ -827,7 +947,10 @@
     "air": [["pepper", "surprised", "Strand's Taffy! Power's out in the middle of a pull! It's setting, and my sleeve's in it! This is a four-dollar emergency!"], ["tess_radio", "neutral", "Three breakers on the Midway, Nico. You've met them."]],
     "end": ["pepper", "happy", "I'm out. The sleeve isn't. New flavor. That's four dollars."],
     "again": [["pepper", "surprised", "Taffy! Lights are out! I've got BOTH sleeves in now! It's a special order! That's eight dollars!"]],
-    "gone": "Pepper ate her way out. It took an hour. She charged herself four dollars."
+    "gone": "Pepper ate her way out. It took an hour. She charged herself four dollars.",
+    "names": ["ONE ARM OUT", "SHE CAN SCRATCH", "FOUR DOLLARS"],
+    "hum_at": [930, 224],
+    "hums": ["THAT IS ME. I HUM. IT IS CLASSICAL."]
    },
    {
     "place": "boardwalk",
@@ -848,7 +971,19 @@
     ],
     "end": ["strand_ed", "happy", "I'm in. The lamp's on. I counted the posts so I wouldn't think. There's forty-one. Thank you. Sorry."],
     "again": [["strand_ed", "neutral", "It's Ed. I'm not scared tonight. I just thought he might be passing. Sorry."], ["tess_radio", "happy", "He's passing, Ed. He's been passing all night."]],
-    "gone": "All the cousins walked Ed home. He still counted the posts."
+    "gone": "All the cousins walked Ed home. He still counted the posts.",
+    "nerves": 4,
+    "says": {
+     "start": ["Hello. Sorry. It's me."],
+     "touch": ["AAH! Sorry! Sorry, everybody.", "Don't DO that! ...Are you all right?", "Sorry! Was that a person?", "I'm very easily startled. Sorry."],
+     "hide": ["I'm behind you. You can't see me.", "Tell them I'm not here.", "Are they big?"],
+     "wait": ["All right. You'll come back, though?"],
+     "go": ["Coming. Sorry."],
+     "lost": ["I'll take the bus! Sorry! Two seats, please!"],
+     "far": ["Excuse me? ...Hello? Sorry!"],
+     "home": ["Forty-one. That's me. Good night. Sorry."]
+    },
+    "rec": 100
    },
    {
     "place": "boardwalk",
@@ -901,7 +1036,12 @@
     ],
     "end": ["velvet_tenant", "happy", "All the chairs are out again. We're turning you up. Say something nice about my aunt."],
     "again": [["velvet_tenant", "neutral", "It's the chairs again. My aunt's trying to sit on all four of them. She can't keep that up."], ["tess_radio", "happy", "Hold on, ma'am. Nico, go. And this next one's for the aunt."]],
-    "gone": "The aunt stayed on her chair. They carried her three blocks, and she showed them the sights."
+    "gone": "The aunt stayed on her chair. They carried her three blocks, and she showed them the sights.",
+    "pics": ["haul_aunt", "haul_chair:0", "haul_chair:1", "haul_chair:2", "haul_chair:3", "haul_radio"],
+    "house": "townd",
+    "talks": {"MY AUNT": ["I'm in the middle of a row, young man.", "Is this the scenic route?", "Slower. That's my old school.", "Knit one, purl one, left at the lamp."], "THE RADIO": ["This is Kettle Street After Dark. Who's carrying me?"]},
+    "says": {"house": ["Auntie! Don't you move!", "That's the YELLOW one! That's mine!", "Put her down! ...Gently!"], "off": ["Send my knitting on!"], "home": ["Turn it up. She's talking about us."]},
+    "movers": 14
    },
    {
     "place": "uptown",
@@ -936,7 +1076,11 @@
     "air": [["mags", "neutral", "I've got an ice swan nobody ate. There's a wedding on Velvet Street at two. Two night porters. It's when they're both off."], ["tess_radio", "neutral", "Hurry, Nico. Every minute it looks more like a duck."]],
     "end": ["mags", "happy", "It got there as some kind of a bird. They cried. Nobody up here ever brought those two anything."],
     "again": [["mags", "neutral", "It's the porters. They've been married a month. They want another bird. They said any bird."]],
-    "gone": "The swan went by taxi and arrived as a glass of water. They drank it, both of them, half each."
+    "gone": "The swan went by taxi and arrived as a glass of water. They drank it, both of them, half each.",
+    "left": ["SWAN", "GOOSE", "DUCK", "PUDDLE"],
+    "says": {"crack": ["It's a goose now. Geese are fine.", "That's a duck. It's a WEDDING duck.", "It's a drink."], "near": ["May I take the bird, sir?", "Is that our swan, sir? It's shrinking.", "Ice for one, sir?"], "home": ["Oh! It's a... It's a bird!"]},
+    "rec": 120,
+    "hits": 6
    },
    {
     "place": "uptown",
@@ -972,7 +1116,20 @@
     ],
     "end": ["odette", "happy", "He walks properly. My Jett never walks, he arrives. Tell the girl she may keep this one."],
     "again": [["odette", "neutral", "Odette Vance. Cards again. I won twelve dollars, and now four pairs of gloves want to carry it for me."]],
-    "gone": "Mrs. Vance got home by herself. The gloves didn't. They're in her hall, sorting the mail."
+    "gone": "Mrs. Vance got home by herself. The gloves didn't. They're in her hall, sorting the mail.",
+    "gang": "desk",
+    "says": {
+     "start": ["You may walk with me. Not in front. Not behind."],
+     "touch": ["I am NOT crossing.", "Young man, that is my elbow.", "I know where my feet are.", "I won that money. Unhand it.", "One more, and I shall raise my voice."],
+     "hands": ["Allow me, ma'am.", "Mind the curb, ma'am.", "Your arm, ma'am?", "This way across, ma'am."],
+     "crossing": ["I live on THIS side.", "Twelve dollars, and an umbrella.", "There. Now YOU cross.", "Manners."],
+     "wait": ["I wait for nobody. ...Go on, then."],
+     "go": ["At last."],
+     "lost": ["Enough. TAXI!"],
+     "far": ["He arrives, too. Like my Jett."],
+     "home": ["Number twelve. You may go. ...Thank you."]
+    },
+    "rec": 100
    },
    {
     "place": "uptown",
@@ -1599,10 +1756,10 @@
    "paint": {"word": 1500, "back": 600, "blind": 90},
    "chase": {"lead": 150, "pace": 0.9, "spurt": 1.25, "far": 420, "far_ticks": 300, "throw": 240, "fall": 40, "last_hp": 1.6},
    "duel": {"ring": 170, "push": 70, "cheat": 900, "hp": 900, "hp_level": 0.05, "hp_min": 0.8, "hp_max": 1.6, "sits_at": 0.1},
-   "dark": {"light": 110, "candle": 150, "hum": 600, "spark": 150, "sees": 60, "apart": 350, "off": 120},
-   "walk": {"speed": 50, "nerves": 5, "free": 180, "behind": 260, "safe": 36, "touch": 26, "apart": 400},
-   "carry": {"cracks": 3, "pace": 0.85, "step_out": 180, "kick": 90},
-   "haul": {"pieces": 6, "movers": 8, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10},
+   "dark": {"light": 110, "candle": 150, "hum": 600, "spark": 150, "sees": 60, "apart": 350, "off": 120, "every": 540, "alone": 2700, "still": 900, "come": 2},
+   "walk": {"speed": 56, "nerves": 5, "free": 180, "behind": 260, "safe": 70, "touch": 26, "apart": 400, "asleep": 34, "still": 900, "behind_men": 2},
+   "carry": {"cracks": 3, "pace": 0.85, "step_out": 180, "kick": 130, "wobble": 200, "grace": 150, "alone": 3000, "melts": [7200, 10200, 13200], "still": 900, "hits": 4, "hits_4": 3, "eager": 0.5, "hp": 0.7, "power": 0.75},
+   "haul": {"pieces": 6, "movers": 18, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10, "full": 4, "mad": 260, "still": 1500, "power": 0.45, "bun": 0.12},
    "hat": {"hp": 280, "hurt": 9}
   },
   "stay": [["tess_radio", "neutral", "I'll put a long one on. Come home when you're ready."], ["tess_radio", "neutral", "You know where the board is."]],
@@ -1723,7 +1880,78 @@
   "call pause": "Night calls",
   "call pause sub": "Tess is on the air",
   "call bell loud": "LOUD ONES FIRST",
-  "call count corner": "CORNER {n}/{all}"
+  "call count corner": "CORNER {n}/{all}",
+  "call bell dark": "NONE WENT OUT AGAIN",
+  "call bell walk": "NOT ONE NERVE",
+  "call bell odette": "PATIENCE OF A SAINT",
+  "call bell carry": "NOT ONE CRACK",
+  "call bell haul": "THE VAN IS EMPTY",
+  "call count dark": "LIGHTS {n}/3",
+  "call hum": "HUM",
+  "call left": "{n} TO GO",
+  "call act dark": "SWITCH ON",
+  "call candle": "Elmer's candle. That's better.",
+  "call dark bright": "It's too BRIGHT!",
+  "call dark better": "There. Nice and dark.",
+  "call dark boo": "BOO! ...Sorry. Habit.",
+  "call dark shin": "Found it! With my shin!",
+  "call dark tip east": "The box? That way. To the right. It's sulking.",
+  "call dark tip west": "The box? That way. To the left. It's sulking.",
+  "call hud walk": "NERVES",
+  "call hud odette": "PATIENCE",
+  "call count walk": "NERVES {n}",
+  "call count odette": "PATIENCE {n}",
+  "call act walk wait": "WAIT HERE",
+  "call act walk go": "COME ON",
+  "call act walk other": "OTHER WAY",
+  "call act walk arm": "ARM",
+  "call walk coming": "COMING",
+  "call walk waiting": "WAITING FOR YOU",
+  "call walk lamp": "SAFE UNDER THE LAMP",
+  "call walk there": "WAITING FOR YOU",
+  "call walk beside me": "STAY BESIDE HIM",
+  "call walk hiding": "HIDING BEHIND YOU",
+  "call walk the gap": "STAND BY HIM",
+  "call walk asleep": "STILL ASLEEP. DON'T TELL HIM.",
+  "call walk out": "I didn't touch it.",
+  "call walk light 1": "Come out of the light!",
+  "call walk light 2": "We can wait. We're good at it.",
+  "call walk light 3": "That's cheating! That's a LAMP!",
+  "call walk boo 1": "Boo.",
+  "call walk boo 2": "Got you!",
+  "call walk boo 3": "Nice coat!",
+  "call walk boo 4": "Where are we going?",
+  "call act carry": "PICK UP",
+  "call carry cake": "CANDLES {n}",
+  "call carry clock": "LATE {n} MIN",
+  "call carry plates": "PLATES {n}",
+  "call carry ship": "MASTS {n}",
+  "call carry tomato": "LEAVES {n}",
+  "call carry lobster": "TEMPER {n}",
+  "call carry swan": "{n}",
+  "call carry lean": "The flames lean!",
+  "call carry boot": "Can I kick that?",
+  "call carry pick": "WALK ONTO IT",
+  "call carry east": "IT'S BACK THERE >>",
+  "call carry west": "<< IT'S BACK THERE",
+  "call carry shelf": "SAFE ON ITS SHELF",
+  "call carry one more": "ONE MORE",
+  "call count haul": "IN THE VAN {n}/6",
+  "call haul leaves": "THE VAN LEAVES IN {n}",
+  "call haul bang": "BANG ON IT!",
+  "call act haul": "BANG",
+  "call haul home": "Back inside!",
+  "call haul other end": "Who's got the other end?",
+  "call haul nope": "Nope. Nope!",
+  "call dark who 1": "Who switched that on?",
+  "call dark who 2": "AGAIN? Who keeps doing that?",
+  "call walk behind": "There they are!",
+  "call walk bored": "Fine. Let's ask the other one.",
+  "call carry wobble 1": "It wobbles!",
+  "call carry wobble 2": "It's going...",
+  "call carry wobbles": "IT WOBBLES. KEEP AWAY FROM THEM.",
+  "call heels 1": "Not with them behind us.",
+  "call heels 2": "You first, gentlemen."
  },
  "enemies": {
   "bosses": {
@@ -1736,5 +1964,15 @@
    "nc_reggie": {"name": "Reggie Strand", "sprite": "strands_brawler", "hp": 280, "def": 2, "power": 1.0, "speed": 74, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_bw"},
    "nc_lisle": {"name": "Mr. Lisle", "sprite": "desk_brawler", "hp": 280, "def": 2, "power": 1.0, "speed": 74, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_up"}
   }
+ },
+ "weapons": {
+  "carry_cake": {"name": "Birthday Cake", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": true}},
+  "carry_clock": {"name": "Grandfather Clock", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": false}},
+  "carry_plates": {"name": "Thirty-one Plates", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": false}},
+  "carry_ship": {"name": "Ship in a Bottle", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": false}},
+  "carry_tomato": {"name": "Tomato Plant", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": true}},
+  "carry_lobster": {"name": "A Guest", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": false}},
+  "carry_swan": {"name": "Ice Swan", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": false}},
+  "carry_piece": {"name": "Somebody's Things", "family": "throwable", "carry": true, "attack": "", "power": 0, "durability": 1, "icon": "w_cake_box", "sprite": "cake_box", "gentle": {"speed": 0.85, "kick": 0.6, "run": false}}
  }
 }
