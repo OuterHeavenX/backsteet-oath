@@ -649,12 +649,12 @@ def goodhat(f, mat):
     p.done()
     p = Pen(f, T, 0.0)                                                                         # the veil: a net over the eyes, no more
     net = p.m(smooth([(0.04, 0.10), (1.16, 0.0), (1.12, 0.52), (0.84, 0.80), (0.36, 0.80), (0.04, 0.54)], True, 4))
-    p.g.paint_flat(net, (70, 46, 92), 0.16)
-    for k in range(-6, 12):
+    p.g.paint_flat(net, (70, 46, 92), 0.24)
+    for k in range(-5, 9):
         for sg in (-1, 1):
-            a = k * 0.24
-            ln = p.g.mask(lines=[(T([(a if sg > 0 else a + 1.0, 0.0), (a + 1.0 if sg > 0 else a, 1.0)]), 0.052 * p.R)])
-            p.g.paint_flat(ln * net, (70, 46, 92), 0.75)
+            a = k * 0.31
+            ln = p.g.mask(lines=[(T([(a if sg > 0 else a + 1.0, 0.0), (a + 1.0 if sg > 0 else a, 1.0)]), 0.075 * p.R)])
+            p.g.paint_flat(ln * net, (62, 38, 84), 0.9)
     p.done()
     p = Pen(f, T)
     p.fill(smooth([(-1.62, 0.12), (-1.10, -0.06), (-0.4, 0.02), (0.5, 0.0), (1.20, -0.16), (1.72, -0.20), (1.76, -0.04), (1.20, 0.12), (0.5, 0.24), (-0.4, 0.26), (-1.12, 0.26), (-1.64, 0.28)], True, 4), mat, 0.08, 0.07)
