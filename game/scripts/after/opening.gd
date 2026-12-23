@@ -23,6 +23,9 @@ func _ok(room, r: int = -1) -> bool:
 
 # ---------------------------------------------------------------- what goes on in the rooms
 func enter(room: Node) -> void:
+	if not has("act4_done") and book().has("day") and not book().has("opened"):
+		for k in ["day", "hour", "day_told"]:      # a new story has begun in the middle of that Saturday: it will be Saturday again
+			book().erase(k)
 	if After.job == self:
 		if not _going:
 			_day.call_deferred()
@@ -31,7 +34,7 @@ func enter(room: Node) -> void:
 		return
 	match str(room.room_id):
 		"int_records":
-			if GameState.check("lamps>=100 & ah:drum>=8 & !ah:roof"):
+			if note_hangs() and _story().due("int_records") != "ah_off10":
 				_note_on_the_booth(room)
 			elif int(book().get("wed", 0)) > 0:
 				_wed_photo(room)
@@ -383,8 +386,11 @@ func _twelve(room) -> void:
 	if not _story().quiet(room) or not carries(12):
 		return
 	room.withdraw("letter12")
+	flag("tess_out")                           # nobody works behind the pane while she stands at the door or goes upstairs (west.gd takes it back)
+	room.vis.refresh_state()
 	_story().set_letter("given", 12)
 	GameState.set_flag("ah_letter_12")
+	room.vis.show_state("window_open", false, true)      # (the picture would have it open from this moment on)
 	save()
 	var p: Player = room.player
 	_story()._open(room, OWN_DOOR.x - 6.0, 1.5, 190.0)
@@ -818,6 +824,7 @@ func _step2(r: int) -> void:
 	var she := person(room, "georgina", Vector2(98, 256), {"sprite": "georgina_coat", "facing": 1})
 	var price := person(room, "price", Vector2(40, 262), {"facing": 1})
 	room.focus_camera(236, 1.3, 206.0)
+	var lid := _shut_lid(room)
 	_watch(room)
 	await dark(false, 0.8)
 	await _beat(room, r, 1.0)
@@ -869,24 +876,29 @@ func _step2(r: int) -> void:
 	t.rest_pose = ""
 	if on:
 		# Tess opens the lid herself, and Miss Crane goes first
-		var lid := _lid(room)
 		await _story()._go(room, t, Vector2(412, 262), 80.0)
 		if _ok(room, r):
 			face(t, 1)
 			pose(t, "pickup")
 			Audio.sfx("creak")
-			if lid != null:
-				create_tween().tween_property(lid, "frame", 2, 0.5)
+			lid.call()
 			await _story()._go(room, she, Vector2(452, 258), 62.0)
 			await _story()._rest(room, 0.4)
 	if _ok(room, r):
 		_next(3)
 
-func _lid(room) -> Node:
-	for c in room.world_node.get_children():
-		if c is AfterThing and c.pic == "hatch_lid":
-			return c
-	return null
+## She has swept behind the counter: the hatch is shut again, and the suitcase stands on it. What comes back opens it.
+func _shut_lid(room) -> Callable:
+	var c: Node = After.parts.callers
+	var up := [0]
+	room.vis.show_state("hatch", false, true)
+	_story()._bit(room, c.LID + Vector2(0, -8), func(n): c._lid(n, up[0]), {"live": true})
+	var case_: Node2D = _story()._bit(room, c.LID + Vector2(0, -7), c._suitcase)
+	return func():
+		case_.create_tween().tween_property(case_, "position:x", c.LID.x + 30.0, 0.4)
+		up[0] = 1
+		if await wait(room, 0.3):
+			up[0] = 2
 
 # ---------------------------------------------------------------- 3: all aboard
 func _step3(r: int) -> void:
@@ -1763,6 +1775,9 @@ func ah_reply1(room) -> void:
 	close(room)
 
 # ================================================================ THE ROOF
+func note_hangs() -> bool:
+	return GameState.check("act4_done & lamps>=100 & ah:drum>=8 & !ah:roof")
+
 func _note_on_the_booth(room) -> void:
 	gone(room, "tess")
 	var b = _story()._bit(room, Vector2(212, 236), func(n):
@@ -1852,6 +1867,8 @@ func ah_roof(room) -> void:
 	book()["sign"] = strokes
 	room.vis.show_state("chair_bulb", false)       # (the picture of the roof has it from now on: not yet)
 	book()["roof"] = 1
+	if int(book().get("off", 0)) == 9:
+		book()["off"] = 10
 	GameState.add_note("ah_roof")
 	save()
 	Audio.sfx("stamp", -6.0)
@@ -1911,20 +1928,29 @@ func ah_roof(room) -> void:
 	room.focus_camera(346, 1.2, 176.0)
 	if on:
 		await s._rest(room, 6.0)
-	if not valid(room):
-		return
+	if valid(room):
+		await _photograph(room)
+
+## The photograph, and the roof after it.
+func _photograph(room) -> void:
 	await dark(true, 1.2)
 	await _wedding(room)
 	if not valid(room):
 		return
+	var p: Player = room.player
 	room.act(p, "")
-	room.act(t, "")
-	p.position = Vector2(chairs[1].x, room.walk_top + 6.0)
-	s._done()
-	s._tess_stays(room, HER)
+	p.position = Vector2(Story.ROOF_CHAIRS[1].x, room.walk_top + 6.0)
+	_story()._done()
+	_story()._tess(room, HER, -1)
+	_story()._tess_stays(room, HER)
 	music()
 	close(room)
 	await dark(false, 0.8)
+
+## He had signed, and the game was closed before the photograph: it is what he comes back to.
+func ah_wed(room) -> void:
+	open(room)
+	await _photograph(room)
 
 func _the_town_has_heard() -> void:
 	Audio.sfx("applause", -5.0)
@@ -1985,7 +2011,7 @@ func _wedding(room) -> void:
 	await pile.light_out()
 	pile.queue_free()
 
-## The photograph in the empty frame of the wall of the shop, from the evening after.
+## The photograph hangs in the frame that was always empty, from the evening after (it is in the picture of the shop).
 func _wed_photo(room) -> void:
 	if int(book().get("wed_file", 0)) == 0 and room.find_npc("tess") != null:
 		book()["wed_file"] = 1
