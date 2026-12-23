@@ -539,6 +539,11 @@ INST = {
     'orgreed':   dict(wave='add', parts=((1, 1, 99), (2, 0.9, 99), (3, 0.75, 99), (4, 0.5, 99), (5, 0.42, 99), (6, 0.3, 99),
                                          (7, 0.2, 99), (9, 0.1, 99)),
                       a=0.018, d=0.12, s=0.9, r=0.06, detune=-6, slide=(-0.3, 0.02), gain=0.12),
+    # Arthur's strings, a tuba on a record (A Hundred Lamps)
+    'pizz':      dict(wave='add', parts=((1, 1, 0.26), (2.003, 0.5, 0.15), (3.01, 0.3, 0.09), (4.02, 0.14, 0.05), (5.03, 0.07, 0.03)),
+                      a=0.0025, d=0.6, s=0.0, r=0.07, noise=0.16, gain=0.42),
+    'tuba':      dict(wave='add', parts=((1, 1, 99), (2, 0.7, 99), (3, 0.45, 99), (4, 0.24, 99), (5, 0.12, 99), (6, 0.06, 99)),
+                      a=0.02, d=0.12, s=0.8, r=0.05, slide=(-0.5, 0.02), gain=0.4),
 }
 
 
@@ -1004,14 +1009,21 @@ class Song:
 
     def __init__(self, name, bpm, bars, loop=True, swing8=0.5, swing16=0.5, tail=6.0,
                  echo=(3, 0.3), room=(1.1, 0.014), target=-16.0, key=('C', MAJOR), air=-2.0,
-                 beats=4, tempo=None, post=None):
+                 beats=4, tempo=None, post=None, exact=False, gain_db=None):
         self.name = name
-        self.step = _smooth_step(SR * 60.0 / (bpm * 4))
+        # exact: the beat is worth more than a whole number of samples per step (a clock is read from this piece)
+        self.step = SR * 15.0 / bpm if exact else _smooth_step(SR * 60.0 / (bpm * 4))
         self.bpm = SR * 60.0 / (self.step * 4)
         self.bpm_nominal = bpm
         self.bars = bars
         self.bar = beats * 4            # 16ths per bar: 16 in 4/4, 12 in a waltz
         self.body = bars * self.bar * self.step
+        if exact:
+            if self.body != int(self.body):
+                raise ValueError('%s: %r samples' % (name, self.body))
+            self.body = int(self.body)
+        self.gain_db = gain_db          # a fixed gain instead of a loudness: for files that must match sample for sample
+        self.score = []                 # every note that was asked for: (bus, instrument, step, steps, pitch, velocity)
         self.loop = loop
         self.n = self.body + int(tail * SR)
         self.swing8, self.swing16 = swing8, swing16
@@ -1059,6 +1071,7 @@ class Song:
         mix_into(self.buses[bus], self.pos(step), sig.astype(np.float32), gain)
 
     def note(self, bus, inst, step, dur, pitch, vel=1.0, gate=0.92, **over):
+        self.score.append((bus, inst, step, dur, midi_of(pitch) if isinstance(pitch, str) else pitch, vel))
         if Song.dry:
             return
         a, b = self.pos(step), self.pos(step + dur)
@@ -1314,6 +1327,9 @@ class Song:
             mix[-int(0.25 * SR):] *= np.linspace(1, 0, int(0.25 * SR))[:, None]
         if self.post:
             mix = self.post(mix)
+        if self.gain_db is not None:
+            mix = filt(mix - mix.mean(axis=0, keepdims=True), r_hp(24, 2), circular=circ)
+            return softclip(mix * undb(self.gain_db), undb(-1.5))
         return master_music(mix, self.target, circular=circ)
 
 
@@ -2530,6 +2546,289 @@ def m_defeat():
     return s
 
 
+# ---- A HUNDRED LAMPS: five pieces out of the four moves of the song, and one that has nothing to do with it --------
+# Up a fourth, up a third, two steps down.  None of them comes home by itself: that is kept for the train.
+LINE_A = ('r:4 F#4:4 B4:4 | D5:8 C#5:2 B4:2 | C#5:8 D5:4 | B4:8 F#4:4 | _:4 E5:4 D5:4 | C#5:8 B4:4 | A4:8 B4:4 | F#4:12')
+LINE_CH = 'Bm A G Em7 A D/F# F#m7 F#7sus4'
+LINE_B = ('G5:6 F#5:2 G5:2 A5:2 | B5:6 A5:2 G5:4 | F#5:8 E5:4 | D5:12 | E5:6 D5:2 E5:2 F#5:2 | G5:6 F#5:2 E5:4 | F#5:12 | _:12')
+LINE_B_CH = 'G Em D/A Bm Em A F#7sus4 F#7'
+# D, C sharp, B: the bass goes the way of the song and never takes the last step to A
+LINE_BASS_SLOW = ('D3:8 B2:4 | C#3:8 A2:4 | B2:8 G2:4 | B2:8 E2:4 | C#3:8 E3:4 | F#2:8 D3:4 | F#2:8 C#3:4 | F#2:12')
+LINE_BASS = ('D3:4 B2:4 F#2:4 | C#3:4 A2:4 E2:4 | B2:4 D3:4 G2:4 | B2:4 G2:4 E2:4 | C#3:4 E3:4 C#3:4 | F#2:4 A2:4 D3:4 | '
+             'F#2:4 C#3:4 E3:4 | F#2:4 B2:4 C#3:4')
+LINE_BASS_B = ('G2:4 B2:4 D3:4 | E2:4 G2:4 B2:4 | A2:4 D3:4 F#3:4 | B2:4 F#2:4 D3:4 | E3:4 D3:4 B2:4 | C#3:4 E3:4 A2:4 | '
+               'F#2:4 B2:4 C#3:4 | F#2:4 A#2:4 C#3:4')
+WHEEL_STEPS = ((0, 1.0), (1, 0.68), (6, 0.86), (7, 0.58))       # two double clicks a bar: the joints of the rail
+
+
+def top_off(fc):
+    """What nobody hears above the last instrument costs a quarter of the file."""
+    return lambda x: filt(x, r_lp(fc, 8), circular=True)
+
+
+def wheel_click():
+    """One wheel over one joint: a soft drum with a little iron on top."""
+    y = np.concatenate([np.zeros(64), 0.42 * drum('kick_soft')])
+    rim = drum('rim')
+    k = 1750 / hz(midi_of('F#5'))
+    low = np.interp(np.arange(int(k * len(rim))) / k, np.arange(len(rim)), rim)      # the rim, deeper: iron, not a click, on the F sharp that stays open
+    mix_into(y, 64, low, 1.15)
+    return fade(filt(y, r_lp(2100, 1))[64:], 0.0015, 0.02)
+
+
+def m_line():
+    """Heard longer than anything else in the game: soft attacks, no lead above the staff, and a hole in the middle."""
+    s = Song('line', 96, 48, beats=3, key=('B', MINOR), echo=(4, 0.2), room=(1.9, 0.022), air=-4.0, target=-17.0, exact=True, post=top_off(7500))
+    s.bus('vib', pan=-0.2, gain=1.0, echo=0.14, verb=0.36, lp=3600)
+    s.bus('vib2', pan=0.34, gain=0.8, echo=0.2, verb=0.46, lp=2800)
+    s.bus('clar', pan=0.16, gain=0.78, echo=0.06, verb=0.36, lp=2100)
+    s.bus('bass', gain=0.56, verb=0.05, lp=1300)
+    s.bus('wheelL', pan=-0.22, gain=0.44, verb=0.2)
+    s.bus('wheelR', pan=0.22, gain=0.44, verb=0.2)
+    s.bus('perc', pan=0.2, gain=1.0, verb=0.18, lp=5200)
+    s.bus('bell', pan=-0.36, gain=0.62, echo=0.16, verb=0.6, lp=2800)
+    s.bus('choirL', pan=-0.6, gain=0.55, verb=0.5, lp=1700)
+    s.bus('choirR', pan=0.6, gain=0.55, verb=0.5, lp=1700)
+    s.chords(0, LINE_CH + ' ' + LINE_CH + ' ' + LINE_B_CH + ' Bm A G G ' + LINE_CH + ' ' + LINE_CH + ' Bm Bm Bm Bm')
+    soft = dict(a=0.014, trem=(0.2, 4.6))
+    lay = 0.014                                 # the players lean back a hair; the wheels do not
+    # 1 to 8: the vibraphone.  9 to 16: with brushes, and a second mallet under the tune
+    s.mel('vib', 'vibes', 0 + lay, LINE_A, vel=1.15, gate=1.25, **soft)
+    s.mel('vib', 'vibes', 8 + lay, LINE_A, vel=1.12, gate=1.2, **soft)
+    s.comp('vib2', 'vibes', 8, 8, ['....o-------', '........o---'], center=57, vel=0.7, gate=1.1, **soft)
+    # 17 to 24: the clarinet with the middle part of the song
+    s.mel('clar', 'clarinet', 16 + lay, LINE_B, vel=0.95, gate=0.99, a=0.08, r=0.24)
+    s.comp('vib2', 'vibes', 16, 8, ['....o-------', '....o---o---'], center=57, vel=0.72, gate=1.1, **soft)
+    # 25 to 28: wheels and bass.  29 to 36: the clarinet an octave lower, the vibraphone answers one beat late
+    s.mel('clar', 'clarinet', 28 + lay, LINE_A, transpose=-12, vel=0.95, gate=0.99, a=0.09, r=0.26)
+    s.mel('vib2', 'vibes', 28, 'r:12 | r:4 D5:8 | r:4 C#5:8 | r:4 B4:8 | r:8 E5:4 | r:4 C#5:8 | r:4 A4:8 | r:4 F#4:4 B4:4',
+          vel=0.62, gate=1.4, **soft)
+    # 37 to 44: a bell and a choir, very soft.  45 to 48: the wheels
+    s.mel('bell', 'celesta', 36, 'r:12 | D5:12 | C#5:8 D5:4 | B4:12 | r:4 E5:4 D5:4 | C#5:12 | A4:8 B4:4 | F#4:12', vel=0.8, gate=1.3, a=0.01)
+    s.pad('choirL', 'choir', 36, 8, 57, vel=0.62, a=0.7)
+    s.pad('choirR', 'choir', 36, 8, 57, vel=0.62, a=0.7, detune=8)
+    low = dict(a=0.014, r=0.1)
+    s.mel('bass', 'basswalk', 0, LINE_BASS_SLOW, vel=0.85, gate=0.98, **low)
+    s.mel('bass', 'basswalk', 8, LINE_BASS, vel=0.85, gate=0.94, **low)
+    s.mel('bass', 'basswalk', 16, LINE_BASS_B, vel=0.85, gate=0.94, **low)
+    s.mel('bass', 'basswalk', 24, 'D3:8 F#2:4 | C#3:8 E2:4 | B2:12 | r:12', vel=0.9, gate=0.98, **low)
+    s.mel('bass', 'basswalk', 28, LINE_BASS, vel=0.8, gate=0.94, **low)
+    s.mel('bass', 'basswalk', 36, LINE_BASS_SLOW, vel=0.7, gate=0.98, **low)
+    brushes = {'brush': 'x.......o...', 'brush_tap': '....o...o...'}
+    s.beat(8, 16, brushes, vel=1.25)
+    s.beat(28, 8, brushes, vel=0.95)
+    click = wheel_click()
+    for b in range(48):
+        for k, (st, g) in enumerate(WHEEL_STEPS):
+            s.fx('wheelL' if k < 2 else 'wheelR', b * s.bar + st, click, g * (1.0 if b % 2 == 0 else 0.92))
+    return s
+
+
+# The same line on Arthur's board.  Two bars of 5/4 are one minute (300 ticks of the game), and the tenth beat is empty.
+TIME_A = ('D5:8 C#5:2 B4:2 _:8 | C#5:8 D5:4 _:4 r:4 | B4:8 F#4:4 _:8 | _:4 E5:4 D5:4 _:4 r:4 | '
+          'C#5:8 B4:4 _:8 | A4:8 B4:4 _:4 r:4 | F#4:12 _:8 | r:4 F#4:4 B4:4 _:4 r:4')
+TIME_CH = 'Bm A G Em7 A D/F# F#7sus4 F#7sus4'
+TIME_B = ('G5:6 F#5:2 G5:2 A5:2 _:8 | B5:6 A5:2 G5:4 _:4 r:4 | F#5:8 E5:4 _:8 | D5:12 _:4 r:4 | '
+          'E5:6 D5:2 E5:2 F#5:2 _:8 | G5:6 F#5:2 E5:4 _:4 r:4 | F#5:12 _:8 | _:12 _:4 r:4')
+TIME_WATCH = ('r:12 F#5:2 r:2 F#5:2 r:2 | r:12 E5:2 r:6 | r:12 D5:2 r:2 D5:2 r:2 | r:12 B4:2 r:6 | '
+              'r:12 E5:2 r:2 E5:2 r:2 | r:12 F#5:2 r:6 | r:12 E5:2 r:2 E5:2 r:2 | r:12 C#5:2 r:6')
+
+
+def m_timetable():
+    s = Song('timetable', 120, 36, beats=5, key=('B', MINOR), echo=(4, 0.1), room=(0.55, 0.01), air=-2.5, target=-16.5, exact=True, post=top_off(8500))
+    s.bus('pz', pan=-0.14, gain=1.0, verb=0.2)
+    s.bus('pz2', pan=0.3, gain=0.8, verb=0.24)
+    s.bus('horn', pan=0.18, gain=1.0, verb=0.26, lp=1700, hp=260)
+    s.bus('horn2', pan=-0.34, gain=0.8, verb=0.26, lp=1500, hp=240)
+    s.bus('bass', gain=0.95, verb=0.08, lp=1500)
+    s.bus('clock', pan=0.04, gain=0.42, verb=0.12)
+    s.bus('kick', gain=0.8, verb=0.06)
+    s.chords(0, TIME_CH + ' ' + TIME_CH + ' ' + LINE_B_CH + ' ' + TIME_CH + ' Em7 F#7sus4 F#7sus4 F#7sus4')
+    # pizzicato: the tune three times, the second and third time with the look at the watch
+    for b, v, low in ((0, 1.0, 0.0), (8, 1.0, 0.55), (24, 1.05, 0.7)):
+        s.mel('pz', 'pizz', b, TIME_A, vel=v, gate=0.9)
+        if low:
+            s.mel('pz', 'pizz', b, TIME_A, transpose=-12, vel=low, gate=0.9)
+            s.mel('pz2', 'pizz', b, TIME_WATCH, transpose=12, vel=0.42)
+    s.mel('pz2', 'pizz', 16, TIME_WATCH.replace('F#5', 'D5').replace('E5', 'B4'), vel=0.5)
+    s.comp('pz2', 'pizz', 0, 16, '....x...x...........', center=62, vel=0.62, gate=0.5)
+    s.comp('pz2', 'pizz', 16, 16, ['....x.o.x.o.........', '....x...x...o.......'], center=62, vel=0.62, gate=0.5)
+    # the muted brass comes in at bar 17 with the middle part, an octave down, then stands behind the strings
+    s.mel('horn', 'brass', 16, TIME_B, transpose=-12, vel=1.2, gate=0.93)
+    s.mel('horn2', 'brass', 16, TIME_B, transpose=-12, dia=-2, vel=0.6, gate=0.93)
+    s.mel('horn2', 'brass', 24, 'F#4:12 _:4 r:4 | E4:12 r:8 | D4:12 _:4 r:4 | D4:12 r:8 | E4:12 _:4 r:4 | F#4:12 r:8 | E4:12 _:4 r:4 | E4:12 r:8', vel=0.8)
+    s.mel('horn', 'brass', 24, 'D4:12 _:4 r:4 | C#4:12 r:8 | B3:12 _:4 r:4 | B3:12 r:8 | C#4:12 _:4 r:4 | D4:12 r:8 | C#4:12 _:4 r:4 | B3:12 r:8', vel=0.8)
+    # 33 to 36: he looks at the clock
+    s.mel('pz', 'pizz', 32, 'B4:4 r:16 | r:4 F#4:4 B4:4 r:8 | F#4:4 r:16 | r:4 F#4:4 B4:4 r:8', vel=0.8)
+    s.bassline('bass', 'pizz', 0, 32, ['R-------5---R-------', 'R-------5---R---....'], octave=2, vel=1.15, gate=0.8, d=0.9)
+    s.bassline('bass', 'pizz', 32, 4, ['R-------....R-------', 'R-------....r---....'], octave=2, vel=1.0, gate=0.8, d=0.9)
+    if not Song.dry:                    # the clock: tick, tock (a fourth, like the song), nine beats, and one that everybody waits for
+        tick, tock = fade(wood_knock(0.12, hz(midi_of('B5')), 'clk1'), 0.0012), fade(wood_knock(0.12, hz(midi_of('F#5')), 'clk2'), 0.0012)
+        full = 0.9 * fade(wood_knock(0.2, hz(midi_of('F#4')), 'clk3'), 0.0012) + 0.7 * fit(tick, S(0.2))
+        for beat in range(180):
+            if beat % 10 == 9:
+                continue
+            s.fx('clock', beat * 4, full if beat % 10 == 0 else tick if beat % 2 == 0 else tock,
+                 1.35 if beat % 10 == 0 else (0.8 if beat % 5 else 1.0))
+    s.beat(0, 36, {'kick_soft': 'X...................|....................'}, vel=0.6)
+    s.beat(16, 16, {'tom_lo': 'x...........o.......|x...................'}, vel=0.5)
+    return s
+
+
+BIG_A = ('G5:3 F#5:1 G5:2 A5:2 | B5:3 A5:1 G5:4 | E5:3 D5:1 E5:2 F#5:2 | G5:4 D5:4 | '
+         'C6:3 B5:1 A5:2 G5:2 | F#5:3 E5:1 D5:4 | A5:2 F#5:2 D5:2 F#5:2 | G5:4 _:4')
+BIG_A_CH = 'G G/B C G/D Am D7 D7 G'
+BIG_A2 = ('G5:3 F#5:1 G5:2 A5:2 | B5:3 A5:1 G5:4 | E5:3 D5:1 E5:2 G5:2 | C#6:3 B5:1 A5:2 G5:2 | '
+          'F#5:2 G5:2 A5:2 B5:2 | C6:2 A5:2 F#5:2 D5:2 | G5:2 r:6 | r:8')
+BIG_A2_CH = 'G G/B C A7/C# D7 D7 G G'
+BIG_B = ('E5:6 F#5:2 | G5:4 B4:4 | A5:3 G5:1 F#5:4 | B4:8 | G5:6 A5:2 | B5:4 E5:4 | A5:3 G5:1 F#5:2 D#5:2 | E5:8 | '
+         'C6:3 B5:1 A5:2 G5:2 | F#5:4 D5:4 | B5:3 A5:1 G5:2 F#5:2 | E5:4 B4:4 | A5:3 G5:1 F#5:2 E5:2 | D5:4 A5:4 | F#5:2 r:6 | r:8')
+BIG_B_CH = 'Em Em/G B7/F# B7 Em G B7 Em Am D7 G Em A7 D7 D7 D7'
+# the first line of the song, a whole tone lower, one long note after the other
+BIG_TRIO = ('G4:8 | C5:8 | E5:8 | _:8 | D5:8 | C5:8 | D5:8 | E5:8 | C5:8 | _:8 | A4:8 | _:8 | F5:8 | E5:8 | D5:2 r:6 | r:8 | '
+            'D5:8 | C5:8 | A4:8 | _:8 | B4:8 | D5:8 | G5:8 | _:8 | G4:8 | C5:8 | E5:8 | _:8 | D5:8 | _:8 | D5:2 r:6 | r:8')
+BIG_TRIO_CH = 'C C C C/E G/B C G7 C/E Am Am F F Dm7 C/E G7 G7 G7 C F F G7 G7/D C/E C C Am C/G Am7 D7/F# D7 D7 D7'
+BIG_OUT = ('E5:3 D5:1 E5:2 G5:2 | D5:3 C5:1 B4:4 | C5:2 E5:2 A5:2 C6:2 | B5:2 A5:2 F#5:2 D5:2 | G5:3 A5:1 B5:4 | A5:3 B5:1 C6:4 | '
+           'D6:4 A5:4 | D5:4 r:4')
+BIG_OUT_CH = 'C G/B Am7 D7 G D7 D7 D7'
+BIG_BREAKS = (22, 38, 54, 78, 94, 110)          # two bars each: the band stops, the drums answer (or nobody does)
+FINGERS = ('4...3...2...', '4.2.3...2...', '4...3...2.1.', '4...1.2.3...', '4...3...2...', '4.2.3...2...', '4...1.2.3...', '4...3...4...')
+FINGER_BREAK = ''.join({'4': 'X', '3': 'x', '2': 'x', '1': 'o', '.': '.'}[c] for c in FINGERS[1] + FINGERS[7][:4])     # 16 steps: two bars of 2/4
+BIG_GAIN = -6.8         # dB, the same for both files, so that nothing jumps when the drummer sits in
+
+
+def big_top(drums):
+    """One take, two files: the name, the room and the gain are the same, the drums are the only difference."""
+    s = Song('bigtop', 150, 120, beats=2, key=('G', MAJOR), echo=(3, 0.12), room=(1.15, 0.016), air=-2.5, gain_db=BIG_GAIN, post=top_off(11000))
+    s.bus('rh', pan=-0.2, gain=1.0, verb=0.18, lp=5600)
+    s.bus('lh', pan=-0.08, gain=0.8, verb=0.16, lp=3400)
+    s.bus('tpt', pan=0.24, gain=0.9, echo=0.05, verb=0.28, lp=3600)
+    s.bus('bass', pan=0.05, gain=0.72, verb=0.05, lp=1600)
+    s.chords(0, 'G G/B D7/A D7 G C D7 D7')
+    s.chords(8, BIG_A_CH + ' ' + BIG_A2_CH + ' ' + BIG_A_CH + ' ' + BIG_A2_CH + ' ' + BIG_B_CH + ' ' + BIG_A_CH)
+    s.chords(64, BIG_TRIO_CH)
+    s.chords(96, BIG_A_CH + ' ' + BIG_A2_CH + ' ' + BIG_OUT_CH)
+    key = dict(detune=2.2)                      # an upright that travels with a circus
+    # intro: up a fourth, up a third, two steps down, as a fanfare
+    fan = 'D4:4 G4:4 | B4:8 | A4:2 G4:2 A4:4 | D5:8 | D4:4 G4:4 | C5:4 E5:4 | D5:2 C5:2 A4:4 | '
+    s.mel('tpt', 'brass', 0, fan + 'F#4:4 r:4', vel=0.95, gate=0.88)
+    s.mel('rh', 'piano', 0, fan + 'D5:1 E5:1 F#5:1 G5:1 A5:1 B5:1 C6:1 D6:1', transpose=12, vel=0.42, **key)
+    # the tune: piano alone, then with the trumpet a sixth below, and again after the middle part
+    for b in (8, 24, 96):
+        s.mel('rh', 'piano', b, BIG_A + ' | ' + BIG_A2, vel=1.0, gate=0.9, **key)
+        s.mel('rh', 'piano', b, BIG_A + ' | ' + BIG_A2, transpose=-12, vel=0.5, gate=0.85)
+    s.mel('tpt', 'brass', 24, BIG_A + ' | ' + BIG_A2, dia=-5, vel=0.5, gate=0.7)
+    s.mel('tpt', 'brass', 96, BIG_A + ' | ' + BIG_A2, vel=0.7, gate=0.75)
+    s.mel('rh', 'piano', 56, BIG_A, vel=1.0, gate=0.9, **key)
+    s.mel('tpt', 'brass', 56, 'B4:8 | D5:8 | C5:8 | B4:8 | E5:8 | D5:8 | C5:8 | B4:8', vel=0.55)
+    # middle part in E minor: the trumpet
+    s.mel('tpt', 'brass', 40, BIG_B, vel=0.85, gate=0.85)
+    s.comp('rh', 'piano', 40, 14, ['x...o.o.', 'x.o.o...'], center=72, vel=0.42, gate=0.6)
+    # trio in C: the song, over the horses
+    s.mel('tpt', 'brass', 64, BIG_TRIO, vel=0.95, gate=0.97, a=0.05)
+    for b in (64, 80):
+        s.arp('rh', 'piano', b, 14, '0.122.12', rate=1, center=72, vel=0.6, gate=0.9)
+    # out
+    s.mel('rh', 'piano', 112, BIG_OUT, vel=1.0, gate=0.9, **key)
+    s.mel('tpt', 'brass', 112, BIG_OUT, dia=-2, vel=0.6, gate=0.75)
+    # left hand and plucked bass: oom, pah; both keep still when the drums have the word
+    b = 0
+    for stop in BIG_BREAKS + (119,):
+        s.bassline('bass', 'basswalk', b, stop - b, ['R---5---', 'R---O---'], vel=1.0, gate=0.6)
+        s.comp('lh', 'piano', b, stop - b, '..x...x.', center=60, vel=0.62, gate=0.7)
+        s.bassline('bass', 'basswalk', stop, 1, 'R-......', vel=1.1, gate=0.8)
+        if stop == 119:
+            s.comp('lh', 'piano', stop, 1, 'X-......', center=60, vel=0.8, gate=0.9)
+        else:                                       # the chord stays in the air while nobody, or somebody, plays
+            for m in voicing(s.chord_at(stop * s.bar), 60) + [36 + s.chord_at(stop * s.bar)['bass']]:
+                s.note('lh', 'piano', stop * s.bar, 15, m, 0.8, 1.0, r=0.1)
+        b = stop + 2
+    if drums:
+        s.beat(0, 8, {'kick': 'x.......', 'snare': '..o...o.', 'brush_tap': 'x.x.x.xx'}, vel=0.7)
+        b = 8
+        for stop in BIG_BREAKS + (119,):
+            full = b in (96, 112)
+            s.beat(b, stop - b, {'kick': 'x...o...' if full else 'x.......', 'snare': '..x...x.|..x...xo', 'brush': 'x...o...', 'brush_tap': '..x.x.xx'}, vel=0.72)
+            s.beat(b, 1, {'crash': 'x.......'}, vel=0.6)
+            if stop != 119:
+                s.beat(stop, 2, {'snare': FINGER_BREAK, 'kick': 'x.......|....x...'}, vel=1.2)
+            b = stop + 2
+        s.beat(64, 1, {'crash': 'x.......'}, vel=0.5)
+        s.beat(119, 1, {'kick': 'X...X...', 'snare': 'o...X...', 'brush': '....X...'}, vel=1.0)      # the one beat his fingers always leave out
+    return s
+
+
+def m_bigtop():
+    return big_top(False)
+
+
+def m_bigtop_drums():
+    return big_top(True)
+
+
+LATE_UP = 'r:4 A4:4 D5:4 | F#5:12 | _:4 E5:4 D5:4 | E5:12 | _:8 F#5:4 | D5:12 | _:8 B4:4 | _:12'
+LATE_MID = 'r:4 G5:4 F#5:4 | E5:12 | _:8 D5:4 | B4:12 | _:4 C#5:4 E5:4 | A5:12 | _:12 | r:12'
+LATE_WAIT = 'r:4 A4:4 D5:4 | F#5:12 | _:4 G5:4 F#5:4 | E5:12 | _:8 B4:4 | E5:12 | D5:12 | _:12'
+LATE_CH = 'D D A/C# A/C# Bm7 Bm7 G G Em7 Em7 E7/G# E7/G# A A A7/G A7/G D D/F# G Em7 Bm7 Em7 A7sus4 A7sus4'
+LATE_TENTHS = ('D3 F#4 D3 F#4 C#3 E4 C#3 E4 B2 D4 B2 D4 G2 B3 G2 B3 E3 G4 E3 G4 G#2 B3 G#2 B3 '
+               'A2 C#4 A2 C#4 G2 C#4 G2 C#4 D3 F#4 F#2 A3 G2 B3 E3 G4 B2 D4 E3 G4 A2 D4 A2 D4')
+
+
+def m_late_piano():
+    """After the show, off the air: somebody looks for the song on the piano and stops before the end."""
+    s = Song('late_piano', 60, 24, beats=3, key=('D', MAJOR), echo=(2, 0.1), room=(1.5, 0.014), air=-3.0, target=-18.5, post=top_off(7000))
+    s.bus('rh', pan=0.14, gain=1.0, verb=0.26, lp=2500)
+    s.bus('lh', pan=-0.16, gain=0.9, verb=0.22, lp=1500)
+    s.bus('air', gain=1.0, verb=0.0)
+    s.bus('chair', pan=-0.3, gain=1.0, verb=0.35, lp=2600)
+    s.chords(0, LATE_CH)
+    una = dict(a=0.011, r=0.5, noise=0.02, detune=1.4)
+    for b, text in ((0, LATE_UP), (8, LATE_MID), (16, LATE_WAIT)):
+        s.mel('rh', 'piano', b + 0.01, text, vel=0.85, gate=1.3, **una)
+    t = LATE_TENTHS.split()
+    for b in range(24):                         # the low note, and the tenth above it when the hand has got there
+        s.note('lh', 'piano', b * 12, 12, t[2 * b], 0.62 if b % 2 == 0 else 0.42, 1.05, a=0.01, r=0.4)
+        s.note('lh', 'piano', b * 12 + (1.0 if b % 2 == 0 else 4), 8, t[2 * b + 1], 0.4 if b % 2 == 0 else 0.34, 1.2, a=0.012, r=0.4)
+    if not Song.dry:
+        n = s.body
+        s.fx('air', 0, _loop_noise(n, 'latehiss', r_bp(900, 7000, 1)) * (0.92 + 0.08 * _lfo(n, 9)), 0.0021)
+        for st, k, g in ((14.6 * 12, 0, 0.05), (23.4 * 12, 1, 0.035)):
+            s.fx('chair', st, _squeal(0.42, lambda u: 210 + 70 * math.sin(math.pi * u), 'chair%d' % k, 260, 2200, 0.03), g)
+            s.fx('chair', st + 1.6, wood_knock(0.14, 170, 'chairk%d' % k), g * 1.4)
+    return s
+
+
+def needle_jump(x, at=4.42, back=0.4):
+    """The needle hops one groove back, plays the last word again, and finds its place."""
+    a, m, f = S(at), S(back), S(0.003)
+    y = x.copy()
+    y[a:a + m] = x[a - m:a]
+    ramp = np.linspace(0, 1, f)[:, None]
+    for i, was in ((a, x[a:a + f]), (a + m, x[a:a + f])):         # no step in the wave where the grooves meet
+        y[i:i + f] = was * (1 - ramp) + y[i:i + f] * ramp
+    pk = np.max(np.abs(x))
+    for i in (a, a + m):
+        tick = filt(_noise(S(0.03), 'needle%d' % (i % 7)), r_bp(300, 3500, 1)) * np.exp(-secs(S(0.03)) / 0.004)
+        y[i:i + len(tick)] += (tick / np.max(np.abs(tick)) * 0.75 * pk)[:, None]
+    return y
+
+
+def m_polka():
+    """Eight bars nobody asked for.  It has nothing to do with the song, and that is why she takes it off."""
+    s = Song('polka', 120, 8, loop=False, tail=0.0, beats=2, key=('G', MAJOR), echo=(2, 0.1), room=(0.5, 0.01), air=-1.0, exact=True,
+             target=-17.0, post=lambda x: needle_jump(old_record(x, 'polka', band=(170, 4600), wow=0.003, width=0.15, noise_db=-27.0, circular=False)))
+    s.bus('clar', pan=0.1, gain=1.0, verb=0.12)
+    s.bus('pah', pan=0.2, gain=0.8, verb=0.12)
+    s.bus('tuba', pan=-0.1, gain=1.0, verb=0.08, lp=1400)
+    s.chords(0, 'G Am D7 G G C D7 G')
+    s.mel('clar', 'clarinet', 0, 'B4:2 D5:2 G5:2 D5:2 | E5:2 C5:2 A4:4 | A4:2 C5:2 F#5:2 C5:2 | D5:2 B4:2 G4:4 | '
+          'B4:1 C5:1 D5:2 G5:4 | E5:1 F#5:1 G5:2 C5:4 | F#5:2 E5:2 D5:2 F#5:2 | G5:4 r:4', vel=1.15, gate=0.72, a=0.015, r=0.05)
+    s.comp('pah', 'clarinet', 0, 7, '..x...x.', center=62, vel=0.5, gate=0.4, a=0.01, r=0.04)
+    s.bassline('tuba', 'tuba', 0, 7, 'R---5---', vel=1.0, gate=0.5)
+    s.mel('tuba', 'tuba', 7, 'G2:2 D2:2 G1:3 r:1', vel=1.0, gate=0.8)
+    return s
+
+
 MUSIC = [
     ('title', m_title, 'Anthemic, hopeful title theme; pulse lead over driving octave bass, harmony lift in the reprise'),
     ('old_quarter', m_old_quarter, 'Home-district street funk; swung 16ths, clav stabs, organ answers, slap-style bass'),
@@ -2556,6 +2855,15 @@ MUSIC = [
                        'answers in D major'),
     ('victory', m_victory, 'Short brass/pulse fanfare after a boss win'),
     ('defeat', m_defeat, 'Short sad descending jingle'),
+    ('line', m_line, 'Line 4 under the harbor: our song in B minor, never home; vibraphone, clarinet, brushes, a walking bass, and the wheels '
+                     'of a train for a drum'),
+    ('timetable', m_timetable, 'The same line on Arthur\'s board, 5/4: pizzicato, a wooden clock, muted brass from bar 17; two bars are one '
+                               'minute, the last beat before every full minute is empty'),
+    ('bigtop', m_bigtop, 'A galop for the circus ring out of the middle of our song: piano, plucked bass, trumpet; the band leaves room for a '
+                         'drummer who is not there'),
+    ('bigtop_drums', m_bigtop_drums, 'The same take, sample for sample, with the drummer: he answers every 16 bars and has the last beat'),
+    ('late_piano', m_late_piano, 'Off the air: the first line of our song a note at a time, left hand in tenths, waiting on A7 with the fourth'),
+    ('polka', m_polka, 'Eight bars of a polka from an old record, tuba and clarinet; the needle jumps in bar 5'),
 ]
 
 
@@ -4242,6 +4550,407 @@ def sfx_tell_break():
     return y + 0.6 * click
 
 
+# ---- A HUNDRED LAMPS: the ring, the line under the harbor, the people who ring at night ----------------------------
+def _ir_room(d, tau, key, lo=200, hi=3500, pre=0.0):
+    """The sound of a room alone, at unit energy."""
+    ir = filt(_noise(S(d), key), r_bp(lo, hi, 1)) * np.exp(-secs(S(d)) / tau) * np.clip((d - secs(S(d))) / (0.2 * d), 0, 1)
+    ir = np.concatenate([np.zeros(S(pre)), ir])
+    return ir / math.sqrt(np.sum(ir ** 2))
+
+
+def sfx_crowd_murmur_loop():
+    """A tent full of people before it begins: forty voices, none of them says a word, one coughs, one moves a chair."""
+    n = S(8.0)
+    y = np.zeros(n)
+    rng = rng_for('murmur')
+    for who in range(40):
+        pitch = rng.choice((44, 46, 48, 51, 53, 56, 58)) + rng.uniform(-1.2, 1.2)
+        t0, notes = 0.0, []
+        for _ in range(int(rng.integers(5, 11))):           # a sentence: short syllables that fall a little at the end
+            d = rng.uniform(0.11, 0.3)
+            notes.append((t0, d, pitch + rng.uniform(-1.6, 2.2) - 0.18 * len(notes), 'aoueir'[int(rng.integers(0, 6))], rng.uniform(0.4, 1.0)))
+            t0 += d
+        voice = filt(sing(notes, colour=0.9, vibrato=0.0, breath=0.05), r_bp(200, 900, 2))
+        voice /= math.sqrt(np.mean(voice ** 2)) + 1e-9
+        place_wrap(y, int(n * (who + rng.uniform(-0.4, 0.4)) / 40), voice, 0.05 * rng.uniform(0.45, 1.0))
+    c = S(0.16)
+    for t0, g in ((2.62, 0.4), (2.86, 0.3)):                 # a cough
+        place_wrap(y, S(t0), filt(_noise(c, 'cough%d' % int(t0 * 100)), r_peak(520, 9, 0.8), r_bp(260, 1500, 1)) * env_exp(c, 0.045, 0.006), g)
+    place_wrap(y, S(6.05), _squeal(0.3, lambda u: 260 + 60 * u, 'murchair', 300, 1500, 0.03), 0.16)
+    place_wrap(y, S(6.36), wood_knock(0.12, 180, 'murwood'), 0.28)
+    return conv(y, _ir_room(0.9, 0.22, 'tent', 180, 1400), circular=True) * 0.35 + y
+
+
+def sfx_crowd_clap_loop():
+    """They clap along: two beats a second, sixty people, nobody quite on it."""
+    n = S(4.0)
+    y = np.zeros(n)
+    rng = rng_for('clapalong')
+    hands = [fade(crack(0.05, f * 0.7, f * 1.9, tau, 'hnd%d' % k), 0.0003, 0.01)
+             for k, (f, tau) in enumerate(zip(rng.uniform(650, 1600, 12), rng.uniform(0.005, 0.011, 12)))]
+    who = [(int(rng.integers(0, 12)), rng.uniform(-0.02, 0.02), rng.uniform(0.3, 1.0)) for _ in range(60)]
+    for beat in range(8):
+        for h, late, loud in who:
+            place_wrap(y, S(beat * 0.5) + int((late + rng.uniform(-0.004, 0.004)) * SR), hands[h], loud * rng.uniform(0.7, 1.0))
+    return y + 0.5 * conv(y, _ir_room(0.45, 0.09, 'tentclap', 250, 2600), circular=True)
+
+
+def sfx_crowd_ooh():
+    """The whole tent, up a third, with an open mouth."""
+    b = buf(1.2)
+    rng = rng_for('ooh')
+    for who in range(14):
+        p = (48, 50, 52, 55, 57, 60, 62, 64)[who % 8] + rng.uniform(-0.5, 0.5)
+        t0, up = rng.uniform(0.0, 0.08), rng.uniform(0.3, 0.4)
+        v = sing([(0, up, p, 'u', rng.uniform(0.5, 0.7)), (up, 0.42, p + 3.6, 'o', 1.0)], colour=1.0, vibrato=0.1, breath=0.09)
+        place(b, t0, v, rng.uniform(0.6, 1.0))
+    return ring_out(_room(b, 0.11, 0.02, 'oohr', 0.4, 2600), 0.25)
+
+
+def sfx_drum_roll():
+    """Behind the curtain: a roll that swells, and stops dead."""
+    d, end = 3.2, 3.02
+    b = buf(d)
+    rng = rng_for('roll32')
+    stick = [filt(drum('snare'), r_lp(5200 + 500 * k, 1)) for k in range(3)]
+    t0, k = 0.0, 0
+    while t0 < end - 0.01:
+        u = t0 / end
+        place(b, t0, stick[k % 3], (0.16 + 0.84 * u ** 2.2) * (1.0 if k % 2 else 0.84) * rng.uniform(0.88, 1.0))
+        t0 += 0.041 * rng.uniform(0.94, 1.06)
+        k += 1
+    b *= np.clip((end + 0.012 - secs(len(b))) / 0.012, 0, 1)            # two hands on the skin
+    place(b, end, thump(0.12, 190, 150, 0.01, 0.02), 0.3)
+    return b
+
+
+def sfx_tuna_slap():
+    """A fish, sideways."""
+    b = buf(0.35)
+    place(b, 0, thump(0.24, 140, 60, 0.03, 0.07), 0.7)
+    place(b, 0.0, crack(0.09, 700, 3600, 0.014, 'tuna'), 1.5)
+    place(b, 0.012, filt(_noise(S(0.14), 'wet'), r_bp(380, 1700, 1)) * env_exp(S(0.14), 0.035, 0.004), 1.1)
+    rng = rng_for('wetdrops')
+    for k in range(7):
+        m, f0 = S(0.03), rng.uniform(700, 1700)
+        place(b, 0.05 + rng.uniform(0, 0.2), osc_sine(sweep_curve(m, f0, f0 * 1.7)) * env_exp(m, 0.008, 0.002), rng.uniform(0.08, 0.2))
+    return grit(b, 1.8)
+
+
+WHITE = [m for m in range(60, 97) if m % 12 in MAJOR]
+
+
+def sfx_piano_run():
+    """All the white keys down and up again under a thumb nail."""
+    b = buf(1.0)
+    keys = [m for m in WHITE if 67 <= m <= 91]
+    run = keys[::-1] + keys[1:]
+    for k, m in enumerate(run):
+        u = k / (len(run) - 1)
+        t0 = 0.02 + 0.74 * (u + 0.07 * math.sin(2 * math.pi * u))
+        place(b, t0, render_note('piano', m, 0.09, 0.7 + 0.3 * math.sin(math.pi * u), r=0.2), 1.0)
+        place(b, t0, crack(0.01, 1600, 4200, 0.0012, 'nail%d' % (k % 5)), 0.05)
+    return ring_out(b, 0.15)
+
+
+def sfx_piano_drop():
+    """An upright from the second floor: wood, eleven strings, and one that takes its time."""
+    b = buf(2.4)
+    place(b, 0, impact(1.0, 130, 44, 0.05, 0.16, 280, 2600, 0.04, 'pdrop', 2.2, 0.7, 0.4), 1.0)
+    rng = rng_for('strings11')
+    for k, m in enumerate((33, 36, 39, 42, 45, 49, 52, 56, 59, 63, 68)):
+        place(b, rng.uniform(0.0, 0.05), render_note('piano', m + rng.uniform(-0.35, 0.35), 1.3, 1.0, r=0.6, detune=9), 0.55)
+    for k in range(9):
+        place(b, 0.06 + 0.055 * k + rng.uniform(0, 0.04), wood_knock(0.1, rng.uniform(200, 620), 'plank%d' % k), 0.5 * 0.82 ** k)
+    place(b, 1.62, render_note('piano', 88, 0.35, 1.0, r=0.4), 1.15)
+    return ring_out(b, 0.3)
+
+
+def sfx_spring():
+    """Up you go."""
+    d = 0.6
+    n = S(d)
+    t = secs(n)
+    f = sweep_curve(n, 180, 520) * (1 + 0.16 * np.sin(2 * np.pi * 14 * t) * (1 - 0.5 * t / d))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    y = np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.14 * np.sin(3 * ph)
+    y *= env_exp(n, 0.24, 0.004) * np.clip((d - t) / 0.12, 0, 1)
+    place(y, 0, thump(0.1, 160, 90, 0.01, 0.03), 0.6)
+    return y
+
+
+def sfx_gong_soft():
+    """The end of a stop, with a felt beater."""
+    d = 4.0
+    n = S(d)
+    t = secs(n)
+    ratios = (1, 1.004, 1.52, 2.03, 2.56, 3.19, 4.27, 5.41)
+    y = _metal(n, 92.0, ratios, (0.8, 0.5, 0.6, 0.8, 0.7, 0.6, 0.45, 0.25), (1.7, 1.6, 1.2, 1.3, 1.0, 0.8, 0.55, 0.35), 'gong')
+    y += 0.2 * filt(_noise(n, 'gongair'), r_bp(300, 1500, 1)) * np.exp(-t / 0.4)
+    return ring_out(y * np.clip(t / 0.08, 0, 1) ** 1.3, 1.6)
+
+
+def sfx_flap_board():
+    """The board turns its letters over: slowly, fast, slowly."""
+    b = buf(0.9)
+    rng = rng_for('flaps')
+    flaps = [filt(wood_knock(0.05, f, 'flap%d' % k) + 0.7 * crack(0.05, 1300, 4200, 0.004, 'flapc%d' % k), r_lp(4200, 1))
+             for k, f in enumerate((620, 700, 760, 840))]
+    for k in range(24):
+        u = k / 23.0
+        t0 = 0.01 + 0.82 * (u + 0.75 / (2 * math.pi) * math.sin(2 * math.pi * u))
+        place(b, t0, flaps[int(rng.integers(0, 4))], rng.uniform(0.6, 0.9) if k < 23 else 1.15)
+    return b
+
+
+def sfx_door_iron():
+    """A roller door goes up and finds its stop."""
+    d, stop = 0.8, 0.56
+    b = buf(d)
+    k, t0 = 0, 0.0
+    while t0 < stop - 0.02:
+        u = t0 / stop
+        place(b, t0, _metal(S(0.08), 330 + 260 * u + 25 * (k % 3), (1, 1.63, 2.41, 3.7), (1, 0.6, 0.4, 0.2), (0.022, 0.016, 0.01, 0.006), 'dir%d' % (k % 5)), 0.3 + 0.25 * u)
+        t0 += 0.036 - 0.012 * u
+        k += 1
+    m = S(stop)
+    b[:m] += 0.35 * filt(_noise(m, 'dirn'), r_bp(180, 1500, 1)) * np.linspace(0.4, 1, m)
+    place(b, stop, thump(0.22, 170, 75, 0.02, 0.06), 1.0)
+    place(b, stop, _metal(S(0.24), 285, (1, 2.32, 3.86, 5.9), (1, 0.6, 0.35, 0.15), (0.09, 0.06, 0.03, 0.015), 'dirs'), 0.7)
+    return grit(b, 1.5)
+
+
+def sfx_shutter_rise():
+    """Five slats over a chain, a brass stop.  The first 0.9 s alone are a shutter that jams."""
+    b = buf(2.4)
+    for k in range(5):
+        t0 = 0.05 + 0.39 * k
+        m = S(0.33)
+        u = np.linspace(0, 1, m)
+        place(b, t0, filt(_noise(m, 'slat%d' % k), r_bp(160, 1200 + 120 * k, 1)) * np.sin(np.pi * u) ** 0.8, 0.32)
+        for j in range(5):
+            place(b, t0 + 0.03 + 0.056 * j, _metal(S(0.06), 900 + 70 * (j % 3), (1, 1.61, 2.37), (1, 0.5, 0.3), (0.012, 0.009, 0.006), 'link%d' % (j % 3)), 0.16)
+        place(b, t0 + 0.34, thump(0.16, 185, 88, 0.015, 0.045), 0.75)
+        place(b, t0 + 0.34, _metal(S(0.2), 230 + 22 * k, (1, 2.32, 3.9, 6.1), (1, 0.6, 0.35, 0.15), (0.07, 0.05, 0.026, 0.012), 'slt%d' % k), 0.6)
+    place(b, 2.02, bell_tone(1046.5, 0.36, ((1, 1, 0.1), (2.76, 0.4, 0.05), (5.4, 0.15, 0.02))), 0.5)
+    place(b, 2.02, thump(0.2, 150, 70, 0.02, 0.05), 0.8)
+    return grit(b, 1.4)
+
+
+def sfx_tube_whoosh():
+    """A capsule goes past in a brass tube."""
+    d = 1.4
+    air = whoosh(d, lambda u: 300 * 6.0 ** (u / 0.5) if u < 0.5 else 1800 * (400 / 1800.0) ** ((u - 0.5) / 0.5), 1.5, 'tube',
+                 lambda tt: np.sin(np.pi * tt) ** 1.2)
+    lag = SR / 170.0                                    # the pipe answers on 170 Hz and all its overtones
+    ir = np.zeros(int(lag * 14) + 2)
+    for k in range(14):
+        ir[int(round(k * lag))] = 0.8 ** k
+    y = fit(conv(air, ir), S(d))
+    y = filt(y, r_lp(3800, 1)) + 0.3 * filt(_noise(S(d), 'tuberoll'), r_bp(150, 420, 2)) * np.sin(np.pi * np.linspace(0, 1, S(d))) ** 2 * 0.4
+    return fade(y, 0.02, 0.08)
+
+
+def sfx_ticket_punch():
+    b = buf(0.12)
+    for t0, f, g in ((0.0, 1500, 0.8), (0.035, 1050, 1.0)):
+        place(b, t0, wood_knock(0.05, f, 'pun%d' % f), 0.7 * g)
+        place(b, t0, crack(0.03, 1600, 6000, 0.003, 'puc%d' % f), 0.9 * g)
+    place(b, 0.035, thump(0.05, 240, 150, 0.006, 0.012), 0.5)
+    return b
+
+
+def sfx_handcar_loop():
+    """One bar of `line`: the wheels where the piece has them, and one squeak of the lever."""
+    n = S(1.875)
+    step = 90.0 / 576
+    y = 0.05 * _loop_noise(n, 'hcroll', r_bp(90, 520, 1)) * (0.8 + 0.2 * _lfo(n, 2))
+    click = wheel_click()
+    iron = fade(_metal(S(0.1), 540, (1, 1.7, 2.6), (1, 0.5, 0.25), (0.025, 0.018, 0.01), 'hciron'), 0.002)
+    for st, g in WHEEL_STEPS:
+        place_wrap(y, S(st * step), click, 0.9 * g)
+        place_wrap(y, S(st * step), iron, 0.16 * g)
+    place_wrap(y, S(9.3 * step), _squeal(0.24, lambda u: 620 + 240 * math.sin(math.pi * u), 'hcsq', 500, 2400, 0.012, 'sine'), 0.16)
+    return y
+
+
+def sfx_salt_step():
+    n = S(0.18)
+    y = 0.4 * filt(_noise(n, 'salt'), r_bp(900, 2600, 2)) * env_exp(n, 0.04, 0.006)
+    rng = rng_for('grains')
+    for k in range(26):
+        place(y, abs(rng.normal(0.03, 0.035)), crack(0.012, 900, 2600, rng.uniform(0.0015, 0.004), 'grain%d' % (k % 7)), rng.uniform(0.3, 1.0))
+    place(y, 0, thump(0.08, 140, 90, 0.01, 0.02), 0.35)
+    return y
+
+
+def sfx_icicle():
+    """It lets go, it falls with a thin whistle, and one of the pieces is an A."""
+    b = buf(0.9)
+    place(b, 0, crack(0.05, 1500, 6500, 0.005, 'icecrack'), 1.0)
+    m = S(0.3)
+    u = np.linspace(0, 1, m)
+    place(b, 0.03, osc_sine(sweep_curve(m, 2700, 1350)) * np.sin(np.pi * u ** 0.6), 0.14)
+    place(b, 0.34, crack(0.1, 1300, 7000, 0.012, 'icefall'), 0.8)
+    place(b, 0.34, thump(0.08, 220, 120, 0.01, 0.02), 0.5)
+    place(b, 0.34, shards(0.5, 18, 'iceshards', 1900, 5200, 0.2), 0.45)
+    place(b, 0.35, bell_tone(880.0, 0.55, ((1, 1, 0.16), (2.76, 0.3, 0.07), (5.4, 0.1, 0.03))), 0.75)
+    return ring_out(b, 0.2)
+
+
+BUCKETS = ('A4', 'D5', 'F#5', 'E5')                    # up a fourth, up a third, one step down: the song, in four buckets
+
+
+def sfx_water_low():
+    """Slow water under a vault, and a drop for each of four buckets, every eight seconds."""
+    d = 16.0
+    n = S(d)
+    y = 1.1 * _loop_noise(n, 'wl1', r_bp(60, 400, 2)) * (0.6 + 0.25 * _lfo(n, 3) + 0.15 * _lfo(n, 5, 1.1))
+    y += 0.35 * _loop_noise(n, 'wl2', r_bp(180, 400, 2)) * np.clip(0.4 + 0.6 * _lfo(n, 7, 2.0), 0, 1)
+    rng = rng_for('laps')
+    for k in range(14):
+        m, f0 = S(0.16), rng.uniform(130, 260)
+        place_wrap(y, int(rng.uniform(0, n)), osc_sine(sweep_curve(m, f0, f0 * 1.5)) * env_exp(m, 0.045, 0.01), rng.uniform(0.15, 0.4))
+    drops = np.zeros(n)
+    for rnd, loud in ((0, 1.0), (1, 0.85)):
+        for k, p in enumerate(BUCKETS):
+            f, at = hz(midi_of(p)), S(8.0 * rnd + (1.0, 2.35, 3.4, 5.1)[k])
+            m = S(0.03)
+            place_wrap(drops, at, osc_sine(sweep_curve(m, f * 0.6, f)) * np.sin(np.pi * np.linspace(0, 1, m)), 0.5 * loud)
+            place_wrap(drops, at + S(0.02), bell_tone(f, 0.9, ((1, 1, 0.17), (2.0, 0.16, 0.07), (3.0, 0.05, 0.03)), 0.004), loud)
+    wet = conv(drops, _ir_room(2.4, 0.6, 'vault', 250, 2600, 0.03), circular=True)
+    return y + 0.34 * drops + 0.4 * wet
+
+
+def sfx_whale():
+    """Something large asks a question on the other side of the wall."""
+    d = 5.0
+    n = S(d)
+    t = secs(n)
+    u = np.clip(t / 2.9, 0, 1)
+    shake = 1 + 0.018 * np.sin(2 * np.pi * 3.1 * t) * np.clip(t / 0.8, 0, 1)
+    e = np.sin(np.pi * np.clip(t / 3.0, 0, 1) ** 0.8) ** 1.2
+    low = osc_sine((60 - 12 * u) * shake)
+    high = osc_sine((120 + 30 * u ** 1.4) * (1 + 0.022 * np.sin(2 * np.pi * 2.3 * t + 1.0)))
+    y = grit((0.8 * low + 1.0 * high) * e, 1.7)
+    y += (0.5 * osc_sine(2 * (120 + 30 * u ** 1.4) * shake) + 0.2 * osc_sine(3 * (120 + 30 * u ** 1.4) * shake)) * e ** 1.5       # a tablet plays nothing below this
+    y = 0.5 * y + 0.85 * fit(conv(y, _ir_room(3.6, 1.1, 'bore', 60, 900, 0.06)), n)
+    return ring_out(y, 1.2)
+
+
+def sfx_train_horn():
+    """Number 9: D, F sharp, A.  It is the chord `line` has been walking toward."""
+    d = 2.2
+    b = buf(d)
+    for f, t0, g in ((146.83, 0.0, 0.7), (293.66, 0.02, 1.0), (369.99, 0.075, 0.9), (440.0, 0.13, 0.85)):
+        m = S(1.62 - t0)
+        t = secs(m)
+        fr = f * (1 - 0.035 * np.exp(-t / 0.05)) * (1 + 0.0025 * np.sin(2 * np.pi * 5.1 * t + f))
+        air = filt(osc_saw(fr) + 0.6 * osc_pulse(fr * 1.003, 0.4), r_bp(130, 2100, 1), r_peak(900, 4, 1.2))
+        place(b, t0, air * np.clip(t / 0.07, 0, 1) * np.clip((m / SR - t) / 0.16, 0, 1), g)
+    b += 0.06 * fit(filt(_noise(S(1.6), 'hornair'), r_bp(700, 3000, 1)), len(b))
+    return ring_out(b + 0.45 * fit(conv(b, _ir_room(1.4, 0.4, 'hornroom', 150, 2200, 0.04)), len(b)), 0.3)
+
+
+FINGER_BEAT = 60.0 / 132
+FINGER_LAST = 23 * FINGER_BEAT + 0.012          # the last beat: the short version stops at 10.45 s and must not hear it
+
+
+def sfx_fingers():
+    """Four fingers on wood, eight bars of a waltz, all of it.  Stopped at 10.45 s the last beat is missing."""
+    b = buf(10.9)
+    tip = {'1': (345, 0.42), '2': (300, 0.62), '3': (262, 0.78), '4': (222, 1.0)}       # little finger to thumb side
+    rng = rng_for('fingers')
+    for bar, pat in enumerate(FINGERS):
+        for i, c in enumerate(pat):
+            if c == '.':
+                continue
+            f, g = tip[c]
+            last = bar == 7 and i == 8
+            at = FINGER_LAST if last else (bar * 3 + i / 4.0) * FINGER_BEAT + (abs(rng.normal(0, 0.004)) if i else 0.0)
+            m = 'fg%s%d' % (c, bar % 3)
+            hit = 0.9 * wood_knock(0.14, f, m) + 0.35 * fit(thump(0.1, f * 0.55, f * 0.42, 0.01, 0.03), S(0.14))
+            place(b, at, filt(hit, r_lp(3200, 1)), g * (1.0 if last else rng.uniform(0.86, 1.0)) * (1.12 if i == 0 else 1.0))
+    ir = _ir_room(0.12, 0.022, 'table', 180, 1800)
+    return b + 0.3 * fit(conv(b, ir), len(b)) if len(b) else b
+
+
+def sfx_beat_last():
+    """One brush on one snare, close.  He has waited nineteen years for it."""
+    d = 0.7
+    n = S(d)
+    t = secs(n)
+    brush = filt(_noise(n, 'blast'), r_bp(900, 6500, 1)) * np.minimum(t / 0.012, 1) * (0.75 * np.exp(-t / 0.05) + 0.25 * np.exp(-t / 0.16))
+    skin = _sweep_sine(n, 215, 172, 0.02) * env_exp(n, 0.1, 0.002) + 0.35 * np.sin(2 * np.pi * 318 * t) * env_exp(n, 0.06, 0.002)
+    wires = filt(_noise(n, 'wires'), r_bp(1800, 5200, 1)) * np.exp(-t / 0.12) * np.clip(t / 0.006, 0, 1)
+    return ring_out(0.8 * brush + 0.6 * skin + 0.3 * wires, 0.25)
+
+
+def sfx_meow():
+    """One syllable, down a fifth.  It has been waiting for some time."""
+    d = 0.6
+    n = S(d)
+    t = secs(n)
+    u = t / d
+    f = np.interp(u, (0, 0.14, 0.34, 1.0), (560, 690, 690, 460))
+    f = np.convolve(np.pad(f, 900, mode='edge'), np.ones(1801) / 1801, mode='valid') * (1 + 0.006 * np.sin(2 * np.pi * 7 * t))
+    src = osc_saw(f) + 0.12 * _noise(n, 'meowair') * 0.4
+
+    def mouth(tt, fr):                              # mi - a - u
+        v = tt / d
+        f1 = np.interp(v, (0, 0.2, 0.45, 1), (420, 700, 1050, 520))
+        f2 = np.interp(v, (0, 0.2, 0.45, 1), (2500, 2300, 1650, 950))
+        return 1.0 / np.sqrt(1 + ((fr - f1) / 170) ** 2) + 0.6 / np.sqrt(1 + ((fr - f2) / 230) ** 2) + 0.02
+    y = tv_filter(src, mouth)
+    return filt(y, r_bp(350, 4500, 1)) * np.clip(u / 0.12, 0, 1) * np.clip((1 - u) / 0.35, 0, 1) ** 0.8
+
+
+def sfx_purr():
+    """Twenty-five times a second: in, and out."""
+    n = S(2.0)
+    rng = rng_for('purr')
+    y = np.zeros(n)
+    breath = 0.72 + 0.28 * _lfo(n, 1, -1.2)
+    for k in range(50):
+        at = k * n // 50
+        m = S(0.036)
+        t = secs(m)
+        f = 150 if breath[at] > 0.72 else 128
+        puff = 0.6 * np.sin(2 * np.pi * f * t) + 0.7 * np.sin(2 * np.pi * f * 2.02 * t + 1) + 1.3 * filt(_noise(m, 'purr%d' % (k % 9)), r_bp(240, 760, 1))
+        place_wrap(y, at, puff * np.sin(np.pi * np.minimum(t / 0.034, 1)) ** 1.5, breath[at] * rng.uniform(0.85, 1.0))
+    return filt(y, r_lp(900, 1), circular=True) + 0.035 * _loop_noise(n, 'purrair', r_bp(500, 1800, 1)) * breath
+
+
+def sfx_tuba_blat():
+    """B flat, and then the lips give way."""
+    d = 0.8
+    n = S(d)
+    t = secs(n)
+    u = t / d
+    f = hz(midi_of('Bb1')) * (1 - 0.05 * np.exp(-t / 0.03)) * (1 - 0.13 * np.clip((u - 0.55) / 0.45, 0, 1) ** 1.5)
+    f = f * (1 + 0.03 * np.clip((u - 0.5) * 2, 0, 1) * np.sin(2 * np.pi * 17 * t))
+    y = filt(osc_saw(f) + 0.6 * osc_saw(f * 1.004), r_lp(1700, 1), r_hp(110, 1), r_peak(330, 9, 1.2), r_peak(560, 7, 0.8))
+    flap = 1 - 0.75 * np.clip((u - 0.5) * 2.4, 0, 1) * (0.5 + 0.5 * np.sin(2 * np.pi * 21 * t))
+    y = grit(y, 1.6) * flap * np.clip(t / 0.02, 0, 1) * np.clip((d - t) / 0.12, 0, 1)
+    return y + 0.07 * filt(_noise(n, 'blat'), r_bp(300, 1800, 1)) * np.clip((u - 0.4) * 2, 0, 1) * np.clip((d - t) / 0.12, 0, 1)
+
+
+def sfx_tunnel_radio():
+    """A small loudspeaker in a tiled hall, before anybody speaks out of it: hiss, the mains, the tiles."""
+    n = S(4.0)
+    t = secs(n)
+    hiss = _loop_noise(n, 'trhiss', r_bp(500, 3400, 2), r_peak(1500, 4, 1.4)) * (0.94 + 0.06 * _lfo(n, 3))
+    hum = sum(a * np.sin(2 * np.pi * 60 * h * t + h) for h, a in ((1, 1.0), (2, 0.7), (3, 0.42), (5, 0.12)))
+    dust = np.zeros(n)
+    rng = rng_for('trdust')
+    for k in range(9):
+        place_wrap(dust, int(rng.uniform(0, n)), crack(0.015, 700, 3200, 0.002, 'trd%d' % (k % 4)), rng.uniform(0.3, 1.0))
+    small = 0.24 * hiss + 0.8 * dust
+    tiles = conv(small, _ir_room(1.7, 0.42, 'tiles', 350, 3800, 0.012), circular=True)
+    late = np.roll(small, S(0.09))                      # the next loudspeaker, 90 ms further down the platform
+    return small + 0.75 * tiles + 0.3 * late + 0.15 * hum
+
+
 # id -> (function, loudness target, description)
 #   target: momentary-max LUFS for one-shots, integrated LUFS for loops
 SFX = [
@@ -4389,12 +5098,40 @@ SFX = [
     ('street_loop', sfx_street_loop, -27, 'Seamless city ambience: distant traffic, murmur, passing cars'),
     ('industrial_loop', sfx_industrial_loop, -25, 'Seamless factory ambience: hum, press thumps, steam, clinks'),
     ('neon_buzz_loop', sfx_neon_buzz_loop, -28, 'Seamless neon-sign hum with flicker crackles'),
+    ('crowd_murmur_loop', sfx_crowd_murmur_loop, -28, 'Seamless murmur of a tent full of people, a cough, a chair'),
+    ('crowd_clap_loop', sfx_crowd_clap_loop, -24, 'Seamless: sixty people clap along, two beats a second'),
+    ('crowd_ooh', sfx_crowd_ooh, -17, 'The whole tent says ooh, up a third'),
+    ('drum_roll', sfx_drum_roll, -17, 'A snare roll that swells and stops dead'),
+    ('tuna_slap', sfx_tuna_slap, -13, 'A blow with a wet fish'),
+    ('piano_run', sfx_piano_run, -18, 'A thumb nail over all the white keys, down and up'),
+    ('piano_drop', sfx_piano_drop, -11, 'A piano comes down; one high string takes its time'),
+    ('spring', sfx_spring, -17, 'A trampoline'),
+    ('gong_soft', sfx_gong_soft, -18, 'A gong with a felt beater: the end of a stop'),
+    ('flap_board', sfx_flap_board, -20, 'The letters of a station board turn over'),
+    ('door_iron', sfx_door_iron, -15, 'An iron door rattles up to its stop'),
+    ('shutter_rise', sfx_shutter_rise, -16, 'A shutter goes up: five slats, a chain, a brass stop; the first 0.9 s are the jam'),
+    ('tube_whoosh', sfx_tube_whoosh, -19, 'A capsule in a brass tube'),
+    ('ticket_punch', sfx_ticket_punch, -20, 'A ticket is punched'),
+    ('salt_step', sfx_salt_step, -24, 'A step on salt'),
+    ('icicle', sfx_icicle, -17, 'An icicle of salt lets go, falls and breaks; one piece is an A'),
+    ('whale', sfx_whale, -20, 'Something large on the other side of the tunnel wall'),
+    ('train_horn', sfx_train_horn, -15, 'The horn of Number 9: a D major chord, not quite together'),
+    ('fingers', sfx_fingers, -21, 'Four fingers on wood, eight bars of 3/4 at 132, complete; stopped at 10.45 s the last beat is missing'),
+    ('beat_last', sfx_beat_last, -17, 'One brush on one snare: the last beat'),
+    ('meow', sfx_meow, -17, 'One cat, offended'),
+    ('tuba_blat', sfx_tuba_blat, -16, 'A tuba whose lips give way'),
+    ('handcar_loop', sfx_handcar_loop, -26, 'Seamless handcar on rails: exactly one bar of `line`'),
+    ('water_low', sfx_water_low, -28, 'Seamless slow water under a vault; four drops in four buckets every 8 s'),
+    ('purr', sfx_purr, -26, 'Seamless purring; slower it snores'),
+    ('tunnel_radio', sfx_tunnel_radio, -30, 'Seamless air of a small loudspeaker in a tiled hall: hiss, mains, a second speaker 90 ms away'),
 ]
-SFX_LOOPS = {'rain_loop', 'street_loop', 'industrial_loop', 'neon_buzz_loop', 'surf_loop', 'fountain_loop', 'wind_loop'}
+SFX_LOOPS = {'rain_loop', 'street_loop', 'industrial_loop', 'neon_buzz_loop', 'surf_loop', 'fountain_loop', 'wind_loop',
+             'crowd_murmur_loop', 'crowd_clap_loop', 'handcar_loop', 'water_low', 'purr', 'tunnel_radio'}
 # one-shots may last 1.5 s; these need longer by their nature (seconds)
 SFX_LONG = {'bus_arrive': 5.2, 'bus_leave': 4.6, 'boss_intro': 3.0, 'crowd_cheer': 3.0, 'alarm': 3.0, 'surf': 3.6, 'gulls': 2.9, 'applause': 3.0,
             'striker_bell': 2.0, 'ride_motor': 3.4, 'organ_wheeze': 1.7, 'foghorn': 3.7,
-            'tape_runout': 13.4}
+            'tape_runout': 13.4,
+            'drum_roll': 3.2, 'piano_drop': 2.4, 'gong_soft': 4.0, 'shutter_rise': 2.4, 'whale': 5.0, 'train_horn': 2.2, 'fingers': 10.9}
 
 
 def master_sfx(x, target, loop=False):
@@ -4500,7 +5237,7 @@ def one_shots_in_game():
     return set(re.findall(r'"(\w+)"', m.group(1))) if m else set()
 
 
-ONE_SHOT_SECONDS = {'victory': (2.0, 6.0), 'defeat': (2.0, 6.0)}
+ONE_SHOT_SECONDS = {'victory': (2.0, 6.0), 'defeat': (2.0, 6.0), 'polka': (8.0, 8.0)}
 
 
 def verify_and_document(write_doc=True):
@@ -4586,11 +5323,12 @@ def write_docs(rows_m, rows_s, total, problems):
     L.append('- SFX: `game/assets/audio/sfx/<id>.ogg`, Ogg Vorbis q%d, 44.1 kHz **mono**.' % OGG_QUALITY)
     L.append('- Looping music is an exact whole number of bars; the file length *is* the loop. In Godot import the looping '
              'files with **Loop = on, Loop Offset = 0** (AudioStreamOggVorbis `loop = true`). `victory`, `defeat` '
-             'and `tape` are one-shots. The `*_loop` SFX also loop with offset 0.')
+             ', `polka` and `tape` are one-shots. The `*_loop` SFX also loop with offset 0.')
     L.append('- Seamless loops: the arrangement is rendered past the loop end and the tail is wrapped onto the start; '
              'echo, room reverb, EQ and limiting are applied circularly, so the last sample flows into the first.')
     L.append('- Levels: music is normalised to about -16 LUFS integrated (BS.1770 K-weighting; `safe_hub` and '
-             '`walk_me_west` -17, `setback`/`defeat`/`tape` -18 for their quieter mood, `crane` -15.5) with a soft limiter, peaks below -1 dBFS after encoding. '
+             '`walk_me_west` -17, `line`, `timetable` and `polka` about -17, `setback`/`defeat`/`tape`/`late_piano` -18 for their quieter mood, `crane` -15.5; `bigtop` and '
+             '`bigtop_drums` share one fixed gain so that they can be crossfaded) with a soft limiter, peaks below -1 dBFS after encoding. '
              'One-shot SFX are normalised by momentary loudness per category (impacts loudest, UI and footsteps soft); '
              'ambient loops sit at -25..-28 LUFS so they can play under music.\n')
     L.append('Total size of all OGG files: **%.2f MB** (%d files).\n' % (total / 1048576.0, len(rows_m) + len(rows_s)))
@@ -4601,7 +5339,8 @@ def write_docs(rows_m, rows_s, total, problems):
         L.append('| `%s` | `music/%s.ogg` | %.2f s | %s | %s | %.2f | %s | %s | %s |' % (
             mid, mid, a['dur'], 'yes' if meta['loop'] else 'no', meta['bars'] if meta['loop'] else '-',
             meta['bpm'], meta['key'], desc, ORIGIN))
-    L.append('\nBPM values are exact: the 16th-note is a whole number of samples (nominal tempo nudged by < 0.3 %).\n')
+    L.append('\nBPM values are exact: the 16th-note is a whole number of samples (nominal tempo nudged by < 0.3 %). '
+             'In `line`, `timetable` and `polka` the tempo itself is exact instead: 90.000, 90.000 and 8.000 s; two bars of `timetable` are 300 ticks of the game.\n')
     L.append('## Sound effects\n')
     L.append('| id | file | duration | loop | description | origin |')
     L.append('|---|---|---|---|---|---|')

@@ -127,7 +127,7 @@ func play_music(id: String, fade: float = 0.8) -> void:
 # ---- a browser plays a piece from memory, unpacked: 25 to 36 MB each, all 21 together half a gigabyte. The engine (4.7) never lets
 # go of one, and scripts cannot ask it to; its own store can be reached though (web_sound.gd).
 const SONGS_IN_MEMORY := 3
-const JINGLES := ["victory", "defeat"]      # four seconds each: they stay
+const JINGLES := ["victory", "defeat", "polka"]      # four to eight seconds each, played once: they stay
 var _songs: Array[String] = []        # the pieces in memory, the last heard at the end
 
 func _make_room_for(id: String) -> void:
