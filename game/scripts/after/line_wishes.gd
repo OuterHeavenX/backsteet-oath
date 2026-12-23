@@ -11,7 +11,7 @@ extends RefCounted
 ##   wishes.wears_hat(hat)                         when he walks into a station: the hat on his head, "" = none
 ##   wishes.book_late(12)                          the drill of the timetable is over: Arthur is so many minutes late
 ##   if wishes.done ..                             it has come true just now or earlier in this service
-##   wishes.id                                     which one it is; wishes.restore(id, done) after loading
+##   wishes.id                                     which one it is; wishes.restore(id, done, took) after loading, `took` = the stops of this section
 
 ## What must have happened before he can ask for it.
 const NEEDS := {"clean": "sx_kettle_open", "asleep": "line:services>=3", "unseen": "line:services>=1", "post": "line:services>=2",
@@ -39,11 +39,11 @@ func deal(number: int) -> String:
 	line.book("line_ever")["wish"] = id
 	return id
 
-func restore(which: String, was_done: bool) -> void:
+func restore(which: String, was_done: bool, took: Array = []) -> void:
 	id = which
 	done = was_done
-	_tea = false
-	_stops = 0
+	_tea = "tea" in took
+	_stops = took.size()
 
 func book_stop(stop: String, worth: Dictionary) -> void:
 	if worth.is_empty():
@@ -74,7 +74,7 @@ func book_platform(where: String, _kind: String, fell: int) -> void:
 		"thirsty":
 			done = done or not _tea and _stops > 0
 		"through":
-			done = done or where == "sx_sea" and float(line.book().get("through", 1.0)) >= line.num("bag", "through_max", 1.6) - 0.01
+			done = done or where == "sx_sea" and line.bag.through() >= line.num("bag", "through_max", 1.6) - 0.01
 	_tea = false
 	_stops = 0
 

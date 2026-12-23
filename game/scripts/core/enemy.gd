@@ -521,6 +521,7 @@ func _launch_attack(id: String) -> void:
 		return
 	var d: Dictionary = Content.attack(id)
 	if d.is_empty():
+		_release_token()          # a blow nobody knows: the next one gets his turn, or nobody would ever strike again
 		return
 	if announces and call_for != id:
 		# "Ladies and gentlemen: my elbow!" - the move comes when the sentence is out

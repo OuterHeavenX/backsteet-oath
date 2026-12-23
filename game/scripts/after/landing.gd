@@ -268,7 +268,7 @@ func use_sx_whale(_room, _prop) -> void:
 
 # ---------------------------------------------------------------- waking up
 ## He has been knocked out down there, and somebody has carried him home: the bench, a blanket, a label. Then one sentence of whoever is
-## there, and what it has cost him. Any button takes the label off sooner.
+## there; what it has cost him stands on the sheet of the service. Any button takes the label off sooner.
 func wake(room, place: String = "") -> void:
 	if not valid(room) or room.room_id != "sx_landing":
 		return
@@ -305,7 +305,6 @@ func wake(room, place: String = "") -> void:
 	p.set_calm({})
 	var worn := Worn.new()
 	p.add_child(worn)
-	hint("sx_wake")
 
 func _any(p: Player) -> bool:
 	for a in ["punch", "kick", "jump", "guard", "interact"]:

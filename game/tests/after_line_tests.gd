@@ -93,9 +93,7 @@ func _dodgers() -> void:
 	await stop_at("check", {"sec": 2, "part": "B"})
 	check(not l.dodging() and enemies().all(func(e): return e.gang == "insp"), "dodgers: inspectors in the second")
 	l.give_up()
-	floor_him()
-	await until(func(): return worth[0] != null, 900)
-	god = true
+	check(await until(func(): return worth[0] != null, 900) and worth[0].is_empty() and enemies().is_empty(), "dodgers: given up in the pause menu")
 	await frames(60)
 	for id in ["rain", "quiet", "mother", "sundays"]:
 		l.records.put_on(id)

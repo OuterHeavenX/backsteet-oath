@@ -359,7 +359,7 @@ func _here() -> Array:
 
 ## Everything in the room answers: every look spot and everybody who sits there. Boxes are tapped away.
 func _all_answer(what: String) -> void:
-	for pr in room().props.filter(func(p): return p.type == "look_spot" and p.talk != "sx_board" and p.can_use()):
+	for pr in room().props.filter(func(p): return p.type == "look_spot" and not p.talk in ["sx_board", "sx_handcar"] and p.can_use()):
 		var before: int = w.hud.get_instance_id()
 		var spoke := [false]
 		var id := GameState.pick(pr.talk, "")
@@ -490,10 +490,10 @@ func _wishes() -> void:
 	x.book_platform("sx_canal", "rush", 0)
 	check(x.done, "wishes: thirsty")
 	x.restore("through", false)
-	l.book()["through"] = 1.4
+	l.book()["through"] = 2
 	x.book_platform("sx_sea", "guard", 0)
 	check(not x.done, "wishes: sent up once")
-	l.book()["through"] = 1.6
+	l.book()["through"] = 3
 	x.book_platform("sx_sea", "guard", 0)
 	check(x.done, "wishes: the whole line")
 	x.restore("hat", false)

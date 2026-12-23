@@ -1770,9 +1770,9 @@
     "men": 8,
     "first": 200,
     "empty": 100,
-    "gentle": 0.8
+    "gentle": 0.65
    },
-   "paint": {"word": 1500, "back": 600, "blind": 90, "gentle": 0.6},
+   "paint": {"word": 1500, "word_0": 2200, "back": 600, "blind": 90, "gentle": 0.6},
    "chase": {
     "lead": 150,
     "pace": 0.92,

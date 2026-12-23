@@ -17,9 +17,11 @@ var _ladder: AfterThing = null
 var _up: Enemy = null                # the one on the ladder
 var _blind: Dictionary = {}          # who has a bucket over his head: ticks left
 var _in_hand := ""
+var _word_takes := 1500.0            # ticks for a whole word; on the first nights they take their time
 
 func dress(_r: Node) -> void:
 	word = str(row.word)
+	_word_takes = lerpf(n("word_0", 2200.0), n("word", 1500.0), clampf(heat / 4.0, 0.0, 1.0))
 	var old := GameState.has_flag("nc_word_" + place())
 	for i in 3:
 		var x := float(row.x[i])
@@ -138,7 +140,7 @@ func _free_wall(x: float) -> int:
 func _paint(i: int, e: Enemy) -> void:
 	var w: Dictionary = walls[i]
 	var was := int(w.k)
-	w.k = minf(float(word.length()), float(w.k) + (word.length() - 1) / n("word", 1500.0))
+	w.k = minf(float(word.length()), float(w.k) + (word.length() - 1) / _word_takes)
 	w.text.paint(w.k)
 	if int(w.k) == was:
 		return
