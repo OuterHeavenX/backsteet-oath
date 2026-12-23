@@ -265,7 +265,8 @@ func has_sfx(id: String) -> bool:
 	return ResourceLoader.exists(SFX_DIR + id + ".ogg")
 
 ## Plays a one-shot. Limits repeats of the same sound so crowds of hits never clip or stack.
-func sfx(id: String, volume_db: float = 0.0, pitch_var: float = 0.06) -> void:
+## `pitch`: the same sound lower or higher (a tin that is a note).
+func sfx(id: String, volume_db: float = 0.0, pitch_var: float = 0.06, pitch: float = 1.0) -> void:
 	if id == "" or not unlocked:
 		return
 	var now := Time.get_ticks_msec()
@@ -294,7 +295,7 @@ func sfx(id: String, volume_db: float = 0.0, pitch_var: float = 0.06) -> void:
 	free_p.stream = s
 	free_p.set_meta("id", id)
 	free_p.volume_db = volume_db
-	free_p.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var)
+	free_p.pitch_scale = pitch + randf_range(-pitch_var, pitch_var)
 	free_p.play()
 
 func stop_all_sfx() -> void:
