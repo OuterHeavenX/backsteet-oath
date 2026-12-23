@@ -285,6 +285,13 @@ func _offline() -> void:
 	Packs.packs[0].state = "ready"
 	check(await until(func(): return room().room_id == "cm_gate" and not SceneFlow.is_black(), 400), "offline: the file has come, on he goes")
 	check(other == [true] and not get_tree().paused and not Packs._screen.visible and nico().control_enabled, "offline: nothing is left standing")
+	# a request that hangs without an error is given up after a while and made again
+	Packs.packs[0].state = "loading"
+	Packs.hang = 0.4
+	Packs.set_process(true)
+	check(await until(func(): return Packs.packs[0].state == "waiting" and Packs.packs[0].pause > 0.0, 300), "offline: a request that hangs is given up")
+	check(await until(func(): return Packs.packs[0].state == "loading", 600), "offline: and made again")
+	Packs.hang = 30.0
 	Packs.packs = []
 	Packs.patience = 8.0
 
