@@ -41,6 +41,16 @@ func enter(room: Node) -> void:
 		CityLights.hang(room)
 		if GameState.room == room.room_id:
 			look()
+		for m in own().get("milestones", []):       # the game was closed between the last lamp and its map
+			if has("lamp_due_%d" % int(m)) and not has("lamp_seen_%d" % int(m)) and not int(m) in _marks and GameState.check("gate:lamps"):
+				_marks.append(int(m))
+
+## Another save, the title screen: what was still to be announced belongs to the game that has been left.
+func forget() -> void:
+	_plates.clear()
+	_marks.clear()
+	_plate_t = 0
+	_busy = false
 
 ## Nobody talks, fights, runs a job or looks at a menu.
 func calm() -> bool:
@@ -126,6 +136,7 @@ func look() -> Array:
 func _passed(before: int) -> void:
 	for m in own().get("milestones", []):
 		if before < int(m) and count() >= int(m):
+			flag("lamp_due_%d" % int(m))
 			_marks.append(int(m))
 	if count() >= int(own().get("pass_at", 25)) and not GameState.has_prize("pass"):
 		After.prizes.give("pass")
@@ -212,12 +223,12 @@ const HEADS := {"nc_": "calls", "bt_": "bigtop", "sx_": "line", "ah_": "story"}
 ## part it belongs to knows (func lamp_way(lamp)); for the old jobs it is the bus to whoever has the work ("go" in the list: room and
 ## x). {} = there is no button.
 func way(l: Dictionary) -> Dictionary:
+	if not str(l.id).begins_with("nc_") and not GameState.check("gate:lamps"):
+		return {}                    # a story told again: no bus goes to the pier before he has been there (the calls have a gate of their own)
 	for head in HEADS:
 		if str(l.id).begins_with(head):
 			var p: AfterPart = After.parts.get(HEADS[head])
 			return p.lamp_way(l) if p != null and p.has_method("lamp_way") else {}
-	if not GameState.check("gate:lamps"):
-		return {}
 	if l.has("go"):
 		return {"text": short("lamp bus"), "do": bus.bind(str(l.go[0]), int(l.go[1]))}
 	return {"text": short("lamp bus"), "do": bus.bind(str(own().places[l.place].stop))}

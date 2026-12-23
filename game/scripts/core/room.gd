@@ -2166,11 +2166,13 @@ func set_cutscene(on: bool) -> void:
 	dress_player()
 	_player_control()
 
-## The hat he has chosen (GameState.after.wear.nico). Whoever has something to tell him gets his face: in a scene he takes it off.
+## The hat he has chosen (GameState.after.wear.nico). Whoever has something to tell him gets his face: in a scene he takes it off,
+## and he leaves it off on the evenings that belong to Tess.
 var hats_on := false             # ... unless the scene is about the hat
 func dress_player() -> void:
 	var was := player.hat
-	player.wear_hat("" if cutscene and not hats_on else str(GameState.worn("nico")))
+	var evening := GameState.quiet_streets() and not GameState.busy_evening      # their own, in Act IV: also while they only stroll
+	player.wear_hat("" if (cutscene or evening) and not hats_on else str(GameState.worn("nico")))
 	if was != "" and player.hat == "":
 		Audio.sfx("cloth", -10.0)
 	var dog := find_npc("biscuit")

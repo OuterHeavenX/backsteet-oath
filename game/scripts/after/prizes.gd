@@ -84,10 +84,11 @@ func wear(who: String, id: String) -> void:
 		world.room.hats_on = false
 	GameState.inventory_changed.emit()
 
-## The piece this street plays: the record he has chosen, as long as nobody else wants music here.
+## The piece this street plays: the record he has chosen, as long as nobody else wants music here. On the evenings of Act IV on which the
+## town keeps quiet it keeps its own.
 func song(room: Dictionary, plain: String) -> String:
 	var id := GameState.worn("song")
-	if id == "" or After.job != null or room.get("kind", "") == "interior" or room.has("after"):
+	if id == "" or After.job != null or GameState.quiet_streets() or room.get("kind", "") == "interior" or room.has("after"):
 		return plain
 	var track := str(prize(id).get("track", ""))
 	return track if track != "" and Audio.has_music(track) else plain

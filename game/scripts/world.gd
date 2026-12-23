@@ -59,6 +59,10 @@ func _ready() -> void:
 	Quests.world = self
 	Courier.world = self
 	Chains.world = self
+	Chains.paint_running = ""      # a game that was left in the middle of a mural, a bout, a round: nothing of it runs in this one
+	Chains.night_run = false
+	Story.ladder_active = false
+	Story.sparring = false
 	_layout_ui()
 	_load_room(GameState.room, GameState.spawn, true)
 	if OS.has_feature("web"):
