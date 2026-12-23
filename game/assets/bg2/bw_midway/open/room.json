@@ -929,7 +929,7 @@
     2,
     8
    ],
-   "unless": "stage==a4_sunrise | stage==a4_sunrise | stage==a4_sunrise"
+   "unless": "stage==a4_sunrise"
   },
   {
    "type": "anim",
@@ -949,7 +949,7 @@
     2,
     8
    ],
-   "unless": "stage==a4_sunrise | stage==a4_sunrise | stage==a4_sunrise"
+   "unless": "stage==a4_sunrise"
   },
   {
    "type": "anim",
@@ -969,7 +969,7 @@
     2,
     8
    ],
-   "unless": "stage==a4_sunrise | stage==a4_sunrise | stage==a4_sunrise"
+   "unless": "stage==a4_sunrise"
   },
   {
    "type": "anim",
@@ -989,7 +989,7 @@
     2,
     8
    ],
-   "unless": "stage==a4_sunrise | stage==a4_sunrise | stage==a4_sunrise"
+   "unless": "stage==a4_sunrise"
   },
   {
    "type": "spin",

@@ -933,7 +933,7 @@ def door_png(w=520, h=290):
     r = random.Random(40)
     items = [('I SAW MY HOUSE.', 26, 22, 50, .02, 1), ('B + O', 34, 86, 44, -.06, 0), ('DAD WAS', 312, 26, 38, .04, 2), ('SICK.', 336, 62, 38, .05, 2), ('J.K. & J.K.', 172, 88, 38, .05, 1),
              ('ANNA', 36, 144, 34, .08, 2), ('38 TIMES', 150, 142, 40, -.03, 0), ('NOT AFRAID', 330, 122, 34, -.04, 1), ('(AFRAID)', 352, 158, 28, .03, 1),
-             ('E.S.', 40, 192, 36, -.1, 0), ('MUM SAYS HI', 128, 194, 32, .03, 2), ('GEORGIE', 306, 232, 38, -.03, 0), ('W + ?', 226, 240, 34, .06, 1), ('R.I.P. HAT', 38, 240, 32, .0, 1)]
+             ('E.S.', 40, 192, 36, -.1, 0), ('MOM SAYS HI', 128, 194, 32, .03, 2), ('GEORGIE', 306, 232, 38, -.03, 0), ('W + ?', 226, 240, 34, .06, 1), ('R.I.P. HAT', 38, 240, 32, .0, 1)]
     for t, x, y, s, rot, f in items:
         fnt = art2d.font(('PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf', 'PermanentMarker-Regular.ttf')[f], s) if hasattr(art2d, 'font') else None
         q = Image.new('RGBA', (w, 70), (0, 0, 0, 0))

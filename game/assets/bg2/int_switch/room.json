@@ -263,15 +263,6 @@
    "energy": 0.16,
    "flicker": "none",
    "requires": "quest:train2=step2 | quest:train2=done"
-  },
-  {
-   "x": 668.9,
-   "y": 104.4,
-   "r": 18,
-   "color": "#ff3a28",
-   "energy": 0.16,
-   "flicker": "none",
-   "requires": "quest:train2=step2 | quest:train2=done"
   }
  ],
  "ambient": [
@@ -301,13 +292,6 @@
    "w": 420,
    "h": 90,
    "rate": 0.8
-  },
-  {
-   "type": "sparks",
-   "x": 657.0,
-   "y": 132.0,
-   "rate": 0.12,
-   "requires": "quest:train2=step2 | quest:train2=done"
   }
  ],
  "reflect": [],

@@ -225,15 +225,6 @@
    "energy": 0.08,
    "flicker": "none",
    "requires": "a4_bell_out & !act4_done"
-  },
-  {
-   "x": 80,
-   "y": 70,
-   "r": 60,
-   "color": "#8ab4ff",
-   "energy": 0.13,
-   "flicker": "none",
-   "requires": "a4_bell_out & !act4_done"
   }
  ],
  "reflect": [],

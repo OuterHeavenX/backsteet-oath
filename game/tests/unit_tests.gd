@@ -231,9 +231,13 @@ func _check_leftovers(bdir: String) -> void:
 		if int(main.get("art", 2)) < RoomVisuals.BAKED:
 			return
 		for sub in [""] + main.get("moods", []).map(func(m): return str(m.name) + "/"):
-			for m in find.search_all(FileAccess.get_file_as_string(folder + sub + "room.json")):
+			var words := FileAccess.get_file_as_string(folder + sub + "room.json")
+			for m in find.search_all(words):
 				var f := m.get_string(1)
 				named[bdir + f.substr(3) if f.begins_with("../") else folder + sub + f] = true
+			for e in JSON.parse_string(words).get("life", []):               # a very wide one is cut up, its entry names the first piece
+				for i in range(1, int(e.get("pieces", 1))):
+					named[folder + sub + str(e.file).replace("_0.", "_%d." % i)] = true
 			see.call(folder + sub)
 	see.call(bdir + "_district/")
 	see.call(bdir + "_life/")

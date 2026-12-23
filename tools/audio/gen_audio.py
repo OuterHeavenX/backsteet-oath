@@ -4496,7 +4496,7 @@ def build(selected, do_music, do_sfx):
 def one_shots_in_game():
     """The tracks audio_service.gd plays without looping."""
     with open(os.path.join(ROOT, 'game', 'scripts', 'autoload', 'audio_service.gd')) as f:
-        m = re.search(r'stream\.loop = not id in \[([^\]]*)\]', f.read())
+        m = re.search(r'const JINGLES := \[([^\]]*)\]', f.read())
     return set(re.findall(r'"(\w+)"', m.group(1))) if m else set()
 
 

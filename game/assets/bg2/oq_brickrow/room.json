@@ -592,7 +592,7 @@
     9
    ],
    "runs": 2,
-   "unless": "stage==return_home | stage==return_home"
+   "unless": "stage==return_home"
   },
   {
    "type": "anim",

@@ -693,7 +693,7 @@
     90
    ],
    "density": 3,
-   "unless": "quest:paint4=step1 | quest:paint4=done | quest:paint4=done | quest:paint4=step1"
+   "unless": "quest:paint4=step1 | quest:paint4=done"
   },
   {
    "type": "sway",

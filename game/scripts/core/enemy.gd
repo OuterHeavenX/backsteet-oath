@@ -502,8 +502,11 @@ func _ranged_behavior() -> void:
 		pending_attack = ""
 		_launch_attack(a)
 		return
+	# Another choice after a while: soon when he is cornered and has no room for a throw, later when he has chosen his fists and
+	# nobody comes near. How long that second while is decides how hard a street is, see tuning.json.
 	stuck_t += 1
-	if stuck_t > 150:          # no room for a throw, he is cornered: something else, then (close by that is his fists)
+	var no_room := adx <= 80.0 and pending_attack in ["", "e_throw"]
+	if stuck_t > (150 if no_room else int(Content.tune("throwers", "rethink_act4" if banded() else "rethink", 900.0))):
 		stuck_t = 0
 		pending_attack = choose_attack()
 	_move_toward(desired, ai_speed)

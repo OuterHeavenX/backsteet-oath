@@ -197,9 +197,11 @@ def cmd_room(a):
 
 def some_parts(a):
     """moving parts (K.sprite), foreground pieces (K.front) and props (prop_<number in rooms.json>) of a room that is already finished, drawn anew by name;
-    everything else in its folder stays"""
+    everything else in its folder stays. Their renders take the place of the kept ones, or the next --redo would bring the old pictures back"""
     from scn import core, geo, out, post
     den, folder = a.d if a.d != 1 else 3, os.path.join(core.GAME, 'assets', 'bg2', a.id, a.mood or '')
+    os.makedirs(os.path.join(core.CACHE, 'final'), exist_ok=True)
+    exr = lambda n: os.path.join(core.CACHE, 'final', f'{a.id}{"@" + a.mood if a.mood else ""}__{n}.exr')
     f = os.path.join(folder, 'room.json')
     with open(f) as fh:
         data = json.load(fh)
@@ -215,7 +217,7 @@ def some_parts(a):
         undo = geo.only(q['objects'])
         b = snap(geo.bounds(q['objects'], pad=2), d)
         with Slot():
-            pic, _ = shoot(K, b, d, a.spp, None, dict(exposure=K.look.get('exposure', 1.) * q.get('dark', .55), bloom=.2) if near else None)
+            pic, _ = shoot(K, b, d, a.spp, None if near else exr('sp_' + q['name']), dict(exposure=K.look.get('exposure', 1.) * q.get('dark', .55), bloom=.2) if near else None)
         undo()
         if q.get('soft'):
             pic = post.soft(pic, q['soft'] * 2)
@@ -238,7 +240,7 @@ def some_parts(a):
         undo = geo.only_prop(K, i)
         b = snap(geo.bounds(q['objects'], pad=2), den)
         with Slot():
-            pic, _ = shoot(K, b, den, a.spp)
+            pic, _ = shoot(K, b, den, a.spp, exr(f'prop{i}'))
         undo()
         out.save(pic, os.path.join(folder, f'prop_{i}.webp'))
         data['props'][str(i)] = dict(file=f'prop_{i}.webp', x=round(b[0] - q['x'], 3), y=round(b[2] - q['y'], 3), density=den)
@@ -525,7 +527,7 @@ def final_room(a):
         if 'requires' in gate:
             gone = [e for part, e in made.get(None, {}).items() if part not in here] + (list(made.get(over, {}).values()) if over else [])
             for e in gone:
-                e['unless'] = e['unless'] + ' | ' + gate['requires'] if 'unless' in e else gate['requires']
+                e['unless'] = records.either(e.get('unless'), gate['requires'])
                 e.update(entry=True) if st.get('entry') else None
         moving(K2, full, life, gate, named)
         say('state', name)

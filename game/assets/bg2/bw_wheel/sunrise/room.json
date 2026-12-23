@@ -594,7 +594,7 @@
   },
   {
    "type": "drift",
-   "file": "sp_gleam2.webp",
+   "file": "sp_gleam2_0.webp",
    "x": 1500.0,
    "y": 151,
    "pivot": [
@@ -602,6 +602,7 @@
     6
    ],
    "density": 3,
+   "pieces": 2,
    "to": [
     5,
     0

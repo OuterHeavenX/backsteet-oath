@@ -833,7 +833,7 @@ def band(K):
     g.lathe([(0, -.175), (.555, -.175), (.555, -.17)], x, d, z, flat('#efe4cc', .7), 28, 'y')
     g.build()
     geo.card(drumhead(), x, z, 1.06, 1.06, d - .185, .8, glow=.10 if on else 0., name='drum sharp')
-    board(('PROGRAMME', '1. A WALTZ', '2. ANOTHER WALTZ', '3. SOMETHING FAST', '4. SORRY. A WALTZ'), 1006, 148, 56, 44, legs=(-20, 20), bg='#d8c6a4', fg='#3a2a34', head='#b2473e', font_='BebasNeue-Regular.ttf')
+    board(('PROGRAM', '1. A WALTZ', '2. ANOTHER WALTZ', '3. SOMETHING FAST', '4. SORRY. A WALTZ'), 1006, 148, 56, 44, legs=(-20, 20), bg='#d8c6a4', fg='#3a2a34', head='#b2473e', font_='BebasNeue-Regular.ttf')
     # painted steps for those who need them
     geo.floor_card(steps_art(), X(806), D(236), 2.9, 2.6, .010, .9, name='dance steps noink flat')
     if K.mood == 'sunrise':

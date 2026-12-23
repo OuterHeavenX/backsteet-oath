@@ -452,54 +452,6 @@
    "energy": 0.08,
    "flicker": "none",
    "requires": "!rescued_gus"
-  },
-  {
-   "x": 1150,
-   "y": 76,
-   "r": 74,
-   "color": "#ffe0a0",
-   "energy": 0.14,
-   "flicker": "none",
-   "requires": "!rescued_gus"
-  },
-  {
-   "x": 1150,
-   "y": 168,
-   "r": 40,
-   "color": "#ffd090",
-   "energy": 0.14,
-   "flicker": "none",
-   "rim": 0.4,
-   "requires": "!rescued_gus"
-  },
-  {
-   "x": 1150,
-   "y": 76,
-   "r": 74,
-   "color": "#ffe0a0",
-   "energy": 0.14,
-   "flicker": "none",
-   "requires": "boss_rook"
-  },
-  {
-   "x": 1150,
-   "y": 168,
-   "r": 40,
-   "color": "#ffd090",
-   "energy": 0.14,
-   "flicker": "none",
-   "rim": 0.4,
-   "requires": "boss_rook"
-  },
-  {
-   "x": 1908,
-   "y": 170,
-   "r": 44,
-   "color": "#ff8038",
-   "energy": 0.16,
-   "flicker": "none",
-   "rim": 0.5,
-   "requires": "boss_rook"
   }
  ],
  "ambient": [
@@ -597,24 +549,6 @@
    "x": 1100,
    "y": 300,
    "w": 600
-  },
-  {
-   "type": "smoke",
-   "x": 1196.0,
-   "y": 10.7,
-   "w": 3,
-   "h": 3,
-   "rate": 0.4,
-   "requires": "!rescued_gus"
-  },
-  {
-   "type": "smoke",
-   "x": 1196.0,
-   "y": 10.7,
-   "w": 3,
-   "h": 3,
-   "rate": 0.4,
-   "requires": "boss_rook"
   }
  ],
  "reflect": [

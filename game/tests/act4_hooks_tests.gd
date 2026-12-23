@@ -171,7 +171,7 @@ func _corner() -> void:
 			var blows := 0
 			var far := 0.0
 			var was := ""
-			while t < 900 and blows < 2:
+			while t < 1800 and blows < 2:      # a thrower of the old acts may choose his fists first and think it over after 900
 				await frames(1)
 				t += 1
 				nico().hp = nico().max_hp

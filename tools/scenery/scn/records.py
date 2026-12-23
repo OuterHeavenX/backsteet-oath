@@ -67,6 +67,11 @@ def put(e, sets):
 
 
 # ---------------------------------------------------------------------------------------------- putting it together
+def either(*conditions):
+    """one condition out of several (or None): this or that, every term once"""
+    return ' | '.join(dict.fromkeys(q.strip() for c in conditions if c for q in c.split('|')))
+
+
 def add_state(meta, room, K2, st, states):
     """meta: the lists of the room so far (changed in place, only ever made longer). room: `lists(K)` of the room without any state. K2: the room in this state"""
     gate = {k: st[k] for k in OWN if k in st}
@@ -82,7 +87,7 @@ def add_state(meta, room, K2, st, states):
         for i, e in enumerate(old):                                                 # gone in this state
             mine = i < len(first) and bare(e) == first[i] and not own(room[key][i]) or over and own(e) == under
             if mine and not painted(e) and bare(e) not in have and 'requires' in gate:
-                e['unless'] = e['unless'] + ' | ' + gate['requires'] if 'unless' in e else gate['requires']
+                e['unless'] = either(e.get('unless'), gate['requires'])
                 e.update(entry=True) if st.get('entry') else None
         for e in now:
             if own(e):
