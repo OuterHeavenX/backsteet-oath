@@ -6651,7 +6651,7 @@
    ],
    [
     "nico",
-    "neutral",
+    "tender",
     "Yours goes higher."
    ],
    [
@@ -7284,7 +7284,7 @@
    ],
    [
     "nico",
-    "neutral",
+    "tender",
     "I was busy."
    ],
    [
@@ -7410,12 +7410,12 @@
    ],
    [
     "nico",
-    "neutral",
+    "tender",
     "The one that's on."
    ],
    [
     "nico",
-    "neutral",
+    "tender",
     "I used to look for it from the city."
    ],
    [
@@ -7463,7 +7463,7 @@
    ],
    [
     "nico",
-    "neutral",
+    "tender",
     "I love you. That's the whole package."
    ]
   ],
@@ -7477,7 +7477,7 @@
   "a4_gondola_ask": [
    [
     "nico",
-    "neutral",
+    "tender",
     "Can I kiss you?"
    ],
    [
@@ -7627,7 +7627,7 @@
   "a4_shadows_1": [
    [
     "nico",
-    "neutral",
+    "tender",
     "You said my name on the air."
    ],
    [

@@ -250,7 +250,7 @@ func _in_fight() -> void:
 	check(enemies().size() > 0, "fight: they come about the breakers")
 	await put(930, 250)
 	await use("harold")
-	check(Quests.is_active("harold1") and not room().cutscene and nico().control_enabled and room().exits_locked, "fight: he has asked, and the evening goes on")
+	check(not Quests.is_active("harold1") and not room().cutscene and nico().control_enabled and room().exits_locked, "fight: Harold waits, and the evening goes on")
 	god = true
 	check(await until(func(): return enemies().size() > 0, 1500), "fight: they still come")
 

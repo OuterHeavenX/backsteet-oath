@@ -710,7 +710,7 @@ LINES['a4_frame_2'] = [
 ]
 LINES['a4_frame_3'] = [
     ['tess', 'sad', "...She wants my house because it's hers."],
-    ['nico', 'neutral', "Yours goes higher."],
+    ['nico', 'tender', "Yours goes higher."],
     ['tess', 'neutral', "We've got till sunrise on the first. If you've got errands, run them. Then come and open a fair."],
 ]
 HUD['a4_next_evening'] = "THE NEXT EVENING"      # on the black, over a4_fair, TONIGHT

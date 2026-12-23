@@ -259,7 +259,7 @@ LINES['a4_booth_look'] = [
 ]
 LINES['a4_booth_posed'] = [
     [F, 'happy', "You're not looking at the camera in this one."],
-    [N, 'neutral', "I was busy."],
+    [N, 'tender', "I was busy."],
     [F, 'happy', "There's no ROOM in there to be busy."],
     [F, 'happy', "Here. You keep it. Don't deliver it to anybody."],
 ]
@@ -518,8 +518,8 @@ SCENES['a4_name'] = [
 # ==================================================================== 10. the wheel (bw_gondola; the only scene over ten boxes)
 LINES['a4_gondola_window'] = [
     [F, 'neutral', "Which window's mine?"],
-    [N, 'neutral', "The one that's on."],
-    [N, 'neutral', "I used to look for it from the city."],
+    [N, 'tender', "The one that's on."],
+    [N, 'tender', "I used to look for it from the city."],
     [F, 'happy', "You can't see it from the city."],
     [N, 'neutral', "No. I checked."],
 ]
@@ -530,11 +530,11 @@ LINES['a4_gondola_card'] = [[F, 'happy', "Is it a postcard?"]]
 LINES['a4_gondola_love'] = [
     [N, 'neutral', "No."],
     [F, 'happy', "A money order?"],
-    [N, 'neutral', "I love you. That's the whole package."],
+    [N, 'tender', "I love you. That's the whole package."],
 ]
 LINES['a4_gondola_sign'] = [[F, 'surprised', "...Do I have to sign for it?"]]
 LINES['a4_gondola_ask'] = [
-    [N, 'neutral', "Can I kiss you?"],
+    [N, 'tender', "Can I kiss you?"],
     [F, 'surprised', "You're ASKING?"],
     [N, 'happy', "I'm trying it out."],
 ]
@@ -875,7 +875,7 @@ SCENES['a4_walk'] = [
 ]
 
 LINES['a4_shadows_1'] = [
-    [N, 'neutral', "You said my name on the air."],
+    [N, 'tender', "You said my name on the air."],
     [T, 'neutral', "Total coincidence."],
     [N, 'surprised', "You're not fading it."],
 ]
