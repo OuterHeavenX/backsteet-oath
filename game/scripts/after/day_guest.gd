@@ -168,6 +168,8 @@ func _draw() -> void:
 
 ## A plate from the Lucky Spoon seen from the side; `full` = there is something hot on it.
 static func plate(n: CanvasItem, at: Vector2, full: bool = false) -> void:
+	if SpriteLib.draw_thing(n, "spoon_plate", 1 if full else 0, at):
+		return
 	n.draw_rect(Rect2(at + Vector2(-6, -1), Vector2(12, 2.6)), Color("1c1226"))
 	n.draw_rect(Rect2(at + Vector2(-5.3, -0.6), Vector2(10.6, 1.5)), Color("f6f0e4"))
 	if full:

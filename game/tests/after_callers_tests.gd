@@ -593,6 +593,8 @@ func _after_sea(skip: int) -> void:
 		await snap("arthur_ticket")
 	check(await until(func(): return room().room_id == "bw_steps" and not w.transitioning, 3000), what + ": he takes him up his own stairs")
 	if skip < 0:
+		await frames(150)
+		await snap("plaque_flowers")
 		await until(func(): return heard("DEAD"), 1800)
 		await shot("plaque_dead")
 		await until(func(): return heard("in uniform"), 3000)

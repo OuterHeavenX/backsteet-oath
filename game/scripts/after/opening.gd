@@ -1208,7 +1208,7 @@ func _light(room, r: int, arthur: NPC, she: NPC) -> void:
 		4: func(): pose(arthur, ""),
 		6: func():                                  # forty-nine envelopes, tied up with signal wire
 			pose(arthur, "offer")
-			post[0] = _story()._bit(room, arthur.position, func(n): _bundle(n, n.at_hand()), {"on": arthur}),
+			post[0] = _story()._bit(room, arthur.position, func(n): _bundle(n, n.at_hand()), {"on": arthur, "own_light": true}),
 		7: func():
 			if is_instance_valid(post[0]):
 				post[0].hand = price
@@ -1285,6 +1285,8 @@ func _places(room) -> void:
 		q.plates = 0
 
 static func _bundle(n: CanvasItem, at: Vector2) -> void:
+	if SpriteLib.draw_thing(n, "letter_bundle", 0, at + Vector2(0, -2.5)):
+		return
 	n.draw_rect(Rect2(at + Vector2(-6, -7), Vector2(12, 9)), Color("1c1226"))
 	for i in 6:
 		n.draw_rect(Rect2(at + Vector2(-5.3 + 0.3 * (i % 2), -6.4 + i * 1.35), Vector2(10.4, 1.0)), Color("f2e6c8") if i % 2 == 0 else Color("d9c69c"))
@@ -1339,6 +1341,8 @@ func _hour(room, r: int) -> void:
 ## FIRST TRAIN: ARRIVED. He has had the word ready since 1939; the picture of the evenings after has it for good.
 func _arrived_plate(room) -> void:
 	var b = _story()._bit(room, Vector2(396, 200), func(n):
+		if SpriteLib.draw_thing(n, "arrived_plate", 0, Vector2(8.8, -115)):
+			return
 		n.draw_rect(Rect2(-26, -119.4, 48, 9.6), Color("142c2a"))
 		n.draw_string(UIKit.font_bold, Vector2(-24, -111.6), "ARRIVED", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("efe6c8")), {"stay": true})
 	b.modulate = Color.WHITE
@@ -1628,7 +1632,7 @@ func _leave(room, r: int) -> void:
 
 ## Four plates on the edge of the platform: she needs both arms.
 func _plate_down(room, i: int) -> Node2D:
-	return _story()._bit(room, _plate_at(i), func(n): DayGuest.plate(n, Vector2.ZERO, true))
+	return _story()._bit(room, _plate_at(i), func(n): DayGuest.plate(n, Vector2.ZERO, true), {"own_light": true})
 
 static func _plate_at(i: int) -> Vector2:
 	return Vector2(1370.0 + i * 16.0, 251.0 + (i % 2) * 3.0)
@@ -1665,7 +1669,7 @@ func _opened(room, r: int) -> void:
 	var held := [0]
 	var stack = _story()._bit(room, p.position, func(n):
 		for i in held[0]:
-			DayGuest.plate(n, n.at_hand() + Vector2(2, -i * 2.1)), {"on": p})
+			DayGuest.plate(n, n.at_hand() + Vector2(2, -i * 2.1)), {"on": p, "own_light": true})
 	for i in 4:                                    # one by one
 		await _press(room, r, short("odd take"), 4.0)
 		if not _ok(room, r):
@@ -1766,6 +1770,8 @@ func ah_reply1(room) -> void:
 func _note_on_the_booth(room) -> void:
 	gone(room, "tess")
 	var b = _story()._bit(room, Vector2(212, 236), func(n):
+		if SpriteLib.draw_thing(n, "roof_note", 0, Vector2(0, -44)):
+			return
 		n.draw_set_transform(Vector2(0, -44), 0.05, Vector2.ONE)
 		n.draw_rect(Rect2(-13, -9, 26, 18), Color("1c1226"))
 		n.draw_rect(Rect2(-12.2, -8.2, 24.4, 16.4), Color("fbf2d6"))
@@ -1939,12 +1945,16 @@ static func _red_lamp(n: CanvasItem, on: bool) -> void:
 	if on:
 		for i in 4:
 			n.draw_circle(at, 11.0 - i * 2.6, Color(1.0, 0.2, 0.16, 0.10 + 0.04 * i))
+	if SpriteLib.draw_thing(n, "air_lamp", 1 if on else 0, Vector2(0, -40)):
+		return
 	n.draw_circle(at, 2.7, Color("1c1226"))
 	n.draw_circle(at, 2.0, Color("ff5a48") if on else Color("5a2430"))
 
 static func _cards(n: CanvasItem, at: Vector2) -> void:
 	for i in 3:
 		n.draw_set_transform(at + Vector2(1.0 + i, -1), -0.25 + i * 0.2, Vector2.ONE)
+		if SpriteLib.draw_thing(n, "request_card", 0 if i == 2 else 1, Vector2(1.5, -4)):
+			continue
 		n.draw_rect(Rect2(-2.6, -7, 5.6, 8), Color("1c1226"))
 		n.draw_rect(Rect2(-2.0, -6.4, 4.4, 6.8), Color("f6edd4"))
 	n.draw_set_transform(Vector2.ZERO)
@@ -1957,6 +1967,8 @@ static func _sailing(n) -> void:
 			continue
 		var at := Vector2(18.0 * t * (0.7 + 0.13 * i), -46.0 * t + 15.0 * t * t * 0.8 + sin(t * 4.0 + i) * 5.0)
 		n.draw_set_transform(at, t * 1.6 + i, Vector2(absf(cos(t * 3.0 + i)) * 0.8 + 0.2, 1.0))
+		if SpriteLib.draw_thing(n, "request_card", 0 if cos(t * 3.0 + i) > 0.0 else 1, Vector2.ZERO, Color(1, 1, 1, minf(4.0 - t, 1.0))):
+			continue
 		n.draw_rect(Rect2(-3, -4, 6, 8), Color(0.11, 0.07, 0.15, minf(4.0 - t, 1.0)))
 		n.draw_rect(Rect2(-2.4, -3.4, 4.8, 6.8), Color(0.96, 0.93, 0.83, minf(4.0 - t, 1.0)))
 	n.draw_set_transform(Vector2.ZERO)

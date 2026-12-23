@@ -218,7 +218,7 @@ func _drums_along(room) -> void:
 	else:
 		Audio.other_take("bigtop_drums", "bigtop", 1.0)
 		if room.room_id == "bw_bigtop":
-			var s = st._bit(room, STOOL, _stool, {"live": true, "stay": true})
+			var s = st._bit(room, STOOL, _stool, {"live": true, "stay": true, "own_light": true})
 			s.z_index = -2
 			get_tree().create_timer(5.0).timeout.connect(_away.bind(s))
 
@@ -433,6 +433,8 @@ func _tess_in_ring(room, at: Vector2 = DESK, look: int = -1) -> NPC:
 ## A stool that somebody has just left. It has a patch, so one sees it turn.
 func _stool(n) -> void:
 	var a: float = 9.0 * (1.0 - pow(1.0 - minf(n.t / 5.0, 1.0), 2.2))
+	if SpriteLib.draw_thing(n, "drum_stool", int(a / 3.0 * 4.0) % 4):
+		return
 	n.draw_line(Vector2(0, -2), Vector2(0, -9), st.INK, 2.4)
 	for x in [-5.0, 5.0]:
 		n.draw_line(Vector2(0, -4), Vector2(x, 0.5), st.INK, 1.6)
@@ -451,7 +453,7 @@ func ah_drum3(room) -> void:
 	_keep()
 	_tent(room, 480.0, 1.5, 196.0, 0.42)
 	var p: Player = room.player
-	st._bit(room, STOOL, _stool, {"live": true}).z_index = -2
+	st._bit(room, STOOL, _stool, {"live": true, "own_light": true}).z_index = -2
 	Audio.play_music("late_piano", 0.6)
 	room.vis.life.play("an_walter", "play")
 	await st._go(room, p, Vector2(556, 240), 95.0)
@@ -472,7 +474,7 @@ func _clock(room) -> void:
 	var p: Player = room.player
 	st._drop_bits()
 	var t := _tess_in_ring(room)
-	st._bit(room, t.position, func(n): _cable(n, n.at_hand()), {"on": t})
+	st._bit(room, t.position, func(n): _cable(n, n.at_hand()), {"on": t, "own_light": true})
 	p.scripted_anim = ""
 	room.release_camera()
 	room.set_cutscene(false)
@@ -510,6 +512,8 @@ func _she_knows() -> void:
 
 ## A cable, half wound up.
 func _cable(n: Node2D, h: Vector2) -> void:
+	if SpriteLib.draw_thing(n, "cable_coil", 0, h):
+		return
 	for r in [7.0, 5.6]:
 		n.draw_arc(h + Vector2(1, 5), r, 0.0, TAU, 20, st.INK, 1.7)
 	n.draw_polyline(PackedVector2Array([h + Vector2(6, 9), h + Vector2(10, 18), Vector2(16, -1), Vector2(34, 1)]), st.INK, 1.7)
@@ -570,9 +574,9 @@ func _sweep(room, t: NPC, from: Vector2, to: Vector2, seat: Vector2, secs: float
 	st._scene += 1                                         # whoever still walks has arrived
 	p.position = seat
 	room.act(p, "sit", 1 if from.x > seat.x else -1)
-	st._bit(room, t.position, _broom, {"on": t})
+	st._bit(room, t.position, _broom, {"on": t, "own_light": true})
 	if room.room_id == "bw_bigtop":
-		st._bit(room, STOOL, _stool, {"live": true}).z_index = -2
+		st._bit(room, STOOL, _stool, {"live": true, "own_light": true}).z_index = -2
 	t.scripted_anim = "walk"
 	t.facing = -1
 	var s := _skipper(room)
@@ -600,6 +604,11 @@ func _broom(n: Node2D) -> void:
 	var h: Vector2 = n.at_hand()
 	var foot := Vector2(h.x + 9.0 + sin(n.t * 5.4) * 8.0, -1.0)
 	var d := (h - foot).normalized()
+	if SpriteLib.has_thing("broom"):
+		n.draw_set_transform(foot, d.angle() + PI * 0.5)
+		SpriteLib.draw_thing(n, "broom")
+		n.draw_set_transform(Vector2.ZERO)
+		return
 	n.draw_line(foot, h + d * 17.0, st.INK, 3.4)
 	n.draw_line(foot, h + d * 17.0, Color("b98a54"), 1.8)
 	var side := Vector2(6.5, 0)
@@ -805,7 +814,7 @@ func _to_tess(_from) -> void:
 	p.position = Vector2(924, 281)
 	p.facing = -1
 	var t := _tess_in_ring(room, DESK, 1)
-	st._bit(room, t.position, func(n): _cable(n, n.at_hand()), {"on": t})
+	st._bit(room, t.position, func(n): _cable(n, n.at_hand()), {"on": t, "own_light": true})
 	await dark(false, 0.5)
 	if not valid(room):
 		return
@@ -877,7 +886,7 @@ func ah_drum7(room) -> void:
 	p.facing = 1
 	var f := person(room, "frank", STAND, {"facing": 1})
 	var eli := person(room, "eli", Vector2(930, 236), {"facing": -1})
-	st._bit(room, STOOL, _stool, {"live": true}).z_index = -2
+	st._bit(room, STOOL, _stool, {"live": true, "own_light": true}).z_index = -2
 	Audio.play_music("late_piano", 0.6)
 	room.vis.life.play("an_walter", "play")
 	var on := true
@@ -1353,7 +1362,7 @@ func ah_phone(room) -> void:
 	Audio.sfx("phone_click", -4.0)
 	room.act(p, "", -1)
 	var o := person(room, "otis", Vector2(300, 240) if not on else Vector2(150, 240), {"facing": 1})
-	st._bit(room, o.position, _lantern, {"on": o})
+	st._bit(room, o.position, _lantern, {"on": o, "own_light": true})
 	if on:
 		st._look(room, 290.0)
 		await st._go(room, o, Vector2(286, 240), 75.0)
@@ -1425,6 +1434,8 @@ func ah_phone_after(room) -> void:
 func _lantern(n: Node2D) -> void:
 	var h: Vector2 = n.at_hand()
 	n.draw_circle(h + Vector2(1, 9), 16.0, Color(1.0, 0.75, 0.35, 0.16))
+	if SpriteLib.draw_thing(n, "hand_lantern", int(n.t * 7.0) % 2, h):
+		return
 	n.draw_rect(Rect2(h.x - 3, h.y + 3, 8, 11), st.INK)
 	n.draw_rect(Rect2(h.x - 1.6, h.y + 5, 5.2, 7), Color("ffd67a"))
 
@@ -1453,7 +1464,7 @@ func ah_salt(room) -> void:
 		return
 	Audio.sfx("lamp_on", -6.0, 0.0)
 	var i := person(room, "inspector", MOUTH, {"sprite": "insp_brawler", "facing": 1})
-	st._bit(room, i.position, _lantern, {"on": i})
+	st._bit(room, i.position, _lantern, {"on": i, "own_light": true})
 	await st._go(room, i, Vector2(126, 252), 60.0)
 	if not valid(room):
 		return
@@ -1541,7 +1552,7 @@ func ah_canal(room) -> void:
 	if valid(room):
 		Audio.sfx("cloth", -4.0)
 		Audio.sfx("splash", -9.0)
-		st._bit(room, p.position, _wet_bag, {"on": p})
+		st._bit(room, p.position, _wet_bag, {"on": p, "own_light": true})
 		room.act(p, "look_down" if p.has_pose("look_down") else "offer", 1)
 		room.act(i, "salute", -1)
 		await st._rest(room, 1.8 if on else 0.8)
@@ -1555,7 +1566,8 @@ func ah_canal(room) -> void:
 ## The canvas bag off its hook, and the water runs out of it.
 func _wet_bag(n: Node2D) -> void:
 	var h: Vector2 = n.at_hand() + Vector2(1, 14)
-	st._icon(n, "mailbag", h, 20.0)
+	if not SpriteLib.draw_thing(n, "wet_sack", 0, h):
+		st._icon(n, "mailbag", h, 20.0)
 	for i in 5:
 		var k := fmod(n.t * 1.8 + i * 0.21, 1.0)
 		if n.t < 1.6:
@@ -1685,7 +1697,7 @@ func _knocks(room) -> void:
 	t.talkable = false
 	var up := [0]                                              # the lid: shut, a hand's breadth, against the shelf
 	var lid: Node2D = st._bit(room, LID + Vector2(0, -8), func(n): _lid(n, up[0]), {"live": true})
-	var case_: Node2D = st._bit(room, LID + Vector2(0, -7), _suitcase)
+	var case_: Node2D = st._bit(room, LID + Vector2(0, -7), _suitcase, {"own_light": true})
 	var bell := func():
 		Audio.sfx("wood_knock", 0.0, 0.0, 0.8)
 		Audio.sfx("desk_bell", -14.0, 0.0, 1.2)
@@ -1823,6 +1835,8 @@ func _lid(n: CanvasItem, up: int) -> void:
 		n.draw_circle(Vector2(0, -28), 1.4, Color("d8a84a"))
 
 func _suitcase(n: CanvasItem) -> void:
+	if SpriteLib.draw_thing(n, "record_case"):
+		return
 	n.draw_arc(Vector2(0, -17), 4.0, PI, TAU, 10, st.INK, 2.0)
 	n.draw_rect(Rect2(-14, -17, 28, 17), st.INK)
 	n.draw_rect(Rect2(-12.8, -15.8, 25.6, 14.6), Color("9a5b34"))
@@ -1835,7 +1849,7 @@ func _furnish_shop(room) -> void:
 	if not _bringing and GameState.check("gate:line & sx_hatch & act4_done") and not _painted(room, "hatch") and not room.has_meta("ah_hatch"):
 		room.set_meta("ah_hatch", true)
 		st._bit(room, LID + Vector2(0, -8), func(n): _lid(n, 2), {"stay": true})
-		st._bit(room, LID + Vector2(30, -7), _suitcase, {"stay": true})
+		st._bit(room, LID + Vector2(30, -7), _suitcase, {"stay": true, "own_light": true})
 
 ## Down again: the first time he reads what stands on it, afterwards it is a door like any other.
 func use_hatch(room, _prop) -> void:
@@ -1906,7 +1920,7 @@ func ah_arthur_after(room) -> void:
 	var a: NPC = After.parts.arthur.at_board(room)
 	var seat := Vector2(436, 236)             # beside his telephone, in the light of the office
 	st._look(room, 462.0, 1.6, 206.0)
-	st._bit(room, seat + Vector2(2, -1), _trunk)
+	st._bit(room, seat + Vector2(2, -1), _trunk, {"own_light": true})
 	st._go(room, p, Vector2(504, 254), 90.0)
 	await st._go(room, a, seat, 60.0)
 	if valid(room):
@@ -1963,6 +1977,8 @@ func ah_arthur_after(room) -> void:
 		world.hud.refresh_objective()
 
 func _trunk(n: CanvasItem) -> void:
+	if SpriteLib.draw_thing(n, "arthur_trunk"):
+		return
 	n.draw_rect(Rect2(-17, -15, 34, 15), st.INK)
 	n.draw_rect(Rect2(-15.6, -13.6, 31.2, 12.2), Color("5a7048"))
 	for x in [-9.0, 6.0]:
@@ -2031,7 +2047,7 @@ func ah_plaque(room) -> void:
 	var a := person(room, "arthur", BENCH, {"facing": -1})
 	room.act(a, "sit", -1)
 	var b := person(room, "birdie", Vector2(330, 248), {"facing": 1})
-	st._bit(room, b.position, func(n): _flowers(n, n.at_hand() + Vector2(2, 2)), {"on": b})
+	st._bit(room, b.position, func(n): _flowers(n, n.at_hand() + Vector2(2, 2)), {"on": b, "own_light": true})
 	if room.has_meta("ah_dark"):
 		await dark(false, 0.6)
 	await st._rest(room, 0.8)
@@ -2048,7 +2064,7 @@ func ah_plaque(room) -> void:
 	if not valid(room):
 		return
 	st._drop_bits()                                            # the flowers fall, and she picks him up, all of him
-	st._bit(room, Vector2(474, 252), func(n): n.draw_set_transform(Vector2(0, -2), 1.4, Vector2.ONE); _flowers(n, Vector2.ZERO), {})
+	st._bit(room, Vector2(474, 252), func(n): n.draw_set_transform(Vector2(0, -2), 1.4, Vector2.ONE); _flowers(n, Vector2.ZERO), {"own_light": true})
 	Audio.sfx("cloth", -5.0)
 	b.position = Vector2(478, 240)
 	room.act(b, "hold", 1)
@@ -2103,6 +2119,8 @@ func _holds(room, a: Actor) -> Array:
 	return on
 
 func _flowers(n: CanvasItem, at: Vector2) -> void:
+	if SpriteLib.draw_thing(n, "hand_flowers", 0, at):
+		return
 	for i in 4:
 		var c := at + Vector2(-5 + i * 3.4, -9 - (i % 2) * 3.0)
 		n.draw_line(at + Vector2(0, 2), c, Color("4c7a3c"), 1.2)
@@ -2176,8 +2194,8 @@ func ah_ask_tess(room) -> void:
 	var p: Player = room.player
 	var t: NPC = st._tess(room, st.COUNTER, 1)
 	var where := [0]                                          # the record: 0 in her hand, 1 in the wrong box, 2 where it belongs
-	st._bit(room, Vector2(350, 263), _box.bind(Color("c8503c"), func(): return where[0] == 2))
-	st._bit(room, Vector2(414, 263), _box.bind(Color("3f7f92"), func(): return where[0] == 1))
+	st._bit(room, Vector2(350, 263), _box.bind(Color("c8503c"), func(): return where[0] == 2), {"own_light": true})
+	st._bit(room, Vector2(414, 263), _box.bind(Color("3f7f92"), func(): return where[0] == 1), {"own_light": true})
 	var disc: Node2D = st._bit(room, t.position, func(n):
 		if where[0] == 0:
 			st._icon(n, "the_record", n.at_hand() + Vector2(2, 7), 14.0), {"on": t})
@@ -2207,7 +2225,9 @@ func ah_ask_tess(room) -> void:
 ## A box of records on the counter; `one` more stands out of it when it has just been put in.
 func _box(n: CanvasItem, col: Color, one: Callable) -> void:
 	if one.call():
-		st._icon(n, "the_record", Vector2(2, -34), 14.0)
+		st._icon(n, "the_record", Vector2(2, -38), 14.0)
+	if SpriteLib.draw_thing(n, "record_box", 0 if col.r > col.b else 1, Vector2(0, -23)):
+		return
 	for i in 5:
 		n.draw_rect(Rect2(-10 + i * 4.0, -43, 3.2, 12), st.INK)
 		n.draw_rect(Rect2(-9.4 + i * 4.0, -42.2, 2.0, 11), [Color("e8bd78"), Color("7fae52"), Color("c78ad8"), Color("e8705c"), Color("8fb8d8")][i])

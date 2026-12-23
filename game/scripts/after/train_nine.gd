@@ -228,6 +228,8 @@ func _box(on: Node2D, r: Rect2, foot: float, col: Color) -> void:
 
 ## Paper flowers round her head lamp. Mara has tied them on, Otis has counted them.
 func _flowers(on: Node2D, at: Vector2) -> void:
+	if SpriteLib.draw_thing(on, "lamp_wreath", 0, at):
+		return
 	for i in 9:
 		var p := at + Vector2.from_angle(TAU * i / 9.0) * 8.5
 		on.draw_circle(p, 3.2, Color("2a1626"))
