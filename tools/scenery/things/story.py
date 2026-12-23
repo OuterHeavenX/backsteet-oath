@@ -6,6 +6,8 @@ arthur_trunk  foot. Packed since 1939
 hand_flowers, hand_lantern (2), cable_coil     the hand that holds them is the anchor
 record_box    foot. 0 the red one, A to M; 1 the blue one, N to Z
 drum_stool    foot. 4 pictures of one turn, a quarter each
+long_lever    foot; its hub is 15 up. lever_arm: anchor in the hub, upright, the script turns it
+aid_tin       foot. First aid, open, beside whoever is being bandaged
 broom         upright; the middle of the bristles on the floor
 mic_stand     the foot of the stand is 17 to the left of the anchor
 canvas_roll   middle. 0 between two people, 1 over one shoulder
@@ -413,6 +415,35 @@ def broom(K, i):
     lamp(K, 20, 9)
 
 
+def aid_tin(K, i):
+    """the first aid tin of the shop, open: a roll, scissors, a strip of plaster over the rim"""
+    g = G('aid tin')
+    en, in_, rim, lid = C('#3f8f86', .08), C('#2a4a50', .04), C('#8fd0c0', .14), C('#fff4e0', .20)
+    gr, wh, sh, st = C('#1f7a58', .10), C('#fff8ea', .16), C('#d8ccb4', .1), C('#aab4c0', .13, .4)
+    g.box(-9, 9, 0, .5, 0, 7.0, en)
+    g.box(-9, 9, 9, 9.5, 0, 7.0, en)
+    for a in (-9, 8.5):
+        g.box(a, a + .5, 0, 9.5, 0, 7.0, en)
+    g.box(-8.6, 8.6, .4, 9.1, .4, 3.0, in_)
+    g.tube([(-9, 0, 7), (9, 0, 7), (9, 9.5, 7), (-9, 9.5, 7), (-9, 0, 7)], .34, rim, 6)
+    # its lid stands open at the back
+    g.slab(rounded(-9, 9, 6.6, 17.4, 1.4), 9.5, 10.1, en)
+    g.slab(rounded(-7.9, 7.9, 7.4, 16.3, .9), 9.3, 9.5, lid)
+    for x0, x1, z0, z1 in ((1.6, 3.4, 10.0, 15.4), (-.2, 1.6, 11.8, 13.6), (3.4, 5.2, 11.8, 13.6)):
+        g.box(x0, x1, 9.0, 9.3, z0, z1, gr)
+    g.box(-7.4, 7.4, -.14, 0, 1.4, 4.4, lid)
+    g.box(-1.6, 1.6, -.5, 0, 5.2, 7.3, st)
+    g.lathe([(0, -2.5), (2.5, -2.5), (2.5, 2.5), (0, 2.5)], -4.6, 4.2, 7.4, wh, 20, 'y')       # the roll, half out
+    g.lathe([(0, -2.62), (1.5, -2.62), (1.5, -2.5)], -4.6, 4.2, 7.4, sh, 16, 'y')
+    g.lathe([(0, -2.74), (.6, -2.74), (.6, -2.6)], -4.6, 4.2, 7.4, C('#8a7a68', .06), 12, 'y')
+    g.box(1.6, 3.8, -.45, -.1, 2.6, 7.4, wh)                                     # its end hangs over the rim
+    g.box(1.6, 3.8, -.45, 5, 7.2, 7.6, wh)
+    for a, e in ((5.6, 7.6), (7.4, 5.4)):
+        g.tube([(a, 6, 6.6), ((a + e) / 2, 6, 8.6), (e, 6, 11.0)], .34, st, 6)
+    U(K, g)
+    lamp(K, 14, 9)
+
+
 def cable_coil(K, i):
     g = G('cable coil')
     bk, hi = C('#3a3646', .06, .30), C('#4a4658', .08, .30)
@@ -553,6 +584,37 @@ def hand_lantern(K, i):
     g.lathe([(0, -.6), (.8, -.5), (.8, .6)], 3.4, -2.8, -14.2, br, 10, 'y')
     U(K, g)
     lamp(K, -8, 7)
+
+
+def long_lever(K, i):
+    """what starts the winding engine of 1931: a cast foot, a post, a toothed quadrant. The bar is lever_arm, the script turns it"""
+    g = G('long lever')
+    ir, hi, br, dk = C('#4f7c80', .07, .3), C('#86b0ac', .11, .3), C('#e0ac48', .14, .3), C('#2c3c48', .04, .3)
+    g.box(-7.4, 7.4, -3.4, 3.4, 0, 1.5, ir, top=hi)
+    g.box(-5.4, 5.4, -2.6, 2.6, 1.5, 2.5, ir, top=hi)
+    for a in (-6.3, 6.3):
+        g.ball(a, -2.6, 1.7, .75, br, 8)
+    g.slab([(-3.6, 2.4), (3.6, 2.4), (2.2, 7), (1.9, 12), (-1.9, 12), (-2.2, 7)], -1.6, 1.6, ir)
+    g.slab([(-1.2, 3.8), (1.2, 3.8), (.7, 10), (-.7, 10)], -1.9, -1.6, dk)
+    g.lathe([(0, -1.9), (4.2, -1.9), (4.9, -1.2), (4.9, 1.4), (0, 1.4)], 0, 0, 15, ir, 26, 'y')
+    q = [(8.4 * COS(t), 15 + 8.4 * SIN(t)) for t in (math.radians(-22 + 100 * k / 14) for k in range(15))]      # the quadrant he pulls it along
+    g.tube([(a, 1.2, c) for a, c in q], .8, hi, 6)
+    for k in (0, 4, 9, 14):
+        g.ball(q[k][0], .6, q[k][1], .95, br, 8)
+    for t in (-.38, 1.36):
+        g.rod((3.6 * COS(t), 1.2, 15 + 3.6 * SIN(t)), (8.4 * COS(t), 1.2, 15 + 8.4 * SIN(t)), .6, ir, 6)
+    U(K, g)
+    lamp(K, 14, 8)
+
+
+def lever_arm(K, i):
+    g = G('lever arm')
+    st, red, br = C('#a9bcc0', .13, .4), C('#d0483a', .13), C('#e8b84a', .15, .3)
+    g.lathe([(0, 14.4), (1.05, 14.2), (1.25, 8), (1.5, 0), (1.5, -1.6), (0, -2)], 0, 0, 0, st, 12)
+    g.lathe([(0, 21.2), (1.3, 21), (1.75, 20), (1.55, 17.6), (1.75, 15.2), (1.3, 14.2), (0, 14)], 0, 0, 0, red, 14)
+    g.lathe([(0, -2.9), (1.4, -2.8), (2.2, -2.2), (2.2, -1)], 0, 0, 0, br, 16, 'y')
+    U(K, g)
+    lamp(K, 10, 8)
 
 
 def arthur_trunk(K, i):
@@ -896,11 +958,14 @@ THINGS = dict(
     roof_note=dict(SHOP, fn=roof_note, u=212, y=196, cell=(-17, 17, -14, 14), den=6, look=FINE),
     request_card=dict(SHOP, fn=request_card, u=196, y=238, cell=(-7, 7, -8, 8), den=6, frames=4, look=FINE),
     drum_stool=dict(TOP, fn=drum_stool, u=505, y=157, cell=(-12, 12, -20, 6), den=5, frames=4),
+    aid_tin=dict(SHOP, fn=aid_tin, u=512, y=252, cell=(-15, 15, -24, 7), den=5),
     broom=dict(TOP, fn=broom, u=640, y=280, cell=(-11, 11, -51, 5)),
     cable_coil=dict(TOP, fn=cable_coil, u=640, y=280, cell=(-13, 43, -6, 36)),
     canvas_roll=dict(room='bw_carousel', look=SOFT, fn=canvas_roll, u=1010, y=250, cell=(-52, 52, -26, 36), den=4, frames=2),
     hand_flowers=dict(room='bw_steps', look=FINE, fn=hand_flowers, u=456, y=240, cell=(-13, 13, -22, 8), den=5),
     hand_lantern=dict(room='ul_vault', look=FINE, fn=hand_lantern, u=286, y=240, cell=(-8, 8, -4, 20), den=5, frames=2),
+    long_lever=dict(room='ul_vault', look=FINE, fn=long_lever, u=226, y=236, cell=(-13, 14, -28, 7), den=5),
+    lever_arm=dict(room='ul_vault', look=FINE, fn=lever_arm, u=226, y=236, cell=(-6, 6, -25, 6), den=5),
     arthur_trunk=dict(SEA, fn=arthur_trunk, u=438, y=235, cell=(-22, 22, -22, 6)),
     letter_bundle=dict(SEA, fn=letter_bundle, u=1172, y=250, cell=(-11, 11, -10, 10), den=6, look=FINE),
     arrived_plate=dict(SEA, fn=arrived_plate, u=404, y=214, cell=(-40, 40, -9, 9), look=dict(ink_w=.7)),

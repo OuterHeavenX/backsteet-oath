@@ -199,7 +199,8 @@ func _list() -> void:
 			await shot("list_window")
 			await until(func(): return heard("The one outside your door"), 900)
 			await until(func(): return npc("dot").scripted_anim == "write", 900)
-			await shot("list_sign")
+			await frames(30)
+			await snap("list_sign")
 			await until(func(): return heard("just the light"), 900)
 			await shot("list_lamp")
 		check(await until(func(): return w.top_menu() is LampMenu, 1800), what + ": the map opens")
@@ -301,7 +302,7 @@ func one(no: int, skip: int = -1, shots: Dictionary = {}) -> void:
 		await frames(90)
 		await snap("off8_feather")
 	if skip < 0 and no in [5, 7]:
-		check(await until(func(): return npc("tess").scripted_anim == "tend", 1800), what + ": down at the lower shelf")
+		check(await until(func(): return npc("tess").scripted_anim == ("tend" if no == 7 else "point_up"), 1800), what + ": at the right shelf")
 		await frames(20)
 		await snap("off%d_shelf" % no)
 	await ended(what)

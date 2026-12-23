@@ -1052,8 +1052,12 @@ func _vacancy(room, t: NPC, f: NPC, on: bool) -> void:
 		await st._rest(room, 0.9)
 	if valid(room):
 		_strip(room, "an_drummer", true)                     # his jacket hangs over the stool, the cloth is off, and he sits
-		st._drop_bits()
-		gone(room, "frank")
+		if _reel(room, "an_drummer"):
+			st._drop_bits()
+			gone(room, "frank")
+		else:                                                # with all the lamps on nobody is painted behind the drums: he stays himself
+			f.position = STOOL
+			room.act(f, "sit", 1)
 		room.vis.show_state("an_drummer", true)
 		room.vis.show_state("drum_on", true)
 		Audio.sfx("cloth", -6.0)
@@ -1064,14 +1068,24 @@ func _vacancy(room, t: NPC, f: NPC, on: bool) -> void:
 		await st._rest(room, 1.5)
 	if valid(room):
 		_reel_still(room, "an_drummer", false)
+		var there := is_instance_valid(f) and f.position == STOOL
+		if there:
+			room.act(f, "drum", 1)
+			await st._rest(room, 0.2)
 		Audio.sfx("beat_last", 3.0, 0.0)                     # one single beat: the one that was always missing
 		if await st._rest(room, 0.35):
 			_reel_still(room, "an_drummer", true)
+		if there and valid(room):
+			room.act(f, "sit", 1)
 		await st._rest(room, 1.0)
 	if valid(room):
 		_reel_still(room, "an_drummer", false)
 		st._look(room, 610.0, 1.4, 206.0)
 		await bubbles(room, "ah_drum7_end")
+	if valid(room) and is_instance_valid(f) and f.position == STOOL:      # the lamps go down, and he sits there in the dark
+		room.vis.set_darkness(After.parts.bigtop.num("lights", "dark", 0.7), 0.5)
+		f.create_tween().tween_property(f, "modulate:a", 0.0, 0.7)
+		await st._rest(room, 0.7)
 	if valid(room):
 		_tent_end(room)
 
@@ -1081,6 +1095,9 @@ func use_bt_drums(_room, _prop) -> void:
 		await Story._say("ah_frank_%d" % _now("stand"))
 	else:
 		await world.say_lines([["narrator", "neutral", str(Content.looks["bt_drums"][0][1])]])
+
+func _reel(room, id: String) -> bool:
+	return room.vis.life.reels.any(func(x): return x.name == id and is_instance_valid(x.spr))
 
 ## The painted drummer holds his brushes still.
 func _reel_still(room, id: String, on: bool) -> void:
@@ -1256,7 +1273,7 @@ var _bell := 0.0                 # the telephone in the winding house rings: sec
 func _winding_house(room) -> void:
 	if GameState.check("act4_done & ah:card"):
 		_pull = 3 if _now("phone") > 0 else 0
-		st._bit(room, LEVER + Vector2(13, -4.5), _long_lever, {"stay": true, "live": true})
+		st._bit(room, LEVER + Vector2(13, -4.5), _long_lever, {"stay": true, "live": true, "own_light": SpriteLib.has_thing("long_lever")})
 	if GameState.check("act4_done & ah:card") and not _painted(room, "phone"):
 		st._bit(room, VAULT_PHONE, _wall_phone, {"stay": true, "live": true})
 	if GameState.check("gate:line"):
@@ -1269,6 +1286,11 @@ var _pull := 0
 func _long_lever(n) -> void:
 	var hub := Vector2(0, -15)
 	var tip: Vector2 = hub + (HANDLE[_pull] - hub).normalized() * 21.0
+	if SpriteLib.draw_thing(n, "long_lever"):
+		n.draw_set_transform(hub, (tip - hub).angle() + PI * 0.5)
+		SpriteLib.draw_thing(n, "lever_arm")
+		n.draw_set_transform(Vector2.ZERO)
+		return
 	for w in [1.2, 0.0]:
 		var iron: Color = st.INK if w > 0.0 else Color("4d6b70")
 		n.draw_rect(Rect2(-6 - w, -2 - w, 12 + 2 * w, 2 + 2 * w), iron)
@@ -2101,14 +2123,14 @@ func ah_plaque(room) -> void:
 	st._bit(room, Vector2(474, 252), func(n): n.draw_set_transform(Vector2(0, -2), 1.4, Vector2.ONE); _flowers(n, Vector2.ZERO), {"own_light": true})
 	Audio.sfx("cloth", -5.0)
 	b.position = Vector2(478, 240)
-	room.act(b, "hold", 1)
-	a.position = b.position + Vector2(15, 0.6)
-	a.facing = -1
-	room.act(a, "attention", -1)
+	room.act(b, "cradle", 1)
+	a.position = b.position + Vector2(13, -0.6)                # behind her arms: he sits on them, his boots in the air
+	a.facing = 1
+	room.act(a, "sit", 1)
 	for i in 20:
 		if not valid(room):
 			return
-		a.z = 15.0 * smoothstep(0.0, 19.0, float(i))
+		a.z = 11.0 * smoothstep(0.0, 19.0, float(i))
 		await get_tree().physics_frame
 	var hold := _holds(room, a)
 	if on:

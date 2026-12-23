@@ -23,7 +23,7 @@ PAPER = Mat((255, 250, 232), (206, 190, 196), (255, 255, 250))
 PEAK = Mat(hexc('#4a3040'), hexc('#2a1a30'), hexc('#7a5a68'))
 BROOM_GRIP = 8.6
 WIDE = (-30.0, -58.0, 30.0, 2.0)
-FRANKS, DUKES = '#4f8270', '#56708f'
+FRANKS, DUKES = '#86b494', '#56708f'
 
 
 # ============================================================================= what the poses put into the picture
@@ -277,6 +277,18 @@ def dot_coat(A):
 
 wear.ANIMS['dot_coat'] = dot_coat
 
-for _who, _fn in dict(otis=otis, nico=nico, tess=tess, frank=frank, price=price, duke=duke).items():
+def birdie(A):
+    """He sits on her two forearms like a child that has been lost at a fair. She is not even out of breath."""
+    base = dict(A['stand']['frames'][0])
+
+    def z(**kw):
+        return T(**dict({k: base[k] for k in ('hip', 'lean', 'twist', 'tilt', 'fn', 'ff', 'toe_f', 'expr') if k in base}, **kw))
+    q = dict(hn=(12.6, -19.4), hf=(15.0, -20.4), hand_n='fist', hand_f='fist', eb_n='down', eb_f='down', fist_ang_n=8.0, fist_ang_f=8.0, lean=-4.0)
+    A['cradle'] = seqs([z(tilt=-9.0, look=(1.0, -0.5), **dict(q, expr='smile')), z(tilt=-7.0, look=(1.0, -0.4), **dict(q, expr='smile', hn=(12.6, -19.0), hf=(15.0, -20.0)))], fps=2)
+    A['cradle_talk'] = seqs([z(tilt=-9.0, look=(1.0, -0.5), **dict(q, expr='talk')), z(tilt=-11.0, look=(1.0, -0.5), **dict(q, expr='talk_b'))], fps=5)
+    return A
+
+
+for _who, _fn in dict(birdie=birdie, otis=otis, nico=nico, tess=tess, frank=frank, price=price, duke=duke).items():
     also(_who, _fn)
-wear.ORDER += ['feel', 'feel_talk', 'hold_still', 'hold_still_talk', 'drive', 'lever', 'tend', 'tend_talk', 'write', 'write_talk', 'broom', 'broom_talk', 'broom_up', 'sit_down', 'cap_hold', 'cap_hold_talk', 'cap_off']
+wear.ORDER += ['feel', 'feel_talk', 'hold_still', 'hold_still_talk', 'drive', 'lever', 'tend', 'tend_talk', 'write', 'write_talk', 'broom', 'broom_talk', 'broom_up', 'sit_down', 'cap_hold', 'cap_hold_talk', 'cap_off', 'cradle', 'cradle_talk']

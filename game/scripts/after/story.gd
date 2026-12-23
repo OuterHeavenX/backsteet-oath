@@ -837,16 +837,19 @@ func ah_off2(room) -> void:
 	room.act(p, "hold_still", 1)
 	var t := _tess(room, seat + Vector2(25, 2), -1)
 	room.act(t, "tend", -1)
-	_bit(room, t.position + Vector2(17, 5), func(n): _icon(n, "bandage", Vector2.ZERO, 15.0))
+	_bit(room, seat + Vector2(47, 7), func(n):             # the tin stands open on the floor, behind her feet
+		if not SpriteLib.draw_thing(n, "aid_tin"):
+			_icon(n, "bandage", Vector2(0, -7), 15.0), {"own_light": not up and SpriteLib.has_thing("aid_tin")})
 	await _rest(room, 0.5)
 	var on: bool = await _talk(room, "ah_off2", {2: func(): room.act(t, "tend", -1); _bandage(room)})
 	if on:
 		await _rest(room, 0.5)
 		if valid(room):
-			room.act(t, "hold_sleeve", -1)           # up again, and she has not let go of the hand yet
-			room.act(p, "", 1)
-			p.position = Vector2(seat.x, room.walk_top + 6.0)
-			t.position = p.position + Vector2(24, 0)
+			room.act(t, "hold_hand", -1)             # up again, and she has not let go of the hand yet
+			room.act(p, "hold_hand", 1)
+			var to := Vector2(seat.x, room.walk_top + 6.0)
+			create_tween().tween_property(p, "position", to, 0.18)
+			create_tween().tween_property(t, "position", to + Vector2(21, 0), 0.18)
 		await _rest(room, 1.0)
 	_off_end(room, BOOTH, Vector2(seat.x, room.walk_top + 6.0) if valid(room) else Vector2.INF)
 
@@ -857,9 +860,13 @@ func _bandage(room) -> void:
 			return
 	var b := _bit(room, room.player.position, func(n):
 		var h: Vector2 = n.at_hand()
-		n.draw_circle(h, 3.6, INK)
-		n.draw_circle(h, 2.9, Color("f6f0e4"))
-		n.draw_line(h + Vector2(-2.2, -1), h + Vector2(2.2, 0.6), Color("c9bfae"), 0.8), {"on": room.player, "stay": true})
+		var out := Vector2(1, 0.1) if str(n.hand.scripted_anim).begins_with("hold_") else Vector2(0.2, 1)
+		n.draw_set_transform(h - out * 0.9, out.angle(), Vector2(0.86, 1.0))      # round the palm; his fingers look out of it
+		n.draw_circle(Vector2.ZERO, 3.3, INK)
+		n.draw_circle(Vector2.ZERO, 2.7, Color("f6f0e4"))
+		for x in [-0.9, 0.8]:
+			n.draw_line(Vector2(x - 0.5, -2.2), Vector2(x + 0.3, 2.2), Color("c2b49e"), 0.6)
+		n.draw_set_transform(Vector2.ZERO), {"on": room.player, "stay": true})
 	b.set_meta("bandage", true)
 
 ## His bag has stood by the street door since the ending. It is packed.
@@ -1007,12 +1014,14 @@ func ah_off5(room) -> void:
 		on = await _talk(room, "ah_off5_b", {0: func(): room.act(t, "laugh", 1); room.act(p, "laugh", -1)})
 		if on:
 			_bit(room, t.position, func(n): _icon(n, "the_record", n.at_hand() + Vector2(2, 7), 15.0), {"on": t})
-			await _go(room, t, Vector2(478, 243), 60.0)
-			if valid(room):                          # U is on the second shelf from the bottom
-				room.act(t, "tend", -1)
+			await _go(room, t, UNCLES, 95.0)
+			if valid(room):                          # U is on the second shelf from the bottom, as high as she can reach
+				room.act(t, "point_up", -1)
 				Audio.sfx("paper_slide", -8.0)
 			await _rest(room, 0.9)
 	_off_end(room, COUNTER)
+
+const UNCLES := Vector2(394, 238)
 
 ## Ninety seconds of trumpet, and she looks at the clock.
 func ah_off6(room) -> void:
@@ -1052,6 +1061,7 @@ func ah_off7(room) -> void:
 		await _go(room, t, Vector2(285, 243), 75.0)
 		if valid(room):
 			p.position = Vector2(327, 243)
+			_bit(room, Vector2(307, 242), func(n): SpriteLib.draw_thing(n, "record_box", 1), {"own_light": true})      # N to Z: T, for trumpet
 			room.act(t, "tend", 1)
 			room.act(p, "kneel", -1)
 			Audio.sfx("paper_slide", -12.0)

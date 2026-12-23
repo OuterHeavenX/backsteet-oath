@@ -234,6 +234,8 @@ Gestures the story scenes describe (`docs/after_hours/4_story.md`). Rail, broom,
 | `look_up` | Frank | 2 | reads the labels on a high shelf | |
 | `cap_off` | Duke | 2 | his cap at his chest, his eyes on the ground | |
 
+`birdie`: `cradle`, `cradle_talk` = somebody sits on her two forearms, 13 in front of her and 11 up, pose `sit`, drawn behind her arms (Arthur, `ah_plaque`).
+
 `dot_coat` is Dot in her good coat (`specs_story.py`), for the evening she comes back from supper: only `idle`, `walk`, `talk`, `stand`, `sit`, `sit_talk`, `wave`, `look_up`, `offer`.
 
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.

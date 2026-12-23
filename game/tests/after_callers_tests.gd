@@ -404,6 +404,7 @@ func _phone() -> void:
 	await until(func(): return heard("The stationmaster. Is"), 1500)
 	await shot("phone_voice")
 	await until(func(): return heard("greased"), 3000)
+	await shot("phone_lantern")
 	await until(func(): return not w.dialogue.active, 600)
 	check(await until(func(): return npc("otis").scripted_anim == "lever", 600), "phone: he pulls the lever")
 	await frames(50)
