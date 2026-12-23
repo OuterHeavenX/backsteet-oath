@@ -58,7 +58,7 @@ func _often(xx: String, button: String, times: int) -> void:
 	var won := 0
 	var secs: Array = []
 	for i in times:
-		await evening("oq_kettle", "x:900", {"level": env("LEVEL", 18), "lamps": 14})
+		await _night("oq_kettle", "x:900", {"level": env("LEVEL", 18), "lamps": 14})
 		god = env("GOD", 1) == 1
 		var k := await meet(xx, env("HEAT", 0))
 		var from: int = room().ticks
@@ -73,12 +73,18 @@ func _often(xx: String, button: String, times: int) -> void:
 	secs.sort()
 	print("NOTE often %s %s level %d heat %d: won %d of %d, seconds %s" % [xx, button, env("LEVEL", 18), env("HEAT", 0), won, times, secs])
 
+## An evening on which the telephone has rung before: until then there are neither calls nor men in hats.
+func _night(id: String, spawn: String, opts: Dictionary) -> void:
+	var o := opts.duplicate()
+	o["flags"] = opts.get("flags", []) + ["calls_told"]
+	await evening(id, spawn, o)
+
 func _win(xx: String, button: String) -> void:
 	if env("REPEAT", 0) > 0:
 		await _often(xx, button, env("REPEAT", 0))
 		return
 	var level := env("LEVEL", 18)
-	await evening("oq_kettle", "x:900", {"level": level, "lamps": 14})
+	await _night("oq_kettle", "x:900", {"level": level, "lamps": 14})
 	god = env("GOD", 1) == 1
 	var c := calls()
 	var k := await meet(xx, env("HEAT", 0))
@@ -143,7 +149,7 @@ func _watch_end(xx: String, k: CallHat) -> void:
 ## Nobody presses anything: somebody comes to him, and it is lost.
 func _idle() -> void:
 	for xx in HATS:
-		await evening("oq_kettle", "x:900", {"level": 14})
+		await _night("oq_kettle", "x:900", {"level": 14})
 		god = false
 		var c := calls()
 		await ring("nc_hat_" + xx)
@@ -160,7 +166,7 @@ func _idle() -> void:
 ## Knocked out in the middle of his trick, and TRY AGAIN.
 func _down() -> void:
 	for xx in HATS:
-		await evening("oq_kettle", "x:900", {"level": 18})
+		await _night("oq_kettle", "x:900", {"level": 18})
 		var c := calls()
 		var k := await meet(xx, 1)
 		k.man.hp = int(k.man.max_hp * 0.5)
@@ -181,7 +187,7 @@ func _down() -> void:
 ## He hangs up: before the fight, in the middle of it, and in the gesture.
 func _hang() -> void:
 	for xx in HATS:
-		await evening("oq_kettle", "x:900", {"level": 18})
+		await _night("oq_kettle", "x:900", {"level": 18})
 		var c := calls()
 		var cash: int = GameState.cash
 		var k := await meet(xx)
@@ -207,7 +213,7 @@ func _hang() -> void:
 ## Met again he has fewer words, and Nico holds out the pencil.
 func _again() -> void:
 	for xx in HATS:
-		await evening("oq_kettle", "x:900", {"level": 18, "after": {"calls": {"best": {"nc_hat_" + xx: [1, 2]}, "met": {"hat": 1}}}})
+		await _night("oq_kettle", "x:900", {"level": 18, "after": {"calls": {"best": {"nc_hat_" + xx: [1, 2]}, "met": {"hat": 1}}}})
 		boxes.clear()
 		var k := await meet(xx, 6)
 		check(k.again, "again %s: he remembers" % xx)
@@ -227,7 +233,7 @@ func _again() -> void:
 ## Heat 10: nobody is quicker than his warning, and never more people than may stand there.
 func _hot() -> void:
 	for xx in HATS:
-		await evening("oq_kettle", "x:900", {"level": 26})
+		await _night("oq_kettle", "x:900", {"level": 26})
 		var k := await meet(xx, 10)
 		var most := 0
 		var sheets := {}
@@ -263,7 +269,7 @@ func _hears(who: String) -> bool:
 func _card() -> void:
 	var got: Array = []
 	for i in 2:
-		await evening("oq_kettle", "x:900", {"level": 18, "after": {"calls": {"gift": {"xp": 1 - i}}}})
+		await _night("oq_kettle", "x:900", {"level": 18, "after": {"calls": {"gift": {"xp": 1 - i}}}})
 		var k := await meet("oq")
 		var before := [GameState.level, GameState.xp, GameState.stripes()]
 		k.man.hp = 1
@@ -286,7 +292,7 @@ func _later() -> void:
 		for l in Content.after.lamps.lamps:
 			if l.id == "nc_%s_3" % h.place:
 				at = l["in"]
-		await evening(str(at[0]), "x:%d" % (int(at[1]) - 14), {"level": 18, "after": {"calls": {"best": {h.id: [1, 2]}, "shows": 2}}})
+		await _night(str(at[0]), "x:%d" % (int(at[1]) - 14), {"level": 18, "after": {"calls": {"best": {h.id: [1, 2]}, "shows": 2}}})
 		for r in Content.rooms:                  # he knows the whole city: there are three lines, and three others
 			if not r in BELOW:
 				GameState.visited[r] = true
@@ -325,7 +331,7 @@ func _later() -> void:
 
 ## Whoever strikes the admiral every time he bends down sees his line all the same.
 func _chalk() -> void:
-	await evening("oq_kettle", "x:900", {"level": 18})
+	await _night("oq_kettle", "x:900", {"level": 18})
 	var k := await meet("cm")
 	kill_all()
 	var t := 0
@@ -342,7 +348,7 @@ func _chalk() -> void:
 
 ## Nobody gets a dollar back that he has not paid, and what the two of them have to say is said.
 func _pockets() -> void:
-	await evening("oq_kettle", "x:900", {"level": 18})
+	await _night("oq_kettle", "x:900", {"level": 18})
 	var k := await meet("cm")
 	kill_all()
 	GameState.cash = 0

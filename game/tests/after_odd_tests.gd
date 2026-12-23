@@ -80,11 +80,18 @@ func _home(what: String) -> void:
 	await frames(70)
 	tidy(what)
 
+## An evening on which the telephone has rung before. Until then there are no odd calls and none of their marks, and in Tess's shop it
+## would ring first.
+func _night(id: String, spawn: String, opts: Dictionary = {}) -> void:
+	var o := opts.duplicate()
+	o["flags"] = opts.get("flags", []) + ["calls_told"]
+	await evening(id, spawn, o)
+
 ## A call from beginning to end, three ways in one evening of the game.
 func _play(id: String, at: String, buttons: Array, opts: Dictionary = {}) -> void:
 	var c: Node = After.parts.calls
 	for b in buttons:
-		await evening(at, "x:300", {"flags": ["calls_told"]}.merged(opts))      # otherwise the telephone would ring first, in her shop
+		await _night(at, "x:300", opts)
 		var cash: int = GameState.xp + GameState.level * 100000
 		check(await _solo(id, b, opts), "%s: done with %s" % [id, b if b != "" else "nothing at all"])
 		check(GameState.has_flag("nc_odd_" + id), "%s: it is written down" % id)
@@ -122,7 +129,7 @@ func _ida() -> void:
 	await _play("ida", "oq_kettle", ["interact", "punch"])
 func _ida2() -> void:
 	answer = 1                           # impolite: she says RUN, and he is asked again
-	await evening("oq_kettle", "x:300")
+	await _night("oq_kettle", "x:300")
 	var k: CallKind = await ring("nc_odd_ida")
 	k.it.fed = 3
 	var seen := [0]
@@ -178,7 +185,7 @@ func _hopscotch2() -> void:
 
 ## He walks out of the street: no pay, no loss, and it lies there again.
 func _left() -> void:
-	await evening("oq_kettle", "x:900")
+	await _night("oq_kettle", "x:900")
 	var c: Node = After.parts.calls
 	var cash: int = GameState.cash
 	check(await ring("nc_odd_reception") != null, "left: it begins")
@@ -210,7 +217,7 @@ func _left() -> void:
 ## A second time, with the mark of the first in the street, at heat 10, in the quick way of somebody who knows it.
 func _again() -> void:
 	for row in [["dog", "fr_dockgate"], ["reception", "cm_canalwalk"], ["hopscotch", "up_velvet"]]:
-		await evening(row[1], "x:300", {"after": {"calls": {"best": {"nc_odd_" + row[0]: [1, 1]}}}})
+		await _night(row[1], "x:300", {"after": {"calls": {"best": {"nc_odd_" + row[0]: [1, 1]}}}})
 		GameState.set_flag("nc_odd_" + row[0])
 		var c: Node = After.parts.calls
 		check(not c._air(c.find("nc_odd_" + row[0])).is_empty() and c._air(c.find("nc_odd_" + row[0])) == c.find("nc_odd_" + row[0]).again, "again: %s rings with other words" % row[0])
@@ -230,7 +237,7 @@ func _by_day(rooms: Array) -> void:
 		"bw_midway": ["harold", 940, ""], "up_velvet": ["hopscotch", 700, "odd_umbrella"]}
 	for id in rooms:
 		var d: Array = day[id]
-		await evening(id, "x:%d" % d[1], {"after": {"calls": {"shows": 4, "gloves": 1}}})
+		await _night(id, "x:%d" % d[1], {"after": {"calls": {"shows": 4, "gloves": 1}}})
 		var before := room().world_node.get_child_count() + room().bg_root.get_child_count()
 		GameState.set_flag("nc_odd_" + d[0])
 		await w.change_room(id, "x:%d" % d[1])
@@ -251,7 +258,7 @@ func _by_day(rooms: Array) -> void:
 
 ## Harold's one free card a show.
 func _marks3() -> void:
-	await evening("bw_midway", "x:930", {"after": {"calls": {"shows": 2}}})
+	await _night("bw_midway", "x:930", {"after": {"calls": {"shows": 2}}})
 	GameState.set_flag("nc_odd_harold")
 	await w.change_room("bw_midway", "x:930")
 	for i in 2:
@@ -267,7 +274,7 @@ func _marks3() -> void:
 ## What stays by night: a head in a window, two who dance, an officer who leans.
 func _nights() -> void:
 	for d in [["oq_kettle", "window", 1300], ["cm_canalwalk", "reception", 700], ["nm_marquee", "nothing", 330]]:
-		await evening(d[0], "x:%d" % d[2])
+		await _night(d[0], "x:%d" % d[2])
 		GameState.set_flag("nc_odd_" + d[1])
 		GameState.set_flag("nc_odd_window_two")
 		GameState.night = true
@@ -279,7 +286,7 @@ func _nights() -> void:
 
 ## Rows and files fit each other.
 func _small() -> void:
-	await evening("oq_kettle", "x:300")
+	await _night("oq_kettle", "x:300")
 	var c: Node = After.parts.calls
 	for o in c.own().odd:
 		check(c.script_of(c.find(o.id)) != "" and ResourceLoader.exists("res://scripts/after/odd_%s.gd" % str(o.id).trim_prefix("nc_odd_")), "small: %s has a script" % o.id)
@@ -288,7 +295,7 @@ func _small() -> void:
 
 ## Somebody who cannot leave the stick alone holds the radio up all the same: the third time they dance to the end.
 func _restless() -> void:
-	await evening("oq_kettle", "x:300")
+	await _night("oq_kettle", "x:300")
 	var c: Node = After.parts.calls
 	var k: CallKind = await ring("nc_odd_reception")
 	var t := 0
