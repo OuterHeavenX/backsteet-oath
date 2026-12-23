@@ -69,7 +69,7 @@ func _draw() -> void:
 	if _ask > 0.0:
 		var a := clampf(_ask * 6.0, 0.0, 1.0)
 		draw_set_transform(Vector2(x + step + PLATE.x - 14.0, PLATE.y + 3.0), deg_to_rad(-6.0))
-		_words("AGAIN?", Vector2(-30, 4), 60.0, 9, Color(1.0, 0.52, 0.42, a))
+		_words("AGAIN?", Vector2(-34, 5), 68.0, 12, Color(1.0, 0.72, 0.60, a))
 		draw_set_transform(Vector2.ZERO)
 	for i in mini(flowers, 8):
 		var k := 1.0 + (2.0 * _bloom if i == flowers - 1 else 0.0)

@@ -197,7 +197,9 @@ class Above extends BtRule:
 
 	func begin() -> void:
 		for at in tent.own().lists.springs:
-			springs.append(AfterThing.put(room, "trampoline", Vector2(float(at[0]), float(at[1])), {"size": Vector2(90, 24), "color": Color("3f6f8f")}))
+			var s := AfterThing.put(room, "trampoline", Vector2(float(at[0]), float(at[1])), {"size": Vector2(90, 24), "color": Color("3f6f8f"), "lift": -12.0})
+			s.z_index = -6           # it lies on the ground, whoever stands on it stands before it
+			springs.append(s)
 
 	func tick() -> void:
 		tent.hint_once("bt_hint_4")

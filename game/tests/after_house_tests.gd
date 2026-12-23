@@ -675,7 +675,7 @@ func _leave() -> void:
 		await frames(20)
 		tent.give_up()
 		await frames(40)
-		check(not w.hud.trick_sign.visible and room().pickups.is_empty(), "leave %d: nothing on the screen or in the ring" % no)
+		check(not w.hud.trick_sign.visible and not room().pickups.any(func(q): return q.kind == "weapon"), "leave %d: nothing on the screen or in the ring" % no)
 		tidy("leave %d" % no)
 
 func _words() -> void:
@@ -726,45 +726,43 @@ func _e7_kick() -> void:
 	await one_button(7, "kick", 30)
 
 # ---------------------------------------------------------------- two players
-## Three tricks in turn: PUNCH PUNCH PUNCH, KICK, PUNCH KICK. He goes on to the next one when the last is on the sign (or was blocked).
+## Three tricks in turn, PUNCH PUNCH PUNCH, KICK, PUNCH KICK, by somebody who reads the sign: when he stands still again he does the one
+## that does not hang there.
 func three_in_turn(cond: Callable, max_frames: int) -> bool:
-	var plan := [["punch", "punch", "punch"], ["kick"], ["punch", "kick"]]
-	var at := 0
-	var i := 0
+	var ways := {"COMBO": ["punch", "punch", "punch"], "KICK": ["kick"], "ROUNDHOUSE": ["punch", "kick"]}
+	var move: Array = []
 	var t := 0
+	var calm := 0
 	while t < max_frames and not cond.call():
 		var p := nico()
 		var near: Enemy = null
 		for e in enemies():
 			if near == null or e.position.distance_to(p.position) < near.position.distance_to(p.position):
 				near = e
-		if near == null:
+		var d := near.position - p.position if near != null else Vector2.INF
+		if near == null or not p.state in ["idle", "walk", "run", "attack"]:
 			steer(Vector2.ZERO)
-			await frames(6)
-			t += 6
+			move = []
+			await frames(4)
+			t += 4
 			continue
-		var d := near.position - p.position
-		if absf(d.x) < 30.0 and absf(d.y) < 9.0:
+		calm = calm + 2 if p.state != "attack" else 0
+		if move.is_empty() and p.state != "attack" and absf(d.x) < 30.0 and absf(d.y) < 9.0:
 			steer(Vector2.ZERO if signf(d.x) == float(p.facing) else Vector2(signf(d.x), 0))
-			var move: Array = plan[at]
-			if i == 0 and p.state == "attack":
-				await frames(2)
-				t += 2
-				continue
-			await tap(move[i], 2)
-			await frames(6)
-			t += 10
-			i += 1
-			if i >= move.size():
-				i = 0
-				at = (at + 1) % 3
-				await frames(10)
-				t += 10
-		else:
-			i = 0
+			if calm >= 14:
+				for word in ["COMBO", "KICK", "ROUNDHOUSE"]:
+					if move.is_empty() and not show.knows(word):
+						move = ways[word].duplicate()
+				calm = 0
+		elif move.is_empty() and p.state != "attack":
 			steer(Vector2(0.0 if absf(d.x) < 22.0 else signf(d.x), 0.0 if absf(d.y) < 5.0 else signf(d.y)))
-			await frames(2)
-			t += 2
+		if not move.is_empty():
+			steer(Vector2.ZERO)
+			await tap(move.pop_front(), 2)
+			await frames(9)
+			t += 11
+		await frames(2)
+		t += 2
 	steer(Vector2.ZERO)
 	return cond.call()
 
@@ -773,6 +771,19 @@ func play_as(bot: String, cond: Callable, limit: int) -> void:
 		await three_in_turn(cond, limit)
 	else:
 		await brawl("punch", cond, limit)
+
+## What the house has counted so far: how often every trick, what it was worth together, what he took.
+func ledger() -> String:
+	if show == null:
+		return "gone"
+	var names := {}
+	var sum := 0.0
+	for x in show.told:
+		if x[0] in ["trick", "hurt"]:
+			names[x[1]] = int(names.get(x[1], 0)) + 1
+		if x[0] == "trick":
+			sum += float(x[2])
+	return "%s, tricks worth %d, %d ticks" % [names, sum, show.t - 1000]
 
 func _bots() -> void:
 	var runs := maxi(1, int(OS.get_environment("RUNS")))
@@ -788,12 +799,14 @@ func _bots() -> void:
 			var done := func(): return tent.state in ["pause", "over"]
 			await play_as(bot, done, 6000)
 			var n := int(show.stars.get("bravo", 0)) if show != null else 0
+			print("NOTE bout: ", ledger())
 			tent.give_up()
 			await frames(20)
 			await curtain_up(1, 2)
 			var end := func(): return tent.state == "over" or tent.state == ""
 			await play_as(bot, end, 9000)
 			n += int(show.stars.get("bravo", 0)) if show != null else 0
+			print("NOTE guest: ", ledger())
 			got.append(n)
 			secs.append((Engine.get_physics_frames() - t0) / 60)
 			tent.give_up()

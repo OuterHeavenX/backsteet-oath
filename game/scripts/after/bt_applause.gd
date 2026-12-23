@@ -190,6 +190,7 @@ func _judge() -> void:
 	hers = 0
 	if not x.floor.is_empty():
 		got += _n("down") + _n("down_more") * (x.floor.size() - 1)
+	told.append(["trick", w, got])
 	_sign(again)
 	if w == "THROW":
 		air("throw")
@@ -202,6 +203,7 @@ func _on_hit(_from: Actor, res: String, floored: bool, _blow: Dictionary) -> voi
 		return
 	idle = 0
 	streak = 0
+	told.append(["hurt", "floored" if floored else "hit"])
 	add(_n("floored") if floored else _n("hit"))
 	if floored:
 		air("floored")
@@ -338,11 +340,16 @@ func _free(at: Vector2) -> bool:
 			return false
 	return room.pickups.all(func(q): return absf(q.position.x - at.x) >= 22.0 or absf(q.position.y - at.y) >= 11.0) and not room.point_blocked(at, 6.0)
 
+## Gifts and whatever else lies about: fish and bottles that hit nobody, a mallet he has let go of. (Money stays, it is his.)
 func _sweep() -> void:
 	for g in gifts.duplicate():          # (each of them takes itself off the list)
 		if is_instance_valid(g):
 			g.gone()
 	gifts.clear()
+	if room != null:
+		for q in room.pickups.duplicate():
+			if q.kind == "weapon":
+				room.remove_pickup(q)
 
 ## A pie in the face. An ordinary man sees stars (the weapon does that), a guest wipes his eyes and is wide open meanwhile.
 func _pie(who: Actor) -> void:
