@@ -113,6 +113,14 @@ func _away(n) -> void:
 	if is_instance_valid(n):
 		n.queue_free()
 
+## To another room in the middle of a scene (see go() in part.gd), which has the room to itself.
+var _bringing := false
+func _bring(id: String, spawn: String, secs: float) -> Node:
+	_bringing = true
+	var room: Node = await go(id, spawn, secs)
+	_bringing = false
+	return room
+
 # ---------------------------------------------------------------- the fingers
 ## Eight bars of a waltz on wood. The last beat of the eight begins at SHORT: whoever stops there leaves it out, and he always does.
 const BEAT := 0.4545
@@ -153,6 +161,8 @@ func leave(_room: Node) -> void:
 
 func enter(room: Node) -> void:
 	_hush()
+	if _bringing:
+		Story.busy = true                  # nothing that is due in this room begins behind the dark, or two scenes would run at once
 	_tick = 0
 	_zone = null
 	_offered = false
@@ -241,7 +251,7 @@ func _still_waits(room) -> void:
 # ================================================================ THE DRUMMER
 const DESK := Vector2(790, 236)          # Tess in front of her desk in the tent
 const STAND := Vector2(536, 228)         # where one steps down from the bandstand
-const STOOL := Vector2(519, 160)
+const STOOL := Vector2(505, 157)
 const MID := Vector2(640, 281)
 const WALTER := Vector2(410, 172)
 
@@ -359,6 +369,9 @@ func _tent_end(room) -> void:
 	for id in ["frank", "tess", "eli"]:
 		gone(room, id)
 	_strip(room, "an_tess", true)
+	if room.has_meta("ah_desk"):
+		_away(room.get_meta("ah_desk"))
+		room.remove_meta("ah_desk")
 	room.vis.life.play("an_tess", "listen")
 	room.vis.life.play("an_walter", "play")
 	room.vis.set_darkness(After.parts.bigtop.num("lights", "dark", 0.7), 0.3)
@@ -372,22 +385,57 @@ func _tent_end(room) -> void:
 ## Tess has come out from behind her desk.
 func _tess_in_ring(room, at: Vector2 = DESK, look: int = -1) -> NPC:
 	_strip(room, "an_tess", false)
+	_empty_desk(room)
 	var t: NPC = st._tess(room, at, look)
 	t.talkable = false
 	After.parts.bigtop.spot(t, After.parts.bigtop.WARM)
 	return t
 
+## In the picture itself she sits at her desk too: the wall beside her, taken twice, covers her. (To go when there is a still "desk_empty".)
+const SEAT := Rect2(777, 106.7, 28, 35.6)
+const WALL := 806.6                      # from here on the wall is bare
+func _empty_desk(room) -> void:
+	if room.has_meta("ah_desk"):
+		return
+	var on: Node = null
+	for x in room.vis.life.reels:
+		if x.name == "an_tess" and is_instance_valid(x.spr):
+			on = x.spr.get_parent()
+	var still: Sprite2D = room.vis.life.take_still("desk_empty") if on != null else null
+	if still != null:
+		room.set_meta("ah_desk", still)
+		return
+	var path := "res://assets/bg2/bw_bigtop/%sbase_1.webp" % ("show/" if RoomVisuals.asked.get("bw_bigtop", "") == "show" else "")
+	var whole := load(path) as Texture2D if on != null and ResourceLoader.exists(path) else null
+	if whole == null:
+		return
+	var im := whole.get_image()
+	if im.is_compressed():
+		im.decompress()
+	im.convert(Image.FORMAT_RGBA8)
+	var half := Vector2i(int(SEAT.size.x * 1.5), int(SEAT.size.y * 3.0))
+	var out := Image.create(half.x * 2, half.y, false, Image.FORMAT_RGBA8)
+	for i in 2:
+		out.blit_rect(im, Rect2i(Vector2i(int((WALL - 682.0) * 3.0), int((SEAT.position.y + 28.0) * 3.0)), half), Vector2i(half.x * i, 0))
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(out)
+	s.centered = false
+	s.position = SEAT.position
+	s.scale = Vector2.ONE / 3.0
+	on.add_child(s)
+	room.set_meta("ah_desk", s)
+
 ## A stool that somebody has just left. It has a patch, so one sees it turn.
 func _stool(n) -> void:
 	var a: float = 9.0 * (1.0 - pow(1.0 - minf(n.t / 5.0, 1.0), 2.2))
-	n.draw_line(Vector2(0, -2), Vector2(0, -11), st.INK, 3.0)
-	for x in [-7.0, 7.0]:
-		n.draw_line(Vector2(0, -4), Vector2(x, 1), st.INK, 2.0)
-	n.draw_set_transform(Vector2(0, -13), 0.0, Vector2(1.0, 0.42))
-	n.draw_circle(Vector2(0, 5), 11.0, st.INK)
-	n.draw_circle(Vector2.ZERO, 11.0, st.INK)
-	n.draw_circle(Vector2.ZERO, 9.6, Color("a8323e"))
-	n.draw_circle(Vector2(cos(a * TAU / 3.0), sin(a * TAU / 3.0)) * 5.4, 3.0, Color("f0dfbc"))
+	n.draw_line(Vector2(0, -2), Vector2(0, -9), st.INK, 2.4)
+	for x in [-5.0, 5.0]:
+		n.draw_line(Vector2(0, -4), Vector2(x, 0.5), st.INK, 1.6)
+	n.draw_set_transform(Vector2(0, -10), 0.0, Vector2(1.0, 0.42))
+	n.draw_circle(Vector2(0, 4), 8.0, st.INK)
+	n.draw_circle(Vector2.ZERO, 8.0, st.INK)
+	n.draw_circle(Vector2.ZERO, 6.9, Color("8e3038"))
+	n.draw_circle(Vector2(cos(a * TAU / 3.0), sin(a * TAU / 3.0)) * 3.8, 2.2, Color("dcc8a0"))
 	n.draw_set_transform(Vector2.ZERO)
 
 func ah_drum3(room) -> void:
@@ -514,6 +562,7 @@ func _sweep(room, t: NPC, from: Vector2, to: Vector2, seat: Vector2, secs: float
 	await st._go(room, t, from, 100.0)
 	if not valid(room):
 		return
+	st._scene += 1                                         # whoever still walks has arrived
 	p.position = seat
 	room.act(p, "sit", 1 if from.x > seat.x else -1)
 	st._bit(room, t.position, _broom, {"on": t})
@@ -644,7 +693,7 @@ func ah_drum6(room) -> void:
 		await get_tree().physics_frame
 	if not valid(room):
 		return
-	var beach: Node = await go("bw_under", "x:930", 0.3)
+	var beach: Node = await _bring("bw_under", "x:930", 0.3)
 	if beach != null:
 		await _after_him(beach)
 
@@ -713,7 +762,7 @@ func _after_him(room) -> void:
 	if not valid(room):
 		return
 	if on:
-		var pier: Node = await go("bw_wheel", "x:1006", 0.5)
+		var pier: Node = await _bring("bw_wheel", "x:1006", 0.5)
 		if pier != null:
 			await _bench(pier)
 	else:
@@ -739,7 +788,7 @@ func _bench(room) -> void:
 ## Back in through the flap: one lamp in the tent, and it is hers.
 func _to_tess(_from) -> void:
 	st._done()
-	var room: Node = await go("bw_bigtop", "x:930", 0.5)
+	var room: Node = await _bring("bw_bigtop", "x:930", 0.5)
 	if room == null:
 		return
 	After.parts.bigtop._crew(false)
@@ -911,10 +960,10 @@ func _where(room, t: NPC, f: NPC) -> void:
 			await bubbles(room, "ah_drum7_a")
 			if valid(room):                                  # by the sleeve, like a chair
 				room.act(t, "hold_sleeve", 1)
-				await st._go(room, p, MID + Vector2(16, 34), 55.0)
+				await st._go(room, p, MID + Vector2(-34, 4), 55.0)
 			if valid(room):
 				room.act(t, "stand", 1)
-				room.act(p, "stand", -1)
+				room.act(p, "stand", 1)
 		2:
 			await st._go(room, p, MID + Vector2(92, 6), 60.0)
 			if valid(room):
@@ -1114,6 +1163,9 @@ func ah_drum8(room) -> void:
 		st._go(room, p, Vector2(284, 256), 62.0)
 		await st._go(room, f, Vector2(352, 242), 50.0)          # along the shelves, from A
 		if valid(room):
+			st._scene += 1
+			t.scripted_anim = ""
+			p.scripted_anim = ""
 			t.position = Vector2(312, 246)
 			p.position = Vector2(284, 256)
 			face(t, 1)
@@ -1187,7 +1239,7 @@ func _wall_phone(n) -> void:
 	n.draw_rect(Rect2(-12, y + 2, 3, 17), Color("3a2c40"))
 	n.draw_rect(Rect2(-8, y - 17, 16, 12), st.INK)
 	n.draw_rect(Rect2(-7, y - 16, 14, 10), st.PAPER)
-	n.draw_string(UIKit.font_big, Vector2(-7, y - 8), "6:15", HORIZONTAL_ALIGNMENT_CENTER, 14, 7, st.INK)
+	n.draw_string(UIKit.font_big, Vector2(-9, y - 8.6), "6:15", HORIZONTAL_ALIGNMENT_CENTER, 18, 6, st.INK)
 	var lit := _bell > 0.0 and fmod(_bell, 0.5) > 0.2
 	n.draw_circle(Vector2(15, y - 3), 3.6, st.INK)
 	n.draw_circle(Vector2(15, y - 3), 2.6, Color("ff6a3a") if lit else Color("5a2a2a"))
@@ -1197,18 +1249,33 @@ func _wall_phone(n) -> void:
 ## `up` = how far it has come out of the floor. A lamp burns in it, and nobody has switched it on.
 func _cage(n: Node2D, up: float) -> void:
 	var h := 92.0 * up
-	if h < 4.0:
+	if h < 6.0:
 		return
-	n.draw_rect(Rect2(-37, -h - 2.0, 74, h + 2.0), st.INK)
-	n.draw_rect(Rect2(-34, -h + 4.0, 68, maxf(h - 4.0, 0.0)), Color("4a3422"))
-	if h > 22.0:
-		for r in [26.0, 15.0]:
-			n.draw_circle(Vector2(0, -h + 20.0), minf(r, h - 20.0 + 4.0), Color(1.0, 0.78, 0.40, 0.22))
-		n.draw_circle(Vector2(0, -h + 20.0), 4.0, Color("fff0c0"))
-	for i in 7:
-		var x := -30.0 + i * 10.0
-		n.draw_line(Vector2(x, -h + 5.0), Vector2(x, 0), st.INK, 1.6)
-	n.draw_rect(Rect2(-37, -h - 4.0, 74, 8), Color("8a6a2a"))
+	var top := -h
+	n.draw_rect(Rect2(-36, top, 72, h), Color(0.13, 0.08, 0.13, 0.82))
+	var lamp := Vector2(0, top + 20.0)
+	if h > 24.0:
+		for r in [30.0, 22.0, 13.0]:
+			n.draw_circle(lamp, minf(r, h - 22.0), Color(1.0, 0.74, 0.36, 0.17))
+		n.draw_line(Vector2(0, top), lamp, st.INK, 1.4)
+		n.draw_circle(lamp, 4.4, st.INK)
+		n.draw_circle(lamp, 3.2, Color("fff0c0"))
+	var brass := Color("b08436")
+	for i in 5:                                             # the folding gate
+		var x := -36.0 + i * 14.4
+		var low := maxf(top + 8.0, -84.0)
+		for k in 3:
+			var y0 := low + k * 28.0
+			if y0 < -2.0:
+				var y1 := minf(y0 + 28.0, 0.0)
+				var part := (y1 - y0) / 28.0
+				n.draw_line(Vector2(x, y0), Vector2(x + 14.4 * part, y1), brass, 1.1)
+				n.draw_line(Vector2(x + 14.4, y0), Vector2(x + 14.4 * (1.0 - part), y1), brass, 1.1)
+	for x in [-36.0, 33.0]:
+		n.draw_rect(Rect2(x - 1.0, top, 5, h), st.INK)
+		n.draw_rect(Rect2(x, top, 3, h), brass)
+	n.draw_rect(Rect2(-39, top - 7.0, 78, 9), st.INK)
+	n.draw_rect(Rect2(-37.6, top - 5.6, 75.2, 6), Color("c79a44"))
 
 ## It rings until somebody picks it up. False = the room is gone.
 func _rings(room) -> bool:
@@ -1507,13 +1574,13 @@ func ah_kettle(room) -> void:
 	_ticking(room)
 	await st._go(room, p, p.position + Vector2(-50, 0), 50.0)
 	if await st._rest(room, 0.8):
-		await _slide(room, room.cam_x, SIGN_X, 5.0)
+		await _slide(room, room.cam_x, SIGN_X, 5.0, 1.42, 100.0)
 	if valid(room):
 		await st._rest(room, 1.3)
 	await st._talk(room, "ah_kettle")
 	_clock_on = false
 	if valid(room):
-		await _slide(room, SIGN_X, p.position.x, 1.0)
+		await _slide(room, SIGN_X, p.position.x, 1.0, 1.1, 150.0)
 	if valid(room):
 		p.scripted_anim = ""
 		close(room)
@@ -1571,7 +1638,7 @@ func ah_hatch(room) -> void:
 	Audio.sfx("door_iron", -6.0)
 	Audio.stop_music(1.0)
 	room.act(room.player, "climb", 1)
-	var shop: Node = await go("int_records", "x:300", 0.6)
+	var shop: Node = await _bring("int_records", "x:300", 0.6)
 	if shop == null:
 		return
 	open(shop)
@@ -1594,7 +1661,8 @@ func _knocks(room) -> void:
 	Audio.duck_music(true)
 	var t: NPC = st._tess(room, st.BOOTH, -1)
 	t.talkable = false
-	var lid := AfterThing.put(room, "hatch_lid", LID + Vector2(0, -8), {"size": Vector2(32, 6)})
+	var up := [0]                                              # the lid: shut, a hand's breadth, against the shelf
+	var lid: Node2D = st._bit(room, LID + Vector2(0, -8), func(n): _lid(n, up[0]), {"live": true})
 	var case_: Node2D = st._bit(room, LID + Vector2(0, -7), _suitcase)
 	var bell := func():
 		Audio.sfx("wood_knock", 0.0, 0.0, 0.8)
@@ -1644,15 +1712,11 @@ func _knocks(room) -> void:
 		Audio.sfx("creak" if i < 2 else "crate_fall", -3.0)
 		room.shake(2)
 		if i < 2:
-			lid.frame = 1
-			lid.size.y = 16.0
-			lid.queue_redraw()
+			up[0] = 1
 			case_.position.y = LID.y - 19.0
 			await st._rest(room, 0.22 if on else 0.02)
 			if valid(room):
-				lid.frame = 0
-				lid.size.y = 6.0
-				lid.queue_redraw()
+				up[0] = 0
 				case_.position.y = LID.y - 7.0
 				Audio.sfx("land", -6.0)
 				await st._rest(room, 0.3 if on else 0.02)
@@ -1666,9 +1730,7 @@ func _knocks(room) -> void:
 	if not valid(room):
 		return
 	room.act(t, "bat", 1)
-	lid.frame = 2
-	lid.size.y = 34.0
-	lid.position = LID + Vector2(0, -14)
+	up[0] = 2
 	p.position = LID
 	p.facing = -1
 	p.z = -24.0
@@ -1694,7 +1756,6 @@ func _knocks(room) -> void:
 	if on:
 		await st._rest(room, 1.2)
 	if valid(room):
-		lid.gone()
 		st._done()
 		room.vis.show_state("hatch", true)
 		_furnish_shop(room)
@@ -1717,6 +1778,22 @@ func _sheet() -> void:
 	if l != null and After.job == l and l.service:
 		await l._sheet("home", l.bag.take(), l.run)
 
+## Three boards with a ring, seen from in front of the counter.
+func _lid(n: CanvasItem, up: int) -> void:
+	if SpriteLib.has_thing("hatch_lid"):
+		SpriteLib.draw_thing(n, "hatch_lid", up)
+		return
+	var h: float = [4.0, 12.0, 34.0][up]
+	n.draw_rect(Rect2(-17, -h, 34, h), st.INK)
+	n.draw_rect(Rect2(-15.6, 1.2 - h, 31.2, h - 2.4), Color("7a4c2c"))
+	if up == 1:                                                # a light from below, and two eyes would fit into it
+		n.draw_rect(Rect2(-15.6, -5, 31.2, 4), Color("ffd98a"))
+	elif up == 2:
+		for y in [-23.0, -12.0]:
+			n.draw_line(Vector2(-15, y), Vector2(15, y), Color("4e2e1c"), 1.2)
+		n.draw_circle(Vector2(0, -28), 2.4, st.INK)
+		n.draw_circle(Vector2(0, -28), 1.4, Color("d8a84a"))
+
 func _suitcase(n: CanvasItem) -> void:
 	n.draw_arc(Vector2(0, -17), 4.0, PI, TAU, 10, st.INK, 2.0)
 	n.draw_rect(Rect2(-14, -17, 28, 17), st.INK)
@@ -1727,16 +1804,9 @@ func _suitcase(n: CanvasItem) -> void:
 
 ## The hatch stands open for good behind the counter, and the suitcase stands beside it, not on it.
 func _furnish_shop(room) -> void:
-	if GameState.check("gate:line & sx_hatch & act4_done") and not _painted(room, "hatch") and not room.has_meta("ah_hatch"):
+	if not _bringing and GameState.check("gate:line & sx_hatch & act4_done") and not _painted(room, "hatch") and not room.has_meta("ah_hatch"):
 		room.set_meta("ah_hatch", true)
-		var draw := func(n):
-			n.draw_rect(Rect2(-17, -34, 34, 26), st.INK)
-			n.draw_rect(Rect2(-15.6, -32.6, 31.2, 23.2), Color("7a4c2c"))
-			for y in [-25.0, -17.0]:
-				n.draw_line(Vector2(-15, y), Vector2(15, y), Color("4e2e1c"), 1.2)
-			n.draw_circle(Vector2(0, -28), 2.4, st.INK)
-			n.draw_circle(Vector2(0, -28), 1.4, Color("d8a84a"))
-		st._bit(room, LID + Vector2(0, -8), draw, {"stay": true})
+		st._bit(room, LID + Vector2(0, -8), func(n): _lid(n, 2), {"stay": true})
 		st._bit(room, LID + Vector2(30, -7), _suitcase, {"stay": true})
 
 ## Down again: the first time he reads what stands on it, afterwards it is a door like any other.
@@ -1806,13 +1876,15 @@ func ah_arthur_after(room) -> void:
 	Audio.stop_music(1.0)
 	var p: Player = room.player
 	var a: NPC = After.parts.arthur.at_board(room)
-	var seat := Vector2(488, 236)
-	st._look(room, 500.0, 1.6, 206.0)
+	var seat := Vector2(436, 236)             # beside his telephone, in the light of the office
+	st._look(room, 462.0, 1.6, 206.0)
 	st._bit(room, seat + Vector2(2, -1), _trunk)
-	st._go(room, p, Vector2(536, 254), 90.0)
+	st._go(room, p, Vector2(504, 254), 90.0)
 	await st._go(room, a, seat, 60.0)
 	if valid(room):
-		p.position = Vector2(536, 254)
+		st._scene += 1
+		p.scripted_anim = ""
+		p.position = Vector2(504, 254)
 		face(p, -1)
 		room.act(a, "sit", 1)
 		await st._rest(room, 1.5)
@@ -1909,7 +1981,7 @@ func _sea_opened(room) -> void:
 	if not valid(room):
 		return
 	Audio.sfx("door_iron", -8.0)
-	var steps: Node = await go("bw_steps", "x:470", 0.5)
+	var steps: Node = await _bring("bw_steps", "x:470", 0.5)
 	if steps != null:
 		steps.set_meta("ah_dark", true)
 		await ah_plaque(steps)

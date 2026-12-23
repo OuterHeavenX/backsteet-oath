@@ -87,9 +87,10 @@ func ended(what: String, secs: float = 70.0) -> void:
 			nico().position, said.slice(-2)])
 	took = (Engine.get_physics_frames() - took) / 60
 	await frames(8)
-	_clean(what)
+	await _clean(what)
 
 func _clean(what: String) -> void:
+	check(await until(func(): return SceneFlow._rect.color.a < 0.05, 60), what + ": it is light")
 	var p := nico()
 	check(room().cam_focus < 0.0, what + ": the camera is free")
 	check(p.control_enabled and p.scripted_anim == "" and p.visible and p.calm.is_empty() and p.z < 0.5, what + ": he has himself back")
@@ -201,7 +202,7 @@ func _drum3() -> void:
 		steer(Vector2.ZERO)
 		check(int(B().get("told_drum", 99)) <= 12, what + ": he walked (%s s)" % B().get("told_drum"))
 		if skip < 0:
-			await until(func(): return is_instance_valid(npc("tess")) and nico().scripted_anim == "sit" and npc("tess").position.x < 720.0, 2400)
+			await until(func(): return is_instance_valid(npc("tess")) and nico().scripted_anim == "sit" and npc("tess").scripted_anim == "walk" and npc("tess").position.x < 760.0 and npc("tess").position.y > 246.0, 2400)
 			await snap("drum3_sweep")
 		await ended(what)
 		check(npc("tess") == null, what + ": she sits at her desk again")
@@ -600,6 +601,9 @@ func _arthur_skip() -> void:
 	skip_at = -1
 
 func _plaque() -> void:
+	await at("bw_steps", book_({"arthur": 2, "plaque": 1}), {"spawn": "x:300"})
+	await frames(60)
+	check(not Story.busy, "plaque: not twice")
 	for skip in [-1] + range(7):
 		skip_at = skip
 		await at("bw_steps", book_({"arthur": 2}), {"spawn": "x:300"})
