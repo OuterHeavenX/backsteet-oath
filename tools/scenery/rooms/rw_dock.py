@@ -9,7 +9,9 @@ Stories, from left to right: the gate (DELIVERIES ONLY; later Mara's tow truck w
 the pole still turns, the cat is next | 2 a shutter dented from the inside, LATE x3 | the dock office, where somebody has to sign for all of
 it | 3 MARLO'S SHOES, sign, giant shoe and all | 4 a shutter half way up: a night guard plays the piano he should be loading | 5 the
 nursery: pram, rocking horse, small chairs, a moon that is still plugged in | 6 three gangs' names under Greyline's gray paint, NICE TRY |
-the board TONIGHT that lists all seven | 7 the boat LATE LUNCH and a crate for ROOK, FLOOR ONLY | the strip curtain to the storage floor."""
+the board TONIGHT that lists all seven | 7 the boat LATE LUNCH and a crate for ROOK, FLOOR ONLY | the strip curtain to the storage floor.
+
+After Act IV (bound_home) the neon greyline is off, TONIGHT is crossed out, and seven hands have chalked HOME behind the seven lines."""
 import random
 
 import bpy

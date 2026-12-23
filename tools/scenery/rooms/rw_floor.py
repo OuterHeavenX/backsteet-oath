@@ -6,13 +6,14 @@ warm thing in the hall is the desk lamp in Rook's glass box on stilts.
 
 Stories, from left to right
 * TIMES ANYBODY HAS SAID NO: 0. Under it Eli's posters, one of them struck out in red.
+* A piece of the old gym wall the rollers went round: how tall NICO, ELI, TESS and PEG were, a line for every year, and at Nico's last one CHIN STILL TOO HIGH.
 * Crates to three heights, all for UPTOWN: MARBLE (REAL), MARBLE (NOT), VIEW, 1 PC., and a small one that holds THANK-YOU NOTES, UNUSED.
 * CHIN DOWN. HANDS UP. in old gym paint under the banner; Greyline has rolled gray over it and it came back. Below hang the children's gloves
   of the junior league, a name on every pair. The peg of ROOK, V. is there too: also a child's size.
 * The rack of steel pipes has one slot empty. Beside it a coat hanger that waits for a gray coat.
 * Rook's box: on the arm of his lamp, where others clip a bill, a photograph of Kettle Street. Under the box he plays chess against himself:
   one castle left on his side, all the pawns on the other.
-* The harbour gate is chained. When it is all over, red and blue light comes through the gap (gate_light)."""
+* The harbor gate is chained. When Rook has fallen, red and blue light comes through the gap (gate_light); after Act IV the morning (gate_day)."""
 import math
 import random
 

@@ -9,7 +9,10 @@ Stories, from left to right: KETTLE 27, an armchair, a lamp, a television that i
 (THE CAT. IT CAME BACK.) | the bundle of KETTLE ST signs, tied with string | front doors, filed like records; the last still says AT DOT'S. BACK SOON |
 children's bicycles, UNCLAIMED | a shelf that gave way and is held up by law books, TEMPORARY | the break room, 4 MIN. | LINE 2 | the packing bench: RULE 1:
 NO FAMILY PHOTOS, and whoever packs here has hung up every one of them | four letters from four shops that somebody has put side by side | all the clocks |
-window boxes, NOT ON THE LIST. WATERED ANYWAY. | crates for UPTOWN: 1 STREET LAMP (CHARMING) | Eli's poster, and from the night shift: HE LEAVES THE PEAS."""
+window boxes, NOT ON THE LIST. WATERED ANYWAY. | crates for UPTOWN: 1 STREET LAMP (CHARMING) | Eli's poster, and from the night shift: HE LEAVES THE PEAS.
+
+After Act IV (given_back) the shelves of Kettle Street are empty: KETTLE ST WENT HOME, wallpaper with pale places, GIVEN BACK 4117. The one that is
+missing is lot 1. THE CAT. LIKES IT HERE."""
 import contextlib
 import random
 
