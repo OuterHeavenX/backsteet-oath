@@ -140,7 +140,7 @@ func step_suffix(qid: String, s: int) -> String:
 			var done := _paint_pct(qid)
 			if s == 1 and done > 0.0:
 				return " (mural %d%%)" % int(done * 100.0)
-	return Act4.count(qid, s)        # the jobs of Act IV count for themselves
+	return Act4.count(qid, s) + After.count(qid, s)       # the jobs of Act IV and of the evenings after it count for themselves
 
 ## Safe rooms normally send a knocked-out Nico back to the last street; a chain fight inside one retries in place.
 func retry_ok(room: Node) -> bool:

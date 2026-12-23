@@ -120,6 +120,7 @@ func on_room_enter(room: Node, first: bool) -> void:
 	Courier.on_room_enter(room)
 	Chains.on_room_enter(room)
 	Act4.on_room_enter(room)
+	After.on_room_enter(room)
 	if room.room_id == "rw_office" and not GameState.has_flag("found_eli"):
 		room.vis.show_state("after")      # they have dragged him out already: the cell behind him stands open
 		room.waves_done.erase("o1")       # and whoever beat his guards but was gone before Eli could speak has them to beat again
@@ -140,6 +141,7 @@ func on_room_enter(room: Node, first: bool) -> void:
 
 func on_room_exit(room: Node) -> void:
 	Act4.on_room_exit(room)
+	After.on_room_exit(room)
 
 ## Called by Room when the player reaches an encounter event marker.
 func on_event(room: Node, id: String) -> void:
@@ -168,7 +170,7 @@ func on_event(room: Node, id: String) -> void:
 		"tess_roof": await _tess_roof(room)
 		"tess_raid": await _tess_raid(room)
 		_:
-			if not await Act4.on_event(room, id):
+			if not await Act4.on_event(room, id) and not await After.on_event(room, id):
 				await Chains.on_event(room, id)
 
 # ---------------------------------------------------------------- helpers for scripted fights
@@ -357,6 +359,10 @@ func _mara_meet(room: Node) -> void:
 # ---------------------------------------------------------------- bosses
 const MEETING := 90.0         # nearer than this nobody makes a speech at him
 
+## Act IV or the evenings after it: whoever has a function of this name (null = nobody).
+func _host(f: String) -> PartsHost:
+	return Act4 if Act4.wants(f) else (After if After.wants(f) else null)
+
 func start_boss(room: Node, cfg: Dictionary) -> void:
 	busy = true
 	var p: Player = room.player
@@ -382,8 +388,9 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 		bosses[1].partner = bosses[0]
 	room.lock_exits(true, cfg.get("lock_text", "No running now!"))
 	var seen_flag: String = cfg.id + "_intro_seen"
-	if Act4.wants("intro_" + str(cfg.id)):       # a scene of its own, also for the second try
-		await Act4.boss_intro(room, str(cfg.id), bosses)
+	var host := _host("intro_" + str(cfg.id))
+	if host != null:                             # a scene of its own, also for the second try
+		await host.boss_intro(room, str(cfg.id), bosses)
 		if not _valid(room):
 			return
 		GameState.set_flag(seen_flag)
@@ -516,7 +523,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 	busy = true
 	for a in room.actors:
 		if a is Boss and a.brain and a.brain.own_end:      # no fanfare, nobody staggers: the scene does it all
-			await Act4.boss_defeated(room, str(cfg.id))
+			await _host("beaten_" + str(cfg.id)).boss_defeated(room, str(cfg.id))
 			busy = false
 			return
 	Audio.play_music("victory", 0.2)
@@ -614,7 +621,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			return
 		_:
 			room.lock_exits(false)
-			if await Act4.boss_defeated(room, str(cfg.id)):
+			if await Act4.boss_defeated(room, str(cfg.id)) or await After.boss_defeated(room, str(cfg.id)):
 				busy = false
 				return       # its scene has put everything in order, music and doors included
 	if not _valid(room):
@@ -1300,6 +1307,7 @@ func _mara_arrives(room: Node) -> void:
 func on_wave_clear(room: Node, wid: String) -> void:
 	Chains.on_wave_clear(room, wid)
 	await Act4.on_wave_clear(room, wid)
+	await After.on_wave_clear(room, wid)
 	if not is_instance_valid(room):      # a scene after the fight may have taken him somewhere else
 		return
 	if room.room_id == "rw_office" and wid == "o1":
@@ -2441,7 +2449,7 @@ func talk(room: Node, npc: NPC) -> void:
 		return
 	busy = true
 	var id := npc.npc_id
-	if await Act4.talk(room, npc):
+	if await After.talk_first(room, npc) or await Act4.talk(room, npc) or await After.talk(room, npc):
 		busy = false
 		return
 	if not (id == "dot" and _dot_meal_due()) and await Chains.talk(room, npc):
@@ -2802,6 +2810,8 @@ func can_retry_here(room: Node) -> bool:
 
 func retry_spawn(room: Node) -> String:
 	var own: String = Act4.retry_spawn(room)
+	if own == "":
+		own = After.retry_spawn(room)
 	return own if own != "" else GameState.spawn
 
 ## `retrying`: Nico gets up where he fell (world.retry_here) rather than at the hub.
@@ -2810,6 +2820,7 @@ func on_defeat_reset(retrying: bool = false) -> void:
 	Courier.on_defeat()
 	Chains.on_defeat_reset(retrying)
 	Act4.on_defeat(world.room if world else null, retrying)
+	After.on_defeat(world.room if world else null, retrying)
 	if GameState.has_flag("cup_running"):
 		GameState.set_flag("cup_running", false)
 		if Quests.state("cup") != "done":

@@ -29,6 +29,7 @@ Story="*res://scripts/autoload/story.gd"
 Courier="*res://scripts/autoload/courier.gd"
 Chains="*res://scripts/autoload/chains.gd"
 Act4="*res://scripts/act4/act4.gd"
+After="*res://scripts/after/after.gd"
 
 [display]
 

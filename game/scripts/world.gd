@@ -54,6 +54,7 @@ func _ready() -> void:
 	GameState.leveled_up.connect(_on_leveled)
 	InputPrompts.pad_disconnected.connect(_on_pad_disconnected)
 	Story.world = self
+	After.drop()
 	Quests.world = self
 	Courier.world = self
 	Chains.world = self
@@ -483,6 +484,13 @@ func on_player_defeated() -> void:
 			p.invuln = 90
 			GameState.stats_changed.emit()
 		return
+	if After.job != null:                  # a call, a bout or a ride: it ends in its own way
+		defeated = true
+		var here := room
+		var seen_to: bool = await After.knocked_out(room)
+		defeated = false
+		if seen_to or not is_instance_valid(here):
+			return
 	defeated = true
 	GameState.stats.deaths = int(GameState.stats.get("deaths", 0)) + 1
 	Playtest.once("first_ko")

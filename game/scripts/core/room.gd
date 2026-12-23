@@ -1401,7 +1401,7 @@ func _wave_complete(wid: String) -> void:
 	if wv.get("lock", false):
 		lock_exits(false)
 		world.toast("The way is clear.")
-	if wv.has("on_clear") or (Act4.owns(self) and Act4.wants("clear_" + wid)):
+	if wv.has("on_clear") or (Act4.owns(self) and Act4.wants("clear_" + wid)) or (After.owns(self) and After.wants("clear_" + wid)):
 		Story.on_wave_clear(self, wid)
 
 func _wave_def(wid: String) -> Dictionary:

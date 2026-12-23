@@ -61,6 +61,7 @@ var ng_cycle := 0                 # New Game+ cycle (0 = first run)
 ## What he does after hours (docs/AFTER_HOURS.md): lamps, tickets, hats, stars, letters, records. It belongs to the city, not to
 ## this telling of the story: New Game+ keeps it. scripts/after/after.gd says what is in it.
 var after: Dictionary = {}
+var busy_evening := false         # a call, a bout or a ride runs (After.job): the streets keep out of it. Not saved
 
 func _process(delta: float) -> void:
 	if not get_tree().paused:
@@ -78,6 +79,7 @@ func reset_new_game() -> void:
 	ng_cycle = 0
 	new_game_plus = false
 	after = {}
+	busy_evening = false
 	hp = max_hp()
 	stats_changed.emit(); cash_changed.emit(cash, 0); xp_changed.emit(); inventory_changed.emit()
 
@@ -382,9 +384,10 @@ func pick(v, fallback: String = "") -> String:
 func band() -> int:
 	return 2 if has_flag("a4_band2") else (1 if has_flag("a4_band1") else 0)
 
-## Evenings of Act IV on which nobody starts anything in the street: no patrols, no ambushes, no deliveries.
+## Evenings on which nobody starts anything in the street: no patrols, no ambushes, no deliveries. Three of Act IV, and all others
+## while a call, a bout or a ride runs.
 func quiet_streets() -> bool:
-	return stage in ["a4_tell", "a4_date", "a4_sunrise"] or (has_flag("a4_evening") and not has_flag("act4_done"))
+	return busy_evening or stage in ["a4_tell", "a4_date", "a4_sunrise"] or (has_flag("a4_evening") and not has_flag("act4_done"))
 
 ## One of the three numbers in tuning.json act4.band.<key>, for the present band.
 func band_value(key: String, fallback: float) -> float:
