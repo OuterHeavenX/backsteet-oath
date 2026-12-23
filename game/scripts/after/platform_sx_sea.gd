@@ -272,18 +272,22 @@ func rule_tick() -> void:
 
 ## Three hundred ticks are a minute, and where there is music its minute counts: the hand hurries or waits a little until both agree.
 func _clockwork() -> void:
-	var step := 1.0
+	var off := 0.0
 	var at := Audio.music_at() if mode != "room" and Audio.current_music() == "timetable" and DisplayServer.get_name() != "headless" else -1.0
 	if at >= 0.0:
-		var off := fposmod(at, 5.0) * 60.0 - sub
+		off = fposmod(at, 5.0) * 60.0 - sub
 		off = off - 300.0 if off > 150.0 else (off + 300.0 if off < -150.0 else off)
-		step += clampf(off * 0.05, -0.35, 0.5)
-	sub += step
+	sub += _pace(off, rows.any(func(r): return r.state == "doing"))
 	if sub < _minute():
 		return
 	sub -= _minute()
 	now += 1
 	_strike()
+
+## After a pause the song is somewhere else. The hand never hurries while something announced is on its way: a mark on the floor keeps its
+## own time, and Arthur would say "On time." half a second before it.
+static func _pace(off: float, announced: bool) -> float:
+	return 1.0 if announced else 1.0 + clampf(off * 0.05, -0.35, 0.5)
 
 func _minute() -> float:
 	return n("minute", 300.0)
@@ -383,7 +387,7 @@ func _board() -> void:
 	var list: Array = []
 	for r in rows:
 		if list.size() < 3 and (r.state in ["wait", "man", "doing", "late"] or r.ends > 0):
-			list.append([LineFlaps.time(r.time), r.id, {"done": "LATE 1" if r.mend > 0 else "ON TIME", "late": "LATE 1", "cancelled": "CANCELLED"}.get(r.state, ""), r.state in ["man", "doing"]])
+			list.append([LineFlaps.time(r.time), r.id, {"done": "LATE %d" % r.get("cost", 1) if r.mend > 0 else "ON TIME", "late": "LATE 1", "cancelled": "CANCELLED"}.get(r.state, ""), r.state in ["man", "doing"]])
 	if list.size() < 3 and mode == "615":
 		list.append([LineFlaps.time(TILL), "TELEPHONE", "", last_call()])
 	if list != _shown:
@@ -727,9 +731,9 @@ func _top_up() -> void:
 		if _fallen > 0:
 			_fallen -= 1
 			var r := _row(now, "RELIEF")
-			r.merge({"state": "done", "mend": 1, "ends": 240}, true)
+			r.merge({"state": "done", "mend": 1, "ends": 240, "cost": phase}, true)      # in the rush hour nobody can be spared: two
 			rows.push_front(r)
-			lose(1, str(arthur.words().arthur_row_late[1]))
+			lose(phase, str(arthur.words().arthur_row_late[1]))
 			if over:
 				return
 		_crew_from_side(CREW[randi() % CREW.size()], 1 if randf() < 0.5 else -1)

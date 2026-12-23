@@ -578,6 +578,7 @@ func _courtesy() -> void:
 func _evenings() -> void:
 	await _start_615(20)
 	var s = After.parts.line.stop
+	check(s._pace(120.0, false) > 1.2 and s._pace(120.0, true) == 1.0, "evenings: after a pause the hand catches up with the song, but not while a mark lies on the floor")
 	room().warn_mult = 1.5
 	await until(func(): return s.rows.any(func(r): return r.id == "LUGGAGE" and not r.h.is_empty()), 1200)
 	var h: LaneHazard = null
