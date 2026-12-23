@@ -407,7 +407,7 @@ def whale(K):
         with grab() as o:
             q = G('whale lamp%d' % i)
             q.lathe([(0, .02), (.03, .02), (.035, -.05), (.08, -.10), (.085, -.12), (.03, -.11)], *a, paint(pick(K, '#3a5a48', '#24403c', '#5a7488'), .4, .4, .4), 12)
-            q.ball(a[0], a[1], a[2] - .15, .045, emit(pick(K, '#ffcf80', '#ffdca0', '#bcd8ff'), 8, 3.2), 9, rz=.055)
+            q.ball(a[0], a[1], a[2] - .165, .066, emit(pick(K, '#ffcf80', '#ffdca0', '#bcd8ff'), 8, 3.6), 10, rz=.08)
             q.build()
         K.sprite('whale_lamp%d' % (i + 1), 'sway', u, SY(a[2], a[1]), o, amp=1.0, speed=.55, phase=round(i / 6, 2))
         ul._lamp('POINT', (a[0], a[1] - .10, a[2] - .24), pick(K, 15, 17, 14), pick(K, '#ffc878', '#ffd898', '#a8ccff'), .06)
@@ -855,7 +855,7 @@ def box7(K):
 # ================================================================================================= three black doors
 def doors(K):
     m = M(K)
-    ir = pick(K, metal('#2a2826', .38, .06, .4), metal('#161e20', .22, .05, .4), metal('#6c7684', .5, .55, .5, .4))
+    ir = pick(K, flat('#2c2a28', .42, .6), flat('#182022', .2, .7), metal('#6c7684', .5, .55, .5, .4))
     lit = pick(K, metal('#7a685a', .42, .25, .4), metal('#46585a', .22, .2, .4), metal('#8c96a4', .5, .5, .5, .4))
     for i, u in enumerate(DOORS):
         h, x, g = HOLES[3 + i], X(u), G('door %d' % (i + 1))
@@ -1145,7 +1145,7 @@ def murk(j=0, i=0, w=136, h=136):
 def front(K):
     m = M(K)
     ir, hi = pick(K, ('#2e2620', '#a8763c'), ('#141c1e', '#5ca89c'), ('#5c687a', '#c8dcf8'))
-    I, H = metal(ir, .45, .3, .4, .6), emit(hi, .5, pick(K, .55, .5, .7))
+    I, H = flat(ir, .5, .5), emit(hi, .5, pick(K, .55, .5, .7))
     for i, u in enumerate((700, 1400)):
         with grab() as o:
             g, d, x, w = G('iron rib %d' % i), D(394), X(u), X(22)
@@ -1167,29 +1167,24 @@ def front(K):
                 o_ = geo.light('AREA', (x + e, d - 5., 11.), pw, c, 1.5)
                 geo.aim(o_, (x, d, 7.))
         K.front('rib%d' % (i + 1), [(u, 388)], o, parallax=1.0, dark=.55)
-    for i, (us, words) in enumerate(((range(0, 2400, 480), None), (range(240, 2400, 480), None), ((520,), ('TELEPHONE', 'THE OTHER ONE')))):
-        u = us[0] if words else (us[0] or 480)
+    # two cables as thick as a leg, hook to hook; the piece at 480 has the tags. Parallax 1.1 pulls the pieces apart, so each is a tenth longer than its step
+    for i, us in enumerate(((0, 960, 1440, 1920), (240, 720, 1200, 1680, 2160), (480,))):
+        u = us[1] if i == 0 else us[0]
         with grab() as o:
-            g, d, x = G('thick cables %d' % i), D(396), X(u)
-            R_ = random.Random(i)
-            if not words:
-                for y, rr, sag, c in ((372, .20, .40, '#1c1614'), (384, .23, .52, '#2a201a')):
-                    g.wire((x - X(121), d, Z(y - 4, d)), (x + X(121), d, Z(y - 4, d)), sag, rr, flat(pick(K, c, '#0e1416', '#3c4658'), .6 if m != 'wet' else .2), 26)
-                for e in (-120, 120):
-                    g.tube([(x + X(e), d + .1, Z(352, d)), (x + X(e), d - .28, Z(362, d)), (x + X(e), d - .30, Z(388, d)), (x + X(e), d + .1, Z(394, d))], .050, I, 8)
-            else:
-                for k, t in enumerate(words):
-                    a, y = 520 + (-26, 30)[k], (375, 384)[k]
-                    board(ul.ul_enamel(t, bg='#28486a' if k == 0 else '#7a2a28', w=300, h=74), a, y, (44, 56)[k], 10.5, d - .32, name='cable tag', rough=.4, glow=.25)
-                    g.tube([(X(a) - .3, d - .30, Z(y - 5, d)), (X(a) - .3, d, Z(y - 11, d))], .018, I, 5)
-                    g.tube([(X(a) + .3, d - .30, Z(y - 5, d)), (X(a) + .3, d, Z(y - 11, d))], .018, I, 5)
+            g, d, x, L, R_ = G('thick cables %d' % i), D(396), X(u), X(132.2), random.Random(i)
+            for y, rr, sag, c in ((372, .21, .34 + .05 * i, '#1c1614'), (383, .24, .46, '#2e231c')):
+                g.wire((x - L, d, Z(y - 4, d)), (x + L, d, Z(y - 4, d)), sag, rr, flat(pick(K, c, '#0e1416', '#3c4658'), .5 if m != 'wet' else .2, .5), 26)
+            g.tube([(x - L + .1, d + .1, Z(356, d)), (x - L + .1, d - .30, Z(361, d)), (x - L + .1, d - .34, Z(384, d)), (x - L + .1, d - .1, Z(392, d))], .065, I, 8)
+            if i == 2:
+                for t, a, y in (('TELEPHONE', 486, 376), ('THE OTHER ONE', 545, 382)):
+                    w = 46 if a < 500 else 58
+                    board(ul.ul_enamel(t, bg='#28486a' if a < 500 else '#7a2a28', w=300 if a < 500 else 380, h=70), a, y, w, 10.5, d - .42, name='cable tag', rough=.4, glow=.2)
+                    for e in (-.35, .35):
+                        g.tube([(X(a) + e * w / 28, d - .40, Z(y - 5, d)), (X(a) + e * w / 28, d - .30, Z(y - 9, d)), (X(a) + e * w / 28, d, Z(y - 9.5, d))], .02, I, 5)
             g.build()
             o_ = geo.light('AREA', (x, d - 4., 7.), 500, pick(K, '#ffd8a8', '#a8e8dc', '#b8d4ff'), 2.)
             geo.aim(o_, (x, d, .5))
-        if words:
-            K.front('cable_tags', [(520, 388)], o, parallax=1.1, dark=.8)
-        else:
-            K.front('cables%d' % i, [(u, 388)] + [(q, 388) for q in us if q != u], o, parallax=1.1, dark=.55)
+        K.front('cables%d' % i, [(u, 388)] + [(q, 388) for q in us if q != u], o, parallax=1.1, dark=.6)
 
 
 def build(K):
