@@ -17,6 +17,7 @@ var _back: ColorRect
 var _button: Button
 var _t := 0.0
 var patience := 8.0          # seconds without a new byte until the way back is offered
+var hang := 30.0             # .. and until the request counts as lost: weak wifi may leave one open for ever, without an error
 var _waiting := 0            # how many scenes stand still for a file
 var _was_paused := false
 var _stay := false
@@ -66,11 +67,12 @@ func _next() -> void:
 func _fetch(p: Dictionary) -> void:
 	p.state = "loading"
 	p.got = 0
+	p.quiet = 0.0
 	# The page reads the file piece by piece (for the bar), then puts it into the engine's file system.
 	# The key makes sure that a file of the version before is not taken out of the browser's cache.
 	JavaScriptBridge.eval("""(function(f, n, k){
-		var S = (window.boPacks = window.boPacks || {}), s = S[f] = {got: 0, state: 'loading'};
-		fetch(f + '?' + k).then(function(r){
+		var S = (window.boPacks = window.boPacks || {}), s = S[f] = {got: 0, state: 'loading', stop: new AbortController()};
+		fetch(f + '?' + k, {signal: s.stop.signal}).then(function(r){
 			if (!r.ok) throw new Error('status ' + r.status);
 			var want = r.headers.get('content-encoding') ? 0 : +r.headers.get('content-length') || 0;
 			var b = new Uint8Array(want || n || 1048576), o = 0, d = r.body.getReader();
@@ -100,8 +102,13 @@ func _process(delta: float) -> void:
 			p.pause -= dt
 		if p.state == "loading":
 			var s := str(JavaScriptBridge.eval("(function(s){return s ? s.state + ' ' + s.got + ' ' + (s.why || '') : ''})((window.boPacks || {})['%s'])" % p.file, true)).split(" ")
+			var had := int(p.got)
 			if s.size() >= 2:
 				p.got = int(s[1])
+			p.quiet = 0.0 if int(p.got) != had else float(p.get("quiet", 0.0)) + minf(dt, 0.5)      # (a page in the background stands still)
+			if s[0] != "here" and p.quiet > hang:
+				JavaScriptBridge.eval("(function(s){if (s && s.stop) s.stop.abort();})((window.boPacks || {})['%s'])" % p.file, true)
+				s = PackedStringArray(["failed", "", "nothing more came"])
 			if s[0] == "here":
 				if ProjectSettings.load_resource_pack("/tmp/" + p.file, false):
 					p.state = "ready"

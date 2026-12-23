@@ -247,12 +247,26 @@ func _offline() -> void:
 	var x: float = nico().position.x
 	check(x >= 10.0 and x <= room().width - 10.0, "offline: a step away from the exit (%d)" % x)
 	var cash := GameState.cash
-	GameState.cash -= 5
+	GameState.spend(5)
 	w.ride("cm_gate", "x:300", 5)
 	await until(func(): return Packs._button.visible, 600)
 	Packs._button.pressed.emit()
 	await until(func(): return not w.transitioning and GameState.cash == cash, 200)
 	check(GameState.cash == cash, "offline: the fare is back ($%d)" % GameState.cash)
+	check(w.hud.cash_label.text == "$%d" % cash, "offline: and the purse on the screen says so (%s)" % w.hud.cash_label.text)
+	# somebody has begun to talk behind the waiting screen: he stays, and hears it standing still
+	auto_dialogue = false
+	w.change_room("cm_gate", "west", true)
+	await until(func(): return Packs._screen.visible, 200)
+	Story._say("courier_intro")
+	await until(func(): return Packs._button.visible, 600)
+	Packs._button.pressed.emit()
+	await until(func(): return not w.transitioning and not SceneFlow.is_black(), 200)
+	check(w.dialogue.active and room().cutscene and not nico().control_enabled, "offline: nobody walks about while they talk")
+	w.dialogue.close()
+	await frames(2)
+	check(nico().control_enabled and not room().cutscene, "offline: afterwards he can")
+	auto_dialogue = true
 	# a scene that is on its way somewhere cannot stay: there the way out is the title screen
 	check(Packs._button.text == "Stay here for now", "offline: he may stay (%s)" % Packs._button.text)
 	var came := []
@@ -271,6 +285,13 @@ func _offline() -> void:
 	Packs.packs[0].state = "ready"
 	check(await until(func(): return room().room_id == "cm_gate" and not SceneFlow.is_black(), 400), "offline: the file has come, on he goes")
 	check(other == [true] and not get_tree().paused and not Packs._screen.visible and nico().control_enabled, "offline: nothing is left standing")
+	# a request that hangs without an error is given up after a while and made again
+	Packs.packs[0].state = "loading"
+	Packs.hang = 0.4
+	Packs.set_process(true)
+	check(await until(func(): return Packs.packs[0].state == "waiting" and Packs.packs[0].pause > 0.0, 300), "offline: a request that hangs is given up")
+	check(await until(func(): return Packs.packs[0].state == "loading", 600), "offline: and made again")
+	Packs.hang = 30.0
 	Packs.packs = []
 	Packs.patience = 8.0
 

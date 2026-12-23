@@ -262,7 +262,7 @@ func change_room(id: String, spawn: String, may_stay: bool = false) -> bool:
 	if not await Packs.need(id, may_stay):
 		transitioning = false
 		if room and room.player:
-			room.player.control_enabled = true
+			room._player_control()      # (a scene may have begun behind the waiting screen)
 			room._bounce_back("The next district has not arrived yet.")
 		await SceneFlow.fade_in(0.22)
 		return false
@@ -277,6 +277,7 @@ func change_room(id: String, spawn: String, may_stay: bool = false) -> bool:
 func ride(stop: String, spawn: String, fare: int) -> void:
 	if not await change_room(stop, spawn, true):
 		GameState.cash += fare
+		GameState.cash_changed.emit(GameState.cash, fare)
 
 func autosave() -> void:
 	if room and room.player:
