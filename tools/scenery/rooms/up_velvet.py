@@ -48,7 +48,9 @@ HILL = (150, -52)                                                      # the hil
 STATES = dict(velvet1=dict(region=(788, 1564, 60, 226), requires='quest:velvet1=done'),
               velvet3=dict(region=(784, 1564, 60, 226), requires='quest:velvet3=done', over='velvet1'),
               velvet4=dict(region=(612, 1574, 140, 264), requires='quest:velvet4=done | a4_brass_up', over='velvet3'),
-              velvet4_road=dict(region=(704, 868, 244, 388), requires='quest:velvet4=done | a4_brass_up', over='velvet4'))
+              velvet4_road=dict(region=(704, 868, 244, 388), requires='quest:velvet4=done | a4_brass_up', over='velvet4'),
+              stand_a=dict(region=(948, 992, 172, 228), requires='act4_done & !ah_letter_8'),      # a flower stand with one short leg. No `over`: velvet4 keeps its own moving parts
+              stand_b=dict(region=(948, 992, 172, 228), requires='act4_done & ah_letter_8'))       # and what she put under it
 
 
 def _layers():
@@ -68,7 +70,7 @@ LAYERS = _layers()
 
 
 def level(K):
-    return {'velvet1': 1, 'velvet3': 3, 'velvet4': 4, 'velvet4_road': 4}.get(K.state, 0)
+    return {'velvet1': 1, 'velvet3': 3, 'velvet4': 4, 'velvet4_road': 4, 'stand_a': 4, 'stand_b': 4}.get(K.state, 0)
 
 
 def light(K):
@@ -846,8 +848,9 @@ def twelve(K):
     t.lathe([(.10, 0), (.105, .20), (.09, .22), (0, .21)], cx, -.36, 0, paint('#4a9a92', .4, .2, .3), 18)
     t.tube([(cx - .09, -.36, .05), (cx - .22, -.36, .22), (cx - .25, -.36, .25)], .018, paint('#4a9a92', .4, .2, .3), 8)
     t.tube([(cx + .09, -.36, .06), (cx + .19, -.36, .14), (cx + .14, -.36, .28), (cx, -.36, .27)], .012, paint('#4a9a92', .4, .2, .3), 7)
-    t.lathe([(0, 0), (.075, .0), (.085, .025), (.05, .015), (0, .015)], X(972), -.42, .0, flat('#5a90c0', .3), 18)      # a saucer for a cat of the street
-    t.lathe([(0, .016), (.06, .016)], X(972), -.42, .0, flat('#fbf8f0', .3), 16)
+    su = X(958 if K.state in ('stand_a', 'stand_b') else 972)              # it makes room for the flower stand
+    t.lathe([(0, 0), (.075, .0), (.085, .025), (.05, .015), (0, .015)], su, -.42, .0, flat('#5a90c0', .3), 18)      # a saucer for a cat of the street
+    t.lathe([(0, .016), (.06, .016)], su, -.42, .0, flat('#fbf8f0', .3), 16)
     t.build()
     f.cornice(h=.34, proj=.26, teeth=True)
     f.plinth(.34)
@@ -897,6 +900,42 @@ def front(K):
     K.front('ropes', [(1690, 392)], o, parallax=1.25)
 
 
+def stand(K, straight):
+    """a flower stand with three legs before No. 12, one of them short: it leans towards the step, or it stands on a letter"""
+    x, d = X(969), D(218.4)
+    ir, r = paint('#2c6a5c', .4, .25, .3, under='#d8c8a8'), random.Random(8)
+    g = G('flower stand')
+    H, R_ = .66, .20
+    g.lathe([(R_, H), (R_ + .015, H + .015), (R_, H + .035), (0, H + .035)], x, d, 0, ir, 22)
+    for k, (dx, dy) in enumerate(((-.21, -.02), (.03, .16), (.21, -.06))):              # the right one is the short one
+        z0 = .055 if k == 2 else 0.
+        g.tube([(x + dx * .75, d + dy * .6, H), (x + dx * .55, d + dy * .5, H * .55), (x + dx, d + dy, .07), (x + dx * 1.18, d + dy * 1.1, z0 + .012)], .021, ir, 7)
+    g.lathe([(.115, .30), (.125, .305), (.115, .31)], x, d, 0, ir, 18)
+    p = pot()
+    zp = H + .035
+    g.lathe([(.095, 0), (.135, .17), (.15, .17), (.15, .215), (0, .20)], x, d, zp, p, 18)
+    g.leaves(x, d, zp + .19, .19, .13, leaf('#3a7a4c', '#6aa860'), 60, .075)
+    for i in range(17):                                                                  # violets
+        a, q = r.uniform(0, 6.28), .18 * math.sqrt(r.random())
+        fx, fy, fz = x + q * math.cos(a), d - .06 + q * math.sin(a) * .5, zp + .27 + r.uniform(0, .10)
+        c = flat(('#7a3ad0', '#9a5af0', '#5a2ab0')[i % 3], .6)
+        for t in range(5):
+            g.ball(fx + .026 * math.cos(t * 1.257), fy - .01, fz + .026 * math.sin(t * 1.257), .021, c, 6)
+        g.ball(fx, fy - .032, fz, .011, flat('#ffe070'), 6)
+    if not straight:                                                                     # everything turns about the middle until the short leg finds the ground
+        a, px, pz = math.radians(-8.5), x - .10, 0.
+        ca, sa = math.cos(a), math.sin(a)
+        g.v[:] = [(px + (q[0] - px) * ca - (q[2] - pz) * sa, q[1], max(.004, pz + (q[0] - px) * sa + (q[2] - pz) * ca)) for q in g.v]
+    g.build()
+    if straight:
+        g = G('folded letter')
+        lx, ld = x + .25, d - .08
+        for k in range(3):                                                               # folded three times
+            g.box(lx - .125, lx + .125, ld - .09, ld + .10, .002 + k * .019, .017 + k * .019, flat('#fffaf0' if k % 2 == 0 else '#e8dcc4', .8))
+        g.box(lx - .10, lx - .03, ld - .094, ld - .09, .022, .038, flat('#c8342c'))
+        g.build()
+
+
 def build(K):
     L = level(K)
     ground(K, L)
@@ -917,3 +956,8 @@ def build(K):
     if L >= 4:                                                          # last, so that nothing else in the picture changes with it
         with dice(K, 44):
             darned(K)
+    if K.state in ('stand_a', 'stand_b'):
+        with aside(73):
+            stand(K, K.state == 'stand_b')
+        for q in (K.anims, K.sprites):                                  # they belong to velvet4, which is on underneath: not a second time
+            q[:] = [e for e in q if not e['name'].startswith(('metronome', 'whitewash'))]
