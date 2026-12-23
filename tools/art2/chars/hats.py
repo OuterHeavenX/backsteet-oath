@@ -30,8 +30,12 @@ OUT = os.path.join(G.ROOT, 'game', 'assets', 'sprites', 'hats')
 
 # id -> (kind, colour)
 HATS = {}
+ROOM, LOOSE, EXTRA = {}, {}, {}      # what the files may add: space for a very big hat, pictures that sit on no head, more facts for hats.json
 for m in wear.load():
     HATS.update(getattr(m, 'PRIZE_HATS', {}))
+    ROOM.update(getattr(m, 'ROOM', {}))
+    LOOSE.update(getattr(m, 'LOOSE', {}))
+    EXTRA.update(getattr(m, 'EXTRA', {}))
 
 
 class Tracking(Canvas):
@@ -43,7 +47,7 @@ class Tracking(Canvas):
             self.hat = np.maximum(self.hat, ga)
 
 
-def head(kind, col, den=G.DEN, body=False):
+def head(kind, col, den=G.DEN, body=False, room=None):
     """Nico's head with a hat of this kind (None = without): (picture, coverage of the hat or None, head centre in texels)."""
     spec = dict(G.spec_for('nico_hat'), id='nico_hat')
     if kind:
@@ -52,8 +56,9 @@ def head(kind, col, den=G.DEN, body=False):
     s = solve(Rx(lean=0.0, tilt=0.0, hn=(4.0, -16.0), hf=(-2.0, -16.0)), b)
     R, (hx, hy) = b['R'], s.head_c
     k = 1.0 / den
-    x0, y0 = np.floor((hx - R * 2.5) / k) * k, np.floor((hy - R * 3.6) / k) * k
-    cv = Tracking(x0, y0, x0 + np.ceil(R * 5.0 / k) * k, y0 + np.ceil(R * 5.6 / k) * k, den=den)
+    side, up, down = room or ROOM.get(kind, (2.5, 3.6, 2.0))
+    x0, y0 = np.floor((hx - R * side) / k) * k, np.floor((hy - R * up) / k) * k
+    cv = Tracking(x0, y0, x0 + np.ceil(R * 2 * side / k) * k, y0 + np.ceil(R * (up + down) / k) * k, den=den)
     if den != G.DEN:
         cv.line_scale = den / G.DEN
     f = Frame(cv, Look(spec), s, {})
@@ -82,7 +87,7 @@ def head(kind, col, den=G.DEN, body=False):
 
 def hat(kind, col):
     """The hat alone: what it covers, and its outline where it stands out beyond the head."""
-    bare, _, c, r = head(None, None)
+    bare, _, c, r = head(None, None, room=ROOM.get(kind))
     img, cover, _, _ = head(kind, col)
     beyond = np.where(bare[..., 3] > 0, 0.0, img[..., 3] / 255.0)
     # an outline of the bare head's that now lies beside the hat stays what it is; one that the hat pushed outwards belongs to it
@@ -94,11 +99,33 @@ def hat(kind, col):
     return Image.fromarray(out[y0:y1, x0:x1], 'RGBA'), [round(float(x0 - c[0]), 1), round(float(y0 - c[1]), 1)], r
 
 
+class Alone:
+    """In place of a figure's Frame, for a picture without a head: the origin is its middle, the unit still a head radius."""
+    def __init__(self, cv, R):
+        self.cv, self.R = cv, R
+
+    def H(self, p):
+        return p[0] * self.R, p[1] * self.R
+
+
+def alone(i, den=G.DEN):
+    fn, w, h = LOOSE[i]
+    cv = Canvas(-w / 2.0 - 2, -h / 2.0 - 2, w / 2.0 + 2, h / 2.0 + 2, den=den)
+    cv.line_scale = den / G.DEN
+    fn(Alone(cv, body_for(G.spec_for('nico_hat'))['R']))
+    cv.finish(outline_tx=2.0 * den / G.DEN, rim_tx=1.0 * den / G.DEN)
+    return cv.downsample(), [round(float(-(w / 2.0 + 2) * den), 1), round(float(-(h / 2.0 + 2) * den), 1)]
+
+
 def _large(i):
+    if i in LOOSE:
+        return np.asarray(alone(i, 5)[0]).astype(np.float32)
     return head(*HATS[i], den=5, body=True)[0]
 
 
 def _hat(i):
+    if i in LOOSE:
+        return alone(i) + (None,)
     return hat(*HATS[i])
 
 
@@ -107,15 +134,15 @@ def main():
     ap.add_argument('--only')
     ap.add_argument('--sheet')
     a = ap.parse_args()
-    ids = a.only.split(',') if a.only else list(HATS)
+    ids = a.only.split(',') if a.only else list(HATS) + list(LOOSE)
     if a.sheet:
         with Pool(4) as pool:
             cells = [Image.fromarray(np.round(img).astype(np.uint8), 'RGBA') for img in pool.map(_large, ids, chunksize=1)]
         n = min(6, len(cells))
-        w, h = cells[0].size
+        w, h = max(c.width for c in cells), max(c.height for c in cells)
         W = Image.new('RGBA', (w * n, h * ((len(cells) + n - 1) // n)), (104, 112, 128, 255))
         for k, c in enumerate(cells):
-            W.alpha_composite(c, (w * (k % n), h * (k // n)))
+            W.alpha_composite(c, (w * (k % n) + (w - c.width) // 2, h * (k // n) + h - c.height))
         W.save(a.sheet)
         print(a.sheet, W.size)
         return
@@ -126,9 +153,12 @@ def main():
         done = pool.map(_hat, ids, chunksize=1)
     for i, (im, at, r) in zip(ids, done):
         im.save(os.path.join(OUT, i + '.png'), optimize=True)
-        js[i], js['_r'] = at, round(r, 2)
+        js[i] = at
+        if r:
+            js['_r'] = round(r, 2)
         print(i, im.size, at)
-    js = {k: v for k, v in js.items() if k == '_r' or k in HATS}
+    js.update(EXTRA)
+    js = {k: v for k, v in js.items() if k == '_r' or k in HATS or k in LOOSE or k in EXTRA}
     with open(p, 'w') as fh:
         json.dump(js, fh, separators=(',', ':'), sort_keys=True)
 
