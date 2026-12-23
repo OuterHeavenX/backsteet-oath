@@ -260,7 +260,8 @@ func _marks() -> void:
 # ------------------------------------------------------------------------------------------------ props that speak, music that follows
 func _props_and_music() -> void:
 	var keep: Dictionary = Content.rooms["int_rec"].duplicate(true)
-	var n: int = keep.props.size()
+	var open_now := func(x): return not x.has("requires")      # Sam's letter only lies there after the fourth act
+	var n: int = keep.props.filter(open_now).size()
 	Content.rooms["int_rec"].props.append({"type": "crate", "x": 300, "y": 250, "talk": [["t_never", "nothing"], ["", "t_use"]], "label": "The machine"})
 	Content.rooms["int_rec"].props.append({"type": "crate", "x": 380, "y": 250, "requires": "t_never"})
 	Content.rooms["int_rec"].props.append({"type": "crate", "x": 420, "y": 250, "hide_if": "boss_duke"})
@@ -271,7 +272,7 @@ func _props_and_music() -> void:
 	var r := room()
 	check(r.props.size() == n + 1, "props: requires and hide_if leave them out (%d of %d)" % [r.props.size(), n + 1])
 	var pr: Prop = r.props.back()
-	check(pr.index == n and pr.can_use(), "props: indexes stay those of the list")
+	check(pr.index == keep.props.size() and pr.can_use(), "props: indexes stay those of the list")
 	nico().position = pr.position + Vector2(0, 10)
 	var ctx := r.find_context(nico())
 	check(ctx.get("label", "") == "The machine" and ctx.get("node") == pr, "props: the Action button offers it")

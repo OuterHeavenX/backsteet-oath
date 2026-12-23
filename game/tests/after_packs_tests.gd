@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## same for a Night Call whose street lies in a later file. (That nothing outside those places asks for anything of the file is looked
 ## at by tidy() in after_base.gd, at the end of every evening of every suite.)
 
-const PARTS := ["doors", "calls", "ways"]
+const PARTS := ["doors", "calls", "ways", "in_time"]
 
 func _missing(rooms: Array) -> void:
 	Packs.packs = [{"file": "none.pck", "size": 100, "rooms": rooms, "state": "loading", "got": 0, "pause": 0.0}]
@@ -101,3 +101,20 @@ func _ways() -> void:
 			await _stays("the way to " + l.id, "oq_kettle")
 			check(GameState.cash == 50, "the way to %s: and he has his fare back ($%d)" % [l.id, GameState.cash])
 	_all_here()
+
+## A file that a condition asks for has been fetched before that condition can hold for the first time: the telephone in the record shop
+## rings in the third act of a first game, and nobody shall stand in the dark in the middle of that scene until 70 MB are there.
+func _in_time() -> void:
+	var text := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/export_web.py"))
+	var rows := RegEx.create_from_string("need=\"(\\w+)\", fetch=\"(\\w+)\"").search_all(text)
+	check(rows.size() == 1 and rows[0].get_string(1) == "calls_told", "in_time: one file waits for a condition, the calls (%d)" % rows.size())
+	var fetched := GameState.stage_index(rows[0].get_string(2))
+	await start("int_records", "south", "rooftops", ["-tess_raid_done", "-act4_done", "-tess_roof_done", "-tess_truth_told"])
+	var rings := -1
+	for st in Content.story.order:
+		GameState.stage = st
+		GameState.set_flag("tess_roof_done", GameState.check("stage>=underline"))
+		GameState.set_flag("tess_raid_done", GameState.check("stage>=floodgate"))
+		if rings < 0 and After.parts.story.due("int_records") == "ah_calls":
+			rings = GameState.stage_index(st)
+	check(rings > 0 and rings - fetched >= 3, "in_time: the file of the calls has some chapters to arrive (fetched from chapter %d on, she rings in %d)" % [fetched, rings])

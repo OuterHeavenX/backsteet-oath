@@ -135,9 +135,9 @@ func test_sheets() -> void:
 		check(s.anims.has("stand"), "%s has a relaxed stand" % id)
 		if not s.anims.has("stand"):
 			continue
-		# the hand hangs down in a relaxed stand; a guard holds it up by the chin
+		# the hand hangs down in a relaxed stand; a guard holds it up by the chin (a tall man's hangs higher)
 		var hand: Vector2 = s.hand[int(s.anims.stand.frames[0])][0]
-		check(hand.y > -26.0, "%s: the relaxed stand has its hands down (%.1f)" % [id, hand.y])
+		check(hand.y > minf(-26.0, s.height * -0.42), "%s: the relaxed stand has its hands down (%.1f)" % [id, hand.y])
 		check(SpriteLib.anim_def(s, "no_such_pose") == s.anims.idle, "%s: an unknown animation falls back to idle" % id)
 		check(SpriteLib.anim_def(s, "sit").frames.size() > 0 and SpriteLib.anim_def(s, "lean") != s.anims.idle or s.anims.stand == s.anims.idle,
 			"%s: a pose it does not have falls back to standing at ease" % id)

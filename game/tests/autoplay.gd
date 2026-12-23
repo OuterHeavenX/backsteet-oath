@@ -261,7 +261,8 @@ func _watch_files(room: Node) -> void:
 			for f in p.files:
 				p.has["res://" + str(f)] = true
 	for p in later:
-		p.here = p.get("here", false) or room.room_id in p.rooms or (p.stage != "" and GameState.check("stage>=" + p.stage))
+		p.here = p.get("here", false) or room.room_id in p.rooms or (p.stage != "" and GameState.check("stage>=" + p.stage)) \
+				or (str(p.get("need", "")) != "" and GameState.check(p.need))
 		if p.here:              # once he has been there the file has come, for good
 			continue
 		for path in SpriteLib._tex.keys() + Audio._cache.keys():
