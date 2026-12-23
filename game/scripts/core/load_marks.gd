@@ -85,4 +85,7 @@ func _menu(m: Control) -> void:
 		if b.is_visible_in_tree() and not b.disabled:
 			var c: Vector2 = b.get_global_rect().get_center()
 			rows.append([str(b.get("text")), int(c.x), int(c.y)])
-	print("BO_MENU %s %s" % [m.get_script().get_global_name(), JSON.stringify(rows)])
+	var kind: Script = m.get_script()
+	while kind.get_global_name() == &"" and kind.get_base_script() != null:      # a board of its own is still a CardBoard
+		kind = kind.get_base_script()
+	print("BO_MENU %s %s" % [kind.get_global_name(), JSON.stringify(rows)])

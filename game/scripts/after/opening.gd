@@ -40,8 +40,6 @@ func enter(room: Node) -> void:
 				_two_on_a_bench(room)
 			if carries(12):
 				room.offer("letter12", short("odd knock"), short("odd knock"), Vector2(OWN_DOOR.x, 226), func(): _twelve(room), Vector2(34, 40))
-			if has("ah_letter_12"):
-				_window_lamp(room)
 		"bw_steps":
 			if int(book().get("bench", 0)) > 0:
 				book()["bench"] = int(book().bench) + 1
@@ -436,24 +434,19 @@ func _twelve(room) -> void:
 
 const WINDOW := Vector2(994.5, 84)
 
-## The window over the shop stands open, and a lamp is on the sill: Miss Crane can find it from the sea.
+## The window over the shop stands open, and a lamp is on the sill: Miss Crane can find it from the sea. (The picture of the street has
+## both from the letter on; before that the sash goes up on a dark room.)
 func _window_lamp(room, on: bool = true) -> void:
 	for c in room.world_node.get_children():
 		if c.has_meta("window_lamp"):
 			c.free()
+	room.vis.show_state("window_open", on, true)
+	if on:
+		return
 	var b = _story()._bit(room, Vector2(WINDOW.x, 200), func(n):
 		var at := Vector2(0, WINDOW.y - 200.0)
 		n.draw_rect(Rect2(at + Vector2(-8, -20), Vector2(16, 29)), Color("1a1220"))      # pushed all the way up
-		n.draw_rect(Rect2(at + Vector2(-8, -20), Vector2(16, 5)), Color("e9d9c0"))
-		if on:
-			n.draw_rect(Rect2(at + Vector2(-8, -15), Vector2(16, 24)), Color("a8622e"))
-		if on:
-			for i in 5:
-				n.draw_circle(at + Vector2(2, 1), 15.0 - i * 2.6, Color(1.0, 0.78, 0.36, 0.07 + 0.02 * i))
-			n.draw_rect(Rect2(at + Vector2(1.2, 2), Vector2(1.6, 6)), Color("6d4a2c"))
-			n.draw_rect(Rect2(at + Vector2(-0.6, 7.4), Vector2(5.2, 1.7)), Color("6d4a2c"))
-			n.draw_colored_polygon(PackedVector2Array([at + Vector2(-1.6, 3), at + Vector2(5.6, 3), at + Vector2(3.8, -3.4), at + Vector2(0.2, -3.4)]), Color("ffe3a0")),
-		{"stay": true})
+		n.draw_rect(Rect2(at + Vector2(-8, -20), Vector2(16, 5)), Color("e9d9c0")), {"stay": true})
 	b.modulate = Color.WHITE
 	b.set_meta("window_lamp", true)
 
@@ -1877,6 +1870,7 @@ func ah_roof(room) -> void:
 	if not valid(room):
 		return
 	book()["sign"] = strokes
+	room.vis.show_state("chair_bulb", false)       # (the picture of the roof has it from now on: not yet)
 	book()["roof"] = 1
 	GameState.add_note("ah_roof")
 	save()
@@ -1987,21 +1981,9 @@ static func _sailing(n) -> void:
 		n.draw_rect(Rect2(-2.4, -3.4, 4.8, 6.8), Color(0.96, 0.93, 0.83, minf(4.0 - t, 1.0)))
 	n.draw_set_transform(Vector2.ZERO)
 
-## Lamp 101 hangs between the two chairs. (It stays: from then on the roof has it.)
+## Lamp 101 hangs between the two chairs, and in its light one can read what somebody has written on the wall.
 func _bulb(room) -> void:
-	for c in room.world_node.get_children():
-		if c.has_meta("bulb"):
-			return
-	var b = _story()._bit(room, Vector2(346, 208), func(n):
-		var at := Vector2(0, -78)
-		n.draw_line(at + Vector2(0, -26), at + Vector2(0, -4), Color("1c1226"), 1.2)
-		for i in 6:
-			n.draw_circle(at, 30.0 - i * 5.0, Color(1.0, 0.80, 0.42, 0.045 + 0.012 * i))
-		n.draw_rect(Rect2(at + Vector2(-1.8, -5), Vector2(3.6, 3.2)), Color("3a2a2c"))
-		n.draw_circle(at, 3.6, Color("1c1226"))
-		n.draw_circle(at, 2.9, Color("fff0b8")), {"stay": true})
-	b.modulate = Color.WHITE
-	b.set_meta("bulb", true)
+	room.vis.show_state("chair_bulb")
 
 # ================================================================ THE WEDDING
 ## One photograph, four sentences. The lamp in the window over the shop stays on a little longer than the picture.

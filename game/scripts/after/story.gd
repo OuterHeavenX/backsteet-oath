@@ -843,8 +843,8 @@ func _bandage(room) -> void:
 	b.set_meta("bandage", true)
 
 ## His bag has stood by the street door since the ending. It is packed.
-const BAG := Vector2(118, 244)
-const HOOK := Vector2(540, 132)
+const BAG := Vector2(118, 228)
+const HOOK := Vector2(560, 132)
 func ah_off3(room) -> void:
 	_off(room, 2)                                    # (the bag still stands there)
 	_furnish(room)
@@ -871,7 +871,7 @@ func ah_off3(room) -> void:
 			_bit(room, p.position, func(n): _icon(n, "satchel", n.at_hand() + Vector2(1, 15), 19.0), {"on": p})
 			Audio.sfx("cloth", -6.0)
 			_look(room, 480.0)
-		await _go(room, p, Vector2(536, 240), 150.0)
+		await _go(room, p, Vector2(HOOK.x - 4.0, 236), 150.0)
 		if valid(room):
 			_drop_bits()
 			_furnish(room)
@@ -889,22 +889,9 @@ func _furnish(room, between: bool = false) -> void:
 	if not has("act4_done"):
 		return
 	var no := int(book().get("off", 0))
-	var b: Bit = null
-	if no >= 3 and not between:
-		b = _bit(room, Vector2(HOOK.x, 200), func(n):
-			var h := Vector2(0, HOOK.y - 200)
-			n.draw_line(h + Vector2(-3, 0), h + Vector2(3, 0), INK, 3.4)
-			n.draw_circle(h + Vector2(0, 1), 1.6, Color("d8a84a"))
-			n.draw_line(h + Vector2(0, 1), h + Vector2(-5, 10), Color("5a3524"), 1.6)
-			n.draw_line(h + Vector2(0, 1), h + Vector2(5, 10), Color("5a3524"), 1.6)
-			_icon(n, "satchel", h + Vector2(0, 26), 20.0), {"stay": true})
-	elif no < 3 and not between:
-		b = _bit(room, BAG, func(n): _icon(n, "satchel", Vector2.ZERO, 22.0), {"stay": true})
-	if b != null:
-		b.set_meta("furniture", true)
-	if no >= 8:
-		b = _bit(room, Vector2(362, 263), func(n): _feather(n, Vector2(0, -27), 0.2), {"stay": true})
-		b.set_meta("furniture", true)
+	room.vis.show_state("bag_door", no < 3 and not between, true)
+	room.vis.show_state("bag_hook", no >= 3 and not between, true)
+	room.vis.show_state("feather", no >= 8)
 
 ## 1959, pinned to the pane of the booth: Rosie in front, five men in white jackets behind her.
 func _photograph(n: CanvasItem) -> void:

@@ -381,10 +381,7 @@ func _tent_end(room) -> void:
 		return
 	for id in ["frank", "tess", "eli"]:
 		gone(room, id)
-	_strip(room, "an_tess", true)
-	if room.has_meta("ah_desk"):
-		_away(room.get_meta("ah_desk"))
-		room.remove_meta("ah_desk")
+	After.parts.bigtop.painted("tess", true)
 	room.vis.life.play("an_tess", "listen")
 	room.vis.life.play("an_walter", "play")
 	room.vis.set_darkness(After.parts.bigtop.num("lights", "dark", 0.7), 0.3)
@@ -397,46 +394,11 @@ func _tent_end(room) -> void:
 
 ## Tess has come out from behind her desk.
 func _tess_in_ring(room, at: Vector2 = DESK, look: int = -1) -> NPC:
-	_strip(room, "an_tess", false)
-	_empty_desk(room)
+	After.parts.bigtop.painted("tess", false)
 	var t: NPC = st._tess(room, at, look)
 	t.talkable = false
 	After.parts.bigtop.spot(t, After.parts.bigtop.WARM)
 	return t
-
-## In the picture itself she sits at her desk too: the wall beside her, taken twice, covers her. (To go when there is a still "desk_empty".)
-const SEAT := Rect2(777, 106.7, 28, 35.6)
-const WALL := 806.6                      # from here on the wall is bare
-func _empty_desk(room) -> void:
-	if room.has_meta("ah_desk"):
-		return
-	var on: Node = null
-	for x in room.vis.life.reels:
-		if x.name == "an_tess" and is_instance_valid(x.spr):
-			on = x.spr.get_parent()
-	var still: Sprite2D = room.vis.life.take_still("desk_empty") if on != null else null
-	if still != null:
-		room.set_meta("ah_desk", still)
-		return
-	var path := "res://assets/bg2/bw_bigtop/%sbase_1.webp" % ("show/" if RoomVisuals.asked.get("bw_bigtop", "") == "show" else "")
-	var whole := load(path) as Texture2D if on != null and ResourceLoader.exists(path) else null
-	if whole == null:
-		return
-	var im := whole.get_image()
-	if im.is_compressed():
-		im.decompress()
-	im.convert(Image.FORMAT_RGBA8)
-	var half := Vector2i(int(SEAT.size.x * 1.5), int(SEAT.size.y * 3.0))
-	var out := Image.create(half.x * 2, half.y, false, Image.FORMAT_RGBA8)
-	for i in 2:
-		out.blit_rect(im, Rect2i(Vector2i(int((WALL - 682.0) * 3.0), int((SEAT.position.y + 28.0) * 3.0)), half), Vector2i(half.x * i, 0))
-	var s := Sprite2D.new()
-	s.texture = ImageTexture.create_from_image(out)
-	s.centered = false
-	s.position = SEAT.position
-	s.scale = Vector2.ONE / 3.0
-	on.add_child(s)
-	room.set_meta("ah_desk", s)
 
 ## A stool that somebody has just left. It has a patch, so one sees it turn.
 func _stool(n) -> void:
@@ -1299,10 +1261,16 @@ func _cage(n: Node2D, up: float) -> void:
 	n.draw_rect(Rect2(-39, top - 7.0, 78, 9), st.INK)
 	n.draw_rect(Rect2(-37.6, top - 5.6, 75.2, 6), Color("c79a44"))
 
+## The lamp over the painted telephone.
+func _lamp_blinks(room, on: bool) -> void:
+	for id in ["phone_ring", "phone_bell"]:
+		room.vis.show_state(id, on, true)
+
 ## It rings until somebody picks it up. False = the room is gone.
 func _rings(room) -> bool:
 	var got := [false]
 	var ring := _ring_at(room, VAULT_PHONE + Vector2(0, 4))
+	_lamp_blinks(room, true)
 	var t := 0
 	while valid(room) and not got[0]:
 		if not get_tree().paused and not world.dialogue_active():
@@ -1320,6 +1288,7 @@ func _rings(room) -> bool:
 	_bell = 0.0
 	if not valid(room):
 		return false
+	_lamp_blinks(room, false)
 	room.withdraw("phone")
 	return true
 
@@ -1675,7 +1644,7 @@ func ah_hatch(room) -> void:
 func _knocks(room) -> void:
 	st._open(room, 250.0, 1.4, 214.0)
 	st._customer_leaves(room)
-	room.vis.show_state("hatch", false)
+	room.vis.show_state("hatch", false, true)
 	room.vis.show_state("on_air", true)
 	var p: Player = room.player
 	p.visible = false
@@ -1786,7 +1755,7 @@ func _knocks(room) -> void:
 		await st._rest(room, 1.2)
 	if valid(room):
 		st._done()
-		room.vis.show_state("hatch", true)
+		room.vis.show_state("hatch", true, true)
 		_furnish_shop(room)
 		p.visible = true
 		p.z = 0.0

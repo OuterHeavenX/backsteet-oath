@@ -9,7 +9,7 @@ let failed = 0; const check = (ok, what) => { if (!ok) failed++; console.log((ok
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await browser.newContext({ ...devices[devName], deviceScaleFactor: 1 }), page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
   let logs = []; const bad = [];
-  page.on('console', m => { const t = m.text(); logs.push(t); if (/SCRIPT ERROR|USER ERROR/.test(t)) bad.push(t.slice(0, 240)); });
+  page.on('console', m => { const t = m.text(); logs.push(t); if (/SCRIPT ERROR|USER ERROR/.test(t)) bad.push(t.slice(0, 240)); if (process.env.MARKS && /^BO_(MENU|MARK|ROOM)/.test(t)) console.log('      ' + t.slice(0, 400)); });
   page.on('pageerror', e => bad.push('page: ' + e.message)); page.on('crash', () => bad.push('the page crashed'));
   const wait = ms => page.waitForTimeout(ms), vp = page.viewportSize(), scale = Math.min(vp.width / 640, vp.height / 360), gw = vp.width / scale, gh = vp.height / scale;
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0] * scale, y: p[1] * scale, id: i })) });
