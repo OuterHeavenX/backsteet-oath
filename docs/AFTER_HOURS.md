@@ -69,7 +69,7 @@ Everything of this plan is built. The code lies in `game/scripts/after/` (its `R
 
 **Conditions** added for this: `lamp:<id>`, `lamps>=n`, `calls>=n` (won), `evenings>=n`, `letters>=n`, `line:<key>>=n` (`GameState.after.line_ever`), `ah:key`, `ah:key>=n`, `ah:key==n` (`GameState.after.story`), `night`.
 
-**The book** (`GameState.after`, kept by New Game+): `calls{..}` (keys in the header of `calls.gd`; C1 adds `slot row_won hold cards last callers room shows service`), `bigtop{run{no from tries stars}, best{}, seen{}, bow}`, `line{on from sec stop seed hand took bag through rec hp bun heat wish used}` as in 3_line 5.3, `line_ever{services depth bag heat late lost[] heard[] labels asleep seen[]}`, `story{..}` (list in 4_story 2.1). Nothing else is written into the save.
+**The book** (`GameState.after`, kept by New Game+): `calls{..}` (keys in the header of `calls.gd`; the board adds `slot row_won hold cards last callers room shows service`), `bigtop{run{no from tries stars}, best{}, seen{}, bow}`, `line{on from sec stop seed hand took bag through rec hp bun heat wish used}` as in 3_line 5.3, `line_ever{services depth bag heat late lost[] heard[] labels asleep seen[]}`, `story{..}` (list in 4_story 2.1). Nothing else is written into the save.
 
 **Rooms.** `sx_landing` 800, `sx_bore` 1920, `sx_salt` 1440, `sx_canal` 1600 (walk 234 to 328), `sx_kettle` 1440, `sx_sea` 1920, `bw_bigtop` 1280; all but the tent are walked from east to west. Their data, doors and look spots stand in `line.json` and `bigtop.json`. The pictures and what a script can ask of them:
 
@@ -93,12 +93,12 @@ Way out of every station: door x 200, tube x 128, mouth x 8 to 88. Arrivals: bor
 
 |Who|Calls|When|
 |-|-|-|
-|calls (C1)|`After.parts.story.due("int_records")`; if there is one and NEXT CALL or the board is wanted: bus to `int_records` at `x:226` (box "Bus is outside."), `await story.ah_visit(room)`, then the board opens; the card that was tapped stays chosen. Never two such moments within three calls|before the board|
-|calls (C1)|`After.parts.story.line3()` → card LINE 3 without words; taken: `await After.on_event(room, id)` in `int_records`. While a step is due and nobody opens the board, the telephone in the shop rings (S2)|on the board|
-|tent (T1)|`await After.parts.story.after_bout(room)` after EVERY main event and every open ring, before the house lights and the sheet's last word|won|
-|line (L1)|`After.parts.story.letter_found()` when a sack is in the tube, at the mail car, and in the four other places; `service_over(result)`; `depth_reached(n)`: each only if the part has the function|as named|
-|line (L1)|a station whose guardian stands there: seen flag, save, `await After.boss_intro(room, id, bosses)` (`intro_<id>` in `guards.gd`), fight, boss flag, open flag, tube, save, `await After.boss_defeated(room, id)` (`beaten_<id>`). What the story has to say afterwards comes from `callers.gd station_opened(room, station)`|first visit|
-|stops (L2, L3)|`line.watch` (`Punctual`), `line.who(count)`, `line.has_record(id)`, `line.crew()`, `line.strength()`|always|
+|calls|`After.parts.story.due("int_records")`; if there is one and NEXT CALL or the board is wanted: bus to `int_records` at `x:226` (box "Bus is outside."), `await story.ah_visit(room)`, then the board opens; the card that was tapped stays chosen. Never two such moments within three calls|before the board|
+|calls|`After.parts.story.line3()` → card LINE 3 without words; taken: `await After.on_event(room, id)` in `int_records`. While a step is due and nobody opens the board, the telephone in the shop rings (S2)|on the board|
+|tent|`await After.parts.story.after_bout(room)` after EVERY main event and every open ring, before the house lights and the sheet's last word|won|
+|line|`After.parts.story.letter_found()` when a sack is in the tube, at the mail car, and in the four other places; `service_over(result)`; `depth_reached(n)`: each only if the part has the function|as named|
+|line|a station whose guardian stands there: seen flag, save, `await After.boss_intro(room, id, bosses)` (`intro_<id>` in `guards.gd`), fight, boss flag, open flag, tube, save, `await After.boss_defeated(room, id)` (`beaten_<id>`). What the story has to say afterwards comes from `callers.gd station_opened(room, station)`|first visit|
+|stops|`line.watch` (`Punctual`), `line.who(count)`, `line.has_record(id)`, `line.crew()`, `line.strength()`|always|
 |drawer of the lamp map|`lamp_way(lamp) -> {text, do, says}` in `calls.gd`, `bigtop.gd`, `line.gd`, `story.gd`|a dark lamp is tapped|
 
 *Ways* (`lamp_way`): a lamp of the calls opens the board with that district's card first; a letter puts Nico 120 u before the person it is for (no fare, box "Bus is outside."); the tent and the line follow the next step and the drawer shows its words (`says`): without `bt_open` to `bw_carousel` x 1060; without `quest:train4=done` or `ah:card` to `ul_station` x 500; with `ah:card` and without `ah:phone` to `ul_vault` x 380; only then `bw_bigtop`, `sx_landing`.
@@ -159,7 +159,7 @@ A **rule** (`own.evenings[n].rules`: `returns curb above lamps barrels turns`; `
 
 ## 8. Line 4 to the Sea
 
-The frame (`line.gd`): `play_stop(id, {sec, heat, part|room})` runs one stop and emits `stopped(worth)`. L1 builds the service round it: `record > doors > stop > doors > stop > doors > stop > platform > cards`, dealt from a saved seed (3_line 5, 5.1), saved at every hand of doors, on entering a station, after a platform, after the tube. `own.stops[id]` has `sign kind coins under from after rare req part station icon say day`; `day` = what changes after `sx_day`.
+The frame (`line.gd`): `play_stop(id, {sec, heat, part|room})` runs one stop and emits `stopped(worth)`. the service runs round it: `record > doors > stop > doors > stop > doors > stop > platform > cards`, dealt from a saved seed (3_line 5, 5.1), saved at every hand of doors, on entering a station, after a platform, after the tube. `own.stops[id]` has `sign kind coins under from after rare req part station icon say day`; `day` = what changes after `sx_day`.
 A **stop** (`LineStop`): `setup()`, `play()` -> what it was worth (`coins letter found asleep right unseen left secs road bun party ahead`: header of `line_stop.gd`; the service writes it into bag and book), `tick()`, `clear()`; `at(s, y)` with s from 600 (east, where he comes in) to 0; `ids(count)`, `fight(ids, opts)`, `crew()`, `shout(e, key)`, `n(key)`, `air(text)`. Every stop ends by itself. What it may ask the service: `line.day()`, `line.dodging()` (odd sections after `sx_day`: `ids()` then gives people of two old gangs, who ask and buy their tickets by themselves), `line.letter_in(id)`, `line.lost_next()`, `line.has_record(id)`, `line.wear(who, hat)`.
 **Records** are `line.records` (`LineRecords`): `await choose("start"|"phone")`, `has(id)`, `spent`; the service calls `begin_stop tick end_stop end_service knocked_out`.
 **The minute** (`Punctual`, 3_line 7.2) is the one trick of the gang: 240 ticks round, a window of 50, three at once; the keeper on the floor = 300 ticks without time; nobody touches a man who is down.
@@ -175,7 +175,7 @@ People who only fill a platform are painted rows; they speak with `room.call_fro
 
 ## 10. Tests, and what "finished" means
 
-- `tests/after_unit_tests` (the core), `after_calls_tests`, `after_bigtop_tests`, `after_line_tests`, `after_story_tests`; every builder adds a suite of their own, `tests/after_<piece>_tests.gd/.tscn`, built on `after_base.gd`, parts of at most a minute.
+- One suite for each piece, `tests/after_<suite>_tests.gd/.tscn` (table in section 1), built on `after_base.gd`, in parts of at most a minute or two that run side by side; `after_play_tests` plays all of it in one piece.
 - For every kind, stop, guest and hat: PUNCH alone wins, KICK alone wins, standing still ends (it is lost, or over), knocked out in the middle leaves the street clean, giving up as well; no script error, nothing left behind (`tidy`).
 - Every scene: played once with all boxes, once skipped at the first box; the book and the flags are the same afterwards.
 - A photograph of the moment that matters, looked at.
