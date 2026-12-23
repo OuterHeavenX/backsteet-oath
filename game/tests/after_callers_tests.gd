@@ -394,6 +394,8 @@ func _phone() -> void:
 	await tap("interact", 3)
 	check(await until(func(): return int(B().get("phone", 0)) == 1, 200), "phone: he picks it up")
 	check(GameState.has_flag("sx_lift") and GameState.has_flag("sx_mail_wait"), "phone: the way is open")
+	await until(func(): return heard("The stationmaster. Is"), 1500)
+	await shot("phone_voice")
 	await until(func(): return heard("greased"), 3000)
 	await until(func(): return not w.dialogue.active, 600)
 	await frames(260)
