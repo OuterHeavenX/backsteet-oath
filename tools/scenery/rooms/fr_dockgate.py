@@ -240,8 +240,8 @@ def boxes(K):
     c(268, 0, 'RIVERLINE', 'end', rust=.7)
     c(337, 0, 'BRINE BROS.', 'end', d=.03, rust=.6)
     c(288, 1, 'MARIGOLD', d=.05, rust=.7, dents=1)
-    c(492, 0, 'SALT & STERN', d=.02, rust=.8)
-    c(499, 1, 'BRINE BROS.', d=.05, rust=.5)
+    c(492, 0, 'SALT & STERN', d=.02, rust=.8, at=(.50, None, .92))                   # the boom of the gate stands left of both names
+    c(499, 1, 'BRINE BROS.', d=.05, rust=.5, at=(.36, None, 1.))
     c(447, 2, 'PELICAN & SON', 'end', d=.05, rust=.7)
     c(398, 0, 'GREYLINE', d=3.1, rust=.3)                                            # one more in the passage, further back
     c(596, 0, 'BELLWETHER', 'end', d=2.6, rust=.8)
