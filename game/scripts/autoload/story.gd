@@ -121,6 +121,7 @@ func on_room_enter(room: Node, _first: bool) -> void:
 	Act4.on_room_enter(room)
 	if room.room_id == "rw_office" and not GameState.has_flag("found_eli"):
 		room.vis.show_state("after")      # they have dragged him out already: the cell behind him stands open
+		room.waves_done.erase("o1")       # and whoever beat his guards but was gone before Eli could speak has them to beat again
 	if room.room_id == "int_records" and GameState.check(TESS_ON_ROOF):
 		var card: Node2D = load(KETTLE_THINGS).Upstairs.new()
 		card.position = Vector2(372, 263)      # on the counter
@@ -537,7 +538,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 		if a is Boss and a.dead:
 			beaten.append(a)
 	await _wait(room, 1.4)
-	if not _valid(room):
+	if not _valid(room) or room.player.dead:      # they went down together: he has to try again
 		return
 	for b in beaten:
 		if is_instance_valid(b):
@@ -1320,7 +1321,7 @@ func on_wave_clear(room: Node, wid: String) -> void:
 func _eli_found(room: Node) -> void:
 	busy = true
 	await _wait(room, 0.8)
-	if not _valid(room):
+	if not _valid(room) or room.player.dead:
 		return
 	room.set_cutscene(true)
 	var eli: NPC = room.find_npc("eli")

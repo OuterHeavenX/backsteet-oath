@@ -108,6 +108,7 @@ func _ready() -> void:
 	await test_price()
 	await test_first_acts()
 	await test_last_look()
+	await test_no_way_back()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1382,3 +1383,47 @@ func test_last_look() -> void:
 		await _skip_at(0)
 		await until(idle, 900)
 		check(is_equal_approx(room().vis.darkness, 1.0) and room().modulate == Color.WHITE and not SceneFlow.is_black() and room().player.scripted_anim == "", "evening again, left at line %d" % n)
+
+## Won, but the scene that follows the fight does not come to its end: he is beaten in the same moment, or out of the door already.
+func test_no_way_back() -> void:
+	var idle := func(): return not Story.busy and not w.dialogue.active and not room().cutscene
+	# Otto and Nico go down together: nobody speaks over the menu, and the second try is a fight again
+	for wait in [40, 75]:
+		await _fight_here("iy_foundry", "x:860", PAST_DUKE + ["met_jett", "boss_pikes", "otto_intro_seen"], "foundry")
+		await until(func(): return not room().boss_actors.is_empty() and idle.call(), 300)
+		var hit := {"knockdown": true, "kb": 60}
+		room().boss_actors[0].take_damage_and_react(room().hazard_actor, hit, 99999.0, 1, false)
+		for i in wait:
+			await get_tree().physics_frame
+		room().player.take_damage_and_react(room().hazard_actor, hit, 99999.0, 1, false)
+		var spoke := false
+		for i in 900:
+			await get_tree().process_frame
+			spoke = spoke or w.dialogue.active
+		check(w.defeated and w.top_menu() != null and not spoke, "beaten %d ticks after Otto: only the menu speaks" % wait)
+		await w.retry_here(0)
+		check(await until(func(): return idle.call() and not w.defeated and room().player.hp > 0, 300) and not GameState.has_flag("boss_otto"), "and he can try again")
+	# out of the office before Eli could open his mouth: the guards are back, and so is the scene
+	await start_world(at("rw_office", "x:60", LATE + ["boss_kowal", "alliance", "boss_sabine"], "warehouse"))
+	room().waves_done["o0"] = true
+	GameState.wave_cleared("rw_office", "o0")
+	room().player.position = Vector2(230, 280)
+	await until(func(): return room().enemies_alive() > 0, 900)
+	for i in 60:
+		_knock_out_all()
+		await frames(5)
+		if room().waves_done.has("o1"):
+			break
+	check(room().waves_done.has("o1") and not room().exits_locked, "the guards of the office are beaten")
+	await w.change_room("rw_storage", "east")
+	check(not GameState.has_flag("found_eli"), "and he is out of the door")
+	await w.change_room("rw_office", "west")
+	room().player.position = Vector2(230, 280)
+	for i in 120:
+		_knock_out_all()
+		await frames(10)
+		if w.dialogue.active:
+			break
+	check(w.dialogue.active and str(w.dialogue.lines[0][0]) == "eli", "back in the office he finds Eli all the same")
+	await _skip_at(0)
+	check(await until(idle, 900) and GameState.has_flag("found_eli"), "and the way to Rook is open")
