@@ -2,34 +2,41 @@
 
 Built with Godot 4.7.2-stable. All builds here are release candidates: none has been through a human playtest yet.
 
-**Play in the browser:** https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages serves the unzipped 1.7.2-rc1 web
-build kept at the top level of this branch; `_config.yml` leaves this `release/` folder out of the site).
+**Play in the browser:** https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages serves the unzipped 1.8.0-rc1 web
+build kept at the top level of this branch; `_config.yml` leaves this `release/` folder out of the site). The web build has four data
+files now, `index.pck` and `later1.pck` to `later3.pck`; the last three are fetched while you play.
 
-## 1.7.2-rc1: four long side-quest chains, buying inside the shop (recommended)
-Built from `main` (commit `c84f31c`). The title screen shows `v1.7.2-rc1` in the bottom-left corner.
+## 1.8.0-rc1: Act IV, "West", and a new look for the whole town (play it in the browser)
+Built from `main` (commit `117bad4`). The title screen shows `v1.8.0-rc1` in the bottom-left corner.
 
-New since 1.7.1-rc1: shops ask inside the shop. Tapping a workbench upgrade, a take-out dish or Benny's stat refund
-shows the question and a **Buy for $N** button (and Cancel) in the shop's detail card; the shop stays on screen
-instead of a small Yes/No box appearing over the street. The manual preview and Yes/No questions now open over the
-menu that asked. 1.7.1-rc1 moved the conversation **SKIP** button to the top-right corner of the screen.
+- **Act IV: West.** The fence at the west end of Kettle Street comes down, and behind it lies the sea and a dead funfair, Lamplight Pier.
+  Greyline's order to clear it takes effect at sunrise on the first, in three days. Fifteen new places on the boardwalk and uptown, two new gangs
+  with manners of their own, three new bosses, ten new side jobs.
+- **Tess, second half.** The love story runs through all of it, with an evening at the fair to play: bottles, ducks, four photographs for a dime,
+  a dance, and the talk at the top of the wheel. Then four in the morning, the sunrise, and the walk home.
+- **A new look for the whole town.** Every street and every room is a small 3D set now, lit and photographed by the project's own tools and
+  finished with ink and paint. All 36 older places were rebuilt around their old doors, exits and fights.
+- **The pictures follow the story:** gates, bridges, ladders and shutters change while you stand there.
+- **Every scene can be skipped,** also the long ones without a text box: tap SKIP in the corner, or press Esc or (B). If no button
+  is there, the first tap or press brings it up. Where Nico can still move (the dance, the walk home) hold GUARD.
+- **Saves of 1.7.2 load** at the same place and go on into the new act (tested with ten saves of that version).
 
-1.7.0-rc1 added sixteen side jobs in four chains of four, one chain for each stretch of the game:
-- **The Diner War** (Dot, after Duke): a franchise moves into the old Bell Mart and goes after the Lucky Spoon.
-  Supplies, fake flyers, a bought inspector, then a brawl in the diner during the dinner rush and a new boss.
-- **Bellwether in Colour** (Kiki, after Wet Paint): four murals in four districts. Hold the street while she paints;
-  a paint meter fills while crews keep coming. Finished murals stay in the street.
-- **The Last Run** (Otis, after Last Train Home): an escort down the subway tunnel, then a fight through three cars
-  of a moving train with a new boss at the front. Afterwards, repeatable night runs.
-- **Cold Cases** (Officer Price, after the ending): three old cases worked clue by clue, all leading to one man,
-  and a choice at the end about what to do with him.
-- New art for three bosses and an inspector, the train, four murals and the new items, all drawn by this project's
-  generators.
-- Older saves load (the tests use real 1.3 saves) and see each chain as soon as its conditions hold.
+Before that: 1.7 brought four long side-quest chains, buying inside the shop and the SKIP button in the corner; 1.6 Tess Navarro's story;
+1.5 level 30, six techniques and Teddy's courier jobs; 1.4 new menus and touch controls. Full list: `CHANGELOG.md` on `main`.
 
-1.6.0-rc1 added Tess Navarro's story to the main campaign; 1.5.0-rc1 raised the level cap to 30 and added six
-level-gated techniques and Teddy's courier rush jobs; 1.4 restyled every menu and reworked the touch controls. It
-also includes everything from 1.3 (living backgrounds), 1.2 (the Underline, the ladder, side jobs, New Game+) and
-1.1 (the visual upgrade). Full list: `CHANGELOG.md` on `main`.
+**The zips of 1.8.0-rc1 are not up yet.** They are larger than the 100 MB a file in a branch may have (web 136 MB, Linux 154 MB, Windows
+163 MB, source 235 MB). Until they have a place, play it in the browser, or build them from `main` with
+`python3 tools/package.py 1.8.0-rc1 --reimport-textures`. The zips of 1.7.2-rc1 stay in this folder, see below.
+
+Checked on the web files at the top level of this branch: they load in headless Chromium, reach player control after New Game, and the SKIP
+button and the touch controls answer to an emulated tablet. Every test suite passed on the game code they were built from, and three automatic
+games ran from the first bus to the last sunrise. All rendering was software: nothing here was tried on a real phone, tablet, GPU or Steam Deck,
+and the audio was not listened to. Streets are heavier than in 1.7.2 (more texture memory); if a room stutters on your device, please report the
+device and the room. *Settings → Effects: Reduced* is the fallback.
+
+## 1.7.2-rc1: the version before, as downloads
+Built from commit `c84f31c`. Acts I to III, the four side-quest chains and buying inside the shop, in the old look. Checksums are in
+`SHA256SUMS-1.7.2-rc1.txt`.
 
 | File | What |
 |---|---|
