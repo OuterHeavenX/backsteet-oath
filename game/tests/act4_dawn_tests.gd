@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## The end of Act IV (scripts/act4/dawn.gd): sunrise on the pier, the evening on Kettle Street, the last picture, the cards.
 
-const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "walk_skipped", "walk_cut", "walk_errands", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
+const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "walk_skipped", "walk_cut", "walk_errands", "closed_walk", "last_picture", "last_wide", "last_skipped", "she_takes_his",
 	"closed_cards", "table", "photographs", "welcome", "again",
 	"sunrise_skipped", "sunrise_hurried", "welcome_busy"]
 const DAWN := ["a4_four_seen", "boss_georgina"]
@@ -272,6 +272,10 @@ func _walk_errands() -> void:
 	check(dogs.size() == 1 and dogs[0].position.x > 400.0, "walk_errands: there is one Biscuit, and he has gone with Alvarez (%s)" % [dogs.map(func(n): return int(n.position.x))])
 	await start("bw_gondola", "x:480", "a4_date", ["a4_arch_done", "a4_booth_done", "a4_bottles_done", "a4_dance_done", "a4_name_seen", "follower_biscuit"])
 	check(npc("biscuit") == null and npc("tess") != null, "walk_errands: no dog in the cabin at the top of the wheel")
+	await start("bw_carousel", "west", "a4_date", ["a4_arch_done", "follower_biscuit"])
+	check(npc("biscuit") == null, "walk_errands: nor does one bark at the dance")
+	await start("bw_carousel", "west", "epilogue", ["a4_done", "act4_done", "follower_biscuit"])
+	check(npc("biscuit") != null, "walk_errands: on any other evening he may come along")
 	await start("oq_brickrow", "west", "a4_date", ["follower_biscuit"])
 	check(npc("biscuit") != null, "walk_errands: everywhere else he runs after Nico")
 
@@ -375,6 +379,18 @@ func _last_skipped() -> void:
 		w.top_menu().close()
 		await frames(20)
 	SceneFlow.busy = false
+
+## A wide phone sees the street as far as Mara's truck in the last picture.
+func _last_wide() -> void:
+	var was: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1170, 540)
+	SceneFlow.busy = true
+	await evening("x:150", ["a4_walk_seen"])
+	check(room().screen_width() > 740.0, "last_wide: a wide picture (%d)" % room().screen_width())
+	check(await until(func(): return came("a4_shadows_1"), 1500), "last_wide: the first words")
+	var there: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.npc_id != "tess" and n.position.x > room().cam_left() and n.position.x < room().cam_right())
+	check(there.is_empty(), "last_wide: nobody looks on (%s)" % [there.map(func(n): return n.npc_id)])
+	get_tree().root.size = was
 
 func _she_takes_his() -> void:
 	await start("oq_kettle", "x:700", "a4_date")

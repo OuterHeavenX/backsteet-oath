@@ -898,6 +898,8 @@ func _last_picture(room: Node) -> void:
 	room.focus_camera(1030.0, 1.35)
 	room._update_camera(true)
 	gone(room, "dot")
+	if room.screen_width() / 1.35 > 540.0:       # the last picture shows a wide phone the street as far as Mara's truck
+		gone(room, "mara")
 	Worn.put(room)
 	_last_line(room, 24.0)
 	for i in 540:
