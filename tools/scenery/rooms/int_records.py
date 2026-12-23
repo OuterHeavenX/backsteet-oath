@@ -34,6 +34,12 @@ STATES = dict(
     on_air=dict(region=(70, 330, -28, 240), requires='tess_raid_done | stage>=floodgate'),       # "The ON AIR bulb lights up red"
     raid=dict(region=(136, 562, 52, 338), requires='stage==tess_raid'),
     mark_n=dict(region=(608, 624, 138, 172), requires='act4_done'),
+    hatch=dict(region=(400, 484, 184, 246), requires='gate:line & sx_hatch'),                    # a lid, a hole, 41 steps, and the suitcase beside it
+    wed_photo=dict(region=(506, 533, 60, 90), requires='act4_done & ah:wed'),                    # the empty place on the wall
+    bag_door=dict(region=(98, 138, 192, 238), requires='act4_done & !ah:off>=3', entry=True),    # it stands by the street door until she says something about it,
+    bag_hook=dict(region=(543, 577, 126, 168), requires='act4_done & ah:off>=3', entry=True),    # then it hangs upstairs, or nearly
+    feather=dict(region=(350, 376, 204, 238), requires='act4_done & ah:off>=8', entry=True),     # there was a gull in the kitchen
+    mic_plug=dict(region=(258, 340, 198, 252), requires='act4_done & ah:off==9 & ah:m75 & lamps>=88', entry=True),       # only on the evening of the tenth moment
 )
 
 MARK, BEBAS, SLAB, RYE, PAC = 'PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'Rye-Regular.ttf', 'Pacifico-Regular.ttf'
@@ -438,6 +444,206 @@ def front(K):
     K.front('shade', [(530, 14)], o, parallax=1.2, soft=.5)
 
 
+# ================================================================================================= A Hundred Lamps: what is new in the shop
+@art2d.cached
+def under_png(w=320, h=200):
+    """looking down: dark boards of a shaft, the first steps, and light from a station"""
+    im = Image.new('RGB', (w, h), '#140d10')
+    d = ImageDraw.Draw(im)
+    for k in range(5):                                                          # steps come up towards the shelf
+        y = 26 + k * 34
+        t = k / 4
+        c = tuple(int(a + (b - a) * t) for a, b in zip((120, 74, 34), (255, 196, 104)))
+        d.rectangle((54 - k * 5, y, w - 54 + k * 5, y + 13 + k * 2), fill=c)
+        d.rectangle((54 - k * 5, y + 13 + k * 2, w - 54 + k * 5, y + 20 + k * 2), fill='#2a1712')
+    d.rectangle((0, 0, 22, h), fill='#3a2218')
+    d.rectangle((w - 22, 0, w, h), fill='#3a2218')
+    return im.filter(ImageFilter.GaussianBlur(1.6))
+
+
+def hatch(K):
+    """behind the counter; the counter hides the lower half of it, the lid and the light give it away"""
+    a, b, d1, d0 = X(425), X(455), D(221), D(243)
+    oak, dk, br = wood('#96603a', .5, .5, .4, along='z'), wood('#4a2a1a', .5, .5, .5), brass()
+    geo.floor_card(under_png(), (a + b) / 2, (d0 + d1) / 2, b - a, d1 - d0, .010, glow=1.9, name='way down noink flat')
+    g = G('hatch')
+    for x in (a, b):
+        g.box(x - .06, x + .06, d0, d1 + .06, 0, .03, dk)
+    g.box(a - .06, b + .06, d1, d1 + .10, 0, .035, dk)
+    h, y = .92, d1 + .08                                                        # the lid stands against the foot of the shelf, its underside towards us
+    n = 6
+    for k in range(n):
+        p = a + (b - a) * k / n
+        g.box(p + .005, p + (b - a) / n - .005, y, y + .05, .03, .03 + h, oak)
+    for z in (.16, h - .16):
+        g.box(a + .03, b - .03, y - .045, y, z - .05, z + .05, dk)
+    g.slab([(a + .06, .20), (a + .16, .20), (b - .06, h - .18), (b - .16, h - .18)], y - .035, y, dk)
+    for x in (a + .16, b - .16):                                                # hinges, and a ring to pull it by
+        g.box(x - .035, x + .035, y - .06, y - .03, .02, .24, br)
+    g.ring((a + b) / 2, 0, h - .02, .05, .075, y - .06, y - .04, br, 14)
+    g.build()
+    for x, p in (((a + b) / 2, 48),):                                           # somebody down there has left a light on
+        geo.light('AREA', (x, (d0 + d1) / 2 + .35, .05), p, '#ffb45a', .8, (math.radians(180 - 24), 0, 0), .8)
+    geo.light('POINT', ((a + b) / 2, d1 - .5, .55), 11, '#ffb45a', .2)
+    K.glow(440, 212, 34, '#ffb45a', .20, rim=.5)
+    # the suitcase Nico trips over every day. It's records
+    g = G('suitcase')
+    p, q, e, z = X(460.5), X(474.5), D(224), .56
+    lea, st_ = paint('#8a4a2c', .45, .4, .5, under='#c09060'), flat('#d8b070', .5)
+    g.rbox((p + q) / 2, e, 0, q - p, .22, z, 0, lea)
+    for x in (p + .11, q - .11):
+        g.box(x - .025, x + .025, e - .125, e + .12, 0, z + .008, flat('#4a2416', .6))
+        g.box(x - .035, x + .035, e - .135, e - .12, z * .62, z * .62 + .07, br)
+    for x, z_ in ((p, 0), (q, 0), (p, z), (q, z)):
+        g.ball(x, e - .10, z_, .035, br, 8)
+    g.tube([((p + q) / 2 - .10, e, z), ((p + q) / 2 - .08, e, z + .07), ((p + q) / 2 + .08, e, z + .07), ((p + q) / 2 + .10, e, z)], .018, flat('#4a2416', .6), 7)
+    g.build()
+    geo.card(paper_png((('A - Z', MARK, 50, 2, '#a82a34'), ('HEAVY', BEBAS, 56, 56, '#2a2028')), '#f4ecd8', 130, 118), (p + q) / 2, z * .42, .30, .27, y=e - .128, rot=-.08, glow=.2, name='card sharp')
+
+
+@art2d.cached
+def wedding_png(w=300, h=304):
+    """the photograph as one sees it from the counter: a street at dusk, one lamp in one window, a long white table, and two who are the only bright things"""
+    im = Image.new('RGB', (w, h), '#a8553f')
+    d, r = ImageDraw.Draw(im), random.Random(29)
+    for y in range(0, 150, 9):                                                  # brick, the fascia, the window over the shop
+        for x in range(-20 + (y // 9 % 2) * 14, w, 28):
+            d.rectangle((x, y, x + 26, y + 7), fill=('#b0593f', '#9c4a38', '#a8523c')[r.randrange(3)])
+    d.rectangle((0, 104, w, 142), fill='#2f6a4c')
+    d.text((w / 2, 123), "ROSIE'S", font=art2d.font(RYE, 34), fill='#f0d9a0', anchor='mm')
+    d.rectangle((126, 16, 176, 92), fill='#efe0c0'), d.rectangle((132, 22, 170, 88), fill='#ffc860')
+    d.polygon([(140, 58), (162, 58), (168, 76), (134, 76)], fill='#fff6d8')
+    d.rectangle((0, 142, w, 250), fill='#5a3a3a')
+    skin, hair = ('#e8b48c', '#b87850', '#8a5638', '#f0c8a0', '#d89c70'), ('#2a1c1c', '#5a3420', '#8a8a90', '#c8a060', '#1c1a24', '#a83a2a')
+    for row, (y, k, n) in enumerate(((168, 13, 10), (196, 16, 8))):              # everybody
+        for i in range(n):
+            x = (i + .5) * w / n + r.uniform(-4, 4)
+            if row and 96 < x < 206:
+                continue
+            yy = y + r.uniform(-6, 6)
+            d.rounded_rectangle((x - k, yy + k * .7, x + k, 260), 8, fill=r.choice(('#3a5a8a', '#6a2a4a', '#2f6a5a', '#c88a3a', '#4a3a5a', '#8a3a34')))
+            d.ellipse((x - k * .72, yy - k * .8, x + k * .72, yy + k * .8), fill=r.choice(skin))
+            d.pieslice((x - k * .78, yy - k * .95, x + k * .78, yy + k * .7), 180, 360, fill=r.choice(hair))
+    for i in range(9):                                                          # a string of bulbs over all of them
+        x, y = 8 + i * 36, 150 + 7 * math.sin(i * 1.05 + .5)
+        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill='#ffe6a0')
+    im.paste(Image.blend(im, Image.new('RGB', im.size, '#4a2c34'), .42).crop((0, 142, w, 262)), (0, 142))      # they are the background, and glad to be
+    d = ImageDraw.Draw(im)
+    for x, body, hr, sk in ((104, '#f8c42c', '#1c1a24', '#e0a478'), (192, '#fffdf6', '#6a3420', '#b87850')):       # him, her
+        d.rounded_rectangle((x - 38, 206, x + 38, 300), 20, fill=body, outline='#2a1a20', width=5)
+        d.ellipse((x - 33, 136, x + 33, 212), fill=sk, outline='#2a1a20', width=5)
+        d.pieslice((x - 37, 126, x + 37, 208), 176, 364, fill=hr)
+    d.polygon([(72, 146), (58, 112), (88, 126), (98, 100), (112, 124), (142, 112), (136, 148)], fill='#1c1a24')
+    for s in (-1, 1):
+        d.ellipse((192 + s * 36 - 13, 142, 192 + s * 36 + 13, 210), fill='#6a3420')
+        d.rounded_rectangle((192 + s * 32 - 11, 212, 192 + s * 32 + 11, 270), 7, fill='#e0608e')
+    for x in (104, 192):
+        for s in (-1, 1):
+            d.ellipse((x + s * 12 - 5, 170, x + s * 12 + 5, 184), fill='#1c1a24')
+        d.arc((x - 13, 178, x + 13, 200), 20, 160, fill='#1c1a24', width=5)
+    d.rectangle((0, 262, w, h), fill='#f4ead8')                                 # the table
+    d.rectangle((0, 262, w, 270), fill='#fffaf0')
+    for x in range(16, w, 34):
+        d.line((x, 276, x + 5, h), fill='#dccdb8', width=4)
+    for x, c in ((26, '#d8a03a'), (68, '#c84a3a'), (232, '#4a8a8a'), (272, '#c84a3a')):
+        d.ellipse((x - 16, 254, x + 16, 266), fill='#ffffff', outline='#8a7a70', width=2), d.ellipse((x - 9, 246, x + 9, 262), fill=c)
+    d.ellipse((128, 236, 176, 262), fill='#c88a4a'), d.ellipse((132, 234, 172, 250), fill='#f8e8c8')
+    return Image.blend(im, Image.new('RGB', im.size, '#5a3426'), .10)
+
+
+def wed_photo(K):
+    x, z, w, h = X(520.6), Z(75.7), X(16.8), 17. / 26.63
+    g = G('new frame')
+    ins._frame(g, x, z, w, h, wood('#5a3420', .4, .2, .1), 0., .05, 0., .045)
+    g.build()
+    geo.card(wedding_png(), x, z, w + .01, h + .01, y=-.014, rough=.35, glow=.16, name='photo sharp')
+
+
+def bag(g, x, y, z, flap='#8f7a42', body='#6a5a34', w=.54, h=.42):
+    """his courier bag: canvas the color of old maps, one broad flap, a stripe that a car can see at night. z = its bottom"""
+    m, f, e = cloth(body), cloth(flap), flat('#4a2a18', .6)
+    P = lambda k, q: (x + k * w / 2, z + q * h)                                   # it has carried twenty pounds of letters a day and never stood straight again
+    g.slab([P(-.92, .03), P(-.80, 0), P(.82, 0), P(.95, .04), P(1.02, .45), P(.96, .92), P(.80, 1.0), P(-.84, .97), P(-.98, .88), P(-1.03, .42)], y - .10, y + .11, m)
+    g.slab([P(-1.0, .38), P(-.90, .27), P(-.4, .23), P(.4, .22), P(.90, .26), P(1.03, .37), P(1.05, .78), P(.98, .96), P(.86, 1.05), P(-.88, 1.05), P(-1.0, .93), P(-1.06, .75)], y - .15, y - .10, f)
+    g.slab([P(-.96, .93), P(.96, .93), P(.86, 1.05), P(-.88, 1.05)], y - .11, y + .12, f)
+    g.slab([P(-1.035, .50), P(1.045, .48), P(1.05, .62), P(-1.045, .64)], y - .156, y - .149, flat('#f4ecd0', .5))
+    for s in (-1, 1):
+        a, c = P(s * .52, .12), P(s * .52, .46)
+        g.box(a[0] - .030, a[0] + .030, y - .168, y - .12, a[1], c[1], e)
+        g.box(a[0] - .036, a[0] + .036, y - .174, y - .167, a[1] + .06, a[1] + .115, flat('#d8b060', .35, .6, .5))
+
+
+def bag_door(K):
+    x, d = X(118), D(224)
+    g = G('bag')
+    bag(g, x, d, .0)
+    s = flat('#5a3420', .6)
+    g.tube([(x - .27, d, .36), (x - .30, d + .02, .46), (x - .16, d - .02, .54), (x + .06, d - .06, .50), (x + .24, d - .02, .54), (x + .32, d, .42), (x + .27, d, .34)], .026, s, 6)
+    g.tube([(x + .28, d - .1, .30), (x + .42, d - .2, .04), (x + .52, d - .5, .02), (x + .34, d - .7, .02)], .024, s, 6)
+    g.build()
+    geo.card(paper_png((('N.', MARK, 60, 2, '#a82a34'),), '#f4ecd8', 90, 74), x + .02, .06, .15, .11, y=d - .178, rot=.06, glow=.2, name='card sharp')
+
+
+def bag_hook(K):
+    x, d = X(560), -.10
+    zt = Z(133.5, d)
+    g = G('bag on the hook')
+    br = brass()
+    g.lathe([(.05, 0), (.05, -.02), (.02, -.03)], x, d, zt, br, 14, 'y')
+    g.tube([(x, d - .02, zt), (x, d - .10, zt - .01), (x, d - .13, zt + .04)], .017, br, 7)
+    s, zb = flat('#5a3420', .6), Z(158.5, d)
+    for q in (-1, 1):
+        g.tube([(x, d - .08, zt + .025), (x + q * .06, d - .10, zt - .03), (x + q * .23, d - .12, zb + .36), (x + q * .235, d - .12, zb + .30)], .022, s, 6)
+    bag(g, x, d - .13, zb, w=.50, h=.38)
+    g.build()
+
+
+def feather(K):
+    """a gull has been in the kitchen: it stands in the pen cup behind the edge of the counter, whiter than anything else in the shop"""
+    x, d = X(363), D(236)
+    at = lambda y: (d and (236 - y) / 26.63)
+    g = G('pen cup flat')
+    g.lathe([(.075, at(231)), (.085, at(225)), (.07, at(225)), (0, at(229))], x, d, 0, flat('#3a6a8a', .35), 18)
+    g.tube([(x + .03, d, at(227)), (x + .10, d, at(219.5))], .013, flat('#d8a03a', .5), 6)
+    g.build()
+    q = G('feather flat')
+    wh, sh_ = emit('#fffaf0', .55, .55), emit('#c8d4e4', .42, .42)
+    P = lambda t: (x - .02 - .26 * t ** 1.7, at(226 - 17.5 * t))                 # its middle line leans back over the counter
+    n = 14
+    for side in (-1, 1):
+        for k in range(n):
+            t0, t1 = .20 + .80 * k / n, .20 + .80 * (k + 1) / n
+            wd_ = lambda t: (.085 if side < 0 else .060) * math.sin(min(1., (t - .20) / .8) * math.pi) ** .55
+            (a0, b0), (a1, b1) = P(t0), P(t1)
+            c0, c1 = wd_(t0) if k else .0, wd_(t1) if k < n - 1 else 0.
+            pts = [(a0, b0), (a1, b1), (a1 + side * c1, b1 + .02), (a0 + side * c0, b0 + .02)]
+            g_ = [(px, d - .01, pz) for px, pz in (pts if side < 0 else pts[::-1])]
+            q.poly(g_, wh if side < 0 else sh_)
+    q.tube([(P(t)[0], d - .018, P(t)[1]) for t in (0, .2, .4, .6, .8, .96)], .008, flat('#a89a84', .6), 5)
+    q.build()
+
+
+def mic_plug(K):
+    """the cable of the big microphone ends on the counter. Nobody is on the air"""
+    bk, si = flat('#1a171e', .45), flat('#dfe3ea', .2, .8, .6)
+    g = G('microphone cable')
+    pts = [(266, 209), (272, 213), (286, 217), (298, 214), (309, 211), (320, 215), (329, 222), (336, 231)]
+    g.tube([(X(u), D(y), .025) for u, y in pts], .028, bk, 8)
+    g.build()
+    d = D(253)
+    at = lambda y: (253 - y) / 26.63
+    g = G('plug flat')
+    x = X(326)
+    g.tube([(X(335), d, at(232.5)), (X(330.5), d, at(231.2)), (X(327.2), d, at(232)), (x, d, at(235)), (x, d, at(236.5))], .028, bk, 8)
+    g.lathe([(.036, 0), (.066, -.03), (.074, -.05), (.074, -.25), (.052, -.27)], x, d, at(235.5), flat('#c8342c', .35), 16)
+    g.lathe([(.036, -.26), (.036, -.40), (.042, -.41), (.024, -.435), (.038, -.46), (0, -.51)], x, d, at(235.5), si, 14)
+    g.lathe([(.040, -.345), (.040, -.362)], x, d, at(235.5), bk, 14)
+    g.build()
+
+
+LATER = dict(hatch=hatch, wed_photo=wed_photo, bag_door=bag_door, bag_hook=bag_hook, feather=feather, mic_plug=mic_plug)
+
+
 def build(K):
     raid = K.state == 'raid'
     shell(K)
@@ -455,6 +661,9 @@ def build(K):
         cable(K)
     if raid:
         mess(K)
+    if K.state in LATER:
+        with aside(51 + list(LATER).index(K.state)):
+            LATER[K.state](K)
     with own(K, 10):
         lamps(K)
         front(K)

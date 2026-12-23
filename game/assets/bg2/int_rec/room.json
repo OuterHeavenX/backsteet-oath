@@ -49,6 +49,18 @@
    "density": 3,
    "repeat": false,
    "requires": "boss_rook"
+  },
+  {
+   "name": "sam_letter",
+   "files": [
+    "state_sam_letter.webp"
+   ],
+   "parallax": 1.0,
+   "x": 418.333,
+   "y": 90.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah_letter_3"
   }
  ],
  "fg": [
@@ -264,7 +276,8 @@
    "y": 108.333,
    "density": 3,
    "period": 9.0,
-   "duty": 0.22
+   "duty": 0.22,
+   "dim": true
   },
   {
    "type": "anim",

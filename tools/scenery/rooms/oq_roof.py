@@ -29,6 +29,7 @@ PREVIEW = ['nico', 'tess']
 STATES = dict(
     wheel_lit=dict(region=(540, 652, 78, 178), requires='a4_lights_done'),          # the wheel burns again
     crown_dark=dict(region=(140, 226, 4, 112), requires='act4_done'),               # Greyline's crown goes out
+    chair_bulb=dict(region=(298, 386, 98, 234), requires='act4_done & ah:roof'),    # one bulb comes down to the two chairs, and a second year in the brick
 )
 LAYERS = []                                  # one picture: the city is painted for this room alone
 SUN = (-.80, .62, -1.05)
@@ -1040,6 +1041,40 @@ def front(K):
     K.front('aerial', [(236, 410)], o, parallax=1.25, soft=1.0, dark=.4)
 
 
+@art2d.cached
+def scratch88(w=170, h=130):
+    """the same key, two years later: only the year"""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d, r = ImageDraw.Draw(im), random.Random(88)
+    e = lambda x: [(x + 24, 60), (x + 6, 44), (x + 18, 24), (x + 38, 28), (x + 40, 46), (x + 24, 60), (x + 4, 82), (x + 14, 106), (x + 38, 104), (x + 44, 84), (x + 24, 60)]
+    for c, wd, jit in (('#2a1c30', 12, 0), ('#fff0de', 8, 1.6), ('#ffffff', 5, 2.4), ('#ead6cc', 2, 5.)):
+        for s_ in ([(20, 22), (14, 42)], e(40), e(104)):
+            d.line([(x + r.uniform(-jit, jit) + (3 if not jit else 0), y + r.uniform(-jit, jit) + (4 if not jit else 0)) for x, y in s_], fill=c, width=wd, joint='curve')
+    return im
+
+
+def chair_bulb(K):
+    """from the string, between the last bulb that burns and the one that has been dead since the wedding, down to the crate between the chairs"""
+    a, b, sag = (X(112), D(240) + .3, Z(100, D(240) + .3)), (X(472), -1.1, Z(82, -1.1)), .82           # as in bulbs_()
+    t = (341 - 112) / 360
+    p = tuple(a[i] + (b[i] - a[i]) * t - (sag * 4 * t * (1 - t) if i == 2 else 0) for i in range(3))
+    zb = Z(164, p[1])
+    dk = flat('#15132a')
+    g = G('long cord noink')
+    g.tube([(p[0] + .012 * math.sin(k * .9), p[1], p[2] + (zb + .12 - p[2]) * k / 10) for k in range(11)], .013, dk, 6)
+    g.tube([(p[0] - .05, p[1], p[2] - .01), (p[0], p[1] - .02, p[2] + .02), (p[0] + .05, p[1], p[2] - .01), (p[0], p[1], p[2] - .06)], .016, dk, 5)       # knotted, not screwed
+    g.lathe([(.020, .17), (.034, .15), (.034, .05), (.026, .04)], p[0], p[1], zb, dk, 12)
+    g.build()
+    q = G('chair bulb noink flat')
+    q.ball(p[0], p[1], zb, .074, emit('#ffd08a', 6, 2.7), 14, rz=.090)
+    q.build()
+    sp.halo(p[0], zb, .62, '#ffb060', .40, p[1] - .10)
+    geo.light('POINT', (p[0], p[1] - .1, zb - .16), 34, '#ffb868', .10).visible_glossy = False
+    f = Face(300, 384, 183, name='bills')
+    f.picture(scratch88(), 342.5, 201.6, .44, .335, -.04, out=.012, rough=.9)
+    K.glow(341, 166, 48, '#ffc078', .20, rim=.5)
+
+
 def build(K):
     distance(K)
     tower(K)
@@ -1056,3 +1091,6 @@ def build(K):
     mast(K)
     west(K)
     front(K)
+    if K.state == 'chair_bulb':
+        with aside(75):
+            chair_bulb(K)

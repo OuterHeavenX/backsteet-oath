@@ -83,6 +83,18 @@
    "density": 3,
    "repeat": false,
    "requires": "boss_otto"
+  },
+  {
+   "name": "first",
+   "files": [
+    "state_first.webp"
+   ],
+   "parallax": 1.0,
+   "x": 48.333,
+   "y": 115.0,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah_letter_7"
   }
  ],
  "fg": [

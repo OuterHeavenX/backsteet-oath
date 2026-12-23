@@ -34,6 +34,7 @@ LIGHTMAP = dict(level=.90, floor=.64, tint=(1.02, 1., .96))
 STATES = dict(
     eli_gone_a=dict(region=(158, 186, 118, 154), requires='boss_rook'),
     jobs_on=dict(region=(546, 600, 136, 162), requires='boss_otto'),
+    first=dict(region=(56, 100, 122, 141), requires='act4_done & ah_letter_7'),            # six old men have their plates before anybody else is served
 )
 
 MARK, BEBAS, SLAB, SHRIK, STEN = 'PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'Shrikhand-Regular.ttf', sf.STENCIL
@@ -687,6 +688,35 @@ def front(K):
     K.front('trays', [(262, 398)], o, parallax=1.2, soft=.4)
 
 
+@art2d.cached
+def first_png(w=560, h=214):
+    im = Image.new('RGB', (w, h), '#2a3436')
+    d, r = ImageDraw.Draw(im), random.Random(7)
+    for k in range(9):                                                           # wiped with a sleeve every morning
+        y = r.uniform(20, h - 20)
+        d.line((r.uniform(0, 80), y, w - r.uniform(0, 80), y + r.uniform(-16, 16)), fill='#38454a', width=r.randint(10, 26))
+    im = im.filter(ImageFilter.GaussianBlur(6))
+    d = ImageDraw.Draw(im)
+    f = art2d.font(MARK, 168)
+    d.text((w / 2 - 4, h / 2 - 2), 'FIRST', font=f, fill='#fffdf2', anchor='mm', stroke_width=2, stroke_fill='#fffdf2')
+    d.line((66, h - 24, w - 74, h - 30), fill='#ffd88a', width=9)
+    return im
+
+
+def first(K):
+    """two hooks in the sill, a school slate, chalk that is fresh every day"""
+    x, z, w, h, y = X(78), Z(131.6, -.10), X(27), 9.6 / 26.63, -.10
+    g = G('slate')
+    ins._frame(g, x, z, w, h, wood('#c08a50', .4, .3, .3), y + .03, .045, 0., .05)
+    g.box(x - w / 2, x + w / 2, y + .005, y + .025, z - h / 2, z + h / 2, flat('#2a3436'))
+    for s in (-1, 1):
+        g.tube([(x + s * .36, y, z + h / 2 + .02), (x + s * .36, y - .01, z + h / 2 + .10)], .013, brass(), 6)
+    g.tube([(x + w / 2 + .03, y - .02, z + h / 2), (x + w / 2 + .09, y - .02, z), (x + w / 2 + .08, y - .02, z - .10)], .007, flat('#e8dcc0'), 4)      # the chalk on its string
+    g.tube([(x + w / 2 + .08, y - .02, z - .09), (x + w / 2 + .085, y - .02, z - .21)], .020, flat('#fffdf2', .9), 7)
+    g.build()
+    geo.card(first_png(), x, z, w, h, y=y - .004, glow=.42, name='card sharp')
+
+
 def build(K):
     shell(K)
     with own(K, 5):
@@ -703,6 +733,9 @@ def build(K):
     with own(K, 9):
         above(K)
         front(K)
+    if K.state == 'first':
+        with aside(72):
+            first(K)
     K.glow(85, 70, 56, '#8aa8e0', .12)
     K.glow(575, 100, 60, '#ffd090', .12)
     K.add_ambient('smoke', 54, 34, rate=.3)

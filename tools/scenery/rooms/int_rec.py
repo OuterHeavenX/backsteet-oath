@@ -33,7 +33,8 @@ LOOK = dict(ins.LOOKS['warm'], exposure=1.12, shadow_tint='#3c3a74', light_tint=
 META = dict(rim=dict(color='#ffd090', dir=[1., .35], strength=.42), cast_shadow=dict(dir=[.55, .30], alpha=.18),
             grade=dict(lift='#0c0a14', gain='#fffaf0', saturation=1.02, contrast=1.02, vignette=.18))
 LIGHTMAP = dict(level=.90, floor=.58, tint=(1.03, 1., .95))
-STATES = dict(eli_gone_a=dict(region=(112, 178, 116, 204), requires='boss_rook'))
+STATES = dict(eli_gone_a=dict(region=(112, 178, 116, 204), requires='boss_rook'),
+              sam_letter=dict(region=(426, 456, 98, 128), requires='act4_done & ah_letter_3'))        # where Benny heard it first
 
 SKY, ROOFS = old_quarter.LAYERS[0], old_quarter.LAYERS[2]
 LAYERS = [SKY, dict(ROOFS, y=ROOFS['y'] + 30, to=ROOFS['to'] + 30)]                 # roofs so low that only a water tower and the bakery's sign look in
@@ -405,6 +406,47 @@ def front(K):
     K.front('chairs', [(573, 398)], o, parallax=1.2, soft=.4)
 
 
+@art2d.cached
+def letter_png(w=240, h=310):
+    """a brother's hand: he pressed so hard that one could read it from the back"""
+    im = Image.new('RGB', (w, h), '#f8efd8')
+    d, r = ImageDraw.Draw(im), random.Random(3)
+    d.text((22, 12), 'BEN,', font=art2d.font(MARK, 50), fill='#22305e')
+    for k in range(7):                                                                  # small words are texture
+        y, x = 86 + k * 21, 22
+        while x < (214 if k < 6 else 120):
+            n = r.randint(12, 34)
+            d.line([(x + q * n / 5, y + r.uniform(-3.4, 3.4)) for q in range(6)], fill='#2c3a6a', width=5)
+            x += n + 9
+    d.text((214, 266), 'SAM', font=art2d.font(MARK, 60), fill='#22305e', anchor='rm')
+    for q in (h // 3, 2 * h // 3):                                                       # twice folded, for a long time
+        d.line((0, q, w, q), fill='#dcc8a0', width=4)
+    return im
+
+
+@art2d.cached
+def thumb_png(w=80, h=96):
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((6, 6, w - 6, h - 6), fill=(255, 255, 255, 120))
+    for k in range(5):
+        d.ellipse((10 + k * 6, 10 + k * 8, w - 10 - k * 6, h - 10 - k * 6), outline=(255, 255, 255, 255), width=4)
+    return im
+
+
+def sam_letter(K):
+    """hung beside the banner by a man with chalk on his thumb. Nobody straightens it"""
+    x, z, w, h, a = X(440.5), Z(113, -.2), X(12.2), 16. / 26.63, math.radians(3.4)
+    g = G('thin frame')
+    ins._frame(g, x, z, w, h, wood('#3a2218', .35, .2, .2), -.20, .040, a, .05)
+    g.rod((x, -.05, z + h / 2 + .12), (x, -.24, z + h / 2 + .13), .014, steel(), 6)
+    for s in (-1, 1):
+        g.rod((x, -.23, z + h / 2 + .125), (x + s * w * .36 - a * h / 2, -.23, z + h / 2 + .03 + s * a * w * .36), .007, flat('#3a2a20'), 4)
+    g.build()
+    geo.card(letter_png(), x, z, w + .01, h + .01, y=-.216, rot=a, glow=.24, rough=.5, name='letter sharp')
+    geo.card(thumb_png(), x + .06, z - h / 2 + .015, .105, .13, y=-.256, rot=.5, glow=.5, name='thumb noink')
+
+
 def build(K):
     shell(K)
     sunshine(K)
@@ -418,6 +460,9 @@ def build(K):
         upstairs(K)
         lamps(K)
         front(K)
+    if K.state == 'sam_letter':
+        with aside(71):
+            sam_letter(K)
     K.glow(386, 142, 40, '#ffc070', .16)
     K.glow(545, 160, 70, '#ffcf80', .14, rim=.5)
     K.glow(300, 280, 80, '#ffd090', .08, rim=.4)
