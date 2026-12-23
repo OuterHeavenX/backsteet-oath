@@ -5,7 +5,8 @@ Usage: python3 tools/package.py [version] [--no-export] [--reimport-textures]
   --reimport-textures   delete the cached imported textures first, so they are re-encoded with the project's
                         current lossless WebP setting (method 6 since 1.3 polish: same pixels, about 12 MB less
                         per platform; an import cache made before that change keeps the larger files until
-                        this flag, or deleting game/.godot, forces a re-import: about 7 minutes on 4 cores)
+                        this flag, or deleting game/.godot, forces a re-import: with the pictures of 1.8 about
+                        100 minutes of processor time, 25 on 4 idle cores)
 Outputs (release/):
   backstreet-oath-v<ver>-web.zip              index.html, later1.pck .. + files at the archive root (itch.io HTML upload)
   backstreet-oath-v<ver>-linux-x86_64.zip     BackstreetOath/ with binary (+x), .pck, start.sh (+x), docs
@@ -80,7 +81,7 @@ def main():
             for f in os.listdir(imp) if os.path.isdir(imp) else []:
                 if f.endswith(".ctex"):
                     os.remove(os.path.join(imp, f))
-        subprocess.run([GODOT, "--headless", "--import"], cwd=GAME, capture_output=True, timeout=3600)
+        subprocess.run([GODOT, "--headless", "--import"], cwd=GAME, capture_output=True, timeout=6 * 3600)
         export_web.export(os.path.join(BUILD, "web"))      # index.pck and later1.pck, later2.pck, ..
         export("Linux", os.path.join(BUILD, "linux", "BackstreetOath.x86_64"))
         export("Windows", os.path.join(BUILD, "windows", "BackstreetOath.exe"))
