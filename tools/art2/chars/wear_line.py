@@ -6,7 +6,7 @@ over the eyes and lies in the hand. Extra pose keys:
   watch (0..1 open)         the pocket watch in the near hand          cloth     a cloth under the near hand          punch    the ticket punch in it
   gate   'far' under the far arm | 'back' slung | 'floor' lies behind him | (x, lift) stands before him          gate_ang
   load   trunks on the porter's frame (0..2) | 'floor' they stand behind him          over  a trunk over his head in both hands
-  pole   'n' / 'f' in that hand at the angle wang (pole_ang), 'grip' = units of it behind the hand (it is 50 long); lit = rays
+  pole   'n' / 'f' in that hand at the angle wang (pole_ang), 'grip' = units of it behind the hand (it is 55 long); lit = rays
   tower  0..3 hatboxes on the hands          loaded 1..3 trunks before him          seat_trunk     blind (a hatbox over the eyes)
   cup / pot (degrees) / stream, wade (height of the water above the anchor)"""
 import math
@@ -173,7 +173,7 @@ def _hat(name):
         if p.get('hat_off') or p.get('blind') is not None:
             return
         dx, dy, da = p.get('cap_at', (0.0, 0.0, 0.0))
-        low = {'insp_brawler': 0.08, 'boggs': -0.17}.get(f.L.spec['id'], 0.0) if f.portrait else 0.0
+        low = {'insp_brawler': 0.08, 'boggs': -0.10}.get(f.L.spec['id'], 0.0) if f.portrait else 0.0
         fn(f, wd.hat_T(f, cx + dx, cy + dy + low, k, ang + da), f.R * k, mat)
     return h
 
@@ -637,13 +637,13 @@ def salt(f, steps):
         m_ = Mat(hexc('#f1edf0'), hexc('#a9a3bc'), (255, 255, 255))
         for x, w, sg in ((0.30, 0.27, 1), (0.82, 0.17, -0.3)):
             g = f.cv.group(line_tx=0.8)
-            y = -0.19 + up * 0.6
+            y = -0.14 + up * 0.5
             pts = [(x - w, y + 0.05 - tl * sg), (x - w * 0.4, y - 0.09), (x + w * 0.5, y - 0.08), (x + w * 1.05, y + 0.05 + tl * sg), (x + w * 0.4, y + 0.05), (x - w * 0.4, y + 0.07)]
             g.fill(g.mask(polys=[f.HP(catmull(pts, True, 4))]), m_, shade=0.03 * f.R, hi=0.0)
             for q in (-0.4, 0.1, 0.6):
                 g.line(f.HP([(x + w * q, y + 0.03), (x + w * (q + 0.22), y - 0.05)]), 0.6, m_.shadow, 0.9)
             g.commit()
-        for x, y, r in ((0.12, -0.22, 0.062), (0.27, -0.27, 0.040)):   # one grain, and a smaller one that keeps it company
+        for x, y, r in ((0.10, -0.17, 0.085), (0.29, -0.22, 0.052)):   # one grain, and a smaller one that keeps it company
             c, r = f.H((x, y + up)), r * f.R
             g = f.cv.group(line_tx=0.7)
             g.fill(g.mask(polys=[[add(c, (-r, -r * 0.2)), add(c, (-r * 0.1, -r)), add(c, (r, -r * 0.3)), add(c, (r * 0.8, r * 0.7)), add(c, (-r * 0.6, r * 0.8))]]), Mat((214, 236, 255), (120, 160, 220), (255, 255, 255)), shade=r * 0.5, hi=r * 0.4)
@@ -893,7 +893,7 @@ def barrier(f, steps):
 
 # ============================================================================= the pole and the lamp
 
-POLE = 50.0
+POLE = 55.0
 
 
 def pole(f, steps):
@@ -1041,15 +1041,15 @@ def tea(f, steps):
     if p.get('pot') is not None:
         def pot():
             a = math.radians(p['pot'])
-            spout = _pot(f, add(s.fist_n, rot((5.8, 0.8), a)), p['pot'])
+            spout = _pot(f, add(s.fist_f, rot((5.8, 0.8), a)), p['pot'])
             if p.get('stream'):
-                c = add(s.fist_f, (1.3, -5.2))
+                c = add(s.fist_n, (1.3, -5.2))
                 g = f.cv.group(line_tx=0.6)
                 q = catmull([spout, add(lerp(spout, c, 0.35), (0.9, -0.2)), c], False, 6)
                 g.line(q, 2.6, hexc('#6a2c28'), clip_to_group=False)
                 g.line(q, 1.5, hexc('#c8743a'), clip_to_group=False)
                 g.commit()
-        steps = insert(steps, 'arm_n', 'pot', pot, before=True)
+        steps = insert(steps, 'arm_f', 'pot', pot, before=True)     # in the far hand: her face stays before it
     return steps
 
 
@@ -1238,9 +1238,9 @@ def with_pole(A, who):
     A = manners(A, who, far=up)
     A = aloft(A, 'tall')
     th = lambda i, n: math.sin(2 * math.pi * i / n)
-    A['idle'] = dict(A['idle'], frames=[dict(p, hip=(-0.4, -17.2 + 0.3 * th(i, 6)), lean=0.5, twist=0.1, tilt=-3.0, hn=(15.4, -31.0), wang=-87.5 + 1.5 * th(i, 6), pole='n', grip=31.0, act=True, expr='composed', blink=i == 4, **HOLD)
+    A['idle'] = dict(A['idle'], frames=[dict(p, hip=(-0.4, -17.2 + 0.3 * th(i, 6)), lean=0.5, twist=0.1, tilt=-3.0, hn=(15.4, -31.0), wang=-87.5 + 1.5 * th(i, 6), pole='n', grip=36.0, act=True, expr='composed', blink=i == 4, **HOLD)
                                         for i, p in enumerate(A['idle']['frames'])])
-    A['walk'] = dict(A['walk'], frames=[dict(p, hn=(11.6 + 1.0 * th(i, 8), -26.6), wang=-79.0 + 4.0 * th(i, 8), pole='n', grip=23.0, act=True, tilt=-3.0, hf=(1.0 - 4.4 * th(i, 8), -18.4), hand_f='relax', eb_f='back')
+    A['walk'] = dict(A['walk'], frames=[dict(p, hn=(11.6 + 1.0 * th(i, 8), -26.6), wang=-79.0 + 4.0 * th(i, 8), pole='n', grip=26.0, act=True, tilt=-3.0, hf=(1.0 - 4.4 * th(i, 8), -18.4), hand_f='relax', eb_f='back')
                                         for i, p in enumerate(A['walk']['frames'])])
     for n in ('jump', 'land', 'punch_a', 'punch_b', 'punch_c', 'run_punch', 'jump_punch', 'dizzy', 'cower'):      # a hand at the chest: the pole passes behind her head, never across her eyes
         A[n] = dict(A[n], frames=[dict(p, pole='n', wang=-76.0, grip=24.0) if p['hn'][0] > 12.0 or n == 'punch_c' and p['near_arm_back'] else dict(p, pole='n', wang=-106.0, grip=25.0, weapon_behind=True) for p in A[n]['frames']])
@@ -1322,10 +1322,10 @@ def finch(A):
     ft = dict(fn=(3.2, 0.0), ff=(-3.2, 0.0), toe_f=6.0)
 
     def p_(x, y, a, c, **kw):
-        return S(**dict(dict(ft, hip=(0.0, -17.4), lean=4.0, tilt=5.0, hn=(x, y), hand_n='fist', eb_n='back', fist_ang_n=a * 0.6 - 4.0, pot=a, cup=c, cup_far=True, hf=(15.6, -22.0), hand_f='open', eb_f='down', fist_ang_f=-4.0,
-                             far_arm_front=True, expr='busy', look=(1.0, 0.7)), **kw))
-    A['pour'] = seqs([p_(-1.0, -24.6, -6.0, 0.0, expr='smile', look=(1.0, 0.0), tilt=0.0), p_(-1.0, -31.0, 14.0, 0.0, lean=-2.0, tilt=8.0), p_(-1.0, -34.0, 34.0, 0.0, stream=True, lean=-6.0, tilt=12.0), p_(-1.0, -35.0, 38.0, 0.6, stream=True, lean=-7.0, tilt=12.0), p_(0.0, -30.0, 6.0, 1.0),
-                      p_(-1.4, -24.4, -6.0, 1.0, expr='smile', look=(1.0, 0.0), tilt=-1.0, hf=(16.8, -24.0))], seq=[0, 1, 2, 3, 2, 3, 2, 3, 4, 5, 5, 5, 5], fps=5, loop=False)
+        return S(**dict(dict(ft, hip=(0.0, -17.4), lean=1.0, tilt=7.0, hf=(x, y), hand_f='fist', eb_f='back', fist_ang_f=a * 0.6 - 4.0, pot=a, cup=c, hn=(13.0, -19.6), hand_n='open', eb_n='down', fist_ang_n=-4.0,
+                             far_arm_front=True, expr='busy', look=(1.0, 0.8)), **kw))
+    A['pour'] = seqs([p_(6.0, -17.0, -4.0, 0.0, expr='smile', look=(1.0, 0.0), tilt=0.0, hn=(12.4, -23.0)), p_(5.6, -31.6, 10.0, 0.0, lean=-1.0), p_(5.4, -34.4, 30.0, 0.0, stream=True, lean=-2.0), p_(5.4, -35.8, 34.0, 0.6, stream=True, lean=-3.0),
+                      p_(5.6, -30.0, 6.0, 1.0), p_(6.0, -17.0, -4.0, 1.0, expr='smile', look=(1.0, 0.0), tilt=-1.0, hn=(13.6, -25.0))], seq=[0, 1, 2, 3, 2, 3, 2, 3, 4, 5, 5, 5, 5], fps=5, loop=False)
 
     def o(x, y, **kw):
         return S(**dict(dict(ft, hip=(0.0, -17.4), lean=5.0, tilt=0.0, hn=(x, y), hand_n='open', eb_n='down', fist_ang_n=-4.0, cup=1.0, hf=(1.0, -18.4), hand_f='relax', eb_f='back', expr='smile'), **kw))

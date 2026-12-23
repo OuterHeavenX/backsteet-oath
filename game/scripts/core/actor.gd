@@ -960,7 +960,7 @@ const HANDS_BUSY := ["sit", "sit_talk", "wave", "lean", "lean_on", "laugh", "shy
 ## both, on the way back to their feet.
 const BEATEN := {"beaten": 0, "one_knee": 1}
 ## Whose sheet has the thing in every picture already: the game does not draw it a second time.
-const DRAWN_WITH := {"desk_blocker": "umbrella", "tuck": "umbrella"}
+const DRAWN_WITH := {"desk_blocker": "umbrella", "tuck": "umbrella", "insp_weapon": "signal_pole", "reed": "signal_pole"}
 
 ## Frame order of a speaker's gestures (into the four "talk" frames: 0 rest, 1 and 2 palm up, 3 a point): the hand stays
 ## up through a sentence and drops at the end of a phrase instead of beating time.
