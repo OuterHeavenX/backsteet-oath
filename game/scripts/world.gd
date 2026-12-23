@@ -277,6 +277,7 @@ func change_room(id: String, spawn: String, may_stay: bool = false) -> bool:
 func ride(stop: String, spawn: String, fare: int) -> void:
 	if not await change_room(stop, spawn, true):
 		GameState.cash += fare
+		GameState.cash_changed.emit(GameState.cash, fare)
 
 func autosave() -> void:
 	if room and room.player:

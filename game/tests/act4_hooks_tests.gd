@@ -247,12 +247,13 @@ func _offline() -> void:
 	var x: float = nico().position.x
 	check(x >= 10.0 and x <= room().width - 10.0, "offline: a step away from the exit (%d)" % x)
 	var cash := GameState.cash
-	GameState.cash -= 5
+	GameState.spend(5)
 	w.ride("cm_gate", "x:300", 5)
 	await until(func(): return Packs._button.visible, 600)
 	Packs._button.pressed.emit()
 	await until(func(): return not w.transitioning and GameState.cash == cash, 200)
 	check(GameState.cash == cash, "offline: the fare is back ($%d)" % GameState.cash)
+	check(w.hud.cash_label.text == "$%d" % cash, "offline: and the purse on the screen says so (%s)" % w.hud.cash_label.text)
 	# a scene that is on its way somewhere cannot stay: there the way out is the title screen
 	check(Packs._button.text == "Stay here for now", "offline: he may stay (%s)" % Packs._button.text)
 	var came := []
