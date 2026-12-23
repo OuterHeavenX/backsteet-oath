@@ -139,8 +139,8 @@ static func round_it(b: Enemy, p: Player) -> bool:
 	var dx := b.position.x - p.position.x
 	if absf(dx) > 150.0 or absf(b.position.y - p.position.y) > 40.0:
 		return false
-	if absf(dx) < 40.0 and absf(b.position.y - p.position.y) <= 8.0:
-		return false                                 # they stand face to face, and nothing is between them
+	if absf(dx) < 36.0 and absf(b.position.y - p.position.y) <= 8.0:
+		return false                                 # they stand face to face, close enough for a blow over whatever lies there
 	b.target = p
 	var at := 1.0 if dx >= 0.0 else -1.0
 	var goal := p.position + Vector2(at * 24.0, 0)
@@ -152,8 +152,8 @@ static func round_it(b: Enemy, p: Player) -> bool:
 		way = b._around(goal)
 	else:
 		way = b._past(goal)
-		if way == goal:
-			return false                             # the way is free
+		if way == goal and (absf(dx) >= 16.0 or absf(b.position.y - p.position.y) <= 8.0):
+			return false                             # the way is free (right above or below Nico he would change his mind for ever: out to one side)
 	b._move_toward(way, b.ai_speed * 1.3)
 	return true
 

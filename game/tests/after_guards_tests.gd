@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## stop_senior.gd, stop_drill.gd, platform_sx_salt.gd, platform_sx_canal.gd, boss_porter.gd, boss_signals.gd, guards.gd).
 ## LEVEL=16,24 measures the guardians at other levels than 18, RELAXED=1 on the gentler setting.
 
-const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "behind", "lost", "again", "beside", "service_won", "service_cut",
+const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "behind", "all_round", "lost", "again", "beside", "service_won", "service_cut",
 	"boggs_punch", "boggs_kick", "boggs_trick", "reed_punch", "reed_kick", "reed_trick"]
 
 var worth = null
@@ -542,6 +542,53 @@ func _again() -> void:
 
 ## Nico stands close to Mr. Boggs, and a trunk stands where Mr. Boggs would like to have his feet: he strikes all the same. Once in the
 ## middle, once with the end of the platform behind Nico.
+## A trunk between them, behind Boggs or behind Nico, wherever the two of them stand: he always finds a way to strike.
+func _all_round() -> void:
+	await _go(18)
+	_line().play_platform("sx_salt", "guard", {"sec": 1})
+	await until(func(): return room().boss_active, 3000)
+	var b := _boss()
+	await until(func(): return b.brain.trunks.size() == 3, 120)
+	var bad := 0
+	var n := 0
+	for px in [700.0, 260.0]:
+		for side in [1.0, -1.0]:
+			for gap in [24.0, 32.0, 38.0, 70.0]:
+				for dy in [-7.0, 0.0, 7.0]:
+					for k in [0.5, 1.0, -0.6]:
+						var pos := Vector2(px, 292)
+						var bp := pos + Vector2(side * gap, 0)
+						if bp.x < room().edge_west() + 12 or bp.x > room().edge_east() - 12:
+							continue
+						b.brain._done()
+						b.brain.next = 9999
+						b.brain.all_done = true
+						b.brain.all_next = 9999
+						b.set_state("idle")
+						b._release_token()
+						b.hp = b.max_hp
+						b.position = bp
+						for i in 3:
+							b.brain.trunks[i].stand(Vector2(px + side * gap * k, 292 + dy) if i == 0 else Vector2(1000 - 500 * int(px > 600), 340))
+						n += 1
+						_count()
+						var ok := false
+						for i in 420:
+							if b.brain.mode != "stalk" or b.state == "attack":
+								ok = true
+								break
+							nico().position = pos
+							b.brain.next = 9999
+							await frames(1)
+						if not ok:
+							bad += 1
+							print("NOTE   all_round: nico %s side %d gap %d dy %d k %.1f: b %s %s token %s" % [pos, side, gap, dy, k, b.position.round(), b.state, b.token])
+						nico().set_state("idle")
+	check(bad == 0 and n > 80, "all_round: he never walks on the spot (%d of %d)" % [bad, n])
+	_line().give_up()
+	await until(_over_now, 600)
+	await _done("all_round")
+
 func _beside() -> void:
 	for x in [[Vector2(982, 306), Vector2(998, 309), [Vector2(980, 316)]], [Vector2(1140, 270), Vector2(1178, 270), [Vector2(1166, 268), Vector2(1166, 281)]]]:
 		await _go(18)
@@ -555,7 +602,7 @@ func _beside() -> void:
 		b.brain.next = 9999
 		b.brain.all_done = true
 		_count()
-		for i in 480:
+		for i in 1100:                           # (his arms may be too short for the blow he has chosen: after four seconds he takes another)
 			if hurt > 0 or b.brain.mode != "stalk" or b.state == "attack":
 				break
 			nico().position = x[1]
