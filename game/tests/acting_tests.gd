@@ -112,6 +112,7 @@ func _ready() -> void:
 	await test_won_too_late()
 	await test_won_and_gone()
 	await test_on_the_spot()
+	await test_after_the_blow()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1524,3 +1525,28 @@ func test_on_the_spot() -> void:
 		room().player.position = Vector2(18, 280)
 		await frames(1)
 	check(await until(func(): return w.dialogue.active, 400) and room().player.position.x > 20.0, "the Mile: no floor on his side of Tess, and both are in the picture %s" % room().player.position.round())
+
+## Between the last blow and the last words: the lights of the vault come back before Nico walks up to Kowal, and the lift of the
+## archive waits as well.
+func test_after_the_blow() -> void:
+	await _fight_here("ul_vault", "x:560", LATE + ["tess_roof_done", "kowal_intro_seen"], "underline")
+	await until(func(): return not room().boss_actors.is_empty() and not Story.busy, 300)
+	var kowal: Boss = room().boss_actors[0]
+	room().begin_light_contest(kowal.position)
+	await frames(60)
+	check(room().vis.darkness < 0.9, "half of the lights are out (%.2f)" % room().vis.darkness)
+	room().player.position = Vector2(clampf(kowal.position.x - 300.0, 40.0, 900.0), 280)
+	_hit(kowal, 99999.0)
+	await until(func(): return room().cutscene, 300)
+	await frames(2)
+	check(room().lit_lights() == room().work_lights.size() and not w.dialogue.active, "the lights are on as soon as Kowal is beaten")
+	await until(func(): return w.dialogue.active, 600)
+	check(room().vis.darkness > 0.95, "and she speaks in the light (%.2f)" % room().vis.darkness)
+	await _fight_here("up_archive", "x:500", LATE + ["boss_kowal", "alliance", "boss_sabine", "found_eli", "boss_rook", "a4_paper_done", "quill_intro_seen"], "a4_tower")
+	await until(func(): return not room().boss_actors.is_empty() and not Story.busy, 300)
+	for b in room().boss_actors.duplicate():
+		_hit(b, 99999.0)
+	await until(func(): return room().boss_done, 300)
+	await frames(20)
+	check(room().boss_done and room().exits_locked and not GameState.has_flag("boss_quill"), "nobody leaves Quill lying there")
+	check(await until(func(): return GameState.has_flag("boss_quill"), 300) and not room().exits_locked, "and afterwards the lift is free")

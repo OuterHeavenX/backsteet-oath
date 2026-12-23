@@ -538,8 +538,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			busy = false
 			return
 	Audio.play_music("victory", 0.2)
-	if LOSERS.has(str(cfg.id)):      # whoever is out of the door now would have to beat them again
-		room.lock_exits(true, cfg.get("lock_text", "No running now!"))
+	room.lock_exits(true, cfg.get("lock_text", "No running now!"))      # whoever is out of the door now would have to beat them again
 	var beaten: Array = []
 	for a in room.actors:
 		if a is Boss and a.dead:
@@ -557,6 +556,9 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			b.set_meta("scripted_freeze", true)
 			b.frozen = true
 	room.set_cutscene(true)
+	if cfg.id == "kowal":      # the lights first: her lantern has gone out
+		room.end_light_contest()
+		room.vis.set_darkness(1.0, 1.2)
 	if LOSERS.has(str(cfg.id)):
 		await _face_to_face(room, beaten, LOSERS[str(cfg.id)])
 		if not _valid(room):
@@ -611,8 +613,6 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			GameState.give_key("gate_key")
 			_set_stage("warehouse")
 		"kowal":
-			room.end_light_contest()
-			room.vis.set_darkness(1.0, 1.2)
 			await _say("kowal_defeat")
 			GameState.defeat_boss("kowal")
 			_note("deeds")
@@ -631,6 +631,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			await _rook_ending(room)
 			return
 		_:
+			room.lock_exits(false)
 			if await Act4.boss_defeated(room, str(cfg.id)):
 				busy = false
 				return       # its scene has put everything in order, music and doors included
