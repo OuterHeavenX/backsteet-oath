@@ -1418,6 +1418,7 @@ func ah_phone(room) -> void:
 		return
 	up[0] = 1.0
 	_pull = 3
+	room.act(o, "", -1)
 	Audio.sfx("lift_bell", -3.0)
 	room.vis.show_state("lift_up", true)
 	if on:

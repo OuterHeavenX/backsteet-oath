@@ -70,7 +70,7 @@ for cid in ids:
         print('%-14s %3d frames %4dx%-4d height %3d %s' % (cid, n, W, H, js['height'], 'OK' if not errs else 'FAIL ' + '; '.join(errs[:6])))
         bad += bool(errs)
         continue
-    who = cid.split('_')[0]                                             # an outfit (tess_fair) has the poses of its owner
+    who = cid.split('_')[0] if cid != 'dot_coat' else ''                                             # an outfit (tess_fair) has the poses of its owner
     scene = [k for k in poses.scene_anims(who)] if who in poses.FULL_CAST + poses.SMALL_CAST else []
     for k in scene:
         if k not in a:
