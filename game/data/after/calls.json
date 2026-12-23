@@ -1080,7 +1080,7 @@
     "left": ["SWAN", "GOOSE", "DUCK", "PUDDLE"],
     "says": {"crack": ["It's a goose now. Geese are fine.", "That's a duck. It's a WEDDING duck.", "It's a drink."], "near": ["May I take the bird, sir?", "Is that our swan, sir? It's shrinking.", "Ice for one, sir?"], "home": ["Oh! It's a... It's a bird!"]},
     "rec": 120,
-    "hits": 6
+    "hits": 9
    },
    {
     "place": "uptown",
@@ -1746,7 +1746,7 @@
   ],
   "num": {
    "minutes": {"clear": 2, "shutter": 3, "paint": 2, "chase": 1.5, "duel": 1.5, "dark": 3, "walk": 3, "carry": 2.5, "haul": 4, "hat": 3.5, "odd": 1, "first": 1.5},
-   "record": {"clear": 110, "shutter": 100, "paint": 110, "chase": 80, "duel": 90, "dark": 150, "walk": 150, "carry": 150, "haul": 140, "hat": 200, "relaxed": 1.35, "first": 1.2},
+   "record": {"clear": 110, "shutter": 100, "paint": 110, "chase": 80, "duel": 90, "dark": 130, "walk": 150, "carry": 150, "haul": 140, "hat": 200, "relaxed": 1.35, "first": 1.2},
    "heat": {"won": 1, "hot": 2, "lost": 2, "top": 10, "friend_at": 5, "mirror": 6},
    "crowd": {"standing": 3, "standing_3": 4, "standing_7": 5, "tokens": 2, "tokens_4": 3},
    "show": {"calls": 9, "last_call": 1.5, "signoff": 3, "bus_heal": 0.35},
@@ -1758,7 +1758,7 @@
    "duel": {"ring": 170, "push": 70, "cheat": 900, "hp": 900, "hp_level": 0.05, "hp_min": 0.8, "hp_max": 1.6, "sits_at": 0.1},
    "dark": {"light": 110, "candle": 150, "hum": 600, "spark": 150, "sees": 60, "apart": 350, "off": 120, "every": 540, "alone": 2700, "still": 900, "come": 2},
    "walk": {"speed": 56, "nerves": 5, "free": 180, "behind": 260, "safe": 70, "touch": 26, "apart": 400, "asleep": 34, "still": 900, "behind_men": 2},
-   "carry": {"cracks": 3, "pace": 0.85, "step_out": 180, "kick": 130, "wobble": 200, "grace": 150, "alone": 3000, "melts": [7200, 10200, 13200], "still": 900, "hits": 4, "hits_4": 3, "eager": 0.5, "hp": 0.7, "power": 0.75},
+   "carry": {"cracks": 3, "pace": 0.85, "step_out": 180, "kick": 130, "wobble": 200, "grace": 150, "alone": 3000, "melts": [7200, 10200, 13200], "still": 900, "hits": 4, "hits_4": 3, "eager": 0.5, "hp": 0.7, "power": 0.6},
    "haul": {"pieces": 6, "movers": 18, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10, "full": 4, "mad": 260, "still": 1500, "power": 0.45, "bun": 0.12},
    "hat": {"hp": 280, "hurt": 9}
   },

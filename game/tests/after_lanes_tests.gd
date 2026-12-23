@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## TIMES prints how long that took.
 
 const PARTS := ["dark", "darkkick", "darkhot", "darkidle", "candle", "walk", "walkkick", "walkhot", "walkidle", "traits", "traits2", "carry", "carrykick", "carryhot", "carryidle", "things", "things2",
-	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "warm", "warm2"]
+	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "rest", "rest2", "warm", "warm2"]
 
 var _over = null
 var _hurt := 0
@@ -259,7 +259,9 @@ func _candle() -> void:
 func _traits() -> void:
 	var k := await _begin("nc_oq_sleep", 0)
 	var x: float = k.who.position.x
-	await frames(180)
+	await frames(150)
+	await snap("walk_way")
+	await frames(30)
 	check(absf(k.who.position.x - x) < 2.0 and k.nerves == 3, "sleep: he stands still at first")
 	await snap("walk_sleep")
 	await frames(120)
@@ -346,6 +348,7 @@ func _things() -> void:
 	var k := await _begin("nc_oq_cake", 0)
 	check(k.arm.held and nico().held == "carry_cake", "cake: in his arms")
 	check(w.hud.timer_label.text == "CANDLES 75", "cake: seventy-five (%s)" % w.hud.timer_label.text)
+	await frames(170)
 	await snap("carry_cake")
 	for i in 3:
 		k._last = -99
@@ -482,3 +485,10 @@ func _warm2() -> void:
 func _swans() -> void:
 	for b in ["punch", "kick"]:
 		await _run("nc_up_swan", 0, b)
+
+func _rest() -> void:
+	await _run("nc_nm_corpse", 0, "punch")
+	await _run("nc_ul_tomato", 0, "punch")
+
+func _rest2() -> void:
+	await _run("nc_ul_tub", 0, "punch")

@@ -8,6 +8,7 @@ extends CallKind
 ##   crowd(g, x, count)          a group round `x` that has not seen him; rouse(g) = now it has, at most most() at a time
 ##   mark(at, rx, ry, k)         a gold oval on the ground, gone with the call
 ##   later(ticks, who, text)     a bubble in a moment: who = somebody, or a place
+##   way(on)                     three gold chevrons before his feet show where it goes on, in a new street and when he stands about
 ##   says(key)                   one of the words of the row ("says"), the next one every time
 ##
 ## tick() of a kind calls common() first.
@@ -20,6 +21,8 @@ var _marks: Array = []
 var _later: Array = []               # [ticks, who, text]
 var _turn: Dictionary = {}
 var _heels := 0
+var _way: Way = null
+var _way_t := 420
 
 # ---------------------------------------------------------------- the way
 func path() -> Array:
@@ -136,6 +139,21 @@ func stirred() -> void:
 	if e != null and awake().is_empty():
 		rouse(int(e.get_meta("group", 0)))
 
+func way(on: bool = true) -> void:
+	if not is_instance_valid(_way):
+		_way = Way.new()
+		_way.z_index = -13
+		room.add_child(_way)
+		_way_t = 420
+	var slow: bool = nico.vel.x * dir() < 20.0 and awake().is_empty()
+	_way_t = maxi(_way_t - 1, 0) if not slow else mini(_way_t + 2, 420)
+	var show := on and _way_t > 180 and (to_x() - nico.position.x) * dir() > 90.0
+	_way.position = nico.position + Vector2(dir() * 52.0, 4.0)
+	_way.side = dir()
+	_way.modulate.a = move_toward(_way.modulate.a, 1.0 if show else 0.0, 0.05)
+	_way.t += 1
+	_way.queue_redraw()
+
 func later(ticks: int, who: Variant, text: String) -> void:
 	_later.append([ticks, who, text])
 
@@ -168,6 +186,8 @@ func clear() -> void:
 			z.queue_free()
 	_marks.clear()
 	_later.clear()
+	if is_instance_valid(_way):
+		_way.queue_free()
 
 ## A light on the ground that this call has brought: `on` is a place (a pool, a breaker) or somebody who carries it (a lantern, a flashlight;
 ## `off` is measured the way he looks). Returns its row in RoomVisuals.glows; its "energy" may be changed.
@@ -190,3 +210,15 @@ func no_lamp(g: Dictionary) -> void:
 	if g.has("spr") and is_instance_valid(g.spr) and room != null and room.vis != null:
 		g.spr.queue_free()
 		room.vis.glows.erase(g)
+
+## Where it goes on: three chevrons on the ground, one after the other.
+class Way extends Node2D:
+	var side := 1
+	var t := 0
+	func _init() -> void:
+		modulate.a = 0.0
+	func _draw() -> void:
+		for i in 3:
+			var x := side * 17.0 * i
+			var k := 0.35 + 0.55 * maxf(0.0, sin(t * 0.1 - i * 0.9))
+			draw_polyline(PackedVector2Array([Vector2(x, -9), Vector2(x + side * 11.0, 0), Vector2(x, 9)]), Color(CombatMarks.USE_COL, k), 4.0, true)

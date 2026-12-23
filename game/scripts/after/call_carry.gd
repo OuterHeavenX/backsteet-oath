@@ -1,7 +1,7 @@
 extends LaneKind
-## THIS SIDE UP: something that must not break, in both arms, through one to three streets. A blow in front makes it wobble; too many while it
-## does (own.num.carry.hits, hits_4 from heat 4 on; a fall counts for two) are a crack, and with three cracks it is lost. ACTION sets it down and takes it up again; on a bench, a crate, a step nobody touches it,
-## on the ground one of them kicks it. PUNCH and KICK shove, GUARD turns his back. Walking onto it takes it up again after a fall.
+## THIS SIDE UP: something that must not break, in both arms, through one to three streets. A blow in front makes it wobble; too many while
+## it does (own.num.carry.hits, hits_4 from heat 4 on; a fall counts for two) are a crack, and with three cracks it is lost. ACTION sets it
+## down and takes it up again; on a bench, a crate, a step nobody touches it, on the ground one of them kicks it. PUNCH and KICK shove, GUARD turns his back. Walking onto it takes it up again after a fall.
 ##
 ## Row: path, thing (cake clock ship plates tomato lobster swan: each has a nature of its own), says = {crack near home and more}.
 ## Form B: a second one waits on a shelf of the last street, and somebody has seen it.
@@ -270,6 +270,7 @@ func tick() -> void:
 				later(30, nearest(standing(g), nico.position), says("near"))
 			rouse(g)
 	_nature()
+	way(arm.held)
 	if not arm.held and is_instance_valid(arm.thing):
 		_on_the_ground()
 	for s in _shelves:

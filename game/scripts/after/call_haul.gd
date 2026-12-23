@@ -499,7 +499,9 @@ func care() -> Array:
 
 func counter() -> Array:
 	if _leave > 0:
-		return [short("call haul leaves", ceili(_leave / 60.0)), short("call haul bang")]
+		var far := van.position.x - nico.position.x
+		var bang := short("call haul bang")
+		return [short("call haul leaves", ceili(_leave / 60.0)), bang if absf(far) < 150.0 else bang + "  >>" if far > 0.0 else "<<  " + bang]
 	return [short("call count haul", _of("van").size()), short("call left", _movers() + 2 - down())]
 
 func share() -> float:

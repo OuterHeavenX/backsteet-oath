@@ -56,6 +56,8 @@ func dress(_r: Node) -> void:
 		if (float(p) - from_x()) * dir() > -90.0 and (to_x() - float(p)) * dir() > -90.0:
 			var z := mark(Vector2(float(p), LANE), n("safe"), 28.0, 0.25)
 			pools.append({"x": float(p), "zone": z, "light": lamp(z.position, 92.0, 0.42), "on": true})
+	if last_leg():
+		mark(Vector2(to_x(), 240), 30.0, 11.0, 0.7)      # his door
 	for i in _groups.size():
 		if _groups[i][0] == path()[leg][0]:
 			crowd(i, float(_groups[i][1]), int(_groups[i][2]) + (1 if heat >= 3 else 0))
@@ -415,7 +417,8 @@ func _walk() -> void:
 		elif not foes.is_empty() and _go <= 0:
 			var lit := not pool_at(who.position.x).is_empty()
 			var close := foes.any(func(e): return absf(e.position.x - who.position.x) < 110.0)
-			stop = ahead > 170.0 or ahead < -n("behind") or close or (lit and not _way_free())
+			var alone := ahead < -n("behind") and awake().any(func(e): return absf(e.position.x - who.position.x) < 220.0)
+			stop = ahead > 170.0 or alone or close or (lit and not _way_free())
 	if stop:
 		_doing = "WAITING" if left >= 4.0 else "THERE"
 		who.vel = Vector2.ZERO
@@ -437,6 +440,7 @@ func tick() -> void:
 		_walk()
 		_men()
 		_short_cut()
+		way()
 	_offers()
 	if said.has("start") and last_steps() and standing().is_empty():
 		tess("last")

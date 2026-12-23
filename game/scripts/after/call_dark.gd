@@ -279,6 +279,7 @@ func _hummer() -> void:
 func tick() -> void:
 	common()
 	_t += 1
+	room.token_cap = tokens() if heat >= 4 or lit >= 3 else 1      # in the dark only one of them at a time finds him
 	room.dark_brawl = 0.0 if bright(nico.position.x) else n("sees")
 	for e in standing():
 		if e.get_meta("blind", false):
