@@ -35,7 +35,7 @@
     "height": 48,
     "brain": "res://scripts/after/boss_signals.gd"
    },
-   "crisp": {"name": "Miss Enid Crisp", "title": "Inspector-in-Chief", "sprite": "crisp", "hp": 720, "def": 10, "power": 1.9, "speed": 96, "xp": 560, "cash": 120, "tier": 6, "script": "crisp", "height": 50, "brain": "res://scripts/after/boss_crisp.gd"}
+   "crisp": {"name": "Miss Enid Crisp", "title": "Inspector-in-Chief", "sprite": "crisp", "hp": 1400, "def": 10, "power": 1.9, "speed": 96, "xp": 560, "cash": 120, "tier": 6, "script": "crisp", "height": 50, "brain": "res://scripts/after/boss_crisp.gd"}
   }
  }
 }
