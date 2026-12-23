@@ -509,7 +509,6 @@ class Upright extends Node2D:
 	var t := 0
 	var time := 1
 	var run := 0
-	var bare: Array = []
 
 	static func take(r: Room, by: Actor) -> Upright:
 		var u := Upright.new()
@@ -524,7 +523,7 @@ class Upright extends Node2D:
 		u.walter.no_shadow = true
 		u.walter.scripted_anim = "play"
 		r.add_thing(u)
-		u._bandstand(false)
+		After.parts.bigtop.painted("walter", false)
 		u._follow()
 		Audio.music_speed(0.97)
 		return u
@@ -613,38 +612,9 @@ class Upright extends Node2D:
 
 	func _exit_tree() -> void:
 		Audio.music_speed(1.0)
-		_bandstand(true)
+		After.parts.bigtop.painted("walter", true)
 		if is_instance_valid(walter) and is_instance_valid(room):
 			room.remove_npc(walter)
-
-	## The painted Walter and his piano leave a bare place on the bandstand: the same wall, taken from where nothing stands before it.
-	## Rows: [from x, to x, turned round, where it goes].
-	func _bandstand(there: bool) -> void:
-		for s in bare:
-			if is_instance_valid(s):
-				s.queue_free()
-		bare.clear()
-		if not is_instance_valid(room) or room.vis == null or room.vis.life == null:
-			return
-		for r in room.vis.life.reels:
-			if r.name == "an_walter" and is_instance_valid(r.spr):
-				r.spr.visible = there
-		if there or room.vis.layers.is_empty() or room.vis.layers[0].node.get_child_count() == 0:
-			return
-		var base: Sprite2D = room.vis.layers[0].node.get_child(0)
-		var k := base.scale.x
-		for row in [[349.0, 368.5, true, 368.5], [428.6, 448.3, false, 388.6], [428.6, 448.3, true, 408.3]]:
-			var s := Sprite2D.new()
-			s.texture = base.texture
-			s.centered = false
-			s.region_enabled = true
-			s.region_rect = Rect2(Vector2(row[0], 100.0) - base.position, Vector2(row[1] - row[0], 57.5))
-			s.region_rect = Rect2(s.region_rect.position / k, s.region_rect.size / k)
-			s.flip_h = row[2]
-			s.scale = base.scale
-			s.position = Vector2(row[3], 100.0)
-			base.get_parent().add_child(s)
-			bare.append(s)
 
 	func _draw() -> void:
 		var hop := absf(sin(jolt * 0.9)) * minf(jolt, 10) * 0.35

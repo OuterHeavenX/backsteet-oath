@@ -327,11 +327,11 @@ func _switch(g: Dictionary, on: bool, soft: bool) -> void:
 		tw.tween_callback(func(): n.visible = false; n.modulate.a = 1.0)
 
 ## Shows (or hides) a story state of the picture by name before its condition holds: the cell stands open while they talk in front of it.
-## From the moment the condition holds the state follows it again.
-func show_state(id: String, on: bool = true) -> void:
+## From the moment the condition holds the state follows it again. `at_once` = without the slow change.
+func show_state(id: String, on: bool = true, at_once: bool = false) -> void:
 	for g in gated:
 		if g.name == id and is_instance_valid(g.node) and bool(g.on) != on:
-			_switch(g, on, bool(g.soft))
+			_switch(g, on, bool(g.soft) and not at_once)
 			g.early = true
 
 const FOLLOW_AFTER := 1.0

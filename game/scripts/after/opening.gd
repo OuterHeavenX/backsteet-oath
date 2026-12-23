@@ -2004,90 +2004,28 @@ func _bulb(room) -> void:
 	b.set_meta("bulb", true)
 
 # ================================================================ THE WEDDING
-const CARDS := "wedding"
-
+## One photograph, four sentences. The lamp in the window over the shop stays on a little longer than the picture.
 func _wedding(room) -> void:
 	book()["wed"] = 1
 	save()
-	await DayGuest.prepare(["nico", "tess", "dot"] + PARTY.map(func(g): return g[0]))
-	if not valid(room):
-		return
-	var pile: Control
-	if PhotoPile.has(CARDS):
-		pile = PhotoPile.new()
-		pile.still = Settings.flash < 0.5
-	else:
-		pile = Group.new()
+	var pile := PhotoPile.new()
+	pile.still = Settings.flash < 0.5
 	world.ui_layer.add_child(pile)
-	world.ui_layer.move_child(pile, world.dialogue.get_index())
-	if pile is PhotoPile:
-		pile.follow(world.dialogue)
+	world.ui_layer.move_child(pile, world.dialogue.get_index())       # over the room, under the words
+	pile.follow(world.dialogue)
 	Audio.play_music("walk_me_west", 1.0)
 	await dark(false, 0.8)
-	await world.dialogue.play(own().wedding.map(func(w): return [w[0], "neutral", w[1], {"picture": w[3]}]))
+	var lines: Array = own().wedding.map(func(w): return [w[0], "neutral", w[1], {"picture": w[3]}])
+	await world.dialogue.play(lines)
+	if world.dialogue.idx >= lines.size():
+		pile.leave_a_light(SceneFlow.top_layer())
 	await dark(true, 0.8)
-	if is_instance_valid(pile):
-		pile.queue_free()
-	DayGuest.forget()
-
-const PARTY := [["benny", 60, 0], ["hank", 96, 0], ["birdie", 250, 0], ["otis", 286, 0], ["price", 132, 0], ["abel", 168, 0], ["lind", 206, 0], ["mara", 84, 1], ["eli", 114, 1],
-	["arthur", 234, 1], ["pip", 264, 1]]
-
-## The only photograph, as long as nobody has painted it: everybody who was there, in front of the shop, with Dot sitting down.
-class Group extends Control:
-	func _ready() -> void:
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.07, 0.04, 0.10, 0.94))
-		var k := minf((size.y - 100.0) / 214.0, size.x * 0.8 / 334.0)
-		draw_set_transform(Vector2(size.x * 0.5 - 160.0 * k, 14.0), 0.012, Vector2(k, k))
-		draw_rect(Rect2(-7, -7, 334, 214), Color("f7f1e2"))
-		draw_rect(Rect2(0, 0, 320, 200), Color("3d4a5c"))
-		draw_rect(Rect2(0, 0, 320, 132), Color("a8584a"))
-		for i in 22:
-			for j in 9:
-				var left := maxf(i * 16.0 - (j % 2) * 8.0, 0.0)
-				draw_rect(Rect2(left, j * 15.0, clampf(320.0 - left, 0.0, 15.0), 12.0 if j == 8 else 14.0), Color(0.55, 0.24, 0.20, 0.22 + 0.05 * ((i * 7 + j * 3) % 3)))
-		draw_rect(Rect2(66, 14, 188, 26), Color("241b30"))
-		draw_string(UIKit.font_big, Vector2(66, 33), "ROSIE'S RECORDS", HORIZONTAL_ALIGNMENT_CENTER, 188, 14, Color("f2b83a"))
-		draw_rect(Rect2(0, 132, 320, 68), Color("8c8494"))
-		draw_line(Vector2(0, 132), Vector2(320, 132), Color("5c5466"), 2.0)
-		for i in 16:                                # paper flags from one lamp to the other
-			var x := 6.0 + i * 19.0
-			var y := 50.0 + 12.0 * sin(PI * fposmod(i / 8.0, 1.0))
-			draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 11, y), Vector2(x + 5.5, y + 12)]), [Color("f2b83a"), Color("5fb0a8"), Color("e8647a")][i % 3])
-		for row in 2:
-			for g in PARTY:
-				if g[2] == row:
-					_one(str(g[0]), Vector2(160.0 + (g[1] - 172.0) * 1.28, 154.0 + row * 17.0), "stand", 1 if g[1] < 160 else -1)
-		draw_rect(Rect2(207, 172, 20, 3), Color("3a2430"))         # a chair, and on it Dot
-		draw_rect(Rect2(208, 174, 2, 18), Color("3a2430"))
-		draw_rect(Rect2(224, 156, 2, 36), Color("3a2430"))
-		_one("dot", Vector2(216, 192), "sit", -1)
-		_one("tess", Vector2(172, 193), "stand", -1)            # he looks at the camera, she does not
-		_one("nico", Vector2(144, 193), "stand", -1)
-		draw_rect(Rect2(0, 0, 320, 200), Color(1.0, 0.82, 0.55, 0.13))
-		draw_set_transform(Vector2.ZERO)
-	func _one(id: String, at: Vector2, how: String, look: int) -> void:
-		var all: Dictionary = DayGuest._cut.get(DayGuest.sheet_of(id), {})
-		var a: Dictionary = all.get(how, all.get("stand", {}))
-		if a.is_empty():
-			return
-		var f: Array = a.frames[0]
-		var r := Rect2(f[1] * 1.3, f[2] * 1.3)
-		draw_rect(Rect2(at + Vector2(-9, -2), Vector2(18, 3)), Color(0.1, 0.05, 0.12, 0.35))
-		draw_texture_rect(f[0], Rect2(at.x + (r.position.x if look > 0 else -r.end.x), at.y + r.position.y, r.size.x * (1 if look > 0 else -1), r.size.y), false)
+	await pile.light_out()
+	pile.queue_free()
 
 ## The photograph in the empty frame of the wall of the shop, from the evening after.
 func _wed_photo(room) -> void:
-	var b = _story()._bit(room, Vector2(522, 200), func(n):
-		n.draw_rect(Rect2(-9, -130, 18, 14), Color("1c1226"))
-		n.draw_rect(Rect2(-8, -129, 16, 12), Color("f3ecd8"))
-		n.draw_rect(Rect2(-7, -128, 14, 9), Color("9a5648"))
-		for i in 7:
-			n.draw_rect(Rect2(-6.2 + i * 1.9, -124.0 + (i % 2) * 0.8, 1.4, 4.4), [Color("f3ead6"), Color("48506e"), Color("5f8f88")][i % 3])
-			n.draw_circle(Vector2(-5.5 + i * 1.9, -124.6 + (i % 2) * 0.8), 0.7, Color("d2a184")), {"stay": true})
+	var b = _story()._bit(room, Vector2(520.6, 200), func(n): SpriteLib.draw_thing(n, "wedding_small", 0, Vector2(0, -116)), {"stay": true})
 	b.modulate = Color(0.95, 0.9, 0.86)
 	if int(book().get("wed_file", 0)) == 0 and room.find_npc("tess") != null:
 		book()["wed_file"] = 1

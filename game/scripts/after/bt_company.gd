@@ -8,10 +8,8 @@ extends Node
 ## tent.mine(r) behind every wait. The numbers are own.num.company, places own.lists (pies), the words bt_ours, bt_pairs, bt_e8_*, bt_bow.
 
 const PAIRS := [["rhea", "lou"], ["duke", "otto"], ["jett", "mae"], ["kowal", "birdie"]]
-const MIKE := Vector2(793, 216)       # Harold stands on the podium where she sits on the other evenings: he hides her painted twin
+const MIKE := Vector2(793, 216)       # Harold stands on the podium, at the desk where she sits on the other evenings
 const PODIUM := 46.0
-const STOOL := Rect2(315, 162, 38, 62)      # where Benny sits in the picture of the show
-const HOUSE := "res://assets/bg2/bw_bigtop/base_0.webp"
 const HERS := Color(1.0, 0.70, 0.84)
 const PLACE := 264.0                  # where a guest stops behind the curtain
 const LANE := 286.0                   # the Front Desk forms a line
@@ -29,7 +27,6 @@ var room: Node:
 	get: return tent.world.room if tent != null and tent.world != null and is_instance_valid(tent.world) else null
 var tess: Partner
 var harold: AfterThing
-var stool: Sprite2D                  # Benny's corner without Benny
 var reached := 0                     # the pair he has got to (4 = Benny): AGAIN goes on there, nobody is beaten twice
 var helped := false                  # she has given him her hand this evening
 var lifting := false                 # .. and is doing so now
@@ -99,9 +96,7 @@ func begin() -> void:
 	tess.wear_hat("tophat")
 	_fights(true)
 	tent.spot(tess, HERS)
-	_reel("an_tess", false)
-	if not is_instance_valid(stool):
-		stool = _empty_stool()
+	tent.painted("tess", false)
 	if harold == null or not is_instance_valid(harold):
 		harold = AfterThing.put(room, "harold_box", MIKE, {"size": Vector2(40, 70), "lift": PODIUM, "color": Color("8a2f3a")})
 	harold.position = MIKE
@@ -525,9 +520,7 @@ func _benny(r: int) -> bool:
 	tent.state = "hello"
 	if tent.tries == 0 and not await tent.wait(room, 1.3) or not tent.mine(r):      # that was everybody
 		return false
-	_reel("an_benny", false)
-	if is_instance_valid(stool):
-		stool.visible = true            # .. but his stool is empty
+	tent.painted("benny", false)        # his stool is empty
 	if not await _come(["benny"], 1.0, r):
 		return false
 	tent.show.air("benny")
@@ -848,43 +841,6 @@ func _lights_run() -> void:
 			return
 
 # ---------------------------------------------------------------- small things
-## One of the painted people of the tent stands up, or sits there again.
-func _reel(id: String, on: bool) -> void:
-	if room == null or room.vis == null or room.vis.life == null:
-		return
-	for x in room.vis.life.reels:
-		if x.name == id and is_instance_valid(x.spr):
-			x.spr.visible = on
-
-## In the picture of the show Benny is painted on his stool, in the one of the lit house the stool stands there alone: a piece of that one,
-## in the light of the show and with soft edges, takes him out of the picture. (To go when there is a still "benny_up".)
-func _empty_stool() -> Sprite2D:
-	var on: Node = null
-	for x in room.vis.life.reels:
-		if x.name == "an_benny" and is_instance_valid(x.spr):
-			on = x.spr.get_parent()
-	var whole := load(HOUSE) as Texture2D if on != null and ResourceLoader.exists(HOUSE) else null
-	if whole == null:
-		return null
-	var im := whole.get_image()
-	if im.is_compressed():
-		im.decompress()
-	im = im.get_region(Rect2i(int(STOOL.position.x * 3.0), int((STOOL.position.y + 28.0) * 3.0), int(STOOL.size.x * 3.0), int(STOOL.size.y * 3.0)))
-	im.convert(Image.FORMAT_RGBA8)
-	for y in im.get_height():
-		for x in im.get_width():
-			var c := im.get_pixel(x, y)
-			var edge := minf(minf(x, im.get_width() - 1 - x), minf(y, im.get_height() - 1 - y))
-			im.set_pixel(x, y, Color(c.r * 0.36, c.g * 0.23, c.b * 0.52, clampf(edge / 8.0, 0.0, 1.0)))
-	var s := Sprite2D.new()
-	s.texture = ImageTexture.create_from_image(im)
-	s.centered = false
-	s.position = STOOL.position
-	s.scale = Vector2.ONE / 3.0
-	s.visible = false
-	on.add_child(s)
-	return s
-
 ## What a bell may cut short: a swing goes on to its end, a ring closes another time. And his voice comes from the top of his box, not
 ## from the middle of it.
 func _physics_process(_d: float) -> void:
@@ -919,8 +875,5 @@ func leave() -> void:
 	if tess != null and is_instance_valid(tess):
 		room.remove_npc(tess)
 	tess = null
-	if is_instance_valid(stool):
-		stool.queue_free()
-	stool = null
-	_reel("an_tess", true)
-	_reel("an_benny", true)
+	tent.painted("tess", true)
+	tent.painted("benny", true)

@@ -972,6 +972,20 @@ func _done(said: String, won_it: bool) -> void:
 		_house_lights()
 
 ## The lights go up: he stands at the board, everybody is back in his place, and what he held is in his hand again.
+## Tess at her desk, Benny on his stool and Walter at the piano are painted in the picture of the show. Whoever steps into the ring
+## leaves an empty place behind.
+const PLACES := {"tess": "desk_empty", "benny": "stool_empty", "walter": "stand_empty"}
+
+func painted(who: String, there: bool) -> void:
+	var r: Node = world.room if world != null else null
+	if not is_instance_valid(r) or r.vis == null:
+		return
+	r.vis.show_state(PLACES[who], not there, true)
+	if r.vis.life != null:
+		for x in r.vis.life.reels:
+			if x.name == "an_" + who and is_instance_valid(x.spr):
+				x.spr.visible = there
+
 func _house_lights() -> void:
 	run += 1
 	var r := run
