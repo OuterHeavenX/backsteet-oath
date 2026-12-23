@@ -497,6 +497,7 @@ func _carry() -> void:
 	var p := nico()
 	if p.state != "carried" or p.carrier != b:
 		b.carried_actor = null
+		b.overhead = 0.0
 		_done()
 		return
 	b.set_state("carry")
@@ -520,6 +521,9 @@ func _put_down_nico(hurts: bool) -> void:
 	p.position = room.clamp_ground(b.position + Vector2(b.facing * 26.0, 1.0))
 	p.z = 0.0
 	p.vz = 0.0
+	if p.dead or p.hp <= 0:                            # beaten in his arms: he goes down like anybody else
+		p.set_state("knockdown")
+		return
 	p.set_state("idle")
 	if hurts:
 		p.receive_hit(b, {"power": 9, "kb": 40, "hitstun": 22, "unblockable": true, "sfx": "land", "fx": "dust", "hitstop": 3}, 9.0 * b.power_mult, b.facing)
