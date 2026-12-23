@@ -126,6 +126,10 @@ func _build_visuals() -> void:
 		fg_root.z_index = 45
 		add_child(fg_root)
 		vis.build(self, bg_root, glow_back, glow_front, fg_root)
+		var edges := PictureEdges.new()
+		edges.width = width
+		edges.z_index = 90                                   # over the rain too
+		add_child(edges)
 	if vis.v2:
 		pass
 	elif not interior:
@@ -789,7 +793,8 @@ func _update_camera(snap: bool) -> void:
 	cy += _cam_lift
 	camera.position = Vector2(cam_x + off.x, cy + off.y)
 
-## The pictures of the rooms go on below the street's edge, to y 388.
+## The pictures of the rooms reach from y -28, above what a wide screen shows, to y 388, below the street's edge.
+const PICTURE_TOP := -28.0
 const PICTURE_END := 388.0
 var _talk_low := 0.0             # how much lower the camera looks for the conversation that runs, or has just ended
 var _talk_hold := 0
@@ -2050,3 +2055,14 @@ func clear_lane_hazards() -> void:
 	for h in lane_hazards.duplicate():
 		if is_instance_valid(h):
 			h.cancel()
+
+## A screen taller than the pictures (4:3 without touch buttons) has a plain strip above and below them. A hill far away or a flower
+## tub in the foreground may be higher than the picture: what sticks out stays hidden.
+class PictureEdges extends Node2D:
+	const FAR := 1000.0
+	var width := 0.0
+
+	func _draw() -> void:
+		var plain: Color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")
+		draw_rect(Rect2(-FAR, PICTURE_TOP - FAR, width + 2.0 * FAR, FAR), plain)
+		draw_rect(Rect2(-FAR, PICTURE_END, width + 2.0 * FAR, FAR), plain)
