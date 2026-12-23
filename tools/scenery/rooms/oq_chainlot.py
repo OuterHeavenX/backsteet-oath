@@ -876,7 +876,7 @@ def underpass(K):
             q.build()
         if on:
             K.flicker('signal', (1396, 1420, -26, 24), o, 'blink', period=5.2, duty=.7)
-    text('RIVER LINE', X(1372), Z(102.6), .36, paint('#f0e8d4', .5, .5), font='BebasNeue-Regular.ttf', y=-.25, ext=.004, bev=0, width=X(66), name='river line sharp')
+    text('RIVER LINE', X(1372), Z(103.0), .30, paint('#f0e8d4', .5, .5), font='BebasNeue-Regular.ttf', y=-.25, ext=.004, bev=0, width=X(54), name='river line sharp')       # clear of both flanges
     w = Face(1300, 1440, 56, name='pass bills')
     w.picture(art2d.label('CLEARANCE 10 FT', '#d8a83a', '#1c1a22', w=300, h=70), 1376, 116.5, 1.1, .20, 0, out=.30)
     w.picture(art2d.stain(3, 'rust'), 1340, 76, 1.2, 1.1, out=.105, name='card noink')
