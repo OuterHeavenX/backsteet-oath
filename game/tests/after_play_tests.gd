@@ -441,6 +441,10 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 				await tap(button, 2)
 			still = 0
 		elif j == After.parts.bigtop:
+			if j.ring != null and j.state == "bout" and ended and Engine.get_physics_frames() - from > 28800:      # the open ring goes on for up to 35 rounds: after eight minutes he has seen enough
+				print("NOTE %6.1f min  he leaves the open ring in round %s" % [_minutes(), j.ring.at])
+				j.give_up()
+				await frames(60)
 			await brawl(button, func(): return w.top_menu() != null or After.job != j or Story.busy, 1200)
 			still = 0
 		elif j == After.parts.line:

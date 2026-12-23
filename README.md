@@ -36,8 +36,8 @@ Tested by automated play; no human playtest yet). Play it in the browser: https:
   repeatable courier rush jobs; Benny's nine-bout ladder; New Game+; finished dialogue, ending and credits.
 - **A Hundred Lamps**, for the evenings after the story: *Night Calls* (gangs flare up again and people ring Tess's radio show: 54 calls of nine
   kinds, eight gentlemen in hats, twelve odd ones), *the Big Top* (eight evenings of three bouts in a circus tent whose house wants a show, then an
-  open ring without end) and *Line 4 to the Sea* (seventeen kinds of stops in the dark, four stations and those who guard them, twenty records
-  that change the rules). Every lamp lights a bulb over the streets; tickets buy hats for Nico, Tess and the dog; at level 30 the bar goes on filling.
+  open ring of up to 35 rounds) and *Line 4 to the Sea* (almost twenty kinds of stops in the dark, four stations and those who guard them, twenty
+  records that change the rules). Every lamp lights a bulb over the streets; tickets buy hats for Nico, Tess and the dog; at level 30 the bar goes on filling.
 - 3 save slots with backup and corruption recovery, JSON export/import, keyboard/controller rebinding,
   touch controls, accessibility options (text size and speed, shake/flash, Relaxed difficulty).
 
