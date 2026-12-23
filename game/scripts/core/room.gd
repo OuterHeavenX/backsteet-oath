@@ -2169,6 +2169,8 @@ func set_cutscene(on: bool) -> void:
 ## The hat he has chosen (GameState.after.wear.nico). Whoever has something to tell him gets his face: in a scene he takes it off.
 var hats_on := false             # ... unless the scene is about the hat
 func dress_player() -> void:
+	if not is_instance_valid(player):      # a scene that ends when its room is already being left
+		return
 	var was := player.hat
 	player.wear_hat("" if cutscene and not hats_on else str(GameState.worn("nico")))
 	if was != "" and player.hat == "":
