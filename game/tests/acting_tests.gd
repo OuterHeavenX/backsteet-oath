@@ -1365,6 +1365,9 @@ func test_last_look() -> void:
 			check(t.anim == "bat", "Tess has the bat on her shoulder")
 		await _skip_at(0)
 		await until(idle, 300)
+		await frames(10)
+		t = room().find_npc("tess")
+		check(t == null or t.anim == "bat_walk", "and walks on when the scene is over, left at line %d (%s)" % [n, t.anim if t != null else ""])
 		check(await until(func(): return room().find_npc("tess") == null, 400) and GameState.has_flag("tess_neon_done"), "Tess has gone, left at line %d" % n)
 	# midnight on the roof is dark, and the next evening is not
 	for n in [2, 0]:

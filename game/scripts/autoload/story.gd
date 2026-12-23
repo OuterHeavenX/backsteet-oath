@@ -810,9 +810,10 @@ func _walk_off(room: Node, a: Actor, tgt: Vector2) -> void:
 	var guard := 0
 	if a is NPC:
 		a.mode = "leave"      # an idle neighbour keeps turning to the player, and would leave walking backwards
-	if a.scripted_anim == "":
-		a.scripted_anim = "walk"
+	var gait: String = a.scripted_anim if a.scripted_anim != "" else "walk"
 	while _valid(room) and is_instance_valid(a) and absf(a.position.x - tgt.x) > 4 and guard < 400:
+		if a.scripted_anim == "":
+			a.scripted_anim = gait      # the end of the scene takes every pose away, and nobody glides out standing still
 		var d := signf(tgt.x - a.position.x)
 		a.position.x += d * 1.4      # the room draws them, in step with the ground
 		a.facing = int(d)
