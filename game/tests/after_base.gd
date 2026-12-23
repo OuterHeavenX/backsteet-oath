@@ -141,8 +141,9 @@ func ride_on(button: String, cond: Callable, max_frames: int = 20000, at_tube: C
 		t += 3
 	steer(Vector2.ZERO)
 	if not cond.call():
-		print("NOTE stuck after %d: step %s, stop %s, menu %s, paused %s, black %s, nico %s, foes %s, box %s, scene %s" % [t, line_.step, line_.stop, w.top_menu(), get_tree().paused, line_._black, nico().position if nico() else Vector2.ZERO,
-			enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state, e.leaving]), w.dialogue.active, room() != null and room().cutscene])
+		print("NOTE stuck after %d: step %s, stop %s, room %s, arena %s, menu %s, paused %s, black %s, nico %s, foes %s, box %s, scene %s, book %s" % [t, line_.step, line_.stop, room().room_id if room() != null else "none", room().arena if room() != null else null,
+			w.top_menu(), get_tree().paused, line_._black, [nico().position, nico().state, nico().control_enabled] if nico() else null, enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state, e.leaving]), w.dialogue.active,
+			room() != null and room().cutscene, JSON.stringify(line_.book())])
 	return cond.call()
 
 func at_doors() -> bool:
