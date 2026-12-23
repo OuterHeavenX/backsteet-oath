@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## One evening of the Big Top from the poster to the house lights (scripts/after/bigtop.gd), the posters (ui/bt_board.gd), the open
 ## ring (bt_open.gd), the people in the tent, and everything that can go wrong on the way: scripts/after/*.gd of the tent.
 
-const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers"]
+const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers", "measure"]
 
 func tent() -> Node:
 	return After.parts.bigtop
@@ -592,3 +592,86 @@ func _helpers() -> void:
 	check(await until(func(): return After.job == null and not w.transitioning, 1200), "helpers: over")
 	await frames(60)
 	tidy("helpers")
+
+## Somebody who has read the card: three fists, a kick, a kick from the air, and from the beginning. He knows nothing of the guests' tricks.
+var _turn := 0
+func _varied(over: Callable) -> void:
+	_turn += 1
+	var p := nico()
+	var near := func() -> bool: return enemies().any(func(e): return not (e is Boss and e.brain is BtGuest and e.brain.out) and absf(e.position.x - p.position.x) < 34.0 and absf(e.position.y - p.position.y) < 10.0)
+	match _turn % 3:
+		0:
+			await brawl("punch", over, 34)
+		1:
+			await brawl("kick", func(): return over.call() or (p.state == "attack" and p.atk_id.begins_with("kick")), 40)
+			await until(func(): return p.state != "attack", 40)
+		2:
+			if near.call() and p.state in ["idle", "walk"]:
+				await tap("jump", 2)
+				await frames(9)
+				await tap("kick", 2)
+				await until(func(): return p.z <= 0.0 and p.state != "attack", 60)
+			else:
+				_turn -= 1
+				await brawl("punch", func(): return over.call() or near.call(), 20)
+
+## Nobody holds a hand over him here: MEASURE="3:24:kick,9:18:punch:relaxed" plays evening 3 (9 = the open ring) at that level with one
+## button and says what it costs: seconds of fight, how often he went down and got up again (AGAIN, in the ring: how far he got).
+func _measure() -> void:
+	for row in OS.get_environment("MEASURE").split(",", false):
+		var c := row.split(":")
+		var no := int(c[0])
+		Settings.difficulty = "relaxed" if c.size() > 3 and c[3] == "relaxed" else "normal"
+		var t: Node
+		if no == 9:
+			t = await ring_up(int(c[4]) if c.size() > 4 else 1, {"open_met": 1}, int(c[1]))
+			answer = int(OS.get_environment("BENNY"))
+		else:
+			await in_tent({"level": int(c[1]), "won": range(1, 9).map(func(i): return "bt_%da" % i)})
+			t = tent()
+			t.raise(no)
+			await until(func(): return t.state == "bout", 1500)
+		god = false
+		var lost := [0]
+		nico().damaged.connect(func(_a, n): lost[0] += n)
+		var falls := 0
+		var marks: Array = []
+		var was := ""
+		var fight := 0
+		var began := room().ticks
+		var low := 1.0
+		while falls < 6 and room().ticks - began < 60 * 1500:
+			var now := "R%d" % t.ring.at if t.ring != null else "%d%s" % [t.bout, "" if no != 8 or t.company == null or t.bout < 2 else ".%d" % t.company.reached]
+			if now != was:
+				marks.append("%s@%ds %.1f" % [now, fight / 60, float(lost[0]) / GameState.max_hp()])
+				was = now
+			if t.fighting():
+				var a := room().ticks
+				if c[2] == "varied":
+					await _varied(func(): return not t.fighting())
+				else:
+					await brawl(c[2], func(): return not t.fighting(), 30)
+				fight += room().ticks - a
+				low = minf(low, float(nico().hp) / GameState.max_hp())
+			else:
+				steer(Vector2.ZERO)
+				await frames(4)
+			if w.top_menu() is ResultSheet:
+				if not w.top_menu().data.lost:
+					break
+				falls += 1
+				if no == 9:
+					break
+				await press_sheet("go")
+				await until(func(): return t.fighting(), 600)
+		var d: Dictionary = w.top_menu().data if w.top_menu() is ResultSheet else {}
+		print("NOTE %s: %s, %d s of fight, fell %d times, %.1f lives, %s, best row %d, pays %s" % [row, d.get("title", "?"), fight / 60, falls, float(lost[0]) / GameState.max_hp(),
+			t.show.stars if t.show != null else {}, t.top_blows, [d.get("xp", 0), GameState.xp_needed(GameState.level), d.get("cash", 0), d.get("tickets", 0)]])
+		print("NOTE   ", " | ".join(marks))
+		god = true
+		Settings.difficulty = "normal"
+		if w.top_menu() is ResultSheet:
+			await press_sheet("stay")
+		else:
+			t.give_up()
+		await frames(90)

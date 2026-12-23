@@ -489,7 +489,9 @@ func rule_card(title: String, sub: String = "", r: int = -1) -> bool:
 	var c := BtBoard.RuleCard.new()
 	c.title = title
 	c.rule = sub
+	c.under = world.hud.plate.get_global_rect()
 	world.ui_layer.add_child(c)
+	world.ui_layer.move_child(c, world.hud.get_index())      # it slides in behind his health
 	Audio.sfx("cloth", -6.0)
 	var ok := await tap_wait(num("pause", "card", 180.0) / 60.0, r if r >= 0 else run)
 	if is_instance_valid(c):
@@ -934,6 +936,8 @@ func _share() -> float:
 
 func _xp(share: float) -> int:
 	given += share
+	if not left_open().is_empty():      # whoever closes the game on the sheet and goes on has had this already
+		book().run["given"] = given
 	return int(GameState.xp_needed(GameState.level) * share * GameState.ng_mult("reward"))
 
 func _sheet(won_it: bool) -> String:
@@ -1040,8 +1044,16 @@ func _clear() -> void:
 	show = null
 
 # ---------------------------------------------------------------- losing
+## Nobody is left who could have beaten him: a bout, a round, a guest or the whole evening is won, whatever became of him meanwhile.
+func _is_his() -> bool:
+	return victory or state == "pause" or (ring != null and state == "over") \
+			or (company != null and state == "guest" and guests.all(func(g): return g.out))
+
 func knocked_out(room: Node) -> bool:
 	if company != null and state == "guest" and await company.fallen():
+		return true
+	if _is_his():                    # the last of them went down in the same moment: it is won, and he gets up for it
+		get_up(room, maxf(num("pause", "heal", 0.3), float(room.player.hp) / GameState.max_hp()))
 		return true
 	run += 1
 	var r := run
@@ -1054,10 +1066,6 @@ func knocked_out(room: Node) -> bool:
 		return true
 	Audio.sfx("applause", -3.0)
 	crowd("clap")
-	var line: Array = own().get("air", {}).get("bt_lost_air", {}).get("8" if no == 8 else str(tries % 3 + 1), [])
-	if line.size() > 2:
-		var desk: Array = own().get("lists", {}).get("desk", [790, 150])
-		room.call_from(Vector2(float(desk[0]), float(desk[1])), str(line[2]), 3.0)
 	if not await wait(room, 0.8) or not mine(r):
 		return true
 	if ring != null:

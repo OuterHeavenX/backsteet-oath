@@ -604,7 +604,7 @@ func _dead_state() -> void:
 	vel = vel.move_toward(Vector2.ZERO, 600 * DT)
 	if state_t == 1:
 		on_defeated()
-	if state_t > 70:
+	if state_t > 70 and not has_meta("helped"):      # somebody is on the way to him: he does not fade
 		visible = (state_t / 3) % 2 == 0
 	if state_t > 100 and team != TEAM_PLAYER:
 		state = "removed"

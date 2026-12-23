@@ -126,6 +126,10 @@ func _step(d: Vector2) -> void:
 func _whole(no: int, level: int, how: String) -> Array:
 	var t: Node = await _guest_in(no, level, false)
 	var from: int = room().ticks
+	var by := {}                       # what it was that hurt him, in hundredths of a life
+	nico().damaged.connect(func(a, n):
+		var what: String = a.last_attacker.atk_id if is_instance_valid(a.last_attacker) and a.last_attacker.state == "attack" else "trick"
+		by[what] = int(by.get(what, 0)) + roundi(100.0 * n / GameState.max_hp()))
 	var extra := Callable()
 	if how == "clever":
 		extra = _clever.bind(t, no)
@@ -133,7 +137,7 @@ func _whole(no: int, level: int, how: String) -> Array:
 	var secs: float = (room().ticks - from) / 60.0
 	var r := [secs, float(lost) / GameState.max_hp(), t.show.stars.duplicate(), t.guests.map(func(g): return g.tricks)]
 	check(won, "evening %d at level %d is won with %s" % [no, level, how])
-	print("NOTE %d:%d:%s %.0f s, %.2f lives, %s, tricks %s" % [no, level, how, r[0], r[1], r[2], r[3]])
+	print("NOTE %d:%d:%s %.0f s, %.2f lives, %s, tricks %s, %s" % [no, level, how, r[0], r[1], r[2], r[3], by])
 	return r
 
 func _wins(no: int) -> void:
