@@ -144,6 +144,42 @@
    "density": 3,
    "repeat": false,
    "requires": "stage==tess_raid"
+  },
+  {
+   "name": "window_open",
+   "files": [
+    "state_window_open.webp"
+   ],
+   "parallax": 1.0,
+   "x": 964.333,
+   "y": 48.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah_letter_12"
+  },
+  {
+   "name": "abel_open",
+   "files": [
+    "state_abel_open.webp"
+   ],
+   "parallax": 1.0,
+   "x": 190.333,
+   "y": 50.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah_letter_4"
+  },
+  {
+   "name": "line_plate",
+   "files": [
+    "state_line_plate.webp"
+   ],
+   "parallax": 1.0,
+   "x": 992.333,
+   "y": 142.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:line & sx_day"
   }
  ],
  "fg": [
@@ -342,8 +378,17 @@
    "energy": 0.22,
    "flicker": "none",
    "link": "records",
-   "requires": "tess_met",
-   "unless": "stage==tess_raid"
+   "requires": "tess_met & !stage==tess_raid | act4_done & ah_letter_12 | gate:line & sx_day"
+  },
+  {
+   "x": 996.5,
+   "y": 86,
+   "r": 40,
+   "color": "#ffc070",
+   "energy": 0.2,
+   "flicker": "slow",
+   "rim": 0.4,
+   "requires": "act4_done & ah_letter_12"
   }
  ],
  "ambient": [
@@ -812,7 +857,8 @@
     22
    ],
    "requires": "tess_met",
-   "unless": "stage==tess_raid"
+   "unless": "stage==tess_raid",
+   "dim": true
   },
   {
    "type": "anim",
@@ -839,7 +885,7 @@
  "moods": [
   {
    "name": "evening",
-   "requires": "a4_evening & !act4_done"
+   "requires": "a4_evening & !act4_done | gate:line & ah:day==1 | act4_done & ah:evening"
   }
  ]
 }

@@ -6,6 +6,7 @@ import random
 from PIL import Image, ImageDraw
 
 from kit import seagate as sg
+from kit import skyport as sp
 from kit import street as st
 from kit.arch import *
 from scn import rig
@@ -21,6 +22,13 @@ STATES = dict(
     rosie_open=dict(region=(872, 1190, 44, 300), requires='tess_met'),
     rosie_raid=dict(region=(872, 1190, 44, 300), requires='stage==tess_raid', over='rosie_open'),
 )
+# A Hundred Lamps, by day and in the last light. They lie in the region of rosie_open, but without `over`: rosie_open keeps its own moving parts
+LATER = dict(
+    window_open=dict(region=(972, 1018, 56, 112), requires='act4_done & ah_letter_12'),       # the window that has been stuck since she was four, and a lamp on the sill
+    abel_open=dict(region=(198, 238, 58, 114), requires='act4_done & ah_letter_4'),           # the last paper flower has been thrown: an empty hook
+    line_plate=dict(region=(1000, 1026, 150, 174), requires='gate:line & sx_day'),            # the house is a stop now
+)
+STATES.update(LATER)
 # sunlit places on the road, between the shadows of the houses across the street
 SUNLIT = [(612, 742, 256, 316), (1196, 1372, 262, 330), (60, 128, 258, 300)]
 
@@ -39,7 +47,8 @@ def evening(K):
     light('AREA', (X(-190), -3.4, 3.2), 5200, '#ffb052', 5., (0, math.radians(-82), 0), 4.)      # and it is brighter the nearer you get to the sea
 
 
-MOODS = dict(evening=dict(requires='a4_evening & !act4_done', light=evening, STATES={},
+# after the story twice more: on the first step of Opening Day, and while the last letter is the only one in the bag
+MOODS = dict(evening=dict(requires='a4_evening & !act4_done | gate:line & ah:day==1 | act4_done & ah:evening', light=evening, STATES=LATER,
                           LOOK=dict(exposure=1.02, sat=1.08, contrast=1.12, lift='#120a1c', shadow_tint='#3c3c8c', light_tint='#ffc070', tint=.14, bloom=.6),
                           META=dict(rim=dict(color='#ffb050', dir=[1., .08], strength=.85), cast_shadow=dict(dir=[1.9, .24], alpha=.30)),
                           LIGHTMAP=dict(level=.92, floor=.68, tint=(1.08, 1., .9))))
@@ -66,6 +75,94 @@ def west_end(K):
         sg.gate(K, 0, 94, lit=w == 'sea', boards=w == 'open', sign=w == 'sea', hour='evening' if K.mood == 'evening' else 'dusk')
 
 
+# ================================================================================================= A Hundred Lamps: two windows that open, a plate
+def unbuilt(f, fn):
+    """builds something and takes it away again: its opening in the wall, its dice and its material numbers stay, so nothing after it changes"""
+    n = {k: len(v) for k, v in vars(f.g).items() if isinstance(v, list)}
+    with grab() as o:
+        fn()
+    for k, m in n.items():
+        del getattr(f.g, k)[m:]
+    for b in list(o):
+        b.hide_render = True
+
+
+def sash_up(f, u, y, w, h, c, head, blow=1.):
+    """a sash window with the lower half pushed up behind the upper one, warm inside, and the curtain has found the way out; blow = how far"""
+    g, d, T = f.g, f.d, f.trim
+    x, hw, z1, z0 = X(u), X(w) / 2, f.z(y), f.z(y + h)
+    fm = paint('#e8dcc4', .5, .3, .5, under='#8c8478')
+    g.box(x - hw - .10, x + hw + .10, d - .10, d + .10, z0 - .10, z0, T)
+    if head == 'stone':
+        g.box(x - hw - .13, x + hw + .13, d - .055, d + .10, z1, z1 + .20, T), g.box(x - .10, x + .10, d - .085, d, z1 - .01, z1 + .23, T)
+    else:
+        g.box(x - hw - .16, x + hw + .16, d - .20, d + .05, z1 + .16, z1 + .24, T), g.box(x - hw - .10, x + hw + .10, d - .06, d + .05, z1, z1 + .16, T)
+        for sd in (-1, 1):
+            g.box(x + sd * (hw + .07) - .05, x + sd * (hw + .07) + .05, d - .16, d, z1 - .12, z1 + .16, T)
+    t, zm = .05, z1 - (z1 - z0) * .40
+    for a, b, e0, e1 in ((x - hw, x - hw + t, z0, z1), (x + hw - t, x + hw, z0, z1), (x - hw, x + hw, z0, z0 + .03), (x - hw, x + hw, z1 - t, z1)):
+        g.box(a, b, d + .07, d + .15, e0, e1, fm)
+    for z, e in ((zm, .06), (zm + .13, .05)):                                       # two bars close together: both sashes are up there
+        g.box(x - hw, x + hw, d + (.05 if e > .055 else .10), d + .14, z - e / 2, z + e / 2, fm)
+    g.box(x - .013, x + .013, d + .10, d + .13, zm, z1, fm)
+    g.quad(x - hw + .02, x + hw - .02, zm, z1, d + .115, glass(refl=.07, dirt=.05))
+    den(g, x, hw, z0, z1, d, 'curtain', True, '#ffb45c', None, 74)
+    m = cloth(c)
+    curtain(g, x + hw * .52, x + hw, z0 + .02, z1, d + .21, m, 3)
+    g.sheet(lambda p, q: (x - hw + .02 + (hw * .62 + .05 * q) * p - (.17 * blow) * q ** 1.6 * (1 - .4 * p), d + .20 - (.34 * blow + .12) * q ** 1.3 - .035 * math.sin(p * 13 + q * 4),
+                          z1 - .30 - (z1 - z0 - .30) * (.98 - .20 * blow * p) * q + .05 * blow * math.sin(q * 5 + p * 3) * q), 14, 14, m)
+
+
+def sill_lamp(K, f, u, y):
+    """the lamp Rosie always had in this window. Now it stands outside, on the sill"""
+    x, d, z = X(u), f.d - .02, f.z(y) + .005
+    g = G('sill lamp')
+    br = flat('#d8a848', .28, .6, .6)
+    g.lathe([(0, 0), (.085, 0), (.09, .02), (.03, .05), (.055, .12), (.02, .19), (.016, .28), (0, .28)], x, d, z, br, 18)
+    g.tube([(x + .08, d, z + .02), (x + .13, d + .04, z + .01), (x + .13, d + .2, z + .06)], .010, flat('#3a2a28'), 5)      # its cord goes in over the sill
+    g.build()
+    q = G('sill shade')
+    q.lathe([(.160, .24), (.158, .26), (.085, .50), (.080, .50)], x, d, z, emit('#ffdc98', 5, 2.3), 24)
+    q.build()
+    sp.halo(x, z + .36, .62, '#ffb860', .30, d - .20)
+    geo.light('POINT', (x, d - .34, z + .30), 26, '#ffc070', .10)
+    K.glow(u, y - 10, 40, '#ffc070', .20, flicker='slow', rim=.4)
+
+
+def abels_hook(f, u, y, h):
+    """for all those years a paper flower hung here. The hook is still there, a thread, and one petal on the sill"""
+    g, d, x = f.g, f.d, X(u) + .06
+    zt = f.z(y) - h / 26.63 * .40 - .03
+    dk = flat('#2a1c20', .4)
+    g.tube([(x, d + .02, zt), (x, d + .02, zt - .08), (x + .035, d + .02, zt - .13), (x + .02, d + .02, zt - .19), (x - .035, d + .02, zt - .19), (x - .055, d + .02, zt - .14)], .016, dk, 7)
+    g.tube([(x + .005, d + .015, zt - .195), (x - .02, d + .01, zt - .25), (x + .03, d + .01, zt - .30), (x + .015, d + .01, zt - .35)], .009, flat('#e03a3a', .8), 5)
+    z0 = f.z(y + h)
+    for k, (a, c) in enumerate(((-.10, '#fffaf0'), (-.02, '#f8c8d0'))):
+        g.sheet(lambda p, q, a=a: (X(u) + a + .11 * p, d - .07 + .10 * q, z0 + .012 + .05 * math.sin(p * 3.14) + .02 * k), 5, 3, flat(c, .8))
+
+
+@art2d.cached
+def four_png(w=240):
+    im = Image.new('RGBA', (w, w), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((2, 2, w - 3, w - 3), fill='#d8b050'), d.ellipse((11, 11, w - 12, w - 12), fill='#124636'), d.ellipse((22, 22, w - 23, w - 23), outline='#fffaea', width=7)
+    d.text((w * .37, w * .50), '4', font=art2d.font('AlfaSlabOne-Regular.ttf', 116), fill='#fffaea', anchor='mm')
+    x = w * .735
+    d.rectangle((x - 9, 74, x + 9, 134), fill='#fffaea'), d.polygon([(x - 25, 126), (x + 25, 126), (x, 172)], fill='#fffaea')
+    return im
+
+
+def line_plate(f):
+    """right under the 41, as straight as if the city had put it there"""
+    u, y, r = 1014.6, 162.4, .215
+    g = G('line plate')
+    g.lathe([(r, -.135), (r + .012, -.130), (r, -.115), (0, -.115)], X(u), 0, Z(y, -.13), flat('#b88c3e', .35, .6, .5), 28, 'y')
+    for s in (-1, 1):
+        g.box(X(u) - .03, X(u) + .03, -.12, -.02, Z(y, -.13) + s * .12 - .02, Z(y, -.13) + s * .12 + .02, iron())
+    g.build()
+    geo.card(four_png(), X(u), Z(y, -.14), r * 2, r * 2, y=-.142, rough=.3, glow=.22, name='line plate card solid sharp')
+
+
 # ================================================================================================= the brownstones, x 94..300
 def brownstone(u0, u1, top, wall, door, parlour, upper, pw=19, trim='#d2c2a8', door_c='#7a2a30', number=None, lit=(), cloths=('#a8483c', '#8a7a4a'), fills=None, brackets=4, arch=False, glow='#ffc070', ground_lit=()):
     f = Face(u0, u1, top, wall, trim=stone(trim), name='brownstone')
@@ -81,7 +178,14 @@ def brownstone(u0, u1, top, wall, door, parlour, upper, pw=19, trim='#d2c2a8', d
         for k in range(7):
             f.g.box(X(u - 7.4 + k * 2.4) - .008, X(u - 7.4 + k * 2.4) + .008, .03, .05, Z(209.5), Z(199.5), iron())
     for i, u in enumerate(upper):
-        f.win(u, 72, 17, 32, 'arch' if arch else 'sash', lit=i in lit, head='stone' if arch else 'hood', cloth_=cloths[(i + 1) % len(cloths)], fill=(fills or {}).get(i))
+        put = lambda: f.win(u, 72, 17, 32, 'arch' if arch else 'sash', lit=i in lit, head='stone' if arch else 'hood', cloth_=cloths[(i + 1) % len(cloths)], fill=(fills or {}).get(i))
+        if u == 218 and core.K.state == 'abel_open':
+            unbuilt(f, put)
+            with aside(77):
+                sash_up(f, u, 72, 17, 32, cloths[(i + 1) % len(cloths)], 'hood', blow=.4)
+                abels_hook(f, u, 72, 32)
+        else:
+            put()
     f.cornice(brackets=brackets, h=.42, proj=.36, mat=paint(trim, .7, .5, .7, under='#8a6a50'))
     f.roof(1.9)
     return f
@@ -563,7 +667,7 @@ def alley(K):
 # ================================================================================================= Rosie's Records, x 900..1160
 def rosie(K):
     """shut: three roller shutters, posters, the mark of a brick. State rosie_open: Tess has the lights on. State rosie_raid: the Gray Jackets were here"""
-    is_open = K.state in ('rosie_open', 'rosie_raid') or bool(K.mood)
+    is_open = K.state in ('rosie_open', 'rosie_raid', 'window_open', 'line_plate') or bool(K.mood)
     raid = K.state == 'rosie_raid'
     u0, u1 = 900, 1160
     r = random.Random(41)                                   # own dice, so both states share every brick
@@ -574,7 +678,13 @@ def rosie(K):
     ups = (925, 995, 1065, 1135)
     if is_open:
         f.win(ups[0], 66, 18, 30, 'boarded')
-        f.win(ups[1], 66, 18, 30, lit=True, fill='lamp', cloth_='#c86a8a', head='stone')
+        if K.state == 'window_open':
+            unbuilt(f, lambda: f.win(ups[1], 66, 18, 30, lit=True, fill='lamp', cloth_='#c86a8a', head='stone'))
+            with aside(76):
+                sash_up(f, ups[1], 66, 18, 30, '#c86a8a', 'stone')
+                sill_lamp(K, f, ups[1] + 1.5, 96)
+        else:
+            f.win(ups[1], 66, 18, 30, lit=True, fill='lamp', cloth_='#c86a8a', head='stone')
         f.win(ups[2], 66, 18, 30, lit=False, fill='bare')
         f.win(ups[3], 66, 18, 30, lit=True, fill='plant', cloth_='#4a7a8a', head='stone')
         for sd in (-1, 1):                                  # tape over the cracked pane
@@ -840,6 +950,9 @@ def shop_open(K, f, fronts, GR, raid):
     f.door(1030, w=.92, h=2.30, style='shop', color='#241f2a', frame='#2f6a4c', transom=.40, lit=True, glow='#ffc070', sign='OPEN' if not raid else 'CLOSED')
     f.picture(art2d.graffiti('TESS 1620', 'tag', ('#ffd23a', '#000', '#000'), 7), 1101, 206.5, .74, .22, -.02, out=.09, name='card')
     f.picture(art2d.label('41', '#1e4a8a', '#f4efe4', w=130), 1016, 150, .22, .18, out=.10)
+    if K.state == 'line_plate':
+        with aside(78):
+            line_plate(f)
     f.picture(art2d.poster('radio'), 1155, 152, .30, .42, 0., out=.02)
     g2 = G('open foot')
     for u in (1010, 1050):
@@ -1110,3 +1223,6 @@ def build(K):
     if K.state:                                             # what has a condition of its own is noted down once, with the empty picture: make.py would add it again for every state
         for q in (K.glows, K.ambient):
             q[:] = [e for e in q if 'requires' not in e and 'unless' not in e]
+    if K.state in ('window_open', 'line_plate') and not K.mood:             # her neon and she herself are there already, with rosie_open
+        for q in (K.flickers, K.anims, K.sprites):
+            q[:] = [e for e in q if e['name'] not in ('records', 'tess')]
