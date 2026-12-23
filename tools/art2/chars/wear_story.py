@@ -193,6 +193,9 @@ def frank(A):
     def z(**kw):
         return T(**dict({k: base[k] for k in ('hip', 'lean', 'twist', 'tilt', 'fn', 'ff', 'toe_f', 'expr')}, **kw))
     q = dict(hn=(6.0, -20.2), hf=(13.8, -19.8), hand_n='fist', hand_f='fist', eb_n='back', eb_f='down', fist_ang_n=4.0, fist_ang_f=8.0, far_arm_front=True, cap=(FRANKS, 12.0, 0.88, 'both'), lean=2.0)
+    kit = [T(**dict(dict(p), snare=False)) for p in A['drum']['frames']]        # at the painted drums of the bandstand: his brushes, no drum of his own
+    A['brushes'] = seqs([kit[0], kit[3]], seq=[0, 0, 0, 0, 0, 0, 0, 1], fps=5)
+    A['brush_beat'] = once([kit[2], kit[1], kit[0]], fps=8)
     A['cap_hold'] = seqs([z(tilt=6.0, look=(1.0, 0.7), **q), z(tilt=7.5, look=(1.0, 0.7), **dict(q, hn=(6.0, -19.8), hf=(14.0, -19.2), cap=(FRANKS, 5.0, 0.88, 'both'))), z(tilt=-2.0, look=(1.0, -0.1), **q)],
                          seq=[0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 2, 2, 2, 2], fps=4)
     A['cap_hold_talk'] = seqs([z(tilt=0.0, **dict(q, expr='talk')), z(tilt=-2.5, **dict(q, expr='talk_b', cap=(FRANKS, 8.0, 0.88, 'both')))], fps=5)
@@ -291,4 +294,4 @@ def birdie(A):
 
 for _who, _fn in dict(birdie=birdie, otis=otis, nico=nico, tess=tess, frank=frank, price=price, duke=duke).items():
     also(_who, _fn)
-wear.ORDER += ['feel', 'feel_talk', 'hold_still', 'hold_still_talk', 'drive', 'lever', 'tend', 'tend_talk', 'write', 'write_talk', 'broom', 'broom_talk', 'broom_up', 'sit_down', 'cap_hold', 'cap_hold_talk', 'cap_off', 'cradle', 'cradle_talk']
+wear.ORDER += ['feel', 'feel_talk', 'hold_still', 'hold_still_talk', 'drive', 'lever', 'tend', 'tend_talk', 'write', 'write_talk', 'broom', 'broom_talk', 'broom_up', 'sit_down', 'cap_hold', 'cap_hold_talk', 'cap_off', 'cradle', 'cradle_talk', 'brushes', 'brush_beat']

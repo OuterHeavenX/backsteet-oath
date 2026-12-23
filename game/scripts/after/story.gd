@@ -838,6 +838,9 @@ func ah_off2(room) -> void:
 	var t := _tess(room, seat + Vector2(25, 2), -1)
 	room.act(t, "tend", -1)
 	_bit(room, seat + Vector2(47, 7), func(n):             # the tin stands open on the floor, behind her feet
+		n.draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.28))
+		n.draw_circle(Vector2.ZERO, 9.5, Color(0.05, 0.02, 0.08, 0.3))
+		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 0.82)
 		if not SpriteLib.draw_thing(n, "aid_tin"):
 			_icon(n, "bandage", Vector2(0, -7), 15.0), {"own_light": not up and SpriteLib.has_thing("aid_tin")})
 	await _rest(room, 0.5)

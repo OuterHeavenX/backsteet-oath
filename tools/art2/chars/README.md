@@ -230,6 +230,7 @@ Gestures the story scenes describe (`docs/after_hours/4_story.md`). Rail, broom,
 | `write`, `write_talk` | Tess | 4, 2 | a card in one hand, a pencil in the other | |
 | `broom`, `broom_talk`, `broom_up` | Tess | 4, 2, 1 | short steps behind a broom (`stride`), standing with it and talking, standing with it and looking up | the near hand is the upper one, the far one 8.6 further down the stick; `hand_angle()` = the direction of the stick from the upper hand to the floor, `callers.gd _broom` draws it there |
 | `sit_down` | Frank | 3, once | lowers himself onto a stool | seat 11 up, hips 4 behind |
+| `brushes`, `brush_beat` | Frank | 2; 3, once | sits at the drums of the bandstand, a brush in each hand; one beat, then he holds still (`drum` has a snare drum of its own in the picture) | seat as `sit` |
 | `cap_hold`, `cap_hold_talk` | Frank | 3, 2 | bareheaded, his cap in both hands before his belly (the cap is in the picture, a green one) | |
 | `look_up` | Frank | 2 | reads the labels on a high shelf | |
 | `cap_off` | Duke | 2 | his cap at his chest, his eyes on the ground | |

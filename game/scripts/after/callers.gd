@@ -1057,7 +1057,7 @@ func _vacancy(room, t: NPC, f: NPC, on: bool) -> void:
 			gone(room, "frank")
 		else:                                                # with all the lamps on nobody is painted behind the drums: he stays himself
 			f.position = STOOL
-			room.act(f, "sit", 1)
+			room.act(f, "brushes", 1)
 		room.vis.show_state("an_drummer", true)
 		room.vis.show_state("drum_on", true)
 		Audio.sfx("cloth", -6.0)
@@ -1070,13 +1070,13 @@ func _vacancy(room, t: NPC, f: NPC, on: bool) -> void:
 		_reel_still(room, "an_drummer", false)
 		var there := is_instance_valid(f) and f.position == STOOL
 		if there:
-			room.act(f, "drum", 1)
-			await st._rest(room, 0.2)
+			room.act(f, "brush_beat", 1)
+			await st._rest(room, 0.12)
 		Audio.sfx("beat_last", 3.0, 0.0)                     # one single beat: the one that was always missing
 		if await st._rest(room, 0.35):
 			_reel_still(room, "an_drummer", true)
 		if there and valid(room):
-			room.act(f, "sit", 1)
+			room.act(f, "brushes", 1)
 		await st._rest(room, 1.0)
 	if valid(room):
 		_reel_still(room, "an_drummer", false)
