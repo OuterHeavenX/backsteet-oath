@@ -436,8 +436,34 @@ func _boss_tip(id: String) -> void:
 ## How the bosses of the first three acts hear and say their last words: on the ground, or on one knee.
 const LOSERS := {"duke": "beaten", "pikes": "one_knee", "otto": "one_knee", "jett": "beaten", "sabine": "one_knee", "kowal": "beaten", "rook": "one_knee"}
 
+## True when somebody who stands (or kneels) there can be seen: not inside a thing, and nothing that is drawn before them covers them.
+func _in_the_open(room: Node, at: Vector2) -> bool:
+	if room.point_blocked(at, 8.0):
+		return false
+	var body := Rect2(at.x - 13.0, at.y - 46.0, 26.0, 46.0)
+	for pr in room.props:
+		if is_instance_valid(pr) and pr.visible and pr.spr.visible and pr.position.y > at.y - 4.0:
+			var pic: Rect2 = pr.spr.get_rect()
+			if Rect2(pr.position + pic.position * pr.spr.scale, pic.size * pr.spr.scale).intersects(body):
+				return false
+	return true
+
+## The nearest place to spots[0] where it and all the others, moved along with it, are in the open.
+func _open_spot(room: Node, spots: Array) -> Vector2:
+	var best: Vector2 = spots[0]
+	var cost := INF
+	for dx in range(-240, 241, 12):
+		for dy in [0, 8, 16, 24, 32, -8, -16, -24]:
+			var by := Vector2(dx, dy)
+			if by.length() < cost and spots.all(func(s): return s.x + dx > 26.0 and s.x + dx < room.width - 26.0 and s.y + dy > room.walk_top + 6.0 \
+					and s.y + dy < 292.0 and _in_the_open(room, s + by)):
+				cost = by.length()
+				best = spots[0] + by
+	return best
+
 ## Whoever is beaten has something to say. They get as far as `pose`, Nico walks up to them, and both are in the picture from the
-## first box on: 56 units apart, turned to each other, the camera between them. A second loser stays beside the first.
+## first box on: 56 units apart, turned to each other, the camera between them. A second loser stays beside the first. Where a
+## stack of crates would hide one of them, they get a little further, out of its way.
 func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 	who = who.filter(func(a): return is_instance_valid(a))
 	var p: Actor = room.player
@@ -448,6 +474,10 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 	var side := -1.0 if p.position.x <= first.position.x else 1.0      # he comes from where he stood, unless a wall is there
 	if at.x + side * 56.0 < 30.0 or at.x + side * 56.0 > room.width - 30.0:
 		side = -side
+	var places := [at, at + Vector2(side * 56.0, 2.0), at + Vector2(-side * 42.0, -5.0)]      # the third: Price, when it is Rook
+	for i in range(1, who.size()):
+		places.append(at - Vector2(side * 44.0 * i, -10.0 * i))
+	at = _open_spot(room, places)
 	var spot := at + Vector2(side * 56.0, 2.0)
 	room.focus_camera((at.x + spot.x) / 2.0)
 	for i in who.size():
@@ -458,7 +488,7 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 		a.facing = int(side)
 		var to := at - Vector2(side * 44.0 * i, -10.0 * i)
 		var tw := a.create_tween()
-		tw.tween_property(a, "position", to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(a, "position", to, maxf(0.35, a.position.distance_to(to) / 160.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await room.walk_to(p, spot, clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0))
 	if _valid(room) and is_instance_valid(p):
 		p.facing = -int(side)
