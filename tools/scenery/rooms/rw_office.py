@@ -33,9 +33,9 @@ FOOT = 214.
 PREVIEW = ['nico', 'grays_brawler', 'mara', 'eli', 'grays_heavy']
 SAFE = (758, 826, 132, 240)
 STATES = dict(
-    after=dict(region=(430, 688, 114, 296), requires='found_eli'),                 # the cell stands open, the cot is empty, the mop is found out
+    after=dict(region=(372, 688, 114, 388), requires='found_eli'),                 # the cell stands open, the cot is empty, the mop is found out
     safe_open=dict(region=SAFE, requires='found_eli'),                             # "help me crack it"
-    floor_open=dict(region=(894, 960, 84, 312), requires='found_eli'),             # the way to the main floor is free
+    floor_open=dict(region=(842, 960, 84, 388), requires='found_eli'),             # the way to the main floor is free
     eli_gone_a=dict(region=(192, 223, 116, 160), requires='boss_rook'),            # Eli is home: only the darts are left
 )
 LAYERS = []

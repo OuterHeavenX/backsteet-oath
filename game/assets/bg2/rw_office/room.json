@@ -22,7 +22,7 @@
     "state_after.webp"
    ],
    "parallax": 1.0,
-   "x": 422.333,
+   "x": 365.0,
    "y": 106.333,
    "density": 3,
    "repeat": false,
@@ -46,7 +46,7 @@
     "state_floor_open.webp"
    ],
    "parallax": 1.0,
-   "x": 886.333,
+   "x": 834.667,
    "y": 76.333,
    "density": 3,
    "repeat": false,
@@ -309,7 +309,8 @@
    "file": "off_tube_b.webp",
    "x": 250.333,
    "y": 8.333,
-   "density": 3
+   "density": 3,
+   "dim": true
   },
   {
    "type": "flicker",
