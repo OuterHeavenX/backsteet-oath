@@ -5,7 +5,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 
 ## Release gates still open
 - **The zips of 1.8.0 are not up yet.** The play link https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, branch `release-builds`)
-  serves 1.8.0-rc1. Its zips (136 to 235 MB) are too large for a branch, so `release-builds` still holds those of 1.7.2-rc1;
+  serves 1.8.0-rc2. Its zips (136 to 235 MB) are too large for a branch, so `release-builds` still holds those of 1.7.2-rc1;
   the itch.io page holds whatever was last uploaded by hand.
 - **Human playtest not performed.** Nobody has played 1.8.0, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot takes

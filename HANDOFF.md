@@ -1,6 +1,6 @@
 # HANDOFF — continuation notes
 
-**Version:** 1.8.0-rc2 on `claude/act-four` (the title menu fits with a finished game); 1.8.0-rc1 is on the play link: step 4 of the longer-game plan (Act IV, "West") and the scenery upgrade. Its zips
+**Version:** 1.8.0-rc2, published on the play link: step 4 of the longer-game plan (Act IV, "West") and the scenery upgrade. Its zips
 are not uploaded yet (over 100 MB each; `release-builds` still holds those of 1.7.2-rc1). Everything that changed: `CHANGELOG.md`.
 **The plan for a game of five hours,** one release a step: 1 progression (1.5), 2 Tess (1.6), 3 side chains (1.7), 4 Act IV
 (1.8), 5 grind loops (Deep Tunnels, Ladder II, turf flare-ups), 6 balance pass and bot timing.
