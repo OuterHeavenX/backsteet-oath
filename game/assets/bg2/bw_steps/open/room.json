@@ -353,7 +353,16 @@
    "x": 560,
    "y": 236,
    "count": 3,
-   "file": "../_life/gull2.webp"
+   "file": "../_life/gull2.webp",
+   "unless": "gate:line & sx_sea_open"
+  },
+  {
+   "type": "pigeons",
+   "x": 664,
+   "y": 236,
+   "count": 3,
+   "file": "../_life/gull2.webp",
+   "requires": "gate:line & sx_sea_open"
   },
   {
    "type": "flicker",

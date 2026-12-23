@@ -757,7 +757,7 @@ def front(K):
 def air(K):
     on = lit(K)
     K.add_life('birds', y=[14, 74], rate=.08, tint='#6a5a9a' if on else '#ffd8c0')
-    K.add_life('pigeons', x=560, y=236, count=3, file='../_life/gull2.webp')
+    K.add_life('pigeons', x=664 if K.state == 'lid' else 560, y=236, count=3, file='../_life/gull2.webp')
     K.add_ambient('paper', 620, 300, w=520)
     if on:
         for x, y, r, c, e in ((155, 112, 80, '#ffb8d0', .10), (300, 200, 40, '#ffc070', .08), (346, 124, 44, '#ffd08a', .20), (28, 150, 44, '#ffc070', .10)):

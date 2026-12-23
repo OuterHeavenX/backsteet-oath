@@ -123,6 +123,42 @@
    "density": 3,
    "repeat": false,
    "requires": "ah_drum_on"
+  },
+  {
+   "name": "stool_empty",
+   "files": [
+    "state_stool_empty.webp"
+   ],
+   "parallax": 1.0,
+   "x": 304.333,
+   "y": 154.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "never"
+  },
+  {
+   "name": "desk_empty",
+   "files": [
+    "state_desk_empty.webp"
+   ],
+   "parallax": 1.0,
+   "x": 752.333,
+   "y": 90.0,
+   "density": 3,
+   "repeat": false,
+   "requires": "never"
+  },
+  {
+   "name": "stand_empty",
+   "files": [
+    "state_stand_empty.webp"
+   ],
+   "parallax": 1.0,
+   "x": 356.333,
+   "y": 86.667,
+   "density": 3,
+   "repeat": false,
+   "requires": "never"
   }
  ],
  "fg": [
