@@ -35,8 +35,10 @@ func _physics_process(_d: float) -> void:
 		_milestone(_marks.pop_front())
 
 func enter(room: Node) -> void:
+	Pennies.hang(room)
 	if has("lamp_list"):
 		LampStrings.hang(room)
+		CityLights.hang(room)
 		if GameState.room == room.room_id:
 			look()
 

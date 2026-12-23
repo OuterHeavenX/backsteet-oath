@@ -77,6 +77,11 @@ var arena := Vector2.ZERO         # x range the present fight is held in (set_ar
 signal trick(what: String, target: Node, result: String, floored: bool)
 ## Something landed on Nico, or on his guard ("block").
 signal nico_hit(attacker: Actor, result: String, floored: bool, blow: Dictionary)
+signal floored(who: Enemy, by: Actor, blow: Dictionary)      # a foe goes down, whoever did it; not again while he is falling
+signal spared(h: LaneHazard)      # it would have caught Nico, but the room is dry
+var warn_mult := 1.0              # so much longer everything on the floor warns (LaneHazard)
+var dry := false                  # what falls, rolls and runs through lanes does not touch Nico (LaneHazard, option "rain")
+var hushed := false               # no foe strikes
 var things: Array = []            # loose things of a scene that move with the fight: anything with tick(), see add_thing()
 var offers: Array = []            # what ACTION does at a place for a while, see offer()
 var token_gate := Callable()      # (enemy) -> int: 0 = he may not attack now, -1 = the usual rules, n = up to n at once
@@ -1060,7 +1065,7 @@ func request_token(e: Enemy) -> bool:
 		if most == 0:
 			return false
 		cap = most if most > 0 else cap
-	if tokens.size() < cap:
+	if tokens.size() < cap and not hushed:
 		tokens.append(e)
 		return true
 	return false
@@ -1480,6 +1485,9 @@ func at_rest() -> void:
 	things.clear()
 	token_gate = Callable()
 	token_cap = -1
+	warn_mult = 1.0
+	dry = false
+	hushed = false
 	dark_brawl = 0.0
 	returns = {}
 	carry_rect = Rect2()

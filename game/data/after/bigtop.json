@@ -232,7 +232,7 @@
    "bar": {"first": 480, "every": 900, "passes": 3, "warn": [80, 108], "red": 30, "swing": 90, "low": 26, "high": 60, "lane": 13, "reach": 44, "tall": 40, "hit": 0.08, "cost": 0.08, "down": 110, "bow": 40},
    "lamps": {"y": 226, "dark": 0.3, "dark_each": 0.08, "snuff_ticks": 40, "snuff_every": 300, "kowal_every": 378},
    "mole": {"first": 600, "every": 780, "dig": 40, "speed": 95, "warn": [148, 196], "red": 48, "hit": 0.1, "stuck": 150},
-   "echo": {"call": [30, 45], "every": 150, "open": 30, "water": 0.25, "wraps": 1.15, "whistle": 60},
+   "echo": {"call": [30, 45], "every": 165, "open": 30, "water": 0.25, "wraps": 1.15, "whistle": 60},
    "barrels": {"every": 480, "warn": [70, 95], "lane": 14, "speed": 160, "hit": 0.08, "back": 0.3},
    "catch": {"every": 420, "returns": 5, "foot": 0.14, "sit": 150},
    "piano": {"lift": 50, "speed": 46, "carry": 420, "blows": 6, "open": 180, "near": 40, "near_ticks": 60, "warn": 72, "red": 48, "hit": 0.13, "home": 120},
@@ -253,7 +253,11 @@
     "ours_wide": 130,
     "up_hp": 0.35,
     "up_ticks": 110,
-    "up_away": 80
+    "up_away": 80,
+    "visit_at": 0.4,
+    "heal": 0.1,
+    "line_first": 150,
+    "line_next": 210
    },
    "benny": {"light": 0.5, "ends": 0.15},
    "pay": {"cash": 90, "cash_8": 120, "tickets": 6, "tickets_8": 8, "star_tickets": 3, "given_up": 0.5},
@@ -281,7 +285,8 @@
    "xp": [0.06, 0.08, 0.16],
    "xp_8": [0.08, 0.08, 0.24],
    "open_whistle": [40, 60],
-   "open_names": [["strand_ed", 4], ["pepper", 9], ["mae", 26], ["birdie", 31]]
+   "open_names": [["strand_ed", 4], ["pepper", 9], ["mae", 26], ["birdie", 31]],
+   "pies": [[420, 336], [640, 336], [860, 336]]
   },
   "guests": {
    "duke": {"hp": 1150, "def": 12, "power": 2.3, "speed": 78},
@@ -289,10 +294,10 @@
    "lou": {"hp": 640, "def": 12, "power": 2.0, "speed": 94},
    "otto": {"hp": 1500, "def": 12, "power": 2.0, "speed": 52},
    "jett": {"hp": 1060, "def": 12, "power": 2.0, "speed": 128},
-   "kowal": {"hp": 1100, "def": 12, "power": 2.05, "speed": 72},
-   "mae": {"hp": 1150, "def": 12, "power": 2.05, "speed": 84},
-   "birdie": {"hp": 1250, "def": 12, "power": 2.05, "speed": 70},
-   "benny": {"hp": 520, "def": 12, "power": 1.9, "speed": 86}
+   "kowal": {"hp": 1300, "def": 12, "power": 1.8, "speed": 72},
+   "mae": {"hp": 1150, "def": 12, "power": 1.35, "speed": 84},
+   "birdie": {"hp": 1800, "def": 12, "power": 2.3, "speed": 70},
+   "benny": {"hp": 1000, "def": 12, "power": 1.9, "speed": 86}
   },
   "evenings": [
    {
@@ -708,5 +713,6 @@
   "bt_hint_8": "Let Tess hit first. Then you.",
   "bt_hint_star": "Stand on the star and press {interact} to show off.",
   "bt_goal": "Tonight: {name}. The posters hang by the way out."
- }
+ },
+ "enemies": {"bosses": {"benny": {"name": "Benny", "title": "Tenth Bout", "sprite": "benny", "hp": 520, "def": 12, "power": 1.9, "speed": 86, "xp": 0, "cash": 0, "tier": 6, "script": "benny"}}}
 }

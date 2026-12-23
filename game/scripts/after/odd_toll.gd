@@ -69,11 +69,9 @@ func play() -> bool:
 	nico.facing = 1
 	still()
 	for size in [2, 3, 4]:
-		print("NOTE r ", size, " ", k.r, " ", alive())
 		if not await _round(size):
 			return false
 	notes = []
-	print("NOTE sing ", alive())
 	if not await wait(50) or not await press(k.short("odd sing")):
 		return false
 	Audio.hush_ambient(true, 0.1)
@@ -85,19 +83,15 @@ func play() -> bool:
 	if not await wait(90):               # everybody has stopped
 		return false
 	Audio.hush_ambient(false, 1.0)
-	print("NOTE sung ", alive())
 	var a1 := await say(row.sung)
 	var a2 := await say(row.opener)
-	print("NOTE said ", a1, a2, alive())
 	if not a1 or not a2:
 		return false
 	Audio.sfx("tin_hit")
 	for i in 3:
 		bub(VOICES[[2, 0, 1][i]], k.short("odd beans %d" % (i + 1)), false)
 		if not await wait(62):
-			print("NOTE beans no ", i, alive(), is_instance_valid(room), part.run, " ", k.r, After.job == part)
 			return false
-	print("NOTE end true ", alive(), " ", row.id)
 	return true
 
 func _round(size: int) -> bool:
@@ -183,14 +177,7 @@ func _tin(high: int) -> void:
 	_hit[high] = 1.0
 	Audio.sfx("tin_hit", -2.0, 0.0, 1.3 if high else 0.8)
 
-var _hp0 := -1
-func _exit_tree() -> void:
-	print("NOTE exit ", part.state, " ", part.run, " hp ", _hp0)
-
 func tick() -> void:
-	if nico.hp != _hp0:
-		print("NOTE hp ", _hp0, ">", nico.hp, " state ", nico.state, " pos ", nico.position, " haz ", room.hazards)
-		_hp0 = nico.hp
 	for j in 2:
 		_hit[j] = move_toward(_hit[j], 0.0, 0.07)
 

@@ -22,11 +22,9 @@ func play() -> String:
 		nico.drop_weapon()
 	it.calm()
 	var done: bool = await it.play()
-	print("NOTE play gave ", done, " alive ", alive(), " tree ", is_inside_tree(), " mine ", part.mine(r), " valid ", part.valid(room), " state ", part.state)
 	if not done or not alive():
 		return "lost"
 	it.finished()
-	print("NOTE finished ", GameState.has_flag(str(it.row.id)))
 	return "won"
 
 func tick() -> void:
@@ -40,7 +38,6 @@ func share() -> float:
 	return 0.0
 
 func after(_won: bool) -> void:
-	print("NOTE after ", _won)
 	await it.after()
 
 func clear() -> void:

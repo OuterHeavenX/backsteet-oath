@@ -813,7 +813,10 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 	if queues and d.get("thrown", false) and not d.get("knockdown", false):
 		d = d.duplicate()
 		d["knockdown"] = true          # anything thrown into the line bowls it over
+	var stood := state != "knockdown"
 	super.take_damage_and_react(attacker, d, raw, dir, force)
+	if stood and state == "knockdown" and room:
+		room.floored.emit(self, attacker, d)
 	pending_attack = ""
 	hold = false
 	seek_spot = Vector2.INF
@@ -838,6 +841,13 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 		_release_token()
 	if held != "" and state == "knockdown" and not is_boss:
 		drop_weapon(true)
+
+## Nobody raises a hand while the room is hushed.
+func start_attack(id: String, def_override: Dictionary = {}) -> bool:
+	if room != null and room.hushed and team == TEAM_ENEMY:
+		pending_attack = ""
+		return false
+	return super.start_attack(id, def_override)
 
 func on_defeated() -> void:
 	_release_token()

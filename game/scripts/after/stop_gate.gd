@@ -254,6 +254,8 @@ class Slip extends Node2D:
 			ticket = v
 			queue_redraw()
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "ticket_up", 0 if ticket else 1):
+			return
 		var r := Rect2(-11, -8, 22, 15)
 		draw_rect(r.grow(1.5), CombatMarks.INK)
 		draw_rect(r, Color(0.99, 0.95, 0.84) if ticket else Color(0.30, 0.24, 0.34))

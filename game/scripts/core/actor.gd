@@ -752,6 +752,8 @@ func spawn_projectile() -> void:
 func receive_hit(attacker: Actor, d: Dictionary, raw: float, dir: int) -> String:
 	if not is_hittable() or in_invuln_window():
 		return "miss"
+	if attacker != null:
+		raw = attacker.blow_at(self, d, raw)
 	last_attacker = attacker
 	var from_front := signf(attacker.position.x - position.x) == float(facing) or absf(attacker.position.x - position.x) < 2.0
 	var unblockable: bool = d.get("unblockable", false)
@@ -838,6 +840,8 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 	var knock: bool = d.get("knockdown", false) or hp <= 0 or combo_hits >= combo_limit or state == "dizzy" or is_airborne()
 	if is_boss and not hp <= 0 and not d.get("knockdown", false):
 		knock = combo_hits >= combo_limit
+	if knock and stays_up():
+		knock = false
 	if knock and is_carrying_heavy():
 		drop_weapon(true)
 	var from_back := dir != 0 and facing == dir
@@ -863,6 +867,14 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 
 func incoming_mult() -> float:
 	return 1.0
+
+## The last word on how hard a blow of his is that is just landing on `target`, whatever dealt it: a fist, a pipe, something thrown.
+func blow_at(_target: Actor, _d: Dictionary, raw: float) -> float:
+	return raw
+
+## This blow would floor him. True = he stays on his feet all the same.
+func stays_up() -> bool:
+	return false
 
 func dizzy_mult() -> float:
 	return 1.0

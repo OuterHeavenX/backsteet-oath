@@ -129,7 +129,9 @@ func _play(s: LineStop, where: String, x: float, o: Dictionary) -> void:
 		room.set_arena(s.ox, s.ox + LineStop.LENGTH)
 	room.close_street()
 	watch.begin(room)
+	records.speak()
 	s.setup()
+	records.begin_stop(s)
 	var worth: Dictionary = await s.play()
 	if mine(r):
 		_over(worth)
@@ -147,6 +149,7 @@ func tick(_room: Node) -> void:
 	if stop != null:
 		watch.tick()
 		stop.tick()
+		records.tick()
 
 func _over(worth: Dictionary) -> void:
 	_drop_stop()
@@ -155,13 +158,19 @@ func _over(worth: Dictionary) -> void:
 	stopped.emit(worth)
 
 func _drop_stop() -> void:
+	records.end_stop()
 	if stop != null and is_instance_valid(stop):
 		if valid(world.room if world != null else null):
 			stop.clear()
 		stop.queue_free()
 	stop = null
 
+func plays() -> String:
+	return records.track()
+
 func knocked_out(room: Node) -> bool:
+	if records.knocked_out():
+		return true
 	run += 1
 	var r := run
 	if await wait(room, 1.2) and mine(r):
@@ -172,4 +181,5 @@ func knocked_out(room: Node) -> bool:
 
 func dropped() -> void:
 	_drop_stop()
+	records.end_service()
 	watch.end()

@@ -25,7 +25,7 @@ func setup() -> void:
 		who.wear_hat(row.hat)
 	who.damaged.connect(func(_a, _d): _ow())
 	var top: float = room.walk_top
-	thing("crew_ladder", Vector2(ox + GOAL, top + 2.0), {"size": Vector2(20, 80)})
+	thing("rope_ladder" if not SpriteLib.thing("rope_ladder").is_empty() else "crew_ladder", Vector2(ox + GOAL, top + 2.0), {"size": Vector2(20, 80)})
 	mark(Vector2(ox + GOAL, top + 22.0), 30.0, 11.0, 0.7)
 	glow(Vector2(ox + GOAL, top + 14.0), 74.0, 0.42)
 	_guard = figure("ladder", "insp_flanker", Vector2(ox + GOAL + 30.0, top + 6.0), {"facing": 1})

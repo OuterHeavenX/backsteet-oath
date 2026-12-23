@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The hundred lamps: what lights each of them, what is said when one goes on, the strings over the streets, the way to a dark one, the
 ## map at 0, 28 and 100. (The brass key and the night stripes: after_unit_tests, parts key and stripes.)
 
-const PARTS := ["each", "plates", "strings", "ways", "city"]
+const PARTS := ["each", "plates", "strings", "ways", "city", "small"]
 
 ## Makes the condition of a lamp true, and nothing else.
 func _earn(cond: String) -> void:
@@ -185,3 +185,56 @@ func _city() -> void:
 			m.close()
 			await frames(6)
 	get_tree().root.size = Vector2i(1280, 720)
+
+## Two small things in the picture: from the roof the city shows a light for every lamp that burns, and in the tunnel the pennies glint
+## one after the other, each once while he walks past.
+func _small() -> void:
+	for n in [28, 100]:
+		CityLights._known = {}
+		await evening("oq_roof", "x:320", {"lamps": n})
+		GameState.set_flag("act4_done", false)      # nothing else lights while we look
+		await frames(40)
+		var c: CityLights = null
+		for k in room().get_children():
+			if k is CityLights:
+				c = k
+		check(c != null, "roof: the city is there")
+		if c == null:
+			continue
+		var all: int = After.lamps.count()
+		check(all >= n and c._dots.size() == all, "roof: %d lights for %d lamps" % [c._dots.size(), all])
+		check(c._dots.all(func(d): return Rect2(0, 96, 640, 88).has_point(d.at)), "roof: every light lies in the city")
+		var dark: int = c._dots.filter(func(d): return d.on > c._t).size()
+		check(dark > 0 and dark < all, "roof: what is new comes on one after the other (%d still dark)" % dark)
+		await frames(40 + c._new * CityLights.EACH)
+		check(c._dots.all(func(d): return d.on <= c._t), "roof: in the end all of them burn")
+		await snap("roof_%d" % n)
+	await evening("oq_kettle", "x:700", {})
+	check(not room().get_children().any(func(k): return k is CityLights or k is Pennies), "neither of them hangs in a street")
+	await evening("sx_bore", "x:1080", {})
+	var p: Pennies = null
+	for k in room().get_children():
+		if k is Pennies:
+			p = k
+	check(p != null, "the pennies are there")
+	if p == null:
+		return
+	var glints := []
+	var before: Array = p._left.duplicate()
+	steer(Vector2.RIGHT)
+	for i in 150:
+		await frames(1)
+		for j in p._left.size():
+			if p._left[j] == Pennies.LONG and before[j] == 0:
+				glints.append(Pennies.AT[j])
+		before = p._left.duplicate()
+		if i in [16, 40]:
+			await snap("penny_%d" % i)
+	steer(Vector2.ZERO)
+	check(glints.size() >= 4 and glints == glints.filter(func(x): return glints.count(x) == 1), "walking past, each glints once: %s" % [glints])
+	var sorted := glints.duplicate()
+	sorted.sort()
+	check(glints == sorted, "one after the other")
+	await frames(40)
+	check(p._left.all(func(v): return v == 0), "and then it is quiet")
+	tidy("small")

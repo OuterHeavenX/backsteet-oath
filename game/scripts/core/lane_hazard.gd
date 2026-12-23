@@ -23,6 +23,7 @@ extends Node2D
 ##   cue      "fill" (the mark fills up) or "close" (a second ring closes on it, for a timed press)
 ##   arrow    the direction it comes from or carries to, shown by moving chevrons
 ##   sfx      at the strike; warn_sfx when it appears; lock_sfx when it locks
+##   rain     false = it catches Nico in a dry room too (Room.dry): what is neither water nor falls nor rolls
 ##   on_catch called with (fighter) for everybody it reaches
 
 signal locked
@@ -62,6 +63,8 @@ var on_catch := Callable()
 var t := 0
 var caught: Array = []
 var over_now := false
+var rain := true
+var _missed := false             # .. and has just missed him
 var _entry: Dictionary = {}
 var _carried: Array = []         # act "push": [fighter, ticks left]
 
@@ -93,9 +96,9 @@ static func warning(v) -> int:
 
 func _begin(r: Node, o: Dictionary) -> void:
 	room = r
-	warn = warning(o.get("warn", 70))
+	warn = int(round(warning(o.get("warn", 70)) * float(r.warn_mult)))
 	for k in ["lock", "active", "act", "share", "boss_share", "push", "over", "kb", "launch", "jump", "front", "follow", "speed", "team",
-			"skip", "stripes", "cue", "arrow", "sfx", "lock_sfx", "on_catch"]:
+			"skip", "stripes", "cue", "arrow", "sfx", "lock_sfx", "on_catch", "rain"]:
 		if o.has(k):
 			set(k, o[k])
 	var look: String = o.get("look", "danger")
@@ -174,6 +177,11 @@ func _reach() -> void:
 		if a in caught or a in skip or a.team == Actor.TEAM_NEUTRAL or (team >= 0 and a.team != team) or a.dead:
 			continue
 		if not holds(a):
+			continue
+		if rain and room.dry and a == room.player:
+			if not _missed:
+				_missed = true
+				room.spared.emit(self)
 			continue
 		if act == "push":
 			if a.state in ["carried", "thrown", "removed"]:

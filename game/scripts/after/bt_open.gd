@@ -25,7 +25,6 @@ var wraps := 0                       # how often Benny has wrapped his hands
 var whistle := 0                     # .. and whistled
 var resumed: Dictionary = {}
 var _bravos := 0
-var _clocks: Dictionary = {}         # guest -> the clock of his trick, a tick ago
 var _gone: Array = []                # guests who are on their way out
 
 func n(key: String, fallback: float = 0.0) -> float:
@@ -132,7 +131,6 @@ func _label() -> void:
 func _round(r: int) -> bool:
 	var room: Node = tent.world.room
 	_label()
-	_clocks = {}
 	_gone = []
 	tent.tries = 0
 	tent.word("ROUND %d" % at)
@@ -166,11 +164,7 @@ func _guest(r: int) -> bool:
 
 ## Every tick of a fight.
 func tick() -> void:
-	# their tricks come a third sooner: whenever a guest sets his clock again, it is shortened
-	for g in tent.guests:
-		if int(g.clock) > int(_clocks.get(g, 0)) + 1:
-			g.clock = int(g.clock * n("guest_clock", 0.67))
-		_clocks[g] = g.clock
+	for g in tent.guests:                # (their tricks come a third sooner: BtGuest.pace)
 		if g.out and not g in _gone:
 			_gone.append(g)
 			_home(g)
