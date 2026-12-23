@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0-rc2 (2026-12-23): the title menu fits with a finished game
+On the branch `claude/act-four`; the play link still serves 1.8.0-rc1.
+- **Title menu:** with a finished game the menu has one entry more (New Game+), and on a tablet or phone the last one, Credits, was
+  cut off at the lower edge of the screen; on a computer it lay over the version number. The list grows upward now.
+- **Tests:** the menu with all its entries on four shapes of screen, with touch and keyboard spacing (`ONLY=title_menu` runs it alone).
+  The way of a returning player was tried in the browser for the first time: a game saved by the released 1.7.2, then the new version at
+  the same address, and ten saves of 1.7.2 from the rooftops to the ending. All of them go on at the right place.
+
 ## 1.8.0-rc1 (2026-12-23): Act IV, "West", and a new look for the whole town
 Published in the browser: the play link https://outerheavenx.github.io/backsteet-oath/ serves this build
 (checked byte for byte against the smoke-tested export). The zips are not uploaded yet: they are larger than the 100 MB a file

@@ -1,6 +1,6 @@
 # Content Matrix
 
-As of 1.8.0-rc1. "Target" is what the first build plan asked for.
+As of 1.8.0-rc2. "Target" is what the first build plan asked for.
 
 | Requirement | Target | Delivered |
 |---|---|---|

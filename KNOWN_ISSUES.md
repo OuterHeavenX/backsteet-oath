@@ -1,13 +1,13 @@
-# Known Issues & Limitations (1.8.0-rc1)
+# Known Issues & Limitations (1.8.0-rc2)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
 run and every test suite pass on this build (see `CHANGELOG.md` for the numbers).
 
 ## Release gates still open
-- **The zips of 1.8.0-rc1 are not up yet.** The play link https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, branch `release-builds`)
+- **The zips of 1.8.0 are not up yet.** The play link https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, branch `release-builds`)
   serves 1.8.0-rc1. Its zips (136 to 235 MB) are too large for a branch, so `release-builds` still holds those of 1.7.2-rc1;
   the itch.io page holds whatever was last uploaded by hand.
-- **Human playtest not performed.** Nobody has played 1.8.0-rc1, or any version, start to finish. A five-person
+- **Human playtest not performed.** Nobody has played 1.8.0, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot takes
   about 100 in-game minutes for the four acts without shopping or side jobs (about 60 for the three acts of 1.7.2).
   This is the reason for the `-rc` label.
@@ -25,7 +25,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **Windows build** is exported but was not launched (no Windows machine available).
 - **itch.io not updated by this build.** The page holds whatever was last uploaded by hand.
 
-## 1.8.0-rc1 (Act IV and the new look of the town)
+## 1.8.0-rc1 and -rc2 (Act IV and the new look of the town)
 - **Nobody has played it.** Scenes, fights and side jobs are checked by tests, by photographs of the running game and by
   automatic runs, not by a person. Whether the jokes land, the love story works and the stalls at the fair are fun is unknown.
 - **Balance is measured on bots only.** They reach the end at level 18. The wrecking ball takes them three to four minutes, Everett Quill
@@ -44,7 +44,6 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 
 ## 1.7.2-rc1 (buying inside the shop)
 - **Superseded by 1.8.0-rc1** on `main` and the play link. Its zips are still on `release-builds`.
-- **Superseded by 1.8.0-rc1.**
 - **Only tried in emulation** (Chromium with emulated touch, iPad Pro 11 and iPhone 14 landscape). How the Buy
   button feels on a real iPad is not confirmed.
 - **Plain dishes still buy on one tap.** A dish that can't be taken out is eaten as soon as its row is pressed,

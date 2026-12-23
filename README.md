@@ -4,7 +4,7 @@ An original 2D belt-scrolling action RPG set in Bellwether, a fictional late-198
 Walk the streets with depth, punch, kick and jump, grab whatever's lying around, buy food and fighting
 manuals, level up, and take your neighborhood back from the man in the gray coat.
 
-**Version:** 1.8.0-rc1 (Act IV, "West": fifteen new places on the boardwalk and uptown, two gangs, three bosses, ten side jobs and
+**Version:** 1.8.0-rc2 (Act IV, "West": fifteen new places on the boardwalk and uptown, two gangs, three bosses, ten side jobs and
 the second half of the love story with Tess Navarro; and every older street and room rebuilt in a new look. On top of 1.7's four long
 side-quest chains, 1.6's love story, 1.5's level 30, new techniques and courier board, and 1.4's polish, touch controls and modern menus.
 Tested by automated play; no human playtest yet). Play it in the browser: https://outerheavenx.github.io/backsteet-oath/
@@ -61,7 +61,7 @@ python3 ../tools/export_web.py ../build/web                  # the web version i
 mkdir -p ../build/linux ../build/windows                     # Godot does not make these folders itself
 godot --headless --export-release "Linux" ../build/linux/BackstreetOath.x86_64
 godot --headless --export-release "Windows" ../build/windows/BackstreetOath.exe
-python3 ../tools/package.py 1.8.0-rc1 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
+python3 ../tools/package.py 1.8.0-rc2 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
 ```
 ### The web version
 `tools/export_web.py <outdir>` writes `index.html`, `index.pck` and three more files. A browser has to download `index.pck` before the title

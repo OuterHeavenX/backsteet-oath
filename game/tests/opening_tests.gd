@@ -104,22 +104,12 @@ func _ready() -> void:
 	Audio.unlocked = true
 	Settings.show_hints = true
 	Settings.difficulty = "normal"
-	await test_intro_tips()
-	await test_intro_without_tips()
-	await test_tip_persistence()
-	await test_dot_meal()
-	await test_benny_lesson()
-	await test_sparring_knockout()
-	await test_old_saves()
-	await test_guard_break_rules()
-	await test_reference_and_devices()
-	await test_combat_camera()
-	await test_guides_and_tells()
-	await test_lieutenants()
-	await test_duke_and_street()
-	await test_playtest_log()
-	await test_touch_deck()
-	await test_credits()
+	var only := OS.get_environment("ONLY").split(",", false)      # ONLY=title_menu,credits runs just those two
+	for part in ["intro_tips", "intro_without_tips", "tip_persistence", "dot_meal", "benny_lesson", "sparring_knockout",
+			"old_saves", "guard_break_rules", "reference_and_devices", "combat_camera", "guides_and_tells",
+			"lieutenants", "duke_and_street", "playtest_log", "touch_deck", "credits", "title_menu"]:
+		if only.is_empty() or part in only:
+			await call("test_" + part)
 	print("OPENING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1195,4 +1185,39 @@ func test_credits() -> void:
 	c.queue_free()
 	SceneFlow.busy = false
 	InputPrompts.kind = "keyboard"
+	await frames(2)
+
+## With a finished game the menu of the title has all its entries: none may stick out below, on any shape of screen.
+func test_title_menu() -> void:
+	print("[title menu with a finished game]")
+	if is_instance_valid(w):
+		w.queue_free()
+	var before := FileAccess.get_file_as_string("user://save_1.json") if FileAccess.file_exists("user://save_1.json") else ""
+	DirAccess.copy_absolute("res://tests/fixtures/saves_1_7_2/save_final.json", "user://save_1.json")
+	var was := get_tree().root.size
+	for kind in ["touch", "keyboard"]:
+		for size in [Vector2i(1194, 834), Vector2i(1170, 540), Vector2i(1280, 720), Vector2i(1280, 800)]:
+			get_tree().root.size = size
+			await frames(2)
+			InputPrompts.kind = kind
+			var t: Control = load("res://scenes/title.tscn").instantiate()
+			get_tree().root.add_child(t)
+			await frames(2)
+			InputPrompts.kind = kind
+			t._start()
+			await frames(4)
+			var view := t.get_viewport_rect().size
+			var list: Array = t.main_box.get_children().filter(func(c): return not c.is_queued_for_deletion())
+			var last: Rect2 = list[-1].get_global_rect()
+			var first: Rect2 = list[0].get_global_rect()
+			check(list.size() >= 8 and last.end.y <= view.y - 14.0 and first.position.y >= 104.0,
+				"%s %s: %d entries from %.0f to %.0f of %.0f" % [kind, size, list.size(), first.position.y, last.end.y, view.y])
+			t.queue_free()
+			await frames(2)
+	get_tree().root.size = was
+	InputPrompts.kind = "keyboard"
+	if before != "":
+		FileAccess.open("user://save_1.json", FileAccess.WRITE).store_string(before)
+	else:
+		DirAccess.remove_absolute("user://save_1.json")
 	await frames(2)

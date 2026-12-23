@@ -1,6 +1,6 @@
 # HANDOFF — continuation notes
 
-**Version:** 1.8.0-rc1, published on the play link: step 4 of the longer-game plan (Act IV, "West") and the scenery upgrade. Its zips
+**Version:** 1.8.0-rc2 on `claude/act-four` (the title menu fits with a finished game); 1.8.0-rc1 is on the play link: step 4 of the longer-game plan (Act IV, "West") and the scenery upgrade. Its zips
 are not uploaded yet (over 100 MB each; `release-builds` still holds those of 1.7.2-rc1). Everything that changed: `CHANGELOG.md`.
 **The plan for a game of five hours,** one release a step: 1 progression (1.5), 2 Tess (1.6), 3 side chains (1.7), 4 Act IV
 (1.8), 5 grind loops (Deep Tunnels, Ladder II, turf flare-ups), 6 balance pass and bot timing.
@@ -37,7 +37,7 @@ godot --headless --fixed-fps 60 res://tests/quest_tests.tscn
 godot --headless --fixed-fps 60 res://tests/chains_tests.tscn     # the four side-quest chains
 ONLY=fence godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn   # one part of an Act IV suite (all: without ONLY)
 godot --headless --fixed-fps 60 res://tests/autoplay.tscn        # report: user://autoplay_report.json
-cd .. && python3 tools/package.py 1.8.0-rc1                      # exports + zips into release/
+cd .. && python3 tools/package.py 1.8.0-rc2                      # exports + zips into release/
 SHOT_ROOM=oq_kettle SHOT_STEPS="wait:2;shot:x" tools/shots.sh /tmp/shots   # screenshots via Xvfb
 node tools/webtest/game_test.js http://127.0.0.1:8765/web/index.html?bo_debug=1 /tmp/out
 # shops by touch: needs a DEBUG web export (python3 tools/export_web.py <dir> --debug)

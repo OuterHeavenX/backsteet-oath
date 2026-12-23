@@ -117,7 +117,11 @@ func _build_main() -> void:
 	btns[0].fit()
 	for b in btns:
 		main_box.add_child(b)
+	main_box.modulate.a = 0.0
 	await get_tree().process_frame
+	# It stands on the lower edge and grows upward: with a finished game it has more entries than fit below its usual place.
+	main_box.offset_top = -maxf(192.0, main_box.get_combined_minimum_size().y + 20.0)
+	main_box.modulate.a = 1.0
 	btns[0].grab_focus()
 
 func _continue() -> void:
