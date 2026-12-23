@@ -460,25 +460,6 @@ func _second() -> void:
 	check(not GameState.after.bigtop.has("run"), "second: nothing is left open")
 	tidy("second")
 
-## How far a player gets who does nothing but walk up and strike, and can be hurt. (Not a part of the ordinary run: ONLY=mortal.)
-func _mortal() -> void:
-	var t: Node = await _pair(0)
-	god = false
-	var from := _clock()
-	var downs := 0
-	while t.state != "over" and _clock() - from < 400.0:
-		await brawl("punch", func(): return t.state != "guest", 60)
-		if w.top_menu() is ResultSheet:
-			downs += 1
-			print("NOTE mortal: down at pair %d after %d s" % [t.company.reached, _clock() - from])
-			await press_sheet("go")
-			await until(func(): return t.state == "guest", 900)
-		elif t.state != "guest":
-			await frames(10)
-	print("NOTE mortal: %d s, %d times down, her hand %s, health %d of %d" % [_clock() - from, downs, t.company.helped, nico().hp, nico().max_hp])
-	god = true
-	await press_sheet("stay")
-
 # ---------------------------------------------------------------- the whole evening
 func _whole(level: int) -> void:
 	var t: Node = await _open(level, 0)
