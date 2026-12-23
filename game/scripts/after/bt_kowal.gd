@@ -154,7 +154,7 @@ func trick() -> void:
 			return
 		if b.state in ["idle", "walk"]:
 			b.vel = Vector2.ZERO
-			b.scripted_anim = "swing"
+			b.scripted_anim = "dig"
 		if i % 9 == 4:
 			Audio.sfx("salt_step", -2.0, 0.2)
 			room.spawn_debris("debris_wood", b.position + Vector2(randf_range(-10, 10), -8))
@@ -258,7 +258,7 @@ func _wrong_floor() -> void:
 	if not await open_for(16, "carry"):
 		return
 	tell(1)
-	if not await open_for(int(tn("mole", "stuck", 150.0)) - 16, "talk"):
+	if not await open_for(int(tn("mole", "stuck", 150.0)) - 16, "stuck"):
 		return
 	hill.frame = 2
 	hole.down = 0.0

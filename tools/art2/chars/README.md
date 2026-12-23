@@ -194,6 +194,24 @@ Benches, crates and windows are not in the pictures. "once" = plays once, the la
 
 The ball: `idle` (hangs), `fall`, `slam` (strikes the boards, contact 1), `stuck`, `stuck_hit`, `hurt`, `lift`, `sweep` (flies towards its front), `broken`; the names every fighter needs point to these. The anchor is on the floor, its lowest point 2 below it; 40 across, shackle at 43; the chain is not in the picture (crane_rig.gd draws it).
 
+### The ring (`wear_ring.py`)
+
+Guests of the Big Top and people of the last line. Chairs, stools, the trapeze and the hole are not in the pictures. "once" = plays once, the last picture stays.
+
+| name | who | pictures | what for | hands, seat, distance |
+|-|-|-|-|-|
+| `bow` | Rhea, Lou, Duke, Otto, Jett, Mae, Kowal, Birdie, Benny | 4, once | each in their own way: a nod, a wide arm, stiff as a board, the hard hat at the chest, one leg back, gloves together, a hand's breadth, the real thing, both fists at the chest | Lou, Jett and Birdie need 30 to each side; a weapon hangs behind |
+| `deck` | Kowal | 4 | lies in a deck chair, breathes, opens one eye now and then | anchor = that of the chair; seat 8 up at 9 behind; head 36 up at 16 behind, boots to 27 in front |
+| `deck_talk` | Kowal | 2 | the head comes up, eyes open | as `deck` |
+| `deck_point` | Kowal | 2, once | a thumb at what is before her, to the right | thumb 14 in front, 37 up |
+| `darn` | Kowal | 4 | a red sock over one hand, needle and thread up and down | seat 14 up; hips 4 behind, feet 6 to 9 in front |
+| `darn_talk` | Kowal | 2 | looks up, sock and needle in her lap | as `darn` |
+| `dig` | Kowal | 4 | both hands shovel sawdust away between her feet; heap and crumbs are in the picture | flies up to 20 behind |
+| `stuck` | Kowal | 2 | up to her hips in the ground, cross | ground line 21 above her soles: what is below is cut off by the game |
+| `spin_kick`, `slide`, `uppercut` | Mae | 5, 4, 6 | what Nico learns from manuals, with his numbers | contact 1, 1, 2 |
+| `sit` | Mae | 3 | on a corner stool, forearms on her knees | seat 16 up |
+| `hang` | Jett | 3 | from a trapeze bar: legs behind, straight, in front; the script chooses (`loop_t` = 0, 1, 2 in every tick) | hands where `carry` has them, 52 up; feet 7 off the ground |
+
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 
 ## The couple

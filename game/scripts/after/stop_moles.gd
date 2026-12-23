@@ -14,10 +14,9 @@ var _go := false
 func setup() -> void:
 	hole = Hole.new()
 	hole.put(room, at(HOLE, room.walk_top - 3.0), -7)
-	kowal = room.spawn_npc("kowal", "kowal", at(CHAIR + 4.0, 243), {"talk": false, "facing": 1})
+	kowal = room.spawn_npc("kowal", "kowal", at(CHAIR, 243), {"talk": false, "facing": 1})
 	kowal.mode = "still"
-	kowal.body.rotation = -0.42
-	kowal.body.position = Vector2(-9, 9)
+	kowal.scripted_anim = "deck"
 	for i in 2:
 		var c := Chair.new()
 		c.back = i == 0
@@ -38,13 +37,15 @@ func play() -> Dictionary:
 			return {}
 	room.call_out(kowal, str(w[0]), 1.6)
 	room.offer("hole", short("sx_go_in"), short("sx_go_in"), _ring.position, func(): _go = true, Vector2(38, 24))
-	kowal.scripted_anim = "talk"
+	kowal.scripted_anim = "deck_talk"
 	if not await until(_in, 110) and not alive():
 		return {}
 	room.call_out(kowal, str(w[1]), 2.4)
 	if not await until(_in, 170) and not alive():
 		return {}
+	kowal.scripted_anim = "deck"
 	if not _go:
+		kowal.scripted_anim = "deck_point"
 		room.call_out(kowal, str(w[2]), 2.0)
 		if not await until(_in, 200) and not alive():
 			return {}

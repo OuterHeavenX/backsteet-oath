@@ -147,7 +147,7 @@ func _people(room, n: int) -> void:
 		c.position = Vector2(424, 246)
 		room.world_node.add_child(c)
 	if kowal:
-		_sit(room, "kowal", "kowal", Vector2(426, 247), 1, "one_knee")
+		_sit(room, "kowal", "kowal", Vector2(426, 247), 1, "darn")
 	if GameState.has_flag("sx_day"):
 		_players(room)
 
