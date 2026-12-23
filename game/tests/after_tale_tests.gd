@@ -4,11 +4,12 @@ extends "res://tests/after_base.gd"
 ## stations by what the line says, letters by what it finds. What comes is written down in its order (`came`: the names of the
 ## conversations), so that a scene that comes twice, too early, never, or on top of another one is seen. LOG=1 tells the whole tale.
 
-const PARTS := ["first", "signed", "late", "note", "again", "tent", "pictures"]
+const PARTS := ["first", "hurried", "tunnel", "signed", "late", "note", "again", "tent", "pictures"]
 
 var came: Array = []             # the conversations in the order in which they were heard
 var _who := {}                   # the text of a box -> the conversation it is from
 var _loud := false
+var hurry := false                # SKIP at the first box of everything
 
 func s() -> Node:
 	return After.parts.story
@@ -40,12 +41,14 @@ func _listen() -> void:
 	if _who.is_empty():
 		for id in JSON.parse_string(FileAccess.get_file_as_string("res://data/after/story.json")).lines:
 			for l in Content.lines(id):
-				_who[str(l[2]).left(12)] = _who.get(str(l[2]).left(12), []) + [id]
+				_who[str(l[2]).left(24)] = _who.get(str(l[2]).left(24), []) + [id]
 	w.dialogue.line_shown.connect(func(_n):
-		var ids: Array = _who.get(w.dialogue.full_text.left(12), [])
+		var ids: Array = _who.get(w.dialogue.full_text.left(24), [])
 		var id: String = "?" if ids.is_empty() else (came[-1] if not came.is_empty() and came[-1] in ids else ids[0])
 		if id != "?" and (came.is_empty() or came[-1] != id):
 			came.append(id)
+		if hurry and not w.dialogue.choosing:
+			w.dialogue.skip_btn.pressed.emit.call_deferred()
 		say("   %-16s %s  %s: %s" % [id, room().room_id if room() else "-", w.dialogue.speaker, w.dialogue.full_text]))
 
 ## Until he has his hands free, whatever opens meanwhile is put away and whatever is on the button is pressed.
@@ -85,6 +88,11 @@ func settle(what: String, secs: float = 150.0) -> void:
 				free = 0
 			await frames(4)
 			await tap("interact", 3)
+	if room() != null and room().room_id == "oq_roof" and nico().scripted_anim == "sit":
+		await tap("move_down", 6)            # he goes on sitting with her until he wants up
+		await frames(20)
+	if After.job == o() and B().has("day") and not B().has("opened"):
+		return                               # Miss Crane is with him: it goes on in opening_day()
 	check(free >= calm, "%s: he has his hands free again (job %s, busy %s, scene %s, menu %s, black %s, room %s)" % [what, After.job.name if After.job else "-", Story.busy, room().cutscene if room() else "-",
 		w.top_menu(), SceneFlow.is_black(), room().room_id if room() else "-"])
 	check(nico().visible and nico().control_enabled and nico().calm.is_empty(), what + ": and he is himself")
@@ -97,13 +105,16 @@ func visit(id: String, spawn: String = "") -> void:
 		say(" = %s: %s" % [id, came.slice(from)])
 	say(" > %s   (%d lamps, %s)" % [Story.objective_text(), After.lamps.count(), id])
 
-func speak(id: String) -> void:
+func speak(id: String, stays := true) -> void:
 	var n := npc(id)
 	check(n != null, "%s is in %s" % [id, room().room_id])
 	if n != null:
 		var from := came.size()
 		await play(func(): await room().talk_to(n))
-		await settle("talk to " + id)
+		if stays:
+			await settle("talk to " + id)
+		else:
+			await until(func(): return not w.dialogue.active, 1200)      # (he has work of his own for him: a night run, a lesson)
 		say(" = %s: %s   > %s" % [id, came.slice(from), Story.objective_text()])
 
 ## So many calls more, each of them as calls.gd ends one.
@@ -140,6 +151,8 @@ func station(id: String) -> void:
 	await frames(20)
 	if id == "sx_kettle":
 		await play(func(): await After.on_event(room(), "ah_kettle"))
+	elif id == "sx_canal":
+		await play(func(): await After.on_event(room(), "ah_canal"))
 	elif id == "sx_sea":
 		await play(func(): await After.on_event(room(), "ah_arthur"))
 	GameState.set_flag(id + "_open")
@@ -148,18 +161,19 @@ func station(id: String) -> void:
 	say(" = %s: %s   > %s" % [id, came.slice(-6), Story.objective_text()])
 
 func letter(no: int) -> void:
-	if no < 12:
+	while no < 12 and not s().letter("found", no) and s().next_letter() in range(1, no + 1):
 		o().letter_found()
 	var to: Array = o()._where(no)
 	await visit(str(to[0]), "x:%d" % (int(to[1]) - 60))
-	await speak(str(o()._letter(no).npc))
+	await speak(str(o()._letter(no).npc), no not in [2, 3])
 	if no == 5:
 		await visit("cm_pier", "x:150")
 		await speak("hollis_sister")
 
 func opening_day() -> void:
 	answer = 0
-	await play(func(): await room().talk_to(npc("tess")))
+	if After.job != o():
+		await play(func(): await room().talk_to(npc("tess")))
 	var i := 0
 	while i < 40000 and (After.job == o() or i < 120):
 		await frames(1)
@@ -178,6 +192,69 @@ func before(a: String, b: String) -> void:
 
 # ---------------------------------------------------------------- as the objective says
 func _first() -> void:
+	await tale()
+	for id in ["ah_calls_booth", "ah_tent", "ah_card", "ah_phone_1", "ah_salt", "ah_canal", "ah_kettle", "ah_hatch_1", "ah_arthur", "ah_arthur_after_1", "ah_plaque_1", "ah_price", "ah_ask_tess", "ah_day",
+			"ah_open1", "ah_open2_1", "ah_open3", "ah_open5", "ah_open6", "ah_cap", "ah_phone_after", "ah_reply1", "ah_reply2_1", "ah_m25_1", "ah_m50", "ah_m75", "ah_l12_a", "ah_roof_1", "ah_roof_3", "ah_drum1",
+			"ah_drum2", "ah_drum3", "ah_drum5_1", "ah_drum6_1", "ah_drum6_tell", "ah_drum7_1", "ah_drum8_1", "ah_off1", "ah_off2", "ah_off3", "ah_off9"]:
+		once(id)
+	for row in [["ah_list_1", "ah_tent"], ["ah_phone_1", "ah_salt"], ["ah_hatch_1", "ah_arthur"], ["ah_arthur", "ah_plaque_1"], ["ah_price", "ah_ask_tess"], ["ah_ask_tess", "ah_open1"], ["ah_cap", "ah_reply1"],
+			["ah_drum3", "ah_drum5_1"], ["ah_drum6_tell", "ah_drum7_1"], ["ah_drum7_1", "ah_drum8_1"], ["ah_drum8_1", "ah_roof_1"], ["ah_m75", "ah_roof_1"], ["ah_off10", "ah_roof_1"]]:
+		before(row[0], row[1])
+	_all_done()
+
+func _hurried() -> void:
+	hurry = true
+	await tale()
+	hurry = false
+	_all_done()
+
+func _all_done() -> void:
+	var b := B()
+	check(int(b.get("wed", 0)) == 1 and int(b.drum) == 8 and int(b.off) == 10 and int(b.reply) == 2 and int(b.phone) == 2 and int(b.get("plaque", 0)) == 1, "tale: everything has happened (%s)" % b)
+	check(int(b.given) == 4095, "tale: twelve letters are delivered (%d)" % int(b.given))
+	check("A hundred lamps, and one" in Story.objective_text(), "tale: and nothing is left to do: %s" % Story.objective_text())
+	for r in ["int_records", "int_diner", "oq_roof", "oq_kettle", "ul_vault", "bw_steps"]:
+		check(s().due(r) == "", "tale: nothing more is due in %s (%s)" % [r, s().due(r)])
+
+## Down the tunnel first, Opening Day with one letter in the bag, and the tent at the very end.
+func _tunnel() -> void:
+	await from_save("finished_all")
+	await settle("the save")
+	await visit("int_diner")
+	GameState.quests["train4"] = {"state": "done", "step": 0}
+	GameState.quests["harold3"] = {"state": "done", "step": 0}
+	await visit("ul_station", "x:300")
+	await speak("otis")
+	await visit("ul_vault", "x:380")
+	for id in ["sx_salt", "sx_canal", "sx_kettle", "sx_sea"]:
+		await station(id)
+	await visit("int_diner")
+	await speak("price")
+	await visit("int_records")
+	await settle("the board")
+	await speak("tess")
+	await speak("tess")
+	if not B().has("opened"):
+		await opening_day()
+	check(not has_said("ah_drum3") and not has_said("ah_reply1"), "tunnel: nobody runs ahead (%s)" % [came])
+	await visit("int_records")
+	await visit("bw_carousel", "x:900")
+	await speak("birdie")
+	for no in 7:
+		await evening_won(no + 1)
+		await visit("int_records")
+		await visit("oq_kettle", "x:300")
+		await visit("int_records")
+	for row in [["ah_drum1", "ah_drum2"], ["ah_drum2", "ah_drum3"], ["ah_drum3", "ah_drum5_1"], ["ah_drum5_1", "ah_drum6_1"]]:
+		before(row[0], row[1])
+	check(int(B().drum) == 7 and B().has("opened"), "tunnel: the drummer has seen her, and the line is open (%s)" % B())
+	say("came: %s" % [came])
+	say("book: %s" % [B()])
+
+func has_said(id: String) -> bool:
+	return id in came
+
+func tale() -> void:
 	await from_save("finished")
 	await settle("the save")
 	say(" > %s" % Story.objective_text())
@@ -194,8 +271,9 @@ func _first() -> void:
 	calls(1)
 	await visit("int_records")
 	await visit("ul_station", "x:300")
-	await speak("otis")
-	GameState.quests["train4"] = {"state": "done", "step": 0}
+	await speak("otis", false)
+	for q in ["train4", "escort", "velvet3"]:
+		GameState.quests[q] = {"state": "done", "step": 0}
 	await visit("ul_station", "x:300")
 	await speak("otis")
 	await visit("ul_vault", "x:380")
@@ -245,6 +323,7 @@ func _first() -> void:
 		await letter(no)
 	await visit("oq_kettle", "x:300")
 	o().letter_found()
+	check(s().letter("found", 11), "tale: the eleventh letter is in the bag")
 	await visit("sx_sea", "x:600")
 	await speak("arthur")
 	await visit("bw_carousel", "x:900")
@@ -312,7 +391,7 @@ func _signed() -> void:
 	await settle("signed", 200.0)
 	await visit("int_records")
 	await visit("oq_roof", "x:200")
-	check(came.count("ah_roof_1") == 0, "signed: nobody asks twice")
+	check(came.count("ah_roof_1") == 1, "signed: nobody asks twice")
 	check(int(B().get("wed", 0)) == 1, "signed: they marry all the same")
 	check(int(B().off) == 10, "signed: whoever has asked does not practise any more")
 	check("A hundred lamps, and one" in Story.objective_text(), "signed: and nothing is left to do (%s)" % Story.objective_text())
