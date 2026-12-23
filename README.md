@@ -20,7 +20,7 @@ Tested by automated play; no human playtest yet). Play it in the browser: https:
 - Every street and every room is a small 3D set, lit and photographed by the project's own scripts and finished with ink and paint:
   shop windows with rooms behind them, wet streets that mirror the neon, trains, laundry, gulls, cats, people at their windows.
   51 places, several with a second picture for another hour or another chapter. See [tools/scenery/README.md](tools/scenery/README.md).
-- Inked, cel-shaded characters: a fully animated cast of 92, with poses for talking, sitting, dancing and leaning on a railing.
+- Inked, cel-shaded characters: a fully animated cast of a hundred, with poses for talking, sitting, dancing and leaning on a railing.
 - Eight connected districts plus the Underline subway: 38 streets, arenas and scene sets and 13 interiors, story-gated shortcuts and a River Line bus.
 - Belt-scroller combat: ground plane + jump height, lane-aware hitboxes, combos, finishers, guard + perfect
   guard, running attacks, jump attacks, carry/throw dizzy enemies, 25 weapons in 6 behavior families, eight gangs (the two
@@ -58,6 +58,7 @@ Requires Godot 4.7.2-stable and its export templates (`~/.local/share/godot/expo
 cd game
 godot --headless --import
 python3 ../tools/export_web.py ../build/web                  # the web version in four files, see below
+mkdir -p ../build/linux ../build/windows                     # Godot does not make these folders itself
 godot --headless --export-release "Linux" ../build/linux/BackstreetOath.x86_64
 godot --headless --export-release "Windows" ../build/windows/BackstreetOath.exe
 python3 ../tools/package.py 1.8.0-rc1 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
@@ -73,7 +74,7 @@ screen can show; the game fetches the others by itself, one after the other, whi
 | `later2.pck` | Floodgate, the warehouse, the Underline | after that |
 | `later3.pck` | Act IV: boardwalk, uptown, its people, its songs, the photographs of the ending | once a story on this device has reached Floodgate |
 
-Whoever gets to a door before the file behind it has arrived sees a bar with the progress, and after eight seconds the button
+Whoever gets to a door before the file behind it has arrived sees a bar with the progress, and when nothing has come in for eight seconds the button
 **Stay here for now**: he goes on playing in the old street, and the door works as soon as the file is there. (In the middle of a scene there is no old
 street to stay in; there the button leads **Back to the title**, and the story goes on from the last save.) A lost connection is tried again every few
 seconds; nothing is lost. All four files belong together: publish them in one go, next to each other. No file may be larger than 100 MB (GitHub
@@ -83,20 +84,21 @@ refuses it); the export says so. `python3 tools/export_web.py --list <file.json>
 Rebuild the scenery (Blender as a Python module, free; `setup.sh` fetches it once, about 1.1 GB):
 ```bash
 bash tools/scenery/setup.sh                                  # names the Python to use as PY below
-cd tools/scenery && $PY make.py room oq_kettle               # a quick look at a room; --final writes it into the game
+(cd tools/scenery && $PY make.py room oq_kettle)             # a quick look at a room; --final writes it into the game
 PY=$PY bash tools/scenery/render_all.sh oq_kettle cm_gate    # several rooms in full quality, 5 to 10 minutes each
 ```
 Regenerate characters, interface and sound (Python 3 + Pillow + numpy; `pip install imagequant` for the final optimisation step):
 ```bash
-python3 tools/art2/chars/gen_chars2.py --all --portraits     # characters + portraits (~35 min)
+python3 tools/art2/chars/gen_chars2.py --all                 # characters + portraits (~35 min)
+python3 tools/art2/chars/ball.py                             # the wrecking ball of the last fight
 python3 tools/art2/ui/gen_fx.py && python3 tools/art2/ui/gen_items.py && python3 tools/art2/ui/gen_ui.py \
   && python3 tools/art2/ui/gen_ui_extra.py && python3 tools/art2/ui/gen_icons.py
 python3 tools/art2/optimize_textures.py                      # lossless palette quantisation for the web download
 python3 tools/audio/gen_audio.py                             # music + sound effects
 ```
 What the engine reads: `docs/visual/ASSET_CONTRACT_V2.md`, and for the new rooms `docs/assets/ENVIRONMENTS_V3.md`. The generators of
-earlier looks (`tools/art2/env/`, `tools/art/`) are kept for reference; the output of the oldest one is still the fallback for a missing
-picture (excluded from exports).
+earlier looks (`tools/art2/env/`, `tools/art/`) are kept for reference; do not run `tools/art2/env/` on a room that has a new picture, it deletes files of it. The output of the oldest one
+is still the fallback for a missing picture (excluded from exports).
 
 ## Tests
 ```bash
@@ -125,9 +127,9 @@ before/after shots), `tools/capture_footage.sh <out.mp4> kettle|duke|diner`, `ga
 ```
 game/                 Godot project (project.godot, scenes/, scripts/, data/, assets/, tests/)
   data/*.json         rooms, encounters, dialogue, story, quests, items, weapons, skills, enemies, shops
-  scripts/autoload/   Content, Settings, GameState, SaveService, Audio, InputPrompts, SceneFlow, Quests, Story
+  scripts/autoload/   Content, Settings, GameState, SaveService, Audio, InputPrompts, Packs, SceneFlow, Quests, Story, Courier, Chains
   scripts/core/       Actor, Player, Enemy, Boss, NPC, Room, Projectile, Pickup, Prop, FX
-  scripts/act4/       the scenes, bosses and side jobs of Act IV (its README is the guide for new scenes)
+  scripts/act4/       the autoload Act4: scenes, bosses and side jobs of Act IV (its README is the guide for new scenes)
   scripts/ui/         HUD, dialogue, menus, touch controls
 tools/                scenery (3D sets), characters, sound, packaging, browser tests
 docs/                 art direction, asset contract, upgrade report, before/after (docs/visual/), ledgers

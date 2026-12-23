@@ -1,5 +1,8 @@
 # Backstreet Oath — Art Direction (visual upgrade, v1.1)
 
+**Since 1.8.0** this holds for characters, effects and interface. The rooms are 3D sets at density 3 now; their look is described in
+`tools/scenery/ART_DIRECTION.md`.
+
 **One direction:** a *high-detail, inked and cel-shaded 2D street illustration*. Picture compact, expressive
 fighters with clean dark outlines and two-step shading, standing in layered, lived-in streets painted at the same
 density. Light tells the story:

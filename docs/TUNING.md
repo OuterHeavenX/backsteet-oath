@@ -14,15 +14,16 @@ All values come from `game/data/*.json`. Ticks are 1/60 s.
 - AGI: walk speed +1.5%/pt (cap +30%), −1 recovery tick per 6 AGI (cap −4), get-up protection +1 tick/pt.
 - TEC: perfect-guard window 8 + TEC/4 ticks (cap +6), dizzy build-up +3%/pt.
 
-## Expected progression (measured by the autoplay bot, Normal)
+## Expected progression (one run of the autoplay bot through 1.8.0-rc1, Normal, without shopping)
 | District (tier) | Level entering → leaving | Bot deaths | Notes |
 |---|---|---|---|
-| Old Quarter (1) | 1 → 3 | 1 | Duke 210 HP |
-| Canal Market (2) | 3 → 6 | 1 | Pikes 190 + 160 HP, Jett duel retreats at 50% |
-| Ironworks (3) | 6 → 7 | 1 | Otto 520 HP, armored wind-ups |
-| Neon Mile (4) | 7 → 9 | 2 | Jett 470 HP, dodges |
-| Setback + Floodgate (5) | 9 → 12 | 4 | Holt 600 HP + 2 summons |
-| Warehouse (6) | 12 → 14 | 4 | Rook 900 HP, phase 2 at 50% |
+| Old Quarter (1) | 1 → 3 | 0 | Duke 210 HP |
+| Canal Market (2) | 3 → 5 | 0 | Pikes 190 + 160 HP, Jett duel retreats at 50% |
+| Ironworks (3) | 5 → 7 | 2 | Otto 520 HP, armored wind-ups |
+| Neon Mile (4) | 7 → 9 | 4 | Jett 470 HP, dodges |
+| Setback, Underline, Floodgate (5) | 9 → 13 | 6 | Kowal 420 HP, Holt 600 HP + 2 summons |
+| Warehouse (6) | 13 → 14 | 3 | Rook 900 HP, phase 2 at 50% |
+| Boardwalk + Uptown (7) | 14 → 18 | 8 | Birdie 1,040 HP, Quill 420 HP + the twins, Georgina's wrecking ball 720 HP. Other numbers: `tuning.json`, `act4` |
 
 ## Enemy scaling (multipliers by tier 1–8)
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -33,16 +34,16 @@ All values come from `game/data/*.json`. Ticks are 1/60 s.
 | XP | 1.0 | 1.6 | 2.3 | 3.0 | 3.8 | 4.6 | 5.5 | 6.5 |
 | Cash | 1.0 | 1.5 | 2.0 | 2.6 | 3.2 | 3.8 | 4.5 | 5.2 |
 
-Story districts use tiers 1–6 (New Game+ adds one, capped at 6). Tiers 7–8 appear only in courier ambushes, whose
-tier is `2 + (level − 6) / 4`, between the street's own tier and 8.
+The first three acts use tiers 1–6 (New Game+ adds one, capped at 6), the boardwalk and uptown tier 7 (New Game+ adds nothing). Tier 8 appears
+in Act IV for a Nico who begins it at level 23 or more, and in courier ambushes, whose tier is `2 + (level − 6) / 4`, between the street's own tier and 8.
 
 Archetype base HP / XP: brawler 40/9, flanker 32/9, blocker 52/12, heavy 95/18, weapon 46/12, thrower 30/10.
-At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights). Room population cap: 6 (5 on Relaxed).
+At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights; 3 in Act IV for a Nico who begins it at level 18 or more). Room population cap: 6 (5 on Relaxed).
 
 ## Economy
-- Earnings: the bot banked **$1,101** over the main story without spending. Side jobs add about $260 more, plus
-  Cup rematches at $25 each.
-- Food: $2–$15 (heal 12–110). Medicine: bandage $10, tonic $25 (full), vitamin pack $30 (+3 max HP),
+- Earnings: the bot banked **$2,354** over all four acts without spending (about $1,300 by Rook's defeat). The 37 side jobs pay
+  $3,255 more when each is done once, plus Cup rematches at $25 each, courier runs and night runs.
+- Food: $2–$15 (heal 12–110; the staff kitchen's One Olive costs $40 and heals 1). Medicine: bandage $10, tonic $25 (full), vitamin pack $30 (+3 max HP),
   smelling salts $15 (auto-revive).
 - Manuals: $40–$240, total **$1,705** for all sixteen (one is also an escort reward). The six newest need levels
   16–26 before they can be bought.
@@ -53,4 +54,4 @@ At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights
 
 ## Healing per district (shop that is closest to the action)
 Old Quarter: Lucky Spoon. Canal Market: Fong's. Ironworks: Yard Canteen. Neon Mile: Starlight snack bar + Rosa's
-Pharmacy. Floodgate/Warehouse: Bait & Tackle (Gus). Each is also a safe hub with saving.
+Pharmacy. Floodgate/Warehouse: Bait & Tackle (Gus). Boardwalk: Strand's Taffy. Uptown: the Staff Kitchen.

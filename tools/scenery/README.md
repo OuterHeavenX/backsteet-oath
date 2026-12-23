@@ -44,7 +44,7 @@ given rectangle. Without a kept render (another computer) only `--final` helps. 
 * A room file speaks **screen units**: x to the right, y **down**, exactly the numbers of `rooms.json`. The picture runs from
   y -28 to 388. The game shows y 0..360; wide or tall screens show a little more.
 * The camera is orthographic and looks down by 18 degrees. 28 units are one metre. **The wall stands at y 214** (`foot`); in the
-  eleven `int_*` rooms at y 196.
+  thirteen `int_*` rooms at y 196.
 * Blender space is metres: x right, y **into** the picture (depth, 0 at the wall, negative towards the viewer), z up.
   `X(u)` turns a screen x into metres, `Z(y, d=0)` a screen line on a wall at depth d into a height, `D(y, z=0)` a line on the
   ground into a depth, `SY(z, d)` goes back to the screen line. Something at depth d and height z shows at
@@ -90,7 +90,8 @@ def build(K):
   diner, garage, gym, record shop, noodle bar, bookshop, canteen, signal box, arcade, pharmacy, bait shop, office; `vehicles` cars, trucks, buses, trains; `water` canal, sea,
   boats, bridges, stalls, storm; `works` factories, furnaces, containers, fences; `under` subway, tunnels, vault; `subway` the train from inside; `neon` signs, cinema, night
   shops; `skyline`, `skyport`, `skyworks`, `skysea` everything on horizons; `seagate` the gate, the sea and the funfair wheel; `pier` planks, rail, lamps, the legs
-  below the boards, the giant wheel, the barge; `fair` the stalls of the Midway, shut under dust sheets or open; `marble` everything uptown; `life` animals and traffic.
+  below the boards, the giant wheel, the barge; `fair` the stalls of the Midway, shut under dust sheets or open; `marble` everything uptown; `life` animals and traffic;
+  `murals` Kiki's walls; `figures` and `titlesky` Nico, Tess and the evening sky of the title screen.
 * Small traps: in `scn.core.shade(colour, k)` k is an offset (below 0 darker, above 0 lighter), not a factor. `neon.script()` bends one glass tube along the middle of the
   strokes and rounds every corner, so a Z becomes a 2: use `neon.word()`, which outlines the letters. `cached` and `Sh` come from `scn.shade`. Litter needs `noink` in its name.
 * Pictures drawn by code (`card`, posters, painted views) are kept in `.cache/` under a key that includes the source of the function, so a changed drawing is drawn again.
@@ -169,7 +170,7 @@ MOODS = dict(night=dict(requires='a4_night', light=night, LOOK=dict(exposure=1.1
              open=dict(requires='a4_lights_done', light=night, STATES=dict(...)))
 ```
 
-`make.py room bw_midway@night --final` renders a complete second set of files into `game/assets/bg2/bw_midway/night/`; the game loads
+`make.py room bw_midway@open --final` renders a complete second set of files into `game/assets/bg2/bw_midway/open/`; the game loads
 only the last mood in the list whose condition holds, and fades from one to the other when the story changes while somebody is there.
 `build` sees `K.mood`. A mood may bring its own `light`, `LOOK`, `META`, `LIGHTMAP`, `LAYERS`, `STATES`; what it does not name comes from the
 room, then from the district. In `LIGHTMAP=dict(level=.., floor=.., tint=..)` `floor` is how dark people may get in the shade (.47 by day, about .7 when a whole
@@ -226,7 +227,7 @@ sprites together, animated regions under 120 x 100 u, foreground pieces 2 to 5 p
 4. Fill it from left to right. After each part look at a close-up at density 3 with `--y`. Look **critically**: black patches, floating things, things
    cut in half, unreadable signs, empty walls, equal neighbours.
 5. Moving things, states, foreground, glows, ambient. Look at every state.
-6. `--final`, then the game: `tools/shots.sh` or `scratch room_shot`, once wide and once where people fight.
+6. `--final`, then the game: `tools/shots.sh`, once wide and once where people fight.
 
 ## Single things of a scene
 
@@ -235,7 +236,7 @@ A scene moves a van, drops a gondola, lets a tram pass. Such a thing is built an
 ```python
 # things/uptown.py
 def tram(K, i): ...                                    # built with its foot at K.u, K.y; i = number of the picture
-THINGS = {'tram': dict(fn=tram, room='up_incline', cell=(-146, 146, -124, 14), u=480, y=250, frames=1, den=3)}
+THINGS = dict(tram=dict(fn=tram, room='up_incline', u=480, y=214, cell=(-156, 156, -118, 36)))      # frames=2 for two pictures
 ```
 
 `make.py thing uptown tram` shows it on the room's last preview, `--final` writes `game/assets/bg2/_things/tram.webp` and its line in `things.json`. `cell` is the frame

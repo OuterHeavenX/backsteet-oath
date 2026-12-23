@@ -1,5 +1,7 @@
 # BACKSTREET OATH — Art Bible
 
+**The look of 1.0 (pixel art), kept for reference.** What the game shows today: `docs/ART_DIRECTION.md` and `tools/scenery/ART_DIRECTION.md`.
+
 All art is original and generated procedurally by the Python scripts in `tools/art/`.
 No third-party or ROM-derived imagery is used. Re-run the generators to rebuild assets.
 

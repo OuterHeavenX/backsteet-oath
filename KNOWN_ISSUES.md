@@ -26,7 +26,8 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **Nobody has played it.** Scenes, fights and side jobs are checked by tests, by photographs of the running game and by
   automatic runs, not by a person. Whether the jokes land, the love story works and the stalls at the fair are fun is unknown.
 - **Balance is measured on bots only.** They reach the end at level 18. The wrecking ball takes them three to four minutes, Everett Quill
-  up to four when he is only kicked. The two later patrols of Velvet Street may be hard for a Nico at level 14.
+  up to four when he is only kicked. The two patrols that walk
+  Velvet Street after the act are not measured at all: the bot stops where the story ends.
 - **Weight on a tablet is unknown.** In an emulated iPad a new street takes about half a second to build (a tenth of a
   second before) and about 54 MB more texture memory than its old version; the frame rate there was the same. If a room
   stutters or the page reloads by itself, please report the device and the room.
@@ -35,7 +36,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **The games of the fair, Birdie's barrels and the wrecking ball have not been tried by touch by anybody.** The tests press
   the same buttons, but thumbs are slower than tests.
 - **The dance follows the song by the clock of the sound system.** How well the two stay together in a browser is not known.
-- **Nothing is saved between Victor Rook's defeat and the first morning of Act IV,** as in 1.7.2: whoever closes the game
+- **Nothing is saved between Victor Rook's defeat and the first moments of Act IV,** as in 1.7.2: whoever closes the game
   during that ending meets him again.
 - **Small things:** Dot's line about the hammering is missed by leaving the diner within six seconds. On narrow screens a
   speech bubble can cover a face for a moment.
@@ -61,7 +62,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
   most four up), the escort ambushes, the train crews, the boss health (Gil Vance 300, Lutz 460, Fell 520) and the
   night-run pay ($40 + $15 per tier). Chain crews stop scaling at tier 6, so a Nico near level 30 will find them
   easy. Chain bosses get extra health instead (+40% per tier above their own). Step 6 is the balance pass.
-- **Cold Cases only opens after the ending.** A player who stops at the credits never sees Price's cases.
+- **Cold Cases opened only after the ending.** Since 1.8.0 Price has them as soon as Rook is beaten.
 - **Number 9's scrolling tunnel and lurch were only seen on software rendering.** No new sounds were added (the
   train uses the existing industrial loop), and none of the audio has been listened to.
 
@@ -82,12 +83,12 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 ## 1.5.0-rc1 (progression step)
 - **Superseded** by 1.6.0-rc1 and then 1.7.0-rc1.
 - **Levels 21–30, tiers 7–8 and the courier board are unbalanced guesses.** They are tested for correctness
-  (unlocks, clock, pause, save/load, ratings, pay, ranks, failure, ambush tiers), but the autoplay bot does not
+  (unlocks, clock, pause, save/load, ratings, pay, ranks, failure, ambush tiers; Act IV uses tier 7 too), but the autoplay bot does not
   run courier jobs and nobody has played them. The clock lengths, the 40% ambush chance, the pay and how fast
   levels 20–30 come are first estimates.
-- **The story does not yet reach level 16**, where the first new technique unlocks (the bot ends the story at
-  about level 14). Until the later roadmap steps add more story, the new techniques and workbench tiers 4–5 are
-  reached through courier runs, Benny's ladder and New Game+.
+- **The story ends at about level 18** (the bot; 14 before Act IV). That is enough for the first two of the new techniques
+  (levels 16 and 17) and workbench tier 4 (level 18). The other four (levels 19 to 26) and tier 5 (level 24) are
+  reached through side jobs, courier runs, Benny's ladder and New Game+.
 - **One intermittent test check.** In one of seven opening-suite runs during this step, "the deck's PUNCH button
   lands a punch" failed; every later run passed, including the final one. Not diagnosed; it looks like a timing
   race in the test rather than in the game, but that is not proven.

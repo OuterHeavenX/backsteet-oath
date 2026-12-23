@@ -61,10 +61,11 @@ existing combat timing or the save format; new fields default safely.
 - **Kept:** level, XP, stat points, allocations, food boosts, techniques, cash, bag, weapon upgrades and mastery.
 - **Reset:** story, flags, quests, keys and bosses. Run stats reset; total play time carries over.
 - **Each cycle `n`:**
-  - enemy HP ×(1 + 0.35n) and power ×(1 + 0.25n), tier +1 (capped at 6);
+  - enemy HP ×(1 + 0.35n) and power ×(1 + 0.25n), tier +1 (capped at 6; the tier 7 districts of Act IV get none);
   - one extra enemy per wave;
   - boss HP ×(1 + 0.4n);
-  - XP and cash ×(1 + 0.25n).
+  - XP and cash ×(1 + 0.25n);
+  - since 1.4 `n` stops counting at 3 (`tuning.json`, `ngplus.scale_cap_cycle`).
 - **HUD:** an "NG+" badge.
 
 ## 6. New art (generators)

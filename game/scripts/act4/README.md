@@ -78,7 +78,8 @@ The look `"water"` warns with wet ground, drops and gargling holes instead of a 
 `caption`, `show_card`. **Light:** `room.vis.set_darkness(..)`, `add_follow_light`, `refresh_state()` after a flag that changes
 the picture, `show_state("after")` for a painted state whose flag comes later (the older districts follow their flags by themselves, a
 second later: `room_visuals.gd _follow`), `rise(names, dy, secs)`; `room.life.set_spin(name, degrees per s, secs)` for wheels and the carousel. A picture for a
-whole new light (dusk/open/dark/sunrise) is chosen by the room when it loads; `room.vis.warm_mood(name)` prepares it.
+whole new light (`open`, `dark`, `sunrise`, `late` ..) is chosen by the room when it loads, and `refresh_state()` fades over to it when it falls due
+while he is there; `room.vis.warm_mood(name)` prepares it.
 **Sound:** `Audio.sfx(id)`, `Audio.play_music(id, fade)`, `Audio.has_sfx(id)`; ids that are still missing are silent.
 
 ## Acting
@@ -94,15 +95,15 @@ what is special. `beaten_<boss>(room)` in the part plays what comes after; with 
 A boss needs no scene of its own to be fought again: everything it changed is undone by the room's reload.
 
 ## Pictures
-Rooms, faces and new people are stand-ins until the real art is there: `python3 tools/content/act4/standins.py` makes what is
-missing (they are never committed). Positions in the data are the real ones. When a thing in a scene has no picture at all, use what
-there is (a pickup, an effect, a bubble, a sound) and write it down in the report.
+All pictures of the act are painted. For something new `python3 tools/content/act4/standins.py` makes grey boxes and tinted copies until its
+art is there (never committed; `--list` names those that are left, and `tools/package.py` refuses to pack while there are any). Single things
+that a scene moves are pictures too (`SpriteLib.draw_thing`, `tools/scenery/README.md`, "Single things of a scene").
 
 ## Trying it out
 `game/tests/act4_base.gd` is the base of the suites: `start(room, spawn, stage, flags, opts)`, `play(func)`, `quiet_moment()`,
 `walk(x)`, `clear_wave(id)`, `kill_all()`, `talk(id)`, `use(id)`, `lose()`, `close_and_load()`, `check(ok, name)`. Copy
-`act4_saves_tests.tscn` for a new suite. Its parts run side by side: `$RUN act4_west hammer nails fence` (RUN is
-`/tmp/.../a4run.sh` in the present session; it is only `ONLY=<part> godot --headless --fixed-fps 60 res://tests/<suite>.tscn`).
+`act4_saves_tests.tscn` for a new suite. One part or several of a suite: `ONLY=hammer,nails_alone,fence godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn` (names: `const PARTS`
+in the script). Parts may run side by side, each with a HOME of its own.
 Test what a player can do wrong: skip everything, leave, lose and retry, close the game in the middle, arrive from the other side,
 come with a save that never met Tess. Pictures: `tools/shots.sh <folder>` with SHOT_ROOM, SHOT_SPAWN, SHOT_STAGE, SHOT_FLAGS,
 SHOT_STEPS (`game/tests/shots.gd` lists the steps).
