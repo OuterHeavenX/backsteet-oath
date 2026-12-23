@@ -121,6 +121,7 @@ func on_room_enter(room: Node, first: bool) -> void:
 	Act4.on_room_enter(room)
 	if room.room_id == "rw_office" and not GameState.has_flag("found_eli"):
 		room.vis.show_state("after")      # they have dragged him out already: the cell behind him stands open
+		room.waves_done.erase("o1")       # and whoever beat his guards but was gone before Eli could speak has them to beat again
 	if room.room_id == "int_records" and GameState.check(TESS_ON_ROOF):
 		var card: Node2D = load(KETTLE_THINGS).Upstairs.new()
 		card.position = Vector2(372, 263)      # on the counter
@@ -459,11 +460,23 @@ func _in_the_open(room: Node, at: Vector2) -> bool:
 				return false
 	return true
 
-func _free_way(room: Node, from: Vector2, to: Vector2) -> bool:
+func _free_way(room: Node, from: Vector2, to: Vector2, half: float = 9.0) -> bool:
 	for i in range(1, 41):
-		if room.point_blocked(from.lerp(to, i / 40.0), 9.0):
+		if room.point_blocked(from.lerp(to, i / 40.0), half):
 			return false
 	return true
+
+## The stops on his way round whatever stands between him and `to`: sideways out from behind it if he must, then up or down, then along.
+func _way_round(room: Node, from: Vector2, to: Vector2) -> Array:
+	for out in [0, 16, -16, 32, -32, 48, -48, 64, -64, 96, -96]:
+		var x: float = from.x + out
+		if x < 14.0 or x > room.width - 14.0:
+			continue
+		for y in [to.y, 262.0, 274.0, 286.0]:
+			var way := [from, Vector2(x, from.y), Vector2(x, y), Vector2(to.x, y), to]
+			if range(4).all(func(i): return _free_way(room, way[i], way[i + 1], 6.5)):      # (he may stand right beside it: no wider than he is)
+				return way.slice(1, 4)
+	return []
 
 ## The nearest place to spots[0] where it and all the others, moved along with it, are in the open.
 func _open_spot(room: Node, spots: Array) -> Vector2:
@@ -508,11 +521,8 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 		tw.tween_property(a, "position", to, maxf(0.35, a.position.distance_to(to) / 160.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var pace := clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0)
 	if not _free_way(room, p.position, spot):      # nobody stands behind a stack of crates and walks on the spot
-		for y in [spot.y, 262.0, 274.0, 286.0]:
-			if _free_way(room, Vector2(p.position.x, y), Vector2(spot.x, y)):
-				await room.walk_to(p, Vector2(p.position.x, y), pace)
-				await room.walk_to(p, Vector2(spot.x, y), pace)
-				break
+		for stop in _way_round(room, p.position, spot):
+			await room.walk_to(p, stop, pace)
 	await room.walk_to(p, spot, pace)
 	if _valid(room) and is_instance_valid(p):
 		p.facing = -int(side)
@@ -525,12 +535,14 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			busy = false
 			return
 	Audio.play_music("victory", 0.2)
+	if LOSERS.has(str(cfg.id)):      # whoever is out of the door now would have to beat them again
+		room.lock_exits(true, cfg.get("lock_text", "No running now!"))
 	var beaten: Array = []
 	for a in room.actors:
 		if a is Boss and a.dead:
 			beaten.append(a)
 	await _wait(room, 1.4)
-	if not _valid(room):
+	if not _valid(room) or room.player.dead:      # they went down together: he has to try again
 		return
 	for b in beaten:
 		if is_instance_valid(b):
@@ -803,9 +815,10 @@ func _walk_off(room: Node, a: Actor, tgt: Vector2) -> void:
 	var guard := 0
 	if a is NPC:
 		a.mode = "leave"      # an idle neighbour keeps turning to the player, and would leave walking backwards
-	if a.scripted_anim == "":
-		a.scripted_anim = "walk"
+	var gait: String = a.scripted_anim if a.scripted_anim != "" else "walk"
 	while _valid(room) and is_instance_valid(a) and absf(a.position.x - tgt.x) > 4 and guard < 400:
+		if a.scripted_anim == "":
+			a.scripted_anim = gait      # the end of the scene takes every pose away, and nobody glides out standing still
 		var d := signf(tgt.x - a.position.x)
 		a.position.x += d * 1.4      # the room draws them, in step with the ground
 		a.facing = int(d)
@@ -916,8 +929,9 @@ func rook_phase_two(room: Node, b: Boss) -> void:
 		if not _valid(room) or not is_instance_valid(b):
 			return
 	var side := 1.0 if b.position.x >= p.position.x else -1.0
-	if side * (b.position.x - p.position.x) < 56.0:      # a step back, if there is room behind him
-		await room.walk_to(b, room.clamp_ground(Vector2(clampf(p.position.x + side * 64.0, 60.0, room.width - 60.0), b.position.y)), 90.0)
+	var back: Vector2 = room.clamp_ground(Vector2(clampf(p.position.x + side * 64.0, 60.0, room.width - 60.0), b.position.y))
+	if side * (b.position.x - p.position.x) < 56.0 and side * (back.x - b.position.x) > 0.0:      # a step back, if there is room behind him
+		await room.walk_to(b, back, 90.0)
 		if not _valid(room) or not is_instance_valid(b):
 			return
 		b.set_meta("cutscene_active", true)
@@ -1311,7 +1325,7 @@ func on_wave_clear(room: Node, wid: String) -> void:
 func _eli_found(room: Node) -> void:
 	busy = true
 	await _wait(room, 0.8)
-	if not _valid(room):
+	if not _valid(room) or room.player.dead:
 		return
 	room.set_cutscene(true)
 	var eli: NPC = room.find_npc("eli")
@@ -2733,7 +2747,8 @@ func _cup_start(room: Node) -> void:
 					alive = true
 			if not alive:
 				break
-			cup_timer -= get_physics_process_delta_time()
+			if not get_tree().paused:
+				cup_timer -= get_physics_process_delta_time()
 			world.hud.set_timer("%d" % int(ceil(cup_timer)))
 			await get_tree().physics_frame
 		if not _valid(room):
