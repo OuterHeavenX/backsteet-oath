@@ -596,8 +596,17 @@ func _helpers() -> void:
 ## Somebody who has read the card: three fists, a kick, a kick from the air, and from the beginning. He knows nothing of the guests' tricks.
 var _turn := 0
 func _varied(over: Callable) -> void:
-	_turn += 1
 	var p := nico()
+	var c = After.parts.bigtop.company
+	if c != null and is_instance_valid(c.mark):      # OURS: into the ring, and PUNCH when it closes
+		var way: Vector2 = c.mark.position - p.position
+		steer(Vector2(0.0 if absf(way.x) < 12.0 else signf(way.x), 0.0 if absf(way.y) < 5.0 else signf(way.y)))
+		if c.mark.t >= c.mark.warn - 6:
+			steer(Vector2.ZERO)
+			await tap("punch", 2)
+		await frames(1)
+		return
+	_turn += 1
 	var near := func() -> bool: return enemies().any(func(e): return not (e is Boss and e.brain is BtGuest and e.brain.out) and absf(e.position.x - p.position.x) < 34.0 and absf(e.position.y - p.position.y) < 10.0)
 	match _turn % 3:
 		0:
@@ -613,15 +622,15 @@ func _varied(over: Callable) -> void:
 				await until(func(): return p.z <= 0.0 and p.state != "attack", 60)
 			else:
 				_turn -= 1
+				await frames(1)
 				await brawl("punch", func(): return over.call() or near.call(), 20)
 
 ## Nobody holds a hand over him here: MEASURE="3:24:kick,9:18:punch:relaxed" plays evening 3 (9 = the open ring) at that level with one
-## button and says what it costs: seconds of fight, how often he went down and got up again (AGAIN, in the ring: how far he got).
+## button and says what it costs: seconds of fight, how often he went down and got up again (AGAIN, in the ring: how far he got). A fifth word is the round, or the bout, he begins with.
 func _measure() -> void:
 	for row in OS.get_environment("MEASURE").split(",", false):
 		var c := row.split(":")
 		var no := int(c[0])
-		Settings.difficulty = "relaxed" if c.size() > 3 and c[3] == "relaxed" else "normal"
 		var t: Node
 		if no == 9:
 			t = await ring_up(int(c[4]) if c.size() > 4 else 1, {"open_met": 1}, int(c[1]))
@@ -629,11 +638,18 @@ func _measure() -> void:
 		else:
 			await in_tent({"level": int(c[1]), "won": range(1, 9).map(func(i): return "bt_%da" % i)})
 			t = tent()
-			t.raise(no)
-			await until(func(): return t.state == "bout", 1500)
+			t.raise(no, int(c[4]) if c.size() > 4 else 0)
+			await until(func(): return t.fighting(), 1500)
 		god = false
+		Settings.difficulty = "relaxed" if c.size() > 3 and c[3] == "relaxed" else "normal"       # (start() puts it back)
 		var lost := [0]
-		nico().damaged.connect(func(_a, n): lost[0] += n)
+		var by := {}                      # what it was that hurt him, in hundredths of a life
+		var hit := func(a, n):
+			lost[0] += n
+			var from: Actor = a.last_attacker if is_instance_valid(a.last_attacker) else null
+			var what: String = "trick" if from == null else (from.char_id + ":" + from.atk_id if from.state == "attack" else from.char_id)
+			by[what] = int(by.get(what, 0)) + roundi(100.0 * n / GameState.max_hp())
+		nico().damaged.connect(hit)
 		var falls := 0
 		var marks: Array = []
 		var was := ""
@@ -660,6 +676,7 @@ func _measure() -> void:
 				if not w.top_menu().data.lost:
 					break
 				falls += 1
+				marks.append("down@%ds %.1f, the guest at %s" % [fight / 60, float(lost[0]) / GameState.max_hp(), t.guests.filter(func(g): return is_instance_valid(g.b)).map(func(g): return "%d%%" % roundi(100.0 * g.b.hp / g.b.max_hp))])
 				if no == 9:
 					break
 				await press_sheet("go")
@@ -668,6 +685,7 @@ func _measure() -> void:
 		print("NOTE %s: %s, %d s of fight, fell %d times, %.1f lives, %s, best row %d, pays %s" % [row, d.get("title", "?"), fight / 60, falls, float(lost[0]) / GameState.max_hp(),
 			t.show.stars if t.show != null else {}, t.top_blows, [d.get("xp", 0), GameState.xp_needed(GameState.level), d.get("cash", 0), d.get("tickets", 0)]])
 		print("NOTE   ", " | ".join(marks))
+		print("NOTE   ", by)
 		god = true
 		Settings.difficulty = "normal"
 		if w.top_menu() is ResultSheet:

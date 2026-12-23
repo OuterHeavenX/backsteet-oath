@@ -67,6 +67,9 @@ func trick() -> void:
 	b.facing = 1 if side == 0 else -1
 	var top := _height(0.0)
 	bar = AfterThing.put(room, "trapeze", b.position, {"size": Vector2(44, 100), "color": Color(0.55, 0.42, 0.30, 0.55), "lift": top + GRIP})
+	var ropes := Ropes.new()
+	ropes.bar = bar
+	bar.add_child(ropes)
 	for i in 30:
 		if not await ticks(1):
 			return
@@ -182,3 +185,16 @@ func _bows() -> void:
 	safe = false
 	tell(2)
 	await open_for(int(tn("bar", "bow", 40.0)), "bow" if b.has_pose("bow") else "victory")
+
+## The picture of the trapeze ends a hundred units above the bar. The ropes go on from there, up into the dome.
+class Ropes extends Node2D:
+	const TOP := 95.0                    # .. of the picture, and the two ropes in it
+	const AT := [-17.8, 17.4]
+	var bar: AfterThing
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		for x in AT:
+			draw_line(Vector2(x, -bar.lift - TOP), Vector2(x, -bar.lift - TOP - 260.0), Color("93705c"), 1.1)

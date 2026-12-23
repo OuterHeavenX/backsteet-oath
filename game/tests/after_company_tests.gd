@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The last evening of the Big Top (scripts/after/bt_company.gd, bt_benny.gd): Tess in the ring, the line of the Front Desk, OURS!, the pairs,
 ## her hand, Benny, the bow, and the whole evening with one button at three levels.
 
-const PARTS := ["line", "three", "ours", "curb", "early", "punch", "kick", "hand", "again", "benny_punch", "benny_kick", "benny_14", "benny_30", "seen",
+const PARTS := ["line", "three", "ours", "curb", "early", "punch", "kick", "hand", "kept", "again", "benny_punch", "benny_kick", "benny_14", "benny_30", "seen",
 	"bow", "bow_tap", "bow_skip", "bow_again", "still", "quit", "quit_bow", "second", "all_18", "all_24", "all_30"]
 
 var most := 0                        # fighter sheets in memory at once, and when
@@ -261,6 +261,26 @@ func _hand() -> void:
 	await press_sheet("stay")
 	await frames(60)
 	tidy("hand")
+
+## Whoever falls after the first pair goes on with the second, and with every OURS he had until then.
+func _kept() -> void:
+	var t: Node = await _pair(0)
+	t.show.count("ours", 2)
+	for g in t.guests:
+		g.tricks = 9
+		g.b.hp = 1
+		g.tap_out()
+	check(await until(func(): return t.company.reached == 1 and t.state == "guest", 1500), "kept: the second pair")
+	t.show.count("ours", 1)
+	t.company.helped = true
+	floor_him()
+	check(await until(func(): return w.top_menu() is ResultSheet, 900), "kept: NOT TONIGHT")
+	await press_sheet("go")
+	await until(func(): return t.state == "guest", 900)
+	check(t.company.reached == 1 and int(t.show.stars.get("ours", 0)) == 2, "kept: two OURS from the pair he has beaten (%s)" % t.show.stars)
+	t.give_up()
+	await frames(60)
+	tidy("kept")
 
 ## The same bout three times, without a trace of the last one.
 func _again() -> void:

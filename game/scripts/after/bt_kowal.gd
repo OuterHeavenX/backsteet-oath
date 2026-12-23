@@ -200,6 +200,7 @@ func _run() -> bool:
 			"follow": nico(), "speed": tn("mole", "speed", 95.0), "act": "launch", "share": tn("mole", "hit", 0.1), "skip": [b],
 			"lock_sfx": "tell_break", "on_catch": func(a): got = got or a == nico()})
 	while is_instance_valid(ring) and not ring.over_now:
+		var runs := b.position.distance_to(ring.position) > 0.4
 		b.position = ring.position
 		# from the far end of the ring she digs faster: the red ring lies under him or hard on his heels, never somewhere else
 		var time := maxi(ring.warn - ring.lock - ring.t - 20, 1)
@@ -207,8 +208,9 @@ func _run() -> bool:
 		hill.position = ring.position + Vector2(0, 1)
 		hill.frame = 1 if ring.hot() else 0
 		hill.lift = absf(sin(ring.t * 0.5)) * (3.0 if ring.hot() else 1.5)
-		if ring.t % 7 == 0:
+		if ring.t % 7 == 0 and runs:          # where she waits under him the clouds would pile up and hide the hill
 			room.spawn_fx("dust", ring.position + Vector2(randf_range(-12, 12), 2), 0.0)
+		if ring.t % 7 == 0:
 			Audio.sfx("salt_step", -8.0, 0.2)
 		if not await ticks(1):
 			return false

@@ -428,6 +428,7 @@ func main_event(r: int) -> bool:
 		reached = i
 		if not await _pair(i, r):
 			return false
+		tent.kept = tent.show.stars.duplicate()      # a pair that is beaten does not come again, so what was counted meanwhile stays
 	reached = PAIRS.size()
 	return await _benny(r)
 
