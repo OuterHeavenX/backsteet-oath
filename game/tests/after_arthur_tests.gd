@@ -206,6 +206,7 @@ func _crisp_scene() -> void:
 	await _open(20)
 	await w.change_room("sx_kettle", "x:1000")
 	GameState.set_flag("sx_kettle_open")
+	GameState.set_flag("sx_hatch")               # or the stairs would offer themselves (callers.gd)
 	for skip in [false, true]:
 		var done := [false]
 		var run := func():

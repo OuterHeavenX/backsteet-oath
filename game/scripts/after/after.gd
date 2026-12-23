@@ -33,12 +33,18 @@ func folder() -> String:
 func owns(room: Node) -> bool:
 	return room != null and Content.room(room.room_id).has("after")
 
-## Somebody is spoken to while a call, a bout or a ride runs: that comes before every story.
+## Somebody is spoken to while a call, a bout or a ride runs: that comes before every story. And so does what a part has under
+## first_<npc>: Ticket No. 1 does not wait behind the errands of the week.
 func talk_first(room: Node, npc: NPC) -> bool:
 	var f := "talk_" + npc.npc_id
-	if job == null and parts.opening.comes_first(room, npc):      # mail in his bag for them, or the question whether it is Saturday
+	if job != null:
+		return job.has_method(f) and await job.call(f, room, npc)
+	if parts.opening.comes_first(room, npc):                      # mail in his bag for them, or the question whether it is Saturday
 		return await parts.opening.call(f, room, npc)
-	return job != null and job.has_method(f) and await job.call(f, room, npc)
+	for p in parts.values():
+		if p.has_method("first_" + npc.npc_id) and await p.call("first_" + npc.npc_id, room, npc):
+			return true
+	return false
 
 ## Nico goes down in the middle of a call, a bout or a ride: it has an end of its own, without the usual menu. True = it has seen to
 ## him; he stands in a room again when it returns.
