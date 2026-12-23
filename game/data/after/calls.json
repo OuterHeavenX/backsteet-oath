@@ -1537,10 +1537,10 @@
   ],
   "num": {
    "minutes": {"clear": 2, "shutter": 3, "paint": 2, "chase": 1.5, "duel": 1.5, "dark": 3, "walk": 3, "carry": 2.5, "haul": 4, "hat": 3.5, "odd": 1, "first": 1.5},
-   "record": {"clear": 110, "shutter": 100, "paint": 110, "chase": 80, "duel": 90, "dark": 150, "walk": 150, "carry": 150, "haul": 140, "hat": 200, "relaxed": 1.35},
+   "record": {"clear": 110, "shutter": 100, "paint": 110, "chase": 80, "duel": 90, "dark": 150, "walk": 150, "carry": 150, "haul": 140, "hat": 200, "relaxed": 1.35, "first": 1.2},
    "heat": {"won": 1, "hot": 2, "lost": 2, "top": 10, "friend_at": 5, "mirror": 6},
    "crowd": {"standing": 3, "standing_3": 4, "standing_7": 5, "tokens": 2, "tokens_4": 3},
-   "show": {"calls": 9, "last_call": 1.5, "signoff": 3},
+   "show": {"calls": 9, "last_call": 1.5, "signoff": 3, "bus_heal": 0.35},
    "loud": {"hp": 1.4, "home_under": 0.6, "every": 240},
    "clear": {"far": 260, "notice": 150, "busy": 300, "gap_b": 900, "more_b": 1200},
    "shutter": {"bash": 60, "hit": 3, "weapon": 5, "heavy": 8, "every": 420, "every_5": 330, "near": 70, "brace": 45, "mend": 8, "mend_to": 90, "window": 720, "window_open": 80, "window_hurt": 0.12, "keep": 70, "men": 8},
@@ -1552,6 +1552,30 @@
    "carry": {"cracks": 3, "pace": 0.85, "step_out": 180, "kick": 90},
    "haul": {"pieces": 6, "movers": 8, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10},
    "hat": {"hp": 280, "hurt": 9}
+  },
+  "stay": [["tess_radio", "neutral", "I'll put a long one on. Come home when you're ready."], ["tess_radio", "neutral", "You know where the board is."]],
+  "crews": {"m1": "Three of them, all elbows.", "m2": "Quick ones. Don't blink.", "m3": "One of them is a wardrobe.", "m4": "They throw things.", "m5": "They brought tools.", "m6": "They hide behind each other.", "m7": "A bit of everything."},
+  "twists": {
+   "rain": {"text": "It's raining on both of you.", "not_places": ["underline", "floodgate"], "not_rooms": ["iy_foundry"]},
+   "tess": {"text": "Long record. I'm coming with you.", "not": ["duel", "walk", "hat", "odd"], "rec": 240},
+   "sleepers": {"text": "There's a baby asleep. Finally.", "not": ["shutter", "hat", "odd"]},
+   "shy": {"text": "One of them only came for the ride.", "not": ["duel", "hat", "odd"]},
+   "big": {"text": "One of them had to duck under the awning.", "not": ["hat", "odd"], "level": 10},
+   "window": {"text": "The whole street's at the window.", "not": ["dark", "odd"]},
+   "friend": {"text": "You've got company.", "not": ["duel", "hat", "odd"], "req": "act3_done"},
+   "street": {
+    "not": ["odd", "hat"],
+    "places": {
+     "old_quarter": [["oq_kettle", "oq_brickrow"], "The 1:10 bus is late, and making up for it."],
+     "canal_market": [["cm_gate", "cm_pier"], "Somebody dropped the fish."],
+     "ironworks": [["iy_gate"], "There's a cart loose on the front rails."],
+     "neon_mile": [["nm_marquee", "nm_arcade"], "Harbor Cabs has a new driver."],
+     "underline": [["ul_station", "ul_tunnel"], "The pipes are in a mood."],
+     "floodgate": [["fr_pumpstation"], "Gate 1 opens when it feels like it."],
+     "boardwalk": [["bw_under"], "The tide's coming in. It always does."],
+     "uptown": [["up_plaza"], "The fountain's on a timer. Nobody knows whose."]
+    }
+   }
   }
  },
  "characters": {
@@ -1599,5 +1623,66 @@
   "nc_toll": {"name": "Toll Gate", "portrait": ""},
   "nc_glove": {"name": "Lady with One Glove", "portrait": ""},
   "nc_umbrella": {"name": "Man with Two Umbrellas", "portrait": ""}
+ },
+ "short": {
+  "call board": "KETTLE STREET AFTER DARK",
+  "call board sub": "{t}. Who needs somebody?",
+  "call board first": "The first board of the night.",
+  "call holding": "still holding",
+  "call hot": "HOT LINE",
+  "call last": "LAST CALL",
+  "call lamp": "a lamp",
+  "call new": "new",
+  "call kind clear": "CLEAR THE CORNER",
+  "call kind shutter": "MIND THE SHOP",
+  "call kind paint": "BRUSHES DOWN",
+  "call kind chase": "AFTER HIM!",
+  "call kind duel": "YOU AND HIM",
+  "call kind dark": "THE LIGHTS ARE OUT",
+  "call kind walk": "SEE ME HOME",
+  "call kind carry": "THIS SIDE UP",
+  "call kind haul": "PUT THAT BACK",
+  "call kind hat": "A MAN IN A HAT",
+  "call kind odd": "SOMETHING ELSE",
+  "call icon clear": "nc_clear",
+  "call icon shutter": "nc_shutter",
+  "call icon paint": "nc_paint",
+  "call icon chase": "nc_chase",
+  "call icon duel": "nc_duel",
+  "call icon dark": "nc_dark",
+  "call icon walk": "nc_walk",
+  "call icon carry": "nc_carry",
+  "call icon haul": "nc_haul",
+  "call icon hat": "nc_hat",
+  "call icon odd": "nc_odd",
+  "call handled": "HANDLED.",
+  "call dead": "THE LINE WENT DEAD",
+  "call no": "CALL {n}",
+  "call heat": "HEAT",
+  "call bell": "HANDLED",
+  "call record": "UNDER {t}",
+  "call next": "NEXT CALL",
+  "call others": "OTHER LINES",
+  "call stay": "STAY HERE",
+  "call again": "TRY AGAIN",
+  "call hang up": "Hang up",
+  "call hang up sub": "This call counts as lost",
+  "call way": "ON A CALL: {call}",
+  "call pause": "Night calls",
+  "call pause sub": "Tess is on the air",
+  "call bell loud": "LOUD ONES FIRST",
+  "call count corner": "CORNER {n}/{all}"
+ },
+ "enemies": {
+  "bosses": {
+   "nc_norbert": {"name": "Norbert Pym", "sprite": "dogs_blocker", "hp": 280, "def": 2, "power": 1.0, "speed": 60, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_oq", "weapon": "road_sign"},
+   "nc_crisp": {"name": "Barney Weems", "sprite": "rats_weapon", "hp": 280, "def": 2, "power": 1.0, "speed": 66, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_cm", "weapon": "broom"},
+   "nc_olsen": {"name": "Sig Nyberg", "sprite": "yard_heavy", "hp": 280, "def": 2, "power": 1.0, "speed": 50, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_iy", "weapon": "wrench"},
+   "nc_encore": {"name": "Johnny Encore", "sprite": "saints_flanker", "hp": 280, "def": 2, "power": 1.0, "speed": 104, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_nm"},
+   "nc_norris": {"name": "Elmer", "sprite": "moles_heavy", "hp": 280, "def": 2, "power": 1.0, "speed": 50, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_ul", "weapon": "shovel"},
+   "nc_binns": {"name": "Corporal Binns", "sprite": "grays_blocker", "hp": 280, "def": 2, "power": 1.0, "speed": 60, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_fr", "weapon": "baton"},
+   "nc_reggie": {"name": "Reggie Strand", "sprite": "strands_brawler", "hp": 280, "def": 2, "power": 1.0, "speed": 74, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_bw"},
+   "nc_lisle": {"name": "Mr. Lisle", "sprite": "desk_brawler", "hp": 280, "def": 2, "power": 1.0, "speed": 74, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_up"}
+  }
  }
 }

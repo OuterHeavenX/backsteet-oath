@@ -48,6 +48,27 @@ func brawl(button: String, cond: Callable, max_frames: int = 7200) -> bool:
 	steer(Vector2.ZERO)
 	return cond.call()
 
+## A call begins at once, without its words on the telephone. Returns the kind that runs (CallKind), null if it did not begin.
+func ring(id: String, heat: int = 0) -> CallKind:
+	var c: Node = After.parts.calls
+	c.take(id, heat, true)
+	if not await until(func(): return c.state == "call", 900):
+		return null
+	await frames(30)
+	return c.kind
+
+## Presses the button of the open result sheet once it can be pressed: "go", "stay" or "more".
+func press_sheet(button: String = "stay") -> void:
+	if await until(func(): return w.top_menu() is ResultSheet, 900):
+		await frames(20)
+		var m: ResultSheet = w.top_menu()
+		m.hurry()
+		m.armed_at = 0               # a test runs faster than the clock on the wall
+		var b: SheetKit.Card = m.get(button)
+		if b != null:
+			b.pressed.emit()
+	await frames(30)
+
 ## Holds the stick that way; Vector2.ZERO lets go.
 func steer(v: Vector2) -> void:
 	act("move_right", v.x > 0.3)
