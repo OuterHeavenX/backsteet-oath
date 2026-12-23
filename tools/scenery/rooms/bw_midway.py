@@ -38,7 +38,8 @@ LAYERS = pick('dusk', 'sea', 'wheel', place='midway')
 STATES = dict(
     lamps_w=dict(region=(0, 500, 40, 352), requires='boss_birdie'),
     lamps_e=dict(region=(1424, 1920, 40, 352), requires='a4_brk1'),
-    lamps_m=dict(region=(940, 1448, 40, 352), requires='a4_brk2', over='lamps_e'))
+    lamps_m=dict(region=(940, 1448, 40, 352), requires='a4_brk2', over='lamps_e'),
+    hat_tree=dict(region=(682, 730, 148, 250), requires='gate:prizes', moods=('open',)))            # A Hundred Lamps
 FOUR = 'stage==a4_sunrise'
 
 
@@ -419,6 +420,93 @@ def gap_heads(K, o):
     geo.light('POINT', ((x0 + x1) / 2, d - .9, Z(150, -.9)), 22, '#ffd8a0', .2)
 
 
+# ------------------------------------------------------------------------------------------------- A Hundred Lamps: the prizes, x 690..722
+HATS = ('crown', 'propeller', 'cone', 'tophat', 'popcorn', 'boater', 'colander', 'walrus', 'miner', 'bobble', 'lampshade', 'motorman', 'paper')
+HOOKS = [(706, 157.5)] + [(u, y) for y, us in ((164, (697, 715)), (171.5, (692.5, 706, 719.5)), (179, (698.5, 713.5)), (186.5, (692, 706, 720)), (193, (698, 714))) for u in us]
+
+
+@art2d.cached
+def thanks(v=2):
+    from PIL import Image, ImageDraw
+    im = Image.new('RGBA', (180, 120), '#fff2d0')
+    d = ImageDraw.Draw(im)
+    d.rectangle((3, 3, 176, 116), outline='#b4283a', width=6)
+    for y, t in ((36, 'THANK'), (84, 'YOU')):
+        d.text((90, y), t, font=art2d.font('BebasNeue-Regular.ttf', 60), fill='#6a1c30', anchor='mm', stroke_width=1, stroke_fill='#6a1c30')
+    return im
+
+
+@art2d.cached
+def prizes_art(v=3):
+    from PIL import Image, ImageDraw
+    im = Image.new('RGBA', (900, 340), '#8e1c30')
+    d = ImageDraw.Draw(im)
+    d.rectangle((10, 10, 889, 329), outline='#ffd070', width=12)
+    d.text((450, 108), 'PRIZES.', font=art2d.font('Bungee-Regular.ttf', 170), fill='#ffe9a8', anchor='mm')
+    d.text((450, 252), 'PAY THE WALRUS.', font=art2d.font('BebasNeue-Regular.ttf', 142), fill='#fff6e0', anchor='mm', stroke_width=2, stroke_fill='#fff6e0')
+    return im
+
+
+def hat_tree(K, there):
+    """a tree of thirteen hats, and a walrus who takes the tickets. A hat that is paid for is gone from its hook (flag prize_<id>), and its tag says so"""
+    import os
+    import types
+    from mathutils import Matrix
+    from things import fair as tf
+    x, d = X(706), D(224) + .20
+    if there:
+        g = G('hat tree')
+        wd, gold = fa.lum('#2f7a78', .16), fa.lum('#ffc850', .26, .3)
+        g.lathe([(.055, .30), (.050, .9), (.045, 2.42), (.02, 2.46)], x, d, 0, wd, 14)
+        for z in (.52, .86, 1.12, 2.30):
+            g.lathe([(.05, 0), (.085, .03), (.05, .06)], x, d, z, gold, 14)
+        for k in range(10):                                      # a gold ribbon winds up the pole
+            z = 1.16 + .12 * k
+            g.tube([(x - .052, d - .03, z), (x, d - .058, z + .03), (x + .052, d - .03, z + .06)], .012, gold, 5)
+        for t in (-2.45, -.70, 1.57):                            # it stands on three feet of a horse of the merry-go-round
+            c, s_ = math.cos(t), math.sin(t)
+            leg = [(x, d, .50), (x + .15 * c, d + .15 * s_, .52), (x + .29 * c, d + .29 * s_, .36), (x + .25 * c, d + .25 * s_, .17), (x + .33 * c, d + .33 * s_, .07)]
+            g.tube(leg, [.07, .085, .062, .046, .05], fa.lum('#f4e4c8', .18), 10)
+            g.lathe([(.085, 0), (.080, .05), (.055, .10), (0, .11)], x + .34 * c, d + .34 * s_, 0, fa.lum('#7a3a2a', .1), 12)
+            g.lathe([(.060, 0), (.070, .03), (.060, .06)], x + .335 * c, d + .335 * s_, .10, gold, 12)
+        for u, y in HOOKS:
+            z = Z(y, d - .22)
+            g.tube([(x, d, z - .02), (X(u), d - .16, z - .03), (X(u), d - .25, z - .02), (X(u), d - .25, z + .05)], .016, gold, 6)
+            g.ball(X(u), d - .25, z + .06, .026, gold, 8)
+        g.build()
+        for i, (u, y) in enumerate(HOOKS):
+            geo.card(thanks(), X(u), Z(y + 2.6, d - .27), 7.6 / 28, 5.2 / 26.63, d - .27, .85, glow=.30, rot=(.12, -.08, .05)[i % 3], name='thanks sharp')
+        geo.card(prizes_art(), x, Z(202.4, d - .34), 33 / 28, 12.4 / 26.63, d - .34, .7, glow=.42, rot=-.02, name='prizes sharp')
+        with grab() as o:
+            ns = types.SimpleNamespace(u=0., y=214., rng=random.Random(3), W=K.W, mood=K.mood)
+            tf.walrus(ns, 0)
+            g, s, x0 = G('mouth'), .640, X(0)
+            g.ball(x0, -.385 * s, .545 * s, .115 * s, flat('#3a1022', .6), 16, rz=.085 * s, ry=.05 * s)
+            g.ball(x0, -.425 * s, .500 * s, .070 * s, flat('#e8607a', .6), 12, rz=.030 * s, ry=.03 * s)
+            g.box(x0 - .16 * s, x0 + .16 * s, -.56 * s, -.50 * s, .20 * s, .34 * s, fa.lum('#ffd060', .4, .25))
+            g.box(x0 - .10 * s, x0 + .10 * s, -.575 * s, -.555 * s, .255 * s, .285 * s, flat('#1c1018'))
+            g.build()
+        m = Matrix.Translation((X(695.5), D(228), 0)) @ Matrix.Rotation(math.radians(9), 4, 'Z') @ Matrix.Scale(.74, 4) @ Matrix.Translation((-X(0), 0, 0))
+        for q in o:
+            if q.type == 'LIGHT':
+                bpy.data.objects.remove(q)
+            else:
+                q.matrix_world = m @ q.matrix_world
+        for dx, p in ((-.9, 13), (.8, 6)):
+            geo.light('POINT', (x + dx, d - 1.2, 1.9), p, '#ffd8a0', .2).visible_glossy = False
+        K.glow(706, 176, 34, '#ffd8a0', .08)
+    root = os.path.join(geo.GAME, 'assets', 'sprites', 'hats')
+    from PIL import Image
+    for i, (h, (u, y)) in enumerate(zip(HATS, HOOKS)):
+        f = os.path.join(root, h + '.png')
+        w, hh = Image.open(f).size
+        k = .56 / 2                                              # a texel of theirs is half a unit; on the tree they are a little smaller than on a head
+        with grab() as o:
+            dd = d - .30 - .012 * i
+            geo.card(f, X(u), Z(y + 1.2, dd), w * k / 28, hh * k / 26.63, dd, .85, glow=.34, rot=(.10, -.07, .04, -.12)[i % 4], name='hat sharp')
+        K.sprite('hat_' + h, 'still', u, y, o, z=1, requires=f'gate:prizes & !prize_{h}')
+
+
 # ------------------------------------------------------------------------------------------------- round Harold, x 905..958
 def round_harold(K, o):
     g = G('harold things')
@@ -736,6 +824,8 @@ def build(K):
         fa.taffy(K, 690, 850, door=760, open=o, chase=False, power=110)
         gap_heads(K, o)
         round_harold(K, o)
+        if o:
+            hat_tree(K, K.state == 'hat_tree')
         fa.beach_hut(K, 1000, open=o)
         fa.lemon(K, 1034, 1108, open=o, power=85)
         fa.ducks(K, 1130, 1340, open=o, power=140, chase=False)            # its rows of ducks are called ducks_0 and ducks_1: the chasing bulbs would take the same names
