@@ -1,32 +1,80 @@
 extends AfterPart
 ## LINE 4 TO THE SEA (docs/AFTER_HOURS.md, Line 4): under the harbor, station by station. A service goes from the landing to the sea:
-## three doors, a stop, three doors .. a platform, the tube. This file is one service from the start to the sheet; the stops are
-## stop_<id>.gd (see line_stop.gd), the platforms platform_<room>.gd, the inspectors' minute core/punctual.gd, the guardians
-## boss_porter/signals/crisp/arthur.gd. Data and words: data/after/line.json, the figures in data/after/inspectors.json.
+## three doors, a stop, three doors .. a platform, the tube. This file is one service from the start to the sheet: who stands where, what
+## it was worth, what is saved. The stops are stop_<id>.gd (see line_stop.gd), the platforms platform_<room>.gd, the inspectors' minute
+## core/punctual.gd, the guardians boss_porter/signals/crisp/arthur.gd; the hands of doors are line_doors.gd, the bag line_bag.gd, the
+## board and the three cards at the tube ui/line_board.gd and ui/line_cards.gd. Data and words: data/after/line.json, the figures in
+## data/after/inspectors.json.
 ##
-## This is the frame the stops and platforms are built against: it plays one of them and nothing else.
+##   After.parts.line.open_board()                      where to begin, and how hot
+##   After.parts.line.begin("landing", 0)               a service at once: "landing" or a station that is amber or green
 ##
+## One piece by itself, without doors, bag and records:
 ##   After.parts.line.play_stop("check", {"sec": 2, "part": "B"})        or {"room": "sx_salt"}: on that platform
 ##   After.parts.line.play_platform("sx_salt", "guardian", {"sec": 1})   rush, dodgers, drill, quiet, guardian, guard: see line_platform.gd
-##   await After.parts.line.stopped                 (for tests) it is over: what it was worth, {} = lost
+##   await After.parts.line.stopped                 (for tests) a stop or a platform is over: what it was worth, {} = lost
+##   await After.parts.line.home                    (for tests) a service is over and its sheet closed: {how, xp, cash, tickets, depth}
+##
+## The book. line = the service that runs, saved at every hand of doors, on entering a station, after its platform and after the tube:
+##   on from sec stop seed hand took used bag through rec hp bun heat wish        step ("doors", "platform", "cards")  part  kinds  gangs
+##   road (CLEAR ROAD)  out (kinds dealt)  mail (section)  letters (section of the last one, how many)  spent (records)  sent  hat  party
+##   depth  kind (of the platform)  guard quiet (had one)  last (platforms by station)  hot (the heat chosen last)  leave (see _landed())
+## line_ever = for good: services depth bag heat late lost heard seen labels asleep; post = which of the four places have given their letter
 
 signal stopped(worth: Dictionary)
+signal home(result: Dictionary)
 
 const STOP := "res://scripts/after/stop_%s.gd"
 const PLATFORM := "res://scripts/after/platform_%s.gd"
+const WISHES := "res://scripts/after/line_wishes.gd"
+const LANDING := "res://scripts/after/line_landing.gd"
 const PART_X := {"A": 60.0, "B": 760.0}
 const PLATFORM_X := {"sx_salt": 390.0, "sx_canal": 570.0, "sx_kettle": 430.0, "sx_sea": 770.0}
+const BENCH := Vector2(604, 222)
+const TUBE := 128.0
+const LETTERS := ["tea", "lost", "senior", "hush"]          # where a letter lies besides the sacks
 
 var stop: LineStop = null
 var sec := 1
 var heat := 0
 var records := LineRecords.new()
 var watch := Punctual.new()
+var bag := LineBag.new()
+var doors := LineDoors.new()
+var wishes: RefCounted = null        # line_wishes.gd, if it is there: today() -> id, stop_over(id, worth), platform_over(where, kind, worth)
+var landing: RefCounted = null       # line_landing.gd, if it is there: enter(room)
+var service := false                 # a whole service runs, not a single stop
+var step := ""                       # "record", "doors", "stop", "platform", "cards", "home"
+var signs: LineDoors.Signs = null
+var show_: LineBag.Hud = null
 var _kinds: Array = ["brawler", "flanker", "blocker", "thrower"]      # the four kinds of inspectors of this section
 var _gangs: Array = ["rats", "saints"]                                # its two gangs, if it has dodgers
+var _black: CanvasLayer = null
+var _saving := false
+var _back := false                   # a closed game goes on in this room
+var _loaded := ""                    # the room a saved game has just been loaded in
+var _west := 0                       # ticks he has been pushing into the mouth of the tunnel
+var _said: Array = []
 
 func _ready() -> void:
 	records.line = self
+	bag.line = self
+	doors.line = self
+	wishes = _extra(WISHES)
+	landing = _extra(LANDING)
+
+func _extra(path: String) -> RefCounted:
+	if not ResourceLoader.exists(path):
+		return null
+	var x: RefCounted = load(path).new()
+	x.set("line", self)
+	return x
+
+func words(key: String) -> String:
+	return str(own().get("words", {}).get(key, key))
+
+func ever() -> Dictionary:
+	return book("line_ever")
 
 # ---------------------------------------------------------------- what the stops ask
 ## Opening Day is over: the roles have turned round, and own.stops.<id>.day says what a sign says now.
@@ -39,8 +87,16 @@ func dodging() -> bool:
 	return day() and sec % 2 == 1
 
 ## One of the twelve letters lies in this stop (the tea urn, a pocket, a coat, the sack): show the envelope, and say so in the result.
-func letter_in(_id: String) -> bool:
-	return false
+func letter_in(id: String) -> bool:
+	if not id in LETTERS or not letters_missing() or id in ever().get("post", []):
+		return false
+	var had: Array = book().get("letters", [0, 0])
+	return not service or (int(had[0]) != sec and int(had[1]) < 2)
+
+## Some of the twelve still lie about on the line, and he has seen the car they come from.
+func letters_missing() -> bool:
+	var story: Node = After.parts.get("story")
+	return GameState.check("ah:canal") and story != null and int(story.next_letter()) > 0
 
 ## Who is lost next (a row of own.lost); when everybody has been found, one of them again: they do get lost.
 func lost_next() -> Dictionary:
@@ -52,6 +108,10 @@ func lost_next() -> Dictionary:
 ## A hat out of a box: whoever is hit by one wears it, Nico until the next station.
 func wear(who_: Actor, hat: String) -> void:
 	who_.wear_hat(hat)
+	if service and who_ is Player:
+		if not book().has("hat"):
+			toast("sx_hat")
+		book()["hat"] = hat
 
 ## `count` fighters for this section: inspectors of the four kinds it has drawn, or people of its two gangs, in turn.
 func who(count: int, heavies: int = 1) -> Array:
@@ -87,34 +147,50 @@ func errand_stop(_room: Node, e: Enemy, event: String, i: int) -> void:
 # ---------------------------------------------------------------- one stop, one platform
 func play_stop(id: String, o: Dictionary = {}) -> void:
 	var where := str(o.get("room", "sx_bore"))
-	var ox: float = PLATFORM_X.get(where, PART_X[str(o.get("part", "A"))])
-	var s: LineStop = load(STOP % (id if ResourceLoader.exists(STOP % id) else "check")).new()
-	s.id = id
-	s.ox = ox
-	s.part_name = "P" if where != "sx_bore" else str(o.get("part", "A"))
-	await _play(s, where, ox + LineStop.LENGTH - 20.0, o)
+	await _alone(_stop_of(id, where, str(o.get("part", "A"))), where, o)
 
 ## The platform of a station; `kind` as in line_platform.gd. He comes out of the tunnel in the east.
 func play_platform(where: String, kind: String, o: Dictionary = {}) -> void:
+	await _alone(_platform_of(where, kind), where, o)
+
+func _stop_of(id: String, where: String, part_name: String) -> LineStop:
+	var s: LineStop = load(STOP % (id if ResourceLoader.exists(STOP % id) else "check")).new()
+	s.id = id
+	s.part_name = "P" if where != "sx_bore" else part_name
+	s.ox = PLATFORM_X.get(where, PART_X.get(part_name, 60.0))
+	return s
+
+func _platform_of(where: String, kind: String) -> LinePlatform:
 	var own_rule := PLATFORM % where
 	var p: LinePlatform = load(own_rule).new() if ResourceLoader.exists(own_rule) else LinePlatform.new()
 	p.id = kind
 	p.kind = kind
 	p.part_name = "P"
 	p.ox = PLATFORM_X[where]
-	await _play(p, where, LinePlatform.ARRIVE[where], o)
+	return p
 
-func _play(s: LineStop, where: String, x: float, o: Dictionary) -> void:
-	if not After.start(self):
+static func _start_x(s: LineStop, where: String) -> float:
+	return LinePlatform.ARRIVE[where] if s is LinePlatform else s.ox + LineStop.LENGTH - 20.0
+
+func _alone(s: LineStop, where: String, o: Dictionary) -> void:
+	if service or not After.start(self):
 		s.free()
 		return
 	run += 1
 	var r := run
 	sec = int(o.get("sec", 1))
 	heat = int(o.get("heat", 0))
+	var x := _start_x(s, where)
 	if world.room.room_id != where and not await world.change_room(where, "x:%d" % int(x)) or not mine(r):
 		s.free()
 		return
+	_put_on(s, x, r)
+	var worth: Dictionary = await s.play()
+	if mine(r):
+		_over(worth)
+
+## The stop takes over the room: he stands at its eastern end, and its people are there.
+func _put_on(s: LineStop, x: float, r: int) -> void:
 	_drop_stop()
 	stop = s
 	s.name = "Stop"
@@ -130,9 +206,7 @@ func _play(s: LineStop, where: String, x: float, o: Dictionary) -> void:
 	room.close_street()
 	watch.begin(room)
 	s.setup()
-	var worth: Dictionary = await s.play()
-	if mine(r):
-		_over(worth)
+	records.begin_stop(s)
 
 ## The first visit to a station: from now on a service can begin here, whatever becomes of him.
 func station_seen(where: String) -> void:
@@ -143,33 +217,921 @@ func station_open(where: String) -> void:
 	GameState.set_flag("boss_" + LinePlatform.GUARD[where])
 	GameState.set_flag(where + "_open")
 
-func tick(_room: Node) -> void:
+func tick(room: Node) -> void:
 	if stop != null:
 		watch.tick()
+		records.tick()
 		stop.tick()
+	if service:
+		_eat_bun(room)
+		if book().get("party", false):
+			for e in room.actors:
+				if e is Enemy and e.gang == "insp" and not e.dead and not e.has_meta("party"):
+					e.set_meta("party", true)
+					e.wear_hat("party")
 
 func _over(worth: Dictionary) -> void:
 	_drop_stop()
-	watch.end()
 	After.over(self)
 	stopped.emit(worth)
 
 func _drop_stop() -> void:
 	if stop != null and is_instance_valid(stop):
 		if valid(world.room if world != null else null):
+			records.end_stop()
 			stop.clear()
 		stop.queue_free()
 	stop = null
+	watch.end()
 
-func knocked_out(room: Node) -> bool:
+# ---------------------------------------------------------------- a service: where it begins
+const ROOMS := ["sx_bore", "sx_salt", "sx_canal", "sx_kettle", "sx_sea"]
+
+## "dark" nobody has been there, "amber" the guardian is still there, "green" open. The landing is always open.
+func glass(id: String) -> String:
+	if id == "landing" or has(id + "_open"):
+		return "green"
+	return "amber" if has(id + "_seen") else "dark"
+
+## The fourth name on the board lies under brown paper until he has stood there.
+func wrapped() -> bool:
+	return glass("sx_kettle") == "dark"
+
+func station_name(where: String) -> String:
+	return words("wrapped") if where == "sx_kettle" and wrapped() else str(Content.room(where).get("name", ""))
+
+## What the board says about a glass.
+func from_text(id: String) -> String:
+	if id == "landing":
+		return words("from_landing")
+	match glass(id):
+		"dark": return words("from_dark")
+		"amber": return words("from_amber").replace("{name}", Content.character_name(LinePlatform.GUARD[id]))
+	if id == "sx_sea":
+		return words("from_loop" if day() else "from_end")
+	return words("from_green").replace("{next}", station_name(LineDoors.STATIONS[LineDoors.STATIONS.find(id) + 1]))
+
+## Where he began last, or the guardian who is waiting for him.
+func last_from() -> String:
+	for s in LineDoors.STATIONS:
+		if glass(s) == "amber":
+			return s
+	var id := str(book().get("from", "landing"))
+	return id if id == "landing" or (id in LineDoors.STATIONS and glass(id) != "dark") else "landing"
+
+func top_heat() -> int:
+	return clampi(int(ever().get("heat", 0)), 0, 10) if day() else 0
+
+## Arthur's wish of today, a row of own.wishes; {} = none.
+func wish_row() -> Dictionary:
+	if wishes == null or not day() or not wishes.has_method("today"):
+		return {}
+	return own().get("wishes", {}).get(str(wishes.today()), {})
+
+func open_board() -> void:
+	var no := After.why_not()
+	if no != "":
+		world.toast(no)
+		return
+	var what := await LineBoard.choose(world, self)
+	if not what.is_empty():
+		begin(str(what.from), int(what.heat))
+
+func use_sx_board(_room: Node, _prop: Node) -> void:
+	await open_board()
+
+func use_sx_handcar(_room: Node, _prop: Node) -> void:
+	await open_board()
+
+## Whoever simply walks out into the dark in the west rides from the landing, as hot as the last time.
+func _physics_process(_d: float) -> void:
+	if After.job != null or world == null or not is_instance_valid(world) or not valid(world.room) or world.room.room_id != "sx_landing":
+		_west = 0
+		return
+	var p: Player = world.room.player
+	_west = _west + 1 if p != null and p.position.x < 30.0 and Input.is_action_pressed("move_left") and world.can_open_menu() and not Story.busy else 0
+	if _west == 8 and After.why_not() == "":
+		begin("landing", mini(int(book().get("hot", 0)), top_heat()))
+
+## A service. `from`: "landing", or a station: amber = its platform with the guardian on it, green = the tunnel behind it.
+func begin(from: String, hot: int = 0) -> void:
+	if glass(from) == "dark" or not After.start(self):
+		return
 	run += 1
 	var r := run
-	if await wait(room, 1.2) and mine(r):
-		get_up(room)
-		clear_foes(room)
-		_over({})
+	var last: Dictionary = book().get("last", {})
+	var wish := str(wishes.today()) if not wish_row().is_empty() else ""
+	GameState.after["line"] = {"on": true, "from": from, "sec": 1, "stop": 0, "seed": randi() % 100000 + 1, "hand": [], "took": [], "used": [],
+		"out": [], "through": 0, "rec": [], "spent": {}, "bun": 0, "heat": hot, "hot": hot, "wish": wish, "last": last, "depth": 0, "step": "doors"}
+	heat = hot
+	service = true
+	step = "record"
+	records.end_service()
+	var at := LineDoors.STATIONS.find(from)
+	if at >= 0:
+		var there := glass(from) == "amber" or (from == "sx_sea" and not day())
+		book()["sec"] = at + 1 if there else at + 2
+		if there:
+			book()["stop"] = LineDoors.stops(at + 1)
+			book()["step"] = "platform"
+	_new_section(int(book().sec))
+	world.room.close_street()
+	if doors.services() == 0 and from == "landing":            # who sees him first, at the mouth of the tunnel (callers.gd)
+		await After.on_event(world.room, "ah_salt")
+		if not mine(r):
+			return
+	await records.choose("start")
+	if not mine(r):
+		return
+	_heard()
+	if from != "landing":
+		Audio.sfx("train_horn", -14.0)
+	await _ride(r)
+
+func _new_section(section: int) -> void:
+	sec = section
+	var o := book()
+	o["sec"] = section
+	o["took"] = []
+	o["hand"] = []
+	var who_ := doors.people(section)
+	o["kinds"] = who_.kinds
+	o["gangs"] = who_.gangs
+	_people()
+
+## Who is at work here: a section keeps its four kinds, a station has its own.
+func _people(where: String = "sx_bore") -> void:
+	_kinds = LineDoors.KINDS.get(where, book().get("kinds", _kinds))
+	_gangs = book().get("gangs", _gangs)
+
+## Every record that has played in the tunnel is written down; twelve of them light a lamp.
+func _heard() -> void:
+	for id in records.on:
+		_once("heard", id)
+	if doors.ever("heard").size() >= 12:
+		GameState.set_flag("sx_records")
+
+## True = it was not in the list yet.
+func _once(key: String, id: String) -> bool:
+	var list := doors.ever(key)
+	if id in list:
+		return false
+	ever()[key] = list + [id]
 	return true
 
-func dropped() -> void:
+# ---------------------------------------------------------------- .. and how it goes on
+## This service still runs, and the world it runs in is still there.
+func _on(r: int) -> bool:
+	return mine(r) and is_instance_valid(world) and is_instance_valid(world.room)
+
+func _ride(r: int) -> void:
+	var going := true
+	while going and _on(r):
+		match str(book().get("step", "")):
+			"platform": going = await _platform(r)
+			"cards": going = await _cards(r)
+			_: going = await _doors(r)
+
+func _hud() -> LineBag.Hud:
+	if show_ == null or not is_instance_valid(show_):
+		show_ = LineBag.Hud.new()
+		show_.line = self
+		world.hud.add_child(show_)
+	return show_
+
+func _step(s: String) -> void:
+	step = s
+	book()["step"] = "doors" if s == "stop" else s
+
+func _save() -> void:
+	var o := book()
+	o["rec"] = records.on.duplicate()
+	o["spent"] = records.spent.duplicate()
+	o["heat"] = heat
+	if valid(world.room):
+		o["hp"] = maxi(1, int(world.room.player.hp))
+	_saving = true
+	world.autosave()
+	_saving = false
+
+func saves_here() -> bool:
+	return _saving
+
+## Everything goes black for a moment, and only the sign he has chosen is still there. Whoever is moved is moved behind it.
+func _curtain(on: bool, secs: float = 0.13) -> void:
+	if _black == null:
+		if not on:
+			return
+		_black = CanvasLayer.new()
+		_black.layer = 119
+		var c := ColorRect.new()
+		c.color = Color(SceneFlow.DARK, 0.0)
+		c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_black.add_child(c)
+		add_child(_black)
+	var l := _black
+	var tw := l.create_tween()
+	tw.tween_property(l.get_child(0), "color:a", 1.0 if on else 0.0, secs)
+	if on:
+		await tw.finished
+		return
+	_black = null
+	tw.tween_callback(l.queue_free)
+
+## Behind the curtain into another room, or to another place in this one. False = this try is over.
+func _bring(where: String, x: float, r: int) -> bool:
+	await _curtain(true)
+	if not _on(r):
+		return false
 	_drop_stop()
-	watch.end()
+	_no_signs(true)
+	var tone := doors.mood(sec)
+	if where == "sx_bore" and str(RoomVisuals.asked.get("sx_bore", "none")) != tone or world.room.room_id != where:
+		if where == "sx_bore":
+			RoomVisuals.asked["sx_bore"] = tone
+		while not await world.change_room(where, "x:%d" % int(x)):
+			if not _on(r):
+				return false
+			await get_tree().physics_frame
+		if not _on(r):
+			return false
+	else:
+		_sweep()
+	var p: Player = world.room.player
+	p.position = Vector2(x, 281)
+	p.vel = Vector2.ZERO
+	p.facing = -1
+	p.lock_input(8)
+	return true
+
+## The next stop finds the tunnel empty: whoever still stands there has gone home, and money left on the floor was picked up.
+func _sweep() -> void:
+	var room: Node = world.room
+	clear_foes(room)
+	room.clear_lane_hazards()
+	for p in room.pickups.duplicate():
+		if p.kind == "cash" and not p.collected:
+			p.collect()
+		elif is_instance_valid(p):
+			room.remove_pickup(p)
+	for t in room.things.duplicate():
+		room.remove_thing(t)
+	room.withdraw()
+
+func dress(room: Node) -> void:
+	if not service:
+		return
+	room.close_street()
+	var hat := str(book().get("hat", ""))
+	if hat != "" and room.room_id in ROOMS:
+		room.player.wear_hat(hat)
+	if room.room_id in ROOMS and not records.on.is_empty():
+		var song: Array = records.rows().get(records.on[-1], {}).get("plays", [])
+		if song.size() == 2:
+			Audio.loudspeaker(str(song[0]), float(song[1]))
+	if _back:
+		_back = false
+		_go_on.call_deferred(run)
+
+## The newest record plays through the whole tunnel.
+func plays() -> String:
+	if service and not records.on.is_empty() and step != "home":
+		return str(records.rows().get(records.on[-1], {}).get("plays", [""])[0])
+	return ""
+
+func cast() -> Array:
+	return ["nico"]
+
+# ---------------------------------------------------------------- three doors
+func _doors(r: int) -> bool:
+	var o := book()
+	_step("doors")
+	_people()
+	if (o.get("hand", []) as Array).is_empty():
+		if valid(world.room):
+			GameState.hp = maxi(1, int(world.room.player.hp))
+		doors.deal()
+	if not await _bring("sx_bore", 1838.0, r):
+		return false
+	var room: Node = world.room
+	room.vis.set_darkness(1.0, 0.1)
+	room.set_arena(1396, 1908)
+	room.focus_camera(1630.0, 1.0)
+	room._update_camera(true)
+	var plate := LineDoors.Plate.new()
+	plate.text = str(own().get("words", {}).get("from_landing_plate", "")) if sec == 1 else station_name(LineDoors.station(sec - 1)).to_upper()
+	plate.position = Vector2(1890, 108)
+	plate.z_index = -20
+	room.add_thing(plate)
+	_save()
+	signs = LineDoors.Signs.new()
+	world.add_child(signs)
+	signs.open(self, room, o.hand)
+	_hud().arrow(false)
+	_curtain(false)
+	var stop_no := int(o.get("stop", 0))
+	if doors.services() == 0 and stop_no < 2:
+		_hint("sx_hint_doors")
+	elif room.player.hp < GameState.max_hp() * 0.4 and o.hand.any(func(id): return doors.info(id).kind == "rest"):
+		_hint("sx_hint_rest")
+	if stop_no == 0:
+		_loudspeaker()
+	if not await until(room, func(): return not _on(r) or signs == null or signs.taken != "") or not _on(r) or signs == null:
+		return false
+	var id: String = signs.taken
+	room.player.lock_input(60)
+	if not await wait(room, 0.2) or not _on(r):
+		return false
+	return await _play_stop(id, r)
+
+## A voice in the wall, once in a section, while he is choosing.
+func _loudspeaker() -> void:
+	var list: Array = own().get("speaker", []).filter(func(row): return GameState.check(str(row[0])))
+	if not list.is_empty():
+		var t := str(list[(int(book().seed) + sec * 5) % list.size()][1])
+		Audio.sfx("intercom", -12.0)
+		world.hud.caption(words("speaker"), t, reading(t) + 1.6)
+
+func _no_signs(keep_taken: bool = false) -> void:
+	if signs != null and is_instance_valid(signs) and not keep_taken:
+		signs.queue_free()
+		signs = null
+	elif keep_taken and signs != null and signs.taken == "":
+		_no_signs()
+
+# ---------------------------------------------------------------- the stop behind one of them
+func _play_stop(id: String, r: int) -> bool:
+	var o := book()
+	var row := doors.info(id)
+	var pays := doors.coins(id) > 0
+	var extra := doors.extra()
+	var where := LineDoors.station(sec) if doors.on_platform(id) else "sx_bore"
+	var half := doors.part_for(id)
+	var s := _stop_of(id, where, half)
+	_step("stop")
+	signs.layer = LineDoors.Signs.HIGH
+	if not await _bring(where, _start_x(s, where), r):
+		s.free()
+		return false
+	var room: Node = world.room
+	if where == "sx_bore":
+		o["part"] = half
+		_furnish(s)
+	_people(where)
+	room.release_camera()
+	_put_on(s, _start_x(s, where), r)
+	room._update_camera(true)
+	_once("seen", id)
+	o["took"] = o.get("took", []) + [id]
+	o["used"] = o.get("used", []) + [id]
+	o["hand"] = []
+	o["road"] = false
+	if not await wait(room, 0.12) or not _on(r):
+		return false
+	_no_signs()
+	_curtain(false, 0.18)
+	_hud().rule(str(row.get("sign", "")), Story.format_text(str(row.get("say", ""))))
+	world.hud.refresh_objective()
+	var worth: Dictionary = await s.play()
+	if not _on(r):
+		return false
+	var got := float(worth.get("coins", 0))
+	if got > 0.0 and pays:
+		got += extra
+	_pay_stop(id, row, worth, got)
+	stopped.emit(worth)
+	o["stop"] = int(o.get("stop", 0)) + 1
+	if worth.get("ahead", false):                 # KNOCK FIRST: the stops he does not have to walk are paid like easy ones
+		var left := LineDoors.stops(sec) - int(o.stop)
+		if left > 0:
+			_coins(2.0 * left, 0)
+			o["stop"] = LineDoors.stops(sec)
+	var ox := s.ox
+	_drop_stop()
+	_hud().no_rule()
+	for e in room.actors.duplicate():
+		if e is Enemy and not e.ally and not e.dead:
+			e.lose_heart()
+	if got > 0.0:
+		room.big_word(short("sx_clear"), Vector2(room.cam_x, 150), 0.8)
+		Audio.sfx("desk_bell", -4.0)
+	if int(o.stop) >= LineDoors.stops(sec):
+		_step("platform")
+	if where != "sx_bore":
+		return await wait(room, 1.4) and _on(r)
+	if randf() < 0.35 and s_kind(row) == "work":
+		_goodbye(room)
+	room.set_arena(ox, ox + LineStop.LENGTH)
+	room.player.always_run = true
+	_hud().arrow(true)
+	if not await until(room, func(): return not _on(r) or room.player.position.x <= ox + 34.0) or not _on(r):
+		return false
+	room.player.always_run = false
+	_hud().arrow(false)
+	return true
+
+static func s_kind(row: Dictionary) -> String:
+	return str(row.get("kind", ""))
+
+## One of those who sit on the floor has something to say to his back.
+func _goodbye(room: Node) -> void:
+	var list: Array = own().get("says_more", {}).get("cleared", [])
+	if not list.is_empty():
+		room.call_from(room.player.position + Vector2(46, -30), str(list[randi() % list.size()]), 1.8)
+
+## What this walk looks like: how much light there is, the door behind him that falls shut, now and then something to throw.
+func _furnish(s: LineStop) -> void:
+	var room: Node = world.room
+	var g := RandomNumberGenerator.new()
+	g.seed = hash("%d look %d %d" % [int(book().seed), sec, int(book().get("stop", 0))])
+	room.vis.set_darkness([1.0, 0.92, 0.84][g.randi() % 3], 0.1)
+	var light := LineDoors.BackLight.new()
+	light.position = s.at(600.0, 281.0)
+	light.z_index = -15
+	room.add_thing(light)
+	if s_kind(doors.info(s.id)) != "work" or s.id in ["tide", "gate"]:
+		return
+	var sets := [["crate", "crate"], ["barrel", "crate"], ["fish_crate"], []]
+	var spots := [Vector2(150, 226), Vector2(470, 338)]
+	var list: Array = sets[g.randi() % sets.size()]
+	for i in list.size():
+		AfterStand.put(room, list[i], s.at(spots[i].x, spots[i].y), {"contents": {"heal": 20} if g.randf() < 0.3 else {}})
+	if int(book().get("tool", 0)) != sec:                # the wrench on the rack, the shovel by the props: once in a section
+		book()["tool"] = sec
+		room.spawn_weapon_pickup("wrench" if s.part_name == "B" else "shovel", Vector2(830 if s.part_name == "B" else 620, 230), 0, 0.0)
+
+## Everything a stop can bring, into the bag and into the book.
+func _pay_stop(id: String, row: Dictionary, worth: Dictionary, got: float) -> void:
+	var o := book()
+	if got > 0.0 or s_kind(row) != "rest":
+		_coins(got, (0 if s_kind(row) == "rest" else 1) + (1 if int(row.get("coins", 0)) >= 3 and got >= 3.0 else 0))
+	if worth.get("road", false):
+		o["road"] = true
+		toast("sx_road")
+	if worth.get("bun", false):
+		o["bun"] = 1
+	if worth.get("party", false):
+		o["party"] = true
+	if worth.get("letter", false):
+		var had: Array = o.get("letters", [0, 0])
+		o["letters"] = [sec, int(had[1]) + 1]
+		if id in LETTERS:
+			_once("post", id)
+		_tell_parts("letter_found")
+	var found := str(worth.get("found", ""))
+	if found != "" and _once("lost", found):
+		var n := doors.ever("lost").size()
+		toast("sx_found", UIKit.CREAM, str(n))
+		if n >= 5:
+			GameState.set_flag("sx_lost5")
+		if n >= own().get("lost", []).size():
+			GameState.set_flag("sx_lost10")
+	if int(worth.get("asleep", 0)) >= 5 or (id == "lastcall" and got > 0.0 and got >= float(row.get("coins", 3))):
+		ever()["asleep"] = int(ever().get("asleep", 0)) + 1
+		if int(ever().asleep) >= 3:
+			GameState.set_flag("sx_asleep")
+	_heard()
+	if wishes != null and wishes.has_method("stop_over"):
+		wishes.stop_over(id, worth)
+
+func _coins(count: float, tickets: int) -> void:
+	bag.add(count, tickets)
+	if count > 0.0 and valid(world.room):
+		_hud().fly(ceili(count), world.room.player.position + Vector2(0, -40))
+
+## Arthur's wish has come true (line_wishes.gd): three coins and two tickets that need no tube.
+func wish_done(text: String = "") -> void:
+	var c := bag.coin()
+	Pay.give({"xp": roundi(float(c[0]) * 3.0), "cash": roundi(float(c[1]) * 3.0), "tickets": 2})
+	book()["wish"] = ""
+	world.toast(text if text != "" else words("wish_done"), UIKit.MUSTARD)
+	Audio.sfx("quest_complete")
+
+## Tells every part that has a function of this name.
+func _tell_parts(f: String, args: Array = []) -> void:
+	for p in After.parts.values():
+		if p != self and p.has_method(f):
+			p.callv(f, args)
+
+## The bun from Mrs. Finch: he eats it by himself when he needs it.
+func _eat_bun(room: Node) -> void:
+	var p: Player = room.player
+	if int(book().get("bun", 0)) > 0 and p != null and p.hp > 0 and p.hp < GameState.max_hp() * 0.25:
+		book()["bun"] = 0
+		p.hp = mini(GameState.max_hp(), p.hp + int(GameState.max_hp() * 0.2))
+		room.spawn_fx("heal", p.position, 0.0)
+		Audio.sfx("eat")
+		toast("sx_bun")
+
+# ---------------------------------------------------------------- the station
+func _platform(r: int) -> bool:
+	var o := book()
+	var where := LineDoors.station(sec)
+	_step("platform")
+	if str(o.get("kind", "")) == "":
+		o["kind"] = doors.platform_kind()
+	var kind := str(o.kind)
+	# straight from a stop on this platform he does not come out of the tunnel again: the next shift finds him in the middle of it
+	var x: float = minf(LinePlatform.SPAN[where].y + 110.0, LinePlatform.ARRIVE[where]) if world.room.room_id == where else LinePlatform.ARRIVE[where]
+	if not await _bring(where, x, r):
+		return false
+	var room: Node = world.room
+	_people(where)
+	_save()
+	var p := _platform_of(where, kind)
+	room.release_camera()
+	_put_on(p, x, r)
+	room._update_camera(true)
+	_curtain(false, 0.2)
+	_hud()
+	if kind != "guardian":
+		room.big_word(station_name(where).to_upper(), Vector2(room.cam_x, 140), 1.1)
+	world.hud.refresh_objective()
+	var worth: Dictionary = await p.play()
+	if not _on(r):
+		return false
+	var first := kind == "guardian"
+	stopped.emit(worth)
+	_drop_stop()
+	for e in room.actors.duplicate():
+		if e is Enemy and not e.ally and not e.dead:
+			e.lose_heart()
+	room.clear_arena()
+	o["kind"] = ""
+	_coins(float(worth.get("coins", 0)), 1)
+	o["depth"] = int(o.get("depth", 0)) + 1
+	if o.has("hat"):
+		o.erase("hat")
+		room.player.lose_hat()
+		room.dress_player()
+	_heal(room, 1.0 if first else (0.30 if kind == "quiet" else bag.n("station_heal", 0.25)))
+	_milestones(where)
+	if wishes != null and wishes.has_method("platform_over"):
+		wishes.platform_over(where, kind, worth)
+	_step("cards")
+	if not first:
+		room.big_word(short("sx_clear"), Vector2(room.cam_x, 150), 0.8)
+		Audio.sfx("desk_bell", -4.0)
+		_save()
+		return true
+	return await _opened(where, r)
+
+func _heal(room: Node, share: float) -> void:
+	var p: Player = room.player
+	p.hp = mini(GameState.max_hp(), p.hp + int(GameState.max_hp() * share))
+	GameState.hp = p.hp
+	room.spawn_fx("heal", p.position, 0.0)
+
+## Depth, the whole line in one breath, how hot the next service may be.
+func _milestones(where: String) -> void:
+	var o := book()
+	var deep := int(o.depth)
+	if deep > int(ever().get("depth", 0)):
+		ever()["depth"] = deep
+		if deep >= 2:
+			toast("sx_depth", UIKit.MUSTARD, str(deep))
+	if deep >= 6:
+		GameState.set_flag("sx_depth6")
+	if where == "sx_sea":
+		if sec == 4 and str(o.from) == "landing" and not o.get("sent", false):
+			GameState.set_flag("sx_through")
+		if day():
+			ever()["heat"] = clampi(maxi(int(ever().get("heat", 0)), heat + 1), 0, 10)
+	_tell_parts("depth_reached", [deep])
+
+## A station is open for the first time: the tube takes the bag by itself, and then the story has the word.
+func _opened(where: String, r: int) -> bool:
+	var room: Node = world.room
+	toast("sx_first_tube")
+	if not await _tube(r, true):
+		return false
+	_save()
+	await After.boss_defeated(room, LinePlatform.GUARD[where])
+	if not _on(r):
+		return false
+	var callers: Node = After.parts.get("callers")
+	if callers != null and callers.has_method("station_opened"):
+		await callers.station_opened(room, where)
+	if not _on(r):
+		return false
+	toast("sx_open_" + where.trim_prefix("sx_"), UIKit.MUSTARD)
+	return true
+
+## The bag goes up, a second and a half; `pay` = it is his now (GO HOME pays on the sheet).
+func _tube(r: int, pay: bool) -> bool:
+	var room: Node = world.room
+	_hud().rush(Vector2(maxf(TUBE, room.cam_left() - 20.0), 140))
+	Audio.sfx("tube_whoosh")
+	book()["sent"] = true
+	book()["through"] = 0
+	if pay:
+		var level := GameState.level
+		var d := bag.take()
+		Pay.give(d)
+		if GameState.level > level:
+			world.cheer_level()
+		if d.xp > 0 or d.cash > 0:
+			world.toast(short("sx_sent", d.tickets).replace("{xp}", str(d.xp)).replace("{cash}", str(d.cash)), UIKit.CREAM)
+		Audio.sfx("cash", -6.0)
+	return await wait(room, 1.5) and _on(r)
+
+## At the brass tube: SEND IT UP, RIDE ON, GO HOME.
+func _cards(r: int) -> bool:
+	var where := LineDoors.station(sec)
+	if world.room.room_id != where:
+		if not await _bring(where, 330.0, r):
+			return false
+	_curtain(false)
+	var room: Node = world.room
+	room.release_camera()
+	room.set_arena(60, room.width)
+	room.player.always_run = true
+	_hud().arrow(true)
+	if not await until(room, func(): return not _on(r) or room.player.position.x <= 206.0) or not _on(r):
+		return false
+	_hud().arrow(false)
+	room.player.always_run = false
+	var on := where != "sx_sea" or day()
+	var word := "home"
+	if on:
+		_hint("sx_hint_through" if ever().get("hints", []).has("sx_hint_tube") else "sx_hint_tube")
+		word = await LineCards.choose(world, self, {"ride": true})
+		if not _on(r):
+			return false
+	if word == "home":
+		await _home(r)
+		return false
+	var o := book()
+	if word == "send":
+		if not await _tube(r, true):
+			return false
+		_save()
+	elif not bag.empty():
+		o["through"] = int(o.get("through", 0)) + 1
+	else:
+		o["through"] = 0
+	if where == "sx_sea":                # round again, and a little hotter each time
+		heat += 1
+	o["stop"] = 0
+	_new_section(sec + 1)
+	_step("doors")
+	Audio.sfx("door_iron", -8.0)
+	return true
+
+# ---------------------------------------------------------------- the end of a service
+func _home(r: int) -> void:
+	var up: bool = not bag.empty()
+	if up and not await _tube(r, false):
+		return
+	await _sheet("home", bag.take(), r)
+
+## The sheet, wherever he stands; then the landing, or up the 41 steps once the hatch is open.
+func _sheet(how: String, d: Dictionary, r: int) -> void:
+	var o := book()
+	var e := ever()
+	e["services"] = doors.services() + 1
+	e["bag"] = maxi(int(e.get("bag", 0)), int(d.cash))
+	var res := d.duplicate()
+	var result := d.duplicate()
+	result.merge({"how": how, "depth": int(o.get("depth", 0)), "from": str(o.get("from", "")), "heat": heat})
+	res.merge({"title": words("sheet"), "sub": words("service_no").replace("{n}", str(e.services)), "third": [words("depth"), str(int(o.get("depth", 0)))],
+		"go": [words("again"), "next"], "stay": [words("done"), "stay"]})
+	if how != "home":
+		res["rows"] = [[short("sx_wake"), ""]]
+	elif heat > 0:
+		res["rows"] = [[words("heat"), str(heat)]]
+	if service:
+		_put_away()
+	o["on"] = false
+	o["step"] = ""
+	o["leave"] = world.room.room_id != "sx_landing"       # closed at the sheet: he wakes in the landing, see _landed()
+	_tell_parts("service_over", [result])
+	var word: String = await After.finish(self, res, [])
+	if not is_instance_valid(world) or not valid(world.room) or After.job != null:
+		return
+	o["leave"] = false
+	if world.room.room_id != "sx_landing":
+		if word == "stay" and has("sx_hatch"):
+			await world.change_room("int_records", "x:520")
+		else:
+			await world.change_room("sx_landing", "x:%d" % (400 if word == "next" else 640))
+	home.emit(result)
+	if word == "next":
+		_again.call_deferred()
+
+func _again() -> void:
+	await get_tree().physics_frame
+	if After.why_not() == "":
+		await open_board()
+
+## Everything of the service that is not in the room.
+func _put_away() -> void:
+	step = "home"
+	service = false
+	_drop_stop()
+	_no_signs()
+	records.end_service()
+	if show_ != null and is_instance_valid(show_):
+		show_.queue_free()
+	show_ = null
+	if _black != null:
+		_curtain(false, 0.2)
+
+func knocked_out(room: Node) -> bool:
+	if records.knocked_out():
+		return true
+	run += 1
+	var r := run
+	if not service:
+		if await wait(room, 1.2) and _on(r):
+			get_up(room)
+			clear_foes(room)
+			_over({})
+		return true
+	_no_signs()
+	if show_ != null:
+		show_.no_rule()
+		show_.arrow(false)
+	Audio.stop_music(1.4)
+	room.token_gate = func(_e): return 0
+	_bend_over(room)
+	if not await wait(room, 1.9) or not _on(r):
+		return true
+	await _wake("ko", r)
+	return true
+
+## White caps bend over him, and nobody means any harm.
+func _bend_over(room: Node) -> void:
+	var near: Array = room.actors.filter(func(e): return e is Enemy and not e.dead and not e.ally and not e.lying)
+	near.sort_custom(func(a, b): return absf(a.position.x - room.player.position.x) < absf(b.position.x - room.player.position.x))
+	var spots := [Vector2(-26, -8), Vector2(26, -6), Vector2(-34, 12), Vector2(36, 14), Vector2(4, -14)]
+	for i in mini(near.size(), spots.size()):
+		near[i].hold = true
+		near[i].seek_spot = room.clamp_ground(room.player.position + spots[i])
+	var list: Array = own().get("says_more", {}).get("down", [])
+	if not near.is_empty() and not list.is_empty():
+		get_tree().create_timer(0.7, false).timeout.connect(func():
+			if valid(room) and is_instance_valid(near[0]):
+				room.call_out(near[0], str(list[randi() % list.size()]), 1.6))
+
+## The bench of the landing. Half of the bag was in his pockets; knocked out, he has a luggage label on his jacket.
+func _wake(how: String, r: int) -> void:
+	var place := station_name(world.room.room_id) if world.room.room_id != "sx_bore" else str(Content.room("sx_bore").name)
+	var d := bag.take(bag.n("lost_share", 0.5))
+	await _curtain(true, 0.25)
+	if not _on(r):
+		return
+	_put_black_first()
+	while not await world.change_room("sx_landing", "x:%d" % int(BENCH.x)):
+		if not _on(r):
+			return
+		await get_tree().physics_frame
+	if not _on(r):
+		return
+	var room: Node = world.room
+	get_up(room)
+	room.close_street()
+	if how == "ko":
+		var p: Player = room.player
+		p.position = Vector2(BENCH.x, BENCH.y)
+		p.facing = 1
+		p.set_calm({"speed": 0.0, "pose": "sit"})
+		var small := LineCards.SmallTag.new()
+		small.position = Vector2(-5, -30)
+		p.add_child(small)
+		_curtain(false, 0.3)
+		var labels: Array = own().get("labels", [])
+		var no := int(ever().get("labels", 0))
+		ever()["labels"] = no + 1
+		var tag := LineCards.Tag.new()
+		tag.text = str(labels[no % labels.size()]).replace("{place}", place)
+		world.hud.add_child(tag)
+		Audio.sfx("paper_slide")
+		await until(room, func(): return not _on(r) or not is_instance_valid(tag) or tag.over(), 12.0)
+		if is_instance_valid(tag):
+			tag.queue_free()
+		if not _on(r):
+			return
+	_curtain(false, 0.3)
+	await _sheet(how, d, r)
+
+## The service is over for everything on the screen, but the screen stays dark until the landing is there.
+func _put_black_first() -> void:
+	var b := _black
+	_black = null
+	_put_away()
+	_black = b
+
+func quit_word() -> String:
+	return words("leave") if service or stop != null else ""
+
+func quit_note() -> String:
+	return words("leave_note")
+
+func quit_ask() -> String:
+	return words("leave_ask")
+
+func give_up() -> void:
+	run += 1
+	if not service:
+		clear_foes(world.room)
+		_over({})
+		return
+	_no_signs()
+	await _wake("left", run)
+
+func dropped() -> void:
+	_put_away()
+	if _black != null:
+		_black.queue_free()
+		_black = null
+	step = ""
+
+# ---------------------------------------------------------------- a closed game
+func resumes(room_id: String) -> bool:
+	_loaded = room_id
+	if not book().get("on", false) or not room_id in ROOMS:
+		return false
+	var o := book()
+	service = true
+	_back = true
+	sec = int(o.get("sec", 1))
+	heat = int(o.get("heat", 0))
+	step = str(o.get("step", "doors"))
+	records.end_service()
+	records.on = (o.get("rec", []) as Array).duplicate()
+	records.spent = (o.get("spent", {}) as Dictionary).duplicate()
+	RoomVisuals.asked["sx_bore"] = doors.mood(sec)
+	_people()
+	return true
+
+func _go_on(r: int) -> void:
+	await _curtain(true, 0.01)
+	while mine(r) and (world.transitioning or not valid(world.room)):
+		await get_tree().physics_frame
+	if _on(r):
+		await _ride(r)
+
+func enter(room: Node) -> void:
+	if landing != null and landing.has_method("enter"):
+		landing.enter(room)
+	if _loaded == room.room_id:
+		_landed.call_deferred(room)
+	_loaded = ""
+
+## A tunnel without a service is no place to wake up in: the landing is. (A station that is open has a way out, and may be visited.)
+func _landed(room: Node) -> void:
+	if After.job != null or not valid(room) or not room.room_id in ROOMS:
+		return
+	if room.room_id != "sx_bore" and has(room.room_id + "_open") and not book().get("leave", false):
+		return
+	book()["leave"] = false
+	book()["on"] = false
+	while world.transitioning:
+		await get_tree().physics_frame
+	await world.change_room("sx_landing", "x:640")
+
+# ---------------------------------------------------------------- what is said about it elsewhere
+## A hint, the first time it is of use.
+func _hint(id: String) -> void:
+	var list := doors.ever("hints")
+	if not id in list:
+		ever()["hints"] = list + [id]
+		hint(id)
+
+func objective() -> String:
+	if After.job != self or not service:
+		return ""
+	var where := LineDoors.station(sec)
+	var left := LineDoors.stops(sec) - int(book().get("stop", 0))
+	if str(book().get("step", "")) in ["platform", "cards"] or left <= 0:
+		return words("at_station").replace("{name}", station_name(where))
+	return words("next_stop" if left > 1 else "last_stop").replace("{name}", station_name(where)).replace("{n}", str(left))
+
+func pause_card() -> Dictionary:
+	if not GameState.check("gate:line"):
+		return {}
+	var sub := words("pause_sub").replace("{n}", str(doors.services())).replace("{d}", str(int(ever().get("depth", 0)))) if doors.services() > 0 else words("pause_new")
+	return {"text": words("pause"), "sub": sub, "off": After.why_not() != "", "do": _go_there}
+
+func _go_there() -> void:
+	if world.room.room_id == "sx_landing":
+		world.close_all_menus()
+		open_board.call_deferred()
+	else:
+		After.lamps.bus("sx_landing", 440)
+
+## The way to a dark lamp of the line: as far down as he has come, and the words of the next step (docs/AFTER_HOURS.md, 4).
+func lamp_way(_lamp: Dictionary) -> Dictionary:
+	if GameState.check("gate:line"):
+		return {"text": short("lamp bus"), "do": _go_there}
+	var card_: bool = GameState.check("ah:card") and GameState.check("quest:train4=done")
+	var want := "ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")
+	var to: Array = ["ul_vault", 380] if card_ else ["ul_station", 500]
+	var res := {"text": short("lamp bus"), "do": After.lamps.bus.bind(to[0], to[1])}
+	for row in Content.after.get("story", {}).get("objectives", []):
+		if want in str(row[0]):
+			res["says"] = str(row[1])
+			break
+	return res
