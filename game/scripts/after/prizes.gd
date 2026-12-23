@@ -33,6 +33,7 @@ func give(id: String) -> void:
 		push_warning("no such prize: " + id)
 		return
 	owned()[id] = 1
+	_off_the_tree(id, world.room if world != null else null)
 	GameState.inventory_changed.emit()
 
 func buy(id: String) -> bool:
@@ -54,8 +55,17 @@ func sip(room: Node) -> bool:
 	return true
 
 # ---------------------------------------------------------------- on heads and in the street
+## A hat that is his no longer hangs on the tree on the Midway: its picture there asks for the flag prize_<id>.
+func _off_the_tree(id: String, room: Node) -> void:
+	if not has("prize_" + id):
+		flag("prize_" + id)
+	if room != null and is_instance_valid(room) and room.vis != null:
+		room.vis.show_state("hat_" + id, false, true)
+
 ## Biscuit comes into a street after Nico: he gets his hat then.
 func enter(room: Node) -> void:
+	for id in owned():
+		_off_the_tree(id, room)
 	if not room.cutscene:
 		room.dress_player()
 

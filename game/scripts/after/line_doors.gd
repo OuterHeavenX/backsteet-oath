@@ -143,7 +143,7 @@ func _must(section: int, stop: int, took: Array, kinds: Array) -> Array:
 		want.append("phone")
 	if missing() and not "lost" in out and stop >= g.randi() % 3:
 		want.append("lost")
-	if section >= 2 and line.letters_missing() and int(o.get("mail", 0)) != section and stop >= g.randi() % 3:
+	if section >= 2 and line.letter_in("mail") and int(o.get("mail", 0)) != section and stop >= g.randi() % 3:
 		want.append("mail")
 	if last and GameState.hp < GameState.max_hp() * 0.7:
 		want.append("tea")
@@ -309,7 +309,7 @@ func card(id: String) -> Dictionary:
 		marks.append("mk_note")
 	elif str(row.kind) == "rest" and id != "box":
 		marks.append("mk_cup")
-	if id == "mail" and line.letters_missing():
+	if id == "mail" and line.letter_in("mail"):
 		marks.append("mk_letter")
 	return {"id": id, "sign": str(row.get("sign", "")), "icon": str(row.get("icon", "")), "coins": coins(id), "under": under, "marks": marks,
 		"fresh": not id in ever("seen") and id != "check"}

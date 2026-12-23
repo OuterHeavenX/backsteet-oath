@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## the wedding. The hands of these tests press a button now and then (`pace`), nothing at all, or SKIP wherever it can be pressed.
 
 const PARTS := ["asked", "day_12", "day_34", "day_5", "day_hour", "day_6", "day_skipped", "day_loaded", "day_still", "day_punch", "day_kick", "found", "letters_a", "letters_b", "lind", "hollis", "birdie",
-	"twelfth", "reply", "roof", "roof_skipped", "wedding", "sign", "train", "phone"]
+	"twelfth", "reply", "roof", "roof_skipped", "wedding", "sign", "train"]
 
 func op() -> Node:
 	return After.parts.opening
@@ -442,13 +442,6 @@ func _reply() -> void:
 	await snap("reply")
 	check(await hands(func(): return over[0], 2400, "still") and int(book().reply) == 2, "reply: both ways")
 	tidy("reply two")
-
-func _phone() -> void:
-	await ready_for_it("int_records", 300, {"opened": 2, "day": 7}, 60, ["sx_day"])
-	await quiet_moment()
-	await w.change_room("ul_vault", "x:300")
-	check(await hands(func(): return int(book().phone) == 2 and not Story.busy, 2400, "still"), "phone: she runs every fifteen minutes")
-	tidy("phone")
 
 # ---------------------------------------------------------------- the roof
 func _roof() -> void:

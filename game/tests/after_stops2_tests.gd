@@ -139,7 +139,10 @@ func _toward(to: Vector2, button: String) -> void:
 
 func _mail() -> void:
 	await _down(16)
-	_coins(await _play("mail", {"sec": 2}, "mail, PUNCH, 16", _postman("punch")), 2, "mail")
+	GameState.after["story"] = {"canal": 1, "found": 1}
+	var got: Dictionary = await _play("mail", {"sec": 2}, "mail, PUNCH, 16", _postman("punch"))
+	_coins(got, 2, "mail")
+	check(got.get("letter", false), "mail: and one of the twelve letters is in the sack")
 	worth = null                             # on his shoulder and in the air one sees the sack, never the weapon behind it
 	var s := await stop_at("mail", {"sec": 1})
 	room().token_cap = 0

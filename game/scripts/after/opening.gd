@@ -40,19 +40,16 @@ func enter(room: Node) -> void:
 				_two_on_a_bench(room)
 			if carries(12):
 				room.offer("letter12", short("odd knock"), short("odd knock"), Vector2(OWN_DOOR.x, 226), func(): _twelve(room), Vector2(34, 40))
-		"bw_steps":
-			if int(book().get("bench", 0)) > 0:
-				book()["bench"] = int(book().bench) + 1
 		"sx_sea":
-			if _arthur_sits():
+			if arthur_sits():
 				gone(room, "arthur")
 			elif has("sx_day") and After.parts.arthur.has_method("at_board"):
 				After.parts.arthur.at_board(room)
 	_somebody_waits(room)
 
-## Every other evening he is up on the pier with Birdie; then he cannot stand at his board.
-func _arthur_sits() -> bool:
-	return int(book().get("bench", 0)) > 0 and int(book().bench) % 2 == 1
+## On the evenings he is up on the pier with Birdie (callers.gd counts them) he cannot stand at his board, unless there is mail for him.
+func arthur_sits() -> bool:
+	return int(book().get("bench_n", 0)) % 2 == 1 and int(book().get("reply", 0)) != 1
 
 func objective() -> String:
 	return ""                                  # story.gd reads the list of both
@@ -1750,23 +1747,6 @@ class PlateCard extends Control:
 		draw_string(UIKit.font_big, Vector2(0, m.y + 32.0), sub, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, UIKit.MUSTARD)
 
 # ================================================================ AFTERWARDS
-const PHONE_X := 380.0
-
-func ah_phone_after(room) -> void:
-	book()["phone"] = 2
-	save()
-	_story()._open(room, PHONE_X)
-	Audio.sfx("phone_ring", -4.0)
-	await _story()._go(room, room.player, Vector2(PHONE_X, room.walk_top + 8.0), 95.0)
-	if valid(room):
-		Audio.sfx("phone_click")
-		pose(room.player, "phone")
-		await say(room, "ah_phone_after")
-	if valid(room):
-		pose(room.player, "")
-		Audio.sfx("phone_click")
-	close(room)
-
 func ah_reply1(room) -> void:
 	book()["reply"] = 1
 	save()

@@ -729,15 +729,22 @@ func _wake() -> void:
 	check(not l.letter_in("tea"), "letters: before the mail car there are none")
 	GameState.after["story"] = {"canal": 1, "found": 1}
 	check(l.letter_in("tea") and l.letter_in("hush") and not l.letter_in("check"), "letters: tea, lost, senior, hush")
+	check(l.letter_in("mail") and "mk_letter" in l.doors.card("mail").marks, "letters: and THE MAIL, with a mark on its door")
 	l.service = true
 	l.sec = 2
 	l._pay_stop("tea", l.doors.info("tea"), {"coins": 0, "letter": true}, 0.0)
-	check(not l.letter_in("tea") and not l.letter_in("lost"), "letters: one in a section")
+	check(not l.letter_in("tea") and not l.letter_in("lost") and not l.letter_in("mail"), "letters: one in a section")
 	l.sec = 3
 	check(not l.letter_in("tea") and l.letter_in("lost"), "letters: never twice in the same place")
+	l._pay_stop("mail", l.doors.info("mail"), {"coins": 2, "letter": true}, 2.0)
+	l.sec = 4
+	l.book()["letters"] = [3, 1]
+	check(l.letter_in("mail"), "letters: but in every sack, until all are found")
+	l.sec = 3
+	l.book()["letters"] = [2, 1]
 	l._pay_stop("lost", l.doors.info("lost"), {"coins": 2, "letter": true}, 2.0)
 	l.sec = 4
-	check(not l.letter_in("hush"), "letters: two in a service")
+	check(not l.letter_in("hush") and not l.letter_in("mail") and not "mk_letter" in l.doors.card("mail").marks, "letters: two in a service")
 	GameState.after.story["found"] = 2047
 	GameState.after["line"] = {}
 	check(not l.letter_in("hush") and not l.letters_missing(), "letters: when all are found there are none")

@@ -80,9 +80,10 @@ func day() -> bool:
 func dodging() -> bool:
 	return day() and sec % 2 == 1
 
-## One of the twelve letters lies in this stop (the tea urn, a pocket, a coat, the sack): show the envelope, and say so in the result.
+## One of the twelve letters lies in this stop (in the sack of THE MAIL as long as any are missing; in the tea urn, a pocket, a coat, a
+## sleeper's coat once each): show the envelope, and say so in the result. One in a section, two in a service.
 func letter_in(id: String) -> bool:
-	if not id in LETTERS or not letters_missing() or id in ever().get("post", []):
+	if not letters_missing() or id != "mail" and (not id in LETTERS or id in ever().get("post", [])):
 		return false
 	var had: Array = book().get("letters", [0, 0])
 	return not service or (int(had[0]) != sec and int(had[1]) < 2)

@@ -184,13 +184,12 @@ func enter(room: Node) -> void:
 		"int_diner":
 			_now_and_then(room, "frank_n", 3, ["frank"], GameState.check("act4_done & ah:drum>=8"))
 		"bw_steps":
-			_plate(room)
 			if not _now_and_then(room, "bench_n", 2, ["arthur", "birdie"], GameState.check("act4_done & ah:bench")):
-				_boots(room)
+				room.vis.show_state("bench_shoes", true, true)       # two pairs of shoes under it: the man who hated the sea is in it
 		"ul_vault":
 			_winding_house(room)
 		"sx_sea":
-			if After.job == null and has("sx_sea_open") and not has("sx_day"):
+			if After.job == null and has("sx_sea_open") and not has("sx_day") and not After.parts.opening.arthur_sits():
 				After.parts.arthur.at_board(room)
 
 ## They are not always there: on every `each`-th visit only, from the first. False = this time they are not (and would be otherwise).
@@ -2048,7 +2047,6 @@ func ah_plaque(room) -> void:
 		p.scripted_anim = ""
 		p.position = Vector2(600, 262)
 		room.vis.show_state("plaque", true)
-		_plate(room)
 		close(room)
 		a.scripted_anim = "sit"
 		b.home = b.position
@@ -2079,29 +2077,6 @@ func _flowers(n: CanvasItem, at: Vector2) -> void:
 		n.draw_line(at + Vector2(0, 2), c, Color("4c7a3c"), 1.2)
 		n.draw_circle(c, 3.0, st.INK)
 		n.draw_circle(c, 2.2, [Color("f2d35c"), Color("e8705c"), Color("f6efe2"), Color("c78ad8")][i])
-
-## Under the old plate a second one, new brass and very straight; until it is in the picture.
-func _plate(room) -> void:
-	if not GameState.check("act4_done & ah:plaque") or _painted(room, "plaque") or room.has_meta("ah_plate"):
-		return
-	room.set_meta("ah_plate", true)
-	var draw := func(n):
-		n.draw_rect(Rect2(-17, -20, 34, 9), st.INK)
-		n.draw_rect(Rect2(-16, -19, 32, 7), Color("f0c24e"))
-		n.draw_string(UIKit.font_big, Vector2(-16, -13.4), "STILL DOES", HORIZONTAL_ALIGNMENT_CENTER, 32, 5, st.INK)
-	st._bit(room, Vector2(520, 219), draw, {"stay": true})
-
-## On the visits between, the bench is empty, and two pairs of shoes stand under it: the man who hated the sea is in it.
-func _boots(room) -> void:
-	var draw := func(n):
-		for x in [-9.0, -3.0]:
-			n.draw_rect(Rect2(x - 2.4, -10, 5.4, 10), st.INK)
-			n.draw_rect(Rect2(x - 2.4, -3.4, 8, 3.8), st.INK)
-			n.draw_rect(Rect2(x - 1.4, -9, 3.4, 8), Color("4a6a5a"))
-		for x in [6.0, 11.0]:
-			n.draw_rect(Rect2(x - 1.8, -4.6, 6, 5), st.INK)
-			n.draw_rect(Rect2(x - 1.0, -3.8, 4.4, 3.2), Color("a8323e"))
-	st._bit(room, Vector2(506, 233), draw, {"stay": true})
 
 ## He has made way, or said yes: what the board at his desk still owes somebody. Everything else he says is in the tables.
 func talk_arthur(room, _npc) -> bool:

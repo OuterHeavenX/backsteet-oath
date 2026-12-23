@@ -44,6 +44,9 @@ func build() -> void:
 	var day: bool = line.day()
 	var wish: Dictionary = line.wish_row()
 	var tall := 232.0 + (56.0 if day else 0.0) + (38.0 if not wish.is_empty() else 0.0) + 56.0
+	var low: bool = day and tall + 10.0 > vs.y           # a wide screen or a phone: the heat stands between BACK and START
+	if low:
+		tall -= 42.0
 	var w := minf(vs.x - 24.0, 620.0)
 	var x := (vs.x - w) * 0.5
 	var y := maxf(6.0, (vs.y - tall) * 0.5)
@@ -81,32 +84,36 @@ func build() -> void:
 		l.position = Vector2(x + 4, y)
 		l.size = Vector2(w - 8, 32)
 		add_child(l)
-		y += 38.0
+		y += 34.0 if low else 38.0
 	if day:
+		heat_note = SheetKit.label("", 10.5, UIKit.DIM, UIKit.font_bold)
+		heat_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		heat_note.position = Vector2(x + 4, y) if low else Vector2(x + 236, y + 9)
+		heat_note.size = Vector2(w - 8, 16) if low else Vector2(w - 240, 34)
+		add_child(heat_note)
+		if low:
+			y += 18.0
+		var hx := x + (130.0 if low else 0.0)
 		for d in [-1, 1]:
 			var b := SheetKit.button("-" if d < 0 else "+", hotter.bind(d))
-			b.position = Vector2(x + (0.0 if d < 0 else 164.0), y)
-			b.size = Vector2(60, 48)
+			b.position = Vector2(hx + (0.0 if d < 0 else (152.0 if low else 164.0)), y)
+			b.size = Vector2(54, 50) if low else Vector2(60, 48)
 			add_child(b)
 			steps.append(b)
 		heat_label = SheetKit.label("", 15.0, UIKit.CREAM, UIKit.font_big)
 		heat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		heat_label.position = Vector2(x + 62, y + 14)
-		heat_label.size = Vector2(100, 20)
+		heat_label.position = Vector2(hx + (56 if low else 62), y + 14)
+		heat_label.size = Vector2(94 if low else 100, 20)
 		add_child(heat_label)
-		heat_note = SheetKit.label("", 10.5, UIKit.DIM, UIKit.font_bold)
-		heat_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		heat_note.position = Vector2(x + 236, y + 9)
-		heat_note.size = Vector2(w - 240, 34)
-		add_child(heat_note)
-		y += 56.0
+		if not low:
+			y += 56.0
 	var b := SheetKit.button(line.words("back"), _choose.bind(false))
 	b.position = Vector2(x, y)
 	b.size = Vector2(120, 50)
 	add_child(b)
 	start = SheetKit.button(line.words("start"), _choose.bind(true), 0.0, UIKit.MUSTARD)
-	start.position = Vector2(x + w - 250, y)
-	start.size = Vector2(250, 50)
+	start.position = Vector2(x + w - (230 if low else 250), y)
+	start.size = Vector2(230 if low else 250, 50)
 	add_child(start)
 	_tell()
 

@@ -96,6 +96,8 @@ func one(letter: String) -> String:
 ## A group of the call's mix: `count` men (0 = three, from heat 3 on four).
 func crew(count: int = 0) -> Array:
 	var m := str(MIXES.get(str(row.get("mix", "m1")), "BBF"))
+	if m == "KTK" and heat < 2:                # on the first nights only one of them has learned to hide behind his arms
+		m = "KTB"
 	var k := count if count > 0 else 3 + (1 if heat >= 3 else 0)
 	var res: Array = []
 	for i in k:

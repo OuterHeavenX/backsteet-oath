@@ -754,6 +754,7 @@ func _save_c() -> void:
 ## Who is there on every visit, and who is not.
 func _visits() -> void:
 	await at("int_canteen", book_({"drum": 8, "arthur": 2, "plaque": 1, "bench": 1, "home": 9}))
+	GameState.set_flag("sx_sea_open")
 	var there := []
 	var bench := []
 	for i in 6:
@@ -765,5 +766,8 @@ func _visits() -> void:
 		bench.append(npc("arthur") != null)
 		if i < 2:
 			await snap("bench_%d" % i)
+			await w.change_room("sx_sea", "x:300")
+			await frames(10)
+			check((npc("arthur") != null) != bench[i], "visits: he is either on his bench or at his board (%d)" % i)
 	check(there == [true, false, false, true, false, false], "visits: Frank has breakfast on every third (%s)" % [there])
 	check(bench == [true, false, true, false, true, false], "visits: Arthur's bench on every other one (%s)" % [bench])
