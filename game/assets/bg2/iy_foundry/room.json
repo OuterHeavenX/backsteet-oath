@@ -42,6 +42,19 @@
    "requires": "boss_otto"
   },
   {
+   "name": "night_shift",
+   "files": [
+    "state_night_shift.webp"
+   ],
+   "parallax": 1.0,
+   "x": 92.333,
+   "y": 162.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_otto",
+   "entry": true
+  },
+  {
    "name": "kiki_kit",
    "files": [
     "state_kiki_kit.webp"

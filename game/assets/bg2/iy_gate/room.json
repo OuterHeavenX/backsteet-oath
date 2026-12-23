@@ -76,6 +76,30 @@
    "requires": "boss_otto"
   },
   {
+   "name": "stays_open",
+   "files": [
+    "state_stays_open.webp"
+   ],
+   "parallax": 1.0,
+   "x": 166.333,
+   "y": 176.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_otto"
+  },
+  {
+   "name": "hired_back",
+   "files": [
+    "state_hired_back.webp"
+   ],
+   "parallax": 1.0,
+   "x": 1254.667,
+   "y": 148.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "boss_otto"
+  },
+  {
    "name": "eli_gone_a",
    "files": [
     "state_eli_gone_a.webp"
