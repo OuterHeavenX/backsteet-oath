@@ -114,6 +114,71 @@ func floor_him() -> void:
 	nico().hp = 0
 	nico().take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
 
+## One press of a menu action ("ui_right", "ui_accept" ..), as a key or a pad would send it.
+func key(action: String) -> void:
+	for down in [true, false]:
+		var e := InputEventAction.new()
+		e.action = action
+		e.pressed = down
+		get_viewport().push_input(e)
+	await get_tree().process_frame
+
+static func _buttons_of(n: Node, out: Array = []) -> Array:
+	for c in n.get_children():
+		if c is BaseButton and c.is_visible_in_tree():
+			out.append(c)
+		_buttons_of(c, out)
+	return out
+
+## A screen as it stands in this window: no button hangs over the edge or lies on another one, each is as large as a thumb, and
+## the arrow keys alone get to every one of them (tabs, which have the shoulder buttons, excepted). A unit is about 1.8 points on a
+## tablet and hardly more than one on a phone, so what is enough for a finger there depends on the window.
+func screen(m: Menu, what: String, arrows := true) -> void:
+	var vs := get_viewport().get_visible_rect().size
+	var least := 34.0 if vs.x > 740.0 else 25.0
+	if InputPrompts.kind != "touch":
+		least = 20.0
+	var all := _buttons_of(m)
+	var bad: Array = []
+	for i in all.size():
+		var b: BaseButton = all[i]
+		var r := b.get_global_rect()
+		var cut := false                      # in a list or a row that moves: what is outside comes in
+		var up: Node = b.get_parent()
+		while up != null and up != m:
+			cut = cut or (up is Control and up.clip_contents)
+			up = up.get_parent()
+		if not cut and (r.position.x < -1.0 or r.position.y < -1.0 or r.end.x > vs.x + 1.0 or r.end.y > vs.y + 1.0):
+			bad.append("%s sticks out %s" % [_said(b), r])
+		if minf(r.size.x, r.size.y) < (minf(least, 22.0) if _said(b) == "Back" else least) and not b.disabled:
+			bad.append("%s is only %d x %d" % [_said(b), r.size.x, r.size.y])
+		for j in range(i + 1, all.size()):
+			var other: Rect2 = all[j].get_global_rect().grow(-1.5)
+			if not all[j].is_ancestor_of(b) and not b.is_ancestor_of(all[j]) and r.grow(-1.5).intersects(other) and not cut:
+				bad.append("%s lies on %s" % [_said(b), _said(all[j])])
+	check(bad.is_empty(), "screen %s: %s" % [what, "; ".join(bad.slice(0, 4))])
+	if not arrows:                             # it has keys of its own
+		return
+	var left := all.filter(func(b): return not b.disabled and b.focus_mode == Control.FOCUS_ALL)
+	var first := get_viewport().gui_get_focus_owner()
+	if first == null or not m.is_ancestor_of(first):
+		await key("ui_down")                   # after a click into nothing any arrow brings it back
+	var todo: Array = [get_viewport().gui_get_focus_owner()]       # from where the menu begins, to each neighbor in the four directions
+	var seen := {}
+	while not todo.is_empty():
+		var f: Control = todo.pop_back()
+		if f == null or seen.has(f):
+			continue
+		seen[f] = true
+		left.erase(f)
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			todo.append(f.find_valid_focus_neighbor(side))
+	check(left.is_empty(), "screen %s: the arrow keys do not get to %s" % [what, ", ".join(left.map(_said))])
+
+static func _said(b: BaseButton) -> String:
+	var t := str(b.get("text")) if b.get("text") != null else ""
+	return t if t != "" else str(b.name)
+
 ## Holds the stick that way; Vector2.ZERO lets go.
 func steer(v: Vector2) -> void:
 	act("move_right", v.x > 0.3)

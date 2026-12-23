@@ -1,0 +1,187 @@
+extends "res://tests/after_base.gd"
+## The hundred lamps: what lights each of them, what is said when one goes on, the strings over the streets, the way to a dark one, the
+## map at 0, 28 and 100. (The brass key and the night stripes: after_unit_tests, parts key and stripes.)
+
+const PARTS := ["each", "plates", "strings", "ways", "city"]
+
+## Makes the condition of a lamp true, and nothing else.
+func _earn(cond: String) -> void:
+	for t in cond.split("&"):
+		t = t.strip_edges()
+		if t.begins_with("quest:"):
+			var q := t.substr(6).split("=")
+			GameState.quests[q[0]] = {"state": q[1], "step": 0, "data": {}}
+		elif t.begins_with("gear:"):
+			GameState.give_gear(t.substr(5))
+		else:
+			GameState.set_flag(t)
+
+func _each() -> void:
+	await evening("oq_kettle", "x:700", {"list": false})
+	var l: Node = After.lamps
+	var all: Array = l.list()
+	check(all.size() == 100, "each: a hundred lamps (%d)" % all.size())
+	GameState.quests.clear()
+	GameState.gear.clear()
+	for f in ["act4_done", "ladder_champion"]:
+		GameState.set_flag(f, false)
+	check(l.look().is_empty() and l.count() == 0, "each: nothing burns before Eli has found the list")
+	GameState.set_flag("lamp_list")
+	var at_once: Array = l.look()
+	check(at_once == ["job_diner", "job_runner"], "each: two burn the moment the list is there (%s)" % ", ".join(at_once))
+	GameState.set_flag("act4_done")
+	var pier: Array = l.look()
+	check(pier.size() == 12 and pier.all(func(id): return str(id).begins_with("pier_")) and Pay.have() == 6, "each: the twelve of the pier come together, and bring no tickets (%d, %d)" % [pier.size(), Pay.have()])
+	var wrong: Array = []
+	for lamp in all:
+		if l.burns(lamp.id):
+			continue
+		var before: int = l.count()
+		var had := Pay.have()
+		_earn(l.condition(lamp))
+		var now: Array = l.look()
+		if now != [lamp.id] or l.count() != before + 1 or Pay.have() != had + 3 or int(l.burning()[lamp.id]) != before + 1:
+			wrong.append("%s lights %s" % [lamp.id, now])
+	check(wrong.is_empty(), "each: what is asked for lights this one lamp and no other, for three tickets (%s)" % "; ".join(wrong))
+	check(l.count() == 100 and l.look().is_empty(), "each: then all hundred burn, once each (%d)" % l.count())
+	GameState.from_dict(JSON.parse_string(JSON.stringify(GameState.to_dict())))
+	check(l.count() == 100 and int(l.burning()["sx_depth6"]) == 100, "each: they burn on in the save, in their order")
+	for place in l.own().places:
+		check(l.of(place)[0] == l.of(place)[1] and l.of(place)[1] > 0, "each: %s is complete (%d of %d)" % [place, l.of(place)[0], l.of(place)[1]])
+	GameState.after.erase("lamps")
+
+## What the street shows when lamps go on: a plate for one, one plate for many, the map at twenty-five, the bus for nothing.
+func _plates() -> void:
+	await evening("bw_midway", "x:812", {"lamps": 22})
+	var l: Node = After.lamps
+	l.look()                                    # what the finished game of the tests has earned already
+	l.told(l.untold())
+	var n: int = l.count()
+	GameState.set_flag("nc_canal_market_1")
+	check(l.look() == ["nc_canal_market_1"] and l.untold().size() == 1, "plates: one is waiting to be told")
+	check(await until(func(): return l.untold().is_empty() and w.hud.job.plate_t > 0.0, 400), "plates: the plate comes up in the street")
+	l.told(l.untold())
+	for id in ["nc_uptown_1", "nc_uptown_2", "nc_uptown_3"]:
+		GameState.set_flag(id)
+	l.look()
+	check(l.count() == n + 4 and l.untold().size() == 3, "plates: three at once wait together")
+	check(await until(func(): return l.untold().is_empty(), 900), "plates: they share one plate")
+	# the milestone: the count is brought to twenty-four, the next one is the twenty-fifth
+	GameState.after.lamps = {}
+	for i in 24:
+		GameState.after.lamps[l.list()[99 - i].id] = i + 1
+	l._marks.clear()
+	GameState.set_flag("lamp_seen_25", false)
+	GameState.after.get("prizes", {}).erase("pass")
+	GameState.set_flag("nc_floodgate_1")
+	for q in GameState.quests.keys():
+		if l.list().any(func(x): return ("quest:%s=done" % q) in l.condition(x)):
+			GameState.quests[q].state = "active"
+	GameState.set_flag("act4_done", false)
+	GameState.after.lamps["job_diner"] = 25
+	GameState.after.lamps["job_runner"] = 26
+	GameState.after.lamps.erase(l.list()[99].id)
+	GameState.after.lamps.erase(l.list()[98].id)
+	check(l.count() == 24, "plates: twenty-four burn (%d)" % l.count())
+	l.look()
+	check(l.count() >= 25 and GameState.has_prize("pass") and w.bus_fare() == 0, "plates: the twenty-fifth brings the pass of the night bus (%d)" % l.count())
+	check(await until(func(): return w.top_menu() is LampMenu, 2000), "plates: and the map opens by itself")
+	var m = w.top_menu()
+	if m is LampMenu:
+		check(m.milestone == 25, "plates: it shows the twenty-five")
+		await frames(30)
+		m.hurry()
+		m.close()
+	await frames(30)
+	check(GameState.has_flag("lamp_seen_25") and not await until(func(): return w.top_menu() is LampMenu, 600), "plates: once")
+
+## A string over every street: as many bays burn as the district has lamps, and none where none belongs.
+func _strings() -> void:
+	var l: Node = After.lamps
+	var streets := 0
+	for id in Content.rooms:
+		var rd: Dictionary = Content.room(id)
+		var where := LampStrings.place_of(id)
+		if where == "":
+			check(rd.get("kind", "") == "interior" or rd.has("after") or id in LampStrings.rules().get("none", []) or not l.own().places.has(rd.district), "strings: %s has none for a reason" % id)
+			continue
+		streets += 1
+		var seen: Array = []
+		for k in [0, 1, 1000]:
+			GameState.reset_new_game()
+			await evening(id, "x:%d" % int(rd.width * 0.5), {"lit": l.in_place(where).slice(0, k).map(func(x): return x.id)})
+			GameState.set_flag("act4_done", false)
+			var s: LampStrings = null
+			for c in room().get_children():
+				if c is LampStrings:
+					s = c
+			if s == null:
+				seen.append(-1)
+				continue
+			seen.append(s.want())
+			if k == 1000:
+				check(s._tex != null and s.bays == int(room().width / LampStrings.BAY), "strings: %s has its picture, %d bays" % [id, s.bays])
+				check(s.y > 0.0 and s.y < 120.0, "strings: %s hangs high" % id)
+		check(seen.size() == 3 and seen[0] >= 0.0 and seen[0] <= seen[1] and seen[1] < seen[2] and seen[2] >= 1.0, "strings: %s gets lighter with its district (%s)" % [id, seen])
+	check(streets >= 20, "strings: %d streets have one" % streets)
+
+## The button beside a dark lamp leads somewhere, for every lamp, as soon as its part of the evenings is open.
+func _ways() -> void:
+	await evening("oq_kettle", "x:700", {"lit": []})
+	var l: Node = After.lamps
+	for f in ["bt_open", "sx_lift", "calls_told", "sx_hatch"]:
+		GameState.set_flag(f)
+	GameState.after["story"] = {"found": 4095, "given": 0, "card": 1, "phone": 1, "canal": 1}
+	for x in l.list():
+		check(Content.room(str(x.go[0])).size() > 0 if x.has("go") else true, "ways: %s sends him to a room that exists" % x.id)
+		if str(x.id).substr(0, 3) in l.HEADS:
+			continue                       # their parts know the way: after_board, after_evening, after_service, after_opening
+		var way: Dictionary = l.way(x)
+		check(way.has("text") and way.do is Callable and str(way.text).length() <= 24, "ways: %s has a button (%s)" % [x.id, way.get("text", "")])
+	GameState.cash = 10
+	var x: Dictionary = l.lamp("job_escort")
+	l.open_map("canal_market")
+	await frames(20)
+	l.way(x).do.call()
+	check(await until(func(): return room() != null and room().room_id == str(x.go[0]) and not w.transitioning, 900), "ways: the bus takes him there")
+	check(GameState.cash == 10 - w.bus_fare() and w.top_menu() == null and absf(nico().position.x - float(x.go[1])) < 60.0, "ways: for his two dollars, to the very door (%d)" % GameState.cash)
+	GameState.cash = 1
+	l.bus("oq_kettle")
+	await frames(30)
+	check(room().room_id == str(x.go[0]), "ways: without two dollars he stays")
+
+## The map with nothing, with the twenty-eight of a finished game and with everything on it, in its three shapes.
+func _city() -> void:
+	for size in [Vector2i(1280, 720), Vector2i(1280, 960), Vector2i(2338, 1080)]:
+		get_tree().root.size = size
+		for n in [0, 28, 100]:
+			await evening("oq_kettle", "x:700", {"lamps": n})
+			GameState.set_flag("act4_done", false)      # nothing new lights while we look
+			After.lamps.open_map()
+			await frames(30)
+			var m: LampMenu = w.top_menu()
+			m.hurry()
+			check(m.shape == {1280: "wide" if size.y == 720 else "tall", 2338: "long"}[size.x], "city: the shape for %s is %s" % [size, m.shape])
+			for place in After.lamps.own().places:
+				m.choose(place)
+				await frames(2)
+				check(m.buttons.size() == 0 or m.buttons.size() >= 3, "city: %s opens at %d lamps (%d buttons)" % [place, n, m.buttons.size()])
+				for b in m.buttons:
+					check(b.size.x >= 30.0 and b.size.y >= 30.0, "city: a lamp of %s is large enough to touch (%s)" % [place, b.size])
+					break
+				if not m.buttons.is_empty():       # ENTER goes from the map down to its lamps, and the arrows along all of them
+					m.dots.grab_focus()
+					await key("ui_accept")
+					var many: int = m.buttons.size()
+					var been := {}
+					for i in many:
+						await key("ui_left")               # he stands on the first dark one
+					for i in many:
+						been[get_viewport().gui_get_focus_owner()] = true
+						await key("ui_right")
+					check(m.buttons.size() == many and been.size() == many and been.keys().all(func(b): return b in m.buttons), "city: %s at %s: the arrows reach %d of %d lamps" % [place, size, been.size(), many])
+					m._to_map()
+			await screen(m, "city %s, %d lamps" % [size, n], false)
+			m.close()
+			await frames(6)
+	get_tree().root.size = Vector2i(1280, 720)

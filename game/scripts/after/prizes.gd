@@ -41,6 +41,17 @@ func buy(id: String) -> bool:
 	give(id)
 	return true
 
+# ---------------------------------------------------------------- the thermos
+## A wave of a call, a bout, a stop is over: whoever owns the thermos takes a sip. True if it did him good. The jobs call it.
+func sip(room: Node) -> bool:
+	var p = room.player if room != null and is_instance_valid(room) else null
+	if not GameState.has_prize("thermos") or p == null or GameState.hp >= GameState.max_hp() or GameState.hp <= 0:
+		return false
+	GameState.heal(roundi(GameState.max_hp() * float(own().get("sip", 0.15))))
+	Audio.sfx("drink", -8.0)
+	room.float_text(p.position + Vector2(0, -66), short("prize sip"), UIKit.MUSTARD)
+	return true
+
 # ---------------------------------------------------------------- on heads and in the street
 ## Biscuit comes into a street after Nico: he gets his hat then.
 func enter(room: Node) -> void:

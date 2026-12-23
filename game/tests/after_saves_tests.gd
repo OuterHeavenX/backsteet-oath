@@ -1,0 +1,135 @@
+extends "res://tests/after_base.gd"
+## What the evenings after the story do to a save, and what a save does to them: games finished in 1.8.0 and before, broken books,
+## New Game+, a browser closed at any moment. The three saves in fixtures/saves_1_8_0 were played by the bot with the released game.
+
+const PARTS := ["old", "broken", "there_and_back", "again", "small"]
+const OLD := "res://tests/fixtures/saves_1_8_0/save_%s.json"
+
+func _load(path: String) -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if w and is_instance_valid(w):
+		w.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	GameState.reset_new_game()
+	GameState.from_dict(d.data)
+	Story.busy = false
+	await _world()
+
+func _old() -> void:
+	await _load(OLD % "finished")
+	check(After.lamps.count() == 0 and Pay.have() == 0 and GameState.has_flag("act4_done") and room() != null, "old: a game finished in 1.8.0 goes on, with an empty book (%s)" % JSON.stringify(GameState.after))
+	check(After.lamps.look().is_empty() and After.job == null, "old: and nobody says lamp before Eli does")
+	check(After.parts.story.due("int_diner") == "ah_list" or not After.wants("ah_list"), "old: Eli has something to show him in the diner (%s)" % After.parts.story.due("int_diner"))
+	GameState.set_flag("lamp_list")
+	var got: Array = After.lamps.look()
+	check(got.size() == 14 and After.lamps.count() == 14, "old: without a single side job fourteen lamps burn (%d)" % got.size())
+	await _load(OLD % "finished_all")
+	GameState.set_flag("lamp_list")
+	After.lamps.look()
+	check(After.lamps.count() == 28, "old: with every side job twenty-eight (%d)" % After.lamps.count())
+	check(GameState.has_prize("pass"), "old: which is enough for the night bus")
+	await _load(OLD % "underline")
+	check(GameState.stage == "underline" and room() != null and nico() != null, "old: a game in the middle goes on where it was (%s)" % GameState.stage)
+	check(GameState.check("gate:calls") == GameState.has_flag("calls_told"), "old: the calls begin with her words, not before")
+	GameState.set_flag("calls_told")
+	check(GameState.check("gate:calls") and not GameState.check("gate:lamps") and not GameState.check("gate:bigtop") and not GameState.check("gate:line"), "old: calls from the Underline on, the rest after the ending")
+	for f in ["dockgate", "final", "floodgate", "return_home", "rooftops", "rook", "tess_raid", "tess_roof", "underline", "warehouse"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves_1_7_2/save_%s.json" % f))
+		GameState.reset_new_game()
+		GameState.from_dict(d.data)
+		check(GameState.after == {} and After.lamps.count() == 0, "old: %s from 1.7.2 comes without a book" % f)
+
+## Whatever somebody has done to the file: the game starts, and what can be understood is kept.
+func _broken() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 30, "list": true})
+	var good: Dictionary = GameState.to_dict().duplicate(true)
+	var books := {
+		"not a table": 7, "a list": [1, 2], "empty": {}, "words": "lamps",
+		"lamps as a list": {"lamps": ["pier_01"]}, "a number for a table": {"calls": 3, "story": "x", "purse": [], "prizes": 1, "wear": "cone", "line": false},
+		"nonsense inside": {"lamps": {"pier_01": "one", "x": {}}, "purse": {"tickets": "many"}, "wear": {"nico": 5}, "brass": {"left": 900, "turned": 3}, "stripes": "two"},
+		"too much": {"purse": {"tickets": 99999999, "ever": -4}, "stripes": -3, "brass": {"left": -2}}}
+	for what in books:
+		var d := good.duplicate(true)
+		d["after"] = books[what]
+		GameState.reset_new_game()
+		GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+		check(GameState.after is Dictionary, "broken, %s: there is a book" % what)
+		check(Pay.have() >= 0 and Pay.have() <= 9999 and GameState.stripes() >= 0 and After.lamps.turns_left() <= 12, "broken, %s: its numbers are sound (%d, %d)" % [what, Pay.have(), After.lamps.turns_left()])
+		check(GameState.worn("nico") == "" and not GameState.has_prize("cone"), "broken, %s: nobody wears a rumor" % what)
+		if w and is_instance_valid(w):
+			w.queue_free()
+			await get_tree().process_frame
+			await get_tree().process_frame
+		Story.busy = false
+		await _world()
+		await frames(130)
+		GameState.set_flag("lamp_list")        # with the book went the list; Eli shows it once more
+		After.lamps.look()
+		check(room() != null and nico() != null and After.lamps.count() >= 12, "broken, %s: and the evening begins (%d lamps)" % [what, After.lamps.count()])
+
+## Everything there is to have, through the file and back, twice.
+func _there_and_back() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 100})
+	for id in After.prizes.table():
+		After.prizes.give(id)
+	After.prizes.wear("nico", "crown")
+	After.prizes.wear("biscuit", "cone")
+	After.prizes.wear("song", "rec_tide")
+	Pay.add_tickets(812)
+	After.lamps.give_key()
+	GameState.after["calls"] = {"won": 41, "taken": 47, "heat": {"old_quarter": 7}, "best": {"nc_oq_first": [3, 3]}}
+	GameState.after["story"] = {"list": 1, "drum": 4, "told_drum": 212, "sign": [[0.1, 0.4], [0.35, 0.72]]}
+	GameState.after["line_ever"] = {"services": 12, "lost": ["runner", "twins"], "depth": 5}
+	GameState.set_flag("nc_word_oq")
+	var once = JSON.parse_string(JSON.stringify(GameState.to_dict()))
+	GameState.reset_new_game()
+	check(GameState.after == {}, "there and back: a new game knows nothing of it")
+	GameState.from_dict(once)
+	var twice = JSON.parse_string(JSON.stringify(GameState.to_dict()))
+	check(JSON.stringify(once.get("after")) == JSON.stringify(twice.get("after")), "there and back: twice through the file and not a word is lost")
+	check(After.lamps.count() == 100 and Pay.have() >= 812 and GameState.worn("nico") == "crown" and GameState.worn("biscuit") == "cone", "there and back: lamps, tickets, a crown and a dog with a cone")
+	check(GameState.check("calls>=41 & !calls>=42 & ah:drum>=4 & line:lost>=2 & line:services>=12 & !line:services>=13"), "there and back: conditions read it")
+	check(GameState.after.story.told_drum is int and GameState.after.story.sign[1][0] is float, "there and back: whole numbers stay whole, the signature stays a signature")
+
+## New Game+: the city keeps its light, the story begins again and nobody says why there is more of it.
+func _again() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 60})
+	After.prizes.give("cone")
+	After.prizes.wear("nico", "cone")
+	for f in ["nc_uptown_1", "bt_2a", "sx_day", "ah_letter_3", "lamp_list", "prize_seen", "act4_done"]:
+		GameState.set_flag(f)
+	GameState.set_flag("boss_boggs")
+	var n: int = After.lamps.count()
+	GameState.start_new_game_plus()
+	check(GameState.stage == "intro" and After.lamps.count() == n and GameState.has_flag("nc_uptown_1") and GameState.has_flag("sx_day"), "again: the lamps burn on (%d)" % After.lamps.count())
+	check(not GameState.has_flag("act4_done") and not GameState.has_flag("boss_boggs"), "again: the story has not happened")
+	check(not GameState.check("gate:calls") and not GameState.check("gate:lamps") and not GameState.check("gate:bigtop") and not GameState.check("gate:line") and not GameState.check("gate:prizes"), "again: and nothing of the evenings is open")
+	if w and is_instance_valid(w):
+		w.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	Story.busy = false
+	await _world()
+	await frames(200)
+	check(room() != null and w.hud.job.plate_t <= 0.0 and not w.top_menu() is LampMenu, "again: no plate and no map in the first act")
+	var loud: Array = []
+	for r in Content.after.get("story", {}).get("due", []):
+		if GameState.check(str(r[2])):
+			loud.append(r[0])
+	check(loud.is_empty(), "again: none of the scenes after the ending is due (%s)" % ", ".join(loud))
+
+func _small() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 100})
+	for id in After.prizes.table():
+		After.prizes.give(id)
+	var best := {}
+	for c in Content.after.calls.calls:
+		best[c.id] = [9, 3]
+	GameState.after["calls"] = {"won": 400, "taken": 444, "best": best, "met": {}, "heat": {}, "top": {}}
+	var pts: Array = []
+	for i in 160:
+		pts.append([snappedf(i / 160.0, 0.001), snappedf(absf(sin(i * 0.2)), 0.001)])
+	GameState.after["story"] = {"sign": pts}
+	var size := JSON.stringify(GameState.to_dict().get("after")).length()
+	check(size < 8192, "small: the fullest book is %d letters long" % size)

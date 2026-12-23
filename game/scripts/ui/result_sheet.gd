@@ -90,8 +90,8 @@ func build() -> void:
 	paper.add_child(stay)
 	if data.has("more"):
 		more = SheetKit.button(str(data.more[0]), _answer.bind(str(data.more[1])))
-		more.position = Vector2(214, 206)
-		more.size = Vector2(190, 32)
+		more.position = Vector2(214, 200)
+		more.size = Vector2(190, 39)
 		paper.add_child(more)
 	first_focus = go
 
@@ -256,7 +256,7 @@ func _draw_paper() -> void:
 		_text(UIKit.font_num, r.position + Vector2(9, 26), fields[i][1], 13.0, fields[i][2])
 	y += 37.0
 	# what else there is to say: a lamp above all, then the numbers, then what somebody said
-	var bottom := 236.0 if not data.has("more") and data.get("go", []).size() < 3 else 202.0
+	var bottom := 236.0 if not data.has("more") and data.get("go", []).size() < 3 else 197.0
 	for id in data.get("lamps", []).slice(0, 1):
 		var l: Dictionary = After.lamps.lamp(id)
 		var on := t >= DONE

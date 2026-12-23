@@ -418,6 +418,12 @@ func _choose_lamp(i: int) -> void:
 	key.visible = lamps().fits(l)
 	if key.visible:
 		_label(key, After.lamps.short("lamp key", lamps().turns_left()))
+	for c in [go, key]:                        # from the two buttons back up to the lamp, not onto the map behind them
+		var two := shape == "long"             # there one stands above the other
+		c.focus_neighbor_top = c.get_path_to(key if two and c == go and key.visible else buttons[i])
+		c.focus_neighbor_bottom = c.get_path_to(go if two and c == key and go.visible else c)
+		c.focus_neighbor_left = c.get_path_to(key if not two and c == go and key.visible else c)
+		c.focus_neighbor_right = c.get_path_to(go if not two and c == key and go.visible else c)
 	_lay_out(get_viewport_rect().size)
 	if shape == "long":
 		says.position.y = words.position.y + 16.0 * maxi(1, words.get_line_count()) + 4.0
@@ -578,6 +584,11 @@ func lamp_key(event: InputEvent, i: int) -> bool:
 	if event.is_action_pressed("ui_down") and (go.visible or key.visible) and not (shape == "long" and i + 4 < buttons.size()):
 		(go if go.visible else key).grab_focus()
 		return true
+	for by in [["ui_left", -1], ["ui_right", 1]]:      # by hand: on a wide screen the map lies under the drawer, and Godot would go there
+		if event.is_action_pressed(by[0]):
+			if i + by[1] >= 0 and i + by[1] < buttons.size():
+				buttons[i + by[1]].grab_focus()
+			return true
 	return false
 
 # ---------------------------------------------------------------- the lamps on the map: one picture, one draw call

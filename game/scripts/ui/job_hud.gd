@@ -33,6 +33,7 @@ var _flap: Array = [1.0, 1.0, 1.0]
 var _old: Array = []
 var plate_name := ""
 var plate_sub := ""
+var plate_low := false
 var plate_lamp := 0
 var plate_t := 0.0
 const PLATE_SECS := 2.85
@@ -104,7 +105,7 @@ func lamp_plate(title: String, sub: String = "", lamp: int = 0) -> void:
 ## Messages begin below whatever hangs here.
 func below() -> float:
 	if plate_t > 0.0:
-		return 88.0
+		return 106.0 if plate_low else 88.0
 	if not bell_rows.is_empty():
 		return 78.0
 	return 66.0 if strip_label != "" else 0.0
@@ -251,8 +252,9 @@ func _draw_lamp_plate() -> void:
 	var k := minf(1.0 - pow(1.0 - inn, 3.0), out)
 	var font := UIKit.font_big
 	var tw := maxf(font.get_string_size(plate_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if plate_sub != "" else 12).x, UIKit.font_bold.get_string_size(plate_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x)
-	var w := clampf(tw + 62.0, 200.0, minf(380.0, size.x - 20.0))
-	var r := Rect2((size.x - w) * 0.5, lerpf(-44.0, 42.0, k), w, 40)
+	var w := clampf(tw + 62.0, 200.0, minf(404.0, size.x - 20.0))
+	plate_low = w > 232.0              # a long one hangs below his health, not on it
+	var r := Rect2((size.x - w) * 0.5, lerpf(-44.0, 60.0 if plate_low else 42.0, k), w, 40)
 	var white := Color(0.95, 0.94, 0.89)
 	var blue := Color(0.09, 0.15, 0.36)
 	draw_style_box(SheetKit.flat(Color(0, 0, 0, 0.4), 6.0), Rect2(r.position + Vector2(0, 3), r.size))
