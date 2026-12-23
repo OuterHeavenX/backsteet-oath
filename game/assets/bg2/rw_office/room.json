@@ -357,11 +357,11 @@
   {
    "type": "anim",
    "file": "an_keys.webp",
-   "x": 271.333,
+   "x": 272.0,
    "y": 78.333,
    "density": 3,
    "cell": [
-    46,
+    42,
     57
    ],
    "cols": 8,
@@ -376,12 +376,12 @@
   {
    "type": "anim",
    "file": "an_letter.webp",
-   "x": 240.667,
-   "y": 155.667,
+   "x": 241.0,
+   "y": 156.0,
    "density": 3,
    "cell": [
-    59,
-    150
+    56,
+    147
    ],
    "cols": 6,
    "frames": 6,
@@ -394,12 +394,12 @@
   {
    "type": "anim",
    "file": "an_cooler.webp",
-   "x": 285.667,
+   "x": 287.0,
    "y": 176.0,
    "density": 3,
    "cell": [
-    53,
-    55
+    46,
+    52
    ],
    "cols": 4,
    "frames": 4,
@@ -413,12 +413,12 @@
   {
    "type": "anim",
    "file": "an_lastleaf.webp",
-   "x": 334.333,
-   "y": 183.0,
+   "x": 335.0,
+   "y": 183.333,
    "density": 3,
    "cell": [
-    47,
-    115
+    44,
+    110
    ],
    "cols": 8,
    "frames": 8,
@@ -435,7 +435,7 @@
    "y": 45.667,
    "density": 3,
    "cell": [
-    178,
+    177,
     97
    ],
    "cols": 11,

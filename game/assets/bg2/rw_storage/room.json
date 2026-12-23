@@ -28,9 +28,29 @@
    "density": 3,
    "repeat": false,
    "requires": "boss_rook"
+  },
+  {
+   "name": "given_back",
+   "files": [
+    "state_given_back.webp"
+   ],
+   "parallax": 1.0,
+   "x": 52.333,
+   "y": 48.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
   }
  ],
  "fg": [
+  {
+   "file": "fg_chairs.webp",
+   "x": 300.0,
+   "y": 373.0,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
+  },
   {
    "file": "fg_pallets_a.webp",
    "x": 930.0,
@@ -60,14 +80,6 @@
    "x": 1330.0,
    "y": 25,
    "parallax": 1.18,
-   "fade": true,
-   "density": 2
-  },
-  {
-   "file": "fg_chairs.webp",
-   "x": 300.0,
-   "y": 373.0,
-   "parallax": 1.25,
    "fade": true,
    "density": 2
   }
@@ -185,7 +197,8 @@
    "r": 46,
    "color": "#ffc27a",
    "energy": 0.16,
-   "flicker": "none"
+   "flicker": "none",
+   "unless": "act4_done"
   },
   {
    "x": 131,
@@ -193,7 +206,8 @@
    "r": 46,
    "color": "#ffb0a0",
    "energy": 0.12,
-   "flicker": "none"
+   "flicker": "none",
+   "unless": "act4_done"
   },
   {
    "x": 84,
@@ -209,7 +223,8 @@
    "r": 48,
    "color": "#ffd090",
    "energy": 0.11,
-   "flicker": "none"
+   "flicker": "none",
+   "unless": "act4_done"
   },
   {
    "x": 136,
@@ -217,7 +232,8 @@
    "r": 46,
    "color": "#ffc27a",
    "energy": 0.16,
-   "flicker": "none"
+   "flicker": "none",
+   "unless": "act4_done"
   },
   {
    "x": 305,
@@ -476,7 +492,8 @@
    "file": "off_tv glow.webp",
    "x": 104.333,
    "y": 110.333,
-   "density": 3
+   "density": 3,
+   "unless": "act4_done"
   },
   {
    "type": "flicker",
@@ -489,7 +506,8 @@
    "every": [
     3,
     9
-   ]
+   ],
+   "unless": "act4_done"
   },
   {
    "type": "flicker",
@@ -563,7 +581,8 @@
    "every": [
     4,
     11
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "flicker",
@@ -581,12 +600,12 @@
   {
    "type": "anim",
    "file": "an_rain w.webp",
-   "x": 848.667,
-   "y": 23.667,
+   "x": 849.0,
+   "y": 24.667,
    "density": 3,
    "cell": [
-    306,
-    124
+    305,
+    121
    ],
    "cols": 5,
    "frames": 5,
@@ -595,12 +614,12 @@
   {
    "type": "anim",
    "file": "an_rain e.webp",
-   "x": 1050.667,
-   "y": 23.667,
+   "x": 1051.0,
+   "y": 24.667,
    "density": 3,
    "cell": [
-    300,
-    119
+    299,
+    116
    ],
    "cols": 5,
    "frames": 5,
@@ -623,16 +642,17 @@
    "wait": [
     0.2,
     0.6
-   ]
+   ],
+   "unless": "act4_done"
   },
   {
    "type": "anim",
    "file": "an_guard.webp",
-   "x": 747.333,
+   "x": 748.333,
    "y": 135.333,
    "density": 3,
    "cell": [
-    96,
+    90,
     93
    ],
    "cols": 4,
@@ -647,12 +667,12 @@
   {
    "type": "anim",
    "file": "an_shutter lamp.webp",
-   "x": 1823.667,
-   "y": 91.0,
+   "x": 1824.667,
+   "y": 90.667,
    "density": 3,
    "cell": [
-    230,
-    107
+    224,
+    108
    ],
    "cols": 8,
    "frames": 8,
@@ -848,6 +868,26 @@
    "density": 3,
    "amp": 2.6,
    "speed": 0.7
+  },
+  {
+   "type": "anim",
+   "file": "given_back_an_cat at home.webp",
+   "x": 101.0,
+   "y": 149.667,
+   "density": 3,
+   "cell": [
+    70,
+    51
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 2,
+   "requires": "act4_done",
+   "mode": "pingpong",
+   "wait": [
+    0.2,
+    0.6
+   ]
   }
  ]
 }

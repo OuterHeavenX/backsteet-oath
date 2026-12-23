@@ -6,13 +6,14 @@ warm thing in the hall is the desk lamp in Rook's glass box on stilts.
 
 Stories, from left to right
 * TIMES ANYBODY HAS SAID NO: 0. Under it Eli's posters, one of them struck out in red.
+* A piece of the old gym wall the rollers went round: how tall NICO, ELI, TESS and PEG were, a line for every year, and at Nico's last one CHIN STILL TOO HIGH.
 * Crates to three heights, all for UPTOWN: MARBLE (REAL), MARBLE (NOT), VIEW, 1 PC., and a small one that holds THANK-YOU NOTES, UNUSED.
 * CHIN DOWN. HANDS UP. in old gym paint under the banner; Greyline has rolled gray over it and it came back. Below hang the children's gloves
   of the junior league, a name on every pair. The peg of ROOK, V. is there too: also a child's size.
 * The rack of steel pipes has one slot empty. Beside it a coat hanger that waits for a gray coat.
 * Rook's box: on the arm of his lamp, where others clip a bill, a photograph of Kettle Street. Under the box he plays chess against himself:
   one castle left on his side, all the pawns on the other.
-* The harbour gate is chained. When it is all over, red and blue light comes through the gap (gate_light)."""
+* The harbor gate is chained. When Rook has fallen, red and blue light comes through the gap (gate_light); after Act IV the morning (gate_day)."""
 import math
 import random
 
@@ -30,7 +31,8 @@ from scn.shade import Sh, cached
 FOOT = 214.
 PREVIEW = ['nico', 'grays_heavy', 'rook', 'grays_brawler', 'mara']
 STATES = dict(
-    gate_light=dict(region=(912, 1076, 40, 330), requires='boss_rook'),             # Price and Ines are outside
+    gate_light=dict(region=(912, 1076, 40, 330), requires='boss_rook & !act4_done'),        # Price and Ines are outside
+    gate_day=dict(region=(912, 1076, 40, 330), requires='act4_done'),               # nobody outside but the morning
     eli_gone_a=dict(region=(94, 157, 142, 196), requires='boss_rook'),              # Eli is home: only tape is left
 )
 LAYERS = []
@@ -120,11 +122,49 @@ def oldpaint(w=1200, h=110):
 
 
 @art2d.cached
-def struck(w=200, h=280):
-    im = Image.open(art2d.poster('missing')).convert('RGBA').resize((w, h))
+def struck(src, w=200, h=280):
+    im = Image.open(src).convert('RGBA').resize((w, h))
     d = ImageDraw.Draw(im)
     for a, b in (((18, 30), (184, 252)), ((182, 24), (20, 256))):
         d.line((a, b), fill='#c02a24', width=17)
+    return im
+
+
+@art2d.cached
+def marks(k=12):
+    """how tall the junior league was, a line for every year, in the hand of somebody who rules his lines first. The rollers that painted the hall gray went
+    round it: somebody stood in front. 48 by 78 units; the lines are where heads were, the wall ends 214 units down"""
+    w, h, r = 48 * k, 78 * k, random.Random(4)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((14, 14, w - 15, h - 12), fill=(208, 200, 160, 255))
+    for _ in range(26):                                                             # where the roller stopped, and where it did not quite
+        x = r.uniform(0, w)
+        d.line((x, 8, x + r.uniform(20, 90), 8), fill=(208, 200, 160, 255), width=14)
+    for _ in range(30):
+        y, a = r.uniform(20, h - 20), r.uniform(10, 30)
+        s = r.random() < .5
+        d.rectangle((14, y, 14 + a * .6, y + a * 2) if s else (w - 15 - a * .6, y, w - 14, y + a * 2), fill=(0, 0, 0, 0))
+    ink, red, Y = '#0a0f12', '#a00c08', lambda y: (y - 133.) * k                      # darker than they look: the light of the window lies over them
+    d.line((40, Y(210), 40, Y(163)), fill=ink, width=5)                             # feet, for the doubters
+    for f in (1, 2, 3, 4, 5, 6):
+        y = 214 - f * .3048 * 26.63
+        if y > 164:
+            d.line((40, Y(y), 66, Y(y)), fill=ink, width=5)
+            d.text((72, Y(y)), str(f), font=art2d.font(CAPS, 30), fill=ink, anchor='lm')
+    rows = (('NICO', 80, (182.4, 180.2, 177.8, 175.2, 172.5, 170., 167.)), ('ELI', 82, (183, 180.8, 178.5, 176, 173.4)), ('TESS', 79, (181.2, 178.8, 176.3, 173.8, 171.8)),
+            ('PEG', 77, (178.6, 176, 173.4, 171.1, 169.2)))
+    for i, (n, first, ys) in enumerate(rows):
+        x = 146 + i * 113
+        d.line((x, Y(200), x, Y(ys[-1])), fill='#54564c', width=3)
+        d.text((x, Y(204.4)), n, font=art2d.font(CAPS, 68), fill=ink, anchor='mm')
+        for j, y in enumerate(ys):
+            last = i == 0 and j == len(ys) - 1
+            d.line((x - 42, Y(y), x + 12, Y(y)), fill=red if last else ink, width=12 if last else 7)
+            d.text((x + 17, Y(y) + 1), "'%d" % (first + j), font=art2d.font(CAPS, 29), fill=red if last else ink, anchor='lm')
+    for t, y in (('CHIN STILL', 140.4), ('TOO HIGH', 150.2)):
+        d.text((w / 2 + 14, Y(y)), t, font=art2d.fit(d, t, CAPS, w - 70, 124), fill=red, anchor='mm')
+    d.line((88, Y(156), 88, Y(167), 106, Y(167)), fill=red, width=9)
     return im
 
 
@@ -269,13 +309,14 @@ def west(K):
     g = G('west board')
     wk.accident_board(g, 90, 121, 0, 1.45, head=('TIMES ANYBODY', 'HAS SAID NO'))
     wk.works_clock(g, 178, 118, .32, time=(11, 56), lit=.5)
-    wk.buckets(g, 188, 168, 2)
+    wk.buckets(g, 72, 166, 2)
     g.build()
+    hang(marks(), 184, 172, 48 / 28, 78 / 26.63, -.012, 0., name='card noink sharp', rough=.95)       # NICO, ELI, TESS, PEG
     for i, (u, y, w, r_) in enumerate(((107, 170, .50, .04), (127, 167, .50, -.03), (147, 171, .50, .02))):
         if K.state == 'eli_gone_a':
             hang(tapes(), u, y, w * 1.1, .76, -.018, r_)
         else:
-            hang(struck() if i == 1 else art2d.poster('missing'), u, y, w, .70, -.018, r_, fade=.08)
+            hang(struck(art2d.poster('missing')) if i == 1 else art2d.poster('missing'), u, y, w, .70, -.018, r_, fade=.08)
 
 
 def crates(K):
@@ -464,9 +505,9 @@ def chess(K):
 
 def gate(K):
     """the harbour gate: two sheets of steel, a chain, a gap one can look through with one eye"""
-    on = K.state == 'gate_light'
+    on, day = K.state == 'gate_light', K.state == 'gate_day'
     x0, x1, h = X(GATE[0]), X(GATE[1]), Z(116)
-    xm, gap = (x0 + x1) / 2, .05 if not on else .075
+    xm, gap = (x0 + x1) / 2, .15 if day else .05 if not on else .075
     g = G('gate')
     fr = wk.struct('#3c5054', .4)
     g.box(x0 - .16, x0, -.10, .22, 0, h + .18, fr), g.box(x1, x1 + .16, -.10, .22, 0, h + .18, fr), g.box(x0 - .16, x1 + .16, -.12, .22, h, h + .20, wk.hazard('#b89034', '#22282a', .4, .55, .7))
@@ -482,11 +523,28 @@ def gate(K):
     g.box(x0, x1, .3, .34, 0, h, flat('#04080a'))
     for s in (-1, 1):                                                                # hasps and the chain
         g.ring(xm + s * (gap + .10), 0, 1.45, .05, .075, -.04, .02, steel(), 14)
-    wk.links(g, [(xm - gap - .10, -.05, 1.44), (xm - .02, -.07, 1.30), (xm + gap + .10, -.05, 1.44)], .05)
-    wk.links(g, [(xm - gap - .10, -.06, 1.40), (xm, -.08, 1.16), (xm + gap + .10, -.06, 1.40)], .05)
-    g.box(xm - .08, xm + .08, -.13, -.05, 1.00, 1.16, brass())
+    if day:                                                                          # unlocked, and nobody has come to shut it again
+        a = xm - gap - .10
+        wk.links(g, [(a, -.05, 1.44), (a + .01, -.07, 1.10), (a - .01, -.07, .62)], .05)
+        g.box(a - .09, a + .07, -.13, -.05, .46, .62, brass()), g.ring(a + .05, 0, .66, .035, .055, -.10, -.07, steel(), 12)
+    else:
+        wk.links(g, [(xm - gap - .10, -.05, 1.44), (xm - .02, -.07, 1.30), (xm + gap + .10, -.05, 1.44)], .05)
+        wk.links(g, [(xm - gap - .10, -.06, 1.40), (xm, -.08, 1.16), (xm + gap + .10, -.06, 1.40)], .05)
+        g.box(xm - .08, xm + .08, -.13, -.05, 1.00, 1.16, brass())
     g.build()
     hang(note((('HARBOR GATE', CAPS, 50, 32, '#f0ead4'), ('KEEP SHUT.', SLAB, 40, 80, '#f0ead4'), ('KEEP QUIET.', SLAB, 40, 124, '#f0ead4')), '#4a5a54', 320, 156, '#f0ead4'), 1030, 142, 1.28, .62, -.02, .012)
+    if day:                                                                          # sky, the far shore, the harbor, and a floor that has not seen the sun for years
+        q = G('morning gap')
+        for a, b, c, e in ((1.62, h, '#bfe2ec', 2.6), (1.10, 1.62, '#ffe6b4', 3.6), (.98, 1.10, '#7f9aa0', 1.4), (.30, .98, '#8cc4c8', 2.2), (0, .30, '#b8a484', 1.6)):
+            q.quad(xm - gap, xm + gap, a, b, .27, emit(c, e, 1.25))
+        q.quad(x0, x1, .0, .04, .26, emit('#ffdca4', 3, 1.3))
+        q.build()
+        geo.light('POINT', (xm, -.35, 1.5), 30, '#ffd8a0', .15)
+        p = G('sliver noink flat')
+        p.poly([(xm - .16, D(217), .006), (xm - 1.35, D(306), .006), (xm - .05, D(306), .006), (xm + .16, D(217), .006)], ray('#ffd898', .46))
+        p.build()
+        K.glow(995, 190, 64, '#ffd8a0', .14)
+        return
     if not on:
         q = G('moon gap')
         q.quad(xm - gap, xm + gap, 0, h, .27, emit(MOON, .8, .55))

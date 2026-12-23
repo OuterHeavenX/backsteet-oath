@@ -146,8 +146,8 @@ def sunwindow(w=360, h=380, seed=6):
 
 
 @art2d.cached
-def darted(w=200, h=280):
-    im = Image.open(art2d.poster('missing')).convert('RGBA').resize((w, h))
+def darted(src, w=200, h=280):
+    im = Image.open(src).convert('RGBA').resize((w, h))
     d, r = ImageDraw.Draw(im), random.Random(3)
     for _ in range(11):
         x, y = r.uniform(20, 180), r.uniform(20, 262)
@@ -421,7 +421,7 @@ def planning(K):
     # who works late
     g = G('darts')
     if K.state != 'eli_gone_a':
-        hang(darted(), 207, 139, .50, .70, -.018, .03)
+        hang(darted(art2d.poster('missing')), 207, 139, .50, .70, -.018, .03)
     else:
         hang(oldpatch(), 207, 139, .60, .80, -.018, .03)
     for i, (u, y, c) in enumerate(((198.4, 126, '#3a8a5a'), (217.2, 131, '#d8b23a'), (216.6, 149, '#3a6ab0')) + (((208, 134, '#c8302e'),) if K.state != 'eli_gone_a' else ())):

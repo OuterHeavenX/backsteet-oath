@@ -3,7 +3,10 @@
 `off_<name>.webp` shows a corner of the room with one lamp out. It is painted over the main picture, so where a story state lies under it
 (a door that now stands open, a sign that is gone) it would bring back a trace of the old picture each time the lamp goes out. Such a
 flicker is therefore kept as pure dimming: how much darker every texel gets. The engine multiplies it (room.json: "dim": true) with
-whatever is there at that moment. Nothing is rendered for this; it works from the finished files."""
+whatever is there at that moment. Nothing is rendered for this; it works from the finished files.
+
+The picture of a lamp ends somewhere, its light does not. The pictures of lamps that light a wall therefore run out softly over RUN units before
+their border (run_out), dimming or not."""
 import os
 
 import numpy as np
@@ -13,6 +16,9 @@ from scipy import ndimage as nd
 from . import out
 
 DARK = .02          # texels darker than this say little about how much light they lose
+RUN = 45.           # units over which the light of a lamp that is out runs out before the border of its picture
+WIDE, SEEN = 90, 6.     # a picture at least so many units wide and high lights a wall; so many grey levels at its edge are seen as a box
+LUM = np.float32((.3, .59, .11))
 
 
 def _file(folder, f):
@@ -125,12 +131,59 @@ def dimming(p, under, over=(), den=3):
     return np.concatenate([left, k[..., None]], -1).astype(np.float32)
 
 
+def run_out(k, loss, den=3):
+    """k = where the picture of a lamp that is out covers the lit one, loss = how much light is missing there (both 0..1). A ceiling lamp lights far
+    more than its picture shows, and the eight units of fade every picture has (make.py, patch) leave the straight edges of a box, on a pale floor
+    most of all. So the picture runs out over RUN units on each side. Where the lamp itself hangs nearer to a side than that, it runs out between
+    the lamp and the border: the lamp still goes out. Done twice it changes nothing.
+    -> (the new k, the grey levels of 255 it changed most, the grey levels at which half of a side ended before, units of fade left, right, top, bottom)"""
+    h, w = k.shape
+    core = nd.gaussian_filter(loss * (k > .5), .7 * den)
+    ys, xs = np.where(core >= .5 * max(core.max(), 1e-3))                   # the lamp, and what hangs right in its light
+    if not len(ys):
+        return k, 0., 0., [8.] * 4
+    x, y = np.arange(w) + .5, np.arange(h) + .5
+    fades = [float(np.clip(q / den, 8., RUN)) for q in (xs.min(), w - 1 - xs.max(), ys.min(), h - 1 - ys.max())]
+    a, b, c, d = (n * den for n in fades)
+    window = (_step(y, 0, c) * _step(h - y, 0, d))[:, None] * (_step(x, 0, a) * _step(w - x, 0, b))[None, :]
+    new = np.minimum(k, window).astype(np.float32)
+    n, dark = 9 * den, k * loss * 255
+    edge = max(float(np.median(q)) for q in (dark[n:-n, n:n + den], dark[n:-n, -n - den:-n], dark[-n - den:-n, n:-n])) if min(h, w) > 3 * n else 0.
+    return new, float(((k - new) * loss).max() * 255), edge, fades
+
+
+def boxes(folder, meta, least=2.):
+    """[(entry, its picture as it ought to be, grey levels at the edge, fades)] for the lamps whose light visibly ends at the edges of a box: those kept
+    as dimming, and of the others the ones that light a piece of wall (WIDE units each way). Small signs and bulbs in a row are left alone"""
+    den = meta.get('density', 3)
+    here = [L for L in meta['layers'] if L.get('files') and L.get('parallax', 1.0) == 1.0 and L.get('density', 2) == den]
+    found = []
+    for e in meta['life']:
+        if e['type'] != 'flicker' or 'file' not in e or e.get('parallax', 1.0) != 1.0 or e.get('density', 2) != den:
+            continue
+        p = _read(folder, e['file'])
+        h, w = p.shape[:2]
+        if not e.get('dim') and min(h, w) < WIDE * den:
+            continue
+        under = _under(folder, [L for L in here if L['name'] == 'base' or any(_gate(L)) and _gate(L) == _gate(e)], (e['x'], e['y'], w, h), den)[..., :3]
+        loss = np.clip((under * (1 - p[..., :3]) if e.get('dim') else under - p[..., :3]) @ LUM, 0, 1)
+        k, much, edge, fades = run_out(p[..., 3], loss, den)
+        if much > least and edge > SEEN:
+            found.append((e, np.concatenate([p[..., :3], k[..., None]], -1), edge, fades))
+    return found
+
+
 def run(folder, meta, say=print):
-    """turns the flickers of a finished folder that lie over story states into dimming; returns how many"""
+    """turns the flickers of a finished folder that lie over story states into dimming, and lets the light of every wide lamp run out softly;
+    returns how many pictures it wrote"""
     den = meta.get('density', 3)
     todo = [(e, [n for n, _ in over], dimming(_read(folder, e['file']), under, [s for _, s in over], den), g) for e, over, under, g in ghosts(folder, meta)]
     for e, over, pic, g in todo:
         out.save(pic, os.path.join(folder, e['file']))
         e['dim'] = True
         say(f"  {e.get('name', e['file'])} lies over {', '.join(over)} ({g:.0f} u2): kept as dimming")
-    return len(todo)
+    soft = boxes(folder, meta)
+    for e, pic, edge, fades in soft:
+        out.save(pic, _file(folder, e['file']))
+        say(f"  {e.get('name', e['file'])} ended in a box ({edge:.0f} grey levels): runs out over {' '.join('%.0f' % q for q in fades)} units left, right, top, bottom")
+    return len(todo) + len(soft)

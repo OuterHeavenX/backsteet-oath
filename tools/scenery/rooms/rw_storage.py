@@ -9,7 +9,11 @@ Stories, from left to right: KETTLE 27, an armchair, a lamp, a television that i
 (THE CAT. IT CAME BACK.) | the bundle of KETTLE ST signs, tied with string | front doors, filed like records; the last still says AT DOT'S. BACK SOON |
 children's bicycles, UNCLAIMED | a shelf that gave way and is held up by law books, TEMPORARY | the break room, 4 MIN. | LINE 2 | the packing bench: RULE 1:
 NO FAMILY PHOTOS, and whoever packs here has hung up every one of them | four letters from four shops that somebody has put side by side | all the clocks |
-window boxes, NOT ON THE LIST. WATERED ANYWAY. | crates for UPTOWN: 1 STREET LAMP (CHARMING) | Eli's poster, and from the night shift: HE LEAVES THE PEAS."""
+window boxes, NOT ON THE LIST. WATERED ANYWAY. | crates for UPTOWN: 1 STREET LAMP (CHARMING) | Eli's poster, and from the night shift: HE LEAVES THE PEAS.
+
+After Act IV (given_back) the shelves of Kettle Street are empty: KETTLE ST WENT HOME, wallpaper with pale places, GIVEN BACK 4117. The one that is
+missing is lot 1. THE CAT. LIKES IT HERE."""
+import contextlib
 import random
 
 import bpy  # noqa: F401  (must come before mathutils)
@@ -26,7 +30,10 @@ from scn import geo, rig
 from scn.all import *
 
 PREVIEW = ['nico', 'grays_brawler', 'grays_thrower', 'grays_heavy', 'grays_flanker', 'mara']
-STATES = dict(eli_gone_a=dict(region=(1794, 1842, 140, 190), requires='boss_rook'))      # Eli is home: nobody needs the poster any more
+STATES = dict(
+    eli_gone_a=dict(region=(1794, 1842, 140, 190), requires='boss_rook'),           # Eli is home: nobody needs the poster any more
+    given_back=dict(region=(60, 438, 56, 300), requires='act4_done'),               # Kettle Street has its things again. All but one
+)
 LAYERS = []
 LOOK = dict(warehouse.LOOK, exposure=1.38, white=5.2, sat=1.12, contrast=1.08, haze=.52, haze_color='#22484c', shadow_tint='#143848', light_tint='#fff0d0', haze_from=2.2, haze_to=13., bloom=.6, tint=.11)
 META = dict(warehouse.META, cast_shadow=dict(dir=[0., .2], alpha=0.), clouds=None)
@@ -85,19 +92,83 @@ def note(rows, bg='#f0ead8', w=200, h=140, border=None):
 
 
 @art2d.cached
-def tally(w=440, h=330):
+def tally(given='1', last=('THE CAT.', 'IT CAME BACK.'), w=440, h=330):
     """the only honest board in the building"""
     im = Image.new('RGBA', (w, h), '#33464a')
     d = ImageDraw.Draw(im)
     d.rectangle((7, 7, w - 8, h - 8), outline='#c8d4cc', width=5)
-    for i, (t, n) in enumerate((('TAKEN IN', '4118'), ('GIVEN BACK', '1'))):
+    for i, (t, n) in enumerate((('TAKEN IN', '4118'), ('GIVEN BACK', given))):
         y = 62 + i * 92
         d.text((26, y), t, font=art2d.font(CAPS, 64), fill='#e8ece0', anchor='lm')
         d.rectangle((w - 172, y - 36, w - 26, y + 36), fill='#12181a')
         d.text((w - 99, y + 2), n, font=art2d.font(CAPS, 70), fill='#f4d060', anchor='mm')
     d.polygon([(26, 218), (w - 34, 210), (w - 28, 306), (32, 312)], fill='#f0e6b8')
-    d.text((w / 2, 238), 'THE CAT.', font=art2d.font(HAND, 38), fill='#3a3a5a', anchor='mm')
-    d.text((w / 2, 282), 'IT CAME BACK.', font=art2d.font(HAND, 38), fill='#3a3a5a', anchor='mm')
+    d.text((w / 2, 238), last[0], font=art2d.font(HAND, 38), fill='#3a3a5a', anchor='mm')
+    d.text((w / 2, 282), last[1], font=art2d.font(HAND, 38), fill='#3a3a5a', anchor='mm')
+    return im
+
+
+@art2d.cached
+def gonehome(w=558, h=348):
+    """hangs where the street signs lay, in the hand of somebody with a tow truck"""
+    im = Image.new('RGBA', (w, h), '#efe6cc')
+    d = ImageDraw.Draw(im)
+    d.line((20, 128, w - 22, 124), fill='#c8b890', width=3)
+    d.text((w / 2, 72), 'KETTLE ST', font=art2d.fit(d, 'KETTLE ST', SLAB, w - 56, 104), fill='#1e5a48', anchor='mm')
+    d.text((w / 2, 190), 'WENT HOME.', font=art2d.fit(d, 'WENT HOME.', HAND, w - 50, 96), fill='#b8322a', anchor='mm')
+    d.text((w / 2, 290), 'THE REST RIDES FRIDAY. - MARA', font=art2d.fit(d, 'THE REST RIDES FRIDAY. - MARA', HAND, w - 60, 44), fill='#2c4a8a', anchor='mm')
+    return im
+
+
+@art2d.cached
+def palepic(kind='box', w=120, h=120):
+    """where something hung for years: the wallpaper is brighter there, dust drew the edge, and the nail is still in"""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    (d.ellipse if kind == 'round' else d.rectangle)((8, 8, w - 9, h - 9), fill=(255, 244, 214, 54), outline=(50, 40, 34, 58), width=3)
+    d.ellipse((w / 2 - 5, 14, w / 2 + 5, 24), fill=(40, 34, 34, 230))
+    return im
+
+
+@art2d.cached
+def treadplate(u=70, v=14, seed=1, k=8):
+    """checker plate as it looks from above, u by v units: a seam all round, a rim, a tread one can feel through the soles, four bolts, and rust that
+    creeps in from the edges and out onto the floor"""
+    import numpy as np
+    from PIL import ImageFilter
+    r, m = random.Random(seed), 4 * k                                               # m = what the rust reaches around it
+    w, h = u * k, v * k
+    im = Image.new('RGBA', (w + 2 * m, h + 2 * m), (0, 0, 0, 0))
+    halo = Image.new('L', im.size, 0)
+    ImageDraw.Draw(halo).rounded_rectangle((m - 10, m - 6, m + w + 10, m + h + 6), 14, fill=150)
+    for _ in range(9):
+        x, y = m + r.uniform(0, w), m + r.choice((-2, h + 4))
+        a, b = r.uniform(18, 52), r.uniform(7, 14)
+        ImageDraw.Draw(halo).ellipse((x - a, y - b, x + a, y + b), fill=170)
+    halo = halo.filter(ImageFilter.GaussianBlur(9))
+    im.paste((74, 62, 50, 255), (0, 0), halo)
+    im.putalpha(halo.point(lambda q: int(q * .8)))
+    p = Image.new('RGBA', (w, h), '#5a6661')
+    d = ImageDraw.Draw(p)
+    for j in range(int(h / 17) + 1):
+        for i in range(int(w / 34) + 1):
+            x, y, s = 17 + i * 34 + (j % 2) * 17, 16 + j * 17, 1 if (i + j) % 2 else -1
+            d.line((x - 10, y + 4 * s + 4, x + 10, y - 4 * s + 4), fill='#424d4a', width=4)
+            d.line((x - 10, y + 4 * s, x + 10, y - 4 * s), fill='#828e87', width=5)
+    g = np.random.default_rng(seed)
+    n = np.asarray(Image.fromarray((g.random((max(2, h // 14), max(2, w // 26))) * 255).astype('uint8')).resize((w, h), Image.BICUBIC)).astype(float) / 255
+    xx, yy = np.meshgrid(np.arange(w), np.arange(h))
+    edge = np.minimum(np.minimum(xx, w - 1 - xx) / 90., np.minimum(yy, h - 1 - yy) / 34.)
+    a = np.clip((n - .28 - .62 * np.clip(edge, 0, 1)) * 4., 0, 1) * .78
+    p.paste((126, 76, 44, 255), (0, 0), Image.fromarray((a * 255).astype('uint8')))
+    d.rectangle((0, 0, w - 1, h - 1), outline='#20282a', width=5)
+    d.rectangle((5, 5, w - 6, h - 6), outline='#7e8983', width=7)
+    d.line((5, h - 9, w - 6, h - 9), fill='#48534f', width=6)
+    for x in (24, w - 25):
+        for y in (22, h - 24):
+            d.ellipse((x - 11, y - 8, x + 11, y + 8), fill='#28302f')
+            d.ellipse((x - 8, y - 7, x + 8, y + 4), fill='#929c95')
+    im.alpha_composite(p, (m, m))
     return im
 
 
@@ -298,9 +369,11 @@ def sheeted(u0, u1, z, h, seed=1, c='#6c7f84', d=.18, dp=.75):
 def kettle27(K):
     us, zs = (70, 142, 214), (1.72, 3.75, 5.75)
     rack(us, zs, 'A', {(0, 0): 'KETTLE 27', (1, 0): 'KETTLE 27, REAR', (0, 1): 'UPSTAIRS'})
-    r = K.rng
     z = zs[0]
     a, m, b = X(70) + .08, X(142), X(214) - .08
+    if K.state == 'given_back':
+        return bare27(K, zs, a, m, b)
+    r = K.rng
     # the living room
     paperwall(a, m - .08, z, z + 1.72, ins.paper('#c8a25c', '#a87c40', 'damask', .34), 3)
     up(z, 1.12, ins.floor_lamp, K, 82, None, 'fringe', '#e8a850', 1.52, 46)
@@ -352,15 +425,7 @@ def kettle27(K):
     g.build()
     warm(a, m, zs[2], 24, '#cfe0ff'), warm(m, b, zs[2], 20)
     g = G('suitcases')
-    z = zs[2]
-    x = a + .1
-    for w, h, c in ((.8, .5, '#7a4a34'), (.62, .42, '#3f6470'), (.7, .55, '#a07a40'), (.5, .7, '#6a3438'), (.9, .5, '#546a4c'), (.7, .4, '#8a6a4a')):
-        if x + w > b:
-            break
-        g.box(x, x + w, .2, .8, z, z + h, paint(c, .5, .4, .4)), g.box(x + w / 2 - .1, x + w / 2 + .1, .17, .2, z + h * .6, z + h * .66, brass())
-        for q in (.18, .82):
-            g.box(x + w * q - .02, x + w * q + .02, .19, .2, z, z + h, flat('#2a2224'))
-        x += w + .06
+    cases(g, a, b, zs[2])
     g.build()
     # down in the dark: what was too heavy to look at
     sheeted(74, 138, .02, 1.25, 4), sheeted(148, 190, .02, 1.40, 7, '#5f7478')
@@ -371,6 +436,53 @@ def kettle27(K):
     g.build()
 
 
+def cases(g, a, b, z):
+    x = a + .1
+    for w, h, c in ((.8, .5, '#7a4a34'), (.62, .42, '#3f6470'), (.7, .55, '#a07a40'), (.5, .7, '#6a3438'), (.9, .5, '#546a4c'), (.7, .4, '#8a6a4a')):
+        if x + w > b:
+            break
+        g.box(x, x + w, .2, .8, z, z + h, paint(c, .5, .4, .4)), g.box(x + w / 2 - .1, x + w / 2 + .1, .17, .2, z + h * .6, z + h * .66, brass())
+        for q in (.18, .82):
+            g.box(x + w * q - .02, x + w * q + .02, .19, .2, z, z + h, flat('#2a2224'))
+        x += w + .06
+
+
+def bare27(K, zs, a, m, b):
+    """Kettle 27 has gone home. What is left is what one cannot carry: the wallpaper, with a pale place for every picture. And lot 1, by choice"""
+    z = zs[0]
+    paperwall(a, m - .08, z, z + 1.72, ins.paper('#c8a25c', '#a87c40', 'damask', .34), 3)
+    paperwall(m + .08, b, z, z + 1.66, ins.paper('#7fb0a4', '#d8e0c8', 'dots', .22), 8)
+    for u, y, w, h, k in ((97, 125, .36, .30, 'box'), (111, 122, .32, .40, 'box'), (122, 127, .34, .28, 'box'), (199, SY(z + 1.36, DP - .05), .40, .40, 'round')):
+        hang(palepic(k), u, y, w, h, DP - .05, name='card noink')
+    x, g = X(113), G('cat box')                                                     # the best chair in the building: a carton
+    c = paint('#a8814f', .85, .1, .3)
+    g.box(x - .40, x + .40, .14, .16, z, z + .20, c), g.box(x - .40, x + .40, .66, .68, z, z + .30, c)
+    for s in (-1, 1):
+        g.box(x + s * .39 - .01, x + s * .39 + .01, .14, .68, z, z + .24, c)
+        g.poly([(x + s * .40, .16, z + .24), (x + s * .56, .16, z + .15), (x + s * .56, .66, z + .15), (x + s * .40, .66, z + .24)], c)
+    g.box(x - .38, x + .38, .17, .65, z + .06, z + .10, cloth('#c86a5a'))
+    g.build()
+    ins.cat(K, 113, z + .13, .36, '#c87a38', 'sleep', k=1.25, name='cat at home')
+    lot(92, 163, .02, 1, 'CAT', -.05)
+    K.glow(84, 134, 40, '#ffbf6a', .20)
+    geo.light('POINT', (X(100), -.05, z + 1.25), 20, '#ffc67c', .16)
+    warm(a, m, zs[1], 20), warm(m, b, zs[1], 28)
+    g, x = G('broom'), X(188)                                                       # and somebody has swept
+    g.rod((x, .50, z + .16), (x + .20, .92, z + 1.42), .017, wood('#c89a60', .6), 7)
+    g.box(x - .17, x + .15, .45, .53, z + .13, z + .19, wood('#8a5a34', .6)), g.box(x - .16, x + .14, .455, .525, z, z + .13, cloth('#c8a860', '#a88844', .03))
+    g.build()
+    lot(206, 160, -.01, 2)
+    z = zs[1]
+    paperwall(a, m - .08, z, z + 1.6, ins.paper('#8a9cc0', '#6a7ca8', 'stripe', .2), 5)
+    paperwall(m + .08, b, z, z + 1.5, tiles('#b8d8cc', .15, .15, '#5a7a74', offset=0.), 6)
+    hang(palepic(), 92, SY(z + .95, DP - .05), .62, .44, DP - .05, name='card noink')
+    warm(a, m, zs[2], 24, '#cfe0ff'), warm(m, b, zs[2], 20)
+    g = G('suitcases')                                                              # the top shelf waits for Friday
+    cases(g, a, b, zs[2])
+    g.build()
+    sheeted(82, 126, .02, .30, 4), sheeted(156, 196, .02, .24, 7, '#5f7478')         # dust sheets with nothing left to cover
+
+
 def tallyboard(K):
     """hangs over the first aisle"""
     u, y, d = 238, 124, -.10
@@ -379,7 +491,7 @@ def tallyboard(K):
     for q in (-.7, .7):
         g.tube([(X(u) + q, d + .03, z + .64), (X(u) + q, d + .03, 9.4)], .012, steel(), 4)
     g.build()
-    hang(tally(), u, y, 1.62, 1.215, d)
+    hang(tally('4117', ('THE CAT.', 'LIKES IT HERE.')) if K.state == 'given_back' else tally(), u, y, 1.62, 1.215, d)
     geo.light('SPOT', (X(u), -1.5, z + 1.1), 60, '#fff0cc', .2, aim_(X(u), -1.5, z + 1.1, X(u), d, z), spot=62)
 
 
@@ -388,11 +500,42 @@ def aim_(x, y, z, a, b, c):
     return tuple(v.to_track_quat('-Z', 'Y').to_euler())
 
 
+@contextlib.contextmanager
+def vanished(K):
+    """builds things as ever, so that the dice fall the same for what comes after them, and takes them away again with their lamps"""
+    lists = K.flickers, K.anims, K.sprites, K.glows
+    n = [len(q) for q in lists]
+    with grab() as o:
+        yield
+    for q, k in zip(lists, n):
+        del q[k:]
+    for e in list(o):
+        bpy.data.objects.remove(e, do_unlink=True)
+
+
 # ================================================================================================= rack 2: the street itself, x 262..430
 def street_(K):
     us, zs = (262, 346, 430), (1.84, 3.80, 5.70)
     rack(us, zs, 'B', {(0, 0): 'STREET, 1', (1, 0): 'FRONT DOORS 2 - 18', (1, 1): 'SOFAS'})
     a, m, b = X(262) + .08, X(346), X(430) - .08
+    gone = K.state == 'given_back'
+    with vanished(K) if gone else contextlib.nullcontext():
+        treasures(K, zs, a, m, b)
+    z = zs[2]
+    g = G('roofs of rack 2')
+    attic(g, a, m - .1, z, 1.1, K.rng, words=('WINTER', 'HATS')), attic(g, m + .1, b, z, .8, K.rng)
+    g.build()
+    if gone:
+        return bare_street(K, zs, a, m, b)
+    sheeted(266, 340, .02, 1.3, 11, '#5a7074'), sheeted(352, 398, .02, 1.45, 14)
+    g = G('radiators')
+    for k in range(9):
+        q = X(405) + k * .085
+        g.box(q, q + .06, .3, .44, .10, .92, paint('#8a948c', .5, .4, .6))
+    g.build()
+
+
+def treasures(K, zs, a, m, b):
     # the bundle: six plates of Kettle Street, tied with string like old newspapers
     z, x, g = zs[0], X(305), G('street plates')
     back = [('BRICKROW LN', '#7a4a34', X(292), 1.14, .05), ('BRINE ST', '#2c4a72', X(322), 1.24, -.09), ('TAR LANE', '#5a5a3c', X(281), .84, .10)]
@@ -450,16 +593,30 @@ def street_(K):
         ins.sofa(K, 388, None, 2.0, '#3f6878', 'modern', False)
     lift(o, z + .86, 1.1)
     warm(m, b, zs[2], 16)
-    z = zs[2]
-    g = G('roofs of rack 2')
-    attic(g, a, m - .1, z, 1.1, K.rng, words=('WINTER', 'HATS')), attic(g, m + .1, b, z, .8, K.rng)
+
+
+def bare_street(K, zs, a, m, b):
+    """the signs are up again, the doors hang, the sofas are sat on"""
+    z, x = zs[0], X(305)
+    g, st_ = G('string'), flat('#d8bc84', .9)
+    for q in (-.66, .66):                                                           # the string that held the bundle holds the note now
+        g.tube([(x + q, .30, z + 1.34), (x + q * .96, .20, zs[1] - .08)], .010, st_, 5)
+    for i, (q, d, r_) in enumerate(((-.62, .34, .17), (.50, .28, .13))):
+        g.tube([(x + q + r_ * (1 + .12 * i) * math.cos(t * .5), d + r_ * 1.1 * math.sin(t * .5), z + .012 + .002 * t) for t in range(14)], .013, st_, 5)
     g.build()
-    sheeted(266, 340, .02, 1.3, 11, '#5a7074'), sheeted(352, 398, .02, 1.45, 14)
-    g = G('radiators')
-    for k in range(9):
-        q = X(405) + k * .085
-        g.box(q, q + .06, .3, .44, .10, .92, paint('#8a948c', .5, .4, .6))
+    card(gonehome(), x, z + .84, 1.86, 1.16, y=.30, rot=-.02, name='card sharp')
+    lot(271, 161, .0, 27, None, .10)
+    geo.light('SPOT', (x, -.9, z + 1.75), 90, '#ffe2a8', .12, aim_(x, -.9, z + 1.75, x, .3, z + .55), spot=66)
+    K.glow(305, 146, 40, '#ffe2a8', .14)
+    rows = (('ALL 7 HUNG.', HAND, 60, 40, '#2c4a8a'), ('NO. 4 STICKS.', HAND, 60, 96, '#2c4a8a'))
+    card(note(rows, '#f4f0e0', 230, 136), X(388), z + .92, .98, .58, y=DP - .04, rot=.03, name='card sharp')
+    g, c = G('loose ends'), flat('#1c2226', .6)                                     # where the shop sign had its plug
+    y = zs[1]
+    g.tube([(X(300), .50, zs[2] - .15), (X(300), .48, y + 1.1), (X(302), .46, y + .62), (X(306), .46, y + .52)], .014, c, 6)
+    g.box(X(306) - .03, X(306) + .05, .43, .49, y + .44, y + .52, c)
     g.build()
+    warm(m, b, zs[1], 40, '#ffd9a0'), warm(a, m, zs[2], 24), warm(m, b, zs[2], 24)
+    sheeted(356, 404, .02, .28, 14)
 
 
 # ================================================================================================= rack 3: children, and the shelf that gave way, x 500..676
@@ -1096,13 +1253,9 @@ def ground(K):
                 if (i * 5 + a) % 7 != 3:
                     q.poly([(v[0], v[1] - .10, .003), (w[0], w[1] - .10, .003), (w[0], w[1] + .10, .003), (v[0], v[1] + .10, .003)], flat('#53605c', .6))
         q.build()
-    g = G('plates noink')
-    for u, y, w, h in ((430, 310, 70, 14), (760, 286, 60, 12), (1290, 288, 76, 15), (1600, 316, 64, 13)):       # steel over the holes where something heavy was bolted down
-        g.box(X(u - w / 2), X(u + w / 2), D(y + h / 2), D(y - h / 2), .0, .006, paint('#62706c', .6, .5, .7, under='#74807c'))
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                g.lathe([(.05, 0), (0, .004)], X(u + sx * (w / 2 - 3)), D(y + sy * (h / 2 - 2)), .006, flat('#3a4644'), 8)
-    g.build()
+    # checker plate over the holes where something heavy was bolted down; none lies in the light of a roof window, which would end at its edge
+    for i, (u, y, w, h) in enumerate(((430, 310, 70, 14), (846, 303, 60, 13), (1376, 303, 76, 15), (1610, 317, 64, 13))):
+        geo.floor_card(treadplate(w, h, 3 + i), X(u), D(y), (w + 8) / 28, (h + 8) / 8.652, z=.006, rough=.5)
     st.words(K, 'KEEP AISLES CLEAR', 610, 326, 92, 9, '#8f8a66', z=.002)
     for u, y, w, i in ((230, 296, 26, 0), (690, 322, 22, 1), (1180, 268, 18, 2), (1430, 326, 26, 3), (1700, 254, 18, 1)):
         st.splat(K, u, y, w, 5, '#46524e', i, z=.001, rough=.4)
