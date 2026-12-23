@@ -29,6 +29,9 @@ PREVIEW = ['nico', 'moles_brawler', 'kowal', 'moles_heavy', 'moles_flanker']
 STATES = dict(
     ladder_open=dict(region=(972, 1120, -28, 300), requires='boss_kowal'),     # the gate stands open, day and rain fall in; the Moles have packed up their lamps
     deeds_home=dict(region=(462, 518, 128, 186), requires='boss_kowal'),       # "They go back to the people they belong to."
+    lift_up=dict(region=(0, 170, 92, 244), requires='gate:line'),              # the wagon stood on a lift all these years: Line 4 begins here
+    phone=dict(region=(318, 362, 138, 198), requires='act4_done'),             # the telephone of the winding house, and when it rings
+    phone_ring=dict(region=(334, 364, 152, 182), requires='never', over='phone'),       # room.vis.show_state('phone_ring'): its lamp blinks
 )
 WD = 1.2                                     # depth of the wall in metres
 NAVE, NW, ND = 490, 9.2, 3.4                 # the great arch: its middle, width, depth
@@ -199,7 +202,8 @@ def ground(K):
 
 # ================================================================================================= bay 1 and 2: goods in, and the engine
 def goods(K):
-    ul.flatcar(K, 80, d=.55, w=3.5, load=True, buffer=False)
+    if K.state != 'lift_up':
+        ul.flatcar(K, 80, d=.55, w=3.5, load=True, buffer=False)
     ul.monorail(K, -20, 296, 62, d=.35)
     ul.hoist(K, 'hoist', 172, 62, .55, d=.35, load='hook')
     K.glow(86, 160, 46, '#ffb050', .10)
@@ -700,11 +704,203 @@ def front(K):
     K.front('cables', [(250, 10)], o, parallax=1.1, dark=.4)
 
 
+# ================================================================================================= A Hundred Lamps: the lift to Line 4, the telephone
+@ul.drawn
+def liftdial(w=640, h=100):
+    p = ul.Pen(w, h, '#b88c3e')
+    p.fade(0, h, '#d8ac58', '#94702e')
+    p.rect(4, 4, w - 4, h - 4, None, 10, '#3a2a18', 5)
+    p.rect(16, 14, w - 16, h - 14, '#f2e8ca', 8, '#3a2a18', 4)
+    p.text('ABOVE', 'Federo', 56, 134, 51, '#28201c', 190)
+    p.text('BELOW', 'Federo', 56, 506, 51, '#28201c', 190)
+    for k in range(5):
+        p.line([(264 + k * 28, 20), (264 + k * 28, 36)], '#28201c', 4)
+    return p.done()
+
+
+@ul.drawn
+def liftplate(w=264, h=360):
+    """white capitals on bottle green under a thin gold rule, as everything on this line"""
+    p = ul.Pen(w, h, '#174a3c')
+    p.rect(8, 8, w - 8, h - 8, None, 10, '#d8b050', 5)
+    p.text('LINE 4', 'Federo', 74, w / 2, 62, '#f8f2dc', 220)
+    p.line([(34, 112), (w - 34, 112)], '#d8b050', 4)
+    p.text('SEA', 'Federo', 56, w / 2, 148, '#f8f2dc', 214), p.text('EXTENSION', 'Federo', 56, w / 2, 200, '#f8f2dc', 214)
+    p.line([(34, 240), (w - 34, 240)], '#d8b050', 4)
+    p.text('1 TON OR', 'BebasNeue', 46, w / 2, 274, '#f8f2dc', 200), p.text('12 PASSENGERS', 'BebasNeue', 46, w / 2, 318, '#f8f2dc', 214)
+    return ul._enamel(p.done(), 4, .15)
+
+
+@ul.drawn
+def liftbars(w=460, h=260):
+    """what the lamp throws through the grate: five bars that open like a fan and die on the concrete"""
+    from PIL import ImageFilter
+    p = ul.Pen(w, h)
+    for k in range(5):
+        a, b = 62 + k * 70, 62 + k * 70 + 42
+        f = lambda x, q: w / 2 + (x - w / 2) * q
+        for j in range(12):
+            t0, t1 = j / 12, (j + 1) / 12
+            c = (255, 196, 112, int(210 * (1 - t0) ** 1.1))
+            p.poly([(f(a, .92 + .24 * t0), h * t0), (f(b, .92 + .24 * t0), h * t0), (f(b, .92 + .24 * t1), h * t1), (f(a, .92 + .24 * t1), h * t1)], c)
+    return p.done().filter(ImageFilter.GaussianBlur(3))
+
+
+def lift(K):
+    """x 24-148: the wagon is gone. Somebody in a dark coat has oiled everything and wiped the brass"""
+    d, xm, hw = WD, X(86), 2.2
+    zs, rise = Z(136, d), 1.45
+    gn, gd = paint('#2c6350', .4, .25, .4, under='#5a4634'), paint('#1f4a3c', .4, .3, .5, under='#5a4634')
+    br, ir = flat('#c89c48', .3, .6, .6), flat('#2a2c2c', .5)
+    a, b = X(50), X(124)
+    top = lambda x: zs + rise * math.sqrt(max(0., 1 - ((x - xm) / hw) ** 2)) - .02
+    g = G('lift front')
+    for s0, s1 in ((xm - hw + .02, a), (b, xm + hw - .02)):                     # boards that fill the arch on both sides
+        n = 5
+        for k in range(n):
+            p, q = s0 + (s1 - s0) * k / n, s0 + (s1 - s0) * (k + 1) / n
+            g.slab([(p + .006, 0), (q - .006, 0), (q - .006, top(q)), (p + .006, top(p))], d + .12 + .008 * (k % 2), d + .20, gn)
+        g.box(s0, s1, d + .07, d + .13, .0, .34, gd), g.box(s0, s1, d + .08, d + .13, 1.02, 1.12, gd)
+    zl, zh = Z(116, d), Z(102.6, d)
+    for x in (a, b):                                                          # posts and lintel, riveted
+        g.box(x - .10, x + .10, d - .04, d + .26, 0, zh, gd)
+        g.box(x - .13, x + .13, d - .08, d + .26, 0, .30, gd)
+    g.box(a - .16, b + .16, d - .06, d + .34, zl, zh, gd)
+    g.box(a - .20, b + .20, d - .10, d + .34, zh, zh + .07, br)
+    ul.rivets(g, [(x, d - .04, .55 + .42 * k) for x in (a, b) for k in range(6)], .026, br)
+    # the cage behind: warm boards, a handrail, a bench for people whose knees are eighty
+    e0, e1 = d + .34, d + 1.62
+    wd = [wood(c, .35, .4, .3, along='z') for c in ('#a8703e', '#9a6438')]
+    for k in range(9):
+        p = a + (b - a) * k / 9
+        g.box(p + .004, p + (b - a) / 9 - .004, e1, e1 + .05, 0, zl + .3, wd[k % 2])
+    g.box(a, b, e1 - .05, e1, 1.02, 1.10, br), g.box(a, b, e1 - .04, e1, 0, .20, wood('#5a3420', .4, .3, .4))
+    for s in (a + .02, b - .02):
+        g.box(s - .03, s + .03, e0, e1, 0, zl + .3, wd[1])
+    g.box(a, b, e0 - .1, e1, -.02, .03, wood('#7a5436', .5, .5, .5, along='y'))
+    g.box(a + .30, b - .30, e1 - .42, e1 - .04, .44, .50, wood('#7a2c2a', .4, .2, .2))
+    for s in (a + .40, b - .40):
+        g.box(s - .04, s + .04, e1 - .40, e1 - .08, 0, .44, wood('#5a3420'))
+    # a sill of brass, wiped every day, with a warning edge
+    g.box(a - .10, b + .10, d - .62, d + .3, .0, .035, br)
+    n = 14
+    for k in range(n):
+        p = a - .10 + (b - a + .2) * k / n
+        g.box(p, p + (b - a + .2) / n - .004, d - .78, d - .62, 0, .030, flat('#e0b040' if k % 2 else '#24282a', .6))
+    # folding grate, half open: pushed to the left
+    x1, z0, z1, m = a + (b - a) * .50, .06, zl - .04, flat('#d0a850', .35, .6, .6)
+    n = 5
+    for i in range(n + 1):
+        x = a + .10 + (x1 - a - .10) * i / n
+        g.box(x - .020, x + .020, d + .10, d + .14, z0, z1, m)
+        if i < n:
+            p = (x1 - a - .10) / n
+            for j in range(6):
+                c, q = z0 + (z1 - z0) * j / 6, (z1 - z0) / 6
+                g.rod((x, d + .09, c), (x + p, d + .09, c + q), .014, m, 5), g.rod((x, d + .15, c + q), (x + p, d + .15, c), .014, m, 5)
+    for z in (z0, z1):
+        g.box(a, b, d + .08, d + .16, z - .03, z + .03, m)
+    g.tube([(x1 + .02, d + .08, 1.0), (x1 + .07, d - .02, 1.02), (x1 + .07, d - .02, 1.26), (x1 + .02, d + .08, 1.28)], .022, br, 7)
+    # the bell on the right: push, and a folded cloth, because brass does not polish itself
+    x, dd = X(137), d + .10
+    g.box(x - .15, x + .15, dd - .03, dd + .02, Z(170, d), Z(152, d), br)
+    g.lathe([(.085, 0), (.075, -.03), (.02, -.05)], x, dd - .03, Z(165, d), flat('#a82a24', .3), 16, 'y')
+    g.tube([(x, dd, Z(152, d)), (x, dd, top(x) - .05)], .018, ir, 6)
+    g.rod((x - .05, dd, Z(178, d)), (x - .05, dd - .10, Z(178.6, d)), .014, br, 6)
+    g.box(x - .17, x + .13, dd - .10, dd - .05, Z(190, d), Z(178.4, d), cloth('#f2ede0')), g.box(x - .17, x + .13, dd - .105, dd - .10, Z(188, d), Z(187, d), flat('#b83a34'))
+    # two chocks are all that is left of the wagon
+    for u, y, f in ((33, 217, 1), (143, 219, -1)):
+        x, q = X(u), D(y)
+        c = wood('#d8a83a', .6, .7, .7)
+        g.prism([(q, 0), (q + .34, 0), (q + .34, .02), (q, .02)], x - .18, x + .18, c)
+        g.slab([(x - .18 * f, 0), (x + .18 * f, 0), (x + .18 * f, .26)][::f], q, q + .30, c)
+        g.tube([(x + .18 * f, q + .1, .16), (x + .32 * f, q - .1, .03), (x + .16 * f, q - .4, .02), (x - .1 * f, q - .3, .02)], .016, flat('#d8c8a0', .9), 6)
+    g.build()
+    u0, u1 = 54, 118
+    geo.card(liftdial(), X(86), Z(109.2, d - .07), X(u1) - X(u0), 10. / 26.63, d - .075, .4, .18, name='dial solid sharp')
+    q = G('dial hand')
+    q.slab([(X(83.4), Z(112.9, d)), (X(85.6), Z(111.2, d)), (X(75.6), Z(106.6, d))], d - .13, d - .12, flat('#c8281e', .4))
+    q.lathe([(.07, 0), (.06, -.03), (0, -.035)], X(85.2), d - .12, Z(112.4, d), br, 12, 'y')
+    q.build()
+    geo.card(liftplate(), X(37), Z(135, d + .06), X(48) - X(26), 30. / 26.63, d + .055, .35, .22, name='line four solid sharp')
+    # the lamp
+    lx, ld, lz = X(92), d + .85, Z(128, d + .85)
+    g = G('cage lamp')
+    g.tube([(lx, ld, lz + .2), (lx, ld, lz + 1.2)], .012, ir, 5)
+    g.lathe([(.05, .22), (.10, .16), (.24, .05), (.25, .03), (.09, .14)], lx, ld, lz, gn, 20)
+    g.build()
+    q = G('cage bulb noink')
+    q.ball(lx, ld, lz - .03, .095, emit('#ffdca0', 6, 2.6), 14)
+    q.build()
+    lamp('POINT', (lx, ld - .1, lz - .18), 120, '#ffc070', .12)
+    lamp('AREA', (xm, d + .2, 1.5), 60, '#ffb860', 1.6, (xm, d - 3., .0), size_y=1.6)       # what falls out of the door
+    geo.floor_card(liftbars(), xm, (D(206) + D(233)) / 2, X(88), D(206) - D(233), .012, glow=1.0, name='grate light noink flat')
+    K.glow(92, 126, 26, '#ffd090', .20)
+    K.glow(86, 168, 62, '#ffc070', .20, rim=.5)
+
+
+@ul.drawn
+def sixfifteen(w=208, h=224):
+    p = ul.Pen(w, h, '#f4ecd4')
+    p.rect(3, 3, w - 3, h - 3, None, 4, '#8a6a40', 4)
+    p.ell(w / 2, 20, 8, 8, '#3a2a20')
+    p.text('6:15', 'PermanentMarker', 92, w / 2, 98, '#22284a', 180, rot=-2)
+    p.line([(38, 146), (172, 140)], '#b8322a', 7)
+    p.text('EVERY EVENING', 'PermanentMarker', 28, w / 2, 182, '#22284a', 176, rot=-1)
+    return p.done()
+
+
+def phone(K, rings):
+    """on the pier between engine and nave: brass, wiped, and a card with an hour on it. "It isn't my line." """
+    d, x = WD - .22, X(334)
+    br, bk = flat('#f0b84a', .30, .7, .15), flat('#201c22', .35)
+    g = G('phone')
+    z0, z1 = Z(187.4, d), Z(161, d)
+    g.box(x - .30, x + .30, d - .05, d, z0, z1, wood('#7a4426', .4, .3, .3))
+    g.box(x - .33, x + .33, d - .07, d, z0 - .04, z0 + .01, wood('#5a3018', .4, .3, .3)), g.box(x - .33, x + .33, d - .07, d, z1, z1 + .04, wood('#5a3018', .4, .3, .3))
+    zc = (z0 + z1) / 2
+    g.rbox(x + .02, d - .11, zc - .34, .40, .12, .56, 0, br)
+    g.lathe([(.145, 0), (.15, -.03), (.13, -.045)], x + .02, d - .17, zc - .02, bk, 24, 'y'), g.lathe([(0, -.05), (.07, -.05), (.085, -.045)], x + .02, d - .17, zc - .02, flat('#f4ecd8', .4), 18, 'y')
+    for k in range(9):                                                        # finger holes
+        t = .9 + k * .55
+        g.lathe([(0, -.052), (.020, -.050)], x + .02 + .108 * math.sin(t), d - .17, zc - .02 + .108 * math.cos(t), flat('#f4ecd8', .4), 8, 'y')
+    for s in (-1, 1):                                                         # two bells on top
+        g.lathe([(.075, 0), (.06, .05), (0, .075)], x + .02 + s * .095, d - .11, zc + .23, br, 14)
+        g.tube([(x + .02 + s * .11, d - .14, zc + .18), (x + .02 + s * .11, d - .22, zc + .21)], .018, br, 6)
+    g.tube([(x - .18, d - .22, zc + .24), (x - .08, d - .22, zc + .235), (x + .12, d - .22, zc + .235), (x + .22, d - .22, zc + .24)], .036, bk, 10)
+    for s in (-1, 1):
+        g.lathe([(.05, 0), (.08, -.06), (.072, -.09), (0, -.08)], x + .02 + s * .20, d - .22, zc + .25, bk, 14)
+    g.tube([(x - .18, d - .2, zc + .16), (x - .27, d - .2, zc - .05), (x - .25, d - .2, zc - .32), (x - .10, d - .18, zc - .40), (x + .02, d - .14, zc - .32)], .020, bk, 8)
+    # the little lamp that says it rings
+    lx, lz = X(349), Z(166, d - .08)
+    g.lathe([(.10, .0), (.10, -.03), (.08, -.05)], lx, d - .02, lz, br, 18, 'y')
+    g.tube([(lx, d - .02, lz - .09), (lx, d - .02, lz - .42), (x + .30, d - .02, lz - .46)], .014, bk, 6)
+    g.build()
+    q = G('phone lamp off')
+    q.ball(lx, d - .09, lz, .070, flat('#6a2018', .2, .7), 14)
+    q.build()
+    geo.card(sixfifteen(), X(334.4), Z(152, d - .06), X(13), 14 / 26.63, d - .10, .8, .16, rot=.05, name='card solid sharp')
+    if rings:
+        with grab() as o:
+            q = G('phone lamp noink')
+            q.ball(lx, d - .09, lz, .076, emit('#ff7a3a', 7, 2.8), 14)
+            q.build()
+            lamp('POINT', (lx, d - .35, lz), 9, '#ff7a3a', .08)
+        K.flicker('phone_bell', (338, 360, 156, 178), o, 'blink', period=.5, duty=.55, phase=0.)
+        K.glow(349, 166, 22, '#ff8a4a', .24, link='phone_bell')
+
+
 def build(K):
     ul.dark(K)
     for seed, f in ((201, hall), (202, ground), (203, goods), (204, engine), (205, nave), (206, banners), (207, office), (208, penroom), (209, east), (210, lamps), (211, front)):
         with own(K, seed):
             f(K)
+    if K.state == 'lift_up':
+        with aside(41):
+            lift(K)
+    if K.state in ('phone', 'phone_ring'):
+        with aside(42):
+            phone(K, K.state == 'phone_ring')
     K.add_ambient('dust_motes', NAVE, 110, w=240, h=130, rate=2.)
     K.add_ambient('paper', NAVE, 96, w=120, h=30, rate=.25)
     K.add_ambient('drip', 716, 40, rate=.4)
