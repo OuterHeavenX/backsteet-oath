@@ -31,7 +31,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **Weight on a tablet is unknown.** In an emulated iPad a new street takes about half a second to build (a tenth of a
   second before) and about 54 MB more texture memory than its old version; the frame rate there was the same. If a room
   stutters or the page reloads by itself, please report the device and the room.
-- **The first download of the web version is larger:** 63 MB before the title screen (57.5 MB in 1.7.2), and 95 MB more while
+- **The web version loads more than twice as much in all:** 55 MB before the title screen (57.5 MB in 1.7.2), and 75 MB more while
   playing, of which Act IV comes last. Losing the connection in the middle was tried in an emulated browser only.
 - **The games of the fair, Birdie's barrels and the wrecking ball have not been tried by touch by anybody.** The tests press
   the same buttons, but thumbs are slower than tests.
