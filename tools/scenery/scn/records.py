@@ -68,18 +68,21 @@ def put(e, sets):
 
 # ---------------------------------------------------------------------------------------------- putting it together
 def add_state(meta, room, K2, st, states):
-    """meta: the lists of the room so far (changed in place). room: `lists(K)` of the room without any state. K2: the room in this state"""
+    """meta: the lists of the room so far (changed in place, only ever made longer). room: `lists(K)` of the room without any state. K2: the room in this state"""
     gate = {k: st[k] for k in OWN if k in st}
     over = st.get('over')
-    under = own(states[over]) if over else {}
+    under = own(states[over]) if over else None
     for key in KEYS:
         old, now = meta[key], getattr(K2, key)
         always = {whole(e) for e in room[key] if own(e)}                            # with conditions of their own, and in the room anyway
-        there = {bare(o) for o in old if own(o) in ({}, under)}
+        first = [bare(e) for e in room[key]]                                        # these stand at the beginning of `old`
+        plain = {b for b, e in zip(first, room[key]) if not own(e)}
+        there = plain | {bare(o) for o in old if over and own(o) == under}
         have = {bare(e) for e in now}
-        for e in old:                                                               # gone in this state
-            if not painted(e) and own(e) in ({}, under) and bare(e) not in have and 'requires' in gate and 'unless' not in e:
-                e['unless'] = gate['requires']
+        for i, e in enumerate(old):                                                 # gone in this state
+            mine = i < len(first) and bare(e) == first[i] and not own(room[key][i]) or over and own(e) == under
+            if mine and not painted(e) and bare(e) not in have and 'requires' in gate:
+                e['unless'] = e['unless'] + ' | ' + gate['requires'] if 'unless' in e else gate['requires']
                 e.update(entry=True) if st.get('entry') else None
         for e in now:
             if own(e):
