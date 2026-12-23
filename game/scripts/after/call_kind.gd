@@ -110,7 +110,9 @@ func strength() -> Dictionary:
 	# the pier and uptown are hard, but on the first night there nobody is more than one step above him
 	var here := int(Content.enemies.district_tier.get(str(Content.room(str(row.room)).get("district", "")), 1))
 	var p := Pay.foes(mini(here, int(Pay.foes(0).tier) + 1), heat)
-	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": p.power, "hat": GANGS.get(place(), ["", ""])[1]}
+	# where many of them stand round him while he has something else to do they hit more gently; at heat 4 that is over
+	var gentle := lerpf(n("gentle", 1.0), 1.0, clampf(heat / 4.0, 0.0, 1.0))
+	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": float(p.power) * gentle, "hat": GANGS.get(place(), ["", ""])[1]}
 
 func _opts(opts: Dictionary) -> Dictionary:
 	var o := super._opts(opts)
