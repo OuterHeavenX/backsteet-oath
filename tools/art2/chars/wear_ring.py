@@ -247,8 +247,8 @@ def kowal(A):
     up = dict(blink=False, lean=-34.0, look=(1.0, -0.1))
     A['deck_talk'] = seqs([d(0.4, expr='talk', tilt=16.0, **up), d(0.8, expr='talk_b', tilt=12.0, **up)], fps=5, drag=0.3)
     t = dict(up, hand_n='fist', whole='ring', eb_n='down', far_arm_front=False)
-    A['deck_point'] = once([d(0.4, expr='talk', tilt=15.0, hn_at=('chest', 3.0, 9.0), **dict(t, fist_ang_n=-50.0)),
-                            d(0.8, expr='wry', tilt=12.0, hn_at=('chest', -1.0, 12.0), thumb=4.0, **dict(t, fist_ang_n=-78.0))], fps=7, drag=0.3)
+    A['deck_point'] = once([d(0.4, expr='talk', tilt=15.0, hn_at=('chest', 5.0, 9.6), **dict(t, fist_ang_n=-50.0)),
+                            d(0.8, expr='wry', tilt=9.0, hn_at=('chest', 2.6, 13.6), thumb=2.0, **dict(t, fist_ang_n=-70.0))], fps=7, drag=0.3)
 
     def s(**kw):
         return S(**dict(dict(seat=14.0, hip=(-3.6, 0.0), lean=5.0, tilt=12.0, fn=(5.2, 0.0), ff=(7.4, 0.0), hf=(10.4, -21.6), hand_f='fist', eb_f='down', fist_ang_f=-62.0, far_arm_front=True,
