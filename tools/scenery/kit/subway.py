@@ -731,6 +731,173 @@ def outside(K, name, u0=0., d=1.9, z=-.46, lit=True, number='9', dest='SHORE', f
     g.build()
 
 
+# ================================================================================================= number 9 as two pictures
+SHELL_WIN, SHELL_Y = (22., 122., 162.), 206.                                # half width, head and sill line of the windows; the line the car stands on
+
+
+def shell(K, u0=0., side='near', lit=True, open_=False, tail=True, y=SHELL_Y):
+    """number 9 as two flat pictures, 480 x 118 units from x u0, standing with her foot at screen line y: side 'far' = the wall behind the guests (seats, windows, lamps), 'near' = the wall we look at
+    (doors, gilt name). The windows of both are holes at the same place, 44 x 40 units at u0 + 126, 183, 240, 297, 354, so that whatever is behind the car shines through it; the doors at 66 and 414.
+    Between them people stand with their feet at y 186 and sit at y 176. open_ = the first door stands open (a hole down to the sill). The far windows are lower than they are: seen from above
+    they would otherwise stand 22 units higher than the near ones, and one would look at paneling instead of the sea"""
+    dy, r = y - SHELL_Y, random.Random(9)
+    hw, yt, yb = SHELL_WIN[0], SHELL_WIN[1] + dy, SHELL_WIN[2] + dy
+    U = lambda a: u0 + a
+    x = lambda a: X(u0 + a)
+    br, wd = brass(), wood('#6a3a28', .35, .5, .5)
+    if side == 'far':
+        d = 2.7
+        z = lambda q: Z(q + dy, d)
+        g = G('nine far')
+        cream, dado = paint('#e6d2a6', .5, .15, .35, under='#8a6a4a'), wood('#7e4a30', .35, .4, .45, along='z')
+        hs = [(x(c) - hw / S - .02, x(c) + hw / S + .02, z(160), z(119.5)) for c in WIN]
+        g.holes(x(4), x(476), z(164), z(100), hs, d, d + .06, cream)
+        g.box(x(4), x(476), d - .02, d + .06, z(187), z(164), dado)
+        g.box(x(4), x(476), d - .05, d - .01, z(165), z(163), br)
+        for c in WIN:                                                       # mahogany frames, a net above for hats, cards in the rail
+            a, b = x(c) - hw / S - .02, x(c) + hw / S + .02
+            for p, q, e, f in ((a - .07, a, 162, 118), (b, b + .07, 162, 118), (a - .07, b + .07, 162, 160), (a - .07, b + .07, 119.5, 117.4)):
+                g.box(p, q, d - .04, d + .05, z(e), z(f), wd)
+            g.box(a, b, d + .01, d + .03, z(129.4), z(128.2), wd)
+        for c in (98, 154.6, 211.6, 268.4, 325.2, 382):
+            g.box(x(c) - .05, x(c) + .05, d - .05, d, z(164), z(102), wd)
+        for a in (66, 414):                                                 # the doors on the far side, shut
+            g.box(x(a - 23), x(a + 23), d - .02, d, z(187), z(110), paint(MAROON, .4, .2, .4, under='#a08a70'))
+            for q in (-1, 1):
+                g.box(x(a + q * 11.4 - 8), x(a + q * 11.4 + 8), d - .03, d - .02, z(158), z(120), flat('#17242a', .2))
+                g.box(x(a + q * 11.4 - 8), x(a + q * 11.4 + 8), d - .035, d - .02, z(180), z(163), paint('#8c3440', .4, .2, .4))
+            g.box(x(a) - .015, x(a) + .015, d - .035, d, z(187), z(112), flat('#1a1416'))
+        cane = rattan()
+        for a, b in ((100, 236), (244, 380)):                               # the long seats: back and cushion
+            g.box(x(a), x(b), d - .16, d - .04, z(178), z(164.5), cane)
+            g.box(x(a), x(b), d - .62, d - .10, z(181) - .02, z(181) + .10, cane)
+            g.box(x(a), x(b), d - .60, d - .56, z(190), z(181), paint(core.shade(MAROON, -.2), .5, .3, .6))
+            n = 5
+            for i in range(n + 1):
+                q = x(a) + (x(b) - x(a)) * i / n
+                g.box(q - .012, q + .012, d - .17, d - .03, z(178), z(164.3), flat('#7a5426'))
+            g.tube([(x(a), d - .12, z(164)), (x(b), d - .12, z(164))], .022, br, 7)
+        g.quadz(x(4), x(476), D(206 + dy, z(187)), d, z(187), lino())
+        for a in (92, 240, 388):                                            # poles
+            g.tube([(x(a), d - .9, z(187)), (x(a), d - .9, z(98))], .026, enamel_(), 9)
+            g.tube([(x(a), d - .9, z(166)), (x(a), d - .9, z(152))], .030, br, 9)
+        g.tube([(x(20), d - .7, z(113)), (x(460), d - .7, z(113))], .018, br, 7)
+        for i in range(15):                                                 # straps
+            a = 30 + i * 30
+            if min(abs(a - q) for q in (92, 240, 388)) < 8:
+                continue
+            g.tube([(x(a), d - .7, z(113)), (x(a + .6), d - .7, z(119))], .014, flat('#5a3422'), 5)
+            g.tube([(x(a + .6) + .075 * math.sin(t), d - .7, z(121.4) + .08 * math.cos(t)) for t in (k * math.pi / 6 for k in range(13))], .014, enamel_(), 5, False)
+        for i in range(17):                                                 # bulbs along the ceiling
+            a = 16 + i * 28
+            g.lathe([(.05, 0), (.045, -.05)], x(a), d - .5, z(105), br, 10)
+            g.ball(x(a), d - .5, z(107.2), .062, emit('#ffe2a0', 4, 2.3) if lit else glass('#e8dcc0', .3, .1, .4), 10)
+        g.build()
+        for i, (a, n) in enumerate(((126.4, 'sea'), (183.2, 'bread'), (240, 'hold'), (296.8, 'ride'), (353.6, 'type'))):
+            geo.card(ul.ul_card(n) if n in ul.CARDS else ul.ul_note('RIDE'), x(a), z(112), 1.45, .30, y=d - .008, name='ad flat sharp', glow=.15)
+        if lit:
+            for a in (90, 240, 390):
+                o = geo.light('AREA', (x(a), d - 1.1, z(100)), 125, '#ffd08a', 5., size_y=.6)
+                o.visible_glossy = False
+        return
+    d = .9
+    z = lambda q: Z(q + dy, d)
+    g = G('nine near')
+    m, cr = paint(MAROON, .28, .18, .4, under='#a08a70'), paint(CREAM, .33, .18, .4, under='#8a6a50')
+    dk, gd, bk = paint(core.shade(MAROON, -.35), .45, .3, .6), ul.gold(.38), paint('#3a3a42', .6, .4, .7)
+    hs = [(x(c) - hw / S, x(c) + hw / S, z(yb - dy), z(yt - dy)) for c in WIN]
+    doors = [(a, bool(open_ and i == 0)) for i, a in enumerate(DOOR)]
+    dw = 20.
+    holes = hs + [(x(a) - dw / S, x(a) + dw / S, z(200), z(117)) for a, _ in doors]
+    g.holes(x(3), x(477), z(166), z(112), [(a, b, max(e, z(166)), f) for a, b, e, f in holes], d, d + .06, cr)
+    g.holes(x(3), x(477), z(200), z(166), [(a, b, e, z(166)) for a, b, e, f in holes[5:]], d, d + .06, m)
+    g.box(x(3), x(477), d - .01, d + .06, z(112), z(101), m)
+    for q, h, dd in ((166.6, .045, .03), (112.8, .035, .03), (101.6, .06, .05), (199.6, .05, .03)):
+        ed = [x(3)] + ([w for a, _ in doors for w in (x(a) - dw / S, x(a) + dw / S)] if q > 150 else []) + [x(477)]
+        for a, b in zip(ed[::2], ed[1::2]):
+            g.box(a, b, d - dd, d, z(q), z(q) + h, gd if q > 105 else br)
+    for i in range(64):                                                     # rivets
+        q = x(3) + .12 + i * .265
+        for zz in (170, 196.5):
+            if q < x(477) and not any(abs(q - x(a)) < dw / S + .06 for a, _ in doors):
+                _riv(g, q, d, z(zz), .018, m)
+    for k, c in enumerate(WIN):                                             # drop windows: frame, three small panes above
+        a, b = x(c) - hw / S, x(c) + hw / S
+        for p, q, e, f in ((a, a + .045, 162, 122), (b - .045, b, 162, 122), (a, b, 162, 160.4), (a, b, 123.6, 122), (a, b, 131.6, 130.4), (x(c) - .27, x(c) - .245, 130.4, 122), (x(c) + .245, x(c) + .27, 130.4, 122)):
+            g.box(p, q, d + .005, d + .05, z(e), z(f), wd)
+        g.box(a - .06, b + .06, d - .05, d, z(163.6), z(162), wd)
+        g.box(a - .03, b + .03, d - .04, d, z(122), z(120.6), wd)
+        for q in (-.52, .52):
+            g.box(x(c) + q - .04, x(c) + q + .04, d - .02, d + .01, z(161), z(159.4), br)
+    for a, op in doors:
+        for q in (-1, 1):
+            p, e = sorted((x(a) + q * .012, x(a) + q * dw / S))
+            if op:                                                          # slid back behind the wall: only their edges show
+                p, e = sorted((x(a) + q * (dw / S - .09), x(a) + q * dw / S))
+                g.box(p, e, d + .03, d + .06, z(200), z(117), m)
+                continue
+            g.holes(p, e, z(200), z(117), [(p + .09, e - .09, z(163), z(121.5))], d + .03, d + .06, m)
+            g.box(p + .08, e - .08, d + .022, d + .03, z(188), z(168), dk)
+            g.box(p + .04, e - .04, d + .022, d + .03, z(198.4), z(192), metal('#b89650', .35, .3, .7))
+            for zz, h in ((163, .03), (121.5, .03)):
+                g.box(p + .08, e - .08, d + .015, d + .03, z(zz) - .015, z(zz) + h, br)
+        if not op:
+            g.box(x(a) - .025, x(a) + .025, d + .015, d + .05, z(200), z(117), flat('#1a161a', .8))
+        for q in (-1, 1):
+            g.tube([(x(a) + q * (dw / S + .10), d - .05, z(190)), (x(a) + q * (dw / S + .10), d - .05, z(152))], .018, br, 7)
+        g.box(x(a) - dw / S - .05, x(a) + dw / S + .05, d - .18, d + .03, z(202), z(200), bk)
+        g.lathe([(.05, 0), (.05, -.05), (0, -.07)], x(a), d, z(114.4), emit('#ffd070', 3, 1.7) if lit else glass(), 12, 'y')
+    # roof with its clerestory: little colored panes
+    rm = tar('#4a4852', .2)
+    prof = [(d - .05, z(101.4)), (d + .04, z(100)), (d + .30, z(98.4) - .08), (d + .62, z(98) - .10)]
+    for (a, b), (c, e) in zip(prof, prof[1:]):
+        g.poly([(x(1), a, b), (x(479), a, b), (x(479), c, e), (x(1), c, e)], rm, True)
+    dc = d + .62
+    zc = lambda q: Z(q + dy, dc)
+    g.box(x(18), x(462), dc, dc + .05, zc(97), zc(89.6), dk)
+    n = 36
+    for i in range(n):
+        a, b = x(20) + (x(460) - x(20)) * i / n, x(20) + (x(460) - x(20)) * (i + 1) / n
+        c = ('#e8a850', '#d88a3a', '#5a9a80', '#f0c070')[(i * 5 + i // 4) % 4]
+        g.quad(a + .04, b - .03, zc(96), zc(91), dc - .008, emit(c, 1., .95) if lit else flat(core.shade(c, -.5), .3))
+    g.box(x(14), x(466), dc - .10, dc + .4, zc(90.4), zc(88.8), rm)
+    # below: boxes, springs, the wheels in the dark
+    g.box(x(8), x(472), d + .3, d + .4, z(206), z(199), flat('#0c0e12', .95))
+    for a in DOOR:
+        for q in (-26, 26):
+            g.lathe([(.30, .02), (.30, -.03), (.24, -.05), (.10, -.05), (.08, -.10), (0, -.10)], x(a + q), d + .16, z(206) + .16, metal('#6a5a50', .5, .5, .6), 26, 'y')
+        g.box(x(a) - 1.15, x(a) + 1.15, d + .04, d + .12, z(204.6), z(202), bk)
+    for a, w in ((160, 1.0), (240, 1.4), (318, 1.0)):
+        g.box(x(a) - w / 2, x(a) + w / 2, d + .10, d + .3, z(205), z(200), bk)
+        for k in range(int(w / .1)):
+            g.box(x(a) - w / 2 + .03 + k * .1, x(a) - w / 2 + .07 + k * .1, d + .085, d + .1, z(204), z(201), iron())
+    # ends: a headlight in the west, a red lamp in the east
+    for s_ in (-1, 1):
+        a = 1.4 if s_ < 0 else 478.6
+        g.box(x(a) - .05, x(a) + .05, d - .03, d + .1, z(203), z(102), dk)
+    if tail:
+        g.lathe([(.12, .02), (.14, -.02), (.14, -.10), (.11, -.12)], x(474), d, z(170), br, 18, 'y')
+        g.lathe([(.11, -.10), (.08, -.15), (0, -.17)], x(474), d, z(170), emit('#ff3020', 6, 2.6), 16, 'y')
+    g.lathe([(.12, .02), (.14, -.02), (.14, -.10), (.11, -.12)], x(6), d, z(170), br, 18, 'y')
+    g.lathe([(.11, -.10), (.08, -.15), (0, -.17)], x(6), d, z(170), emit('#ffe6b0', 6, 2.4), 16, 'y')
+    g.build()
+    lim = 'Limelight-Regular.ttf'
+    text('UNDERLINE', x(240), z(106.4), .24, gd, lim, y=d - .016, ext=.002, bev=0, name='text sharp flat', width=2.7)
+    for a in (126.4, 353.6):
+        text('LINE 4', x(a), z(106.4), .20, gd, lim, y=d - .016, ext=.002, bev=0, name='text sharp flat')
+    k = G('plates')
+    for a in (99, 381):
+        k.lathe([(.34, -.004), (.32, -.014), (0, -.014)], x(a), d, z(182), gd, 28, 'y')
+        k.lathe([(.285, -.015), (0, -.016)], x(a), d, z(182), m, 28, 'y')
+        text('9', x(a), z(182), .36, gd, 'AbrilFatface-Regular.ttf', y=d - .02, ext=.002, bev=0, name='text sharp flat')
+    k.build()
+    if lit:                                                                 # her own light, so that she is not a black box in a black hall
+        for a in (90, 240, 390):
+            o = geo.light('AREA', (x(a), -4.5, 3.6), 120, '#ffe0b0', 4.5, size_y=1.2)
+            o.visible_glossy = False
+            geo.aim(o, (x(a), d, z(160)))
+
+
 # ================================================================================================= contact sheets
 def sheet_inside(K):
     """two cars of number 9 from inside: gangway, doors, cane seats, straps, fans, cards, the motorman's corner"""
