@@ -1311,8 +1311,6 @@ def deck(K):
         m, x, d, z, q = paint(cs[(i * 3 + i // 5) % 5], .5, .7, .8, under='#8a5a3a'), X(u), D(DK1) + .16, -.40, .27
         g.lathe([(0, -.02), (q * .82, -.02), (q * .86, -.06), (q, -.06), (q, .9), (0, .9)], x, d, z, m, 22, 'y')
         g.lathe([(0, -.05), (.035, -.045), (.04, -.02)], x + .10, d, z + .09, iron(), 8, 'y')
-        if i % 3 == 1:
-            g.tube([(x - .34, d - .1, -.1), (x - .30, d - .14, -.5), (x + .3, d - .14, -.52), (x + .34, d - .1, -.1)], .022, wt.manila(), 5)
     # posts with their eyes
     for y in (DK0 + 1.5, DK1 - 1):
         for u in post_us():
@@ -1324,6 +1322,8 @@ def deck(K):
         g.build()
     # the shop sign that was laid face down: its letters shine through
     hang_floor(bare(('HSIF',), 96, 12.6, '#a88a70', 'AlfaSlabOne'), 1008, 295, 88, 12.4, .16)
+    # and the rule of the room, in paint that thirty years of boots have walked on
+    hang_floor(bare(('ON RED: STAND STILL.',), 150, 12.6, '#b0a890', 'StardosStencil-Bold.ttf'), 545, 288, 132, 11, .30)
     # what lies about: very little, and quiet
     g = G('deck litter noink')
     wt.rope_coil(g, X(286), D(240), 0, .22, 3, '#a89878')
