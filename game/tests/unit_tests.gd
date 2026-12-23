@@ -39,6 +39,7 @@ func _ready() -> void:
 	test_food_caps()
 	test_inventory()
 	test_save_roundtrip()
+	test_after_hours_state()
 	test_save_corruption()
 	test_quests()
 	test_progression_graph()
@@ -439,6 +440,28 @@ func test_inventory() -> void:
 	check(not GameState.take_key("parcel"), "cannot take missing key")
 	GameState.give_gear("courier_sneakers"); GameState.give_gear("courier_sneakers")
 	check(GameState.gear.size() == 1 and GameState.stat("agi") == 7, "gear unique and applies bonus")
+
+## Lamps, tickets and what else belongs to the city: saved, understood by conditions, kept by New Game+, gone in a new game.
+func test_after_hours_state() -> void:
+	GameState.reset_new_game()
+	check(GameState.after.is_empty() and not GameState.check("lamps>=1"), "a new game has no lamps")
+	GameState.after = {"lamps": {"pier_1": 1, "nc_kettle": 1}, "tickets": 7, "hat": "straw"}
+	check(GameState.check("lamp:pier_1 & lamps>=2 & !lamp:pier_2 & !lamps>=3"), "conditions know the lamps")
+	var parsed := SaveService.validate_payload_text(JSON.stringify(SaveService.build_payload()))
+	GameState.reset_new_game()
+	GameState.from_dict(parsed.data)
+	check(GameState.check("lamp:nc_kettle & lamps>=2") and GameState.after.tickets is int and GameState.after.tickets == 7, "they come back from a save, numbers whole")
+	GameState.set_flag("act4_done")
+	GameState.start_new_game_plus()
+	check(GameState.check("lamps>=2 & !act4_done") and str(GameState.after.hat) == "straw", "New Game+ keeps them")
+	var old := GameState.to_dict()
+	old.erase("after")
+	GameState.from_dict(old)
+	check(GameState.after == {}, "a save from before has none")
+	old["after"] = "nonsense"
+	GameState.from_dict(old)
+	check(GameState.after == {}, "and a damaged one neither")
+	GameState.reset_new_game()
 
 func test_save_roundtrip() -> void:
 	GameState.reset_new_game()

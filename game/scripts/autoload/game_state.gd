@@ -58,6 +58,9 @@ var stats: Dictionary = {"defeated": 0, "deaths": 0, "cash_earned": 0, "playtime
 var auto_index := 0
 var new_game_plus := false
 var ng_cycle := 0                 # New Game+ cycle (0 = first run)
+## What he does after hours (docs/AFTER_HOURS.md): lamps, tickets, hats, stars, letters, records. It belongs to the city, not to
+## this telling of the story: New Game+ keeps it. scripts/after/after.gd says what is in it.
+var after: Dictionary = {}
 
 func _process(delta: float) -> void:
 	if not get_tree().paused:
@@ -74,6 +77,7 @@ func reset_new_game() -> void:
 	stats = {"defeated": 0, "deaths": 0, "cash_earned": 0, "playtime": 0.0, "food_eaten": 0}
 	ng_cycle = 0
 	new_game_plus = false
+	after = {}
 	hp = max_hp()
 	stats_changed.emit(); cash_changed.emit(cash, 0); xp_changed.emit(); inventory_changed.emit()
 
@@ -333,7 +337,7 @@ func add_note(id: String) -> void:
 		notes.append(id)
 
 ## Tiny condition language: terms joined by '&' (all) or '|' (any, lower precedence).
-## Terms: flag, !flag, stage>=id, stage<id, stage==id, quest:id=state, has:item, level>=n, boss:id, gear:id, skill:id
+## Terms: flag, !flag, stage>=id, stage<id, stage==id, quest:id=state, has:item, level>=n, boss:id, gear:id, skill:id, lamp:id, lamps>=n
 ## JSON stores every number as a float: whole numbers inside quest data (counters) come back as ints, as saved.
 static func _ints(v: Variant) -> Variant:
 	match typeof(v):
@@ -427,6 +431,10 @@ func _term(t: String) -> bool:
 		return level >= int(t.substr(7))
 	if t.begins_with("cash>="):
 		return cash >= int(t.substr(6))
+	if t.begins_with("lamp:"):
+		return after.get("lamps", {}).has(t.substr(5))
+	if t.begins_with("lamps>="):
+		return after.get("lamps", {}).size() >= int(t.substr(7))
 	return has_flag(t)
 
 # ---------------------------------------------------------------- world memory
@@ -469,13 +477,14 @@ func start_new_game_plus() -> void:
 		"gear": gear.duplicate(), "skills": skills.duplicate(), "mastery": mastery.duplicate(),
 		"upgrades": upgrades.duplicate(), "cycle": ng_cycle + 1,
 		"total_time": float(stats.get("total_playtime", 0.0)) + float(stats.get("playtime", 0.0)),
-		"ladder_best": int(stats.get("ladder_best", 0))}
+		"ladder_best": int(stats.get("ladder_best", 0)), "after": after.duplicate(true)}
 	reset_new_game()
 	level = keep.level; xp = keep.xp; cash = keep.cash; points = keep.points; auto_alloc = keep.auto_alloc
 	auto_index = keep.auto_index; alloc = keep.alloc; food = keep.food; bag = keep.bag; gear = keep.gear
 	skills = keep.skills; mastery = keep.mastery; upgrades = keep.upgrades
 	ng_cycle = keep.cycle
 	new_game_plus = true
+	after = keep.after
 	stats["total_playtime"] = keep.total_time
 	stats["ladder_best"] = keep.ladder_best
 	if not notes.has("new_game_plus"):
@@ -514,6 +523,7 @@ func to_dict() -> Dictionary:
 		},
 		"stats": stats,
 		"ng_cycle": ng_cycle,
+		"after": after,
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -586,6 +596,7 @@ func from_dict(d: Dictionary) -> void:
 	if typeof(st) == TYPE_DICTIONARY:
 		for k in st:
 			stats[k] = st[k]
+	after = _ints(d.after) if typeof(d.get("after")) == TYPE_DICTIONARY else {}
 	hp = clampi(int(p.get("hp", max_hp())), 1, max_hp())
 	stats_changed.emit(); cash_changed.emit(cash, 0); xp_changed.emit(); inventory_changed.emit()
 
