@@ -194,7 +194,7 @@ var meta: Dictionary
 var full := true
 var t := 0.0
 var lanes: Array = []          # [{node, parallax, kind, entry, timer, items:[]}]
-var windows: Array = []        # [{root: Control, light: ColorRect, sil: Sprite2D, kind, lit, state, timer, sil_t}]
+var windows: Array = []        # [{root: Control, light: ColorRect or Polygon2D, sil: Sprite2D, kind, lit, state, timer, sil_t}]
 var sways: Array = []          # [{spr, amp, speed, phase}]
 var shaders_t: Array = []      # ShaderMaterials that need `t`
 var patches: Array = []        # [{spr, pattern, name, a, ...}] lamps that go out
@@ -536,9 +536,17 @@ func _make_window(e: Dictionary) -> void:
 		if not rest.is_empty():
 			pane = rest[0]
 		free_h = minf(free_h, float(b[1]) - float(b[2]) - rect.position.y)
-	var light := Polygon2D.new()
-	light.polygon = pane
-	light.color = Color(0, 0, 0, 0)
+	# White, drawn once and then only tinted (_tint): a polygon whose colour changes is built anew by the engine, every frame.
+	var light: CanvasItem
+	if pane.size() == 4 and not e.has("before"):
+		light = ColorRect.new()
+		light.size = rect.size
+		light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		light = Polygon2D.new()
+		light.polygon = pane
+	light.color = Color.WHITE
+	_tint(light, Color(0, 0, 0, 0))
 	root.add_child(light)
 	var sil: Sprite2D = null
 	var stex := SpriteLib.tex("res://assets/bg2/_life/silhouette.png")
@@ -563,6 +571,10 @@ func _make_window(e: Dictionary) -> void:
 	windows.append({"root": root, "light": light, "sil": sil, "kind": kind, "lit": lit, "on": lit,
 		"timer": randf_range(4.0, 20.0), "sil_x": -999.0, "sil_v": 0.0, "w": rect.size.x, "h": rect.size.y, "ph": randf() * 10.0})
 
+func _tint(light: CanvasItem, c: Color) -> void:
+	light.visible = c.a > 0.004
+	light.self_modulate = c
+
 ## Windows of the kind "same" (the white houses of Velvet Street) never do anything by themselves: from now on all of them go out
 ## and on again within the same second, every `every` seconds. 0 = never again: each of them has an evening of its own, as at home.
 var same_every := 0.0
@@ -585,13 +597,13 @@ func stray(n: int, x: float) -> void:
 func _update_windows(dt: float) -> void:
 	var out := same_every > 0.0 and fmod(t - same_from, same_every) < 0.5
 	for W in windows:
-		var light: Polygon2D = W.light
+		var light: CanvasItem = W.light
 		if W.kind == "same":
-			light.color = Color(0.06, 0.05, 0.12, 0.62) if out else Color(0, 0, 0, 0)
+			_tint(light, Color(0.06, 0.05, 0.12, 0.62) if out else Color(0, 0, 0, 0))
 			continue
 		if W.kind == "tv":
 			var f := 0.5 + 0.5 * sin(t * 9.0 + W.ph) * sin(t * 3.3 + W.ph * 2.0)
-			light.color = Color(0.45, 0.6, 1.0, 0.12 + 0.18 * f)
+			_tint(light, Color(0.45, 0.6, 1.0, 0.12 + 0.18 * f))
 		W.timer -= dt
 		if W.timer <= 0.0:
 			W.timer = randf_range(6.0, 22.0)
@@ -608,7 +620,7 @@ func _update_windows(dt: float) -> void:
 				target = Color(1.0, 0.8, 0.5, 0.32)
 			elif not W.on and W.lit:
 				target = Color(0.06, 0.05, 0.12, 0.62)
-			light.color = light.color.lerp(target, clampf(dt * 3.0, 0.0, 1.0))
+			_tint(light, light.self_modulate.lerp(target, clampf(dt * 3.0, 0.0, 1.0)))
 		if W.sil != null and W.sil_v != 0.0:
 			W.sil_x += W.sil_v * dt
 			var s: Sprite2D = W.sil

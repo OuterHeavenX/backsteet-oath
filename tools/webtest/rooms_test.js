@@ -5,6 +5,7 @@
 // "cm_gate~" goes there as through an exit: with BLOCK_PACK the test then takes the offer to stay where he is, looks whether the
 // game goes on in the old street, and does not wait for the room.
 const { chromium, devices } = require('playwright');
+const fs = require('fs');
 (async () => {
   const [url, out, rooms] = process.argv.slice(2);
   const devName = process.argv[5] || 'iPad Pro 11 landscape';
@@ -54,9 +55,15 @@ const { chromium, devices } = require('playwright');
     await page.screenshot({ path: `${out}/web_${r}.png` });
     for (let i = 0; i < 12 && talk() === 'BO_TALK open'; i++) await tap(gw - 44, Math.max(top, 0) + 20);
   }
+  fs.writeFileSync(`${out}/log.txt`, logs.join('\n'));
   const mem = await page.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1);
   console.log(logs.filter(l => /^BO_ROOM|^BO_PERF|pack_ready|pack_part|MARK song|did not arrive/.test(l)).join('\n'));
   if (block) console.log('later files refused', refused, 'times');
-  console.log('js_heap_mb', mem, '| errors:', logs.filter(l => /rror/.test(l)).join(' / ') || 'none');
+  // what the graphics driver says, each message once; that a photograph made it wait (ReadPixels) is the test's own doing, and so is
+  // the browser's "too many errors" when nothing else was said
+  const gl = new Map();
+  for (const l of logs) if (/WebGL|GL_|INVALID_/.test(l) && !/ReadPixels|too many errors/.test(l)) { const k = l.replace(/0x[0-9a-f]+/g, '..').slice(0, 200); gl.set(k, (gl.get(k) || 0) + 1); }
+  console.log('graphics driver:', [...gl].map(([k, n]) => `${n} x ${k}`).join(' / ') || `nothing (${logs.filter(l => /ReadPixels/.test(l)).length} waits for photographs)`);
+  console.log('js_heap_mb', mem, '| errors:', logs.filter(l => /rror/.test(l) && !/too many errors/.test(l)).join(' / ') || 'none');
   await browser.close();
 })();

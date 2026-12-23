@@ -19,7 +19,8 @@ const REPAIR := """(function () {
 			if (!this._audioBuffer) throw new Error('an empty sound');
 			return this._audioBuffer;
 		};
-		N._mark = function (at) { this._at = at; this._since = G.ctx.currentTime; };
+		var now = function () { return G.ctx ? G.ctx.currentTime : 0; };  // (no clock any more while the game shuts down)
+		N._mark = function (at) { this._at = at; this._since = now(); };
 		N._go = function (at) {
 			this._source.loop = this.getSample().loopMode === 'forward';
 			this._long = this._source.buffer.duration;
@@ -31,7 +32,7 @@ const REPAIR := """(function () {
 		N.getPlaybackPosition = function () {
 			if (!this.isStarted) return this.offset;
 			var at = this._at;
-			if (!this.isPaused) at += (G.ctx.currentTime - this._since) * this._playbackRate * this._pitchScale;
+			if (!this.isPaused) at += (now() - this._since) * this._playbackRate * this._pitchScale;
 			return this._source && this._source.loop && this._long > 0 ? at % this._long : at;
 		};
 		N.setPitchScale = function (val) {
