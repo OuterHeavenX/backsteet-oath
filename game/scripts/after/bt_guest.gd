@@ -18,6 +18,7 @@ const HATS := {"duke": ["chef", 1.19], "rhea": ["rain", 1.02], "lou": ["rain", 1
 
 var id := ""
 var clock := 420                     # ticks of free fight until his trick is due
+var visit := -1                      # 0 or more: he only looks in (evening 8): his trick comes once, short, after so many ticks
 var tricks := 0                      # how often it has been played
 var trick_on := false
 var out := false                     # he has tapped out
@@ -54,7 +55,7 @@ func setup() -> void:
 	b.combo_limit = 6
 
 func begin() -> void:
-	clock = due()
+	clock = due() if visit < 0 else visit
 
 func tick() -> bool:
 	if out:
@@ -76,7 +77,7 @@ func _play() -> void:
 	show.air("trick")
 	await trick()
 	trick_on = false
-	clock = due()
+	clock = due() if visit < 0 else 1 << 30
 
 func was_hit(_attacker: Actor, _d: Dictionary) -> void:
 	if not out and b.hp <= 1 and tricks >= marks().size():
@@ -84,7 +85,7 @@ func was_hit(_attacker: Actor, _d: Dictionary) -> void:
 
 ## Shares of his health at which he stops until his trick has been played once more: every main event shows it three times.
 func marks() -> Array:
-	return tent.own().get("num", {}).get("trick_at", [])
+	return [] if visit >= 0 else tent.own().get("num", {}).get("trick_at", [])
 
 func _mark() -> int:
 	return int(b.max_hp * float(marks()[tricks])) if tricks < marks().size() else 1
