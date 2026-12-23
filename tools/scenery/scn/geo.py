@@ -442,7 +442,7 @@ def only(objs):
         if o.type == 'CAMERA' or o.type == 'LIGHT' and o not in keep:
             continue
         saved.append((o, o.visible_camera, o.hide_render))
-        o.visible_camera = o in keep
+        o.visible_camera = o in keep and not (o.type == 'LIGHT' and o.data.type == 'AREA')      # the pane of an area lamp in front of a machine would be a white rectangle
         if o in keep:
             o.hide_render = False
 

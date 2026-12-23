@@ -1051,25 +1051,127 @@ def screen(i=0):
     return im.resize((256, 192), Image.NEAREST)
 
 
+@art2d.cached
+def soda_face(w=480, h=440):
+    """lit picture of the FIZZ machine: the board over the Neon Mile in small. Sunset rays, the green bottle, its name, and what it costs by now"""
+    from PIL import Image, ImageDraw
+    im = Image.new('RGBA', (w, h))
+    d = ImageDraw.Draw(im)
+    c = [tuple(int(q[i:i + 2], 16) for i in (1, 3, 5)) for q in ('#ffa544', '#f4602e', '#b8283a')]
+    for y in range(h):
+        k = y / h * 2
+        a, b, k = (c[0], c[1], k) if k < 1 else (c[1], c[2], k - 1)
+        d.line((0, y, w, y), fill=tuple(round(p + (q - p) * k) for p, q in zip(a, b)) + (255,))
+    cx, cy = 128, 262
+    ray = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    q = ImageDraw.Draw(ray)
+    for k in range(0, 28, 2):
+        a, b = math.pi * k / 14 + .1, math.pi * (k + 1) / 14 + .1
+        q.polygon([(cx, cy), (cx + 900 * math.cos(a), cy + 900 * math.sin(a)), (cx + 900 * math.cos(b), cy + 900 * math.sin(b))], fill=(255, 214, 110, 60))
+    im.alpha_composite(ray)
+    d = ImageDraw.Draw(im)
+    d.ellipse((cx - 112, cy - 112, cx + 112, cy + 112), fill='#f8e8c8', outline='#8a2438', width=9)
+    b = Image.new('RGBA', (170, 420), (0, 0, 0, 0))                  # the bottle of the board
+    q = ImageDraw.Draw(b)
+    q.polygon([(58, 16), (112, 16), (114, 92), (154, 168), (156, 396), (140, 412), (30, 412), (14, 396), (16, 168), (56, 92)], fill='#1f7a58', outline='#12342e', width=8)
+    q.polygon([(70, 26), (84, 26), (84, 96), (50, 172), (48, 388), (32, 382), (32, 174), (70, 94)], fill='#8ae0b0')
+    q.rectangle((20, 210, 150, 312), fill='#f8e8c8')
+    q.text((86, 262), 'FIZZ', font=art2d.font('Shrikhand-Regular.ttf', 54), fill='#c8203a', anchor='mm')
+    q.rectangle((52, 6, 118, 30), fill='#e8d8a8', outline='#12342e', width=5)
+    b = b.rotate(12, Image.BICUBIC, True)
+    b = b.resize((int(b.width * .9), int(b.height * .9)), Image.LANCZOS)
+    im.alpha_composite(b, (cx - b.width // 2, cy - b.height // 2 - 26))
+    d = ImageDraw.Draw(im)
+    for x, y, r in ((128, 36, 12), (156, 22, 8), (134, 14, 6)):           # what comes out of its neck
+        d.ellipse((x - r, y - r, x + r, y + r), outline='#fff6dc', width=5)
+    f = art2d.fit(d, 'FIZZ', 'Shrikhand-Regular.ttf', 252, 118)
+    d.text((334, 112), 'FIZZ', font=f, fill='#fff2d0', anchor='mm', stroke_width=11, stroke_fill='#8a1f38')
+    d.text((334, 112), 'FIZZ', font=f, fill='#fff2d0', anchor='mm')
+    d.text((352, 218), 'ICE COLD', font=art2d.fit(d, 'ICE COLD', 'Righteous-Regular.ttf', 196, 52), fill='#ffe04a', anchor='mm', stroke_width=5, stroke_fill='#8a1f38')
+    x, y, r = 366, 346, 66                                                # the cap: on the board it still says 5c
+    d.polygon([(x + r * (1.12 if k % 2 else .94) * math.cos(k * math.pi / 16), y + r * (1.12 if k % 2 else .94) * math.sin(k * math.pi / 16)) for k in range(32)], fill='#f8e8c8', outline='#8a2438')
+    d.ellipse((x - 52, y - 52, x + 52, y + 52), fill='#2a6aa8')
+    d.text((x, y - 2), '50c', font=art2d.font('Bungee-Regular.ttf', 44), fill='#fff6dc', anchor='mm')
+    d.rectangle((0, 0, w - 1, h - 1), outline='#5a1426', width=9)
+    return im
+
+
+@art2d.cached
+def soda_kick(word='KICK', w=300, h=250):
+    """what the customers have found out: a word in marker, an arrow, and the soles of those who tried"""
+    from PIL import Image, ImageDraw
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for x, y, a in ((206, 168, 24), (150, 196, -16)):
+        q = Image.new('RGBA', (110, 110), (0, 0, 0, 0))
+        k = ImageDraw.Draw(q)
+        k.ellipse((36, 2, 74, 62), fill=(30, 12, 24, 150))
+        k.ellipse((41, 72, 71, 104), fill=(30, 12, 24, 150))
+        for j in range(4):
+            k.line((36, 14 + j * 12, 74, 14 + j * 12), fill=(0, 0, 0, 0), width=4)
+        q = q.rotate(a, Image.BICUBIC)
+        im.alpha_composite(q, (x - 55, y - 55))
+    d = ImageDraw.Draw(im)
+    d.text((w * .44, 46), word, font=art2d.fit(d, word, 'PermanentMarker-Regular.ttf', w * .80, 96), fill='#fff4d8', anchor='mm', stroke_width=2, stroke_fill='#fff4d8')
+    d.line([(262, 40), (276, 62), (274, 92), (252, 122)], fill='#fff4d8', width=13, joint='curve')
+    d.polygon([(232, 142), (238, 104), (268, 126)], fill='#fff4d8')
+    return im
+
+
+SODA = dict(nm_arcade=(1, 'TILT'), ul_station=(1, 'KNOCK'))          # room: which row is sold out (0 = the lower one), what somebody has written beside the dent
+
+
 def p_vending_machine(g, x, d, p):
-    m = paint('#b8262c', .3, .15, .35, coat=.4)
-    w, dp, h = .44, .76, 1.70
-    g.box(x - w, x + w, d + .02, d + dp, .03, h, m)
-    g.box(x - w + .03, x + w - .03, d, d + dp, 0, .04, dark())
-    g.box(x - w + .06, x + w - .30, d - .005, d + .02, .62, 1.58, emit('#eef6ff', 2.4, 1.7))
-    r = R()
-    cols = ['#e8b830', '#4ab07a', '#d83a3a', '#3a80d0', '#efe8da', '#d868b0']
-    for j in range(4):
-        g.box(x - w + .07, x + w - .31, d - .03, d, .64 + j * .235, .65 + j * .235, chrome())
-        for i in range(4):
-            a = x - w + .125 + i * .125
-            g.lathe([(.04, 0), (.042, .15), (.03, .165), (0, .17)], a, d - .02, .65 + j * .235, metal(r.choice(cols), .3, 0., .1), 11)
-    g.box(x + w - .26, x + w - .05, d - .005, d + .02, .95, 1.55, dark())
-    for k in range(5):
-        g.box(x + w - .22, x + w - .09, d - .015, d - .005, 1.02 + k * .095, 1.07 + k * .095, emit('#ffe060', 3, 2.2))
-    g.box(x - w + .10, x + w - .12, d - .005, d + .02, .28, .50, flat('#100e14', .4))
-    text('FIZZ', x, .18, .15, flat('#f8f0e0', .4), 'Bungee-Regular.ttf', y=d + .014, ext=.004, bev=0, name='t sharp')
-    geo.light('AREA', (x - .1, d - .25, 1.1), 34, '#e4f2ff', .5, (math.radians(-90), 0, 0), .8)
+    """the FIZZ machine: a warm lit front with the bottle of the billboard, a row of cans, a row SOLD OUT, a dent where people hit it, and a can that is stuck"""
+    m, dk = paint('#b8322c', .35, .30, .45, coat=.3), paint('#5a1a26', .45, .3, .5)
+    w, dp, h = .44, .76, 1.78
+    out_, word = SODA.get(core.K.room, (0, 'KICK'))
+    g.box(x - w, x + w, d + .14, d + dp, .03, h, m)
+    g.box(x - w + .03, x + w - .03, d + .04, d + dp, 0, .04, dark())
+    g.tube([(x - w + .02, d + .03, h - .01), (x + w - .02, d + .03, h - .01)], .030, m, 8)
+    for a, b, e, f in ((x - w, x + w, .985, h), (x - w, x - w + .045, .50, .985), (x + .165, x + w, .50, .985), (x - w, x + w, .455, .50)):
+        g.box(a, b, d, d + .15, e, f, m)
+    # the picture, with a thin chrome frame
+    geo.card(soda_face(), x, 1.375, .79, .70, y=d - .010, glow=.95, rough=.5, name='card sharp')
+    for a, b, e, f in ((x - .41, x + .41, 1.725, 1.745), (x - .41, x + .41, 1.005, 1.025), (x - .41, x - .395, 1.005, 1.745), (x + .395, x + .41, 1.005, 1.745)):
+        g.box(a, b, d - .022, d, e, f, chrome())
+    # two shelves of cans behind glass
+    g.quad(x - w + .045, x + .165, .50, .985, d + .138, emit('#ffb868', 1.1, .85))
+    for _ in range(16):                                                 # the dice fall as often as for the machine that stood here before: everything built after it stays as it was
+        R().choice(range(6))
+    for j in range(2):
+        z = .515 + j * .235
+        g.box(x - w + .045, x + .165, d + .005, d + .138, z - .015, z, chrome())
+        if j == out_:
+            g.box(x - w + .05, x + .16, d + .10, d + .13, z, z + .215, flat('#2a1218', .8))
+            geo.card(art2d.label('SOLD OUT', '#f4ead0', '#b81e2a', 'BebasNeue-Regular.ttf', 330, 84, False), x - .1175, z + .115, .53, .135, y=d + .004, rot=.03, glow=.22, name='card sharp')
+            continue
+        for i in range(5):
+            a, c = x - w + .102 + i * .1105, ('#f08a28', '#f08a28', '#2f8a5c', '#f08a28', '#2f8a5c')[i]
+            g.lathe([(.038, 0), (.047, .012), (.047, .172), (.036, .186), (0, .187)], a, d + .065, z, metal(shade(c, (-.03, .04, 0., .02, -.04)[i]), .3, 0., .1), 14)
+            g.lathe([(.0482, .062), (.0482, .122)], a, d + .065, z, flat('#fbeed0', .4), 14)
+    # where the money goes: slot, button, the button that has given up
+    g.box(x + .195, x + .405, d - .016, d, .535, .955, steel())
+    g.box(x + .285, x + .315, d - .022, d - .016, .84, .92, dark())
+    g.box(x + .225, x + .375, d - .030, d - .016, .725, .795, emit('#ffd060', 3, 1.7) if out_ == 0 else flat('#4a2a28', .4))
+    g.box(x + .225, x + .375, d - .030, d - .016, .620, .690, emit('#ffd060', 3, 1.7) if out_ else flat('#4a2a28', .4))
+    g.box(x + .255, x + .345, d - .020, d - .016, .555, .590, dark())
+    # the lower half has been hit so often that it has a waist
+    cx, cz = x + .20, .235
+
+    def fn(u, v):
+        a, z = x - w + 2 * w * u, .045 + .42 * v
+        q = math.exp(-((a - cx) ** 2 + (z - cz) ** 2) / .0135)
+        return a - .055 * u ** 6 * math.exp(-((z - cz) / .095) ** 2), d + .115 * q + .012 * math.sin(a * 21) * q, z
+    g.sheet(fn, 30, 16, m)
+    g.box(x - .36, x - .03, d - .014, d, .15, .405, chrome())
+    g.box(x - .335, x - .055, d - .017, d - .013, .175, .38, flat('#140c12', .5))
+    n0 = len(g.v)                                                        # the can is stuck
+    g.lathe([(0, 0), (.040, .001), (.047, .012), (.047, .165), (.036, .18), (0, .181)], x - .20, d - .02, .185, metal('#f08a28', .3, 0., .1), 14)
+    g.lathe([(.0482, .058), (.0482, .115)], x - .20, d - .02, .185, flat('#fbeed0', .4), 14)
+    g.v[n0:] = [(x - .20 + (a - x + .20) * .84 - (e - .185) * .54, b, .185 + (a - x + .20) * .54 + (e - .185) * .84) for a, b, e in g.v[n0:]]
+    geo.card(soda_kick(word), x + .21, .275, .43, .358, y=d - .005, name='card sharp')
+    geo.light('AREA', (x - .05, d - .28, 1.25), 17, '#ffc58c', .6, (math.radians(-90), 0, 0), .7)
+    geo.light('AREA', (x - .12, d - .05, 1.0), 5, '#ffdca8', .5, (math.radians(24), 0, 0), .06)            # over the cans
 
 
 def p_filing_cabinet(g, x, d, p):
