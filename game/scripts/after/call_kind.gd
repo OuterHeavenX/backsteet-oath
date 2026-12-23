@@ -23,6 +23,7 @@ var said: Dictionary = {}            # which of Tess's lines of this kind have b
 var keeper: Node2D = null            # who signs the lamp this call may light, if he stands there already (a man in a hat); null = somebody comes
 var calls: AfterPart:                # calls.gd
 	get: return part
+var _big := false                    # twist "big": the tall one is among them
 var _shout_t := 200
 var _shouted: Array = []
 
@@ -95,6 +96,9 @@ func crew(count: int = 0) -> Array:
 	var res: Array = []
 	for i in k:
 		res.append(one(m[i % 3] if i < 3 else m[0]))
+	if twist("big") and not _big and not one("H") in res:      # one of them had to duck under the awning
+		res[0] = one("H")
+	_big = _big or twist("big")
 	return res
 
 ## How strong they are here, and what they have on their heads.
@@ -113,7 +117,10 @@ func _opts(opts: Dictionary) -> Dictionary:
 func _known(e: Enemy, opts: Dictionary) -> Enemy:
 	if opts.get("loud", false):
 		e.set_meta("loud", true)
-	return super._known(e, opts)
+	super._known(e, opts)
+	if calls.twists != null:
+		calls.twists.known(e)
+	return e
 
 ## How many may attack at once, and how many may be on their feet at once.
 func tokens() -> int:

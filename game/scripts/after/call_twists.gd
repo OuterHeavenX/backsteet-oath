@@ -1,0 +1,607 @@
+class_name CallTwists
+extends RefCounted
+## What is different tonight (own.twists in data/after/calls.json; 1_calls.md 6.10): the board deals it, the card says it, and here it is
+## played over whatever kind of call runs, never in the way of its rules. Also here: the friend who comes at heat 5 or when the brass
+## whistle blows, and Brenda the tuna.
+##
+##   rain      whoever is knocked down slides further, and nobody stops at once
+##   tess      she comes along with her bat; four things to throw lie about
+##   sleepers  a baby is asleep: throwing and breaking is noise, a window lights up each time, the fifth wakes it and the kind's bell is gone
+##   shy       one of them stands aside, both hands before his face; left alone he goes home and leaves something
+##   big       one of them is a head taller
+##   window    five hits in a row, and somebody throws something useful
+##   friend    somebody from the district fights along
+##   street    the ground itself (own.hazards): it harms both teams
+##
+## calls.gd makes one for every call: dress(room, first) in every street, tick() in the fight, over(won), clear().
+
+const THROWS := ["baseball", "bottle", "brick", "baseball"]
+
+var calls: AfterPart
+var kind: CallKind
+var room: Node
+var clock := 0                       # ticks of the fight in this call
+var noises := 0
+var awake := false                   # the baby
+var panes: Panes = null
+var shy: Enemy = null
+var friends: Array = []              # who fights along now: [actor, who]
+var hits := 0
+var big_done := false
+var _noise_rest := 0
+var _hit_t := 0
+var _gift_rest := 0
+var _gifts := 0
+var _friend_t := 0
+var _heat_friend := false
+var _says: Array = []                # [tick, actor, words]
+var _broken := 0
+var _next := 0                       # the street: when it does it again
+var _side := 0
+var _row := -1
+var _tide: Node2D = null
+var _fish: Fish = null
+var _slip := Vector2.ZERO
+var _slip_t := 0
+var _speed := Vector2.ZERO
+var _over := false
+
+func has(id: String) -> bool:
+	return kind != null and kind.twist(id)
+
+func n(key: String, fallback: float) -> float:
+	return calls.num("twist", key, fallback)
+
+var nico: Player:
+	get: return room.player if room != null and is_instance_valid(room) else null
+
+# ---------------------------------------------------------------- the street is dressed
+func dress(r: Node, first: bool) -> void:
+	room = r
+	panes = null
+	shy = null
+	friends = []
+	_says = []
+	_tide = null
+	_fish = null
+	_next = clock + 260
+	room.trick.connect(_on_trick)
+	room.nico_hit.connect(func(_a, _r, _f, _b): hits = 0)
+	_broken = _broken_things()
+	if has("rain") and room.rain == null:
+		room.rain = RainLayer.new()
+		room.rain.room = room
+		room.overlay.add_child(room.rain)
+	if has("tess"):
+		calls.bat(room, true, room.clamp_ground(nico.position + Vector2(-34, 8)))
+		for i in THROWS.size():
+			room.spawn_weapon_pickup(THROWS[i], Vector2(nico.position.x + 60.0 + 95.0 * i, 300.0 if i % 2 == 0 else 246.0), 0, 0.0)
+	if has("sleepers") or has("window"):
+		_open_panes()
+	if has("shy") and first:
+		_put_shy()
+	if first and GameState.has_prize("tuna") and str(kind.row.kind) != "odd" and nico.held != "tuna":
+		room.spawn_weapon_pickup("tuna", nico.position + Vector2(34, 12), 0, 0.0)
+	if has("street"):
+		_street_begins()
+	# whoever may come later is unpacked now, while the screen is black, and not in the middle of the fight
+	if has("friend") or kind.heat >= int(calls.num("heat", "friend_at", 5.0)) or _whistle_left():
+		for id in _friend_row().get("ally", []):
+			SpriteLib.character(str(Content.enemies.bosses.get(id, {}).get("sprite", id)))
+
+## The first big one of the call: call_kind.gd asks for one H in its crew, and here he gets his size.
+func known(e: Enemy) -> void:
+	if has("big") and not big_done and (e.arche_id == "heavy" or kind.men.size() >= 4):
+		_make_big(e)
+
+func _make_big(e: Enemy) -> void:
+	big_done = true
+	e.max_hp = int(e.max_hp * n("big_hp", 1.6))
+	e.hp = e.max_hp
+	e.scale = Vector2(1.14, 1.14)
+
+# ---------------------------------------------------------------- every tick
+func tick() -> void:
+	if room == null or not is_instance_valid(room) or nico == null:
+		return
+	clock += 1
+	_noise_rest -= 1
+	_gift_rest -= 1
+	_hit_t -= 1
+	if _hit_t <= 0:
+		hits = 0
+	for s in _says.duplicate():
+		if clock >= int(s[0]):
+			_says.erase(s)
+			if is_instance_valid(s[1]):
+				room.call_out(s[1], str(s[2]), Act4Part.reading(str(s[2])))
+	if has("rain"):
+		_wet()
+	if has("sleepers"):
+		var k := _broken_things()
+		if k > _broken:
+			noise(nico.position.x)
+		_broken = k
+	if has("big") and not big_done and clock > 90 and not kind.standing().is_empty():
+		_make_big(kind.standing()[0])
+	_company()
+	if has("street") and not _busy():
+		_street()
+
+## Nobody is troubled by the street or by a throw while a word waits on his button or a scene runs.
+func _busy() -> bool:
+	return room.cutscene or not nico.calm.is_empty() or nico.dead
+
+# ---------------------------------------------------------------- rain
+func _wet() -> void:
+	for a in room.actors:
+		if a.state == "knockdown":
+			if not a.has_meta("slid"):
+				a.set_meta("slid", true)
+				a.vel.x *= n("slide", 1.4)
+				room.spawn_fx("splash", a.position, 0.0)
+		elif a.has_meta("slid"):
+			a.remove_meta("slid")
+	var p := nico
+	if p.state in ["idle", "walk", "run"] and p.move_input.length() < 0.1 and p.control_enabled:
+		if _speed.length() > 90.0:
+			_slip = _speed
+			_slip_t = int(n("skid", 8.0))
+		_speed = Vector2.ZERO
+		if _slip_t > 0:
+			p.position = room.move_actor(p, _slip * Actor.DT * float(_slip_t) / n("skid", 8.0))
+			_slip_t -= 1
+	else:
+		_slip_t = 0
+		_speed = p.vel if p.state in ["walk", "run"] else Vector2.ZERO
+
+# ---------------------------------------------------------------- windows: the baby, and the whole street
+## [[x, y], ..] of real windows in the houses of this street.
+static func panes_of(c: AfterPart, id: String) -> Array:
+	return c.own().get("panes", {}).get(id, [])
+
+func _open_panes() -> void:
+	var all: Array = panes_of(calls, str(room.room_id)).duplicate()
+	if all.is_empty():
+		return
+	var x: float = float(kind.row.get("x", [nico.position.x + 200.0])[0]) if kind.row.get("x", []) is Array and not kind.row.get("x", []).is_empty() else nico.position.x + 200.0
+	all.sort_custom(func(a, b): return absf(a[0] - x) < absf(b[0] - x))
+	panes = Panes.new()
+	panes.z_index = -13
+	for at in all.slice(0, 4 if has("sleepers") else 6):
+		panes.list.append({"at": Vector2(at[0], at[1]), "on": has("window"), "head": has("window"), "t": randf() * 9.0})
+	room.add_child(panes)
+
+func noise(near: float) -> void:
+	if _noise_rest > 0 or awake or _over or kind.calls.state != "call":
+		return
+	_noise_rest = 24
+	noises += 1
+	awake = noises >= int(n("noises", 5.0))
+	var at := Vector2(near, 130.0)
+	if panes != null and is_instance_valid(panes):
+		var dark: Array = panes.list.filter(func(p): return not p.on)
+		if not dark.is_empty():
+			dark.sort_custom(func(a, b): return absf(a.at.x - near) < absf(b.at.x - near))
+			dark[0].on = true
+			dark[0].head = true
+			at = dark[0].at
+	at.x = clampf(at.x, room.cam_left() + 60.0, room.cam_right() - 60.0)
+	Audio.sfx("windows_on", -6.0)
+	room.call_from(at + Vector2(0, 8), Act4Part.short("call baby" if awake else "call shh"), 1.6)
+
+## The bell of the kind, as it stands now: with the baby awake it is gone.
+func care(c: Array) -> Array:
+	return [c[0], 0] if awake and c.size() > 1 else c
+
+func _broken_things() -> int:
+	return room.props.filter(func(p): return p.broken and not p is AfterThing).size()
+
+## What Nico's blows and throws have done (Room.trick).
+func _on_trick(what: String, target: Node, result: String, _floored: bool) -> void:
+	if result == "miss" or _over:
+		return
+	if what in ["thrown_body", "thrown"]:
+		noise(target.position.x if target is Node2D else nico.position.x)
+	if result == "block" or not target is Enemy:
+		return
+	hits += 1
+	_hit_t = 150
+	if has("window") and hits >= int(n("hits", 5.0)) and _gift_rest <= 0 and not _busy():
+		_throw_down()
+
+## Somebody up there has something for him: a bun, a broom, two bottles, in turn.
+func _throw_down() -> void:
+	hits = 0
+	_gift_rest = int(n("gift_rest", 600.0))
+	var x := clampf(nico.position.x + 46.0 * nico.facing, room.edge_west() + 20.0, room.edge_east() - 20.0)
+	var at := Vector2(x, clampf(nico.position.y + 6.0, room.walk_top + 8.0, room.walk_bot - 8.0))
+	match _gifts % 3:
+		0: room.spawn_heal(maxi(1, int(GameState.max_hp() * n("gift_heal", 0.08))), at)
+		1: room.spawn_weapon_pickup("broom", at, 0, 90.0)
+		2:
+			room.spawn_weapon_pickup("bottle", at, 0, 90.0)
+			room.spawn_weapon_pickup("bottle", at + Vector2(18, -8), 0, 80.0)
+	var from := Vector2(x, 118.0)
+	if panes != null and is_instance_valid(panes) and not panes.list.is_empty():
+		var l: Array = panes.list.duplicate()
+		l.sort_custom(func(a, b): return absf(a.at.x - x) < absf(b.at.x - x))
+		from = l[0].at
+	from.x = clampf(from.x, room.cam_left() + 70.0, room.cam_right() - 70.0)
+	room.call_from(from + Vector2(0, 8), Act4Part.short("call catch %d" % (_gifts % 3 + 1)), 1.8)
+	Audio.sfx("throw", -4.0)
+	_gifts += 1
+
+# ---------------------------------------------------------------- the one who only came for the ride
+func _put_shy() -> void:
+	var x: float = nico.position.x + 170.0
+	var o := kind.strength()
+	o["hat"] = ""
+	o["drops"] = []
+	shy = room.spawn_enemy(kind.one("B"), room.clamp_ground(Vector2(x, room.walk_top + 10.0)), o)
+	shy.hold = true
+	shy.xp_reward = 0
+	shy.cash_range = [0, 0]
+	shy.scripted_anim = "cower"           # both hands before his face
+	shy.set_meta("scripted_freeze", true) # he does not think at all, or he would take them down again
+	shy.frozen = true
+	shy.facing = -1
+	shy.set_meta("shy", true)
+	shy.damaged.connect(func(_a, _k): _hit_shy())
+	_says.append([50, shy, Act4Part.short("call shy")])
+
+func _hit_shy() -> void:
+	if shy != null and is_instance_valid(shy):
+		var s := _hands_down()
+		s.hp = maxi(1, s.hp)
+		s.lose_heart(Act4Part.short("call ow"))
+
+func _hands_down() -> Enemy:
+	var s := shy
+	shy = null
+	s.scripted_anim = ""
+	s.remove_meta("scripted_freeze")
+	s.frozen = false
+	return s
+
+# ---------------------------------------------------------------- somebody fights along
+func _friend_row() -> Dictionary:
+	return calls.own().get("friends", {}).get(kind.place(), {})
+
+func _may_come() -> bool:
+	return friends.is_empty() and not _friend_row().is_empty() and not str(kind.row.kind) in ["duel", "hat", "odd"] and not _over and not has("tess")
+
+func _whistle_left() -> bool:
+	return GameState.has_prize("brass_whistle") and int(calls.book().get("whistle", 0)) <= int(calls.book().get("shows", 0))
+
+func _company() -> void:
+	if not friends.is_empty():
+		_friend_t -= 1
+		_price_whistles()
+		if _friend_t <= 0:
+			_send_off()
+		return
+	if not _may_come() or _busy() or kind.standing().is_empty():
+		return
+	if has("friend") and not _heat_friend and clock > 80:
+		_heat_friend = true
+		come(int(n("friend", 2400.0)))
+	elif kind.heat >= int(calls.num("heat", "friend_at", 5.0)) and not _heat_friend and clock > int(n("friend_after", 600.0)) and kind.standing().size() >= 2:
+		_heat_friend = true
+		come(int(n("friend_heat", 1500.0)))
+	elif nico.hp > 0 and nico.hp < GameState.max_hp() * n("low", 0.3) and _whistle_left():
+		calls.book()["whistle"] = int(calls.book().get("shows", 0)) + 1      # once per show
+		Audio.sfx("whistle")
+		come(int(n("friend", 2400.0)))
+
+## Somebody of this district walks in from the nearer side and stays so many ticks.
+func come(ticks: int) -> void:
+	var f := _friend_row()
+	var side := -1.0 if nico.position.x < room.cam_x else 1.0
+	var x: float = clampf(room.cam_left() - 20.0 if side < 0.0 else room.cam_right() + 20.0, 12.0, room.width - 12.0)
+	_friend_t = ticks
+	for i in f.ally.size():
+		var id := str(f.ally[i])
+		var at: Vector2 = room.clamp_ground(Vector2(x, 262.0 + 34.0 * i))
+		var a: Actor
+		if id == "price":                # she has no fists in the game, she has a whistle
+			a = calls.person(room, "price", at, {"mode": "idle"})
+			_walk_to_edge(a, side)
+		else:
+			a = Story.spawn_ally(room, id, at)
+		a.facing = int(-side)
+		friends.append([a, id])
+	var t := clock + 20
+	for l in f.get("in", []):
+		_says.append([t, _voice(str(l[0])), str(l[2])])
+		t += 80
+	Audio.sfx("bus_door", -6.0)
+
+func _voice(who: String) -> Actor:
+	for f in friends:
+		if f[1] == who:
+			return f[0]
+	return friends[0][0]
+
+func _walk_to_edge(a: Actor, side: float) -> void:
+	calls.walk(room, a, room.clamp_ground(Vector2(room.cam_left() + 56.0 if side < 0.0 else room.cam_right() - 56.0, 250.0)), 100.0)
+
+func _price_whistles() -> void:
+	for f in friends:
+		if f[1] != "price" or not is_instance_valid(f[0]):
+			continue
+		var every := int(n("whistle_every", 300.0))
+		if _friend_t % every == every / 2:
+			Audio.sfx("whistle", -3.0)
+			for e in kind.standing():
+				if absf(e.position.x - f[0].position.x) < n("whistle_near", 200.0) and not e.hold:
+					e.hold = true
+					e.set_meta("whistled", clock + int(n("whistle_still", 60.0)))
+	for e in kind.men:
+		if is_instance_valid(e) and e.has_meta("whistled") and clock >= int(e.get_meta("whistled")):
+			e.remove_meta("whistled")
+			e.hold = false
+
+func _send_off() -> void:
+	var gone := friends
+	friends = []
+	for l in _friend_row().get("out", []):
+		for f in gone:
+			if (f[1] == str(l[0]) or gone.size() == 1) and is_instance_valid(f[0]):
+				room.call_out(f[0], str(l[2]), 2.4)
+	for f in gone:
+		if is_instance_valid(f[0]):
+			_leave(f[0])
+
+func _leave(a: Actor) -> void:
+	var r := room
+	a.set_meta("scripted_freeze", true)
+	a.frozen = true
+	a.invuln = 99999
+	a.team = Actor.TEAM_NEUTRAL
+	var side := -1.0 if a.position.x < r.cam_x else 1.0
+	if await calls.wait(r, 0.5) and is_instance_valid(a):
+		await calls.walk(r, a, Vector2(clampf(r.cam_left() - 40.0 if side < 0.0 else r.cam_right() + 40.0, -30.0, r.width + 30.0), a.position.y), 130.0)
+	if is_instance_valid(a) and is_instance_valid(r) and a.get_parent() != null:
+		if a is NPC:
+			r.remove_npc(a)
+		else:
+			r.remove_actor(a)
+
+# ---------------------------------------------------------------- the street does something itself
+func _hazard() -> Dictionary:
+	return calls.own().get("hazards", {}).get(kind.place(), {})
+
+## Only the streets it is made for; a call that goes on into another one has peace there.
+func _here() -> bool:
+	return room.room_id in calls.own().twists.street.places.get(kind.place(), [[]])[0]
+
+func _street_begins() -> void:
+	if not _here():
+		return
+	var h := _hazard()
+	match str(h.get("do", "")):
+		"fish":
+			_fish = Fish.new()
+			_fish.half = Vector2(h.size[0], h.size[1]) * 0.5
+			for s in h.spots:
+				_fish.spots.append(room.clamp_ground(Vector2(nico.position.x + 260.0 + float(s[0]), float(s[1]))))
+			_fish.z_index = -6
+			room.add_child(_fish)
+		"tide":
+			for m in room.enc.get("machines", []):
+				if m.id == "tide":
+					_tide = load("res://scripts/act4/tide.gd").put(room, m)
+
+func _warn(v) -> Array:
+	var w := kind.warn(v)
+	return [w, w]
+
+func _street() -> void:
+	if not _here():
+		return
+	if _fish != null:
+		_slide_on_fish()
+		return
+	var h := _hazard()
+	if clock < _next or not h.get("do", "") in ["front", "rings", "gate", "jets"]:
+		return
+	_next = clock + int(h.get("every", 210))
+	match str(h.do):
+		"front":
+			var dir: float = float(h.sides[_side % h.sides.size()])
+			_side += 1
+			var m := LaneHazard.strip(room, Rect2(0, h.y[0], room.width, h.y[1] - h.y[0]), {"warn": _warn(h.warn), "act": "launch", "share": float(h.nico),
+				"front": float(h.front), "arrow": Vector2(dir, 0), "warn_sfx": str(h.cue), "sfx": "whoosh", "on_catch": _run_over.bind(float(h.foe) - float(h.nico))})
+			var c := Rider.new()
+			c.look = str(h.look)
+			c.mark = m
+			c.dir = dir
+			room.add_thing(c)
+		"rings":
+			for q in [Vector2.ZERO, Vector2(-86, 22), Vector2(86, -20)]:
+				LaneHazard.ring(room, room.clamp_ground(nico.position + q), Vector2(h.size[0], h.size[1]), {"warn": _warn(h.warn), "act": "hit", "share": float(h.nico),
+					"kb": 170.0, "launch": 150.0, "sfx": str(h.cue), "on_catch": _run_over.bind(float(h.foe) - float(h.nico))})
+			Audio.sfx("jet_shimmer", -8.0)
+		"gate":
+			LaneHazard.strip(room, Rect2(h.x[0], room.walk_top, h.x[1] - h.x[0], room.walk_bot - room.walk_top), {"warn": _warn(h.warn), "act": "push", "look": "water",
+				"active": int(h.active), "over": 60, "push": Vector2(float(h.push), 0), "arrow": Vector2(1, 0), "jump": 0.0, "warn_sfx": str(h.cue), "sfx": "splash", "on_catch": _wash})
+		"jets":
+			_jets()
+
+## They are heavier than he is, and it hurts them more: what they lose beyond his share.
+func _run_over(a: Actor, more: float) -> void:
+	if a is Enemy and not a.ally:
+		a.hp = maxi(1, a.hp - int(a.max_hp * more)) if a.hp > 0 else a.hp
+
+func _wash(a: Actor) -> void:
+	if a is Enemy and not a.is_boss:
+		a.receive_hit(room.hazard_actor, {"power": 0.0, "kb": 60.0, "launch": 90.0, "knockdown": true, "unblockable": true, "hitstun": 20, "sfx": "splash"}, 0.0, 1)
+
+## The rows of the fountain, one after the other, as in the fight on the Plaza.
+func _jets() -> void:
+	for m in room.enc.get("machines", []):
+		if m.id != "jets":
+			continue
+		var order := range(m.rects.size()).filter(func(i): return i != _row)
+		_row = order[randi() % order.size()]
+		var q: Array = m.rects[_row]
+		_next = clock + int(m.every)
+		var h := LaneHazard.strip(room, Rect2(q[0], q[2], q[1] - q[0], q[3] - q[2]), {"warn": _warn([70, 95]), "active": int(m.active), "act": "launch",
+			"share": float(m.take), "look": "water", "sfx": str(m.sfx)})
+		for y in [264.0, 291.0, 318.0]:
+			var s: Node2D = load("res://scripts/act4/velvet_things.gd").Spout.new()
+			s.mark = h
+			s.xs = [q[0] + 10.0, (q[0] + q[1]) * 0.5, q[1] - 10.0]
+			s.position = Vector2(0, y)
+			room.world_node.add_child(s)
+
+## Walking is safe. Whoever runs over a mackerel, or falls on one, goes a long way.
+func _slide_on_fish() -> void:
+	var h := _hazard()
+	for a in room.actors:
+		if a.z > 2.0 or a.dead or a is NPC:
+			continue
+		var left := int(a.get_meta("fish", 0))
+		if left > 0:
+			a.set_meta("fish", left - 1)
+			if left > 60:
+				a.position = room.move_actor(a, Vector2(float(h.slide) / float(h.over) * float(a.get_meta("fish_dir", 1)), 0))
+		elif _fish.holds(a.position) and (a.state == "run" or (a.state == "knockdown" and a.lying)):
+			a.set_meta("fish_dir", signf(a.vel.x) if absf(a.vel.x) > 4.0 else float(-a.facing))
+			a.set_meta("fish", 60 + int(h.over))
+			Audio.sfx("tuna_slap", -7.0)
+			room.spawn_fx("splash", a.position, 0.0)
+			if a is Enemy and a.state == "run" and not a.is_boss:
+				a.receive_hit(room.hazard_actor, {"power": 0.0, "kb": 60.0, "launch": 90.0, "knockdown": true, "unblockable": true, "hitstun": 20, "sfx": "fall"}, 0.0, int(a.get_meta("fish_dir")))
+
+# ---------------------------------------------------------------- it is over
+func over(won: bool) -> void:
+	if _over:
+		return
+	_over = true
+	if room == null or not is_instance_valid(room):
+		return
+	room.clear_lane_hazards()
+	if won and has("sleepers") and not awake and panes != null and is_instance_valid(panes) and not panes.list.is_empty():
+		var at: Vector2 = panes.list[0].at
+		panes.list[0].on = true
+		panes.list[0].head = true
+		room.call_from(Vector2(clampf(at.x, room.cam_left() + 70.0, room.cam_right() - 70.0), at.y + 8.0), Act4Part.short("call father"), 2.0)
+	if shy != null and is_instance_valid(shy):
+		var s := _hands_down()
+		if won:
+			GameState.add_cash(int(n("shy_cash", 20.0)))
+			room.float_text(s.position + Vector2(0, -56), "+$%d" % int(n("shy_cash", 20.0)), UIKit.CASHC)
+		s.lose_heart(str(calls.own().get("home", [""])[-1]) if won else "")
+	if won and has("tess"):
+		room.act("tess", "laugh")
+	if not friends.is_empty():
+		_send_off()
+
+func clear() -> void:
+	_over = true
+	if room != null and is_instance_valid(room):
+		if _tide != null and is_instance_valid(_tide):
+			_tide.queue_free()
+		if _fish != null and is_instance_valid(_fish):
+			_fish.queue_free()
+		if panes != null and is_instance_valid(panes):
+			panes.queue_free()
+		if room.batter != null:
+			calls.bat(room, false)
+		for f in friends:
+			if is_instance_valid(f[0]):
+				if f[0] is NPC:
+					room.remove_npc(f[0])
+				else:
+					room.remove_actor(f[0])
+	friends = []
+	_says = []
+
+# ---------------------------------------------------------------- what is drawn
+## Windows that light up in the painted houses, some with a head in them.
+class Panes extends Node2D:
+	var list: Array = []
+	func _process(_d: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		for p in list:
+			if not p.on:
+				continue
+			p.t += 0.016
+			var r := Rect2(p.at - Vector2(8, 13), Vector2(16, 26))
+			draw_rect(r.grow(5.0), Color(1.0, 0.72, 0.34, 0.10))
+			draw_rect(r.grow(2.0), Color(1.0, 0.72, 0.34, 0.20))
+			draw_rect(r, Color("ffd07a"))
+			if p.head:
+				var x := sin(p.t * 1.7) * 1.6
+				draw_circle(p.at + Vector2(x, 1.0), 3.8, Color("3a2540"), true, -1.0, true)
+				draw_rect(Rect2(p.at + Vector2(x - 5.0, 5.0), Vector2(10, 6)), Color("3a2540"))
+			draw_line(r.position + Vector2(8, 0), r.position + Vector2(8, 5.0 if p.head else 26.0), Color("5a3a34"), 1.2)
+			draw_rect(r, Color("4a2c30"), false, 1.4)
+
+## Three wet places full of mackerel.
+class Fish extends Node2D:
+	var spots: Array = []
+	var half := Vector2(45, 8)
+	func holds(p: Vector2) -> bool:
+		return spots.any(func(s): return absf(p.x - s.x) <= half.x and absf(p.y - s.y) <= half.y)
+	func _draw() -> void:
+		var tex := SpriteLib.weapon("fish")
+		for i in spots.size():
+			var c: Vector2 = spots[i]
+			for g in 3:
+				draw_set_transform(c, 0.0, Vector2(1.0, half.y / half.x))
+				draw_circle(Vector2.ZERO, half.x - 4.0 * g, Color(0.70, 0.88, 0.98, 0.13), true, -1.0, true)
+			for k in 7:
+				var at := c + Vector2(-34.0 + 11.3 * k, 5.0 * sin(k * 2.4 + i))
+				draw_set_transform(at, sin(k * 1.9 + i) * 0.7, Vector2(1.0 if (k + i) % 2 == 0 else -1.0, 1.0))
+				if tex:
+					var s := 15.0 / maxf(tex.get_width(), 1.0)
+					draw_texture_rect(tex, Rect2(-7.5, -tex.get_height() * s * 0.5, 15.0, tex.get_height() * s), false)
+				else:
+					draw_circle(Vector2.ZERO, 3.0, Color("9fb8c8"))
+			draw_set_transform(Vector2.ZERO)
+
+## The bus, the cart or the cab that goes with the front of the mark. Its picture is not painted yet.
+class Rider extends Node2D:
+	var look := "bus"
+	var mark: LaneHazard
+	var dir := 1.0
+	func tick() -> void:
+		if not is_instance_valid(mark) or mark.over_now:
+			visible = false
+			if get_parent() != null:
+				queue_free()
+			return
+		position = Vector2(mark.front_x() - dir * 18.0, mark.position.y + 6.0)
+		visible = mark.t > mark.warn - 30
+		queue_redraw()
+	func _draw() -> void:
+		var s := dir
+		var long: float = {"bus": 150.0, "cart": 62.0, "cab": 92.0}[look]
+		var tall: float = {"bus": 62.0, "cart": 26.0, "cab": 34.0}[look]
+		var body: Color = {"bus": Color("2f6f7a"), "cart": Color("7a4a34"), "cab": Color("e0a02c")}[look]
+		var r := Rect2(minf(0.0, -s * long), -tall, long, tall - 7.0)
+		if look != "cart":                      # its light runs ahead
+			draw_colored_polygon(PackedVector2Array([Vector2(0, -16), Vector2(s * 90.0, -6), Vector2(s * 90.0, 6), Vector2(0, -8)]), Color(1.0, 0.92, 0.66, 0.22))
+		draw_rect(r.grow(1.5), Color("1a1226"))
+		draw_rect(r, body)
+		draw_rect(Rect2(r.position, Vector2(long, 5)), body.lightened(0.25))
+		if look == "bus":
+			for i in 5:
+				draw_rect(Rect2(r.position + Vector2(9.0 + 28.0 * i, 11), Vector2(21, 17)), Color("ffd98a"))
+			draw_rect(Rect2(r.position + Vector2(0, 36), Vector2(long, 4)), Color("f1e6cd"))
+		elif look == "cab":
+			draw_rect(Rect2(r.position + Vector2(20, -11), Vector2(50, 12)), body)
+			draw_rect(Rect2(r.position + Vector2(25, -8), Vector2(18, 9)), Color("ffd98a"))
+			draw_rect(Rect2(r.position + Vector2(47, -8), Vector2(18, 9)), Color("ffd98a"))
+			for i in 8:
+				draw_rect(Rect2(r.position + Vector2(4.0 + 11.0 * i, 12), Vector2(5.5, 4)), Color("1a1226"))
+		else:
+			for i in 5:
+				draw_circle(r.position + Vector2(8.0 + 11.5 * i, 0), 7.0, Color("4a4450"), true, -1.0, true)
+		for x in [0.18, 0.82]:
+			draw_circle(Vector2(r.position.x + long * x, -7), 7.5, Color("1a1226"), true, -1.0, true)
+			draw_circle(Vector2(r.position.x + long * x, -7), 3.0, Color("8a8494"), true, -1.0, true)
