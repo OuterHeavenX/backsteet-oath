@@ -80,6 +80,11 @@ func standing(group: int = -1) -> Array:
 func down() -> int:
 	return men.size() - standing().size()
 
+## Somebody whose errand is {"kind": "call"} in a call or {"kind": "stop"} on the line (see Enemy._run_errand: spots, ticks, again, keep, anim)
+## has done it at spot `i` ("done"), or was hit before ("broken").
+func errand(_e: Enemy, _event: String, _i: int) -> void:
+	pass
+
 ## They have seen him: whoever was busy with something stops.
 func notice(group: int = -1) -> void:
 	for e in standing(group):

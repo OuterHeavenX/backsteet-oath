@@ -203,6 +203,11 @@ func tick(room: Node) -> void:
 		_bells = b
 		world.hud.job.bells(b)
 
+## A foe of this call has an errand of its own: the kind knows what it means (AfterPiece.errand).
+func errand_call(_room: Node, e: Enemy, event: String, i: int) -> void:
+	if kind != null and state == "call":
+		kind.errand(e, event, i)
+
 ## The record is over, and he is still busy: she has to say something.
 func _fill_the_air() -> void:
 	var list: Array = own().get("dead", []).filter(func(s): return not s in _dead_said and not str(s).begins_with("+"))

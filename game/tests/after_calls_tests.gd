@@ -18,6 +18,7 @@ func _frame() -> void:
 	check(w.hud.timer_label.text == "CORNER 0/%d" % k._all(), "frame: how many are down (%s)" % w.hud.timer_label.text)
 	check(k.warn([70, 95]) == 70 and not k.twist("rain") and c.gift("candle") == 0 and c.gift("candle", 1) == 1 and c.gift("candle", -1) == 0,
 		"frame: warnings, twists, gifts")
+	check(Story.errand_calls.has("call") and Story.errand_calls.has("stop"), "frame: foes of a call and of a stop may run errands")
 	await snap("call_begin")
 	check(await brawl("punch", func(): return c.state == "over", 9000), "frame: PUNCH alone wins it")
 	await snap("call_handled")

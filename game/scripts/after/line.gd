@@ -45,6 +45,11 @@ func strength(hot: int) -> Dictionary:
 func has_record(id: String) -> bool:
 	return id in records
 
+## A foe of this stop has an errand of its own: the stop knows what it means (AfterPiece.errand).
+func errand_stop(_room: Node, e: Enemy, event: String, i: int) -> void:
+	if stop != null and is_instance_valid(stop):
+		stop.errand(e, event, i)
+
 # ---------------------------------------------------------------- one stop
 func play_stop(id: String, o: Dictionary = {}) -> void:
 	if not After.start(self):
