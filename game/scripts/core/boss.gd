@@ -409,6 +409,12 @@ func spawn_projectile() -> void:
 		return
 	super.spawn_projectile()
 
+## One of two who fight together stays where they fell until the other one is down as well: both have something to say then.
+func _dead_state() -> void:
+	if partner != null and state_t > 60:
+		state_t = 60
+	super._dead_state()
+
 func on_defeated() -> void:
 	super.on_defeated()
 	if brain:
