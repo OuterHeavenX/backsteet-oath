@@ -1325,6 +1325,7 @@ def p_training_dummy(g, x, d, p):
 # ================================================================================================= placing and shared pictures
 from .props_a4 import NEW, UNSEEN
 from .props_a4 import *      # the solid things of Act IV: more p_<type> functions, and UNSEEN
+from .salt import p_salt_boy, p_salt_gentleman, p_salt_lady, p_salt_nurse      # the passengers of Salt Street that can be broken
 
 
 def build(kind, x, d, p=None):
