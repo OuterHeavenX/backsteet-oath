@@ -142,7 +142,7 @@
    ["ah:list", "Light the hundred lamps. The list is on the map."]
   ]
  },
- "characters": {"arthur": {"name": "Arthur Day", "portrait": "arthur"}, "frank": {"name": "Frank Sorrel", "portrait": "frank"}, "inspector": {"name": "Inspector", "portrait": "inspector"}},
+ "characters": {"arthur": {"name": "Arthur Day", "portrait": "arthur"}, "frank": {"name": "Frank Sorrel", "portrait": "frank"}, "inspector": {"name": "Inspector", "portrait": "inspector"}, "voice": {"name": "A voice on the line", "portrait": "phone"}},
  "items": {
   "lamp_list": {"name": "The Clipboard", "kind": "key", "icon": "manifest", "desc": "Schedule of Lamps Discontinued, 1979 to 1988. One hundred lines for somebody's name."},
   "mailbag": {"name": "First Mail to the Sea", "kind": "key", "icon": "mailbag", "desc": "Twelve letters of August 31, 1939. A little wet. A little late."},

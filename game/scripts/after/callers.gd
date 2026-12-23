@@ -34,8 +34,8 @@ func _keep() -> void:
 		After.job._save()
 
 ## A part of a conversation, because something happens in between: its lines from `from` up to, not including, `to`; `cues` count from the
-## first line of the conversation. False = SKIP, or the room is gone.
-func _part(room, id: String, from: int, to: int = 99, cues: Dictionary = {}) -> bool:
+## first line of the conversation. Whoever is `unseen` has a telephone for a face. False = SKIP, or the room is gone.
+func _part(room, id: String, from: int, to: int = 99, cues: Dictionary = {}, unseen: String = "") -> bool:
 	if not valid(room):
 		return false
 	var box: DialogueBox = world.dialogue
@@ -43,7 +43,11 @@ func _part(room, id: String, from: int, to: int = 99, cues: Dictionary = {}) -> 
 		if valid(room) and cues.has(box.idx + from):
 			(cues[box.idx + from] as Callable).call()
 	box.line_shown.connect(turn)
-	await world.say_lines(Content.lines(id).slice(from, to))
+	var lines: Array = Content.lines(id).slice(from, to).duplicate(true)
+	for l in lines:
+		if l[0] == unseen:
+			l[0] = "voice"
+	await world.say_lines(lines)
 	box.line_shown.disconnect(turn)
 	return valid(room) and box.idx >= box.lines.size()
 
@@ -1336,7 +1340,7 @@ func ah_phone(room) -> void:
 		return
 	Audio.sfx("phone_click")
 	room.act(p, "phone", -1)
-	var on := await _part(room, "ah_phone_1", 0, 4)
+	var on := await _part(room, "ah_phone_1", 0, 4, {}, "arthur")
 	if on:                                                    # a second and a half of line, and in it, small, a chair falls over
 		Audio.sfx("radio_static", -17.0, 0.0)
 		await st._rest(room, 0.8)
@@ -1344,7 +1348,7 @@ func ah_phone(room) -> void:
 			return
 		Audio.sfx("crate_fall", -19.0, 0.0, 1.5)
 		await st._rest(room, 0.8)
-		on = await _part(room, "ah_phone_1", 4)
+		on = await _part(room, "ah_phone_1", 4, 99, {}, "arthur")
 	if not valid(room):
 		return
 	Audio.sfx("phone_click", -4.0)
@@ -1719,7 +1723,13 @@ func _knocks(room) -> void:
 		t.position = Vector2(402, 250)
 		room.act(t, "bat", 1)
 		if on:
-			on = await st._talk(room, "ah_hatch_2", {3: func(): room.act(t, "bat_tap", 1), 5: func(): room.act(t, "bat", 1)})
+			var face_: Control = world.dialogue.portrait           # his face down there is dark, hers is not
+			var below := func(): face_.modulate = Color(0.34, 0.30, 0.46)
+			var above := func(how: String):
+				face_.modulate = Color.WHITE
+				room.act(t, how, 1)
+			on = await st._talk(room, "ah_hatch_2", {0: below, 1: above.bind("bat"), 2: below, 3: above.bind("bat_tap"), 4: below, 5: above.bind("bat"), 6: below, 7: above.bind("bat")})
+			face_.modulate = Color.WHITE
 	if not valid(room):
 		return
 	# 3. a hand's breadth each time; at the third she has a foot
