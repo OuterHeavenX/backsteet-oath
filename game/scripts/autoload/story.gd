@@ -349,6 +349,8 @@ func _mara_meet(room: Node) -> void:
 	world.autosave()
 
 # ---------------------------------------------------------------- bosses
+const MEETING := 90.0         # nearer than this nobody makes a speech at him
+
 func start_boss(room: Node, cfg: Dictionary) -> void:
 	busy = true
 	var p: Player = room.player
@@ -358,8 +360,14 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 	var bx := clampf(p.position.x + 170.0 * side, 80.0, room.width - 60.0)
 	if cfg.has("x"):
 		bx = float(cfg.x)
+	elif (bx - p.position.x) * side < MEETING:      # no floor left on that side of him: they come from the other one
+		side = -side
+		bx = p.position.x + 170.0 * side
 	for i in ids.size():
-		var b: Enemy = room.spawn_enemy(ids[i], Vector2(bx + i * 30 * side, room.walk_top + 40 + i * 50), {})
+		var at := Vector2(bx + i * 30 * side, room.walk_top + 40 + i * 50)
+		if not cfg.has("x"):
+			at = _open_spot(room, [at])
+		var b: Enemy = room.spawn_enemy(ids[i], at, {})
 		b.facing = -side
 		b.leash = true
 		bosses.append(b)
@@ -375,6 +383,7 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 		GameState.set_flag(seen_flag)
 	elif not GameState.has_flag(seen_flag):
 		room.set_cutscene(true)
+		p.facing = side
 		Audio.sfx("boss_intro")
 		room.focus_camera((p.position.x + bx) * 0.5)
 		await _wait(room, 0.6)
@@ -436,8 +445,40 @@ func _boss_tip(id: String) -> void:
 ## How the bosses of the first three acts hear and say their last words: on the ground, or on one knee.
 const LOSERS := {"duke": "beaten", "pikes": "one_knee", "otto": "one_knee", "jett": "beaten", "sabine": "one_knee", "kowal": "beaten", "rook": "one_knee"}
 
+## True when somebody who stands (or kneels) there can be seen: not inside a thing, and nothing that is drawn before them covers them.
+func _in_the_open(room: Node, at: Vector2) -> bool:
+	if room.point_blocked(at, 8.0):
+		return false
+	var body := Rect2(at.x - 13.0, at.y - 46.0, 26.0, 46.0)
+	for pr in room.props:
+		if is_instance_valid(pr) and pr.visible and pr.spr.visible and pr.position.y > at.y - 4.0:
+			var pic: Rect2 = pr.spr.get_rect()
+			if Rect2(pr.position + pic.position * pr.spr.scale, pic.size * pr.spr.scale).intersects(body):
+				return false
+	return true
+
+func _free_way(room: Node, from: Vector2, to: Vector2) -> bool:
+	for i in range(1, 41):
+		if room.point_blocked(from.lerp(to, i / 40.0), 9.0):
+			return false
+	return true
+
+## The nearest place to spots[0] where it and all the others, moved along with it, are in the open.
+func _open_spot(room: Node, spots: Array) -> Vector2:
+	var best: Vector2 = spots[0]
+	var cost := INF
+	for dx in range(-240, 241, 12):
+		for dy in [0, 8, 16, 24, 32, -8, -16, -24]:
+			var by := Vector2(dx, dy)
+			if by.length() < cost and spots.all(func(s): return s.x + dx > 26.0 and s.x + dx < room.width - 26.0 and s.y + dy > room.walk_top + 6.0 \
+					and s.y + dy < 292.0 and _in_the_open(room, s + by)):
+				cost = by.length()
+				best = spots[0] + by
+	return best
+
 ## Whoever is beaten has something to say. They get as far as `pose`, Nico walks up to them, and both are in the picture from the
-## first box on: 56 units apart, turned to each other, the camera between them. A second loser stays beside the first.
+## first box on: 56 units apart, turned to each other, the camera between them. A second loser stays beside the first. Where a
+## stack of crates would hide one of them, they get a little further, out of its way.
 func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 	who = who.filter(func(a): return is_instance_valid(a))
 	var p: Actor = room.player
@@ -448,6 +489,10 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 	var side := -1.0 if p.position.x <= first.position.x else 1.0      # he comes from where he stood, unless a wall is there
 	if at.x + side * 56.0 < 30.0 or at.x + side * 56.0 > room.width - 30.0:
 		side = -side
+	var places := [at, at + Vector2(side * 56.0, 2.0), at + Vector2(-side * 42.0, -5.0)]      # the third: Price, when it is Rook
+	for i in range(1, who.size()):
+		places.append(at - Vector2(side * 44.0 * i, -10.0 * i))
+	at = _open_spot(room, places)
 	var spot := at + Vector2(side * 56.0, 2.0)
 	room.focus_camera((at.x + spot.x) / 2.0)
 	for i in who.size():
@@ -458,8 +503,15 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 		a.facing = int(side)
 		var to := at - Vector2(side * 44.0 * i, -10.0 * i)
 		var tw := a.create_tween()
-		tw.tween_property(a, "position", to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await room.walk_to(p, spot, clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0))
+		tw.tween_property(a, "position", to, maxf(0.35, a.position.distance_to(to) / 160.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var pace := clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0)
+	if not _free_way(room, p.position, spot):      # nobody stands behind a stack of crates and walks on the spot
+		for y in [spot.y, 262.0, 274.0, 286.0]:
+			if _free_way(room, Vector2(p.position.x, y), Vector2(spot.x, y)):
+				await room.walk_to(p, Vector2(p.position.x, y), pace)
+				await room.walk_to(p, Vector2(spot.x, y), pace)
+				break
+	await room.walk_to(p, spot, pace)
 	if _valid(room) and is_instance_valid(p):
 		p.facing = -int(side)
 
@@ -599,6 +651,7 @@ func _say_with(room: Node, id: String, cues: Dictionary) -> void:
 		cue.call()
 
 const NIGHT := Color(0.55, 0.7, 1.25)
+const NIGHT_WARM := Color(1.0 / 0.55, 0.74 / 0.7, 0.42 / 1.25)      # lamps stay warm in the blue
 const NIGHT_LAMPS := [[Vector2(361, 170), 74.0, 0.3], [Vector2(520, 150), 44.0, 0.85], [Vector2(572, 52), 40.0, 0.8]]
 const NIGHT_STALL := Rect2(326, 138, 71, 52)      # the kippers, and whoever sells them
 
@@ -620,6 +673,31 @@ func _lit_window(room: Node, r: Rect2, col: Color) -> Sprite2D:
 				return w
 	return null
 
+## Night falls over the painted street: everything blue and dark but the lamps, each [where, how large, how bright]. The scene
+## changes while the screen is black. `ahead` = how far before Nico the light on the ground lies. What was put up comes back, for _day.
+func _night(room: Node, places: Array, ahead: float = 40.0) -> Array:
+	room.modulate = NIGHT
+	room.vis.set_darkness(0.36, 0.01)
+	var lamps: Array = []
+	for l in places:
+		var g: Sprite2D = room.vis.new_glow(l[1])
+		room.vis.paint_glow(g, NIGHT_WARM, l[2])
+		g.position = l[0]
+		room.glow_front.add_child(g)
+		lamps.append(g)
+	room.vis.add_follow_light(room.player, 110.0, NIGHT_WARM, 0.34, Vector2(ahead, -8), true)
+	return lamps
+
+func _day(room: Node, lamps: Array) -> void:
+	for g in lamps:
+		g.queue_free()
+	for g in room.vis.glows.duplicate():
+		if g.get("follow") == room.player:
+			g.spr.queue_free()
+			room.vis.glows.erase(g)
+	room.vis.set_darkness(1.0, 0.01)
+	room.modulate = Color.WHITE
+
 ## 12:40 at night on the same pier: the sisters have gone home, one stall still has its lamp and its radio on, and Nico is up.
 ## It ends in the light of the next day, at the same stall.
 func _radio_night(room: Node, gang: Array) -> void:
@@ -633,20 +711,10 @@ func _radio_night(room: Node, gang: Array) -> void:
 	var p: Player = room.player
 	p.position = Vector2(312, 250)
 	room.act(p, "pockets", 1)
-	room.modulate = NIGHT
-	room.vis.set_darkness(0.36, 0.01)
-	var warm := Color(1.0, 0.74, 0.42) / NIGHT      # lamps stay warm in the blue
-	var lamps: Array = []
-	for l in NIGHT_LAMPS:
-		var g: Sprite2D = room.vis.new_glow(l[1])
-		room.vis.paint_glow(g, warm, l[2])
-		g.position = l[0]
-		room.glow_front.add_child(g)
-		lamps.append(g)
-	var lit := _lit_window(room, NIGHT_STALL, warm)
+	var lamps := _night(room, NIGHT_LAMPS)
+	var lit := _lit_window(room, NIGHT_STALL, NIGHT_WARM)
 	if lit != null:
 		lamps.append(lit)
-	room.vis.add_follow_light(p, 110.0, warm, 0.34, Vector2(40, -8), true)
 	room.focus_camera(400)
 	room._update_camera(true)
 	Audio.play_music("safe_hub", 0.8)
@@ -656,14 +724,7 @@ func _radio_night(room: Node, gang: Array) -> void:
 		await _say("tess_radio_1")
 	await SceneFlow.fade_out(0.7)
 	if _valid(room):
-		for g in lamps:
-			g.queue_free()
-		for g in room.vis.glows.duplicate():
-			if g.get("follow") == p:
-				g.spr.queue_free()
-				room.vis.glows.erase(g)
-		room.vis.set_darkness(1.0, 0.01)
-		room.modulate = Color.WHITE
+		_day(room, lamps)
 		room.act(p, "")
 	await SceneFlow.fade_in(0.8)
 
@@ -1120,18 +1181,24 @@ func _alliance(room: Node) -> void:
 	var p: Player = room.player
 	var allies: Array = []
 	var spots := [["jett", Vector2(380, 250)], ["saints_flanker", Vector2(410, 300)], ["lou", Vector2(440, 236)], ["rhea", Vector2(470, 280)], ["duke", Vector2(350, 320)]]
-	for s in spots:
+	var first := not GameState.has_flag("alliance_seen")
+	for s in (spots.slice(0, 2) if first else spots):      # "That's... two guys." The others come when they are spoken of
 		var a := _spawn_ally(room, s[0], s[1])
 		a.facing = -1
 		allies.append(a)
+	if first:
+		room.focus_camera(390)
 	await _wait(room, 0.5)
 	if not _valid(room):
 		return
-	if not GameState.has_flag("alliance_seen"):
-		await _say("alliance_tess" if GameState.has_flag("tess_raid_done") else "alliance")
+	if first:
+		var talk := "alliance_tess" if GameState.has_flag("tess_raid_done") else "alliance"
+		await _say_with(room, talk, {_line_of(talk, "Plus us."): _comrades.bind(room, spots.slice(2, 4), allies),
+			_line_of(talk, "And the Chain Dogs"): _comrades.bind(room, spots.slice(4), allies)})
 		GameState.set_flag("alliance_seen")
 	if not _valid(room):
 		return
+	room.release_camera()
 	world.hud.refresh_objective()      # they have met: now it is about the bridge
 	room.set_cutscene(false)
 	Audio.play_music("boss", 0.4)
@@ -1161,6 +1228,23 @@ func _alliance(room: Node) -> void:
 	world.autosave()
 
 ## She waits until nobody else is in the street (encounters.json, "calm"): what she has to say is not for Gray Jackets.
+## They come running along the bridge into the picture. Whoever skipped the talk finds them on their way into the fight.
+func _comrades(room: Node, who: Array, allies: Array) -> void:
+	for i in who.size():
+		var to: Vector2 = who[i][1]
+		var a := _spawn_ally(room, who[i][0], Vector2(room.cam_right() + 22.0 + 26.0 * i, to.y + 6.0))
+		a.facing = -1
+		allies.append(a)
+		if world.dialogue.active:
+			_run_up(room, a, to)
+
+func _run_up(room: Node, a: Enemy, to: Vector2) -> void:
+	a.scripted_anim = "run"
+	await room.walk_to(a, to, 190.0)
+	if _valid(room) and is_instance_valid(a):
+		a.scripted_anim = ""
+		a.facing = -1
+
 func _price_meet(room: Node) -> void:
 	var price: NPC = room.find_npc("price")
 	var p: Player = room.player
@@ -1237,11 +1321,20 @@ func _eli_found(room: Node) -> void:
 	eli.set_state("idle")
 	eli.facing = -1
 	room.focus_camera(eli.position.x - 20.0)
-	var mara: NPC = room.spawn_npc("mara", "mara", Vector2(30, 300), {"mode": "idle", "talk": false})
-	await room.walk_to(mara, eli.position + Vector2(-20, 24), 110.0)
+	var mara: NPC = room.spawn_npc("mara", "mara", Vector2(maxf(room.cam_left() - 24.0, 30.0), 300), {"mode": "idle", "talk": false})
+	mara.scripted_anim = "run"
+	await room.walk_to(mara, eli.position + Vector2(6, 34), 190.0)      # past Nico and round Eli: the three of them can all be seen
+	await room.walk_to(mara, eli.position + Vector2(28, 3), 120.0)
 	if not _valid(room):
 		return
-	await _say("eli_found")
+	mara.scripted_anim = ""
+	mara.facing = -1
+	var hug := _line_of("eli_found", "Mara hugs him")
+	await _say_with(room, "eli_found", {_line_of("eli_found", "You IDIOT!"): func(): eli.facing = 1,
+		hug: func():
+			if world.dialogue.active:
+				room.pair_start("eli", "mara", "squeeze", eli.position + Vector2(11.4, 1)),
+		hug + 1: _after_the_hug.bind(room, eli)})
 	if not _valid(room):
 		return
 	room.release_camera()
@@ -1257,6 +1350,14 @@ func _eli_found(room: Node) -> void:
 	room.set_cutscene(false)
 	busy = false
 	world.autosave()
+
+## They let go, and both of them look at Nico.
+func _after_the_hug(room: Node, eli: NPC) -> void:
+	room.pair_end(not world.dialogue.active)
+	while _valid(room) and is_instance_valid(eli) and not eli.visible:
+		await get_tree().physics_frame
+	if _valid(room) and is_instance_valid(eli):
+		eli.facing = -1
 
 # ---------------------------------------------------------------- ending
 func _rook_ending(room: Node) -> void:
@@ -1531,16 +1632,22 @@ func _tess_neon(room: Node) -> void:
 	if not _valid(room):
 		return
 	p.facing = -int(side)
-	t.facing = int(side)
-	await _say("tess_neon")
+	room.act(t, "bat", int(side))
+	await _say_with(room, "tess_neon", {_line_of("tess_neon", "She walks off"): _tess_goes.bind(room, t, -side)})
 	if not _valid(room):
 		return
 	GameState.set_flag("tess_neon_done")
-	t.scripted_anim = "walk"
-	_walk_off(room, t, Vector2(room.cam_left() - 40, t.position.y))
 	room.set_cutscene(false)
 	busy = false
 	world.autosave()
+
+const ROOF_LAMPS := [[Vector2(57, 175), 54.0, 0.5]]      # over the door of the stairs
+
+## Away from him, the bat on her shoulder, while the line about it is read.
+func _tess_goes(room: Node, t: NPC, way: float) -> void:
+	if _valid(room) and is_instance_valid(t):
+		room.act(t, "bat_walk", int(way))
+		_walk_off(room, t, Vector2(room.cam_left() - 40.0 if way < 0.0 else room.cam_right() + 40.0, t.position.y))
 
 func _tess_roof(room: Node) -> void:
 	busy = true
@@ -1582,14 +1689,28 @@ func _tess_roof(room: Node) -> void:
 	GameState.give_gear("rosie_mixtape")
 	_note("tess_truth")
 	_set_stage("underline")
-	# they get up; she goes on the air from up here, he listens and looks at the red lamp on the mast
+	# they get up and stay until midnight; she goes on the air from up here, he listens and looks at the red lamp on the mast
 	roof.walk_to(t2, Vector2(318, 266), 70.0)
 	await roof.walk_to(roof.player, Vector2(368, 268), 70.0)
 	if not _valid(roof):
 		return
+	await SceneFlow.fade_out(0.7)
+	if not _valid(roof):
+		SceneFlow.fade_in(0.3)
+		return
 	roof.act(t2, "headphones", 1)
 	roof.act(roof.player, "look_up", 1)
-	await _say("tess_radio_3")
+	var lamps := _night(roof, ROOF_LAMPS, -25.0)      # (the light lies between the two)
+	Audio.sfx("radio_static", -14.0)
+	await SceneFlow.fade_in(0.8)
+	if _valid(roof):
+		await _say("tess_radio_3")
+	await SceneFlow.fade_out(0.7)
+	if _valid(roof):      # the next evening
+		_day(roof, lamps)
+		roof.act(t2, "")
+		roof.act(roof.player, "")
+	await SceneFlow.fade_in(0.8)
 	if not _valid(roof):
 		return
 	await _say("act3_card")

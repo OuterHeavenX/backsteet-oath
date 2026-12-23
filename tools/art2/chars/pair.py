@@ -22,6 +22,7 @@ ORDER = ['dance', 'hug', 'kiss', 'shoulder', 'forehead', 'dance_twirl', 'dance_d
 # what only happens at the top of the wheel, and only in these clothes
 WHEEL = ['hands', 'hands_his', 'hands_hers', 'hands_look', 'hands_down', 'hands_laugh', 'hands_still', 'hands_both', 'hands_cloth']
 WHEEL_PAIRS = [('nico', 'tess_fair')]
+FAMILY = [('eli', 'mara')]                             # old friends: one hug, and a hard one
 GUESTS = [('townb', 'townd'), ('townc', 'towna')]      # who only dances at the edge of the floor
 
 
@@ -205,6 +206,14 @@ def anims():
                             hug(-9.2, 7.4, 0.0, b=dict(toe_f=24.0, toe_n=8.0)), hug(-9.2, 7.4, 1.0),
                             hug(-9.2, 7.4, 0.3, a=dict(tilt=11.0), b=dict(tilt=10.0))],
                     seq=[0, 0, 1, 2, 2, 3, 3, 3, 4, 4, 4], loop_from=5, fps=4, loop=True, drag=0.5)
+
+    # ---- squeeze: the hug of an old friend who has been worried sick. Her chin is over his shoulder, his eyes pop
+    def squeeze(k, ea, eb='bliss', **a):
+        return hug(-9.2, 5.6, k, a=dict(dict(expr=ea, tilt=-4.0, lean=-3.0, look=(1.0, -0.3)), **a), b=dict(expr=eb, tilt=2.0, toe_f=30.0))
+    A['squeeze'] = dict(A['hug'], frames=[hug(-11.4, 11.4, a=dict(open_a, expr='surprised'), b=dict(open_b, expr='effort'), order=HOLD),
+                                          hug(-10.0, 9.0, a=dict(step_a, expr='surprised', tilt=0.0), b=dict(step_b, expr='effort')),
+                                          squeeze(0.0, 'surprised'), squeeze(1.0, 'effort'), squeeze(0.4, 'bliss', tilt=2.0)],
+                        seq=[0, 1, 2, 2, 3, 3, 3, 2, 3, 3, 3, 4, 4, 4, 4, 3, 3], loop_from=11, fps=5)
 
     # ---- kiss: they look, lean in, close their eyes, and stay
     def kiss(d, ta, tb, k=0.0, ea='tender', eb='tender', a=None, b=None):

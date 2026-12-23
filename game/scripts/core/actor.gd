@@ -824,6 +824,15 @@ func hand_point(carry: bool = false) -> Vector2:
 		return hand[frame][0]
 	return Vector2(10, -30) if not carry else Vector2(0, -48)
 
+## Most sheets draw the raised arms of "carry" behind the head: a box up there would float over the cap. They hold it before the
+## chest, where it is plain that both arms are round it.
+const BEFORE_CHEST := Vector2(11, -11)
+
+func _arms_show() -> bool:
+	var hand: Array = sheet.get("hand", [])
+	var up := int(SpriteLib.anim_def(sheet, "carry").frames[0])
+	return up >= hand.size() or int(hand[up][2]) == 1
+
 func hand_angle() -> float:
 	var hand: Array = sheet.get("hand", [])
 	if cur_frame < hand.size():
@@ -919,7 +928,7 @@ func _stand_anim() -> Array:
 	return _pose("stand")
 
 ## What a scene's stroll turns into while the person is not moving.
-const STROLL_REST := {"stroll": "stand", "stroll_hold": "hold_hand", "stroll_hold_back": "hold_hand_back"}
+const STROLL_REST := {"stroll": "stand", "bat_walk": "bat", "stroll_hold": "hold_hand", "stroll_hold_back": "hold_hand_back"}
 
 ## A pose the way it is played. Whoever sits or stands and has a line to say talks with their hands while it is typed; a
 ## stroll keeps step with the ground and comes to rest when the walker stops.
@@ -1183,7 +1192,7 @@ func _update_visual() -> void:
 		var hp_pt := hand_point()
 		var grip: Vector2 = weapon_spr.get_meta("grip", Vector2(3, 3))
 		if is_carrying_heavy():
-			hp_pt = hand_point(true)
+			hp_pt = hand_point(true) if _arms_show() else BEFORE_CHEST
 			var tex := weapon_spr.texture
 			weapon_spr.position = hp_pt
 			weapon_spr.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())

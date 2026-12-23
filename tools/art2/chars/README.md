@@ -28,6 +28,7 @@ How a sheet is built: the docstrings of `gen_chars2.py`, `poses.py`, `rig.py` an
 | `climb` | Tess | 4 | up a ladder, her back to us | hands on rails 18 to 19 u apart, 33 to 42 up; feet on rungs 0 and 7 up; the ladder is not in the picture; loops at 7 fps, move her up yourself |
 | `back` | Tess | 3 | stands with her back to us, head back, eyes on something high; in the band jacket LAMPLIGHT can be read | |
 | `bat` | Tess | 4 | at ease, bat on her shoulder | the bat is in the picture, as in the next two |
+| `bat_walk` | Tess | 8 | walks off with the bat on her shoulder; at ease (`bat`) when she stops | |
 | `bat_tap` | Tess | 2 | set in a lane: taps the boards twice, then waits, bat low | |
 | `swing` | Tess | 7 | the aluminium bat, from the shoulder through; 21 ticks, plays once | hit at tick 9: 15 to 34 in front, 28 up |
 | `sit`, `sit_talk` | Odette, Walter | 4 | a seat 14 u high. Walter's stool is in his picture, Odette's seat is not | hips 3 behind the anchor, feet 4 to 8 in front |
@@ -142,6 +143,7 @@ All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawi
 |-|-|-|-|
 | `dance` | 8 | 16.4 u | a slow dance, 8 steps at 5 fps |
 | `hug` | 5 | 22.8 u | 1.25 s to come together, then holds and breathes |
+| `squeeze` | 5 | 22.8 u | only `pair_eli_mara`: a hug that takes his breath away |
 | `kiss` | 6 | 19.2 u | 1.6 s to lean in, then holds |
 | `forehead` | 3 | 17.6 u | foreheads together |
 | `shoulder` | 4 | 13.6 u | on a bench with its seat at 11 u, both look the same way, her head on his shoulder; he sits ahead of her |
