@@ -470,7 +470,7 @@ func _hold_messages(in_scene: bool) -> void:
 		if LEVEL_SECS - levelup_t < FRESH:
 			_level_later = levelup.get_meta("said")
 		levelup.visible = false
-	if in_scene:
+	if in_scene or talk:
 		return
 	if not _level_later.is_empty():
 		var l := _level_later
