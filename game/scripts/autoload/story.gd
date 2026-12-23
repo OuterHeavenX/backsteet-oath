@@ -675,9 +675,9 @@ func _lit_window(room: Node, r: Rect2, col: Color) -> Sprite2D:
 
 ## Night falls over the painted street: everything blue and dark but the lamps, each [where, how large, how bright]. The scene
 ## changes while the screen is black. `ahead` = how far before Nico the light on the ground lies. What was put up comes back, for _day.
-func _night(room: Node, places: Array, ahead: float = 40.0) -> Array:
+func _night(room: Node, places: Array, ahead: float = 40.0, light: float = 0.36) -> Array:
 	room.modulate = NIGHT
-	room.vis.set_darkness(0.36, 0.01)
+	room.vis.set_darkness(light, 0.01)
 	var lamps: Array = []
 	for l in places:
 		var g: Sprite2D = room.vis.new_glow(l[1])
@@ -1227,7 +1227,6 @@ func _alliance(room: Node) -> void:
 	busy = false
 	world.autosave()
 
-## She waits until nobody else is in the street (encounters.json, "calm"): what she has to say is not for Gray Jackets.
 ## They come running along the bridge into the picture. Whoever skipped the talk finds them on their way into the fight.
 func _comrades(room: Node, who: Array, allies: Array) -> void:
 	for i in who.size():
@@ -1245,6 +1244,7 @@ func _run_up(room: Node, a: Enemy, to: Vector2) -> void:
 		a.scripted_anim = ""
 		a.facing = -1
 
+## She waits until nobody else is in the street (encounters.json, "calm"): what she has to say is not for Gray Jackets.
 func _price_meet(room: Node) -> void:
 	var price: NPC = room.find_npc("price")
 	var p: Player = room.player
@@ -1700,7 +1700,7 @@ func _tess_roof(room: Node) -> void:
 		return
 	roof.act(t2, "headphones", 1)
 	roof.act(roof.player, "look_up", 1)
-	var lamps := _night(roof, ROOF_LAMPS, -25.0)      # (the light lies between the two)
+	var lamps := _night(roof, ROOF_LAMPS, -25.0, 0.6)      # (the light lies between the two; it was evening before)
 	Audio.sfx("radio_static", -14.0)
 	await SceneFlow.fade_in(0.8)
 	if _valid(roof):
