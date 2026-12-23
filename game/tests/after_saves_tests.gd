@@ -20,6 +20,8 @@ func _old() -> void:
 	await _load(OLD % "finished")
 	check(After.lamps.count() == 0 and Pay.have() == 0 and GameState.has_flag("act4_done") and room() != null, "old: a game finished in 1.8.0 goes on, with an empty book (%s)" % JSON.stringify(GameState.after))
 	check(After.lamps.look().is_empty() and After.job == null, "old: and nobody says lamp before Eli does")
+	check(After.parts.story.due("int_diner") == "", "old: Dot has her word first")
+	GameState.set_flag("act4_welcomed")
 	check(After.parts.story.due("int_diner") == "ah_list" or not After.wants("ah_list"), "old: Eli has something to show him in the diner (%s)" % After.parts.story.due("int_diner"))
 	GameState.set_flag("lamp_list")
 	var got: Array = After.lamps.look()

@@ -4,7 +4,7 @@ extends "res://tests/act4_base.gd"
 
 const PARTS := ["fortune", "cards", "nights", "ink", "ribbon", "golfers", "pianist", "ride", "lost", "closed", "patrol", "organ", "air",
 	"again", "tuesday", "wheel_day", "six", "away", "stalls", "tickets", "wheel", "skips", "plus"]
-const AFTER := ["act4_welcomed"]
+const AFTER := ["act4_welcomed", "calls_told"]
 const GEAR := ["the_record"]                 # she has given him the record already
 
 func jobs() -> Node:
