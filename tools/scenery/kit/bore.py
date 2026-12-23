@@ -97,16 +97,17 @@ def iron_(mood='dry', part='pan'):
         if part == 'flange':
             col = s.mix(s.mul(s.smooth(f, .40, .62), .6), lin('#66615c'), lin('#94846c'))
     elif mood == 'wet':
-        col = s.mix(r, lin('#1e2a2a'), lin('#3a4642'))
+        col = s.mix(r, lin('#263432'), lin('#4a5852'))
         col = s.mix(s.mul(s.smooth(s.add(n, s.mul(r2, .2)), .56, .76), .7), col, lin('#5a3a28'))
         col = s.mix(s.mul(s.smooth(run, .54, .66), .6), col, lin('#4c8078'))
         col = s.mix(s.mul(up, .5), col, lin('#6aa89c'))
         ro, sp = s.mixf(s.smooth(run, .45, .6), .34, .10), .8
     else:
-        col = s.mix(r, lin('#a4acb2'), lin('#d6d8d6'))
+        calm = s.smooth(z, .5, 1.6, .35, 1.)                                      # behind people's heads the paint has held better
+        col = s.mix(r, lin('#a2a6a6'), lin('#dcdad0'))
         col = s.mix(s.mul(s.smooth(n, .50, .74), .4), col, lin('#8494a4'))
-        col = s.mix(s.mul(s.smooth(s.add(run, s.mul(r2, .10)), .60, .72), .75), col, lin('#a0582e'))
-        col = s.mix(s.mul(s.smooth(s.add(n, s.mul(f, .25)), .74, .80), .85), col, lin('#6a3a26'))
+        col = s.mix(s.mul(s.smooth(s.add(run, s.mul(r2, .12)), .57, .68), s.mul(calm, .85)), col, lin('#a4562a'))
+        col = s.mix(s.mul(s.smooth(s.add(n, s.mul(f, .25)), .70, .77), s.mul(calm, .9)), col, lin('#64341f'))
         col = s.mix(s.mul(up, .7), col, lin('#f4f2ea'))
         ro, sp = .7, .35
     col = s.mix(.22, col, s.times(col, s.mix(f, (.5,) * 3, (1.5,) * 3)))
@@ -187,6 +188,7 @@ def ring(K, u, mood='dry', T=None, holes=(), g=None, penny=True, top=None):
     top = T.top if top is None else top
     pan, fl, dark, F = iron_(mood), iron_(mood, 'flange'), flat(dict(dry='#0e0a08', wet='#050a0a', deep='#2c3040')[mood], .9), .13
     a, b, w = u + .55, u + W - .55, 3.1
+    hd, shd = flat(dict(dry='#a8987e', wet='#6c847c', deep='#a87458')[mood], .5, .5), flat(dict(dry='#3a322c', wet='#121c1c', deep='#8a5a44')[mood], .8)
     hs = [h for h in holes if h.u0 < u + W and h.u1 > u]
     _strip(g, T, u - .5, u + .5, .0, .0, dark, hs, top)                           # the joint
     cuts = sorted({a, a + w, b - w, b} | {q for h in hs for q in (h.u0, h.u1) if a < q < b} | ({a + w + k * (b - a - 2 * w) / 6 for k in range(7)} if hs else set()))
@@ -211,10 +213,11 @@ def ring(K, u, mood='dry', T=None, holes=(), g=None, penny=True, top=None):
         if not free(x, y, hs, 2.5):
             continue
         d, z = T.at(y, F)
+        g.lathe([(.050, -.003), (.088, -.003)], X(x), d, z, shd, 9, 'y')          # the grease and shadow round its head
         if j == odd and kind == 'gap':
             g.lathe([(0, -.004), (.050, -.004)], X(x), d, z, dark, 9, 'y')
             continue
-        m, q = (iron_(mood, 'pan') if mood == 'deep' else fl), .054
+        m, q = hd, .058
         if j == odd:
             m, q = dict(brass=(_brass(mood), .046), big=(fl, .066), wood=(wood('#a87c4c', .5), .056), red=(paint('#a83a2c', .5, .5, .5), .046), new=(metal('#b8bcc0', .35, .1, .2), .048))[kind]
         g.lathe([(0, -.036), (q * .8, -.030), (q, -.010), (q, 0)], X(x), d, z, m, 6, 'y', smooth=False)
@@ -368,7 +371,7 @@ def whale(K, u0=190, u1=540, mood='dry', T=None):
     line = {}
     g = G('ribs')
     for i in range(28):
-        u = 292 + 8.75 * i
+        u = 292 + 8.5 * i
         L = 44 * math.sin(math.pi * min(1., .36 + i * .024)) ** .9 * (1 - i / 33) + 7 if i > 1 else (30, 38)[i]
         y = spine(u)
         pts, rr = [], []
@@ -540,7 +543,7 @@ def togo(w=520, h=130):
     c = '#f0e8d4'
     p.text('6 FT', 'PermanentMarker', 58, 104, 36, c, 190)
     p.text('TO GO', 'PermanentMarker', 58, 104, 92, c, 196)
-    p.line([(4, 108), (80, 70), (206, 20)], c, 5)
+    p.line([(4, 112), (206, 14)], c, 3)
     p.text('DONE', 'PermanentMarker', 68, 412, 52, c, 200)
     for k in range(3):
         p.line([(316 + k * 8, 94 + k * 12), (420, 90 + k * 12), (506 - k * 12, 95 + k * 11)], c, 5)
@@ -589,8 +592,6 @@ def shield(K, u=1040, y=122, r=88, mood='dry', T=None):
     for l, t in ((91, .16), (155, .14)):                                          # the decks
         g.box(x - hw(l), x + hw(l), d0 + .05, d0 + .55, dz(l) - t / 2, dz(l) + t / 2, st, top=wood('#8a6a48', .6, .7, .8))
         ul.rivets(g, [(x - hw(l) + .12 + k * (2 * hw(l) - .24) / 16, d0 + .05, dz(l)) for k in range(17)], .020, st, 6)
-    for a in (-.62, .62):                                                         # struts above
-        g.box(x + a * R0 * .62 - .07, x + a * R0 * .62 + .07, d0 + .30, d0 + .55, dz(91), zc + math.sqrt((R0 * .75) ** 2 - (a * R0 * .62) ** 2), s3)
     # breasting boards below, clay in their joints
     W_ = [wood(a, .6, .7, .8) for a in (('#8a6844', '#7a5a3a', '#96744c') if mood != 'deep' else ('#a09c94', '#8c8a88', '#b0aca4'))]
     b = -hw(170)
@@ -618,7 +619,7 @@ def shield(K, u=1040, y=122, r=88, mood='dry', T=None):
     g.box(a - .05, a + .05, d - .05, d + .03, z + .06, z + .11, cloth('#f0e6d0'))
     g.rod((a - .03, d - .06, z + .10), (a + .03, d - .06, z + .13), .008, ch, 4)
     g.build()
-    geo.card(togo(), X(u), dz(76), X(84), 21 / 26.63, d0 + .50, fade=.0, glow=.12, name='chalk sharp')
-    d = d0 + .09
-    geo.card(when(), X(984), Z(168, d), X(15), 24 / 26.63, d, rot=-.05, name='list solid sharp')
+    geo.card(togo(), X(u), dz(79), X(70), 18 / 26.63, d0 + .50, fade=.0, glow=.12, name='chalk sharp')
+    d = d0 - .03
+    geo.card(when(), X(990), Z(171, d), X(19), 30 / 26.63, d, rot=-.05, name='list solid sharp')
     return T
