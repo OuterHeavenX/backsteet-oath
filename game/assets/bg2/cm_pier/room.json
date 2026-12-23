@@ -1139,5 +1139,11 @@
     0.8
    ]
   }
+ ],
+ "moods": [
+  {
+   "name": "night",
+   "requires": "night"
+  }
  ]
 }
