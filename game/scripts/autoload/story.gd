@@ -457,6 +457,12 @@ func _in_the_open(room: Node, at: Vector2) -> bool:
 				return false
 	return true
 
+func _free_way(room: Node, from: Vector2, to: Vector2) -> bool:
+	for i in range(1, 41):
+		if room.point_blocked(from.lerp(to, i / 40.0), 9.0):
+			return false
+	return true
+
 ## The nearest place to spots[0] where it and all the others, moved along with it, are in the open.
 func _open_spot(room: Node, spots: Array) -> Vector2:
 	var best: Vector2 = spots[0]
@@ -498,7 +504,14 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 		var to := at - Vector2(side * 44.0 * i, -10.0 * i)
 		var tw := a.create_tween()
 		tw.tween_property(a, "position", to, maxf(0.35, a.position.distance_to(to) / 160.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await room.walk_to(p, spot, clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0))
+	var pace := clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0)
+	if not _free_way(room, p.position, spot):      # nobody stands behind a stack of crates and walks on the spot
+		for y in [spot.y, 262.0, 274.0, 286.0]:
+			if _free_way(room, Vector2(p.position.x, y), Vector2(spot.x, y)):
+				await room.walk_to(p, Vector2(p.position.x, y), pace)
+				await room.walk_to(p, Vector2(spot.x, y), pace)
+				break
+	await room.walk_to(p, spot, pace)
 	if _valid(room) and is_instance_valid(p):
 		p.facing = -int(side)
 

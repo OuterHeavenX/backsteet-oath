@@ -1189,6 +1189,13 @@ func test_last_look() -> void:
 			var p := room().player
 			check((them + [p]).all(func(a): return Story._in_the_open(room(), a.position)), "%s, beaten at %d: everybody can be seen %s" % [row[1], int(x), (them + [p]).map(func(a): return a.position.round())])
 			check(absf(them[0].position.x - p.position.x) > 40.0 and signf(them[0].position.x - p.position.x) == p.facing and them[0].facing == -p.facing, "%s, beaten at %d: face to face" % [row[1], int(x)])
+	# and he finds his way round a stack that stands between them
+	await start_world(at("iy_foundry", "x:240", LATE, "x"))
+	_beaten(["otto"], 420.0)
+	room().player.position = Vector2(262, 238)
+	Story._face_to_face(room(), room().actors.filter(func(a): return a is Boss), "one_knee")
+	await frames(240)
+	check(absf(room().player.position.x - room().actor_for("otto").position.x) < 70.0, "Nico walks round the crates to Otto %s" % room().player.position.round())
 	# introductions: he looks at them and they at him, also at the far end of the room
 	for row in [["oq_chainlot", "chain_dogs"], ["iy_foundry", "foundry"]]:
 		for x in [1400, 960]:
