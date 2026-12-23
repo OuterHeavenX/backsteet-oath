@@ -107,7 +107,7 @@ func objective() -> String:
 func fill(text: String) -> String:
 	var t := int(book().get("told_drum", 0))
 	var n: int = After.lamps.count() if After.lamps != null else 0
-	return text.replace("{told_drum}", "%d:%02d" % [t / 60, t % 60]).replace("{lamps}", _number(n, text.begins_with("{"))).replace("{lamps_less}", _number(maxi(n - 1, 0), text.begins_with("{")))
+	return text.replace("{told_drum}", "%d:%02d" % [t / 60, t % 60]).replace("{lamps}", _number(n, text.begins_with("{lamps}"))).replace("{lamps_less}", _number(maxi(n - 1, 0), text.begins_with("{lamps_less}")))
 
 ## People count in words: twenty-five. `first` = it begins the sentence.
 static func _number(n: int, first: bool) -> String:
