@@ -468,7 +468,7 @@ func _names() -> void:
 				if f in common or f.begins_with("_") or f.begins_with("talk_") or f.begins_with("retry_") or f.begins_with("@"):
 					continue
 				if f.begins_with("errand_") or f.begins_with("use_") or f.begins_with("clear_") or f.begins_with("intro_") or f.begins_with("beaten_") or f.begins_with("ah_") or f.begins_with("a4_") or f.begins_with("count_"):
-					if seen.has(f) and f != "use_booth":        # (the Tuesday job hands that one on to the date)
+					if seen.has(f) and not f in ["use_booth", "use_harold"]:        # (the Tuesday job hands that one on to the date, a night call hands Harold back to his job)
 						twice.append("%s in %s and %s" % [f, seen[f], n])
 					seen[f] = n
 	check(twice.is_empty() and seen.size() > 60, "names: no two pieces answer the same call (%s, %d names)" % [twice, seen.size()])
