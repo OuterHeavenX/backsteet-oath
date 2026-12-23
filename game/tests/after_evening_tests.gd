@@ -384,7 +384,7 @@ func _stars() -> void:
 	tidy("stars")
 
 func _eight() -> void:
-	await in_tent({"level": 18, "won": ["bt_7a", "bt_8a"]})
+	await in_tent({"level": 18, "won": ["bt_7a", "bt_8a"], "book": {"open_met": 1}})
 	var t := tent()
 	t.raise(8, 1, true)
 	check(await until(func(): return t.state == "bout", 900), "eight: only the second bout")
@@ -500,7 +500,7 @@ func _open_all() -> void:
 
 # ---------------------------------------------------------------- from outside
 func _ways() -> void:
-	await evening("oq_kettle", "x:600", {"level": 18})
+	await evening("oq_kettle", "x:600", {"level": 18, "after": {"story": {"list": 1}, "bigtop": {}}})
 	var t := tent()
 	var l: Dictionary = After.lamps.lamp("bt_4b")
 	check(t.pause_card().is_empty() and not GameState.check("gate:bigtop"), "ways: no tent yet, no card")

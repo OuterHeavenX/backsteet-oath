@@ -249,6 +249,7 @@ func _go(text: String, what: Dictionary, pos: Vector2, w: float, col: Color = Co
 	while fs > 7.5 and UIKit.font_bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(fs)).x > w - 26.0:
 		fs -= 0.5
 	l.add_theme_font_size_override("font_size", SheetKit.fs(fs))
+	l.clip_text = true
 	b.fit()
 	b.position = pos
 	b.size = Vector2(w, FOOT)
@@ -293,8 +294,8 @@ static func draw_poster(c: CanvasItem, t: AfterPart, i: int, k: float) -> void:
 	if i == OPEN:
 		_draw_bell(c, Vector2(w * 0.5, 74))
 	else:
-		_words(c, UIKit.font_big, "No. %d" % i, Rect2(8, 7, w - 16, 14), 9.0, INKY)
 		_faces(c, FACES[i], box, k)
+		_words(c, UIKit.font_big, "No. %d" % i, Rect2(8, 7, 40, 14) if i == 6 else Rect2(8, 7, w - 16, 14), 9.0, INKY)      # Mae's feathers need the room
 	_words(c, UIKit.font_big, str(t.own().get("posters", {}).get("bt_%d" % i if i < OPEN else "bt_open_ring", [""])[0]), Rect2(8, 124, w - 16, 34), 12.0, INKY)
 	if i < OPEN:
 		var got: Array = t.stars_of(i)

@@ -224,6 +224,9 @@ func _sweep() -> void:
 		_nuts.gone()
 	_nuts = null
 	room.clear_lane_hazards()
+	for x in room.bubbles:
+		if is_instance_valid(x):
+			x.queue_free()
 
 ## What he holds goes to Benny (`keep`), who gives it back whichever way the evening ends; what he picked up in the ring stays there.
 func _empty_hands(keep: bool) -> void:
@@ -1052,7 +1055,7 @@ func _again() -> void:
 ## From the second try on the front row sends peanuts, from the third Benny knows something.
 func _help() -> void:
 	var at: Array = own().get("lists", {}).get("star", [640, 281])
-	_nuts = AfterThing.put(world.room, "peanuts", Vector2(float(at[0]), float(at[1])), {"color": Color("c9823c"), "hit": func(_who): _eat()})
+	_nuts = AfterThing.put(world.room, "peanuts", Vector2(float(at[0]), float(at[1])), {"size": Vector2(12, 16), "color": Color("c9823c"), "hit": func(_who): _eat()})
 	if tries == 1:
 		behind(str(Content.bubbles.get("bt_lost_peanuts", [["", ""]])[0][1]))
 	var tips: Array = Content.lines("bt_tips")
