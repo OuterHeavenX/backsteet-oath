@@ -193,6 +193,50 @@ def live_water(K, u0, u1, y0, y1, kind='canal', shimmer=True, behind=False):
         K.add_ambient('water_shimmer', u0, y0, w=round(u1 - u0, 1), h=round(y1 - y0, 1), at=True, **(dict(rate=round((u1 - u0) / 700, 1)) if u1 - u0 > 1000 else {}))
 
 
+
+@art2d.cached
+def _trail_art(c, core_='#fff6dc', seed=0, w=96, h=512, v=4):
+    """light lying on water that is almost still: short strokes one below the other, close and bright under the lamp, wider apart and thinner towards us"""
+    from PIL import Image
+    import numpy as np
+    r = random.Random(seed + 11)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    a, hot = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
+    y, drift = 3., 0.
+    while y < h - 6:
+        t = y / h
+        drift = drift * .7 + r.uniform(-1, 1) * w * (.03 + .07 * t)
+        half, thick = w * (.15 + .24 * t ** .7) * r.uniform(.55, 1.15), 2.6 + 3.8 * t * r.uniform(.6, 1.2)
+        k = (1 - t) ** .75 * r.uniform(.62, 1.)
+        for dx, hh, q in ((0, half, 1.), (r.choice([-1, 1]) * half * 1.35, half * .34, .55 * (r.random() < .45))):
+            d = np.clip(1 - np.abs(xx - w / 2 - drift - dx) / max(hh, 1.), 0, 1)
+            e = np.clip(1 - np.abs(yy - y) / (thick * (.35 + .65 * d ** .6)), 0, 1)
+            m = np.clip(d * 3.2, 0, 1) * np.clip(e * 2.2, 0, 1) * k * q
+            a = np.maximum(a, m)
+            hot = np.maximum(hot, np.clip(d * 1.7 - .55, 0, 1) * np.clip(e * 2, 0, 1) * (1 - t * .85) * q)
+        y += thick * (1.35 + .9 * t) * r.uniform(.9, 1.35)
+    soft = np.clip(1 - np.abs(xx / (w - 1) * 2 - 1) / .72, 0, 1) ** 1.6 * (1 - yy / h) ** 1.2 * .30          # the glow between the strokes
+    a = np.clip(np.maximum(a, soft), 0, 1)
+    A, B = (np.array([int(q[i:i + 2], 16) for i in (1, 3, 5)], np.float32) for q in (c, core_))
+    rgb = A + (B - A) * hot[..., None]
+    return Image.fromarray(np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+def trail(u, y0, y1, w=13., c='#ffb450', a=1., e=3.4, z=None, core_='#fff2cc', seed=None):
+    """the long trembling stripe a lamp at screen x = u lays on the water at night, from line y0 (below the lamp) to line y1; w = width in units, e = how bright.
+    Boats, piles and rails that stand in front of it cut it off, as they should"""
+    from .skyport import _soft
+    z = (_wz(core.K) if z is None else z) + .006
+    me = bpy.data.meshes.new('trail')
+    me.from_pydata([(X(u - w), D(y1, z), z), (X(u + w), D(y1, z), z), (X(u + w), D(y0, z), z), (X(u - w), D(y0, z), z)], [], [(0, 1, 2, 3)])
+    geo._uv(me, False)
+    me.materials.append(_soft(_trail_art(c, core_, int(u * 7) % 5 if seed is None else seed), a, e))
+    o = bpy.data.objects.new('foam trail noink flat', me)
+    geo.link(o)
+    o.visible_diffuse = o.visible_glossy = o.visible_shadow = False
+    return o
+
+
 def foam(K, u0, u1, y, w=.09, c='#e4f0ea', z=None, gaps=.35):
     """broken light line where water meets a wall, a pile or a hull; y = screen line, w = width in metres"""
     r, z = R(), _wz(K) + .012 if z is None else z
@@ -739,7 +783,7 @@ def canal_house(g, x, r, k=.36, y=0., w=56, top=30, z=0., gable=None, c=None, tr
         if shop:
             cx, sw = (x0 + x1) / 2, x1 - x0
             g.box(x0, x1, y - .05, y, z + .12, z + dh + .14, _fp(o.get('shop_c') or r.choice(['#2f5a4a', '#7a2e2a', '#28506a', '#4a3040']), .5, .2, .4), skip='kb')
-            g.quad(x0 + .06, x1 - .06, z + .22, z + dh + .06, y - .054, emit('#ffdca0', 1.2, 1.7))
+            g.quad(x0 + .06, x1 - .06, z + .22, z + dh + .06, y - .054, emit('#ffdca0', 1.2, 1.7) if not core.K.asleep else flat('#22384a', .2, .5))
             for i in range(max(3, int(sw / .13))):
                 q = x0 + .12 + r.random() * (sw - .24)
                 g.box(q - .035, q + .035, y - .062, y - .056, z + .22, z + .22 + r.uniform(.07, .26), flat(r.choice(['#a8382e', '#d8a83a', '#3a6a8a', '#e8dcc8', '#4a7a4a'])), skip='k')
@@ -835,6 +879,13 @@ def _lamp(g, x, y, z, h, k=.36, c='#2f4a44'):
     g.lathe([(.055 * e, h * .97), (.012 * e, h * 1.03), (0, h * 1.05)], x, y, z, m, 6)
 
 
+def _street_light(K, x, y, z, line):
+    """a lamp of the far quay at night: it lights the houses behind it and lies as a stripe on the water, whose far edge is `line`"""
+    if K.asleep:
+        light('POINT', (x, y - .10, z), 15, '#ffb860', .08)
+        trail(U(x), line + 1.5, line + 50 + (int(U(x)) * 7) % 13, 9.)
+
+
 def far_bank(K, u0, u1, y=150, k=.36, wall=1.35, street=3.4, w=(46, 66), top=(12, 48), gaps=(), shops=('BARBER', 'SAIL LOFT', 'TEA ROOM', 'NET & TWINE', 'ROOMS', "PELL'S CLOCKS"), lit=.12, trees=1., boats=1., cars=1., people=True, sofa=True, water=.16, name='bank'):
     """the other side of a canal: quay wall with steps, rings and boats, a street with trees, lamps, bikes and people, and a row of narrow painted houses. y = waterline there, k = size (.36: a person is 17 units tall), top = range of the roof lines, wall and street in metres before scaling, gaps = [(x0, x1)] without houses, water = share of houses that stand in the canal with a boat door, sofa = one is being hoisted up a front (swings in the game). Returns (depth of the house fronts, street level)"""
     r = random.Random(K.rng.random())
@@ -880,17 +931,27 @@ def far_bank(K, u0, u1, y=150, k=.36, wall=1.35, street=3.4, w=(46, 66), top=(12
                 _size(g, n0, k, 0, 0, 0, (x + .16, d + .40 * k / .36, zq))
         elif t < .55:
             _lamp(g, x, d + .2, zq, 1.25 * k / .36, k)
+            _street_light(K, x, d + .2, zq + 1.16 * k / .36, y)
         elif t < .72 and cars and open_:
             n0 = len(g.v)
             kp.car(g, 0., 0., r.choice(['#c8483a', '#3a6a9a', '#e0c878', '#8aa8a0', '#d8d4c8', '#4a5a4a']), flip=r.choice([-1, 1]))
             _size(g, n0, k * .96, 0, 0, 0, (x + .4, d + .5 * k / .36, zq))
             x += 1.1
         elif t < .9 and people:
-            person(r.choice(['towna', 'townb', 'townc', 'townd']), x, d + r.uniform(.3, .9) * k / .36, zq, 'idle', r.randrange(4), r.random() < .5, .3, k=k, dress=r.randrange(1, 9))
+            who = (r.choice(['towna', 'townb', 'townc', 'townd']), x, d + r.uniform(.3, .9) * k / .36, zq, 'idle', r.randrange(4), r.random() < .5, .3)
+            dress = r.randrange(1, 9)
+            if not K.asleep:
+                person(*who, k=k, dress=dress)
         else:
             for j in range(3):
                 g.lathe([(.03, 0), (.028, .24), (.034, .25), (.034, .27), (0, .29)], x + j * .34, d + .14, zq, _fp('#7a3a34', .5, .3, .5), 7)
         x += r.uniform(.8, 1.9) * k / .36
+    if K.asleep:                                                                   # by day nobody sees how many lamps there are
+        for i in range(int(u0) // 62, int(u1) // 62 + 1):
+            u = i * 62 + 14 + (i * 37) % 23
+            if max(u0, 0) + 8 < u < u1 - 8 and not any(p[0] - 6 < u < p[1] + 6 for p in gaps):
+                _lamp(g, X(u), d + .16, zq, 1.25 * k / .36, k)
+                _street_light(K, X(u), d + .16, zq + 1.16 * k / .36, y)
     g.build()
     h.build()
     n = int((u1 - u0) / 120 * boats)
@@ -1760,6 +1821,10 @@ def _hang(g, r, kind, xs, d, z):
 
 def stall(K, u, trade='fruit', w=92, d=0., sign=None, colors=None, trader='auto', roof='slope', power=26, name=None, skirt=None, back=None, h=2.72, gulls=0):
     """market stall, front foot on the wall line (d = metres behind it for a second row); u = middle, w = width in units. trade: fruit, veg, fish, crabs, flowers, bread, cheese, spice, cloth, watches, tapes, lamps, junk, tools, closed. roof: slope or gable. trader: a crowd name, None or auto; with a name the trader moves in the game. gulls = how many stand on the roof. The roof covers screen lines 122 to 149, the goods 168 to 194"""
+    if K.asleep:                                                                   # the market sleeps: roof cloth rolled up, nothing behind it, the water shows
+        words = ('GONE HOME', 'BACK AT 6', 'ASLEEP', 'NOTHING HERE', 'SOLD THE LOT', 'TRY AT 6', 'NO, REALLY')
+        K.wt_shut = getattr(K, 'wt_shut', -1) + 1
+        return stall_closed(K, u, w, d, sign if sign and sign.strip() else words[K.wt_shut % len(words)], colors or (('#4f8078', '#8a5a4e', '#5a7a94', '#8a7a4e')[K.wt_shut % 4],), back=False, cat=False)
     if trade == 'closed':
         return stall_closed(K, u, w, d, sign or 'BACK AT 3', colors)
     r = R()
@@ -1854,7 +1919,7 @@ def _stall_roof(g, a, b, d0, d1, z0, z1, c1, c2, kind='slope', q=.20):
         g.tube([(a + (b - a) * t, *on(.02)[:1], on(.02)[1] + .012), (a + (b - a) * t, on(.9)[0], on(.9)[1] + .012)], .009, manila(), 4)
 
 
-def stall_closed(K, u, w=92, d=0., sign='BACK AT 3', colors=None):
+def stall_closed(K, u, w=92, d=0., sign='BACK AT 3', colors=None, back=True, cat=True):
     """a stall that is shut: tarpaulin roped down over the goods, folded roof cloth, a board with a word, a sleeping cat"""
     r, x, W = R(), X(u), w / core.S
     x0, x1, g = x - W / 2, x + W / 2, G('closed stall')
@@ -1868,7 +1933,8 @@ def stall_closed(K, u, w=92, d=0., sign='BACK AT 3', colors=None):
     g.tube([(x0 + .02, d + 1.40, 3.13), (x, d + 1.40, 3.10), (x1 - .02, d + 1.40, 3.13)], [.09, .11, .09], cloth('#c8b89a', '#a8483c', .1), 9)          # rolled-up roof
     for i in range(4):
         _torus(g, x0 + W * (i + .5) / 4, d + 1.40, 3.12, .115, .010, manila(), 10, 4, axis='y')
-    g.box(x0 + .02, x1 - .02, d + 1.46, d + 1.48, .3, 3.02, cloth('#4a4652'))
+    if back:
+        g.box(x0 + .02, x1 - .02, d + 1.46, d + 1.48, .3, 3.02, cloth('#4a4652'))
     bump = lambda s: .10 * math.sin(s * 9 + 1) + .08 * math.sin(s * 21 + u) + .05 * math.sin(s * 37)
     g.sheet(lambda s, t: (x0 + .02 + (W - .04) * s, d + .06 - .05 * math.sin(t * math.pi / 2) * (t < .5) + 1.05 * max(0., (t - .5) / .5) + .012 * math.sin(s * 60) * (t < .5), .04 + min(1., t / .5) * (.86 + bump(s) * .5) + max(0., (t - .5) / .5) * (.26 + bump(s + .3) * .7)), 48, 10, tar)
     for i in range(5):
@@ -1876,7 +1942,7 @@ def stall_closed(K, u, w=92, d=0., sign='BACK AT 3', colors=None):
         g.tube([(a, d + 1.0, 1.18), (a + .02, d + .45, 1.12), (a, d + .02, .90 + bump((a - x0) / W) * .5), (a, d - .01, .45), (a, d + .02, .04)], .011, manila(), 4)
     g.tube([(x0, d + .0, .52), (x1, d + .0, .52)], .011, manila(), 4)
     g.box(x - .46, x + .46, d - .035, d - .015, .34, .70, wood('#c8a878'))
-    m, cx, zc = flat('#d88a3c', .95), x0 + W * .72, 1.18                           # the cat has no opening hours
+    n0, m, cx, zc = len(g.f), flat('#d88a3c', .95), x0 + W * .72, 1.18             # the cat has no opening hours
     g.ball(cx, d + .46, zc + .08, .21, m, 14, rz=.13, ry=.14)
     g.ball(cx - .20, d + .38, zc + .11, .095, m, 11)
     for q in (-.055, .055):
@@ -1885,8 +1951,12 @@ def stall_closed(K, u, w=92, d=0., sign='BACK AT 3', colors=None):
     g.tube([(cx + .17, d + .42, zc + .05), (cx + .20, d + .28, zc + .04), (cx - .02, d + .27, zc + .04)], [.036, .034, .020], m, 6)
     for i in range(3):
         g.tube([(cx - .06 + i * .08, d + .34, zc + .17), (cx - .05 + i * .08, d + .44, zc + .215)], .010, flat('#a8602c'), 4)
+    if not cat:
+        del g.f[n0:], g.mi[n0:], g.sm[n0:]
+    low = 1. if back else .70                                                     # without a back wall the heap is only knee high: one looks over it at the water
+    g.v[:] = [(a, b, c * low if c < 1.6 else c) for a, b, c in g.v]
     g.build()
-    text(sign, x, .52, .20, flat('#a8302a'), 'PermanentMarker-Regular.ttf', y=d - .040, ext=.001, bev=0, width=min(.8, len(sign) * .11), name='t sharp')
+    text(sign, x, .52 * low, .20 * (low + 1) / 2, flat('#a8302a'), 'PermanentMarker-Regular.ttf', y=d - .040, ext=.001, bev=0, width=min(.8, len(sign) * .11), name='t sharp')
 
 
 # ---------------------------------------------------------------------------------------------- birds
@@ -2537,9 +2607,10 @@ def stone_bridge(K, u0, u1, y=150, k=.36, arches=1, h=1.25, rise=.42, deep=1.5, 
     if lamps:
         for t in (.0, 1.) if L < 4 else (0, .5, 1.):
             _lamp(g, a + L * t, d + .02, top(a + L * t) + .36 * e, .85 * e, k)
+            _street_light(K, a + L * t, d + .02, top(a + L * t) + 1.15 * e, y)
     g.box(a + L * .5 - .16 * e, a + L * .5 + .16 * e, d - .08 * e, d - .05 * e, top((a + b) / 2) - .02 * e, top((a + b) / 2) + .24 * e, vs)
     g.build()
-    for i in range(people):
+    for i in range(0 if K.asleep else people):
         x = a + L * (i + r.uniform(.2, .8)) / people
         person('town' + 'abcd'[(i + int(u0)) % 4], x, d + .5 * e, top(x), 'idle', i % 4, r.random() < .5, .2, k=k, dress=r.randrange(1, 9))
     foam(K, u0, u1, y + 1., .04, gaps=1.2)
@@ -2708,6 +2779,8 @@ def bridge_house(K, u, w=72, h=6.0, label='DRAWBRIDGE', c='#a8503e', keeper=True
     """brick tower of a bridge keeper: glazed cabin with levers on top, door, notice of opening hours, clock, lifebuoy, wall lamp; u = middle, w in units, h = height of the roof edge in metres"""
     r, x, W = R(), X(u), w / core.S
     x0, x1, zc = x - W / 2, x + W / 2, h - 1.65
+    if K.asleep:                                                                  # the levers have a night light, the keeper has a bed
+        power, keeper = power * .22, False
     br, tr, fr = brick(c), stone('#c8b8a0', edgewear=True), paint('#2f5a54', .45, .35, .4)
     g = G('bridge house')
     g.box(x0, x1, d, d + 1.8, 0, zc, br)
@@ -2725,7 +2798,7 @@ def bridge_house(K, u, w=72, h=6.0, label='DRAWBRIDGE', c='#a8503e', keeper=True
     for q0, q1 in ((.18, .86), (1.0, 1.50)):
         for sd in (-1, 1):
             g.box(dx + sd * .19 - .14, dx + sd * .19 + .14, d - .078, d - .065, q0, q1, paint('#3f7f78', .45, .3, .4))
-    g.quad(dx - .30, dx + .30, 1.60, 1.96, d - .070, emit('#ffcf88', 1.5, 1.8))
+    g.quad(dx - .30, dx + .30, 1.60, 1.96, d - .070, emit('#ffcf88', 1.5, 1.8) if not K.asleep else flat('#26394a', .2, .6))
     g.box(dx - .012, dx + .012, d - .08, d - .068, 1.58, 1.98, fr)
     g.ball(dx + .30, d - .10, .98, .032, brass(), 8)
     g.box(dx - .60, dx + .60, d - .42, d - .05, 0, .11, tr)
@@ -3110,7 +3183,9 @@ def bulb_string(K, pts, sag=8, step=11, d=-.15, power=0, c='#ffe0a0', name=None,
         for i in range(n):
             p, q = at((i + .5) / n), (colors[i % len(colors)] if colors else c)
             g.lathe([(.018, 0), (.018, -.05)], p[0], p[1], p[2], flat('#1c1a22'), 7)
-            if name and not bad and i == n // 2:
+            if K.asleep and i % 4 != 1:
+                g.lathe([(.016, -.05), (.040, -.09), (.044, -.12), (.03, -.155), (0, -.165)], p[0], p[1], p[2], flat('#8a8474', .3), 9)
+            elif name and not bad and i >= n // 2:
                 bad = [(p, q)]
             else:
                 g.lathe([(.016, -.05), (.040, -.09), (.044, -.12), (.03, -.155), (0, -.165)], p[0], p[1], p[2], emit(q, 5, 3.3), 9)
@@ -3187,9 +3262,12 @@ def bait_shed(K, u, y=217, w=74, label='BAIT', c='#5a8a90', d=None, k=1., power=
         g.box(a, b, -.03, .04, z0, z1, fr)
     g.box(ha - .10, hb + .10, -.26, .30, .88, .94, wood('#b88a58'))
     fl = [(ha - .02, -.02, 1.84), (hb + .02, -.02, 1.84), (hb + .02, -.66, 2.12), (ha - .02, -.66, 2.12)]      # raised shutter
+    if K.asleep:
+        fl, power, keeper = [(ha - .02, -.05, 1.84), (hb + .02, -.05, 1.84), (hb + .02, -.07, .95), (ha - .02, -.07, .95)][::-1], 0, False
     g.poly(fl[::-1], paint(shade(c, -.15), .5, .5, .5))
     for q in (ha + .06, hb - .06):
-        g.tube([(q, -.60, 2.09), (q, -.03, 1.72)], .012, iron(), 4)
+        if not K.asleep:
+            g.tube([(q, -.60, 2.09), (q, -.03, 1.72)], .012, iron(), 4)
     for i in range(9):                                                            # tins, jars, rods in the hatch
         q = ha + .10 + i * (hb - ha - .2) / 8
         z, m = 1.42 if i % 2 else .94, flat(r.choice(['#c8402e', '#e8b83a', '#3a6a8a', '#e8dcc8', '#4a8a5a']), .4, .4)

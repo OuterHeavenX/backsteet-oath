@@ -89,6 +89,8 @@ class Set:
         s.anims, s.sprites, s.flickers = [], [], []
         s.look = {}
         s.mood = None         # name of one of the room's other complete pictures (MOODS), None = the main one
+        s.asleep = False      # after midnight: the kits put out shops and most bulbs, rope tarpaulins over the stalls and send everybody home
+        s.awake = ()          # the windows (their x) where somebody is up all the same
         s.props = {}          # index in rooms.json -> dict(objects, x, y, shared)
         s.collect = None      # list that receives every new object while set (see grab)
 

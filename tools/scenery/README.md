@@ -177,6 +177,12 @@ room, then from the district. In `LIGHTMAP=dict(level=.., floor=.., tint=..)` `f
 room is dark). A district file may have `MOODS` too (the same night for every street). A state with
 `moods=(None, 'night')` is painted in the main picture and at night, without `moods` in all of them.
 
+**A district after midnight** (`district/canal_market.py`, the Night Calls): the mood `night` with `requires='night'` stands in the district file, a room only says
+`MOODS = dict(night=dict(requires='night'))` and begins its `build` with `canal_market.fall(K, awake=(543,))`. That sets `K.asleep`, and the kits do the rest: shops dark, windows dark
+except those whose x is in `awake`, three of four bulbs out, tarpaulins over `wt.stall` and the market stalls of `rooms.json`, nobody on the far bank, every lamp over there with
+its stripe on the water. `wt.trail(u, y0, y1, w, colour)` lays such a stripe under any other lamp, `canal_market.pool(u, y)` a warm pool on the ground, `canal_market.moon(K, x, y)` hangs the moon.
+Whatever a room does differently itself asks `if K.asleep`.
+
 ## Rules of the picture
 
 1. **The fight comes first.** Between y 218 and 344 the ground is calm: large, soft shapes, low contrast, no saturated colours, no

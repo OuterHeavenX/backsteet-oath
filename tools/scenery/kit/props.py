@@ -410,6 +410,8 @@ def p_planter(g, x, d, p):
 
 
 def p_market_stall(g, x, d, p, c1, c2, sign, goods):
+    if core.K.asleep:
+        return _stall_asleep(g, x, d, c1, c2, sign)
     w, W_ = 1.36, wood('#8a6040')
     for k in range(6):
         g.box(x - w + .02, x + w - .02, d, d + .03, .02 + k * .135, .145 + k * .135, W_)
@@ -433,6 +435,28 @@ def p_market_stall(g, x, d, p, c1, c2, sign, goods):
         g.tube([(x + a, d + .4, 2.0), (x + a, d + .4, 1.72)], .007, dark(), 4)
         g.ball(x + a, d + .4, 1.68, .045, emit('#ffd090', 20, 4.5), 10)
         geo.light('POINT', (x + a, d + .3, 1.6), 42, '#ffc078', .06)
+
+
+
+def _stall_asleep(g, x, d, c1, c2, sign):
+    """the same stall at night: the striped roof is let down over the goods and roped to the counter"""
+    w, W_ = 1.36, wood('#8a6040')
+    for k in range(6):
+        g.box(x - w + .02, x + w - .02, d, d + .03, .02 + k * .135, .145 + k * .135, W_)
+    g.box(x - w + .02, x + w - .02, d + .03, d + 1.1, 0, .82, W_)
+    for a in (-w + .05, w - .05):
+        for b, h in ((.05, 1.9), (1.05, 2.1)):
+            g.box(x + a - .035, x + a + .035, d + b, d + b + .07, 0, h, W_)
+    n, hump = 13, lambda s: .12 * math.sin(s * 8 + x) + .07 * math.sin(s * 19)
+    q = (2 * w + .10) / n
+    for i in range(n):
+        m = cloth(c1 if i % 2 == 0 else c2)
+        g.sheet(lambda s, t, i=i: (x - w - .05 + (i + s) * q, d - .05 + 1.16 * max(0., (t - .4) / .6), .58 + (.42 + hump((i + s) / n)) * min(1., t / .4) + .16 * max(0., (t - .4) / .6)), 3, 8, m)
+    for i in range(5):
+        a = x - w + .2 + (2 * w - .4) * i / 4
+        g.tube([(a, d + .9, 1.24), (a, d + .3, 1.17), (a, d - .07, .98), (a, d - .075, .60), (a, d - .03, .16)], .012, wood('#c8a868'), 4)
+    g.box(x - .34, x + .34, d - .03, d, .26, .54, flat('#22222a', .8))
+    text(sign, x, .40, .15, flat('#f0ead8'), 'PermanentMarker-Regular.ttf', y=d - .034, ext=.001, bev=0, name='t sharp', width=.52)
 
 
 def _fruit(g, x, d, w):
