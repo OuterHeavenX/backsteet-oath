@@ -7,7 +7,7 @@ extends PartsHost
 
 ## A piece may lie in several files: hats.gd and odds.gd belong to the calls, guards.gd and arthur.gd to the line, opening.gd to the story
 ## (AfterPart.root()). A name whose file does not exist yet does no harm.
-const PARTS := ["lamps", "prizes", "calls", "hats", "odds", "words", "bigtop", "line", "guards", "arthur", "story", "opening"]
+const PARTS := ["lamps", "prizes", "calls", "hats", "odds", "words", "bigtop", "line", "guards", "arthur", "story", "callers", "opening"]
 
 var lamps: Node:                      # After.lamps.count(), see lamps.gd
 	get: return parts.get("lamps")

@@ -1,8 +1,8 @@
 extends AfterPart
 ## WHAT GOES ON MEANWHILE (docs/AFTER_HOURS.md, The story): every scene and every conversation of the evenings that is not a call, a
 ## bout or a ride. Data and words: data/after/story.json; the staging of every scene: docs/after_hours/4_story.md. This file has the
-## beginnings, the moments at the booth, the drummer, the telephone in the winding house, the hatch; opening.gd has the letters, Opening
-## Day, the roof and the wedding. Both write into one book, GameState.after.story.
+## beginnings, the moments at the booth, twenty-five, fifty and seventy-five lamps and what people say; callers.gd has the drummer and
+## the stationmaster; opening.gd the letters, Opening Day, the roof and the wedding. All three write into one book, GameState.after.story.
 ##
 ## A scene is a function of its name, `func ah_list(room)`. Which one is due stands in own.due, [scene, room, condition], asked from the
 ## top; one scene at most in a visit. A scene sets its flag or its place in the book BEFORE its first box, so nobody who skips it or
@@ -76,6 +76,11 @@ func next_letter() -> int:
 		if not letter("found", i):
 			return i
 	return 0
+
+## The way to a letter's lamp (the map asks here, see lamps.gd): opening.gd knows whose letter it is.
+func lamp_way(l: Dictionary) -> Dictionary:
+	var letters: Node = After.parts.get("opening")
+	return letters.letter_way(l) if letters != null and letters.has_method("letter_way") else {}
 
 # ---------------------------------------------------------------- words
 func objective() -> String:
