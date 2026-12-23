@@ -46,22 +46,6 @@
  ],
  "fg": [
   {
-   "file": "fg_rib1.webp",
-   "x": 700.0,
-   "y": 397.0,
-   "parallax": 1.0,
-   "fade": true,
-   "density": 2
-  },
-  {
-   "file": "fg_rib2.webp",
-   "x": 1400.0,
-   "y": 397.0,
-   "parallax": 1.0,
-   "fade": true,
-   "density": 2
-  },
-  {
    "file": "fg_cables0.webp",
    "x": 960.0,
    "y": 384.5,
@@ -138,6 +122,22 @@
    "x": 480.0,
    "y": 384.5,
    "parallax": 1.1,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_rib1.webp",
+   "x": 700.0,
+   "y": 397.0,
+   "parallax": 1.0,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_rib2.webp",
+   "x": 1400.0,
+   "y": 397.0,
+   "parallax": 1.0,
    "fade": true,
    "density": 2
   }
@@ -808,8 +808,8 @@
    "x": 40,
    "y": 300,
    "pivot": [
-    135,
-    207
+    99,
+    225
    ],
    "density": 3,
    "to": [
@@ -831,10 +831,9 @@
    "y": 62,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_89",
    "z": 1,
    "requires": "lamp:sx_salt_open"
   },
@@ -845,10 +844,9 @@
    "y": 62,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_90",
    "z": 1,
    "requires": "lamp:sx_canal_open"
   },
@@ -859,10 +857,9 @@
    "y": 62,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_91",
    "z": 1,
    "requires": "lamp:sx_kettle_open"
   },
@@ -873,10 +870,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_92",
    "z": 1,
    "requires": "lamp:sx_sea_open"
   },
@@ -887,10 +883,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_93",
    "z": 1,
    "requires": "lamp:sx_day"
   },
@@ -901,10 +896,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_94",
    "z": 1,
    "requires": "lamp:sx_through"
   },
@@ -915,10 +909,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_95",
    "z": 1,
    "requires": "lamp:sx_lost5"
   },
@@ -929,10 +922,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_96",
    "z": 1,
    "requires": "lamp:sx_lost10"
   },
@@ -943,10 +935,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_97",
    "z": 1,
    "requires": "lamp:sx_asleep"
   },
@@ -957,10 +948,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_98",
    "z": 1,
    "requires": "lamp:sx_records"
   },
@@ -971,10 +961,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_99",
    "z": 1,
    "requires": "lamp:sx_late15"
   },
@@ -985,10 +974,9 @@
    "y": 88,
    "pivot": [
     27,
-    21
+    39
    ],
    "density": 3,
-   "name": "signed_100",
    "z": 1,
    "requires": "lamp:sx_depth6"
   }

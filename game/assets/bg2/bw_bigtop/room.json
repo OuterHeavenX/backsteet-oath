@@ -365,12 +365,12 @@
   {
    "type": "anim",
    "file": "an_gull.webp",
-   "x": 781.667,
+   "x": 782.0,
    "y": 43.667,
    "density": 3,
    "cell": [
-    100,
-    76
+    99,
+    75
    ],
    "cols": 4,
    "frames": 4,
@@ -411,11 +411,11 @@
    "type": "anim",
    "file": "an_crowd_w_1.webp",
    "x": 180.667,
-   "y": 83.333,
+   "y": 83.667,
    "density": 3,
    "cell": [
     428,
-    400
+    399
    ],
    "cols": 4,
    "frames": 6,
@@ -528,11 +528,11 @@
   {
    "type": "anim",
    "file": "an_crowd_e.webp",
-   "x": 956.667,
+   "x": 957.0,
    "y": 72.667,
    "density": 3,
    "cell": [
-    338,
+    337,
     433
    ],
    "cols": 6,

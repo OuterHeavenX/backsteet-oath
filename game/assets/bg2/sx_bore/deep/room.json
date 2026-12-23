@@ -784,7 +784,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_89",
    "z": 1,
    "requires": "lamp:sx_salt_open"
   },
@@ -798,7 +797,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_90",
    "z": 1,
    "requires": "lamp:sx_canal_open"
   },
@@ -812,7 +810,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_91",
    "z": 1,
    "requires": "lamp:sx_kettle_open"
   },
@@ -826,7 +823,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_92",
    "z": 1,
    "requires": "lamp:sx_sea_open"
   },
@@ -840,7 +836,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_93",
    "z": 1,
    "requires": "lamp:sx_day"
   },
@@ -854,7 +849,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_94",
    "z": 1,
    "requires": "lamp:sx_through"
   },
@@ -868,7 +862,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_95",
    "z": 1,
    "requires": "lamp:sx_lost5"
   },
@@ -882,7 +875,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_96",
    "z": 1,
    "requires": "lamp:sx_lost10"
   },
@@ -896,7 +888,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_97",
    "z": 1,
    "requires": "lamp:sx_asleep"
   },
@@ -910,7 +901,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_98",
    "z": 1,
    "requires": "lamp:sx_records"
   },
@@ -924,7 +914,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_99",
    "z": 1,
    "requires": "lamp:sx_late15"
   },
@@ -938,7 +927,6 @@
     39
    ],
    "density": 3,
-   "name": "signed_100",
    "z": 1,
    "requires": "lamp:sx_depth6"
   }
