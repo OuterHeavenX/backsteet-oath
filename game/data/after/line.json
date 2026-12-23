@@ -2,7 +2,7 @@
  "_about": "The Sea Extension of Line 4: seven rooms less one, the stops, the inspectors' words. Rules and reasons: docs/after_hours/3_line.md, decisions: docs/AFTER_HOURS.md.",
  "own": {
   "num": {
-   "bag": {"coin_xp": 0.02, "heat_pay": 0.15, "station_heal": 0.25, "lost_share": 0.5, "cash": 5, "cash_level": 0.5, "through": 0.2, "through_max": 1.6},
+   "bag": {"coin_xp": 0.02, "heat_pay": 0.25, "station_heal": 0.25, "lost_share": 0.5, "cash": 5, "cash_level": 0.5, "through": 0.2, "through_max": 1.6},
    "watch": {"minute": [240, 300], "window": [50, 60], "at_once": [3, 2], "no_time": 300},
    "crew": {"base": 3, "sec2": 1, "sec5": 1, "heat4": 1, "max": 6},
    "check": {"more": 1, "second": 3},

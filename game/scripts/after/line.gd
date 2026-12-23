@@ -203,6 +203,7 @@ func _put_on(s: LineStop, x: float, r: int) -> void:
 	if not service:
 		records.speak()
 	s.setup()
+	room._update_camera(true)                         # what a record says stays inside the picture, and this is the picture
 	records.begin_stop(s)
 
 ## The first visit to a station: from now on a service can begin here, whatever becomes of him.
@@ -573,6 +574,8 @@ func _play_stop(id: String, r: int) -> bool:
 	var s := _stop_of(id, where, half)
 	_step("stop")
 	signs.layer = LineDoors.Signs.HIGH
+	if int(o.get("stop", 0)) == 0:
+		world.hud.hint_t = minf(world.hud.hint_t, 0.3)       # "tap a door": he has, and now the rule of the stop is to be read
 	if not await _bring(where, _start_x(s, where), r):
 		s.free()
 		return false

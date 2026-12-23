@@ -27,7 +27,7 @@ func through(more: int = 0) -> float:
 
 ## What one coin is worth at this moment: [XP, dollars].
 func coin() -> Array:
-	var k: float = through() * (1.0 + n("heat_pay", 0.15) * line.heat) * GameState.ng_mult("reward")
+	var k: float = through() * (1.0 + n("heat_pay", 0.25) * line.heat) * GameState.ng_mult("reward")
 	return [GameState.xp_needed(GameState.level) * n("coin_xp", 0.02) * k, (n("cash", 5.0) + GameState.level * n("cash_level", 0.5)) * k]
 
 func add(coins: float, tickets: int = 0) -> void:

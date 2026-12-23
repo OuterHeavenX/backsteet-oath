@@ -36,6 +36,7 @@ var plate_sub := ""
 var plate_low := false
 var plate_lamp := 0
 var plate_t := 0.0
+var signs_to := 0.0                  # the three signs of Line 4 hang this far down: a hint about them must not hang over them
 const PLATE_SECS := 2.85
 
 func _init() -> void:
@@ -104,6 +105,9 @@ func lamp_plate(title: String, sub: String = "", lamp: int = 0) -> void:
 
 ## Messages begin below whatever hangs here.
 func below() -> float:
+	return maxf(signs_to, _below())
+
+func _below() -> float:
 	if plate_t > 0.0:
 		return 106.0 if plate_low else 88.0
 	if not bell_rows.is_empty():

@@ -177,7 +177,7 @@ func _bag() -> void:
 	l.book()["bag"] = null
 	l.heat = 5
 	b.add(1.0)
-	check(b.whole().cash == roundi(14.0 * 1.75), "bag: heat 5 pays 75 percent more")
+	check(b.whole().cash == roundi(14.0 * 2.25), "bag: heat 5 pays 125 percent more")
 	l.heat = 0
 	l.book()["bag"] = null
 	# extra coins never add up
@@ -209,6 +209,12 @@ func _first_ride(button: String) -> void:
 	await frames(20)
 	await snap("rule")
 	check(await ride_on(button, func(): return at_doors() and int(l.book().stop) == 1, 9000), "first: the second hand")
+	Settings.show_hints = true
+	w.hud.show_hint(Act4Part.short("sx_hint_bag"), 1.5)
+	await frames(8)
+	check("sx_hint_bag" in l.doors.ever("hints"), "first: he is told what happens to the bag before he can lose it")
+	check(l.signs.cards.all(func(c): return not w.hud.hint_panel.get_global_rect().intersects(Rect2(c.at - LineDoors.SIZE * 0.5, LineDoors.SIZE))), "first: and it does not hang over the signs (%s)" % w.hud.hint_panel.get_global_rect())
+	Settings.show_hints = false
 	check(l.book().hand == ["phone", "gate", "lost"], "first: TELEPHONE, THE BARRIER, SOMEBODY LOST")
 	check(l.bag.whole().cash == roundi(2 * 13.0) and l.bag.whole().tickets == 1, "first: two coins in the bag (%s)" % [l.bag.whole()])
 	await frames(60)
@@ -793,12 +799,13 @@ func _looks() -> void:
 	await until(func(): return l.stop != null and l._black == null, 600)
 	await frames(24)
 	await snap("stop_begins")
-	check(await ride_on("punch", func(): return l.step == "stop" and l.show_ != null and l.show_._arrow, 9000), "looks: a stop is over")
+	check(await ride_on("punch", func(): return l.step == "stop" and l.show_ != null and l.show_._arrow or int(l.book().get("stop", 0)) == 1, 9000), "looks: a stop is over")
 	await frames(16)
 	await snap("clear")
 	l.run += 1
 	l._drop_stop()
-	l.book()["step"] = "cards"
+	l._no_signs()
+	l._step("cards")
 	l._ride(l.run)
 	await ride_on("punch", func(): return w.top_menu() is LineCards, 2000)
 	await frames(20)

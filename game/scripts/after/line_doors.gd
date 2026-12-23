@@ -354,6 +354,10 @@ class Signs extends CanvasLayer:
 		board.draw.connect(_paint)
 		add_child(board)
 
+	func _exit_tree() -> void:
+		if line != null and is_instance_valid(line.world) and is_instance_valid(line.world.hud):
+			line.world.hud.job.signs_to = 0.0
+
 	## They can be tapped once they are up.
 	func ready_(c: Dictionary) -> bool:
 		return taken == "" and c.up >= 1.0
@@ -401,6 +405,7 @@ class Signs extends CanvasLayer:
 					take(c.row.id)
 			c.at = LineBag.Hud.place(room, Vector2(c.x, 91))
 			c.at.y = maxf(c.at.y, SIZE.y * 0.5 + (5.0 if left >= PANEL.x else PANEL.y))
+		line.world.hud.job.signs_to = cards.reduce(func(y, c): return maxf(y, c.at.y + SIZE.y * 0.5 + 5.0), 0.0) if taken == "" else 0.0
 		if taken != "":
 			_gone += 1
 			for c in cards:
