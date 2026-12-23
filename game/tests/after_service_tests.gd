@@ -18,7 +18,7 @@ func _landing(opts: Dictionary = {}, ever := {}, flags: Array = []) -> void:
 	for f in flags:
 		GameState.set_flag(f)
 	last_home = {}
-	took = []
+	rode_by = []
 	if not l.home.is_connected(_at_home):
 		l.home.connect(_at_home)
 		l.stopped.connect(_stop_over)
@@ -534,7 +534,7 @@ func _loop() -> void:
 	check(l.dodging() and l.heat == 2, "loop: people without a ticket")
 	check(await ride_on("punch", func(): return l.stop is LinePlatform, 30000), "loop: four stops")
 	check(room().room_id == "sx_salt", "loop: and it comes out before Salt Street")
-	check(took.size() == 4 or "moles" in took, "loop: four doors, or a hole that saves him the rest (%s)" % [took])
+	check(rode_by.size() == 4 or "moles" in rode_by, "loop: four doors, or a hole that saves him the rest (%s)" % [rode_by])
 	check(await ride_on("punch", func(): return w.top_menu() is LineCards, 12000), "loop: at the tube")
 	var had: Dictionary = l.bag.whole()
 	check(await ride_on("punch", func(): return at_doors() and l.sec == 6, 3000, func(): return "ride"), "loop: RIDE ON")

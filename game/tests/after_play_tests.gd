@@ -285,6 +285,10 @@ func _whole() -> void:
 	button = OS.get_environment("BUTTON") if OS.get_environment("BUTTON") in ["punch", "kick"] else "punch"
 	c = After.parts.calls
 	_from = Engine.get_physics_frames()
+	if not After.wants("ah_list"):             # the scenes that open the four doors are not there: they stand open
+		for f in ["lamp_list", "calls_told", "bt_open", "bt_met", "sx_lift"]:
+			GameState.set_flag(f)
+		After.lamps.look()
 	var goal := env("UNTIL", 0)
 	var grown := [GameState.level, GameState.xp, GameState.stripes()]
 	print("NOTE from %s: level %d, %d lamps, $%d" % [file, GameState.level, After.lamps.count(), GameState.cash])
@@ -429,7 +433,7 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 			await brawl(button, func(): return w.top_menu() != null or After.job != j or Story.busy, 1200)
 			still = 0
 		elif j == After.parts.line:
-			took = []
+			rode_by = []
 			await ride_on(button, func(): return w.top_menu() is ResultSheet or w.top_menu() is LineCards or After.job != j, 6000, func(): return "send", randi() % 3)
 			still = 0
 		elif j != null:
@@ -461,7 +465,8 @@ func _look_round(turn: int) -> void:
 	elif here == "sx_landing":
 		After.parts.line.open_board()
 	else:
-		var near: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.talkable) + room().props.filter(func(p): return p.talk != "" and p.can_use())
+		var near: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.talkable and After.wants("talk_" + n.npc_id)) \
+			+ room().props.filter(func(p): return p.talk != "" and p.can_use() and After.wants("use_" + p.talk))
 		near = near.filter(func(n): return absf(n.position.x - nico().position.x) < 320.0)
 		near.sort_custom(func(a, b): return absf(a.position.x - nico().position.x) < absf(b.position.x - nico().position.x))
 		if turn < near.size():

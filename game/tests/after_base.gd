@@ -95,7 +95,7 @@ func ring(id: String, heat: int = 0) -> CallKind:
 	await frames(30)
 	return c.kind
 
-var took: Array = []                 # what stood behind every door he took
+var rode_by: Array = []                 # what stood behind every door he took
 
 ## A ride on Line 4 (scripts/after/line.gd) with one thumb and one button, until `cond` holds: he walks to a door and strikes there,
 ## fights, and walks west when nobody is left. `at_tube`: "send", "ride" or "home"; `door`: which of them, from the east.
@@ -127,7 +127,7 @@ func ride_on(button: String, cond: Callable, max_frames: int = 20000, at_tube: C
 				steer(Vector2.ZERO)
 				await tap(button, 2)
 				if line_.signs != null and line_.signs.taken != "":
-					took.append(line_.signs.taken)
+					rode_by.append(line_.signs.taken)
 		elif enemies().is_empty():
 			# round whatever stands in his way
 			stands = stands + 1 if absf(nico().position.x - was_x) < 0.5 else maxi(0, stands - 1)
