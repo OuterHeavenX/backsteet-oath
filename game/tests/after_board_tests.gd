@@ -653,6 +653,9 @@ func _deal_it(id: String, list: Array) -> void:
 func _punch(what: String, button: String = "punch") -> void:
 	var t0 := Engine.get_physics_frames()
 	check(await brawl(button, func(): return c.state == "over", 9000), "%s: %s alone wins it" % [what, button.to_upper()])
+	if c.state == "call":                           # who is still there, and where
+		print("NOTE he stands at %s, street %s to %s: %s" % [nico().position, room().edge_west(), room().edge_east(), str(c.kind.standing().map(func(e):
+			return [e.arche_id, e.position.round(), e.state, e.hp, e.hold, e.frozen, e.leaving, e.get_meta("fish", 0)]))])
 	print("NOTE %s: %s takes %.0f s" % [what, button.to_upper(), (Engine.get_physics_frames() - t0) / 60.0])
 
 func _done(what: String) -> void:
