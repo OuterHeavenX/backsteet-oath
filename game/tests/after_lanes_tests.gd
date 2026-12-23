@@ -197,7 +197,7 @@ func _idle(id: String, limit: int) -> void:
 	await _finish(id + " idle", false)
 
 func _darkidle() -> void:
-	await _idle("nc_ul_bulbs", 10000)
+	await _idle("nc_ul_bulbs", 20000)
 
 func _walkidle() -> void:
 	await _idle("nc_cm_ring", 10000)

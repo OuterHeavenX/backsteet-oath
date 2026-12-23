@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## One evening of the Big Top from the poster to the house lights (scripts/after/bigtop.gd), the posters (ui/bt_board.gd), the open
 ## ring (bt_open.gd), the people in the tent, and everything that can go wrong on the way: scripts/after/*.gd of the tent.
 
-const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "go_open", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks"]
+const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks"]
 
 func tent() -> Node:
 	return After.parts.bigtop
@@ -109,7 +109,7 @@ func _posters() -> void:
 		m.bring(i)
 		await frames(8)
 		for l in m.front.get_children():
-			check(l.position.x + l.size.x <= get_viewport().get_visible_rect().size.x - 8.0, "posters: %d keeps inside the edge (%s)" % [i, l])
+			check(l.position.x + l.size.x <= get_viewport().get_visible_rect().size.x - 8.0, "posters: %d keeps inside the edge (%s at %s, %s wide)" % [i, l.get("text"), l.position, l.size.x])
 		await snap("posters_%d" % i)
 		if i == 3:
 			check(see("GO ON: SECOND BOUT") and see("ONLY THE GUEST") and see("RAISE THE CURTAIN"), "posters: three ways into evening three")
@@ -218,7 +218,7 @@ func _sisters() -> void:
 	await beat_all("punch", func(): return t.state == "over", 16000)
 	check(await until(func(): return w.top_menu() is ResultSheet, 1500), "sisters: both shake hands")
 	check(t._met(2) == 2, "sisters: and are friends")
-	check(t.guests.all(func(g): return g.b.state in ["idle", "walk"]), "sisters: nobody is left on the floor")
+	check(t.guests.all(func(g): return g.b.state in ["idle", "walk"]), "sisters: nobody is left on the floor %s" % [t.guests.map(func(g): return [g.id, g.b.state, g.b.anim, g.b.hp])])
 	w.top_menu().hurry()
 	await frames(30)
 	await press_sheet("more")

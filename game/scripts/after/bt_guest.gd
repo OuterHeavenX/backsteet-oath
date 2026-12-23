@@ -99,18 +99,28 @@ func enter(r: int) -> bool:
 	b.facing = 1 if nico().position.x > to.x else -1
 	return tent.mine(r)
 
+## A scene holds everybody still, also whoever is just falling: these two still have to get up.
+func _stir(on: bool) -> void:
+	for x in [b, b.partner if is_instance_valid(b) else null]:
+		if x != null and is_instance_valid(x):
+			x.set_meta("cutscene_active", on)
+
+func _both_stand() -> bool:
+	return [b, b.partner if is_instance_valid(b) else null].all(func(x): return x == null or not is_instance_valid(x) or x.state in ["idle", "walk"])
+
 ## It is over, and nobody has lost much: he lies there for a moment, gets up, puts the hat straight and gives Nico his hand. Any button
 ## makes it shorter.
 func goodbye(r: int) -> bool:
 	b.hold = true
+	_stir(true)
 	if not b.state in ["idle", "walk"] and not await tent.tap_wait(70.0 / 60.0, r) or not is_instance_valid(b):
 		return false
 	b.lie_time = 0
 	if b.partner != null and is_instance_valid(b.partner):      # the sisters get up together
 		b.partner.hold = true
 		b.partner.lie_time = 0
-	if not await tent.until(room, func(): return not is_instance_valid(b) or b.state in ["idle", "walk"], 1.5) and not tent.mine(r):
-		return false
+	await tent.until(room, _both_stand, 2.5)
+	_stir(false)
 	if not tent.mine(r) or not await _hat_right(r):
 		return false
 	var p := nico()

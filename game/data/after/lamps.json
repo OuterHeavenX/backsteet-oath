@@ -208,7 +208,7 @@
    "pass": {"tab": "useful", "name": "Night Bus Pass", "of": "the 25th lamp", "icon": "p_pass", "says": "THE DRIVER KNOWS YOU. HE HAS QUESTIONS.", "does": "The bus costs nothing."},
    "thermos": {"tab": "useful", "name": "Thermos", "cost": 50, "icon": "p_thermos", "says": "COFFEE. NOT MINE. I HAVE TUSKS.", "does": "More health between two rounds of an evening."},
    "tuna": {"tab": "useful", "name": "Brenda, a tuna", "cost": 36, "icon": "p_tuna", "says": "FORTY POUNDS. SHE ANSWERS TO BRENDA.", "does": "She lies ready wherever an evening begins."},
-   "brass_whistle": {"tab": "useful", "name": "Brass whistle", "cost": 40, "icon": "p_whistle", "says": "BLOW IT WHEN IT HURTS. SOMEBODY HEARS.", "does": "Once a call, a friend comes running when he is low."},
+   "brass_whistle": {"tab": "useful", "name": "Brass whistle", "cost": 40, "icon": "p_whistle", "says": "BLOW IT WHEN IT HURTS. SOMEBODY HEARS.", "does": "Once an evening, a friend comes running when he is low."},
    "pocket": {"tab": "useful", "name": "Extra pocket", "cost": 60, "icon": "p_pocket", "says": "ONE MORE. DO NOT PUT A FISH IN IT.", "does": "Seven places in the takeout bag."}
   }
  },

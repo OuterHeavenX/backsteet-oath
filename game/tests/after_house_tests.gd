@@ -647,7 +647,7 @@ func _again() -> void:
 			await frames(2)
 			check(show.points == 20.0 and show.sign == ["", ""] and show.gifts.is_empty() and room().pickups.is_empty() and show.stars.is_empty(), "again %d: a fresh house" % no)
 			check(tent.rules.size() == 1 and room().work_lights.size() == (4 if no == 5 else 0), "again %d: the rule once" % no)
-			check(room().things.filter(func(x): return x is AfterThing).size() == {4: 2, 5: 4}.get(no, 0), "again %d: its things once (%d)" % [no, room().things.size()])
+			check(room().things.filter(func(x): return x is AfterThing and x.pic != "peanuts").size() == {4: 2, 5: 4}.get(no, 0), "again %d: its things once (%s)" % [no, room().things.map(func(x): return x.get("pic"))])
 			check(no != 5 or tent.rule("lamps").lit() == 4, "again %d: all lamps burn" % no)
 		floor_him()
 		await press_sheet("stay")

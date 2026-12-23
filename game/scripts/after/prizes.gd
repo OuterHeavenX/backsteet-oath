@@ -48,6 +48,7 @@ func sip(room: Node) -> bool:
 	if not GameState.has_prize("thermos") or p == null or GameState.hp >= GameState.max_hp() or GameState.hp <= 0:
 		return false
 	GameState.heal(roundi(GameState.max_hp() * float(own().get("sip", 0.15))))
+	p.hp = GameState.hp
 	Audio.sfx("drink", -8.0)
 	room.float_text(p.position + Vector2(0, -66), short("prize sip"), UIKit.MUSTARD)
 	return true

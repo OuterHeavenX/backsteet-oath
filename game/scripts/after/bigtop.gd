@@ -491,6 +491,8 @@ func rule_card(title: String, sub: String = "", r: int = -1) -> bool:
 func _heal(part: float) -> void:
 	var p: Player = world.room.player
 	p.hp = mini(p.max_hp, p.hp + int(p.max_hp * part))
+	GameState.hp = p.hp
+	After.prizes.sip(world.room)
 
 ## Two groups, "then" between them: the second comes when one man of the first is left. Rows: [id, gate, options].
 func _bout(rows: Array, r: int) -> bool:

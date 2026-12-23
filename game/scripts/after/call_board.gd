@@ -67,7 +67,7 @@ func rows() -> Array:
 	return _rows
 
 func open_calls() -> Array:
-	return rows().filter(can_come)
+	return rows().filter(func(c): return can_come(c) and not _away.has(str(c.id)))
 
 ## Somebody has written it, he knows its streets, its condition holds, and it is not a call that comes only once.
 func can_come(c: Dictionary) -> bool:
@@ -120,10 +120,18 @@ func lights(c: Dictionary) -> int:
 	return 1 if not has_lamp(place, 1) and int(_map("at").get(place, 0)) >= 1 else 0
 
 # ---------------------------------------------------------------- the dice
+var _away: Array = []                # whoever was on the line a moment ago and has hung up
+
+## Three other lines: whoever is on the board now has hung up, and somebody else rings (the service of the man on Velvet Street).
+func shuffle() -> void:
+	_away = _list("cards").map(func(e): return str(e.id))
+	deal()
+	_away = []
+
 ## Lays out the board anew. keep = cards that stay where they lie.
 func deal(keep: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("board %d %d %d" % [_int("taken"), _int("won"), _int("shows")])
+	rng.seed = hash("board %d %d %d%s" % [_int("taken"), _int("won"), _int("shows"), ",".join(_away)])
 	var s := slot()
 	var all := open_calls()
 	var res: Array = [{}, {}, {}]
@@ -545,13 +553,14 @@ func paint(on: Control, info: Dictionary, free: Rect2) -> void:
 		_words(on, UIKit.font_bold, Vector2(32, h - 66), Act4Part.short("call lamp"), 9.5, UIKit.MUSTARD)
 	var heat := int(info.heat)
 	var best := int(info.best)
+	var red: bool = heat >= int(_n("heat", "top", 10.0))
 	if heat > 0 or best > 0:
-		if heat > 0:
+		if heat > 0 and not red:
 			_flame(on, Vector2(17, h - 14), 1.0)
-		_words(on, UIKit.font_bold, Vector2(28, h - 17), Act4Part.short("call best", heat).replace("{b}", str(best)), 9.0, UIKit.CREAM if heat > 0 else UIKit.DIM, w - 36.0)
-	if heat >= int(_n("heat", "top", 10.0)):     # the red line: the card itself burns
-		for i in int(w / 13.0):
-			_flame(on, Vector2(9.0 + 13.0 * i, h - 1.0), 0.8 + 0.35 * absf(sin(i * 2.3)))
+		_words(on, UIKit.font_bold, Vector2(12 if red else 28, h - 17), Act4Part.short("call best", heat).replace("{b}", str(best)), 9.0, UIKit.CREAM if heat > 0 else UIKit.DIM, w - 36.0)
+	if red:                                      # the red line: the card itself burns, along its lower edge
+		for i in int(w / 11.0):
+			_flame(on, Vector2(7.0 + 11.0 * i, h - 1.0), 0.6 + 0.3 * absf(sin(i * 2.3)))
 
 func _words(on: Control, f: Font, at: Vector2, s: String, size: float, col: Color, w: float = -1.0, how: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	while w > 0.0 and size > 6.5 and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(size)).x > w:

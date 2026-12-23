@@ -468,7 +468,8 @@ func _broken(no: int) -> void:
 			break
 		floor_him()
 		await until(func(): return w.top_menu() is ResultSheet, 900)
-		check(room().things.is_empty() and room().lane_hazards.is_empty(), "broken %d at %d: nothing of the trick is left" % [no, wait])
+		var left: Array = room().things.filter(func(q): return not q in t.show.gifts)      # what the front row has thrown may stay
+		check(left.is_empty() and room().lane_hazards.is_empty(), "broken %d at %d: nothing of the trick is left (%s, %s)" % [no, wait, left, room().lane_hazards.size()])
 		await press_sheet("go")
 		god = true
 		check(await until(func(): return t.state == "guest", 300), "broken %d: AGAIN" % no)

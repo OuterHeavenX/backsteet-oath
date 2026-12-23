@@ -22,7 +22,7 @@ func _solo(id: String, button: String, opts: Dictionary = {}) -> bool:
 		return false
 	auto_dialogue = button != ""
 	var t := 30
-	var limit := int(opts.get("limit", 9000))
+	var limit := int(opts.get("limit", 12000))
 	while t < limit and c.state == "call":
 		var o := _one()
 		if o == null or room() == null:

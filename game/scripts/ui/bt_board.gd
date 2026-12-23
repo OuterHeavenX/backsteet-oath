@@ -244,6 +244,7 @@ func _pay(xp: String, cash: int, tickets: int, pos: Vector2) -> void:
 
 func _go(text: String, what: Dictionary, pos: Vector2, w: float, col: Color = Color(0, 0, 0, 0)) -> Control:
 	var b := SheetKit.button(text, _answer.bind(what), 0.0, col)
+	front.add_child(b)          # first of all: outside the tree fit() goes by an old measure
 	var fs := 10.0
 	var l: Label = b.box.get_child(0)
 	while fs > 7.5 and UIKit.font_bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(fs)).x > w - 26.0:
@@ -254,7 +255,6 @@ func _go(text: String, what: Dictionary, pos: Vector2, w: float, col: Color = Co
 	b.fit()
 	b.position = pos
 	b.size = Vector2(w, FOOT)
-	front.add_child(b)
 	return b
 
 # ---------------------------------------------------------------- paper

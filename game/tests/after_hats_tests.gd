@@ -300,12 +300,13 @@ func _later() -> void:
 			await snap("later_" + h.place)
 		nico().hp = 20
 		var tickets := Pay.have()
+		var on_line: Array = calls().board.cards().map(func(e): return str(e.id))
 		god = false                      # it would fill him up without any soup
 		check(await _hears(who), "later %s: he talks" % h.place)
 		var g: Node = calls()
 		var got := {"old_quarter": nico().hp > 20 + GameState.max_hp() * 0.2, "canal_market": true,      # his is the crossing, below
 			 "ironworks": g.gift("xp") == 1, "neon_mile": nico().hp > 20 + GameState.max_hp() * 0.1,
-			"underline": g.gift("candle") == 1, "floodgate": nico().hp > 20 + GameState.max_hp() * 0.35, "boardwalk": Pay.have() == tickets + 1, "uptown": g.board.deal.size() > 0}
+			"underline": g.gift("candle") == 1, "floodgate": nico().hp > 20 + GameState.max_hp() * 0.35, "boardwalk": Pay.have() == tickets + 1, "uptown": g.board.cards().size() == 3 and not g.board.cards().any(func(e): return on_line.has(str(e.id)))}
 		check(got[h.place], "later %s: his service" % h.place)
 		var hp: int = nico().hp
 		await _hears(who)

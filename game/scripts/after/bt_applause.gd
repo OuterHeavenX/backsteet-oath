@@ -489,7 +489,7 @@ func _once(what: String) -> bool:
 func _physics_process(_d: float) -> void:
 	if room == null or tent.show != self:
 		return
-	if tent.state in ["", "curtain"] or After.paying:
+	if tent.state in ["", "curtain"] or After.paying or murmur == null:      # null: he left while the curtain was still black
 		_dark_screen()
 		return
 	if get_tree().paused:
@@ -512,7 +512,6 @@ func _turned(from: String, to: String) -> void:
 		_star_off()
 	if from == "bout" and to != "over":
 		_judge()
-		add(_n("last_man"))
 	if to == "over" and room.player.hp <= 0:
 		say("bt_lost_air", "8" if tent.no == 8 else str(1 + randi() % 3))
 

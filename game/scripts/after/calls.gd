@@ -307,6 +307,8 @@ func _over(won: bool, r: int) -> void:
 	await kind.after(won)
 	if not mine(r):
 		return
+	if won:
+		After.prizes.sip(world.room)
 	var marks: Array = [[short("call bell"), won]]
 	if not second.is_empty():
 		marks.append([str(second[0]), won and int(second[1]) == 2])

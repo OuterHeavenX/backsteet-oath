@@ -31,12 +31,20 @@ PACKS = [
          moods=["cm_*/night"]),
     dict(file="later2.pck", districts=["floodgate", "warehouse", "underline"],
          also=["audio/music/%s.ogg" % m for m in ("floodgate", "warehouse", "underline", "rook")]),
-    dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", fetch="floodgate", also=[
-        "audio/music/%s.ogg" % m for m in ("boardwalk", "fair", "uptown", "crane", "walk_me_west", "walk_me_west_piano")] + [
+    # Night Calls may ring earlier in New Game+: from then on everybody and everything of the evenings after the ending has to be there
+    dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", need="calls_told", fetch="floodgate", also=[
+        "audio/music/%s.ogg" % m for m in ("boardwalk", "fair", "uptown", "crane", "walk_me_west", "walk_me_west_piano", "late_piano", "polka")] + [
+        "sprites/chars/%s.png" % c for c in ("arthur", "arthur_hat", "crisp", "frank", "georgina_coat", "pair_nico_georgina")] + [
+        "portraits2/%s.png" % c for c in ("arthur", "crisp", "frank", "lost", "phone")] + [
         "sprites/chars/%s.png" % c for c in ("desk_*", "strands_*", "ball", "birdie", "clerk", "georgina", "mags", "odette", "pepper",
                                              "porter", "quill", "tess_fair", "pair_nico_tess_fair", "pair_town*", "tuck", "twins", "walter")] + [
         "portraits2/%s.png" % c for c in ("birdie", "desk", "georgina", "harold", "mags", "odette", "pepper", "quill", "strands",
                                           "tape", "tess_fair", "tuck", "twins", "walter")] + ["cards/*.webp", "bg2/_things/*.webp"]),
+    # the seven places below the sea and under canvas; nothing outside them asks for anything of this file
+    dict(file="later4.pck", rooms=["sx_landing", "sx_bore", "sx_salt", "sx_canal", "sx_kettle", "sx_sea", "bw_bigtop"], districts=["sea_line"], fetch="a4_tower", also=[
+        "audio/music/%s.ogg" % m for m in ("line", "timetable", "bigtop", "bigtop_drums")] + [
+        "sprites/chars/%s.png" % c for c in ("insp_*", "boggs", "reed", "finch")] + [
+        "portraits2/%s.png" % c for c in ("inspector", "boggs", "reed", "finch")]),
 ]
 
 def early():

@@ -100,6 +100,7 @@ func play() -> String:
 		man.lose_heart(short("call next man"))
 		if not await wait(50):
 			return "lost"
+		After.prizes.sip(room)
 		_next_man()
 		room.big_word(man.display_name, Vector2(room.cam_x, 140), 1.0)
 	tess("last")

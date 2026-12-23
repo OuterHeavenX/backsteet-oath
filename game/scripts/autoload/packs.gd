@@ -55,7 +55,8 @@ func start() -> void:
 ## Is it time for this file? Those with a `fetch` stage wait until this story or a saved one has come so far.
 func due(p: Dictionary) -> bool:
 	var from := str(p.get("fetch", ""))
-	return from == "" or GameState.check("stage>=" + from) or _saved.any(func(s): return GameState.stage_index(s) >= GameState.stage_index(from))
+	var now := str(p.get("need", ""))
+	return from == "" or GameState.check("stage>=" + from) or (now != "" and GameState.check(now)) or _saved.any(func(s): return GameState.stage_index(s) >= GameState.stage_index(from))
 
 ## One file after the other; one that somebody is waiting for does not queue.
 func _next() -> void:
