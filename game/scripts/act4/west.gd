@@ -840,7 +840,7 @@ func _pull_it_down(room, tess: NPC, hammers: Array, props: Array, cut: Array) ->
 	var there := [false, false, false]
 	_with_hammer(room, p, hammers[0], there, 0, cut)
 	_with_hammer(room, tess, hammers[1], there, 1, cut)
-	_beside(room, "a4_fence_down_1", there, 2)
+	_beside(room, "a4_fence_down_1", there, 2, cut)
 	await until(room, func(): return cut[0] or not false in there, 14.0)
 	if not valid(room) or cut[0]:
 		return
@@ -903,15 +903,33 @@ func _unless_cut(room, secs: float, cut: Array) -> bool:
 	await until(room, func(): return cut[0], secs)
 	return valid(room) and not cut[0]
 
-## Bubbles that run beside a scene, with a tick in `done` when the last one is gone.
-func _beside(room, id: String, done: Array, i: int) -> void:
-	await bubbles(room, id)
+## Bubbles that run beside a scene, with a tick in `done` when the last one is gone. After SKIP the next one is not said any more.
+func _beside(room, id: String, done: Array, i: int, cut: Array = [false]) -> void:
+	for row in Content.bubbles.get(id, []):
+		if cut[0] or not await bubble(room, str(row[0]), str(row[1])):
+			break
 	done[i] = true
+
+## A walk that SKIP ends where he is: otherwise it would lead him on when the street is open and the stick is the player's again.
+func _walk_unless_cut(room, a: Actor, to: Vector2, speed: float, cut: Array) -> bool:
+	a.scripted_anim = "walk"
+	while valid(room) and is_instance_valid(a) and not cut[0] and a.position.distance_to(to) > speed / 60.0:
+		if not get_tree().paused:
+			var d := (to - a.position).normalized()
+			if absf(d.x) > 0.1:
+				a.facing = int(signf(d.x))
+			a.position += d * speed / 60.0
+		await get_tree().physics_frame
+	if not valid(room) or not is_instance_valid(a) or cut[0]:
+		return false
+	a.position = to
+	a.scripted_anim = ""
+	return true
 
 ## On the way to the fence each of them picks a hammer up and turns it round.
 func _with_hammer(room, a: Actor, hammer: Pickup, there: Array, i: int, cut: Array) -> void:
 	var at: Vector2 = HAMMERS[i] + Vector2(8, 0)
-	if not await walk(room, a, at, pace(a, at, 2.8)) or cut[0]:
+	if not await _walk_unless_cut(room, a, at, pace(a, at, 2.8), cut):
 		return
 	pose(a, "pickup")
 	if not await wait(room, 0.35) or cut[0]:
@@ -921,7 +939,7 @@ func _with_hammer(room, a: Actor, hammer: Pickup, there: Array, i: int, cut: Arr
 	a.equip_weapon("mallet")
 	sound("pickup", -8.0)
 	pose(a, "")
-	if not await walk(room, a, AT_THE_FENCE[i], 60.0):
+	if not await _walk_unless_cut(room, a, AT_THE_FENCE[i], 60.0, cut):
 		return
 	face(a, -1)
 	there[i] = true
