@@ -618,8 +618,8 @@ func _idle() -> void:
 	await _begin()
 	await frames(900)
 	check(at_doors(), "idle: nobody hurries him before the doors")
-	l.book()["hand"] = ["check", "gate", "phone"]
-	l.signs.take(l.signs.cards[0].row.id)
+	l.signs.cards[0].row.id = "check"          # whatever was dealt: a stop where somebody comes for him, not one that simply ends
+	l.signs.take("check")
 	god = false
 	check(await until(func(): return l.step == "stop" and l._black == null, 600), "idle: in a stop")
 	check(await until(func(): return not l.service or w.top_menu() is ResultSheet or w.hud.get_children().any(func(c): return c.get_script() == After.parts.landing.Tag), 9000), "idle: standing still ends")
