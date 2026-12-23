@@ -44,9 +44,9 @@ def tin_dollar(K, i):
     g.lathe([(r * 1.012, h * .17), (r * 1.014, h * .83)], x, 0, 0, flat('#f3e6c4', .8), 30)                    # what it was before it had a job
     for a, b, c in ((.17, .25, '#e8703a'), (.75, .83, '#e8703a')):
         g.lathe([(r * 1.022, h * a), (r * 1.022, h * b)], x, 0, 0, flat(c, .8), 30)
-    lid = [(x + .03 + r * .82 * math.cos(t * math.pi / 14), h + .015 + r * .62 + r * .68 * math.sin(t * math.pi / 14)) for t in range(28)]      # bent back, saw teeth and all
+    lid = [(x + .03 + r * .82 * math.cos(t * math.pi / 14), h + .015 + r * .24 + r * .30 * math.sin(t * math.pi / 14)) for t in range(28)]      # bent back, saw teeth and all
     g.slab(lid, r * .92, r * .92 + .012, m)
-    g.slab([(x + .03 + (a - x - .03) * .72, h + .015 + r * .62 + (b - h - .015 - r * .62) * .72) for a, b in lid], r * .92 - .006, r * .92, metal('#a8b2c0', .3, .05, .2, .5))
+    g.slab([(x + .03 + (a - x - .03) * .72, h + .015 + r * .24 + (b - h - .015 - r * .24) * .72) for a, b in lid], r * .92 - .006, r * .92, metal('#a8b2c0', .3, .05, .2, .5))
     for q, (a, z, c) in enumerate(((.05, .05, '#7fae78'), (-.10, .085, '#7fae78'), (.11, .10, '#8cba84'))):       # it has earned something already
         g.box(x + a - .10, x + a + .06, -.10 + q * .05, -.085 + q * .05, h - .05, h + z, flat(c, .85))
     g.ball(x + .16, -.03, h + .03, .045, flat('#f0c040', .3, .8), 12, ry=.012)
