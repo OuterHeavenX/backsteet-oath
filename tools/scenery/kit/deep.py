@@ -28,7 +28,7 @@ NET = (7.2, 3.6)                                                 # metres one pi
 
 # ================================================================================================= the net of light
 @art2d.cached
-def _net(i=0, frames=8, seed=3, w=768, h=384, soft=1.1, v=5):
+def _net(i=0, frames=8, seed=3, w=768, h=384, soft=2.1, v=6):
     """real caustics: a grid of rays is bent by a small swell and counted where it lands. The swell comes back to its beginning after `frames` pictures, and the picture repeats in both directions"""
     r = np.random.default_rng(seed)
     n = 3
@@ -52,7 +52,7 @@ def _net(i=0, frames=8, seed=3, w=768, h=384, soft=1.1, v=5):
     f = np.fft.rfft2(c)
     ky, kx = np.fft.fftfreq(h)[:, None], np.fft.rfftfreq(w)[None]
     c = np.fft.irfft2(f * np.exp(-2 * (math.pi * soft) ** 2 * (kx ** 2 + ky ** 2)), (h, w))
-    c = np.clip((c - .85) / 3.2, 0, 1) ** .85
+    c = np.clip((c - .85) / 2.3, 0, 1) ** .9
     a = (c * 255).astype(np.uint8)
     return Image.fromarray(np.dstack([a, a, a, np.full_like(a, 255)]), 'RGBA')
 
@@ -66,7 +66,7 @@ def _light_mat(path, color, k, core_='#f4fff0'):
     im.image.colorspace_settings.name = 'Non-Color'
     v = s.xyz(im.outputs[0])[0]
     fd = s.n('ShaderNodeAttribute', attribute_name='fade').outputs[2]
-    col = s.mix(s.smooth(v, .35, .95), lin(color), lin(core_))
+    col = s.mix(s.mul(s.smooth(v, .45, 1.), .6), lin(color), lin(core_))
     em = s.n('ShaderNodeEmission', {'Color': col, 'Strength': s.mul(s.mul(v, fd), k)})
     ad = s.n('ShaderNodeAddShader')
     s.t.links.new(s.n('ShaderNodeBsdfTransparent').outputs[0], ad.inputs[0])
@@ -205,8 +205,9 @@ def _skin(tint, haze, glint, y_far, y_near, lo, hi, refl, lamps, spark):
     return s.m
 
 
-def skin(K, u0, u1, y0, y1, z=-.35, tint='#5cb8a4', haze='#1c8478', glint='#c8fff0', lo=.02, hi=.16, refl=.10, spark=.5, lamps=(), live=True, name='water'):
+def skin(K, u0, u1, y0, y1, z=-.35, tint='#b4e6da', haze='#1c8478', glint='#c8fff0', lo=.01, hi=.07, refl=.10, spark=.5, lamps=(), live=True, name='water'):
     """the surface between the screen lines y0 (far) and y1 (near): one looks through it, greener and thicker the nearer it comes (the deeper one looks). refl = share of mirror.
+    Keep `tint` pale: where less than half of the light comes through, Cycles takes the surface itself for the thing one sees, and the ink pen draws a line across the water there.
     lamps = ((u, y), or (u, y, half width, half height in units, strength, colour), ...): the soft disc of light over a lamp, at least 50 x 16 u"""
     ls = []
     for q in lamps:
