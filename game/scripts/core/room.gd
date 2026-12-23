@@ -99,6 +99,7 @@ func build(id: String, spawn: String, w: Node) -> void:
 	player = Player.new()
 	player.room = self
 	player.setup_visual("nico")
+	dress_player()
 	player.refresh_stats()
 	spawn_point = spawn_position(spawn)
 	player.position = spawn_point
@@ -1996,7 +1997,13 @@ func set_cutscene(on: bool) -> void:
 	cutscene = on
 	if not on:
 		act_end(true)
+	dress_player()
 	_player_control()
+
+## The hat he has chosen (GameState.after.hat). For a scene with Tess he takes it off.
+func dress_player() -> void:
+	var with_her := cutscene and actors.any(func(a): return a is NPC and a.npc_id == "tess")
+	player.wear_hat("" if with_her else str(GameState.after.get("hat", "")))
 
 ## The player has control over himself while no scene runs and he is not half of a couple's picture.
 func _player_control() -> void:

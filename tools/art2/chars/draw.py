@@ -1289,7 +1289,7 @@ class Frame:
     # ---------------------------------------------------------------- hair
     def _hair_shapes(self):
         st = self.L.spec.get('hair', 'short')
-        return V1.hair_shapes(st)
+        return V1.hair_shapes('spiky' if st == 'under_hat' else st)
 
     def _shape_pts(self, sh, drag=(0.0, 0.0), tipk=0.0):
         kind, a, o = sh
@@ -1864,6 +1864,13 @@ def _spiky(d):
     return parts
 
 
+def _under_hat(d):
+    """Nico's hair with a hat on it: the crown is pressed flat, what the brim leaves free sticks out behind and before the ear."""
+    parts = _spiky(d)
+    return [(ellipse_pts(-0.08, -0.20, 1.06, 0.84, 0, 40), {}), parts[1], parts[6],
+            ([(0.42, -0.60), (0.96, -0.50), (0.74, -0.20), (0.56, -0.40)], {'face': True})]
+
+
 def _spikes_up(d):
     k = 0.3
     parts = [(ellipse_pts(-0.1, -0.3, 1.08, 0.84, 0, 40), {})]
@@ -1919,7 +1926,7 @@ def _long_back(d):
 
 
 CUSTOM_FRONT = {
-    'spiky': _spiky, 'spikes_up': _spikes_up, 'mohawk': _mohawk, 'mohawk_low': lambda d: _mohawk(d, True),
+    'spiky': _spiky, 'under_hat': _under_hat, 'spikes_up': _spikes_up, 'mohawk': _mohawk, 'mohawk_low': lambda d: _mohawk(d, True),
     'beehive': _beehive, 'short': _short, 'long': _long_front,
 }
 CUSTOM_BACK = {'long': _long_back}

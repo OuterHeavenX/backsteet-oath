@@ -5,6 +5,7 @@ extends RefCounted
 
 const CHAR_DIR := "res://assets/sprites/characters/"
 const CHAR2_DIR := "res://assets/sprites/chars/"
+const HAT_DIR := "res://assets/sprites/hats/"
 const ANIMS := {
 	"idle": [0, 2], "walk": [2, 4], "run": [6, 4], "punch_a": [10, 2], "punch_b": [12, 2], "punch_c": [14, 3],
 	"kick": [17, 3], "kick_c": [20, 3], "jump": [23, 2], "jump_kick": [25, 1], "jump_punch": [26, 1],
@@ -71,6 +72,17 @@ static func character(id: String) -> Dictionary:
 	_chars[id] = data
 	return data
 
+## Lets go of a sheet nobody wears any more (two of them in memory are 16 MB, and a tablet's browser counts every one).
+static func forget_character(id: String) -> void:
+	_chars.erase(id)
+
+## A hat that can be put on: {texture, at} (tools/art2/chars/hats.py), {} when there is none of this name.
+static func hat(id: String) -> Dictionary:
+	var all = _read_json(HAT_DIR + "hats.json")
+	if not all is Dictionary or not all.has(id):
+		return {}
+	return {"texture": tex(HAT_DIR + id + ".png"), "at": Vector2(float(all[id][0]), float(all[id][1]))}
+
 static func has_sheet(id: String) -> bool:
 	return FileAccess.file_exists(CHAR2_DIR + id + ".json") and ResourceLoader.exists(CHAR2_DIR + id + ".png")
 
@@ -86,8 +98,10 @@ static func _char_v2(id: String, meta: Dictionary) -> Dictionary:
 	for h in meta.get("hand", []):
 		hand.append([Vector2(float(h[0]), float(h[1])) * sc, float(h[2]) if h.size() > 2 else 0.0, int(h[3]) if h.size() > 3 else 1])
 	var head: Array = []
+	var tilt := PackedFloat32Array()         # radians, + = the crown leans the way they look
 	for h in meta.get("head", []):
 		head.append(Vector2(float(h[0]), float(h[1])) * sc)
+		tilt.append(deg_to_rad(float(h[2])) if h.size() > 2 else 0.0)
 	var anims := {}
 	var src: Dictionary = meta.get("anims", {})
 	for k in src:
@@ -102,7 +116,7 @@ static func _char_v2(id: String, meta: Dictionary) -> Dictionary:
 			anims[k]["spots"] = Vector2(float(a.spots[0]), float(a.spots[1]))      # two people in one picture: who is where
 	_add_stand(anims, hand)
 	return {"v2": true, "texture": load(CHAR2_DIR + id + ".png"), "scale": sc, "rects": rects, "offs": offs,
-		"hand": hand, "head": head, "anims": anims, "height": float(meta.get("height", 96)) * sc}
+		"hand": hand, "head": head, "tilt": tilt, "anims": anims, "height": float(meta.get("height", 96)) * sc}
 
 ## Everybody has a relaxed "stand". Sheets without a drawn one use what they have: townspeople's idle is relaxed already
 ## (its hand hangs where the first talk frame's does), a fighter's idle is a guard, so the first talk frame stands in.

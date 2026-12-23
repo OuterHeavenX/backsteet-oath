@@ -40,6 +40,7 @@ func _ready() -> void:
 	test_inventory()
 	test_save_roundtrip()
 	test_after_hours_state()
+	test_hats()
 	test_save_corruption()
 	test_quests()
 	test_progression_graph()
@@ -442,6 +443,31 @@ func test_inventory() -> void:
 	check(GameState.gear.size() == 1 and GameState.stat("agi") == 7, "gear unique and applies bonus")
 
 ## Lamps, tickets and what else belongs to the city: saved, understood by conditions, kept by New Game+, gone in a new game.
+## Hats sit on the head: every sheet knows where it is and how it tilts, and Nico with flat hair has the same poses.
+func test_hats() -> void:
+	var a := SpriteLib.character("nico")
+	var b := SpriteLib.character("nico_hat")
+	check(a.anims.keys() == b.anims.keys(), "hats: the sheet with flat hair knows every pose")
+	for k in a.anims:
+		check(a.anims[k].frames == b.anims[k].frames, "hats: %s has the same pictures" % k)
+	check(a.head == b.head and a.tilt == b.tilt, "hats: the head is in the same place")
+	for id in ["nico", "nico_hat", "tess", "duke", "mae"]:
+		var s := SpriteLib.character(id)
+		check(s.head.size() == s.rects.size() and s.tilt.size() == s.rects.size(), "hats: %s has a head in every picture" % id)
+	check(SpriteLib.hat("no_such_hat").is_empty(), "hats: an unknown one is none")
+	var ids: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sprites/hats/hats.json")).keys()
+	var n := Actor.new()
+	add_child(n)
+	n.setup_visual("nico")
+	for id in ids:
+		if id == "_r":
+			continue
+		n.wear_hat(id)
+		check(n.hat == id and n._hats.size() == 3 and SpriteLib.hat(id).texture != null, "hats: %s can be put on" % id)
+	n.wear_hat("no_such_hat")
+	check(n.hat == "" and n._hats.is_empty() and n.sheet == SpriteLib.character("nico"), "hats: and the last one comes off")
+	n.queue_free()
+
 func test_after_hours_state() -> void:
 	GameState.reset_new_game()
 	check(GameState.after.is_empty() and not GameState.check("lamps>=1"), "a new game has no lamps")

@@ -206,6 +206,46 @@ func _set_frame(f: int) -> void:
 	cast.offset = o
 	refl.region_rect = r
 	refl.offset = o
+	_seat_hat()
+
+# ---------------------------------------------------------------- hats
+var hat := ""                          # the one on this head ("" = none)
+var _hats: Array[Sprite2D] = []        # on the body, in the shadow on the ground and in the wet street
+
+## Puts on a hat (assets/sprites/hats, drawn by tools/art2/chars/hats.py); "" takes it off. Whoever has a sheet `<id>_hat`, with
+## the hair pressed flat, changes into it. A hat follows the head by itself, whatever the body does.
+func wear_hat(id: String) -> void:
+	var h := SpriteLib.hat(id) if id != "" else {}
+	var now := id if not h.is_empty() else ""
+	if now == hat:
+		return
+	var flat := char_id + "_hat"
+	if SpriteLib.has_sheet(flat) and (now == "") != (hat == ""):
+		apply_sheet(SpriteLib.character(flat if now != "" else char_id))
+		SpriteLib.forget_character(char_id if now != "" else flat)
+	hat = now
+	for s in _hats:
+		s.queue_free()
+	_hats.clear()
+	if hat == "":
+		return
+	for under in [body, cast, refl]:
+		var s := Sprite2D.new()
+		s.texture = h.texture
+		s.centered = false
+		s.offset = h.at
+		s.use_parent_material = under != refl
+		under.add_child(s)
+		_hats.append(s)
+	_seat_hat()
+
+func _seat_hat() -> void:
+	if _hats.is_empty() or cur_frame >= sheet.head.size():
+		return
+	var at: Vector2 = sheet.head[cur_frame] / float(sheet.get("scale", 1.0))
+	for s in _hats:
+		s.position = at
+		s.rotation = sheet.tilt[cur_frame]
 
 var _shadow_base := 1.0
 var lean := 0.0             # a scene tips them over on their feet (radians, + = to the right): a dip, a head on a shoulder

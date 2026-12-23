@@ -43,6 +43,8 @@ func _ready() -> void:
 			var qp := q.split(":")
 			GameState.quests[qp[0]] = {"state": qp[1] if qp.size() > 1 else "done", "step": int(qp[2]) if qp.size() > 2 else 0,
 					"data": {"paint": int(qp[3])} if qp.size() > 3 else {}}
+		if env("SHOT_AFTER") != "":             # what he has done after hours, as JSON: {"lamps": {"nc_oq1": 1}, "tickets": 40}
+			GameState.after = JSON.parse_string(env("SHOT_AFTER"))
 		GameState.room = room_id
 		GameState.spawn = env("SHOT_SPAWN") if env("SHOT_SPAWN") != "" else "west"
 	if env("SHOT_NG") != "":
@@ -59,8 +61,8 @@ func _ready() -> void:
 		match parts[0]:
 			"wait": await get_tree().create_timer(float(parts[1])).timeout
 			"part":
-				# part:<name>:<method>  calls a method of a part of Act IV, with the room if it takes one (part:dawn:_ending)
-				var one: Act4Part = Act4.parts[parts[1]]
+				# part:<name>:<method>  calls a method of a part of Act IV or of After, with the room if it takes one (part:dawn:_ending)
+				var one: Act4Part = Act4.parts[parts[1]] if Act4.parts.has(parts[1]) else After.parts[parts[1]]
 				if one.get_method_argument_count(parts[2]) > 0:
 					one.call(parts[2], w.room)
 				else:
@@ -96,6 +98,9 @@ func _ready() -> void:
 				if parts.size() > 1:
 					w.hud.visible = false
 			"cash": GameState.cash = int(parts[1])
+			"hat":                                # hat:<id>: Nico puts it on (hat: = takes it off)
+				GameState.after["hat"] = parts[1]
+				w.room.dress_player()
 			"shopask":
 				# shopask:<upgrade|food|respec|skill>:<id>:<row text prefix>: select a row and press it, as a tap would
 				var sm := w.top_menu() as ShopMenu
