@@ -85,6 +85,32 @@ The Front Desk (`wear_desk.py`; the six = doorman `desk_brawler`, valet `_flanke
 
 Pose key `weapon_behind`: what the game puts into the hand is drawn behind the figure in this picture (a club over the shoulder, a shut umbrella behind an open one).
 
+The inspectors of Line 4 (`wear_line.py`, `specs_line.py`; the six = ticket inspector `insp_brawler` No. 7, runner `_flanker` No. 12, barrier man `_blocker` No. 3, porter `_heavy` No. 14, signalwoman `_weapon` No. 21, luggage clerk `_thrower` No. 40; and the guardians `boggs`, `reed`, and `finch` with the tea). "All eight" = the six, Boggs, Miss Reed:
+
+| name | who | pictures | what for | hands, seat, distance |
+|-|-|-|-|-|
+| `stand`, `attention` | all eight | 2 | hands behind the back; a start, then heels together. The signalwoman and Miss Reed keep the pole upright before them | lamp 15 in front, 51 up |
+| `watch` | all eight | 3 | takes out the pocket watch, looks, looks up; goes on looking | watch 14 in front, 35 up |
+| `cap_off` | all eight | 4, once | the cap before the chest; the last picture is held | |
+| `salute` (= `victory`) | all eight | 3, once | two fingers to the peak; held | |
+| `cap_fix` | all eight | 3, once | the cap has slipped, both hands put it straight; held | |
+| `bow`, `look_up` | all eight | 4 once, 3 | as the Front Desk | |
+| `sit`, `sleep` | all eight | 2 | on a bench, hands on the knees; chin on the chest, cap over the eyes | seat 14 up; hips 3 to 4 behind the anchor, feet 9 to 13 in front |
+| `sit_wall` | all eight | 2 | on the floor, back to a wall, breathing | wall 10 behind the anchor, feet 18 in front |
+| `wipe` | ticket inspector | 4 | a cloth, small circles | 20 in front, 36 up |
+| `guard`, `swing` | barrier man | 2, 5 | the barrier stands before him; he pushes it forward (contact 2) | guard: 10 to 35 in front; push: to 46 |
+| `throw` | porter | 4 | a trunk over his head in the first two pictures, one left on his back; from the contact on his hands are empty: the trunk in the air belongs to the game | |
+| `lift` | Boggs | 4, once | bends, takes hold, stands up with it on both forearms; held. What he lifts is not in the picture | hands 17 in front, 15 up; at the end 15 and 39 |
+| `loaded1`, `loaded2`, `loaded3` | Boggs | 2 | walks with one, two, three trunks before him, W.B. on each | hands 16 in front, 30 up; the pile reaches 32 in front, 13 up for each trunk |
+| `blind` | Boggs | 4 | a hatbox over his eyes, both hands feeling the way | |
+| `sit_tea` | Boggs | 2 | on an upright trunk (in the picture, 14 up), a cup in both hands | |
+| `lamp_flash` | Miss Reed | 4 | swings the lamp up and holds it, rays round the glass; contact 2, then 2 and 3 in turn | lamp 17 in front, 78 up |
+| `wade` | Miss Reed | 4 | walks through water: cut off 9 above the anchor, foam on the line | the anchor stays on the bottom of the canal |
+| `pour` | Mrs. Finch | 6, once | the pot in the far hand, the cup in the near one; ends with the full cup held out | cup 14 in front, 26 up |
+| `offer` | Mrs. Finch | 3 | a steaming cup on a saucer | 15 in front, 27 up |
+
+The pole of `insp_weapon` and `reed` is in the sheet in every fighting picture (`DRAWN_WITH` in actor.gd: the game does not draw `signal_pole` a second time). It is 55 long, the lamp 3.5 below its tip.
+
 Old friends (`wear_friends.py`; Tess = `tess` and `tess_fair`):
 
 | name | who | pictures | what for | hands, seat, distance |
