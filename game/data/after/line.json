@@ -16,8 +16,8 @@
    "mail": {"speed": 0.75, "secs": 75},
    "canal_red": {"every": 720, "amber": [60, 90], "red": [80, 70], "share": 0.07},
    "icicle": {"warn": 72, "share": 0.08, "rest": 120},
-   "boggs": {"hp": 1480, "roll": 330, "loaded": 160, "blind": 260, "all": 480, "share": 0.09, "speed": 190, "warn": 72, "warn_all": 84, "apart": 34, "manners": 100, "open": 1.25, "crash": 0.05, "plain": 0.62, "arms": 0.75},
-   "reed": {"hp": 1350, "green": [360, 250], "amber": [60, 90], "red": [110, 90], "clear": 150, "share": 0.055, "flash": 400, "dizzy": 60, "open": 1.25, "helpers": 6, "helper_hp": 0.45, "plain": 0.85},
+   "boggs": {"hp": 1480, "roll": 330, "loaded": 160, "blind": 260, "all": 480, "share": 0.09, "speed": 190, "warn": 72, "warn_all": 84, "apart": 34, "manners": 100, "open": 1.6, "crash": 0.08, "plain": 0.62, "arms": 1.0},
+   "reed": {"hp": 1350, "green": [360, 250], "amber": [60, 90], "red": [110, 90], "clear": 150, "share": 0.055, "flash": 400, "dizzy": 60, "open": 1.1, "helpers": 6, "helper_hp": 0.45, "plain": 1.0},
    "crisp": {"hp": 1400, "guard": 0.8, "wipe": 84, "wait": 360, "walk": 130, "spotless": 720, "wipe_staff": 60, "staff_hp": 0.6, "slips": 3, "in_a_row": 2, "on_her_feet": 260, "on_the_way": 0.35, "on_her_knees": 0.8},
    "arthur": {
     "minute": 300,
@@ -27,14 +27,14 @@
     "mend": [150, 210],
     "rows2": 450,
     "crew": [3, 4],
-    "hp_mult": 0.5,
+    "hp_mult": 0.42,
     "luggage": 0.1,
     "windows": 0.07,
     "roll": 0.05,
     "tea_staff": 0.2,
     "tea_nico": 0.1,
     "dark": 0.45,
-    "fresh": 160,
+    "fresh": 80,
     "drill_hp": 1.0
    },
    "platform": {"rush": 3, "dodgers": 3, "drill": 3, "guard": 4, "guardian": 4, "quiet": 1, "guard_share": 0.6},
@@ -226,7 +226,7 @@
    "arthur_left": {"10": "Ten minutes in hand. That is plenty.", "5": "Five. A person can do a lot in five minutes.", "2": "Two minutes. ...Excuse me. I need to walk faster."},
    "arthur_misc": ["You're early, young man.", "Behind the line, please.", "One moment, please.", "Rush hour. Excuse me."],
    "arthur_call": ["Lamplight Pier station. Platform clear. Is she running?", "Thank you. Good night.", "One more service, please."],
-   "arthur_drill": ["I should like to practice being late.", "I shall have to write that down.", "A quarter of an hour. I have never written a number that large.", "We'll make it up."]
+   "arthur_drill": ["I should like to practice being late.", "I shall have to write that down.", "I have never written a number that large.", "We'll make it up."]
   },
   "lost": [
    {"id": "runner", "sheet": "townb", "hat": "headband88", "leaves": "find_pin88"},

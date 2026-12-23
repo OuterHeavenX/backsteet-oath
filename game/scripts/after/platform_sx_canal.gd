@@ -12,6 +12,7 @@ const GRACE := 10                         # the first ticks of a red do not coun
 const SLACK := 5.0                        # nor do the last units of a step
 const LAMPS := ["red", "amber", "green"]
 const WAKE := Rect2(0, 290, 0, 38)        # the front lane
+const WAKE_WARN := [72, 96]
 
 var color := "green"
 var t := 0
@@ -93,7 +94,7 @@ func rule_tick() -> void:
 	match color:
 		"green":
 			# a wave is announced a little before the bell, so that it has its full warning and runs when the lamp is red
-			if t == length("green") - maxi(0, 72 - length("amber")) and (half or reds % 2 == 1):
+			if t == length("green") - maxi(0, _wake_warn() - length("amber")) and (half or reds % 2 == 1):
 				_send_wake()
 			if t >= length("green"):
 				t = 0
@@ -187,11 +188,14 @@ func jet(a: Actor) -> void:
 	var d := {"power": 0.0, "kb": 20.0, "launch": 300.0, "knockdown": true, "unblockable": true, "hitstun": 30, "sfx": "splash", "fx": "splash", "hitstop": 5, "shake": 2}
 	a.receive_hit(room.hazard_actor, d, a.max_hp * line.num(group, "share", 0.07) / a.defense_factor(), 1 if a.facing < 0 else -1)
 
+func _wake_warn() -> int:
+	return int(round(LaneHazard.warning(WAKE_WARN) * room.warn_mult))
+
 func _send_wake() -> void:
 	_stop_wake()
 	var s := span()
 	var push := 100.0 if boss_fight() else 90.0
-	_wake = LaneHazard.strip(room, Rect2(s.x, WAKE.position.y, s.y - s.x, WAKE.size.y), {"warn": [72, 96], "act": "push", "push": Vector2(-push, 0), "over": 50, "active": 50,
+	_wake = LaneHazard.strip(room, Rect2(s.x, WAKE.position.y, s.y - s.x, WAKE.size.y), {"warn": WAKE_WARN, "act": "push", "push": Vector2(-push, 0), "over": 50, "active": 50,
 			"look": "water", "arrow": Vector2(-1, 0), "jump": 0.0, "sfx": "splash", "warn_sfx": "fountain_cough"})
 
 func _stop_wake() -> void:

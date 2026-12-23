@@ -139,12 +139,15 @@ static func round_it(b: Enemy, p: Player) -> bool:
 	var dx := b.position.x - p.position.x
 	if absf(dx) > 150.0 or absf(b.position.y - p.position.y) > 40.0:
 		return false
+	if absf(dx) < 40.0 and absf(b.position.y - p.position.y) <= 8.0:
+		return false                                 # they stand face to face, and nothing is between them
+	b.target = p
 	var at := 1.0 if dx >= 0.0 else -1.0
 	var goal := p.position + Vector2(at * 24.0, 0)
 	var way := goal
 	if b._foot_at(goal).has_area():                  # it stands right beside Nico: from the other side, then
 		goal.x = p.position.x - at * 24.0
-		if b._foot_at(goal).has_area():
+		if b._foot_at(goal).has_area() or goal.x < b.room.edge_west() + 8.0 or goal.x > b.room.edge_east() - 8.0:      # or there is a wall
 			return false
 		way = b._around(goal)
 	else:

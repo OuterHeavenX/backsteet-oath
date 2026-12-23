@@ -1,9 +1,9 @@
 extends "res://tests/after_base.gd"
 ## The minute, the manners of the inspectors, two stops and the first two guardians of Line 4 (core/punctual.gd, after/line_manners.gd,
 ## stop_senior.gd, stop_drill.gd, platform_sx_salt.gd, platform_sx_canal.gd, boss_porter.gd, boss_signals.gd, guards.gd).
-## LEVEL=16,24 measures the guardians at other levels than 18.
+## LEVEL=16,24 measures the guardians at other levels than 18, RELAXED=1 on the gentler setting.
 
-const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "behind", "lost", "again",
+const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "behind", "lost", "again", "beside", "service_won", "service_cut",
 	"boggs_punch", "boggs_kick", "boggs_trick", "reed_punch", "reed_kick", "reed_trick"]
 
 var worth = null
@@ -540,10 +540,150 @@ func _again() -> void:
 		print("NOTE again %s, %s: %.0f s" % [x[0], x[1], (Engine.get_physics_frames() - t) / 60.0])
 		await _done("again")
 
+## Nico stands close to Mr. Boggs, and a trunk stands where Mr. Boggs would like to have his feet: he strikes all the same. Once in the
+## middle, once with the end of the platform behind Nico.
+func _beside() -> void:
+	for x in [[Vector2(982, 306), Vector2(998, 309), [Vector2(980, 316)]], [Vector2(1140, 270), Vector2(1178, 270), [Vector2(1166, 268), Vector2(1166, 281)]]]:
+		await _go(18)
+		_line().play_platform("sx_salt", "guard", {"sec": 1})
+		await until(func(): return room().boss_active, 3000)
+		var b := _boss()
+		await until(func(): return b.brain.trunks.size() == 3, 120)
+		for i in 3:
+			b.brain.trunks[i].position = x[2][i] if i < x[2].size() else Vector2(300, 250)
+		b.position = x[0]
+		b.brain.next = 9999
+		b.brain.all_done = true
+		_count()
+		for i in 480:
+			if hurt > 0 or b.brain.mode != "stalk" or b.state == "attack":
+				break
+			nico().position = x[1]
+			await frames(1)
+		check(hurt > 0 or b.brain.mode != "stalk" or b.state == "attack", "beside: he does not walk on the spot beside him (%s at %s)" % [b.state, b.position.round()])
+		_line().give_up()
+		await until(_over_now, 600)
+		await _done("beside")
+
+const STATIONS := {"sx_salt": "boggs", "sx_canal": "reed", "sx_kettle": "crisp", "sx_sea": "arthur"}
+
+## A service that begins on the platform of a station he has seen and not opened: its guardian. `night` = after Opening Day.
+func _at_guardian(where: String, night: Array = []) -> void:
+	await evening("sx_landing", "x:500", {"level": 22, "lamps": 28, "after": {"line_ever": {"services": 4, "seen": ["check"]}}})
+	for id in STATIONS:
+		GameState.set_flag(id + "_seen")
+		if id == where:
+			break
+		GameState.set_flag(id + "_open")
+	for f in night:
+		GameState.set_flag(f)
+	var l := _line()
+	l.begin(where)
+	for i in 3000:
+		await frames(1)
+		var m = w.top_menu()
+		if m is CardBoard and not m.cards.is_empty():
+			m._born = -9999
+			m._choose(str(m.cards[0].info.id))
+		if l.stop is LinePlatform and l.stop.ruling and l._black == null:
+			break
+	check(l.stop is LinePlatform and l.stop.kind == "guardian" and l.stop.ruling, "%s: the guardian waits (%s, %s)" % [where, l.step, l.stop])
+
+## Won in a service: the fight, the scene after it, and on to the cards with nothing left over.
+func _service_won() -> void:
+	for where in STATIONS:
+		await _at_guardian(where)
+		var l := _line()
+		if where == "sx_sea":
+			await frames(200)
+			l.stop.lose(20, "")
+		else:
+			_boss().hp = 1
+			_boss().brain.set("half", true)
+		var after := [0]
+		var most := 0
+		for i in 9000:
+			if w.top_menu() is LineCards or w.top_menu() is ResultSheet:
+				break
+			if room() != null and room().cutscene and l.stop == null:
+				after[0] += 1
+				var same: int = room().actors.filter(func(a): return is_instance_valid(a) and a.char_id == STATIONS[where] and a.visible and a.modulate.a > 0.3 and not a.is_queued_for_deletion()).size()
+				if same > most:
+					most = same
+			if l.stop != null and l.stop.kind == "guardian" and where != "sx_sea" and _boss() != null:
+				await brawl("kick", func(): return _boss() == null, 30)
+			elif l.stop == null and i % 200 == 199:
+				steer(Vector2(-1, 0))
+			await frames(1)
+		print("NOTE %s won: %d ticks of scene, %d of him at once, menu %s, music %s, room %s, arena %s" % [where, after[0], most, w.top_menu(), Audio.current_music(), room().room_id, room().arena])
+		check(after[0] > 0, "%s: the scene after the fight is played" % where)
+		check(most <= 1, "%s: there is only one of him (%d)" % [where, most])
+		check(w.top_menu() != null, "%s: and the evening goes on" % where)
+		w.close_all_menus()
+		get_tree().paused = false
+		l.give_up()
+		await press_sheet("stay")
+		await until(func(): return After.job == null, 900)
+		await _done(where + ", won")
+
+## Given up, knocked out or closed at the worst moment.
+func _service_cut() -> void:
+	var moments := {
+		"sx_salt": func(): return nico().state == "carried",
+		"sx_canal": func(): return _line().stop.color == "red" and _line().stop.t > 20,
+		"sx_kettle": func(): return _boss() != null and _boss().brain.kneeling > 5,
+		"sx_sea": func(): return room().offers.any(func(o): return o.id == "answer")}
+	for where in STATIONS:
+		for how in ["up", "down", "closed"]:
+			if where == "sx_sea" and how == "down":
+				continue                          # nobody fights any more by then
+			await _at_guardian(where)
+			var l := _line()
+			var b := _boss()
+			for i in 2400:
+				if moments[where].call():
+					break
+				if where == "sx_salt":
+					b.brain.next = 999
+					if b.state != "attack" and b.brain.mode == "stalk" and nico().state != "carried":
+						nico().position = b.position + Vector2(24 * b.facing, 0)
+						if b.can_act():
+							b.start_attack("boggs_lift")
+				elif where == "sx_kettle" and i == 30:
+					l.stop.ground.puddle(b.position + Vector2(40, 0))
+				elif where == "sx_sea" and i == 60:
+					l.stop.lose(20, "")
+				await frames(1)
+			var what := "%s %s" % [where, how]
+			check(moments[where].call(), what + ": the moment has come")
+			if how == "closed":
+				await close_and_load()
+				check(await until(func(): return l_stop() is LinePlatform and l_stop().kind == "guardian" and _line()._black == null, 1500), what + ": loaded, the guardian is there again")
+				await until(func(): return l_stop() != null and l_stop().ruling, 900)
+				check(nico().state != "carried" and nico().calm.is_empty(), what + ": he stands on his own feet")
+				_line().give_up()
+			elif how == "up":
+				l.give_up()
+			else:
+				floor_him()
+			await press_sheet("stay")
+			await until(func(): return After.job == null, 1200)
+			god = true
+			await frames(60)
+			check(room().room_id == "sx_landing" and nico().state in ["idle", "walk", "getup"] and nico().carrier == null, what + ": he is on the landing, on his feet (%s, %s)" % [room().room_id, nico().state])
+			check(w.hud.bulbs_total == 0 and not w.hud.get_children().any(func(c): return c is LineFlaps or c.get_script() != null and "part" in c and "shout" in c), what + ": no lamp and no board on the screen")
+			check(Audio.current_music() != "timetable", what + ": his music is over")
+			await _done(what)
+
+func l_stop() -> LineStop:
+	return _line().stop
+
 func _measure(where: String, how: String) -> void:
 	var levels := OS.get_environment("LEVEL").split(",", false)
 	for level in levels if not levels.is_empty() else PackedStringArray(["18"]):
 		await _go(int(level))
+		if OS.get_environment("RELAXED") != "":
+			Settings.difficulty = "relaxed"
 		_line().play_platform(where, "guardian", {"sec": 1})
 		await until(func(): return room().boss_active, 3000)
 		_count()
