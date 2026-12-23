@@ -1051,7 +1051,7 @@
     "room": "up_plaza",
     "at": 1700,
     "route": [["up_plaza", 1550, 0], ["up_incline", 960, 0], ["up_velvet", 1760, 60]],
-    "hide": ["up_velvet", [70, 130, 190]],
+    "hide": ["up_incline", [790, 500, 230]],
     "loot": "THE PORTRAIT",
     "quirk": "polite",
     "mix": "m1",
@@ -1770,9 +1770,9 @@
     "men": 8,
     "first": 200,
     "empty": 100,
-    "gentle": 0.6
+    "gentle": 0.5
    },
-   "paint": {"word": 1500, "word_0": 2200, "back": 600, "blind": 90, "gentle": 0.5},
+   "paint": {"word": 1500, "word_0": 2200, "back": 600, "blind": 90, "gentle": 0.4},
    "chase": {
     "lead": 150,
     "pace": 0.92,
@@ -1848,7 +1848,7 @@
   "crews": {"m1": "Three of them, all elbows.", "m2": "Quick ones. Don't blink.", "m3": "One of them is a wardrobe.", "m4": "They throw things.", "m5": "They brought tools.", "m6": "They hide behind each other.", "m7": "A bit of everything."},
   "twists": {
    "rain": {"text": "It's raining on both of you.", "not_places": ["underline", "floodgate"], "not_rooms": ["iy_foundry"]},
-   "tess": {"text": "Long record. I'm coming with you.", "not": ["duel", "walk", "hat", "odd"], "rec": 240},
+   "tess": {"text": "Long record. I'm coming with you.", "not": ["duel", "shutter", "walk", "hat", "odd"], "rec": 240},
    "sleepers": {"text": "There's a baby asleep. Finally.", "not": ["shutter", "hat", "odd"], "panes": true},
    "shy": {"text": "One of them only came for the ride.", "not": ["duel", "hat", "odd"]},
    "big": {"text": "One of them had to duck under the awning.", "not": ["hat", "odd"], "level": 10},

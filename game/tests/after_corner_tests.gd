@@ -5,7 +5,7 @@ extends "res://tests/after_base.gd"
 const Words := preload("res://scripts/after/words.gd")
 const PARTS := ["clear1", "clear2", "clear3", "clear4", "shutter1", "shutter2", "shutter3", "shutter4", "paint1", "paint2", "paint3", "paint4", "words",
 	"chase1", "chase2", "chase3", "chase4", "chase5", "duel1", "duel2", "duel3", "duel4", "duel5", "still1", "still2", "still3", "still4", "still5", "still6",
-	"down1", "down2", "down3", "down4", "down5", "rows1", "rows2", "rows3", "rows4"]
+	"down1", "down2", "down3", "down4", "down5", "rows1", "rows2", "rows3", "rows4", "hides"]
 
 var c: Node
 var took := 0
@@ -402,3 +402,22 @@ func _down4() -> void:
 
 func _down5() -> void:
 	await fallen("nc_cm_mackerel", 260)
+
+## Hide and seek is played in the second street of a chase: every thief needs three covers there, on his way.
+func _hides() -> void:
+	for q in Content.after.calls.calls:
+		if q.get("kind", "") != "chase":
+			continue
+		var way: Array = q.route[1]
+		check(q.hide[0] == way[0], "hides: %s hides in %s, and his second street is %s" % [q.id, q.hide[0], way[0]])
+		check(q.hide[1].size() == 3 and q.hide[1].all(func(x): return x > minf(way[1], way[2]) and x < maxf(way[1], way[2])), "hides: %s has three covers on his way" % q.id)
+	await call_up("nc_up_portrait", 0, 2)
+	god = true
+	var k = c.kind
+	k.thief.position.x = k.x1 + 30.0
+	await until(func(): return k.mode == "gone", 300)
+	nico().position.x = k.x1 + 40.0
+	check(await until(func(): return c.state == "call" and k.mode == "hide", 600), "hides: the man in gloves is nowhere to be seen (%s)" % k.mode)
+	await snap("hides")
+	await play_one("punch")
+	await finish("nc_up_portrait", true, "hide and seek")

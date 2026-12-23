@@ -139,7 +139,7 @@ func deal(keep: Array = []) -> void:
 		_lay(res, e, int(e.get("role", 1)))
 	var fixed := _first_boards(s, all)
 	for i in fixed.size():
-		if fixed[i] != "":
+		if fixed[i] != "" and not res.any(func(e): return e.get("id", "") == fixed[i]):
 			_lay(res, {"id": fixed[i], "held": _holds(fixed[i])}, i)
 	if fixed.size() < 3 and not fixed.is_empty():       # the very first boards have one card, then two
 		_put_down(res, rng)

@@ -90,6 +90,8 @@ func minutes(c: Dictionary) -> float:
 
 func record(c: Dictionary) -> int:
 	var secs := float(c.get("rec", num("record", str(c.kind), 0.0)))
+	if str(c.kind) == "shutter":                 # there it is no goal but the time he has to hold out: a longer one would be no favor
+		return int(secs * 60.0)
 	if int(_map("met").get(str(c.kind), 0)) == 0:
 		secs *= num("record", "first", 1.2)      # the first call of a kind: a longer record
 	if "tess" in c.get("twists", []):            # she is out there herself, and has put on a long one
@@ -136,7 +138,7 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 	Night.begin()
 	kind = _kind(c, r)
 	var p: Player = world.room.player
-	p.hp = clampi(p.hp + int(GameState.max_hp() * num("show", "bus_heal", 0.35)), 1, GameState.max_hp())
+	p.hp = GameState.max_hp() if again else clampi(p.hp + int(GameState.max_hp() * num("show", "bus_heal", 0.35)), 1, GameState.max_hp())
 	if c.get("bus", true):              # the one on her own roof takes the stairs
 		Audio.sfx("bus_horn", -6.0)
 		var said: Array = own().get("bus", ["Bus is outside."])
@@ -158,6 +160,8 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 ## The call goes on in the next street: a short black, then dress() again. The record plays on, but its time stands still meanwhile.
 ## Whoever still stands in the last street stays there and is no longer counted. False = this try is over.
 func go_on(id: String, spawn: String, r: int) -> bool:
+	while mine(r) and valid(world.room) and nico_down():      # he lies at the corner: nobody carries him round it
+		await get_tree().physics_frame
 	if not mine(r) or kind == null or state != "call":
 		return false
 	state = "way"
@@ -168,6 +172,9 @@ func go_on(id: String, spawn: String, r: int) -> bool:
 		return false
 	state = "call"
 	return there
+
+func nico_down() -> bool:
+	return world.room.player == null or world.room.player.dead or world.room.player.hp <= 0
 
 func plays() -> String:
 	match state:
@@ -299,10 +306,13 @@ func _over(won: bool, r: int) -> void:
 		room.big_word(short("call handled"), Vector2(room.cam_x, 150), 1.0)
 		Audio.sfx("chain_rise")
 		var home: Array = own().get("home", [""])
-		for e in kind.standing():
-			e.lose_heart(str(home[randi() % home.size()]) if randf() < 0.4 else "")
+		var left := kind.standing()
+		var speaker := randi() % left.size() if not left.is_empty() and randf() < 0.7 else -1      # one of them says it, not all at once
+		for i in left.size():
+			left[i].lose_heart(str(home[randi() % home.size()]) if i == speaker else "")
 		if not await wait(room, 0.8) or not mine(r):
 			return
+		_sweep(room)
 	Audio.stop_music(1.0)
 	await kind.after(won)
 	if not mine(r):
@@ -322,12 +332,29 @@ func _over(won: bool, r: int) -> void:
 		if not mine(r):
 			return
 		state = "over"
+	else:
+		board.lost(row, heat)
+	if valid(world.room) and nico_down():        # he fell while the last note was playing: it counts as it stands, and he is helped up
+		get_up(world.room)
 	var word := await _sheet(won, marks, burn)
 	ended.emit(won)
 	if (mine(r) or After.job == null) and board.signed:
 		await _three_o_clock()
 	if mine(r) or After.job == null:
 		await _next(word)
+
+## The street is swept before the lamp and the sheet: money he had no time to pick up is his, and brooms and shovels lie about no longer.
+func _sweep(room: Node) -> void:
+	var cash := 0
+	for p in room.pickups.duplicate():
+		if p.kind == "cash" and not p.collected:
+			cash += p.amount
+		elif p.kind != "weapon":
+			continue
+		room.remove_pickup(p)
+	if cash > 0:
+		GameState.add_cash(cash)
+		room.float_text(room.player.position + Vector2(0, -74), "+$%d" % cash, UIKit.CASHC)
 
 func _count_won(burn: int, r: int) -> void:
 	var id := str(row.id)
@@ -427,6 +454,9 @@ func _end() -> void:
 	GameState.night = false
 
 func knocked_out(room: Node) -> bool:
+	if state == "over":                          # it is decided already, and the sheet is on its way
+		get_up(room)
+		return true
 	run += 1
 	var r := run
 	var was := state
@@ -453,7 +483,7 @@ func dropped() -> void:
 	_bells = []
 
 func quit_word() -> String:
-	return short("call hang up")
+	return short("call hang up") if state != "over" else ""
 
 func quit_note() -> String:
 	return short("call hang up sub")

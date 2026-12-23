@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Night Calls: one call from tap to tap (scripts/after/calls.gd), the board, and the kinds of calls.
 
-const PARTS := ["frame", "lose", "hang", "way", "hangway"]
+const PARTS := ["frame", "lose", "hang", "way", "hangway", "late", "ownloss", "falls", "swept", "holdout"]
 
 func _frame() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18, "lamps": 14})
@@ -102,3 +102,105 @@ func _hang() -> void:
 	await frames(60)
 	check(room().room_id == "oq_chainlot" and not GameState.night, "hang: and stands there by day")
 	tidy("hang")
+
+## The record is over while he falls: the shutter has held, and what is decided stays decided.
+func _late() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	var res := [null]
+	c.ended.connect(func(won): res[0] = won)
+	await ring("nc_oq_suds")
+	floor_him()
+	c.clock = 1
+	check(await until(func(): return c.state == "over", 60) and not w.defeated, "late: the last note while he falls (%s)" % nico().state)
+	check(await until(func(): return w.top_menu() is ResultSheet, 900), "late: the sheet comes all the same (%s, %s)" % [c.state, nico().state])
+	check(not nico().dead and nico().hp > 0, "late: and he is on his feet")
+	await press_sheet("stay")
+	check(res[0] == true and c.book().get("won", 0) == 1, "late: the shop has been minded")
+	check(await until(func(): return After.job == null and not w.transitioning, 600), "late: it is over")
+	await frames(60)
+	check(not nico().dead and nico().hp > 0 and not w.defeated, "late: he can go on")
+	god = true
+	tidy("late")
+
+## Lost in the way of its kind (the shutter is up), not knocked out: that costs heat just the same. And what is over cannot be hung up.
+func _ownloss() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	c.book()["heat"] = {"old_quarter": 5}
+	var k: CallKind = await ring("nc_oq_suds", 5)
+	check(c.quit_word() != "", "ownloss: he may hang up")
+	k.hp = 0.0
+	check(await until(func(): return c.state == "over", 600) and c.quit_word() == "", "ownloss: now it is too late for that")
+	await until(func(): return w.top_menu() is ResultSheet, 900)
+	check(c.board.heat_of("old_quarter") == 3 and int(c.book().get("lost_row", 0)) == 1, "ownloss: two steps cooler (%d)" % c.board.heat_of("old_quarter"))
+	god = false
+	nico().hp = 20
+	await press_sheet("go")
+	check(await until(func(): return c.state == "call", 900) and nico().hp == GameState.max_hp(), "ownloss: he tries again well rested (%d)" % nico().hp)
+	god = true
+	c.give_up()
+	await until(func(): return After.job == null and not w.transitioning, 600)
+	await frames(60)
+	tidy("ownloss")
+
+## He goes down at the end of a street, behind the thief: he is not carried into the next one, the line goes dead.
+func _falls() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	var k: CallKind = await ring("nc_oq_tuba")
+	k.thief.position.x = k.x1 - 30.0
+	check(await until(func(): return k.mode == "gone", 300), "falls: the thief is round the corner")
+	nico().position.x = k.x1 - 90.0
+	floor_him()
+	nico().position.x = k.x1 - 40.0
+	check(await until(func(): return w.top_menu() is ResultSheet, 1200), "falls: the line went dead (%s, %s)" % [c.state, nico().state])
+	check(room().room_id == "oq_kettle", "falls: in the street where he lies")
+	await press_sheet("go")
+	check(await until(func(): return c.state == "call", 900), "falls: and again")
+	god = true
+	c.give_up()
+	await until(func(): return After.job == null and not w.transitioning, 600)
+	await frames(60)
+	tidy("falls")
+
+## The last three go home at once: their numbers stand above each other, one of them says something, and their money is not left lying.
+func _swept() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	var k: CallKind = await ring("nc_oq_suds")
+	for i in 4:
+		k.put("dogs_brawler", nico().position + Vector2(60.0 + i * 6.0, 0))
+	room().spawn_weapon_pickup("broom", nico().position + Vector2(90, 20), 0, 0.0)
+	room().spawn_cash(40, nico().position + Vector2(-120, 20))
+	await frames(4)
+	var before: int = GameState.cash
+	c.clock = 1
+	await until(func(): return c.state == "over", 60)
+	await frames(2)
+	var words: Array = room().fx_root.get_children().filter(func(f): return f is FX and f.has_meta("words"))
+	check(words.size() >= 4, "swept: everybody's numbers (%d)" % words.size())
+	for i in words.size():
+		for j in i:
+			check(absf(words[i].position.y - words[j].position.y) > 9.0 or absf(words[i].position.x - words[j].position.x) >= 50.0, "swept: %d and %d can both be read" % [i, j])
+	check(room().bubbles.filter(func(b): return is_instance_valid(b) and b.who != null).size() <= 1, "swept: one of them speaks")
+	await snap("swept")
+	await until(func(): return c.state == "over" and w.top_menu() is ResultSheet, 600)
+	check(room().pickups.filter(func(p): return p.kind in ["weapon", "cash"]).is_empty(), "swept: nothing lies about")
+	check(GameState.cash >= before + 40, "swept: the money is his")
+	await press_sheet("stay")
+	await until(func(): return After.job == null and not w.transitioning, 600)
+	await frames(60)
+	tidy("swept")
+
+## Where the record is the time he has to hold out, nobody makes it longer to do him a favor.
+func _holdout() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	var row: Dictionary = c.find("nc_cm_fong")
+	var usual: int = c.record(row)
+	Settings.difficulty = "relaxed"
+	check(c.record(row) <= usual and usual <= 6000, "holdout: Relaxed holds the shutter no longer than others (%d, %d)" % [c.record(row), usual])
+	check(c.record(c.find("nc_ul_barber")) > 6000, "holdout: but has longer for the rest")
+	Settings.difficulty = "normal"
+	check(not c.board.twist_fits("tess", row), "holdout: four minutes with Tess are not for a shutter")

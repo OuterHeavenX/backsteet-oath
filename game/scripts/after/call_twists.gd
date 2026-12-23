@@ -41,6 +41,8 @@ var _side := 0
 var _row := -1
 var _tide: Node2D = null
 var _fish: Fish = null
+var _shy_home := false               # he was left alone in a street before this one: he has gone home, and what he leaves is still due
+var _along := 0                      # a call goes on in the next street: so many ticks the friend still has
 var _slip := Vector2.ZERO
 var _slip_t := 0
 var _speed := Vector2.ZERO
@@ -59,7 +61,9 @@ var nico: Player:
 func dress(r: Node, first: bool) -> void:
 	room = r
 	panes = null
+	_shy_home = _shy_home or (not first and shy != null)
 	shy = null
+	_along = _friend_t if not first and not friends.is_empty() else 0
 	friends = []
 	_says = []
 	_tide = null
@@ -256,6 +260,10 @@ func _hit_shy() -> void:
 		s.hp = maxi(1, s.hp)
 		s.lose_heart(Act4Part.short("call ow"))
 
+func _shy_leaves(at: Vector2) -> void:
+	GameState.add_cash(int(n("shy_cash", 20.0)))
+	room.float_text(at + Vector2(0, -56), "+$%d" % int(n("shy_cash", 20.0)), UIKit.CASHC)
+
 func _hands_down() -> Enemy:
 	var s := shy
 	shy = null
@@ -283,7 +291,9 @@ func _company() -> void:
 		return
 	if not _may_come() or _busy() or kind.standing().is_empty():
 		return
-	if has("friend") and not _heat_friend and clock > 80:
+	if _along > 0:                       # round the corner with him; he has said what he had to say
+		come(_along, false)
+	elif has("friend") and not _heat_friend and clock > 80:
 		_heat_friend = true
 		come(int(n("friend", 2400.0)))
 	elif kind.heat >= int(calls.num("heat", "friend_at", 5.0)) and not _heat_friend and clock > int(n("friend_after", 600.0)) and kind.standing().size() >= 2:
@@ -295,7 +305,8 @@ func _company() -> void:
 		come(int(n("friend", 2400.0)))
 
 ## Somebody of this district walks in from the nearer side and stays so many ticks.
-func come(ticks: int) -> void:
+func come(ticks: int, talk: bool = true) -> void:
+	_along = 0
 	var f := _friend_row()
 	var side := -1.0 if nico.position.x < room.cam_x else 1.0
 	var x: float = clampf(room.cam_left() - 20.0 if side < 0.0 else room.cam_right() + 20.0, 12.0, room.width - 12.0)
@@ -312,7 +323,7 @@ func come(ticks: int) -> void:
 		a.facing = int(-side)
 		friends.append([a, id])
 	var t := clock + 20
-	for l in f.get("in", []):
+	for l in f.get("in", []) if talk else []:
 		_says.append([t, _voice(str(l[0])), str(l[2])])
 		t += 80
 	Audio.sfx("bus_door", -6.0)
@@ -483,6 +494,8 @@ func over(won: bool) -> void:
 	if room == null or not is_instance_valid(room):
 		return
 	room.clear_lane_hazards()
+	if won and _shy_home:
+		_shy_leaves(nico.position)
 	if won and has("sleepers") and not awake and panes != null and is_instance_valid(panes) and not panes.list.is_empty():
 		var at: Vector2 = panes.list[0].at
 		panes.list[0].on = true
@@ -491,8 +504,7 @@ func over(won: bool) -> void:
 	if shy != null and is_instance_valid(shy):
 		var s := _hands_down()
 		if won:
-			GameState.add_cash(int(n("shy_cash", 20.0)))
-			room.float_text(s.position + Vector2(0, -56), "+$%d" % int(n("shy_cash", 20.0)), UIKit.CASHC)
+			_shy_leaves(s.position)
 		s.lose_heart(str(calls.own().get("home", [""])[-1]) if won else "")
 	if won and has("tess"):
 		room.act("tess", "laugh")
