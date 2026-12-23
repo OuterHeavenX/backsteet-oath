@@ -1122,7 +1122,7 @@ for _n in ('attention', 'look_down', 'cap_off', 'watch', 'answer', 'flag_tap', '
 # ============================================================================= portraits
 
 # The room behind them: middle and edge (docs/after_hours/6_art.md 4). None = no room, as the older portraits have it.
-ROOM = {'arthur': ('#3d6a78', '#16303c'), 'crisp': ('#a3a9cc', '#5f679a'), 'frank': ('#8a4a5c', '#3a1c34'), 'lost': ('#2f5f5c', '#12302f'), 'phone': ('#6a4c40', '#2c1f26')}
+ROOM = {}          # as (middle, edge), e.g. {'arthur': ('#3d6a78', '#16303c')}
 
 
 def in_room(who, strip):
