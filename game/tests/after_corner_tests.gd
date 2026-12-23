@@ -4,8 +4,8 @@ extends "res://tests/after_base.gd"
 
 const Words := preload("res://scripts/after/words.gd")
 const PARTS := ["clear1", "clear2", "clear3", "clear4", "shutter1", "shutter2", "shutter3", "shutter4", "paint1", "paint2", "paint3", "paint4", "words",
-	"chase1", "chase2", "chase3", "chase4", "chase5", "duel1", "duel2", "duel3", "duel4", "duel5", "still1", "still2", "still3", "still4", "still5",
-	"down1", "down2", "down3", "down4", "down5"]
+	"chase1", "chase2", "chase3", "chase4", "chase5", "duel1", "duel2", "duel3", "duel4", "duel5", "still1", "still2", "still3", "still4", "still5", "still6",
+	"down1", "down2", "down3", "down4", "down5", "rows1", "rows2", "rows3", "rows4"]
 
 var c: Node
 var took := 0
@@ -135,12 +135,24 @@ func one(id: String, button: String, heat: int, met: int = 0, shot: Callable = C
 	if k == null:
 		return
 	await snap(id + "_begin")
+	if c.row.kind == "chase":
+		_look_at_chase(id)
 	god = OS.get_environment("NOGOD") == ""
 	if shot.is_valid():
 		await shot.call(k)
 	await play_one(button)
 	await snap(id + "_end")
 	await finish(id, true, "%s form %s" % [button, k.form() if is_instance_valid(k) else "?"])
+
+## Photographs of a chase while it runs: whoever has him for the first time, the hiding places, the dead end.
+func _look_at_chase(id: String) -> void:
+	var seen: Array = []
+	while not over():
+		var k = c.kind
+		if k != null and c.state == "call" and not k.mode in seen and (k.mode != "run" or k.leg == 1 and k._t > 60 or k.leg == 0 and k._t > 200):
+			seen.append(k.mode)
+			await snap("%s_%s" % [id, k.mode])
+		await frames(6)
 
 func _clear1() -> void:
 	await one("nc_oq_first", "punch", 0)
@@ -175,11 +187,14 @@ func _shutter4() -> void:
 	for e in enemies():
 		room().remove_actor(e)
 	k._next = 600
+	hands_off()
+	await frames(30)                 # the last kick
+	await until(func(): return nico().state == "idle", 200)
 	nico().position = Vector2(k.x, 240)
 	await frames(10)
 	check(nico().context_short() == "BRACE", "shutter4: ACTION is offered (%s)" % nico().context_short())
 	await tap("interact", 3)
-	await frames(20)
+	await frames(6)
 	check(not nico().calm.is_empty(), "shutter4: his back is against it")
 	await snap("shutter_brace")
 	await until(func(): return nico().calm.is_empty(), 120)
@@ -195,10 +210,12 @@ func _shutter4() -> void:
 	k._window_side = 1
 	k._open_window()
 	var h: LaneHazard = room().lane_hazards.back()
-	e2.position = h.position
-	await frames(70)
-	await snap("shutter_window")
-	await frames(30)
+	for i in 100:
+		if i < 79:
+			e2.position = h.position
+		if i == 72:
+			await snap("shutter_window")
+		await frames(1)
 	check(e2.hp < hp, "shutter4: whoever stands in the ring gets the minnows")
 	c.give_up()
 	await until(func(): return After.job == null and not w.transitioning, 900)
@@ -295,8 +312,8 @@ func _duel5() -> void:
 	await one("nc_oq_benny", "punch", 0, 2)
 
 ## He does nothing at all: it is lost, or over.
-func still(id: String, heat: int = 0) -> void:
-	await call_up(id, heat)
+func still(id: String, heat: int = 0, met: int = 0) -> void:
+	await call_up(id, heat, met)
 	god = false
 	var t0: int = Engine.get_physics_frames()
 	check(await until(over, 9000), id + " still: it comes to an end")
@@ -318,6 +335,43 @@ func _still4() -> void:
 
 func _still5() -> void:
 	await still("nc_oq_benny")
+
+## .. in form B: nobody looks for the thief, nobody goes to the second corner.
+func _still6() -> void:
+	await still("nc_iy_book", 0, 2)
+	await still("nc_ul_barber", 10, 2)
+
+## Every row of these five kinds begins in its street and runs for ten seconds, in form B where there is one, and can be given up.
+func rows(part: int) -> void:
+	var all: Array = Content.after.calls.calls.filter(func(q): return q.get("kind", "") in ["clear", "shutter", "paint", "chase", "duel"])
+	for i in all.size():
+		if i % 4 != part:
+			continue
+		var k: CallKind = await call_up(str(all[i].id), 4, 2)
+		if k == null:
+			continue
+		await play_one("punch" if i % 2 == 0 else "kick", 600)
+		check(c.state in ["call", "way"] or w.top_menu() != null or c.state == "over", "%s: it runs" % all[i].id)
+		check(room().actors.filter(func(a): return a is Enemy).map(func(a): return a.enemy_id).reduce(func(acc, x): return acc if x in acc else acc + [x], []).size() <= 5, "%s: not too many sheets" % all[i].id)
+		if over():
+			await press_sheet("stay")
+		else:
+			c.give_up()
+		await until(func(): return After.job == null and not w.transitioning, 900)
+		await frames(40)
+		tidy(str(all[i].id))
+
+func _rows1() -> void:
+	await rows(0)
+
+func _rows2() -> void:
+	await rows(1)
+
+func _rows3() -> void:
+	await rows(2)
+
+func _rows4() -> void:
+	await rows(3)
 
 ## Knocked out in the middle: TRY AGAIN goes straight there, and then he hangs up.
 func fallen(id: String, after: int, met: int = 0) -> void:

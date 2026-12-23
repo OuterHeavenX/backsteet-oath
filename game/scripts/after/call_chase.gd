@@ -51,7 +51,7 @@ func dress(_r: Node) -> void:
 	bike = null
 	_covers = []
 	held_here = false
-	_stop = 50 if leg == 0 else 0    # he looks round first, and sees who has come
+	_stop = 20 if leg == 0 else 0    # he looks round first, and sees who has come
 	_next_stop = int(n("stop_every", 300.0) * 0.55)
 	_throw = int(n("throw", 240.0) * 0.7)
 	_wait = 0
@@ -270,7 +270,6 @@ func _hold() -> void:
 	_stop = 0
 	thief.led = Vector2.ZERO
 	thief.scripted_anim = ""
-	thief.led = Vector2.ZERO
 	if not thief.state in ["knockdown", "carried", "thrown"]:
 		thief.set_state("knockdown")
 		thief.z = maxf(thief.z, 0.5)
@@ -413,7 +412,7 @@ func _where() -> Array:
 	if mode == "gone":
 		return [[x1 + dir * 400.0, short("call this way")]]
 	if thief != null and is_instance_valid(thief) and not thief.dead:
-		return [[thief.position.x, short("call feet", maxi(0, int(lead / 3.0)))]]
+		return [[thief.position.x, short("call feet", int(absf(thief.position.x - nico.position.x) / 3.0))]]
 	return []
 
 func counter() -> Array:
@@ -437,7 +436,7 @@ func after(won: bool) -> void:
 	if not won or loot == null or not is_instance_valid(loot):
 		return
 	mode = "corner"
-	loot.position = room.clamp_ground(nico.position + Vector2(nico.facing * 22.0, 1.0))
+	loot.position = room.clamp_ground(nico.position + Vector2(nico.facing * 30.0, 1.0))
 	loot.lift = 0.0
 	if quirk() == "honk":
 		Audio.sfx("tuba_blat" if loot.pic == "loot_tuba" else "foghorn", -3.0)

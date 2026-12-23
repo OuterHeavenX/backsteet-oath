@@ -25,7 +25,6 @@ var _open := 0                       # ticks he is wide open
 var _open_pose := ""
 var _blows := 0
 var _was := ""
-var _landed := false
 var _held := 0                       # `clinch`: ticks he has Nico in his arms
 var _taps := 0
 var _thanked := 0

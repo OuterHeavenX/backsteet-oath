@@ -51,7 +51,7 @@ func play() -> String:
 		off_work(e)
 		e.hold = true
 		e.scripted_anim = "victory"
-	room.call_from(Vector2(x, 150), str(row.get("gone", "")).get_slice(".", 0) + ".", 2.4)
+	air(str(row.get("gone", "")).get_slice(".", 0) + ".")      # "Suds let them in after all."
 	await wait(110)
 	return "lost"
 
@@ -102,7 +102,6 @@ func tick() -> void:
 		tess("half")
 	if calls.clock < 720:
 		tess("last")
-	calls.world.hud.job.strip(str(short("call shutter")), hp / 100.0, UIKit.MUSTARD if hp > n("keep", 70.0) else CombatMarks.DANGER_COL, [n("keep", 70.0) / 100.0])
 
 func _send() -> void:
 	var ids := crew(3)
@@ -201,6 +200,10 @@ class Front extends Node2D:
 	var _shake := 0
 	var _shine := 0
 	var _lift := 0.0
+
+	func _ready() -> void:             # it gets dark with the street, like everything that is painted
+		add_to_group(SpriteLib.THINGS)
+		SpriteLib.shade_thing(self)
 
 	func hit(now: float) -> void:
 		hp = now

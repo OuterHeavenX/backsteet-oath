@@ -172,6 +172,7 @@ func _climb(i: int) -> void:
 	_ladder = AfterThing.put(room, "crew_ladder", _place(i) + Vector2(8, 0), {"size": Vector2(20, 78), "deep": 16.0, "hit": func(_who): _down_from_ladder(true)})
 	e.position = _ladder.position + Vector2(0, 0.5)
 	e.facing = 1
+	e.set_meta("scripted_freeze", true)      # or the room would wake him up in the next tick
 	e.frozen = true
 	e.team = Actor.TEAM_NEUTRAL
 	e.z = 26.0
@@ -186,6 +187,7 @@ func _down_from_ladder(struck: bool) -> void:
 	_ladder = null
 	if e == null or not is_instance_valid(e):
 		return
+	e.remove_meta("scripted_freeze")
 	e.frozen = false
 	e.scripted_anim = ""
 	e.team = Actor.TEAM_ENEMY

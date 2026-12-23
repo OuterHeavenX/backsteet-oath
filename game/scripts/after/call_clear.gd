@@ -42,6 +42,8 @@ func dress(_r: Node) -> void:
 func strength() -> Dictionary:
 	var s := super.strength()
 	s.hp_mult = float(s.hp_mult) * (1.0 - calls.num("crowd", "hot", 0.05) * heat)
+	if due.size() > 2:               # the third group is there for the noise, not for another minute
+		s.hp_mult *= n("third", 0.7)
 	return s
 
 func play() -> String:
@@ -73,12 +75,11 @@ func _come(count: int) -> void:
 	for i in ids.size():
 		_waiting.append([ids[i], 1 if i % 2 == 0 else -1, {"group": g, "loud": i == mini(1, ids.size() - 1)}])
 
+## Where they are, if they are not in the picture: "?" = they have not seen him yet.
 func _where() -> Array:
-	var res: Array = []
-	if standing().size() <= 2 or form_b:
-		for e in standing():
-			res.append([e.position.x, ""  if not e.hold else "?"])
-	return res.map(func(w): return [w[0], w[1] if w[1] != "" else "!"])
+	if standing().size() > 2 and not form_b and not _woke.is_empty():
+		return []
+	return standing().map(func(e): return [e.position.x, "?" if e.hold else "!"])
 
 # ---------------------------------------------------------------- what they are doing when he comes
 func _pastime() -> String:
