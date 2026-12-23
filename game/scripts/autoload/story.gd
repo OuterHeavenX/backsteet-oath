@@ -465,16 +465,16 @@ func _free_way(room: Node, from: Vector2, to: Vector2) -> bool:
 
 ## The nearest place to spots[0] where it and all the others, moved along with it, are in the open.
 func _open_spot(room: Node, spots: Array) -> Vector2:
-	var best: Vector2 = spots[0]
-	var cost := INF
+	var ways: Array = []
 	for dx in range(-240, 241, 12):
 		for dy in [0, 8, 16, 24, 32, -8, -16, -24]:
-			var by := Vector2(dx, dy)
-			if by.length() < cost and spots.all(func(s): return s.x + dx > 26.0 and s.x + dx < room.width - 26.0 and s.y + dy > room.walk_top + 6.0 \
-					and s.y + dy < 292.0 and _in_the_open(room, s + by)):
-				cost = by.length()
-				best = spots[0] + by
-	return best
+			ways.append(Vector2(dx, dy))
+	ways.sort_custom(func(a, b): return a.length_squared() < b.length_squared())
+	for by in ways:      # (nearly always the first one)
+		if spots.all(func(s): return s.x + by.x > 26.0 and s.x + by.x < room.width - 26.0 and s.y + by.y > room.walk_top + 6.0 \
+				and s.y + by.y < 292.0 and _in_the_open(room, s + by)):
+			return spots[0] + by
+	return spots[0]
 
 ## Whoever is beaten has something to say. They get as far as `pose`, Nico walks up to them, and both are in the picture from the
 ## first box on: 56 units apart, turned to each other, the camera between them. A second loser stays beside the first. Where a
