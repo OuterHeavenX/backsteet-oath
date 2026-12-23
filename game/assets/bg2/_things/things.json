@@ -51,6 +51,7 @@
  "hand_envelope": {"w": 109, "h": 86, "ox": 54.0, "oy": 210.0, "den": 6, "frames": 1},
  "hand_licence": {"w": 95, "h": 137, "ox": 48.0, "oy": 226.0, "den": 6, "frames": 1},
  "hand_slip": {"w": 65, "h": 84, "ox": 32.0, "oy": 203.0, "den": 6, "frames": 1},
+ "handcar": {"w": 570, "h": 199, "ox": 285.0, "oy": 199.0, "den": 3, "frames": 8},
  "heap": {"w": 341, "h": 126, "ox": 156.0, "oy": 124.0, "den": 4, "frames": 1},
  "hopscotch": {"w": 740, "h": 64, "ox": 369.0, "oy": 60.0, "den": 4, "frames": 1},
  "lamp_bottle": {"w": 45, "h": 108, "ox": 23.49, "oy": 108.0, "den": 3, "frames": 2},
