@@ -20,6 +20,9 @@ EXTRA = [
     # No. 14, the porter: a wardrobe on legs
     CH('insp_heavy', body='big', skin='tan', hair='short', hcol='black', hat=('l_cap', BLUE), fhair='stubble', fhcol='black', face='calm', shirt=SHIRT, sleeves='rolled',
        pants=NAVY, wear=('line', 'l_stripe', 'l_braces', 'l_kerchief', 'l_darn', 'l_frame'), **LINE),
+    # The same man when his luggage has burst: nothing on his back any more
+    CH('insp_heavy_free', body='big', skin='tan', hair='short', hcol='black', hat=('l_cap', BLUE), fhair='stubble', fhcol='black', face='calm', shirt=SHIRT, sleeves='rolled',
+       pants=NAVY, wear=('line', 'l_stripe', 'l_braces', 'l_kerchief', 'l_darn', 'l_frame'), **LINE),
     # No. 21, the signalwoman: a tent with a lamp
     CH('insp_weapon', body='tall', skin='light', hair='bob', hcol='#a8a2b4', eyecol='#3f7a62', hat=('l_cap', BLUE), face='stern', shirt=SHIRT, sleeves='long',
        jacket=J(BLUE, kind='l_cape', length='long'), pants=NAVY, lashes=True, wear=('line', 'l_age', 'l_stripe', 'l_cuffs', 'l_capeflap', 'l_pole'), **LINE),

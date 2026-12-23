@@ -172,6 +172,9 @@ func _manners() -> void:
 		heavy.facing = 1
 		heavy.receive_hit(nico(), {"kb": 0, "hitstun": 4}, 20.0, 1)
 	check(heavy.ai_speed > 60.0, "manners: they burst, and he is quicker, %.0f" % heavy.ai_speed)
+	check(is_same(heavy.sheet, SpriteLib.character("insp_heavy_free")), "manners: and his back is empty")
+	await frames(20)
+	await snap("porter_free")
 	nico().position = s.at(300)
 	var pr: Projectile = room().spawn_projectile(clerk, "hatbox", nico().position + Vector2(-24, 0), 30.0, 1, 1)
 	await until(func(): return nico().hat != "", 40)

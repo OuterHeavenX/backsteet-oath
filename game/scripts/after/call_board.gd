@@ -537,15 +537,16 @@ func paint(on: Control, info: Dictionary, free: Rect2) -> void:
 	if state != "":
 		var loud: bool = state in ["call hot", "call last"]
 		_words(on, UIKit.font_bold, Vector2(50, 62), Act4Part.short(state), 9.0, UIKit.DANGER.lightened(0.25) if loud else UIKit.MUSTARD, w - 58.0)
-	on.draw_multiline_string(UIKit.font_bold, Vector2(12, 84), str(info.text), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.fs(11.0), 3, Color(1.0, 0.93, 0.84))
 	# what is different tonight stands where otherwise the word about the crew stands
 	var lines: Array = info.twists
 	var y := h - (84.0 if int(info.lamp) > 0 else 70.0) - 13.0 * (lines.size() - 1) if lines.size() > 1 else h - 98.0
+	var f := UIKit.font_bold
+	on.draw_multiline_string(f, Vector2(12, 84), str(info.text), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(f, str(info.text), w - 24.0, 11.0, 4, y - 84.0), 4, Color(1.0, 0.93, 0.84))
 	if lines.is_empty():
-		on.draw_multiline_string(UIKit.font_bold, Vector2(12, y), str(info.crew), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.fs(9.0), 2, UIKit.DIM)
+		on.draw_multiline_string(f, Vector2(12, y), str(info.crew), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(f, str(info.crew), w - 24.0, 9.0, 2, 28.0), 2, UIKit.DIM)
 	for i in lines.size():
-		on.draw_multiline_string(UIKit.font_bold, Vector2(12, y + 13.0 * i), str(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.fs(9.0),
-			2 if lines.size() == 1 else 1, UIKit.CREAM)
+		var rows := 2 if lines.size() == 1 else 1
+		on.draw_multiline_string(f, Vector2(12, y + 13.0 * i), str(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(f, str(lines[i]), w - 24.0, 9.0, rows, 28.0), rows, UIKit.CREAM)
 	if int(info.lamp) > 0:                       # winning this one lights a lamp
 		var tex := SpriteLib.ui2("lamps")
 		if tex:

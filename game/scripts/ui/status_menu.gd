@@ -46,9 +46,12 @@ func build() -> void:
 	_animate_in()
 
 func _set_tab(i: int) -> void:
+	var up_there := get_viewport().gui_get_focus_owner() in tab_buttons
 	tab = i
 	_anim_body = true
-	rebuild()
+	await rebuild()
+	if up_there and is_inside_tree() and is_instance_valid(tab_buttons[tab]):      # the frame goes along with the page, not only the color
+		tab_buttons[tab].grab_focus()
 
 func _touch() -> bool:
 	return InputPrompts.kind == "touch"

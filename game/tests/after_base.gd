@@ -31,7 +31,7 @@ func evening(id: String, spawn: String, opts: Dictionary = {}) -> void:
 	_was_below = _was_below or BELOW.any(func(r): return GameState.visited.has(r)) or id in BELOW
 	var o := opts.duplicate()
 	o["level"] = int(opts.get("level", 18))
-	await start(id, spawn, "epilogue", ["lamp_list"] if opts.get("list", true) else [], o)
+	await start(id, spawn, "epilogue", (["lamp_list"] if opts.get("list", true) else []) + opts.get("flags", []), o)
 	var all: Array = Content.after.lamps.lamps
 	var lit: Array = opts.get("lit", all.slice(0, int(opts.get("lamps", 0))).map(func(l): return l.id))
 	GameState.after["lamps"] = {}
@@ -220,6 +220,7 @@ func screen(m: Menu, what: String, arrows := true) -> void:
 		least = 20.0
 	var all := _buttons_of(m)
 	var bad: Array = []
+	var by_finger: Array = []
 	for i in all.size():
 		var b: BaseButton = all[i]
 		var r := b.get_global_rect()
@@ -227,6 +228,8 @@ func screen(m: Menu, what: String, arrows := true) -> void:
 		var up: Node = b.get_parent()
 		while up != null and up != m:
 			cut = cut or (up is Control and up.clip_contents)
+			if up is ScrollContainer and not up.follow_focus:
+				by_finger.append(b)           # this list is pushed with a finger; from the first key on it follows the keys
 			up = up.get_parent()
 		if not cut and (r.position.x < -1.0 or r.position.y < -1.0 or r.end.x > vs.x + 1.0 or r.end.y > vs.y + 1.0):
 			bad.append("%s sticks out %s" % [_said(b), r])
@@ -239,7 +242,7 @@ func screen(m: Menu, what: String, arrows := true) -> void:
 	check(bad.is_empty(), "screen %s: %s" % [what, "; ".join(bad.slice(0, 4))])
 	if not arrows:                             # it has keys of its own
 		return
-	var left := all.filter(func(b): return not b.disabled and b.focus_mode == Control.FOCUS_ALL)
+	var left := all.filter(func(b): return not b.disabled and b.focus_mode == Control.FOCUS_ALL and not b in by_finger)
 	var first := get_viewport().gui_get_focus_owner()
 	if first == null or not m.is_ancestor_of(first):
 		await key("ui_down")                   # after a click into nothing any arrow brings it back
@@ -252,7 +255,10 @@ func screen(m: Menu, what: String, arrows := true) -> void:
 		seen[f] = true
 		left.erase(f)
 		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			todo.append(f.find_valid_focus_neighbor(side))
+			var next := f.find_valid_focus_neighbor(side)
+			if next == null and side in [SIDE_TOP, SIDE_BOTTOM]:
+				next = m.beyond(f, 1 if side == SIDE_BOTTOM else -1)
+			todo.append(next)
 	check(left.is_empty(), "screen %s: the arrow keys do not get to %s" % [what, ", ".join(left.map(_said))])
 
 static func _said(b: BaseButton) -> String:

@@ -141,6 +141,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		var f := get_viewport().gui_get_focus_owner()
 		if f == null or not is_ancestor_of(f):
 			focus_first()
+			return
+	for way in [1, -1]:
+		if event.is_action_pressed("ui_down" if way > 0 else "ui_up", true):
+			var next := beyond(get_viewport().gui_get_focus_owner(), way)
+			if next != null:
+				get_viewport().set_input_as_handled()
+				next.grab_focus()
+			return
+
+## Whatever comes next below (`way` 1) or above (-1) and cannot be seen yet. The arrow keys only find what is in the window of a list:
+## a page that begins with a long text (large letters on a small screen) would keep its cards to itself.
+func beyond(from: Control, way: int) -> Control:
+	if from == null or not is_ancestor_of(from):
+		return null
+	var here := from.get_global_rect()
+	var best: Control = null
+	var least := INF
+	for b in _all_buttons(self):
+		if b == from or b.focus_mode != Control.FOCUS_ALL or not b.is_visible_in_tree() or b is BaseButton and b.disabled:
+			continue
+		var r: Rect2 = b.get_global_rect()
+		var far := r.position.y - here.end.y if way > 0 else here.position.y - r.end.y
+		if far > -1.0 and far + absf(r.get_center().x - here.get_center().x) * 0.2 < least:
+			least = far + absf(r.get_center().x - here.get_center().x) * 0.2
+			best = b
+	return best
 
 func is_top() -> bool:
 	if host and host.has_method("top_menu"):

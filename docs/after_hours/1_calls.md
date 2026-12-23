@@ -95,7 +95,7 @@ A show has no end in real time: STAY HERE, saving, switching off keep the slot. 
 
 |Mix|Fighters per group of three|The word on the card|From level|
 |-|-|-|-|
-|`m1`|B B F|"Three of them, all elbows."|1|
+|`m1`|B B F|"Nothing clever. All elbows."|1|
 |`m2`|F F T|"Quick ones. Don't blink."|1|
 |`m3`|B H B|"One of them is a wardrobe."|10|
 |`m4`|T T B|"They throw things."|1|

@@ -24,6 +24,17 @@ static var _tracked: FontVariation
 static func fs(n: float) -> int:
 	return int(round(n * float(UIKit.base_size()) / 10.0))
 
+## The largest size up to `n` in which these words fit into so many lines of this width (and into `tall` units, if given): large
+## letters shrink before anything is cut off.
+static func snug(f: Font, text: String, wide: float, n: float, lines: int, tall: float = 0.0) -> int:
+	var px := fs(n)
+	while px > 7:
+		var h := f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y
+		if h <= f.get_height(px) * lines + 1.0 and (tall <= 0.0 or h <= tall):
+			break
+		px -= 1
+	return px
+
 ## Barlow Bold with a little letter spacing, for small capital labels.
 static func tracked_font() -> Font:
 	if _tracked == null:
@@ -480,7 +491,15 @@ static func tab(text: String, active: bool, cb: Callable, upper: bool = true) ->
 		Audio.sfx("ui_confirm", -8.0, 0.0)
 		cb.call())
 	b.focus_entered.connect(func(): Audio.sfx("ui_move", -10.0, 0.0))
+	b.custom_minimum_size.y = thumb()
 	return b
+
+## The least height of whatever a finger has to hit. On a phone (a long screen) everything is half the size it has on a tablet.
+static func thumb() -> float:
+	if InputPrompts.kind != "touch":
+		return 20.0
+	var tree := Engine.get_main_loop() as SceneTree
+	return 34.0 if tree != null and tree.root.get_visible_rect().size.x > 740.0 else 26.0
 
 static func set_tab_active(b: Button, active: bool) -> void:
 	var base := flat(UIKit.MUSTARD if active else Color(1, 1, 1, 0.055), 2.0)
@@ -560,7 +579,7 @@ class Card extends Button:
 		box.offset_top = pad.y
 		box.offset_bottom = -pad.y
 		var m := box.get_combined_minimum_size()
-		custom_minimum_size = Vector2(maxf(_min_w, m.x + left + right), m.y + pad.y * 2.0)
+		custom_minimum_size = Vector2(maxf(_min_w, m.x + left + right), maxf(m.y + pad.y * 2.0, SheetKit.thumb()))
 
 	func _draw() -> void:
 		box.modulate.a = 0.45 if disabled else 1.0

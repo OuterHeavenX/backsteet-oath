@@ -42,7 +42,7 @@ STEEL = Mat(hexc('#c9d2e4'), hexc('#7f88aa'), (255, 255, 255))
 TRUNKS = [Mat(hexc('#b0553c'), hexc('#702c3c'), hexc('#dd8a60')), Mat(hexc('#5f9078'), hexc('#35565c'), hexc('#94c0a0')), Mat(hexc('#c79a4e'), hexc('#84583e'), hexc('#ecc988'))]
 PASTEL = [Mat(hexc('#f0a4b6'), hexc('#a86488'), hexc('#ffd2da')), Mat(hexc('#a6dcc0'), hexc('#5f9a98'), hexc('#d6f6e2')), Mat(hexc('#f2dc98'), hexc('#b08e68'), hexc('#fff4cc')),
           Mat(hexc('#a8c8f0'), hexc('#6a80b8'), hexc('#d6e8ff'))]
-NUMBER = {'insp_brawler': '7', 'insp_flanker': '12', 'insp_blocker': '3', 'insp_heavy': '14', 'insp_weapon': '21', 'insp_thrower': '40', 'boggs': '1', 'finch': '71'}
+NUMBER = {'insp_brawler': '7', 'insp_flanker': '12', 'insp_blocker': '3', 'insp_heavy': '14', 'insp_heavy_free': '14', 'insp_weapon': '21', 'insp_thrower': '40', 'boggs': '1', 'finch': '71'}
 
 _H = rig.BODY['heavy']
 rig.BODY['l_bell'] = dict(_H, belly=3.5, waist=_H['waist'] * 1.04)
@@ -1233,6 +1233,12 @@ def porter(A):
     return A
 
 
+def porter_free(A):
+    """The porter after somebody has burst his luggage from behind (line_manners.gd): the same man, and the frame is gone."""
+    A = porter(A)
+    return put(A, tuple(A), load=0, over=False)
+
+
 def with_pole(A, who):
     up = dict(pole='f', grip=32.0, hf_at=('abs', 15.0, -32.0), hand_f='fist', eb_f='down', far_arm_front=True, fist_ang_f=None)
     A = manners(A, who, far=up)
@@ -1334,7 +1340,7 @@ def finch(A):
 
 
 wear.STYLE.update(boggs='heavy', reed='weapon')
-wear.ANIMS.update(insp_brawler=sheet_of_paper('l_bell', ticket_man), insp_flanker=sheet_of_paper('slim', runner, 0.98), insp_blocker=sheet_of_paper('l_gate', gate_man), insp_heavy=sheet_of_paper('big', porter),
+wear.ANIMS.update(insp_brawler=sheet_of_paper('l_bell', ticket_man), insp_flanker=sheet_of_paper('slim', runner, 0.98), insp_blocker=sheet_of_paper('l_gate', gate_man), insp_heavy=sheet_of_paper('big', porter), insp_heavy_free=sheet_of_paper('big', porter_free),
                   insp_weapon=sheet_of_paper('tall', signalwoman), insp_thrower=sheet_of_paper('slim', clerk), boggs=sheet_of_paper('big', boggs, 1.08), reed=sheet_of_paper('tall', reed), finch=sheet_of_paper('l_tea', finch))
 for _n in ('attention', 'bow', 'cap_off', 'watch', 'sit_wall', 'salute', 'cap_fix', 'sleep', 'wipe', 'lift', 'loaded1', 'loaded2', 'loaded3', 'blind', 'sit_tea', 'lamp_flash', 'wade', 'pour'):
     if _n not in wear.ORDER:
