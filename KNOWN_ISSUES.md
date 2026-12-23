@@ -36,8 +36,8 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **The dance follows the song by the clock of the sound system.** How well the two stay together in a browser is not known.
 - **Nothing is saved between Victor Rook's defeat and the first morning of Act IV,** as in 1.7.2: whoever closes the game
   during that ending meets him again.
-- **Small things:** Dot's line about the hammering is missed by leaving the diner within six seconds. The umbrella man
-  keeps his umbrella in the picture after he has lost it. On narrow screens a speech bubble can cover a face for a moment.
+- **Small things:** Dot's line about the hammering is missed by leaving the diner within six seconds. On narrow screens a
+  speech bubble can cover a face for a moment.
 
 ## 1.7.2-rc1 (buying inside the shop)
 - **Superseded by 1.8.0-rc1.**
