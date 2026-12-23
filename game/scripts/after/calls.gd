@@ -232,7 +232,10 @@ static func time(ticks: int) -> String:
 ## The two that are still to be had while he is at it: the record's, and the kind's own.
 func bells() -> Array:
 	var res: Array = []
-	if long > 0:
+	var second := kind.second() if kind != null else []
+	if not second.is_empty():
+		res.append(second)
+	elif long > 0:
 		res.append([short("call record").replace("{t}", time(long)), 1 if clock > 0 else 0])
 	var care := kind.care() if kind != null else []
 	if not care.is_empty():
@@ -244,6 +247,7 @@ func _over(won: bool, r: int) -> void:
 	state = "over"
 	var in_time := long == 0 or clock > 0
 	var care := kind.care()
+	var second := kind.second()
 	var room: Node = world.room
 	if won:
 		room.do_hitstop(14)
@@ -259,7 +263,9 @@ func _over(won: bool, r: int) -> void:
 	if not mine(r):
 		return
 	var marks: Array = [[short("call bell"), won]]
-	if long > 0:
+	if not second.is_empty():
+		marks.append([str(second[0]), won and int(second[1]) == 2])
+	elif long > 0:
 		marks.append([short("call record").replace("{t}", time(long)), won and in_time])
 	if not care.is_empty():
 		marks.append([str(care[0]), won and int(care[1]) != 0])
