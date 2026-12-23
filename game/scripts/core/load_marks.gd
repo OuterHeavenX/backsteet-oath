@@ -30,6 +30,10 @@ func _ready() -> void:
 		var q := str(JavaScriptBridge.eval("window.location.search", true))
 		var path := "res://tests/%s.tscn" % q.get_slice("bo_test=", 1).get_slice("&", 0) if "bo_test=" in q else ""
 		if path != "" and ResourceLoader.exists(path):
+			var env = JSON.parse_string(str(JavaScriptBridge.eval("JSON.stringify(window.__env || {})", true)))      # what stands before a command elsewhere (ONLY=.. COUNT=..)
+			if env is Dictionary:
+				for k in env:
+					OS.set_environment(str(k), str(env[k]))
 			get_tree().change_scene_to_file.call_deferred(path)
 
 func _mark(name: String) -> void:

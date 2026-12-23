@@ -9,7 +9,7 @@ real tablet or phone.
 |---|---|---|
 | Release | `python3 tools/export_web.py <dir>` | `load_test`, `game_test`, `proof_test`, `audio_test`, `sound_test`, `touch_test`, `phone_test`, `menu_drag_test` |
 | Debug | `python3 tools/export_web.py <dir> --debug` | all of the above, and `rooms_test`, `shop_test` (a release build ignores the shortcuts they use) |
-| Debug, one file, with the game's test scenes | `python3 tools/export_web.py <dir> --debug --one-file --tests` | `scene_test` only. Never publish this one |
+| Debug, one file, with the game's test scenes | `python3 tools/export_web.py <dir> --debug --one-file --tests` | `scene_test` and `suite_test` only. Never publish this one |
 
 Serve it with `python3 tools/webtest/serve.py <dir> <port>`; the address is then `http://127.0.0.1:<port>/index.html`. Never run two
 exports at the same time: the script changes the export presets while it works and puts them back at the end.
@@ -28,5 +28,6 @@ exports at the same time: the script changes the export presets while it works a
 | `shop_test.js "<url>?bo_debug=1&bo_shop=garage" <dir> ["<device>"]` | Only Buy charges, and the question stays inside the shop |
 | `rooms_test.js <url> <dir> room,room ["<device>"]` | Walks through rooms: time to build, memory, frame rate, what the graphics driver says. With `BLOCK_PACK=<seconds>` the later files cannot be fetched for that long; `cm_gate~` = he takes the offer to stay where he is |
 | `scene_test.js <url> <dir> <runs.json> [pages] [name,name]` | Photographs any moment, with the same steps as `tools/shots.sh` |
+| `suite_test.js <url> <suite> ['{"ONLY":"calls"}'] [minutes] [dir]` | Plays a suite of `game/tests` in the page, for example `after_play_tests`: whole evenings, drawn by WebGL |
 
 A device is a Playwright name such as `iPad Pro 11 landscape` or `iPhone 14 landscape`.

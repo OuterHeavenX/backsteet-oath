@@ -289,10 +289,16 @@ func _whole() -> void:
 		for f in ["lamp_list", "calls_told", "bt_open", "bt_met", "sx_lift"]:
 			GameState.set_flag(f)
 		After.lamps.look()
+	for f in OS.get_environment("FLAGS").split(",", false):
+		GameState.set_flag(f)
 	var goal := env("UNTIL", 0)
 	var grown := [GameState.level, GameState.xp, GameState.stripes()]
 	print("NOTE from %s: level %d, %d lamps, $%d" % [file, GameState.level, After.lamps.count(), GameState.cash])
 	var idle := 0
+	if not GameState.has_flag("act4_welcomed"):         # Dot has a word with him first, and behind her stands Eli with the list
+		await w.change_room("int_diner", "door:out" if Content.room("int_diner").get("doors", []).any(func(d): return d.id == "out") else "x:300")
+		await until(func(): return GameState.has_flag("act4_welcomed"), 3600)
+		print("NOTE %6.1f min  Dot's welcome: %s" % [_minutes(), GameState.has_flag("act4_welcomed")])
 	while _minutes() < env("MINUTES", 900):
 		if not check2(await _calm(), "whole: he has his hands free again (%s)" % _state()):
 			break
@@ -331,7 +337,9 @@ func _calm() -> bool:
 	var free := 0
 	for i in 5400:
 		var m: Control = w.top_menu()
-		if m is ResultSheet:
+		if After.job != null and not Story.busy and not w.dialogue.active and m == null:
+			await _whatever({"id": ""})                 # a scene has led him straight into an evening: he plays it
+		elif m is ResultSheet:
 			await press_sheet("stay")
 		elif m is CardBoard or m is LineBoard or m is LampMenu or m != null:
 			_put_away(m)
@@ -342,8 +350,6 @@ func _calm() -> bool:
 				return true
 		else:
 			free = 0
-			if i % 90 == 89 and After.job != null and not w.dialogue.active:
-				await tap(button, 2)
 		await frames(1)
 	return false
 
@@ -379,7 +385,7 @@ func _next_lamp() -> Dictionary:
 	var best: Array = []
 	var least := env("TRIES", 3)
 	for l in After.lamps.list():
-		if After.lamps.burns(l.id) or not After.lamps.way(l).has("do"):
+		if After.lamps.burns(l.id) or not After.lamps.way(l).has("do") or (OS.get_environment("PLACE") != "" and str(l.place) != OS.get_environment("PLACE")):
 			continue
 		var n := int(_tries.get(l.id, 0))
 		if n < least:
@@ -401,7 +407,7 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 		if m is ResultSheet:
 			_sheets += 1
 			ended = true
-			await press_sheet("go" if randf() < 0.35 and not After.lamps.burns(l.id) else "stay")
+			await press_sheet("go" if l.id != "" and randf() < 0.35 and not After.lamps.burns(l.id) else "stay")
 		elif m is LineCards:
 			await _tube(m)
 		elif m is BtBoard:

@@ -22,7 +22,6 @@ ONLY=fence,queue godot --headless --fixed-fps 60 res://tests/act4_west_tests.tsc
 | `act_four` | What the engine learned for Act IV: arenas, marks on the ground, queues, files that come later in a browser |
 | `act4_west` `steps` `birdie` `velvet` `lobby` `records` `tell` `crew` `date` `stalls` `crane` `dawn` | The act in the order in which it is played, one suite for each file of `scripts/act4` |
 | `act4_jobs_pier` `jobs_town` `jobs_mix` `hooks` | Its side jobs, and what the act changed in older rooms |
-
 | `after_unit` `after_saves` `after_ui` `after_packs` | A Hundred Lamps, the ground: what it leans on in the engine; saves of finished games, broken and closed ones; its screens on every shape of screen; the web version while the file of its seven places is still on its way |
 | `after_lamps` `after_prizes` `after_story` | What lights each lamp, strings, map and milestones; the hat tree and what its things do; which scene is due where |
 | `after_board` `after_calls` `after_corner` `after_lanes` `after_hats` `after_odd` | Night Calls: the board, the frame of a call, nine kinds, eight men in hats, twelve odd ones |
@@ -38,6 +37,10 @@ than five minutes: run its parts side by side (`ONLY=`).
   (`xvfb-run`, without `--headless`); in an ordinary run these lines do nothing.
 - `after_play` takes `COUNT` `LEVEL` `LAMPS` `HEAT` `BUTTON=punch|kick|both` `SEED` `GOD=0` (he can be knocked out) and `ROWS=nc_a,nc_b`
   (only these calls): with them it is the measuring tool for how hard the calls are.
+- `ONLY=whole` of `after_play` is a player who goes after the hundred lamps from a finished game of 1.8.0 on: he takes whatever way
+  the lamp map offers, plays the calls, evenings and services it leads to, and goes where a scene is waiting. One line for every
+  lamp he tried, and the sums (minutes, level, tickets, times on the floor) at the end. `UNTIL=100` plays on to the last lamp (hours: give it `MINUTES=`),
+  `PLACE=line_4` only the lamps of one place, `SAVE=finished` a game with fourteen lamps, `FLAGS=a,b` flags set at the start.
 
 - `autoplay.tscn` is the bot that plays the whole campaign through the same actions as a keyboard. Its variables stand at the top of
   `autoplay.gd` (difficulty, shopping, New Game+, a save to begin with, a stage to stop at).

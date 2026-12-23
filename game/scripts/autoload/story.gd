@@ -810,8 +810,8 @@ func _duke_aftermath(room: Node) -> void:
 ## One-time card the first time a street is visited after its gang boss fell: names what changed and why.
 func _calm_card(room: Node) -> void:
 	var dist := str(room.district)
-	if room.interior or GameState.district_calm(dist) == "" or GameState.has_flag("calm_seen_" + dist):
-		return
+	if room.interior or After.job != null or GameState.district_calm(dist) == "" or GameState.has_flag("calm_seen_" + dist):
+		return                                 # (an evening has a title of its own; the street's comes with the next quiet visit)
 	GameState.set_flag("calm_seen_" + dist)
 	var d: Dictionary = Content.story.get("districts", {}).get(dist, {})
 	world.hud.show_card(Content.district_name(dist), str(d.get("card", "The streets are quieter.")), UIKit.CASHC)
