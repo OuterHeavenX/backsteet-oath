@@ -64,7 +64,7 @@ func setup_boss(id: String, opts: Dictionary = {}) -> void:
 		"heavy":
 			armor_light = true
 			kb_scale = 0.5
-	var own := str(opts.get("brain", "res://scripts/act4/boss_%s.gd" % script_id))
+	var own := str(opts.get("brain", Content.enemies.bosses[boss_id].get("brain", "res://scripts/act4/boss_%s.gd" % script_id)))
 	if ResourceLoader.exists(own):
 		brain = load(own).new()
 		brain.b = self

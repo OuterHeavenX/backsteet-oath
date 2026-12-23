@@ -18,7 +18,8 @@
    "boggs": {"hp": 900, "roll": 330, "loaded": 160, "blind": 260, "all": 480, "share": 0.09},
    "reed": {"hp": 620, "green": [360, 250], "amber": [60, 90], "red": [110, 90], "clear": 150, "share": 0.08},
    "crisp": {"hp": 720, "guard": 0.8, "wipe": 84},
-   "arthur": {"minute": 300, "in_hand": [15, 12], "ask_ticks": 150, "ask_rest": [480, 360], "mend": [150, 210], "rows2": 450, "crew": [3, 4], "hp_mult": 0.8}
+   "arthur": {"minute": 300, "in_hand": [15, 12], "ask_ticks": 150, "ask_rest": [480, 360], "mend": [150, 210], "rows2": 450, "crew": [3, 4], "hp_mult": 0.8},
+   "platform": {"rush": 3, "dodgers": 3, "drill": 3, "guard": 4, "guardian": 4, "quiet": 1, "guard_share": 0.6}
   },
   "stops": {
    "check": {
@@ -97,14 +98,6 @@
    "early": {"say": "Fifteen seconds to spare before the train. Show me.", "counts": "express with 0:15 or more"},
    "hat": {"say": "Catch a hat. With your head, if possible.", "counts": "a hatbox hat worn into a station"},
    "late": {"say": "Make me late. Ten minutes will do. I've grown fond of it.", "counts": "drill, 10 or more"}
-  },
-  "says": {
-   "brawler": ["Tickets, please.", "No ticket? Then it's the other thing.", "Seventeen years of tickets. Never once a passenger.", "That's a fine of fifteen cents. And this.", "Valid for one fall. No return.", "Nothing personal, young man. It's in the booklet.", "Please keep your receipt.", "Section nine. Riding for free. Oh, I've waited for a section nine."],
-   "flanker": ["Express! For you!", "Left side, please. Overtaking.", "Telegram. It says ow.", "Sign here. And here. And here.", "I'm not late. You're early.", "No running on the platform! I have a permit.", "Behind you, young man. Always behind you.", "I ran this line before there was a line."],
-   "blocker": ["Barrier's down, young man.", "Please wait behind the line.", "Authorized persons only. That's me.", "Exact change only.", "One at a time. You're the one.", "It opens in the morning. Down here that takes a while.", "You'll want the other line.", "I've stood here since '71. My feet say hello."],
-   "heavy": ["This side up, young man.", "Fragile. That's you.", "I'll get that for you.", "Mind your back. I can't mind mine.", "Heavy? No. Heavy is upstairs.", "Carry your bags? Carry you?", "No tip. Nobody ever does.", "That's one piece of luggage too many."],
-   "weapon": ["Red means stop, young man.", "That was amber at best.", "Stand still for the lamp.", "Obstruction on the line! It's wearing yellow!", "I've stopped trains with this. I would have.", "A swinging light means danger. It's in the name.", "Can you see me? Everybody can see me.", "Next signal is a loud one."],
-   "thrower": ["Is this yours?", "Unclaimed since 1954. Catch!", "One hat, brown, gentleman's. Heads up.", "Thirty days are over. It's nobody's now.", "Describe it first! Too late.", "Here's your receipt. Here's your hat.", "There's more in the back. There's always more.", "If it fits, it's yours."]
   },
   "says_more": {
    "keeper": ["On the minute, everybody.", "Now.", "And... service.", "Six fourteen. Go."],
@@ -340,8 +333,8 @@
     {"type": "look_spot", "x": 330, "y": 222, "talk": "sx_calendars", "label": "The office"},
     {"type": "look_spot", "x": 440, "y": 222, "talk": "sx_seaphone", "label": "Telephone"},
     {"type": "look_spot", "x": 1000, "y": 222, "talk": "sx_crack", "label": "Window 4"},
-    {"type": "look_spot", "x": 1660, "y": 222, "talk": "sx_bench_g", "label": "The bench", "hide_if": "boss_arthur"},
-    {"type": "look_spot", "x": 1660, "y": 222, "talk": "sx_bench_name", "label": "The bench", "requires": "boss_arthur"}
+    {"type": "look_spot", "x": 1660, "y": 222, "talk": "sx_bench_g", "label": "The bench", "hide_if": "sx_sea_open"},
+    {"type": "look_spot", "x": 1660, "y": 222, "talk": "sx_bench_name", "label": "The bench", "requires": "sx_sea_open"}
    ]
   },
   "ul_vault": {
@@ -349,7 +342,7 @@
    "props+": [{"type": "look_spot", "x": 334, "y": 222, "talk": "vault_phone", "label": "Telephone", "requires": "act4_done & sx_lift"}]
   },
   "int_records": {"props+": [{"type": "look_spot", "x": 440, "y": 262, "talk": "hatch", "label": "The hatch", "requires": "gate:line & sx_hatch"}]},
-  "bw_steps": {"doors+": [{"id": "arthur", "x": 585, "to": "sx_sea", "spawn": "x:240", "label": "Arthur's stairs", "hide_if": "!gate:line | !boss_arthur"}]}
+  "bw_steps": {"doors+": [{"id": "arthur", "x": 585, "to": "sx_sea", "spawn": "x:240", "label": "Arthur's stairs", "hide_if": "!gate:line | !sx_sea_open"}]}
  },
  "encounters": {
   "ul_vault": {"waves~": {"uvr": {"requires": "boss_kowal & !gate:line"}}},

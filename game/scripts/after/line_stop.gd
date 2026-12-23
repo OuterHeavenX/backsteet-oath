@@ -73,10 +73,10 @@ func fight(who: Array, opts: Dictionary = {}) -> bool:
 			mine.call(e)
 	return await part.beat(room, who, o) and alive()
 
-## One of the sentences of his kind over his head (own.says, own.says_more), never the same twice in a stop.
+## One of the sentences of his kind over his head (`says` of his gang), or one of own.says_more; never the same twice in a stop.
 func shout(e: Enemy, key: String = "") -> void:
 	var k := key if key != "" else str(e.enemy_id).trim_prefix("insp_")
-	var list: Array = line.own().get("says", {}).get(k, line.own().get("says_more", {}).get(k, []))
+	var list: Array = Content.enemies.gangs.get("insp", {}).get("says", {}).get(k, line.own().get("says_more", {}).get(k, []))
 	list = list.filter(func(t): return not said.has(t))
 	if not list.is_empty() and is_instance_valid(e) and not e.dead:
 		var t: String = list[randi() % list.size()]

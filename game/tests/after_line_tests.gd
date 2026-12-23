@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Line 4 to the sea: a service (scripts/after/line.gd), its stops (stop_<id>.gd) and platforms.
 
-const PARTS := ["frame", "lose"]
+const PARTS := ["frame", "lose", "platforms", "guardian"]
 
 func _frame() -> void:
 	await evening("sx_landing", "x:500", {"level": 18, "lamps": 28, "after": {"line_ever": {"services": 2}}})
@@ -33,3 +33,45 @@ func _lose() -> void:
 	await frames(60)
 	check(nico().hp > 0 and enemies().is_empty(), "lose: and he is on his feet again")
 	tidy("lose")
+
+## The four platforms without a rule of their own: two waves, a quiet one, and the same person twice.
+func _platforms() -> void:
+	await evening("sx_landing", "x:500", {"level": 22, "lamps": 28, "after": {"line_ever": {"services": 2}}})
+	var worth := [null]
+	After.parts.line.stopped.connect(func(v): worth[0] = v)
+	var p: LinePlatform = await platform_at("sx_canal", "rush", {"sec": 2})
+	check(enemies().size() == 5 and enemies().all(func(e): return e.hold), "platforms: five of them are at work on the platform")
+	check(await brawl("punch", func(): return worth[0] != null, 14000) and worth[0].get("coins", 0) == 3, "platforms: two waves, three coins")
+	await frames(30)
+	tidy("platforms")
+	worth[0] = null
+	p = await platform_at("sx_kettle", "quiet")
+	check(enemies().is_empty(), "platforms: nobody fights on a quiet one")
+	steer(Vector2.LEFT)
+	check(await until(func(): return worth[0] != null, 3000) and worth[0].get("coins", 0) == 1, "platforms: one coin for walking through")
+	steer(Vector2.ZERO)
+	await frames(30)
+	tidy("platforms, quiet")
+
+func _guardian() -> void:
+	await evening("sx_landing", "x:500", {"level": 22, "lamps": 28})
+	var worth := [null]
+	After.parts.line.stopped.connect(func(v): worth[0] = v)
+	await platform_at("sx_salt", "guardian", {"sec": 1})
+	var b: Boss = enemies().filter(func(e): return e is Boss)[0]
+	check(b.boss_id == "boggs" and GameState.has_flag("sx_salt_seen") and not GameState.has_flag("sx_salt_open"), "guardian: Mr. Boggs waits, Salt Street has been seen")
+	var full := b.max_hp
+	check(await brawl("kick", func(): return worth[0] != null, 14000), "guardian: KICK alone wins")
+	check(worth[0].get("coins", 0) == 4 and GameState.has_flag("sx_salt_open") and GameState.has_flag("boss_boggs"), "guardian: and the station is open")
+	await frames(30)
+	tidy("guardian")
+	worth[0] = null
+	await platform_at("sx_salt", "guard", {"sec": 1})
+	b = enemies().filter(func(e): return e is Boss)[0]
+	check(absf(b.max_hp - 0.6 * full) < 3.0, "guardian: the next time he comes with 60 percent")
+	floor_him()
+	check(await until(func(): return worth[0] != null, 900) and worth[0].is_empty(), "guardian: lost is worth nothing")
+	god = true
+	await frames(60)
+	check(not room().boss_active and enemies().is_empty(), "guardian: and nobody is left on the platform")
+	tidy("guardian, lost")

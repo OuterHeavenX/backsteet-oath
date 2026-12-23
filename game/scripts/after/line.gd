@@ -4,14 +4,16 @@ extends AfterPart
 ## stop_<id>.gd (see line_stop.gd), the platforms platform_<room>.gd, the inspectors' minute core/punctual.gd, the guardians
 ## boss_porter/signals/crisp/arthur.gd. Data and words: data/after/line.json, the figures in data/after/inspectors.json.
 ##
-## This is the frame the stops are built against: it plays one stop in the bore and nothing else.
+## This is the frame the stops and platforms are built against: it plays one of them and nothing else.
 ##
 ##   After.parts.line.play_stop("check", {"sec": 2, "part": "B"})        or {"room": "sx_salt"}: on that platform
-##   await After.parts.line.stopped                 (for tests) the stop is over: what it was worth, {} = lost
+##   After.parts.line.play_platform("sx_salt", "guardian", {"sec": 1})   rush, dodgers, drill, quiet, guardian, guard: see line_platform.gd
+##   await After.parts.line.stopped                 (for tests) it is over: what it was worth, {} = lost
 
 signal stopped(worth: Dictionary)
 
 const STOP := "res://scripts/after/stop_%s.gd"
+const PLATFORM := "res://scripts/after/platform_%s.gd"
 const PART_X := {"A": 60.0, "B": 760.0}
 const PLATFORM_X := {"sx_salt": 390.0, "sx_canal": 570.0, "sx_kettle": 430.0, "sx_sea": 770.0}
 
@@ -50,38 +52,64 @@ func errand_stop(_room: Node, e: Enemy, event: String, i: int) -> void:
 	if stop != null and is_instance_valid(stop):
 		stop.errand(e, event, i)
 
-# ---------------------------------------------------------------- one stop
+# ---------------------------------------------------------------- one stop, one platform
 func play_stop(id: String, o: Dictionary = {}) -> void:
+	var where := str(o.get("room", "sx_bore"))
+	var ox: float = PLATFORM_X.get(where, PART_X[str(o.get("part", "A"))])
+	var s: LineStop = load(STOP % id).new()
+	s.id = id
+	s.ox = ox
+	s.part_name = "P" if where != "sx_bore" else str(o.get("part", "A"))
+	await _play(s, where, ox + LineStop.LENGTH - 20.0, o)
+
+## The platform of a station; `kind` as in line_platform.gd. He comes out of the tunnel in the east.
+func play_platform(where: String, kind: String, o: Dictionary = {}) -> void:
+	var own_rule := PLATFORM % where
+	var p: LinePlatform = load(own_rule).new() if ResourceLoader.exists(own_rule) else LinePlatform.new()
+	p.id = kind
+	p.kind = kind
+	p.part_name = "P"
+	p.ox = PLATFORM_X[where]
+	await _play(p, where, LinePlatform.ARRIVE[where], o)
+
+func _play(s: LineStop, where: String, x: float, o: Dictionary) -> void:
 	if not After.start(self):
+		s.free()
 		return
 	run += 1
 	var r := run
 	sec = int(o.get("sec", 1))
 	heat = int(o.get("heat", 0))
-	var where := str(o.get("room", "sx_bore"))
-	var ox: float = PLATFORM_X.get(where, PART_X[str(o.get("part", "A"))])
-	if world.room.room_id != where and not await world.change_room(where, "x:%d" % int(ox + 600.0)) or not mine(r):
+	if world.room.room_id != where and not await world.change_room(where, "x:%d" % int(x)) or not mine(r):
+		s.free()
 		return
 	_drop_stop()
-	stop = load(STOP % id).new()
-	stop.name = "Stop"
-	stop.part = self
-	stop.r = r
-	stop.id = id
-	stop.sec = sec
-	stop.heat = heat
-	stop.ox = ox
-	stop.part_name = "P" if where != "sx_bore" else str(o.get("part", "A"))
-	add_child(stop)
+	stop = s
+	s.name = "Stop"
+	s.part = self
+	s.r = r
+	s.sec = sec
+	s.heat = heat
+	add_child(s)
 	var room: Node = world.room
-	room.player.position = stop.at(600, 281)
-	room.set_arena(ox, ox + LineStop.LENGTH)
+	room.player.position = Vector2(x, 281)
+	if not s is LinePlatform:
+		room.set_arena(s.ox, s.ox + LineStop.LENGTH)
 	room.close_street()
 	watch.begin(room)
-	stop.setup()
-	var worth: Dictionary = await stop.play()
+	s.setup()
+	var worth: Dictionary = await s.play()
 	if mine(r):
 		_over(worth)
+
+## The first visit to a station: from now on a service can begin here, whatever becomes of him.
+func station_seen(where: String) -> void:
+	GameState.set_flag(where + "_seen")
+
+## Its guardian has made way: the station is open for good.
+func station_open(where: String) -> void:
+	GameState.set_flag("boss_" + LinePlatform.GUARD[where])
+	GameState.set_flag(where + "_open")
 
 func tick(_room: Node) -> void:
 	if stop != null:

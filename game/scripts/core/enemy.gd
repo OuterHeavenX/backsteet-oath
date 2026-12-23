@@ -78,8 +78,8 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 		var parts := id.split("_")
 		gang = parts[0]
 		arche_id = parts[1]
-		arche = E.archetypes[arche_id]
 		var g: Dictionary = E.gangs.get(gang, {})
+		arche = E.archetypes[arche_id].merged(g.get("as", {}).get(arche_id, {}), true)      # what this gang does in its own way
 		setup_visual(str(opts.get("sprite", id)))      # a named fighter can have a look of their own
 		max_hp = int(round(float(arche.hp) * Content.tier_mult("hp", tier)))
 		if banded():

@@ -211,3 +211,7 @@ func clear_foes(room) -> void:
 	for a in room.actors.duplicate():
 		if is_instance_valid(a) and a is Enemy and not a.ally and not a.dead:
 			room.remove_actor(a)
+	if room.boss_active and room.boss_cfg.is_empty():      # a boss of ours was among them: no bar without him
+		room.boss_active = false
+		room.boss_actors.clear()
+		world.boss_bar(null)

@@ -1,0 +1,41 @@
+{
+ "_about": "The staff of Line 4: the gang (its six figures are the usual ones of enemies.json, changed by \"as\"), what each kind says, and three of the four guardians. The fourth, Arthur, is no boss: nobody hits him. Rows are meant for tier 6; line_platform.gd puts tier and heat on top. Rules and numbers of the guardians: line.json, own.num.",
+ "enemies": {
+  "gangs": {
+   "insp": {
+    "name": "The Inspectors",
+    "weapons": ["signal_pole"],
+    "throw": "hatbox",
+    "as": {"brawler": {"attacks": [["e_jab", 3], ["e_cross", 2], ["e_kick", 2], ["insp_punch", 1]]}, "flanker": {"speed": 112}, "blocker": {"attacks": [["insp_gate", 2], ["e_cross", 2], ["e_hook", 1]]}},
+    "says": {
+     "brawler": ["Tickets, please.", "No ticket? Then it's the other thing.", "Seventeen years of tickets. Never once a passenger.", "That's a fine of fifteen cents. And this.", "Valid for one fall. No return.", "Nothing personal, young man. It's in the booklet.", "Please keep your receipt.", "Section nine. Riding for free. Oh, I've waited for a section nine."],
+     "flanker": ["Express! For you!", "Left side, please. Overtaking.", "Telegram. It says ow.", "Sign here. And here. And here.", "I'm not late. You're early.", "No running on the platform! I have a permit.", "Behind you, young man. Always behind you.", "I ran this line before there was a line."],
+     "blocker": ["Barrier's down, young man.", "Please wait behind the line.", "Authorized persons only. That's me.", "Exact change only.", "One at a time. You're the one.", "It opens in the morning. Down here that takes a while.", "You'll want the other line.", "I've stood here since '71. My feet say hello."],
+     "heavy": ["This side up, young man.", "Fragile. That's you.", "I'll get that for you.", "Mind your back. I can't mind mine.", "Heavy? No. Heavy is upstairs.", "Carry your bags? Carry you?", "No tip. Nobody ever does.", "That's one piece of luggage too many."],
+     "weapon": ["Red means stop, young man.", "That was amber at best.", "Stand still for the lamp.", "Obstruction on the line! It's wearing yellow!", "I've stopped trains with this. I would have.", "A swinging light means danger. It's in the name.", "Can you see me? Everybody can see me.", "Next signal is a loud one."],
+     "thrower": ["Is this yours?", "Unclaimed since 1954. Catch!", "One hat, brown, gentleman's. Heads up.", "Thirty days are over. It's nobody's now.", "Describe it first! Too late.", "Here's your receipt. Here's your hat.", "There's more in the back. There's always more.", "If it fits, it's yours."]
+    }
+   }
+  },
+  "bosses": {
+   "boggs": {"name": "Wendell Boggs", "title": "Head Porter", "sprite": "boggs", "hp": 900, "def": 10, "power": 1.9, "speed": 52, "xp": 520, "cash": 110, "tier": 6, "script": "porter", "height": 56, "brain": "res://scripts/after/boss_porter.gd"},
+   "reed": {
+    "name": "Miss Reed",
+    "title": "Signals",
+    "sprite": "reed",
+    "hp": 620,
+    "def": 9,
+    "power": 1.8,
+    "speed": 76,
+    "xp": 520,
+    "cash": 110,
+    "weapon": "signal_pole",
+    "tier": 6,
+    "script": "signals",
+    "height": 48,
+    "brain": "res://scripts/after/boss_signals.gd"
+   },
+   "crisp": {"name": "Miss Enid Crisp", "title": "Inspector-in-Chief", "sprite": "crisp", "hp": 720, "def": 10, "power": 1.9, "speed": 96, "xp": 560, "cash": 120, "tier": 6, "script": "crisp", "height": 50, "brain": "res://scripts/after/boss_crisp.gd"}
+  }
+ }
+}

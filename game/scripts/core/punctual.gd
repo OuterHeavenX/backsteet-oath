@@ -19,9 +19,11 @@ var room: Node
 var keeper: Enemy = null
 var open := true
 var lost := 0                        # ticks without a minute
+var rest := false                    # a guardian fights by rules of his own: nobody has a minute then
 
 func begin(r: Node) -> void:
 	room = r
+	rest = false
 
 func tick() -> void:
 	lost = maxi(0, lost - 1)

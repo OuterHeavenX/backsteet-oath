@@ -100,6 +100,14 @@ func stop_at(id: String, opts: Dictionary = {}) -> LineStop:
 	await frames(6)
 	return l.stop
 
+## The platform of a station, see LinePlatform for the kinds. opts: sec, heat.
+func platform_at(where: String, kind: String, opts: Dictionary = {}) -> LinePlatform:
+	var l: Node = After.parts.line
+	l.play_platform(where, kind, opts)
+	check(await until(func(): return l.stop is LinePlatform and l.stop.kind == kind and room().room_id == where and not w.transitioning, 900), "platform_at: %s, %s has begun" % [where, kind])
+	await frames(6)
+	return l.stop as LinePlatform
+
 ## He goes down for good, whatever happens to him otherwise.
 func floor_him() -> void:
 	god = false
