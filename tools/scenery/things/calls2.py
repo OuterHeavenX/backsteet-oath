@@ -358,7 +358,7 @@ def folding_seat(K, i):
             c.tube([(cx - .025 + q * .05 + .022 * math.sin(t * 1.4 + q), cy, .83 + t * .04) for t in range(6)], [.004, .010, .013, .011, .007, .002], flat('#f8f4f8', .9), 6)
         c.build()
     bpy.context.view_layer.update()
-    M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-38), 4, 'Z')
+    M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-38), 4, 'Z') @ Matrix.Scale(.87, 4)
     for o in made:
         o.matrix_world = M @ o.matrix_world
     light('POINT', (x + .5, -1.1, 1.1), 9, '#fff0dc', .25)

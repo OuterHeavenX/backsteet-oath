@@ -58,7 +58,7 @@
  "file_box": {"w": 154, "h": 112, "ox": 71.0, "oy": 103.0, "den": 4, "frames": 6},
  "file_box_open": {"w": 210, "h": 113, "ox": 76.0, "oy": 83.0, "den": 4, "frames": 1},
  "filed_arm": {"w": 42, "h": 119, "ox": 24.0, "oy": 112.0, "den": 4, "frames": 2},
- "folding_seat": {"w": 92, "h": 168, "ox": 46.0, "oy": 153.0, "den": 4, "frames": 1},
+ "folding_seat": {"w": 80, "h": 146, "ox": 40.0, "oy": 133.0, "den": 4, "frames": 1},
  "foot_print": {"w": 31, "h": 17, "ox": 15.0, "oy": 9.0, "den": 3, "frames": 2},
  "foot_stain": {"w": 88, "h": 27, "ox": 44.0, "oy": 14.0, "den": 3, "frames": 1},
  "fortune_card": {"w": 762, "h": 425, "ox": 381.0, "oy": 417.0, "den": 4, "frames": 3},
