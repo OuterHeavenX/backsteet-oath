@@ -401,7 +401,12 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 	var still := 0
 	var looked := 0
 	var ended := false
+	var told := 1
 	while Engine.get_physics_frames() - from < limit:
+		if Engine.get_physics_frames() - from > told * 14400:           # four minutes for one lamp: what is he doing?
+			told += 1
+			print("NOTE %6.1f min  still after %s: %s, foes %s, at work %s" % [_minutes(), l.id, _state(), enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state]) if room() != null else [],
+				[c.state, c.row.get("id", "") if c.row is Dictionary else "", c.clock] if After.job == c else (After.job.book() if After.job != null and After.job.has_method("book") else {})])
 		var m: Control = w.top_menu()
 		var j: Node = After.job
 		if m is ResultSheet:

@@ -410,7 +410,7 @@ func _things2() -> void:
 	check(e.hp < hp, "lobster: snap")
 	await _hang_up("lobster")
 	k = await _begin("nc_up_swan", 0)
-	k._t = 7198
+	k._t = int(k.n_list("melts")[0]) - 2
 	await frames(6)
 	check(k.cracks == 1 and k.counter()[0] == "GOOSE", "swan: a goose (%s)" % [k.counter()])
 	await _hang_up("swan")
