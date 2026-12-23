@@ -639,7 +639,7 @@ func _off_the_wheel() -> void:
 
 # ---------------------------------------------------------------- after the act
 func _record() -> void:
-	await start("int_records", "south", "epilogue", ["act4_welcomed"])
+	await start("int_records", "south", "epilogue", ["act4_welcomed", "calls_told"])
 	if npc("tess") == null:
 		room().spawn_npc("tess", "tess", Vector2(300, 240), {"mode": "idle"})
 	check(await talk("tess"), "record: she speaks to him")

@@ -2,7 +2,7 @@ extends "res://tests/act4_base.gd"
 ## The side jobs of Act IV together: two of them in one room, one in the way of a story scene, one that is finished much later.
 
 const PARTS := ["plaza", "street", "tuesday_and", "mid_tuesday", "in_fight", "left", "stages", "both_down", "crowd", "ng"]
-const AFTER := ["act4_welcomed"]
+const AFTER := ["act4_welcomed", "calls_told"]
 const GEAR := ["the_record"]                 # she has given him the record already
 func jobs() -> Node:
 	return Act4.parts.jobs_pier

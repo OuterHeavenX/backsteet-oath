@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## (scripts/after/story.gd). Every scene: due when it is due and never otherwise, played to its end, skipped at the first box, and the
 ## same book, places and rules afterwards.
 
-const PARTS := ["due", "calls", "roofcall", "again", "list", "tent", "walter", "card", "off_a", "off_b", "off_c", "off_d", "off_roof", "off_skip", "small", "m25", "m50", "m75",
+const PARTS := ["due", "calls", "roofcall", "raid", "again", "list", "welcome", "tent", "walter", "card", "off_a", "off_b", "off_c", "off_d", "off_roof", "off_skip", "small", "m25", "m50", "m75",
 	"hush", "save", "town_a", "town_b", "things", "ngplus"]
 
 var skip_at := -1                # SKIP at this box of every conversation; -1 = let them talk
@@ -153,6 +153,29 @@ func _roofcall() -> void:
 		await frames(200)
 	skip_at = -1
 
+## The raid is over in the room he stands in: the telephone waits until he comes through the door again.
+func _raid() -> void:
+	await start("int_canteen", "x:300", "tess_raid", ["tess_roof_done", "-tess_raid_done", "-act4_done", "-game_complete"], {"level": 11})
+	GameState.set_flag("calls_told", false)
+	_listen()
+	await w.change_room("int_records", "south")
+	for i in 3000:
+		await frames(1)
+		if GameState.has_flag("tess_raid_done"):
+			break
+		if i % 20 == 0:
+			for e in room().actors.duplicate():
+				if e is Enemy and not e.dead and e.team == Actor.TEAM_ENEMY and e.hp > 0:
+					e.hp = 0
+					e.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 100, "launch": 120}, 0.0, 1, false)
+	check(GameState.has_flag("tess_raid_done"), "raid: it is over")
+	check(await quiet_moment(1800), "raid: the scene behind it ends")
+	await frames(300)
+	check(not Story.busy and After.job == null and not GameState.has_flag("calls_told"), "raid: and the telephone does not ring into it (%s)" % GameState.stage)
+	await w.change_room("oq_kettle", "x:900")
+	await w.change_room("int_records", "south")
+	check(await until(func(): return GameState.has_flag("calls_told"), 600), "raid: the next time it does")
+
 ## In New Game+ she tells it again, and the board opens: he has met the four men long ago.
 func _again() -> void:
 	await at("int_records", {"list": 1, "off": 4, "off_at": 99}, {"flags": ["-calls_told"], "after": {"calls": {"won": 5, "best": {"nc_oq_first": [1, 3]}}}})
@@ -191,6 +214,20 @@ func _list() -> void:
 		check(S().due("int_diner") == "" and S()._bits.is_empty(), what + ": once")
 		tidy(what)
 	skip_at = -1
+
+## The very first visit after the ending: Dot has her word, then nobody says anything for a moment, then Eli.
+func _welcome() -> void:
+	await at("int_diner", {}, {"list": false, "flags": ["-lamp_list", "-postgame_welcomed", "-act4_welcomed"]})
+	check(await until(func(): return GameState.has_flag("postgame_welcomed") and said.size() > 0, 600), "welcome: Dot has a word with him")
+	check(int(S().book().get("list", 0)) == 0, "welcome: and Eli waits")
+	check(await until(func(): return int(S().book().get("list", 0)) == 1, 2400), "welcome: then it is his turn")
+	check(await until(func(): return w.top_menu() is LampMenu, 2400), "welcome: and the map opens")
+	await frames(30)
+	w.top_menu().hurry()
+	await frames(5)
+	w.top_menu().close()
+	await ended("welcome")
+	tidy("welcome")
 
 func _tent() -> void:
 	await at("bw_carousel", {"list": 1}, {"spawn": "x:1090", "quests": ["harold3"], "flags": ["a4_lights_done", "-bt_open"]})
@@ -237,7 +274,9 @@ func _card() -> void:
 			await talk("otis")
 		await ended("card %d" % skip)
 		check(int(S().book().get("card", 0)) == 1 and S().due("ul_vault") in ["ah_phone", ""], "card %d: a telephone is ringing" % skip)
-		check(not await S().talk_otis(room(), npc("otis")), "card %d: once" % skip)
+		said.clear()
+		check(await play(func(): await S().talk_otis(room(), npc("otis")), 900), "card %d: he has time for a word" % skip)
+		check(not heard("isn't her"), "card %d: once (%s)" % [skip, str(said).left(120)])
 		tidy("card %d" % skip)
 	skip_at = -1
 

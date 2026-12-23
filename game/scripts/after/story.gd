@@ -43,6 +43,8 @@ func ah_visit(room) -> bool:
 	_visits(room)
 	if not quiet(room) or (After.job != null and After.job != After.parts.get("calls")):
 		return false
+	if room.get_meta("ah_stage", GameState.stage) != GameState.stage:
+		return false                         # the story itself has just moved on in here (the raid is over): not a word until he comes in again
 	if room.get_meta("ah_words", false):       # Dot has a word with him first; then he gets a moment for himself
 		room.set_meta("ah_words", false)
 		await until(room, func(): return has("postgame_welcomed") and not world.dialogue_active() and not Story.busy, 60.0)
@@ -107,7 +109,7 @@ func objective() -> String:
 func fill(text: String) -> String:
 	var t := int(book().get("told_drum", 0))
 	var n: int = After.lamps.count() if After.lamps != null else 0
-	return text.replace("{told_drum}", "%d:%02d" % [t / 60, t % 60]).replace("{lamps}", _number(n, text.begins_with("{"))).replace("{lamps_less}", _number(maxi(n - 1, 0), text.begins_with("{")))
+	return text.replace("{told_drum}", "%d:%02d" % [t / 60, t % 60]).replace("{lamps}", _number(n, text.begins_with("{lamps}"))).replace("{lamps_less}", _number(maxi(n - 1, 0), text.begins_with("{lamps_less}")))
 
 ## People count in words: twenty-five. `first` = it begins the sentence.
 static func _number(n: int, first: bool) -> String:
@@ -150,6 +152,7 @@ func _deeds() -> int:
 # ---------------------------------------------------------------- what stays in the rooms, and small things that happen by themselves
 func enter(room: Node) -> void:
 	_tick = 0
+	room.set_meta("ah_stage", GameState.stage)
 	_bits.clear()
 	if int(book().get("list", 0)) > 0 and not has("act4_done"):
 		book()["again"] = 1                  # a new story has begun: Eli will have to find his list once more
@@ -467,7 +470,7 @@ func ah_list(room) -> void:
 			flag("lamp_seen_%d" % int(m))
 	_new_list = false
 	save()
-	_open(room, 156.0, 1.35, 212.0)
+	_open(room, 156.0, 1.35, 201.0)
 	_curb(room, false)
 	var p: Player = room.player
 	var eli := person(room, "eli", FILES, {"facing": 1})
@@ -523,7 +526,7 @@ func ah_list(room) -> void:
 func ah_list_again(room) -> void:
 	book().erase("again")
 	save()
-	_open(room, 156.0, 1.35, 212.0)
+	_open(room, 156.0, 1.35, 201.0)
 	var eli: NPC = person(room, "eli", Vector2(150, 262), {"facing": 1})
 	_bit(room, eli.position, func(n): _icon(n, "manifest", n.at_hand() + Vector2(3, 6), 14.0), {"on": eli})
 	await _go(room, room.player, Vector2(198, 268), 95.0)

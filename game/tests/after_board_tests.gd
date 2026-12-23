@@ -465,7 +465,8 @@ func _ways() -> void:
 	tidy("ways")
 
 func _closed() -> void:
-	await _city("int_records")
+	await _city()
+	await w.change_room("int_records", "south")       # with calls_told: otherwise her telephone scene would begin here
 	for s in CallBoard.AWAY:
 		GameState.stage = s
 		check(b.closed() == "cup" and c.pause_card().off and c.pause_card().sub == "BACK TOMORROW. T.", "closed: a paper cup in %s" % s)
