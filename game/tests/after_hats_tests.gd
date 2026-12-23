@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 
 const HATS := ["oq", "cm", "iy", "nm", "ul", "fr", "bw", "up"]
 const PARTS := ["oq_punch", "oq_kick", "cm_punch", "cm_kick", "iy_punch", "iy_kick", "nm_punch", "nm_kick", "ul_punch", "ul_kick", "fr_punch", "fr_kick",
-	"bw_punch", "bw_kick", "up_punch", "up_kick", "idle", "down", "hang", "again", "hot", "later", "card", "chalk"]
+	"bw_punch", "bw_kick", "up_punch", "up_kick", "idle", "down", "hang", "again", "hot", "later", "card", "chalk", "pockets"]
 ## What must have happened in a fight before it can be over (HatMan.log).
 const SEEN := {"oq": ["layer", "nc_foam"], "cm": ["line", "toll"], "iy": ["shift|pfft"], "nm": ["finale", "bow"], "ul": ["candle"], "fr": ["gate", "guarded"],
 	"bw": ["removed", "twice"], "up": ["answered|begins"]}
@@ -339,3 +339,35 @@ func _chalk() -> void:
 	await until(func(): return After.job == null and not w.transitioning, 600)
 	await frames(60)
 	tidy("chalk")
+
+## Nobody gets a dollar back that he has not paid, and what the two of them have to say is said.
+func _pockets() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var k := await meet("cm")
+	kill_all()
+	GameState.cash = 0
+	k.brain._toll(null)
+	check(k.brain.paid == 0, "pockets: an empty pocket pays nothing (%d)" % k.brain.paid)
+	GameState.cash = 5
+	k.brain._toll(null)
+	check(k.brain.paid == 1 and GameState.cash == 4, "pockets: a full one pays one (%d)" % GameState.cash)
+	var c = k.brain.draw_line_at(nico().position.x + 10.0)
+	c.here[nico()] = -1
+	nico().position.x = c.position.x + 10.0
+	nico().z = 20.0
+	k.brain._watch(c, nico())
+	check(k.brain._said.has(2), "pockets: over it in a jump, and he has a word about running")
+	After.parts.calls.give_up()
+	await until(func(): return After.job == null and not w.transitioning, 600)
+	check(GameState.cash == 5, "pockets: hung up, and the dollar is back (%d)" % GameState.cash)
+	await frames(60)
+	k = await meet("iy")
+	kill_all()
+	k.brain.shifts = 3
+	k.brain._said.clear()
+	k.brain._shift()
+	check(k.brain._said.has(2) and not k.brain._said.has(0) and k.due == 0, "pockets: he pulls a fourth time, and nobody comes")
+	After.parts.calls.give_up()
+	await until(func(): return After.job == null and not w.transitioning, 600)
+	await frames(60)
+	tidy("pockets")

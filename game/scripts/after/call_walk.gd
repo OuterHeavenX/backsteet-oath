@@ -66,6 +66,8 @@ func dress(_r: Node) -> void:
 		e.set_meta("fetch", not standing(int(e.get_meta("group"))).any(func(m): return m.get_meta("fetch", false)))
 	_told = false
 	_word = ""
+	_waits = 0
+	_dark_to = _dark_from            # the lamp that went out hangs in the last street
 
 ## Two, two and three of them in the widest dark stretches of the way, in the order he comes to them.
 func _where() -> Array:
@@ -430,7 +432,8 @@ func _walk() -> void:
 		stop = false
 		room.call_out(who, says("go"), 1.4)
 	if stop:
-		_doing = "WAITING" if left >= 4.0 else "THERE"
+		if _doing != "BESIDE ME":
+			_doing = "WAITING" if left >= 4.0 else "THERE"
 		who.vel = Vector2.ZERO
 		if nico.position.distance_to(who.position) < 90.0 and not trait_is("asleep"):
 			who.facing = 1 if nico.position.x > who.position.x else -1
@@ -472,7 +475,7 @@ func play() -> String:
 		if last_leg() and left < 14.0:
 			return "won"
 		if not last_leg() and left < 50.0:
-			_lonely += 1
+			_lonely = _lonely + 1 if awake().is_empty() else 0      # as long as Nico has his hands full behind him, nobody counts the minutes
 			if (to_x() - nico.position.x) * dir() < 100.0 and at_peace():
 				_lonely = 0
 				if not await next_street():
