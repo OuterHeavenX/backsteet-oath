@@ -36,11 +36,11 @@ MIDDLE = 1035.
 # name: (u, foot line, metres up, left?, size, own light, tint)
 WARM, NEAR = '#ffeedb', '#fff8f0'
 AT = dict(
-    nico=(1024, 224.6, .02, 0, 1.08, .42, None), tess=(1046.5, 224.6, .02, 1, 1.08, .42, None),
+    nico=(1024, 224.6, .22, 0, 1.08, .42, None), tess=(1046.5, 224.6, .22, 1, 1.08, .42, None),
     frank=(887, 241, 0, 0, 1.04, .20, NEAR), little_ed=(909, 224.4, -.42, 0, 1., .20, NEAR), dot=(1001, 243, 0, 0, 1.08, .34, None),
     pip=(976, 241, 0, 1, 1.04, .26, NEAR), biscuit=(934, 243, 0, 0, 1., .28, NEAR),
     benny=(933, 224.0, .10, 0, 1.02, .24, NEAR), otis=(966, 224.0, .04, 0, 1.02, .26, NEAR), alvarez=(1000, 224.8, .22, 1, 1.02, .28, NEAR),
-    clerk=(1035.5, 219.5, .86, 1, 1.0, .30, None),
+    clerk=(1035.5, 219.5, 1.06, 1, 1.0, .30, None),
     eli=(1076, 224.6, 0, 1, 1.03, .28, NEAR), mara=(1094, 224.2, 0, 1, 1.03, .26, NEAR), price=(1115, 224.6, 0, 1, 1.03, .26, NEAR),
     arthur=(1134, 224.2, .06, 1, 1.0, .24, NEAR), duke=(1157, 223.6, 0, 1, .98, .20, NEAR),
     # the back rows, two of them: those farthest from the two stand highest
@@ -458,7 +458,8 @@ def seats():
     g.box(x + .17, x + .20, y - .004, y + .36, 0, .42, c)
     # what the back rows and the clerk stand on: milk crates, a bench out of the laundromat
     x, y = X(1035.5), D(219.5)
-    g.box(x - .26, x + .26, y - .02, y + .36, 0, .86, c)
+    g.box(x - .26, x + .26, y - .02, y + .36, 0, 1.06, c)
+    g.box(X(1012), X(1059), D(224.8), D(221.5), 0, .22, c)
     g.box(X(1164), X(1184), D(222), D(219), 0, .26, c)
     for u0, u1, z in ((876, 1012, .42), (1055, 1150, .50)):
         g.box(X(u0), X(u1), D(217.8), D(214.6), z - .05, z, c)
@@ -497,11 +498,11 @@ def held():
     c, s = math.cos(-.5), math.sin(-.5)
     g.v[n0:] = [(x + .035 + (p - x - .035) * c + (r_ - z - .06) * s, q, z + .06 - (p - x - .035) * s + (r_ - z - .06) * c) for p, q, r_ in g.v[n0:]]
     # his buttonhole
-    x, y, z = P_('nico', 2.2, 30.6)
+    x, y, z = P_('nico', 4.4, 31.0)
     flower(g, x, y, z, 1.35, ROSE)
     # Rhea's fish slice, Mags's ladle
     x, y, z = P_('rhea', 13.6, 39.)
-    st_ = metal('#d8dee6', .25)
+    st_ = lum('#dfe6f0', .22, .25)
     g.tube([(x, y, z - .06), (x + .03, y, z + .20)], .011, wood('#5a3a28'), 6)
     g.slab([(x - .03, z + .19), (x + .09, z + .19), (x + .12, z + .40), (x - .02, z + .40)], y - .006, y, st_)
     for k in range(3):
@@ -537,7 +538,7 @@ def held():
     g.tube([(x - .16, y - .045, z + .025), (x + .14, y - .045, z + .005)], .006, lum('#e0506a', .3), 4)
     g.build()
     # her clipboard, turned so that he, and everybody, can see what is on it
-    x, y, z = P_('tess', -11.2, 23.2, .06)
+    x, y, z = P_('tess', -11.6, 18.6, .06)
     geo.card(paper('sheet'), x, z, .30, .40, y=y, glow=.42, rot=.10, name='clipboard card sharp solid')
     # the menu, as high as it goes
     x, y, z = P_('price', -7.0, 30.9, .05)
@@ -711,7 +712,7 @@ def last_light():
     back = D(225)
     for u, t, w in ((975, 942, 900), (1035, 1035, 700), (1095, 1128, 900)):      # over the photographer: warm, on their faces, not on the house
         spot(u, back - 5.4, 3.7, (X(t), back, .95), w, '#ffeacc', 36)
-    spot(1035, back - 4.6, 3.2, (X(1035), back, 1.15), 330, '#fff6e6', 17, .4)    # and a little more for the two
+    spot(1035, back - 4.6, 3.2, (X(1035), back, 1.15), 430, '#fff8ea', 17, .4)    # and a little more for the two
     spot(840, back - 1.8, 2.8, (X(935), back, 1.0), 560, '#ff9a4a', 60)           # the last of the sun, down the street
     spot(1192, back - 2.6, 4.6, (X(1168), back, 2.2), 420, '#ffbe78', 50)
     geo.aim(geo.light('AREA', (X(1080), D(262) - 3.2, 3.0), 260, '#ffd8a8', 1.2), (X(1080), D(249), 0))         # a street lamp behind him

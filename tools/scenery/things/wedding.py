@@ -15,16 +15,16 @@ from scn import core, geo
 from scn.all import *
 
 CARD = os.path.join(core.GAME, 'assets', 'cards', 'wedding.webp')
-VIEW, CUT = (870., 62., 4.), (968., 1098., 139.5, 243.5)                        # left edge, upper edge and texels per unit of the card; what of it is shown
+VIEW, CUT = (870., 62., 4.), (986., 1083., 153.5, 231.1)                        # left edge, upper edge and texels per unit of the card; what of it is shown
 
 
 @art2d.cached
-def _print(stamp, w=480, h=384, edge=18, v=1):
+def _print(stamp, w=480, h=384, edge=20, v=2):
     im = Image.open(CARD).convert('RGB')
     x, y, k = VIEW
     im = im.crop([round(q) for q in ((CUT[0] - x) * k, (CUT[2] - y) * k, (CUT[1] - x) * k, (CUT[3] - y) * k)])
     im = im.resize((w - 2 * edge, h - 2 * edge), Image.LANCZOS)
-    im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.12)).enhance(1.15).filter(ImageFilter.UnsharpMask(5, 60, 2))
+    im = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.35)).enhance(1.05).filter(ImageFilter.UnsharpMask(5, 60, 2))
     o = Image.new('RGB', (w, h), '#fbf3e2')
     o.paste(im, (edge, edge))
     return o
@@ -38,7 +38,7 @@ def print_small():
 def wedding_small(K, i):
     y = -.014
     z = Z(K.y, y)
-    geo.card(print_small(), X(K.u), z + 8 / 26.63, X(20), 16 / 26.63, y=y, rough=.35, glow=.18, name='photo noink sharp solid')
+    geo.card(print_small(), X(K.u), z + 8 / 26.63, X(20), 16 / 26.63, y=y, rough=.35, glow=.34, name='photo noink sharp solid')
 
 
 THINGS = dict(wedding_small=dict(fn=wedding_small, room='int_records', u=520.6, y=84., cell=(-13, 13, -19, 3), den=6))
