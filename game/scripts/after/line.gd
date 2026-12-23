@@ -939,13 +939,13 @@ func _sheet(how: String, d: Dictionary, r: int) -> void:
 	if not is_instance_valid(world) or not valid(world.room) or After.job != null:
 		return
 	o["leave"] = false
+	var below: bool = world.room.room_id.begins_with("sx_")           # or the story has taken him up into the daylight: there he stays
 	if world.room.room_id == "sx_landing":
 		After.parts.landing.furnish(world.room)            # one more service: the tally, the mugs, who sits there
-	else:
-		if word == "stay" and has("sx_hatch"):
-			await world.change_room("int_records", "x:520")
-		else:
-			await world.change_room("sx_landing", "x:%d" % (400 if word == "next" else 640))
+	elif word == "stay" and below and has("sx_hatch"):
+		await world.change_room("int_records", "x:520")
+	elif word != "stay" or below:
+		await world.change_room("sx_landing", "x:%d" % (400 if word == "next" else 640))
 	home.emit(result)
 	if word == "next":
 		_again.call_deferred()
