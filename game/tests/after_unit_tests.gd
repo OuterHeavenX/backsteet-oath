@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture", "asks"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture", "asks", "made"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -647,3 +647,18 @@ func _asks() -> void:
 	check(not After.start(After.parts.bigtop) and After.job == After.parts.calls and After.began == from, "asks: the tent has to wait, and the call keeps its beginning (%s, %s)" % [from, After.began])
 	After.over(After.parts.calls)
 	tidy("asks")
+
+## The parts are made while the title stands, or when somebody asks for them first.
+func _made() -> void:
+	check(After.parts.size() == After.PARTS.size() and Act4.parts.size() == Act4.PARTS.size(), "made: all of them are there for whoever asks (%d, %d)" % [After.parts.size(), Act4.parts.size()])
+	check(After._waiting.is_empty() and not After.warm_up() and not Act4.warm_up(), "made: nothing is left to do")
+	check(After.parts.keys() == After.PARTS, "made: in their order")
+	check(Story.prop_uses.has("hatch") and Story.prop_uses.has("sx_mailcar") and Story.prop_uses.size() > 40, "made: the things of the rooms know whom to call (%d)" % Story.prop_uses.size())
+	var title: Control = load("res://scenes/title.tscn").instantiate()
+	add_child(title)
+	for i in 60:
+		await get_tree().process_frame
+	check(title._rest > 1000000, "made: the title has nothing to do for them any more")
+	title.queue_free()
+	await get_tree().process_frame
+	get_tree().root.theme = UIKit.build_theme()

@@ -68,12 +68,11 @@ func _visits(room) -> void:
 			book()[row[1]] = int(book()[row[1]]) + 1
 
 func _ready() -> void:
-	(func():
-		var calls: Node = After.parts.get("calls")
-		if calls != null:
-			calls.ended.connect(func(_won): _count_calls())
-		if After.lamps != null:
-			After.lamps.lit.connect(_one_more)).call_deferred()
+	var calls: Node = After.parts.get("calls")            # both stand before this one in After.PARTS
+	if calls != null:
+		calls.ended.connect(func(_won): _count_calls())
+	if After.lamps != null:
+		After.lamps.lit.connect(_one_more)
 
 func _count_calls() -> void:
 	for row in [[4, "since4"], [8, "since8"]]:

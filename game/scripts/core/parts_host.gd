@@ -15,7 +15,17 @@ extends Node
 ##   where he gets up again                    func retry_<room id>() -> String      ("" = where he came in)
 ##   how far a job is, in the journal          func count_<quest id>(step) -> String     such as " (2/5)"
 
-var parts: Dictionary = {}      # name -> Act4Part
+## All of them, by name. Their code takes a tablet some seconds to read, so nobody waits for it before the title: they are made one by
+## one while the title stands (warm_up), and whoever asks for them earlier gets those that are still missing at once.
+var parts: Dictionary:
+	get:
+		if not _waiting.is_empty() and not _making:
+			while warm_up():
+				pass
+		return _made
+var _made: Dictionary = {}      # name -> Act4Part
+var _waiting: Array = []        # names of those nobody has made yet
+var _making := false            # a part that looks for others in its _ready() finds those before it
 var world: Node:
 	get: return Story.world
 
@@ -29,18 +39,27 @@ func folder() -> String:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	for n in part_names():
-		if not ResourceLoader.exists(folder() % n):
-			continue
-		var p: Act4Part = load(folder() % n).new()
-		p.name = n
-		add_child(p)
-		parts[n] = p
-		for m in p.get_method_list():
-			var f := str(m.name)
-			if f.begins_with("use_"):
-				Story.prop_uses[f.substr(4)] = Callable(p, f)
-			elif f.begins_with("errand_"):
-				Story.errand_calls[f.substr(7)] = Callable(p, f)
+		if ResourceLoader.exists(folder() % n):
+			_waiting.append(n)
+
+## Makes the next one. False = all of them were there already.
+func warm_up() -> bool:
+	if _waiting.is_empty():
+		return false
+	var n: String = _waiting.pop_front()
+	_making = true
+	var p: Act4Part = load(folder() % n).new()
+	p.name = n
+	add_child(p)
+	_making = false
+	_made[n] = p
+	for m in p.get_method_list():
+		var f := str(m.name)
+		if f.begins_with("use_"):
+			Story.prop_uses[f.substr(4)] = Callable(p, f)
+		elif f.begins_with("errand_"):
+			Story.errand_calls[f.substr(7)] = Callable(p, f)
+	return true
 
 func _part(f: String) -> Act4Part:
 	for p in parts.values():

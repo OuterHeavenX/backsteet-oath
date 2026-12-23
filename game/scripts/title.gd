@@ -10,6 +10,7 @@ var blink := 0.0
 var logo: TextureRect
 var street: TitleStreet
 var drift_t := 0.0
+var _rest := 50                         # pictures until the next part is made, see _warm_up
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -65,7 +66,17 @@ func _ready() -> void:
 	if Audio.unlocked:
 		_start()
 
+## The scenes of Act IV and of the evenings after it are read while the title stands (PartsHost.warm_up): one piece, then a few pictures
+## without. Nobody's finger waits for it; what is missing when a game begins comes behind its curtain.
+func _warm_up() -> void:
+	_rest -= 1
+	if _rest <= 0:
+		_rest = 5
+		if not Act4.warm_up() and not After.warm_up():
+			_rest = 1 << 40
+
 func _process(delta: float) -> void:
+	_warm_up()
 	drift_t += delta
 	if logo and logo.modulate.a >= 1.0:
 		logo.position.y = sin(drift_t * 0.8) * 1.2
@@ -75,6 +86,8 @@ func _process(delta: float) -> void:
 		press_label.text = {"touch": "TAP TO START", "gamepad": "PRESS ANY BUTTON"}.get(InputPrompts.kind, "PRESS ANY KEY")
 
 func _input(event: InputEvent) -> void:
+	if not event is InputEventMouseMotion:
+		_rest = maxi(_rest, 30)
 	if started:
 		return
 	if (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed():
