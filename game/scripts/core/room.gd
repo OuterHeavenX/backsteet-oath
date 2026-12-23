@@ -1061,8 +1061,8 @@ func _update_waves() -> void:
 			continue
 		if not _passed(wv):
 			continue
-		if GameState.quiet_streets() and _is_patrol(wv):
-			continue            # tonight nobody picks a fight just because it is a street
+		if GameState.quiet_streets() and (_is_patrol(wv) or "quest:" in str(wv.get("requires", ""))):
+			continue            # tonight nobody picks a fight just because it is a street, and the jobs wait until morning
 		if _is_patrol(wv) and GameState.district_calm(district) == "clear":
 			waves_done[wid] = true
 			continue
