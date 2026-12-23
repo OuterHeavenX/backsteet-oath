@@ -765,6 +765,8 @@ func _update_camera(snap: bool) -> void:
 		cam_x = lerpf(cam_x, target, Content.tune("camera", "follow_ease", 0.12))
 		if absf(cam_x - target) < 0.3:
 			cam_x = target
+		if width > vw:      # the view widens faster than the camera follows: nothing is painted beyond the ends of the room
+			cam_x = clampf(cam_x, vw * 0.5, width - vw * 0.5)
 	# damped spring for directional camera impulses
 	cam_kick_v += -cam_kick * 900.0 * Actor.DT - cam_kick_v * 22.0 * Actor.DT
 	cam_kick += cam_kick_v * Actor.DT
@@ -772,7 +774,7 @@ func _update_camera(snap: bool) -> void:
 		cam_kick = Vector2.ZERO
 		cam_kick_v = Vector2.ZERO
 	var off := cam_kick.limit_length(6.0)
-	off.x = clampf(cam_x + off.x, minf(vw * 0.5, cam_x), maxf(width - vw * 0.5, cam_x)) - cam_x      # nothing is painted beyond the ends of the room
+	off.x = clampf(cam_x + off.x, minf(vw * 0.5, cam_x), maxf(width - vw * 0.5, cam_x)) - cam_x      # nor when it shakes
 	# Keep the bottom edge of the street fixed on screen at any zoom: the lanes and the touch controls keep
 	# their relationship, and only sky is cropped when the camera moves in.
 	var vs := get_viewport_rect().size

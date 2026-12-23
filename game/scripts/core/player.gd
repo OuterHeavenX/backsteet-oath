@@ -620,6 +620,10 @@ func on_perfect_guard(attacker: Actor) -> void:
 	room.tutor_event("perfect")
 	room.float_text(position + Vector2(0, -height - 10), "PERFECT!", Color(0.4, 1.0, 1.0))
 
+## While a scene has taken the controls from him nobody can hurt him: a bottle still in the air, a blow already on its way.
+func is_hittable() -> bool:
+	return super.is_hittable() and not (room != null and room.cutscene)
+
 func apply_damage(dmg: int, attacker: Actor) -> int:
 	var d := super.apply_damage(dmg, attacker)
 	GameState.hp = hp

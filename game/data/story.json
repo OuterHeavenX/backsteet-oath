@@ -223,22 +223,22 @@
   "canal_market": {
    "boss": "pikes",
    "calm": "thin",
-   "card": "The Wharf Rats have pulled back from the stalls."
+   "card": "Most of the Wharf Rats have pulled back from the stalls."
   },
   "ironworks": {
    "boss": "otto",
    "calm": "thin",
-   "card": "The Yard Boys keep their heads down now."
+   "card": "Most of the Yard Boys have clocked out for good."
   },
   "neon_mile": {
    "boss": "jett",
    "calm": "thin",
-   "card": "The Neon Saints leave the Mile alone."
+   "card": "Most of the Neon Saints have gone home. Most."
   },
   "underline": {
    "boss": "kowal",
    "calm": "thin",
-   "card": "The Moles have gone to ground."
+   "card": "Most of the Moles have gone to ground."
   },
   "floodgate": {
    "boss": "sabine",

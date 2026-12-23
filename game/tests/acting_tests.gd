@@ -80,6 +80,12 @@ func _ready() -> void:
 	Audio.unlocked = true
 	Settings.show_hints = true
 	Settings.difficulty = "normal"
+	var only := OS.get_environment("ONLY")      # one test alone, by its name: ONLY=second_phase
+	if only != "":
+		await call("test_" + only)
+		print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
+		get_tree().quit(fails)
+		return
 	test_sheets()
 	test_scene_anims()
 	await test_conversation()
@@ -96,6 +102,7 @@ func _ready() -> void:
 	await test_notes()
 	await test_loose_ends()
 	await test_skips()
+	await test_second_phase()
 	await test_arrest()
 	await test_six_fifteen()
 	await test_price()
@@ -219,6 +226,17 @@ func test_framing() -> void:
 	room().cam_kick = Vector2(6, 0)
 	await frames(1)
 	check(room().camera.position.x + room().view_width() * 0.5 <= room().width + 0.1, "a kick at the end of the street stays inside it (%.1f)" % (room().camera.position.x + room().view_width() * 0.5))
+	# nor may the view, when it widens again after a fight there
+	var foe: Enemy = room().spawn_enemy("dogs_brawler", p.position + Vector2(-60, 0), {})
+	foe.hold = true
+	await frames(120)
+	var near := room().camera.zoom.x
+	room().remove_actor(foe)
+	var beyond := 0.0
+	for i in 500:
+		await frames(1)
+		beyond = maxf(beyond, room().camera.position.x + room().view_width() * 0.5 - room().width)
+	check(near > room().camera.zoom.x + 0.05 and beyond <= 0.1, "nor does the view look out of it after a fight there (zoom %.2f to %.2f, %.1f units beyond)" % [near, room().camera.zoom.x, beyond])
 
 ## Words over people's heads: whoever speaks later speaks above, and nobody speaks from behind a boss's bar.
 func test_bubbles() -> void:
@@ -931,6 +949,40 @@ func _read_to(words: String) -> bool:
 
 func _shown(state: String) -> bool:
 	return room().vis.gated.any(func(g): return g.name == state and bool(g.on))
+
+## Between the two halves of the last fight of Act III Rook makes a speech. However long somebody reads: he hits nobody, he stands on
+## his feet and looks at Nico, and what is still flying does no harm either. His coat comes off when the words say so.
+func test_second_phase() -> void:
+	for dx in [22.0, -160.0]:
+		await start_world(at("rw_floor", "x:470", LATE + ["tess_roof_done", "tess_raid_done", "boss_kowal", "alliance", "boss_sabine", "found_eli",
+			"rook_intro_seen"], "rook"))
+		var r := room()
+		check(await until(func(): return r.boss_active and not r.cutscene and not r.boss_actors.is_empty(), 900), "Rook, %d: the fight has begun" % int(dx))
+		var b: Boss = r.boss_actors[0]
+		var p := r.player
+		b.position = p.position + Vector2(dx, 0)
+		b.facing = -1 if dx > 0.0 else 1
+		b.start_attack("e_heavy_punch")
+		b.hp = int(b.max_hp * 0.45)
+		check(await until(func(): return w.dialogue.active, 600), "Rook, %d: he has something to say at half health" % int(dx))
+		p.hp = 60
+		GameState.hp = 60
+		r.spawn_projectile(b, "bottle", p.position + Vector2(-60.0, 0.0), 30.0, 1, 1)
+		for i in 300:
+			await get_tree().physics_frame
+		check(p.hp == 60 and p.state == "idle" and w.dialogue.active, "Rook, %d: five seconds before an open box cost Nico nothing (%d of 60, %s)" % [int(dx), p.hp, p.state])
+		check(b.state == "idle" and not b.is_airborne() and signf(p.position.x - b.position.x) == float(b.facing) and signf(b.position.x - p.position.x) == float(p.facing),
+			"Rook, %d: they stand and look at each other" % int(dx))
+		check(absf(b.position.x - p.position.x) >= 50.0, "Rook, %d: a step apart (%d)" % [int(dx), int(absf(b.position.x - p.position.x))])
+		check(b.char_id != "rook_p2", "Rook, %d: he still wears his coat" % int(dx))
+		await _next_line()
+		await frames(30)
+		check(b.char_id == "rook_p2" and b.held == "pipe", "Rook, %d: now it comes off" % int(dx))
+		while w.dialogue.active:
+			await _next_line()
+		check(await until(func(): return not r.cutscene and not w.dialogue.active and not b.hold, 900), "Rook, %d: and on it goes" % int(dx))
+		var from := b.position
+		check(await until(func(): return b.position.distance_to(from) > 8.0 or b.state == "attack", 300), "Rook, %d: he fights again" % int(dx))
 
 ## Rook on his knees, and who arrests him is in the picture. Then the Lucky Spoon, with room for everybody.
 func test_arrest() -> void:

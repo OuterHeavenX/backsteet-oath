@@ -840,16 +840,35 @@ func _jett_duel(room: Node) -> void:
 func rook_phase_two(room: Node, b: Boss) -> void:
 	if not _valid(room):
 		return
+	var p: Player = room.player
 	room.set_cutscene(true)
-	b.set_meta("cutscene_active", true)
-	await _wait(room, 0.3)
-	if not _valid(room):
-		return
-	await _say("rook_phase2")
+	b.set_meta("cutscene_active", true)      # he may finish getting up, but he fights nobody until the last box is gone
+	b.hold = true
+	if b.state == "attack":
+		b.set_state("idle")
+	var t := 0
+	while t < 180 and (t < 18 or b.state != "idle" or b.is_airborne()):
+		t += 1
+		await get_tree().physics_frame
+		if not _valid(room) or not is_instance_valid(b):
+			return
+	var side := 1.0 if b.position.x >= p.position.x else -1.0
+	if side * (b.position.x - p.position.x) < 56.0:      # a step back, if there is room behind him
+		await room.walk_to(b, room.clamp_ground(Vector2(clampf(p.position.x + side * 64.0, 60.0, room.width - 60.0), b.position.y)), 90.0)
+		if not _valid(room) or not is_instance_valid(b):
+			return
+		b.set_meta("cutscene_active", true)
+	b.facing = -int(side)
+	if p.state == "idle":
+		p.facing = int(side)
+	room.focus_camera((b.position.x + p.position.x) * 0.5)
+	await _say_with(room, "rook_phase2", {1: b.become_phase_two})      # "Rook peels off his coat ..."
 	if not _valid(room) or not is_instance_valid(b):
 		return
-	b.become_phase_two()
+	b.invuln = 40
+	b.hold = false
 	b.set_meta("cutscene_active", false)
+	room.release_camera()
 	room.set_cutscene(false)
 	Audio.sfx("alarm")
 	room.shake(3)
