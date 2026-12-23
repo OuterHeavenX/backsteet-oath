@@ -29,6 +29,8 @@ func enter(room: Node) -> void:
 	_watch = Callable()
 	_greeted = false
 	_sky = false
+	if not GameState.check("calls_told | act4_done"):      # as with the men in hats: in a new telling it has not happened yet
+		return
 	for id in WHERE.get(str(room.room_id), []):
 		if GameState.has_flag("nc_odd_" + id) and _running() != "nc_odd_" + id:
 			call("_" + id, room)

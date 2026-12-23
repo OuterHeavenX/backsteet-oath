@@ -137,6 +137,19 @@ func _second() -> void:
 		check(open.is_empty(), "second, %s: no bus to where he has not been (%s)" % [stage, ", ".join(open.slice(0, 5))])
 		check(After.parts.story.due("int_records") in ["", "ah_calls"], "second, %s: and Tess says nothing they have not lived through (%s)" % [stage, After.parts.story.due("int_records")])
 	check(After.objective() == "", "second: nothing of the evenings is in the objective (%s)" % After.objective())
+	# the men in hats at their lamps and what the odd calls have left: from her telephone on, not on the first day
+	GameState.set_stage("act2")
+	for told in [false, true]:
+		GameState.set_flag("calls_told", told)
+		for h in Content.after.calls.hats:
+			GameState.after.calls["best"] = {h.id: [3, 1]}
+			w._load_room(str(After.parts.hats.lamp_of(h.place)[0]), "west")
+			await frames(3)
+			check((npc(str(h.comes[0])) != null) == told, "second: %s stands at his lamp only when the calls are told (%s)" % [h.id, told])
+		GameState.set_flag("nc_odd_ida")
+		w._load_room("iy_foundry", "west")
+		await frames(3)
+		check(room().props.any(func(p): return str(p.talk) == "odd_ida") == told, "second: and so do the things of the odd calls (%s)" % told)
 
 ## New Game+ begun in the middle of Opening Day and of a service: after the second ending neither goes on by itself.
 func _halfway() -> void:

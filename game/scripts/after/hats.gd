@@ -41,6 +41,8 @@ func enter(room: Node) -> void:
 	_visit = 0
 	_side = 0
 	_here = ""
+	if not GameState.check("calls_told | act4_done"):      # a story told again: nobody has rung for them yet
+		return
 	for h in own().get("hats", []):
 		var at := lamp_of(h.place)
 		if str(at[0]) != room.room_id or not keeps(h.place) or After.job != null and After.job.get("row") is Dictionary and After.job.row.get("id", "") == h.id:
