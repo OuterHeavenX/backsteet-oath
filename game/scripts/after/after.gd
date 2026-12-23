@@ -58,6 +58,8 @@ func drop() -> void:
 		job.dropped()
 	job = null
 	paying = false
+	if lamps:
+		lamps.forget()
 	GameState.night = false
 	RoomVisuals.asked.clear()
 	if world != null and is_instance_valid(world) and world.hud != null:

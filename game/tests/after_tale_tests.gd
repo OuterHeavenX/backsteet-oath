@@ -412,6 +412,27 @@ func _late() -> void:
 		GameState.city_flags().erase("ah_letter_%d" % i)
 	check(After.parts.story.due("int_records") == "ah_off8", "late: before the twelfth letter they do (%s)" % After.parts.story.due("int_records"))
 
+	# whoever went down the tunnel before he has seen Eli is told where that story goes on, not to turn back in the middle of it
+	for row in [[["phone", "arthur", "price", "asked", "day", "opened"], "winding house"], [["price", "asked", "day", "opened"], "Ticket No. 1"], [["opened"], "Miss Crane"]]:
+		await finished("", {"card": 1, "arthur": 2, "day": 3}, 10, ["list"] + row[0])
+		check(str(row[1]) in After.parts.story.objective(), "late: without the list, %s (%s)" % [row[1], After.parts.story.objective()])
+	await finished("", {}, 10, ["list"])
+	check("Lucky Spoon" in After.parts.story.objective(), "late: and otherwise where Eli is (%s)" % After.parts.story.objective())
+	# he has signed, and the game was closed: she is still on the roof, not in the shop as well
+	await finished("int_records", {"roof": 1, "off": 10}, 100, ["wed"])
+	check(npc("tess") == null and After.parts.story.due("oq_roof") == "ah_wed", "late: until the photograph she is up there")
+	# on one evening he sits on the pier, on the next he stands at his board again
+	await finished("sx_sea", {"bench": 1, "bench_n": 1, "reply": 2})
+	check(npc("arthur") == null, "late: Arthur has gone to eat a sandwich")
+	await visit("oq_kettle")
+	await visit("sx_sea")
+	check(npc("arthur") != null, "late: and the next time he is back")
+	# what one game had still to announce is not announced in the next
+	After.lamps._plates = ["bt_1a", "bt_2a"]
+	After.lamps._marks = [25]
+	After.drop()
+	check(After.lamps.untold().is_empty() and After.lamps._marks.is_empty(), "late: another game does not hear of these lamps")
+
 ## While the note hangs on the booth nobody sits in it.
 func _note() -> void:
 	for off in [3, 9]:

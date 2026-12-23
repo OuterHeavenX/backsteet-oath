@@ -1039,7 +1039,7 @@ func _put_black_first() -> void:
 	_black = b
 
 func quit_word() -> String:
-	return words("leave") if service or stop != null else ""
+	return words("leave") if (service or stop != null) and not Story.busy else ""      # not in the middle of a story in a station
 
 func quit_note() -> String:
 	return words("leave_note")

@@ -46,13 +46,15 @@ func enter(room: Node) -> void:
 		"sx_sea":
 			if arthur_sits():
 				gone(room, "arthur")
+				book()["bench_off"] = int(book().bench_n)      # for one evening: the next time he is back, whether Nico has been up there or not
 			elif has("sx_day") and After.parts.arthur.has_method("at_board"):
 				After.parts.arthur.at_board(room)
 	_somebody_waits(room)
 
 ## On the evenings he is up on the pier with Birdie (callers.gd counts them) he cannot stand at his board, unless there is mail for him.
 func arthur_sits() -> bool:
-	return int(book().get("bench_n", 0)) % 2 == 1 and int(book().get("reply", 0)) != 1
+	var n := int(book().get("bench_n", 0))
+	return n % 2 == 1 and int(book().get("bench_off", 0)) != n and int(book().get("reply", 0)) != 1
 
 func objective() -> String:
 	return ""                                  # story.gd reads the list of both
@@ -1775,8 +1777,9 @@ func ah_reply1(room) -> void:
 	close(room)
 
 # ================================================================ THE ROOF
+## She is up there until they are married: whoever closed the game between his name and the photograph finds the note once more.
 func note_hangs() -> bool:
-	return GameState.check("act4_done & lamps>=100 & ah:drum>=8 & !ah:roof")
+	return GameState.check("act4_done & lamps>=100 & ah:drum>=8 & !ah:wed")
 
 func _note_on_the_booth(room) -> void:
 	gone(room, "tess")
