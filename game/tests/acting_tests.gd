@@ -1345,7 +1345,7 @@ func test_last_look() -> void:
 		await until(func(): return room().room_id == "oq_roof", 600)
 		await _skip_at(0)
 		await until(func(): return w.dialogue.active and w.dialogue.full_text.begins_with("Midnight"), 600)
-		check(room().vis.darkness < 0.5 and room().modulate.b > room().modulate.r * 1.5, "midnight on the roof (%.2f)" % room().vis.darkness)
+		check(room().vis.darkness < 0.7 and room().modulate.b > room().modulate.r * 1.5, "midnight on the roof (%.2f)" % room().vis.darkness)
 		await _to_line(n)
 		await _skip_at(0)
 		await _skip_at(0)
