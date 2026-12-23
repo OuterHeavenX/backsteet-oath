@@ -1433,7 +1433,8 @@ func ah_phone_after(room) -> void:
 
 func _lantern(n: Node2D) -> void:
 	var h: Vector2 = n.at_hand()
-	n.draw_circle(h + Vector2(1, 9), 16.0, Color(1.0, 0.75, 0.35, 0.16))
+	for i in 8:                                      # soft: no ring to be seen
+		n.draw_circle(h + Vector2(0, 9), 18.0 - i * 2.0, Color(1.0, 0.75, 0.35, 0.04))
 	if SpriteLib.draw_thing(n, "hand_lantern", int(n.t * 7.0) % 2, h):
 		return
 	n.draw_rect(Rect2(h.x - 3, h.y + 3, 8, 11), st.INK)
@@ -2047,7 +2048,7 @@ func ah_plaque(room) -> void:
 	var a := person(room, "arthur", BENCH, {"facing": -1})
 	room.act(a, "sit", -1)
 	var b := person(room, "birdie", Vector2(330, 248), {"facing": 1})
-	st._bit(room, b.position, func(n): _flowers(n, n.at_hand() + Vector2(2, 2)), {"on": b, "own_light": true})
+	st._bit(room, b.position, func(n): _flowers(n, n.at_hand() + Vector2(3, 5)), {"on": b, "own_light": true})
 	if room.has_meta("ah_dark"):
 		await dark(false, 0.6)
 	await st._rest(room, 0.8)
@@ -2225,8 +2226,8 @@ func ah_ask_tess(room) -> void:
 ## A box of records on the counter; `one` more stands out of it when it has just been put in.
 func _box(n: CanvasItem, col: Color, one: Callable) -> void:
 	if one.call():
-		st._icon(n, "the_record", Vector2(2, -38), 14.0)
-	if SpriteLib.draw_thing(n, "record_box", 0 if col.r > col.b else 1, Vector2(0, -23)):
+		st._icon(n, "the_record", Vector2(2, -43), 14.0)
+	if SpriteLib.draw_thing(n, "record_box", 0 if col.r > col.b else 1, Vector2(0, -28)):
 		return
 	for i in 5:
 		n.draw_rect(Rect2(-10 + i * 4.0, -43, 3.2, 12), st.INK)

@@ -789,6 +789,12 @@ func _cap_in_hand(g: DayGuest) -> void:
 
 class CapHeld extends Node2D:
 	func _draw() -> void:
+		var cap := SpriteLib.tex(SpriteLib.HAT_DIR + "flatcap.png")
+		if cap != null:                       # the checked one out of the hatbox, upside up, against his trouser leg
+			draw_set_transform(Vector2(-10, -31), 0.35, Vector2.ONE * 0.42)
+			draw_texture(cap, -cap.get_size() * 0.5)
+			draw_set_transform(Vector2.ZERO)
+			return
 		draw_colored_polygon(PackedVector2Array([Vector2(-15, -30), Vector2(-13, -34.6), Vector2(-6, -35), Vector2(-4, -30)]), Color("1c1226"))
 		draw_colored_polygon(PackedVector2Array([Vector2(-14, -30.8), Vector2(-12.4, -33.8), Vector2(-6.6, -34.2), Vector2(-5, -30.8)]), Color("56708f"))
 		draw_rect(Rect2(-18, -31, 6, 1.4), Color("1c1226"))
@@ -1208,7 +1214,7 @@ func _light(room, r: int, arthur: NPC, she: NPC) -> void:
 		4: func(): pose(arthur, ""),
 		6: func():                                  # forty-nine envelopes, tied up with signal wire
 			pose(arthur, "offer")
-			post[0] = _story()._bit(room, arthur.position, func(n): _bundle(n, n.at_hand()), {"on": arthur, "own_light": true}),
+			post[0] = _story()._bit(room, arthur.position, func(n): _bundle(n, n.at_hand() + (Vector2(8, 7) if n.hand == arthur else Vector2.ZERO)), {"on": arthur, "own_light": true}),
 		7: func():
 			if is_instance_valid(post[0]):
 				post[0].hand = price
@@ -1632,7 +1638,7 @@ func _leave(room, r: int) -> void:
 
 ## Four plates on the edge of the platform: she needs both arms.
 func _plate_down(room, i: int) -> Node2D:
-	return _story()._bit(room, _plate_at(i), func(n): DayGuest.plate(n, Vector2.ZERO, true), {"own_light": true})
+	return _story()._bit(room, _plate_at(i), func(n): DayGuest.plate(n, Vector2.ZERO, true))
 
 static func _plate_at(i: int) -> Vector2:
 	return Vector2(1370.0 + i * 16.0, 251.0 + (i % 2) * 3.0)
@@ -1669,7 +1675,7 @@ func _opened(room, r: int) -> void:
 	var held := [0]
 	var stack = _story()._bit(room, p.position, func(n):
 		for i in held[0]:
-			DayGuest.plate(n, n.at_hand() + Vector2(2, -i * 2.1)), {"on": p, "own_light": true})
+			DayGuest.plate(n, n.at_hand() + Vector2(2, -i * 2.1)), {"on": p})
 	for i in 4:                                    # one by one
 		await _press(room, r, short("odd take"), 4.0)
 		if not _ok(room, r):
@@ -1770,7 +1776,7 @@ func ah_reply1(room) -> void:
 func _note_on_the_booth(room) -> void:
 	gone(room, "tess")
 	var b = _story()._bit(room, Vector2(212, 236), func(n):
-		if SpriteLib.draw_thing(n, "roof_note", 0, Vector2(0, -44)):
+		if SpriteLib.draw_thing(n, "roof_note", 0, Vector2(-13, -82)):
 			return
 		n.draw_set_transform(Vector2(0, -44), 0.05, Vector2.ONE)
 		n.draw_rect(Rect2(-13, -9, 26, 18), Color("1c1226"))
@@ -1940,12 +1946,12 @@ func _the_town_has_heard() -> void:
 	Audio.sfx("car_bell", -12.0)
 
 static func _red_lamp(n: CanvasItem, on: bool) -> void:
-	var at := Vector2(0, -44)
+	var at := Vector2(0, -41)
 	n.draw_rect(Rect2(at + Vector2(-2.4, 1), Vector2(4.8, 3)), Color("1c1226"))
 	if on:
 		for i in 4:
 			n.draw_circle(at, 11.0 - i * 2.6, Color(1.0, 0.2, 0.16, 0.10 + 0.04 * i))
-	if SpriteLib.draw_thing(n, "air_lamp", 1 if on else 0, Vector2(0, -40)):
+	if SpriteLib.draw_thing(n, "air_lamp", 1 if on else 0, at + Vector2(0, 4)):
 		return
 	n.draw_circle(at, 2.7, Color("1c1226"))
 	n.draw_circle(at, 2.0, Color("ff5a48") if on else Color("5a2430"))

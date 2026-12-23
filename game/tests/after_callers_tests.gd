@@ -474,6 +474,9 @@ func _canal() -> void:
 		if skip < 0:
 			await until(func(): return heard("undeliverable"), 1500)
 			await shot("canal")
+			await until(func(): return not w.dialogue.active, 3000)
+			await frames(70)
+			await snap("canal_sack")
 		await ended("canal, SKIP %d" % skip)
 		check(GameState.has_key("mailbag") and S().letter("found", 1) and not GameState.has_flag("sx_mail_wait"), "canal, SKIP %d: the bag, and the first letter" % skip)
 		check(npc("inspector") == null and not is_instance_valid(C()._zone) or C()._zone.is_queued_for_deletion(), "canal: the ring is gone")

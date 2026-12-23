@@ -563,8 +563,8 @@ func _curb(room, on: bool) -> Bit:
 	if on:
 		var f := _bit(room, Vector2(131, 200), func(n):
 			var k := _strikes(b)
-			n.draw_circle(Vector2(1, -98), 17.0, Color(1.0, 0.72, 0.36, 0.30 * k))
-			n.draw_circle(Vector2(1, -98), 9.0, Color(1.0, 0.80, 0.46, 0.45 * k))
+			for i in 9:                                 # soft: no ring to be seen
+				n.draw_circle(Vector2(1, -98), 20.0 - i * 2.1, Color(1.0, 0.74, 0.38, 0.075 * k))
 			n.draw_colored_polygon(PackedVector2Array([Vector2(-60, 34), Vector2(24, 34), Vector2(70, 128), Vector2(-46, 128)]), Color(1.0, 0.66, 0.30, 0.13 * k))
 			n.draw_colored_polygon(PackedVector2Array([Vector2(-44, 40), Vector2(12, 40), Vector2(46, 112), Vector2(-30, 112)]), Color(1.0, 0.70, 0.34, 0.10 * k)),
 			{"add": true, "live": true, "stay": true})
@@ -659,8 +659,11 @@ func _canvas(n: Bit, b, p) -> void:
 	if SpriteLib.has_thing("canvas_roll"):
 		var tail := from + Vector2(5.0 * signf(to.x - from.x), 9.0)
 		var out := -signf(to.x - from.x)
-		n.draw_polyline(PackedVector2Array([tail, tail + Vector2(out * 7, 22), tail + Vector2(out * 10, 44), Vector2(tail.x + out * 24, 1), Vector2(tail.x + out * 38, 3)]), INK, 3.2)
-		n.draw_polyline(PackedVector2Array([tail, tail + Vector2(out * 7, 22), tail + Vector2(out * 10, 44), Vector2(tail.x + out * 24, 1), Vector2(tail.x + out * 38, 3)]), Color("b8935a"), 1.8)
+		var rope := PackedVector2Array()
+		for i in 19:
+			rope.append(tail.bezier_interpolate(Vector2(tail.x + out * 13, tail.y * 0.35), Vector2(tail.x + out * 6, 3), Vector2(tail.x + out * 38, 3), i / 18.0))
+		n.draw_polyline(rope, INK, 3.2, true)
+		n.draw_polyline(rope, Color("b8935a"), 1.8, true)
 		n.draw_set_transform((from + to) * 0.5, (to - from).angle() if to.x > from.x else (from - to).angle(), Vector2(clampf((from.distance_to(to) + 14.0) / 84.0, 0.7, 1.3), 1.0))
 		SpriteLib.draw_thing(n, "canvas_roll", 0 if p != null else 1)
 		n.draw_set_transform(Vector2.ZERO)
@@ -1137,6 +1140,7 @@ func ah_off10(room) -> void:
 		var h: Vector2 = n.at_hand() if cards[0] else Vector2(-7, -22)
 		_paper(n, h + Vector2(1, -5), Vector2(9, 7), 2), {"on": t, "own_light": true})
 	_bit(room, BOOTH + Vector2(0, 6), _microphone, {"own_light": true})
+	room.vis.show_state("mic_plug", false, true)          # there is only one of them
 	p.position = Vector2(300, 262)
 	room.act(t, "talk", -1)
 	_go(room, p, DOOR + Vector2(10, 4), 40.0)
@@ -1186,7 +1190,7 @@ func ah_m25(room) -> void:
 	plate.paint = func(n):
 		SpriteLib.draw_thing(n, "plate_roof", 0, Vector2(0, -11))
 		for i in 3:
-			_sandwich(n, Vector2(-7 + i * 7, -13) if i < 2 or not his[0] else Vector2(10, -20), i)
+			_sandwich(n, Vector2(-7 + i * 7, -13) if i < 2 or not his[0] else Vector2(12, -17), i)
 	p.position = Vector2(240, 268)
 	_bit(room, p.position, func(n): SpriteLib.draw_thing(n, "paper_cup", 0, n.at_hand() + Vector2(1, 33)), {"on": p})
 	await _go(room, p, Vector2(366, 264), 90.0)

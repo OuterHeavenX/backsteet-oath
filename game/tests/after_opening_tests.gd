@@ -166,11 +166,18 @@ func _day_5() -> void:
 	await snap("d5_fish")
 	await hands(func(): return w.dialogue.active and w.dialogue.idx >= 6, 2400, "still")
 	await snap("d5_letters")
+	await hands(func(): return not w.dialogue.active or w.dialogue.idx >= 8, 900, "still")
+	await snap("d5_price")
 	check(sheets_live() <= 8, "five: at most eight sheets (%d)" % sheets_live())
 	await hands(func(): return book().has("hour") and room().couple != null, 1800)
 	check(room().couple != null and not room().cutscene, "five: the hour begins, and he has the stick")
 	await frames(40)
 	await snap("d5_hour")
+	room().couple.position.x = 420.0                 # the board: ARRIVED
+	w.hud.visible = false
+	await frames(150)
+	await snap("d5_board")
+	w.hud.visible = true
 	op().dropped()
 
 ## Six windows, in his own order, with a save in the middle.
@@ -458,6 +465,9 @@ func _roof() -> void:
 	await snap("roof_city")
 	await hands(func(): return w.dialogue.active and w.dialogue.idx >= 4, 2400, "still")
 	await snap("roof_1")
+	await hands(func(): return not w.dialogue.active, 2400, "still")
+	await frames(170)
+	await snap("roof_cards")
 	await hands(func(): return w.ui_layer.get_children().any(func(c): return c is SignField), 4000, "still")
 	await frames(30)
 	var f: SignField = w.ui_layer.get_children().filter(func(c): return c is SignField)[0]

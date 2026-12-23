@@ -296,6 +296,10 @@ func one(no: int, skip: int = -1, shots: Dictionary = {}) -> void:
 	for part in shots:
 		await until(func(): return heard(part), 1800)
 		await shot(shots[part])
+	if no == 8 and skip < 0:
+		await until(func(): return not w.dialogue.active, 1800)
+		await frames(90)
+		await snap("off8_feather")
 	await ended(what)
 	var secs := (Engine.get_physics_frames() - from) / 60.0
 	if skip < 0:
