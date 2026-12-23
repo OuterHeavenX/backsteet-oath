@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## TIMES prints how long that took.
 
 const PARTS := ["dark", "darkkick", "darkhot", "darkidle", "candle", "walk", "walkkick", "walkhot", "walkidle", "traits", "traits2", "carry", "carrykick", "carryhot", "carryidle", "things", "things2",
-	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "rest", "rest2", "warm", "warm2"]
+	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "rest", "rest2", "warm", "warm2", "waits", "lies"]
 
 var _over = null
 var _hurt := 0
@@ -492,3 +492,61 @@ func _rest() -> void:
 
 func _rest2() -> void:
 	await _run("nc_ul_tub", 0, "punch")
+
+## Told to wait, or left standing before the gap, and nobody comes back for him: he goes on by himself in the end.
+func _waits() -> void:
+	var k := await _begin("nc_cm_ring", 0)
+	kill_all()
+	await put(k.who.position.x + 30.0, 284.0)
+	await frames(6)
+	await tap("interact")
+	check(k._told, "waits: WAIT HERE")
+	await put(700.0, 284.0)
+	var alone := func() -> bool:
+		kill_all()
+		return not k._told and k._doing == "COMING"
+	check(await until(alone, 3600), "waits: the street is empty, and he comes by himself (%s)" % k._doing)
+	await _hang_up("waits")
+	k = await _begin("nc_fr_relief", 0)
+	kill_all()
+	k._stands = 0
+	k.who.position.x = 410.0
+	await put(404.0, 290.0)
+	await frames(30)
+	await tap("interact")
+	await put(800.0, 290.0)
+	await frames(30)
+	check(k._doing == "BESIDE ME", "waits: he says what he waits for (%s)" % k._doing)
+	check(await until(func(): return k._next == 1, 3600), "waits: and dares the gap alone")
+	await _hang_up("waits gap")
+
+## What lies about stays within reach and stays where it was put.
+func _lies() -> void:
+	var k := await _begin("nc_iy_ship", 0)
+	await put(1424.0, 290.0)
+	await frames(4)
+	await tap("interact")
+	await frames(4)
+	for i in 3:
+		var e: Enemy = k.standing()[0]
+		e.position = k.arm.thing.position - Vector2(20, 0)
+		k._safe = 0
+		k.cracks = 0
+		k.errand(e, "done", 0)
+	check(k.arm.thing.position.x <= room().edge_east() - 11.0, "lies: kicked, and still in the street (%d)" % k.arm.thing.position.x)
+	await _hang_up("lies")
+	k = await _begin("nc_cm_stall", 0)
+	for j in k.jobs.duplicate():
+		k._drop(j)
+	kill_all()
+	await frames(120)
+	var p = k._of("ground")[0]
+	p.thing.position = Vector2(760, 270)
+	k._kick(p)
+	k._nico_takes(p)
+	await frames(20)
+	k._arm._by_hand()
+	var x: float = p.thing.position.x
+	await frames(60)
+	check(p.state == "ground" and absf(p.thing.position.x - x) < 1.0, "lies: set down, it does not slide off (%s)" % p.state)
+	await _hang_up("lies haul")

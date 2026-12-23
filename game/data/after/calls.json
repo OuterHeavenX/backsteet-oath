@@ -596,7 +596,8 @@
     "gone": "They did Act Three with thirty-one pancakes. Nobody left early. They're keeping it in.",
     "left": [31, 22, 9, 0],
     "says": {"crack": ["That was Act One.", "She'll have to throw forks.", "That's the whole third act."], "near": ["Hey, dinner!", "Whose dishes are those?", "Thirty-one? Who's coming?"], "home": ["Not a chip. Now stand back, she's warming up."]},
-    "rec": 120
+    "rec": 120,
+    "hits": 7
    },
    {
     "place": "neon_mile",
@@ -2107,7 +2108,7 @@
   "call walk waiting": "WAITING FOR YOU",
   "call walk lamp": "SAFE UNDER THE LAMP",
   "call walk there": "WAITING FOR YOU",
-  "call walk beside me": "STAY BESIDE HIM",
+  "call walk beside me": "STAY CLOSE",
   "call walk hiding": "HIDING BEHIND YOU",
   "call walk the gap": "STAND BY HIM",
   "call walk asleep": "STILL ASLEEP. DON'T TELL HIM.",

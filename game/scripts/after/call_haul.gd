@@ -265,6 +265,7 @@ func _drop(j: Job) -> void:
 func _ground(p: Piece) -> void:
 	p.state = "ground"
 	p.t = 0
+	p.v = 0.0                        # what was on its way when somebody took it does not go on when he lets go
 	p.thing.lift = 0.0
 	p.thing.position = room.clamp_ground(p.thing.position)
 	p.thing.on_hit = func(_who): _kick(p)

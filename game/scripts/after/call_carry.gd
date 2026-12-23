@@ -28,6 +28,7 @@ var _door: CombatMarks.Zone
 var _run := 0
 var _turns: Array = []
 var _faced := 0
+var _spun := -999                    # when the plates have last rattled because he turned
 var _t := 0
 var _second: Armful = null
 var _pinch := 0
@@ -188,7 +189,7 @@ func errand(e: Enemy, event: String, _i: int) -> void:
 	e.remove_meta("boot")
 	if event == "done" and not arm.held and not _on_shelf and is_instance_valid(arm.thing) and e.position.distance_to(arm.thing.position) < 60.0:
 		crack()
-		arm.thing.position.x += 26.0 if e.position.x < arm.thing.position.x else -26.0
+		arm.thing.position = room.clamp_ground(arm.thing.position + Vector2(26.0 if e.position.x < arm.thing.position.x else -26.0, 0.0))
 
 # ---------------------------------------------------------------- the nature of the thing
 func _nature() -> void:
@@ -208,8 +209,9 @@ func _nature() -> void:
 				_faced = nico.facing
 				_turns = _turns.filter(func(t): return _t - t < 30)
 				_turns.append(_t)
-				if _turns.size() >= 3:                    # there and back in half a second
+				if _turns.size() >= 3 and _t - _spun > int(n("spin", 150.0)):      # there and back in half a second; in a fight one turns all the time
 					_turns.clear()
+					_spun = _t
 					_hit(null, "turn", false, {})
 		"ship":
 			for e in awake():
