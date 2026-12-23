@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 
 const HATS := ["oq", "cm", "iy", "nm", "ul", "fr", "bw", "up"]
 const PARTS := ["oq_punch", "oq_kick", "cm_punch", "cm_kick", "iy_punch", "iy_kick", "nm_punch", "nm_kick", "ul_punch", "ul_kick", "fr_punch", "fr_kick",
-	"bw_punch", "bw_kick", "up_punch", "up_kick", "idle", "down", "hang", "again", "hot", "later"]
+	"bw_punch", "bw_kick", "up_punch", "up_kick", "idle", "down", "hang", "again", "hot", "later", "card"]
 ## What must have happened in a fight before it can be over (HatMan.log).
 const SEEN := {"oq": ["layer", "nc_foam"], "cm": ["line", "toll"], "iy": ["shift|pfft"], "nm": ["finale", "bow"], "ul": ["candle"], "fr": ["gate", "guarded"],
 	"bw": ["removed", "twice"], "up": ["answered|begins"]}
@@ -258,6 +258,25 @@ func _hears(who: String) -> bool:
 	await talk(who)
 	var spoke := await until(func(): return w.dialogue.active, 60)
 	return await until(func(): return not w.dialogue.active and not room().cutscene, 900) and spoke
+
+## A stamped card makes the next call worth a tenth more, and only that one.
+func _card() -> void:
+	var got: Array = []
+	for i in 2:
+		await evening("oq_kettle", "x:900", {"level": 18, "after": {"calls": {"gift": {"xp": 1 - i}}}})
+		var k := await meet("oq")
+		var before := [GameState.level, GameState.xp, GameState.stripes()]
+		k.man.hp = 1
+		k.brain.out = true
+		k.fell()
+		await until(func(): return not room().offers.is_empty(), 2400)
+		check(await press_through("kick", func(): return w.top_menu() is ResultSheet), "card: the sheet")
+		await press_sheet("stay")
+		await until(func(): return After.job == null and not w.transitioning, 600)
+		got.append(Pay.grown(before))
+		check(calls().gift("xp") == 0, "card: it is used up")
+		tidy("card")
+	check(absf(float(got[0]) / maxf(1.0, got[1]) - 1.1) < 0.02, "card: a tenth more (%s)" % [got])
 
 ## Under his lamp: three things to say, one thing to do for him in every show.
 func _later() -> void:

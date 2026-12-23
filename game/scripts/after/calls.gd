@@ -286,8 +286,12 @@ func _sheet(won: bool, marks: Array, burn: int) -> String:
 	var m := minutes(row)
 	var part := 1.0 if won else (1.0 / 3.0 if kind.share() >= 0.5 else 0.0)
 	part *= board.bonus(row)
+	var card := 1.0
+	if won and gift("xp") > 0:       # a card stamped by the foreman of the Ironworks (hats.gd) is worth 10 percent, once
+		gift("xp", -1)
+		card = 1.1
 	var res := {"title": str(row.card).to_upper() if won else short("call dead"), "sub": short("call no", int(book().get("won", 0))) if won else str(row.card),
-		"marks": marks, "xp": Pay.xp(m, heat, part) if part > 0.0 else 0,
+		"marks": marks, "xp": Pay.xp(m, heat, part * card) if part > 0.0 else 0,
 		"cash": Pay.cash(m, heat, part * (1.0 + 0.1 * maxi(0, burn - 1))) if won else 0,
 		"tickets": Pay.tickets(m, heat, part) + (1 if burn >= 3 else 0) if won else 0}
 	if heat > 0:

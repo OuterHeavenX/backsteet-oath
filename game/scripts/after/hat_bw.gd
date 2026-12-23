@@ -27,7 +27,7 @@ class Puddle extends Node2D:
 		life -= 1
 		modulate.a = clampf(life / 60.0, 0.0, 1.0)
 		if life <= 0:
-			queue_free()
+			HatMan.let_go(self)
 
 	func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.34))
@@ -127,7 +127,7 @@ func strike(id: String) -> void:
 		var at: Vector2 = room.clamp_ground(b.position + Vector2(b.facing * 34.0, 0.0))
 		_pair.clear()
 		for w in [60, 84]:
-			_pair.append(LaneHazard.ring(room, at, Vector2(40, 14), marked({"warn": w, "share": 0.055, "skip": [b], "sfx": "slam"})))
+			_pair.append(LaneHazard.ring(room, at, Vector2(40, 14), marked({"warn": w, "share": 0.035, "skip": [b], "sfx": "slam"})))
 		_only_twice(_pair.duplicate())
 
 func _only_twice(rings: Array) -> void:

@@ -22,7 +22,7 @@ class Water extends Node2D:
 	func tick() -> void:
 		if not is_instance_valid(mark) or mark.over_now:
 			mark = null
-			queue_free()
+			HatMan.let_go(self)
 			return
 		_t += 1
 		queue_redraw()
@@ -115,7 +115,7 @@ func pull(i: int) -> bool:
 	Audio.sfx("alarm", -12.0)
 	var g: Vector2 = GATES[i]
 	_water = LaneHazard.strip(room, Rect2(g.x, room.walk_top, g.y - g.x, room.walk_bot - room.walk_top), marked({"warn": 90, "active": 120, "look": "water",
-		"share": 0.06, "boss_share": 0.07, "kb": 270.0, "launch": 190.0, "arrow": Vector2(-1.0 if i == 0 else 1.0, 0.0), "jump": 0.0, "sfx": "splash",
+		"share": 0.04, "boss_share": 0.07, "kb": 270.0, "launch": 190.0, "arrow": Vector2(-1.0 if i == 0 else 1.0, 0.0), "jump": 0.0, "sfx": "splash",
 		"on_catch": _washed}))
 	for y in [246.0, 288.0, 328.0]:
 		var w := Water.new()

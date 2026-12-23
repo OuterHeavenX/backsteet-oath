@@ -22,7 +22,7 @@ class Dots extends Node2D:
 		if going:
 			modulate.a -= 0.04
 			if modulate.a <= 0.0:
-				queue_free()
+				HatMan.let_go(self)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -75,7 +75,7 @@ func trick() -> void:
 	b.visible = false
 	room.spawn_fx("smoke", b.position, 20.0)
 	count("finale")
-	var h := LaneHazard.ring(room, nico().position, Vector2(44, 16), marked({"warn": 90, "lock": 40, "follow": nico(), "speed": 90.0, "share": 0.09,
+	var h := LaneHazard.ring(room, nico().position, Vector2(44, 16), marked({"warn": 90, "lock": 40, "follow": nico(), "speed": 90.0, "share": 0.055,
 		"skip": [b], "team": Actor.TEAM_PLAYER, "sfx": "slam"}))
 	while fighting() and is_instance_valid(h) and h.t < h.warn:
 		if is_instance_valid(_dots):

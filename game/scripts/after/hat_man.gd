@@ -354,6 +354,10 @@ func _bring(k: CallHat, who: Actor, to: Vector2, look: float) -> void:
 func rests() -> String:
 	return "beaten"
 
+## A picture in the street that has done its work: it goes, and nobody keeps its place in the list.
+static func let_go(n: Node) -> void:
+	After.world.room.remove_thing(n)
+
 ## Something that flies along a marked lane with the front of its strip: mackerel, the cover of a dish.
 class Flyer extends Node2D:
 	var mark: LaneHazard
@@ -375,7 +379,7 @@ class Flyer extends Node2D:
 	func tick() -> void:
 		if not is_instance_valid(mark) or mark.over_now:
 			mark = null
-			queue_free()
+			HatMan.let_go(self)
 			return
 		position = Vector2(mark.front_x(), mark.position.y + 2.0)
 		pic.visible = mark.t > mark.warn
