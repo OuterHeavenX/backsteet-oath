@@ -408,8 +408,10 @@ def word_lamp():
     cat = np.maximum(cat, P.line(curve([(28, 38.4), (31.4, 37.6), (31.0, 34.4)]), 1.2))
     part(cat, '#ffb03a')
     P.fill(P.ball(23.4, 31.9, .35) + P.ball(25.0, 31.9, .35), INK)
-    P.fill(P.text('KIKI', MARK, 4.6, -14, 36.4), INK, .9)
-    P.fill(P.text('KIKI', MARK, 4.6, -14.3, 36.0), '#7af0e4')
+    P.fill(P.text('KIKI', MARK, 4.6, -14, 32.4), INK, .9)
+    P.fill(P.text('KIKI', MARK, 4.6, -14.3, 32.0), '#7af0e4')
+    P.fill(P.text('AGAIN', MARK, 4.0, -14.0, 36.9), INK, .9)
+    P.fill(P.text('AGAIN', MARK, 4.0, -14.3, 36.5), '#ff9ac8')
     return whole(P, LIGHT['cm'])
 
 
@@ -542,7 +544,7 @@ def word_kettle():
         letter(P, t, x, 0, .995, '#fff0cc', 3.0, 0., seed=40 + i, runs=False, dry=0, wide=.90, ink=.8)
         x += 13.15
     # the kettle itself, at the end of the shelf
-    kx, ky = 127.5, -23.2
+    kx, ky = 63.5, -23.2
     body = P.poly(catmull([(kx - 6.2, ky - .6), (kx - 5.6, ky - 5.6), (kx - 2.8, ky - 8.4), (kx + 2.8, ky - 8.4), (kx + 5.6, ky - 5.6), (kx + 6.2, ky - .6), (kx + 4.8, ky + .8), (kx - 4.8, ky + .8)], True, 4))
     spout = P.poly([(kx - 5.2, ky - 2.6), (kx - 10.4, ky - 7.6), (kx - 9.2, ky - 8.6), (kx - 4.6, ky - 5.8)])
     hdl = P.line(curve([(kx - 4.2, ky - 8), (kx - 3.4, ky - 12.4), (kx + 3.4, ky - 12.4), (kx + 4.2, ky - 8)]), 1.2)
@@ -606,11 +608,11 @@ def word_nico():
     chalk(P, [(x + 3.6, top + 8.6), (x + 14, top + 13.0)], 1.9, '#ffc02e', 11)                              # his hand is on the roof
     head = [(x + math.cos(t * .4488) * 3.9, top + 1.6 + math.sin(t * .4488) * 3.8) for t in range(15)]
     P.fill(P.poly(head), '#26404a')
-    chalk(P, [(x - 1.8, top + 1.8), (x + 1.8, top + 2.0)], 5.0, '#d89a70', 12, .8)
+    chalk(P, [(x - 1.8, top + 1.8), (x + 1.8, top + 2.0)], 5.4, '#eeb48c', 12, 1.)
     chalk(P, head, .9, W, 13)
     for a in range(7):
         t = math.pi * (1.02 + a * .16)
-        chalk(P, [(x + math.cos(t) * 3.4, top + 1.4 + math.sin(t) * 3.4), (x + math.cos(t) * (6.0 if a % 2 else 5.0), top + 1.2 + math.sin(t) * (6.0 if a % 2 else 5.0))], 1.5, '#e8dcd4' if a % 2 else '#c8b8b8', a)
+        chalk(P, [(x + math.cos(t) * 3.4, top + 1.4 + math.sin(t) * 3.4), (x + math.cos(t) * (6.0 if a % 2 else 5.0), top + 1.2 + math.sin(t) * (6.0 if a % 2 else 5.0))], 1.5, '#b98cf0' if a % 2 else '#8f6ad8', a)
     chalk(P, [(x - 3.8, top + .2), (x + 3.8, top + .1)], 1.2, '#ff5a4a', 14)
     P.fill(P.ball(x - 1.3, top + 2, .5) + P.ball(x + 1.5, top + 2, .5), '#1c2a30')
     P.fill(P.line(curve([(x - 1.8, top + 3.6), (x, top + 4.6), (x + 2.0, top + 3.4)]), .55), '#1c2a30')
@@ -747,12 +749,12 @@ def shutter_dent():
             P.fill(P.line([(x, y - .45), (e[0], e[1] - .45)], .24), '#ffffff', .5)
         if i >= 2:                                                                    # a slat has jumped out of its rail
             for x, y, sd in ((-22.6, -26, 1), (22.6, -39, -1))[:i - 1]:
-                g = P.poly([(x, y), (x + sd * 11, y + 2.4), (x + sd * 13, y + 3.8), (x, y + 5.6)])
+                g = P.poly([(x, y + 2.0), (x + sd * 15, y + 3.4), (x + sd * 17, y + 4.4), (x, y + 5.6)])
                 P.fill(g, '#0c0816', .95)
-                sl = P.poly([(x + sd * .4, y + 4.4), (x + sd * 13, y + 2.6), (x + sd * 13, y + 4.6), (x + sd * .8, y + 8.0)])
+                sl = P.poly([(x + sd * .4, y + 5.0), (x + sd * 17, y + 3.6), (x + sd * 17, y + 5.4), (x + sd * .8, y + 7.6)])
                 P.ink(sl, .45)
                 P.fill(sl, '#8f98aa')
-                P.fill(P.line([(x + sd * .8, y + 4.8), (x + sd * 12.6, y + 3.1)], .5), '#dfe8f4')
+                P.fill(P.line([(x + sd * .8, y + 5.3), (x + sd * 16.6, y + 4.0)], .45), '#dfe8f4')
         if i == 3:
             c = P.poly([(-9, -.4), (-6, -6), (3, -7.6), (11, -5), (14, -.4)])
             P.ink(c, .5)
@@ -800,23 +802,21 @@ def hop_more():
         q = [(sk(x, y0), y0), (sk(x + w, y0), y0 + r.uniform(-.3, .3)), (sk(x + w, y1), y1), (sk(x, y1), y1 + .2)]
         for a in range(4):
             e = q[(a + 1) % 4]
-            chalk(P, [q[a], ((q[a][0] + e[0]) / 2, (q[a][1] + e[1]) / 2 + r.uniform(-.25, .25)), e], 1.05, c, i * 7 + a)
-        b = P.text(n, SEDG, 60, 0, 0, 'ls')
-        k = vec.ImageFont.truetype(SEDG, 100)
+            chalk(P, [q[a], ((q[a][0] + e[0]) / 2, (q[a][1] + e[1]) / 2 + r.uniform(-.25, .25)), e], .95, c, i * 7 + a)
+        k = vec.ImageFont.truetype(MARK, 100)
         L, T, R_, B = k.getbbox(n)
-        size = min((w - 5.) / ((R_ - L) / 100), 9.6)
-        t = P.text(n, SEDG, size * 1.0, 0, 0)
         # laid down on the street: as wide as it is, half as high, leaning with the box
         im = Image.new('L', ((R_ - L) + 8, (B - T) + 8), 0)
-        vec.ImageDraw.Draw(im).text((4 - L, 4 - T), n, font=k, fill=255, stroke_width=2)
-        h = 7.4
-        wd = min(w - 4.4, h * 2.3 * (R_ - L) / 100 * .62 + 6)
+        vec.ImageDraw.Draw(im).text((4 - L, 4 - T), n, font=k, fill=255)
+        h = 7.0
+        wd = min(w - 3.4, 8.5 + len(n) * 1.55)
         A = np.asarray(im, np.float32) / 255.
         X, Y = P.grid()
         yy = (Y - (-6.3 - h / 2)) / h
         xx = (X - (sk(x + w / 2, Y) - wd / 2)) / wd
         t = ndimage.map_coordinates(A, [yy * A.shape[0], xx * A.shape[1]], order=1, cval=0.)
-        P.fill(P.rough(t, .08, .5, i) * np.clip(P.noise(.3, i) * 1.4 + .25, 0, 1), c, 1.)
+        P.fill(P.wide(t, .5), '#3a3458', .30)
+        P.fill(t * np.clip(P.noise(.3, i) * .9 + .55, 0, 1), c, 1.)
     X0 = 262
     for t in range(5):                                                                    # there is no twenty-one. There is a star
         a = -math.pi / 2 + t * 4 * math.pi / 5
@@ -963,7 +963,7 @@ def finish(cv):
 def cat_sit():
     pics = []
     for i in range(2):
-        cv = Canvas(*CAT, den=4)
+        cv = Canvas(*CAT, den=3.5)
         tail(cv, [(-5.2, -2.0), (-9.6, -1.4), (-12.6, -2.8), (-12.2, -6.2), (-10.6, -7.8)] if i else [(-5.2, -2.0), (-9.4, -1.0), (-12.8, -.9), (-14.6, -2.6), (-13.8, -4.6)])
         limb(cv, (3.6, -9), (4.4, -4.8), (4.6, -1.0), (1.7, 1.3, 1.1), FAR)
         g = cv.group(occlude=.3)
@@ -982,14 +982,14 @@ def cat_sit():
         limb(cv, (2.2, -9), (2.9, -4.8), (3.0, -1.0), (1.8, 1.35, 1.15), FUR)
         cat_head(cv, 3.0, -16.0 + (.0 if not i else -.15), -3 if i else 0, look=.7 if i else 0.)
         pics.append(finish(cv))
-    return pics, 4, 17 * 4, 27 * 4
+    return pics, 4, 17 * 3.5, 27 * 3.5                                       # drawn a little large: beside people she is an eighth smaller
 
 
 def cat_walk():
     pics = []
     n = 6
     for i in range(n):
-        cv = Canvas(*CAT, den=4)
+        cv = Canvas(*CAT, den=3.5)
         ph = i / n
         by = .35 * math.cos(ph * 4 * math.pi)
         sw = math.sin(ph * 2 * math.pi)
@@ -1035,13 +1035,13 @@ def cat_walk():
         fore(ph + .25, FUR, 0.)
         cat_head(cv, 9.6, -14.6 + by * .6, 2 + 2 * sw, k=.94, look=.9)
         pics.append(finish(cv))
-    return pics, 4, 17 * 4, 27 * 4
+    return pics, 4, 17 * 3.5, 27 * 3.5                                       # drawn a little large: beside people she is an eighth smaller
 
 
 def cat_lie():
     pics = []
     for i in range(2):
-        cv = Canvas(*CAT, den=4)
+        cv = Canvas(*CAT, den=3.5)
         b = .55 * i
         g = cv.group(occlude=.3)
         body = catmull([(8.6, -5.8), (6.4, -.6), (-8.0, -.5), (-11.6, -3.2), (-10.0, -7.6 - b * .6), (-4.0, -10.2 - b), (3.0, -9.6 - b)], True, 6)
@@ -1061,7 +1061,7 @@ def cat_lie():
         g.commit()
         cat_head(cv, 8.6, -5.6 - b * .25, 7, asleep=True, ear=.9 * i)
         pics.append(finish(cv))
-    return pics, 4, 17 * 4, 27 * 4
+    return pics, 4, 17 * 3.5, 27 * 3.5                                       # drawn a little large: beside people she is an eighth smaller
 
 
 # ================================================================================================= ducks, and the officer in charge
@@ -1111,7 +1111,7 @@ def major_seat():
     navy, gold = Mat(h_('#34467a'), h_('#1e2850'), h_('#5a72b0')), Mat(h_('#f4c84a'), h_('#b07a24'), h_('#fff0a8'))
     pics = []
     for i in range(2):
-        cv = Canvas(-16., -29., 16., 3., den=4)
+        cv = Canvas(-16., -29., 16., 3., den=3.5)
         up, look = (-1.1, .7) if i else (0., -.35)                                                          # 1: he has heard something
         for sd in (-1, 1):                                                                                   # shoulders behind the sill
             pass
@@ -1159,7 +1159,7 @@ def major_seat():
             g.commit()
         cv.finish(2.6, rim=True)
         pics.append(cv.downsample())
-    return pics, 4, 64, 116
+    return pics, 4, 56, 101.5
 
 
 NAMES = ('wall_letters word_home word_lamp word_agnes word_sorry word_kettle word_nico word_come word_chair shutter_dent chalk_line chalk_cross hop_more cards_small '

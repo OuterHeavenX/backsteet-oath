@@ -202,8 +202,8 @@ def _iron2():
 def star_switch(K, i):
     x, g = X(K.u), G('switch')
     w, h = ux(5.4), uz(17.4)
-    g.box(x - w, x + w, -.09, 0, 0, h, paint('#34408a', .35, .25, .2, under='#8a90b8'))
-    g.box(x - w + .02, x + w - .02, -.10, -.09, .02, h - .02, paint('#4656ae', .3, .15, .15, under='#8a90b8'))
+    g.box(x - w, x + w, -.09, 0, 0, h, paint('#4a5cc0', .35, .25, .2, under='#8a90b8'))
+    g.box(x - w + .02, x + w - .02, -.10, -.09, .02, h - .02, paint('#6f86f0', .3, .15, .15, under='#a8b0d8'))
     y0 = h * .36
     g.box(x - .055, x + .055, -.112, -.10, y0 - .11, y0 + .13, brass())
     g.box(x - .022, x + .022, -.115, -.111, y0 - .07, y0 + .09, flat('#181226', .6))
@@ -212,7 +212,7 @@ def star_switch(K, i):
     g.ball(x, -.24, y0 + .01 + s * .12, .043, flat('#fff2d8', .2), 12)
     for a, b in ((-1, .06), (1, .06), (-1, h - .06), (1, h - .06)):
         g.ball(x + a * (w - .045), -.103, b, .013, brass(), 8, ry=.006)
-    star = emit('#ffe27a', 6, 3.) if i else flat('#7a86c8', .3)
+    star = emit('#ffe27a', 6, 3.) if i else flat('#c4ccff', .3)
     for sx, q in ((-.118, .036), (.118, .036)):
         pts = []
         for j in range(10):
@@ -221,7 +221,8 @@ def star_switch(K, i):
             pts.append((x + sx + math.cos(t) * rr, y0 + .02 + math.sin(t) * rr))
         g.slab(pts, -.112, -.10, star)
     g.build()
-    words('STARS', x, -.108, h * .80, h * .235, '#ffe9a0', BEB, w=w * 1.72)
+    words('STARS', x, -.108, h * .80, h * .235, '#fff0b0', BEB, w=w * 1.8)
+    light('POINT', (x - .25, -.8, h), 4, '#fff0dc', .2)
     if i:
         light('POINT', (x, -.35, y0 + .1), 1.6, '#ffe08a', .08)
 
@@ -277,6 +278,7 @@ def gloves_nine(K, i):
     if i == 3:                                                                                                       # work: the thumb has been mended
         g.box(x - .055, x - .005, -.062, -.050, .16, .21, cloth('#c89a5a'))
     g.build()
+    light('POINT', (x - .3, -.9, .55), 7, '#fff0dc', .2)
 
 
 def gloves_two(K, i):
@@ -288,16 +290,18 @@ def gloves_two(K, i):
     g.tube([(x + .13, -.07, .20), (x + .05, -.115, .215), (x - .02, -.115, .20)], [.027, .026, .021], cloth('#efe0c0'), 10)            # its thumb holds on
     g.ball(x - .02, -.115, .20, .0215, cloth('#efe0c0'), 10)
     g.build()
+    light('POINT', (x - .3, -.9, .55), 9, '#fff0dc', .2)
 
 
 # ================================================================================================= an umbrella, a seat, a radio
 def umbrella_card(K, i):
     """hangs by its hook: 0 is the rail"""
     x, top = X(K.u), Z(K.y)
-    g, blue = G('umbrella'), cloth('#3c55a8')
+    g, blue = G('umbrella'), cloth('#5078e8')
     cane = wood('#b8743c', .4, .35, .1, along='z')
-    g.tube([(x + ux(5.2), 0, top - uz(4.6)), (x + ux(5.0), -.005, top - uz(1.6)), (x + ux(2.9), -.01, top - uz(.5)), (x + ux(.7), -.005, top - uz(1.7)), (x, 0, top - uz(4.6)), (x, 0, top - uz(11))], .036, cane, 12)
-    g.ball(x + ux(5.2), 0, top - uz(4.8), .040, brass(), 10)
+    g.tube([(x + ux(5.8), 0, top - uz(6.6)), (x + ux(5.8), 0, top - uz(3.6)), (x + ux(4.9), 0, top - uz(1.7)), (x + ux(2.9), 0, top - uz(.8)), (x + ux(.9), 0, top - uz(1.7)), (x, 0, top - uz(3.6)), (x, 0, top - uz(11))],
+           .033, cane, 12)
+    g.ball(x + ux(5.8), 0, top - uz(6.8), .038, brass(), 10)
     g.tube([(x, 0, top - uz(9.0)), (x, 0, top - uz(10.4))], .046, brass(), 12)
 
     def furled(u, v):
@@ -310,45 +314,54 @@ def umbrella_card(K, i):
     z = top - uz(17.5)
     g.tube(loop(x, z, .128, .026, -.0, 180, 360, 12), .014, flat('#f0c040', .5), 6)
     g.build()
+    g = G('peg')                                                            # somebody has put up a hook for it
+    g.ball(x + ux(2.9), -.02, top - uz(2.9), .034, brass(), 10)
+    g.build()
     c = G('card')
-    n0 = len(c.v)
-    w, h, z1 = ux(6.4), uz(8.8), top - uz(20)
+    w, h, z1 = ux(7.0), uz(11.2), top - uz(18.6)
     c.box(x - w, x + w, -.165, -.150, z1 - h, z1, flat('#fff3d2', .8))
     c.box(x - w, x + w, -.168, -.165, z1 - .022, z1, flat('#e8483c', .8))
     c.tube([(x - .06, -.158, z1 - .02), (x + .02, -.13, z + .02), (x + .06, -.158, z1 - .02)], .006, flat('#fff3d2', .8), 5)
     c.build()
-    words('TAKE', x, -.170, z1 - h * .33, h * .42, INK, BEB, w=w * 1.66)
-    words('IT.', x, -.170, z1 - h * .76, h * .38, '#c03028', BEB)
+    words('TAKE', x, -.170, z1 - h * .30, h * .43, INK, BEB, w=w * 1.7)
+    words('IT.', x, -.170, z1 - h * .75, h * .43, '#b01c20', BEB, w=w * .95)
+    light('POINT', (x - .3, -1.0, top - uz(18)), 7, '#fff0dc', .2)
 
 
 def folding_seat(K, i):
-    x, g = X(K.u), G('seat')
-    m, w = paint('#4a8a74', .4, .45, .3, under='#c8a070'), ux(8.6)
-    st = steel()
-    for y in (-.19, .19):
-        g.tube([(x - w, y, 0), (x + w * .74, y, .62)], .019, m, 8)
-        g.tube([(x + w, y, 0), (x - w * .60, y, .60), (x - w * .94, y, uz(33))], .019, m, 8)
-        g.ball(x + .0, y - .02, .315, .026, st, 8)
-    for a, z in ((-w * .8, .12), (w * .8, .12)):
-        g.tube([(x + a, -.19, z), (x + a, .19, z)], .012, m, 6)
-    canvas = cloth('#e8703a', '#fbe8c0', .11)
-    for j in range(5):                                                                                                     # slats
-        a = x - w * .62 + j * w * .285
-        g.box(a, a + w * .24, -.24, .24, .600, .625, m)
-    back = lambda z: x - w * .60 - (z - .60) / (uz(33) - .60) * w * .34
-    for z in (.92, 1.08):
-        g.slab([(back(z) - .016, z), (back(z) + .016, z), (back(z + .11) + .016, z + .11), (back(z + .11) - .016, z + .11)], -.235, .225, m)
-    g.build()
-    c, cx = G('cup'), x + w * .28
-    c.lathe([(.050, 0), (.066, .02), (.072, .13), (.066, .13), (.060, .03), (0, .03)], cx, -.10, .626, flat('#fff4dc', .25), 20)
-    c.lathe([(0, .112), (.064, .112)], cx, -.10, .626, flat('#4a2818', .2), 18)
-    c.lathe([(.0715, .055), (.0735, .085)], cx, -.10, .626, flat('#d8483c', .3), 20)
-    c.tube([(cx + .068, -.10, .735), (cx + .115, -.10, .73), (cx + .115, -.10, .675), (cx + .064, -.10, .665)], .012, flat('#fff4dc', .25), 8)
-    for q in range(2):                                                                                                       # still warm
-        c.tube([(cx - .02 + q * .04 + .018 * math.sin(t * 1.4 + q), -.10, .79 + t * .035) for t in range(6)], [.004, .008, .010, .009, .006, .002], flat('#f4f0f4', .9), 6)
-    c.build()
-    p = G('seat cloth')
-    p.build()
+    """a garden chair turned to the fire, so that one can see who it is kept for"""
+    x = X(K.u)
+    with grab() as made:
+        g, w = G('seat'), ux(8.8)
+        m, st = paint('#58b896', .4, .35, .2, under='#e0c090'), steel()
+        for y in (-.21, .21):
+            g.tube([(-w, y, 0), (w * .84, y, .63)], .024, m, 8)
+            g.tube([(w, y, 0), (-w * .60, y, .60), (-w * .98, y, uz(34.5))], .024, m, 8)
+            g.ball(.0, y - .025, .315, .032, st, 8)
+        for a, z in ((-w * .8, .12), (w * .8, .12)):
+            g.tube([(a, -.21, z), (a, .21, z)], .016, m, 6)
+        slat = [wood(c, .45, .3, .1, along='y') for c in ('#f6c65a', '#f6e8c4')]
+        for j in range(6):
+            a = -w * .66 + j * w * .262
+            g.box(a, a + w * .225, -.27, .27, .615, .648, slat[j % 2])
+        back = lambda z: -w * .60 - (z - .60) / (uz(34.5) - .60) * w * .38
+        for j, z in enumerate((.80, .93, 1.06, 1.19)):
+            g.slab([(back(z) + .02, z), (back(z) + .05, z), (back(z + .10) + .05, z + .10), (back(z + .10) + .02, z + .10)], -.265, .265, slat[j % 2])
+        g.build()
+        c, cx, cy = G('cup'), w * .22, -.05
+        s = 1.25
+        c.lathe([(.050 * s, 0), (.066 * s, .02), (.074 * s, .15), (.067 * s, .15), (.060 * s, .03), (0, .03)], cx, cy, .650, flat('#fff8ea', .25), 20)
+        c.lathe([(0, .13), (.066 * s, .13)], cx, cy, .650, flat('#4a2818', .2), 18)
+        c.lathe([(.0725 * s, .055), (.0755 * s, .10)], cx, cy, .650, flat('#e0483c', .3), 20)
+        c.tube([(cx + .068 * s, cy - .03, .775), (cx + .12 * s, cy - .05, .77), (cx + .12 * s, cy - .05, .71), (cx + .064 * s, cy - .03, .69)], .015, flat('#fff8ea', .25), 8)
+        for q in range(2):                                                                                                   # still warm
+            c.tube([(cx - .025 + q * .05 + .022 * math.sin(t * 1.4 + q), cy, .83 + t * .04) for t in range(6)], [.004, .010, .013, .011, .007, .002], flat('#f8f4f8', .9), 6)
+        c.build()
+    bpy.context.view_layer.update()
+    M = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(-38), 4, 'Z')
+    for o in made:
+        o.matrix_world = M @ o.matrix_world
+    light('POINT', (x + .5, -1.1, 1.1), 9, '#fff0dc', .25)
 
 
 def radio_hanger(K, i):
@@ -399,5 +412,5 @@ THINGS = dict(
     gloves_two=dict(S_, fn=gloves_two, cell=(-12, 12, -18, 5), den=6),
     umbrella_card=dict(S_, fn=umbrella_card, y=150, cell=(-13, 13, -4, 45)),
     star_switch=dict(S_, fn=star_switch, cell=(-10, 10, -23, 5), frames=2, den=5),
-    folding_seat=dict(S_, fn=folding_seat, cell=(-17, 17, -40, 6)),
+    folding_seat=dict(S_, fn=folding_seat, cell=(-19, 19, -42, 8)),
     radio_hanger=dict(S_, fn=radio_hanger, cell=(-16, 18, -36, 6)))
