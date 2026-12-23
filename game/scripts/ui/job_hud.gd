@@ -183,7 +183,7 @@ func _draw_lamp_plate() -> void:
 	var out := clampf(plate_t / 0.3, 0.0, 1.0)
 	var k := minf(1.0 - pow(1.0 - inn, 3.0), out)
 	var font := UIKit.font_big
-	var tw := maxf(font.get_string_size(plate_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x, UIKit.font_bold.get_string_size(plate_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x)
+	var tw := maxf(font.get_string_size(plate_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if plate_sub != "" else 12).x, UIKit.font_bold.get_string_size(plate_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x)
 	var w := clampf(tw + 62.0, 200.0, minf(380.0, size.x - 20.0))
 	var r := Rect2((size.x - w) * 0.5, lerpf(-44.0, 42.0, k), w, 40)
 	var white := Color(0.95, 0.94, 0.89)

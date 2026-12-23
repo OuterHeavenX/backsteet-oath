@@ -15,12 +15,23 @@ func dropped() -> void:
 func saves_here() -> bool:
 	return false
 
-## What the pause menu calls giving up ("HANG UP"), and what it does; "" = nothing to give up.
+## What the pause menu calls giving up ("Hang up"), what stands below it, what it asks before, and what it does; "" = there is
+## nothing to give up.
 func quit_word() -> String:
 	return ""
 
+func quit_note() -> String:
+	return "This one counts as lost"
+
+func quit_ask() -> String:
+	return "%s? This one counts as lost." % quit_word()
+
 func give_up() -> void:
 	pass
+
+## A card for the pause menu while nothing runs: {text, sub, do (a Callable), off (gray)}; {} = none.
+func pause_card() -> Dictionary:
+	return {}
 
 # ---------------------------------------------------------------- its data and its book
 ## The table "own" of data/after/<name>.json.

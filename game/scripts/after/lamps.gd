@@ -177,6 +177,9 @@ func bus(stop: String) -> void:
 	world.ride(stop, "x:%d" % MapMenu.stop_x(stop), fare)
 
 # ---------------------------------------------------------------- the map
+func pause_card() -> Dictionary:
+	return {"text": "A hundred lamps", "sub": short("lamp count", count()).to_lower() + " burning", "do": open_map} if has("lamp_list") else {}
+
 func open_map(place: String = "") -> void:
 	var m := LampMenu.new()
 	m.place = place

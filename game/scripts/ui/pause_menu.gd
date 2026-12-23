@@ -2,6 +2,7 @@ class_name PauseMenu
 extends Menu
 ## Pause sheet: Resume, the other menus as a two-column grid of cards (short enough that it never scrolls on a
 ## phone), Quit at the bottom. The card on the right says where you are and what you are doing.
+## While a call, a bout or a ride runs, saving and leaving have to wait for its end; a red card gives it up.
 
 func build() -> void:
 	var v := make_sheet("PAUSED", 0.4, 640.0, 420.0)
@@ -12,12 +13,17 @@ func build() -> void:
 	g.add_child(SheetKit.action("Status & Bag", func(): host.push_menu(StatusMenu.new()), "Stats, moves, food, weapons"))
 	g.add_child(SheetKit.action("Journal", func(): host.push_menu(JournalMenu.new()), "Objective, side jobs, notes"))
 	g.add_child(SheetKit.action("Map", func(): host.push_menu(MapMenu.new()), "Bellwether and where you are"))
+	var job: AfterPart = After.job
 	var safe: bool = Content.room(GameState.room).get("safe", false)
-	var save_btn := SheetKit.action("Save Game" if safe else "Save Game (safe rooms only)", _save, "Pick a slot" if safe else "Diner, noodle bar, canteen...")
-	save_btn.disabled = not safe
+	var save_btn := SheetKit.action("Save Game" if safe or job else "Save Game (safe rooms only)", _save, "After this one" if job else ("Pick a slot" if safe else "Diner, noodle bar, canteen..."))
+	save_btn.disabled = not safe or job != null
 	g.add_child(save_btn)
 	g.add_child(SheetKit.action("Settings", func(): host.push_menu(SettingsMenu.new()), "Sound, difficulty, screen, touch"))
 	g.add_child(SheetKit.action("Help & tips", func(): host.push_menu(HelpMenu.new()), "Controls and fighting tips"))
+	for card in After.pause_cards():       # the hundred lamps, the call board: whatever is open by now
+		var b := SheetKit.action(str(card.text), card["do"], str(card.get("sub", "")))
+		b.disabled = bool(card.get("off", false))
+		g.add_child(b)
 	for c in g.get_children():
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# One press from pause while a tip is waiting: the explicit way to skip it.
@@ -29,6 +35,8 @@ func build() -> void:
 			else:
 				tut.skip_all()
 			close(), "The tip on screen goes away for good" if tut.shown != "" else "Tips waiting for a fight are dropped"))
+	if job != null and job.quit_word() != "":
+		v.add_child(SheetKit.action(job.quit_word(), _give_up.bind(job), job.quit_note(), UIKit.DANGER))
 	v.add_child(SheetKit.action("Quit to Title", _quit, "Keeps progress up to the last room you entered", UIKit.DANGER))
 	first_focus = resume
 	# where you are
@@ -47,6 +55,14 @@ func _save() -> void:
 	var m := SlotMenu.new()
 	m.mode = "save"
 	host.push_menu(m)
+
+## Hangs up, leaves the ring, gets off the train: the part says what that means.
+func _give_up(job: AfterPart) -> void:
+	if not await ConfirmMenu.ask(host, job.quit_ask()):
+		return
+	host.close_all_menus()
+	if After.job == job:
+		job.give_up()
 
 func _quit() -> void:
 	var yes: bool = await ConfirmMenu.ask(host, "Quit to the title screen? Progress since your last autosave (last room entered) will be kept; anything after it is lost.")

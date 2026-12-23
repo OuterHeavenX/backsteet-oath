@@ -428,6 +428,16 @@ func _build_bag() -> void:
 	body.add_child(grid)
 	if gs.bag.is_empty():
 		body.add_child(_note("Empty. Shops let you take some food to go."))
+	if After.prizes != null and After.prizes.of_tab("hats").any(func(id): return gs.has_prize(id)):
+		var on := gs.worn("nico")
+		var hat: String = str(After.prizes.prize(on).name) if on != "" else "No hat"
+		body.add_child(UIKit.spacer(3))
+		body.add_child(SheetKit.section("On your head"))
+		var hc := _item_card("Hats", SpriteLib.hat(on).texture if on != "" else null, hat, "Another one, or none", UIKit.DIM, func(): host.push_menu(PrizeMenu.wear_only()))
+		hc.chevron = true
+		hc.fit()
+		hc.focus_entered.connect(func(): _show(hat.to_upper(), UIKit.CREAM, str(After.prizes.prize(on).get("says", "Hats come from the tree on the Midway, and from people who owe you one."))))
+		body.add_child(hc)
 	body.add_child(UIKit.spacer(3))
 	body.add_child(SheetKit.section("Key items", str(gs.key_items.size()) if not gs.key_items.is_empty() else ""))
 	if gs.key_items.is_empty():

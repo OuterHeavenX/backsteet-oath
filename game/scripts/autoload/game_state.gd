@@ -399,7 +399,8 @@ func add_note(id: String) -> void:
 
 ## Tiny condition language: terms joined by '&' (all) or '|' (any, lower precedence).
 ## Terms: flag, !flag, stage>=id, stage<id, stage==id, quest:id=state, has:item, level>=n, boss:id, gear:id, skill:id, lamp:id, lamps>=n,
-## gate:name (is that piece of the evenings after the story open? data/after/lamps.json, "gates")
+## gate:name (is that piece of the evenings after the story open? data/after/lamps.json, "gates"), calls>=n (Night Calls won),
+## evenings>=n (of the Big Top), letters>=n (found on Line 4), ah:key and ah:key>=n (what after/story.gd has noted)
 ## JSON stores every number as a float: whole numbers inside quest data (counters) come back as ints, as saved.
 static func _ints(v: Variant) -> Variant:
 	match typeof(v):
@@ -500,7 +501,22 @@ func _term(t: String) -> bool:
 		return after.get("lamps", {}).size() >= int(t.substr(7))
 	if t.begins_with("gate:"):
 		return check(str(Content.after.get("lamps", {}).get("gates", {}).get(t.substr(5), "no_such_gate")))
+	if t.begins_with("calls>="):
+		return int(_after_book("calls").get("won", 0)) >= int(t.substr(7))
+	if t.begins_with("evenings>="):
+		return range(1, 9).filter(func(i): return has_flag("bt_%da" % i)).size() >= int(t.substr(10))
+	if t.begins_with("letters>="):
+		return city_flags().keys().filter(func(f): return str(f).begins_with("ah_letter_")).size() >= int(t.substr(9))
+	if t.begins_with("ah:"):
+		var i := t.find(">=")
+		var v = _after_book("story").get(t.substr(3) if i < 0 else t.substr(3, i - 3), 0)
+		var n := int(v) if v is int or v is float or v is bool else 0
+		return n >= int(t.substr(i + 2)) if i > 0 else n > 0
 	return has_flag(t)
+
+func _after_book(key: String) -> Dictionary:
+	var b = after.get(key, {})
+	return b if b is Dictionary else {}
 
 # ---------------------------------------------------------------- world memory
 func enter_room(id: String) -> void:

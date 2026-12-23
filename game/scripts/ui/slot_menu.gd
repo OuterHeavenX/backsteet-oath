@@ -89,6 +89,8 @@ func _slot_card(slot: int, si: Dictionary) -> SheetKit.Card:
 		chips.add_child(SheetKit.chip("LV %d" % int(si.level), Color(UIKit.XPC.r, UIKit.XPC.g, UIKit.XPC.b, 0.16), UIKit.XPC, 9.5))
 		if int(si.get("ng_cycle", 0)) > 0:
 			chips.add_child(SheetKit.chip("NG+%d" % int(si.ng_cycle), UIKit.DANGER, Color.WHITE, 9.0))
+		if int(si.get("lamps", 0)) > 0:
+			chips.add_child(SheetKit.chip("%d LAMPS" % int(si.lamps) if int(si.lamps) != 1 else "1 LAMP", Color(UIKit.MUSTARD.r, UIKit.MUSTARD.g, UIKit.MUSTARD.b, 0.16), UIKit.MUSTARD, 9.0))
 		if bool(si.get("complete", false)):
 			chips.add_child(SheetKit.chip("FINISHED", Color(UIKit.CASHC.r, UIKit.CASHC.g, UIKit.CASHC.b, 0.16), UIKit.CASHC, 9.0))
 		if si.recovered:

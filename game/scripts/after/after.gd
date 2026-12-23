@@ -50,6 +50,19 @@ func drop() -> void:
 	if world != null and is_instance_valid(world) and world.hud != null:
 		world.hud.job.clear()
 
+## What the pause menu offers besides its own cards, in the order of the parts. Nothing while a job runs.
+func pause_cards() -> Array:
+	if job != null:
+		return []
+	var res: Array = []
+	for n in PARTS:
+		var p = parts.get(n)
+		if p is AfterPart:
+			var c: Dictionary = p.pause_card()
+			if not c.is_empty():
+				res.append(c)
+	return res
+
 # ---------------------------------------------------------------- a job from the first to the last tick
 ## Why nothing can begin at this moment, in words; "" = it can.
 func why_not() -> String:
@@ -61,6 +74,8 @@ func why_not() -> String:
 		return Act4Part.short("lamp no fight")
 	if world.room.cutscene or world.transitioning or GameState.quiet_streets() or Story.ladder_active or Story.sparring:
 		return Act4Part.short("lamp no now")
+	if Quests.is_active("escort"):       # Mr. Hollis would go home at the first street outside the market
+		return Act4Part.short("lamp no escort")
 	return ""
 
 ## A call, a bout or a ride begins. The part does what it does until it says finish(); meanwhile it alone saves (saves_here).

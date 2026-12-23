@@ -227,7 +227,16 @@ func _spawn_ally(room: Node, id: String, pos: Vector2) -> Enemy:
 	e.cash_range = [0, 0]
 	return e
 
+## An ally for an evening after the story (calls, tent, line): the same helper, by a public name.
+func spawn_ally(room: Node, id: String, pos: Vector2, opts: Dictionary = {}) -> Enemy:
+	var e := _spawn_ally(room, id, pos)
+	for k in opts:
+		e.set(k, opts[k])
+	return e
+
 func _spawn_followers(room: Node) -> void:
+	if GameState.busy_evening:          # nobody of the story walks along on a call; in the next street they are there again
+		return
 	var p: Player = room.player
 	# (an evening for two at the fair; and at the end of Act IV the dog is out with Alvarez, act4/dawn.gd)
 	var date: bool = GameState.stage == "a4_date" and Content.room(room.room_id).get("district", "") == "boardwalk"

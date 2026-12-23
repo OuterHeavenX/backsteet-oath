@@ -24,6 +24,12 @@ var name_l: Label
 var _flip: Array = []
 var _new := ""                       # bought a moment ago
 
+## What he owns, without prices: from Status & Bag.
+static func wear_only() -> PrizeMenu:
+	var m := PrizeMenu.new()
+	m.wardrobe = true
+	return m
+
 func build() -> void:
 	var vs := get_viewport_rect().size
 	dim = ColorRect.new()

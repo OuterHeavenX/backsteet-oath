@@ -169,10 +169,6 @@ func _place_map(vs: Vector2) -> void:
 		at = (vs - city.size) * 0.5
 	city.position = at.round()
 	dots.position = city.position
-	if shape == "wide":                  # with the drawer open its head line has room for the count
-		var low := _slide > 0.5
-		plate.position = Vector2(vs.x - plate.size.x - 12.0, drawer.position.y + 3.0) if low else Vector2(10, 8)
-		plate.modulate.a = absf(_slide * 2.0 - 1.0)
 	match shape:
 		"wide":
 			drawer.position = Vector2(0, vs.y - 146.0 * _slide)
@@ -180,6 +176,10 @@ func _place_map(vs: Vector2) -> void:
 			drawer.position = Vector2(0, vs.y - 146.0)
 		"long":
 			drawer.position = Vector2(city.size.x, 0)
+	if shape == "wide" and milestone == 0:   # with the drawer open its head line has room for the count
+		var low := _slide > 0.5
+		plate.position = Vector2(vs.x - 186.0 - 14.0, drawer.position.y + 3.0) if low else Vector2(10, 8)
+		plate.modulate.a = absf(_slide * 2.0 - 1.0)
 
 func _want_up() -> float:
 	if shape != "wide" or place == "" or not data().places.has(place):

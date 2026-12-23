@@ -18,6 +18,13 @@ func build() -> void:
 		key.add_child(_key_item(UIKit.MUSTARD, "Visited"))
 		key.add_child(_key_item(Color(0.45, 0.4, 0.42), "Not yet"))
 		c.add_child(key)
+		if GameState.has_flag("lamp_list") and After.job == null:
+			var gap := Control.new()
+			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			key.add_child(gap)
+			var lamps := SheetKit.button("By night: %d of 100 lamps" % After.lamps.count(), After.lamps.open_map, 180.0, UIKit.MUSTARD)
+			key.add_child(lamps)
+			first_focus = lamps
 		return
 	var bus: Dictionary = Content.services.bus
 	var row := UIKit.hbox(10)
