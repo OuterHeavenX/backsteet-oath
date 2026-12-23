@@ -449,6 +449,7 @@ func _bring(where: String, x: float, r: int) -> bool:
 		return false
 	_drop_stop()
 	_no_signs(true)
+	_pocket()
 	var tone := doors.mood(sec)
 	if where == "sx_bore" and str(RoomVisuals.asked.get("sx_bore", "none")) != tone or world.room.room_id != where:
 		if where == "sx_bore":
@@ -468,16 +469,20 @@ func _bring(where: String, x: float, r: int) -> bool:
 	p.lock_input(8)
 	return true
 
-## The next stop finds the tunnel empty: whoever still stands there has gone home, and money left on the floor was picked up.
+## Money he had no time to pick up is his, wherever the door leads.
+func _pocket() -> void:
+	for p in world.room.pickups.duplicate():
+		if p.kind == "cash" and not p.collected:
+			GameState.add_cash(p.amount)
+			world.room.remove_pickup(p)
+
+## The next stop finds the tunnel empty: whoever still stands there has gone home, and nothing lies on the floor.
 func _sweep() -> void:
 	var room: Node = world.room
 	clear_foes(room)
 	room.clear_lane_hazards()
 	for p in room.pickups.duplicate():
-		if p.kind == "cash" and not p.collected:
-			p.collect()
-		elif is_instance_valid(p):
-			room.remove_pickup(p)
+		room.remove_pickup(p)
 	for t in room.things.duplicate():
 		room.remove_thing(t)
 	room.withdraw()

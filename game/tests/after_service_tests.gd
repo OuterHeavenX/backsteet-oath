@@ -187,6 +187,12 @@ func _bag() -> void:
 	l.book()["road"] = false
 	check(l.doors.coins("check") == 3, "bag: the landlords alone as well")
 	l.records.end_service()
+	# what lies on the floor when the curtain falls is his as well
+	room().spawn_cash(30, nico().position + Vector2(220, 0))
+	await frames(2)
+	var had: int = GameState.cash
+	l._pocket()
+	check(GameState.cash == had + 30 and not room().pickups.any(func(p): return p.kind == "cash"), "bag: money left on the floor goes into his pocket (%d)" % (GameState.cash - had))
 	check(l.doors.coins("check") == 2, "bag: and without them two")
 	for x in [[1.0, "x1"], [1.2, "x1.2"], [1.25, "x1.25"], [2.0, "x2"], [10.0, "x10"]]:
 		check(LineBag.times(x[0]) == x[1], "bag: %s" % x[1])
