@@ -154,9 +154,9 @@ def marks(k=12):
     rows = (('NICO', 80, (182.4, 180.2, 177.8, 175.2, 172.5, 170., 167.)), ('ELI', 82, (183, 180.8, 178.5, 176, 173.4)), ('TESS', 79, (181.2, 178.8, 176.3, 173.8, 171.8)),
             ('PEG', 77, (178.6, 176, 173.4, 171.1, 169.2)))
     for i, (n, first, ys) in enumerate(rows):
-        x = 148 + i * 116
+        x = 146 + i * 113
         d.line((x, Y(200), x, Y(ys[-1])), fill='#54564c', width=3)
-        d.text((x, Y(204.4)), n, font=art2d.font(CAPS, 78 if len(n) < 4 else 68), fill=ink, anchor='mm')
+        d.text((x, Y(204.4)), n, font=art2d.font(CAPS, 68), fill=ink, anchor='mm')
         for j, y in enumerate(ys):
             last = i == 0 and j == len(ys) - 1
             d.line((x - 42, Y(y), x + 12, Y(y)), fill=red if last else ink, width=12 if last else 7)
