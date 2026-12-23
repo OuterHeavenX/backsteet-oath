@@ -34,6 +34,12 @@ for m in wear.load():
     HATS.update(getattr(m, 'PRIZE_HATS', {}))
 
 
+# kind -> how far the picture must reach over and under the middle of the head, in head radii, where 3.6 and 2.0 are not enough
+TALL = {}
+for m in wear.load():
+    TALL.update(getattr(m, 'PRIZE_TALL', {}))
+
+
 class Tracking(Canvas):
     """Remembers which part of the picture the hat's own groups cover."""
     hat = None
@@ -43,17 +49,20 @@ class Tracking(Canvas):
             self.hat = np.maximum(self.hat, ga)
 
 
-def head(kind, col, den=G.DEN, body=False):
+def head(kind, col, den=G.DEN, body=False, reach=(3.6, 2.0), bald=False):
     """Nico's head with a hat of this kind (None = without): (picture, coverage of the hat or None, head centre in texels)."""
     spec = dict(G.spec_for('nico_hat'), id='nico_hat')
+    if bald:
+        spec.update(hair='bald', band=None)
     if kind:
         spec['hat'] = (kind, col)
     b = body_for(spec)
     s = solve(Rx(lean=0.0, tilt=0.0, hn=(4.0, -16.0), hf=(-2.0, -16.0)), b)
     R, (hx, hy) = b['R'], s.head_c
     k = 1.0 / den
-    x0, y0 = np.floor((hx - R * 2.5) / k) * k, np.floor((hy - R * 3.6) / k) * k
-    cv = Tracking(x0, y0, x0 + np.ceil(R * 5.0 / k) * k, y0 + np.ceil(R * 5.6 / k) * k, den=den)
+    up, down = reach
+    x0, y0 = np.floor((hx - R * 2.5) / k) * k, np.floor((hy - R * up) / k) * k
+    cv = Tracking(x0, y0, x0 + np.ceil(R * 5.0 / k) * k, y0 + np.ceil(R * (up + down) / k) * k, den=den)
     if den != G.DEN:
         cv.line_scale = den / G.DEN
     f = Frame(cv, Look(spec), s, {})
@@ -82,8 +91,10 @@ def head(kind, col, den=G.DEN, body=False):
 
 def hat(kind, col):
     """The hat alone: what it covers, and its outline where it stands out beyond the head."""
-    bare, _, c, r = head(None, None)
-    img, cover, _, _ = head(kind, col)
+    reach = TALL.get(kind, (3.6, 2.0))
+    # on a bald head: his hair would cut gaps into the outline, and other people wear these hats too
+    bare, _, c, r = head(None, None, reach=reach, bald=True)
+    img, cover, _, _ = head(kind, col, reach=reach, bald=True)
     beyond = np.where(bare[..., 3] > 0, 0.0, img[..., 3] / 255.0)
     # an outline of the bare head's that now lies beside the hat stays what it is; one that the hat pushed outwards belongs to it
     a = np.maximum(cover, beyond)
@@ -94,8 +105,9 @@ def hat(kind, col):
     return Image.fromarray(out[y0:y1, x0:x1], 'RGBA'), [round(float(x0 - c[0]), 1), round(float(y0 - c[1]), 1)], r
 
 
-def _large(i):
-    return head(*HATS[i], den=5, body=True)[0]
+def _large(job):
+    i, reach = job
+    return head(*HATS[i], den=5, body=True, reach=reach)[0]
 
 
 def _hat(i):
@@ -109,8 +121,9 @@ def main():
     a = ap.parse_args()
     ids = a.only.split(',') if a.only else list(HATS)
     if a.sheet:
+        reach = tuple(max(TALL.get(HATS[i][0], (3.6, 2.0))[k] for i in ids) for k in (0, 1))
         with Pool(4) as pool:
-            cells = [Image.fromarray(np.round(img).astype(np.uint8), 'RGBA') for img in pool.map(_large, ids, chunksize=1)]
+            cells = [Image.fromarray(np.round(img).astype(np.uint8), 'RGBA') for img in pool.map(_large, [(i, reach) for i in ids], chunksize=1)]
         n = min(6, len(cells))
         w, h = cells[0].size
         W = Image.new('RGBA', (w * n, h * ((len(cells) + n - 1) // n)), (104, 112, 128, 255))
