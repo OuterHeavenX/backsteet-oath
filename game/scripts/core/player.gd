@@ -24,6 +24,10 @@ var control_enabled := true
 var context_target: Variant = null
 var context_text := ""
 var always_run := false          # a chase: the stick alone runs
+## What a record of the line gives him (after/line_records.gd), {} = nothing: "pace" "quick" "far" "hurt" are factors for his feet, his
+## blows, his throws and what he is dealt; "blow" (target, blow, raw) -> raw and "firm" () -> true, he stays on his feet, are Callables.
+var boost: Dictionary = {}
+var _ahead := 0.0                # "quick": the share of a tick his blow is ahead
 var last_press := {"punch": -100, "kick": -100}      # tickc of the last PUNCH and KICK, whatever became of it
 
 func _init() -> void:
@@ -134,6 +138,8 @@ func get_up(health: int) -> void:
 
 ## Nothing of a call, a bout or a ride is left on him: he runs only when he wants to, and what must not break is out of his arms.
 func at_rest() -> void:
+	boost = {}
+	_ahead = 0.0
 	always_run = false
 	if not calm.is_empty():
 		set_calm({})
@@ -218,7 +224,7 @@ func _ground_control() -> void:
 	var mv := move_input
 	var soft := gentle()
 	var want_run: bool = (held_action("run") or tap_run or always_run) and absf(mv.x) > 0.3 and carried_actor == null and (not is_carrying_heavy() or soft.get("run", false)) and not charging
-	var sp := run_speed if want_run else _move_speed()
+	var sp: float = (run_speed if want_run else _move_speed()) * float(boost.get("pace", 1.0))
 	var target := Vector2(mv.x * sp, mv.y * sp * depth_mult)
 	var accel := 1600.0 if mv.length() > 0.1 else 2000.0
 	vel = vel.move_toward(target, accel * DT)
@@ -379,6 +385,12 @@ func _attack_state() -> void:
 		c.z = 0.0
 		c.vz = 0.0
 	super._attack_state()
+	if boost.has("quick"):
+		_ahead += float(boost.quick) - 1.0
+		if _ahead >= 1.0:
+			_ahead -= 1.0
+			if state == "attack" and not is_airborne():
+				super._attack_state()
 
 func _giant_spin_update() -> void:
 	if carried_actor == null:
@@ -562,7 +574,7 @@ func throw_carried(mult: float = 1.0) -> void:
 	e.atk_hit.clear()
 	e.set_state("thrown")
 	e.facing = -facing
-	e.vel = Vector2(facing * 300.0 * mult, 0)
+	e.vel = Vector2(facing * 300.0 * mult * float(boost.get("far", 1.0)), 0)
 	e.vz = 170.0
 	e.z = maxf(e.z, 20.0)
 	e.lying = false
@@ -579,7 +591,10 @@ func throw_held() -> void:
 	weapon_spr.visible = false
 	var from := Vector2(position.x + facing * 10, position.y)
 	var hz := z + (40.0 if Content.weapon(id).get("carry", false) else 28.0)
-	room.spawn_projectile(self, id, from, hz, facing, dur)
+	var flying: Projectile = room.spawn_projectile(self, id, from, hz, facing, dur)
+	if boost.has("far"):
+		flying.vx *= float(boost.far)
+		flying.pierce = true
 	Audio.sfx("throw")
 	set_state("throw")
 	room.tutor_event("throw")
@@ -617,7 +632,13 @@ func dizzy_mult() -> float:
 	return 1.0 + float(GameState.stat("tec")) * 0.03
 
 func incoming_mult() -> float:
-	return Settings.incoming_damage_mult()
+	return Settings.incoming_damage_mult() * float(boost.get("hurt", 1.0))
+
+func blow_at(target: Actor, d: Dictionary, raw: float) -> float:
+	return float(boost.blow.call(target, d, raw)) if boost.has("blow") else raw
+
+func stays_up() -> bool:
+	return boost.has("firm") and hp > 0 and not is_airborne() and boost.firm.call()
 
 func perfect_window() -> int:
 	var w := 8 + mini(GameState.stat("tec") / 4, 6)
