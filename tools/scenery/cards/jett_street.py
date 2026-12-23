@@ -275,7 +275,7 @@ def dress(K):
     open_door(K), key_tag(), stoop(K), pool(), dark_fan()
     # ---- Jett and the crate
     d = D(229)
-    person('jett', X(953), d, 0., 'carry', 0, glow=.36)
+    person('jett', X(953), d, 0., 'carry', 0, glow=.36, pose=dict(expr='laugh'))
     g = G('crate of records')
     record_crate(g, X(954.5), d - .02, 49.4 / 26.63, 1.12, tilt=.06)
     g.build()

@@ -31,6 +31,19 @@ def move(name, dx=0., dz=0., k=1., dy=0.):
     return n
 
 
+def shift(name, box, dx=0., dy=0., dz=0.):
+    """moves one thing that was built together with others: every point of the meshes called `name` that lies in box = (x0, x1, y0, y1, z0, z1), metres"""
+    n = 0
+    for o in bpy.data.objects:
+        if o.name.startswith(name) and o.type == 'MESH':
+            for q in o.data.vertices:
+                p = o.matrix_world @ q.co
+                if box[0] <= p.x <= box[1] and box[2] <= p.y <= box[3] and box[4] <= p.z <= box[5]:
+                    q.co.x, q.co.y, q.co.z = q.co.x + dx, q.co.y + dy, q.co.z + dz
+                    n += 1
+    return n
+
+
 def dim(x0, x1, k, y0=-99., y1=99.):
     """multiplies the lamps that hang between x0 and x1 (metres; y0, y1 = depth) by k; the sun and the sky are left alone"""
     n = 0

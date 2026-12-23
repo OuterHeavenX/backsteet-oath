@@ -258,15 +258,16 @@ func _umbrella(room, man: NPC, cue: Array) -> void:
 		return
 	var open_one := Canopy.new()
 	man.add_child(open_one)
+	man.move_child(open_one, 0)       # his glove closes round the handle
 	man.held = ""
 	man.weapon_spr.visible = false
-	man.scripted_anim = "walk"
+	man.scripted_anim = "shelter" if man.has_pose("shelter") else "walk"      # one arm up, and no second umbrella in the other hand
 	var steps := 0
 	for i in 90:
 		if not valid(room) or not is_instance_valid(man):
 			return
 		var p: Player = room.player
-		var beside: Vector2 = room.clamp_ground(p.position + Vector2(-8 * p.facing, -4))
+		var beside: Vector2 = room.clamp_ground(p.position + Vector2(-25 * p.facing, -4))
 		if not room.cutscene:
 			man.position = man.position.move_toward(beside, 3.4)
 			man.facing = p.facing if steps > 0 else (1 if beside.x > man.position.x else -1)
@@ -694,14 +695,16 @@ class Close extends Node2D:
 ## The umbrella while it is open, over both of them. (Looking to the right; the man's own sheet only has it as a shield.)
 class Canopy extends Node2D:
 	const Painted := preload("res://scripts/act4/stall_things.gd")
+	const AT := Vector2(6.2, -5)      # from where the picture has its handle to where he holds his fist
 	var t := 0
 	func _physics_process(_d: float) -> void:
 		t += 1
 		if t == 4 or t == 9:          # it goes up in two jerks
 			queue_redraw()
 	func _draw() -> void:
-		if Painted.Ink.draw(self, "tuck_umbrella", 0 if t < 4 else (1 if t < 9 else 2)):
+		if Painted.Ink.draw(self, "tuck_umbrella", 0 if t < 4 else (1 if t < 9 else 2), AT):
 			return
+		draw_set_transform(AT)
 		var cloth := PackedVector2Array([Vector2(-12, -58)])
 		for i in 13:                    # the arch, then the scalloped edge back
 			cloth.append(Vector2(6, -58) + Vector2(-18, 0).rotated(PI * i / 12.0) * Vector2(1.0, 0.72))

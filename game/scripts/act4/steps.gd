@@ -472,7 +472,7 @@ func a4_ladder(room: Node) -> void:
 	flag("a4_ladder_seen")
 	_begin(room, 960.0, 1.0)
 	var heads := _cousins(room)
-	var sheet := _dust_sheet(room, Vector2(860, 226))
+	var sheet := _dust_sheet(room, Vector2(874, 218))
 	var p: Player = room.player
 	var t := bat(room)
 	t.strikes = true
@@ -504,20 +504,20 @@ func _cousins(room) -> Array:
 	for row in [["strand_barker", "strands_brawler", 860, 24.0], ["strand_tumbler", "strands_flanker", 716, 0.0], ["strand_juggler", "strands_thrower", 1086, 0.0],
 			["strand_barker_2", "strands_brawler", 1162, 0.0], ["strand_tumbler_2", "strands_flanker", 1236, 0.0]]:
 		var n: NPC = room.spawn_npc(row[0], row[1], Vector2(row[2], 223), {"mode": "idle", "talk": false, "facing": 1 if row[2] < 1000 else -1})
-		n.z = row[3]                  # the first one stands on the counter of a stall
+		n.z = row[3]                  # the first one stands on a soap box under the sheet
 		n.modulate.a = 0.0
 		out.append(n)
 	return out
 
 ## The sheet comes off, a barker stands there with his arms wide, and four more straw boaters come up behind the stalls.
-func _show_time(room, sheet: Node2D, heads: Array) -> void:
+func _show_time(room, sheet: Sheet, heads: Array) -> void:
 	_sound("cloth", "whiff", -4.0)
 	if is_instance_valid(sheet):
-		var tw := sheet.create_tween().set_parallel(true)
-		tw.tween_property(sheet, "position", sheet.position + Vector2(-74, 26), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(sheet, "rotation", -0.7, 0.5)
-		tw.tween_property(sheet, "modulate:a", 0.0, 0.5)
-		tw.chain().tween_callback(sheet.queue_free)
+		sheet.show_picture(1)
+		var tw := sheet.create_tween()
+		tw.tween_interval(0.16)
+		tw.tween_callback(sheet.show_picture.bind(2))
+		tw.tween_property(sheet, "scale:y", 1.0, 0.18).from(1.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in heads.size():
 		var n: NPC = heads[i]
 		if not is_instance_valid(n):
@@ -601,7 +601,7 @@ func clear_m1(room: Node) -> void:
 	if not await walk(room, t, Vector2(maxf(x - 44.0, 40.0), p.position.y + 8.0), 92.0):
 		return
 	if is_instance_valid(light):
-		light.create_tween().tween_property(light, "color:a", 0.0, 5.0)
+		light.create_tween().tween_property(light, "modulate:a", 0.0, 5.0)
 	toast("a4_goal_carousel", UIKit.MUSTARD)
 	close(room)
 	save()
@@ -869,22 +869,68 @@ func _sound(id: String, instead: String = "", db: float = 0.0) -> void:
 	elif instead != "":
 		Audio.sfx(instead, db)
 
-## A white dust sheet over the front of a stall, until somebody pulls it away.
-func _dust_sheet(room, foot: Vector2) -> Node2D:
-	var s := Polygon2D.new()
-	s.polygon = PackedVector2Array([Vector2(-34, -84), Vector2(-12, -88), Vector2(14, -86), Vector2(34, -82), Vector2(38, -20), Vector2(24, -23), Vector2(8, -19), Vector2(-10, -23), Vector2(-26, -19), Vector2(-38, -22)])
-	s.color = Color(0.86, 0.84, 0.82)
+## A white dust sheet over the board one puts one's head through, until the man under it lets it go: 0 it hangs, 1 it slips,
+## 2 it lies on the soap box he stands on, and there it stays.
+func _dust_sheet(room, foot: Vector2) -> Sheet:
+	var s := Sheet.new()
 	s.position = foot
-	s.z_index = 1
 	room.world_node.add_child(s)
 	return s
 
+class Sheet extends Node2D:
+	var i := 0
+
+	func show_picture(n: int) -> void:
+		i = n
+		z_index = 1 if n == 1 else 0          # it slips down before him; then he stands on it
+		queue_redraw()
+
+	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "dust_sheet", i):
+			return
+		var c := Color(0.86, 0.84, 0.82)
+		if i == 0:
+			draw_colored_polygon(PackedVector2Array([Vector2(-28, -78), Vector2(28, -78), Vector2(28, -4), Vector2(12, -2), Vector2(-10, -5), Vector2(-28, -2)]), c)
+		else:
+			draw_colored_polygon(PackedVector2Array([Vector2(-29, -20), Vector2(0, -20), Vector2(4, 0), Vector2(-33, 0)]), c)
+
 ## The gate is open: a strip of low sun lies down on the boards.
-func _evening_light(room, x0: float, x1: float) -> Polygon2D:
-	var l := Polygon2D.new()
-	l.polygon = PackedVector2Array([Vector2(x1, 236), Vector2(x0, 262), Vector2(x0, 292), Vector2(x1, 322)])
-	l.color = Color(1.0, 0.74, 0.40, 0.0)
+func _evening_light(room, x0: float, x1: float) -> Beam:
+	var l := Beam.new()
+	l.x0 = x0
+	l.x1 = x1
+	l.modulate.a = 0.0
 	l.z_index = -5
 	room.add_child(l)
-	l.create_tween().tween_property(l, "color:a", 0.24, 0.8)
+	l.create_tween().tween_property(l, "modulate:a", 1.0, 0.8)
 	return l
+
+## Wide where it comes in, narrow and faint at its far end; no edge anywhere.
+class Beam extends Node2D:
+	const WARM := Color(1.0, 0.70, 0.36)
+	const NX := 18
+	const NY := 10
+	var x0 := 0.0
+	var x1 := 0.0
+
+	func _ready() -> void:
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = m
+
+	func _draw() -> void:
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		var tris := PackedInt32Array()
+		for i in NX + 1:
+			var u := float(i) / NX
+			var along := smoothstep(0.0, 0.7, u) * (1.0 - smoothstep(0.80, 1.0, u))
+			for j in NY + 1:
+				var v := float(j) / NY
+				pts.append(Vector2(lerpf(x0, x1, u), lerpf(lerpf(264.0, 226.0, u), lerpf(292.0, 334.0, u), v)))
+				var across := pow(sin(PI * v), 1.6) * (1.0 - 0.16 * sin(v * 17.0) * u)
+				cols.append(Color(WARM, 0.30 * along * across))
+				if i < NX and j < NY:
+					var k := i * (NY + 1) + j
+					tris.append_array([k, k + 1, k + NY + 1, k + 1, k + NY + 2, k + NY + 1])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols)

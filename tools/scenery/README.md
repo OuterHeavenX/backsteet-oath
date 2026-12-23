@@ -272,7 +272,8 @@ card's words stand under it). `python make.py card <id> [--rough] [--d 1|2] [--g
 `scn.photo` has what only photographs need: `photo.clear(x0, x1)` takes the people out of a room, `photo.move('card sharp', dx, dz, k)` shifts and resizes something by
 its name, `photo.dim(x0, x1, k)` turns lamps down. People come in with `person(id, X(u), D(y), z, pose, frame, flip=, glow=, k=, tint=)`; for a photograph they are drawn
 anew by the character generator, so they are sharp however near they are (slow the first time, then kept; `--rough` takes the sheets of the game instead). Lines and
-brush strokes are finer than in a room. Two cards that show the same view share one module: `from cards.rook_gym import *`, then change `dress`.
+brush strokes are finer than in a room. `person(.., pose=dict(expr='laugh', hn=(11, -22)))` changes something about the pose of the sheet for this one picture (a face, a
+hand; `tools/art2/chars/rig.py`, `DEFAULT_POSE`), `photo.shift(name, box, dx, dy, dz)` moves one thing that was built together with others. Two cards that show the same view share one module: `from cards.rook_gym import *`, then change `dress`.
 
 ## File format
 

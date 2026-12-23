@@ -5,6 +5,8 @@ cardboard box. Who looks twice: the file in the box (CLIENT: DIFFICULT), the dip
 import math
 import random
 
+import bpy                                                                     # before mathutils
+from mathutils import Vector
 from PIL import Image, ImageDraw
 
 from kit import art2d, life
@@ -138,7 +140,7 @@ def build(K):
     g.tube([(X(119) - .36, .30, .9), (X(119) - .36, .20, 1.0), (X(119) - .36, .20, 2.0), (X(119) - .36, .30, 2.1)], .028, br, 8)
     g.box(X(80), X(119) - .1, .1, .5, 0., .06, marble('#c0c6d0', '#6a7386', .9, .25))
     g.build()
-    geo.card(words(('TO LET',), 300, 130, bg='#f4ecd8', fg='#b0281e', f=BEBAS), X(104.8), Z(150, .44), .44, .20, y=.44, rot=.05, name='card sharp')
+    geo.card(words(('FOR LEASE',), 300, 124, bg='#f4ecd8', fg='#b0281e', f=BEBAS), X(104.6), Z(150, .44), .46, .19, y=.44, rot=.05, name='card sharp')
     # pavement, wet kerb line in front
     g = G('floor noink flat')
     for i in range(-1, 8):
@@ -182,16 +184,25 @@ def build(K):
 
     # two cartons, the porter on them, the screwdriver in his glove
     g = G('cartons')
-    carton(g, X(137), D(221.5), D(221.5) + .52, 0., .98, .30, '#b58c5c')
-    carton(g, X(136), D(221.5) + .03, D(221.5) + .49, .30, .84, .25, '#c29a68')
+    carton(g, X(138), D(221.5), D(221.5) + .52, 0., .98, .30, '#b58c5c')
+    carton(g, X(139), D(221.5) + .03, D(221.5) + .49, .30, .84, .25, '#c29a68')
     g.build()
-    geo.card(words(('LEGAL', 'FEES'), 260, 90 * 2, fg='#5a3420'), X(129), .15, .34, .22, y=D(221.5) - .006, name='card sharp')
-    geo.card(words(('MORE FEES',), 300, 80, fg='#5a3420'), X(135), .425, .56, .17, y=D(221.5) + .024, name='card sharp')
-    py = D(221.5) + .25
-    person('porter', X(136), py, .55, 'carry', 0, glow=.30)
+    geo.card(words(('LEGAL', 'FEES'), 260, 90 * 2, fg='#5a3420'), X(130), .15, .34, .22, y=D(221.5) - .006, name='card sharp')
+    geo.card(words(('MORE FEES',), 300, 80, fg='#5a3420'), X(138), .425, .56, .17, y=D(221.5) + .024, name='card sharp')
+    py, pu, pz = D(221.5) + .25, 142., .55
+    person('porter', X(pu), py, pz, 'carry', 0, glow=.30, pose=dict(hn=(11.4, -22.4), hn_at=None, hand_n='fist', fist_ang_n=0., hf=(16.6, -27.2), hf_at=None, hand_f='open', eb_f='down',
+                                                                     fist_ang_f=-80., expr='composed', look=(1., .2), lean=4.))
+    # it runs through his fist, behind the fingers, and its tip sits in the lower left screw
+    hx, hz = p(-.70, -.25)
+    tip, yf = Vector((hx, -.094, hz)), py + .075
+    fist = Vector((X(pu + 12.0), yf, Z(SY(pz, py) - 22.2, yf)))
+    at = lambda q: tuple(fist + (tip - fist) * q)                     # 0 = in the middle of the fist, 1 = the screw
     g = G('driver')
-    g.tube([(X(151.5), py - .03, 1.33), (X(152.3), py - .03, 1.50)], [.046, .038], paint('#d8402c', .3, .05, .1), 10)
-    g.tube([(X(152.3), py - .03, 1.50), (X(153.6), py - .03, 1.84)], .017, steel(), 8)
+    red = paint('#d8402c', .3, .05, .1)
+    blade = metal('#eef3fa', .30, .2, .1)
+    g.tube([at(-.44), at(-.41), at(-.05), at(.22), at(.29)], [.030, .046, .044, .046, .030], red, 12)
+    g.tube([at(.27), at(.34)], .027, blade, 10)
+    g.tube([at(.33), at(.94), at(.995)], [.019, .019, .025], blade, 8)
     g.build()
 
     # plates that are down already lean at the foot of the wall

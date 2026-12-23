@@ -139,15 +139,17 @@ class Van extends Sketch:
 	func picture() -> String:
 		return "van"
 
-	## The painted ramp is a thing of its own: people walk in front of it and behind it. The shadow lies under everybody.
+	## The painted ramp and the far door, which stands open, are things of their own, each sorted by its own foot: people walk
+	## in front of them and behind them. The shadow lies under everybody.
 	func _ready() -> void:
 		super()
 		if painted():
 			y_sort_enabled = true
-			var ramp := Part.new()
-			ramp.id = "van_ramp"
-			ramp.position = Vector2(-88, -11)
-			add_child(ramp)
+			for row in [["van_ramp", Vector2(-88, -11)], ["van_leaf", Vector2(-96, -17)]]:
+				var part := Part.new()
+				part.id = row[0]
+				part.position = row[1]
+				add_child(part)
 			var under := Part.new()
 			under.z_index = -10
 			add_child(under)
@@ -200,7 +202,7 @@ class Van extends Sketch:
 			for x in [-63.0, 67.0]:
 				_blink(Vector2(x, -15))
 
-	## The ramp (sorted by its own foot, drawn from the van's), or the shadow of it all.
+	## The ramp or the open door (sorted by its own foot, drawn from the van's), or the shadow of it all.
 	class Part extends Sketch:
 		var id := ""
 
