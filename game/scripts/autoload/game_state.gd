@@ -6,6 +6,7 @@ signal stats_changed
 signal cash_changed(amount: int, delta: int)
 signal xp_changed
 signal leveled_up(level: int, gains: Dictionary)
+signal striped(n: int, tickets: int)         # the bar was full once more at the last level
 signal flag_changed(flag: String)
 signal inventory_changed
 signal stage_changed(stage: String)
@@ -121,8 +122,14 @@ func run_bonus() -> float:
 static func xp_needed(lvl: int) -> int:
 	return int(40.0 * pow(float(lvl), 1.5) + 20.0)
 
+## At the last level the bar goes on filling: every full one is a night stripe and ten tickets for the fair. It makes nobody stronger.
+const STRIPE_TICKETS := 10
+
+func stripes() -> int:
+	return int(after.get("stripes", 0))
+
 func add_xp(amount: int) -> int:
-	if amount <= 0 or level >= MAX_LEVEL:
+	if amount <= 0:
 		return 0
 	xp += amount
 	var gained := 0
@@ -143,8 +150,11 @@ func add_xp(amount: int) -> int:
 		gains["auto"] = auto_stat
 		hp = mini(max_hp(), hp + int(gains.hp) + int(max_hp() * 0.25))
 		leveled_up.emit(level, gains)
-	if level >= MAX_LEVEL:
-		xp = 0
+	while level >= MAX_LEVEL and xp >= xp_needed(level):
+		xp -= xp_needed(level)
+		after["stripes"] = stripes() + 1
+		Pay.add_tickets(STRIPE_TICKETS)
+		striped.emit(stripes(), STRIPE_TICKETS)
 	xp_changed.emit()
 	stats_changed.emit()
 	return gained
@@ -347,8 +357,8 @@ func worn(who: String) -> String:
 func _clean_after(raw) -> Dictionary:
 	var d: Dictionary = _ints(raw) if raw is Dictionary else {}
 	for k in d.keys():
-		if k in ["seen", "v"]:
-			d[k] = clampi(int(d[k]), 0, 999) if d[k] is int or d[k] is float else 0
+		if k in ["seen", "v", "stripes"]:
+			d[k] = clampi(int(d[k]), 0, 9999) if d[k] is int or d[k] is float else 0
 		elif not d[k] is Dictionary:
 			d.erase(k)
 	var own: Dictionary = Content.after.get("lamps", {})
@@ -360,6 +370,13 @@ func _clean_after(raw) -> Dictionary:
 		for id in ids:
 			clean[id] = clean.size() + 1
 		d.lamps = clean
+	if d.has("brass"):
+		var t = d.brass.get("turned", {})
+		var by_hand := {}
+		for id in (t if t is Dictionary else {}):
+			if id in known and d.get("lamps", {}).has(id):
+				by_hand[id] = 1
+		d.brass = {"left": clampi(int(d.brass.get("left", 0)), 0, int(own.get("key", 12))), "turned": by_hand}
 	if d.has("purse"):
 		var n := clampi(int(d.purse.get("tickets", 0)), 0, 9999)
 		d.purse = {"tickets": n, "ever": maxi(n, int(d.purse.get("ever", 0)))}

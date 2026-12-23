@@ -42,12 +42,14 @@ static func _read_json(path: String) -> Variant:
 
 ## Frees per-room caches (character atlases, backgrounds) so texture memory stays bounded on the web.
 ## `district` = where the next room lies: the skyline all its streets share stays loaded, which halves their loading time.
-static func clear_room_cache(district: String = "") -> void:
-	_chars.clear()
+static func clear_room_cache(district: String = "", keep: Array = []) -> void:
+	for id in _chars.keys():
+		if not id in keep:
+			_chars.erase(id)
 	var skyline := "/bg2/_district/%s_" % district
 	for k in _tex.keys():
 		var p := str(k)
-		if p.contains("/sprites/chars/") or (p.contains("/bg2/") and (district == "" or not p.contains(skyline))):
+		if (p.contains("/sprites/chars/") and not p.get_file().get_basename() in keep) or (p.contains("/bg2/") and (district == "" or not p.contains(skyline))):
 			_tex.erase(k)
 
 ## Lets go of every picture in one folder (it stays in memory as long as something on screen still shows it).

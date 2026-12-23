@@ -19,7 +19,16 @@ def lay_over(base, over):
     for k, v in over.items():
         if k.startswith('_'):
             continue
-        if isinstance(v, list) and k[-1:] in '+<':
+        if isinstance(v, dict) and k[-1:] == '~' and isinstance(base.get(k[:-1]), list):    # "name~": {"<id or number>": {..}}
+            for q, change in v.items():
+                rows = [e for e in base[k[:-1]] if isinstance(e, dict) and str(e.get('id', '')) == q]
+                if not rows and q.isdigit() and int(q) < len(base[k[:-1]]) and isinstance(base[k[:-1]][int(q)], dict):
+                    rows = [base[k[:-1]][int(q)]]
+                if not rows:
+                    raise KeyError('nothing in the list %s is called %s' % (k[:-1], q))
+                for e in rows:
+                    lay_over(e, change)
+        elif isinstance(v, list) and k[-1:] in '+<':
             have = base.get(k[:-1])
             have = have if isinstance(have, list) else []
             base[k[:-1]] = have + v if k[-1] == '+' else v + have

@@ -21,6 +21,10 @@ func knocked_out(_room: Node) -> bool:
 func dress(_room: Node) -> void:
 	pass
 
+## The sheets that go along into the next room of the job: the same people wait there, and unpacking them again costs a moment each.
+func cast() -> Array:
+	return []
+
 ## A saved game is loaded in this room: does the job of this piece go on there? (It then has it at once, before the room is built.)
 func resumes(_room_id: String) -> bool:
 	return false

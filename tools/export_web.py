@@ -22,10 +22,13 @@ GODOT = shutil.which("godot") or "godot"
 PRESETS = os.path.join(GAME, "export_presets.cfg")
 LIST = os.path.join(GAME, "data", "web_packs.json")
 LIMIT = 100e6
-# What comes later. `also`: files under game/assets that nobody sees or hears before (the campaign bot checks it, see
-# tests/autoplay.gd); `stage`: from this stage on every room needs the file; `fetch`: it is not worth fetching before this stage.
+# What comes later. `districts` and `rooms`: whose pictures it holds; `also`: files under game/assets that nobody sees or hears before
+# (the campaign bot checks it, see tests/autoplay.gd); `moods`: pictures of rooms that are in another file, which the game can do
+# without until this one is there (it shows the main picture instead); `stage`: from this stage on every room needs the file;
+# `need`: so it does as soon as this condition holds; `fetch`: it is not worth fetching before this stage.
 PACKS = [
-    dict(file="later1.pck", districts=["ironworks", "neon_mile"], also=["audio/music/ironworks.ogg", "audio/music/neon_mile.ogg"]),
+    dict(file="later1.pck", districts=["ironworks", "neon_mile"], also=["audio/music/ironworks.ogg", "audio/music/neon_mile.ogg"],
+         moods=["cm_*/night"]),
     dict(file="later2.pck", districts=["floodgate", "warehouse", "underline"],
          also=["audio/music/%s.ogg" % m for m in ("floodgate", "warehouse", "underline", "rook")]),
     dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", fetch="floodgate", also=[
@@ -47,26 +50,32 @@ def split():
     """For every later file: its rooms, all its resources (paths under game/), the folders of its rooms."""
     rooms = tables.rooms()
     base = os.path.join(GAME, "assets", "bg2")
-    used = lambda rs: set(re.findall(r'"\.\./(_district/[^"]+)"', "".join(
-        open(os.path.join(d, f)).read() for r in rs for d, _, fs in os.walk(os.path.join(base, r)) for f in fs if f.endswith(".json"))))
-    where = {r: next((i for i, p in enumerate(PACKS) if d["district"] in p["districts"]), -1) for r, d in rooms.items() if os.path.isdir(os.path.join(base, r))}
-    seen = used([r for r, i in where.items() if i < 0])          # shared layers go where they are needed first
+    where = {r: next((i for i, p in enumerate(PACKS) if r in p.get("rooms", [])), next((i for i, p in enumerate(PACKS) if d["district"] in p["districts"]), -1))
+             for r, d in rooms.items() if os.path.isdir(os.path.join(base, r))}
+    parts = {}                                                   # every folder with pictures of a room, and the file it goes into
+    for r, i in where.items():
+        for d, _, fs in os.walk(os.path.join(base, r)):
+            f = os.path.relpath(d, base)
+            parts[f] = next((k for k, p in enumerate(PACKS) if any(fnmatch.fnmatch(f, m) or fnmatch.fnmatch(f, m + "/*") for m in p.get("moods", []))), i)
+    pics = lambda k: [f for f, i in sorted(parts.items()) if i == k]
+    used = lambda k: set(re.findall(r'"(?:\.\./)+(_district/[^"]+)"', "".join(
+        open(os.path.join(base, d, f)).read() for d in pics(k) for f in os.listdir(os.path.join(base, d)) if f.endswith(".json"))))
+    seen = used(-1)                                              # shared layers go where they are needed first
     everything = [os.path.relpath(os.path.join(d, f), os.path.join(GAME, "assets")) for d, _, fs in os.walk(os.path.join(GAME, "assets")) for f in fs]
     out, first = [], early()
     for i, p in enumerate(PACKS):
         rs = [r for r, k in where.items() if k == i]
-        files = []
-        for r in rs:
-            for d, _, fs in os.walk(os.path.join(base, r)):
-                files += [os.path.relpath(os.path.join(d, f), GAME) for f in fs if f.endswith((".png", ".webp"))]
-        files += ["assets/bg2/" + s for s in sorted(used(rs) - seen)]
-        seen |= used(rs)
+        files = ["assets/bg2/%s/%s" % (d, f) for d in pics(i) for f in sorted(os.listdir(os.path.join(base, d))) if f.endswith((".png", ".webp"))]
+        files += ["assets/bg2/" + s for s in sorted(used(i) - seen)]
+        seen |= used(i)
         for pat in p["also"]:
             hit = sorted(f for f in everything if fnmatch.fnmatch(f, pat) and not f.endswith(".import"))
             if not hit:
                 raise SystemExit("nothing is called " + pat)
             files += ["assets/" + f for f in hit if f not in first]
-        out.append(dict(file=p["file"], stage=p.get("stage", ""), fetch=p.get("fetch", ""), rooms=rs, files=files, folders=["assets/bg2/%s/*" % r for r in rs]))
+        own = [d for d in pics(i) if where.get(d.split("/")[0]) != i]
+        out.append(dict(file=p["file"], stage=p.get("stage", ""), need=p.get("need", ""), fetch=p.get("fetch", ""), rooms=rs, files=files,
+                        folders=["assets/bg2/%s/*" % r for r in rs + own]))
     return out
 
 def godot(*args):
@@ -108,7 +117,7 @@ def export(out, debug=False, one_file=False, tests=False):
         for i, p in enumerate(packs):
             f = os.path.join(out, p["file"])
             godot("--export-pack", "WebLater%d" % i, f)
-            rows.append(dict(file=p["file"], size=os.path.getsize(f), key=hashlib.md5(open(f, "rb").read()).hexdigest()[:10], rooms=p["rooms"], stage=p["stage"], fetch=p["fetch"]))
+            rows.append(dict(file=p["file"], size=os.path.getsize(f), key=hashlib.md5(open(f, "rb").read()).hexdigest()[:10], rooms=p["rooms"], stage=p["stage"], need=p["need"], fetch=p["fetch"]))
         json.dump({"packs": rows}, open(LIST, "w"))
         godot(kind, "Web", os.path.join(out, "index.html"))
     finally:
@@ -124,7 +133,7 @@ if __name__ == "__main__":
     if not a:
         raise SystemExit(__doc__)
     if "--list" in sys.argv:
-        json.dump([{k: p[k] for k in ("file", "stage", "rooms", "files")} for p in split()], open(a[0], "w"))
+        json.dump([{k: p[k] for k in ("file", "stage", "need", "rooms", "files", "folders")} for p in split()], open(a[0], "w"))
         raise SystemExit
     if "--tests" in sys.argv and "--one-file" not in sys.argv:
         raise SystemExit("--tests goes with --one-file")

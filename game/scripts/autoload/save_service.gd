@@ -64,6 +64,7 @@ func slot_info(slot: int) -> Dictionary:
 	var lamps = a.get("lamps", {}) if a is Dictionary else {}
 	return {
 		"lamps": lamps.size() if lamps is Dictionary else 0,
+		"stripes": int(a.get("stripes", 0)) if a is Dictionary and (a.get("stripes", 0) is float or a.get("stripes", 0) is int) else 0,
 		"timestamp": float(d.get("timestamp", 0)), "level": int(p.get("level", 1)), "cash": int(p.get("cash", 0)),
 		"room": str(w.get("room", "")), "stage": str(s.get("stage", "")),
 		"playtime": float(d.get("data", {}).get("stats", {}).get("playtime", 0.0)),

@@ -7,18 +7,15 @@ extends RefCounted
 static func _n(key: String, fallback: float) -> float:
 	return Content.tune("pay", key, fallback)
 
-## At the last level there is nothing left to fill: tickets come instead, see tickets().
+## At the last level the bar goes on filling and pays in stripes and tickets, see GameState.add_xp().
 static func xp(minutes: float, heat: int = 0, grade: float = 1.0) -> int:
-	if GameState.level >= GameState.MAX_LEVEL:
-		return 0
 	return int(GameState.xp_needed(GameState.level) * _n("xp", 0.05) * minutes * more(heat) * grade * GameState.ng_mult("reward"))
 
 static func cash(minutes: float, heat: int = 0, grade: float = 1.0) -> int:
 	return int(_n("cash", 15.0) * minutes * (1.0 + GameState.level / 20.0) * more(heat) * grade * GameState.ng_mult("reward"))
 
 static func tickets(minutes: float, heat: int = 0, grade: float = 1.0) -> int:
-	var n := maxi(1, roundi(minutes * _n("tickets", 1.0) * (1.0 + _n("heat_tickets", 0.10) * heat) * grade))
-	return n + ceili(minutes / 2.0) if GameState.level >= GameState.MAX_LEVEL else n
+	return maxi(1, roundi(minutes * _n("tickets", 1.0) * (1.0 + _n("heat_tickets", 0.10) * heat) * grade))
 
 static func more(heat: int) -> float:
 	return 1.0 + _n("heat", 0.15) * heat
@@ -29,11 +26,12 @@ static func foes(floor_tier: int, heat: int = 0) -> Dictionary:
 	var over := maxi(0, t - 8)
 	return {"tier": clampi(t, 1, 8), "hp": 1.0 + _n("over_hp", 0.12) * over, "power": 1.0 + _n("over_power", 0.06) * over}
 
-## How much XP he has gained since he stood at [level, xp].
+## How much XP he has gained since he stood at [level, xp, night stripes].
 static func grown(from: Array) -> int:
 	var n := GameState.xp - int(from[1])
 	for l in range(int(from[0]), GameState.level):
 		n += GameState.xp_needed(l)
+	n += GameState.xp_needed(GameState.MAX_LEVEL) * (GameState.stripes() - (int(from[2]) if from.size() > 2 else GameState.stripes()))
 	return maxi(0, n)
 
 ## Pays out: {xp, cash, tickets}, whatever is missing is nothing. (On a result sheet "xp" is [the job, the fighters]: they have paid.)

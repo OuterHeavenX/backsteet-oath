@@ -506,6 +506,13 @@ func toast(msg: String, col: Color = UIKit.CREAM, dur: float = 2.6) -> void:
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(p.queue_free)
 
+## Night stripes, the way a sleeve wears them: up to four slanted bars, from the fifth on one bar and the number.
+static func _stripes(c: Control, at: Vector2, n: int, h: float = 7.0) -> void:
+	for i in (n if n <= 4 else 1):
+		c.draw_colored_polygon(_skew_rect(Rect2(at + Vector2(i * h * 0.6, 0), Vector2(h * 0.34, h)), h * 0.3), UIKit.XPC)
+	if n > 4:
+		c.draw_string(UIKit.font_num, at + Vector2(h * 0.75, h), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * 1.3), UIKit.XPC)
+
 const LEVEL_SECS := 3.2
 func show_level_up(level: int, gains: Dictionary) -> void:
 	if world != null and world.room != null and (world.room.cutscene or world.dialogue_active() or After.paying):
@@ -518,6 +525,12 @@ func show_level_up(level: int, gains: Dictionary) -> void:
 		c.queue_free()
 	var v := UIKit.vbox(1)
 	levelup.add_child(v)
+	if gains.has("stripe"):          # past the last level: nothing to learn, tickets for the fair
+		v.add_child(UIKit.heading(Act4Part.short("stripe", int(gains.stripe)), UIKit.XPC))
+		v.add_child(UIKit.wrap_label(Act4Part.short("stripe sub" if GameState.check("gate:prizes") else "stripe early", int(gains.tickets)), 170, UIKit.CREAM))
+		levelup.visible = true
+		levelup_t = LEVEL_SECS
+		return
 	v.add_child(UIKit.heading("LEVEL UP!  Lv %d" % level, UIKit.XPC))
 	var parts: Array = []
 	for s in ["hp", "atk", "def", "agi", "tec"]:
@@ -585,6 +598,8 @@ func _draw_plate() -> void:
 	c.draw_string(fn, Vector2(84, 9.5), "LV %d" % GameState.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.INK)
 	if GameState.points > 0:
 		c.draw_string(fn, Vector2(110, 9.5), "+%d" % GameState.points, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.XPC)
+	elif GameState.stripes() > 0:
+		_stripes(c, Vector2(111, 2.5), GameState.stripes())
 	if GameState.ng_cycle > 0:
 		var ng := "NG+" if GameState.ng_cycle == 1 else "NG+%d" % GameState.ng_cycle
 		c.draw_string_outline(fn, Vector2(0, 45), ng, HORIZONTAL_ALIGNMENT_CENTER, 34, 9, 3, Color(0.05, 0.03, 0.07))
@@ -598,7 +613,7 @@ func _draw_plate() -> void:
 	c.draw_string_outline(fn, Vector2(156, 23), "%d" % GameState.hp, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color(0.05, 0.03, 0.07))
 	c.draw_string(fn, Vector2(156, 23), "%d" % GameState.hp, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UIKit.CREAM)
 	var need := GameState.xp_needed(GameState.level)
-	var xpf := float(GameState.xp) / float(need) if GameState.level < GameState.MAX_LEVEL else 1.0
+	var xpf := float(GameState.xp) / float(need)
 	_skew_bar(c, Rect2(40, 26, 104, 3), xpf, 0.0, UIKit.XPC, Color(0.06, 0.16, 0.2), 1.5)
 	# weapon row
 	var p: Player = world.room.player if world and world.room else null

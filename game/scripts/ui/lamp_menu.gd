@@ -2,7 +2,8 @@ class_name LampMenu
 extends Menu
 ## A HUNDRED LAMPS: Bellwether by night, dark except around every lamp that burns (docs/AFTER_HOURS.md, The lamp map). Ten places to
 ## tap, a drawer with the lamps of the chosen one, one button that says how to get at a dark lamp. Everything there is to do in the
-## evenings hangs together on this one screen.
+## evenings hangs together on this one screen. From the fiftieth lamp on there is a second button, the brass key: it lights a dozen
+## lamps by hand, and it wants to be touched twice.
 ##
 ## The screen has three shapes: "wide" (640x360: the drawer slides over the map), "tall" (tablets: the drawer has the strip below),
 ## "long" (phones: the drawer stands beside the map).
@@ -29,6 +30,8 @@ var tally: Label
 var words: Label
 var says: Label
 var go: SheetKit.Card
+var key: SheetKit.Card           # the brass key; its first touch only asks
+var _sure := 0                   # ticks it goes on asking
 var count_label: Label
 var bar: ColorRect
 var body: Control
@@ -124,6 +127,9 @@ func _drawer(_vs: Vector2) -> void:
 	body.add_child(says)
 	go = SheetKit.button("", _go, 0.0, UIKit.MUSTARD)
 	body.add_child(go)
+	key = SheetKit.button("", _turn_key)
+	key.visible = false
+	body.add_child(key)
 	drawer.visible = milestone == 0
 
 func _lay_out(vs: Vector2) -> void:
@@ -149,11 +155,15 @@ func _lay_out(vs: Vector2) -> void:
 	if shape == "long":
 		words.position = Vector2(0, 200); words.size = Vector2(inner.x, 30)
 		says.position = Vector2(0, 232); says.size = Vector2(inner.x, 60)
-		go.position = Vector2(0, inner.y - 46); go.size = Vector2(inner.x, 46)
+		var h := 40.0 if key.visible else 46.0
+		go.position = Vector2(0, inner.y - h); go.size = Vector2(inner.x, h)
+		key.position = Vector2(0, inner.y - (2.0 * h + 4.0 if go.visible else h)); key.size = Vector2(inner.x, h)
 	else:
-		words.position = Vector2(0, 86); words.size = Vector2(inner.x - 156, 14)
-		says.position = Vector2(0, 100); says.size = Vector2(inner.x - 156, 30)
+		var w := inner.x - 156.0 - (148.0 if key.visible and go.visible else 0.0)
+		words.position = Vector2(0, 86); words.size = Vector2(w, 14)
+		says.position = Vector2(0, 100); says.size = Vector2(w, 30)
 		go.position = Vector2(inner.x - 140, 86); go.size = Vector2(140, 46)
+		key.position = Vector2(inner.x - (288 if go.visible else 140), 86); key.size = Vector2(140, 46)
 
 ## Where the map lies. On a wide screen it moves up under the drawer, so that the chosen place stays in sight.
 func _place_map(vs: Vector2) -> void:
@@ -262,6 +272,10 @@ func _count() -> void:
 
 func _physics_process(_d: float) -> void:
 	_t += 1
+	if _sure > 0:
+		_sure -= 1
+		if _sure == 0 and key.visible:
+			_label(key, After.lamps.short("lamp key", lamps().turns_left()))
 	var want := 1.0 if open else 0.0
 	var up := _want_up()
 	if _slide != want or absf(_up - up) > 0.5:
@@ -319,6 +333,7 @@ func choose(p: String, show_drawer: bool = true) -> void:
 	turned.clear()
 	var info: Dictionary = data().places[p]
 	var n: Array = lamps().of(p)
+	key.visible = false
 	title.text = str(info.name).to_upper()
 	tally.text = "%d OF %d" % n
 	title.reset_size()
@@ -391,20 +406,53 @@ func _choose_lamp(i: int) -> void:
 	else:
 		words.text = After.lamps.short("lamp dark", lamps().number(l.id)).replace("{name}", l.name).replace("{off}", str(int(l.off)))
 		says.text = str(l.get("hint", ""))
+	var way: Dictionary = {} if burns else lamps().way(l)
+	if way.has("says"):
+		says.text = str(way.says)
+	go.visible = not way.is_empty()
+	if go.visible:
+		_label(go, str(way.text))
+	_sure = 0
+	key.visible = lamps().fits(l)
+	if key.visible:
+		_label(key, After.lamps.short("lamp key", lamps().turns_left()))
+	_lay_out(get_viewport_rect().size)
 	if shape == "long":
 		says.position.y = words.position.y + 16.0 * maxi(1, words.get_line_count()) + 4.0
 	else:
 		says.position.y = words.position.y + 14.0 * maxi(1, words.get_line_count()) + 1.0
-	var way: Dictionary = {} if burns else lamps().way(l)
-	go.visible = not way.is_empty()
-	if go.visible:
-		go.text = str(way.text)
-		for c in go.box.get_children():
-			if c is Label:
-				c.text = str(way.text)
 	dots.queue_redraw()
 	for b in buttons:
 		b.queue_redraw()
+
+func _label(c: SheetKit.Card, s: String) -> void:
+	c.text = s
+	for l in c.box.get_children():
+		if l is Label:
+			l.text = s
+
+## The first touch asks, the second one turns it: it is a dozen for good.
+func _turn_key() -> void:
+	var l := current()
+	if l.is_empty() or not lamps().fits(l) or hurry():
+		return
+	if _sure == 0:
+		_sure = 240
+		_label(key, After.lamps.short("lamp sure"))
+		Audio.sfx("ui_confirm", -8.0, 0.0)
+		return
+	dots.dark[l.id] = true
+	lamps().turn(l.id)
+	Audio.sfx("lock_click", -4.0)
+	_light(l)
+	GameState.after["seen"] = lamps().count()
+	var i := chosen                  # it stays the chosen one: whoever signs has something to say
+	var k := int(turned.get(i, 0))
+	choose(place)
+	turned[i] = k
+	_choose_lamp(i)
+	if InputPrompts.kind != "touch":
+		buttons[i].grab_focus()
 
 func _lamp_focused(i: int) -> void:
 	on_map = false
@@ -525,8 +573,8 @@ func lamp_key(event: InputEvent, i: int) -> bool:
 			return false
 		_to_map()
 		return true
-	if event.is_action_pressed("ui_down") and go.visible and not (shape == "long" and i + 4 < buttons.size()):
-		go.grab_focus()
+	if event.is_action_pressed("ui_down") and (go.visible or key.visible) and not (shape == "long" and i + 4 < buttons.size()):
+		(go if go.visible else key).grab_focus()
 		return true
 	return false
 

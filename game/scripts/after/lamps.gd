@@ -7,6 +7,8 @@ extends AfterPart
 ##   After.lamps.of("canal_market")        [burning, all] of a place on the map
 ##   After.lamps.look()                    lights whatever has been earned; the places that may earn one call it, and so does the clock
 ##   func milestone_25(room)               in any part: the scene when the 25th burns (50, 75, 100 likewise)
+##   After.lamps.give_key()                the brass key from the scene at fifty: a dozen lamps he may light by hand ("key": true in the
+##                                         list says which). It costs the three tickets, never the job: that stays open and pays later
 
 const EVERY := 120               # ticks between two looks at the dark ones
 const PLATE := 170               # ticks one plate stays
@@ -93,8 +95,16 @@ func look() -> Array:
 	if not has("lamp_list"):
 		return []
 	var fresh: Array = []
+	var hand := by_hand()
 	for l in list():
-		if not burns(l.id) and GameState.check(condition(l)):
+		if burns(l.id) and not hand.has(l.id):
+			continue
+		if not GameState.check(condition(l)):
+			continue
+		if burns(l.id):              # lit with the brass key, and earned after all: the tickets come now
+			hand.erase(l.id)
+			Pay.add_tickets(int(own().get("tickets", 3)))
+		else:
 			fresh.append(l.id)
 	if fresh.is_empty():
 		return fresh
@@ -104,13 +114,52 @@ func look() -> Array:
 		if lamp(id).get("kind", "") != "pier":
 			Pay.add_tickets(int(own().get("tickets", 3)))
 		lit.emit(id)
-	for m in own().get("milestones", []):
-		if before < int(m) and count() >= int(m):
-			_marks.append(int(m))
+	_passed(before)
 	_plates.append_array(fresh)
 	if After.job == null:
 		save()
 	return fresh
+
+## What so many lamps bring by themselves: the scenes at 25, 50, 75 and 100, and the driver of the night bus.
+func _passed(before: int) -> void:
+	for m in own().get("milestones", []):
+		if before < int(m) and count() >= int(m):
+			_marks.append(int(m))
+	if count() >= int(own().get("pass_at", 25)) and not GameState.has_prize("pass"):
+		After.prizes.give("pass")
+		toast(short("lamp pass"))
+
+# ---------------------------------------------------------------- the brass key
+func _brass() -> Dictionary:
+	return book("brass")
+
+func give_key() -> void:
+	if not _brass().has("left"):
+		_brass()["left"] = int(own().get("key", 12))
+		_brass()["turned"] = {}
+
+func turns_left() -> int:
+	return int(_brass().get("left", 0))
+
+## Lamps that burn because somebody had a key, not because the job is done: {id: true}.
+func by_hand() -> Dictionary:
+	var t = _brass().get("turned")
+	return t if t is Dictionary else {}
+
+func fits(l: Dictionary) -> bool:
+	return turns_left() > 0 and bool(l.get("key", false)) and not burns(l.id)
+
+func turn(id: String) -> bool:
+	if not fits(lamp(id)):
+		return false
+	var before := count()
+	_brass()["left"] = turns_left() - 1
+	by_hand()[id] = 1
+	burning()[id] = before + 1
+	lit.emit(id)
+	_passed(before)
+	save()
+	return true
 
 ## Lamps that a result sheet has shown already: no plate in the street for them.
 func told(ids: Array) -> void:
@@ -157,24 +206,29 @@ func _milestone(n: int) -> void:
 # ---------------------------------------------------------------- how to get at a dark one
 const HEADS := {"nc_": "calls", "bt_": "bigtop", "sx_": "line", "ah_": "story"}
 
-## What the button beside a dark lamp says and does: {text, do}. The part it belongs to knows (func lamp_way(lamp)); for the old jobs
-## it is the bus to the nearest stop. {} = there is no button.
+## What the button beside a dark lamp says and does: {text, do}, and "says" when there is something better to say than the hint. The
+## part it belongs to knows (func lamp_way(lamp)); for the old jobs it is the bus to whoever has the work ("go" in the list: room and
+## x). {} = there is no button.
 func way(l: Dictionary) -> Dictionary:
 	for head in HEADS:
 		if str(l.id).begins_with(head):
 			var p: AfterPart = After.parts.get(HEADS[head])
 			return p.lamp_way(l) if p != null and p.has_method("lamp_way") else {}
+	if not GameState.check("gate:lamps"):
+		return {}
+	if l.has("go"):
+		return {"text": short("lamp bus"), "do": bus.bind(str(l.go[0]), int(l.go[1]))}
 	return {"text": short("lamp bus"), "do": bus.bind(str(own().places[l.place].stop))}
 
-## By bus, straight from the map. The driver takes his two dollars unless he knows the pass.
-func bus(stop: String) -> void:
+## By bus, straight from the map: to a stop, or to a door further on (`x`). The driver takes his two dollars unless he knows the pass.
+func bus(room_id: String, x: int = -1) -> void:
 	var fare: int = world.bus_fare()
 	if not GameState.spend(fare):
 		toast("Not enough cash for the fare.")
 		return
 	Audio.sfx("bus_horn")
 	world.close_all_menus()
-	world.ride(stop, "x:%d" % MapMenu.stop_x(stop), fare)
+	world.ride(room_id, "x:%d" % (x if x >= 0 else MapMenu.stop_x(room_id)), fare)
 
 # ---------------------------------------------------------------- the map
 func pause_card() -> Dictionary:

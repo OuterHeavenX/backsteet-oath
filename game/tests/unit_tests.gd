@@ -405,8 +405,14 @@ func test_stats() -> void:
 	check(GameState.points == 1 and GameState.stat("atk") == 6, "respec refunds")
 	GameState.auto_alloc = true
 	var total_lv := GameState.add_xp(100000)
-	check(GameState.level == GameState.MAX_LEVEL and GameState.xp == 0, "level caps at MAX_LEVEL")
-	check(GameState.add_xp(500) == 0, "no XP past max level")
+	check(GameState.level == GameState.MAX_LEVEL and GameState.xp < GameState.xp_needed(GameState.MAX_LEVEL), "level caps at MAX_LEVEL")
+	var stripes := GameState.stripes()
+	var atk := GameState.stat("atk")
+	GameState.xp = 0
+	check(GameState.add_xp(500) == 0 and GameState.xp == 500 and GameState.stripes() == stripes, "past the last level the bar goes on filling")
+	var paid := Pay.have()
+	GameState.add_xp(GameState.xp_needed(GameState.MAX_LEVEL) * 2)
+	check(GameState.stripes() == stripes + 2 and GameState.xp == 500 and Pay.have() == paid + 20 and GameState.stat("atk") == atk, "a full one is a night stripe and ten tickets, and nobody gets stronger")
 	var raw := 6.0 * (1.0 + 5.0 * 0.06)
 	var dmg := maxi(1, int(round(raw * 60.0 / (60.0 + 12.0 * 2.5))))
 	check(dmg >= 1 and dmg < raw, "defense reduces damage but keeps minimum 1")

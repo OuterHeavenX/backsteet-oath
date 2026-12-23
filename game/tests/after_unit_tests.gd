@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -18,11 +18,12 @@ func _tricks() -> void:
 	await tap("kick")
 	await frames(30)
 	check(seen.size() == 1 and seen[0][0] == "kick" and seen[0][1] == e and seen[0][2] == "hit", "tricks: a kick is told once (%s)" % [seen])
+	check(await until(func(): return e.state == "idle" and nico().state == "idle", 300), "tricks: both stand again (%s, %s)" % [e.state, nico().state])
 	seen.clear()
 	e.hp = 1
 	e.position = nico().position + Vector2(26, 0)
 	e.vel = Vector2.ZERO
-	await frames(40)
+	await frames(2)
 	nico().facing = 1
 	await tap("kick")
 	await frames(30)
@@ -408,3 +409,80 @@ func _names() -> void:
 						twice.append("%s in %s and %s" % [f, seen[f], n])
 					seen[f] = n
 	check(twice.is_empty() and seen.size() > 60, "names: no two pieces answer the same call (%s, %d names)" % [twice, seen.size()])
+
+## The brass key: a dozen lamps by hand. It takes no job away and pays no tickets before the job is done.
+func _key() -> void:
+	await evening("int_diner", "west")
+	var lamps = After.lamps
+	GameState.set_flag("lamp_list")
+	lamps.look()
+	tidy("key")
+	var b_star: Dictionary = lamps.lamp("bt_2b")
+	check(not lamps.fits(b_star) and lamps.turns_left() == 0, "key: nobody has one yet")
+	lamps.give_key()
+	lamps.give_key()
+	check(lamps.turns_left() == 12, "key: a dozen turns, however often it is given (%d)" % lamps.turns_left())
+	check(lamps.fits(b_star) and not lamps.fits(lamps.lamp("bt_2a")) and not lamps.fits(lamps.lamp("ah_letter_3")) and not lamps.fits(lamps.lamp("nc_ironworks_3")) \
+		and not lamps.fits(lamps.lamp("sx_day")), "key: it fits a second star, not a won evening, a letter, a hat or Opening Day")
+	var had := Pay.have()
+	var n: int = lamps.count()
+	check(lamps.turn("bt_2b") and lamps.burns("bt_2b") and lamps.count() == n + 1 and lamps.turns_left() == 11 and Pay.have() == had, "key: the lamp burns, one turn less, no tickets")
+	check(not lamps.turn("bt_2b") and not GameState.check("bt_2b") and GameState.check("lamp:bt_2b"), "key: once is enough, and the star itself is still to be had")
+	GameState.from_dict(JSON.parse_string(JSON.stringify(GameState.to_dict())))
+	check(lamps.turns_left() == 11 and lamps.by_hand().has("bt_2b"), "key: it lies in the save")
+	GameState.set_flag("bt_2b")
+	lamps.look()
+	check(Pay.have() == had + 3 and lamps.count() == n + 1 and lamps.by_hand().is_empty(), "key: done after all, the three tickets come and nothing burns twice (%d)" % (Pay.have() - had))
+	lamps.look()
+	check(Pay.have() == had + 3, "key: they come once")
+	lamps.open_map("big_top")
+	await frames(20)
+	var m = w.top_menu()
+	m.choose("big_top")
+	check(m.current().id == "bt_1a" and not m.key.visible, "key: the evening itself wants to be won (%s)" % m.current().get("id", ""))
+	m.hurry()
+	m._lamp_pressed(0)
+	check(m.key.visible, "key: the drawer offers it for the second star (%s)" % m.current().get("id", ""))
+	var dark: String = m.current().id
+	m._turn_key()
+	check(not lamps.burns(dark), "key: the first touch only asks")
+	m._turn_key()
+	check(lamps.burns(dark) and m.current().id == dark and not m.key.visible, "key: the second one turns it, and the lamp stays chosen")
+	m.close()
+	await frames(10)
+
+## At the last level the bar goes on: stripes and tickets, and the sheet of a job counts them.
+func _stripes() -> void:
+	await evening("oq_kettle", "x:700")
+	GameState.level = GameState.MAX_LEVEL
+	GameState.points = 0
+	GameState.xp = GameState.xp_needed(GameState.MAX_LEVEL) - 100
+	GameState.after.erase("stripes")
+	var hp := GameState.max_hp()
+	var had := Pay.have()
+	var from := [GameState.level, GameState.xp, GameState.stripes()]
+	GameState.add_xp(250)
+	check(GameState.stripes() == 1 and GameState.xp == 150 and Pay.have() == had + 10 and GameState.max_hp() == hp, "stripes: a full bar is one stripe and ten tickets")
+	check(Pay.grown(from) == 250, "stripes: what he has gained is counted across the full bar (%d)" % Pay.grown(from))
+	check(w.hud.levelup.visible, "stripes: the card says so")
+	var r := ResultSheet.new()
+	r.data = {"from": from, "xp": [250, 0]}
+	check(r._place(0)[2] == 0 and r._place(250)[2] == 1 and absf(r._place(250)[1] - 150.0 / GameState.xp_needed(30)) < 0.001, "stripes: the sheet's bar runs over too")
+	r.free()
+	check(Pay.xp(2.0) == int(GameState.xp_needed(30) * 0.05 * 2.0 * GameState.ng_mult("reward")), "stripes: jobs pay their share of the bar at the last level as well")
+	var keep = JSON.parse_string(JSON.stringify(GameState.to_dict()))
+	GameState.after.stripes = 0
+	GameState.from_dict(keep)
+	check(GameState.stripes() == 1, "stripes: they lie in the save")
+
+func _bells() -> void:
+	await evening("oq_kettle", "x:700")
+	var j: JobHud = w.hud.job
+	j.bells([["UNDER 1:10", 1], ["NO SPILL", 1]])
+	check(j.busy() and j.below() > 60.0 and j._bell_words > 3.0, "bells: two of them hang there with their words")
+	await frames(260)
+	check(j._bell_words == 0.0, "bells: the words go after four seconds (%.1f)" % j._bell_words)
+	j.bells([["UNDER 1:10", 1], ["NO SPILL", 0]])
+	check(j._bell_hit[1] == 1.0 and j._bell_words > 1.0, "bells: one that is lost moves and says once more which it was")
+	j.clear()
+	check(not j.busy() and j.bell_rows.is_empty(), "bells: gone with the rest")

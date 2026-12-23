@@ -6,7 +6,7 @@ extends Menu
 ##   var answer: String = await ResultSheet.ask(world, {
 ##       "title": "SAL'S STALL", "sub": "CALL 12", "mark": "CLEAN",     the chip at the right
 ##       "marks": [["HANDLED", true], ..],                              up to three bells or stars ("star": true for stars)
-##       "from": [18, 1204], "xp": [461, 310],                          before the job; the job's XP, the fighters' XP
+##       "from": [18, 1204, 0], "xp": [461, 310],                       before the job (level, XP, night stripes); the job's XP, the fighters' XP
 ##       "cash": 86, "tickets": 3, "third": ["HEAT", "3"],
 ##       "rows": [["Time", "2:41"], ..],                                up to three
 ##       "lamps": ["nc_canal_market_1"], "quote": ["sal", "Honest work. I weighed it."],
@@ -64,8 +64,6 @@ func build() -> void:
 	root_panel.add_child(paper)
 	for x in data.get("xp", []):
 		_total += int(x)
-	if GameState.level >= GameState.MAX_LEVEL and data.get("from", [0])[0] >= GameState.MAX_LEVEL:
-		_total = 0
 	_level_shown = int(data.get("from", [GameState.level])[0])
 	var g: Array = data.get("go", ["GO ON", "next"])
 	var s: Array = data.get("stay", ["STAY HERE", "stay"])
@@ -151,7 +149,7 @@ func _physics_process(_d: float) -> void:
 			var was := _place(_xp)
 			_xp = minf(_total, _xp + maxf(1.0, _total / float(FILL[1] - FILL[0])))
 			var now := _place(_xp)
-			if now[0] > was[0]:
+			if now[0] > was[0] or now[2] > was[2]:
 				_level_shown = now[0]
 				_hold = 36
 				Audio.sfx("level_up", -4.0)
@@ -169,7 +167,7 @@ func _physics_process(_d: float) -> void:
 		armed_at = Time.get_ticks_msec() + ARM_MS
 	paper.queue_redraw()
 
-## [level, share of its bar] after `n` more XP than he had before.
+## [level, share of its bar, night stripes] after `n` more XP than he had before.
 func _place(n: float) -> Array:
 	var f: Array = data.get("from", [GameState.level, GameState.xp])
 	var l := int(f[0])
@@ -177,7 +175,11 @@ func _place(n: float) -> Array:
 	while l < GameState.MAX_LEVEL and x >= GameState.xp_needed(l):
 		x -= GameState.xp_needed(l)
 		l += 1
-	return [l, x / GameState.xp_needed(l) if l < GameState.MAX_LEVEL else 1.0]
+	var s := int(f[2]) if f.size() > 2 else 0
+	while l >= GameState.MAX_LEVEL and x >= GameState.xp_needed(l):
+		x -= GameState.xp_needed(l)
+		s += 1
+	return [l, x / GameState.xp_needed(l), s]
 
 func _count(n: int) -> int:
 	return int(round(n * clampf(float(t - COUNT[0]) / float(COUNT[1] - COUNT[0]), 0.0, 1.0)))
@@ -222,7 +224,7 @@ func _draw_paper() -> void:
 	p.draw_colored_polygon(HUD._skew_rect(bar.grow(1.5), 4.0), Color(0, 0, 0, 0.6))
 	p.draw_colored_polygon(HUD._skew_rect(bar, 4.0), Color(0.06, 0.16, 0.2))
 	var f: Array = data.get("from", [GameState.level, 0])
-	if int(f[0]) == pl[0] and pl[0] < GameState.MAX_LEVEL:
+	if int(f[0]) == pl[0] and pl[2] == (int(f[2]) if f.size() > 2 else 0):
 		var old := clampf(float(f[1]) / GameState.xp_needed(int(f[0])), 0.0, 1.0)
 		p.draw_colored_polygon(HUD._skew_rect(Rect2(bar.position, Vector2(maxf(5.0, bar.size.x * pl[1]), bar.size.y)), 4.0), UIKit.XPC)
 		p.draw_colored_polygon(HUD._skew_rect(Rect2(bar.position, Vector2(maxf(5.0, bar.size.x * old), bar.size.y)), 4.0), Color(UIKit.XPC.darkened(0.35)))
@@ -231,11 +233,11 @@ func _draw_paper() -> void:
 	p.draw_colored_polygon(HUD._skew_rect(Rect2(bar.position + Vector2(1, 1), Vector2(maxf(4.0, bar.size.x * pl[1] - 2.0), 4)), 1.4), Color(1, 1, 1, 0.22))
 	if pl[0] < GameState.MAX_LEVEL:
 		_text(UIKit.font_num, Vector2(360, y + 11.5), "LV %d" % (pl[0] + 1), 11.0, UIKit.DIM)
+	elif pl[2] > 0:
+		HUD._stripes(p, Vector2(360, y + 2.0), pl[2], 10.0)
 	var xp: Array = data.get("xp", [])
 	var words := ""
-	if _total == 0 and GameState.level >= GameState.MAX_LEVEL:
-		words = "Nothing left to learn. Tickets instead."
-	elif xp.size() > 1 and int(xp[1]) > 0:
+	if xp.size() > 1 and int(xp[1]) > 0:
 		words = "+%d XP %s   +%d the fight" % [int(xp[0]), str(data.get("for", "the job")), int(xp[1])]
 	elif not xp.is_empty() and int(xp[0]) > 0:
 		words = "+%d XP" % int(xp[0])

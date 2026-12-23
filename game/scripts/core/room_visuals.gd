@@ -291,6 +291,11 @@ func _set_shown(node: CanvasItem, on: bool) -> void:
 ## Re-checks everything story-gated against the current state, for art that changes while the player is in the room
 ## (Kiki finishing her mural). A room built later reads the same conditions, so the two always agree.
 ## When another complete picture of the room is due (moods), it fades in over `secs`.
+## This mood from now on, whatever the story says ("" = the main picture): for this visit and every one until After.over() forgets it.
+func set_mood(m: String, secs: float = 0.9) -> void:
+	asked[str(room.room_id)] = m
+	refresh_state(secs)
+
 func refresh_state(secs: float = 0.9) -> void:
 	var m := _pick_mood()
 	if m != mood:

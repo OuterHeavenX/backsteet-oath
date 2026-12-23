@@ -13,7 +13,7 @@ var prizes: Node:                     # After.prizes.has("cone"), see prizes.gd
 	get: return parts.get("prizes")
 var home := {}                        # where he stood when the job began: {room, x}
 var paying := false                   # the sheet with the results is open: the card of a new level waits
-var began: Array = [1, 0]             # level and XP when the job began: the sheet fills its bar from there
+var began: Array = [1, 0, 0]          # level, XP and night stripes when the job began: the sheet fills its bar from there
 
 ## The piece whose call, bout or ride runs at this moment. Meanwhile the streets keep out of it: no patrols, no ambushes, no parcels.
 var job: AfterPart = null:
@@ -63,7 +63,7 @@ func dress(room: Node) -> void:
 func resume(room_id: String) -> void:
 	for p in parts.values():
 		if job == null and p is AfterPart and p.resumes(room_id):
-			began = [GameState.level, GameState.xp]
+			began = [GameState.level, GameState.xp, GameState.stripes()]
 			home = {"room": room_id, "x": 0}
 			p.run += 1
 			job = p
@@ -126,7 +126,7 @@ func why_not() -> String:
 
 ## A call, a bout or a ride begins. The part does what it does until it says finish(); meanwhile it alone saves (saves_here).
 func start(part: AfterPart) -> bool:
-	began = [GameState.level, GameState.xp]
+	began = [GameState.level, GameState.xp, GameState.stripes()]
 	if job == part:
 		return true                      # the next one, straight from the sheet of the last
 	if why_not() != "":
@@ -157,7 +157,7 @@ func finish(part: AfterPart, res: Dictionary, on: Array = ["next"]) -> String:
 	if lamps:
 		lamps.told(fresh)
 	paying = false
-	began = [GameState.level, GameState.xp]
+	began = [GameState.level, GameState.xp, GameState.stripes()]
 	if not answer in on:
 		over(part)
 	return answer

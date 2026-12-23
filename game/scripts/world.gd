@@ -52,6 +52,7 @@ func _ready() -> void:
 	tutor.world = self
 	add_child(tutor)
 	GameState.leveled_up.connect(_on_leveled)
+	GameState.striped.connect(func(n: int, tickets: int): hud.show_level_up(GameState.level, {"stripe": n, "tickets": tickets}))
 	InputPrompts.pad_disconnected.connect(_on_pad_disconnected)
 	Story.world = self
 	After.drop()
@@ -183,7 +184,7 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	if not Content.rooms.has(id):
 		id = "oq_kettle"
 		spawn = "west"
-	SpriteLib.clear_room_cache(str(Content.room(id).get("district", "")))
+	SpriteLib.clear_room_cache(str(Content.room(id).get("district", "")), After.job.cast() if After.job != null else [])
 	if first:
 		After.resume(id)      # the game was closed at a stop of the line: the ride goes on, so nobody else may think this is a quiet evening
 	GameState.room = id

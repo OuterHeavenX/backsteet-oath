@@ -95,10 +95,10 @@ func _header() -> Control:
 	_bars.append(hpb)
 	var maxed := gs.level >= gs.MAX_LEVEL
 	var need := gs.xp_needed(gs.level)
-	bars.add_child(_bar_caption("XP", "MAX LEVEL" if maxed else "%d / %d" % [gs.xp, need]))
+	bars.add_child(_bar_caption("NIGHT STRIPE %d" % (gs.stripes() + 1) if maxed else "XP", "%d / %d" % [gs.xp, need]))
 	var xpb := SheetKit.SkewBar.new(SheetKit.fs(4))
-	xpb.max_v = 1.0 if maxed else float(need)
-	xpb.segs = [[1.0 if maxed else float(gs.xp), UIKit.XPC]]
+	xpb.max_v = float(need)
+	xpb.segs = [[float(gs.xp), UIKit.XPC]]
 	xpb.back = Color(0.06, 0.16, 0.2, 0.8)
 	bars.add_child(xpb)
 	_bars.append(xpb)

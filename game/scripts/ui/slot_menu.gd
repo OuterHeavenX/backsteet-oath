@@ -86,7 +86,7 @@ func _slot_card(slot: int, si: Dictionary) -> SheetKit.Card:
 		var chips := UIKit.hbox(4)
 		chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		chips.add_child(SheetKit.chip("LV %d" % int(si.level), Color(UIKit.XPC.r, UIKit.XPC.g, UIKit.XPC.b, 0.16), UIKit.XPC, 9.5))
+		chips.add_child(SheetKit.chip("LV %d" % int(si.level) + ("+%d" % int(si.stripes) if int(si.get("stripes", 0)) > 0 else ""), Color(UIKit.XPC.r, UIKit.XPC.g, UIKit.XPC.b, 0.16), UIKit.XPC, 9.5))
 		if int(si.get("ng_cycle", 0)) > 0:
 			chips.add_child(SheetKit.chip("NG+%d" % int(si.ng_cycle), UIKit.DANGER, Color.WHITE, 9.0))
 		if int(si.get("lamps", 0)) > 0:

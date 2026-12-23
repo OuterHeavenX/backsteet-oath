@@ -5,6 +5,8 @@ extends Control
 ## clears them:
 ##
 ##   hud.job.strip("APPLAUSE", 0.4, UIKit.MUSTARD, [0.5])     a slanted bar under the clock; marks are lines on it
+##   hud.job.bells([["UNDER 1:10", 1], ["NO SPILL", 1]])      the two bells of a call: 1 = still to be had, 0 = lost, 2 = won. The words
+##                                                            hang under the strip for four seconds, then only the bells do
 ##   hud.job.slip("HEAT 3", "level")                          a chip under Nico's plate
 ##   hud.job.board3([["6:15", "MIND THE DOORS"], ..])         the departure board at the right, the first row in mustard
 ##   hud.job.lamp_plate("LAMP 28: ..", "Signed: ..", 1)       the plate of a lamp, by itself gone after 170 ticks
@@ -19,6 +21,10 @@ var strip_text := ""             # a few words at the right end, "3 of 5"
 var _v := 0.0
 var _want := 0.0
 var _hit := 0.0                  # the bar jumps for a moment when it moves
+var bell_rows: Array = []        # [words, state]
+var _bell_words := 0.0           # seconds the words still hang
+var _bell_hit: Array = [0.0, 0.0, 0.0]
+const BELL_SECS := 4.0
 var slip_text := ""
 var slip_icon: Texture2D
 var _slip_new := 0.0
@@ -39,6 +45,7 @@ func clear() -> void:
 	strip()
 	slip()
 	board3()
+	bells()
 
 ## "" = off. `value` 0 to 1 may go beyond 1 (the bar is full then and glows).
 func strip(label: String = "", value: float = 0.0, col: Color = UIKit.MUSTARD, marks: Array = [], text: String = "") -> void:
@@ -51,6 +58,21 @@ func strip(label: String = "", value: float = 0.0, col: Color = UIKit.MUSTARD, m
 	strip_col = col
 	strip_marks = marks
 	strip_text = text
+	queue_redraw()
+
+## Up to three rows of [words, state]; nothing = away. A bell that is lost gives a dull ding, one that is won a clear one.
+func bells(list: Array = []) -> void:
+	var fresh := list.size() != bell_rows.size()
+	for i in list.size():
+		if fresh or i >= bell_rows.size() or bell_rows[i][0] != list[i][0]:
+			fresh = true
+		elif bell_rows[i][1] != list[i][1]:
+			_bell_hit[i] = 1.0
+			_bell_words = maxf(_bell_words, 1.6)
+			Audio.sfx("desk_bell" if int(list[i][1]) == 2 else "wood_knock", -10.0, 0.0)
+	if fresh:
+		_bell_words = BELL_SECS if not list.is_empty() else 0.0
+	bell_rows = list.map(func(b): return [str(b[0]), int(b[1])])
 	queue_redraw()
 
 ## `icon`: a picture or the name of an icon.
@@ -83,10 +105,12 @@ func lamp_plate(title: String, sub: String = "", lamp: int = 0) -> void:
 func below() -> float:
 	if plate_t > 0.0:
 		return 88.0
+	if not bell_rows.is_empty():
+		return 78.0
 	return 66.0 if strip_label != "" else 0.0
 
 func busy() -> bool:
-	return strip_label != "" or not rows.is_empty()
+	return strip_label != "" or not rows.is_empty() or not bell_rows.is_empty()
 
 func _process(delta: float) -> void:
 	var again := false
@@ -104,12 +128,21 @@ func _process(delta: float) -> void:
 	if plate_t > 0.0 and not get_tree().paused:
 		plate_t -= delta
 		again = true
+	if _bell_words > 0.0 and not get_tree().paused:
+		_bell_words = maxf(0.0, _bell_words - delta)
+		again = true
+	for i in 3:
+		if _bell_hit[i] > 0.0:
+			_bell_hit[i] = maxf(0.0, _bell_hit[i] - delta * 2.4)
+			again = true
 	if again:
 		queue_redraw()
 
 func _draw() -> void:
 	if strip_label != "":
 		_draw_strip()
+	if not bell_rows.is_empty() and plate_t <= 0.0:
+		_draw_bells()
 	if slip_text != "":
 		_draw_slip()
 	if not rows.is_empty():
@@ -138,6 +171,40 @@ func _draw_strip() -> void:
 	for m in strip_marks:
 		var mx := x + w * float(m)
 		draw_line(Vector2(mx + 2.0, r.position.y - 1.0), Vector2(mx, r.end.y + 1.0), UIKit.CREAM if _v >= float(m) else Color(1, 1, 1, 0.5), 1.5)
+
+## A row in the middle: bell and words, bell and words; without the words the bells move together.
+func _draw_bells() -> void:
+	var f := UIKit.font_bold
+	var y := 73.0 if strip_label != "" else 56.0
+	var k := clampf(_bell_words / 0.35, 0.0, 1.0)
+	var wide: Array = []
+	var total := 0.0
+	for b in bell_rows:
+		wide.append(15.0 + (f.get_string_size(b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 12.0) * k)
+		total += wide[-1]
+	var x := (size.x - total) * 0.5
+	for i in bell_rows.size():
+		var b: Array = bell_rows[i]
+		var lost: bool = b[1] == 0
+		var col := UIKit.MUSTARD if b[1] == 2 else (Color(0.62, 0.58, 0.66) if lost else UIKit.CREAM)
+		bell(self, Vector2(x + 6.0, y), 4.6 + 2.4 * _bell_hit[i], col, b[1] == 2, lost)
+		if k > 0.0:
+			_words(f, Vector2(x + 15.0, y + 3.5), b[0], 9, Color(col, k))
+		x += wide[i]
+
+## A desk bell: full when it is won, an outline while it is to be had, struck through when it is gone.
+static func bell(c: CanvasItem, at: Vector2, r: float, col: Color, full: bool, lost: bool = false) -> void:
+	var dome := PackedVector2Array()
+	for i in 13:
+		var a := PI + PI * i / 12.0
+		dome.append(at + Vector2(cos(a), sin(a)) * r + Vector2(0, r * 0.4))
+	c.draw_colored_polygon(dome, col if full else Color(0.05, 0.03, 0.07, 0.72))
+	dome.append(dome[0])
+	c.draw_polyline(dome, col, 1.2, true)
+	c.draw_line(at + Vector2(-r * 1.15, r * 0.75), at + Vector2(r * 1.15, r * 0.75), col, 1.4)
+	c.draw_circle(at + Vector2(0, -r * 0.8), maxf(1.0, r * 0.2), col, true, -1.0, true)
+	if lost:
+		c.draw_line(at + Vector2(-r * 1.1, r * 0.9), at + Vector2(r * 1.1, -r * 0.9), UIKit.DANGER, 1.6)
 
 func _draw_slip() -> void:
 	var f := UIKit.font_bold
