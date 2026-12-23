@@ -354,6 +354,22 @@
   ],
   "note": "City map (480x260 units): seven districts, the Underline, the sea and the pier. Pins are in ui2/map.json (texels of this image)."
  },
+ "map_lit": {
+  "file": "map_lit.png",
+  "size": [
+   960,
+   520
+  ],
+  "note": "The same with every lamp lit; the lamp map shows it around the lamps that burn."
+ },
+ "map_night": {
+  "file": "map_night.png",
+  "size": [
+   960,
+   520
+  ],
+  "note": "The city map by night, every lamp out (960x520 texels = 480x260 units)."
+ },
  "name_tag": {
   "file": "name_tag.png",
   "size": [
