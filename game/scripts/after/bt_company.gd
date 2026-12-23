@@ -8,7 +8,10 @@ extends Node
 ## tent.mine(r) behind every wait. The numbers are own.num.company, places own.lists (pies), the words bt_ours, bt_pairs, bt_e8_*, bt_bow.
 
 const PAIRS := [["rhea", "lou"], ["duke", "otto"], ["jett", "mae"], ["kowal", "birdie"]]
-const MIKE := Vector2(790, 216)       # Harold stands where she sits on the other evenings
+const MIKE := Vector2(793, 216)       # Harold stands on the podium where she sits on the other evenings: he hides her painted twin
+const PODIUM := 46.0
+const STOOL := Rect2(315, 162, 38, 62)      # where Benny sits in the picture of the show
+const HOUSE := "res://assets/bg2/bw_bigtop/base_0.webp"
 const HERS := Color(1.0, 0.70, 0.84)
 const PLACE := 264.0                  # where a guest stops behind the curtain
 const LANE := 286.0                   # the Front Desk forms a line
@@ -26,6 +29,7 @@ var room: Node:
 	get: return tent.world.room if tent != null and tent.world != null and is_instance_valid(tent.world) else null
 var tess: Partner
 var harold: AfterThing
+var stool: Sprite2D                  # Benny's corner without Benny
 var reached := 0                     # the pair he has got to (4 = Benny): AGAIN goes on there, nobody is beaten twice
 var helped := false                  # she has given him her hand this evening
 var lifting := false                 # .. and is doing so now
@@ -90,14 +94,16 @@ func begin() -> void:
 		tess.tent = tent
 		tess.every = int(_n("tess_every", 110.0))
 		tess.strikes_boss = _n("tess_guest", 0.03)
-		tess.wear_hat("tophat")
 	tess.position = room.clamp_ground(p.position + Vector2(-p.facing * 44.0, 6.0))
 	tess.scripted_anim = ""
+	tess.wear_hat("tophat")
 	_fights(true)
 	tent.spot(tess, HERS)
 	_reel("an_tess", false)
+	if not is_instance_valid(stool):
+		stool = _empty_stool()
 	if harold == null or not is_instance_valid(harold):
-		harold = AfterThing.put(room, "harold_box", MIKE, {"size": Vector2(40, 70), "color": Color("8a2f3a")})
+		harold = AfterThing.put(room, "harold_box", MIKE, {"size": Vector2(40, 70), "lift": PODIUM, "color": Color("8a2f3a")})
 	harold.position = MIKE
 	if not room.trick.is_connected(_on_trick):
 		room.trick.connect(_on_trick)
@@ -113,11 +119,12 @@ func opening(r: int) -> bool:
 	_fights(false)
 	tess.position = Vector2(MIKE.x - 44.0, 228)
 	tess.facing = 1
-	harold.position = MIKE + Vector2(128, 0)
+	harold.position = MIKE + Vector2(92, 0)
 	Audio.sfx("barrel_roll", -12.0)
 	await harold.move_to(MIKE.x, 110.0)
 	if not tent.mine(r):
 		return false
+	harold.position = MIKE
 	Audio.sfx("land", -10.0)
 	if _first("bt_e8_desk") and not await _boxes("bt_e8_desk", r):
 		return false
@@ -259,7 +266,7 @@ func _ours() -> void:
 	room.withdraw("ours")
 	if off > half:
 		_begin_swing(false)
-	elif off >= -half and there:
+	elif off >= -half and there and not p.is_airborne():
 		if p.control_enabled and p.tickc - maxi(int(p.last_press.punch), int(p.last_press.kick)) <= 2:
 			_begin_swing(true)
 		else:
@@ -298,6 +305,7 @@ func _drop_ring() -> void:
 func _arms_down() -> void:
 	if room != null and is_instance_valid(room.player):
 		room.player.set_calm({})
+		room.release_camera()
 	if tess != null and is_instance_valid(tess):
 		tess.scripted_anim = ""
 
@@ -323,8 +331,9 @@ func _begin_swing(both: bool) -> void:
 		p.vel = Vector2.ZERO
 		p.z = 0.0
 		p.facing = dir
-		p.invuln = 70
+		p.invuln = CONTACT + 1          # from then on everybody near is off his feet, and nobody blinks in this picture
 		p.set_calm({"speed": 0.0, "pose": "punch_c", "drop": false})
+		room.focus_camera(at.x, 1.16)
 	Audio.sfx("whoosh", -2.0)
 
 func _swing() -> void:
@@ -344,6 +353,7 @@ func _swing() -> void:
 	elif s.t >= 30:
 		swinging = {}
 		tess.swing_t = 0
+		p.invuln = maxi(p.invuln, 30 if s.both else 0)
 		_arms_down()
 
 func _lands(at: Vector2, both: bool) -> void:
@@ -366,11 +376,14 @@ func _lands(at: Vector2, both: bool) -> void:
 			/ maxf(a.defense_factor() * a.incoming_mult(), 0.05), 1 if off.x >= 0.0 else -1)
 		if a is Boss and both:
 			a.tired = int(_n("ours_stun", 120.0))      # he is on his feet again, and has no breath to use them
+	room.call_out(tess, "")            # the word is in the air already
 	if not both:
 		room.do_hitstop(4)
 		tent.make_room(room, tess)
 		room.call_out(tess, _word(1), 1.8)
 	else:
+		room.player.invuln = 0
+		room.player.body.modulate.a = 1.0
 		room.do_hitstop(13)
 		room.shake(5)
 		Audio.sfx("crowd_cheer", -1.0)
@@ -384,12 +397,12 @@ func _lands(at: Vector2, both: bool) -> void:
 ## What the two of them send over the sawdust: a gold ring that runs outwards and is gone.
 class Wave extends Node2D:
 	var reach := 130.0
-	var k := 0.0
+	var k := 0.1
 
 	func _physics_process(d: float) -> void:
 		if get_tree().paused:
 			return
-		k += d / 0.42
+		k += d / 0.55
 		queue_redraw()
 		if k >= 1.0:
 			queue_free()
@@ -397,12 +410,12 @@ class Wave extends Node2D:
 	func _draw() -> void:
 		var r := reach * (1.0 - pow(1.0 - minf(k, 1.0), 2.5))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-		draw_circle(Vector2.ZERO, r, Color(1.0, 0.86, 0.36, 0.26 * (1.0 - k)))
+		draw_circle(Vector2.ZERO, r, Color(1.0, 0.86, 0.36, 0.34 * (1.0 - k * k)))
 		for i in 3:
-			draw_arc(Vector2.ZERO, maxf(r - i * 9.0, 1.0), 0.0, TAU, 48, Color(1.0, 0.92, 0.55, (0.95 - i * 0.28) * (1.0 - k)), 5.0 - i * 1.3)
+			draw_arc(Vector2.ZERO, maxf(r - i * 9.0, 1.0), 0.0, TAU, 48, Color(1.0, 0.92, 0.55, (1.0 - i * 0.28) * (1.0 - k * k)), 7.0 - i * 2.0)
 		for i in 12:
 			var way := Vector2.from_angle(TAU * i / 12.0 + 0.13)
-			draw_line(way * r * 0.72, way * r * 1.04, Color(1.0, 0.95, 0.7, 0.8 * (1.0 - k)), 3.0)
+			draw_line(way * r * 0.72, way * r * 1.04, Color(1.0, 0.95, 0.7, 0.9 * (1.0 - k * k)), 4.0)
 
 # ---------------------------------------------------------------- the main event
 ## All of them, two by two, then Benny. False = this try is over.
@@ -509,6 +522,8 @@ func _benny(r: int) -> bool:
 	if tent.tries == 0 and not await tent.wait(room, 1.3) or not tent.mine(r):      # that was everybody
 		return false
 	_reel("an_benny", false)
+	if is_instance_valid(stool):
+		stool.visible = true            # .. but his stool is empty
 	if not await _come(["benny"], 1.0, r):
 		return false
 	tent.show.air("benny")
@@ -554,6 +569,7 @@ func fallen() -> bool:
 	tent.state = "hand"                # not a fight for the moment: every trick breaks off and tidies up
 	tent.show.points = tent.num("applause", "floor", 10.0)
 	tent.crowd("sit")
+	tent._hush()
 	Audio.sfx("crowd_ooh", -4.0)
 	Audio.duck_music(true)
 	room.vis.set_darkness(0.42, 0.5)
@@ -563,10 +579,10 @@ func fallen() -> bool:
 		a.hold = true
 	_step_back(away, r)
 	_fights(false)
-	var side := 1 if tess.position.x >= p.position.x else -1
-	if absf(p.position.x + side * 25.0 - 640.0) > 280.0:
+	var side := -p.facing              # he lies on his back, and that is where his head is
+	if absf(p.position.x + side * 32.0 - 640.0) > 290.0:
 		side = -side
-	await tent.walk(room, tess, p.position + Vector2(side * 25.0, 1.0), 190.0, "run")
+	await tent.walk(room, tess, p.position + Vector2(side * 32.0, 2.0), 190.0, "run")
 	if not tent.mine(r):
 		return true
 	tess.facing = -side
@@ -694,6 +710,7 @@ func _bowing(first: bool, r: int) -> void:
 	tess.position = FRONT + Vector2(11, 0)
 	p.facing = 1
 	tess.facing = -1
+	tess.wear_hat("")                  # one bows without it
 	room.vis.set_darkness(1.0, 0.25)
 	Audio.sfx("lamp_on", -4.0)
 	Audio.sfx("crowd_cheer", 0.0)
@@ -829,6 +846,51 @@ func _reel(id: String, on: bool) -> void:
 		if x.name == id and is_instance_valid(x.spr):
 			x.spr.visible = on
 
+## In the picture of the show Benny is painted on his stool, in the one of the lit house the stool stands there alone: a piece of that one,
+## in the light of the show and with soft edges, takes him out of the picture. (To go when there is a still "benny_up".)
+func _empty_stool() -> Sprite2D:
+	var on: Node = null
+	for x in room.vis.life.reels:
+		if x.name == "an_benny" and is_instance_valid(x.spr):
+			on = x.spr.get_parent()
+	var whole := load(HOUSE) as Texture2D if on != null and ResourceLoader.exists(HOUSE) else null
+	if whole == null:
+		return null
+	var im := whole.get_image()
+	if im.is_compressed():
+		im.decompress()
+	im = im.get_region(Rect2i(int(STOOL.position.x * 3.0), int((STOOL.position.y + 28.0) * 3.0), int(STOOL.size.x * 3.0), int(STOOL.size.y * 3.0)))
+	im.convert(Image.FORMAT_RGBA8)
+	for y in im.get_height():
+		for x in im.get_width():
+			var c := im.get_pixel(x, y)
+			var edge := minf(minf(x, im.get_width() - 1 - x), minf(y, im.get_height() - 1 - y))
+			im.set_pixel(x, y, Color(c.r * 0.36, c.g * 0.23, c.b * 0.52, clampf(edge / 8.0, 0.0, 1.0)))
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(im)
+	s.centered = false
+	s.position = STOOL.position
+	s.scale = Vector2.ONE / 3.0
+	s.visible = false
+	on.add_child(s)
+	return s
+
+## What a bell may cut short: a swing goes on to its end, a ring closes another time. And his voice comes from the top of his box, not
+## from the middle of it.
+func _physics_process(_d: float) -> void:
+	if room == null or tess == null or get_tree().paused:
+		return
+	if not tent.fighting():
+		if not swinging.is_empty() and room.hitstop <= 0:
+			_swing()
+		elif mark != null:
+			_drop_ring()
+			owed = true
+	var desk: Array = tent.own().lists.desk
+	for x in room.bubbles:
+		if is_instance_valid(x) and x.spot == Vector2(float(desk[0]), float(desk[1])):
+			x.spot = Vector2(MIKE.x, MIKE.y - PODIUM - 72.0)
+
 ## The evening is over, however it ended.
 func leave() -> void:
 	cut = true
@@ -847,5 +909,8 @@ func leave() -> void:
 	if tess != null and is_instance_valid(tess):
 		room.remove_npc(tess)
 	tess = null
+	if is_instance_valid(stool):
+		stool.queue_free()
+	stool = null
 	_reel("an_tess", true)
 	_reel("an_benny", true)

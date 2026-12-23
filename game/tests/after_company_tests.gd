@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## her hand, Benny, the bow, and the whole evening with one button at three levels.
 
 const PARTS := ["line", "three", "ours", "curb", "early", "punch", "kick", "hand", "again", "benny_punch", "benny_kick", "benny_14", "benny_30", "seen",
-	"bow", "bow_tap", "bow_skip", "bow_again", "still", "quit", "all_18", "all_24", "all_30"]
+	"bow", "bow_tap", "bow_skip", "bow_again", "still", "quit", "quit_bow", "second", "all_18", "all_24", "all_30"]
 
 var most := 0                        # fighter sheets in memory at once, and when
 var fulls: Array = []
@@ -51,8 +51,15 @@ func _count(t: Node, what: String) -> int:
 
 # ---------------------------------------------------------------- the bouts
 func _line() -> void:
+	var early := [0]
+	(func():
+		await until(func(): return After.parts.bigtop.company != null and After.parts.bigtop.company.harold != null, 1500)
+		await until(func(): return w.dialogue_active(), 1500)
+		early[0] = 1
+		await snap("c_desk")).call()
 	var t: Node = await _open(18, 0, false)
 	var c: BtCompany = t.company
+	check(early[0] == 1, "line: she asks him before the first bell")
 	check(GameState.after.bigtop.seen.has("bt_e8_desk"), "line: Harold has been asked")
 	check(c.harold.position.x == BtCompany.MIKE.x and room().find_npc("tess") == c.tess and room().batter == c.tess, "line: he is at the microphone, she is in the ring")
 	await frames(60)
@@ -197,7 +204,14 @@ func _through(button: String) -> void:
 			if g.tricks > 0:
 				shown[g.id] = g.tricks
 		await brawl(button, func(): return t.state != "guest" or ids != t.guests.map(func(g): return g.id), 60)
-		if t.state == "hello":
+		if t.state == "hello" and ids == ["rhea", "lou"]:
+			await until(func(): return t.guests.is_empty() or t.guests[0].b.lean != 0.0, 120)
+			await frames(14)
+			await snap("c_home_" + button)
+			await until(func(): return not t.guests.is_empty() and t.guests[0].id == "duke", 200)
+			await frames(26)
+			await snap("c_swap_" + button)
+		elif t.state == "hello":
 			await frames(10)
 	print("NOTE %s: done after %d s, tricks %s, bravos %d, ours %d" % [button, _clock() - from, shown, _count(t, "bravo"), _count(t, "ours")])
 	check(t.state == "over", "%s alone gets through the main event" % button)
@@ -263,6 +277,9 @@ func _benny(button: String, level: int, limit: float) -> void:
 	var t: Node = await _pair(4, level)
 	check(t.guests.size() == 1 and t.guests[0].id == "benny" and t.guests[0].b.hat == "", "benny: he has taken the towel off")
 	var from := _clock()
+	await frames(60)
+	if button == "punch" and level == 18:
+		await snap("c_benny")
 	await brawl(button, func(): return t.state != "guest", 9000)
 	print("NOTE benny %s at level %d: %d s, ours %d" % [button, level, _clock() - from, _count(t, "ours")])
 	check(t.state == "over" and _clock() - from <= limit, "benny: %s alone within %d s" % [button, limit])
@@ -344,6 +361,9 @@ func _bow() -> void:
 	check(await until(func(): return c.things.size() >= 8, 3000), "bow: flowers")
 	await frames(60)
 	await snap("c_flowers")
+	await until(func(): return After.paying or w.top_menu() != null, 3000)
+	await frames(2)
+	await snap("c_last")
 	check(await until(func(): return w.top_menu() is ResultSheet, 3000), "bow: and the sheet")
 	var talks: Array = t.show.told.filter(func(x): return x[0] == "say" and x[1] == "bt_bow")
 	check(talks.size() == 3, "bow: three times (%d)" % talks.size())
@@ -418,6 +438,46 @@ func _quit() -> void:
 	t.give_up()
 	await frames(70)
 	tidy("quit between two pairs")
+
+func _quit_bow() -> void:
+	for at in [60, 260, 700]:
+		var t: Node = await _to_the_bow(false)
+		await frames(at)
+		t.give_up()
+		await frames(90)
+		check(room().couple == null and not room().cutscene, "quit_bow: nobody stands there hand in hand")
+		tidy("quit_bow %d" % at)
+
+## ONLY THE SECOND BOUT, for the throw that floors three.
+func _second() -> void:
+	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
+	var t: Node = After.parts.bigtop
+	t.raise(8, 1, true)
+	await until(func(): return t.state == "bout", 1500)
+	check(await brawl("kick", func(): return t.state == "over", 9000), "second: KICK alone wins it")
+	await press_sheet("stay")
+	await frames(60)
+	check(not GameState.after.bigtop.has("run"), "second: nothing is left open")
+	tidy("second")
+
+## How far a player gets who does nothing but walk up and strike, and can be hurt. (Not a part of the ordinary run: ONLY=mortal.)
+func _mortal() -> void:
+	var t: Node = await _pair(0)
+	god = false
+	var from := _clock()
+	var downs := 0
+	while t.state != "over" and _clock() - from < 400.0:
+		await brawl("punch", func(): return t.state != "guest", 60)
+		if w.top_menu() is ResultSheet:
+			downs += 1
+			print("NOTE mortal: down at pair %d after %d s" % [t.company.reached, _clock() - from])
+			await press_sheet("go")
+			await until(func(): return t.state == "guest", 900)
+		elif t.state != "guest":
+			await frames(10)
+	print("NOTE mortal: %d s, %d times down, her hand %s, health %d of %d" % [_clock() - from, downs, t.company.helped, nico().hp, nico().max_hp])
+	god = true
+	await press_sheet("stay")
 
 # ---------------------------------------------------------------- the whole evening
 func _whole(level: int) -> void:
