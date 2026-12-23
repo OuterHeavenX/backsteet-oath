@@ -23,7 +23,21 @@ ONLY=fence,queue godot --headless --fixed-fps 60 res://tests/act4_west_tests.tsc
 | `act4_west` `steps` `birdie` `velvet` `lobby` `records` `tell` `crew` `date` `stalls` `crane` `dawn` | The act in the order in which it is played, one suite for each file of `scripts/act4` |
 | `act4_jobs_pier` `jobs_town` `jobs_mix` `hooks` | Its side jobs, and what the act changed in older rooms |
 
-`act4_base.gd` holds what the suites of Act IV share. A whole one can take longer than five minutes: run its parts side by side.
+| `after_unit` `after_saves` `after_ui` `after_packs` | A Hundred Lamps, the ground: what it leans on in the engine; saves of finished games, broken and closed ones; its screens on every shape of screen; the web version while the file of its seven places is still on its way |
+| `after_lamps` `after_prizes` `after_story` | What lights each lamp, strings, map and milestones; the hat tree and what its things do; which scene is due where |
+| `after_board` `after_calls` `after_corner` `after_lanes` `after_hats` `after_odd` | Night Calls: the board, the frame of a call, nine kinds, eight men in hats, twelve odd ones |
+| `after_bigtop` `after_evening` `after_house` `after_guests` `after_guests2` `after_company` | The Big Top: the frame, the evening and its posters, the house that has to be entertained, the guests |
+| `after_line` `after_service` `after_stops` `after_stops2` `after_records` `after_guards` `after_arthur` | Line 4 to the sea: the frame, a service from the landing to the sheet, the stops, the records and the landing, the guardians |
+| `after_evenings` `after_callers` `after_opening` | The story around them: off the air; the man who only taps, and the stationmaster; letters, Opening Day, the wedding |
+| `after_play` | Somebody who plays on and on: many calls or evenings in one game, with two feet and one button |
+
+`act4_base.gd` holds what the suites of Act IV share, `after_base.gd` what those of A Hundred Lamps share. A whole one can take longer
+than five minutes: run its parts side by side (`ONLY=`).
+
+- A part of an `after_*` suite takes photographs at every `await snap("name")` when `SNAP=<folder>` is set and the game has a window
+  (`xvfb-run`, without `--headless`); in an ordinary run these lines do nothing.
+- `after_play` takes `COUNT` `LEVEL` `LAMPS` `HEAT` `BUTTON=punch|kick|both` `SEED` `GOD=0` (he can be knocked out) and `ROWS=nc_a,nc_b`
+  (only these calls): with them it is the measuring tool for how hard the calls are.
 
 - `autoplay.tscn` is the bot that plays the whole campaign through the same actions as a keyboard. Its variables stand at the top of
   `autoplay.gd` (difficulty, shopping, New Game+, a save to begin with, a stage to stop at).

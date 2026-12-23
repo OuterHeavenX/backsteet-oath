@@ -151,6 +151,8 @@ static func sweep() -> void:
 class Quiet extends Node:
 	signal trick(what: String, target: Node, result: String, floored: bool)
 	signal nico_hit(attacker: Actor, result: String, floored: bool, blow: Dictionary)
+	signal floored(who: Enemy, by: Actor, blow: Dictionary)
+	var hushed := false
 	var actors: Array = []
 	var dark_brawl := 0.0
 	var returns: Dictionary = {}
