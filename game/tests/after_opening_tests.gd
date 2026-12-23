@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The end of the evenings after the story (scripts/after/opening.gd): twelve letters, Opening Day in its six steps, the reply, the roof and
 ## the wedding. The hands of these tests press a button now and then (`pace`), nothing at all, or SKIP wherever it can be pressed.
 
-const PARTS := ["asked", "day_12", "day_34", "day_5", "day_hour", "day_6", "day_skipped", "day_loaded", "day_still", "found", "letters_a", "letters_b", "lind", "hollis", "birdie",
+const PARTS := ["asked", "day_12", "day_34", "day_5", "day_hour", "day_6", "day_skipped", "day_loaded", "day_still", "day_punch", "day_kick", "found", "letters_a", "letters_b", "lind", "hollis", "birdie",
 	"twelfth", "reply", "roof", "roof_skipped", "wedding", "sign", "train", "phone"]
 
 func op() -> Node:
@@ -177,19 +177,18 @@ func _day_5() -> void:
 func _day_hour() -> void:
 	await begin(5, {"hour": 64, "abel": 2})
 	await until(func(): return room() != null and room().room_id == "sx_sea" and room().couple != null, 900)
+	check(await _to_window(1160), "hour: whoever goes west comes by the keel")
 	check(await _to_window(1000), "hour: the gray fish")
 	await snap("h_fish")
-	check(op()._seen() == 1, "hour: one of six")
+	check(op()._seen() == 2, "hour: two of six")
 	await close_and_load()
 	check(After.job == op() and room().room_id == "sx_sea", "hour: loaded, the hour goes on")
 	await until(func(): return room() != null and room().couple != null, 900)
-	check(op()._seen() == 1, "hour: she remembers the fish")
+	check(op()._seen() == 2, "hour: she remembers the fish")
 	for x in [840, 680, 520]:
 		check(await _to_window(x), "hour: window %d" % x)
 	await snap("h_520")
-	for x in [1160, 1414]:
-		check(await _to_window(x), "hour: window %d" % x)
-		await snap("h_%d" % x)
+	check(await _to_window(1414), "hour: the mirror")
 	check(await hands(day_is(6), 600, "still"), "hour: it is 6:12")
 	op().dropped()
 
@@ -202,6 +201,8 @@ func _to_window(x: float) -> bool:
 		t += 2
 	steer(Vector2.ZERO)
 	await hands(func(): return room().couple == null or not room().cutscene, 900, "still")
+	if op()._seen() != before + 1:
+		print("NOTE window %d: %d then %d after %d, at %s, book %s, box %s, scene %s" % [x, before, op()._seen(), t, room().couple.position if room().couple else "-", book().get("hour"), w.dialogue.active, room().cutscene])
 	return op()._seen() == before + 1
 
 func _day_6() -> void:
@@ -267,13 +268,28 @@ func _day_loaded() -> void:
 	check(await hands(func(): return After.job == null and int(book().get("opened", 0)) > 0, 9000, "skip"), "loaded: and to the end")
 	await quiet_moment()
 	await close_and_load()
-	check(After.job == null and room().vis.mood == "open", "loaded: an ordinary evening by the sea")
+	check(After.job == null and room().room_id == "sx_landing" and int(book().opened) == 1, "loaded: an ordinary evening, and the line begins at its landing")
 
 ## Whoever never touches anything but the boxes sees the whole day.
 func _day_still() -> void:
 	await begin(1)
 	check(await hands(day_is(5), 14000, "still"), "still: he does nothing, and it goes on")
 	op().dropped()
+
+## The whole day with one thumb: how long it takes stands in the note.
+func _whole(button: String) -> void:
+	await begin(1)
+	var from := Engine.get_physics_frames()
+	check(await hands(func(): return After.job == null, 60000, "press", button), "whole day with %s alone" % button)
+	print("NOTE %s alone: the day takes %.1f minutes" % [button, (Engine.get_physics_frames() - from) / 3600.0])
+	await quiet_moment()
+	tidy("day with " + button)
+
+func _day_punch() -> void:
+	await _whole("punch")
+
+func _day_kick() -> void:
+	await _whole("kick")
 
 # ---------------------------------------------------------------- the letters
 func give_letter(no: int) -> void:

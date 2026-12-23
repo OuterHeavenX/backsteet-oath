@@ -98,7 +98,7 @@ func _draw() -> void:
 			var wide := box.x * (0.86 if not letter.get("reply", false) else 0.82)
 			while fs > 9:
 				high = UIKit.font_bold.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, fs).y
-				if high < box.y * (0.84 if not letter.get("reply", false) else 0.62):
+				if high < box.y * (0.84 if not letter.get("reply", false) else 0.57):
 					break
 				fs -= 1
 			var top := (box.y - high) * 0.5 if not letter.get("reply", false) else box.y * 0.32

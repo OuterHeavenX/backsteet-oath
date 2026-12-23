@@ -61,6 +61,7 @@ func _ready() -> void:
 	_done = UIKit.button("DONE", func(): finish(), 90.0)
 	for b in [_again, _done]:
 		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size.y = 40.0
 		add_child(b)
 	resized.connect(_lay)

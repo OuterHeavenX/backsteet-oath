@@ -422,7 +422,7 @@ func _twelve(room) -> void:
 		Audio.sfx("window", 0.0)
 		Audio.sfx("wood_knock", -2.0)
 		_window_lamp(room, false)
-		room.focus_camera(WINDOW.x, 1.5, 150.0)
+		room.focus_camera(WINDOW.x, 1.5, 140.0)
 		if on:
 			await voice(room, WINDOW + Vector2(0, -14), str(Content.bubbles.ah_l12_up[0][1]))
 			Audio.sfx("gulls", -8.0)
@@ -434,7 +434,7 @@ func _twelve(room) -> void:
 			await voice(room, WINDOW + Vector2(0, -14), str(Content.bubbles.ah_l12_lamp[0][1]))
 	close(room)
 
-const WINDOW := Vector2(1010, 104)
+const WINDOW := Vector2(994.5, 84)
 
 ## The window over the shop stands open, and a lamp is on the sill: Miss Crane can find it from the sea.
 func _window_lamp(room, on: bool = true) -> void:
@@ -443,7 +443,10 @@ func _window_lamp(room, on: bool = true) -> void:
 			c.free()
 	var b = _story()._bit(room, Vector2(WINDOW.x, 200), func(n):
 		var at := Vector2(0, WINDOW.y - 200.0)
-		n.draw_rect(Rect2(at + Vector2(-13, 9), Vector2(26, 2.6)), Color("2a1d2c"))
+		n.draw_rect(Rect2(at + Vector2(-8, -20), Vector2(16, 29)), Color("1a1220"))      # pushed all the way up
+		n.draw_rect(Rect2(at + Vector2(-8, -20), Vector2(16, 5)), Color("e9d9c0"))
+		if on:
+			n.draw_rect(Rect2(at + Vector2(-8, -15), Vector2(16, 24)), Color("a8622e"))
 		if on:
 			for i in 5:
 				n.draw_circle(at + Vector2(2, 1), 15.0 - i * 2.6, Color(1.0, 0.78, 0.36, 0.07 + 0.02 * i))
@@ -1616,6 +1619,7 @@ func _leave(room, r: int) -> void:
 				dot.pose = "wave"
 			890:
 				pose(she, "sit_window")
+				face(arthur, -1)
 			900:
 				pose(she, "hand_up")
 				room.vis.mix(["sun1"], 1.0, 0.5)
@@ -2005,7 +2009,7 @@ const CARDS := "wedding"
 func _wedding(room) -> void:
 	book()["wed"] = 1
 	save()
-	await DayGuest.prepare(["nico", "tess"] + PARTY.map(func(g): return g[0]))
+	await DayGuest.prepare(["nico", "tess", "dot"] + PARTY.map(func(g): return g[0]))
 	if not valid(room):
 		return
 	var pile: Control
@@ -2043,22 +2047,26 @@ class Group extends Control:
 		draw_rect(Rect2(0, 0, 320, 132), Color("a8584a"))
 		for i in 22:
 			for j in 9:
-				draw_rect(Rect2(i * 16.0 - (j % 2) * 8.0, j * 15.0, 15.0, 14.0), Color(0.55, 0.24, 0.20, 0.22 + 0.05 * ((i * 7 + j * 3) % 3)))
+				var left := maxf(i * 16.0 - (j % 2) * 8.0, 0.0)
+				draw_rect(Rect2(left, j * 15.0, clampf(320.0 - left, 0.0, 15.0), 12.0 if j == 8 else 14.0), Color(0.55, 0.24, 0.20, 0.22 + 0.05 * ((i * 7 + j * 3) % 3)))
 		draw_rect(Rect2(66, 14, 188, 26), Color("241b30"))
 		draw_string(UIKit.font_big, Vector2(66, 33), "ROSIE'S RECORDS", HORIZONTAL_ALIGNMENT_CENTER, 188, 14, Color("f2b83a"))
 		draw_rect(Rect2(0, 132, 320, 68), Color("8c8494"))
 		draw_line(Vector2(0, 132), Vector2(320, 132), Color("5c5466"), 2.0)
-		for i in 17:                                # paper flags from one lamp to the other
+		for i in 16:                                # paper flags from one lamp to the other
 			var x := 6.0 + i * 19.0
 			var y := 50.0 + 12.0 * sin(PI * fposmod(i / 8.0, 1.0))
 			draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 11, y), Vector2(x + 5.5, y + 12)]), [Color("f2b83a"), Color("5fb0a8"), Color("e8647a")][i % 3])
 		for row in 2:
 			for g in PARTY:
 				if g[2] == row:
-					_one(str(g[0]), Vector2(g[1], 158.0 + row * 14.0), "stand", 1 if g[1] < 160 else -1)
-		_one("dot", Vector2(200, 186), "sit", -1)
-		_one("tess", Vector2(166, 184), "stand", -1)            # he looks at the camera, she does not
-		_one("nico", Vector2(142, 184), "stand", 1)
+					_one(str(g[0]), Vector2(160.0 + (g[1] - 172.0) * 1.28, 154.0 + row * 17.0), "stand", 1 if g[1] < 160 else -1)
+		draw_rect(Rect2(207, 172, 20, 3), Color("3a2430"))         # a chair, and on it Dot
+		draw_rect(Rect2(208, 174, 2, 18), Color("3a2430"))
+		draw_rect(Rect2(224, 156, 2, 36), Color("3a2430"))
+		_one("dot", Vector2(216, 192), "sit", -1)
+		_one("tess", Vector2(172, 193), "stand", -1)            # he looks at the camera, she does not
+		_one("nico", Vector2(144, 193), "stand", -1)
 		draw_rect(Rect2(0, 0, 320, 200), Color(1.0, 0.82, 0.55, 0.13))
 		draw_set_transform(Vector2.ZERO)
 	func _one(id: String, at: Vector2, how: String, look: int) -> void:
@@ -2067,7 +2075,7 @@ class Group extends Control:
 		if a.is_empty():
 			return
 		var f: Array = a.frames[0]
-		var r := Rect2(f[1], f[2])
+		var r := Rect2(f[1] * 1.3, f[2] * 1.3)
 		draw_rect(Rect2(at + Vector2(-9, -2), Vector2(18, 3)), Color(0.1, 0.05, 0.12, 0.35))
 		draw_texture_rect(f[0], Rect2(at.x + (r.position.x if look > 0 else -r.end.x), at.y + r.position.y, r.size.x * (1 if look > 0 else -1), r.size.y), false)
 
