@@ -201,9 +201,9 @@ Guests of the Big Top and people of the last line. Chairs, stools, the trapeze a
 | name | who | pictures | what for | hands, seat, distance |
 |-|-|-|-|-|
 | `bow` | Rhea, Lou, Duke, Otto, Jett, Mae, Kowal, Birdie, Benny | 4, once | each in their own way: a nod, a wide arm, stiff as a board, the hard hat at the chest, one leg back, gloves together, a hand's breadth, the real thing, both fists at the chest | Lou, Jett and Birdie need 30 to each side; a weapon hangs behind |
-| `deck` | Kowal | 4 | lies in a deck chair, breathes, opens one eye now and then | anchor = that of the chair; seat 8 up at 9 behind; head 36 up at 16 behind, boots to 27 in front |
+| `deck` | Kowal | 4 | lies in a deck chair, breathes, opens one eye now and then | anchor = that of the chair; seat 8 up at 9 behind; middle of the head 32 up at 10 behind, boots to 27 in front |
 | `deck_talk` | Kowal | 2 | the head comes up, eyes open | as `deck` |
-| `deck_point` | Kowal | 2, once | a thumb at what is before her, to the right | thumb 14 in front, 37 up |
+| `deck_point` | Kowal | 2, once | a thumb at what is before her, to the right | fist 8 in front, 32 up, the thumb 4 further |
 | `darn` | Kowal | 4 | a red sock over one hand, needle and thread up and down | seat 14 up; hips 4 behind, feet 6 to 9 in front |
 | `darn_talk` | Kowal | 2 | looks up, sock and needle in her lap | as `darn` |
 | `dig` | Kowal | 4 | both hands shovel sawdust away between her feet; heap and crumbs are in the picture | flies up to 20 behind |
