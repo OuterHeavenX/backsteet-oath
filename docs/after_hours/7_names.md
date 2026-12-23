@@ -29,6 +29,8 @@ A picture is asked for by its name, and a unit test compares both sides. So nobo
 |`train_far`, `train_near`|480 x 118|Number 9, wall with seats and wall with doors, windows cut out; anchor: left end of the car, y 206|
 |`train_beams`|480 x 54|five bars of light on the platform, to be drawn additive; anchor: left end of the car, y 214|
 |`paper_train`|only if it has to move; else it stays in the picture of `sx_kettle`||
+|**group `bw_bigtop`**|||
+|`company`|420 x 72, 4|the ten guests hand in hand with their hats on: stand, bow, up, wave (`6_art.md` 6.7); upper left corner is the anchor, (430, 168)|
 
 The light of Opening Day in `sx_sea`: `room.vis.mix(["sea_gold_a", "sea_gold_b"], n / 7.0, 0.5)`; a shutter: `room.vis.rise(["shutter3"], -150, 1.5)`. The strips of the tent (`6_art.md` 6.7) are named `crowd_w crowd_e an_tess an_walter an_benny an_drummer curtain front_heads`, with `acts` (`sit clap up`; Tess `listen talk laugh look`; Benny, Walter, the drummer `play`, `look`; the curtain `breathe`, `bulge`): `room.vis.life.play("crowd_w", "clap")`, once and back `play("crowd_w", "up", "clap")`.
 

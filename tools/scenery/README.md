@@ -107,7 +107,7 @@ def build(K):
 | `K.sprite(name, 'sway', x, y, objects, amp, speed)` | hangs from (x, y) and swings: washing, signs, lamps |
 | `K.sprite(name, 'spin', x, y, objects, speed, squash=.951)` | turns round (x, y): fans, wheels |
 | `K.sprite(name, 'drift', x, y, objects, to=[dx,dy], period, bob=[units, seconds, degrees])` | boats, balloons; mode='pass' crosses once, speed, wait; phase=0..1 where it starts (same speed, same fixed wait: even gaps, as on a belt) |
-| `K.sprite(name, 'still', x, y, objects, z=2)` | a picture of its own that does not move: something that must lie in front of a moving part, or that a scene moves itself (`room.vis.life.take_still(name)`) |
+| `K.sprite(name, 'still', x, y, objects, z=2)` | a picture of its own that does not move: something that must lie in front of a moving part, or that a scene moves itself (`room.vis.life.take_still(name)`) or shows (`requires='never'` and `room.vis.show_state(name)`) |
 | `K.add_life(type, ...)` | engine animals and water: `birds`, `pigeons`, `water` (rect, tint, alpha), `pedestrians` (`gap=[[x0, x1], ..]`: no ground there, nobody walks on air), `traffic`, `train`, `shaft` |
 | `K.add_ambient(type, x, y, w, h, rate)` | particles: steam, smoke, drip, sparks, embers, paper, leaves, dust_motes, water_shimmer |
 | `K.glow(x, y, r, color, energy, flicker, rim, link)` | soft light on people and air. Energy .08 to .25: the light itself is already in the picture. rim up to .8 lights their edges |

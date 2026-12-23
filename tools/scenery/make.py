@@ -456,7 +456,7 @@ def final_room(a):
                 pic, _ = take(K, f'{pre}an_{q["name"]}_{i}', b)
                 cells.append(pic)
             q['fn'](-1 if q['extra'] else 0)
-            life.append(dict(type='anim', **out.atlas(cells, cut(full, b), den, os.path.join(folder, f'{pre}an_{q["name"]}.webp'), b, extra=q['extra']), fps=q['fps'], **dict(gate, **q['more']), **(dict(name=q['name']) if 'acts' in q['more'] else {})))
+            life.append(dict(type='anim', **out.atlas(cells, cut(full, b), den, os.path.join(folder, f'{pre}an_{q["name"]}.webp'), b, extra=q['extra']), fps=q['fps'], **{**(dict(name=q['name']) if 'acts' in q['more'] else {}), **gate, **q['more']}))
             mine[q['name']] = life[-1]
             n[1] += 1
         for q in K.sprites:
@@ -467,7 +467,7 @@ def final_room(a):
             pic, _ = take(K, pre + 'sp_' + q['name'], b)
             undo()
             f = out.sprite(pic, folder, f'{pre}sp_{q["name"]}')
-            life.append(dict(type=q['type'], file=f, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **out.pieces(pic), **q['more'], **gate))
+            life.append(dict(type=q['type'], file=f, x=round(q['x'], 2), y=round(q['y'], 2), pivot=[round((q['x'] - b[0]) * den, 1), round((q['y'] - b[2]) * den, 1)], density=den, **out.pieces(pic), **{**(dict(name=q['name']) if q['type'] == 'still' else {}), **q['more'], **gate}))
             mine[q['name']] = life[-1]
             n[2] += 1
         say('%d flickers, %d animations, %d moving sprites' % tuple(n))
