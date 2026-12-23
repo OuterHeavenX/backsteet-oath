@@ -16,6 +16,7 @@ extends RefCounted
 
 const HATS := ["bowler", "bonnet", "fez", "rain", "tophat", "boater", "nightcap", "lampshade"]
 const FRAME := 60.0                  # what a porter's two trunks can take
+const FREE := "insp_heavy_free"        # the porter without his luggage: tools/art2/chars/wear_line.py porter_free()
 const LOW := 0.2
 
 var room: Node
@@ -261,6 +262,8 @@ func _meet(e: Enemy) -> void:
 	_known[e.get_instance_id()] = FRAME if e.arche_id == "heavy" else 0.0
 	e.defeated.connect(func(who): if its.room != null and is_instance_valid(its.room): its._beaten(who), CONNECT_ONE_SHOT)
 	if e.arche_id == "heavy":
+		if SpriteLib.has_sheet(FREE):
+			SpriteLib.character(FREE)                 # unpacked with his own sheet, not in the middle of a blow
 		e.damaged.connect(func(who, amount): if its.room != null and is_instance_valid(its.room): its._on_porter(who, amount))
 
 func _beaten(e: Enemy) -> void:
@@ -306,6 +309,9 @@ func _on_porter(e: Enemy, amount: int) -> void:
 	room.spawn_debris("debris_wood", e.position + Vector2(-e.facing * 12.0, -34))
 	Audio.sfx("weapon_hit_blunt", -8.0, 0.1)
 	if left <= 0.0:
+		if SpriteLib.has_sheet(FREE):                  # the frame is gone from his back
+			e.apply_sheet(SpriteLib.character(FREE))
+			e.char_id = FREE
 		Audio.sfx("crate_break", -1.0)
 		room.spawn_cash(6, e.position + Vector2(-e.facing * 16.0, 2))
 		LooseHat.fly(room, HATS[randi() % HATS.size()], e.position, 40.0, Vector2(-e.facing * 90.0, 8.0))
