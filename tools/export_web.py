@@ -15,6 +15,8 @@ No file may be larger than 100 MB (GitHub refuses it); the export says so.
 import fnmatch, hashlib, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "content"))
+import tables  # noqa: E402
 GAME = os.path.join(ROOT, "game")
 GODOT = shutil.which("godot") or "godot"
 PRESETS = os.path.join(GAME, "export_presets.cfg")
@@ -42,7 +44,7 @@ def early():
 
 def split():
     """For every later file: its rooms, all its resources (paths under game/), the folders of its rooms."""
-    rooms = json.load(open(os.path.join(GAME, "data", "rooms.json")))["rooms"]
+    rooms = tables.rooms()
     base = os.path.join(GAME, "assets", "bg2")
     used = lambda rs: set(re.findall(r'"\.\./(_district/[^"]+)"', "".join(
         open(os.path.join(d, f)).read() for r in rs for d, _, fs in os.walk(os.path.join(base, r)) for f in fs if f.endswith(".json"))))

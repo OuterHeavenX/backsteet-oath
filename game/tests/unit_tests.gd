@@ -30,6 +30,7 @@ func check(cond: bool, name: String) -> void:
 func _ready() -> void:
 	Story.busy = true   # keep story events from firing inside test rooms
 	test_content()
+	test_lay_over()
 	test_assets()
 	test_assets_v2()
 	test_things()
@@ -50,6 +51,19 @@ func _ready() -> void:
 	f.store_string("passed=%d failed=%d\n%s" % [passes, fails, "\n".join(log_lines)])
 	f.close()
 	get_tree().quit(fails)
+
+## The files of data/after are laid over the tables of the story (content.gd).
+func test_lay_over() -> void:
+	var base := {"a": {"list": [1, 2], "n": 1, "deep": {"x": 1}}, "b": 5}
+	Content.lay_over(base, {"a": {"list+": [3], "deep": {"y": 2}, "new+": [9]}, "b": 6, "c": {"z": 1}, "_doc": "a note"})
+	check(base.a.list == [1, 2, 3] and base.a.n == 1, "list+ adds behind the list, the rest stays")
+	check(base.a.deep == {"x": 1, "y": 2}, "tables go into each other")
+	check(base.a.get("new") == [9], "list+ makes a list that was not there")
+	check(base.b == 6 and base.c.z == 1 and not base.has("_doc"), "values are replaced, new names added, notes left out")
+	Content.lay_over(base, {"a": {"list<": [0], "n": {"was": "a number"}}})
+	check(base.a.list == [0, 1, 2, 3] and base.a.n == {"was": "a number"}, "list< stands in front, a table replaces a number")
+	for n in Content.after:
+		check(n in Content.AFTER, "after/%s.json is known" % n)
 
 func test_content() -> void:
 	var errs := Content.validate()

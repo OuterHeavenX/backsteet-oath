@@ -31,6 +31,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.append(os.path.join(HERE, '..', 'content'))
+import tables  # noqa: E402
 OUT = os.environ.get('SCENERY_OUT', os.path.join(HERE, 'out'))
 os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
@@ -108,9 +110,7 @@ def stage_of(rid, state=None, mood=None):
     """an empty stage in the light of a room"""
     from scn import core
     mod = importlib.import_module('rooms.' + rid)
-    with open(os.path.join(core.GAME, 'data', 'rooms.json')) as fh:
-        rooms = json.load(fh)['rooms']
-    data = rooms.get(rid) or mod.DATA
+    data = tables.rooms(os.path.join(core.GAME, 'data')).get(rid) or mod.DATA
     dist = importlib.import_module('district.' + getattr(mod, 'DISTRICT', data['district']))
     foot = getattr(mod, 'FOOT', 196. if rid.startswith('int_') else 214.)
     K = core.begin(rid, data['width'], foot, state)

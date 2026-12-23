@@ -32,6 +32,13 @@ var fx_meta: Dictionary = {}
 var pickup_meta: Dictionary = {}
 var map_meta: Dictionary = {}
 
+## What came after Act IV (docs/AFTER_HOURS.md) brings its own files: each holds pieces of the tables above and is laid over
+## them, so nothing of it stands between the lines of the story. See lay_over() for how. What only the part itself reads is
+## in its table "own" and lies here, name of the file -> table.
+const AFTER := ["lamps", "calls", "bigtop", "line", "story"]
+const AFTER_FILE := "res://data/after/%s.json"
+var after: Dictionary = {}
+
 var load_errors: PackedStringArray = []
 
 func _ready() -> void:
@@ -83,6 +90,7 @@ func reload() -> void:
 	quests = _load("res://data/quests.json").get("quests", {})
 	story = _load("res://data/story.json")
 	tuning = _load_optional("res://data/tuning.json")
+	_load_after()
 	props_meta = _load_optional("res://assets/props/props.json")
 	weapon_sprites = _load_optional("res://assets/weapons/weapons.json")
 	fx_meta = _load_optional("res://assets/fx/fx.json")
@@ -93,6 +101,41 @@ func reload() -> void:
 	for d in pins:
 		if d != "_meta":
 			map_meta[d] = [float(pins[d][0]) / den, float(pins[d][1]) / den]
+
+func _load_after() -> void:
+	after.clear()
+	var tables := {"rooms": rooms, "attacks": attacks, "weapons": weapons, "upgrades": upgrades, "items": items, "food_caps": food_caps,
+		"skills": skills, "enemies": enemies, "shops": shops, "services": services, "characters": characters, "lines": dialogue,
+		"npc": npc_talk, "bubbles": bubbles, "captions": captions, "looks": looks, "short": short, "encounters": encounters,
+		"quests": quests, "story": story, "tuning": tuning}
+	for n in AFTER:
+		if not FileAccess.file_exists(AFTER_FILE % n):
+			continue
+		var d := _load(AFTER_FILE % n)
+		after[n] = d.get("own", {})
+		for k in d:
+			if tables.has(k):
+				lay_over(tables[k], d[k])
+			elif k != "own" and not str(k).begins_with("_"):
+				load_errors.append("%s: unknown table %s" % [AFTER_FILE % n, k])
+
+## Lays one table over another, in place. A dictionary goes into the one of the same name, anything else replaces it. A name
+## that ends in "+" adds its entries behind a list, one that ends in "<" puts them in front (what somebody says first is
+## whatever fits first). Names that begin with "_" are notes for whoever reads the file.
+static func lay_over(base: Dictionary, over: Dictionary) -> void:
+	for k in over:
+		var key := str(k)
+		var v = over[k]
+		if key.begins_with("_"):
+			continue
+		if v is Array and (key.ends_with("+") or key.ends_with("<")):
+			var into := key.left(-1)
+			var have: Array = base[into] if base.get(into) is Array else []
+			base[into] = have + v if key.ends_with("+") else v + have
+		elif v is Dictionary and base.get(key) is Dictionary:
+			lay_over(base[key], v)
+		else:
+			base[key] = v
 
 func _load(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
