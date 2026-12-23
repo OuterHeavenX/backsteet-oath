@@ -432,7 +432,8 @@ func _walk() -> void:
 		stop = false
 		room.call_out(who, says("go"), 1.4)
 	if stop:
-		_doing = "WAITING" if left >= 4.0 else "THERE"
+		if _doing != "BESIDE ME":
+			_doing = "WAITING" if left >= 4.0 else "THERE"
 		who.vel = Vector2.ZERO
 		if nico.position.distance_to(who.position) < 90.0 and not trait_is("asleep"):
 			who.facing = 1 if nico.position.x > who.position.x else -1

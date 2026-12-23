@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## TIMES prints how long that took.
 
 const PARTS := ["dark", "darkkick", "darkhot", "darkidle", "candle", "walk", "walkkick", "walkhot", "walkidle", "traits", "traits2", "carry", "carrykick", "carryhot", "carryidle", "things", "things2",
-	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "rest", "rest2", "warm", "warm2", "waits", "lies", "corner"]
+	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "rest", "rest2", "warm", "warm2", "waits", "lies", "corner", "beside"]
 
 var _over = null
 var _hurt := 0
@@ -536,6 +536,24 @@ func _corner() -> void:
 	await frames(240)
 	check(After.parts.calls.state == "call", "corner: the last one falls, and it goes on (%s)" % After.parts.calls.state)
 	await _hang_up("corner")
+
+## The lamp goes out, and he stands in the dark: the line at the top says what he waits for, and after a while he comes by himself.
+func _beside() -> void:
+	var k := await _begin("nc_cm_ring", 0, false, 2)
+	check(k.form() == "B", "beside: the short cut")
+	kill_all()
+	k._stands = 0
+	k._dark_from = k.who.position.x - 60.0
+	k._dark_to = k.who.position.x + 200.0
+	await put(k.who.position.x + 500.0, 284.0)
+	await until(func(): return k._waits > 5, 300)
+	check(k.counter()[1] == k.short("call walk beside me"), "beside: STAY CLOSE (%s)" % k.counter()[1])
+	var x: float = k.who.position.x
+	var alone := func() -> bool:
+		kill_all()                       # two more come from behind: they are not what he waits for
+		return k.who.position.x > x + 40.0
+	check(await until(alone, 2400), "beside: and he goes on in the end")
+	await _hang_up("beside")
 
 ## What lies about stays within reach and stays where it was put.
 func _lies() -> void:
