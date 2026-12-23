@@ -84,13 +84,86 @@ func ready() -> bool:
 	return b.state in ["idle", "walk"] and b.z <= 0.0 and nico().state in ["idle", "walk", "run", "guard", "attack"]
 
 # ---------------------------------------------------------------- coming and going
-## Through the curtain to his place, hat on. The words of the first time and Birdie's call are bigtop.gd's. False = the evening is over.
+## Through the curtain to his place, hat on. The words of the first time and Birdie's call are bigtop.gd's. After AGAIN he stands there
+## already. False = the evening is over.
 func enter(r: int) -> bool:
-	return await tent.wait(room, 0.5) and tent.mine(r)
+	var to := Vector2(b.position.x, 264.0)
+	b.hold = true
+	if tent.tries == 0:
+		b.modulate.a = 0.0
+		if not await _stride(to, 64.0, r):
+			return false
+		if not await _hat_right(r):
+			return false
+	b.position = to
+	b.facing = 1 if nico().position.x > to.x else -1
+	return tent.mine(r)
 
-## It is over, and nobody has lost much: he lies there for a moment, gets up, puts the hat straight and gives Nico his hand.
+## It is over, and nobody has lost much: he lies there for a moment, gets up, puts the hat straight and gives Nico his hand. Any button
+## makes it shorter.
 func goodbye(r: int) -> bool:
-	return await tent.wait(room, 70.0 / 60.0) and tent.mine(r)
+	b.hold = true
+	if not b.state in ["idle", "walk"] and not await tent.tap_wait(70.0 / 60.0, r) or not is_instance_valid(b):
+		return false
+	b.lie_time = 0
+	if b.partner != null and is_instance_valid(b.partner):      # the sisters get up together
+		b.partner.hold = true
+		b.partner.lie_time = 0
+	if not await tent.until(room, func(): return not is_instance_valid(b) or b.state in ["idle", "walk"], 1.5) and not tent.mine(r):
+		return false
+	if not tent.mine(r) or not await _hat_right(r):
+		return false
+	var p := nico()
+	await tent.until(room, func(): return p.state in ["idle", "walk", "run", "guard"], 1.5)
+	if not tent.mine(r):
+		return false
+	var side := 1 if p.position.x >= b.position.x else -1
+	if b.partner != null and is_instance_valid(b.partner):      # never between the two sisters
+		side = 1 if b.position.x > b.partner.position.x else -1
+	if absf(b.position.x + side * 27.0 - 640.0) > 280.0:
+		side = -side
+	await room.walk_to(p, room.clamp_ground(b.position + Vector2(side * 27.0, 1.0)), 130.0)
+	if not tent.mine(r) or not is_instance_valid(b):
+		return false
+	p.facing = -side
+	b.facing = side
+	tent.pose(p, "offer")
+	tent.pose(b, "offer" if b.has_pose("offer") else "talk")
+	Audio.sfx("cloth", -4.0)
+	var ok: bool = await tent.tap_wait(0.8, r, 20)
+	if is_instance_valid(p):
+		tent.pose(p, "")
+	if is_instance_valid(b):
+		tent.pose(b, "")
+	return ok
+
+## He walks by himself, whatever his head would rather do.
+func _stride(to: Vector2, speed: float, r: int) -> bool:
+	b.scripted_anim = "walk"
+	while is_instance_valid(b) and b.position.distance_to(to) > 1.0:
+		if not b.get_tree().paused:
+			b.position = b.position.move_toward(to, speed / 60.0)
+			b.modulate.a = minf(1.0, b.modulate.a + 0.08)
+		await b.get_tree().physics_frame
+		if not is_instance_valid(b) or not b.is_inside_tree() or not tent.mine(r):
+			return false
+	b.scripted_anim = ""
+	b.modulate.a = 1.0
+	return tent.mine(r)
+
+## One hand to the hat: it hops, and sits.
+func _hat_right(r: int) -> bool:
+	if b.hat == "":
+		return tent.mine(r)
+	var size := b.hat_size
+	Audio.sfx("cloth", -10.0)
+	for i in 14:
+		b.hat_size = size * (1.0 + 0.16 * sin(PI * (i + 1) / 14.0))
+		await b.get_tree().physics_frame
+		if not is_instance_valid(b) or not b.is_inside_tree() or not tent.mine(r):
+			return false
+	b.hat_size = size
+	return true
 
 # ---------------------------------------------------------------- the common part
 func setup() -> void:

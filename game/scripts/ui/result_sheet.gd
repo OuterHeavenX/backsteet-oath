@@ -212,7 +212,9 @@ func _draw_paper() -> void:
 			var x := 16.0 + 130.0 * i
 			var pop := clampf(1.0 - (t - 12 - 18 * i) / 14.0, 0.0, 1.0) if on else 0.0
 			_mark(Vector2(x + 9, y + 9), 8.0 + 4.0 * pop, on)
-			_text(UIKit.font_bold, Vector2(x + 22, y + 12.5), str(marks[i][0]), 8.5, UIKit.CREAM if on else Color(UIKit.DIM, 0.7), 104)
+			var words := str(marks[i][0])
+			var long := UIKit.font_bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(8.5)).x > 104.0      # a whole sentence takes two lines
+			p.draw_multiline_string(UIKit.font_bold, Vector2(x + 22, y + (7.5 if long else 12.5)), words, HORIZONTAL_ALIGNMENT_LEFT, 106.0, SheetKit.fs(8.5), 2, UIKit.CREAM if on else Color(UIKit.DIM, 0.7))
 		y += 24.0
 	else:
 		y += 6.0

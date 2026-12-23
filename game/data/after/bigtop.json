@@ -23,7 +23,12 @@
    "guest_only": "ONLY THE GUEST",
    "second_only": "ONLY THE SECOND BOUT",
    "go_on": "GO ON: SECOND BOUT",
-   "go_on_round": "GO ON: ROUND {n}"
+   "go_on_round": "GO ON: ROUND {n}",
+   "go_on_guest": "GO ON: THE GUEST",
+   "ladder_no": "NICO VALE, COURIER",
+   "ladder_won": "NICO VALE, CHAMPION OF BENNY'S LADDER",
+   "names": ["LITTLE ED  4", "PEPPER  9", "MAE  26", "BIRDIE, 1953  31"],
+   "sailors": "THEN THEY RAN OUT OF SAILORS."
   },
   "stars": {
    "bt_a": "Win the evening",
@@ -217,7 +222,7 @@
    "behind": {"near": 90, "startup": 14, "every": 300},
    "air": {"gap": 360, "secs": 1.4, "per_letter": 0.045},
    "level": {"from": 18, "hp": 0.05, "hp_min": 0.8, "hp_max": 1.6, "power": 0.03, "power_min": 0.9, "power_max": 1.36},
-   "pause": {"ticks": 150, "heal": 0.3},
+   "pause": {"ticks": 150, "heal": 0.3, "card": 180},
    "pancake": {"first": 360, "every": 1080, "land": [150, 190], "away": 60, "nico": 0.1, "duke": 0.05, "eats": 100, "floor": 40, "pups": 2},
    "tuna": {"first": 420, "every": 780, "warn": [70, 95], "lane": 14, "speed": 200, "gain": 1.15, "crossings": 4, "back": 0.12, "hit": 0.08, "both_within": 600},
    "returns": {"reach": 64, "lane": 12, "window": [14, 22], "speed": 1.3, "power": 1.5},
@@ -252,8 +257,9 @@
    },
    "benny": {"light": 0.5, "ends": 0.15},
    "pay": {"cash": 90, "cash_8": 120, "tickets": 6, "tickets_8": 8, "star_tickets": 3, "given_up": 0.5},
-   "open": {"xp": 0.025, "cash": 8, "fifth": 2.0, "heat_pay": 0.15, "heat_hp": 0.12, "heat_power": 0.06, "heal": 0.12, "guest_hp": 0.6, "guest_clock": 0.67, "water": 0.6, "wraps": 0.08, "pause": 100, "lost": 0.5},
-   "trick_at": [0.8, 0.55, 0.3]
+   "open": {"fifth": 2.0, "heal": 0.12, "guest_hp": 0.6, "guest_clock": 0.67, "water": 0.6, "wraps": 0.08, "pause": 100, "lost": 0.5, "every": 5, "last": 35},
+   "trick_at": [0.8, 0.55, 0.3],
+   "lights": {"dark": 0.72, "r": 84, "glow": 0.42}
   },
   "lists": {
    "ring": [344, 936],
@@ -424,7 +430,20 @@
    "oath_breaker": "OATH BREAKER",
    "dragon_uppercut": "DRAGON"
   },
-  "roll": {"1": [0, 1], "2": [0, 2, 3], "3": [0, 4, 5]}
+  "roll": {"1": [0, 1], "2": [0, 2, 3], "3": [0, 4, 5]},
+  "cards": {
+   "bt_1": "The house likes a change: three different tricks in turn, and it throws you something nice.",
+   "bt_2": "What flies can fly back: PUNCH or KICK it out of the air.",
+   "bt_3": "Whoever goes over the curb is out, so fight near the edge.",
+   "bt_4": "Whatever comes down from above counts double.",
+   "bt_5": "The house can't clap for what it can't see, so keep the lamps burning.",
+   "bt_6": "Whatever you do to Mae, she does to you next.",
+   "bt_7": "Catch it, hit it back, or get out of its way.",
+   "bt_8": "Take turns: a trick right after one of hers is always new.",
+   "bt_open_ring": "How far do you get? After every fifth round what you have is safe.",
+   "open_1": "The usual people. The usual reasons.",
+   "open_6": "NO RULE. MAE INSISTS."
+  }
  },
  "rooms": {
   "bw_bigtop": {
@@ -687,6 +706,7 @@
   "bt_hint_7": "Hit the barrel back, or step out of its lane.",
   "bt_hint_7b": "Keep hitting while her arms are full.",
   "bt_hint_8": "Let Tess hit first. Then you.",
-  "bt_hint_star": "Stand on the star and press {interact} to show off."
+  "bt_hint_star": "Stand on the star and press {interact} to show off.",
+  "bt_goal": "Tonight: {name}. The posters hang by the way out."
  }
 }
