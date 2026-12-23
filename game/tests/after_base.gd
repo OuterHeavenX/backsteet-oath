@@ -87,7 +87,7 @@ func press_sheet(button: String = "stay") -> void:
 ## The curtain of an evening in the tent goes up: from bout 0 or 1, or 2 = its main event alone. Returns the tent's script, bigtop.gd.
 func curtain_up(no: int, from: int = 0) -> Node:
 	var t: Node = After.parts.bigtop
-	t.raise(no, from)
+	t.raise(no, from, from == 2)
 	check(await until(func(): return t.state == ("guest" if from == 2 else "bout"), 900), "curtain_up: evening %d has begun" % no)
 	await frames(20)
 	return t

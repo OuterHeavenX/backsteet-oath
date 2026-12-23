@@ -38,6 +38,15 @@ func due() -> int:
 func ready() -> bool:
 	return b.state in ["idle", "walk"] and b.z <= 0.0 and nico().state in ["idle", "walk", "run", "guard", "attack"]
 
+# ---------------------------------------------------------------- coming and going
+## Through the curtain to his place, hat on. The words of the first time and Birdie's call are bigtop.gd's. False = the evening is over.
+func enter(r: int) -> bool:
+	return await tent.wait(room, 0.5) and tent.mine(r)
+
+## It is over, and nobody has lost much: he lies there for a moment, gets up, puts the hat straight and gives Nico his hand.
+func goodbye(r: int) -> bool:
+	return await tent.wait(room, 70.0 / 60.0) and tent.mine(r)
+
 # ---------------------------------------------------------------- the common part
 func setup() -> void:
 	id = b.boss_id

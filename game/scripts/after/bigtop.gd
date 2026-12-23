@@ -1,11 +1,12 @@
 extends AfterPart
 ## THE BIG TOP (docs/AFTER_HOURS.md, The Big Top): eight evenings in a circus tent on the pier, two bouts and a main event each, and the
 ## open ring behind them. This file is one evening from the curtain to the sheet. The guests are bt_<name>.gd (see bt_guest.gd), the
-## house bt_show.gd / bt_applause.gd, the rules bt_rules.gd, the posters ui/bt_board.gd, the open ring bt_open.gd. Data and words:
-## data/after/bigtop.json.
+## house bt_show.gd / bt_applause.gd, the rules bt_rules.gd, the posters ui/bt_board.gd, the open ring bt_open.gd, the last evening
+## bt_company.gd. Data and words: data/after/bigtop.json.
 ##
 ##   After.parts.bigtop.raise(1)                 evening 1 from its first bout
-##   After.parts.bigtop.raise(1, 2)              only its main event
+##   After.parts.bigtop.raise(1, 1)              GO ON: from its second bout
+##   After.parts.bigtop.raise(1, 2, true)        ONLY THE GUEST: the main event by itself, and only that is paid
 ##   await After.parts.bigtop.ended              (for tests) the evening is over: true = won
 
 signal ended(won: bool)
@@ -14,15 +15,17 @@ const BRAINS := {"duke": "duke", "rhea": "pikes", "lou": "pikes", "otto": "otto"
 	"birdie": "birdie", "benny": "benny"}
 const PATH := "res://scripts/after/bt_%s.gd"
 const HOUSE := "res://scripts/after/bt_applause.gd"
+const COMPANY := "res://scripts/after/bt_company.gd"
 const GATES := {"W": Vector2(322, 282), "E": Vector2(958, 282), "C": Vector2(640, 226)}
 
 var show: BtShow
 var state := ""                      # "" nothing runs, "curtain", "bout", "pause", "guest", "over"
 var no := 0                          # which evening, 1 to 8
 var bout := 0                        # 0 and 1 the bouts, 2 the main event
-var only := false                    # ONLY THE GUEST: the bouts are left out and not paid
+var only := false                    # ONLY THE GUEST: what was left out is not paid
 var tries := 0                       # of this bout
 var guests: Array = []               # BtGuest: the heads of those who stand in the ring for the main event
+var company: BtCompany = null        # only in evening 8
 var men: Array = []                  # of this bout
 var kept: Dictionary = {}            # the counters of the stars when this bout began
 
@@ -31,15 +34,15 @@ func evening(i: int) -> Dictionary:
 	var all: Array = own().get("evenings", [])
 	return all[i - 1] if i >= 1 and i <= all.size() else {}
 
-## Up with the curtain. `from`: 0, 1 the bouts, 2 the main event.
-func raise(i: int, from: int = 0) -> void:
+## Up with the curtain. `from`: 0, 1 the bouts, 2 the main event; alone = he chose to play only what is left from there.
+func raise(i: int, from: int = 0, alone: bool = false) -> void:
 	if evening(i).is_empty() or not After.start(self):
 		return
 	run += 1
 	var r := run
 	no = i
 	bout = from
-	only = from > 0
+	only = alone
 	tries = 0
 	kept = {}
 	state = "curtain"
@@ -59,6 +62,18 @@ func _new_house() -> void:
 	show.name = "Show"
 	show.tent = self
 	add_child(show)
+	_send_company_home()
+	if no == 8 and ResourceLoader.exists(COMPANY):
+		company = load(COMPANY).new()
+		company.name = "Company"
+		company.tent = self
+		add_child(company)
+
+func _send_company_home() -> void:
+	if company != null and is_instance_valid(company):
+		company.leave()
+		company.queue_free()
+	company = null
 
 ## Nico stands in the ring, fresh, with empty hands.
 func _take_place() -> void:
@@ -80,6 +95,8 @@ func dress(room: Node) -> void:
 
 func _play(r: int) -> void:
 	show.begin(kept)
+	if company != null:
+		company.begin()
 	while mine(r) and bout < 2:
 		state = "bout"
 		if not await _bout(evening(no).bouts[bout], r):
@@ -120,18 +137,42 @@ func up() -> Array:
 
 # ---------------------------------------------------------------- the main event
 func _main_event(r: int) -> void:
+	if company != null:
+		state = "guest"
+		if not await company.main_event(r) or not mine(r):
+			return
+		state = "over"
+		_ring_is_empty()
+		if not await company.bow(r) or not mine(r):
+			return
+		await _won(r)
+		return
+	state = "hello"
+	call_guests(evening(no).get("guests", []))
+	for g in guests:
+		if not await g.enter(r):
+			return
+	if not mine(r):
+		return
 	state = "guest"
-	call_guests(evening(no).get("guests", []) if no != 8 else ["birdie"])
+	for g in guests:
+		g.b.hold = false
 	if not await until(world.room, func(): return not mine(r) or guests.all(func(g): return g.out)) or not mine(r):
 		return
+	state = "over"
+	_ring_is_empty()
+	for g in guests:
+		if not await g.goodbye(r):
+			return
 	await _won(r)
 
-## They come through the curtain; the fight has begun.
+## They come through the curtain, and their bar stands there. They do nothing yet (hold) while the state is "hello".
 func call_guests(ids: Array) -> void:
 	guests = []
 	var bodies: Array = []
 	for i in ids.size():
 		var b := guest(str(ids[i]), Vector2(640 + (i - (ids.size() - 1) * 0.5) * 70.0, 240))
+		b.hold = state == "hello"
 		bodies.append(b)
 		guests.append(b.brain)
 	if bodies.size() == 2:
@@ -168,8 +209,12 @@ func guest_out(g: BtGuest) -> void:
 		g.b.set_state("knockdown")
 
 func tick(_room: Node) -> void:
-	if show != null and fighting():
+	if not fighting():
+		return
+	if show != null:
 		show.tick()
+	if company != null:
+		company.tick()
 
 func _won(r: int) -> void:
 	state = "over"
@@ -224,6 +269,7 @@ func _clear() -> void:
 	if valid(room):
 		_ring_is_empty()
 		clear_foes(room)
+	_send_company_home()
 	if show != null and is_instance_valid(show):
 		show.leave()
 		show.queue_free()
@@ -231,6 +277,8 @@ func _clear() -> void:
 
 # ---------------------------------------------------------------- losing
 func knocked_out(room: Node) -> bool:
+	if company != null and state == "guest" and await company.fallen():
+		return true
 	run += 1
 	var r := run
 	state = "over"
@@ -255,6 +303,7 @@ func _again() -> void:
 
 func dropped() -> void:
 	state = ""
+	_send_company_home()
 	if show != null and is_instance_valid(show):
 		show.queue_free()
 	show = null
