@@ -535,5 +535,5 @@ func _ngplus() -> void:
 	check(heard("Still forty."), "ngplus: he has counted")
 	w.close_all_menus()
 	await frames(20)
-	check(S().due("int_diner") == "", "ngplus: once")
+	check(S().due("int_diner") != "ah_list_again", "ngplus: once (%s)" % S().due("int_diner"))      # Miss Crane's answer may lie there by now
 	tidy("ngplus")
