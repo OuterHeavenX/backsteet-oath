@@ -211,7 +211,8 @@ func _small() -> void:
 		await snap("roof_%d" % n)
 	await evening("oq_kettle", "x:700", {})
 	check(not room().get_children().any(func(k): return k is CityLights or k is Pennies), "neither of them hangs in a street")
-	await evening("sx_bore", "x:1080", {})
+	await evening("sx_landing", "x:400", {})       # (whoever wakes up in the tunnel without a service is taken to the landing)
+	await w.change_room("sx_bore", "x:1080")
 	var p: Pennies = null
 	for k in room().get_children():
 		if k is Pennies:

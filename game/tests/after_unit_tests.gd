@@ -395,6 +395,10 @@ func _company() -> void:
 	check(After.company(room()) == h and "Hollis" in After.why_not(), "company: not with Mr. Hollis (%s)" % After.why_not())
 	room().remove_npc(h)
 	await frames(2)
+	var soup: NPC = room().spawn_npc("trolley", "mags", nico().position + Vector2(-30, 0), {"escort": true, "mode": "leave"})
+	check("soup" in After.why_not(), "company: nor with the soup, and nobody has a trolley on his arm (%s)" % After.why_not())
+	room().remove_npc(soup)
+	await frames(2)
 	Chains.paint_running = "paint1"
 	check(After.why_not() != "", "company: not with a brush in his hand")
 	Chains.paint_running = ""

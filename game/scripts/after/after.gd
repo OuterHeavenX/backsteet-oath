@@ -132,6 +132,8 @@ func why_not() -> String:
 	if world.room.cutscene or world.transitioning or GameState.quiet_streets() or Story.ladder_active or Story.sparring or Story.busy or Chains.paint_running != "":
 		return Act4Part.short("lamp no now")
 	var with := company(world.room)
+	if with != null and with.npc_id == "trolley":
+		return Act4Part.short("lamp no soup")
 	if with != null:
 		return Act4Part.short("lamp no escort").replace("{name}", Content.character_name(with.npc_id))
 	return ""
