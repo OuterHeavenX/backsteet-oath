@@ -3,11 +3,32 @@ extends "res://tests/act4_base.gd"
 ## `extends "res://tests/after_base.gd"`, a const PARTS := ["name", ..] and one function `_name()` for each part, plus a .tscn with
 ## that script on its root. Run: godot --headless --fixed-fps 60 res://tests/after_unit_tests.tscn        ONLY=a,b runs these parts alone
 
+## The seven new places, and what lies in the browser's file for them (later4.pck, tools/export_web.py) besides their rooms.
+const BELOW := ["sx_landing", "sx_bore", "sx_salt", "sx_canal", "sx_kettle", "sx_sea", "bw_bigtop"]
+const OF_BELOW := ["sprites/chars/insp_", "sprites/chars/boggs.", "sprites/chars/reed.", "sprites/chars/finch.", "portraits2/inspector.", "portraits2/boggs.", "portraits2/reed.",
+	"portraits2/finch.", "music/line.", "music/timetable.", "music/bigtop"]
+var _was_below := false
+
+## Whoever has not been in one of the seven new places may not have asked for anything out of their file: in the browser it may still be
+## on its way.
+func _ahead(what: String) -> void:
+	_was_below = _was_below or BELOW.any(func(r): return GameState.visited.has(r)) or room().room_id in BELOW
+	if _was_below:
+		return
+	for path in SpriteLib._tex.keys() + Audio._cache.keys():
+		for f in OF_BELOW:
+			if str(path).contains(f) and not _told_ahead.has(path):
+				_told_ahead[path] = true
+				check(false, "%s: %s lies in a file that nobody but the new places waits for" % [what, path])
+
+var _told_ahead := {}
+
 ## A finished game in room `id` at `spawn`. opts: those of start(), and `lamps` (how many burn: the first of the list), `lit` (their
 ## ids), `after` (put into GameState.after as it is), `list` (false = Eli has not found the list yet).
 func evening(id: String, spawn: String, opts: Dictionary = {}) -> void:
 	if OS.get_environment("SNAP") != "":
 		RenderingServer.render_loop_enabled = false
+	_was_below = _was_below or BELOW.any(func(r): return GameState.visited.has(r)) or id in BELOW
 	var o := opts.duplicate()
 	o["level"] = int(opts.get("level", 18))
 	await start(id, spawn, "epilogue", ["lamp_list"] if opts.get("list", true) else [], o)
@@ -191,6 +212,7 @@ func steer(v: Vector2) -> void:
 ## Nothing of a job is left in the street or in the hands: call it when one is over, won, lost or given up.
 func tidy(what: String) -> void:
 	var r := room()
+	_ahead(what)
 	check(After.job == null, what + ": no job runs any more")
 	check(not GameState.busy_evening, what + ": the streets are free again")
 	check(not Story.busy, what + ": Story is not busy")
@@ -201,5 +223,5 @@ func tidy(what: String) -> void:
 	check(not nico().always_run and nico().calm.is_empty() and nico().control_enabled, what + ": he has himself in hand")
 	check(nico().held == "" or not Content.weapon(nico().held).has("gentle"), what + ": nothing of theirs in his arms")
 	check(not r.has_meta("night"), what + ": the night is over")
-	check(not get_tree().paused and w.top_menu() == null, what + ": no menu open")
+	check(not get_tree().paused and w.top_menu() == null, what + ": no menu open (%s)" % (w.top_menu().get_script().resource_path.get_file() if w.top_menu() != null else ""))
 	check(w.hud.job.get_child_count() == 0 or not w.hud.job.busy(), what + ": the HUD is clear")

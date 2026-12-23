@@ -287,6 +287,9 @@ func _later() -> void:
 			if l.id == "nc_%s_3" % h.place:
 				at = l["in"]
 		await evening(str(at[0]), "x:%d" % (int(at[1]) - 14), {"level": 18, "after": {"calls": {"best": {h.id: [1, 2]}, "shows": 2}}})
+		for r in Content.rooms:                  # he knows the whole city: there are three lines, and three others
+			if not r in BELOW:
+				GameState.visited[r] = true
 		# the book is written after the street was built, so he comes in once more
 		await w.change_room(str(at[0]), "x:%d" % (int(at[1]) - 14), true)
 		await until(func(): return not w.transitioning, 300)
@@ -307,7 +310,7 @@ func _later() -> void:
 		var got := {"old_quarter": nico().hp > 20 + GameState.max_hp() * 0.2, "canal_market": true,      # his is the crossing, below
 			 "ironworks": g.gift("xp") == 1, "neon_mile": nico().hp > 20 + GameState.max_hp() * 0.1,
 			"underline": g.gift("candle") == 1, "floodgate": nico().hp > 20 + GameState.max_hp() * 0.35, "boardwalk": Pay.have() == tickets + 1, "uptown": g.board.cards().size() == 3 and not g.board.cards().any(func(e): return on_line.has(str(e.id)))}
-		check(got[h.place], "later %s: his service" % h.place)
+		check(got[h.place], "later %s: his service (%s, before %s)" % [h.place, g.board.cards().map(func(e): return str(e.id)), on_line])
 		var hp: int = nico().hp
 		await _hears(who)
 		god = true

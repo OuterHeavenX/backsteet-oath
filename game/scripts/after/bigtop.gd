@@ -51,6 +51,7 @@ var _blow_t := 0
 var _left: Dictionary = {}           # book().run when he goes on with it
 var _spots: Array = []               # the follow lights
 var _nuts: AfterThing = null
+var _whistle: BrassWhistle = null    # the friend it brings, once an evening
 var _leavers: Array = []             # beaten men on their way out
 var _sum := 0
 var _since := 0
@@ -342,6 +343,9 @@ func _play(r: int) -> void:
 		if not await _bell(r):
 			return
 		state = "bout"
+		if bout == 0 and tries == 0 and not going_on and no != 2 and GameState.has_prize("tuna"):      # Brenda (on the second evening Lou needs her)
+			var at: Vector2 = world.room.player.position + Vector2(34, 12)
+			world.room.spawn_weapon_pickup("tuna", world.room.clamp_ground(at), 0, 0.0)
 		if company != null:
 			company.bout(bout)
 		if not await _bout(evening(no).bouts[bout], r):
@@ -738,6 +742,10 @@ func guest_out(g: BtGuest) -> void:
 
 func tick(room: Node) -> void:
 	_see_out(room)
+	if _whistle == null and GameState.has_prize("brass_whistle"):
+		_whistle = BrassWhistle.new(self, "boardwalk")
+	if _whistle != null:
+		_whistle.tick(room, not fighting())
 	if not fighting():
 		return
 	_stars()
@@ -994,6 +1002,9 @@ func _house_lights() -> void:
 func _clear() -> void:
 	state = ""
 	guests = []
+	if _whistle != null:
+		_whistle.gone()
+	_whistle = null
 	var room: Node = world.room if world != null and is_instance_valid(world) else null
 	if valid(room):
 		_ring_is_empty()

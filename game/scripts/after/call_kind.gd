@@ -107,7 +107,9 @@ func crew(count: int = 0) -> Array:
 
 ## How strong they are here, and what they have on their heads.
 func strength() -> Dictionary:
-	var p := Pay.foes(int(Content.enemies.district_tier.get(str(Content.room(str(row.room)).get("district", "")), 1)), heat)
+	# the pier and uptown are hard, but on the first night there nobody is more than one step above him
+	var here := int(Content.enemies.district_tier.get(str(Content.room(str(row.room)).get("district", "")), 1))
+	var p := Pay.foes(mini(here, int(Pay.foes(0).tier) + 1), heat)
 	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": p.power, "hat": GANGS.get(place(), ["", ""])[1]}
 
 func _opts(opts: Dictionary) -> Dictionary:

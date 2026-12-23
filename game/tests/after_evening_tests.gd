@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## One evening of the Big Top from the poster to the house lights (scripts/after/bigtop.gd), the posters (ui/bt_board.gd), the open
 ## ring (bt_open.gd), the people in the tent, and everything that can go wrong on the way: scripts/after/*.gd of the tent.
 
-const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks"]
+const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers"]
 
 func tent() -> Node:
 	return After.parts.bigtop
@@ -562,3 +562,33 @@ func _looks() -> void:
 	await press_sheet("stay")
 	await frames(60)
 	check(After.job == null, "looks: over")
+
+## The two useful prizes: Brenda lies ready where the evening begins, and once in it the whistle brings a friend when he is low.
+func _helpers() -> void:
+	await evening("bw_bigtop", "x:640", {"level": 18, "lamps": 40})
+	for id in ["tuna", "brass_whistle"]:
+		After.prizes.give(id)
+	god = false
+	var t := await curtain_up(1)
+	check(room().pickups.any(func(q): return q.kind == "weapon" and q.weapon_id == "tuna"), "helpers: Brenda lies ready")
+	var friends := func(): return room().actors.filter(func(a): return a is Enemy and a.team == Actor.TEAM_PLAYER)
+	await frames(60)
+	check(friends.call().is_empty(), "helpers: nobody comes while he is well")
+	nico().hp = int(GameState.max_hp() * 0.2)
+	check(await until(func(): return friends.call().size() == 1, 120), "helpers: somebody comes running")
+	await snap("friend")
+	god = true
+	nico().hp = GameState.max_hp()
+	check(await brawl("punch", func(): return t.state == "pause", 9000), "helpers: the first bout ends")
+	check(await until(func(): return friends.call().is_empty(), 900), "helpers: he goes home when it is quiet")
+	check(await until(func(): return t.state == "bout", 1200), "helpers: the second bout")
+	god = false
+	nico().hp = int(GameState.max_hp() * 0.2)
+	await frames(120)
+	check(friends.call().is_empty(), "helpers: once an evening")
+	god = true
+	t.give_up()
+	await press_sheet("stay")
+	check(await until(func(): return After.job == null and not w.transitioning, 1200), "helpers: over")
+	await frames(60)
+	tidy("helpers")
