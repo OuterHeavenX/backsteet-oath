@@ -738,8 +738,8 @@
  },
  "salt_boy": {
   "anchor": [
-   11,
-   36
+   15,
+   48
   ],
   "file": "res://assets/props/salt_boy.png",
   "footprint": [
@@ -749,8 +749,8 @@
  },
  "salt_gentleman": {
   "anchor": [
-   14,
-   54
+   11,
+   58
   ],
   "file": "res://assets/props/salt_gentleman.png",
   "footprint": [
@@ -760,7 +760,7 @@
  },
  "salt_lady": {
   "anchor": [
-   15,
+   18,
    52
   ],
   "file": "res://assets/props/salt_lady.png",
@@ -771,8 +771,8 @@
  },
  "salt_nurse": {
   "anchor": [
-   13,
-   50
+   11,
+   52
   ],
   "file": "res://assets/props/salt_nurse.png",
   "footprint": [

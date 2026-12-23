@@ -41,7 +41,9 @@ DISTRICT = 'sea_line'
 PREVIEW = ['nico', 'insp_brawler', 'insp_heavy', 'boggs', 'nico']
 LAYERS = []
 LOOK, META, LIGHTMAP = hour('sx_salt')
-LOOK = dict(LOOK, light_tint='#fff0dc', gain='#f3fff4', exposure=1.46, contrast=1.15, sat=1.10)
+LOOK = dict(LOOK, light_tint='#fff0dc', lift='#1a1730', gain='#fffdf4', shadow_tint='#7f78b4', exposure=1.52, contrast=1.15, sat=1.10)
+META = dict(META, grade=dict(META['grade'], lift='#0e0b16', gain='#fffaf0', vignette=.14, contrast=1.05))
+LIGHTMAP = dict(LIGHTMAP, tint=(1.02, 1.0, .985))
 LATE = dict(
     salt_nico=dict(region=(893, 932, 146, 222), requires='line:services>=10'),
     salt_tess=dict(region=(877, 904, 146, 222), requires='line:services>=20', over='salt_nico'))
@@ -57,11 +59,11 @@ lit = lambda K: K.mood == 'lit'
 
 def light(K, k=1.):
     up = 1.12 if K.mood == 'lit' else 1.
-    rig.sky('#c6c8f6', '#d2d0f2', '#aca6da', .50 * up)
+    rig.sky('#cfcbee', '#dcd6ec', '#b6acd0', .50 * up)
     n = 3
     w = X(K.W) / n
     for i in range(n):                                             # soft panels over the viewer's head: people read everywhere
-        o = geo.light('AREA', (w * (i + .5) - 8., -13., 13.), (1900 if i == 1 else 1760) * k * up, '#fff6ea' if K.mood != 'lit' else '#fff0dc', w * .55, size_y=4.)
+        o = geo.light('AREA', (w * (i + .5) - 8., -13., 13.), (1900 if i == 1 else 1760) * k * up, '#fff4e2' if K.mood != 'lit' else '#fff0dc', w * .55, size_y=4.)
         o.visible_glossy = False
         geo.aim(o, (w * (i + .5), -1.5, 1.4))
 
@@ -90,7 +92,7 @@ def put(path, u, y, w, h, d=-.03, rot=0., glow=.14, name='card sharp', **k):
 
 # ================================================================================================= materials
 @cached
-def wall(c=sa.WHITE, low='#9d9ad6', dark=1., y0=70., y1=-14., ao=.55):
+def wall(c='#fbf2e6', low='#a29acb', dark=1., y0=70., y1=-14., ao=.55):
     """salt that gets lost in violet towards the top of the picture; dark = how much of it"""
     s = Sh('saltwall')
     p, a, b = s.pos(), lin(c), lin(low)
@@ -108,7 +110,7 @@ def front_wall(K):
 
 
 def niche_wall(K, c='#d9d5ec', dark=None):
-    return wall(c, '#8a87c6', dark=(.50 if lit(K) else .90) if dark is None else dark, y0=96., y1=-6., ao=.8)
+    return wall(c, '#8f88c0', dark=(.50 if lit(K) else .90) if dark is None else dark, y0=96., y1=-6., ao=.8)
 
 
 @cached
@@ -117,13 +119,13 @@ def floor_mat():
     s = Sh('saltfloor')
     uv, p = s.uv(), s.pos()
     v, j = s.bricks(uv, 46 / 28., 4.6, .022, .0, .4)
-    a, b = lin('#cdc7e2'), lin('#c4bedc')
+    a, b = lin('#d3c9d2'), lin('#c9bfcd')
     col = s.mix(v, a, b)
     crust = s.smooth(s.noise(s.vec(*[s.mul(i, k) for i, k in zip(s.xyz(p)[:2], (.35, .13))]), 1., 3., .55), .42, .66)
-    col = s.mix(s.mul(crust, .62), col, lin('#dcd6e8'))
-    col = s.mix(s.mul(j, s.mixf(crust, .52, .12)), col, lin('#a29ec8'))
+    col = s.mix(s.mul(crust, .62), col, lin('#e2d8da'))
+    col = s.mix(s.mul(j, s.mixf(crust, .52, .12)), col, lin('#a89dba'))
     near = s.smooth(s.xyz(p)[1], -2.0, .3)
-    col = s.mix(s.mul(near, .45), col, lin('#b2addb'))
+    col = s.mix(s.mul(near, .45), col, lin('#b5abcc'))
     return s.pbr(col, rough=.62, spec=.18)
 
 
@@ -1250,7 +1252,7 @@ def gold3():
 def door(K):
     """the iron door he comes through; on its hinges crystals as thick as bread, on its wheel none"""
     x, r, g = X(1390), random.Random(41), G('iron door')
-    ir, dk = paint('#565a78', .45, .45, .45, under='#a06048'), paint('#41445e', .5, .4, .5, under='#a06048')
+    ir, dk = paint('#7d5244', .5, .45, .45, under='#c08a5a'), paint('#54404a', .5, .4, .5, under='#a06048')
     w, H = 1.16, Z(103, -.06)
     g.box(x - w - .24, x + w + .24, -.12, .25, 0, H + .26, dk)
     g.box(x - w, x + w, -.17, -.12, .03, H, ir)
@@ -1314,25 +1316,35 @@ def front(K):
     d = D(384)
     white, rail = sa.salt('#f6f0ea'), metal('#8a6a78', .4, .5, .3)
 
-    def heap(u, w, h, seed, extra=None, name='heap'):
+    def heap(u, w, h, seed, extra=None, name='heap', humps=(0.,)):
         with grab() as o:
             g, q = G('fg heap noink %d' % u), random.Random(seed)
             x = X(u)
-            for k in range(int(70 * w)):
-                t = q.uniform(-1, 1)
-                top = h * max(.06, 1 - abs(t) ** 1.5) * q.uniform(.55, 1.)
-                s = q.choice((.10, .16, .22, .34, .46)) * (.55 + .45 * (1 - abs(t)))
-                z = max(-.5, top - s)
-                g.rbox(x + t * w, d + q.uniform(-.25, .35), -.8, s, s, z + .8 + s, q.uniform(-.07, .07), white)
+            top = lambda t: max(h * max(0., 1 - abs(t - c) / (w * .62)) ** .8 * (1. - .15 * abs(c)) for c in humps)
+            for k in range(int(150 * w)):                              # cubes on cubes, the large ones below
+                c = q.choice(humps)
+                t = c + q.gauss(0, .30) * w
+                hh = top(t)
+                if hh < .05:
+                    continue
+                z = q.random() ** .7 * hh
+                s = q.choice((.12, .18, .26, .36)) * (1.15 - .55 * z / h)
+                g.rbox(x + t, d + q.uniform(-.30, .30), z - s * .6, s, s, s, q.uniform(-.07, .07), white)
+            for c in humps:
+                for t, s in ((-.34, .5), (.05, .62), (.38, .46)):
+                    g.rbox(x + c + t * w, d + .1, -.5, s * w * .62, .5, .5 + top(c + t * w) * .62, q.uniform(-.07, .07), white)
             g.build()
             if extra:
                 extra(x, h)
-        K.front(f'{name}{u}', [(u, 384)], o, parallax=1.16, dark=.86, soft=.25)
+        K.front(f'{name}{u}', [(u, 384)], o, parallax=1.16, dark=.90, soft=.2)
 
-    def rails(x, h):
+    def rails(x, h):                                                   # they come up out of one heap and go under in the next
         g = G('fg rail %d' % int(x))
-        for k, (z, dd) in enumerate(((.30, .15), (.10, -.35))):
-            g.tube([(x - 1.9 + 3.8 * t / 12, d + dd, z - .34 + .40 * math.sin(math.pi * t / 12)) for t in range(13)], .055, rail, 6)
+        for z, dd in ((.30, .22), (.16, -.38)):
+            g.box(x - 1.45, x + 1.45, d + dd - .035, d + dd + .035, z - .02, z + .03, rail)
+            g.box(x - 1.45, x + 1.45, d + dd - .012, d + dd + .012, z - .12, z - .02, rail)
+        for k in range(5):
+            g.box(x - 1.1 + k * .55 - .10, x - 1.1 + k * .55 + .10, d - .55, d + .40, .02, .13, wood('#7a5a4a', .6, .4, .5))
         g.build()
 
     def switch(x, h):
@@ -1352,12 +1364,13 @@ def front(K):
         g.rod((x, d - .1, h - .2), (x + .06, d - .1, h + .42), .030, paint('#c8302a', .4, .1, .1), 8)
         g.tube([(x + .06, d - .1, h + .42), (x + .08, d - .1, h + .60), (x + .16, d - .1, h + .67), (x + .25, d - .1, h + .62), (x + .27, d - .1, h + .52)], .038, wood('#c8843a', .3, .2, .1), 9)
         g.build()
-    heap(70, 1.7, .55, 1, rails)
-    heap(300, 1.3, .50, 2, switch)
-    heap(560, 1.6, .42, 3, rails)
-    heap(930, 1.5, .46, 4, rails)
-    heap(1120, 1.2, .52, 5, handle)
-    heap(1385, 1.6, .60, 6, rails)
+    two = (-1.35, 1.40)
+    heap(92, .95, .50, 1, rails, humps=two)
+    heap(300, 1.0, .50, 2, switch)
+    heap(560, .90, .44, 3, rails, humps=two)
+    heap(905, .95, .48, 4, rails, humps=two)
+    heap(1120, .95, .54, 5, handle)
+    heap(1370, .95, .52, 6, rails, humps=two)
 
 
 def small_life(K):
@@ -1388,5 +1401,5 @@ def build(K):
             f(K)
 
 
-MOODS = dict(lit=dict(requires='sx_salt_open', light=light_lit, LOOK=dict(LOOK, exposure=1.36, light_tint='#fff0d4'), STATES=dict(
+MOODS = dict(lit=dict(requires='sx_salt_open', light=light_lit, LOOK=dict(LOOK, exposure=1.42, light_tint='#fff0d4'), STATES=dict(
     dict(hats=dict(region=(550, 877, 130, 222), requires='sx_day')), **LATE)))

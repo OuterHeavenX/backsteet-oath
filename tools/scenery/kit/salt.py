@@ -24,6 +24,8 @@ from scn.all import *
 from scn.core import CT, S
 from scn.shade import Sh, cached
 
+from .props_a4 import NEW
+
 WHITE, SHADE, DEEP = '#f6f0ea', '#8f8fd0', '#5c5a94'
 TRUNK, LOAF, DIE = .50, .214, .079                                  # 14, 6 and 2.2 units
 RAMP = ((0., '#38356a'), (.20, '#6360a4'), (.45, '#9693d2'), (.66, '#bdb8e4'), (.84, '#e6dff0'), (.95, '#faf3ee'), (1., '#fffaf2'))
@@ -31,7 +33,7 @@ RAMP = ((0., '#38356a'), (.20, '#6360a4'), (.45, '#9693d2'), (.66, '#bdb8e4'), (
 
 # ================================================================================================= materials
 @cached
-def salt(c=WHITE, low='#a5a2d8', rough=.86, glow=.0, ao=.5):
+def salt(c='#fbf3e8', low='#aba3cf', rough=.86, glow=.0, ao=.5):
     """white, violet where the light does not come, a little lighter along the edges"""
     s = Sh('salt')
     c, low = lin(c), lin(low)
@@ -184,6 +186,8 @@ HATS = dict(oldman=('p_nightcap', None), hatlady=('p_goodhat', None), girl=('p_p
             reader=('p_motorman', None), sailor=('p_admiral', None), cook=('p_chef', None), knitter=('p_lampshade', None),
             lady=('p_headscarf', None), boy=('p_bobble', None), gentleman=('p_tophat', None), nurse=('p_flatcap', None))
 _CODE = None
+if 'salt_lady' not in NEW:
+    NEW.extend(('salt_lady', 'salt_boy', 'salt_gentleman', 'salt_nurse'))         # the old set of pictures gets a small copy of them too
 
 
 def _paint(who, den, hat, cells=1.05):
@@ -307,6 +311,13 @@ class Spot:
 def _figure_at(who, x, d, z=0., flip=False, hat=None, glow=.14, k=1., dice=20, den=4, g=None, seed=None):
     """the passenger at x, d in metres: the card and the dice that lie on it"""
     p, m = figure(who, den, hat)
+    im, m = Image.open(p), dict(m)
+    q = p[:-4] + '_cut.png'                                             # without the empty edges, or the prop would be twice as large as he is
+    bb = im.getbbox()
+    if not os.path.exists(q):
+        im.crop(bb).save(f'{q}.{os.getpid()}', 'PNG')
+        os.replace(f'{q}.{os.getpid()}', q)
+    p, m['ox'], m['oy'] = q, m['ox'] - bb[0], m['oy'] - bb[1]
     im = Image.open(p)
     u = k / (den * S)
     w, h = im.width * u, im.height * u / CT
@@ -315,7 +326,7 @@ def _figure_at(who, x, d, z=0., flip=False, hat=None, glow=.14, k=1., dice=20, d
     a = Spot(m, x, z, d, flip, k)
     r = random.Random(seed or int(hashlib.md5(who.encode()).hexdigest()[:6], 16))
     own, g = g is None, g or G('dice noink ' + who)
-    mat = salt(glow=.10)
+    mat = salt(glow=.20)
     head, R = m['head'], m['R']
     tops = [q for q in m['top'] if q[1] < -8]
     crown = [q for q in tops if abs(q[0] - head[0]) < R * .75]
@@ -349,9 +360,9 @@ def _foot(g, x, d, w, seed):
     """what has grown round the shoes"""
     r = random.Random(seed)
     for k in range(16):
-        s = r.choice((.05, .07, .10, .15))
+        s = r.choice((.04, .05, .07, .10))
         px = x + r.uniform(-w, w)
-        g.rbox(px, d + r.uniform(-.02, .16), -.01, s, s, s * r.uniform(.6, 1.), r.uniform(-.07, .07), salt(glow=.06))
+        g.rbox(px, d + r.uniform(-.02, .16), -.01, s, s, s * r.uniform(.6, 1.), r.uniform(-.07, .07), salt(glow=.22))
 
 
 def _tag(t, x, z, y, w=.30, h=.16, rot=0., c='#f2e2b4'):
@@ -402,17 +413,16 @@ def p_salt_gentleman(g, x, d, p):
     if p.get('hat'):
         m, bnd = paint('#2a2630', .4, .05, .05), flat('#d8342c', .6)
     else:
-        m = bnd = salt(glow=.10)
-    n = len(g.v)
-    zz = hz + .03
-    g.lathe([(0, 0), (.205, 0), (.222, .014), (.215, .030), (.135, .030)], hx + .035, d + .05, zz, m, 22)
-    g.lathe([(.132, .028), (.136, .060)], hx + .035, d + .05, zz, bnd, 22)
-    g.lathe([(.130, .055), (.132, .13), (.112, .185), (.060, .21), (0, .215)], hx + .035, d + .05, zz, m, 22)
-    r = random.Random(4)
-    if not p.get('hat'):
-        for k in range(9):
-            s = r.choice((.03, .045, .06))
-            g.rbox(hx + .035 + r.uniform(-.13, .10), d + .03, zz + .18 + r.uniform(0, .03), s, s, s, r.uniform(-.07, .07), m)
+        m, bnd = salt(glow=.16), salt('#a9a4d4', glow=.10)
+    n, hd = len(g.v), d + .26                                          # behind his hand, which has it by the brim
+    g.lathe([(0, 0), (.205, 0), (.222, .014), (.215, .030), (.135, .030)], 0, hd, 0, m, 22)
+    g.lathe([(.132, .028), (.136, .070)], 0, hd, 0, bnd, 22)
+    g.lathe([(.130, .065), (.132, .15), (.112, .205), (.060, .23), (0, .235)], 0, hd, 0, m, 22)
+    ca, sa_ = math.cos(-.62), math.sin(-.62)
+    for q in range(n, len(g.v)):
+        X_, Y_, Z_ = g.v[q]
+        X_ += .17                                                      # the brim is where the hand is
+        g.v[q] = (hx - .02 + X_ * ca - Z_ * sa_, Y_, hz + .02 + X_ * sa_ + Z_ * ca)
     cx, cz = a.at('hn')                                                # his real stick
     g.rod((cx + .02, d + .03, .0), (cx - .01, d + .03, cz + .06), .015, wood('#7a3a22', .4, .3, .1), 8)
     g.ball(cx - .01, d + .03, cz + .08, .034, brass(), 10)
