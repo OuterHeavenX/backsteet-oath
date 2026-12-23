@@ -40,7 +40,7 @@ func _take_hold() -> void:
 	b.set_meta("scripted_freeze", true)
 	b.frozen = true
 	b.invuln = 1 << 20
-	b.scripted_anim = "carry"             # both arms up
+	b.scripted_anim = "hang"              # both hands where "carry" has them
 
 func _let_go() -> void:
 	if hangs and is_instance_valid(b):
@@ -99,6 +99,7 @@ func _swing(end: int) -> String:
 			return "over"
 		b.position.y = move_toward(b.position.y, y, 2.5)
 		b.lean = sin(strip.t * 0.12) * 0.12
+		b.loop_t = 1.0
 		_hold_bar()
 	var met := false
 	var time := int(tn("bar", "swing", 90.0))
@@ -109,6 +110,7 @@ func _swing(end: int) -> String:
 		b.position = Vector2(lerpf(float(POLES[end]), float(POLES[1 - end]), u), y)
 		b.z = _height(u)
 		b.lean = (0.5 - u) * 0.9 * dir
+		b.loop_t = 0.0 if u < 0.35 else 1.0 if u < 0.65 else 2.0      # legs behind him, straight down, before him
 		_hold_bar()
 		if _taken_off():
 			return "off"
