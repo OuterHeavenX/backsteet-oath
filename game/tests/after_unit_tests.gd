@@ -159,6 +159,7 @@ func _gentle() -> void:
 	await tap("punch")
 	await frames(24)
 	check(nico().held == "test_cake" and e.hp < hp, "gentle: PUNCH shoves and keeps it")
+	e.hold = true                     # the punch has woken him: from here on he only stands there again
 	nico().receive_hit(e, {"kb": 40, "hitstun": 10}, 5.0, -1)
 	check(nico().held == "test_cake" and got == [["hit", false]], "gentle: an ordinary blow does not take it from him (%s)" % [got])
 	await frames(60)
@@ -170,6 +171,7 @@ func _gentle() -> void:
 	nico().receive_hit(e, {"kb": 40, "hitstun": 10}, 50.0, -1)
 	act("guard", false)
 	check(got == [["back", false]] and nico().held == "test_cake", "gentle: his back takes it (%s)" % [got])
+	room().remove_actor(e)
 	await frames(30)
 	await tap("jump")
 	await frames(4)
