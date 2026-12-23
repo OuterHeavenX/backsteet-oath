@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The screens of the evenings on every shape of screen: nothing hangs over an edge, nothing lies on something else, every button is as
 ## large as a thumb and can be reached with the arrow keys alone, Back leads out.
 
-const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate"]
+const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate", "large"]
 const SIZES := [Vector2i(1280, 720), Vector2i(1280, 960), Vector2i(1194, 834), Vector2i(2338, 1080)]
 
 const SHEET := {"title": "THE WHALE HAS GOT THE TICKETS", "sub": "CALL 112, CANAL MARKET", "mark": "CLEAN",
@@ -105,3 +105,25 @@ func _plate() -> void:
 		var under := Act4Part.short("lamp signed", 100).replace("{by}", l.signed(x)[0])
 		var wide := maxf(UIKit.font_big.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x, UIKit.font_bold.get_string_size(under, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x)
 		check(wide <= 342.0, "plate: %s is too long for its plate (%d)" % [x.id, wide])
+	for large in [false, true]:                  # and on the result sheet, in front of the count, with two more behind it
+		Settings.large_text = large
+		for x in l.list():
+			var s := ResultSheet.lamp_words([x.id, x.id, x.id])
+			var n := ResultSheet.lamp_size(s)
+			var wide := UIKit.font_big.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(n)).x
+			check(wide <= ResultSheet.LAMP_WIDE and SheetKit.fs(n) >= 7, "plate: %s on the sheet, large text %s: %d wide in %d" % [x.id, large, wide, SheetKit.fs(n)])
+	Settings.large_text = false
+
+## With Settings, Large text: the same screens on a tablet, a wide one and a phone. Nothing hangs over the edge, nothing lies on another.
+func _large() -> void:
+	Settings.large_text = true
+	UIKit.build_theme()
+	var long := SHEET.duplicate(true)
+	long["from"] = [30, 6000, 9998]
+	await _on_all("large sheet", func(): ResultSheet.ask(w, long.duplicate(true)), _counted)
+	await _on_all("large hats", func(): w.push_menu(PrizeMenu.new()))
+	await _on_all("large wardrobe", _open_wardrobe)
+	await _on_all("large pause", func(): w.push_menu(PauseMenu.new()))
+	await _on_all("large map", func(): w.push_menu(MapMenu.new()))
+	Settings.large_text = false
+	UIKit.build_theme()

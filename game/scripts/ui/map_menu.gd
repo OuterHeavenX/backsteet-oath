@@ -23,6 +23,8 @@ func build() -> void:
 			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			key.add_child(gap)
 			var lamps := SheetKit.button("By night: %d of 100 lamps" % After.lamps.count(), After.lamps.open_map, 180.0, UIKit.MUSTARD)
+			lamps.pad.y = 11.0                    # as high as a thumb on a phone
+			lamps.fit()
 			key.add_child(lamps)
 			first_focus = lamps
 		var board: Dictionary = After.parts.calls.pause_card() if After.job == null and After.parts.has("calls") else {}
