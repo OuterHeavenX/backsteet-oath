@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## tube what the test tells it to.
 
 const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_guard", "leave", "station_stop", "loop",
-	"day", "idle", "ten18", "ten30", "pays", "pays_hot", "board", "ways", "wake", "looks"]
+	"day", "idle", "ten18", "ten30", "pays", "pays_kick", "pays_hot", "pays_hot_kick", "board", "ways", "wake", "looks"]
 
 var l: Node:
 	get: return After.parts.line
@@ -658,15 +658,15 @@ func _ten18() -> void:
 func _ten30() -> void:
 	await _ten(30)
 
-## What a minute of a service pays: two sections with the bot, and the clock of the game.
-func _measure(hot: int, button: String) -> void:
+## What a minute of a service pays: `sections` of them with the bot, and the clock of the game.
+func _measure(hot: int, button: String, sections: int) -> void:
 	await _landing({"level": 20}, {"services": 9, "seen": l.doors.rows().keys(), "lost": FOUND, "heat": 6}, OPEN + ["sx_day"])
 	var t0 := Engine.get_physics_frames()
 	_since = t0
 	clock = []
 	l.begin("landing", hot)
 	var level := GameState.level
-	check(await ride_on(button, func(): return w.top_menu() is LineCards and l.sec == 2, 40000, func(): return "ride"), "pays: two sections")
+	check(await ride_on(button, func(): return w.top_menu() is LineCards and l.sec == sections, 40000, func(): return "ride"), "pays: %d sections" % sections)
 	var mins := (Engine.get_physics_frames() - t0) / 3600.0
 	var bag: Dictionary = l.bag.whole()
 	var bar := float(GameState.xp_needed(level))
@@ -679,10 +679,16 @@ func _measure(hot: int, button: String) -> void:
 	await quiet_moment()
 
 func _pays() -> void:
-	await _measure(0, "punch")
+	await _measure(0, "punch", 2)
+
+func _pays_kick() -> void:
+	await _measure(0, "kick", 1)
 
 func _pays_hot() -> void:
-	await _measure(5, "kick")
+	await _measure(5, "punch", 2)
+
+func _pays_hot_kick() -> void:
+	await _measure(5, "kick", 1)
 
 # ---------------------------------------------------------------- the board, the ways
 func _board() -> void:
