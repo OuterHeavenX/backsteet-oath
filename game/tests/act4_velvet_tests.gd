@@ -173,6 +173,10 @@ func _line_hit() -> void:
 ## The stand-in picture of the street has no lamp of its own: this one is put up for the test.
 func _lamps() -> void:
 	await start("up_velvet", "west", UP, ["a4_two_days_seen"])
+	var near := func() -> float: return room().vis.glows.reduce(func(sum, h): return sum + (float(h.energy) if absf(float(h.x) - 240.0) < 20.0 else 0.0), 0.0)
+	var dim: float = near.call()
+	await frames(150)
+	check(near.call() > dim + 0.1, "lamps: they come on when he walks in from Kettle Street too (%.2f, then %.2f)" % [dim, near.call()])
 	var g := {"spr": room().vis.new_glow(40.0), "x": 244.0, "y": 130.0, "r": 40.0, "color": Color.WHITE, "energy": 0.5, "rim": 0.5, "link": "",
 		"flicker": "none", "phase": 0.0, "front": true, "off_t": 0.0}
 	room().glow_front.add_child(g.spr)

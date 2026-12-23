@@ -153,6 +153,7 @@ func _lady() -> void:
 	await clear_wave("s1")
 	await frames(4)
 	check(npc("georgina") != null and npc("tuck") != null, "lady: she stands there after the fight %s" % str([room().waves_done, has_flag("a4_lady_seen"), GameState.stage, room().npcs.size()]))
+	check(npc("tuck") != null and npc("tuck").anim == "idle", "lady: and the man with the umbrella has one (%s)" % (npc("tuck").anim if npc("tuck") else ""))
 	await put(900.0, 290.0)
 	await until(func(): return _heard("a4_s1_end"), 500)
 	check(not has_flag("a4_lady_seen"), "lady: she waits for him")

@@ -169,9 +169,9 @@ func _velvet(room) -> void:
 	if not has("a4_two_days_seen"):
 		flag("a4_two_days_seen")
 		_two_days(room)
-		_lamps_come_on(room)
 	if GameState.stage == "a4_uptown":
 		if not room.waves_done.has("v1"):
+			_lamps_come_on(room)            # (the card has mostly been on the black before Kettle Street)
 			_line_of_three(room)
 		if not room.waves_done.has("v2"):
 			_process_server(room)

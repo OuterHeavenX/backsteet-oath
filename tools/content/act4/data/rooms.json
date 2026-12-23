@@ -720,7 +720,7 @@
      "x": 1180,
      "to": "up_lift",
      "spawn": "door:lobby",
-     "label": "Lift",
+     "label": "Elevator",
      "requires": "a4_lobby_clear",
      "locked_text": "\"The lifts are for people with appointments, sir.\""
     }
@@ -827,7 +827,7 @@
      "x": 90,
      "to": "up_lift",
      "spawn": "door:archive",
-     "label": "Lift"
+     "label": "Elevator"
     },
     {
      "id": "stairs",

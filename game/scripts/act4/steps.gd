@@ -249,7 +249,7 @@ func clear_s1(room: Node) -> void:
 ## She is there when he turns round after the fight, and he has not seen her come. [the lady, the man with the umbrella]
 func _the_lady(room) -> Array:
 	var two := []
-	for row in [["georgina", POSTER, "look_up"], ["tuck", UMBRELLA, ""]]:
+	for row in [["georgina", POSTER, "look_up"], ["tuck", UMBRELLA, "idle"]]:      # (his "stand" has two empty hands, "idle" the umbrella of his name)
 		var n: NPC = room.find_npc(row[0])
 		if n == null:
 			n = person(room, row[0], row[1], {"facing": -1, "pose": row[2]})
