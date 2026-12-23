@@ -476,9 +476,9 @@ func _hold_messages(in_scene: bool) -> void:
 		var l := _level_later
 		_level_later = []
 		show_level_up(l[0], l[1])
-	for m in _later:
+	while not _later.is_empty() and toast_box.get_child_count() < 3:      # more than three push each other out unread
+		var m: Array = _later.pop_front()
 		toast(m[0], m[1], m[2])
-	_later.clear()
 
 func toast(msg: String, col: Color = UIKit.CREAM, dur: float = 2.6) -> void:
 	if world != null and world.dialogue_active():

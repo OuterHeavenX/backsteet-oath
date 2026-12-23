@@ -271,6 +271,19 @@ func test_messages_wait() -> void:
 	await frames(6)
 	check(shown.call() == ["Just before the talk.", "In the middle of the talk."], "afterwards what nobody has read is shown (%s)" % ", ".join(shown.call()))
 	check(h.levelup.visible, "and so is the LEVEL UP card")
+	# many at once: every one of them has its time on the screen
+	await frames(300)
+	w.say_lines([["dot", "neutral", "I have a lot for you."]])
+	await frames(4)
+	for i in 5:
+		w.toast("Thing %d." % i)
+	w.dialogue.close()
+	var seen := {}
+	for i in 500:
+		await frames(1)
+		for t in shown.call():
+			seen[t] = int(seen.get(t, 0)) + 1
+	check(seen.size() == 5 and seen.values().all(func(n): return n > 100), "five messages after a talk, and all of them can be read (%s)" % seen)
 	room().set_cutscene(true)
 	h.levelup.visible = false
 	w._on_leveled(10, {"hp": 6})
@@ -993,6 +1006,21 @@ func test_price() -> void:
 	await _skip_at(9)
 	await until(func(): return not Story.busy and not w.dialogue.active, 600)
 	check(GameState.has_flag("met_price") and not r.cutscene and "ledger_needed" in GameState.notes, "and he knows about the ledger")
+	# nobody gets past her: who runs from the last of them, or speaks to her in the middle of the fight, hears the same words
+	for x in [1800, 1210]:
+		await start_world(at("fr_pumpstation", "west", LATE + ["tess_roof_done", "tess_raid_done", "boss_kowal", "alliance", "alliance_seen"], "dockgate"))
+		r = room()
+		r.waves_done["q1"] = true
+		r.waves_done["q2"] = true
+		r.player.position = Vector2(960, 280)
+		await until(func(): return r.enemies_alive() > 0, 900)
+		r.player.position = Vector2(x, 244)
+		await frames(3)
+		if x < 1500:
+			await press("interact")
+		check(await until(func(): return w.dialogue.active, 400) and "Dana Price" in str(w.dialogue.lines[0][2]) and r.on_screen(r.find_npc("price"), 0.0), "she introduces herself first, also at %d" % x)
+		await _skip_at(9)
+		check(await until(func(): return not Story.busy and not w.dialogue.active and not r.cutscene, 300) and GameState.has_flag("met_price"), "and he can go on from %d" % x)
 
 # ---------------------------------------------------------------- Acts I and II: what the words say is to be seen
 ## Goes on to line n of the conversation that is open (or opens next). False when it ended before.
@@ -1099,6 +1127,17 @@ func test_first_acts() -> void:
 		if GameState.has_flag("setback_fought"):
 			break
 	check(GameState.has_flag("setback_fought") and not room().exits_locked, "the garage is saved")
+	# he may also come home through the rail tunnel or from the Chain Lot
+	for spawn in ["door:tunnel", "east", "x:900"]:
+		await start_world(at("oq_brickrow", spawn, PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "boss_jett"], "return_home"))
+		var unseen := 0
+		while not w.dialogue.active and unseen < 60:
+			await frames(1)
+			unseen += 0 if room().on_screen(room().player, 0.0) else 1
+		var mott := room().actor_for("mott")
+		check(unseen == 0 and mott.position.x < room().player.position.x - 60.0 and mott.facing == 1 and room().player.facing == -1, "home from %s: always in the picture, and face to face with Mott (%d, %s, %s)" % [spawn, unseen, mott.position.round(), room().player.position.round()])
+		men = room().actors.filter(func(a): return a is Enemy and a.team == Actor.TEAM_ENEMY)
+		check(men.all(func(a): return room().on_screen(a, 0.0)), "home from %s: the men are in the picture" % spawn)
 	# the second try: no talk, no boxes, the same four
 	await start_world(at("oq_brickrow", "x:130", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "boss_jett", "setback_seen"], "return_home"))
 	await until(func(): return not room().boss_actors.is_empty(), 300)
