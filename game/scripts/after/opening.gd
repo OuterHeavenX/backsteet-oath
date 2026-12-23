@@ -200,7 +200,7 @@ func _read_out(room, npc: NPC, no: int, second: String) -> void:
 		price = person(room, "price", Vector2(npc.position.x - 52.0 * side, room.walk_top + 14.0), {"facing": side})
 	var sits: NPC = room.find_npc("price") if no == 1 else null          # on her stool, across the counter from her
 	if sits != null:
-		sits.position = Vector2(373 - 52 * side, 275)
+		sits.position = Vector2(380 - 46 * side, 269)      # the two red ones stand at 330 and 430, and are 21 high
 		face(sits, side)
 		pose(sits, "sit")
 	var on: bool = await _story()._talk(room, "ah_l%d_a" % no)
@@ -445,6 +445,10 @@ func _twelve(room) -> void:
 	close(room)
 
 const WINDOW := Vector2(994.5, 84)
+## The window in its picture (state_window_open, three pixels a unit): all of it, the upper glass, the opening with the lamp and the curtain.
+const PANES := [[Color(0.80, 0.70, 0.74), [[65, 54], [120, 54], [120, 141], [128, 142], [128, 154], [56, 154], [54, 149], [66, 106]]],
+	[Color(0.34, 0.27, 0.50), [[69, 56], [96, 56], [96, 72], [69, 72]]], [Color(0.34, 0.27, 0.50), [[69, 78], [115, 78], [115, 84], [69, 84]]],
+	[Color(0.40, 0.32, 0.56), [[69, 90], [115, 90], [115, 137], [104, 139], [104, 145], [89, 145], [89, 137], [74, 137], [58, 148], [55, 146], [68, 112]]]]
 
 ## The window over the shop stands open, and a lamp is on the sill: Miss Crane can find it from the sea. (The picture of the street has
 ## both from the letter on; before that the sash goes up on a dark room.)
@@ -455,10 +459,16 @@ func _window_lamp(room, on: bool = true) -> void:
 	room.vis.show_state("window_open", on, true)
 	if on:
 		return
+	# the same picture before anybody has pressed the switch: the frame and the sill in the light of the street, the room behind them dark
+	var tex: Texture2D = load("res://assets/bg2/oq_kettle/state_window_open.webp")
 	var b = _story()._bit(room, Vector2(WINDOW.x, 200), func(n):
-		var at := Vector2(0, WINDOW.y - 200.0)
-		n.draw_rect(Rect2(at + Vector2(-8, -20), Vector2(16, 29)), Color("1a1220"))      # pushed all the way up
-		n.draw_rect(Rect2(at + Vector2(-8, -20), Vector2(16, 5)), Color("e9d9c0")), {"stay": true})
+		for part in PANES:
+			var pts := PackedVector2Array()
+			var uvs := PackedVector2Array()
+			for q in part[1]:
+				pts.append(Vector2(964.333 - WINDOW.x, 48.333 - 200.0) + Vector2(q[0], q[1]) / 3.0)
+				uvs.append(Vector2(q[0], q[1]) / tex.get_size())
+			n.draw_colored_polygon(pts, part[0], uvs, tex), {"stay": true})
 	b.modulate = Color.WHITE
 	b.set_meta("window_lamp", true)
 
