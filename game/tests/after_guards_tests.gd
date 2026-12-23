@@ -1,0 +1,571 @@
+extends "res://tests/after_base.gd"
+## The minute, the manners of the inspectors, two stops and the first two guardians of Line 4 (core/punctual.gd, after/line_manners.gd,
+## stop_senior.gd, stop_drill.gd, platform_sx_salt.gd, platform_sx_canal.gd, boss_porter.gd, boss_signals.gd, guards.gd).
+## LEVEL=24 measures the guardians at another level, TIMES=3 more often.
+
+const PARTS := ["minute", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "lost", "again",
+	"boggs_punch", "boggs_kick", "boggs_trick", "reed_punch", "reed_kick", "reed_trick"]
+
+var worth = null
+var hurt := 0                    # what Nico has lost since the count began
+var tight := 0                   # the most who struck at once
+
+func _line() -> Node:
+	return After.parts.line
+
+func _go(level: int = 18, opts: Dictionary = {}) -> void:
+	var o := {"level": level, "lamps": 28, "after": {"line_ever": {"services": 2}}}
+	o.merge(opts, true)
+	await evening("sx_landing", "x:500", o)
+	if not _line().stopped.is_connected(_on_stopped):
+		_line().stopped.connect(_on_stopped)
+	worth = null
+
+func _on_stopped(v: Dictionary) -> void:
+	worth = v
+
+func _over_now() -> bool:
+	return worth != null
+
+func _done(what: String) -> void:
+	steer(Vector2.ZERO)
+	hands_off()
+	await frames(30)
+	tidy(what)
+	worth = null
+
+func _count() -> void:
+	hurt = 0
+	var p := nico()
+	if not p.damaged.is_connected(_on_hurt):
+		p.damaged.connect(_on_hurt)
+
+func _on_hurt(_a: Actor, n: int) -> void:
+	hurt += n
+
+func _boss() -> Boss:
+	for e in enemies():
+		if e is Boss:
+			return e
+	return null
+
+func _striking() -> int:
+	return enemies().filter(func(e): return e.state == "attack").size()
+
+# ---------------------------------------------------------------- the minute
+func _minute() -> void:
+	await _go(18)
+	var s := await stop_at("check", {"sec": 2, "part": "A"})
+	var w0: Punctual = _line().watch
+	check(w0.face != null and w0.keeper == s.men[1], "minute: the one in the middle has the watch")
+	check(w0.t == 0, "minute: it stands still until they have seen him")
+	s.notice()
+	await put(s.ox + 380.0)
+	var early := 0
+	var together := 0
+	var strikes := [0]
+	w0.strike.connect(func(): strikes[0] += 1)
+	for i in 2400:
+		await frames(1)
+		var hitting := enemies().filter(func(e): return e.state == "attack" and not e.arche_id in Punctual.ANY_TIME)
+		together = maxi(together, _striking())
+		if not w0.open and w0.t > 50 + Punctual.LATE + 60 and not hitting.is_empty():
+			early += 1
+		if w0.keeper != null and i > 700 and w0.t > 214 and w0.t < 218 and w0.turn.size() > 1:
+			await snap("minute_glow")
+		if w0.open and w0.t == 20 and hitting.size() > 1:
+			await snap("minute_strike")
+		if i > 900 and strikes[0] >= 4:
+			break
+	check(strikes[0] >= 4, "minute: it strikes, %d times" % strikes[0])
+	check(together >= 2 and together <= 3, "minute: up to three at once, seen %d" % together)
+	check(early == 0, "minute: and nobody of them in between, %d ticks" % early)
+	# the watch on the floor
+	await until(func(): return w0.keeper != null and w0.quiet == 0 and w0.keeper.state in ["idle", "walk"], 900)
+	var k: Enemy = w0.keeper
+	k.invuln = 0
+	k.receive_hit(nico(), {"knockdown": true, "launch": 150, "kb": 80}, 1.0, 1)
+	await frames(8)
+	check(w0.keeper == null and w0.lost > 280, "minute: floor the one with the watch, and nobody knows the time")
+	await frames(60)
+	await snap("minute_lost")
+	var struck := 0
+	for i in 220:
+		await frames(1)
+		struck += enemies().filter(func(e): return e.state == "attack" and not e.arche_id in Punctual.ANY_TIME).size()
+	check(struck == 0, "minute: and nobody strikes, %d" % struck)
+	check(await until(func(): return w0.keeper != null, 600) and w0.keeper != k, "minute: the next one takes it")
+	await frames(20)
+	await snap("minute_argue")
+	# nobody touches a man who is down
+	nico().receive_hit(room().hazard_actor, {"knockdown": true, "launch": 150, "kb": 80}, 1.0, 1)
+	var bad := 0
+	for i in 200:
+		await frames(1)
+		if w0.fallen():
+			bad += enemies().filter(func(e): return e.state == "attack" and e.atk_t <= 1).size()
+		if i == 60:
+			await snap("minute_caps")
+	check(bad == 0, "minute: nobody begins anything while he lies there")
+	check(await brawl("punch", _over_now, 12000), "minute: and PUNCH alone wins")
+	await _done("minute")
+
+func _manners() -> void:
+	await _go(18)
+	var s := await stop_at("check", {"sec": 1, "part": "B"})
+	var m: LineManners = _line().watch.manners
+	for e in s.men:
+		room().remove_actor(e)
+	s.men.clear()
+	var heavy: Enemy = s.put("insp_heavy", s.at(260, 300))
+	var k: Enemy = s.put("insp_blocker", s.at(200, 260))
+	var clerk: Enemy = s.put("insp_thrower", s.at(120, 285))
+	var b: Enemy = s.put("insp_brawler", s.at(230, 270))
+	await frames(4)
+	heavy.facing = 1
+	var before := heavy.hp
+	nico().position = heavy.position + Vector2(-20, 0)
+	heavy.receive_hit(nico(), {"kb": 0, "hitstun": 4}, 20.0, 1)
+	var lost := before - heavy.hp
+	check(lost > 0 and lost <= int(20.0 * heavy.defense_factor() * 0.5) + 1, "manners: from behind the trunks take half, %d" % lost)
+	for i in 4:
+		heavy.invuln = 0
+		heavy.set_state("idle")
+		heavy.facing = 1
+		heavy.receive_hit(nico(), {"kb": 0, "hitstun": 4}, 20.0, 1)
+	check(heavy.ai_speed > 60.0, "manners: they burst, and he is quicker, %.0f" % heavy.ai_speed)
+	nico().position = s.at(300)
+	var pr: Projectile = room().spawn_projectile(clerk, "hatbox", nico().position + Vector2(-24, 0), 30.0, 1, 1)
+	await until(func(): return nico().hat != "", 40)
+	check(nico().hat != "", "manners: the hat is on his head: " + nico().hat)
+	await snap("manners_hat")
+	# a ticket inspector sits up and says thank you
+	b.hp = 1
+	b.receive_hit(nico(), {"knockdown": true, "launch": 120}, 30.0, -1)
+	await until(func(): return not LineManners.Rest.here(room()).is_empty() and LineManners.Rest.here(room())[0].there, 400)
+	check(is_instance_valid(b) and b.scripted_anim == "sit_wall", "manners: a beaten inspector sits against the wall")
+	await frames(40)
+	await snap("manners_wall")
+	await frames(200)
+	check(is_instance_valid(b) and room().actors.has(b), "manners: and does not vanish")
+	god = false
+	nico().hp = int(nico().max_hp * 0.15)
+	GameState.hp = nico().hp
+	await frames(3)
+	check(_line().watch.quiet > 100, "manners: Sit down a minute. It's allowed.")
+	await frames(30)
+	await snap("manners_low")
+	god = true
+	await frames(150)
+	check(await brawl("kick", _over_now, 12000), "manners: KICK alone wins")
+	await _done("manners")
+
+# ---------------------------------------------------------------- the stops
+func _senior() -> void:
+	await _go(16)
+	for x in [["punch", {"sec": 1, "part": "A"}], ["kick", {"sec": 2, "part": "B"}], ["punch", {"sec": 3, "room": "sx_salt"}]]:
+		var s := await stop_at("senior", x[1])
+		var who: String = s.man.named
+		check(s.men.size() == 3 and who != "", "senior: %s and two helpers" % who)
+		steer(Vector2.LEFT)
+		await until(func(): return s.s_of(nico()) < 440.0, 300)
+		steer(Vector2.ZERO)
+		await frames(30)
+		await snap("senior_" + str(x[1].get("part", "P")))
+		var t := Engine.get_physics_frames()
+		check(await brawl(x[0], _over_now, 9000) and worth.get("coins", 0) == 3, "senior: %s alone beats %s" % [x[0], who])
+		print("NOTE senior, %s: %.0f s" % [x[0], (Engine.get_physics_frames() - t) / 60.0])
+		await _done("senior")
+
+func _traits() -> void:
+	await _go(30)
+	var script: Script = load("res://scripts/after/stop_senior.gd")
+	var seen := {}
+	for i in 14:
+		var s := await stop_at("senior", {"sec": 1 + i % 2, "part": "A"})
+		var gift: String = s.man.gift
+		if not seen.has(gift):
+			seen[gift] = true
+			s.notice()
+			nico().position = s.at(330)
+			match gift:
+				"iron":
+					s.man.set_state("idle")
+					check(s.man.receive_hit(nico(), {"hitstun": 20}, 5.0, -1) == "armor", "traits: a light blow does not stop iron")
+				"twice":
+					s.man.hp = 1
+					s.man.receive_hit(nico(), {"knockdown": true, "launch": 120}, 50.0, -1)
+					await frames(150)
+					check(not s.man.dead and s.man.hp > 1, "traits: he gets up once more")
+					s.man.hp = 1
+					s.man.invuln = 0
+					s.man.receive_hit(nico(), {"knockdown": true, "launch": 120}, 50.0, -1)
+					await frames(90)
+					check(s.man.dead, "traits: but only once")
+				"loud":
+					nico().position = s.man.position + Vector2(44, 0)
+					s._bark = 1
+					s.man.set_state("idle")
+					var x0 := nico().position.x
+					for j in 100:
+						await frames(1)
+						s.man.position.y = nico().position.y
+					check(absf(nico().position.x - x0) > 30.0, "traits: the loud one pushes him away, %.0f" % (nico().position.x - x0))
+				"soft":
+					s.men[1].hp = 10
+					s.man.on_hit_landed(nico(), "hit")
+					check(s.men[1].hp > 10, "traits: his blows do his helpers good")
+		_line().give_up()
+		if not _over_now():
+			floor_him()
+			await until(_over_now, 600)
+			god = true
+		await _done("traits")
+		if seen.size() >= 5:
+			break
+	check(script != null and seen.size() >= 4, "traits: seen %s" % ", ".join(seen.keys()))
+
+func _drill() -> void:
+	await _go(24)
+	GameState.set_flag("sx_day")
+	var s := await stop_at("drill", {"sec": 2, "part": "B"})
+	check(enemies().size() >= 4 and enemies().all(func(e): return e.gang == "insp" and e.hold), "drill: they stand to attention")
+	steer(Vector2.LEFT)
+	await until(func(): return s.s_of(nico()) < 455.0, 300)
+	steer(Vector2.ZERO)
+	await frames(24)
+	await snap("drill")
+	var t := Engine.get_physics_frames()
+	check(await brawl("punch", _over_now, 14000) and worth.get("coins", 0) == 3, "drill: PUNCH alone")
+	print("NOTE drill, punch: %.0f s" % ((Engine.get_physics_frames() - t) / 60.0))
+	await _done("drill")
+	await stop_at("drill", {"sec": 2, "part": "A"})
+	check(await brawl("kick", _over_now, 14000), "drill: KICK alone")
+	await _done("drill, kick")
+
+# ---------------------------------------------------------------- the platforms
+func _salt() -> void:
+	await _go(16)
+	await platform_at("sx_salt", "rush", {"sec": 1})
+	await snap("salt_work")
+	var fell := [0]
+	var seen := {}
+	var all := func() -> bool:
+		for x in room().things:
+			if is_instance_valid(x) and x.get_script() != null and "HIGH" in x and not seen.has(x):
+				seen[x] = true
+				fell[0] += 1
+		return _over_now()
+	check(await brawl("kick", all, 14000) and worth.get("coins", 0) == 3, "salt: KICK alone wins the platform")
+	check(fell[0] > 0, "salt: something fell from the ceiling, %d" % fell[0])
+	await _done("salt")
+	GameState.set_flag("sx_day")
+	await platform_at("sx_salt", "dodgers", {"sec": 1})
+	check(enemies().all(func(e): return e.gang != "insp"), "salt: people without a ticket")
+	check(await brawl("punch", _over_now, 14000), "salt: PUNCH alone, dodgers")
+	await _done("salt, dodgers")
+
+func _canal() -> void:
+	await _go(24)
+	var p := await platform_at("sx_canal", "rush", {"sec": 2})
+	p.notice()
+	await put(p.span().y - 60.0)
+	check(await until(func(): return p.color == "red", 1400), "canal: the lamp turns red")
+	var e0: Enemy = enemies()[0]
+	var x0 := e0.position
+	await frames(30)
+	await snap("canal_red")
+	check(e0.position.distance_to(x0) < 1.0, "canal: the inspectors stand like posts")
+	steer(Vector2.LEFT)
+	await until(func(): return p.guilty, 40)
+	steer(Vector2.ZERO)
+	check(p.guilty, "canal: whoever walks on red gets wet")
+	await frames(9)
+	await snap("canal_jet")
+	check(await brawl("punch", _over_now, 14000) and worth.get("coins", 0) == 3, "canal: PUNCH alone wins the platform")
+	await _done("canal")
+	GameState.set_flag("sx_day")
+	for kind in ["dodgers", "drill"]:
+		await platform_at("sx_canal", kind, {"sec": 3 if kind == "dodgers" else 2})
+		check(await brawl("kick", _over_now, 14000), "canal: KICK alone, " + kind)
+		await _done("canal, " + kind)
+
+## Standing still through ten reds costs nothing.
+func _still() -> void:
+	await _go(18)
+	var p := await platform_at("sx_canal", "guard", {"sec": 2})
+	_count()
+	var reds := 0
+	var cost := 0
+	var tight_ := 0
+	while reds < 10 and _boss() != null:
+		if not await until(func(): return p.color == "red" or _over_now(), 1200) or _over_now():
+			break
+		reds += 1
+		if room().player.state in ["knockdown", "getup"]:
+			await until(func(): return p.color != "red", 200)
+			continue
+		var h := hurt
+		await until(func(): return p.color != "red", 200)
+		cost += hurt - h
+		tight_ = maxi(tight_, _striking())
+	check(reds >= 10 and cost == 0, "still: ten reds cost nothing, %d reds, %d" % [reds, cost])
+	floor_him()
+	await until(_over_now, 600)
+	god = true
+	await _done("still")
+
+func _quiet() -> void:
+	await _go(18)
+	for where in ["sx_salt", "sx_canal"]:
+		var p := await platform_at(where, "quiet", {"sec": 1})
+		check(enemies().is_empty() and p.crowd.who.size() >= 8, "quiet: they are at work in " + where)
+		steer(Vector2.LEFT)
+		var shots := {"sx_salt": [1130.0, 880.0, 690.0], "sx_canal": [1360.0, 950.0, 800.0]}
+		for i in 3:
+			await until(func(): return nico().position.x < shots[where][i], 900)
+			steer(Vector2.ZERO)
+			await frames(40)
+			await snap("quiet_%s_%d" % [where.trim_prefix("sx_"), i])
+			steer(Vector2.LEFT)
+		check(await until(_over_now, 2400) and worth.get("coins", 0) == 1, "quiet: he walks through")
+		await _done("quiet, " + where)
+	await platform_at("sx_salt", "quiet", {"sec": 1})
+	check(await until(_over_now, 2400), "quiet: standing still comes to an end")
+	await _done("quiet, still")
+
+# ---------------------------------------------------------------- the guardians
+func _scenes() -> void:
+	await _go(18)
+	for x in [["sx_salt", "boggs"], ["sx_canal", "reed"]]:
+		_line().play_platform(x[0], "guardian", {"sec": 1})
+		await until(func(): return w.dialogue.active, 1500)
+		await frames(20)
+		await snap("intro_" + x[1])
+		check(await until(func(): return room().boss_active, 2400), "scenes: %s has said good evening" % x[1])
+		await frames(30)
+		await snap("fight_" + x[1])
+		var b := _boss()
+		check(b.boss_id == x[1] and GameState.has_flag(x[0] + "_seen"), "scenes: and the fight runs")
+		await frames(260)
+		b.hp = 1
+		b.invuln = 0
+		b.set_state("idle")
+		await brawl("punch", _over_now, 1800)
+		check(worth is Dictionary and worth.get("coins", 0) == 4 and GameState.has_flag(x[0] + "_open"), "scenes: the station is open")
+		await _done("scenes, " + x[1])
+		boxes.clear()
+		After.boss_defeated(room(), x[1])
+		await until(func(): return w.dialogue.active, 900)
+		await frames(10)
+		await snap("after_" + x[1])
+		check(await quiet_moment(1800), "scenes: what %s says afterwards" % x[1])
+		await frames(20)
+		check(not room().cutscene, "scenes: and he has his hands back")
+
+func _trunks() -> void:
+	await _go(18)
+	await platform_at("sx_salt", "guard", {"sec": 1})
+	var b := _boss()
+	var brain = b.brain
+	await frames(4)
+	check(brain.trunks.size() == 3, "trunks: three of them stand there")
+	# three in a row
+	for i in 3:
+		var x = brain._trunk(b.position + Vector2(-80, 0))
+		nico().position = b.position + Vector2(-104, 0)
+		nico().facing = 1
+		x.receive_hit(nico(), {}, 5.0, 1)
+		await until(func(): return brain.catches == i + 1, 90)
+		check(brain.catches == i + 1, "trunks: he catches number %d" % (i + 1))
+		await frames(12)
+		await snap("trunks_%d" % (i + 1))
+	check(brain.mode == "blind", "trunks: the third blinds him")
+	await until(func(): return brain.step == "sit", 500)
+	await frames(30)
+	await snap("trunks_blind")
+	await until(func(): return brain.mode == "stalk", 500)
+	# never through a passenger
+	brain._done()
+	var lady: Prop = room().props.filter(func(p): return p.type == "salt_gentleman")[0]
+	b.position = lady.position + Vector2(-150, 0)
+	nico().position = lady.position + Vector2(60, 0)
+	brain._trunk(b.position + Vector2(-24, 0))
+	b.set_state("idle")
+	brain.mine = brain._nearest()
+	brain._go("fetch")
+	check(await until(func(): return brain.mode == "manners", 200), "trunks: not with a passenger in the lane")
+	await snap("trunks_manners")
+	var y := lady.position.y - 4.0
+	var past := 0
+	for d in [-1, 1]:
+		for off in [-14, -6, 0, 6, 14]:
+			var x = brain._trunk(Vector2(lady.position.x - d * 90.0, y + off))
+			x.release(Vector2(lady.position.x - d * 90.0, y + off), d, 190.0, 0.0)
+			await until(func(): return not is_instance_valid(x) or x.mode != "rolls", 200)
+			if is_instance_valid(x) and (x.position.x - lady.position.x) * d > 0.0 and absf(off) <= 13:
+				past += 1
+			x.vanish()
+	check(past == 0, "trunks: none ever rolls through a passenger, %d" % past)
+	# like a parcel
+	brain._done()
+	nico().position = b.position + Vector2(24, 0)
+	nico().invuln = 0
+	nico().set_state("idle")
+	b.facing = 1
+	b.set_state("idle")
+	b.start_attack("boggs_lift")
+	check(await until(func(): return nico().state == "carried", 60), "trunks: he lifts Nico")
+	await frames(30)
+	await snap("trunks_parcel")
+	check(await until(func(): return nico().state != "carried", 120), "trunks: and sets him down")
+	brain._done()
+	nico().position = b.position + Vector2(170, 0)
+	b.hp = int(b.max_hp * 0.45)
+	check(await until(func(): return brain.mode == "all", 200), "trunks: all of it, then")
+	await frames(130)
+	await snap("trunks_all")
+	floor_him()
+	await until(_over_now, 600)
+	god = true
+	await _done("trunks")
+
+## Knocked out in the middle, given up in the pause menu, and nobody who does nothing stands there for ever.
+func _lost() -> void:
+	await _go(30)
+	for x in [["senior", "sx_bore"], ["drill", "sx_bore"], ["guard", "sx_salt"], ["guard", "sx_canal"], ["rush", "sx_canal"]]:
+		for how in ["down", "up"]:
+			if x[0] in ["senior", "drill"]:
+				await stop_at(x[0], {"sec": 2})
+			else:
+				await platform_at(x[1], x[0], {"sec": 2})
+			await frames(330)
+			if how == "down":
+				floor_him()
+				check(await until(_over_now, 900) and worth.is_empty(), "lost: %s, knocked out" % x[0])
+				god = true
+			else:
+				_line().give_up()
+				if After.job != null:              # the frame's own way out is not built yet
+					floor_him()
+					await until(_over_now, 900)
+					god = true
+			await frames(60)
+			await _done("lost, %s %s" % [x[0], how])
+	god = false
+	await stop_at("senior", {"sec": 1})
+	var t := Engine.get_physics_frames()
+	var ended := false
+	for i in 14000:
+		await frames(1)
+		if _over_now():
+			ended = true
+			break
+	check(ended, "lost: whoever stands still sees it end, %.0f s" % ((Engine.get_physics_frames() - t) / 60.0))
+	god = true
+	await _done("lost, still")
+
+func _again() -> void:
+	await _go(16)
+	for x in [["sx_salt", "punch"], ["sx_canal", "kick"]]:
+		await platform_at(x[0], "guard", {"sec": 1})
+		var t := Engine.get_physics_frames()
+		check(await brawl(x[1], _over_now, 14000) and worth.get("coins", 0) == 4, "again: %s alone, %s" % [x[1], x[0]])
+		print("NOTE again %s, %s: %.0f s" % [x[0], x[1], (Engine.get_physics_frames() - t) / 60.0])
+		await _done("again")
+
+func _measure(where: String, how: String) -> void:
+	var level := int(OS.get_environment("LEVEL")) if OS.get_environment("LEVEL") != "" else 18
+	await _go(level)
+	for i in maxi(1, int(OS.get_environment("TIMES"))):
+		_line().play_platform(where, "guardian", {"sec": 1})
+		await until(func(): return room().boss_active, 3000)
+		_count()
+		tight = 0
+		var t := Engine.get_physics_frames()
+		var won := false
+		if how == "trick":
+			won = await _clever(where, 12000)
+		else:
+			won = await brawl(how, _busy, 12000)
+		var secs := (Engine.get_physics_frames() - t) / 60.0
+		print("NOTE %s level %d, %s: %.0f s, %.2f lives, %d at once" % [where, level, how, secs, float(hurt) / GameState.max_hp(), tight])
+		check(won, "%s: %s alone wins" % [where, how])
+		check(tight <= 3, "%s: never more than three at once" % where)
+		await _done(where)
+		for x in room().get_tree().get_nodes_in_group("sx_resting"):
+			room().remove_actor(x.e)
+
+func _busy() -> bool:
+	if not _over_now():
+		tight = maxi(tight, _striking())
+	return _over_now()
+
+## Somebody who has understood it: he sends Mr. Boggs his trunks, and he lets go of everything on red.
+func _clever(where: String, most: int) -> bool:
+	var t := 0
+	while t < most and not _busy():
+		t += 2
+		var b := _boss()
+		if b == null:
+			await brawl("punch", _busy, 60)
+			continue
+		var p := nico()
+		if where == "sx_canal":
+			var red: bool = _line().stop.color == "red" or _line().stop.color == "amber" and _line().stop.t > _line().stop.length("amber") - 14
+			if red:
+				steer(Vector2.ZERO)
+				await frames(2)
+			else:
+				await _at(b.position, "punch", 28.0)
+			continue
+		var best = null
+		if b.brain.mode in ["stalk", "loaded", "fetch"]:
+			for x in b.brain.trunks:
+				if is_instance_valid(x) and x.mode == "stands" and absf(x.position.x - b.position.x) < 260.0 and (best == null or x.position.distance_to(p.position) < best.position.distance_to(p.position)):
+					best = x
+		if best == null:
+			await _at(b.position, "punch", 28.0)
+		else:
+			var side := -signf(b.position.x - best.position.x)
+			var to: Vector2 = best.position + Vector2(side * 26.0, 0)
+			if p.position.distance_to(to) > 9.0:
+				var d := to - p.position
+				if signf(p.position.x - best.position.x) != side and absf(p.position.y - best.position.y) < 18.0:
+					d = Vector2(d.x, 30.0 if p.position.y > best.position.y or best.position.y < 245.0 else -30.0)
+				steer(Vector2(0.0 if absf(d.x) < 5.0 else signf(d.x), 0.0 if absf(d.y) < 5.0 else signf(d.y)))
+				await frames(2)
+			elif p.facing != int(-side):
+				steer(Vector2(-side, 0))
+				await frames(2)
+			else:
+				steer(Vector2.ZERO)
+				await tap("punch", 2)
+	return _over_now()
+
+func _at(to: Vector2, button: String, reach: float) -> void:
+	var d := to - nico().position
+	if absf(d.x) < reach and absf(d.y) < 9.0:
+		steer(Vector2.ZERO if signf(d.x) == float(nico().facing) else Vector2(signf(d.x), 0))
+		await tap(button, 2)
+	else:
+		steer(Vector2(0.0 if absf(d.x) < reach - 8.0 else signf(d.x), 0.0 if absf(d.y) < 5.0 else signf(d.y)))
+		await frames(2)
+
+func _boggs_punch() -> void:
+	await _measure("sx_salt", "punch")
+
+func _boggs_kick() -> void:
+	await _measure("sx_salt", "kick")
+
+func _boggs_trick() -> void:
+	await _measure("sx_salt", "trick")
+
+func _reed_punch() -> void:
+	await _measure("sx_canal", "punch")
+
+func _reed_kick() -> void:
+	await _measure("sx_canal", "kick")
+
+func _reed_trick() -> void:
+	await _measure("sx_canal", "trick")
