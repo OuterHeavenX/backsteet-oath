@@ -271,6 +271,19 @@ func test_messages_wait() -> void:
 	await frames(6)
 	check(shown.call() == ["Just before the talk.", "In the middle of the talk."], "afterwards what nobody has read is shown (%s)" % ", ".join(shown.call()))
 	check(h.levelup.visible, "and so is the LEVEL UP card")
+	# many at once: every one of them has its time on the screen
+	await frames(300)
+	w.say_lines([["dot", "neutral", "I have a lot for you."]])
+	await frames(4)
+	for i in 5:
+		w.toast("Thing %d." % i)
+	w.dialogue.close()
+	var seen := {}
+	for i in 500:
+		await frames(1)
+		for t in shown.call():
+			seen[t] = int(seen.get(t, 0)) + 1
+	check(seen.size() == 5 and seen.values().all(func(n): return n > 100), "five messages after a talk, and all of them can be read (%s)" % seen)
 	room().set_cutscene(true)
 	h.levelup.visible = false
 	w._on_leveled(10, {"hp": 6})
