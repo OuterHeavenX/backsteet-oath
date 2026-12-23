@@ -1259,6 +1259,21 @@ func test_last_look() -> void:
 	Story._face_to_face(room(), room().actors.filter(func(a): return a is Boss), "one_knee")
 	await frames(240)
 	check(absf(room().player.position.x - room().actor_for("otto").position.x) < 70.0, "Nico walks round the crates to Otto %s" % room().player.position.round())
+	# also out from behind one, without walking on the spot before it
+	for row in [["iy_foundry", "otto", Vector2(304, 228), Vector2(204, 270)], ["oq_chainlot", "duke", Vector2(768, 331), Vector2(810, 254)],
+			["fr_dockgate", "sabine", Vector2(845, 220), Vector2(850, 270)], ["rw_floor", "rook", Vector2(73, 226), Vector2(124, 270)]]:
+		await start_world(at(row[0], "x:600", LATE, "x"))
+		_beaten([row[1]], 500.0)
+		var him: Actor = room().actors.filter(func(a): return a is Boss)[0]
+		him.position = row[3]
+		room().player.position = row[2]
+		room().set_cutscene(true)
+		var there := [false]
+		var go := func():
+			await Story._face_to_face(room(), [him], "one_knee")
+			there[0] = true
+		go.call()
+		check(await until(func(): return there[0], 260) and absf(room().player.position.x - him.position.x) < 70.0, "%s: Nico comes out from behind what he stands at %s" % [row[1], room().player.position.round()])
 	# introductions: he looks at them and they at him, also at the far end of the room
 	for row in [["oq_chainlot", "chain_dogs"], ["iy_foundry", "foundry"]]:
 		for x in [1400, 960]:
