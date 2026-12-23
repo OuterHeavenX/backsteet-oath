@@ -17,8 +17,24 @@
    "icicle": {"warn": 72, "share": 0.08, "rest": 120},
    "boggs": {"hp": 900, "roll": 330, "loaded": 160, "blind": 260, "all": 480, "share": 0.09},
    "reed": {"hp": 620, "green": [360, 250], "amber": [60, 90], "red": [110, 90], "clear": 150, "share": 0.08},
-   "crisp": {"hp": 720, "guard": 0.8, "wipe": 84},
-   "arthur": {"minute": 300, "in_hand": [15, 12], "ask_ticks": 150, "ask_rest": [480, 360], "mend": [150, 210], "rows2": 450, "crew": [3, 4], "hp_mult": 0.8},
+   "crisp": {"hp": 1400, "guard": 0.8, "wipe": 84, "wait": 360, "walk": 130, "spotless": 720, "wipe_staff": 60, "staff_hp": 0.6, "slips": 3, "in_a_row": 2, "on_her_feet": 260, "on_the_way": 0.35},
+   "arthur": {
+    "minute": 300,
+    "in_hand": [15, 12],
+    "ask_ticks": 150,
+    "ask_rest": [480, 360],
+    "mend": [150, 210],
+    "rows2": 450,
+    "crew": [3, 4],
+    "hp_mult": 0.65,
+    "luggage": 0.1,
+    "windows": 0.07,
+    "roll": 0.05,
+    "tea_staff": 0.2,
+    "tea_nico": 0.1,
+    "dark": 0.45,
+    "fresh": 330
+   },
    "platform": {"rush": 3, "dodgers": 3, "drill": 3, "guard": 4, "guardian": 4, "quiet": 1, "guard_share": 0.6},
    "senior": {"hp": 2.2, "quick": 1.35, "twice": 0.3, "loud": [60, 70, 40], "soft": 0.5},
    "record": {"most": 3}
@@ -180,7 +196,9 @@
    "arthur_on_time": ["On time.", "To the second.", "As every day.", "Thank you, Mr. Boggs."],
    "arthur_row_late": ["Late. One minute.", "That has not happened before.", "We'll make it up.", "I shall have to write that down.", "Please don't do that. I've nowhere to put it."],
    "arthur_left": {"10": "Ten minutes in hand. That is plenty.", "5": "Five. A person can do a lot in five minutes.", "2": "Two minutes. ...Excuse me. I need to walk faster."},
-   "arthur_misc": ["You're early, young man.", "Behind the line, please.", "One moment, please.", "Rush hour. Excuse me."]
+   "arthur_misc": ["You're early, young man.", "Behind the line, please.", "One moment, please.", "Rush hour. Excuse me."],
+   "arthur_call": ["Lamplight Pier station. Platform clear. Is she running?", "Thank you. Good night.", "One more service, please."],
+   "arthur_drill": ["I should like to practice being late.", "I shall have to write that down.", "A quarter of an hour. I have never written a number that large.", "We'll make it up."]
   },
   "lost": [
    {"id": "runner", "sheet": "townb", "hat": "headband88", "leaves": "find_pin88"},
@@ -272,6 +290,15 @@
    "fitch": {"name": "Mrs. Fitch", "dept": "Season Tickets", "kind": "brawler", "trait": "twice", "hat": "fox_fur", "says": "Yours ran out before you were born."},
    "sprague": {"name": "Mr. Sprague", "dept": "Stairs", "kind": "blocker", "trait": "quick", "hat": "brass_helmet", "says": "Up is closed. Down is closed."},
    "penhallow": {"name": "Miss Penhallow", "dept": "Platforms", "kind": "weapon", "trait": "iron", "hat": "bonnet", "says": "You're standing on my line."}
+  },
+  "crisp": {
+   "barks": ["Feet.", "Not on the grout.", "Do you know what this took?", "We open Saturday.", "I have ONE rule. It's a long one."],
+   "stain": ["Not on the grout.", "Do you know what this took?", "Feet."],
+   "hit": ["Do you know what this took?", "I am BUSY, young man."],
+   "spotless": ["We open Saturday.", "I have ONE rule. It's a long one."],
+   "gentlemen": ["Gentlemen. The floor."],
+   "nico_fell": ["Now look what I've made you do."],
+   "staff": ["Not on the grout.", "She'll see it.", "One moment, young man.", "It's only a small one."]
   }
  },
  "rooms": {
@@ -437,7 +464,10 @@
  "attacks": {
   "enemy": {
    "insp_punch": {"anim": "punch_c", "startup": 16, "active": 4, "recovery": 26, "power": 10, "x": [4, 34], "z": [14, 44], "depth": 8, "hitstun": 30, "kb": 170, "launch": 130, "knockdown": true, "sfx": "ticket_punch", "telegraph": true, "hitstop": 6},
-   "insp_gate": {"anim": "swing", "startup": 18, "active": 6, "recovery": 26, "power": 8, "x": [2, 46], "z": [6, 46], "depth": 14, "hitstun": 24, "kb": 260, "sfx": "weapon_hit_metal", "telegraph": true, "hitstop": 5}
+   "insp_gate": {"anim": "swing", "startup": 18, "active": 6, "recovery": 26, "power": 8, "x": [2, 46], "z": [6, 46], "depth": 14, "hitstun": 24, "kb": 260, "sfx": "weapon_hit_metal", "telegraph": true, "hitstop": 5},
+   "crisp_glove": {"anim": "punch_c", "startup": 14, "active": 4, "recovery": 24, "power": 9, "x": [4, 36], "z": [14, 44], "depth": 9, "hitstun": 26, "kb": 220, "launch": 90, "sfx": "punch_heavy", "telegraph": true, "hitstop": 5},
+   "crisp_spotless": {"anim": "punch_c", "startup": 20, "active": 4, "recovery": 24, "power": 9, "x": [4, 36], "z": [14, 44], "depth": 9, "hitstun": 26, "kb": 220, "launch": 140, "sfx": "punch_heavy", "telegraph": true, "hitstop": 5, "knockdown": true},
+   "crisp_clip": {"anim": "punch_b", "startup": 10, "active": 32, "recovery": 22, "power": 5, "x": [4, 34], "z": [14, 44], "depth": 9, "hitstun": 15, "kb": 40, "hits": 3, "interval": 14, "sfx": "ticket_punch", "telegraph": true, "hitstop": 3}
   }
  },
  "weapons": {
@@ -501,7 +531,8 @@
   "lost_teacher": [["lost_teacher", "neutral", "We were two when we came down. We are still two. I count all the time."], ["nico", "surprised", "Who's the other one?"], ["lost_teacher", "happy", "You are. Hold the rope, please."]],
   "lost_teacher_done": [["lost_teacher", "neutral", "One. Two. Nobody's missing. You have no idea how rarely that happens."]],
   "lost_trainee": [["lost_trainee", "neutral", "They told me to stand here and look official. That was in March."], ["nico", "neutral", "You can stop now."], ["lost_trainee", "surprised", "Is that an order? I've never had one before."]],
-  "lost_trainee_done": [["lost_trainee", "happy", "I'm going to tell everybody I was relieved. By a man in a yellow jacket."]]
+  "lost_trainee_done": [["lost_trainee", "happy", "I'm going to tell everybody I was relieved. By a man in a yellow jacket."]],
+  "sx_drill": [["arthur", "neutral", "I should like to practice being late."]]
  },
  "looks": {
   "sx_lunch": [["", "R. DOYLE, SHIFT TWO. There's a sandwich in it, 1939. It has outlived the bread."]],
@@ -561,6 +592,26 @@
   "sx_open_salt": "Salt Street is open.",
   "sx_open_canal": "Canal Low Level is open.",
   "sx_open_kettle": "Kettle Street is open. Yes, that one.",
-  "sx_open_sea": "Lamplight Pier is late."
+  "sx_open_sea": "Lamplight Pier is late.",
+  "sx_tip": "TIP",
+  "sx_tip_label": "Tip the bucket over",
+  "sx_hint_crisp": "She can't leave a stain alone. Buckets help.",
+  "sx_in_hand": "A QUARTER OF AN HOUR IN HAND",
+  "sx_ask": "ASK",
+  "sx_ask_label": "Ask the stationmaster",
+  "sx_hint_clock": "Hit the man with the little clock.",
+  "sx_hint_ask": "He can't be hit. He can be asked.",
+  "sx_hint_answer": "Answer it.",
+  "sx_answer": "ANSWER",
+  "sx_row_late": "{n}: LATE",
+  "sx_step": "Left. Right. Mind the gap. Left.",
+  "sx_tea": "TEA",
+  "sx_hint_drill": "Make him as late as you can.",
+  "sx_best": "BEST {n}",
+  "sx_ever": "BEST EVER",
+  "sx_drill_go": "LET'S GO",
+  "sx_drill_no": "NOT NOW",
+  "sx_drill_sub": "BY THE TIMETABLE",
+  "sx_drill_mark": "BEST YET"
  }
 }
