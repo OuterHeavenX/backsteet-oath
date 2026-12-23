@@ -4,9 +4,10 @@ An original 2D belt-scrolling action RPG set in Bellwether, a fictional late-198
 Walk the streets with depth, punch, kick and jump, grab whatever's lying around, buy food and fighting
 manuals, level up, and take your neighborhood back from the man in the gray coat.
 
-**Version:** 1.8.0-rc2 (Act IV, "West": fifteen new places on the boardwalk and uptown, two gangs, three bosses, ten side jobs and
-the second half of the love story with Tess Navarro; and every older street and room rebuilt in a new look. On top of 1.7's four long
-side-quest chains, 1.6's love story, 1.5's level 30, new techniques and courier board, and 1.4's polish, touch controls and modern menus.
+**Version:** 1.9.0-rc1 ("A Hundred Lamps": what can be played again and again once a story is over: night calls in eight districts, a
+second fight ladder in a circus tent, the deep tunnels of Line 4, seven new places, and a story that goes on between them. On top of 1.8's
+Act IV and its new look for every street and room, 1.7's four long side-quest chains, 1.6's love story, 1.5's level 30, new techniques and
+courier board, and 1.4's polish, touch controls and modern menus.
 Tested by automated play; no human playtest yet). Play it in the browser: https://outerheavenx.github.io/backsteet-oath/
 **Engine:** Godot **4.7.2-stable** (official build), GDScript, Compatibility renderer (WebGL 2 / OpenGL 3.3)
 **Platforms:** Web (HTML5, itch.io), Linux x86_64 (Steam Deck native), Windows x86_64 (built, not run-tested)
@@ -19,25 +20,30 @@ Tested by automated play; no human playtest yet). Play it in the browser: https:
 ## What's in the box
 - Every street and every room is a small 3D set, lit and photographed by the project's own scripts and finished with ink and paint:
   shop windows with rooms behind them, wet streets that mirror the neon, trains, laundry, gulls, cats, people at their windows.
-  51 places, several with a second picture for another hour or another chapter. See [tools/scenery/README.md](tools/scenery/README.md).
-- Inked, cel-shaded characters: a fully animated cast of a hundred, with poses for talking, sitting, dancing and leaning on a railing.
-- Eight connected districts plus the Underline subway: 38 streets, arenas and scene sets and 13 interiors, story-gated shortcuts and a River Line bus.
+  58 places, several with a second picture for another hour or another chapter. See [tools/scenery/README.md](tools/scenery/README.md).
+- Inked, cel-shaded characters: a fully animated cast of more than a hundred, with poses for talking, sitting, dancing and leaning on a railing.
+- Eight connected districts plus the Underline subway and, far below it, Line 4 to the Sea: 45 streets, stations, arenas and scene sets and 13
+  interiors, story-gated shortcuts and a River Line bus.
 - Belt-scroller combat: ground plane + jump height, lane-aware hitboxes, combos, finishers, guard + perfect
-  guard, running attacks, jump attacks, carry/throw dizzy enemies, 25 weapons in 6 behavior families, eight gangs (the two
-  new ones queue politely, or announce their tricks).
+  guard, running attacks, jump attacks, carry/throw dizzy enemies, 26 weapons in 6 behavior families, nine gangs (one queues
+  politely, one announces its tricks, one strikes on the minute).
 - RPG layer: levels 1–30, five stats with a stat point per level (balanced auto-spend by default), 40 food and
   medicine items with capped permanent boosts, 16 purchasable techniques (six unlock at levels 16–26), weapon
   mastery to rank 7, five workbench tiers, 22 pieces of gear.
 - A campaign in four acts with ten bosses (Duke, the Pike sisters, Otto, Jett, Ruth Kowal, Captain Holt, Victor Rook with two phases,
   Birdie Strand on her carousel, the lawyer Everett Quill, and Georgina Crane's wrecking ball), a story duel and a mini-boss; a love story
   that runs through the main mission, with an evening at the fair to play; 37 side jobs, 24 of them in six chains of four, and
-  repeatable courier rush jobs; Benny's nine-bout ladder; New Game+; finished dialogue, ending, credits and postgame free roam.
+  repeatable courier rush jobs; Benny's nine-bout ladder; New Game+; finished dialogue, ending and credits.
+- **A Hundred Lamps**, for the evenings after the story: *Night Calls* (gangs flare up again and people ring Tess's radio show: 54 calls of nine
+  kinds, eight gentlemen in hats, twelve odd ones), *the Big Top* (eight evenings of three bouts in a circus tent whose house wants a show, then an
+  open ring without end) and *Line 4 to the Sea* (seventeen kinds of stops in the dark, four stations and those who guard them, twenty records
+  that change the rules). Every lamp lights a bulb over the streets; tickets buy hats for Nico, Tess and the dog; at level 30 the bar goes on filling.
 - 3 save slots with backup and corruption recovery, JSON export/import, keyboard/controller rebinding,
   touch controls, accessibility options (text size and speed, shake/flash, Relaxed difficulty).
 
 ## Play
 - **Web:** open `index.html` from the web zip on any static web server (itch.io: upload the zip as an HTML game). Keep all its
-  files together: `later1.pck` to `later3.pck` hold the later districts and are fetched while you play.
+  files together: `later1.pck` to `later4.pck` hold the later districts and are fetched while you play.
 - **Phones and tablets (browser):** landscape, touch controls appear automatically. Tablets get a control deck under the street.
 - **Linux / Steam Deck:** unzip, run `./start.sh` (or `BackstreetOath.x86_64`). See [STEAM_DECK.md](STEAM_DECK.md).
 - **Windows:** unzip, run `BackstreetOath.exe`.
@@ -57,14 +63,14 @@ Requires Godot 4.7.2-stable and its export templates (`~/.local/share/godot/expo
 ```bash
 cd game
 godot --headless --import
-python3 ../tools/export_web.py ../build/web                  # the web version in four files, see below
+python3 ../tools/export_web.py ../build/web                  # the web version in five files, see below
 mkdir -p ../build/linux ../build/windows                     # Godot does not make these folders itself
 godot --headless --export-release "Linux" ../build/linux/BackstreetOath.x86_64
 godot --headless --export-release "Windows" ../build/windows/BackstreetOath.exe
-python3 ../tools/package.py 1.8.0-rc2 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
+python3 ../tools/package.py 1.9.0-rc1 --reimport-textures   # versioned zips in release/ (see docs/polish/BUILD_AND_LAUNCH.md)
 ```
 ### The web version
-`tools/export_web.py <outdir>` writes `index.html`, `index.pck` and three more files. A browser has to download `index.pck` before the title
+`tools/export_web.py <outdir>` writes `index.html`, `index.pck` and four more files. A browser has to download `index.pck` before the title
 screen can show; the game fetches the others by itself, one after the other, while it is played (`game/scripts/autoload/packs.gd`):
 
 | File | What is in it | When it is fetched |
@@ -73,11 +79,12 @@ screen can show; the game fetches the others by itself, one after the other, whi
 | `later1.pck` | the rooms and the music of the Ironworks and Neon Mile | after the title screen |
 | `later2.pck` | Floodgate, the warehouse, the Underline | after that |
 | `later3.pck` | Act IV: boardwalk, uptown, its people, its songs, the photographs of the ending | once a story on this device has reached Floodgate |
+| `later4.pck` | what lies below and beside the pier: the seven places of Line 4 and the Big Top, their people and their music | once a story on this device has reached the tower of Act IV |
 
 Whoever gets to a door before the file behind it has arrived sees a bar with the progress, and when nothing has come in for eight seconds the button
 **Stay here for now**: he goes on playing in the old street, and the door works as soon as the file is there. (In the middle of a scene there is no old
 street to stay in; there the button leads **Back to the title**, and the story goes on from the last save.) A lost connection is tried again every few
-seconds; nothing is lost. All four files belong together: publish them in one go, next to each other. No file may be larger than 100 MB (GitHub
+seconds; nothing is lost. All five files belong together: publish them in one go, next to each other. No file may be larger than 100 MB (GitHub
 refuses it); the export says so. `python3 tools/export_web.py --list <file.json>` writes down what goes into which file: the campaign bot
 (`AUTOPLAY_LATER=<file.json>`) then reports every picture or sound that would have been needed too early. Desktop builds are one file, as before.
 
@@ -111,8 +118,10 @@ godot --headless --fixed-fps 60 res://tests/tess_tests.tscn         # Tess's sto
 godot --headless --fixed-fps 60 res://tests/chains_tests.tscn       # the four chains of 1.7
 godot --headless --fixed-fps 60 res://tests/act4_saves_tests.tscn   # saves of 1.7.2 find their way into Act IV
 godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn    # Act IV, one suite for each part: act4_*_tests.tscn
+godot --headless --fixed-fps 60 res://tests/after_board_tests.tscn  # A Hundred Lamps, one suite for each piece: after_*_tests.tscn
 ONLY=fence godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn         # only one part of it (names: const PARTS in the script)
 godot --headless --fixed-fps 60 res://tests/autoplay.tscn           # bot plays the whole campaign via input actions
+ONLY=whole godot --headless --fixed-fps 60 res://tests/after_play_tests.tscn        # another one plays the evenings of a finished game, lamp by lamp
 ```
 All suites and what they play: `game/tests/README.md`; the browser tests and the export each one needs: `tools/webtest/README.md`.
 
@@ -128,10 +137,11 @@ before/after shots), `tools/capture_footage.sh <out.mp4> kettle|duke|diner`, `ga
 ## Project layout
 ```
 game/                 Godot project (project.godot, scenes/, scripts/, data/, assets/, tests/)
-  data/*.json         rooms, encounters, dialogue, story, quests, items, weapons, skills, enemies, shops
+  data/*.json         rooms, encounters, dialogue, story, quests, items, weapons, skills, enemies, shops; data/after/ for A Hundred Lamps
   scripts/autoload/   Content, Settings, GameState, SaveService, Audio, InputPrompts, Packs, SceneFlow, Quests, Story, Courier, Chains
   scripts/core/       Actor, Player, Enemy, Boss, NPC, Room, Projectile, Pickup, Prop, FX
   scripts/act4/       the autoload Act4: scenes, bosses and side jobs of Act IV (its README is the guide for new scenes)
+  scripts/after/      the autoload After: A Hundred Lamps (its README says how a call, a guest, a stop, a lamp is added)
   scripts/ui/         HUD, dialogue, menus, touch controls
 tools/                scenery (3D sets), characters, sound, packaging, browser tests
 docs/                 art direction, asset contract, upgrade report, before/after (docs/visual/), ledgers
@@ -140,4 +150,4 @@ docs/                 art direction, asset contract, upgrade report, before/afte
 Docs: [CONTROLS](CONTROLS.md) · [STEAM_DECK](STEAM_DECK.md) · [CHANGELOG](CHANGELOG.md) · [KNOWN_ISSUES](KNOWN_ISSUES.md) ·
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) · [QA_REPORT](QA_REPORT.md) · [PLAYTHROUGH_REPORT](PLAYTHROUGH_REPORT.md) · [ITCH_PAGE](ITCH_PAGE.md) · [Tuning](docs/TUNING.md) ·
 [ART_DIRECTION](docs/ART_DIRECTION.md) · [UPGRADE_REPORT](docs/visual/UPGRADE_REPORT.md) · [Scenery tool](tools/scenery/README.md) ·
-[Scenery ledger](docs/assets/ENVIRONMENTS_V3.md) · Design: [Act IV](docs/ACT_FOUR.md), [Tess](docs/TESS_STORY.md), [Side chains](docs/SIDE_CHAINS.md)
+[Scenery ledger](docs/assets/ENVIRONMENTS_V3.md) · Design: [A Hundred Lamps](docs/AFTER_HOURS.md), [Act IV](docs/ACT_FOUR.md), [Tess](docs/TESS_STORY.md), [Side chains](docs/SIDE_CHAINS.md)
