@@ -79,6 +79,9 @@ func play() -> String:
 	Engine.time_scale = 1.0
 	return "won" if alive() else "lost"
 
+func decided() -> bool:
+	return fallen
+
 ## Nico is close, or has struck somebody, or thrown something.
 func _seen() -> bool:
 	return absf(nico.position.x - man.position.x) < n("sees", 140.0) or men.any(func(e): return is_instance_valid(e) and e.hp < e.max_hp)

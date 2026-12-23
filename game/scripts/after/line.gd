@@ -474,6 +474,7 @@ func _sweep() -> void:
 	room.clear_lane_hazards()
 	for p in room.pickups.duplicate():
 		if p.kind == "cash" and not p.collected:
+			GameState.add_cash(p.amount)
 			p.collect()
 		elif is_instance_valid(p):
 			room.remove_pickup(p)

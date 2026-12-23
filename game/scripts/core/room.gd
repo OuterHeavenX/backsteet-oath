@@ -575,8 +575,10 @@ func float_text(pos: Vector2, text: String, col: Color = Color.WHITE) -> void:
 	l.size = Vector2(160, 12)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	f.add_child(l)
-	for o in fx_root.get_children():       # several at once: the later one stands above, so that each can be read
-		if o is FX and o.has_meta("words") and not o.is_queued_for_deletion() and absf(o.position.x - pos.x) < 52.0 and absf(o.position.y - pos.y) < 14.0:
+	var words := fx_root.get_children().filter(func(o): return o is FX and o.has_meta("words") and not o.is_queued_for_deletion() and absf(o.position.x - pos.x) < 52.0)
+	words.sort_custom(func(a, b): return a.position.y > b.position.y)
+	for o in words:                        # several at once: the later one stands above, so that each can be read
+		if absf(o.position.y - pos.y) < 14.0:
 			pos.y = o.position.y - 14.0
 	f.set_meta("words", true)
 	f.position = pos
