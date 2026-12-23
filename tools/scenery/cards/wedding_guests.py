@@ -22,7 +22,7 @@ UP, DOWN, AHEAD = (.9, -.9), (.9, 1.), (1.1, 0.)
 WHO = dict(
     # ---- the two
     nico=('nico', 'stand', 0, dict(expr='surprised', front=True, look=(-.1, .1), tilt=-1., hn=(9.6, -22.5), hand_n='relax', lean=1.), dict(jacket=J('#f6bd2e', stripe='red'))),
-    tess=('tess_fair', 'stand', 0, dict(expr='tender', look=(1.2, -.35), tilt=-5., lean=3., hn=(9.8, -22.5), hand_n='relax'), dict(shirt='#fffaf0', skirt='#fff6ea')),
+    tess=('tess_fair', 'stand', 0, dict(expr='tender', look=(1.2, -.35), tilt=-5., lean=3., hn_at=None, hn=(10.4, -21.), eb_n='back', hand_n='relax'), dict(shirt='#fffaf0', skirt='#fff6ea')),
     # ---- the front of the picture
     frank=('frank', 'drum', 0, dict(expr='tender', look=DOWN, tilt=8.), {}),
     little_ed=('strands_heavy', 'offer', 2, dict(expr='smile', look=AHEAD), {}),
