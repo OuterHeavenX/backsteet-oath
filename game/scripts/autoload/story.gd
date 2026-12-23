@@ -1591,16 +1591,22 @@ func _tess_neon(room: Node) -> void:
 	if not _valid(room):
 		return
 	p.facing = -int(side)
-	t.facing = int(side)
-	await _say("tess_neon")
+	room.act(t, "bat", int(side))
+	await _say_with(room, "tess_neon", {_line_of("tess_neon", "She walks off"): _tess_goes.bind(room, t, -side)})
 	if not _valid(room):
 		return
 	GameState.set_flag("tess_neon_done")
-	t.scripted_anim = "walk"
-	_walk_off(room, t, Vector2(room.cam_left() - 40, t.position.y))
 	room.set_cutscene(false)
 	busy = false
 	world.autosave()
+
+const ROOF_LAMPS := [[Vector2(57, 175), 54.0, 0.5]]      # over the door of the stairs
+
+## Away from him, the bat on her shoulder, while the line about it is read.
+func _tess_goes(room: Node, t: NPC, way: float) -> void:
+	if _valid(room) and is_instance_valid(t):
+		room.act(t, "bat_walk", int(way))
+		_walk_off(room, t, Vector2(room.cam_left() - 40.0 if way < 0.0 else room.cam_right() + 40.0, t.position.y))
 
 func _tess_roof(room: Node) -> void:
 	busy = true

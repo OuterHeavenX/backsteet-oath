@@ -475,6 +475,10 @@ def tess_anims(A):
     tap = dict(hip=(-0.4, -16.6), lean=8.0, hf=(8.8, -21.6), fn=(1.6, 0.0), ff=(-4.6, 0.0), look=(1.0, 0.1), expr='fight', near_arm_back=False)
     A['bat_tap'] = dict(frames=[bat(hn=(7.8, -20.4), bat_ang=62.0, **tap), bat(hn=(7.6, -22.4), bat_ang=30.0, **dict(tap, hf=(8.6, -23.4)))],
                         seq=[0, 1, 0, 1, 0, 0, 0, 0, 0, 0], loop_from=5, fps=8, loop=True, vel=still, drag=0.5)
+    # and off she goes, the bat still on her shoulder; only the far arm swings
+    legs, v = cycle(8, 34.0, 0.62, 2.4, 1.0, 'civ', 'wry', base=RELAX)
+    A['bat_walk'] = dict(frames=[dict(q, act=True, prop=('bat',), hand_n='fist', eb_n='down', hn=(6.4, q['hip'][1] - 7.4), bat_ang=-160.0, bounds=(-20.0, -58.0, 32.0, 1.0))
+                                 for q in legs], fps=10, loop=True, stride=34.0, vel=v, drag=0.7)
     return A
 
 
@@ -1233,4 +1237,4 @@ wear.WEAR.update(knit_sleeves=knit_sleeves, swing_skirt=swing_skirt, band_sleeve
                  slippers=slippers, waistcoat=waistcoat, long_fingers=long_fingers, pencil_moustache=pencil_moustache, piano_stool=piano_stool, kitchen_chair=kitchen_chair)
 wear.ANIMS.update(tess=tess_anims, tess_fair=tess_anims, odette=odette_anims, walter=walter_anims)
 wear.PORTRAIT['harold'] = harold
-wear.ORDER += ['climb', 'back', 'bat', 'bat_tap', 'water', 'knit', 'look_down', 'peek', 'play', 'page']
+wear.ORDER += ['climb', 'back', 'bat', 'bat_tap', 'bat_walk', 'water', 'knit', 'look_down', 'peek', 'play', 'page']
