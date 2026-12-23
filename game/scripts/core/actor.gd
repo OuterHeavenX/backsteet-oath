@@ -1279,8 +1279,10 @@ func _update_visual() -> void:
 			weapon_spr.position = hp_pt
 			weapon_spr.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
 			weapon_spr.rotation = 0.0
+			weapon_spr.flip_h = vis_facing < 0        # as it lay there: what is written on a sack stays readable when he turns round
 			weapon_spr.z_index = 1
 		else:
+			weapon_spr.flip_h = false
 			weapon_spr.position = hp_pt
 			weapon_spr.offset = -grip
 			weapon_spr.rotation = deg_to_rad(hand_angle())

@@ -54,7 +54,7 @@ func setup(r: Node, owner_a: Actor, id: String, from: Vector2, hz: float, dir: i
 	var wi := SpriteLib.weapon_info(id)
 	spr.texture = wi.texture
 	spr.scale = Vector2(wi.scale, wi.scale)
-	spr.flip_h = dir < 0
+	spr.flip_h = dir < 0 and not w.get("carry", false)      # a crate or a sack flies as it lay there, with its lettering the right way round
 	add_child(spr)
 
 func setup_lob(r: Node, owner_a: Actor, id: String, from: Vector2, hz: float, to: Vector2, power: float) -> void:
@@ -153,7 +153,8 @@ func _meet_fist() -> void:
 	vz = 0.0
 	hit.clear()
 	hit[p.get_instance_id()] = true
-	spr.flip_h = not spr.flip_h
+	if not Content.weapon(weapon_id).get("carry", false):
+		spr.flip_h = not spr.flip_h
 	Audio.sfx("weapon_hit_blunt", 0.0, 0.05)
 	room.spawn_fx("hit_heavy", Vector2(position.x, position.y - z), 0.0)
 	room.float_text(p.position + Vector2(0, -66), "RETURN!", Color(1.0, 0.86, 0.35))

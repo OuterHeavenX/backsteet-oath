@@ -304,7 +304,15 @@ static func paint(c: Control, id: String, r: Rect2, tint: Color = Color.WHITE, t
 			var k := minf(minf(r.size.x / s.x, r.size.y / s.y), 0.75)
 			c.draw_texture_rect(h.texture, Rect2(mid - s * k * 0.5, s * k), false, tint)
 		"records":
-			var rad := minf(r.size.x, r.size.y) * 0.46
+			var side := minf(r.size.x, r.size.y)
+			var sleeve := SpriteLib.tex("res://assets/icons2/%s.png" % id)
+			if sleeve and turn == 0.0:                   # on the shelf: the painted sleeve, its record looks out on the right
+				c.draw_texture_rect(sleeve, Rect2(mid - Vector2(side, side) * 0.5, Vector2(side, side)), false, tint)
+				return
+			var rad := side * (0.36 if sleeve else 0.46)      # it plays: the record turns, the sleeve leans in front of it
+			var lean := Rect2(mid + Vector2(-side * 0.5 - rad * 0.24, -side * 0.24), Vector2(side, side) * 0.76)
+			if sleeve:
+				mid += Vector2(rad * 0.5, -side * 0.1)
 			var col := Color(str(p.get("color", "#8a8494")))
 			c.draw_circle(mid, rad, Color(0.06, 0.05, 0.08) * tint, true, -1.0, true)
 			for i in 3:
@@ -313,6 +321,8 @@ static func paint(c: Control, id: String, r: Rect2, tint: Color = Color.WHITE, t
 			c.draw_circle(mid, rad * 0.4, col, true, -1.0, true)
 			c.draw_circle(mid + Vector2(cos(turn), sin(turn)) * rad * 0.24, rad * 0.06, Color(1, 1, 1, 0.6), true, -1.0, true)
 			c.draw_circle(mid, rad * 0.06, Color(0.06, 0.05, 0.08), true, -1.0, true)
+			if sleeve:
+				c.draw_texture_rect(sleeve, lean, false, tint)
 		"useful":
 			var ic := SpriteLib.icon(str(p.get("icon", "")))
 			if ic:

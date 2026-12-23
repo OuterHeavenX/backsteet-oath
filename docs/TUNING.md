@@ -49,7 +49,7 @@ At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights
 - **Heat** (`calls.json`, `own.num.heat`): +1 for a call won, +2 for a hot one, -2 for a lost one, 10 at the most.
 - **The bag of the line** (`line.json`, `own.num.bag`): a coin is 2 % of a bar at depth 1; riding on without sending adds 20 % a station, 60 % at the
   most; a knockout loses half of what is in the bag.
-- **Prizes:** 25 cost 640 tickets together; a player with a hundred lamps has won about 700.
+- **Prizes:** 25 cost 676 tickets together; a player with a hundred lamps has won about 700.
 
 ## Economy
 - Earnings: the bot banked **$2,354** over all four acts without spending (about $1,300 by Rook's defeat). The 37 side jobs pay

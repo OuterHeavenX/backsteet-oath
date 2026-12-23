@@ -621,7 +621,7 @@
  "weapons": {
   "signal_pole": {"name": "Signal Pole", "family": "long", "attack": "swing_long", "power": 12, "durability": 22, "throw_power": 10, "throw": "spin", "icon": "w_signal_pole", "sprite": "signal_pole"},
   "hatbox": {"name": "Hatbox", "family": "throwable", "attack": "", "power": 0, "durability": 1, "throw_power": 9, "throw": "break", "icon": "w_hatbox", "sprite": "hatbox", "break_fx": "dust", "break_sfx": "cloth"},
-  "mail_sack": {"name": "Mail Sack", "family": "heavy", "attack": "", "power": 0, "durability": 1, "throw_power": 14, "throw": "bounce", "knockdown": true, "carry": true, "icon": "mailbag", "sprite": "hatbox"}
+  "mail_sack": {"name": "Mail Sack", "family": "heavy", "attack": "", "power": 0, "durability": 1, "throw_power": 14, "throw": "bounce", "knockdown": true, "carry": true, "icon": "mailbag", "sprite": "mail_sack"}
  },
  "captions": {
   "rec_arguments": [["tess_radio", "A, for Arguments. My mother never lost one. Every fourth word is for the whole room.", 4.4]],

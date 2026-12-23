@@ -326,18 +326,6 @@
  "bucket_paint": {
   "file": "res://assets/weapons2/bucket_paint.png",
   "grip": [
-   20,
-   23
-  ],
-  "tip": [
-   36,
-   19
-  ],
-  "density": 2
- },
- "bucket_paint": {
-  "file": "res://assets/weapons2/bucket_paint.png",
-  "grip": [
    15,
    4
   ],
@@ -356,6 +344,18 @@
   "tip": [
    80,
    24
+  ],
+  "density": 2
+ },
+ "mail_sack": {
+  "file": "res://assets/weapons2/mail_sack.png",
+  "grip": [
+   25,
+   32
+  ],
+  "tip": [
+   44,
+   28
   ],
   "density": 2
  }

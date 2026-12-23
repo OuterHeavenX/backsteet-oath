@@ -1,9 +1,11 @@
 """Weapons of A Hundred Lamps: what the inspectors and the circus leave lying about. Like items_a4.py, loaded by gen_items.py."""
 import math
+import os
 
 import numpy as np
+from PIL import Image
 
-from vec import hx, mix, bez, rot_pts, ell_pts, INK, F_COND_B, Layer
+from vec import hx, mix, bez, rot_pts, ell_pts, INK, F_COND_B, Layer, ASSETS
 from gen_items import Item, WHITE
 
 
@@ -97,7 +99,7 @@ def w_bucket_paint():
                  + bez((18.6, 20), (20, 18.6), (21.4, 20)) + bez((21.4, 20), (21.8, 25), (23.4, 24.8)) + bez((23.4, 24.8), (25.2, 24.4), (25.4, 15.4)) + [(24, 14.4), (16, 15.4)])
     it.part(run, paint, sh_off=1.2, li_off=1.0, li=WHITE)
     it.spec(13, 11.4, 3.2, .8, .8)
-    return it.done(), (20, 23), (36, 19)
+    return it.done(), (15, 4), (28, 18)          # by its handle
 
 
 def w_tuna():
@@ -145,4 +147,10 @@ def w_tuna():
     return big.image(), (17, 24), (80, 24)
 
 
-WEAPONS = {f.__name__[2:]: f for f in (w_signal_pole, w_hatbox, w_cream_pie, w_sausages, w_bucket_paint, w_tuna)}
+def w_mail_sack():
+    """The sack that was painted for the tunnel (tools/scenery/things), as big as it lies there, so that it does not change when he lifts it."""
+    im = Image.open(os.path.join(ASSETS, 'bg2', '_things', 'mail_sack.webp')).convert('RGBA')      # density 4
+    return im.resize((im.width // 2, im.height // 2), Image.LANCZOS), (25, 32), (44, 28)
+
+
+WEAPONS = {f.__name__[2:]: f for f in (w_signal_pole, w_hatbox, w_cream_pie, w_sausages, w_bucket_paint, w_tuna, w_mail_sack)}
