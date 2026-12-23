@@ -617,8 +617,6 @@ def word_nico():
     P.fill(P.ball(x - 1.3, top + 2, .5) + P.ball(x + 1.5, top + 2, .5), '#1c2a30')
     P.fill(P.line(curve([(x - 1.8, top + 3.6), (x, top + 4.6), (x + 2.0, top + 3.4)]), .55), '#1c2a30')
     # she signs with herself, at the size she has
-    x = 88 - 5.6
-    chalk(P, [(4, -26), (8, -30), (12, -26), (8, -29.8), (8, -22)], .0001, W)
     s = [(8 + math.cos(t * .785) * 4.2, -30 + math.sin(t * .785) * 4.2) for t in range(9)]
     chalk(P, s, 1.1, '#ffd84a', 21)
     for t in range(8):
@@ -1192,11 +1190,6 @@ def main():
                 fh.truncate()
                 fh.write('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(every[k])}' for k in sorted(every)) + '\n}\n')
         sheet.save(os.path.join(HERE, 'out', f'a_calls2_{name}.png'))
-        note = os.path.join(HERE, '..', '..', '..', 'tmp_a_calls2', 'anch.json')
-        if os.path.isdir(os.path.dirname(note)):
-            q = json.load(open(note)) if os.path.exists(note) else {}
-            q[name] = row
-            json.dump(q, open(note, 'w'))
         print(name, f'{(x1 - x0) / den:.0f} x {(y1 - y0) / den:.0f} u', len(pics), flush=True)
 
 
