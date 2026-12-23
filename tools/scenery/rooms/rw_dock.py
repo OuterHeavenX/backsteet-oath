@@ -863,7 +863,7 @@ def foot(K):
     st.bags(g, 1262, 217.6, 3)
     g.build()
     hang(note((('NO SMOKING', CAPS, 60, 40, RED),), '#e8e4d4', 260, 78), 430, 200, .92, .28, -.01, .02)
-    hang(note((('4.0 KM/H', CAPS, 60, 40, INK),), '#c8a848', 230, 78), 1340, 200, .80, .27, -.01)
+    hang(note((('2.5 MPH', CAPS, 60, 40, INK),), '#c8a848', 230, 78), 1340, 200, .80, .27, -.01)
     for u, n in ((276, 8), (606, 10), (900, 7), (1254, 9), (1356, 7)):
         st.weeds(K, u, n, 10, h=.16)
     g = G('ash can')                                                                  # under NO SMOKING, full
