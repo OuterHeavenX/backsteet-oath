@@ -278,24 +278,24 @@
  "signal_pole": {
   "file": "res://assets/weapons2/signal_pole.png",
   "grip": [
-   9,
-   5
+   31,
+   11
   ],
   "tip": [
-   61,
-   5
+   113,
+   11
   ],
   "density": 2
  },
  "hatbox": {
   "file": "res://assets/weapons2/hatbox.png",
   "grip": [
-   23,
-   24
+   22,
+   25
   ],
   "tip": [
-   42,
-   20
+   40,
+   21
   ],
   "density": 2
  },
@@ -303,23 +303,35 @@
   "file": "res://assets/weapons2/cream_pie.png",
   "grip": [
    20,
-   20
+   24
   ],
   "tip": [
-   36,
-   20
+   37,
+   19
   ],
   "density": 2
  },
  "sausages": {
   "file": "res://assets/weapons2/sausages.png",
   "grip": [
-   5,
-   6
+   6,
+   7
   ],
   "tip": [
    77,
-   6
+   11
+  ],
+  "density": 2
+ },
+ "bucket_paint": {
+  "file": "res://assets/weapons2/bucket_paint.png",
+  "grip": [
+   20,
+   23
+  ],
+  "tip": [
+   36,
+   19
   ],
   "density": 2
  }
