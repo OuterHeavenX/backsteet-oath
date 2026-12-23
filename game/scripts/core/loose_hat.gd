@@ -38,7 +38,7 @@ static func fly(r: Node, id: String, from: Vector2, height: float, speed: Vector
 	h.add_child(h.shade)
 	h.pic = Sprite2D.new()
 	h.pic.texture = info.texture
-	h.pic.offset = Vector2(0, 0)
+	h.pic.scale = Vector2(0.5, 0.5)      # the pictures have two texels to a unit, on a head as well
 	h.add_child(h.pic)
 	r.add_thing(h)
 	h._show()
@@ -70,7 +70,7 @@ func tick() -> void:
 	_show()
 
 func _show() -> void:
-	var h := float(pic.texture.get_height()) * 0.5
+	var h := float(pic.texture.get_height()) * 0.5 * pic.scale.y
 	pic.position = Vector2(0, -z - h + 2.0)
 	shade.modulate.a = clampf(1.0 - z / 160.0, 0.2, 1.0)
 	if room.has_method("light_at"):
