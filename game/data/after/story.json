@@ -87,6 +87,7 @@
   "due": [
    ["ah_calls", "int_records", "!calls_told & stage==underline & tess_roof_done | !calls_told & tess_raid_done | !calls_told & act4_done"],
    ["ah_list", "int_diner", "act4_welcomed & !ah:list"],
+   ["ah_list_again", "int_diner", "act4_welcomed & ah:list & ah:again"],
    ["ah_reply1", "int_diner", "act4_done & ah:opened>=3 & lamps>=40 & !ah:reply"],
    ["ah_m50", "int_diner", "act4_done & ah:list & lamps>=50 & !ah:m50"],
    ["ah_m75", "int_diner", "act4_done & ah:m50 & lamps>=75 & !ah:m75"],
@@ -858,9 +859,25 @@
   "ah_list_again": [["eli", "neutral", "I found the list again."], ["nico", "neutral", "And?"], ["eli", "happy", "Still {lamps}. I checked."]]
  },
  "npc": {
-  "dot<": [{"if": "act4_done & ah:reply & letters>=12", "say": "ah_dot_window", "turn": true}, {"if": "act4_done & ah:wed", "say": "ah_dot_cake", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_dot_mon", "turn": true}],
-  "walter<": [{"if": "act4_done & ah:drum>=7 & !ah:wed", "say": "ah_walter_drum", "turn": true}],
-  "otto<": [{"if": "act4_done & ah:drum>=6 & !ah:opened", "say": "ah_otto_drum", "turn": true}],
+  "dot<": [
+   {"if": "act4_done & ah:reply & letters>=12", "say": "ah_dot_window", "turn": true},
+   {"if": "act4_done & ah:wed", "say": "ah_dot_cake", "turn": true},
+   {"if": "act4_done & ah:opened", "say": "ah_dot_mon", "turn": true},
+   {"if": "act4_done & ah:wed", "say": "ah_dot_w", "turn": true},
+   {"if": "act4_done & ah:list", "say": "ah_dot_l", "turn": true}
+  ],
+  "walter<": [
+   {"if": "act4_done & ah:drum>=7 & !ah:wed", "say": "ah_walter_drum", "turn": true},
+   {"if": "act4_done & ah:wed", "say": "ah_walter_w", "turn": true},
+   {"if": "act4_done & ah:opened", "say": "ah_walter_o", "turn": true},
+   {"if": "act4_done & ah:list", "say": "ah_walter_l", "turn": true}
+  ],
+  "otto<": [
+   {"if": "act4_done & ah:drum>=6 & !ah:opened", "say": "ah_otto_drum", "turn": true},
+   {"if": "act4_done & ah:wed", "say": "ah_otto_w", "turn": true},
+   {"if": "act4_done & ah:opened", "say": "ah_otto_o", "turn": true},
+   {"if": "act4_done & ah:list", "say": "ah_otto_l", "turn": true}
+  ],
   "arthur": [
    {"if": "ah:reply & !ah:reply>=2", "say": "ah_reply2_1"},
    {"if": "ah:wed", "say": "ah_arthur_w", "turn": true},
@@ -869,7 +886,30 @@
    {"if": "ah:arthur>=2", "say": "ah_arthur_wait"}
   ],
   "frank": [{"if": "ah:drum>=8", "say": "ah_frank_diner", "turn": true}, {"if": "ah:stand>=2", "say": "ah_frank_2", "turn": true}, {"if": "ah:stand>=1", "say": "ah_frank_1", "turn": true}, {"say": "ah_frank_0"}],
-  "inspector": [{"if": "ah:opened", "say": "ah_inspector_o"}]
+  "inspector": [{"if": "ah:opened", "say": "ah_inspector_o"}],
+  "mara<": [{"if": "act4_done & ah:wed", "say": "ah_mara_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_mara_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_mara_l", "turn": true}],
+  "eli<": [{"if": "act4_done & ah:wed", "say": "ah_eli_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_eli_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_eli_l", "turn": true}],
+  "benny<": [{"if": "act4_done & ah:wed", "say": "ah_benny_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_benny_o", "turn": true}, {"if": "act4_done & ah:list & calls>=1", "say": "ah_benny_l", "turn": true}],
+  "price<": [{"if": "act4_done & ah:wed", "say": "ah_price_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_price_o", "turn": true}, {"if": "act4_done & ah:list & calls>=3", "say": "ah_price_l", "turn": true}],
+  "alvarez<": [{"if": "act4_done & ah:wed", "say": "ah_alvarez_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_alvarez_o", "turn": true}, {"if": "act4_done & ah:list & lamps>=20", "say": "ah_alvarez_l", "turn": true}],
+  "gus<": [{"if": "act4_done & ah:wed", "say": "ah_gus_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_gus_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_gus_l", "turn": true}],
+  "mags<": [{"if": "act4_done & ah:wed", "say": "ah_mags_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_mags_o", "turn": true}, {"if": "act4_done & ah:list & quest:trolley=done", "say": "ah_mags_l", "turn": true}],
+  "pepper<": [{"if": "act4_done & ah:wed", "say": "ah_pepper_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_pepper_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_pepper_l", "turn": true}],
+  "birdie<": [{"if": "act4_done & ah:wed", "say": "ah_birdie_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_birdie_o", "turn": true}, {"if": "act4_done & ah:list & bt_open", "say": "ah_birdie_l", "turn": true}],
+  "tuck<": [{"if": "act4_done & ah:wed", "say": "ah_tuck_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_tuck_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_tuck_l", "turn": true}],
+  "duke<": [{"if": "act4_done & ah:wed", "say": "ah_duke_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_duke_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_duke_l", "turn": true}],
+  "rhea<": [{"if": "act4_done & ah:wed", "say": "ah_rhea_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_rhea_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_rhea_l", "turn": true}],
+  "lou<": [{"if": "act4_done & ah:wed", "say": "ah_lou_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_lou_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_lou_l", "turn": true}],
+  "jett<": [{"if": "act4_done & ah:wed", "say": "ah_jett_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_jett_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_jett_l", "turn": true}],
+  "kiki<": [{"if": "act4_done & ah:wed", "say": "ah_kiki_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_kiki_o", "turn": true}, {"if": "act4_done & ah:list", "say": "ah_kiki_l", "turn": true}],
+  "teddy<": [{"if": "act4_done & ah:wed", "say": "ah_teddy_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_teddy_o", "turn": true}, {"if": "act4_done & ah:list & lamps>=50", "say": "ah_teddy_l", "turn": true}],
+  "otis<": [{"if": "act4_done & ah:wed", "say": "ah_otis_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_otis_o", "turn": true}, {"if": "act4_done & ah:list & ah:card", "say": "ah_otis_l", "turn": true}],
+  "mae<": [{"if": "act4_done & ah:wed", "say": "ah_mae_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_mae_o", "turn": true}, {"if": "act4_done & ah:list & bt_open", "say": "ah_mae_l", "turn": true}],
+  "odette<": [{"if": "act4_done & ah:wed", "say": "ah_odette_w", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_odette_o", "turn": true}, {"if": "act4_done & ah:list & quest:velvet4=done", "say": "ah_odette_l", "turn": true}],
+  "pip<": [{"if": "act4_done & ah:opened", "say": "ah_pip_o", "turn": true}],
+  "lind<": [{"if": "act4_done & ah:opened & ah:abel>=2", "say": "ah_lind_o", "turn": true}],
+  "strand_ed<": [{"if": "act4_done & ah:wed", "say": "ah_strand_ed_w", "turn": true}, {"if": "act4_done & ah:list & bt_open", "say": "ah_strand_ed_l", "turn": true}],
+  "clerk<": [{"if": "act4_done & ah:wed", "say": "ah_clerk_w", "turn": true}]
  },
  "bubbles": {
   "ah_calls_up": [["tess", "Nico! Line two! The phone's down THERE and I'm up HERE!"]],
@@ -947,5 +987,18 @@
   "paper_train": [["ah:opened", "Pip was here. One yard."], ["", "A train of 1939, in brown paper and string. DO NOT OPEN BEFORE SATURDAY."]],
   "sam_letter": [["", "Sam's letter. It hangs a little crooked. Nobody straightens it."]]
  },
- "short": {"ah_where": "Where do you stand?", "ah_sign": "Sign with your finger.", "ah_sign_pad": "Hold {punch} and move the stick. {kick} signs for you.", "ah_101": "100 OF 100. AND ONE."}
+ "short": {"ah_where": "Where do you stand?", "ah_sign": "Sign with your finger.", "ah_sign_pad": "Hold {punch} and move the stick. {kick} signs for you.", "ah_101": "100 OF 100. AND ONE."},
+ "rooms": {
+  "int_records": {
+   "props+": [{"type": "look_spot", "x": 206, "y": 224, "talk": "photo_1959", "label": "A photograph", "requires": "gate:calls"}, {"type": "look_spot", "x": 520, "y": 224, "talk": "wed_photo", "label": "The new photograph", "requires": "act4_done & ah:wed"}]
+  },
+  "oq_kettle": {"props+": [{"type": "look_spot", "x": 992, "y": 226, "talk": "rosie_window", "label": "The window over the shop", "requires": "act4_done & letters>=12"}]},
+  "bw_steps": {
+   "props+": [
+    {"type": "look_spot", "x": 500, "y": 224, "talk": "arthur_plate", "label": "The plate", "requires": "act4_done & ah:plaque"},
+    {"type": "look_spot", "x": 556, "y": 224, "talk": "arthur_jar", "label": "The jar", "requires": "act4_done & ah:plaque"}
+   ]
+  },
+  "int_rec": {"props+": [{"type": "look_spot", "x": 34, "y": 226, "talk": "sam_letter", "label": "Sam's letter", "requires": "act4_done & ah_letter_3"}]}
+ }
 }

@@ -17,4 +17,4 @@ func _due() -> void:
 	check(s.letter("found", 3) and not s.letter("found", 1) and s.next_letter() == 1, "due: letters are bits")
 	check(GameState.check("ah:found"), "due: and the conditions read the book")
 	s.book()["told_drum"] = 6
-	check(Story.format_text("{told_drum} {lamps} {lamps_less}") == "0:06 28 72", "due: words of its own")
+	check(Story.format_text("{told_drum} {lamps} {lamps_less}") == "0:06 twenty-eight twenty-seven", "due: words of its own")
