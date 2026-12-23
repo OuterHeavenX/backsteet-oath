@@ -8,6 +8,10 @@ extends Node
 ##   AUTOPLAY_NG=1             begins a New Game+ with that save (one of a finished game)
 ##   AUTOPLAY_TO=act3_done     ends as soon as this flag is set (default: the end of the story, act4_done)
 ##   AUTOPLAY_MINUTES=60       gives up after that much game time (default 150)
+##   AUTOPLAY_DIFF=relaxed     the difficulty (default: normal)
+##   AUTOPLAY_SHOP=some        spends half of its cash on food with lasting bonuses, "all" = everything (default: buys nothing)
+##   AUTOPLAY_KEEP=<folder>    keeps a save of the beginning of every stage there
+##   AUTOPLAY_LATER=<file>     a list of export_web.py --list: complains when a file is shown before the browser version has it
 ##   AUTOPLAY_FILM=<folder>    photographs the game while it is played (tools/film.sh)
 
 const TARGETS := {

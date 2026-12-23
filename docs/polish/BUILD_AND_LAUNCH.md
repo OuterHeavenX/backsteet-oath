@@ -1,5 +1,10 @@
 # Building and launching 1.4.0-rc1
 
+> The steps are still right; put the present version number into the commands. Sizes and checksums below belong to 1.4.0-rc1.
+> Since 1.8.0 the web version is four files that must lie side by side (`index.pck`, `later1.pck`, `later2.pck`, `later3.pck`, see the
+> head of `tools/export_web.py`); `tools/package.py` puts all of them into the web zip. Every release has its own list of files and
+> checksums in `release/README.md` on the branch `release-builds`.
+
 Nothing was published or uploaded. The packaged files below exist only in the `release/` folder of the working
 copy where they were built (that folder is ignored by git), and can be rebuilt from the branch at any time.
 

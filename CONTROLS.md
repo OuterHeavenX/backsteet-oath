@@ -31,6 +31,25 @@ of the action instead. Tap the street or the text box to continue dialogue, or u
 Menus: arrows/WASD or D-pad/stick to move, **Enter/Space/J/E** or **A** to confirm, **Esc/Backspace/K** or **B** to go back.
 **Q / R** or **LB / RB** switch tabs in the Status screen. Dialogue: **Punch/Confirm** advances, **Back** skips the scene.
 
+## Scenes
+- **Text boxes:** Punch/Confirm goes on. **SKIP** in the corner of the screen, Esc or B ends the conversation (one at a time).
+- **Long moments without a text box:** tap **SKIP** in the corner, or press Esc or B. When no button is there, the first tap or
+  press brings it up and the second one skips. Where Nico can still move (the dance, the walk home) hold **Guard** instead;
+  Pause opens the menu there as always.
+
+## The fair on Lamplight Pier (Act IV)
+Nothing here can end the story: a game that is lost, skipped or only watched goes on just the same.
+
+| Where | What to do |
+|---|---|
+| Photo booth | Punch, Kick or Jump strikes a pose for the next flash. Doing nothing is a picture too |
+| Milk Bottle Alley | Punch throws, Up and Down pick the lane. Wait until Tess is set: ten strikes win (seven on Relaxed) |
+| High striker | Stand on the pad and hit it while the light is at the top. The end of a combo, or a technique from a manual, rings the bell more easily |
+| Mr. Ducks | Punch throws, five balls, a dollar a duck. They move, so throw ahead of them |
+| The dance | Left and Right turn the two. Punch or Kick is a dip, Jump a twirl; both wait for the beat |
+| Top of the wheel | Hold Guard, or a finger on the sign, to take her hand |
+| The walk home | Hold the stick to the west. Letting go stops them, and that is all right |
+
 ## Moves
 | Move | Input |
 |---|---|

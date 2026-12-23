@@ -114,6 +114,8 @@ godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn    # Act IV, on
 ONLY=fence godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn         # only one part of it (names: const PARTS in the script)
 godot --headless --fixed-fps 60 res://tests/autoplay.tscn           # bot plays the whole campaign via input actions
 ```
+All suites and what they play: `game/tests/README.md`; the browser tests and the export each one needs: `tools/webtest/README.md`.
+
 Browser tests (Playwright + Chromium): `node tools/webtest/game_test.js <url> <outdir>`, `tools/webtest/touch_test.js` and
 `tools/webtest/audio_test.js` (measures real Web Audio output); `tools/webtest/sound_test.js <url>` checks position, loop, pause and memory
 of songs in the page (`game/scripts/core/web_sound.gd` mends how the engine plays them there); `tools/webtest/rooms_test.js <url> <outdir> room,room` walks through rooms of a debug

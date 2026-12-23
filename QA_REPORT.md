@@ -1,5 +1,8 @@
 # QA Report (1.1.0-rc1)
 
+> Kept as the record of 1.1.0-rc1. What is tested today: `game/tests/README.md`, `tools/webtest/README.md`, and the results of each
+> release in `CHANGELOG.md`.
+
 ## 1.1.0-rc1 visual upgrade: verification summary
 Full details are in [docs/visual/UPGRADE_REPORT.md](docs/visual/UPGRADE_REPORT.md).
 - **Automated suites:**

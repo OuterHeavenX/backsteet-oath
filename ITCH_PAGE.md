@@ -1,5 +1,7 @@
 # itch.io page draft: BACKSTREET OATH
 
+Written for 1.8.0-rc1. **The page itself has not been updated yet;** nothing is uploaded from here without the owner's word.
+
 ## Page settings
 | Field | Value |
 |---|---|
@@ -11,17 +13,17 @@
 | Release status | Released (or "In development" while it is a release candidate) |
 | Pricing | Free / pay-what-you-want (your choice) |
 | Genre | Action |
-| Tags | beat-em-up, brawler, action-rpg, pixel-art, retro, belt-scroller, story-rich, singleplayer, controller-support, steam-deck |
+| Tags | beat-em-up, brawler, action-rpg, 2d, 1980s, retro, belt-scroller, story-rich, singleplayer, controller-support, steam-deck |
 | Input | Keyboard, Gamepad (any), Touchscreen |
 | Accessibility | Configurable controls, adjustable difficulty, subtitles (all dialogue is text), high-contrast UI, large text option, reduced screen shake/flashes |
-| Average session | About an hour |
+| Average session | A few hours |
 | Languages | English |
 | Cover image | `release/itch/cover_630x500.png` (630×500) |
-| Screenshots | `release/itch/screenshot_1_kettle_street.png` … `screenshot_8_diner_shop.png` (1280×720, real gameplay at native resolution); key art `key_art_1280x720.png` |
-| Content note | Cartoon fistfights and improvised-weapon violence (no blood, no guns). Mild peril, arson mentioned in the story. |
+| Screenshots | `release/itch/screenshot_1_kettle_street.png` … `screenshot_8_diner_shop.png` (1280×720, real gameplay); key art `key_art_1280x720.png`. **Take them again for 1.8.0:** the old ones show the look before the streets were repainted, and `tools/make_itch_assets.py` still builds the cover from the old title |
+| Content note | Cartoon fistfights and improvised-weapon violence (no blood, no guns). Mild peril, arson mentioned in the story, a tender love story (a dance, a kiss). |
 
 ### Embed options (HTML upload)
-- Upload `backstreet-oath-v1.4.0-rc4-web.zip` and tick **"This file will be played in the browser"**.
+- Upload `backstreet-oath-v1.8.0-rc1-web.zip` (four data files inside, `index.pck` and `later1.pck` to `later3.pck`: they stay side by side) and tick **"This file will be played in the browser"**.
 - Viewport: **1280 × 720**. Tick **Mobile friendly** (orientation: **Landscape**), **Fullscreen button**.
   Leave **"Automatically start on page load"** off; the game waits for a click or key press to start audio anyway.
 - **SharedArrayBuffer support: leave OFF.** The build is single-threaded and needs no special headers.
@@ -29,8 +31,9 @@
 
 ## Short description
 Nico Vale comes home to Bellwether after two years away and finds his best friend missing, his neighborhood
-under siege, and the man who taught him to fight standing on the wrong side. Brawl through six districts,
-spend your street cash on diner food and fighting manuals, grow stronger, and keep the oath: **nobody fights alone.**
+under siege, and the man who taught him to fight standing on the wrong side. Brawl from the diner on Kettle Street to
+the top of the tower uptown, spend your street cash on diner food and fighting manuals, fall for the voice on the
+radio, and keep the oath: **nobody fights alone.**
 
 ## Long description
 **Backstreet Oath** is an original belt-scrolling action RPG in the classic tradition: streets with real depth,
@@ -40,28 +43,32 @@ and gang bosses with something to say.
 **Fight like it's 1988**
 - Combos, finishers, running attacks, jump kicks, a guard with a forgiving *perfect guard* reward.
 - Grab dizzy thugs and throw them into their friends. Lift crates and trash cans. Roll a tire down the street.
-- 17 weapons in 6 families: wrenches and batons, bats, pipes and shovels, chains and belts, bottles and bricks, road signs...
+- 25 weapons in 6 families: wrenches and mallets, bats, pipes and umbrellas, chains and belts, bottles and bricks, road signs,
+  a cake for thirty-one...
 - Ten fighting manuals to buy and master, from the Rising Kick to the secret Oath Breaker.
 
 **Grow like an RPG**
 - Levels 1–30 with clear stat gains and a stat point each level (or let it auto-balance).
 - Sixteen fighting techniques; the last six unlock as you level.
-- 29 foods and medicines. Diner pancakes, Fong's ramen, Gus's clam chowder. Some give small permanent boosts.
+- 40 foods and medicines. Diner pancakes, Fong's ramen, Gus's clam chowder, Strand's taffy. Some give small permanent boosts.
 - Weapon mastery and Mara's five-tier workbench upgrades.
 
 **A neighborhood worth saving**
-- Six districts and an abandoned subway: Old Quarter, Canal Market, Ironworks Yard, Neon Mile, the Underline,
-  Floodgate Road and Rook's Warehouse.
-- Seven boss fights with readable patterns, including a lights-out tunnel brawl and a two-phase finale.
-- A complete story with funny, heartfelt dialogue, a real ending, credits and postgame free roam.
-- Eleven side jobs: run rush parcels across town against the clock, find a runaway terrier, escort a nervous bookseller, rescue a muralist's wall, unrig a fishmonger's
-  scale, win the Alley Cat Cup...
+- 51 hand-built places in nine parts of town: Old Quarter, Canal Market, Ironworks Yard, Neon Mile, the abandoned
+  Underline, Floodgate Road, Rook's Warehouse, the old boardwalk behind the fence, and uptown, where the letters come from.
+- Ten story bosses with readable patterns: a lights-out tunnel brawl, a strongwoman who plays catch with barrels, and a
+  crane that comes for the Ferris wheel at sunrise.
+- A complete story in four acts with funny, heartfelt dialogue, a love story that runs through all of it, a real ending
+  with photographs, credits and postgame free roam.
+- 37 side jobs: find a runaway terrier, paint four murals, bring the last train home, solve Officer Price's cold cases,
+  listen to a fortune teller in a glass box, run rush parcels across town against the clock...
+- Lamplight Pier: once the fair is open, throw bottles, ring the bell, win a walrus and dance to the last song.
 - Benny's nine-bout fight ladder with a six-year champion to dethrone, and New Game+ for tougher streets.
 
 **Play your way**
 - Keyboard, any controller (Steam Deck native Linux build) or touch controls in mobile browsers (landscape).
 - Rebindable controls, Normal/Relaxed difficulty, large text, text speed, shake and flash settings.
-- Three save slots with automatic backups, plus save export/import.
+- Three save slots with automatic backups, plus save export/import. Every scene can be skipped.
 
 *Backstreet Oath is an original game made with Godot 4.7. All art, music, sound and writing were created for this
 project. It is a love letter to a genre, not affiliated with any existing franchise.*
@@ -85,9 +92,9 @@ This build was produced in an environment whose network policy **blocks itch.io 
 2. Install butler (https://itch.io/docs/butler/) and log in once: `butler login`.
 3. Push the three channels from the `release/` folder:
    ```bash
-   butler push backstreet-oath-v1.4.0-rc4-web.zip            <your-account>/backstreet-oath:html5 --userversion 1.4.0-rc4
-   butler push backstreet-oath-v1.4.0-rc4-linux-x86_64.zip   <your-account>/backstreet-oath:linux --userversion 1.4.0-rc4
-   butler push backstreet-oath-v1.4.0-rc4-windows-x86_64.zip <your-account>/backstreet-oath:windows --userversion 1.4.0-rc4
+   butler push backstreet-oath-v1.8.0-rc1-web.zip            <your-account>/backstreet-oath:html5 --userversion 1.8.0-rc1
+   butler push backstreet-oath-v1.8.0-rc1-linux-x86_64.zip   <your-account>/backstreet-oath:linux --userversion 1.8.0-rc1
+   butler push backstreet-oath-v1.8.0-rc1-windows-x86_64.zip <your-account>/backstreet-oath:windows --userversion 1.8.0-rc1
    butler status <your-account>/backstreet-oath
    ```
 4. On the page's Edit screen: mark the `html5` upload "played in the browser", set the viewport to 1280×720, and
@@ -95,6 +102,7 @@ This build was produced in an environment whose network policy **blocks itch.io 
    platform tags.
 5. Open the page while it is still restricted and check:
    - The browser build boots, starts on a click, plays audio, and saves across a reload.
+   - The street after Canal Market opens: from there on the pictures come out of `later1.pck` to `later3.pck`.
    - The fullscreen button works.
    - The Linux zip downloads and launches.
 

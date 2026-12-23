@@ -1,5 +1,8 @@
 # Playthrough Report
 
+> Kept as the record of 1.0 to 1.2. How long the story of the present version takes the bot, and how often it is knocked out, stands in
+> `CHANGELOG.md` and `docs/TUNING.md`.
+
 **Build:** 1.2.0-rc1 (branch `claude/visual-upgrade`), Godot 4.7.2-stable, Normal difficulty. The detailed timings below come
 from the 1.0.0-rc3 run. The visual upgrade changed no gameplay code, and its bot re-run is summarised in the next section.
 
