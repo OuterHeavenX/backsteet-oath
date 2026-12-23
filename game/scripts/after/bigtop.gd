@@ -808,7 +808,15 @@ func _win() -> void:
 	victory = true
 	flag("bt_%da" % no)
 	book().erase("run")
+	book()["owed"] = _purse()
 	_write()
+
+## What a won evening brings. The sheet pays it; until then it stands in the book, and whoever closes the game on the handshake or the bow
+## has it when he comes back.
+func _purse() -> Dictionary:
+	return {"xp": int(GameState.xp_needed(GameState.level) * _share() * GameState.ng_mult("reward")),
+		"cash": 0 if only else int(num("pay", "cash_8" if no == 8 else "cash", 90.0) * (1.0 + GameState.level / 20.0)),
+		"tickets": 0 if only else int(num("pay", "tickets_8" if no == 8 else "tickets", 6.0))}
 
 # ---- people on their way out
 ## A man who is out sits up after a while and walks to the nearer gap. He wears the sheet he wore, so nothing is loaded.
@@ -900,6 +908,17 @@ func _won(r: int) -> void:
 func _meanwhile(r: int) -> bool:
 	var s: Node = After.parts.get("story")
 	if s != null and s.has_method("after_bout"):
+		if company != null and s._first(s.own().get("after_bout", []), 1) != "":      # the last evening: the ring is full of people who would stand in the way
+			await dark(true, 0.4)
+			if not valid(world.room) or not mine(r):
+				return false
+			_send_company_home()
+			_sweep()
+			_spots_off(null)
+			spot(world.room.player, WARM)
+			await dark(false, 0.3)
+			if not valid(world.room) or not mine(r):
+				return false
 		await s.after_bout(world.room)
 	return valid(world.room) and mine(r)
 
@@ -936,12 +955,15 @@ func _share() -> float:
 
 func _xp(share: float) -> int:
 	given += share
-	if not left_open().is_empty():      # whoever closes the game on the sheet and goes on has had this already
-		book().run["given"] = given
+	var open_: Dictionary = left_open()
+	if int(open_.get("no", 0)) == no:      # whoever closes the game on the sheet and goes on has had this already
+		open_["given"] = maxf(float(open_.get("given", 0.0)), given)
 	return int(GameState.xp_needed(GameState.level) * share * GameState.ng_mult("reward"))
 
 func _sheet(won_it: bool) -> String:
 	_hush()
+	book().erase("owed")
+	var purse := _purse()
 	var s: Dictionary = own().get("sheet", {})
 	var stars: Dictionary = own().get("stars", {})
 	var n := int(show.stars.get("bravo", 0))
@@ -953,8 +975,7 @@ func _sheet(won_it: bool) -> String:
 		"sub": str(own().get("posters", {}).get("bt_%d" % no, [""])[0]) if won_it else str(s.get("lost_sub", "")), "lost": not won_it, "star": true,
 		"marks": [[str(stars.get("bt_a", "")), star("a")], [str(stars.get("bt_%db" % no, "")), star("b")], [str(stars.get("bt_%dc" % no, "")), star("c")]],
 		"for": "the evening", "xp": _xp(_share()),
-		"cash": int(num("pay", "cash_8" if no == 8 else "cash", 90.0) * (1.0 + GameState.level / 20.0)) if won_it and not only else 0,
-		"tickets": int(num("pay", "tickets_8" if no == 8 else "tickets", 6.0)) if won_it and not only else 0,
+		"cash": purse.cash if won_it else 0, "tickets": purse.tickets if won_it else 0,
 		"rows": [["BRAVOS  %d" % n, "Best run of blows  %d" % top_blows]],
 		"go": [str(s.get("next" if won_it else "again", "")), "next" if won_it else "again"],
 		"stay": [str(s.get("stay" if won_it else "enough", "")), "stay"]}
@@ -1143,15 +1164,17 @@ func dropped() -> void:
 		show.queue_free()
 	show = null
 
+## Nothing, once it is over: whoever lives here may have a word with him before the sheet comes, and that is no evening to give up.
 func quit_word() -> String:
-	return str(own().get("sheet", {}).get("leave", ""))
+	return "" if state == "over" else str(own().get("sheet", {}).get("leave", ""))
 
 ## CALL IT A NIGHT, from the pause menu: half of what he has won, and the lights go up.
 func give_up() -> void:
 	run += 1
 	if valid(world.room) and is_instance_valid(world.room.player):
 		world.room.player.get_up(maxi(1, world.room.player.hp))
-	var res: Dictionary = ring.pay("out") if ring != null else {"xp": _xp(_share())}
+	var res: Dictionary = ring.pay("out") if ring != null else (_purse() if victory else {"xp": _xp(_share())})
+	book().erase("owed")
 	victory = false
 	Pay.give(res)
 	if int(res.get("xp", 0)) > 0:
@@ -1171,6 +1194,12 @@ func objective() -> String:
 func enter(room: Node) -> void:
 	if After.job == null and book().has("coat"):
 		_coat_back(room)
+	if After.job == null and book().has("owed"):
+		var res = book().owed
+		book().erase("owed")
+		if res is Dictionary:
+			Pay.give(res)
+			world.toast("+%d XP" % int(res.get("xp", 0)), UIKit.XPC)
 	if room.room_id == "bw_bigtop":
 		Audio.prepare_music("bigtop_drums" if has("ah_drum_on") else "bigtop")
 

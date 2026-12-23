@@ -379,6 +379,8 @@ func _tent_end(room) -> void:
 	if not valid(room):
 		return
 	for id in ["frank", "tess", "eli"]:
+		if room.find_npc(id) != null:             # her light goes with her
+			After.parts.bigtop._spots_off(room.find_npc(id))
 		gone(room, id)
 	After.parts.bigtop.painted("tess", true)
 	room.vis.life.play("an_tess", "listen")
