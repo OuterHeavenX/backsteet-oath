@@ -90,7 +90,7 @@ class Icicle extends Node2D:
 		if down > 0:
 			down += 1
 			if down > 150:
-				queue_free()
+				Story.world.room.remove_thing(self)
 			elif down > 90:
 				modulate.a = 1.0 - (down - 90) / 60.0
 		elif mark == null or not is_instance_valid(mark) or mark.over_now:

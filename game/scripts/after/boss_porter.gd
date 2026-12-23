@@ -192,7 +192,7 @@ func _stalk() -> bool:
 			_go("fetch")
 			return false
 		next = 60
-	return true
+	return not LineManners.round_it(b, nico())
 
 # ---------------------------------------------------------------- trunks
 func _trunk(at: Vector2) -> Trunk:
@@ -339,6 +339,8 @@ func _fetch() -> void:
 			var to: Vector2 = room.clamp_ground(mine.position + Vector2(side * 23.0, 1.0))
 			b.intent = "approach"
 			b._move_toward(b._past(to), 92.0)
+			if clock > 120:                            # something is in his way: he gets there all the same
+				b.position = b.position.move_toward(to, 1.6)
 			if b.position.distance_to(to) < 6.0:
 				step = "lift"
 				clock = 0

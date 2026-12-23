@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## stop_senior.gd, stop_drill.gd, platform_sx_salt.gd, platform_sx_canal.gd, boss_porter.gd, boss_signals.gd, guards.gd).
 ## LEVEL=16,24 measures the guardians at other levels than 18.
 
-const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "lost", "again",
+const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "behind", "lost", "again",
 	"boggs_punch", "boggs_kick", "boggs_trick", "reed_punch", "reed_kick", "reed_trick"]
 
 var worth = null
@@ -470,6 +470,32 @@ func _trunks() -> void:
 	god = true
 	await _done("trunks")
 
+## One of the passengers stands between them, in the same lane, and Nico does not move: nobody stands behind her for ever.
+func _behind() -> void:
+	await _go(16)
+	for x in [["sx_salt", "salt_gentleman"], ["sx_salt", "salt_boy"], ["sx_canal", "crate"]]:
+		await platform_at(x[0], "guard", {"sec": 1})
+		var b := _boss()
+		await frames(20)
+		var between: Array = room().props.filter(func(p): return p.type == x[1] and p.position.x > room().edge_west() + 80.0 and p.position.x < room().edge_east() - 80.0)
+		if between.is_empty():
+			print("NOTE behind: nothing like %s here" % x[1])
+		for d in [30.0, 70.0]:
+			if between.is_empty():
+				break
+			var y: float = between[0].position.y - 2.0
+			nico().position = Vector2(between[0].position.x + d, y)
+			b.position = Vector2(between[0].position.x - 40.0, y)
+			b.set_state("idle")
+			_count()
+			check(await until(func(): return hurt > 0, 1200), "behind: %s comes round the %s, %d" % [b.boss_id, x[1], d])
+			nico().invuln = 0
+			await until(func(): return nico().state == "idle", 300)
+		floor_him()
+		await until(_over_now, 900)
+		god = true
+		await _done("behind")
+
 ## Knocked out in the middle, given up in the pause menu, and nobody who does nothing stands there for ever.
 func _lost() -> void:
 	await _go(30)
@@ -539,7 +565,23 @@ func _measure(where: String, how: String) -> void:
 func _busy() -> bool:
 	if not _over_now():
 		tight = maxi(tight, _striking())
+		_look_for_standstill()
 	return _over_now()
+
+var _hp := 0
+var _since := 0
+
+## Nobody has touched the guardian for fifteen seconds: where do they all stand?
+func _look_for_standstill() -> void:
+	var b := _boss()
+	var now := Engine.get_physics_frames()
+	if b == null or b.hp != _hp:
+		_hp = b.hp if b != null else 0
+		_since = now
+	elif now - _since > 900:
+		_since = now
+		var trunks: Array = b.brain.trunks.map(func(x): return "%s%s" % [x.mode, x.position.round()]) if "trunks" in b.brain else []
+		print("NOTE standstill: %s %s %s mode %s, nico %s %s %s, %s" % [b.boss_id, b.position.round(), b.state, b.brain.mode, nico().position.round(), nico().state, nico().held, trunks])
 
 ## Somebody who has understood it: he sends Mr. Boggs his trunks, and he lets go of everything on red.
 func _clever(where: String, most: int) -> bool:

@@ -150,7 +150,7 @@ func tick() -> bool:
 				_clear()
 				_go("green")
 			return false
-	return _green()
+	return _green() and (not b.state in ["idle", "walk", "run"] or not LineManners.round_it(b, p))
 
 func _green() -> bool:
 	flash -= 1

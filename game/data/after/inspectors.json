@@ -23,7 +23,7 @@
     "name": "Miss Reed",
     "title": "Signals",
     "sprite": "reed",
-    "hp": 1400,
+    "hp": 1350,
     "def": 9,
     "power": 1.1,
     "speed": 76,

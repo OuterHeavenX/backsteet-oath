@@ -133,6 +133,27 @@ func argue(watch: Punctual, men: Array) -> void:
 			r.call_out(b, str(pair[1]), 1.6))
 
 # ---------------------------------------------------------------- poses
+## Somebody or something solid stands between a guardian and Nico, in the same lane: he walks round it, or he would stand behind it for
+## ever. True = he is on his way, and thinks of nothing else.
+static func round_it(b: Enemy, p: Player) -> bool:
+	var dx := b.position.x - p.position.x
+	if absf(dx) > 150.0 or absf(b.position.y - p.position.y) > 40.0:
+		return false
+	var at := 1.0 if dx >= 0.0 else -1.0
+	var goal := p.position + Vector2(at * 24.0, 0)
+	var way := goal
+	if b._foot_at(goal).has_area():                  # it stands right beside Nico: from the other side, then
+		goal.x = p.position.x - at * 24.0
+		if b._foot_at(goal).has_area():
+			return false
+		way = b._around(goal)
+	else:
+		way = b._past(goal)
+		if way == goal:
+			return false                             # the way is free
+	b._move_toward(way, b.ai_speed * 1.3)
+	return true
+
 func has(e: Enemy) -> bool:
 	return busy.has(e)
 

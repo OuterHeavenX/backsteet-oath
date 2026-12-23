@@ -232,7 +232,7 @@ class Spout extends Node2D:
 		age += 1
 		queue_redraw()
 		if age > LIFE:
-			queue_free()
+			Story.world.room.remove_thing(self)
 
 	func _draw() -> void:
 		var k := sin(PI * clampf(float(age) / LIFE, 0.0, 1.0))
