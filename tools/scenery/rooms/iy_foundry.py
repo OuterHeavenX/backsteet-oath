@@ -38,6 +38,7 @@ PREVIEW = ['nico', 'yard_heavy', 'otto', 'yard_brawler', 'kiki']
 STATES = dict(
     booth_free=dict(region=(906, 1006, 92, 176), requires='boss_otto'),             # the payroll book is gone, the safe stands open, GATE shows green
     gate_open=dict(region=(1391, 1452, 92, 316), requires='boss_otto'),             # the shutter is up: wet street, pink light
+    night_shift=dict(region=(100, 131, 170, 196), requires='boss_otto', entry=True),        # nobody's hours are suspended any more: all the tags of the night shift can be seen
     kiki_kit=dict(region=(1354, 1383, 176, 226), requires='quest:paint1=step1'),    # Hank's orange, rollers, a radio
     mural_paint1=dict(region=(1167, 1354, 42, 238), requires='quest:paint1=done'),  # IRON HEARTS
 )
@@ -344,7 +345,8 @@ def left(K, f):
     f.lamp(112, 142, 'bulkhead', '#ffd8a0', 46)
     g.box(X(112) - .42, X(112) + .42, -.05, -.036, Z(172) + .62, Z(172) + .86, wood('#5a4030'))
     geo.text('NIGHT SHIFT', X(112), Z(172) + .74, .17, paint('#f0d48a', .5, .2, .3), 'BebasNeue-Regular.ttf', y=-.056, ext=.002, bev=0, name='text sharp')
-    f.picture(paper((('HOURS', SLAB, 60, 66), ('SUSPENDED', SLAB, 60, 122), ('until further notice', 'BarlowCondensed-Bold.ttf', 24, 162))), 115, 183, .80, .50, -.10, out=.075)
+    if K.state != 'night_shift':
+        f.picture(paper((('HOURS', SLAB, 60, 66), ('SUSPENDED', SLAB, 60, 122), ('until further notice', 'BarlowCondensed-Bold.ttf', 24, 162))), 115, 183, .80, .50, -.10, out=.075)
     # between the arches and the moulds: patterns, the poster, the fan
     wk.patterns(g, 345, 405, 184, 214.5, letters='BIW')
     # a helmet, upside down, and who has moved into it: near enough to the moulds to be warm

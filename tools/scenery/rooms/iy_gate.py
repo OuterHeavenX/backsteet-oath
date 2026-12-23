@@ -37,6 +37,8 @@ STATES = dict(
     hiring=dict(region=(298, 346, 146, 208), requires='boss_otto'),                # "I start Monday. Real shift, real pay."
     day_one=dict(region=(252, 298, 128, 172), requires='boss_otto'),               # the first day without an accident
     not_sold=dict(region=(1386, 1458, 142, 206), requires='boss_otto'),            # Local 9 has been here with a brush
+    stays_open=dict(region=(174, 204, 184, 215), requires='boss_otto'),            # ... and with paper and paste, over Greyline's notices
+    hired_back=dict(region=(1262, 1292, 156, 194), requires='boss_otto'),
     eli_gone_a=dict(region=(12, 38, 142, 182), requires='boss_rook'),              # Eli is home: nobody needs the posters any more
     eli_gone_b=dict(region=(1230, 1256, 152, 194), requires='boss_rook'),
 )
@@ -164,8 +166,11 @@ def gate(K):
     if K.state != 'eli_gone_a':
         card(art2d.poster('missing'), X(25), Z(162, -.43), .50, .70, y=-.445, rot=-.04, fade=.10, name='card sharp')
     # the hut: Greyline's notice, and what the union thinks of it
-    card(note((('NOTICE', SLAB, 46, 34, INK), ('GATE CLOSES', NARROW, 40, 82, INK), ('FOR GOOD', NARROW, 40, 120, INK), ('greyline', NARROW, 44, 168, SLATE))[:4], w=200, h=200, border=SLATE),
-         X(189), Z(200, -.26), .62, .62, y=-.275, rot=.02, name='card sharp')
+    if K.state == 'stays_open':
+        card(note((('LOCAL 9', SLAB, 44, 34, RED), ('GATE STAYS', NARROW, 46, 84, INK), ('OPEN', SLAB, 74, 144, INK)), bg='#f4ecd4', w=200, h=200, border=RED), X(189), Z(200, -.26), .64, .64, y=-.275, rot=-.04, name='card sharp')
+    else:
+        card(note((('NOTICE', SLAB, 46, 34, INK), ('GATE CLOSES', NARROW, 40, 82, INK), ('FOR GOOD', NARROW, 40, 120, INK), ('greyline', NARROW, 44, 168, SLATE))[:4], w=200, h=200, border=SLATE),
+             X(189), Z(200, -.26), .62, .62, y=-.275, rot=.02, name='card sharp')
     card(note((('LOCAL 9', SLAB, 44, 34, CREAM), ('MEETS', CAPS, 40, 80, CREAM), ('THURSDAY', CAPS, 46, 118, '#f0c860')), bg='#a83a2c', w=180, h=150),
          X(209), Z(197, -.26), .56, .47, y=-.284, rot=-.09, name='card sharp')
     # his chair, his radio, and a flask: the shift is long when nobody comes
@@ -460,8 +465,10 @@ def factory(K):
     f.star(1236, 160)
     if K.state != 'eli_gone_b':
         f.picture(art2d.poster('missing'), 1243, 174, .46, .64, .04, fade=.12)
-    # layoffs lists, one over the other
-    for i, (u, y, a) in enumerate(((1274, 172, .05), (1279, 178, -.03))):
+    # layoffs lists, one over the other, until everybody on them is back
+    if K.state == 'hired_back':
+        f.picture(note((('HIRED', SLAB, 46, 28, CREAM), ('BACK', SLAB, 46, 70, CREAM), ('ALL OF US', NARROW, 38, 110, '#f0c860'), ('LOCAL 9', NARROW, 38, 146, CREAM)), bg='#a83a2c', w=140, h=170), 1277, 175, .62, .75, -.03, out=.016, name='card sharp')
+    for i, (u, y, a) in enumerate(((1274, 172, .05), (1279, 178, -.03)) if K.state != 'hired_back' else ()):
         f.picture(note((('LAID OFF', NARROW, 40, 24, RED),) + tuple(('- - - - - - - -', NARROW, 30, 54 + 17 * k, '#5a5660') for k in range(6)), w=130, h=166), u, y, .40, .52, a, out=.014 + .004 * i, name='card sharp')
     f.lamp(1306, 142, 'gooseneck', power=60)
     f.done()

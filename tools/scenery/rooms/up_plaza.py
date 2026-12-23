@@ -411,7 +411,7 @@ def water(K):
         child('kid_c', 'townb', 1100, .66, 'talk', 3, live=False, flip=True)
         child('kid_d', 'townd', 782, .56, 'run', 6, live=False)
         for u in (880, 1000):
-            K.add_ambient('water_shimmer', u - 16, 190, w=32, h=12, rate=3)
+            K.add_ambient('water_shimmer', u, 196, w=32, h=12, rate=3)
     # the slots before the basin
     ms.slots(K, (805, 895, 985, 1075), w=40)
 

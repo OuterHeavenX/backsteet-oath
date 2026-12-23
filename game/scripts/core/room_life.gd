@@ -140,6 +140,7 @@ const BLOOM_CELLS := Vector2i(160, 90)
 const WATER_SHADER := """shader_type canvas_item;
 render_mode blend_add;
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
+uniform sampler2D mask : hint_default_white, filter_linear;      // white = water; huts, boats and railings before it are black
 uniform vec4 tint : source_color = vec4(0.7, 0.9, 1.0, 1.0);
 uniform float alpha = 0.35;
 uniform float speed = 0.02;
@@ -151,7 +152,7 @@ void fragment() {
 	float b = texture(noise_tex, uv * vec2(0.7, 2.2) - vec2(t * speed * 0.6, t * speed * 0.15)).r;
 	float glint = smoothstep(0.62, 0.8, a * b * 1.9);
 	float edge = smoothstep(0.0, 0.08, UV.y) * smoothstep(1.0, 0.85, UV.y);
-	COLOR = vec4(tint.rgb, glint * alpha * edge);
+	COLOR = vec4(tint.rgb, glint * alpha * edge * texture(mask, UV).r);
 }
 """
 const DIM_SHADER := """shader_type canvas_item;
@@ -920,6 +921,8 @@ func _make_water(e: Dictionary) -> void:
 	mat.set_shader_parameter("alpha", clampf(float(e.get("alpha", 0.35)), 0.0, 0.6))
 	mat.set_shader_parameter("speed", float(e.get("speed", 12)) / 600.0)
 	mat.set_shader_parameter("scale", Vector2(c.size.x / 160.0, maxf(1.0, c.size.y / 40.0)))
+	if e.has("mask"):
+		mat.set_shader_parameter("mask", SpriteLib.tex(vis._path(str(e.mask))))
 	c.material = mat
 	_host(e).add_child(c)                 # a sea that belongs to a distant layer glints behind the room (`parallax` a little under 1)
 	vis.add_gate(c, e)

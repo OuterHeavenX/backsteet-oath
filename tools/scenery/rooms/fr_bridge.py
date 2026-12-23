@@ -531,7 +531,7 @@ def bridge(K):
     if s:                                                 # what moves on this water belongs to the states, or it would be painted over the leaf
         wt.sea_mark(K, 1322, 188 if s == 'up' else 174, no='4', k=.8, name='mark4_' + s)
     tint, gate = wt.KINDS['storm']['tint'], 'boss_sabine'
-    K.add_life('water', rect=[1200, 160, 184, 46], speed=16, tint=tint, alpha=.26, unless=gate)
+    K.add_life('water', rect=[1200, 160, 184, 46], speed=16, tint=tint, alpha=.26, unless=gate, mask=True)
     K.add_life('water', rect=[1200, 160, 184, 16], speed=16, tint=tint, alpha=.26, requires=gate)
     if s == 'up':
         wt.wave_break(K, 1246, 168, 50, 42, name='wave_a', wait=(2.5, 7.), d=D(157, WZ) - 1.)      # against a pier of the viaduct

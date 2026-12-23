@@ -687,7 +687,7 @@ def open_water(K):
         g.build()
     for q in castle:
         q.matrix_basis = Matrix.Translation((X(862), D(215), 0)) @ Matrix.Diagonal((1.35, 1.35, 1.35, 1)) @ Matrix.Translation((-X(862), -D(215), 0)) @ q.matrix_basis
-    K.add_life('water', rect=[OPEN[0] + 12, 158, OPEN[1] - OPEN[0] - 24, 26], tint='#ffd8a8' if not n else '#ffc0a0', alpha=.22 if not n else .12)
+    K.add_life('water', rect=[OPEN[0] + 12, 158, OPEN[1] - OPEN[0] - 24, 26], tint='#ffd8a8' if not n else '#ffc0a0', alpha=.22 if not n else .12, parallax=.9992)            # behind the piles and signs: the sea is a distant layer
 
 
 def beam_words(K):

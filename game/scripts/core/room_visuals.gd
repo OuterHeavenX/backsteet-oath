@@ -672,6 +672,13 @@ func _make_ambient(A: Dictionary, back: Node2D, front: Node2D) -> CPUParticles2D
 			back.add_child(p)
 		"water_shimmer":
 			p.amount = maxi(1, int(10 * rate))
+			var at: Array = A.get("at", [])                   # places on the water, x and y in turn, clear of what stands before it
+			if at.size() > 1:
+				var points := PackedVector2Array()
+				for i in range(0, at.size() - 1, 2):
+					points.append(Vector2(at[i], at[i + 1]))
+				p.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS
+				p.emission_points = points
 			p.lifetime = 1.4
 			p.direction = Vector2(1, 0)
 			p.spread = 180

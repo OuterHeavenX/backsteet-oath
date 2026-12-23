@@ -103,7 +103,7 @@ KINDS = dict(        # light and deep colour, glints, share of mirror, ripple, f
 
 
 @cached
-def _sea(c, deep, glint, refl, wave, foam, spark, rain, amp, z, path=None, seed=0.):
+def _sea(c, deep, glint, refl, wave, foam, spark, rain, amp, z, path=None, seed=0., dull=()):
     s = Sh('sea')
     p = s.xyz(s.pos())
     x, y = s.add(p[0], seed * 7.3), p[1]
@@ -129,7 +129,11 @@ def _sea(c, deep, glint, refl, wave, foam, spark, rain, amp, z, path=None, seed=
         col = s.mix(s.mul(k, .42 * rain), col, lin(glint))
     nrm = s.bump(h, .7, .016 * wave)
     df = s.n('ShaderNodeBsdfDiffuse', {'Color': col, 'Normal': nrm})
-    gl = s.n('ShaderNodeBsdfGlossy', {'Color': (1, 1, 1), 'Roughness': .05, 'Normal': nrm})
+    rough = .05
+    for a, w in dull:
+        k = s.smooth(s.absv(s.sub(p[0], a)), w, w * .1)
+        refl, rough = s.mul(refl, s.sub(1., s.mul(k, .55))), s.add(rough, s.mul(k, .30))
+    gl = s.n('ShaderNodeBsdfGlossy', {'Color': (1, 1, 1), 'Roughness': rough, 'Normal': nrm})
     mx = s.n('ShaderNodeMixShader')
     s.set(mx.inputs[0], s.mul(s.inv(f), refl) if foam else refl)
     s.t.links.new(df.outputs[0], mx.inputs[1])
@@ -157,12 +161,12 @@ def _swell(x, y):
     return .62 * (1 - abs(a)) + .28 * (1 - abs(b)) + .16 * math.sin(x * 1.3 + y * 1.1) - .32
 
 
-def surface(K, u0, u1, y0, y1, kind='canal', z=-.8, live=True, path=None, **k):
-    """water between the screen lines y0 (far) and y1 (near), z metres above the ground line. kind: canal, harbor, storm, evening, night; any entry of KINDS can be overruled (refl=.3, foam=.5, amp=.1 ...). path = (x, width) of a glittering light path in units. live: the engine's moving glints over it: True, False or a list of rectangles (u0, u1, y0, y1)"""
+def surface(K, u0, u1, y0, y1, kind='canal', z=-.8, live=True, path=None, dull=(), **k):
+    """water between the screen lines y0 (far) and y1 (near), z metres above the ground line. kind: canal, harbor, storm, evening, night; any entry of KINDS can be overruled (refl=.3, foam=.5, amp=.1 ...). path = (x, width) of a glittering light path in units. dull = ((x, width), ...): the mirror goes soft there, for example where what it shows ends along a ruler line. live: the engine's moving glints over it: True, False or a list of rectangles (u0, u1, y0, y1)"""
     q = dict(KINDS[kind], **k)
     K.wz, K.wkind = z, kind
     tint, alpha = q.pop('tint'), q.pop('alpha')
-    m = _sea(z=z, path=path and (X(path[0]), path[1] / core.S), **q)
+    m = _sea(z=z, path=path and (X(path[0]), path[1] / core.S), dull=tuple((X(u), w / core.S) for u, w in dull), **q)
     a, b = _ends(K, u0, u1)
     d1, d0 = D(y0, z), D(y1, z)
     g = G('water')
@@ -179,13 +183,14 @@ def surface(K, u0, u1, y0, y1, kind='canal', z=-.8, live=True, path=None, **k):
 
 
 def live_water(K, u0, u1, y0, y1, kind='canal', shimmer=True, behind=False):
-    """the engine's moving glints and shimmer over painted water. They are drawn over the picture, so keep the rectangle off quays, railings and piles;
+    """the engine's moving glints and shimmer over painted water. They are drawn over the picture, but only where the camera
+    sees water (scn/glints.py): boats, railings and piles in the rectangle stay dry;
     behind=True for a sea that belongs to a distant layer: the glints lie behind the whole picture of the room and everything that moves before it"""
     q = KINDS[kind]
     u0, u1 = max(0, u0), min(K.W, u1)
-    K.add_life('water', rect=[round(u0, 1), round(y0, 1), round(u1 - u0, 1), round(y1 - y0, 1)], speed=16 if kind == 'storm' else 12, tint=q['tint'], alpha=q['alpha'], **(dict(parallax=.9992) if behind else {}))
+    K.add_life('water', rect=[round(u0, 1), round(y0, 1), round(u1 - u0, 1), round(y1 - y0, 1)], speed=16 if kind == 'storm' else 12, tint=q['tint'], alpha=q['alpha'], **(dict(parallax=.9992) if behind else dict(mask=True)))
     if shimmer and kind != 'storm':
-        K.add_ambient('water_shimmer', u0, y0, w=round(u1 - u0, 1), h=round(y1 - y0, 1))
+        K.add_ambient('water_shimmer', u0, y0, w=round(u1 - u0, 1), h=round(y1 - y0, 1), at=True, **(dict(rate=round((u1 - u0) / 700, 1)) if u1 - u0 > 1000 else {}))
 
 
 def foam(K, u0, u1, y, w=.09, c='#e4f0ea', z=None, gaps=.35):

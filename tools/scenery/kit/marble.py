@@ -1231,7 +1231,7 @@ def fountain(K, u0=760, u1=1120, groups=4, h=2.9, on=None, boat=False, depth=2.5
             if i % 2 == 0 and n > 1:
                 bulb(X(u + (u1 - u0) / n / 2), d - .6, 1.5, 70, '#cfe4ff', .5)
     if on:
-        K.add_ambient('water_shimmer', u0, 196, w=u1 - u0, h=12, rate=2)
+        K.add_ambient('water_shimmer', (u0 + u1) / 2, 202, w=u1 - u0, h=12, rate=2)       # x, y = the middle
     if boat:
         with grab() as o:
             q, u = G('paperboat'), u0 + 44
