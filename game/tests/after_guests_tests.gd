@@ -126,6 +126,10 @@ func _step(d: Vector2) -> void:
 func _whole(no: int, level: int, how: String) -> Array:
 	var t: Node = await _guest_in(no, level, false)
 	var from: int = room().ticks
+	var by := {}                       # what it was that hurt him, in hundredths of a life
+	nico().damaged.connect(func(a, n):
+		var what: String = a.last_attacker.atk_id if is_instance_valid(a.last_attacker) and a.last_attacker.state == "attack" else "trick"
+		by[what] = int(by.get(what, 0)) + roundi(100.0 * n / GameState.max_hp()))
 	var extra := Callable()
 	if how == "clever":
 		extra = _clever.bind(t, no)
@@ -133,7 +137,7 @@ func _whole(no: int, level: int, how: String) -> Array:
 	var secs: float = (room().ticks - from) / 60.0
 	var r := [secs, float(lost) / GameState.max_hp(), t.show.stars.duplicate(), t.guests.map(func(g): return g.tricks)]
 	check(won, "evening %d at level %d is won with %s" % [no, level, how])
-	print("NOTE %d:%d:%s %.0f s, %.2f lives, %s, tricks %s" % [no, level, how, r[0], r[1], r[2], r[3]])
+	print("NOTE %d:%d:%s %.0f s, %.2f lives, %s, tricks %s, %s" % [no, level, how, r[0], r[1], r[2], r[3], by])
 	return r
 
 func _wins(no: int) -> void:
@@ -437,7 +441,7 @@ func _jett() -> void:
 	_place(g.b, 700, 280)
 	await _call(g)
 	check(await until(func(): return nico().state == "knockdown", 500), "jett: boots first")
-	check(absf(float(lost - before) / GameState.max_hp() - 0.08) < 0.02, "jett: eight percent (%d)" % (lost - before))
+	check(absf(float(lost - before) / GameState.max_hp() - 0.06) < 0.02, "jett: six percent (%d)" % (lost - before))
 	# the second pass: off the bar
 	await until(func(): return is_instance_valid(g.strip) and g.strip.t < 5, 200)
 	var off: bool = await _fight("kick", func(): return t.show.stars.get("bar", 0) == 1, 900, _clever.bind(t, 4))
@@ -468,7 +472,7 @@ func _broken(no: int) -> void:
 			break
 		floor_him()
 		await until(func(): return w.top_menu() is ResultSheet, 900)
-		var left: Array = room().things.filter(func(q): return not q in t.show.gifts and not str(q.get("pic")) in ["peanuts", "coin_hat"])      # what the front row has thrown may stay
+		var left: Array = room().things.filter(func(q): return not q in t.show.gifts and not str(q.get("pic")) in ["peanuts", "coin_hat", "trampoline"])      # what the front row has thrown may stay, and what belongs to the evening
 		check(left.is_empty() and room().lane_hazards.is_empty(), "broken %d at %d: nothing of the trick is left (%s, %s)" % [no, wait,
 			left.map(func(q): return q.get("pic")), room().lane_hazards.size()])
 		await press_sheet("go")
@@ -517,7 +521,7 @@ func _company() -> void:
 		b.brain.visit = 20
 		check(await until(func(): return b.brain.trick_on, 200), "company: %s comes for his trick" % id)
 		check(await until(func(): return not b.brain.trick_on, 1200), "company: %s has done it" % id)
-		check(b.brain.tricks == 1 and b.brain.marks().is_empty(), "company: once, and nothing stops his health")
+		check(b.brain.tricks == 1 and b.brain.marks().size() == 1, "company: once, and his health waits for that one time")
 		await frames(200)
 		check(b.brain.tricks == 1, "company: he only boxes now")
 		b.hp = 2

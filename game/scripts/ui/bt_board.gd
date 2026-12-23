@@ -386,6 +386,7 @@ class Star extends Control:
 class RuleCard extends Control:
 	var title := ""
 	var rule := ""
+	var under := Rect2()                 # what it must not cover: Nico's name and health
 	var _t := 0.0
 	var _going := false
 
@@ -409,7 +410,10 @@ class RuleCard extends Control:
 		var fs := SheetKit.fs(14.0)
 		var tall := UIKit.font_bold.get_multiline_string_size(rule, HORIZONTAL_ALIGNMENT_CENTER, w - 36.0, fs).y if rule != "" else 0.0
 		var h := 40.0 + tall + (10.0 if rule != "" else 0.0)
-		var r := Rect2((size.x - w) * 0.5, minf(62.0, size.y * 0.16) - (1.0 - k) * (h + 80.0), w, h)
+		var y := minf(62.0, size.y * 0.16)
+		if (size.x - w) * 0.5 < under.end.x:       # a narrow screen: it hangs below his health, not over it
+			y = maxf(y, under.end.y + 6.0)
+		var r := Rect2((size.x - w) * 0.5, y - (1.0 - k) * (h + y + 18.0), w, h)
 		draw_line(Vector2(r.position.x + 30, -10), Vector2(r.position.x + 30, r.position.y), Color(0.72, 0.6, 0.42), 1.5)
 		draw_line(Vector2(r.end.x - 30, -10), Vector2(r.end.x - 30, r.position.y), Color(0.72, 0.6, 0.42), 1.5)
 		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.4))

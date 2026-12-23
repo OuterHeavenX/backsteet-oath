@@ -428,6 +428,7 @@ func main_event(r: int) -> bool:
 		reached = i
 		if not await _pair(i, r):
 			return false
+		tent.kept = tent.show.stars.duplicate()      # a pair that is beaten does not come again, so what was counted meanwhile stays
 	reached = PAIRS.size()
 	return await _benny(r)
 
@@ -454,6 +455,9 @@ func _come(ids: Array, share: float, r: int) -> bool:
 	room.vis.life.play("curtain", "bulge", "breathe")
 	Audio.sfx("cloth", -4.0)
 	tent.call_guests(ids, share)
+	if ids.size() > 1:                   # everybody knows them: a card with their names would lie over the band and over Harold's words
+		tent.world.hud.card_t = 0.0
+		tent.world.hud.card.visible = false
 	for g in tent.guests:
 		tent.spot(g.b, tent.GLOW.get(g.id, tent.WARM))
 		g.b.invuln = 120
@@ -562,6 +566,8 @@ func fallen() -> bool:
 	lifting = true
 	var r: int = tent.run
 	var p: Player = room.player
+	p.set_meta("helped", true)
+	p.visible = true
 	_drop_ring()
 	tent.state = "hand"                # not a fight for the moment: every trick breaks off and tidies up
 	tent.show.points = tent.num("applause", "floor", 10.0)
@@ -591,6 +597,7 @@ func fallen() -> bool:
 	if not await tent.wait(room, ticks / 60.0) or not tent.mine(r):
 		return true
 	p.facing = side
+	p.remove_meta("helped")
 	tent.get_up(room, _n("up_hp", 0.35))
 	Audio.sfx("cloth", -3.0)
 	if not await tent.wait(room, 0.45) or not tent.mine(r):
@@ -863,6 +870,8 @@ func leave() -> void:
 	lifting = false
 	if room == null:
 		return
+	if is_instance_valid(room.player):
+		room.player.remove_meta("helped")
 	_drop_ring()
 	if room.trick.is_connected(_on_trick):
 		room.trick.disconnect(_on_trick)

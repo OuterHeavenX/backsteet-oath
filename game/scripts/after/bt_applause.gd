@@ -244,7 +244,7 @@ func _progress(what: String) -> void:
 		var have := int(stars[what])
 		if have >= int(goal[1]):
 			GameState.set_flag(id)
-			SaveService.save_game()
+			tent._write()
 			Audio.sfx("quest_complete")
 			tent.world.hud.toast(str(tent.own().stars.get(id, "")), UIKit.MUSTARD, 4.0)
 		elif tent.own().progress.has(id):
@@ -513,7 +513,7 @@ func _turned(from: String, to: String) -> void:
 	if from == "bout" and to != "over":
 		_judge()
 	if to == "over" and room.player.hp <= 0:
-		say("bt_lost_air", "8" if tent.no == 8 else str(1 + randi() % 3))
+		say("bt_lost_air", "8" if tent.no == 8 else str(1 + int(tent.tries) % 3))
 
 func _bulbs() -> void:
 	falling = maxf(falling - (_n("full", 100.0) - _n("after")) / 60.0, 0.0)

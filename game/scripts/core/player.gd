@@ -130,6 +130,7 @@ var calm: Dictionary = {}
 func get_up(health: int) -> void:
 	dead = false
 	lying = false
+	visible = true                       # whoever lies there for long blinks, and may just have been gone
 	hp = clampi(health, 1, GameState.max_hp())
 	GameState.hp = hp
 	set_state("getup")

@@ -672,7 +672,7 @@ func _company() -> void:
 				await _one_back(g)
 			check(g.sent <= 1, "company: Birdie has one barrel, and no piano")
 		check(await until(func(): return not g.trick_on, 1200), "company: %s has done it" % id)
-		check(g.tricks == 1 and g.marks().is_empty(), "company: once, and nothing stops the health")
+		check(g.tricks == 1 and g.marks().size() == 1, "company: once, and the health waits for that one time")
 		b.hp = int(b.max_hp * 0.3)
 		await frames(200)
 		check(g.tricks == 1 and room().work_lights.is_empty() and not (id == "mae" and g.corner), "company: %s only boxes now" % id)

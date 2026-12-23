@@ -608,6 +608,8 @@ func _barrels() -> void:
 
 func _turns() -> void:
 	await quiet_ring(8)
+	tent.company.tess.every = 1 << 20      # she who fights along has the evening off: another one stands in for her
+	tent.company.tess.strike_cd = 1 << 20
 	var tess: NPC = room().spawn_npc("tess", "tess", Vector2(600, 300), {})
 	var foe: Enemy = enemies()[0]
 	await does("kick")
