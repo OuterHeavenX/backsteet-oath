@@ -44,6 +44,7 @@ GX0, GX1, GY0, GY1, GK = -24., 62., -26., -.9, 24               # and covers thi
 LOOK = dict(HOURS['dusk']['LOOK'], exposure=1.10, bloom=.46)
 LIGHTMAP = dict(level=.90, floor=.68, tint=(1.03, .985, 1.02))
 LAYERS = pick('dusk', 'sea')
+STATES = dict(tent=dict(region=(778, 1044, 104, 304), requires='gate:bigtop', moods=('bulbs',)))      # the fair has been open for long when the tent comes
 
 
 def bulbs(K):
@@ -659,11 +660,16 @@ def open_water(K):
         ss.afloat(K, 'trawler', 905, 157, 'dusk', size=30, to=(70, 0), period=110, name='trawler')
         ss.afloat(K, 'sails', 1080, 153, 'dusk', size=13, to=(-34, 0), period=80, name='sails')
     # two stumps of the older pier, and what is left of its handrail
-    pr.piles(K, [918, 990], 186, .16, 160, c='#3a2630', haze='#1e2150' if n else '#8a4c54', k=.35, ray=None, shells=False, cap=False, foot=False, tide=.7)
+    tent_ = K.state == 'tent'                                    # then they stand up straight and carry its sign: see tent()
+    if not tent_:
+        pr.piles(K, [918, 990], 186, .16, 160, c='#3a2630', haze='#1e2150' if n else '#8a4c54', k=.35, ray=None, shells=False, cap=False, foot=False, tide=.7)
     pr.piles(K, [1134], 180, .13, 152, c='#3a2630', haze='#1e2150' if n else '#8a4c54', k=.45, ray=None, shells=False, cap=False, foot=False, tide=.6)
     for i, (u, y) in enumerate(((918, 186), (990, 186), (1134, 180))):
+        if tent_ and i < 2:
+            continue
         geo.card(broken(i, n), X(u), Z(y + 6, D(y) - .3), .62, .50, D(y) - .3, .9, glow=.6, name=f'reflection {i} noink flat')
-    life.bird(K, 'gull', 990, SY(Z(160, D(186)), D(186)), d=D(186), pose='look', face=-1)
+    if not tent_:
+        life.bird(K, 'gull', 990, SY(Z(160, D(186)), D(186)), d=D(186), pose='look', face=-1)
     # the pier itself in sand, on the wrong side of the tide line
     with grab() as castle:
         g, m, d = G('sandcastle'), pr.sand_mat('#b07c58'), D(215)
@@ -687,7 +693,376 @@ def open_water(K):
         g.build()
     for q in castle:
         q.matrix_basis = Matrix.Translation((X(862), D(215), 0)) @ Matrix.Diagonal((1.35, 1.35, 1.35, 1)) @ Matrix.Translation((-X(862), -D(215), 0)) @ q.matrix_basis
+    if tent_:                                                    # only the water that is left to the right of the canvas glints
+        K.add_life('water', rect=[1044, 158, OPEN[1] - 12 - 1044, 26], tint='#ffc0a0', alpha=.12, parallax=.9992)
+        return
     K.add_life('water', rect=[OPEN[0] + 12, 158, OPEN[1] - OPEN[0] - 24, 26], tint='#ffd8a8' if not n else '#ffc0a0', alpha=.22 if not n else .12, parallax=.9992)            # behind the piles and signs: the sea is a distant layer
+
+
+# ================================================================================================ A Hundred Lamps: the Big Top on the beach (state `tent`)
+TX, TY, TK = (780, 1050), (100, 216), 9                          # the picture of the canvas: screen units, texels a unit
+EAVE, MID, PEAK = 159., 916., 30.                                # line of the eaves; the point where all stripes meet
+DOOR = (950, 144, 24.)                                           # middle, upper edge, half width
+PATCHES = ((845, 146, 27, 21, 'awning', .10), (877, 173, 18, 17, 'noodle', -.07), (900, 134, 21, 14, 'pink', .08), (905, 154, 15, 16, 'shirt', -.10), (808, 179, 19, 17, 'six', .09),
+           (815, 203, 27, 15, 'blanket', -.05), (1027, 172, 17, 15, 'signal', .08))              # and the eighth, burgundy with brass buttons, on the right flap
+
+
+def patch(kind, w, h):
+    """a piece of something that has had another life: seven come from the tent's inside, the work shirt has its pocket here"""
+    from rooms import bw_bigtop as bb
+    if kind != 'shirt':
+        return Image.open(bb.patch_art(kind, w, h)).convert('RGBA')
+    k = 10
+    im = Image.new('RGBA', (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    W, H = im.size
+    P = [(10, 14), (W * .5, 8), (W - 10, 16), (W - 14, H * .6), (W - 8, H - 12), (W * .4, H - 7), (12, H - 14)]
+    d.polygon(P, fill='#5a86b4', outline='#22304a', width=6)
+    d.polygon([(W * .30, H * .34), (W * .74, H * .34), (W * .74, H * .72), (W * .52, H * .84), (W * .30, H * .72)], fill='#6e9ac6', outline='#2c4468', width=5)
+    d.line((W * .30, H * .46, W * .74, H * .46), fill='#2c4468', width=5)
+    d.ellipse((W * .49, H * .37, W * .56, H * .43), fill='#fff6e0')
+    d.line((W * .62, H * .18, W * .62, H * .44), fill='#ffd040', width=7)                          # the pencil is still in it
+    for (x0, y0), (x1, y1) in zip(P, P[1:] + P[:1]):
+        n = max(2, int(math.hypot(x1 - x0, y1 - y0) / 26))
+        for i in range(n):
+            t, a = (i + .5) / n, math.atan2(y1 - y0, x1 - x0) + math.pi / 2
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            d.line((x - 12 * math.cos(a), y - 12 * math.sin(a), x + 12 * math.cos(a), y + 12 * math.sin(a)), fill='#fff2d0', width=5)
+    return im
+
+
+def roof_edge(y):
+    """half outline of the roof over the eaves: hollow like every tent's; returns left and right x"""
+    t = max(0., min(1., (EAVE - y) / 46.))
+    q = t ** 1.0 * .72 + .28 * t * t
+    return 796 + 48 * q, 1036 - 48 * q
+
+
+def door_edge(y):
+    """half width of the opening: the flaps hang from the middle and are tied back at y 184"""
+    t = (y - DOOR[1]) / (184 - DOOR[1])
+    return 0 if t <= 0 else (DOOR[2] * (min(t, 1.) ** .62) if t < 1 else DOOR[2] - 1.5 * math.sin(min(1, (y - 184) / 26) * math.pi))
+
+
+@art2d.cached
+def canvas_art(v=10):
+    """the front of the tent, lit from inside: red and cream gone pink, seams, the lamps behind it, the shadow of somebody who practises"""
+    import numpy as np
+    W, H = (TX[1] - TX[0]) * TK, (TY[1] - TY[0]) * TK
+    yy, xx = np.mgrid[0:H, 0:W].astype('float32')
+    u, y = TX[0] + (xx + .5) / TK, TY[0] + (yy + .5) / TK
+    eave = np.where(y < EAVE, MID + (u - MID) * (EAVE - PEAK) / np.maximum(y - PEAK, 1), MID + (u - MID) * (1 - .0006 * (y - EAVE)))
+    s = (eave - MID) / 12.5 + .5
+    f = s - np.floor(s)
+    red = (np.floor(s) % 2 == 0)
+    c = np.where(red[..., None], np.array([222, 74, 84], 'float32'), np.array([255, 226, 184], 'float32'))
+    # what the lamps inside do: hottest beside the door, and one far to the left
+    L = .30 + .98 * np.exp(-(((u - 936) / 52) ** 2 + ((y - 172) / 34) ** 2)) + .74 * np.exp(-(((u - 838) / 34) ** 2 + ((y - 178) / 30) ** 2)) + .40 * np.exp(-(((u - 1024) / 20) ** 2 + ((y - 176) / 26) ** 2))
+    L *= np.where(y < EAVE, .80 + .20 * np.clip((y - 118) / 40, 0, 1), 1.)
+    L *= 1 - .34 * np.clip((y - 196) / 18, 0, 1)                 # the lower hem is damp
+    fold = np.where(y > EAVE, .5 + .5 * np.sin(s * 2 * np.pi * 1.0 + .6), .5)                      # cloth hangs in folds: thin where it is stretched
+    L *= .90 + .16 * fold
+    sh = Image.new('L', (W // 3, H // 3), 0)
+    d = ImageDraw.Draw(sh)
+    P = lambda a, b: ((a - TX[0]) * TK / 3, (b - TY[0]) * TK / 3)
+    E = lambda a, b, r, q=None: d.ellipse((*P(a - r, b - (q or r)), *P(a + r, b + (q or r))), fill=255)
+    Li = lambda pts, w: (d.line([P(*p) for p in pts], fill=255, width=int(w * TK / 3), joint='curve'), [E(p[0], p[1], w / 2) for p in pts])
+    # Birdie's shadow lifts a dumbbell with one hand; on its other end somebody sits
+    x0 = 834
+    E(x0, 180.5, 3.6), E(x0, 176.6, 3.0, 2.2)
+    d.polygon([P(x0 - 6.2, 186), P(x0 + 6.2, 186), P(x0 + 4.4, 199), P(x0 - 4.4, 199)], fill=255)
+    Li([(x0 - 2.6, 198), (x0 - 4.6, 212)], 4.2), Li([(x0 + 2.6, 198), (x0 + 5.0, 212)], 4.2)
+    Li([(x0 + 5.6, 187), (x0 + 10.6, 180), (x0 + 8.0, 170)], 3.4), Li([(x0 - 5.6, 187), (x0 - 10., 193), (x0 - 5.6, 198)], 3.2)
+    Li([(x0 - 10, 168.4), (x0 + 25, 168.4)], 1.6), E(x0 - 10, 168.4, 4.6), E(x0 + 25, 168.4, 4.6)
+    # the end of the queue, still behind the cloth
+    for a, h, hat in ((892, 172, 1), (904, 176, 0), (914, 169, 2)):
+        E(a, h, 3.4)
+        d.polygon([P(a - 5, h + 5), P(a + 5, h + 5), P(a + 5.6, 214), P(a - 5.6, 214)], fill=255)
+        E(a, h + 7, 5.2, 4)
+        if hat:
+            d.rectangle((*P(a - 5, h - 2.6), *P(a + 5, h - 1.6)), fill=255), d.rectangle((*P(a - 3, h - (6.5 if hat == 1 else 4.4)), *P(a + 3, h - 2)), fill=255)
+    sh = sh.filter(ImageFilter.GaussianBlur(1.8)).resize((W, H), Image.BICUBIC)
+    S = np.asarray(sh, 'float32') / 255
+    for a, w in ((828, 1.6), (878, 1.3), (1008, 1.3)):           # poles and a guy rope
+        S = np.maximum(S, .55 * np.exp(-((u - a - (y - EAVE) * .02) / w) ** 2))
+    L = L * (1 - .70 * S)
+    im, pm = Image.fromarray(np.clip(c, 0, 255).astype('uint8')).convert('RGBA'), Image.new('L', (W, H), 0)
+    for px, py, w, h, kind, a in PATCHES:
+        q = patch(kind, w, h)
+        q = q.resize((w * TK, h * TK), Image.LANCZOS).rotate(math.degrees(a), expand=True, resample=Image.BICUBIC)
+        at = (int((px - TX[0]) * TK - q.width / 2), int((py - TY[0]) * TK - q.height / 2))
+        im.alpha_composite(q, at)
+        pm.paste(255, at, q.getchannel('A'))
+    c = np.asarray(im.convert('RGB'), 'float32') / 255
+    # light through cloth: colours grow deep where it is dim, gold where it is bright
+    warm, cold = np.array([1.10, .88, .56], 'float32'), np.array([.74, .46, .72], 'float32')
+    t = np.clip(L, 0, 1.15)[..., None]
+    c = c ** (1.25 - .35 * t) * (cold * (1 - np.clip(t, 0, 1)) + warm * np.clip(t, 0, 1)) * (.30 + .92 * t)
+    pa = np.asarray(pm.filter(ImageFilter.GaussianBlur(3)), 'float32')[..., None] / 255              # the patches are thinner cloth: they shine
+    g_ = c.mean(-1, keepdims=True)
+    c = c * (1 - pa) + np.clip((g_ + (c - g_) * 1.35) * 1.62 + .035, 0, 1) * pa
+    edge = np.minimum(f, 1 - f) * 12.5                           # seams with a double thread
+    edge = edge + 9 * pa[..., 0]
+    c *= 1 - .42 * np.clip(1 - edge / .34, 0, 1)[..., None]
+    st = (np.abs(edge - .85) < .13) & (((y * 1.0) % 1.6) < .9)
+    c = np.where(st[..., None], c * .72, c)
+    r = random.Random(4)
+    k = np.asarray(Image.effect_noise((W // 14, H // 14), 40).resize((W, H), Image.BICUBIC), 'float32') / 255
+    c *= (.93 + .14 * k)[..., None]
+    im = Image.fromarray((np.clip(c, 0, 1) * 255).astype('uint8')).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    Q = lambda a, b: ((a - TX[0]) * TK, (b - TY[0]) * TK)
+    for a, b, l in ((859, 166, 5), (806, 164, 4), (888, 199, 4)):                                   # small tears, sewn up like a mouth
+        d.line([Q(a, b), Q(a + l, b + 1.4)], fill='#7a2c3c', width=5)
+        for i in range(4):
+            d.line([Q(a + l * (i + .5) / 4 - .3, b - 1), Q(a + l * (i + .5) / 4 + .3, b + 2.2)], fill='#fff0cc', width=4)
+    # the outline: roof and wall, and the door cut out
+    m = Image.new('L', (W, H), 0)
+    d = ImageDraw.Draw(m)
+    ys = [118 + i for i in range(42)]
+    d.polygon([Q(roof_edge(b)[0], b) for b in ys] + [Q(roof_edge(b)[1], b) for b in reversed(ys)], fill=255)
+    d.polygon([Q(799, EAVE - 1), Q(1033, EAVE - 1), Q(1035, 215), Q(797, 215)], fill=255)
+    ys = [DOOR[1] + i * .5 for i in range(int((216 - DOOR[1]) * 2) + 1)]
+    d.polygon([Q(DOOR[0] - door_edge(b), b) for b in ys] + [Q(DOOR[0] + door_edge(b), b) for b in reversed(ys)], fill=0)
+    im.putalpha(m)
+    return im
+
+
+@art2d.cached
+def inside_art(v=5):
+    """what one sees through the door: gold air, a string of bulbs, the third row"""
+    W, H = 700, 760                                              # 70 x 76 units
+    im = Image.new('RGB', (W, H))
+    d = ImageDraw.Draw(im)
+    for j in range(H):
+        t = j / H
+        a = (255, 226, 142) if t < .5 else (246, 168, 84)
+        d.line((0, j, W, j), fill=tuple(int(p + (q - p) * abs(t - .5) * 2 * .8) for p, q in zip((255, 214, 124), (232, 128, 66) if t < .5 else (188, 82, 52))))
+    r = random.Random(12)
+    for i in range(-2, 9):                                       # the canvas on the other side
+        d.polygon([(350 + (i - 3) * 60, 0), (350 + (i - 3) * 60 + 30, 0), (350 + (i - 3) * 118 + 58, 330), (350 + (i - 3) * 118, 330)], fill=(250, 178, 98))
+    for row, (y, c, h) in enumerate(((330, '#c8743c', 21), (385, '#a4562e', 25), (450, '#7c3a2a', 30))):
+        d.rectangle((0, y + 6, W, y + 80), fill=c)
+        for i in range(24):
+            x = i * W / 22 + r.uniform(-8, 8)
+            d.ellipse((x - h * .62, y - h, x + h * .62, y + h * .5), fill=c)
+            d.ellipse((x - h, y + h * .35, x + h, y + h * 2.2), fill=c)
+            if r.random() < .3:
+                d.rectangle((x - h * .9, y - h * .82, x + h * .9, y - h * .6), fill=c), d.rectangle((x - h * .5, y - h * 1.5, x + h * .5, y - h * .7), fill=c)
+    im = im.filter(ImageFilter.GaussianBlur(4))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 530, W, H), fill='#e8a050')
+    d.rectangle((0, 530, W, 560), fill='#d8433c')                # the curb of the ring
+    for i in range(12):
+        d.rectangle((i * 64 + 6, 530, i * 64 + 32, 560), fill='#ffe6b0')
+    for a, y0, sag in ((0, 60, 90), (1, 150, 60)):
+        for i in range(17):
+            t = i / 16
+            x, y = t * W, y0 + sag * 4 * t * (1 - t)
+            d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=('#fffbe0', '#ff9a6a', '#b8f0d8')[(i + a) % 3])
+    return im.convert('RGBA')
+
+
+@art2d.cached
+def sign_art():
+    im = Image.new('RGB', (740, 170), '#a81f30')
+    d = ImageDraw.Draw(im)
+    for i in range(170):
+        d.line((0, i, 740, i), fill=tuple(int(q * (1.12 - .4 * i / 170)) for q in (176, 32, 48)))
+    f = art2d.font('Rye-Regular.ttf', 128)
+    for dx, dy, c in ((6, 7, '#4a0e1c'), (0, 0, '#ffe6a4')):
+        d.text((370 + dx, 86 + dy), 'BIG TOP', font=f, fill=c, anchor='mm', stroke_width=3, stroke_fill=c)
+    return im.convert('RGBA')
+
+
+def tent(K):
+    from scn.shade import picture as geo_picture
+    d0 = D(207.5)
+    amp = lambda u, y: 0. if y <= EAVE + 1 else math.sin(min(1., (y - EAVE - 1) / (212 - EAVE)) * math.pi * .88) ** .8
+
+    def cloth_(f):
+        """the canvas in one moment of its breath; over the eaves it is held by a rope and stays"""
+        ph = f * TAU / 4
+        us = [TX[0] + i * 1.5 for i in range(int((TX[1] - TX[0]) / 1.5) + 1)]
+        ys = [116 + j * 2.5 for j in range(8 + 32)]
+        pts, uvs, faces = [], [], []
+        for y in ys:
+            for u in us:
+                d = d0 + (.035 * math.sin(u * TAU / 12.5 + .6) if y > EAVE else 0) + (EAVE - y) * .004
+                a = amp(u, y)
+                b = a * (.17 * math.sin(ph + u * .045) + .05 * math.sin(2 * ph + u * .11))
+                pts.append((X(u) + a * .020 * math.sin(ph + 1 + u * .05), d - b, Z(y, d)))
+                uvs.append(((u - TX[0]) / (TX[1] - TX[0]), 1 - (y - TY[0]) / (TY[1] - TY[0])))
+        w = len(us)
+        for j in range(len(ys) - 1):
+            for i in range(w - 1):
+                q = j * w + i
+                faces.append((q, q + w, q + w + 1, q + 1))
+        return uvmesh('canvas', pts, uvs, faces, geo_picture(canvas_art(), .9, 1.06), True)
+
+    sets = [[cloth_(f)] for f in range(4)]
+
+    def breathe(f):
+        for i, s in enumerate(sets):
+            for o in s:
+                o.hide_render = i != f
+    breathe(0)
+    K.anim('tent_w', (794, 914, 158, 215), 4, 1.7, breathe)
+    K.anim('tent_e', (993, 1044, 158, 215), 4, 1.7, breathe)
+    # the eaves: a rope, and a cut hem of scallops whose undersides catch the light
+    g = G('eaves')
+    red, cr = fa_lum('#d8485a', .34), fa_lum('#ffe2b4', .42)
+    for i in range(38):
+        a, b = 797 + i * 6.3, 797 + (i + 1) * 6.3
+        if 924 < (a + b) / 2 < 976:
+            continue
+        de = d0 - .09
+        pts = [(X(a), Z(EAVE - 1.6, de)), *[(X((a + b) / 2 - 3.15 * math.cos(t)), Z(EAVE + 1.6 + 2.6 * math.sin(t), de)) for t in (math.pi * k / 7 for k in range(8))], (X(b), Z(EAVE - 1.6, de))]
+        g.slab(pts, de - .012, de + .012, (red, cr)[i % 2])
+    g.tube([(X(796 + i * 4), d0 - .11, Z(EAVE - 1.7 + .5 * math.sin(i * 1.3), d0 - .11)) for i in range(61)], .030, wt.manila('#d8b880'), 6)
+    # guy ropes and pegs
+    for a, y, b, y1 in ((797, 160, 784, 212), (799, 178, 789, 214), (1035, 160, 1043, 200)):
+        g.tube([(X(a), d0 - .1, Z(y, d0 - .1)), (X(b), D(y1), .06)], .020, wt.manila('#d8b880'), 5)
+        g.tube([(X(b) - .05, D(y1), 0), (X(b) + .03, D(y1), .20)], .035, wood('#a87848'), 6)
+    for k in range(16):                                          # sand blown against the hem
+        u = 800 + k * 7.6 + (62 if k > 14 else 0)
+        g.ball(X(u), d0 - .06, -.02, .16, pr.sand_mat('#b07c58'), 8, rz=.07 + .03 * (k % 3), ry=.12)
+    g.build()
+    # the flaps, tied back, burgundy lining outside: the right one is mended with a doorman's coat
+    for sd in (-1, 1):
+        g = G('flap')
+        N = 7
+        lum_ = [fa_lum('#d04858', .30), fa_lum('#ffd9a0', .40)]
+        for k in range(N):
+            def fold(p, q, k=k):
+                y = DOOR[1] - 1 + (213.5 - DOOR[1]) * q
+                e = door_edge(y)
+                out_ = 27.5
+                t = (k + p) / N
+                a = e + (max(out_ - e, 1.)) * t if y > 0 else 0
+                pinch = math.exp(-((y - 184) / 7.) ** 2)
+                a += (out_ - 2 - a) * pinch * .45
+                d = d0 - .16 - .05 * math.sin(t * N * math.pi) - .05 * (1 - pinch) * abs(math.sin(t * N * math.pi))
+                return X(DOOR[0] + sd * a), d, Z(y, d)
+            g.sheet(fold, 4, 40, lum_[k % 2])
+        z = Z(184, d0 - .3)
+        g.tube([(X(DOOR[0] + sd * a), d0 - .30 + .05 * abs(a - 26) / 6, z + .02 * (a - 26)) for a in (22.4, 24, 26, 28)], .055, fa_lum('#ffc23c', .4), 7)
+        g.ball(X(DOOR[0] + sd * 24.4), d0 - .36, z - .08, .06, fa_lum('#ffc23c', .4), 8)
+        g.tube([(X(DOOR[0] + sd * 24.4), d0 - .36, z - .1), (X(DOOR[0] + sd * 24.8), d0 - .36, z - .34)], [.03, .055], fa_lum('#ffc23c', .4), 7)
+        g.build()
+    geo.card(burgundy(), X(976.5), Z(199, d0 - .30), .36, .50, d0 - .30, .9, glow=.45, rot=.07, name='burgundy patch')
+    # inside
+    di = d0 + 2.2
+    geo.card(inside_art(), X(DOOR[0]), Z(214 - 38 - 10, di), 70 / 28, 76 / 26.63, di, .9, glow=1.25, name='inside noink')
+    g = G('sawdust inside noink')
+    g.quadz(X(922), X(978), d0 - .02, di, .006, fa_lum('#ffc070', .55, .9))
+    g.build()
+    # nine people who have heard there will be a tenth bout. Six are inside the door, three are still shadows on the cloth
+    who = (('townb', 31, 928, .55, .98), ('towna', 22, 939, 1.35, .90), ('townc', 27, 948.5, .75, .64), ('townd', 40, 959, 1.6, .90), ('towna', 35, 969, .6, .97), ('townb', 24, 978, 1.4, .92))
+    qs = []
+    for f in range(6):
+        with grab() as o:
+            for i, (c, dr, u, b, k) in enumerate(who):
+                p = (f + i * 2) % 6
+                step = (0, .5, 1.3, 1.9, 1.3, .5)[p]
+                lift = (0, .02, .045, .02, 0, 0)[p]
+                geo.person(c, X(u + step), d0 + b, lift, 'idle', (f + i) % 2, flip=False, glow=.34, tint=('#8a3c40', '#a8524a', '#94423e')[i % 3], k=k, dress=dr)
+            g = G('queue hats')
+            x, z = X(969 + (0, .5, 1.3, 1.9, 1.3, .5)[(f + 8) % 6]), 1.78
+            hm = flat('#5a2430', .8)
+            g.lathe([(0, 0), (.18, 0), (.18, .025), (.11, .03), (.115, .17), (0, .175)], x + .02, d0 + .57, z - .04, hm, 16)
+            bx = X(948.5) + .10 * math.sin(f * TAU / 6)          # the small one has a balloon
+            g.ball(bx + .16, d0 + .7, 1.98, .15, fa_lum('#4ac8d8', .6), 14, rz=.18)
+            g.tube([(bx + .16, d0 + .7, 1.80), (X(948.5) + .14, d0 + .7, .8)], .007, flat('#fff0d0'), 3)
+            g.build()
+        qs.append(o)
+    def shuffle(f):
+        for i, s in enumerate(qs):
+            for o in s:
+                o.hide_render = i != f
+    shuffle(0)
+    K.anim('tent_queue', (923, 984, 146, 214), 6, 2.2, shuffle)
+    # the two old piles carry the sign now
+    dp = D(210.5)
+    pr.piles(K, [917, 990], 210.5, .165, 142, c='#5a3c3a', haze='#1e2150', k=.10, ray=None, shells=True, cap=False, foot=False, tide=.55)
+    ds = D(213) - .17
+    x0, x1, zt, z0 = X(917), X(990), Z(127.5, ds), Z(143, ds)
+    g = G('sign')
+    gold = fa_lum('#ffc446', .30)
+    g.box(x0 - .04, x1 + .04, ds, ds + .10, z0, zt, wood('#7a2a30', along='x'))
+    for a, b, c, e in ((x0 - .08, x1 + .08, zt - .05, zt + .03), (x0 - .08, x1 + .08, z0 - .03, z0 + .05), (x0 - .08, x0, z0, zt), (x1, x1 + .08, z0, zt)):
+        g.box(a, b, ds - .04, ds + .11, c, e, gold)
+    for x in (x0 + .02, x1 - .02):                               # lashed to the piles
+        for k in range(4):
+            g.lathe([(.17, 0), (.205, .03), (.17, .06)], x, dp, z0 - .34 + k * .07, wt.manila('#d8b880'), 14)
+    g.build()
+    geo.card(sign_art(), (x0 + x1) / 2, (z0 + zt) / 2, x1 - x0, zt - z0 - .08, ds - .006, .7, glow=.62, name='big top sharp')
+    per = [(918.6 + 69.8 * k / 7, 128.6) for k in range(8)] + [(988.4, 135.2)] * 1 + [(988.4 - 69.8 * k / 7, 141.8) for k in range(8)] + [(918.6, 135.2)]
+    hot = [emit(c, 9, 3.2) for c in ('#ffdc90', '#fff0c8')]
+    if True:                                                     # twenty bulbs; the third from the left has its own opinion
+        g = G('sign bulbs')
+        for i, (u, y) in enumerate(per + [(918.6 + 34.9, 128.6), (918.6 + 34.9, 141.8)]):
+            if i != 2:
+                g.ball(X(u), ds - .085, Z(y, ds - .085), .046, hot[i % 2], 10)
+        g.build()
+    with grab() as o:
+        g = G('sign bulb three')
+        g.ball(X(per[2][0]), ds - .085, Z(per[2][1], ds - .085), .046, hot[0], 10)
+        g.build()
+    K.flicker('tent_bulb', (930, 948, 118, 138), o, 'buzz', every=[4, 11])
+    life.bird(K, 'gull', 981, SY(zt + .03, ds), d=ds + .03, pose='look', face=-1)                 # he was here first, too
+    # THIS WAS HERE FIRST; the ticket stool with its cigar box
+    board(('THIS WAS', 'HERE FIRST'), 868, 208.5, 27, 12.5, D(217), bg='#f4e6c4', fg='#8a2430', rot=.06, stake=217, seed=5, glow=.30)
+    board(('PAY WHAT', 'IT WAS WORTH.', 'AFTERWARDS.'), 900, 181, 27, 18.5, D(212) , bg='#f4e6c4', fg='#5a2030', rot=-.03, stake=212, seed=8, glow=.34)
+    g = G('ticket stool')
+    x, d = X(900), D(214.5)
+    wd = wood('#b87a48')
+    g.lathe([(0, .54), (.24, .54), (.25, .56), (.25, .60), (0, .61)], x, d + .1, 0, fa_lum('#c8343c', .12), 20)
+    for sx, sy in ((-.17, 0), (.17, 0), (0, .2)):
+        g.tube([(x + sx * .7, d + .1 + sy * .5, .55), (x + sx * 1.1, d + .05 + sy, 0)], .028, wd, 6)
+    g.tube([(x - .15, d + .06, .22), (x + .15, d + .06, .22)], .018, wd, 5)
+    g.box(x - .17, x + .17, d + .02, d + .20, .61, .73, fa_lum('#e0a84a', .16))
+    g.box(x - .172, x + .172, d + .012, d + .02, .64, .70, fa_lum('#a8262a', .2))
+    g.poly([(x - .17, d + .20, .73), (x + .17, d + .20, .73), (x + .17, d + .27, .92), (x - .17, d + .27, .92)], fa_lum('#fff0c8', .25))         # the lid stands open
+    for k in range(6):
+        g.lathe([(0, .012), (.035, .012), (.035, 0)], x - .11 + .045 * k, d + .10 + .03 * (k % 2), .725, fa_lum('#ffd04a', .4), 9)
+    g.box(x - .02, x + .09, d + .10, d + .12, .72, .81, fa_lum('#8ac06a', .2))
+    g.build()
+    # sawdust and many feet: a path from the door, and the light that lies on it
+    r = random.Random(9)
+    g = G('sawdust path noink')
+    for k in range(230):
+        y = 209 + 34 * r.random() ** 1.6
+        u = 950 + r.gauss(0, 1) * (13 + (y - 209) * .55)
+        s = r.uniform(.02, .055)
+        g.rbox(X(u), D(y), .004, s, s * 2.4, .006, r.uniform(0, 3), flat(('#e8b070', '#d89858', '#f4cc90')[k % 3], .95))
+    for u, y, a in ((938, 226, .3), (958, 231, .1), (946, 238, -.2), (967, 222, .5)):                 # stubs of tickets
+        g.rbox(X(u), D(y), .010, .11, .16, .006, a, flat(('#f4e6c4', '#e87a86')[int(u) % 2], .8))
+    g.build()
+    q = geo.light('AREA', (X(950), d0 - .30, 1.15), 95, '#ffb65c', 1.5, size_y=1.9)                 # through the door
+    geo.aim(q, (X(950), -5.0, -.6))
+    q.visible_glossy = False
+    for u, w, p, c in ((848, 3.0, 30, '#ff9a78'), (1022, .8, 8, '#ff9a78')):                       # through the cloth
+        q = geo.light('AREA', (X(u), d0 - .32, .95), p, c, w, size_y=1.3)
+        geo.aim(q, (X(u), -5.0, -.4))
+        q.visible_glossy = False
+    for u in (930, 954, 978):
+        geo.light('POINT', (X(u), ds - .42, Z(135, ds - .42)), 7, '#ffd890', .12).visible_glossy = False
+    K.glow(950, 182, 62, '#ffbc68', .20, rim=.5)
+    K.glow(848, 184, 74, '#ff9c78', .11, rim=.35)
+    K.glow(953, 135, 44, '#ffd890', .12)
+    K.add_ambient('dust_motes', 950, 176, w=60, h=60)
+
+
+@art2d.cached
+def burgundy():
+    return patch('burgundy', 12, 15)
+
+
+def fa_lum(c, k=.2, rough=.7):
+    from kit import fair as fa
+    return fa.lum(c, k, rough)
+
 
 
 def beam_words(K):
@@ -997,6 +1372,8 @@ def build(K):
     window_two(K)
     heart(K)
     open_water(K)
+    if K.state == 'tent':
+        tent(K)
     beam_words(K)
     hotel(K)
     lantern(K)
