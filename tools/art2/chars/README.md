@@ -157,6 +157,41 @@ The House and the crane (`wear_tower.py`, `ball.py`):
 | `cheer` | clerk, Mags | 4 | | |
 | `laugh` | Mags | 4 | | |
 
+### The last hour (`specs_sea.py`, `wear_sea.py`)
+
+Benches, crates and windows are not in the pictures. "once" = plays once, the last picture stays.
+
+| name | who | pictures | what for | hands, seat, distance |
+|-|-|-|-|-|
+| `stand`, `attention`, `look_down` | Arthur | 2 | the green flag under his near arm | |
+| `run` | Arthur | 8 | upright, one hand on the cap | |
+| `watch` | Arthur | 4, once | takes the watch out, reads it, is content | |
+| `answer` | Arthur | 4 | turns, one hand open, then goes on talking | hand 12 in front, 28 up |
+| `flag_tap` | Arthur | 3, once | taps the floor with the rolled flag, twice (contact 1) | 11 in front |
+| `flag_wave` | Arthur | 8 | straight arm, from low in front over the cap to the back and down again, 69 ticks at 7 fps | needs 45 to each side, 76 up |
+| `phone` | Arthur | 4 | the receiver, the other hand smooths his coat | |
+| `cap_off`, `lantern`, `offer` | Arthur | 4, once | cap before the chest; lantern raised; a ticket in the open hand | lantern 14 in front, 40 up |
+| `sit` | Arthur | 4, once | sits down slowly (1.3 s) | seat 14 up; hips 4 behind, feet 5 to 8 in front |
+| `sit_talk` | Arthur | 2 | | as `sit` |
+| `write`, `write_book` | Arthur | 4 | at the high desk; `write_book` only has the book, for a desk that is in the room | desk 8 to 23 in front, its top 22 to 27 up |
+| `hurt_high` .. `knockdown`, `down`, `getup`, `dizzy` | Arthur | | he sits on the floor, bolt upright, and holds his cap | |
+| `wipe` | Crisp | 6 | on both knees, the cloth goes round | the stain is 7 to 15 in front |
+| `kneel_still` | Crisp | 2 | the same, the cloth in her hand, and does not wipe | cloth 9 in front, off the floor |
+| `glove`, `clip` | Crisp | 4, once | pulls the glove tight; punches a ticket (contact 2) | |
+| `offer`, `cap_off` | Crisp | 4, once | a punched ticket; a hand on her heart (she has no cap) | |
+| `sit`, `sit_talk` | Frank | 4, 2 | on a crate | seat 14 up; hips 4 behind, feet 6 to 9 in front |
+| `drum` | Frank | 4 | brushes on the snare; the drum is in the picture | drum 8 to 23 in front, 19 up |
+| `drum_air` | Frank | 4 | the same seat, two fingers on his knee, one beat short | |
+| `count` | Frank | 4 | standing, two fingers on his thigh | |
+| `offer`, `wave_off` | Frank | 4, 3, once | an open, empty hand; waves somebody off | hand 15 in front, 27 up |
+| `look_up`, `hand_up` | Georgina in the coat (`georgina_coat`) | 3 | `hand_up` once: a hand rises half and stops | |
+| `sit` | `georgina_coat` | 2 | | seat 14 up |
+| `sit_back` | `georgina_coat` | 2 | seen from behind; nothing is drawn below 7 u: the bench stands before her | 16 wide |
+| `sit_window` | `georgina_coat` | 2 | looks to the LEFT in the sheet itself (facing 1); only the upper half matters | seat 14 up |
+| `wave` | `georgina_coat` | 6 | small, then larger, then with the whole arm; the last goes on | |
+
+`arthur_hat` is Arthur without his cap: `wear_hat` takes it by itself when another hat goes on his head. Portraits: `arthur`, `crisp`, `frank`, `lost`, `phone` have their room behind them (`wear_sea.ROOM`; None takes it away).
+
 The ball: `idle` (hangs), `fall`, `slam` (strikes the boards, contact 1), `stuck`, `stuck_hit`, `hurt`, `lift`, `sweep` (flies towards its front), `broken`; the names every fighter needs point to these. The anchor is on the floor, its lowest point 2 below it; 40 across, shackle at 43; the chain is not in the picture (crane_rig.gd draws it).
 
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
@@ -173,8 +208,11 @@ All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawi
 | `kiss` | 6 | 19.2 u | 1.6 s to lean in, then holds |
 | `forehead` | 3 | 17.6 u | foreheads together |
 | `shoulder` | 4 | 13.6 u | on a bench with its seat at 11 u, both look the same way, her head on his shoulder; he sits ahead of her |
+| `bow` | 4, once | 20.8 u | only `pair_nico_tess`: hand in hand, both look right and bow |
 | `dance_twirl` | 8 | 18.6 u | he lifts his hand, she turns under it once: 0.8 s, ends in the hold and goes on as `dance` by itself |
 | `dance_dip` | 6 | 16.4 u | she leans back over his arm, both laughing: 1.3 s, up again and on as `dance` by itself |
+
+`pair_nico_georgina`: Nico and Georgina in her gray coat, arm in arm: `stand` 2, `walk` 8 (stride 21 u, both look right). A new row for a couple that exists: `--pair nico,tess --redraw bow` puts it below the old pictures, which stay the same to the bit.
 
 ## In a scene
 

@@ -429,7 +429,7 @@ def _crop(cv, label):
 def _pair_frame(args):
     who, name, idx = args
     import pair
-    specs = [spec_for(c) for c in who]
+    specs = [spec_for(c) for c in pair.ARM.get(who, who)]
     bodies = [body_for(s) for s in specs]
     A = pair.anims()[name]
     secs = []
@@ -445,7 +445,7 @@ def _pair_frame(args):
     return (name, idx, data, size, meta)
 
 
-PAIRS = [('nico', 'tess'), ('nico', 'tess_fair'), ('eli', 'mara')]        # couples built by --all
+PAIRS = [('nico', 'tess'), ('nico', 'tess_fair'), ('eli', 'mara'), ('nico', 'georgina')]        # couples built by --all
 
 
 def build_pair(who, pool, preview=None):
@@ -456,7 +456,7 @@ def build_pair(who, pool, preview=None):
     t0 = time.time()
     cid = 'pair_%s_%s' % who
     A = pair.anims()
-    names = ['dance'] if who in pair.GUESTS else ['squeeze'] if who in pair.FAMILY else pair.ORDER + (pair.WHEEL if who in pair.WHEEL_PAIRS else [])
+    names = pair.rows(who)
     results = pool.map(_pair_frame, [(who, n, i) for n in names for i in range(len(A[n]['frames']))], chunksize=1)
     frames, metas, anim_frames = [], [], {n: [] for n in names}
     for (name, idx, data, size, meta) in results:
@@ -475,7 +475,10 @@ def build_pair(who, pool, preview=None):
             anims[n].update(loop=True, loop_from=len(anims[n]['frames']))
             anims[n]['frames'] = anims[n]['frames'] + [f for f in anim_frames[on] for _ in range(k)]
     anims['idle'] = dict(anims[names[0]])       # every sheet has these two; nobody walks in an embrace
-    anims['walk'] = dict(anims['idle'], stride=30.0)
+    if 'walk' in names:
+        anims['walk']['stride'] = A['walk']['stride']
+    else:
+        anims['walk'] = dict(anims['idle'], stride=30.0)
     js = {'id': cid, 'version': 2, 'density': DEN, 'height': int(-metas[0]['oy'] - 1), 'pair': list(who),
           'frames': [[p[0], p[1], f.size[0], f.size[1], m['ox'], m['oy']] for f, p, m in zip(frames, pos, metas)],
           'hand': [[0, -40, 0, 1] for _ in frames], 'head': [m['head'] for m in metas], 'anims': anims}
@@ -486,6 +489,37 @@ def build_pair(who, pool, preview=None):
     if preview:
         make_previews(cid, frames, metas, anim_frames, anims, preview, names=names)
     return js
+
+
+def add_pair_rows(who, pool, names):
+    """New rows below the pictures a couple already has (--pair a,b --redraw row): the old pictures stay where they are and as they are, to the bit."""
+    import pair
+    cid = 'pair_%s_%s' % who
+    p, A = os.path.join(OUT_SPR, cid), pair.anims()
+    js, src = json.load(open(p + '.json')), Image.open(p + '.png')
+    names = [n for n in names if n not in js['anims']]
+    got = pool.map(_pair_frame, [(who, n, i) for n in names for i in range(len(A[n]['frames']))], chunksize=1)
+    old = src.convert('RGBA')
+    pos, H = pack([r[3] for r in got], old.width)
+    atlas = Image.new('RGBA', (old.width, int(math.ceil((old.height + H - PAD) / 8.0) * 8)), (0, 0, 0, 0))
+    atlas.paste(old, (0, 0))
+    drawn = {n: [] for n in names}
+    for (name, idx, data, size, m), (x, y) in zip(got, pos):
+        y += old.height - PAD
+        atlas.paste(Image.frombytes('RGBA', size, data), (x, y))
+        drawn[name].append(len(js['frames']))
+        js['frames'].append([x, y, size[0], size[1], m['ox'], m['oy']])
+        js['hand'].append([0, -40, 0, 1])
+        js['head'].append(m['head'])
+    for n in names:
+        js['anims'][n] = dict(anim_entry(A[n], drawn[n]), spots=list(A[n]['spots']))
+    if src.mode == 'P':
+        atlas = _in_palette(atlas, np.unique(np.asarray(old).reshape(-1, 4), axis=0))
+    same = np.array_equal(np.asarray(atlas.convert('RGBA'))[:old.height], np.asarray(old))
+    atlas.save(p + '.png', optimize=True)
+    with open(p + '.json', 'w') as fh:
+        json.dump(js, fh, separators=(',', ':'))
+    print('%-14s +%d frames %s  atlas %dx%d  old pictures %s' % (cid, len(got), names, *atlas.size, 'the same to the bit' if same else 'CHANGED'))
 
 
 def foot_drift(A, metas, anim_frames, leg_r):
@@ -615,7 +649,10 @@ def main():
             else:
                 build_character(cid, pool, a.preview, [n for n in a.redraw.split(',') if n])
         for who in [tuple(w.split(',')) for w in a.pair.split(';') if w] or (PAIRS if a.all else []):
-            build_pair(who, pool, a.preview)
+            if a.redraw:
+                add_pair_rows(who, pool, [n for n in a.redraw.split(',') if n])
+            else:
+                build_pair(who, pool, a.preview)
     if pids and not a.no_portraits:
         build_portraits(pids)
 
