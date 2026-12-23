@@ -11,7 +11,8 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **No measurement on a real GPU, tablet or phone yet.** Every number so far comes from a machine without a graphics
   card, with software rendering (see `docs/polish/PERF_REPORT.md`). This matters more than before: the new rooms are
   heavier (see below). Players can report real numbers with Settings → Show FPS or from the run summary card.
-  *Effects: Reduced* and *Color grade & bloom: Off* are the fallbacks for slow devices.
+  *Effects: Reduced* and *Color grade & bloom: Off* are the fallbacks for slow devices; the game says so once by itself when
+  play stays below 42 frames a second for a quarter of a minute.
 - **The bloom pass and the new water are unproven on real GPU drivers.** They were only seen on software renderers. If
   streets or the sea look wrong with *Effects: Full*, switch to *Reduced* and report the device.
 - **Audio has not been listened to.** Levels, lengths and loops are measured; whether the music is any good is not known.
@@ -100,9 +101,9 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - `jump_punch` and the from-behind hit read weaker than the other animations.
 
 ## Minor issues
-- Difficulty rises from the Neon Mile on for players who never buy food or manuals: a bot that never shops is
-  knocked out 15 to 17 times, one that spends half its cash on food 4 times, and one on Relaxed 4 times. Food,
-  Dot's free plate and Relaxed difficulty are the intended relief; enemy numbers were not changed.
+- Difficulty rises from the Neon Mile on for players who never buy food or manuals. Over all four acts a bot that never shops is
+  knocked out WHOLEKO times, one that spends half its cash on food SHOPKO times, and one on Relaxed RELAXKO times. Food,
+  Dot's free plate and Relaxed difficulty are the intended relief.
 - Permanent food bonuses are cheap relative to income (about $250 buys all of them). Whether that is a problem
   needs player evidence; see `docs/polish/ECONOMY_REVIEW.md`.
 - The heavy's grab has no wind-up animation frames; it relies on a held pose, a lean and the purple tell.
