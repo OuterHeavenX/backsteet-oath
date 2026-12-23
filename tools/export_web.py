@@ -75,6 +75,9 @@ def godot(*args):
 def export(out, debug=False, one_file=False, tests=False):
     out = os.path.abspath(out)
     os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):      # a later file of an export before, perhaps under another name, would be packed with the rest
+        if f.startswith("later") and f.endswith(".pck"):
+            os.remove(os.path.join(out, f))
     kind = "--export-debug" if debug else "--export-release"
     packs = [] if one_file else split()
     keep = open(PRESETS).read()
