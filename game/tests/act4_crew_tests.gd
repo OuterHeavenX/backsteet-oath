@@ -42,10 +42,15 @@ func fell_all() -> void:
 func hit(e: Enemy) -> void:
 	e.take_damage_and_react(nico(), {"kb": 40}, 3.0, 1, false)
 
-## Stands in front of breaker `n` and throws it with ACTION.
+## Stands in front of breaker `n` and throws it with ACTION. (Somebody who has just been hit throws nothing: then once more.)
 func throw(n: int) -> void:
-	await put(part().BOXES[n - 1], 232.0)
-	await tap("interact")
+	for k in 4:
+		await until(func(): return nico().state in ["idle", "walk", "run"], 120)
+		await put(part().BOXES[n - 1], 232.0)
+		await tap("interact")
+		await frames(2)
+		if lit().has(n):
+			return
 
 func crew_at_the_arch(flags: Array = [], opts: Dictionary = {}) -> void:
 	await start("bw_steps", "east", "a4_fair", flags, opts)
