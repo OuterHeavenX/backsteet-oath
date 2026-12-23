@@ -31,4 +31,4 @@ def icicle(K, i):
     g.build()
 
 
-THINGS = dict(icicle=dict(fn=icicle, room='sx_salt', u=640, y=280, cell=(-10, 10, -10, 23), frames=3))
+THINGS = dict(icicle=dict(fn=icicle, room='sx_salt', u=640, y=280, cell=(-16, 16, -12, 30), frames=3))

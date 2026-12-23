@@ -24,7 +24,7 @@
    "parallax": 1.0,
    "x": 0.0,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_1a"
   },
@@ -36,7 +36,7 @@
    "parallax": 1.0,
    "x": 118.333,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_2a"
   },
@@ -48,7 +48,7 @@
    "parallax": 1.0,
    "x": 248.333,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_3a"
   },
@@ -60,7 +60,7 @@
    "parallax": 1.0,
    "x": 388.333,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_4a"
   },
@@ -72,7 +72,7 @@
    "parallax": 1.0,
    "x": 598.333,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_5a"
   },
@@ -84,7 +84,7 @@
    "parallax": 1.0,
    "x": 598.333,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_6a"
   },
@@ -96,7 +96,7 @@
    "parallax": 1.0,
    "x": 598.333,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_7a"
   },
@@ -108,7 +108,7 @@
    "parallax": 1.0,
    "x": 598.333,
    "y": -28.0,
-   "density": 3,
+   "density": 2,
    "repeat": false,
    "requires": "lamp:bt_8a"
   },
