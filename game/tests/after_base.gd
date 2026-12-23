@@ -69,6 +69,28 @@ func press_sheet(button: String = "stay") -> void:
 			b.pressed.emit()
 	await frames(30)
 
+## The curtain of an evening in the tent goes up: from bout 0 or 1, or 2 = its main event alone. Returns the tent's script, bigtop.gd.
+func curtain_up(no: int, from: int = 0) -> Node:
+	var t: Node = After.parts.bigtop
+	t.raise(no, from)
+	check(await until(func(): return t.state == ("guest" if from == 2 else "bout"), 900), "curtain_up: evening %d has begun" % no)
+	await frames(20)
+	return t
+
+## One stop of the line by itself. opts: sec, heat, part "A" or "B", or room = on that platform. Returns the LineStop.
+func stop_at(id: String, opts: Dictionary = {}) -> LineStop:
+	var l: Node = After.parts.line
+	l.play_stop(id, opts)
+	check(await until(func(): return l.stop != null and l.stop.id == id and not w.transitioning, 900), "stop_at: %s has begun" % id)
+	await frames(6)
+	return l.stop
+
+## He goes down for good, whatever happens to him otherwise.
+func floor_him() -> void:
+	god = false
+	nico().hp = 0
+	nico().take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+
 ## Holds the stick that way; Vector2.ZERO lets go.
 func steer(v: Vector2) -> void:
 	act("move_right", v.x > 0.3)

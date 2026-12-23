@@ -1,15 +1,12 @@
 class_name CallKind
-extends Node
+extends AfterPiece
 ## One kind of call: CLEAR THE CORNER, MIND THE SHOP, AFTER HIM! (docs/AFTER_HOURS.md, Calls). A kind is a script
 ## res://scripts/after/call_<kind>.gd with `extends CallKind`; calls.gd makes one for every call, plays it and throws it away. What a
-## call has in common with the others (black, bus, night, record, bells, sheet) is the business of calls.gd; what everybody who
-## stands in the street has in common (who they are, how strong, the loud one, their shouts, Tess's words) is here.
+## call has in common with the others (black, bus, night, record, bells, sheet) is the business of calls.gd; time and people are in
+## piece.gd; what everybody who is out at night has in common (gang, strength, the loud one, their shouts, Tess's words) is here.
 ##
 ## The order: dress(room) while the screen is black, in every street of the call; play() once, from the moment Nico can move until it
 ## returns "won" or "lost"; tick() in every tick of the fight; clear() when it is over, however it ended; after(won) before the sheet.
-##
-## Rules: no `while` without an await; after every await ask alive(), and leave if it says no (he is down, he has hung up, the game
-## was closed). Nothing may be hung on that only one button can solve: PUNCH alone wins, KICK alone wins, ACTION is only quicker.
 
 ## Who is still out at one in the morning, by the place on the lamp map: gang, and the paper cap or boater all of them wear.
 const GANGS := {"old_quarter": ["dogs", "paper"], "canal_market": ["rats", ""], "ironworks": ["yard", ""], "neon_mile": ["saints", ""],
@@ -19,16 +16,10 @@ const LETTERS := {"B": "brawler", "F": "flanker", "K": "blocker", "H": "heavy", 
 const MIXES := {"m1": "BBF", "m2": "FFT", "m3": "BHB", "m4": "TTB", "m5": "WWB", "m6": "KTK", "m7": "BWK"}
 const LOUD_HATS := ["bobble", "propeller", "party"]
 
-var calls: AfterPart                 # the part that runs the call: calls.gd
 var row: Dictionary = {}             # its line in own.calls, own.hats or own.odd
-var heat := 0
-var r := 0                           # which try this is
-var men: Array = []                  # everybody he has to deal with, down or not: Enemy
 var said: Dictionary = {}            # which of Tess's lines of this kind have been heard
-var room: Node:
-	get: return Story.world.room if Story.world != null and is_instance_valid(Story.world) else null
-var nico: Player:
-	get: return room.player if room != null and is_instance_valid(room) else null
+var calls: AfterPart:                # calls.gd
+	get: return part
 var _shout_t := 200
 var _shouted: Array = []
 
@@ -65,29 +56,6 @@ func clear() -> void:
 func after(_won: bool) -> void:
 	pass
 
-# ---------------------------------------------------------------- time
-func alive() -> bool:
-	return is_inside_tree() and calls != null and calls.mine(r) and calls.valid(room)
-
-## Waits so many ticks of play. False = this try is over.
-func wait(ticks: int) -> bool:
-	return await until(func(): return false, ticks) or alive()
-
-## Waits until `cond` holds. False = this try is over, or `limit` ticks have passed (ask alive() which).
-func until(cond: Callable, limit: int = 0) -> bool:
-	var t := 0
-	while alive():
-		if get_tree().paused:
-			await get_tree().physics_frame
-			continue
-		if cond.call():
-			return true
-		t += 1
-		if limit > 0 and t > limit:
-			return false
-		await get_tree().physics_frame
-	return false
-
 ## A number of this kind: own.num.<kind>.<key> in data/after/calls.json; a pair is [normal, relaxed].
 func n(key: String, fallback: float = 0.0) -> float:
 	return calls.num(str(row.get("kind", "")), key, fallback)
@@ -114,50 +82,18 @@ func strength() -> Dictionary:
 	var p := Pay.foes(int(Content.enemies.district_tier.get(str(Content.room(str(row.room)).get("district", "")), 1)), heat)
 	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": p.power, "hat": GANGS.get(place(), ["", ""])[1]}
 
-## One of them stands at `at`. opts: those of Room.spawn_enemy; "hold" = he does not mind Nico until notice() or a blow.
-func put(id: String, at: Vector2, opts: Dictionary = {}) -> Enemy:
-	var o := strength()
-	_lay(o, opts)
-	var e: Enemy = room.spawn_enemy(id, room.clamp_ground(at), o)
-	e.hold = opts.get("hold", false)
-	_mark(e, opts)
-	return e
-
-## One of them walks into the picture from the east (1) or the west (-1).
-func send(id: String, side: int, opts: Dictionary = {}) -> Enemy:
-	var o := strength()
-	_lay(o, opts)
-	var e := Story._spawn_from_side(room, id, side, o)
-	_mark(e, opts)
-	return e
-
-func _lay(o: Dictionary, opts: Dictionary) -> void:
-	for k in opts:
-		if k in ["hp_mult", "power_mult"]:
-			o[k] = float(o.get(k, 1.0)) * float(opts[k])
-		elif k != "hold":
-			o[k] = opts[k]
+func _opts(opts: Dictionary) -> Dictionary:
+	var o := super._opts(opts)
+	o.erase("loud")
 	if opts.get("loud", false):
 		o["hat"] = LOUD_HATS[(hash(str(row.id)) + men.size()) % LOUD_HATS.size()]
 		o["hp_mult"] = float(o.get("hp_mult", 1.0)) * calls.num("loud", "hp", 1.4)
+	return o
 
-func _mark(e: Enemy, opts: Dictionary) -> void:
-	men.append(e)
-	e.set_meta("group", int(opts.get("group", 0)))
+func _known(e: Enemy, opts: Dictionary) -> Enemy:
 	if opts.get("loud", false):
 		e.set_meta("loud", true)
-
-func standing(group: int = -1) -> Array:
-	return men.filter(func(e): return is_instance_valid(e) and not e.dead and not e.counted and (group < 0 or int(e.get_meta("group", 0)) == group))
-
-func down() -> int:
-	return men.size() - standing().size()
-
-## They have seen him: whoever was busy with something stops.
-func notice(group: int = -1) -> void:
-	for e in standing(group):
-		e.hold = false
-		e.seek_spot = Vector2.INF
+	return super._known(e, opts)
 
 ## How many may attack at once, and how many may be on their feet at once.
 func tokens() -> int:
@@ -217,6 +153,3 @@ func tess(key: String) -> void:
 
 func air(text: String, who: String = "tess_radio") -> void:
 	calls.caption(who, text)
-
-static func short(id: String, k = "") -> String:
-	return Act4Part.short(id, k)

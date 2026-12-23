@@ -73,13 +73,17 @@ func pause_card() -> Dictionary:
 	return {}
 
 # ---------------------------------------------------------------- its data and its book
-## The table "own" of data/after/<name>.json.
+## Whose data and whose book it uses: its own name. A second file of the same piece (opening.gd of the story) says the first one's.
+func root() -> String:
+	return str(name)
+
+## The table "own" of data/after/<root>.json.
 func own() -> Dictionary:
-	return Content.after.get(str(name), {})
+	return Content.after.get(root(), {})
 
 ## What the player has done here: a table in the save that New Game+ keeps.
 func book(key: String = "") -> Dictionary:
-	var k := key if key != "" else str(name)
+	var k := key if key != "" else root()
 	if not GameState.after.get(k) is Dictionary:
 		GameState.after[k] = {}
 	return GameState.after[k]

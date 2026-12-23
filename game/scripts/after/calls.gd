@@ -121,7 +121,7 @@ func _kind(c: Dictionary, r: int) -> CallKind:
 	_drop_kind()
 	var k: CallKind = load(KIND % str(c.kind)).new()
 	k.name = "Kind"
-	k.calls = self
+	k.part = self
 	k.row = c
 	k.heat = heat
 	k.r = r

@@ -21,26 +21,70 @@
    "arthur": {"minute": 300, "in_hand": [15, 12], "ask_ticks": 150, "ask_rest": [480, 360], "mend": [150, 210], "rows2": 450, "crew": [3, 4], "hp_mult": 0.8}
   },
   "stops": {
-   "check": {"sign": "TICKET CHECK", "coins": "2", "from": "0", "usual": "55 s", "part": "A B", "say": "They'd like to see a ticket. You haven't got one."},
-   "gate": {"sign": "THE BARRIER", "coins": "2", "from": "0", "usual": "35 s", "part": "A B", "say": "It opens by itself. Every man down: three seconds less."},
-   "trunks": {"sign": "LEFT LUGGAGE", "coins": "2", "from": "0", "usual": "30 s", "part": "A B", "say": "The luggage office has lost its floor. Mind the lanes."},
-   "lost": {"sign": "SOMEBODY LOST", "coins": "2", "from": "0", "usual": "45 s", "part": "A B", "say": "Walk ahead of them. They stop when somebody's near."},
-   "phone": {"sign": "TELEPHONE", "coins": "0, a record", "from": "0", "usual": "10 s", "part": "B"},
-   "tea": {"sign": "TEA", "coins": "0, 45% health", "from": "0", "usual": "10 s", "part": "A"},
-   "dark": {"sign": "LAMPS OUT", "coins": "2, unseen 3", "from": "1", "usual": "20 or 50 s", "part": "A B", "say": "Stay out of her lamp and nobody needs to know."},
-   "box": {"sign": "SIGNAL BOX", "coins": "1, CLEAR ROAD", "from": "1", "usual": "25 s", "part": "B", "say": "Repeat the lamps, left to right."},
-   "tide": {"sign": "HIGH WATER", "coins": "2", "from": "2", "usual": "55 s", "part": "A B", "say": "When it gurgles: up on a stone, or jump."},
-   "mail": {"sign": "THE MAIL", "coins": "2, a letter", "from": "2", "usual": "45 s", "part": "A B", "say": "Sack to the tube. {punch} throws it ahead."},
-   "hush": {"sign": "PEOPLE ASLEEP", "coins": "3", "from": "3", "usual": "50 s", "part": "A", "say": "Five people are asleep. Fight quietly."},
-   "clock": {"sign": "TWO WATCHES", "coins": "1, company", "from": "3", "usual": "15 s", "part": "A B", "say": "Two watches, two opinions."},
-   "car": {"sign": "RUNAWAY", "coins": "3", "from": "4", "usual": "34 s", "part": "whole room", "say": "No brakes. Knock the trunks off the rail."},
-   "parcel": {"sign": "ONE EACH", "coins": "1", "from": "4", "usual": "10 s", "part": "B", "say": "Take one. Honestly."},
-   "express": {"sign": "THE EXPRESS", "coins": "3 or 0", "from": "5", "usual": "45 s", "part": "A B", "say": "All of them down before it comes through."},
-   "senior": {"sign": "SENIOR STAFF", "coins": "3", "from": "5", "usual": "55 s", "part": "A B", "say": "Somebody with a department."},
-   "choir": {"sign": "CHOIR PRACTICE", "coins": "1, with 6 of 8: 2", "from": "after 4 services", "usual": "25 s", "part": "A", "say": "Hit it when the rings meet."},
-   "cake": {"sign": "PRIVATE PARTY", "coins": "1, full health", "from": "after 6", "usual": "12 s", "part": "B", "say": "It's somebody's birthday."},
-   "whale": {"sign": "(no words, a whale)", "coins": "0, any record", "from": "after 8", "usual": "25 s", "part": "A", "say": "Shh."},
-   "moles": {"sign": "KNOCK FIRST", "coins": "the rest of the section", "from": "after 10", "usual": "8 s", "part": "B", "say": "There's a deck chair in the tunnel."}
+   "check": {
+    "sign": "TICKET CHECK",
+    "kind": "work",
+    "coins": 2,
+    "from": 0,
+    "part": "A B",
+    "icon": "dr_check",
+    "usual": "55 s",
+    "say": "They'd like to see a ticket. You haven't got one.",
+    "day": {"sign": "TICKET CHECK", "coins": 2, "icon": "dr_check", "say": "Your turn to ask."},
+    "station": true
+   },
+   "gate": {
+    "sign": "THE BARRIER",
+    "kind": "work",
+    "coins": 2,
+    "from": 0,
+    "part": "A B",
+    "icon": "dr_gate",
+    "usual": "35 s",
+    "say": "It opens by itself. Every man down: three seconds less.",
+    "day": {"sign": "THE TURNSTILE", "coins": 3, "icon": "dr_turnstile", "say": "Ten people, four without a ticket. Stop those.", "under": "four stopped: 3"}
+   },
+   "trunks": {"sign": "LEFT LUGGAGE", "kind": "odd", "coins": 2, "from": 0, "part": "A B", "icon": "dr_trunks", "usual": "30 s", "say": "The luggage office has lost its floor. Mind the lanes."},
+   "lost": {"sign": "SOMEBODY LOST", "kind": "odd", "coins": 2, "from": 0, "part": "A B", "icon": "dr_lost", "usual": "45 s", "say": "Walk ahead of them. They stop when somebody's near.", "station": true},
+   "phone": {"sign": "TELEPHONE", "kind": "rest", "coins": 0, "under": "a record", "from": 0, "part": "B", "icon": "dr_phone", "usual": "10 s", "say": "It rings. It's for you."},
+   "tea": {"sign": "TEA", "kind": "rest", "coins": 0, "under": "45% health", "from": 0, "part": "A", "icon": "dr_tea", "usual": "10 s", "say": "Sit. It's hot."},
+   "dark": {
+    "sign": "LAMPS OUT",
+    "kind": "odd",
+    "coins": 3,
+    "under": "unseen: 3, seen: 2",
+    "from": 1,
+    "part": "A B",
+    "icon": "dr_dark",
+    "usual": "20 or 50 s",
+    "say": "Stay out of her lamp and nobody needs to know.",
+    "day": {"sign": "WHO'S THERE", "coins": 2, "icon": "dr_who", "say": "Your lamp now. Four of them are standing very still.", "under": "all four found"}
+   },
+   "box": {"sign": "SIGNAL BOX", "kind": "rest", "coins": 1, "under": "CLEAR ROAD", "from": 1, "part": "B", "icon": "dr_box", "usual": "25 s", "say": "Repeat the lamps, left to right."},
+   "tide": {"sign": "HIGH WATER", "kind": "work", "coins": 2, "from": 2, "part": "A B", "icon": "dr_tide", "usual": "55 s", "say": "When it gurgles: up on a stone, or jump."},
+   "mail": {"sign": "THE MAIL", "kind": "odd", "coins": 2, "under": "and a letter", "from": 2, "part": "A B", "icon": "dr_mail", "usual": "45 s", "say": "Sack to the tube. {punch} throws it ahead."},
+   "hush": {"sign": "PEOPLE ASLEEP", "kind": "odd", "coins": 3, "under": "fewer for every two awake", "from": 3, "part": "A", "icon": "dr_hush", "usual": "50 s", "say": "Five people asleep. Keep it in front of the yellow line."},
+   "car": {"sign": "RUNAWAY", "kind": "odd", "coins": 3, "from": 4, "part": "AB", "icon": "dr_car", "usual": "34 s", "say": "No brakes. Knock the trunks off the rail."},
+   "express": {
+    "sign": "THE EXPRESS",
+    "kind": "work",
+    "coins": 3,
+    "under": "or nothing",
+    "from": 5,
+    "part": "A B",
+    "icon": "dr_express",
+    "usual": "45 s",
+    "say": "All of them down before it comes through.",
+    "day": {"sign": "CLEAR THE TRACK", "coins": 3, "icon": "dr_clear", "say": "All of them down before Number 9 comes through."},
+    "station": true
+   },
+   "senior": {"sign": "SENIOR STAFF", "kind": "work", "coins": 3, "from": 5, "part": "A B", "icon": "dr_senior", "usual": "55 s", "say": "Somebody with a department.", "station": true},
+   "choir": {"sign": "CHOIR PRACTICE", "kind": "odd", "coins": 2, "under": "six of eight", "after": 4, "rare": true, "part": "A", "icon": "dr_choir", "usual": "25 s", "say": "Hit it when the rings meet."},
+   "cake": {"sign": "PRIVATE PARTY", "kind": "rest", "coins": 1, "under": "full health", "after": 6, "rare": true, "part": "B", "icon": "dr_cake", "usual": "12 s", "say": "It's somebody's birthday."},
+   "whale": {"sign": "", "kind": "odd", "coins": 0, "after": 5, "rare": true, "part": "A", "icon": "dr_whale", "usual": "25 s", "say": "Shh."},
+   "moles": {"sign": "KNOCK FIRST", "kind": "rest", "coins": 0, "under": "straight to the station", "after": 10, "rare": true, "part": "B", "icon": "dr_moles", "usual": "8 s", "say": "There's a deck chair in the tunnel."},
+   "lastcall": {"sign": "LAST CALL", "kind": "odd", "coins": 3, "under": "one for every two right", "req": "sx_day", "part": "A", "icon": "dr_last", "say": "Read the label. Tap the right one on the shoulder."},
+   "drill": {"sign": "DRILL", "kind": "work", "coins": 3, "under": "on the minute", "req": "sx_day", "part": "A B", "icon": "dr_senior", "say": "Again, Inspector Vale. On the minute.", "station": true}
   },
   "wishes": {
    "clean": {"say": "Nobody on the floor at Kettle Street, please. Miss Crisp has just done it.", "counts": "platform there cleared without Nico falling"},
@@ -48,7 +92,7 @@
    "unseen": {"say": "Past the patrol lamp, unseen. It keeps them keen.", "counts": "dark with 3 coins (after Opening Day: four found)"},
    "thirsty": {"say": "No tea today. We're out of cups.", "counts": "a section without tea, once"},
    "post": {"say": "One sack to the tube. It's mostly apologies.", "counts": "mail, no longer than 45 s"},
-   "through": {"say": "The whole line without sending up. I want to see if anybody still can.", "counts": "Lamplight Pier with THROUGH x1.75"},
+   "through": {"say": "The whole line without sending up. I want to see if anybody still can.", "counts": "Lamplight Pier with THROUGH x1.6"},
    "found": {"say": "Bring somebody back. There's always somebody.", "counts": "lost"},
    "early": {"say": "Fifteen seconds to spare before the train. Show me.", "counts": "express with 0:15 or more"},
    "hat": {"say": "Catch a hat. With your head, if possible.", "counts": "a hatbox hat worn into a station"},
@@ -70,7 +114,9 @@
    "low": ["Sit down a minute. It's allowed.", "You look like February. Breathe.", "Somebody fetch a chair. No? Then stand, but slowly."],
    "beaten": ["Thank you. I needed to sit.", "That was very clear.", "I'll put it in the book.", "Finally. Somebody with opinions.", "Tell them I held out till quarter past."],
    "cleared": ["Mind the gap.", "The way is that way, young man.", "Safe travels. You're still in the wrong."],
-   "whisper": ["(Tickets, please.)", "(Ow.)", "(Not so loud. That one's got the early shift.)", "(Sorry.)", "(You sorry? I'm sorry.)", "(Good night, young man.)"]
+   "whisper": ["(Tickets, please.)", "(Ow.)", "(Not so loud. That one's got the early shift.)", "(Sorry.)", "(You sorry? I'm sorry.)", "(Good night, young man.)"],
+   "check": ["Tickets, please."],
+   "day": ["Tickets, please."]
   },
   "dodgers": {
    "dodge_says": {
@@ -140,7 +186,19 @@
    "arthur_row_late": ["Late. One minute.", "That has not happened before.", "We'll make it up.", "I shall have to write that down.", "Please don't do that. I've nowhere to put it."],
    "arthur_left": {"10": "Ten minutes in hand. That is plenty.", "5": "Five. A person can do a lot in five minutes.", "2": "Two minutes. ...Excuse me. I need to walk faster."},
    "arthur_misc": ["You're early, young man.", "Behind the line, please.", "One moment, please.", "Rush hour. Excuse me."]
-  }
+  },
+  "lost": [
+   {"id": "runner", "sheet": "townb", "hat": "headband88", "leaves": "find_pin88"},
+   {"id": "tuesday", "sheet": "towna", "leaves": "find_form"},
+   {"id": "tour", "sheet": "townd", "leaves": "find_map"},
+   {"id": "groom", "sheet": "townc", "hat": "buttonhole", "leaves": "find_flower"},
+   {"id": "plumber", "sheet": "yard_brawler", "hat": "plumber", "leaves": "find_bill"},
+   {"id": "mime", "sheet": "townb", "hat": "bowler", "leaves": "find_stand"},
+   {"id": "census", "sheet": "towna", "leaves": "find_list"},
+   {"id": "courier2", "sheet": "townc", "leaves": "find_needle", "req": "sx_kettle_seen | sx_kettle_open"},
+   {"id": "teacher", "sheet": "townd", "hat": "whistle_on", "leaves": "find_whistle"},
+   {"id": "trainee", "sheet": "insp_brawler", "leaves": "find_badge"}
+  ]
  },
  "rooms": {
   "sx_landing": {
