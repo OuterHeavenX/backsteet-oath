@@ -97,6 +97,18 @@
    "density": 3,
    "repeat": false,
    "requires": "boss_rook"
+  },
+  {
+   "name": "fair_on",
+   "files": [
+    "state_fair_on.webp"
+   ],
+   "parallax": 1.0,
+   "x": 144.333,
+   "y": 142.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "a4_lights_done"
   }
  ],
  "fg": [
@@ -571,7 +583,8 @@
    "every": [
     3.0,
     9.0
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "flicker",
@@ -587,12 +600,12 @@
   {
    "type": "anim",
    "file": "an_tug.webp",
-   "x": 802.333,
-   "y": 98.0,
+   "x": 803.333,
+   "y": 98.667,
    "density": 3,
    "cell": [
-    389,
-    282
+    383,
+    280
    ],
    "cols": 5,
    "frames": 6,
@@ -602,12 +615,12 @@
   {
    "type": "anim",
    "file": "an_scup0.webp",
-   "x": 145.667,
-   "y": 239.667,
+   "x": 146.667,
+   "y": 240.667,
    "density": 3,
    "cell": [
-    506,
-    47
+    500,
+    41
    ],
    "cols": 4,
    "frames": 4,
@@ -616,12 +629,12 @@
   {
    "type": "anim",
    "file": "an_scup2.webp",
-   "x": 900.667,
-   "y": 239.667,
+   "x": 901.667,
+   "y": 240.667,
    "density": 3,
    "cell": [
-    506,
-    47
+    500,
+    41
    ],
    "cols": 4,
    "frames": 4,
@@ -630,12 +643,12 @@
   {
    "type": "anim",
    "file": "an_tender.webp",
-   "x": 1006.0,
-   "y": 125.0,
+   "x": 1006.667,
+   "y": 125.333,
    "density": 3,
    "cell": [
-    105,
-    99
+    100,
+    96
    ],
    "cols": 4,
    "frames": 4,
@@ -649,12 +662,12 @@
   {
    "type": "anim",
    "file": "an_gull_dad.webp",
-   "x": 1492.333,
+   "x": 1492.667,
    "y": 145.0,
    "density": 3,
    "cell": [
-    102,
-    78
+    100,
+    77
    ],
    "cols": 4,
    "frames": 4,
@@ -667,14 +680,14 @@
   {
    "type": "anim",
    "file": "an_wave_b.webp",
-   "x": 196.667,
+   "x": 197.333,
    "y": 137.0,
    "density": 3,
    "cell": [
-    229,
+    227,
     185
    ],
-   "cols": 8,
+   "cols": 9,
    "frames": 9,
    "fps": 9,
    "wait": [
@@ -685,12 +698,12 @@
   {
    "type": "anim",
    "file": "an_gull_a.webp",
-   "x": 458.667,
-   "y": 161.0,
+   "x": 459.0,
+   "y": 161.667,
    "density": 3,
    "cell": [
-    102,
-    76
+    100,
+    73
    ],
    "cols": 4,
    "frames": 4,
@@ -782,11 +795,11 @@
    "type": "anim",
    "file": "bridge_up_an_mark4_up.webp",
    "x": 1301.667,
-   "y": 119.667,
+   "y": 120.0,
    "density": 3,
    "cell": [
     122,
-    272
+    268
    ],
    "cols": 8,
    "frames": 8,
@@ -796,12 +809,12 @@
   {
    "type": "anim",
    "file": "bridge_up_an_wave_a.webp",
-   "x": 1216.333,
-   "y": 114.667,
+   "x": 1217.0,
+   "y": 115.333,
    "density": 3,
    "cell": [
-    218,
-    191
+    213,
+    186
    ],
    "cols": 9,
    "frames": 9,
@@ -842,12 +855,12 @@
   {
    "type": "anim",
    "file": "bridge_down_an_mark4_down.webp",
-   "x": 1294.667,
-   "y": 105.667,
+   "x": 1295.667,
+   "y": 106.0,
    "density": 3,
    "cell": [
-    143,
-    243
+    140,
+    242
    ],
    "cols": 8,
    "frames": 8,
@@ -907,6 +920,33 @@
    "tint": "#a8d0d4",
    "alpha": 0.26,
    "requires": "boss_rook"
+  },
+  {
+   "type": "water",
+   "rect": [
+    1200,
+    160,
+    184,
+    46
+   ],
+   "speed": 16,
+   "tint": "#a8d0d4",
+   "alpha": 0.26,
+   "unless": "boss_sabine",
+   "requires": "a4_lights_done"
+  },
+  {
+   "type": "water",
+   "rect": [
+    1200,
+    160,
+    184,
+    16
+   ],
+   "speed": 16,
+   "tint": "#a8d0d4",
+   "alpha": 0.26,
+   "requires": "a4_lights_done"
   }
  ]
 }
