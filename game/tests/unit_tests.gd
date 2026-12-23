@@ -358,18 +358,18 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 	check(problems.is_empty(), "baked scenery is complete: %s (%d problems)" % [r, problems.size()])
 
 ## Single things of the scenes (tools/scenery/things): what a script asks for is there, and nothing is there that no script asks for.
-const WAITING := ["armchair", "company", "foot_print", "foot_stain", "handcar", "icicle", "mirror_win", "more", "mugs", "tally5", "tea_puddle",
-		"train_near_open"]                         # painted; the scenes that show them are being built
+const WAITING := ["mirror_win", "more", "mugs", "tally5", "train_near_open"]                         # painted; the scenes that show them are being built
+const UNPAINTED := ["blanket_lap", "bouquet", "bucket", "coin_hat", "corner_stool", "deck_chair", "earth_heap", "harold_box", "line_phone", "mole_hole", "molehill", "notice_paper", "pancake", "party_cake", "peanuts", "pie_splash", "pier_stone", "rope_ladder", "ticket_up", "trampoline", "trapeze", "triangle", "trunk_cart", "tuna"]      # asked for; still on the easel (until then a drawn shape or a box stands there)
 func test_things() -> void:
 	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SpriteLib.THING_DIR + "things.json"))
 	var code := ""
-	var asks := ""                             # A Hundred Lamps joins in when all its pictures are drawn
 	for dir in ["res://scripts/act4/", "res://scripts/core/", "res://scripts/after/", "res://scripts/ui/"]:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".gd"):
 				code += FileAccess.get_file_as_string(dir + f)
-		if dir.ends_with("core/"):
-			asks = code
+	var asks := code
+	for f in DirAccess.get_files_at("res://data/after/"):       # some names stand in the rows of the evenings
+		code += FileAccess.get_file_as_string("res://data/after/" + f)
 	for id in list:
 		var e: Dictionary = list[id]
 		var t := SpriteLib.tex(SpriteLib.THING_DIR + id + ".webp")
@@ -379,8 +379,12 @@ func test_things() -> void:
 		if id in WAITING:
 			continue
 		check(['"%s"' % plain, '"%s"' % stem, '"%s_%%' % stem, '"%s_" +' % stem].any(func(s): return s in code), "thing %s is used by a scene" % id)
-	for m in RegEx.create_from_string("(?:draw_thing\\(\\w+, |has_thing\\(|SpriteLib\\.thing\\()\"([a-z0-9_]*[a-z0-9])\"").search_all(asks):
-		check(list.has(m.get_string(1)), "a scene asks for the thing %s: there is one" % m.get_string(1))
+	for m in RegEx.create_from_string("(?:draw_thing\\(\\w+, |has_thing\\(|SpriteLib\\.thing\\(|AfterThing\\.put\\([\\w.]+, )\"([a-z0-9_]*[a-z0-9])\"").search_all(asks):
+		var id := m.get_string(1)
+		if not id in UNPAINTED:
+			check(list.has(id), "a scene asks for the thing %s: there is one" % id)
+	for id in UNPAINTED:
+		check(not list.has(id), "the thing %s is painted now: it can leave the list" % id)
 
 func test_conditions() -> void:
 	GameState.reset_new_game()
