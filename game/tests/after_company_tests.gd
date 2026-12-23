@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## her hand, Benny, the bow, and the whole evening with one button at three levels.
 
 const PARTS := ["line", "three", "ours", "curb", "early", "punch", "kick", "hand", "kept", "again", "benny_punch", "benny_kick", "benny_14", "benny_30", "seen",
-	"bow", "bow_tap", "bow_skip", "bow_again", "still", "quit", "quit_bow", "second", "all_18", "all_24", "all_30"]
+	"bow", "bow_tap", "bow_skip", "bow_again", "still", "quit", "quit_bow", "drummer6", "drummer7", "second", "all_18", "all_24", "all_30"]
 
 var most := 0                        # fighter sheets in memory at once, and when
 var fulls: Array = []
@@ -474,6 +474,34 @@ func _quit_bow() -> void:
 		tidy("quit_bow %d" % at)
 
 ## ONLY THE SECOND BOUT, for the throw that floors three.
+## The drummer comes when he comes, on the last evening too: then the company has gone home, and nobody stands in his way.
+func _drummer(drum: int) -> void:
+	var t: Node = await _to_the_bow(true)
+	t.only = false                   # (for the test only the end of the evening was played)
+	GameState.after["story"] = {"list": 1, "drum": drum, "stand": 0}
+	for l in Content.after.lamps.lamps:
+		GameState.after.lamps[l.id] = 1
+	check(await until(func(): return int(GameState.after.story.drum) == drum + 1, 3000), "drummer %d: he comes after the last evening" % drum)
+	await frames(40)
+	check(room().things.all(func(x): return not is_instance_valid(x) or x.pic != "company"), "drummer %d: the company does not stand in the ring any more" % drum)
+	check(t._spots.all(func(x): return is_instance_valid(x) and is_instance_valid(x.who)), "drummer %d: no light without somebody in it" % drum)
+	await snap("d%d_a" % drum)
+	await frames(260)
+	await snap("d%d_b" % drum)
+	await until(func(): return room().find_npc("tess") != null and room().room_id == "bw_bigtop" and not w.transitioning, 9000)
+	await frames(60)
+	await snap("d%d_c" % drum)
+	check(await until(func(): return w.top_menu() is ResultSheet, 14000), "drummer %d: then the sheet" % drum)
+	await press_sheet("stay")
+	await frames(90)
+	tidy("drummer %d" % drum)
+
+func _drummer6() -> void:
+	await _drummer(5)
+
+func _drummer7() -> void:
+	await _drummer(6)
+
 func _second() -> void:
 	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
 	var t: Node = After.parts.bigtop

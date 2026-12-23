@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## The Big Top: an evening from the curtain to the sheet (scripts/after/bigtop.gd), the house, the rules, and the guests.
 
-const PARTS := ["frame", "lose", "leave", "joints", "both_down", "paid_once", "last_word", "star_kept", "any_moment"]
+const PARTS := ["frame", "lose", "leave", "joints", "both_down", "paid_once", "last_word", "star_kept", "shout", "still_talks", "owed", "owed_ring", "any_moment"]
 
 func _frame() -> void:
 	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
@@ -117,6 +117,101 @@ func _paid_once() -> void:
 	await press_sheet("stay")
 	await frames(60)
 	tidy("paid once")
+	# another evening is still open, which has paid its share: what this one pays is not written over it
+	GameState.after.bigtop["run"] = {"no": 3, "from": 2, "given": 0.07, "tries": 0, "hp": 50, "points": 20}
+	t = await curtain_up(1, 0)
+	floor_him()
+	await until(func(): return w.top_menu() is ResultSheet, 900)
+	check(int(t.left_open().get("no", 0)) == 3 and float(t.left_open().given) > 0.06, "paid once: the other evening keeps what it has paid (%s)" % t.left_open().get("given"))
+	await press_sheet("stay")
+	await frames(60)
+	tidy("paid once, another")
+
+## Tess shouts something across the ring before the first bout and walks over. Her light goes when she goes.
+func _shout() -> void:
+	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
+	GameState.after["bigtop"] = {"met": {"1": 2}}
+	GameState.after["story"] = {"list": 1, "drum": 7, "home": 1, "stand": 1}
+	var t: Node = After.parts.bigtop
+	t.raise(1)
+	check(await until(func(): return room().find_npc("tess") != null, 3000), "shout: she comes over")
+	check(await until(func(): return t.state == "bout", 6000), "shout: and then the first bout")
+	await frames(30)
+	check(room().find_npc("tess") == null, "shout: she is back at her desk")
+	check(t._spots.all(func(s): return is_instance_valid(s) and is_instance_valid(s.who)), "shout: no light without somebody in it (%d)" % t._spots.size())
+	await snap("shout")
+	t.give_up()
+	await frames(60)
+	tidy("shout")
+
+## The evening is won, and something goes on between the people here: there is nothing left to give up, the sheet comes after it.
+func _still_talks() -> void:
+	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
+	GameState.after["story"] = {"list": 1, "drum": 2}
+	GameState.after["bigtop"] = {"met": {"3": 2}, "done": [1, 2, 3], "stars": {"1": [1, 0, 0], "2": [1, 0, 0], "3": [1, 0, 0]}}
+	var t: Node = await curtain_up(3, 2)
+	check(t.quit_word() != "", "still talks: in the fight he can call it a night")
+	for l in Content.after.lamps.lamps:
+		GameState.after.lamps[l.id] = 1
+	t.guests[0].tricks = 9
+	t.guests[0].b.hp = 1
+	t.guests[0].tap_out()
+	check(await until(func(): return w.hud.timer_label.text != "", 6000), "still talks: he has not told her yet")
+	check(w.can_open_menu() and t.quit_word() == "", "still talks: there is nothing to give up any more")
+	nico().position = room().find_npc("tess").position + Vector2(-30, 4)
+	check(await until(func(): return w.top_menu() is ResultSheet, 6000), "still talks: then the sheet")
+	await press_sheet("stay")
+	await frames(60)
+	tidy("still talks")
+
+## The open ring as well: from the bow to the sheet it stands in the book, and the sheet pays it once.
+func _owed_ring() -> void:
+	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
+	GameState.after["bigtop"] = {"open_met": 1}
+	var t: Node = After.parts.bigtop
+	t.open_ring(1)
+	check(await until(func(): return t.state == "bout", 2400), "owed ring: round 1")
+	t.ring.rest.cash = 100
+	var had := GameState.cash
+	t.ring.over("bow", t.run)
+	await frames(3)
+	check(int(t.book().get("owed", {}).get("cash", 0)) == 100, "owed ring: it stands in the book")
+	check(await until(func(): return w.top_menu() is ResultSheet, 2400), "owed ring: the sheet")
+	check(GameState.cash == had + 100 and not t.book().has("owed"), "owed ring: paid once ($%d)" % (GameState.cash - had))
+	await press_sheet("stay")
+	await frames(60)
+	tidy("owed ring")
+
+## Won, and the game is closed before the sheet: what the evening brought is his when he comes back, once.
+func _owed() -> void:
+	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
+	GameState.after["bigtop"] = {"met": {"1": 2}}
+	var t: Node = await curtain_up(1, 0)
+	t.raise(1, 2)
+	await until(func(): return t.state == "guest", 1800)
+	var had := [GameState.cash, Pay.have()]
+	t.guests[0].tricks = 9
+	t.guests[0].b.hp = 1
+	t.guests[0].tap_out()
+	check(await until(func(): return t.won(1), 600), "owed: it is won")
+	check(GameState.after.bigtop.has("owed"), "owed: the save knows what he has not been given yet")
+	After.drop()
+	w._load_room("bw_under", "door:bigtop")
+	await frames(30)
+	check(GameState.cash > int(had[0]) and Pay.have() >= int(had[1]) + 6, "owed: he has it ($%d, %d tickets)" % [GameState.cash - int(had[0]), Pay.have() - int(had[1])])
+	had = [GameState.cash, Pay.have()]
+	w._load_room("bw_under", "door:bigtop")
+	await frames(30)
+	check(GameState.cash == int(had[0]) and Pay.have() == int(had[1]) and not GameState.after.bigtop.has("owed"), "owed: once")
+	t = await curtain_up(1, 2)
+	t.guests[0].tricks = 9
+	t.guests[0].b.hp = 1
+	t.guests[0].tap_out()
+	check(await until(func(): return w.top_menu() is ResultSheet, 2400), "owed: whoever stays gets it from the sheet")
+	check(not GameState.after.bigtop.has("owed"), "owed: and nothing is left over")
+	await press_sheet("stay")
+	await frames(60)
+	tidy("owed")
 
 ## Tess has one sentence for whoever goes down, not two.
 func _last_word() -> void:

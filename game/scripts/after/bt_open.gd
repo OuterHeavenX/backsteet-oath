@@ -269,6 +269,8 @@ func pay(how: String) -> Dictionary:
 func over(how: String, r: int) -> void:
 	tent.state = "over"
 	tent.book().erase("run")
+	var res := pay(how)
+	tent.book()["owed"] = res.duplicate()      # until the sheet has paid it: something may go on here before that, and the game may be closed
 	tent._ring_is_empty()
 	var room: Node = tent.world.room
 	if how == "out":
@@ -290,7 +292,7 @@ func over(how: String, r: int) -> void:
 		return
 	var s: Dictionary = tent.own().get("sheet", {})
 	var best := int(tent.book().get("open_best", 0))
-	var res := pay(how)
+	tent.book().erase("owed")
 	tent._hush()
 	res.merge({"title": "ROUND %d" % won if won >= from else str(s.get("lost", "")), "sub": str(tent.own().get("posters", {}).get("bt_open_ring", [""])[0]),
 		"mark": "NEW BEST" if best > record and record > 0 else "", "lost": how == "out", "for": "the rounds", "third": ["BEST", str(best)],
