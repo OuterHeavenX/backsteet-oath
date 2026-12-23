@@ -253,9 +253,10 @@ func dark(on: bool, secs: float = 0.6) -> void:
 ## To another room in the middle of a scene: the screen goes black, the room is loaded, the new one is returned. The scene then
 ## puts everybody in place and calls dark(false). Null when the player has quit meanwhile.
 func go(id: String, spawn: String, secs: float = 0.5) -> Node:
+	var here := world
 	await SceneFlow.fade_out(secs)
 	await Packs.need(id)
-	if world == null or not is_instance_valid(world):
+	if not is_instance_valid(here) or world != here:      # (or has another game open by now: the scene has no business in it)
 		return null
 	if world.room and is_instance_valid(world.room):
 		world.room.set_cutscene(false)

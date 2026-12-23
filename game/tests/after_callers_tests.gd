@@ -677,8 +677,13 @@ func _through(l: Node, where: String) -> void:
 		await ride_on("punch", func(): return GameState.has_flag(where + "_open"), 600)
 
 func _line_kettle() -> void:
+	var quits := [""]
 	await _line("sx_kettle", 3, {"phone": 1, "salt": 2, "canal": 1, "kettle": 1}, ["sx_lift", "sx_salt_seen", "sx_salt_open", "sx_canal_seen", "sx_canal_open", "sx_kettle_seen"],
-		func(): return w.top_menu() is ResultSheet)
+		func():
+			if room() != null and room().room_id == "int_records" and offered("hand"):
+				quits[0] += After.parts.line.quit_word()
+			return w.top_menu() is ResultSheet)
+	check(quits[0] == "", "line: nobody goes home in the middle of the knocking (%s)" % quits[0])
 	check(room().room_id == "int_records" and GameState.has_flag("sx_hatch"), "line: Kettle Street ends in the shop, with its sheet (%s)" % room().room_id)
 	await press_sheet("stay")
 	await until(func(): return After.job == null and not w.transitioning, 600)

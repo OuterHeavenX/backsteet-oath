@@ -179,6 +179,13 @@ func told(ids: Array) -> void:
 	for id in ids:
 		_plates.erase(id)
 
+## Another game is loaded: what the last one had still to announce is nobody's news here.
+func forget() -> void:
+	_plates.clear()
+	_marks.clear()
+	_plate_t = 0
+	_busy = false
+
 func untold() -> Array:
 	return _plates.duplicate()
 

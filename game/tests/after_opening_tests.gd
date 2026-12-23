@@ -274,7 +274,7 @@ func _day_loaded() -> void:
 func _day_still() -> void:
 	await begin(1)
 	check(await hands(day_is(5), 14000, "still"), "still: he does nothing, and it goes on")
-	op().dropped()
+	After.drop()                     # as the title screen does it: with the job, or the day goes on in the next part
 
 ## The whole day with one thumb: how long it takes stands in the note.
 func _whole(button: String) -> void:

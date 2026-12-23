@@ -124,7 +124,6 @@
    ["ah_line3", "act4_done & ah:drum>=8 & ah:since8>=10"]
   ],
   "objectives": [
-   ["!ah:list", "Eli has been reading Greyline's mail. The Lucky Spoon."],
    ["ah:roof & !ah:wed", "She is still on the roof."],
    ["ah:day>=5 & !ah:opened", "Show Miss Crane the windows."],
    ["ah:day & !ah:opened", "Walk Miss Crane to her train."],
@@ -133,6 +132,7 @@
    ["ah:arthur>=2 & !ah:price", "Deliver Ticket No. 1. Officer Price knows the address."],
    ["ah:phone & !ah:arthur>=2", "Take the cage down. Somebody is waiting for a train."],
    ["ah:card & !ah:phone", "A telephone is ringing in the winding house, at the east end of the Underline."],
+   ["!ah:list", "Eli has been reading Greyline's mail. The Lucky Spoon."],
    ["lamps>=100 & ah:drum>=8 & !ah:roof", "There is a note on Tess's booth."],
    ["lamps>=100 & ah:drum==7 & !ah:roof", "Every lamp is lit. Somebody wants to knock at Rosie's Records."],
    ["lamps>=100 & ah:drum==3 & !ah:roof", "Every lamp is lit. And you haven't told her."],
