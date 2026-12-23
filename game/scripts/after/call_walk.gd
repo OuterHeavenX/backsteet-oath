@@ -31,6 +31,7 @@ var _arm := 0
 var _swing := 240
 var _dark_from := INF                # form B: from here to there it is dark, and he walks only beside Nico
 var _dark_to := INF
+var _waits := 0                      # ticks he stands and waits for Nico although nobody is left
 var _behind: Dictionary = {}         # group -> ticks until two more come from behind
 
 func trait_is(t: String) -> bool:
@@ -364,7 +365,9 @@ func _at_the_gap(near: float) -> bool:
 		_busy = 0
 		return false
 	if _arm > 0:
-		if _next == 0 and near > 74.0 and _busy < 900:
+		if _next == 0 and near > 74.0 and _busy < 900:      # nobody at his side: he waits for the arm, but not all night
+			_busy += 1
+			_doing = "BESIDE ME"
 			who.vel = Vector2.ZERO
 			return true
 		_step(dir(), 34.0 if _next == 0 else 44.0)
@@ -419,6 +422,13 @@ func _walk() -> void:
 			var close := foes.any(func(e): return absf(e.position.x - who.position.x) < 110.0)
 			var alone := ahead < -n("behind") and awake().any(func(e): return absf(e.position.x - who.position.x) < 220.0)
 			stop = ahead > 170.0 or alone or close or (lit and not _way_free())
+	_waits = _waits + 1 if stop and left >= 4.0 and foes.is_empty() else 0
+	if _waits > int(n("alone", 1200.0)):      # the street is empty, and nobody says COME ON: he has understood it himself
+		_waits = 0
+		_told = false
+		_dark_to = _dark_from
+		stop = false
+		room.call_out(who, says("go"), 1.4)
 	if stop:
 		_doing = "WAITING" if left >= 4.0 else "THERE"
 		who.vel = Vector2.ZERO

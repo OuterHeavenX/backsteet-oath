@@ -11,6 +11,7 @@ var paid := 0
 var _fish: LaneHazard = null
 var _rest := 0
 var _told := 0
+var _broken := 0                     # so often a blow has come between him and his line
 
 class Chalk extends Node2D:
 	var top := 252.0
@@ -45,7 +46,7 @@ func blows() -> Array:
 	return [["nc_lowsweep", 1.0], ["nc_broom", 1.2]]
 
 func due() -> int:
-	return 600
+	return 600 if _broken == 0 else 90
 
 func dress(r: Node) -> void:
 	AfterThing.put(r, "tin_dollar", r.clamp_ground(b.position + Vector2(34.0, -14.0)))
@@ -53,13 +54,19 @@ func dress(r: Node) -> void:
 func start() -> void:
 	clock = 40
 
-## He sets his heel down and draws the line where he stands.
+## He sets his heel down and draws the line where he stands. A blow stops him, but not three times.
 func trick() -> void:
 	b.facing = 1 if nico().position.x > b.position.x else -1
-	var how := await hold("sweep", 30)
-	if how != "done":
-		clock = 90
+	if _broken < 2 and await hold("sweep", 30) != "done":
+		_broken += 1
 		return
+	if _broken >= 2:
+		if not await when(func(): return b.can_act(), 180):
+			return
+		pose = "sweep"
+		if not await ticks(30):
+			return
+	_broken = 0
 	while lines.size() >= 2:
 		var old: Node2D = lines.pop_front()
 		if is_instance_valid(old):

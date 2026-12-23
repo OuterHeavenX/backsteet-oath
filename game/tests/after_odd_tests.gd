@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## ACTION, with PUNCH alone, with KICK alone (the stick walks, the button does the rest) and by somebody who does nothing at all.
 
 const PARTS := ["cat", "cat2", "fourteen", "fourteen2", "window", "window2", "reception", "reception2", "ida", "ida2", "stars", "stars2", "nothing", "nothing2",
-	"toll", "toll2", "dog", "dog2", "glove", "glove2", "harold", "harold2", "hopscotch", "hopscotch2", "left", "again", "marks", "marks2", "marks3", "nights", "small"]
+	"toll", "toll2", "dog", "dog2", "glove", "glove2", "harold", "harold2", "hopscotch", "hopscotch2", "left", "again", "marks", "marks2", "marks3", "nights", "small", "restless"]
 
 var took: Dictionary = {}            # how long each has taken, in seconds of play
 var shots: Array = []                # [seconds, name] of the photographs still to be taken
@@ -285,3 +285,17 @@ func _small() -> void:
 		check(c.script_of(c.find(o.id)) != "" and ResourceLoader.exists("res://scripts/after/odd_%s.gd" % str(o.id).trim_prefix("nc_odd_")), "small: %s has a script" % o.id)
 	check(c.own().odd.filter(func(o): return o.get("once", false)).map(func(o): return o.id) == ["nc_odd_fourteen", "nc_odd_glove", "nc_odd_harold"], "small: three of them come once")
 	check(GameState.check("nc_odd_cat") == false and not Content.items.nc_key_fourteen.is_empty(), "small: the key")
+
+## Somebody who cannot leave the stick alone holds the radio up all the same: the third time they dance to the end.
+func _restless() -> void:
+	await evening("oq_kettle", "x:300")
+	var c: Node = After.parts.calls
+	var k: CallKind = await ring("nc_odd_reception")
+	var t := 0
+	while t < 7200 and c.state == "call":
+		steer(Vector2.ZERO if w.dialogue.active else [Vector2(1, 0), Vector2(-1, 0), Vector2.ZERO][(t / 24) % 3])
+		await frames(12)
+		t += 12
+	steer(Vector2.ZERO)
+	check(c.state == "over", "restless: over within two minutes (%d s, held up %d times)" % [t / 60, k.it._tries if is_instance_valid(k) else 0])
+	await _home("restless")

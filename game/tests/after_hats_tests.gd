@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 
 const HATS := ["oq", "cm", "iy", "nm", "ul", "fr", "bw", "up"]
 const PARTS := ["oq_punch", "oq_kick", "cm_punch", "cm_kick", "iy_punch", "iy_kick", "nm_punch", "nm_kick", "ul_punch", "ul_kick", "fr_punch", "fr_kick",
-	"bw_punch", "bw_kick", "up_punch", "up_kick", "idle", "down", "hang", "again", "hot", "later", "card"]
+	"bw_punch", "bw_kick", "up_punch", "up_kick", "idle", "down", "hang", "again", "hot", "later", "card", "chalk"]
 ## What must have happened in a fight before it can be over (HatMan.log).
 const SEEN := {"oq": ["layer", "nc_foam"], "cm": ["line", "toll"], "iy": ["shift|pfft"], "nm": ["finale", "bow"], "ul": ["candle"], "fr": ["gate", "guarded"],
 	"bw": ["removed", "twice"], "up": ["answered|begins"]}
@@ -322,3 +322,20 @@ func _later() -> void:
 				put(900.0 if i % 2 == 0 else 1020.0, 290.0)
 				await frames(4)
 			check(GameState.cash == cash + 10 and After.parts.hats.left() == 3891, "later: ten crossings, ten dollars (%d, %d)" % [GameState.cash - cash, After.parts.hats.left()])
+
+## Whoever strikes the admiral every time he bends down sees his line all the same.
+func _chalk() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var k := await meet("cm")
+	kill_all()
+	var t := 0
+	while t < 1500 and k.brain.lines.is_empty():
+		if k.brain.pose == "sweep":
+			k.man.take_damage_and_react(nico(), {"hitstun": 10, "kb": 20}, 1.0, 1, true)
+		await frames(6)
+		t += 6
+	check(not k.brain.lines.is_empty(), "chalk: he draws it in the end (%d s)" % (t / 60))
+	calls().give_up()
+	await until(func(): return After.job == null and not w.transitioning, 600)
+	await frames(60)
+	tidy("chalk")
