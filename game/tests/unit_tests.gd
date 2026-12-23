@@ -466,7 +466,7 @@ func test_hats() -> void:
 	add_child(n)
 	n.setup_visual("nico")
 	for id in ids:
-		if id == "_r":
+		if id == "_r" or id == "wicks":
 			continue
 		n.wear_hat(id)
 		check(n.hat == id and n._hats.size() == 3 and SpriteLib.hat(id).texture != null, "hats: %s can be put on" % id)

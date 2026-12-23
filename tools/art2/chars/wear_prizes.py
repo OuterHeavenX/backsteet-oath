@@ -8,7 +8,7 @@ from rig import add
 from raster import rot
 
 PRIZE_HATS = {}
-PRIZE_TALL = {'p_feathers': (5.6, 2.0), 'p_towel': (3.6, 3.6), 'p_towel_neck': (3.6, 3.6)}       # see hats.py, TALL
+ROOM = {'p_feathers': (2.5, 5.6, 2.0), 'p_towel': (2.5, 3.6, 3.6), 'p_towel_neck': (2.5, 3.6, 3.6)}       # see hats.py
 
 
 def on_head(f, cx, cy, k=1.0, ang=0.0):

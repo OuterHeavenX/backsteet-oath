@@ -1860,8 +1860,9 @@ EXTRA_IDS = ['w_shovel', 'radio', 'conductor_punch', 'scale_weight', 'ladder_bel
 def main(ids=None):
     sys.modules.setdefault('gen_icons', sys.modules[__name__])
     import icons_a4                      # Act IV: fills REG as well
+    import icons_loops                   # A Hundred Lamps
     os.makedirs(OUT, exist_ok=True)
-    want = [os.path.basename(p)[:-4] for p in sorted(glob.glob(os.path.join(ASSETS, 'icons', '*.png')))] + EXTRA_IDS + icons_a4.IDS
+    want = [os.path.basename(p)[:-4] for p in sorted(glob.glob(os.path.join(ASSETS, 'icons', '*.png')))] + EXTRA_IDS + icons_a4.IDS + icons_loops.IDS
     missing = [i for i in want if i not in REG]
     if missing:
         print('MISSING icon drawers:', missing)
