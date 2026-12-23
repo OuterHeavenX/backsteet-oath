@@ -456,7 +456,7 @@ def final_room(a):
                 pic, _ = take(K, f'{pre}an_{q["name"]}_{i}', b)
                 cells.append(pic)
             q['fn'](-1 if q['extra'] else 0)
-            life.append(dict(type='anim', **out.atlas(cells, cut(full, b), den, os.path.join(folder, f'{pre}an_{q["name"]}.webp'), b, extra=q['extra']), fps=q['fps'], **dict(gate, **q['more'])))
+            life.append(dict(type='anim', **out.atlas(cells, cut(full, b), den, os.path.join(folder, f'{pre}an_{q["name"]}.webp'), b, extra=q['extra']), fps=q['fps'], **dict(gate, **q['more']), **(dict(name=q['name']) if 'acts' in q['more'] else {})))
             mine[q['name']] = life[-1]
             n[1] += 1
         for q in K.sprites:

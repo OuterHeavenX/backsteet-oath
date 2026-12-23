@@ -770,7 +770,34 @@ func _make_reel(e: Dictionary) -> void:
 		s.region_enabled = true
 		reels.append({"spr": s, "cw": float(cell[0]), "ch": float(cell[1]), "cols": maxi(1, int(e.get("cols", 1))), "order": order,
 			"fps": float(e.get("fps", 6.0)), "wait": wait, "t": start * order.size(), "at": -1, "runs": 0,
-			"pause": randf_range(0.0, float(wait[1])) if wait.size() == 2 else 0.0, "again": maxi(1, int(e.get("runs", 1)))})
+			"pause": randf_range(0.0, float(wait[1])) if wait.size() == 2 else 0.0, "again": maxi(1, int(e.get("runs", 1))),
+			"name": str(e.get("name", "")), "acts": e.get("acts", {}), "act": "", "then": ""})
+		if e.has("acts"):
+			_act(reels.back(), str(e.get("act", e.acts.keys()[0])))
+
+## A strip that can do several things (`acts` in the set: {"sit": [0, 2, 3], "clap": [2, 6, 8]} = its first picture, the one after its last,
+## pictures per second) does this one from now on. `then`: it does it once and goes on with that one. Asked again for what it does already
+## it goes on undisturbed. False: this room has no such strip.
+func play(id: String, act: String, then: String = "") -> bool:
+	var found := false
+	for R in reels:
+		if R.name == id and R.acts.has(act):
+			found = true
+			if R.act != act:
+				_act(R, act)
+			R.then = then if R.acts.has(then) else ""
+	return found
+
+func _act(R: Dictionary, act: String) -> void:
+	var a: Array = R.acts[act]
+	R.act = act
+	R.then = ""
+	R.order = range(int(a[0]), int(a[1]))
+	if a.size() > 2:
+		R.fps = float(a[2])
+	R.wait = []
+	R.pause = 0.0
+	R.t = 0.0
 
 func _update_reels(dt: float) -> void:
 	for R in reels:
@@ -781,7 +808,10 @@ func _update_reels(dt: float) -> void:
 		else:
 			R.t += dt * R.fps
 			var n: int = R.order.size()
-			if R.t >= n:
+			if R.t >= n and R.then != "":
+				_act(R, R.then)
+				n = R.order.size()
+			elif R.t >= n:
 				R.t = fmod(R.t, float(n))
 				R.runs += 1
 				if R.wait.size() == 2 and R.runs >= R.again:

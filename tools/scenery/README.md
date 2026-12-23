@@ -103,6 +103,7 @@ def build(K):
 | `K.flicker(name, region, objects, pattern)` | fades to a picture without these lamps. `buzz` (every=[a,b]), `blink` (period, duty, phase), `chase` (step, steps, period), `slow` (somebody switches the light, every), `tv` |
 | `K.anim(name, region, frames, fps, fn)` | draws `frames` poses of a region. mode `loop`/`pingpong`, wait=[a,b] rest between runs, runs=n |
 | `living(name, who, x, y, z, clip=region, dress=n)` | a person behind glass who talks or works now and then; `gate=dict(requires=.., unless=..)` lets them come and go |
+| `K.anim(.., acts=dict(sit=[0, 2, 3], clap=[2, 6, 8]))` | one strip that can do several things: first frame, the one after the last, frames per second. It begins with the first (or `act='clap'`); a scene says `room.vis.life.play(name, 'clap')`, or `play(name, 'up', 'sit')` for once and then sitting again |
 | `K.sprite(name, 'sway', x, y, objects, amp, speed)` | hangs from (x, y) and swings: washing, signs, lamps |
 | `K.sprite(name, 'spin', x, y, objects, speed, squash=.951)` | turns round (x, y): fans, wheels |
 | `K.sprite(name, 'drift', x, y, objects, to=[dx,dy], period, bob=[units, seconds, degrees])` | boats, balloons; mode='pass' crosses once, speed, wait; phase=0..1 where it starts (same speed, same fixed wait: even gaps, as on a belt) |
@@ -123,6 +124,7 @@ More options, for the parts that need them (all are passed on to the game as the
 * **Water**: `wt.live_water(..., behind=True, shimmer=False)` for a sea that belongs to a distant layer, so its glints lie behind rails, barges and flagpoles. Water inside the room's own picture keeps the plain call: `scn/glints.py` works out where the camera sees water in the
   rectangle (`water_0.png`), so what stands before it stays dry. Name the surface `water`; `make.py records <room> --final` writes the picture anew.
 * `K.anim(..., extra=True)`: something that is not in the base picture at all; `fn(-1)` hides it, `requires` / `unless` let it come and go.
+* A layer (`LAYERS`, name and parallax of its own) comes and goes by shares when a scene says so: `room.vis.mix(['sea_gold_a'], 0.5, 1.0)`. Give it a `requires` that never holds (`requires='never'`) if it must not be seen before.
 * Windows of the kind `same` (`K.add_life('window', rect=.., kind='same')`) do nothing until a scene calls `life.start_same(seconds)`: then all go dark and light up in the same second.
 * See-through pictures (a cab, a booth) that are cut out of the room: no `glass()`, it turns to grain. A thin pane like `sheen()` in `rooms/bw_wheel.py` does it.
 

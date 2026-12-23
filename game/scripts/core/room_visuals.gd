@@ -503,6 +503,25 @@ func rise(names: Array, dy: float, secs: float) -> void:
 			L["rise_t"] = 0.0
 			L["rise_secs"] = maxf(secs, 0.01)
 
+## Layers of these names come in, or go, to a share between 0 and 1 within `secs` seconds, from where they stand: the sea turns gold by
+## sixths. From then on no story condition shows or hides them.
+func mix(names: Array, share: float, secs: float = 0.6) -> void:
+	for L in layers:
+		if not L.name in names:
+			continue
+		var n: Node2D = L.node
+		gated = gated.filter(func(g): return g.node != n)
+		if L.has("mixing") and (L.mixing as Tween).is_valid():
+			(L.mixing as Tween).kill()
+		if not n.visible:
+			n.modulate.a = 0.0
+			n.visible = true
+		var tw := n.create_tween()
+		L["mixing"] = tw
+		tw.tween_property(n, "modulate:a", clampf(share, 0.0, 1.0), maxf(secs, 0.01))
+		if share <= 0.0:
+			tw.tween_callback(n.hide)
+
 ## The same without a time of its own: these layers stand `y` units lower than painted, with everything that lives on them.
 func set_rise(names: Array, y: float) -> void:
 	for L in layers:

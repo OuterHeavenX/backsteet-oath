@@ -155,7 +155,7 @@
    "fight_zoom": 1.0,
    "safe": true,
    "ambient": "rain_loop",
-   "ambient_as": [1.4, -20],
+   "ambient_as": [0.6, -20],
    "doors": [{"id": "up", "x": 745, "to": "ul_vault", "spawn": "door:lift", "label": "Lift up"}],
    "exits": {},
    "props": [

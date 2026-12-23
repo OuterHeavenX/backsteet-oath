@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -522,3 +522,28 @@ func _tones() -> void:
 	check(found and "?" in m.words.text and not "Kettle" in m.words.text, "tones: the wrapped station says no name (%s)" % m.words.text)
 	m.close()
 	await frames(10)
+
+## Painted things that obey: a crowd that sits, claps or jumps up once, a layer that comes in by shares.
+func _strips() -> void:
+	await evening("bw_midway", "x:600")
+	var vis: RoomVisuals = room().vis
+	check(not vis.life.reels.is_empty() and not vis.life.play("nobody", "sit"), "strips: nobody of that name here")
+	var R: Dictionary = vis.life.reels[0]
+	R.merge({"name": "crowd", "acts": {"sit": [0, 1, 4.0], "up": [0, 2, 20.0]}}, true)
+	check(vis.life.play("crowd", "sit") and R.act == "sit" and R.order == [0], "strips: it sits")
+	vis.life.play("crowd", "up", "sit")
+	check(R.act == "up" and R.order.size() == 2, "strips: it jumps up")
+	await frames(20)
+	check(R.act == "sit" and R.then == "", "strips: once, and sits down again")
+	var L: Dictionary = vis.layers.filter(func(l): return l.name != "base" and l.node.visible)[0]
+	vis.mix([L.name], 0.5, 0.1)
+	await frames(12)
+	check(is_equal_approx(L.node.modulate.a, 0.5), "strips: half of the layer (%s)" % L.name)
+	vis.mix([L.name], 0.0, 0.1)
+	await frames(12)
+	check(not L.node.visible, "strips: at nothing it is not drawn")
+	vis.mix([L.name], 1.0, 0.1)
+	await frames(2)
+	check(L.node.visible and L.node.modulate.a < 0.9, "strips: it comes in from nothing")
+	await frames(12)
+	check(is_equal_approx(L.node.modulate.a, 1.0), "strips: and is all there")
