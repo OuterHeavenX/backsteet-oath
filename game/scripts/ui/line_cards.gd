@@ -81,7 +81,7 @@ func _middle(c: BoardCard, info: Dictionary, r: Rect2) -> void:
 				c.draw_rect(Rect2(m + Vector2(-30 + i * 12, 20 - i * 10), Vector2(60 - i * 12, 10)), Color("7a6a86").lightened(0.07 * i))
 			c.draw_circle(m + Vector2(24, -30), 13.0, Color(1.0, 0.85, 0.5, 0.25), true, -1.0, true)
 			c.draw_circle(m + Vector2(24, -30), 6.0, Color(1.0, 0.88, 0.6), true, -1.0, true)
-	c.draw_multiline_string(UIKit.font_bold, Vector2(12, r.position.y + 78.0), str(info.text), HORIZONTAL_ALIGNMENT_LEFT, c.size.x - 24.0, SheetKit.fs(12.5), 4, UIKit.CREAM)
+	c.draw_multiline_string(UIKit.font_bold, Vector2(12, r.position.y + 78.0), str(info.text), HORIZONTAL_ALIGNMENT_LEFT, c.size.x - 24.0, SheetKit.snug(UIKit.font_bold, str(info.text), c.size.x - 24.0, 12.5, 5, c.size.y - r.position.y - 80.0), 5, UIKit.CREAM)
 
 static func _arrow(c: CanvasItem, at: Vector2, dir: Vector2, col: Color) -> void:
 	var side := dir.orthogonal()

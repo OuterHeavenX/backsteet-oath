@@ -138,11 +138,14 @@ func _draw_card(c: Control, info: Dictionary, r: Rect2) -> void:
 	var w := r.end.x - x
 	if str(info.tag) != "":
 		c.draw_string(UIKit.font_bold, Vector2(x, r.position.y + 10.0), info.tag, HORIZONTAL_ALIGNMENT_RIGHT, w, SheetKit.fs(9.0), UIKit.MUSTARD)
-	c.draw_multiline_string(UIKit.font_small, Vector2(x, r.position.y + 23.0), str(row.by), HORIZONTAL_ALIGNMENT_LEFT, w, SheetKit.fs(9.0), 3, UIKit.DIM)
+	c.draw_multiline_string(UIKit.font_small, Vector2(x, r.position.y + 23.0), str(row.by), HORIZONTAL_ALIGNMENT_LEFT, w, SheetKit.snug(UIKit.font_small, str(row.by), w, 9.0, 4, d - 8.0), 4, UIKit.DIM)
 	var y := r.position.y + d + 14.0
-	c.draw_multiline_string(UIKit.font_bold, Vector2(r.position.x, y), "\"%s\"" % row.title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, SheetKit.fs(10.0), 2, UIKit.CREAM)
+	var title := "\"%s\"" % row.title
+	c.draw_multiline_string(UIKit.font_bold, Vector2(r.position.x, y), title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, SheetKit.snug(UIKit.font_bold, title, r.size.x, 10.0, 2, 28.0), 2, UIKit.CREAM)
 	c.draw_line(Vector2(r.position.x, y + 20.0), Vector2(r.end.x, y + 20.0), Color(1, 1, 1, 0.10), 1.0)
-	c.draw_multiline_string(UIKit.font_bold, Vector2(r.position.x, y + 36.0), str(row.does), HORIZONTAL_ALIGNMENT_LEFT, r.size.x, SheetKit.fs(11.0), 3, UIKit.MUSTARD.lightened(0.25))
+	var does := str(row.does)
+	c.draw_multiline_string(UIKit.font_bold, Vector2(r.position.x, y + 36.0), does, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, SheetKit.snug(UIKit.font_bold, does, r.size.x, 11.0, 5, c.size.y - 30.0 - y - 36.0), 5,
+		UIKit.MUSTARD.lightened(0.25))
 
 func _most() -> int:
 	return int(line.num("record", "most", 3.0))

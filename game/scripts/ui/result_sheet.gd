@@ -217,7 +217,7 @@ func _draw_paper() -> void:
 			_mark(Vector2(x + 9, y + 9), 8.0 + 4.0 * pop, on)
 			var words := str(marks[i][0])
 			var long := UIKit.font_bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(8.5)).x > 104.0      # a whole sentence takes two lines
-			p.draw_multiline_string(UIKit.font_bold, Vector2(x + 22, y + (7.5 if long else 12.5)), words, HORIZONTAL_ALIGNMENT_LEFT, 106.0, SheetKit.fs(8.5), 2, UIKit.CREAM if on else Color(UIKit.DIM, 0.7))
+			p.draw_multiline_string(UIKit.font_bold, Vector2(x + 22, y + (7.5 if long else 12.5)), words, HORIZONTAL_ALIGNMENT_LEFT, 106.0, SheetKit.snug(UIKit.font_bold, words, 106.0, 8.5, 2), 2, UIKit.CREAM if on else Color(UIKit.DIM, 0.7))
 		y += 24.0
 	else:
 		y += 6.0

@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The screens of the evenings on every shape of screen: nothing hangs over an edge, nothing lies on something else, every button is as
 ## large as a thumb and can be reached with the arrow keys alone, Back leads out.
 
-const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate", "large"]
+const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate", "large", "status", "cards", "cards_large"]
 const SIZES := [Vector2i(1280, 720), Vector2i(1280, 960), Vector2i(1194, 834), Vector2i(2338, 1080)]
 
 const SHEET := {"title": "THE WHALE HAS GOT THE TICKETS", "sub": "CALL 112, CANAL MARKET", "mark": "CLEAN",
@@ -115,6 +115,73 @@ func _plate() -> void:
 	Settings.large_text = false
 
 ## With Settings, Large text: the same screens on a tablet, a wide one and a phone. Nothing hangs over the edge, nothing lies on another.
+## The longest words on the cards of the tunnels and of the night's board, in both sizes of the text: they shrink before they are cut.
+func _cards() -> void:
+	await _longest(false)
+
+func _cards_large() -> void:
+	await _longest(true)
+
+func _longest(large: bool) -> void:
+	await evening("bw_midway", "x:812", {"lamps": 40})
+	var recs = After.parts.line.records
+	var rows: Dictionary = recs.rows()
+	var by_length := func(key: String) -> Array:
+		var ids := rows.keys()
+		ids.sort_custom(func(a, b): return str(rows[a].get(key, "")).length() > str(rows[b].get(key, "")).length())
+		return ids
+	var ids: Array = []
+	for key in ["does", "title", "by"]:
+		for id in by_length.call(key).slice(0, 2):
+			if not id in ids and ids.size() < 4:
+				ids.append(id)
+	var board = After.parts.calls.board
+	var calls: Array = []
+	for table in ["calls", "hats", "odd"]:
+		for c in After.parts.calls.own()[table]:
+			calls.append(After.parts.calls.find(c.id))
+	check(calls.size() > 40, "cards: %d calls" % calls.size())
+	calls.sort_custom(func(a, b): return str(a.card).length() > str(b.card).length())
+	Settings.large_text = large
+	UIKit.build_theme()
+	var least := {}
+	var note := func(what: String, px: int, words: String):
+		if px < int(least.get(what, [99])[0]):
+			least[what] = [px, words]
+	for c in calls:
+		note.call("a call", SheetKit.snug(UIKit.font_bold, str(c.card), 172.0, 11.0, 4, 32.0), str(c.card))
+	for id in rows:
+		note.call("what a record does", SheetKit.snug(UIKit.font_bold, str(rows[id].does), 172.0, 11.0, 5, 84.0), str(rows[id].does))
+		note.call("whose it is", SheetKit.snug(UIKit.font_small, str(rows[id].by), 114.0, 9.0, 4, 42.0), str(rows[id].by))
+	for what in least:
+		check(least[what][0] >= 9 if what != "whose it is" else least[what][0] >= 8, "cards%s: %s is as small as %d (%s)" % [", large" if large else "", what, least[what][0], least[what][1]])
+	var more := "_large" if large else ""
+	await _on_all("records in the hand" + more, func(): CardBoard.ask(w, {"title": "Kettle Street After Dark", "sub": Act4Part.short("sx_hint_record"), "draw": recs._draw_card,
+		"cards": ids.map(func(id): return {"id": id, "head": "%s   %s" % [rows[id].letter, rows[id].shelf], "note": Act4Part.short("rec out", rows[ids[0]].shelf), "tag": Act4Part.short("rec new")})}),
+		func(_m): await snap("records%s_%d" % [more, get_tree().root.size.x]))
+	await _on_all("the whole shelf" + more, func(): CardBoard.ask(w, {"title": "Kettle Street After Dark", "sub": Act4Part.short("sx_hint_record"),
+		"cards": ids.map(func(id): return {"id": id, "head": rows[id].shelf, "icon": SpriteLib.icon(rows[id].disc), "text": rows[id].does, "note": rows[id].by})}),
+		func(_m): await snap("shelf%s_%d" % [more, get_tree().root.size.x]))
+	await _on_all("the night" + more, func(): CardBoard.ask(w, {"title": "KETTLE STREET AFTER DARK", "draw": board.paint,
+		"cards": calls.slice(0, 2).map(func(c): return board.card(c)) + calls.slice(2, 4).map(func(c): return board.card(c, {"twists": ["rain", "shy"], "hot": true}))}),
+		func(_m): await snap("night%s_%d" % [more, get_tree().root.size.x]))
+	Settings.large_text = false
+	UIKit.build_theme()
+
+## Status & Bag with its four pages, in both sizes of the text.
+func _status() -> void:
+	for large in [false, true]:
+		Settings.large_text = large
+		UIKit.build_theme()
+		for i in 4:
+			await _on_all("status %s%s" % [StatusMenu.TABS[i], " large" if large else ""], func(): w.push_menu(StatusMenu.new()), func(m):
+				m._set_tab(i)
+				await frames(20)
+				check(get_viewport().gui_get_focus_owner() == m.tab_buttons[i], "status: the frame is on %s" % StatusMenu.TABS[i])
+				await snap("status_%d%s_%d" % [i, "_large" if large else "", get_tree().root.size.x]))
+	Settings.large_text = false
+	UIKit.build_theme()
+
 func _large() -> void:
 	Settings.large_text = true
 	UIKit.build_theme()

@@ -51,7 +51,7 @@ func build() -> void:
 	_born = Time.get_ticks_msec()
 	var y := maxf(6.0, (vs.y - card_size.y - 46.0 - FOOT - 18.0) * 0.5)
 	var title := SheetKit.label(str(data.get("title", "")), 18.0, UIKit.CREAM, UIKit.font_big)
-	title.position = Vector2(18, y)
+	title.position = Vector2(18, y - (SheetKit.fs(18.0) - 18) * 0.7)       # large letters need the room above, there is a line below
 	add_child(title)
 	if str(data.get("sub", "")) != "":
 		var sub := SheetKit.label(str(data.sub), 10.0, UIKit.DIM)
@@ -242,10 +242,13 @@ class BoardCard extends Button:
 				draw_texture_rect(icon, Rect2(12, 34, 32, 32), false, Color.WHITE if on else Color(1, 1, 1, 0.4))
 				x = 50.0
 			_t(UIKit.font_bold, Vector2(x, 54), str(info.get("kind", "")), 11.0, UIKit.CREAM if on else UIKit.DIM, w - x - 10.0)
-			draw_multiline_string(UIKit.font_bold, Vector2(12, 84), str(info.get("text", "")), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.fs(10.5), 3, Color(1.0, 0.93, 0.84) if on else UIKit.DIM)
+			var words := str(info.get("text", ""))
+			var room_for := h - (76.0 if str(info.get("tag", "")) != "" else (60.0 if on and (info.get("pay", []) as Array).size() >= 3 else 34.0)) - 84.0
+			draw_multiline_string(UIKit.font_bold, Vector2(12, 84), words, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(UIKit.font_bold, words, w - 24.0, 10.5, 6, room_for), 6, Color(1.0, 0.93, 0.84) if on else UIKit.DIM)
 			_t(UIKit.font_bold, Vector2(12, h - 66), str(info.get("tag", "")), 9.0, UIKit.DIM, w - 24.0)
 		if not on:
-			draw_multiline_string(UIKit.font_bold, Vector2(12, h - 40), str(info.get("note", "")), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.fs(9.5), 2, UIKit.MUSTARD)
+			var why := str(info.get("note", ""))
+			draw_multiline_string(UIKit.font_bold, Vector2(12, h - 40), why, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(UIKit.font_bold, why, w - 24.0, 9.5, 2), 2, UIKit.MUSTARD)
 			return
 		var pay: Array = info.get("pay", [])
 		if pay.size() >= 3:
@@ -256,4 +259,5 @@ class BoardCard extends Button:
 			draw_colored_polygon(HUD._skew_rect(Rect2(12, y, maxf(4.0, bw * clampf(float(pay[0]), 0.0, 1.0)), 7), 2.5), UIKit.XPC)
 			_t(UIKit.font_num, Vector2(12 + bw + 12, y + 7.5), "$%d" % int(pay[1]), 10.0, UIKit.CASHC)
 			_t(UIKit.font_num, Vector2(12, y + 7.5), "%d T" % int(pay[2]), 10.0, UIKit.MUSTARD, w - 24.0, HORIZONTAL_ALIGNMENT_RIGHT)
-		_t(UIKit.font_bold, Vector2(12, h - 20), str(info.get("note", "")), 9.5, UIKit.CREAM if info.get("hot", false) else UIKit.DIM, w - 24.0)
+		var note := str(info.get("note", ""))
+		draw_string(UIKit.font_bold, Vector2(12, h - 20), note, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(UIKit.font_bold, note, w - 24.0, 9.5, 1), UIKit.CREAM if info.get("hot", false) else UIKit.DIM)
