@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
     while (Date.now() - t0 < 30000 && !logs.some(l => l.includes('PROOF_BOOT boots=' + run))) await page.waitForTimeout(250);
     await page.mouse.click(640, 360);
     await page.keyboard.down('ArrowRight'); await page.waitForTimeout(500); await page.keyboard.up('ArrowRight');
-    await page.screenshot({ path: process.argv[3] + '/proof_run' + run + '.png' });
+    await page.screenshot({ timeout: 120000, path: process.argv[3] + '/proof_run' + run + '.png' });
     await page.waitForTimeout(1500); // allow IndexedDB sync
   }
   console.log(logs.filter(l => !l.includes('GPU stall')).join('\n'));

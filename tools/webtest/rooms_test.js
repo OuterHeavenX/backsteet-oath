@@ -36,23 +36,23 @@ const fs = require('fs');
   const top = gh - 360 >= 72 ? 0 : Math.floor((gh - 360) / 2);
   for (let i = 0; i < 30 && talk() !== 'BO_TALK closed'; i++) { await tap(gw - 44, Math.max(top, 0) + 20); }
   if (block && await waitFor(() => logs.some(l => l.includes('BO_MARK pack_wait')), 60000)) {
-    await wait(1500); await page.screenshot({ path: `${out}/web_waiting.png` });
+    await wait(1500); await page.screenshot({ timeout: 120000, path: `${out}/web_waiting.png` });
   }
   for (const r of list) {
     if (r.endsWith('~') && block) {
       if (!await waitFor(() => logs.some(l => l.includes('BO_MARK pack_offer')), 60000)) { console.log(r, 'NO OFFER TO STAY'); break; }
-      await wait(600); await page.screenshot({ path: `${out}/web_offer.png` });
+      await wait(600); await page.screenshot({ timeout: 120000, path: `${out}/web_offer.png` });
       await tap(gw / 2, gh / 2 + 20); await wait(1500);
       const n = logs.length;
       await page.keyboard.down('d'); await wait(12000); await page.keyboard.up('d');
-      await page.screenshot({ path: `${out}/web_stayed.png` });
+      await page.screenshot({ timeout: 120000, path: `${out}/web_stayed.png` });
       console.log('stayed:', logs.slice(n).filter(l => l.startsWith('BO_PERF')).join(' | ') || 'NO SIGN OF LIFE');
       continue;
     }
     const seen = () => logs.filter(l => l.startsWith(`BO_ROOM ${r} `)).length > (r === 'oq_kettle' ? 1 : 0);
     if (!await waitFor(seen, 40000)) { console.log(r, 'NOT REACHED'); break; }
     await wait(2600);
-    await page.screenshot({ path: `${out}/web_${r}.png` });
+    await page.screenshot({ timeout: 120000, path: `${out}/web_${r}.png` });
     for (let i = 0; i < 12 && talk() === 'BO_TALK open'; i++) await tap(gw - 44, Math.max(top, 0) + 20);
   }
   fs.writeFileSync(`${out}/log.txt`, logs.join('\n'));

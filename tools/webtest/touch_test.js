@@ -19,7 +19,7 @@ const { chromium, devices } = require('playwright');
   const G = (x, y) => [x * scale, y * scale];
   const touch = async (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0], y: p[1], id: p[2] ?? i })) });
   const tap = async (gx, gy) => { const p = G(gx, gy); await touch('touchStart', [p]); await wait(70); await touch('touchEnd', []); await wait(300); };
-  const shot = async n => page.screenshot({ path: `${out}/${n}.png` });
+  const shot = async n => page.screenshot({ timeout: 120000, path: `${out}/${n}.png` });
   const talk = () => { const l = logs.filter(x => x.startsWith('BO_TALK')); return l.length ? l[l.length - 1] : ''; };
   const waitFor = async (pred, ms) => { const t = Date.now(); while (Date.now() - t < ms && !pred()) await wait(200); return pred(); };
   await page.goto(url);

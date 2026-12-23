@@ -31,7 +31,7 @@ const { chromium, devices } = require('playwright');
     for (let i = 1; i <= steps; i++) { await touch('touchMove', [[p[0], p[1] + dy * scale * i / steps]]); await wait(18); }
     await wait(120); await touch('touchEnd', []); await wait(900);
   };
-  const shot = async n => page.screenshot({ path: `${out}/${n}.png` });
+  const shot = async n => page.screenshot({ timeout: 120000, path: `${out}/${n}.png` });
 
   const talk = () => { const l = logs.filter(x => x.startsWith('BO_TALK')); return l.length ? l[l.length - 1] : ''; };
   const waitFor = async (pred, ms) => { const t = Date.now(); while (Date.now() - t < ms && !pred()) await wait(200); return pred(); };

@@ -24,7 +24,7 @@ const fs = require('fs');
       if (/ERROR|rror:|WebGL|shader|Shader/.test(t) && !/WebGL 2.0|OpenGL API|leaked|still in use|GL Driver Message/.test(t)) note(t.slice(0, 400));
       const s = t.match(/^shot (\S+)/);
       if (s) chain = chain.then(async () => {
-        await page.screenshot({ path: `${out}/${r.name}_${s[1]}.png` });
+        await page.screenshot({ timeout: 120000, path: `${out}/${r.name}_${s[1]}.png` });
         names.push(s[1]);
         if (s[1] === 'z_end') done = true;
         await page.evaluate(n => { window.__shot_taken = n; }, s[1]);
