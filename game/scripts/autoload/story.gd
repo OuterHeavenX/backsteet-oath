@@ -1257,11 +1257,20 @@ func _eli_found(room: Node) -> void:
 	eli.set_state("idle")
 	eli.facing = -1
 	room.focus_camera(eli.position.x - 20.0)
-	var mara: NPC = room.spawn_npc("mara", "mara", Vector2(30, 300), {"mode": "idle", "talk": false})
-	await room.walk_to(mara, eli.position + Vector2(-20, 24), 110.0)
+	var mara: NPC = room.spawn_npc("mara", "mara", Vector2(maxf(room.cam_left() - 24.0, 30.0), 300), {"mode": "idle", "talk": false})
+	mara.scripted_anim = "run"
+	await room.walk_to(mara, eli.position + Vector2(6, 34), 190.0)      # past Nico and round Eli: the three of them can all be seen
+	await room.walk_to(mara, eli.position + Vector2(28, 3), 120.0)
 	if not _valid(room):
 		return
-	await _say("eli_found")
+	mara.scripted_anim = ""
+	mara.facing = -1
+	var hug := _line_of("eli_found", "Mara hugs him")
+	await _say_with(room, "eli_found", {_line_of("eli_found", "You IDIOT!"): func(): eli.facing = 1,
+		hug: func():
+			if world.dialogue.active:
+				room.pair_start("eli", "mara", "squeeze", eli.position + Vector2(11.4, 1)),
+		hug + 1: _after_the_hug.bind(room, eli)})
 	if not _valid(room):
 		return
 	room.release_camera()
@@ -1277,6 +1286,14 @@ func _eli_found(room: Node) -> void:
 	room.set_cutscene(false)
 	busy = false
 	world.autosave()
+
+## They let go, and both of them look at Nico.
+func _after_the_hug(room: Node, eli: NPC) -> void:
+	room.pair_end(not world.dialogue.active)
+	while _valid(room) and is_instance_valid(eli) and not eli.visible:
+		await get_tree().physics_frame
+	if _valid(room) and is_instance_valid(eli):
+		eli.facing = -1
 
 # ---------------------------------------------------------------- ending
 func _rook_ending(room: Node) -> void:
