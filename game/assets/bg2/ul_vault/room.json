@@ -39,6 +39,42 @@
    "density": 3,
    "repeat": false,
    "requires": "boss_kowal"
+  },
+  {
+   "name": "lift_up",
+   "files": [
+    "state_lift_up.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0.0,
+   "y": 84.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:line"
+  },
+  {
+   "name": "phone",
+   "files": [
+    "state_phone.webp"
+   ],
+   "parallax": 1.0,
+   "x": 310.333,
+   "y": 130.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
+  },
+  {
+   "name": "phone_ring",
+   "files": [
+    "state_phone_ring.webp"
+   ],
+   "parallax": 1.0,
+   "x": 326.333,
+   "y": 144.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "never"
   }
  ],
  "fg": [
@@ -275,6 +311,35 @@
    "energy": 0.18,
    "flicker": "none",
    "requires": "boss_kowal"
+  },
+  {
+   "x": 92,
+   "y": 126,
+   "r": 26,
+   "color": "#ffd090",
+   "energy": 0.2,
+   "flicker": "none",
+   "requires": "gate:line"
+  },
+  {
+   "x": 86,
+   "y": 168,
+   "r": 62,
+   "color": "#ffc070",
+   "energy": 0.2,
+   "flicker": "none",
+   "rim": 0.5,
+   "requires": "gate:line"
+  },
+  {
+   "x": 349,
+   "y": 166,
+   "r": 22,
+   "color": "#ff8a4a",
+   "energy": 0.24,
+   "flicker": "none",
+   "link": "phone_bell",
+   "requires": "never"
   }
  ],
  "ambient": [
@@ -411,7 +476,8 @@
    "every": [
     3,
     11
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "anim",
@@ -602,6 +668,20 @@
    "frames": 4,
    "fps": 12,
    "requires": "boss_kowal"
+  },
+  {
+   "type": "flicker",
+   "name": "phone_bell",
+   "pattern": "blink",
+   "file": "phone_ring_off_phone_bell.webp",
+   "x": 330.333,
+   "y": 148.333,
+   "density": 3,
+   "period": 0.5,
+   "duty": 0.55,
+   "phase": 0.0,
+   "requires": "never",
+   "dim": true
   }
  ]
 }

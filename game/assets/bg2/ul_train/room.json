@@ -50,6 +50,18 @@
    "density": 3,
    "repeat": false,
    "requires": "quest:train4=done"
+  },
+  {
+   "name": "sea_stop",
+   "files": [
+    "state_sea_stop.webp"
+   ],
+   "parallax": 1.0,
+   "x": 1202.333,
+   "y": 116.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:line & sx_day"
   }
  ],
  "fg": [

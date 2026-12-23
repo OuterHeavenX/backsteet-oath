@@ -44,7 +44,8 @@ def _strip(name, w, par, scroll):
 
 
 LAYERS = [_strip('tunnel', FAR, .90, 700), _strip('tunnel_near', NEAR, .96, 860)]
-STATES = dict(saved=dict(region=(486, 954, 100, 340), requires='quest:train4=done'))
+STATES = dict(saved=dict(region=(486, 954, 100, 340), requires='quest:train4=done'),
+              sea_stop=dict(region=(1210, 1240, 124, 150), requires='gate:line & sx_day'))        # somebody has added a stop to the chart, by hand
 LOOK = dict(ul.LOOK, exposure=1.06, sat=1.06, contrast=1.14, lift='#0c0a10', gain='#fff6e8', shadow_tint='#2c3a5c', light_tint='#ffc47c', bloom=.55)
 META = dict(rim=dict(color='#ffd8a0', dir=[.15, 1.], strength=.42), cast_shadow=dict(dir=[0., .2], alpha=0.),
             grade=dict(lift='#0c0a0a', gain='#fff4e0', saturation=1.0, contrast=1.04, vignette=.26))
@@ -819,6 +820,26 @@ def front(K):
     K.front('scrap', [(726, 380)], o, parallax=1.24, dark=.42)
 
 
+@ul.drawn
+def sea_png(w=440, h=270):
+    """there was no room for it on the chart, so it goes on beside it. 20 pixels = one unit, x 1214-1236, y 130.5-144"""
+    p, c, hi = ul.Pen(w, h), '#1c62b4', '#58a8e8'
+    p.line([(78, 144), (110, 147), (150, 141), (196, 145)], c, 24)
+    p.ell(200, 145, 42, 42, c), p.ell(198, 142, 21, 20, '#f4ecd0')
+    p.text('THE', 'PermanentMarker', 100, 340, 76, c, 176, rot=3), p.text('SEA', 'PermanentMarker', 112, 338, 178, c, 184, rot=-2)
+    p.line([(206, 170), (208, 216), (206, 238)], c, 17), p.ell(206, 244, 14, 17, c), p.ell(202, 239, 5, 6, hi)
+    return p.done()
+
+
+def sea_stop(K):
+    """on the slope above the windows, where the cards hang"""
+    (d0, z0), (d1, z1) = sb.COVE[0], sb.COVE[1]
+    f = lambda y: (214 - y - 26.63 * z0 - 8.652 * d0) / (26.63 * (z1 - z0) + 8.652 * (d1 - d0))        # line of the picture -> share of the slope
+    q = lambda u, t: (X(u), d0 + (d1 - d0) * t - .032, z0 + (z1 - z0) * t + .016)
+    a, b = f(144.), f(130.5)
+    ul.panel(sea_png(), [q(1214, a), q(1236, a), q(1236, b), q(1214, b)], .35, .2, 'blue paint noink sharp flat')
+
+
 def build(K):
     sb._whole_bench = getattr(sb, '_whole_bench', sb.bench)
 
@@ -827,5 +848,8 @@ def build(K):
     for fn, seed in ((tunnel, 1), (floors, 2), (car_one, 3), (car_two, 4), (car_three, 5), (roof, 6), (front, 7)):
         with own(K, 900 + seed):
             fn(K)
+    if K.state == 'sea_stop':
+        with aside(74):
+            sea_stop(K)
     for u in (240, 720, 1200):
         K.add_ambient('dust_motes', u, 180, w=300, h=120)

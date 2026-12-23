@@ -126,6 +126,30 @@
    "density": 3,
    "repeat": false,
    "requires": "quest:velvet4=done | a4_brass_up"
+  },
+  {
+   "name": "stand_a",
+   "files": [
+    "state_stand_a.webp"
+   ],
+   "parallax": 1.0,
+   "x": 940.333,
+   "y": 164.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & !ah_letter_8"
+  },
+  {
+   "name": "stand_b",
+   "files": [
+    "state_stand_b.webp"
+   ],
+   "parallax": 1.0,
+   "x": 940.333,
+   "y": 164.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah_letter_8"
   }
  ],
  "fg": [
@@ -231,7 +255,7 @@
    "color": "#ffc868",
    "energy": 0.07,
    "flicker": "none",
-   "unless": "quest:velvet4=done | a4_brass_up"
+   "unless": "quest:velvet4=done | a4_brass_up | act4_done & !ah_letter_8 | act4_done & ah_letter_8"
   },
   {
    "x": 30,
@@ -353,7 +377,7 @@
    "color": "#ffc070",
    "energy": 0.16,
    "flicker": "none",
-   "requires": "a4_brass_up | quest:velvet1=done | quest:velvet4=done"
+   "requires": "a4_brass_up | act4_done | quest:velvet1=done | quest:velvet4=done"
   },
   {
    "x": 1104.6,
@@ -362,7 +386,7 @@
    "color": "#ff9a90",
    "energy": 0.14,
    "flicker": "none",
-   "requires": "a4_brass_up | quest:velvet1=done | quest:velvet4=done"
+   "requires": "a4_brass_up | act4_done | quest:velvet1=done | quest:velvet4=done"
   },
   {
    "x": 1294.2,
@@ -371,7 +395,7 @@
    "color": "#ffd890",
    "energy": 0.14,
    "flicker": "none",
-   "requires": "a4_brass_up | quest:velvet1=done | quest:velvet4=done"
+   "requires": "a4_brass_up | act4_done | quest:velvet1=done | quest:velvet4=done"
   },
   {
    "x": 1460.8,
@@ -380,7 +404,7 @@
    "color": "#ffb070",
    "energy": 0.14,
    "flicker": "none",
-   "requires": "a4_brass_up | quest:velvet1=done | quest:velvet4=done"
+   "requires": "a4_brass_up | act4_done | quest:velvet1=done | quest:velvet4=done"
   },
   {
    "x": 930,
@@ -389,7 +413,7 @@
    "color": "#ffc070",
    "energy": 0.12,
    "flicker": "none",
-   "requires": "a4_brass_up | quest:velvet3=done | quest:velvet4=done"
+   "requires": "a4_brass_up | act4_done | quest:velvet3=done | quest:velvet4=done"
   }
  ],
  "reflect": [
@@ -473,7 +497,7 @@
     6.5
    ],
    "alpha": 0.22,
-   "requires": "quest:velvet4=done | a4_brass_up"
+   "requires": "a4_brass_up | act4_done | quest:velvet4=done"
   },
   {
    "rect": [
@@ -483,7 +507,7 @@
     5.8
    ],
    "alpha": 0.22,
-   "requires": "quest:velvet4=done | a4_brass_up"
+   "requires": "a4_brass_up | act4_done | quest:velvet4=done"
   },
   {
    "rect": [
@@ -493,7 +517,7 @@
     7.9
    ],
    "alpha": 0.22,
-   "requires": "quest:velvet4=done | a4_brass_up"
+   "requires": "a4_brass_up | act4_done | quest:velvet4=done"
   }
  ],
  "props": {
@@ -874,7 +898,7 @@
      8.1
     ]
    ],
-   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up"
+   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up | act4_done & !ah_letter_8 | act4_done & ah_letter_8"
   },
   {
    "type": "window",
@@ -893,7 +917,7 @@
      8.1
     ]
    ],
-   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up"
+   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up | act4_done & !ah_letter_8 | act4_done & ah_letter_8"
   },
   {
    "type": "window",
@@ -956,7 +980,7 @@
      8.1
     ]
    ],
-   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up"
+   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up | act4_done & !ah_letter_8 | act4_done & ah_letter_8"
   },
   {
    "type": "window",
@@ -975,7 +999,7 @@
      8.1
     ]
    ],
-   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up"
+   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up | act4_done & !ah_letter_8 | act4_done & ah_letter_8"
   },
   {
    "type": "window",
@@ -1049,7 +1073,7 @@
      8.1
     ]
    ],
-   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up"
+   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up | act4_done & !ah_letter_8 | act4_done & ah_letter_8"
   },
   {
    "type": "window",
@@ -1068,7 +1092,7 @@
      8.1
     ]
    ],
-   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up"
+   "unless": "quest:velvet3=done | quest:velvet4=done | a4_brass_up | act4_done & !ah_letter_8 | act4_done & ah_letter_8"
   },
   {
    "type": "birds",
@@ -1084,92 +1108,6 @@
    "x": 664,
    "y": 233,
    "count": 4
-  },
-  {
-   "type": "window",
-   "rect": [
-    1347.6,
-    150,
-    14.0,
-    35.0
-   ],
-   "kind": "same",
-   "lit": true,
-   "requires": "a4_brass_up | quest:velvet3=done | quest:velvet4=done"
-  },
-  {
-   "type": "window",
-   "rect": [
-    1370.5,
-    150,
-    14.0,
-    35.0
-   ],
-   "kind": "same",
-   "lit": true,
-   "requires": "a4_brass_up | quest:velvet3=done | quest:velvet4=done"
-  },
-  {
-   "type": "window",
-   "rect": [
-    1430.9,
-    150,
-    14.0,
-    35.0
-   ],
-   "kind": "same",
-   "lit": true,
-   "requires": "a4_brass_up | quest:velvet3=done | quest:velvet4=done"
-  },
-  {
-   "type": "window",
-   "rect": [
-    1453.8,
-    150,
-    14.0,
-    35.0
-   ],
-   "kind": "same",
-   "lit": true,
-   "requires": "a4_brass_up | quest:velvet3=done | quest:velvet4=done"
-  },
-  {
-   "type": "window",
-   "rect": [
-    1514.2,
-    150,
-    14.0,
-    35.0
-   ],
-   "kind": "same",
-   "lit": true,
-   "before": [
-    [
-     1523.8,
-     186.5,
-     8.1
-    ]
-   ],
-   "requires": "a4_brass_up | quest:velvet3=done | quest:velvet4=done"
-  },
-  {
-   "type": "window",
-   "rect": [
-    1537.2,
-    150,
-    14.0,
-    35.0
-   ],
-   "kind": "same",
-   "lit": true,
-   "before": [
-    [
-     1544.8,
-     186.5,
-     8.1
-    ]
-   ],
-   "requires": "a4_brass_up | quest:velvet3=done | quest:velvet4=done"
   },
   {
    "type": "flicker",
@@ -1380,6 +1318,92 @@
    ],
    "period": 46,
    "parallax": 0.26
+  },
+  {
+   "type": "window",
+   "rect": [
+    1347.6,
+    150,
+    14.0,
+    35.0
+   ],
+   "kind": "same",
+   "lit": true,
+   "requires": "a4_brass_up | act4_done | quest:velvet3=done | quest:velvet4=done"
+  },
+  {
+   "type": "window",
+   "rect": [
+    1370.5,
+    150,
+    14.0,
+    35.0
+   ],
+   "kind": "same",
+   "lit": true,
+   "requires": "a4_brass_up | act4_done | quest:velvet3=done | quest:velvet4=done"
+  },
+  {
+   "type": "window",
+   "rect": [
+    1430.9,
+    150,
+    14.0,
+    35.0
+   ],
+   "kind": "same",
+   "lit": true,
+   "requires": "a4_brass_up | act4_done | quest:velvet3=done | quest:velvet4=done"
+  },
+  {
+   "type": "window",
+   "rect": [
+    1453.8,
+    150,
+    14.0,
+    35.0
+   ],
+   "kind": "same",
+   "lit": true,
+   "requires": "a4_brass_up | act4_done | quest:velvet3=done | quest:velvet4=done"
+  },
+  {
+   "type": "window",
+   "rect": [
+    1514.2,
+    150,
+    14.0,
+    35.0
+   ],
+   "kind": "same",
+   "lit": true,
+   "before": [
+    [
+     1523.8,
+     186.5,
+     8.1
+    ]
+   ],
+   "requires": "a4_brass_up | act4_done | quest:velvet3=done | quest:velvet4=done"
+  },
+  {
+   "type": "window",
+   "rect": [
+    1537.2,
+    150,
+    14.0,
+    35.0
+   ],
+   "kind": "same",
+   "lit": true,
+   "before": [
+    [
+     1544.8,
+     186.5,
+     8.1
+    ]
+   ],
+   "requires": "a4_brass_up | act4_done | quest:velvet3=done | quest:velvet4=done"
   },
   {
    "type": "anim",
