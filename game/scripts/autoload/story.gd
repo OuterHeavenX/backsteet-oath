@@ -477,13 +477,6 @@ func _way_round(room: Node, from: Vector2, to: Vector2) -> Array:
 				return way.slice(1, 4)
 	return []
 
-## Nobody stands behind a stack of crates and walks on the spot.
-func _walk_round(room: Node, p: Actor, to: Vector2, pace: float) -> void:
-	if not _free_way(room, p.position, to):
-		for stop in _way_round(room, p.position, to):
-			await room.walk_to(p, stop, pace)
-	await room.walk_to(p, to, pace)
-
 ## The nearest place to spots[0] where it and all the others, moved along with it, are in the open.
 func _open_spot(room: Node, spots: Array) -> Vector2:
 	var ways: Array = []
@@ -526,7 +519,10 @@ func _face_to_face(room: Node, who: Array, pose: String = "one_knee") -> void:
 		var tw := a.create_tween()
 		tw.tween_property(a, "position", to, maxf(0.35, a.position.distance_to(to) / 160.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var pace := clampf(p.position.distance_to(spot) / 1.3, 80.0, 220.0)
-	await _walk_round(room, p, spot, pace)
+	if not _free_way(room, p.position, spot):      # nobody stands behind a stack of crates and walks on the spot
+		for stop in _way_round(room, p.position, spot):
+			await room.walk_to(p, stop, pace)
+	await room.walk_to(p, spot, pace)
 	if _valid(room) and is_instance_valid(p):
 		p.facing = -int(side)
 
@@ -556,7 +552,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			b.set_meta("scripted_freeze", true)
 			b.frozen = true
 	room.set_cutscene(true)
-	if cfg.id == "kowal":      # the lights first: her lantern has gone out
+	if cfg.id == "kowal":                  # light, before he walks up to her
 		room.end_light_contest()
 		room.vis.set_darkness(1.0, 1.2)
 	if LOSERS.has(str(cfg.id)):
@@ -1339,9 +1335,7 @@ func _eli_found(room: Node) -> void:
 	var eli: NPC = room.find_npc("eli")
 	if eli == null:
 		eli = room.spawn_npc("eli", "eli", Vector2(640, 250), {"mode": "cower", "talk": false})
-	await _walk_round(room, room.player, eli.position + Vector2(-42, 8), 80.0)
-	if not _valid(room):
-		return
+	await room.walk_to(room.player, eli.position + Vector2(-42, 8), 80.0)
 	room.player.facing = 1
 	eli.mode = "idle"
 	eli.set_state("idle")
@@ -1656,7 +1650,7 @@ func _tess_neon(room: Node) -> void:
 	var side := -1.0 if p.position.x < at.x else 1.0
 	if at.x + 46.0 * side < 26.0 or at.x + 46.0 * side > room.width - 26.0 or room.point_blocked(Vector2(at.x + 46.0 * side, at.y + 6), 8.0):
 		side = -side      # a wall is there
-	await _walk_round(room, p, Vector2(at.x + 46.0 * side, at.y + 6), 85.0)
+	await room.walk_to(p, Vector2(at.x + 46.0 * side, at.y + 6), 85.0)
 	if not _valid(room):
 		return
 	p.facing = -int(side)

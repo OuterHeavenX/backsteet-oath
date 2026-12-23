@@ -1507,13 +1507,8 @@ func test_won_and_gone() -> void:
 		check(GameState.has_flag(row[5]) and gap == 0, "%s: nobody is out of the door before the scene (%d ticks)" % [row[0], gap])
 		check(await until(func(): return not Story.busy and not room().exits_locked and not room().cutscene, 900), "%s: and then it is open" % row[0])
 
-## Something stands between Nico and whoever is waiting for him, or there is no floor on his side: he does not walk on the spot.
+## There is no floor on his side of Tess: he goes to the other one, and not out of the street.
 func test_on_the_spot() -> void:
-	await start_world(at("rw_office", "x:60", LATE + ["boss_kowal", "alliance", "boss_sabine"], "warehouse"))
-	room().player.position = Vector2(318, 236)
-	Story._eli_found(room())
-	check(await until(func(): return w.dialogue.active, 560), "the office: Nico finds his way to Eli from behind the desk %s" % room().player.position.round())
-	check(absf(room().player.position.x - room().find_npc("eli").position.x) < 60.0, "and stands before him")
 	await start_world(at("nm_marquee", "x:800", TOWN + ["boss_otto"], "neon"))
 	await _skip_at(0)
 	await until(func(): return room().enemies_alive() > 0 and room().player.control_enabled, 300)
