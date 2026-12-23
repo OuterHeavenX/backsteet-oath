@@ -100,6 +100,7 @@ func _ready() -> void:
 	await test_six_fifteen()
 	await test_price()
 	await test_first_acts()
+	await test_last_look()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1157,3 +1158,126 @@ func test_first_acts() -> void:
 		await _skip_at(0)
 		await until(idle, 900)
 		check(await until(func(): return room().find_npc("rook") == null, 200) and GameState.has_flag("act3_started") and GameState.has_key("cassette"), "the garage, skipped at line %d: Rook goes and the story goes on" % n)
+
+func _fight_here(id: String, spawn: String, flags: Array, stage: String) -> Array:
+	await start_world(at(id, spawn, flags, stage))
+	var r := room()
+	for wv in r.enc.get("waves", []):
+		r.waves_done[wv.id] = true
+	r.active_waves.clear()
+	r.wave_queue.clear()
+	for a in r.actors.duplicate():
+		if a is Enemy:
+			r.remove_actor(a)
+	Story.start_boss(r, r.enc.boss)
+	await frames(2)
+	return r.actors.filter(func(a): return a is Boss)
+
+## What the critics of the finished game stumbled over: who stands where when it counts.
+func test_last_look() -> void:
+	var idle := func(): return not Story.busy and not w.dialogue.active and not room().cutscene
+	# whoever is beaten at a wall is not hidden by what stands there, and neither is Nico
+	for row in [["rw_floor", "rook", "rook", [40.0, 1090.0]], ["oq_chainlot", "duke", "chain_dogs", [770.0, 1400.0]], ["iy_foundry", "otto", "foundry", [40.0, 720.0]],
+			["cm_pier", "pikes", "pikes", [700.0, 1260.0]]]:
+		for x in row[3]:
+			await start_world(at(row[0], "x:%d" % int(clampf(x - 60.0, 40.0, 1000.0)), LATE, "x"))
+			_beaten(["rhea", "lou"] if row[1] == "pikes" else [row[1]], x)
+			room().player.position.x = clampf(x - 90.0, 20.0, room().width - 20.0)
+			var them := room().actors.filter(func(a): return a is Boss)
+			await Story._face_to_face(room(), them, "one_knee")
+			await frames(60)
+			var p := room().player
+			check((them + [p]).all(func(a): return Story._in_the_open(room(), a.position)), "%s, beaten at %d: everybody can be seen %s" % [row[1], int(x), (them + [p]).map(func(a): return a.position.round())])
+			check(absf(them[0].position.x - p.position.x) > 40.0 and signf(them[0].position.x - p.position.x) == p.facing and them[0].facing == -p.facing, "%s, beaten at %d: face to face" % [row[1], int(x)])
+	# introductions: he looks at them and they at him, also at the far end of the room
+	for row in [["oq_chainlot", "chain_dogs"], ["iy_foundry", "foundry"]]:
+		for x in [1400, 960]:
+			var b: Boss = (await _fight_here(row[0], "x:%d" % x, PAST_DUKE.filter(func(f): return f != "boss_duke"), row[1]))[0]
+			await until(func(): return w.dialogue.active, 300)
+			var p := room().player
+			check(absf(b.position.x - p.position.x) >= Story.MEETING and signf(b.position.x - p.position.x) == p.facing and b.facing == -p.facing, "%s speaks to Nico's face at %d (%s, %s)" % [b.boss_id, x, b.position.round(), p.position.round()])
+			await _skip_at(0)
+	# the sister who falls first is still there when the other one is down
+	var two: Array = await _fight_here("cm_pier", "x:600", PAST_DUKE + ["met_jett", "pikes_intro_seen"], "pikes")
+	await until(func(): return not room().boss_actors.is_empty() and idle.call(), 300)
+	for b in two:
+		b.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60}, 99999.0, 1, false)
+		await frames(300 if b == two[0] else 1)
+		check(is_instance_valid(two[0]) and two[0].visible, "the first of the Pike sisters stays where she fell")
+	await until(func(): return w.dialogue.active, 900)
+	check(room().actors.filter(func(a): return a is Boss and a.visible and a.scripted_anim == "one_knee").size() == 2, "both Pike sisters speak")
+	# Eli: she shouts at him and hugs him, not Nico; skipped, nobody stays in the embrace
+	for n in [4, 3, 0]:
+		await start_world(at("rw_office", "x:60", LATE + ["boss_kowal", "alliance", "boss_sabine"], "warehouse"))
+		Story._eli_found(room())
+		await _to_line(mini(n, 2))
+		var eli := room().find_npc("eli")
+		var mara := room().find_npc("mara")
+		if n > 0:
+			check(eli.facing == 1 and mara.facing == -1 and mara.position.x > eli.position.x + 15.0 and room().player.position.x < eli.position.x - 25.0, "Mara and Eli look at each other, and nobody hides anybody")
+			await _to_line(3)
+			await frames(40)
+			check(room().couple != null and room().couple.visible and not mara.visible, "Mara hugs Eli")
+		if n == 4:
+			await _to_line(4)
+			await frames(60)
+			check(room().couple == null and eli.visible and mara.visible and eli.facing == -1, "and lets him go to talk to Nico")
+		await _skip_at(0)
+		await until(idle, 900)
+		check(GameState.has_flag("found_eli") and room().couple == null and (not is_instance_valid(eli) or eli.visible) and (not is_instance_valid(mara) or mara.visible), "the office, left at line %d: the story goes on" % n)
+	# the bridge: two guys, then the others
+	for tess in [true, false]:
+		for n in [5, 0]:
+			await start_world(at("fr_bridge", "x:300", LATE + ["boss_kowal"] + (["tess_raid_done"] if tess else []), "floodgate"))
+			var crew := func() -> int: return room().actors.filter(func(a): return a is Enemy and a.ally).size()
+			await _to_line(1 if n > 0 else 0)
+			check(crew.call() == 2, "\"That's... two guys.\" (%d)" % crew.call())
+			if n > 0:
+				await _to_line(3)
+				check(crew.call() == 4, "the Pike sisters come on Lou's line (%d)" % crew.call())
+				await _to_line(5)
+				await frames(150)
+				check(crew.call() == 5 and room().on_screen(room().actor_for("duke"), 0.0) and room().actor_for("duke").scripted_anim == "", "Duke on his")
+			await _skip_at(0)
+			await until(func(): return not room().cutscene, 200)
+			await frames(200)
+			var them := room().actors.filter(func(a): return a is Enemy and a.ally)
+			check(them.size() == 5 and them.all(func(a): return a.scripted_anim == "" and not a.frozen), "all five fight, left at line %d" % n)
+	# the garage: a box is held, it does not float over the cap
+	await start_world(at("oq_brickrow", "x:130", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto", "boss_jett"], "return_home"))
+	await _to_line(0)
+	for m in room().actors.filter(func(a): return a is Enemy and a.held == "crate"):
+		check(m.weapon_spr.position.y > -20.0 and m.weapon_spr.position.x > 5.0, "he holds the box before his chest %s" % m.weapon_spr.position)
+	# the Mile: Tess goes while the line says so, bat and all
+	for n in [11, 1]:
+		await start_world(at("nm_marquee", "x:800", PAST_DUKE + ["met_jett", "boss_pikes", "boss_otto"], "neon"))
+		await _skip_at(0)
+		for i in 60:
+			_knock_out_all()
+			await frames(10)
+			if w.dialogue.active:
+				break
+		await _to_line(n)
+		var t := room().find_npc("tess")
+		if n == 11:
+			var from := t.position.x
+			await frames(40)
+			check(w.dialogue.active and t.anim == "bat_walk" and absf(t.position.x - from) > 30.0 and signf(t.position.x - room().player.position.x) == t.facing, "Tess walks away from him with the bat on her shoulder")
+		else:
+			check(t.anim == "bat", "Tess has the bat on her shoulder")
+		await _skip_at(0)
+		await until(idle, 300)
+		check(await until(func(): return room().find_npc("tess") == null, 400) and GameState.has_flag("tess_neon_done"), "Tess has gone, left at line %d" % n)
+	# midnight on the roof is dark, and the next evening is not
+	for n in [2, 0]:
+		await start_world(at("int_records", "south", LATE, "tess_roof"))
+		await _skip_at(0)
+		await until(func(): return room().room_id == "oq_roof", 600)
+		await _skip_at(0)
+		await until(func(): return w.dialogue.active and w.dialogue.full_text.begins_with("Midnight"), 600)
+		check(room().vis.darkness < 0.5 and room().modulate.b > room().modulate.r * 1.5, "midnight on the roof (%.2f)" % room().vis.darkness)
+		await _to_line(n)
+		await _skip_at(0)
+		await _skip_at(0)
+		await until(idle, 900)
+		check(is_equal_approx(room().vis.darkness, 1.0) and room().modulate == Color.WHITE and not SceneFlow.is_black() and room().player.scripted_anim == "", "evening again, left at line %d" % n)

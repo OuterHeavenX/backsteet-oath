@@ -638,6 +638,7 @@ func _say_with(room: Node, id: String, cues: Dictionary) -> void:
 		cue.call()
 
 const NIGHT := Color(0.55, 0.7, 1.25)
+const NIGHT_WARM := Color(1.0 / 0.55, 0.74 / 0.7, 0.42 / 1.25)      # lamps stay warm in the blue
 const NIGHT_LAMPS := [[Vector2(361, 170), 74.0, 0.3], [Vector2(520, 150), 44.0, 0.85], [Vector2(572, 52), 40.0, 0.8]]
 const NIGHT_STALL := Rect2(326, 138, 71, 52)      # the kippers, and whoever sells them
 
@@ -659,6 +660,31 @@ func _lit_window(room: Node, r: Rect2, col: Color) -> Sprite2D:
 				return w
 	return null
 
+## Night falls over the painted street: everything blue and dark but the lamps, each [where, how large, how bright]. The scene
+## changes while the screen is black. `ahead` = how far before Nico the light on the ground lies. What was put up comes back, for _day.
+func _night(room: Node, places: Array, ahead: float = 40.0) -> Array:
+	room.modulate = NIGHT
+	room.vis.set_darkness(0.36, 0.01)
+	var lamps: Array = []
+	for l in places:
+		var g: Sprite2D = room.vis.new_glow(l[1])
+		room.vis.paint_glow(g, NIGHT_WARM, l[2])
+		g.position = l[0]
+		room.glow_front.add_child(g)
+		lamps.append(g)
+	room.vis.add_follow_light(room.player, 110.0, NIGHT_WARM, 0.34, Vector2(ahead, -8), true)
+	return lamps
+
+func _day(room: Node, lamps: Array) -> void:
+	for g in lamps:
+		g.queue_free()
+	for g in room.vis.glows.duplicate():
+		if g.get("follow") == room.player:
+			g.spr.queue_free()
+			room.vis.glows.erase(g)
+	room.vis.set_darkness(1.0, 0.01)
+	room.modulate = Color.WHITE
+
 ## 12:40 at night on the same pier: the sisters have gone home, one stall still has its lamp and its radio on, and Nico is up.
 ## It ends in the light of the next day, at the same stall.
 func _radio_night(room: Node, gang: Array) -> void:
@@ -672,20 +698,10 @@ func _radio_night(room: Node, gang: Array) -> void:
 	var p: Player = room.player
 	p.position = Vector2(312, 250)
 	room.act(p, "pockets", 1)
-	room.modulate = NIGHT
-	room.vis.set_darkness(0.36, 0.01)
-	var warm := Color(1.0, 0.74, 0.42) / NIGHT      # lamps stay warm in the blue
-	var lamps: Array = []
-	for l in NIGHT_LAMPS:
-		var g: Sprite2D = room.vis.new_glow(l[1])
-		room.vis.paint_glow(g, warm, l[2])
-		g.position = l[0]
-		room.glow_front.add_child(g)
-		lamps.append(g)
-	var lit := _lit_window(room, NIGHT_STALL, warm)
+	var lamps := _night(room, NIGHT_LAMPS)
+	var lit := _lit_window(room, NIGHT_STALL, NIGHT_WARM)
 	if lit != null:
 		lamps.append(lit)
-	room.vis.add_follow_light(p, 110.0, warm, 0.34, Vector2(40, -8), true)
 	room.focus_camera(400)
 	room._update_camera(true)
 	Audio.play_music("safe_hub", 0.8)
@@ -695,14 +711,7 @@ func _radio_night(room: Node, gang: Array) -> void:
 		await _say("tess_radio_1")
 	await SceneFlow.fade_out(0.7)
 	if _valid(room):
-		for g in lamps:
-			g.queue_free()
-		for g in room.vis.glows.duplicate():
-			if g.get("follow") == p:
-				g.spr.queue_free()
-				room.vis.glows.erase(g)
-		room.vis.set_darkness(1.0, 0.01)
-		room.modulate = Color.WHITE
+		_day(room, lamps)
 		room.act(p, "")
 	await SceneFlow.fade_in(0.8)
 
@@ -1648,14 +1657,28 @@ func _tess_roof(room: Node) -> void:
 	GameState.give_gear("rosie_mixtape")
 	_note("tess_truth")
 	_set_stage("underline")
-	# they get up; she goes on the air from up here, he listens and looks at the red lamp on the mast
+	# they get up and stay until midnight; she goes on the air from up here, he listens and looks at the red lamp on the mast
 	roof.walk_to(t2, Vector2(318, 266), 70.0)
 	await roof.walk_to(roof.player, Vector2(368, 268), 70.0)
 	if not _valid(roof):
 		return
+	await SceneFlow.fade_out(0.7)
+	if not _valid(roof):
+		SceneFlow.fade_in(0.3)
+		return
 	roof.act(t2, "headphones", 1)
 	roof.act(roof.player, "look_up", 1)
-	await _say("tess_radio_3")
+	var lamps := _night(roof, ROOF_LAMPS, -25.0)      # (the light lies between the two)
+	Audio.sfx("radio_static", -14.0)
+	await SceneFlow.fade_in(0.8)
+	if _valid(roof):
+		await _say("tess_radio_3")
+	await SceneFlow.fade_out(0.7)
+	if _valid(roof):      # the next evening
+		_day(roof, lamps)
+		roof.act(t2, "")
+		roof.act(roof.player, "")
+	await SceneFlow.fade_in(0.8)
 	if not _valid(roof):
 		return
 	await _say("act3_card")
