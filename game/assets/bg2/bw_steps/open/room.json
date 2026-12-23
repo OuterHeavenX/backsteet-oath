@@ -49,6 +49,54 @@
    "density": 3,
    "repeat": false,
    "requires": "act4_done"
+  },
+  {
+   "name": "sandwich",
+   "files": [
+    "state_sandwich.webp"
+   ],
+   "parallax": 1.0,
+   "x": 344.333,
+   "y": 168.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:bigtop"
+  },
+  {
+   "name": "lid",
+   "files": [
+    "state_lid.webp"
+   ],
+   "parallax": 1.0,
+   "x": 526.667,
+   "y": 204.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "gate:line & sx_sea_open"
+  },
+  {
+   "name": "plaque",
+   "files": [
+    "state_plaque.webp"
+   ],
+   "parallax": 1.0,
+   "x": 528.333,
+   "y": 180.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah:plaque"
+  },
+  {
+   "name": "bench_two",
+   "files": [
+    "state_bench_two.webp"
+   ],
+   "parallax": 1.0,
+   "x": 535.333,
+   "y": 159.667,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done & ah:bench"
   }
  ],
  "fg": [
@@ -468,6 +516,25 @@
    "fps": 7
   },
   {
+   "type": "anim",
+   "file": "an_bench_gull.webp",
+   "x": 461.667,
+   "y": 198.667,
+   "density": 3,
+   "cell": [
+    101,
+    80
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 1.2,
+   "wait": [
+    2.0,
+    7.0
+   ],
+   "requires": "act4_done & ah:bench"
+  },
+  {
    "type": "drift",
    "file": "sp_barge384.webp",
    "x": 384,
@@ -504,6 +571,33 @@
    "speed": 4,
    "squash": 1.0,
    "parallax": 0.25
+  },
+  {
+   "type": "still",
+   "file": "sp_bench_cushion.webp",
+   "x": 508,
+   "y": 212,
+   "pivot": [
+    24,
+    36
+   ],
+   "density": 3,
+   "name": "bench_cushion",
+   "z": 21,
+   "requires": "never"
+  },
+  {
+   "type": "still",
+   "file": "sp_bench_shoes.webp",
+   "x": 508,
+   "y": 226,
+   "pivot": [
+    42,
+    45
+   ],
+   "density": 3,
+   "name": "bench_shoes",
+   "requires": "never"
   }
  ]
 }
