@@ -111,7 +111,7 @@ with open(os.path.join(HERE_HATS, 'hats.json')) as _fh:
 
 def company(K, i):
     bt.figures([bt._job(COMPANY[j][0], q, dict(COMPANY[j][2]) if COMPANY[j][0] != 'otto' or n != 1 else dict(hat=None)) for j in range(10) for n, q in enumerate(_poses(j))])
-    bt.lit_card(_picture(i), K.u, K.y, 420, 72, -1.0, 1., 'company')
+    bt.lit_card(_picture(i), K.u, K.y, 420, 72, -1.0, 1.22, 'company')
 
 
 THINGS = dict(company=dict(fn=company, room='bw_bigtop@show', u=430, y=168, cell=(0, 420, 0, 72), frames=4, cut=True))

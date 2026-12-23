@@ -243,8 +243,8 @@ def hall(K):
         s = ul.Shell(d, Z(Y_V, d), 5.5)
         g = G('vault')
         s.skin(g, X(a), X(b), vt)
-        for u in (PIL + (1697,) if d == WD else (119, 263, 442) if a < 0 else (1710,)):
-            s.rib(g, X(u), .56, .16, pm)
+        for u in (PIL + (1697,) if d == WD else (119, 263, 442) if a < 0 else (1704.5,)):
+            s.rib(g, X(u), .56, .16, pm, y1=25.)
         g.build()
     g, r = G('crack noink flat'), random.Random(9)
     pts = [(1000 + 12 * i, 11 + 5 * math.sin(i * .37) + r.uniform(-2.6, 2.6)) for i in range(59)]
@@ -282,11 +282,11 @@ def ripples(op, v=3):
     n = 512
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / (n - 1) * 2 - 1
     r = np.hypot(xx, yy)
-    a = 1 / (1 + np.exp(np.clip((r - .90) * 46, -30, 30)))
+    a = 1 / (1 + np.exp(np.clip((r - .955) * 80, -30, 30)))
     t = np.arctan2(yy, xx)
     q = sg.net(n, n, 86, 120, 5 if op else 2, 7.)
     k = (.50 + .62 * q) * a * (1 - .22 * r ** 2)
-    c0, c1 = (np.array([.42, .92, 1.]), np.array([1., .80, .50])) if op else (np.array([.80, 1., .50]), np.array([1., .80, .40]))
+    c0, c1 = (np.array([.50, .86, .92]), np.array([1., .80, .50])) if op else (np.array([.80, 1., .50]), np.array([1., .80, .40]))
     w = np.clip((yy + .9) / 1.8 if not op else r ** 5, 0, 1)[..., None]
     im = (c0 * (1 - w) + c1 * w) * k[..., None]
     return Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8), 'RGB')
@@ -313,20 +313,27 @@ def geo_image(path):
 def sun_in(K, n):
     """the sea shines in at window n"""
     op, u = is_open(K), WINS[n]
-    k = .42 if op else 1.
+    k = .34 if op else 1.
     T, h = Vector((X(u + 34), D(268), 0)), 4.2                                               # middle of the disc on the floor
     way = Vector((.20, -.42, -1.))
     at = T - way * h
-    e = X(156) / 2 / .90
+    e = X(156) / 2 / .965                                                                    # (no wider: the beams of the neighbors pass close by)
     f = ripples(op)
     c = geo.card(f, 0, 0, 2 * e, 2 * e, name='slide solid noink')
     c.data.materials[0] = gobo(f)
-    c.location, c.rotation_euler = at + way * .05, (math.radians(-90), 0, 0)
-    for q in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission'):
-        setattr(c, q, False)
-    o = lamp('AREA', tuple(at), 1500 * k, '#ffffff', 2 * e, size_y=2 * e)
+    c.location, c.rotation_euler = at + way * 1.7, (math.radians(-90), 0, 0)
+    fr, m = G('slide frame noink'), flat('#000000')                                          # nothing passes beside the slide
+    q = at + way * 1.7
+    for a, b, y0, y1 in ((-e, e, e - .02, e + 1.4), (-e, e, -e - 1.4, -e + .02)):
+        fr.quadz(q.x + a, q.x + b, q.y + y0, q.y + y1, q.z - .01, m)
+    fr = fr.build()
+    for o in (c, fr):
+        for q in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission'):
+            setattr(o, q, False)
+    o = lamp('AREA', tuple(at), 1900 * k * .785, '#ffffff', 1.95 * e, size_y=1.95 * e)
+    o.data.shape = 'ELLIPSE'                                                                 # a square one shines past the slide with its corners
     geo.aim(o, tuple(T))
-    o.data.spread = math.radians(4)
+    o.data.spread = math.radians(2.4)
     # light that fills the sleeve, the track and the near edge of the platform
     o = lamp('AREA', (X(u), WD + .30, Z(112, WD)), 150 * k, '#7fd8e0' if op else '#d8f0a0', 3.4, size_y=3.4)
     geo.aim(o, (X(u + 26), D(236), 0))
@@ -460,6 +467,7 @@ def west(K):
         g.box(X(u - 6), X(u + 6), d - .10, d, .5, .56, br)
     ul.voussoirs(g, xm, zt - hm, hm, hm, .30, d - .10, d + .02, stone('#5a7674', .6, .6), foot=0.)
     ul.voussoirs(g, xs, zt - 1.1, hsx, 1.1, .26, d - .10, d + .02, stone('#6a8682', .6, .6), foot=0.)
+    g.quad(X(-8), X(446), -5., zv, 9., flat('#05080a', .95, 0.))
     g.build()
     ul.bore(K, 48, 206, hw=hm - .02, hs=2.35, rise=1.42, d=d + .4, dx=-4, dy=46, s=.24, kind='iron', lamp='#ffb060' if op else None, power=90, deep=5.)
     # ---- the buffer nobody has ever touched. After Opening Day the line goes on, and it is gone
@@ -491,9 +499,9 @@ def west(K):
     pic(line_map(), 119, 144, 56, 42.5, d - .10, 'map solid sharp')
     ul.tube(K, 'tube1', 119, 84, w=1.3, d=.30, power=110 if not op else 150, color='#d2f0e4', top=64, glow=.09)
     # ---- the stairs to Seagate Steps
-    g, T, E = G('stairs'), stone('#5c6e72', .6, .7, speck=.3), stone('#8a9c9c', .5, .6)
+    g, T, E = G('stairs'), stone('#4a5e64', .6, .7, speck=.3), stone('#9ab0ae', .5, .4)
     ri, ru, d0, n = .17, .285, d + .14, 11
-    worn = stone('#8aa09e', .5, .4, speck=.3)
+    worn = stone('#5e747a', .45, .5, speck=.3)
     for i in range(n):
         g.box(xs - hsx - .1, xs + hsx + .1, d0 + i * ru, d0 + (i + 1) * ru + .02, 0, (i + 1) * ri, T)
         w = .46 - .05 * math.sin(i * 1.7)                                                     # one man's way up, a little to the right
@@ -508,14 +516,17 @@ def west(K):
         for t in (0., .25, .5, .75, 1.):
             g.rod((q, a[0] + (b[0] - a[0]) * t, b[1] * t), (q, a[0] + (b[0] - a[0]) * t, b[1] * t + .88), .022, iron(), 6)
         g.tube([(q, a[0] - .24, .74), (q, a[0] - .05, .88), (q, b[0], zl + .88), (q, b[0] + .3, zl + .88)], .034, m, 9)
-        for t in np.linspace(0, 1, 12):
-            pass
+    q = xs - hsx + .42                                                                        # the broom, and the bucket that goes with it
+    g.rod((q, d0 + .5, .40), (q + .20, d0 + 1.05, 1.95), .020, wood('#b8844c', .4, .5, .4), 7)
+    g.slab([(q - .20, .34), (q + .16, .34), (q + .10, .56), (q - .12, .56)], d0 + .42, d0 + .54, wood('#d8b060', .5, .8, .5, along='z'))
+    g.lathe([(.12, 0), (.16, .26), (.15, .26), (.11, .02), (0, .02)], xs - .62, d0 + 1.0, 4 * ri, galv(), 18)
+    g.tube([(xs - .62 + .155 * math.cos(a), d0 + 1.0, 4 * ri + .25 + .14 * math.sin(a)) for a in np.linspace(0, math.pi, 9)], .008, iron(), 5)
     g.box(xs - hsx - .1, xs + hsx + .1, dl + 1.36, dl + 1.42, zl, zl + .10, pm)
     g.build()
-    pic(enamel(('SEAGATE STEPS',), 52, 11, '#28406a'), 196, SY(zl + 1.62, dl + 1.36), 52, 11, dl + 1.36, 'steps solid sharp', glow=.35)
-    o = lamp('AREA', (xs + 1.3, dl + .7, zl + 2.0), 260 if not op else 330, '#ffd8a0' if op else '#d4e6f4', 1.4, size_y=1.2)
+    pic(enamel(('SEAGATE STEPS',), 52, 11, '#28406a'), 196, SY(zl + .30, dl + 1.36), 50, 10, dl + 1.36, 'steps solid sharp', glow=.35)
+    o = lamp('AREA', (xs + 1.3, dl + .7, zl + 2.0), 150 if not op else 230, '#ffd8a0' if op else '#d4e6f4', 1.4, size_y=1.2)
     geo.aim(o, (xs - .3, dl + .6, zl))
-    o = lamp('AREA', (xs + .4, dl + .2, zl + 2.7), 420 if not op else 520, '#ffd8a0' if op else '#cfe2f4', 1.6, size_y=.5)
+    o = lamp('AREA', (xs + .4, dl + .2, zl + 2.7), 170 if not op else 280, '#ffd8a0' if op else '#cfe2f4', 1.6, size_y=.5)
     geo.aim(o, (xs + .1, -1.6, 0))
     o.data.spread = math.radians(60)
     K.add_life('shaft', x=200, y=128, w=52, h=86, angle=7, color='#ffe0b0' if op else '#cfe4ff', energy=.10)
@@ -676,7 +687,7 @@ def office(K):
         g.lathe([(.125, .0), (.135, .02), (.125, .17), (.08, .20), (0, .20)], X(431.6), 2.3, zs + .04, paint('#f6f2e6', .2, 0., .02), 16)
     g.build()
     K.add_ambient('steam', X_(413), 158, w=4, h=4, rate=3)
-    pic(words(('WEATHER TODAY:', 'SEA.' if op else 'NONE.'), 36, 11, '#1c2a26', '#f0ead4', 'PermanentMarker', sizes=(1, 1.25)), 306, 161, 36, 11, B - .04, 'weather sharp')
+    pic(words(('WEATHER TODAY:', 'SEA.' if op else 'NONE.'), 36, 11, '#1c2a26', '#f0ead4', 'PermanentMarker', sizes=(1, 1.25)), 306, 161, 36, 11, B - .09, 'weather sharp')
     # ---- the bed: made like an envelope; under it, tied up, forty-nine bundles of paper
     q0, q1 = 1.1, 2.1
     g = G('bed')
@@ -824,9 +835,9 @@ def signs_on_wall(K):
     for i in range(4):
         a = TAU * i / 4 + .8
         g.tube([(x + .385 * math.cos(a + t), d - .10 - .02 * math.sin(4 * t), z + .385 * math.sin(a + t)) for t in np.linspace(0, TAU / 4, 7)], .012, flat('#d8c89c'), 5)
-    zc = Z(176, WD - .3)                                                                      # a cloth on the ring of window 5, folded
+    zc = Z(184.6, WD - .15)                                                                   # a cloth on the ledge of window 5, folded
     for i in range(3):
-        g.box(X(866), X(878), WD - .34, WD - .10, zc + .04 * i, zc + .04 * i + .034, cloth(('#e8e4d4', '#d8e0dc', '#f0ece0')[i], '#5a8aa8', .06))
+        g.box(X(846), X(856), WD - .22, WD - .06, zc + .04 * i, zc + .04 * i + .034, cloth(('#e8e4d4', '#d8e0dc', '#f0ece0')[i], '#5a8aa8', .06))
     g.build()
     pic(words('INSIDE', 11, 4.6, '#efe6cc', INKC, 'BebasNeue'), 914.6, 177.4, 11, 4.6, d - .03, 'inside sharp flat')
     pic(words('OUTSIDE', 11, 4.6, '#efe6cc', '#b02c28', 'BebasNeue'), 926, 177.4, 11, 4.6, d - .03, 'outside sharp flat')
@@ -925,8 +936,8 @@ def gear(K):
 def saucer(K):
     op = is_open(K)
     g, x, d = G('saucer'), X(1000), D(219)
-    s = 1.7 if op else 1.
-    c = paint('#f4f0e4', .15, 0., .05)
+    s = 2.1 if op else 1.5
+    c = ul.gold(.16 if not op else .10, '#f8f4ea')
     g.lathe([(.06 * s, 0), (.08 * s, .015), (.155 * s, .035), (.16 * s, .04), (.08 * s, .022), (0, .02)], x, d, .0, c, 26)
     g.lathe([(.120 * s, .0335), (.132 * s, .036)], x, d, .002, flat('#2f5fb0', .3), 26)
     if op:                                                                                    # it has become a plate, and on it lies a corner of pie
@@ -985,9 +996,9 @@ def booth(K):
         t = TAU * a / 12
         g.ball(x + .37 * math.cos(t), d - .78 + .37 * math.sin(t), zq + .035, .016, ul.gold(.2, '#e0b85c'), 6)
     g.build()
-    pic(booth_band(), u, 122, 47, 11, d - R_ - .125, 'tickets sharp solid', glow=.2)
+    pic(booth_band(), u, 122, 47, 11, d - R_ - .20, 'tickets sharp solid', glow=.2)
     pic(words(('No. 1',), 12, 5.6, '#efe6cc', INKC, 'Federo'), u + 11, 171, 11, 5, d - R_ + .02, 'no1 sharp flat')
-    pic(words('No. 2', 13, 7, '#f0b080', INKC, 'BebasNeue'), u - 5.4, 157, 12, 6.6, d - .92, 'number two sharp solid', rot=-.07, glow=.3)
+    pic(words('No. 2', 13, 7, '#f0b080', INKC, 'BebasNeue'), u - 5, 156, 16, 8.6, d - .92, 'number two sharp solid', rot=-.07, glow=.3)
     lamp('POINT', (x + .1, d - .35, ztop - .25), 16 if not op else 30, '#ffc070', .12)
     K.glow(u, 148, 28, '#ffc070', .10 if not op else .16)
 
@@ -1070,7 +1081,10 @@ def east(K):
     g.box(X(1704), X(1928), d - .09, d, Z(45, d), Z(41, d), pm)
     g.box(X(1704), X(1928), d - .12, d, Z(26, d), zv + .02, pm)
     waves(g, 1712, 1926, 36.6, d - .03, paint('#5a9088', .6, .15, .35))
+    g.box(X(1697), X(1712), d - .07, d, Z(66, d), zv, pm)
+    g.box(X(1696), X(1713), d - .12, d, Z(48, d), Z(41, d), pm)
     ul.voussoirs(g, xa, zt - ha * .9, ha, ha * .9, .36, d - .12, d + .02, stone('#5a7674', .6, .6), foot=0., key=br)
+    g.quad(X(1706), X(1928), -5., zv, 9., flat('#05080a', .95, 0.))
     g.build()
     ul.bore(K, 1770, 207, hw=ha - .02, hs=zt - ha * .9, rise=ha * .9, d=d + .4, dx=10, dy=52, s=.22, kind='iron', lamp='#ffc070' if op else None, power=60, deep=5., c='#3c4a4c')
     # ---- LAMPLIGHT PIER, one shell too many as an accent on the I
@@ -1140,12 +1154,44 @@ def shutters(K):
             sg.shutter(g, u, d, n, bent=n == 4)
             g.build()
             c = pic(ul.ul_stencil((str(n),), '#d8dcd4', 200, 220, .34), u + (0 if n != 4 else 2), 118, 21, 23, d - .20, 'number noink sharp')
+            pic(streaks(n), u, 116, 128, 128, d - .195, 'streaks noink')
+            if n in (3, 7):                                                                   # a patch, riveted on in 1951
+                b = G('patch')
+                a, y = (u + 26, 98) if n == 3 else (u - 30, 150)
+                box(b, a - 9, a + 9, y - 7, y + 7, d - .23, d - .18, paint('#7e8c90', .5, .3, .5, under='#9a5a38'))
+                ul.rivets(b, [(X(a + i * 7.4), d - .23, Z(y + j * 5.2, d - .23)) for i in (-1, 0, 1) for j in (-1, 1)], .026, steel())
+                b.build()
             if n == 6:                                                                        # S4: clean, at the height of an ear
                 pic(clean(), 682, 139, 15, 19, d - .21, 'ear noink flat')
         K.sprite(f'shutter{n}', 'still', u, 116, o, requires=NEVER)
         q = geo.bounds(o, pad=2)
         L = next(q_ for q_ in LAYERS if q_['name'] == f'shutter{n}')
         L['x'], L['y'] = math.floor(q[0]), math.floor(q[2])
+
+
+@ul.drawn
+def streaks(n, v=1):
+    """what runs down from rivets and seams in forty-nine years, and the wide arcs of one man's cloth"""
+    r, w = random.Random(n * 7 + 1), 640
+    im = Image.new('RGBA', (w, w), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    yy, xx = np.mgrid[0:w, 0:w].astype(np.float32) / w * 2 - 1
+    for _ in range(34):
+        x, y, h = r.uniform(60, 580), (r.randrange(5) + r.uniform(-.02, .05)) * 128 + r.uniform(0, 12), r.uniform(24, 120)
+        c = r.choice(((150, 84, 48), (150, 84, 48), (44, 58, 64), (176, 196, 196)))
+        for k in range(int(h)):
+            d.line([(x - 2.4 * (1 - k / h), y + k), (x + 2.4 * (1 - k / h), y + k)], fill=c + (int(110 * (1 - k / h) ** 1.3),))
+    im = im.filter(ImageFilter.GaussianBlur(1.6))
+    a = Image.new('RGBA', (w, w), (0, 0, 0, 0))
+    q = ImageDraw.Draw(a)
+    for _ in range(9):                                                                        # the cloth
+        x, y, s = r.uniform(120, 520), r.uniform(200, 620), r.uniform(70, 150)
+        q.arc((x - s, y - s * .7, x + s, y + s * .7), r.uniform(180, 220), r.uniform(300, 350), fill=(196, 214, 214, 46), width=r.randint(12, 26))
+    a = a.filter(ImageFilter.GaussianBlur(5))
+    a.alpha_composite(im)
+    v = np.asarray(a).copy()
+    v[..., 3] = (v[..., 3] * (np.hypot(xx, yy) < .97)).astype(np.uint8)
+    return Image.fromarray(v, 'RGBA')
 
 
 @ul.drawn
@@ -1189,13 +1235,19 @@ def alive(K):
     note = sg.paint_all(os.path.join(core.GAME, 'assets', 'bg2', 'sx_sea'), say=lambda *a: print(*a, flush=True))
     P = lambda u: round(sg.at(u, sg.PL), 1)
     f = lambda n: ('../sx_sea/' if op else '') + n + '.webp'
-    def reel(name, u, y, den=3, **k):
-        e = note[name]
+    def reel(what, u, y, den=3, **k):
+        e = note[what]
         w, h = (e['cell'][0] - 2) / den, (e['cell'][1] - 2) / den
-        K.add_life('anim', name=k.pop('name', name), file=f(name), x=round(P(u) - w / 2, 2), y=round(y - h / 2, 2), density=den, cell=e['cell'], cols=e['cols'], frames=e['frames'], parallax=sg.PL, **k)
-    def swim(name, u, y, to, **k):
-        w, h = note[name]['size']
-        K.add_life('drift', name=k.pop('name', name), file=f(name), x=P(u), y=y, pivot=[w / 2, h / 2], density=3, to=to, parallax=sg.PL, **k)
+        K.add_life('anim', name=k.pop('name', what), file=f(what), x=round(P(u) - w / 2, 2), y=round(y - h / 2, 2), density=den, cell=e['cell'], cols=e['cols'], frames=e['frames'], parallax=sg.PL, **k)
+    def swim(what, u, y, to, **k):
+        w, h = note[what]['size']
+        K.add_life('drift', name=k.pop('name', what), file=f(what), x=P(u), y=y, pivot=[w / 2, h / 2], density=3, to=to, parallax=sg.PL, **k)
+    if op:                                                                                    # light that walks over the floor; in the base it comes with its sun
+        for n, u in WINS.items():
+            ripple(K, note, n, '../sx_sea/sea_ripples_night.webp')
+    else:
+        for n, u in WINS.items():
+            ripple(K, note, n, 'sea_ripples.webp', requires=NEVER)
     reel('sea_school', 1306, 112, fps=5, acts=dict(live=[0, 12, 4], swim=[0, 4, 5], turn=[4, 12, 8]))
     reel('sea_minnows', 1502, 98, fps=4, acts=dict(live=[0, 12, 3], swim=[0, 4, 5], turn=[4, 12, 8]))
     if op:
@@ -1210,11 +1262,18 @@ def alive(K):
     swim('sea_fish1', 940, 88, [-250, 10], mode='pass', speed=13, wait=[3, 9], bob=[2, 5, 2])
     swim('sea_fish2', 1290, 150, [-300, -14], mode='pass', speed=19, wait=[2, 8], bob=[1.4, 3, 2])
     swim('sea_fish3', 610, 146, [-190, -22], mode='pass', speed=9, wait=[6, 16], bob=[2.4, 7, 2])
+    if not op:                                                                                # every 25 seconds a shadow passes behind the crack
+        swim('sea_fish3', 1050, 183, [-96, 0], mode='pass', speed=22, wait=[21, 27], bob=[.5, 3, 0], name='crack_shadow', phase=0.)
     swim('sea_bubbles', 806, 170, [0, -150], mode='pass', speed=15, wait=[4, 12])
     swim('sea_bubbles2', 1186, 176, [0, -140], mode='pass', speed=12, wait=[5, 14])
     swim('sea_keel', 1136, 63, [5, 0], period=11, bob=[1.6, 4.2, 2.2])
     w, h = note['sea_lamp']['size']
     K.add_life('still', name='lamp_deep', file=f('sea_lamp'), x=round(sg.at(1480, sg.PL), 1), y=176, pivot=[60 * 3, 94 * 3], density=3, parallax=sg.PL, requires='lamps>=100')
+
+
+def ripple(K, note, n, file, **gate):
+    e = note[file.split('/')[-1][:-5]]
+    K.add_life('anim', name=f'sun{n}', file=file, x=WINS[n] + 34 - 81., y=268 - 27.5, density=2, cell=e['cell'], cols=e['cols'], frames=e['frames'], fps=3, **gate)
 
 
 def garland(K):

@@ -832,13 +832,32 @@ def _pack(cells):
     return out, [int(w), int(h)], int(cols)
 
 
+def ripple_strip(c, edge, n=8, W=160, HH=54, den=2):
+    """the net of light walks over the disc on the floor: n pictures that close into a ring, laid over the painted disc"""
+    yy, xx = np.mgrid[0:HH * den, 0:W * den].astype(np.float32) / den
+    x, y = (xx - W / 2) / 78., (yy - HH / 2) / 24.
+    r_, r, cells = np.hypot(x, y), random.Random(3), []
+    w = [(r.uniform(-9, 9), r.uniform(-9, 9), r.uniform(0, TAU), r.choice((-1, 1)), r.uniform(.6, 1.)) for _ in range(9)]
+    mask = 1 / (1 + np.exp(np.clip((r_ - .90) * 30, -30, 30)))
+    for i in range(n):
+        ph = TAU * i / n
+        qx, qy = x + .10 * np.sin(5 * y + ph), y + .12 * np.sin(6 * x - ph)
+        a = sum(k * np.sin(p * qx + q * qy + f + m * ph) for p, q, f, m, k in w[:5])
+        b = sum(k * np.sin(p * qx + q * qy + f + m * ph) for p, q, f, m, k in w[4:])
+        v = np.clip(np.exp(-np.abs(a) * 3.2) * .8 + np.exp(-np.abs(b) * 3.2) * .6, 0, 1) * mask
+        t = np.clip(r_, 0, 1)[..., None] ** 4
+        cells.append(np.dstack([_c(c) * (1 - t) + _c(edge) * t, v * .50]).astype(np.float32))
+    return cells
+
+
 def pictures():
     """name -> function that paints it (a list of frames, or one picture)"""
     d = {f'sea_{h}_{l}': (lambda h=h, l=l: sea(h, l)) for h in HOURS for l in 'ab'}
     d.update(sea_school=lambda: school(), sea_minnows=lambda: school(14, 62, 40, 9, 5.4, ('#ffe0b0', '#c8703c', '#fff0d0')),
              sea_fish1=lambda: single(19, '#f0c070', '#b85a34', '#fff0d0', True), sea_fish2=lambda: single(13, '#a8d8d0', '#3a7a8a', '#f4fff0'), sea_fish3=lambda: single(21, '#c8a8d0', '#6a4a8a', '#f4e4b0', True),
              sea_gray=gray_strip, sea_gray_sleeps=lambda: gray(shut=True), sea_jelly=lambda: [jelly(i) for i in range(6)], sea_eel=eel, sea_bubbles=lambda: bubbles(), sea_bubbles2=lambda: bubbles(8, 14, 56, 5),
-             sea_keel=keel, sea_wheel=lambda: [wheel(i) for i in range(12)], sea_bulbs=bulbs_down, sea_eyes=eyes, sea_lamp=lit_lamp)
+             sea_keel=keel, sea_wheel=lambda: [wheel(i) for i in range(12)], sea_bulbs=bulbs_down, sea_eyes=eyes, sea_lamp=lit_lamp,
+             sea_ripples=lambda: ripple_strip('#fffbd0', '#ffe08a'), sea_ripples_night=lambda: ripple_strip('#c8f8f4', '#ffe0a8'))
     return d
 
 
@@ -871,11 +890,9 @@ def paint_all(folder, names=None, say=print):
     src = open(__file__.replace('.pyc', '.py')).read()
     src = src[:src.index('-- the files\n')]
     key = hashlib.md5(src.encode()).hexdigest()[:10]
-    if old.get('key') == key and not names:
-        return old
     new = dict(old, key=key)
     for n, fn in pictures().items():
-        if names and n not in names:
+        if names and n not in names or old.get('key') == key and os.path.exists(os.path.join(folder, files(n)[0] if n[-2:] in ('_a', '_b') else n + '.webp')):
             continue
         v = fn()
         if isinstance(v, list):

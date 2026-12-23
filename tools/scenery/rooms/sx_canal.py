@@ -1502,10 +1502,10 @@ def paperboats(K):
             g.lathe([(.024, 0), (.024, .16)], x - .27 * k, d - .02, z + .20 * k, flat('#e8d8b8'), 8)
             g.build()
             q = G('flame noink')
-            ul.flame(q, x - .27 * k, d - .02, z + .20 * k + .17, .06, 3.6)
+            ul.flame(q, x - .27 * k, d - .02, z + .20 * k + .17, .11, 4.0)
             q.build()
             hang(bare((t,), 13 * k, 4.4 * k, '#a8342c'), u, SY(z + .10 * k, d - .07), 15 * k, 4.6 * k, d - .068, .4, name='name noink sharp')
-            halo(u - 7.5 * k, SY(z + .43 * k, d), d - .1, 24, 22, '#ffc870', .5, True)
+            halo(u - 7.5 * k, SY(z + .43 * k, d), d - .1, 30, 28, '#ffb850', .8, True)
             flatglow(u, y + 3, 46, 9, z + .005, '#ffc870', .32, True)
         if to:
             K.sprite('boat_%d' % i, 'drift', u, y, o, to=[to, 0], period=46 + 9 * i, bob=[1, 5 + .4 * i, 2.5])
@@ -1535,7 +1535,7 @@ def front(K):
         for q in (-.62, -.25, .25, .62):
             g.lathe([(.56, -.03), (.60, -.02), (.60, .02), (.56, .03)], x + q, d, .30, iron(), 28, 'x')
         g.build()
-        lamp('POINT', (x + .9, d - 1.4, .2), 60, TURQ, .4)
+        lamp('POINT', (x - .3, d - 2.6, 1.6), 40, TURQ, .8)
     K.front('barrel', [(960, 396)], o, parallax=1.15, dark=.5)
 
 

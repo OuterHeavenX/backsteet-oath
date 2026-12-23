@@ -139,6 +139,24 @@ def gauge(w=200, h=200):
 
 
 @ul.drawn
+def crest(w=132, h=360):
+    """the low wave that runs across the wet floor: a soft bow of light with a finer one behind it"""
+    import numpy as np
+    from PIL import Image
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    t = y / h
+    a = np.zeros((h, w))
+    for x0, s0, k in ((86, 7.5, .30), (81, 2.6, .30), (56, 5., .14)):
+        c = x0 - 30 * (2 * t - 1) ** 2 + 3.5 * np.sin(t * 17 + x0) + 2 * np.sin(t * 41)
+        a += k * np.exp(-((x - c) / s0) ** 2) * (.62 + .38 * np.sin(t * 23 + x0 * .7))
+    a *= np.clip(np.sin(np.pi * t), 0, 1) ** .7
+    im = np.zeros((h, w, 4), np.uint8)
+    im[..., :3] = (150, 226, 210)
+    im[..., 3] = np.clip(a, 0, 1) * 255
+    return Image.fromarray(im, 'RGBA')
+
+
+@ul.drawn
 def paws(w=700, h=180, seed=3):
     """a cat has crossed the wet cement in 1937, and changed its mind once"""
     p, r = ul.Pen(w, h, (0, 0, 0, 0)), random.Random(seed)
@@ -269,6 +287,9 @@ def lamp(K, i, u, y, no, sid):
     with grab() as o:                                                            # signed: twice the flame, the tag in gold
         g = G('signed %d noink' % no)
         ul.flame(g, x, d - .17, z + .10, .45, 3.4)
+        gb = emit('#d89a3c', .7, .62)                                            # and the brass round it is polished
+        g.lathe([(0, .74), (.05, .73), (.07, .68), (.17, .62), (.19, .585), (.05, .58)], x, d - .03, z, gb, 16)
+        g.lathe([(0, -.03), (.12, -.03), (.15, 0), (.15, .055), (.10, .085), (0, .09)], x, d - .03, z, gb, 16)
         g.lathe([(0, 0), (.030, .04), (.034, .10), (.016, .20), (0, .26)], x, d - .23, z + .11, emit('#fff0c0', 10, 4.6), 8)
         g.build()
         board(tag_pic(no, True), u, y + 15.5, 12.5, 7.6, td - .02, name='gold tag', glow=.75)
@@ -1032,11 +1053,7 @@ def wet(K):
     K.sprite('lunch_tin', 'drift', 1016, 236, o, to=[7, 1], period=11, bob=[.6, 3.1, 4], z=0)
     # one ripple crosses the floor
     with grab() as o:
-        g = G('ripple noink flat')
-        for k, w in enumerate((.022, .013, .009)):                               # one long curve and two that follow it
-            pts = [(X(40 - 13 * k - 16 * (2 * j / 24 - 1) ** 2 + 1.6 * math.sin(j * 1.1 + k)), D(228 + (6 + 4 * k) + (108 - 12 * k) * j / 24), .004) for j in range(25)]
-            g.tube(pts, [w * (.25 + .75 * math.sin(math.pi * j / 24)) * (.7 + .3 * math.sin(j * 1.7)) for j in range(25)], emit('#8fe0d0', .4, (.24, .17, .13)[k]), 5)
-        g.build()
+        geo.floor_card(crest(), X(40), D(286), 2.2, (D(228) - D(344)), z=.004, glow=1., name='ripple noink flat sharp')
     K.sprite('ripple', 'drift', 40, 300, o, to=[1800, 0], mode='pass', speed=420, wait=[4, 4], z=0)
 
     def fish(i):                                                                    # in the third puddle; it was not there yesterday either

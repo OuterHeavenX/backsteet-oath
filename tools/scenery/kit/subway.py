@@ -762,11 +762,11 @@ def shell(K, u0=0., side='near', lit=True, open_=False, tail=True, y=SHELL_Y):
         for c in (98, 154.6, 211.6, 268.4, 325.2, 382):
             g.box(x(c) - .05, x(c) + .05, d - .05, d, z(164), z(102), wd)
         for a in (66, 414):                                                 # the doors on the far side, shut
-            g.box(x(a - 23), x(a + 23), d - .02, d, z(187), z(110), paint(MAROON, .4, .2, .4, under='#a08a70'))
+            g.box(x(a - 23), x(a + 23), d - .045, d, z(187), z(110), paint(MAROON, .4, .2, .4, under='#a08a70'))
             for q in (-1, 1):
-                g.box(x(a + q * 11.4 - 8), x(a + q * 11.4 + 8), d - .03, d - .02, z(158), z(120), flat('#17242a', .2))
-                g.box(x(a + q * 11.4 - 8), x(a + q * 11.4 + 8), d - .035, d - .02, z(180), z(163), paint('#8c3440', .4, .2, .4))
-            g.box(x(a) - .015, x(a) + .015, d - .035, d, z(187), z(112), flat('#1a1416'))
+                g.box(x(a + q * 11.4 - 8), x(a + q * 11.4 + 8), d - .052, d - .04, z(158), z(120), flat('#17242a', .2))
+                g.box(x(a + q * 11.4 - 8), x(a + q * 11.4 + 8), d - .06, d - .04, z(180), z(163), paint('#8c3440', .4, .2, .4))
+            g.box(x(a) - .015, x(a) + .015, d - .06, d, z(187), z(112), flat('#1a1416'))
         cane = rattan()
         for a, b in ((100, 236), (244, 380)):                               # the long seats: back and cushion
             g.box(x(a), x(b), d - .16, d - .04, z(178), z(164.5), cane)
