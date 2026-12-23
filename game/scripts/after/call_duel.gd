@@ -494,6 +494,10 @@ func _boo() -> void:
 		room.call_out(_crowd[randi() % 2 + i * 2], short("call boo"), 1.2)
 	tess("cheat")
 
+## The last man sits; from heat 4 on two of his friends are still to come.
+func decided() -> bool:
+	return _sat and queue.is_empty() and heat < 4
+
 func counter() -> Array:
 	return [short("call rule " + rule), ""]
 

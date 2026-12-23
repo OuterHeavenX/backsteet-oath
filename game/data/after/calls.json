@@ -1982,6 +1982,7 @@
   "call again": "TRY AGAIN",
   "call hang up": "Hang up",
   "call hang up sub": "This call counts as lost",
+  "call hang up odd": "It goes back on the board",
   "call way": "ON A CALL: {call}",
   "call pause": "Night calls",
   "call pause sub": "Tess is on the air",

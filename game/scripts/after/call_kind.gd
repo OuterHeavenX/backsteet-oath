@@ -53,6 +53,10 @@ func second() -> Array:
 func counter() -> Array:
 	return ["", ""]
 
+## Has he won although play() has not returned yet (the last blow in slow motion, a hand held out)? Who goes down now is helped up.
+func decided() -> bool:
+	return false
+
 ## How much of it is done, 0 to 1: who loses with half of it done is paid a third all the same.
 func share() -> float:
 	return clampf(float(down()) / maxf(1.0, men.size()), 0.0, 1.0)

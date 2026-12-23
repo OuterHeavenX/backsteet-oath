@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## The bot has one thumb and one button: it walks to a door and strikes there, fights, walks west when nobody is left, and takes at the
 ## tube what the test tells it to.
 
-const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "drill_ko", "station_stop", "loop",
+const PARTS := ["floor", "deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "drill_ko", "station_stop", "loop",
 	"day", "idle", "ten18", "ten30", "pays", "pays_kick", "pays_hot", "pays_hot_kick", "board", "ways", "wake", "looks"]
 
 var l: Node:
@@ -41,6 +41,17 @@ func _begin(from: String = "landing", hot: int = 0) -> void:
 	check(await ride_on("punch", at_doors if l.book().get("step", "doors") == "doors" else func(): return l.stop is LinePlatform, 3000), "begin: a service from %s" % from)
 
 # ---------------------------------------------------------------- what is dealt
+## Money he had no time to pick up is his when the next stop begins.
+func _floor() -> void:
+	await evening("ul_station", "x:900", {"level": 18})
+	var before: int = GameState.cash
+	room().spawn_cash(40, nico().position + Vector2(300, 0))
+	After.parts.line._pocket()                 # what the curtain does first, wherever it leads
+	After.parts.line._sweep()
+	check(GameState.cash == before + 40 and room().pickups.is_empty(), "floor: it is his, and nothing lies about (%d)" % (GameState.cash - before))
+	await frames(60)
+	tidy("floor")
+
 func _deal() -> void:
 	await _landing({"level": 24}, {"services": 12, "lost": ["runner"]}, OPEN)
 	GameState.after["story"] = {"canal": 1, "found": 1}
@@ -187,12 +198,6 @@ func _bag() -> void:
 	l.book()["road"] = false
 	check(l.doors.coins("check") == 3, "bag: the landlords alone as well")
 	l.records.end_service()
-	# what lies on the floor when the curtain falls is his as well
-	room().spawn_cash(30, nico().position + Vector2(220, 0))
-	await frames(2)
-	var had: int = GameState.cash
-	l._pocket()
-	check(GameState.cash == had + 30 and not room().pickups.any(func(p): return p.kind == "cash"), "bag: money left on the floor goes into his pocket (%d)" % (GameState.cash - had))
 	check(l.doors.coins("check") == 2, "bag: and without them two")
 	for x in [[1.0, "x1"], [1.2, "x1.2"], [1.25, "x1.25"], [2.0, "x2"], [10.0, "x10"]]:
 		check(LineBag.times(x[0]) == x[1], "bag: %s" % x[1])

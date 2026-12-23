@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Night Calls: one call from tap to tap (scripts/after/calls.gd), the board, and the kinds of calls.
 
-const PARTS := ["frame", "lose", "hang", "way", "hangway", "late", "ownloss", "falls", "swept", "holdout"]
+const PARTS := ["frame", "lose", "hang", "way", "hangway", "late", "ownloss", "falls", "swept", "holdout", "decided", "oddly", "stacked"]
 
 func _frame() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18, "lamps": 14})
@@ -204,3 +204,62 @@ func _holdout() -> void:
 	check(c.record(c.find("nc_ul_barber")) > 6000, "holdout: but has longer for the rest")
 	Settings.difficulty = "normal"
 	check(not c.board.twist_fits("tess", row), "holdout: four minutes with Tess are not for a shutter")
+
+## The man in the hat, or the man in the ring, has had his last blow, and Nico goes down in the same moment: it is won, he is helped up.
+func _decided() -> void:
+	for id in ["nc_hat_cm", "nc_oq_benny"]:
+		await evening("oq_kettle", "x:900", {"level": 18})
+		var c: Node = After.parts.calls
+		var res := [null]
+		c.ended.connect(func(won): res[0] = won)
+		var k: CallKind = await ring(id)
+		if id == "nc_hat_cm":
+			nico().position = k.man.position + Vector2(-60, 0)
+			check(await until(func(): return k.on, 1200), "decided: the fight with the hat has begun")
+			floor_him()
+			k.man.take_damage_and_react(nico(), {"hitstun": 10, "kb": 20}, 99999.0, 1, true)
+		else:
+			floor_him()
+			k._sits()
+		check(k.decided() and nico().hp <= 0, "decided: %s, both of them are down" % id)
+		for i in 400:                    # a thumb for the hand he holds out, and for the chalk
+			if w.top_menu() is ResultSheet:
+				break
+			await tap("punch", 2)
+			await frames(8)
+		check(await until(func(): return w.top_menu() is ResultSheet, 300), "decided: %s, the sheet comes (%s)" % [id, c.state])
+		check(is_equal_approx(Engine.time_scale, 1.0) and not nico().dead, "decided: %s, he stands, and time runs as always (%.1f)" % [id, Engine.time_scale])
+		await press_sheet("stay")
+		check(res[0] == true, "decided: %s is won" % id)
+		await until(func(): return After.job == null and not w.transitioning, 600)
+		await frames(60)
+		god = true
+		tidy("decided " + id)
+
+## An odd call cannot be lost: hanging up costs no heat, and the pause menu does not say it does.
+func _oddly() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var c: Node = After.parts.calls
+	c.book()["heat"] = {"canal_market": 5}
+	await ring("nc_odd_reception")
+	check(not "lost" in c.quit_ask() and not "lost" in c.quit_note(), "oddly: nothing is lost (%s)" % c.quit_ask())
+	c.give_up()
+	await until(func(): return After.job == null and not w.transitioning, 600)
+	check(c.board.heat_of("canal_market") == 5 and int(c.book().get("lost_row", 0)) == 0, "oddly: as hot as before (%d)" % c.board.heat_of("canal_market"))
+	check(c.board.cards()[0].id == "nc_odd_reception", "oddly: and it is on the board again")
+	await frames(60)
+	tidy("oddly")
+
+## Two numbers at once over an older one that has risen a little: each has its own line.
+func _stacked() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18})
+	var at: Vector2 = nico().position + Vector2(0, -50)
+	room().float_text(at, "+1 XP")
+	var words := func() -> Array: return room().fx_root.get_children().filter(func(f): return f.has_meta("words") and not f.is_queued_for_deletion()).map(func(f): return f.position.y)
+	await until(func(): return words.call()[0] <= at.y - 14.0, 60)
+	room().float_text(at, "+2 XP")
+	room().float_text(at, "+3 XP")
+	var ys: Array = words.call()
+	ys.sort()
+	check(ys.size() == 3 and ys[1] - ys[0] >= 13.9 and ys[2] - ys[1] >= 13.9, "stacked: three lines, none on another (%s)" % [ys])
+	tidy("stacked")

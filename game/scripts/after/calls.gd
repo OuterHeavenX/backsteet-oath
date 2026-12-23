@@ -454,7 +454,7 @@ func _end() -> void:
 	GameState.night = false
 
 func knocked_out(room: Node) -> bool:
-	if state == "over":                          # it is decided already, and the sheet is on its way
+	if state == "over" or (state == "call" and kind != null and kind.decided()):      # it is decided already, and the sheet is on its way
 		get_up(room)
 		return true
 	run += 1
@@ -485,12 +485,20 @@ func dropped() -> void:
 func quit_word() -> String:
 	return short("call hang up") if state != "over" else ""
 
+## An odd call cannot be lost: whoever hangs up finds it on the board again, as if he had walked out of the street.
+func _odd() -> bool:
+	return str(row.get("kind", "")) == "odd"
+
 func quit_note() -> String:
-	return short("call hang up sub")
+	return short("call hang up odd" if _odd() else "call hang up sub")
+
+func quit_ask() -> String:
+	return "%s? %s." % [quit_word(), quit_note()] if _odd() else super.quit_ask()
 
 func give_up() -> void:
 	run += 1
-	board.lost(row, heat)
+	if not _odd():
+		board.lost(row, heat)
 	stay()
 
 func objective() -> String:
