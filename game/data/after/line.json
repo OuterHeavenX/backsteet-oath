@@ -9,7 +9,7 @@
    "trunks": {"every": 110, "warn": 70, "front": 230, "share": 0.08, "count": 14},
    "tide": {"every": 480, "warn": 84, "push": 110},
    "car": {"speed": 36, "foes": 7, "every": 300, "share": 0.05, "warn": 90},
-   "express": {"secs": [45, 60], "hp": 0.75},
+   "express": {"secs": [45, 60], "hp": 0.55},
    "dark": {"seen": [18, 27], "speed": 50},
    "hush": {"near": 70},
    "mail": {"speed": 0.75, "secs": 75},
@@ -455,7 +455,7 @@
  "weapons": {
   "signal_pole": {"name": "Signal Pole", "family": "long", "attack": "swing_long", "power": 12, "durability": 22, "throw_power": 10, "throw": "spin", "icon": "w_signal_pole", "sprite": "signal_pole"},
   "hatbox": {"name": "Hatbox", "family": "throwable", "attack": "", "power": 0, "durability": 1, "throw_power": 9, "throw": "break", "icon": "w_hatbox", "sprite": "hatbox", "break_fx": "dust", "break_sfx": "cloth"},
-  "mail_sack": {"name": "Mail Sack", "family": "heavy", "attack": "", "power": 0, "durability": 1, "throw_power": 14, "throw": "bounce", "knockdown": true, "carry": true, "icon": "mailbag", "sprite": "mail_sack"}
+  "mail_sack": {"name": "Mail Sack", "family": "heavy", "attack": "", "power": 0, "durability": 1, "throw_power": 14, "throw": "bounce", "knockdown": true, "carry": true, "icon": "mailbag", "sprite": "hatbox"}
  },
  "captions": {
   "rec_arguments": [["tess_radio", "A, for Arguments. My mother never lost one. Every fourth word is for the whole room.", 4.4]],

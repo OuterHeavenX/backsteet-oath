@@ -140,6 +140,22 @@ func _toward(to: Vector2, button: String) -> void:
 func _mail() -> void:
 	await _down(16)
 	_coins(await _play("mail", {"sec": 2}, "mail, PUNCH, 16", _postman("punch")), 2, "mail")
+	worth = null                             # on his shoulder and in the air one sees the sack, never the weapon behind it
+	var s := await stop_at("mail", {"sec": 1})
+	room().token_cap = 0
+	nico().position = s.sack.position
+	check(await until(func(): return s.where == "nico", 300), "mail: he walks over it and has it")
+	await frames(20)
+	check(not nico().weapon_spr.visible, "mail: only the sack is on his shoulder")
+	await snap("mail_shoulder")
+	nico().facing = -1
+	await tap("punch")
+	check(await until(func(): return s.where == "air", 60), "mail: PUNCH throws it")
+	await frames(6)
+	check(s.where != "air" or not s._fly.spr.visible, "mail: only the sack flies")
+	await snap("mail_air")
+	_stop_it()
+	await frames(60)
 
 func _mail_kick() -> void:
 	await _down(30)

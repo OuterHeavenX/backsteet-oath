@@ -4,7 +4,7 @@ extends LineStop
 ## sender." Who is hit drops it. There is always somebody new. After 75 seconds two colleagues come and carry it the last bit themselves.
 ##
 ## The sack has one place at a time (`where`): ground, nico, air, runner, done. In his hands and in the air it is the weapon "mail_sack"
-## of the engine, but what one sees is always the same picture, which follows it.
+## of the engine (whose own picture is hidden, whatever it is); what one sees is always the thing on the ground, which follows it.
 
 const TUBE := 40.0
 const REACH := 26.0                  # so near the tube takes it
@@ -96,7 +96,7 @@ func _ground() -> void:
 		if nico.held != "":
 			nico.drop_weapon()
 		nico.equip_weapon("mail_sack", 1)
-		nico.weapon_spr.self_modulate.a = 0.0
+		nico.weapon_spr.visible = false
 		where = "nico"
 		Audio.sfx("pickup", -3.0)
 		return
@@ -126,8 +126,8 @@ func _nico() -> void:
 	sack.lift = nico.z + nico.height + 1.0
 	sack.flip = nico.facing < 0
 	if nico.held == "mail_sack":
+		nico.weapon_spr.visible = false
 		return
-	nico.weapon_spr.self_modulate.a = 1.0
 	_fly = null
 	for p in room.projectiles:
 		if p.weapon_id == "mail_sack" and not p.done:
@@ -181,7 +181,6 @@ func _in() -> void:
 	if nico.held == "mail_sack":
 		nico.held = ""
 		nico.weapon_spr.visible = false
-		nico.weapon_spr.self_modulate.a = 1.0
 		nico.set_state("idle")
 	where = "done"
 	_let_go()
@@ -215,7 +214,6 @@ func _for_us() -> bool:
 	if nico.held == "mail_sack":
 		nico.held = ""
 		nico.weapon_spr.visible = false
-		nico.weapon_spr.self_modulate.a = 1.0
 		nico.set_state("idle")
 	if where != "ground":
 		_let_go()
@@ -259,7 +257,6 @@ func clear() -> void:
 		nico.weapon_spr.visible = false
 		if nico.state == "carry":
 			nico.set_state("idle")
-	nico.weapon_spr.self_modulate.a = 1.0
 	for p in room.projectiles.duplicate():
 		if p.weapon_id == "mail_sack":
 			p.finish()
