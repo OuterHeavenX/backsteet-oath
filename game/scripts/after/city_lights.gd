@@ -17,7 +17,8 @@ static var _known: Dictionary = {}  # burned when he left the roof last (this si
 
 var _dots: Array = []               # {at, col, on: tick it comes on, ph: its own beat, sea: it lies under water}
 var _t := 0
-var _new := 0
+var _new := 0                       # so many come on now, from tick _from
+var _from := 0
 var _tex: Texture2D
 
 static func hang(r: Node) -> CityLights:
@@ -31,7 +32,12 @@ func _ready() -> void:
 	z_index = FAR
 	material = RoomVisuals.veil_material()
 	_tex = SpriteLib.tex("res://assets/fx2/glow_soft_premul.png")
-	var fresh := not _known.is_empty()
+	_look(not _known.is_empty())
+
+## A light for every lamp that burns and has none yet; `slowly` = one after the other.
+func _look(slowly: bool) -> void:
+	_new = 0
+	_from = _t + (40 if _t == 0 else 0)
 	for place in HEIGHT:
 		var list: Array = After.lamps.in_place(place)
 		if list.is_empty():
@@ -43,29 +49,29 @@ func _ready() -> void:
 		var cols: Array = After.lamps.own().places[place].color
 		for i in list.size():
 			var l: Dictionary = list[i]
-			if not After.lamps.burns(l.id):
+			if not After.lamps.burns(l.id) or _dots.any(func(d): return d.id == l.id):
 				continue
 			var y := lerpf(HEIGHT[place][0], HEIGHT[place][1], 0.5 if hi == lo else (float(l.at[1]) - lo) / (hi - lo))
 			var x := 640.0 - 0.62 * float(l.at[0])
 			if WIDE.has(place):
 				x = remap(float(l.at[0]), xs.min(), xs.max(), WIDE[place][1], WIDE[place][0])
 			var on := 0
-			if fresh and not _known.has(l.id):
+			if slowly and not _known.has(l.id):
 				_new += 1
-				on = 40 + _new * EACH
-			_dots.append({"at": Vector2(x, y), "col": Color(str(cols[i % cols.size()])), "on": on, "ph": float(hash(l.id) % 628) / 100.0,
+				on = _from + _new * EACH
+			_dots.append({"id": l.id, "at": Vector2(x, y), "col": Color(str(cols[i % cols.size()])), "on": on, "ph": float(hash(l.id) % 628) / 100.0,
 				"sea": place == "line_4", "halo": 0.17 if WIDE.has(place) else 0.34})
 			_known[l.id] = true
 
-func tick() -> void:
-	_t += 1
-	if _t % 6 == 0 or _t <= 60 + _new * EACH:
-		queue_redraw()
-	if _new > 0 and _t % EACH == 0 and _t >= 40 and _t <= 40 + _new * EACH and _new <= 24:
-		Audio.sfx("lamp_on", -22.0, 0.2)
-
 func _physics_process(_d: float) -> void:
-	tick()
+	_t += 1
+	if _t % 30 == 0 and After.lamps.count() != _dots.size():        # one came on while he stands here
+		_look(true)
+	var coming := _new > 0 and _t <= _from + _new * EACH + 24
+	if coming or _t % 6 == 0:
+		queue_redraw()
+	if coming and _new <= 24 and _t > _from and (_t - _from) % EACH == 0 and _t <= _from + _new * EACH:
+		Audio.sfx("lamp_on", -22.0, 0.2)
 
 func _draw() -> void:
 	if _tex == null:
