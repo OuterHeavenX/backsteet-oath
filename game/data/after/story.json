@@ -1,0 +1,951 @@
+{
+ "_about": "The scenes of the evenings after the story. Rules and reasons: docs/after_hours/4_story.md, decisions: docs/AFTER_HOURS.md.",
+ "own": {
+  "reply": {
+   "stamp": 25,
+   "text": "Dear Mr. Day, I have your letters of 1940 to 1988 and have read them in order. The delay is accepted. Kindly stop apologizing. When I am at liberty I shall take the train again. One ticket, please. Both ways. G. Crane. P.S. A seat on the platform side."
+  },
+  "letters": [
+   {"no": 1, "npc": "dot", "room": "int_diner", "text": "Dear Miss Kessler: Kitchen clean. Floor clean. Coffee strong enough to inspect itself. Grade A. As regards the pie, I have referred the matter to the police. Respectfully, G. Pell, Inspector."},
+   {
+    "no": 2,
+    "npc": "otis",
+    "room": "ul_station",
+    "text": "Motorman Bell: You have been chosen to drive the first train to the sea. Saturday, September 2, due at Lamplight Pier at 5:14 sharp, out again at 6:15. Clean collar. Your mother may ride up front. Do not be late. J. Harker, Superintendent."
+   },
+   {
+    "no": 3,
+    "npc": "benny",
+    "room": "int_rec",
+    "text": "Ben, Ma says you took on three of them behind the tannery by yourself. You won. I am proud and I am furious. Do not ever do that again. Nobody fights alone. Wait for me. I'm home Sunday. Your brother, Sam"
+   },
+   {
+    "no": 4,
+    "npc": "lind",
+    "room": "up_velvet",
+    "text": "Dear Vera, I have two tickets for Saturday. The first train, by the window. I'll be at Kessler Street at half past four with a flower, so you'll know me. (You know me.) If you don't come, I'll understand. Abel"
+   },
+   {
+    "no": 5,
+    "npc": "rosa",
+    "room": "int_pharmacy",
+    "text": "Dear Sir, I have a headache. May one take the brown bottle and the blue bottle together? I shall touch neither until I hear from you. Kindly answer soon. Yours faithfully, B. Hollis (Miss)"
+   },
+   {
+    "no": 6,
+    "npc": "sal",
+    "room": "cm_canalwalk",
+    "text": "Dear Mr. Bianchi, The eel I bought on Tuesday is not dead. He is in the bathtub. He has eaten the soap. My husband has named him Edward, so cooking is out of the question. Please advise. Mrs. P. Crumb"
+   },
+   {
+    "no": 7,
+    "npc": "hank",
+    "room": "int_canteen",
+    "text": "Gentlemen, For the opening of Lamplight Pier station please send 400 plates of stew, hot, for the men who dug it. They are to eat first, before the Mayor. Saturday, half past five. The City pays. P.S. Make it 401. The stationmaster is thin."
+   },
+   {
+    "no": 8,
+    "npc": "odette",
+    "room": "up_velvet",
+    "text": "Dear Cousin Odette, I am opening a hamburger stand and thought of you at once. The family has always been so close. A loan of forty dollars would do it. We could call it Vance's. Your loving cousin, Gilbert"
+   },
+   {
+    "no": 9,
+    "npc": "strand_ed",
+    "room": "bw_midway",
+    "text": "Dear Sirs, My son Edwin has run away to join you. He is nine. He does not like onions. He will say he is not tired. Please see that he wears the undershirt. He may come home when he has had enough. His mother, E. Small"
+   },
+   {
+    "no": 10,
+    "npc": "gus",
+    "room": "int_bait",
+    "text": "Dear Masters Pereira, Thank you for your order of one (1) Submarine, seats two. We regret to say that it is made of cardboard. The picture was an artist's idea. We enclose your $4.95 and our apologies. Harbor City Novelty Company"
+   },
+   {
+    "no": 11,
+    "npc": "birdie",
+    "room": "bw_carousel",
+    "due": "ah:plaque & ah:l11a",
+    "stamp": 15,
+    "back": "NOT YET",
+    "text": "Dear Miss Strand, Thank you for the plaque. The screws are first class. There has been one small error. I am alive. I would have said so at once, but then you would have stopped bringing the flowers. Yours faithfully, A. Day, Stationmaster"
+   },
+   {
+    "no": 12,
+    "npc": "tess",
+    "room": "oq_kettle",
+    "due": "letters>=11",
+    "text": "Dear Whoever, On Saturday I ride the first train, and after that I shall live on the pier with my horse. You may have my room. Rules: 1. The window sticks. Push up and left. 2. The door frame is for measuring only. 3. Leave a lamp on, so I can find it from the sea. G. Crane, aged twelve"
+   }
+  ],
+  "wedding": [
+   ["", "They got married on Kettle Street, on a Sunday. He was forty minutes early. She was forty-one.", "narrator neutral. The whole table, everybody.", "wedding"],
+   ["", "The clerk checked everything twice. Licensed, open, lit, with patrons. Noted.", "clerk neutral. Same picture.", ""],
+   ["", "This is the only known photograph of Dot sitting down.", "dot surprised. Same picture.", ""],
+   ["", "He's looking at the camera in this one. She isn't.", "tess tender. Same picture.", ""]
+  ],
+  "due": [
+   ["ah_calls", "int_records", "!calls_told & stage==underline & tess_roof_done | !calls_told & tess_raid_done | !calls_told & act4_done"],
+   ["ah_list", "int_diner", "act4_welcomed & !ah:list"],
+   ["ah_reply1", "int_diner", "act4_done & ah:opened>=3 & lamps>=40 & !ah:reply"],
+   ["ah_m50", "int_diner", "act4_done & ah:list & lamps>=50 & !ah:m50"],
+   ["ah_m75", "int_diner", "act4_done & ah:m50 & lamps>=75 & !ah:m75"],
+   ["ah_roof", "oq_roof", "act4_done & lamps>=100 & ah:drum>=8 & !ah:roof"],
+   ["ah_m25", "oq_roof", "act4_done & ah:fresh & lamps>=25 & !ah:m25"],
+   ["ah_drum4", "int_records", "act4_done & ah:drum==3"],
+   ["ah_home", "int_records", "act4_done & ah:drum>=7 & !ah:home"],
+   ["ah_drum8", "int_records", "act4_done & ah:home>=4 & !ah:drum>=8"],
+   ["ah_off1", "int_records", "!ah:off & calls>=2 | act4_done & !ah:off & lamps>=16"],
+   ["ah_off2", "int_records", "ah:off==1 & calls>=5 | act4_done & ah:off==1 & lamps>=22"],
+   ["ah_off3", "int_records", "act4_done & ah:off==2 & calls>=8 | act4_done & ah:off==2 & lamps>=30"],
+   ["ah_off4", "int_records", "act4_done & ah:off==3 & calls>=12 | act4_done & ah:off==3 & lamps>=36"],
+   ["ah_off5", "int_records", "act4_done & ah:off==4 & calls>=15 | act4_done & ah:off==4 & lamps>=42"],
+   ["ah_off6", "int_records", "act4_done & ah:off==5 & calls>=18 | act4_done & ah:off==5 & lamps>=48"],
+   ["ah_off7", "int_records", "act4_done & ah:off==6 & calls>=21 | act4_done & ah:off==6 & lamps>=55"],
+   ["ah_off8", "int_records", "act4_done & ah:off==7 & calls>=24 | act4_done & ah:off==7 & lamps>=62"],
+   ["ah_off9", "int_records", "act4_done & ah:off==8 & calls>=28 | act4_done & ah:off==8 & lamps>=70"],
+   ["ah_off10", "int_records", "act4_done & ah:off==9 & ah:m75 & lamps>=88"],
+   ["ah_plaque", "bw_steps", "act4_done & ah:arthur>=2 & !ah:plaque"],
+   ["ah_abel", "oq_kettle", "act4_done & ah:abel==1"],
+   ["ah_phone", "ul_vault", "act4_done & ah:card & !ah:phone"],
+   ["ah_phone_after", "ul_vault", "act4_done & ah:opened & !ah:phone>=2"]
+  ],
+  "after_bout": [["ah_drum3", "act4_done & ah:drum==2 & evenings>=3"], ["ah_drum6", "act4_done & ah:drum==5 & evenings>=5"], ["ah_drum7", "act4_done & ah:drum==6 & evenings>=7"]],
+  "line3": [
+   ["ah_drum1", "!ah:drum & calls>=3 | !ah:drum & evenings>=1"],
+   ["ah_drum2", "act4_done & ah:drum==1 & calls>=8 | act4_done & ah:drum==1 & evenings>=2"],
+   ["ah_drum5", "ah:drum==4 & ah:since4>=3 | ah:drum==4 & evenings>=5"],
+   ["ah_line3", "ah:drum>=8 & ah:since8>=10"]
+  ],
+  "objectives": [
+   ["ah:day>=5 & !ah:opened", "Show Miss Crane the windows."],
+   ["ah:day & !ah:opened", "Walk Miss Crane to her train."],
+   ["ah:asked & !ah:day", "Everything is ready. Tell Tess when it's Saturday."],
+   ["ah:price & !ah:asked", "Georgina Crane would have to come through the shop. Ask Tess."],
+   ["ah:arthur>=2 & !ah:price", "Deliver Ticket No. 1. Officer Price knows the address."],
+   ["ah:phone & !ah:arthur>=2", "Take the cage down. Somebody is waiting for a train."],
+   ["ah:card & !ah:phone", "A telephone is ringing in the winding house, at the east end of the Underline."],
+   ["lamps>=100 & ah:drum>=8 & !ah:roof", "There is a note on Tess's booth."],
+   ["lamps>=100 & !ah:roof", "Every lamp is lit. Line three is still blinking."],
+   ["ah:reply & !ah:reply>=2", "Mail for the stationmaster of Lamplight Pier."],
+   ["ah:list & !calls_told", "Tess has three lines blinking. Rosie's Records."],
+   ["ah:list & !ah:tent", "Birdie has found something in the loft. The carousel."],
+   ["ah:tent & !bt_open", "The tent needs a pianist. Walter is still in Greyline's elevator."],
+   ["ah:list & quest:train4=done & !ah:card", "Otis hears something in the rails. Kessler Street Station."],
+   ["ah:list & !quest:train4=done", "Otis wants to dig out Number 9. Kessler Street Station."],
+   ["ah:wed", "A hundred lamps, and one. Stay as long as you like."],
+   ["ah:list", "Light the hundred lamps. The list is on the map."]
+  ]
+ },
+ "characters": {"arthur": {"name": "Arthur Day", "portrait": "arthur"}, "frank": {"name": "Frank Sorrel", "portrait": "frank"}, "inspector": {"name": "Inspector", "portrait": "inspector"}},
+ "items": {
+  "lamp_list": {"name": "The Clipboard", "kind": "key", "icon": "manifest", "desc": "Schedule of Lamps Discontinued, 1979 to 1988. One hundred lines for somebody's name."},
+  "mailbag": {"name": "First Mail to the Sea", "kind": "key", "icon": "mailbag", "desc": "Twelve letters of August 31, 1939. A little wet. A little late."},
+  "ticket_one": {"name": "Ticket No. 1", "kind": "key", "icon": "ticket", "desc": "One child, one way. Paid in nickels."},
+  "white_bottle": {"name": "The White One", "kind": "key", "icon": "white_bottle", "desc": "Twice a day, with water. For Miss Hollis, Pier Square."},
+  "lamp_key": {"name": "A Brass Key", "kind": "key", "icon": "gate_key", "desc": "STREET LAMPS, ALL DISTRICTS. G.C."}
+ },
+ "story": {
+  "notes": {
+   "ah_lamps": "Greyline switched off a hundred street lamps. Every one needs a keeper who signs for it. I have the clipboard.",
+   "ah_line": "Line 4 goes to the sea after all. Nobody told the stationmaster that it doesn't.",
+   "ah_ticket": "Ticket No. 1 was sold to Georgina Crane, aged twelve. He has kept her seat.",
+   "ah_drummer": "Frank Sorrel played the drums on the pier until 1969. He is Tess's father. He is two stops away.",
+   "ah_open": "The first train to the sea was forty-nine years, fifteen days and four minutes late.",
+   "ah_roof": "Lamp 101. The roof, 41 Kettle Street. Two keepers."
+  }
+ },
+ "encounters": {
+  "int_records": {"events+": [{"id": "ah_visit", "at": 0, "requires": "tess_roof_done | tess_raid_done | tess_truth_told | act4_done"}]},
+  "int_diner": {"events+": [{"id": "ah_visit", "at": 0, "requires": "act4_welcomed"}], "npcs+": [{"id": "frank", "x": 560, "y": 262, "pose": "sit", "facing": -1, "requires": "act4_done & ah:drum>=8"}]},
+  "oq_roof": {"events+": [{"id": "ah_visit", "at": 0, "requires": "tess_roof_done | tess_truth_told"}]},
+  "oq_kettle": {"events+": [{"id": "ah_visit", "at": 0, "requires": "act4_done"}]},
+  "ul_vault": {"events+": [{"id": "ah_visit", "at": 0, "requires": "act4_done"}]},
+  "bw_steps": {
+   "events+": [{"id": "ah_visit", "at": 0, "requires": "act4_done"}],
+   "npcs+": [{"id": "arthur", "x": 508, "y": 225, "pose": "sit", "facing": 1, "requires": "act4_done & ah:bench"}, {"id": "birdie", "x": 546, "y": 225, "pose": "sit", "facing": -1, "requires": "act4_done & ah:bench"}]
+  }
+ },
+ "lines": {
+  "ah_calls_ring": [
+   ["nico", "neutral", "Rosie's Records. We're closed. I think."],
+   ["alvarez", "angry", "There are four men in paper hats on my street, and it's NOBODY'S birthday!"],
+   ["tess_radio", "happy", "Caller, you're on the air. That's not a wrong number you've got there. That's a delivery boy."],
+   ["nico", "surprised", "I'm on the RADIO?"],
+   ["tess_radio", "happy", "You're on the radio. Say something useful."],
+   ["nico", "neutral", "...I'm on my way."],
+   ["tess_radio", "neutral", "You heard him, Kettle Street. If there's trouble on your corner, call me. I know a guy."]
+  ],
+  "ah_calls_booth": [
+   ["tess", "neutral", "You've got good timing. I've got three lines blinking and two hands."],
+   ["nico", "neutral", "What do they want?"],
+   ["tess", "neutral", "The bosses went home. Nobody told the boys. People call me before they call the police."],
+   ["nico", "happy", "And who do you call?"],
+   ["tess", "happy", "I know a guy."]
+  ],
+  "ah_list_1": [
+   ["eli", "neutral", "I've been reading Greyline's mail. It's legal now. It's still awful."],
+   ["nico", "neutral", "What's that one?"],
+   ["eli", "neutral", "'Schedule of Lamps Discontinued, 1979 to 1988.' One hundred. They bought the city's lights and switched off one street at a time."],
+   ["mara", "angry", "A dark street sells cheaper."],
+   ["eli", "happy", "But look. Every lamp has a line for a keeper. Somebody signs, and the city has to switch it on. It's their own form."],
+   ["dot", "neutral", "Which one's mine, hon?"],
+   ["eli", "neutral", "The one outside your door."]
+  ],
+  "ah_list_2": [["dot", "neutral", "Last time I signed for a whole neighborhood."], ["nico", "happy", "This one's just the light."]],
+  "ah_list_3": [
+   ["dot", "neutral", "And Birdie called. She's found something in the loft. It's either a tent or a whale."],
+   ["mara", "neutral", "And Otis called. His rails are humming, and there's no train on them."],
+   ["eli", "neutral", "And Tess called. She says you know what she wants. Line two."],
+   ["nico", "happy", "I've only got two feet."],
+   ["dot", "happy", "Then eat something first, hon."]
+  ],
+  "ah_list_3_no9": [
+   ["dot", "neutral", "And Birdie called. She's found something in the loft. It's either a tent or a whale."],
+   ["mara", "neutral", "And Otis called. He says Number 9 won't dig herself out."],
+   ["eli", "neutral", "And Tess called. She says you know what she wants. Line two."],
+   ["nico", "happy", "I've only got two feet."],
+   ["dot", "happy", "Then eat something first, hon."]
+  ],
+  "ah_list_3_new": [
+   ["dot", "neutral", "And Birdie called. She's found something in the loft. It's either a tent or a whale."],
+   ["mara", "neutral", "And Otis called. His rails are humming, and there's no train on them."],
+   ["eli", "neutral", "And Tess called. She's got three lines blinking and two hands."],
+   ["nico", "happy", "I've only got two feet."],
+   ["dot", "happy", "Then eat something first, hon."]
+  ],
+  "ah_list_3_no9_new": [
+   ["dot", "neutral", "And Birdie called. She's found something in the loft. It's either a tent or a whale."],
+   ["mara", "neutral", "And Otis called. He says Number 9 won't dig herself out."],
+   ["eli", "neutral", "And Tess called. She's got three lines blinking and two hands."],
+   ["nico", "happy", "I've only got two feet."],
+   ["dot", "happy", "Then eat something first, hon."]
+  ],
+  "ah_tent": [
+   ["birdie", "happy", "Grab that end, son. No, the other end. It's got about nine."],
+   ["nico", "surprised", "What is it?"],
+   ["birdie", "neutral", "The Strands' big top. Folded since '69. There's a sandwich in it somewhere. Don't eat the sandwich."],
+   ["nico", "neutral", "And what goes in it?"],
+   ["birdie", "happy", "People, son! Two at a time. They shake hands, they knock each other about, they take a bow."],
+   ["nico", "neutral", "A fight."],
+   ["birdie", "neutral", "A SHOW. In a fight nobody claps."],
+   ["nico", "happy", "Who'd come?"],
+   ["birdie", "happy", "I've written to everybody you ever beat up. They've all said yes."]
+  ],
+  "ah_tent_walter": [["birdie", "neutral", "I've got a ring, a curtain and a piano. I haven't got a pianist. Yours is in an elevator, son. Go and get him."]],
+  "ah_card": [
+   ["otis", "neutral", "Put your hand on the rail, son. No. Flat."],
+   ["nico", "surprised", "It's humming."],
+   ["otis", "neutral", "And Number 9's been asleep since supper. That isn't her. That's from further on."],
+   ["nico", "neutral", "What's further on?"],
+   ["otis", "sad", "LINE 4 GOES TO THE SEA. That card hung over my head for forty years. Every summer some kid asked me if it was true."],
+   ["nico", "neutral", "What did you tell them?"],
+   ["otis", "sad", "'Not today.' They dug for two years, '37 to '39. Then came the storm, and nobody ever mentioned it again."],
+   ["otis", "neutral", "There's a telephone in the winding house. It rings every evening at 6:15. I never picked it up. It isn't my line."]
+  ],
+  "ah_off1": [
+   ["tess", "neutral", "What's it sound like out there? The show."],
+   ["nico", "neutral", "You're in every window. I run down the street and I don't miss a word."],
+   ["tess", "happy", "...And the coughing?"],
+   ["nico", "happy", "That's in every window too."]
+  ],
+  "ah_off2": [
+   ["tess", "neutral", "Hold still."],
+   ["nico", "neutral", "It's nothing."],
+   ["tess", "neutral", "It's nothing all over my request cards."],
+   ["nico", "neutral", "You're good at this. When you came off Benny's roof, I..."],
+   ["tess", "happy", "Fainted."],
+   ["nico", "neutral", "It was YOUR knee. It was a lot of knee."]
+  ],
+  "ah_off3": [
+   ["tess", "neutral", "You live upstairs. Your bag lives by the door."],
+   ["nico", "neutral", "It's handy there."],
+   ["tess", "neutral", "It's packed, Nico."],
+   ["nico", "neutral", "...It's not packed. I just never unpacked it."],
+   ["tess", "neutral", "Second drawer. I moved my socks. Don't make a speech."],
+   ["nico", "tender", "Which half's mine?"],
+   ["tess", "happy", "It's a DRAWER. It doesn't have halves."]
+  ],
+  "ah_off4": [
+   ["nico", "neutral", "You're asleep when I go out. I'm asleep when you come up."],
+   ["tess", "neutral", "That's what the coffee pot's for."],
+   ["nico", "surprised", "You read the notes?"],
+   ["tess", "neutral", "'Gone. Back.' I've had longer telegrams."],
+   ["nico", "neutral", "It says 'back'."],
+   ["tess", "tender", "Yeah. I read that part twice."]
+  ],
+  "ah_off5": [
+   ["nico", "neutral", "I own one record. Where does it go?"],
+   ["tess", "surprised", "It's POLKA."],
+   ["nico", "neutral", "It was a dime. I had a room in the city and nothing to play it on."],
+   ["tess", "neutral", "So what did you do with it?"],
+   ["nico", "neutral", "Looked at it."],
+   ["tess", "tender", "...Give it here."]
+  ],
+  "ah_off5_b": [["tess", "happy", "That's AWFUL. U, for Uncles."]],
+  "ah_off6": [
+   ["tess", "neutral", "Ninety seconds of trumpet. Quick. One thing you're scared of."],
+   ["nico", "neutral", "The phone at six in the morning. You?"],
+   ["tess", "neutral", "That the red light's on, and I'm talking, and nobody's out there."],
+   ["nico", "neutral", "There's one."],
+   ["tess", "happy", "I know. I can hear you run."]
+  ],
+  "ah_off7": [
+   ["tess", "neutral", "A man called for Mom today. He wanted to know if she still had that trumpet record."],
+   ["nico", "neutral", "What did you say?"],
+   ["tess", "sad", "I said she's out."],
+   ["nico", "neutral", "...What did he say?"],
+   ["tess", "neutral", "He'll try again Tuesday."],
+   ["nico", "tender", "I can pick up on Tuesday."],
+   ["tess", "neutral", "No. Help me find the record."]
+  ],
+  "ah_off8": [
+   ["tess", "angry", "The window stays OPEN."],
+   ["nico", "angry", "It's STUCK open. There's a gull in the kitchen."],
+   ["tess", "angry", "It's been stuck since I was four! You get used to the gulls!"],
+   ["nico", "neutral", "...Are we fighting?"],
+   ["tess", "neutral", "We're discussing. I'm only holding the bat because I was dusting."],
+   ["nico", "neutral", "What are you writing?"],
+   ["tess", "happy", "'Arguments, September.' It goes under A."],
+   ["nico", "happy", "Who won?"],
+   ["tess", "happy", "It's a compilation."]
+  ],
+  "ah_off9": [
+   ["tess", "neutral", "You didn't look."],
+   ["nico", "neutral", "At what?"],
+   ["tess", "neutral", "The 6:15. It went by. You always look."],
+   ["nico", "neutral", "...Was it on time?"],
+   ["tess", "tender", "You didn't LOOK, Nico."],
+   ["nico", "happy", "I'm in J. There's a lot of J."]
+  ],
+  "ah_off10": [
+   ["tess", "tender", "...and I would like, for the rest of my..."],
+   ["tess", "surprised", "You're not supposed to be back!"],
+   ["nico", "neutral", "I'm early."],
+   ["tess", "angry", "You're never EARLY!"],
+   ["nico", "neutral", "For the rest of your what?"],
+   ["tess", "neutral", "Week. For the rest of my week. Rain. It's the weather report."],
+   ["nico", "neutral", "It's dry out."],
+   ["tess", "neutral", "Then it's a very good report."]
+  ],
+  "ah_drum1": [
+   ["tess_radio", "neutral", "Caller, you're on the air."],
+   ["narrator", "neutral", "Nobody speaks. Somewhere, fingers drum on wood."],
+   ["tess_radio", "happy", "Take your time. We're open till three."],
+   ["narrator", "neutral", "The fingers stop. They start again. Then a click."],
+   ["nico", "neutral", "Wrong number?"],
+   ["tess", "neutral", "Wrong numbers hang up FAST."]
+  ],
+  "ah_drum2": [
+   ["tess", "neutral", "Line three. It's my drummer."],
+   ["nico", "surprised", "He's got a name?"],
+   ["tess", "neutral", "He's got a SCHEDULE. Listen. One, two, three. One, two, three. Who calls a radio station to drum a WALTZ?"],
+   ["tess_radio", "neutral", "Sir, we have people who do that with instruments."],
+   ["narrator", "neutral", "He keeps going. He stops one beat before the end."],
+   ["tess", "angry", "Every time! One short! It drives me up the WALL."]
+  ],
+  "ah_drum2_b": [["narrator", "neutral", "Far away, one finger taps it back."], ["tess", "surprised", "...Huh."]],
+  "ah_drum3": [
+   ["nico", "neutral", "Who's that on the drums?"],
+   ["walter", "neutral", "What drums, sir?"],
+   ["nico", "neutral", "The ones that just stopped."],
+   ["walter", "neutral", "I don't turn around, sir. If you turn around, he goes."],
+   ["walter", "sad", "I'd know that left foot anywhere. It's always a hair early."],
+   ["nico", "neutral", "What's his name?"],
+   ["walter", "sad", "Frank Sorrel. He kept time, sir. It's the only thing he ever kept."],
+   ["nico", "surprised", "...Does Tess know?"],
+   ["walter", "neutral", "I was hoping you'd be quicker than I've been, sir."]
+  ],
+  "ah_drum4_1": [["nico", "neutral", "The man on the drums is your father. Frank Sorrel. Walter knew his foot."], ["tess", "neutral", "...How long have you known?"]],
+  "ah_drum4_fast": [["nico", "neutral", "{told_drum}. I walked. It's sawdust."], ["tess", "tender", "...Personal best."]],
+  "ah_drum4_slow": [["nico", "sad", "{told_drum}. I was looking for a good way to say it."], ["tess", "neutral", "There isn't one. That's why you run."]],
+  "ah_drum4_2": [
+   ["tess", "neutral", "One, two, three."],
+   ["nico", "neutral", "What?"],
+   ["tess", "angry", "Line three, Nico! That's HIM! I told him to use an INSTRUMENT!"],
+   ["nico", "tender", "What do you want to do?"],
+   ["tess", "neutral", "Sweep. I want to sweep this ring. Don't help."]
+  ],
+  "ah_drum5_1": [
+   ["tess", "neutral", "Put a record on. A long one."],
+   ["tess", "neutral", "I know it's you."],
+   ["narrator", "neutral", "The drumming stops."],
+   ["tess", "sad", "I was four. All I've got is a breakfast table that wouldn't keep still."],
+   ["tess", "angry", "She told people it was a choir. At Christmas I held her hand, and it kept TAPPING. The doctor said that was the stroke."],
+   ["tess", "sad", "It was your part."],
+   ["tess", "angry", "Say something."],
+   ["narrator", "neutral", "Nothing. Then, very carefully: one, two, three. Click."]
+  ],
+  "ah_drum5_2": [["tess", "angry", "...He heard all that. And he DRUMMED."], ["nico", "neutral", "I was behind you. Should I have said something?"], ["tess", "neutral", "No. But next time stand where I can see you. I say it better when I can see you."]],
+  "ah_drum6_1": [
+   ["frank", "surprised", "You'll have to stand in front of me, son. I get it off your face."],
+   ["nico", "surprised", "...You can't hear."],
+   ["frank", "neutral", "The left one went in '66. The right one in '69. I watch the feet."],
+   ["nico", "neutral", "You call her. Every week."],
+   ["frank", "neutral", "I hold it against my jaw. I can feel her pick up. She buzzes higher than her mother."],
+   ["nico", "sad", "She told you everything. On that telephone."],
+   ["frank", "neutral", "She talked for four minutes. Best four minutes I've had in years. What did she say?"],
+   ["nico", "neutral", "...She'll want to tell you that herself."],
+   ["frank", "sad", "That's what I'm afraid of. She'll say it once, and I'll miss it."]
+  ],
+  "ah_drum6_2": [
+   ["nico", "neutral", "Where've you been?"],
+   ["frank", "neutral", "Kragg's foundry. The drop hammer. Everybody's deaf there. Nobody asks."],
+   ["nico", "surprised", "That's two stops."],
+   ["frank", "sad", "Rosie counted me in. Two fingers, behind her back, every night, so nobody would know. She had a kid to count for."],
+   ["frank", "neutral", "So I left. I thought I was doing her a favor."],
+   ["nico", "neutral", "I did somebody that favor once. It wasn't one."],
+   ["frank", "neutral", "Don't tell the girl you saw me."],
+   ["nico", "neutral", "Can't. House rule. Same day."]
+  ],
+  "ah_drum6_tell": [
+   ["nico", "neutral", "He can't hear, Tess. Not since '69. On the phone he only got the buzz."],
+   ["tess", "surprised", "Not one WORD?"],
+   ["nico", "neutral", "He said it was the best four minutes he's had in years."],
+   ["tess", "angry", "That was the best thing I ever said on a TELEPHONE!"],
+   ["tess", "neutral", "...Where is he?"],
+   ["nico", "neutral", "The foundry. Two stops."],
+   ["tess", "angry", "There's a BUS, Nico!"],
+   ["tess", "neutral", "He always goes before the lights come on. Who does the lights?"],
+   ["nico", "neutral", "Eli."],
+   ["tess", "neutral", "I'm going to have a word with Eli."]
+  ],
+  "ah_drum7_1": [
+   ["frank", "neutral", "I was just going."],
+   ["tess", "neutral", "I know. Watch my face."],
+   ["tess", "neutral", "Nineteen years. Two stops. There's a BUS."],
+   ["frank", "neutral", "It goes right past the hammer. I used to look who was on it."],
+   ["tess", "neutral", "You stood at the gate in January. You were tapping on the rail. I thought you were cold."],
+   ["frank", "sad", "I couldn't tell when they'd finished singing."],
+   ["frank", "sad", "That time on the telephone. The long one. I only got the buzz."],
+   ["tess", "neutral", "...Then I'll say it again."],
+   ["narrator", "neutral", "She says it again. All of it, slowly. Walter plays, so nobody else can hear. It takes two waltzes."]
+  ],
+  "ah_drum7_2": [["tess", "neutral", "The band's short a drummer. That's not forgiveness. That's a vacancy."], ["frank", "neutral", "What are the hours?"], ["tess", "neutral", "Till the lights come on. Every night. That's the job."]],
+  "ah_drum7_kid": [["tess", "neutral", "And I was a good kid. In case you were wondering."], ["frank", "sad", "...I was wondering."]],
+  "ah_home_0": [
+   ["tess", "neutral", "How's the hand?"],
+   ["nico", "neutral", "I can feel two of the fingers."],
+   ["tess", "happy", "They were long waltzes."],
+   ["tess", "neutral", "...I forgot to tell him something."],
+   ["nico", "neutral", "What?"],
+   ["tess", "neutral", "That I was a good kid."],
+   ["nico", "tender", "He's got hours now. Tell him tomorrow."]
+  ],
+  "ah_home_1": [
+   ["tess", "neutral", "You stood in front of me."],
+   ["nico", "neutral", "I know."],
+   ["tess", "neutral", "I had it."],
+   ["nico", "neutral", "I know."],
+   ["tess", "tender", "It was nice, though. Don't do it again."],
+   ["tess", "neutral", "...I forgot to tell him something. That I was a good kid."],
+   ["nico", "tender", "He's got hours now. Tell him tomorrow."]
+  ],
+  "ah_home_2": [["tess", "neutral", "You didn't say a word in there."], ["nico", "neutral", "You didn't need one."], ["tess", "tender", "No. But I could see you."]],
+  "ah_drum8_1": [
+   ["tess", "surprised", "...That's on the beat."],
+   ["frank", "neutral", "There's a sign."],
+   ["tess", "neutral", "Nobody ever DOES it."],
+   ["frank", "neutral", "I took the bus."],
+   ["nico", "neutral", "How long was it?"],
+   ["frank", "sad", "Eleven minutes. I always thought it was longer."]
+  ],
+  "ah_drum8_2": [
+   ["frank", "neutral", "What's all this?"],
+   ["tess", "neutral", "Everything I've got. It's filed by what it's for."],
+   ["frank", "neutral", "And where would I be?"],
+   ["tess", "neutral", "O, for One More. It's a good shelf. He's on it."],
+   ["nico", "happy", "There's room."],
+   ["tess", "neutral", "And B is for Breakfasts. We have ours at noon. We work nights."],
+   ["frank", "neutral", "I can't promise I'll keep still."],
+   ["tess", "happy", "The table's used to it."]
+  ],
+  "ah_phone_1": [
+   ["arthur", "neutral", "Lamplight Pier station. Platform clear. Is she running?", {"as": "A voice on the line"}],
+   ["nico", "surprised", "...Who is this?"],
+   ["arthur", "neutral", "The stationmaster. Is she running?", {"as": "A voice on the line"}],
+   ["nico", "neutral", "Number 9? Yes. She's running."],
+   ["arthur", "neutral", "...Then I must ask you to keep the line clear. We are expecting a passenger.", {"as": "A voice on the line"}]
+  ],
+  "ah_phone_2": [
+   ["otis", "neutral", "You picked it up."],
+   ["nico", "neutral", "It's the stationmaster. At Lamplight Pier."],
+   ["otis", "surprised", "Lamplight Pier never OPENED."],
+   ["nico", "neutral", "It's got a stationmaster."],
+   ["otis", "neutral", "Forty years I greased that wheel, every spring. I asked what was on the other end. They said, 'Just grease it.'"]
+  ],
+  "ah_phone_3": [["otis", "surprised", "...That's what's on the other end."], ["otis", "neutral", "'Hard hats below', it says. I've only got the one cap. Mind your head, son."]],
+  "ah_salt": [
+   ["inspector", "neutral", "Good evening. Tickets, please."],
+   ["nico", "neutral", "There aren't any trains."],
+   ["inspector", "neutral", "That's no reason not to have a ticket, young man."],
+   ["nico", "neutral", "Where do I buy one?"],
+   ["inspector", "neutral", "The ticket office opens with the line."],
+   ["nico", "neutral", "And when does the line open?"],
+   ["inspector", "neutral", "When the first passenger is aboard. With a ticket."],
+   ["nico", "neutral", "...I'm a courier."],
+   ["inspector", "angry", "Then you're freight, young man. PORTERS!"]
+  ],
+  "ah_canal": [
+   ["narrator", "neutral", "A mail car, in the canal up to its windows. FIRST MAIL TO THE SEA. AUGUST 31, 1939."],
+   ["narrator", "neutral", "Twelve slots, twelve names. The water came in, and the letters went on down the line without the train."],
+   ["inspector", "neutral", "That mail is undeliverable, young man."],
+   ["nico", "neutral", "There's no such thing. There's just late."],
+   ["nico", "neutral", "...Forty-nine years. My record's two."]
+  ],
+  "ah_kettle": [["nico", "surprised", "...That's US."]],
+  "ah_hatch_1": [
+   ["tess_radio", "neutral", "...and that was for Mrs. Lind. This is Kettle Street After Dark, and that's... somebody knocking."],
+   ["tess_radio", "neutral", "It isn't the door."],
+   ["tess_radio", "surprised", "Kettle Street, it's the FLOOR. Stay on the line."]
+  ],
+  "ah_hatch_2": [
+   ["nico", "neutral", "Tess? It's me."],
+   ["tess", "surprised", "Who's me?"],
+   ["nico", "neutral", "There's a suitcase on me."],
+   ["tess", "happy", "You trip over it every day. Now you know how it feels."],
+   ["nico", "neutral", "It's very heavy."],
+   ["tess", "neutral", "It's records. What's the password?"],
+   ["nico", "neutral", "...Late."],
+   ["tess", "happy", "Correct."]
+  ],
+  "ah_hatch_3": [
+   ["nico", "happy", "Can I help you?"],
+   ["tess", "neutral", "You went out by the front door."],
+   ["nico", "neutral", "There's a station. It says Kettle Street on it."],
+   ["tess", "surprised", "Nine years they told us this street leads nowhere."],
+   ["nico", "happy", "We're a stop."],
+   ["tess", "tender", "...We're a STOP."],
+   ["tess_radio", "happy", "False alarm, Kettle Street. He lives here."]
+  ],
+  "ah_arthur": [
+   ["narrator", "neutral", "A board with one line on it. FIRST TRAIN: DELAYED. The D has been repainted many times."],
+   ["arthur", "neutral", "Good evening. You have come on foot."],
+   ["nico", "neutral", "There's no train."],
+   ["arthur", "neutral", "There is a train. She is delayed. Passengers arrive by train. Everybody else is an obstruction."],
+   ["nico", "neutral", "You're the stationmaster."],
+   ["arthur", "neutral", "Appointed August 1, 1939. Arthur Day. The youngest the city ever had."],
+   ["nico", "surprised", "...Arthur. Who hated the sea?"],
+   ["arthur", "neutral", "It drowned my line, young man. You'd take it personally too."],
+   ["arthur", "neutral", "It is now 5:44. I clear the platform at 5:45. I advise you to hold on to something."]
+  ],
+  "ah_arthur_after_1": [
+   ["nico", "neutral", "How's it feel?"],
+   ["arthur", "neutral", "...Quiet."],
+   ["nico", "neutral", "Number 9's at Kessler Street. Otis can bring her down. You can open."],
+   ["arthur", "neutral", "I can't. The first train leaves when the first passenger is aboard."]
+  ],
+  "ah_arthur_after_2": [
+   ["narrator", "neutral", "Ticket No. 1. September 2, 1939. One child, one way. MISS G. CRANE, AGED TWELVE."],
+   ["arthur", "neutral", "She bought it herself. In nickels. I've kept her seat."],
+   ["nico", "surprised", "G. Crane. GEORGINA Crane?"],
+   ["arthur", "happy", "You know her? Is she well? Is she taller?"],
+   ["nico", "neutral", "She fenced off your pier. In '79."],
+   ["arthur", "neutral", "She was upset. We'd kept her waiting."],
+   ["nico", "neutral", "She's sixty-one. She's in jail."],
+   ["arthur", "neutral", "...Is there a station?"],
+   ["nico", "neutral", "I'm a courier, Mr. Day. Give me the ticket."]
+  ],
+  "ah_plaque_1": [
+   ["arthur", "neutral", "It's brighter than I left it."],
+   ["birdie", "surprised", "...You're DEAD."],
+   ["arthur", "neutral", "Good evening, madam."],
+   ["birdie", "angry", "I put up a PLAQUE for you!"],
+   ["arthur", "neutral", "I saw it. I didn't want to be a bother."],
+   ["birdie", "angry", "Nine YEARS I've put flowers in that jar!"],
+   ["arthur", "neutral", "They were very nice. I changed the water."]
+  ],
+  "ah_plaque_2": [["arthur", "surprised", "Madam. I'm in uniform."], ["tuck", "neutral", "Shall I have the plate amended, madam?"], ["birdie", "happy", "Leave it up. Put STILL DOES."]],
+  "ah_price": [
+   ["nico", "neutral", "I've got a delivery for somebody in your jail."],
+   ["price", "neutral", "What is it?"],
+   ["nico", "neutral", "A train ticket."],
+   ["price", "angry", "Kid. I can't hand a prisoner a TRAIN TICKET."],
+   ["nico", "neutral", "It's from 1939. It's for one stop."],
+   ["price", "neutral", "...One hour. Down at 5:15, back on the 6:15. Officially, she's identifying a railroad."],
+   ["dot", "neutral", "The 6:15. ...It would be, hon."]
+  ],
+  "ah_ask_tess": [
+   ["nico", "neutral", "The ticket's for one stop. Kettle Street to the sea. The way down is behind your counter."],
+   ["tess", "neutral", "She signed my mother's name."],
+   ["nico", "neutral", "I know. There's a lift past Kessler Street. It's for freight."],
+   ["tess", "neutral", "...I'm open Saturdays."],
+   ["nico", "surprised", "Tess."],
+   ["tess", "neutral", "Browsing's free. That's all I'm saying."]
+  ],
+  "ah_day": [["tess", "neutral", "I've swept behind the counter. Don't read anything into it. Is it Saturday?"]],
+  "ah_tel1": [["tess_radio", "surprised", "How are you calling me? There's no phone down there."], ["nico", "neutral", "There is. It's very clean."]],
+  "ah_tel2": [["tess_radio", "happy", "You're on the air. Say hello to Kettle Street."], ["nico", "neutral", "...Hello, Kettle Street."]],
+  "ah_tel3": [["tess_radio", "neutral", "What's it like?"], ["nico", "neutral", "White. Like somebody forgot to color it in."]],
+  "ah_tel4": [["tess_radio", "neutral", "Mrs. Alvarez wants to know if it's damp."], ["nico", "neutral", "Tell her it's a canal."]],
+  "ah_tel5": [["tess_radio", "neutral", "There's a sandwich in your left pocket."], ["nico", "happy", "There was."]],
+  "ah_tel6": [["tess_radio", "surprised", "I just heard you. Not on the phone. Through the FLOOR."]],
+  "ah_tel7": [["tess_radio", "neutral", "Dot wants to know if anybody feeds that stationmaster. She's already packing."]],
+  "ah_tel8": [["tess_radio", "happy", "I've got a fare dodger on line two. He says it won't happen again, and could you let go of his ear."]],
+  "ah_tel9": [["tess_radio", "neutral", "Still there?"], ["nico", "neutral", "Still here."]],
+  "ah_tel10": [["tess_radio", "happy", "You're late. Don't ask for what. I'm working on it."]],
+  "ah_tel11": [["tess_radio", "neutral", "Pick one. Quick. The kettle's on."]],
+  "ah_tel12": [["tess_radio", "neutral", "Don't lick anything."]],
+  "ah_tel13": [["tess_radio", "happy", "There's a man at my breakfast table. He's keeping the toast in time."]],
+  "ah_tel9_wed": [["tess_radio", "neutral", "Still there?"], ["nico", "neutral", "Still here."], ["tess_radio", "happy", "Good. You signed for it."]],
+  "ah_open1": [
+   ["price", "neutral", "One hour. By my watch. It runs slow."],
+   ["nico", "neutral", "What'd it cost you? To come back?"],
+   ["price", "neutral", "Fifty cents. I paid. She doesn't carry change."],
+   ["georgina", "neutral", "It used to be longer."],
+   ["nico", "neutral", "It is again."]
+  ],
+  "ah_open2_1": [["georgina", "neutral", "May I come in?"], ["tess", "neutral", "It's a shop."]],
+  "ah_open2_2": [["georgina", "neutral", "My father used a carpenter's pencil. He always added half an inch."], ["tess", "neutral", "...So did Mom."], ["georgina", "neutral", "Does the window still stick?"]],
+  "ah_open2_letter": [["tess", "neutral", "Up and left."], ["georgina", "surprised", "...Who told you that?"], ["tess", "neutral", "You did. It came in the mail."], ["tess", "neutral", "The stairs are behind the counter. Mind the suitcase."]],
+  "ah_open2_plain": [["tess", "neutral", "Every day of my life."], ["georgina", "neutral", "Up and left."], ["tess", "neutral", "...The stairs are behind the counter. Mind the suitcase."]],
+  "ah_open3": [
+   ["crisp", "neutral", "Tickets, please."],
+   ["georgina", "neutral", "One child. One way."],
+   ["crisp", "surprised", "...Quite in order, madam."],
+   ["crisp", "neutral", "And you, young man?"],
+   ["nico", "neutral", "Freight."],
+   ["boggs", "happy", "Freight rides up front."],
+   ["crisp", "neutral", "And you, miss?"],
+   ["tess", "happy", "Press."]
+  ],
+  "ah_open5": [
+   ["arthur", "neutral", "Lamplight Pier. Lamplight Pier. Mind the gap."],
+   ["arthur", "neutral", "Miss Crane. The line regrets the delay."],
+   ["georgina", "neutral", "How late are we?"],
+   ["arthur", "neutral", "Forty-nine years, fifteen days and four minutes, Miss. The four minutes were the lady with the plates."],
+   ["dot", "angry", "They were HOT!"],
+   ["georgina", "neutral", "You might have written."],
+   ["arthur", "neutral", "I did, Miss. Every year. There's been no collection."],
+   ["price", "neutral", "I'll have to check those for files."],
+   ["price", "neutral", "...They're fine."]
+  ],
+  "ah_win1": [["georgina", "neutral", "That's the underside of the pier. My father told everybody he'd painted that, too."], ["nico", "neutral", "There's paint. Under the barnacles."], ["georgina", "surprised", "...So he did."]],
+  "ah_win2": [["pip", "surprised", "There's a FISH looking at me."], ["georgina", "neutral", "It wants to know what you paid."]],
+  "ah_win3": [["georgina", "neutral", "Twelve. You can count them from underneath."], ["nico", "neutral", "Is that good?"], ["georgina", "neutral", "My father would have charged extra for this side."]],
+  "ah_win4": [["georgina", "surprised", "What was THAT?"], ["nico", "neutral", "Don't ask about the eel."]],
+  "ah_win4_sal": [["sal", "neutral", "Don't look at the big one."], ["georgina", "surprised", "Which big one?"], ["sal", "surprised", "...Don't POINT at him."]],
+  "ah_win5": [["georgina", "neutral", "Somebody's looking down at us."], ["nico", "neutral", "They can see the light from up there."], ["georgina", "neutral", "...Good."]],
+  "ah_win5_gus": [["gus", "neutral", "That's my brother's hat. He can see a light under the water. He called me. He could hardly talk."], ["georgina", "neutral", "What did you tell him it was?"], ["gus", "happy", "I said it's exactly what he thinks it is."]],
+  "ah_win6": [["georgina", "neutral", "I own forty buildings. Not one of them has a window like this."], ["nico", "neutral", "What do you see?"], ["georgina", "neutral", "The platform. You can see the whole platform in it."]],
+  "ah_time": [["price", "neutral", "It's 6:12, kid. Is that everything?"]],
+  "ah_open6": [["price", "neutral", "That's the hour."], ["georgina", "sad", "I looked back, that morning. Nobody waved."], ["arthur", "neutral", "I did, Miss. With the flag."], ["arthur", "neutral", "You were sitting on the other side."]],
+  "ah_cap": [
+   ["arthur", "neutral", "6:15, sir. To the second."],
+   ["arthur", "neutral", "You have traveled without a ticket since the day you came. I keep a list."],
+   ["nico", "neutral", "I'm freight."],
+   ["arthur", "neutral", "You're an inspector. It was the only way to settle the paperwork."],
+   ["nico", "surprised", "Do I say it?"],
+   ["arthur", "neutral", "You say it politely."],
+   ["nico", "happy", "...Tickets, please."]
+  ],
+  "ah_phone_after": [
+   ["nico", "neutral", "Winding house."],
+   ["arthur", "happy", "Lamplight Pier station. Platform is NOT clear."],
+   ["arthur", "happy", "There's a child with an ice cream. There's a dog. There's a man who has lost his hat. ...It's wonderful."],
+   ["nico", "happy", "Is she running?"],
+   ["arthur", "happy", "Every fifteen minutes, Inspector."]
+  ],
+  "ah_reply1": [
+   ["dot", "neutral", "She's read every one of those letters, hon. All forty-nine."],
+   ["nico", "neutral", "What's in them?"],
+   ["dot", "neutral", "She says they're all the same. She read them all anyway."],
+   ["dot", "neutral", "And this one's for you to carry. It's for the stationmaster."],
+   ["nico", "surprised", "She wrote BACK?"],
+   ["dot", "happy", "She paid for the stamp herself. In nickels."]
+  ],
+  "ah_reply2_1": [["nico", "neutral", "There's mail, Mr. Day."], ["arthur", "neutral", "There is no delivery at this station. There never was."], ["nico", "happy", "There is now."]],
+  "ah_reply2_2": [["arthur", "sad", "'Both ways.' We never printed a return. Nobody asked."], ["nico", "neutral", "How long does it take to print one?"], ["arthur", "happy", "There's no hurry. ...I have never said that before."]],
+  "ah_l1_a": [["dot", "neutral", "The Board of Health? In '39? Give it here, hon."]],
+  "ah_l1_b": [["dot", "angry", "The POLICE?"], ["price", "neutral", "It's been on my desk since I started, Dot. It was there before the desk."], ["dot", "neutral", "And?"], ["price", "happy", "I'm still gathering evidence. Another slice, please."]],
+  "ah_l2_a": [["otis", "neutral", "That's the Superintendent's hand. He only ever wrote to you when you were fired."]],
+  "ah_l2_b": [["otis", "sad", "...They picked ME."], ["otis", "sad", "I thought they'd picked Dawson. I didn't speak to Dawson for thirty years."], ["nico", "neutral", "It says, 'Do not be late.'"], ["otis", "happy", "Ha! Then what are we standing here for?"]],
+  "ah_l2_b_open": [
+   ["otis", "sad", "...They picked ME. I thought it was Dawson. I didn't speak to Dawson for thirty years."],
+   ["nico", "happy", "You drove her anyway."],
+   ["otis", "happy", "I did, didn't I? Before anybody asked me."],
+   ["otis", "neutral", "I'd better call Dawson."]
+  ],
+  "ah_l3_a": [["benny", "neutral", "That's Sam. My brother. He pressed so hard you could read it from the back."]],
+  "ah_l3_b": [
+   ["benny", "sad", "'Nobody fights alone.' Forty years I've been telling kids that."],
+   ["benny", "sad", "I thought I made it up."],
+   ["nico", "neutral", "Do you want it back in the envelope?"],
+   ["benny", "neutral", "No. Put it up there, next to the banner. He had it first."]
+  ],
+  "ah_l4_a": [["nico", "neutral", "Miss Vera Olsen?"], ["lind", "surprised", "Nobody's called me that since 1941."]],
+  "ah_l4_b": [
+   ["lind", "sad", "That boy never wrote. I always SAID that boy never wrote."],
+   ["nico", "neutral", "He's at number eight, Kettle Street. He says he's always occupied."],
+   ["lind", "angry", "I'd have been there at FOUR!"],
+   ["lind", "neutral", "Occupied. ...We'll see about that."]
+  ],
+  "ah_l5_a": [["rosa", "neutral", "'To the Pharmacist.' Well. That's me, these days."]],
+  "ah_l5_b": [
+   ["rosa", "angry", "The brown and the BLUE? Never! Who is this?"],
+   ["nico", "neutral", "Mr. Hollis's sister. She's on Pier Square."],
+   ["rosa", "surprised", "Is she all right?"],
+   ["nico", "neutral", "She's very careful."],
+   ["rosa", "neutral", "Here. The white one, twice a day, with water. RUN."]
+  ],
+  "ah_l5_c": [["hollis_sister", "surprised", "Is that from the pharmacist?"], ["nico", "neutral", "The white one. Twice a day, with water."], ["hollis_sister", "happy", "At last. I've had that headache since 1939."]],
+  "ah_l6_a": [["sal", "neutral", "Bianchi & Son. That's my father. I'm the 'and Son'."]],
+  "ah_l6_b": [["sal", "surprised", "The EEL? That's where he came from?"], ["sal", "neutral", "...Edward. We've been calling him Phil."], ["nico", "neutral", "How long do eels live?"], ["sal", "neutral", "Don't ask about the eel."]],
+  "ah_l7_a": [["hank", "angry", "If that's a bill, take it outside like a gentleman."]],
+  "ah_l7_b": [
+   ["hank", "surprised", "'They are to eat first.' Somebody wrote that DOWN?"],
+   ["nico", "neutral", "In 1939."],
+   ["hank", "sad", "Six of those men sit at my window table every noon. They never said a word."],
+   ["hank", "neutral", "Four hundred and one. And the Mayor can wait."]
+  ],
+  "ah_l8_a": [["odette", "neutral", "Has that been opened? No? Then give it here."]],
+  "ah_l8_b": [
+   ["nico", "neutral", "It says 'cousin'."],
+   ["odette", "neutral", "It says forty dollars. There's a Vance sells hamburgers. No relation. We had it checked."],
+   ["nico", "happy", "What letter?"],
+   ["odette", "happy", "I'm beginning to see what that girl sees in you."]
+  ],
+  "ah_l9_a": [["strand_ed", "neutral", "Hit the pad. Not m... 'Strand's Circus.' That's us."]],
+  "ah_l9_b": [
+   ["strand_ed", "surprised", "That's my DAD. He ran away to the circus when he was nine."],
+   ["strand_ed", "sad", "He always said nobody noticed. He said he was very quiet."],
+   ["nico", "neutral", "It says he can come home when he's had enough."],
+   ["strand_ed", "happy", "He never had enough. He had ME."],
+   ["strand_ed", "neutral", "...So that's why I have to wear the undershirt."]
+  ],
+  "ah_l10_a": [["gus", "surprised", "Masters Pereira? That's me and my brother."]],
+  "ah_l10_b": [
+   ["gus", "happy", "The SUBMARINE! We saved up all summer. We painted the dock for it."],
+   ["nico", "neutral", "There's $4.95 in there."],
+   ["gus", "sad", "...He still gets up at five and looks at the water. I always thought it was the weather."],
+   ["nico", "neutral", "Do you want to tell him?"],
+   ["gus", "neutral", "That it was cardboard? ...No. Let him look."]
+  ],
+  "ah_l11_ask": [
+   ["nico", "neutral", "There's one in the bag that says NOT YET on the back. In pencil."],
+   ["arthur", "surprised", "Is that still there?"],
+   ["nico", "neutral", "It's got a fifteen cent stamp. In '39 a letter was three."],
+   ["arthur", "neutral", "...I suppose it's yet."]
+  ],
+  "ah_l11_a": [["birdie", "neutral", "August 31, 1939? I was a kid. I didn't know anybody with a stamp."]],
+  "ah_l11_b": [["birdie", "surprised", "...He could have SAID."], ["nico", "neutral", "He did. It says NOT YET on the back."], ["birdie", "happy", "Hold my barrel, son."]],
+  "ah_l12_a": [["tess", "neutral", "You live here."], ["nico", "neutral", "It's a delivery."]],
+  "ah_l12_b": [["tess", "neutral", "...Up and left. I've been hitting that window with a SHOE for twenty years."], ["nico", "neutral", "She was twelve."], ["tess", "neutral", "She stole my house, Nico."], ["tess", "neutral", "...She was twelve FIRST."]],
+  "ah_l12_b_open": [["tess", "neutral", "'Push up and left.' She told me that already. It works."], ["nico", "neutral", "She was twelve."], ["tess", "neutral", "She stole my house, Nico."], ["tess", "neutral", "...She was twelve FIRST."]],
+  "ah_m25_1": [["tess", "neutral", "I used to sit up here and count the windows going out."], ["nico", "neutral", "And now?"], ["tess", "happy", "{lamps_less}."]],
+  "ah_m25_2": [["tess", "happy", "{lamps}."], ["nico", "happy", "That one buzzes. I told them it buzzes."], ["tess", "tender", "Shh. I'm counting."]],
+  "ah_m50": [
+   ["dot", "neutral", "It's Monday, hon. She ate the lot. Then she gave me this."],
+   ["narrator", "neutral", "A brass key. The tag is in very good handwriting: STREET LAMPS, ALL DISTRICTS. G.C."],
+   ["dot", "neutral", "It still fits, hon. A dozen of them, anyway."],
+   ["dot", "neutral", "And she said, don't look at the numbers on that list. Look at the dates."],
+   ["nico", "surprised", "...The first one she ever switched off was ours. Outside Rosie's."],
+   ["nico", "neutral", "Why that one?"],
+   ["dot", "sad", "She could see it from the tower. She said it kept her awake."],
+   ["dot", "neutral", "I told her it's back on."],
+   ["nico", "neutral", "What did she say?"],
+   ["dot", "happy", "She asked for seconds."]
+  ],
+  "ah_m75": [
+   ["nico", "neutral", "Is something wrong with Tess?"],
+   ["eli", "surprised", "No! Why? No."],
+   ["nico", "neutral", "She asked Price about witnesses."],
+   ["price", "neutral", "...To a crime."],
+   ["nico", "surprised", "What crime?"],
+   ["price", "neutral", "Jaywalking."],
+   ["nico", "neutral", "She measured my finger. She said it was for the BAT."],
+   ["eli", "neutral", "I have to go and count something."],
+   ["dot", "happy", "Eat your pie, hon."]
+  ],
+  "ah_roof_1": [
+   ["tess", "neutral", "Good evening, Bellwether."],
+   ["nico", "neutral", "It's just me."],
+   ["tess", "neutral", "I KNOW it's just you. That's the problem."],
+   ["tess", "neutral", "I had this. I did it in the shop. Suds & Duds stopped the dryers."],
+   ["nico", "neutral", "What does the card say?"],
+   ["tess", "neutral", "'Pause here.'"],
+   ["nico", "tender", "Take your time. I'm early, for once."],
+   ["tess", "neutral", "This one isn't for the show."]
+  ],
+  "ah_roof_2": [["tess", "tender", "Marry me. That's the whole package."], ["nico", "tender", "...Do I have to sign for it?"], ["tess", "happy", "Clipboard."], ["nico", "tender", "You're asking me with a FORM."], ["tess", "tender", "You like forms."]],
+  "ah_roof_3": [["nico", "tender", "Somebody offered me a deal about you."], ["tess", "surprised", "When?"], ["nico", "tender", "Just now. Same day. You hear it first."], ["tess", "tender", "And? Say it out loud. I'm in radio."], ["nico", "tender", "Yes."]],
+  "ah_roof_4": [["tess", "surprised", "Is it still going?"], ["nico", "neutral", "I think you have to turn it off."], ["tess", "neutral", "I know how to turn it off."], ["nico", "tender", "...So why don't you?"], ["tess", "tender", "Shut up, Nico."]],
+  "ah_dot_l": [["dot", "happy", "That lamp outside buzzes, hon. I like it. It sounds like somebody's home."]],
+  "ah_dot_w": [["dot", "happy", "I sat down for twelve whole minutes at your wedding, hon. Don't tell anybody."]],
+  "ah_mara_l": [["mara", "neutral", "Greyline wired those lamps with whatever was lying around. I found a fork in one."]],
+  "ah_mara_o": [["mara", "happy", "Six shutters, forty-nine years of salt. Five went up on the first pull. I'm not mad about the sixth."]],
+  "ah_mara_w": [["mara", "happy", "The rings are brass. From Number 9's old headlamp. Otis cried on them. They're polished."]],
+  "ah_eli_l": [["eli", "happy", "Every lamp needs a Form 12. I've got a hundred Form 12s. I've never been happier."]],
+  "ah_eli_o": [["eli", "happy", "I sold the first regular ticket. To myself. I was very polite about it."]],
+  "ah_eli_w": [["eli", "happy", "I filed the guests by name. Then they all sat down wrong."]],
+  "ah_benny_l": [["benny", "neutral", "I heard that last one on the radio, kid. You're still dropping your right."]],
+  "ah_benny_o": [["benny", "neutral", "Took the train to the sea. Stood the whole way. Good for the legs."]],
+  "ah_benny_w": [["benny", "happy", "All those years I told you to keep your hands up. And you go and give one away."]],
+  "ah_price_l": [["price", "neutral", "Fewer calls at the station. People call your girl first. I'd be insulted, but she's faster."]],
+  "ah_price_o": [["price", "neutral", "My report's one line long. 'Railroad confirmed.'"]],
+  "ah_price_w": [["price", "neutral", "Officially, I wasn't at your wedding. Officially, I didn't cry."]],
+  "ah_alvarez_l": [["alvarez", "neutral", "Biscuit stops at every lamp now. There are so MANY of them. We need two hours."]],
+  "ah_alvarez_o": [["alvarez", "happy", "Biscuit rode the train with his head out of the window. In a TUNNEL."]],
+  "ah_alvarez_w": [["alvarez", "neutral", "Biscuit carried the rings. Then he carried them further. We got them back."]],
+  "ah_gus_l": [["gus", "neutral", "My brother counts the harbor lamps from the dock. He gets a different number every night."]],
+  "ah_gus_o": [["gus", "happy", "I set switches for thirty years. Nobody ever sent me a train that went somewhere nice."]],
+  "ah_gus_w": [["gus", "happy", "Chowder for sixty. I cried in it. It's better that way."]],
+  "ah_mags_l": [["mags", "neutral", "There's a lamp over the kitchen door now. First time anybody can see who does the cooking."]],
+  "ah_mags_o": [["mags", "neutral", "I send soup down to that old fellow. The bowl comes back washed, with a receipt."]],
+  "ah_mags_w": [["mags", "happy", "Somebody finally ordered the wedding cake and went through with it."]],
+  "ah_pepper_l": [["pepper", "neutral", "Popcorn's a dollar. Family pays two. We know how much you eat."]],
+  "ah_pepper_o": [["pepper", "happy", "They come up out of the SEA now, with their coats on. I sold nine towels."]],
+  "ah_pepper_w": [["pepper", "happy", "The taffy was a present. The bill's for the bag."]],
+  "ah_birdie_l": [["birdie", "neutral", "I've got a hundred seats and ninety-nine cushions. Somebody's going to be cross."]],
+  "ah_birdie_o": [["birdie", "happy", "He brings me the paper at 5:40. To the minute. I used to sleep till nine."]],
+  "ah_birdie_w": [["birdie", "happy", "I lifted the piano, son. AND the pianist. He's put on weight since '51."]],
+  "ah_walter_l": [["walter", "neutral", "My first teacher said I play everything in three, sir. She didn't mean it kindly."]],
+  "ah_walter_o": [["walter", "happy", "There's an echo down there, sir. Very musical. It waits its turn."]],
+  "ah_walter_w": [["walter", "happy", "I played it to the end, sir. Nobody got off."]],
+  "ah_tuck_l": [["tuck", "neutral", "There's a lamp at my window, sir. I can now see the queue. There still isn't one."]],
+  "ah_tuck_o": [["tuck", "happy", "There is a queue, sir. Fourteen people. I've had to sit down."]],
+  "ah_tuck_w": [["tuck", "neutral", "I was asked to bring the umbrella, sir. It didn't rain. One likes to be ready."]],
+  "ah_otto_l": [["otto", "neutral", "My crew hangs the lamps. Straight. Crooked comes out of their pay."]],
+  "ah_otto_o": [["otto", "neutral", "My old man always said he dug a train to the sea. We thought it was the beer."]],
+  "ah_otto_w": [["otto", "happy", "Strongest table I ever built. Birdie danced on it."]],
+  "ah_duke_l": [["duke", "neutral", "More light. You know what that means? I can see every streak I missed."]],
+  "ah_duke_o": [["duke", "neutral", "They've got windows down there with the OCEAN on the other side. Don't tell them I do windows."]],
+  "ah_duke_w": [["duke", "angry", "I caught the bouquet. Nobody say anything."]],
+  "ah_rhea_l": [["rhea", "neutral", "People stay out later. People who stay out later buy fish."]],
+  "ah_rhea_o": [["rhea", "neutral", "There's a window on the sea at that station. Lou stands there and takes orders."]],
+  "ah_rhea_w": [["rhea", "neutral", "We gave you a fish slice. It's ours. I mean, it's yours."]],
+  "ah_lou_l": [["lou", "happy", "Moonlight mackerel! It's the same mackerel! They don't KNOW that!"]],
+  "ah_lou_o": [["lou", "happy", "I point at one and say, 'That one, ma'am?' They LOVE it."]],
+  "ah_lou_w": [["lou", "happy", "It's legit! I've got the receipt! It's MY receipt!"]],
+  "ah_jett_l": [["jett", "happy", "Parkour club can see where it lands now. It's a whole new sport."]],
+  "ah_jett_o": [["jett", "neutral", "Nana won't take the train. She says if the sea wants to see her, it knows the address."]],
+  "ah_jett_w": [["jett", "neutral", "I did a backflip at your wedding. Nobody saw. You were BUSY."]],
+  "ah_kiki_l": [["kiki", "surprised", "I've been painting in the dark for years. Turns out that one's GREEN."]],
+  "ah_kiki_o": [["kiki", "happy", "Arthur wants a mural. Any color I like, he says, as long as it's on time."]],
+  "ah_kiki_w": [["kiki", "happy", "I'm putting you both on a wall. Hold still. No. Hold HANDS."]],
+  "ah_teddy_l": [["teddy", "happy", "Extra! Extra! Lamp comes on! I've sold that headline fifty times!"]],
+  "ah_teddy_o": [["teddy", "happy", "Extra! Extra! Train arrives! It's only news the first time. I'm milking it."]],
+  "ah_teddy_w": [["teddy", "happy", "Extra! Extra! Delivery boy delivered! I've been saving that one."]],
+  "ah_otis_l": [["otis", "neutral", "She's humming again. Or that's my knee. They're about the same age."]],
+  "ah_otis_o": [["otis", "sad", "'Does this one go to the sea?' A little girl asked me that today. I had to sit down."]],
+  "ah_otis_w": [["otis", "happy", "I rang the bell at your wedding. Force of habit. Mind the gap."]],
+  "ah_mae_l": [["mae", "neutral", "Benny's got me in a circus tent. With a BOW. I asked for a belt."]],
+  "ah_mae_o": [["mae", "neutral", "I run the platform end to end now. Best cardio in town. They punch my ticket every lap."]],
+  "ah_mae_w": [["mae", "neutral", "I stood by the door at your wedding. In case anybody objected."]],
+  "ah_odette_l": [["odette", "neutral", "They've put a lamp outside my door. It's straight. I'm getting used to it."]],
+  "ah_odette_o": [["odette", "neutral", "I was invited to the sea. I telephoned. I had it described. One can overdo things."]],
+  "ah_odette_w": [["odette", "happy", "I knitted you something for two. You'll have to learn to walk in it."]],
+  "ah_pip_o": [["pip", "happy", "I'm allowed one yard of paper a day. ONE. I'm saving the front for last."]],
+  "ah_lind_o": [["lind", "happy", "He kept that flower. It's flat as a stamp. He gave it to me ANYWAY."]],
+  "ah_strand_ed_l": [["strand_ed", "neutral", "Auntie says in the tent I can hit people back. I have to say please."]],
+  "ah_strand_ed_w": [["strand_ed", "happy", "I made all the flowers. There were two left. I kept the two."]],
+  "ah_clerk_w": [["clerk", "neutral", "The form for two keepers has two lines. I had wondered when somebody would use the second one."]],
+  "ah_dot_mon": [["dot", "neutral", "She asked if he always waves that slowly. I said, he's had time to practice, hon."]],
+  "ah_dot_window": [["dot", "neutral", "I told her the window's on. She didn't say anything, hon. She looked out of hers."]],
+  "ah_dot_cake": [["dot", "happy", "I brought her cake. She left me a tip, hon. Fifteen cents. She carries CHANGE now."]],
+  "ah_walter_drum": [["walter", "happy", "I've turned around, sir. He's still there."]],
+  "ah_otto_drum": [["otto", "neutral", "Sorrel? Nineteen years on my big hammer. Never late, never said a word. I thought he was rude."]],
+  "ah_arthur_wait": [["arthur", "neutral", "She may come at any moment. I should not like to be sitting down."]],
+  "ah_arthur_o": [["arthur", "happy", "Every fifteen minutes, Inspector. I have had to buy a second pencil."]],
+  "ah_arthur_o2": [["arthur", "neutral", "A gentleman asked me yesterday what there is to see here. I said, the timetable."]],
+  "ah_arthur_w": [["arthur", "happy", "The ceremony began four minutes late. I have decided not to write it down."]],
+  "ah_frank_0": [["frank", "neutral", "I saw her hand. Is yours all right?"]],
+  "ah_frank_1": [["frank", "neutral", "You got in front of her. I'd have done the same, son. It would've been wrong, too."]],
+  "ah_frank_2": [["frank", "neutral", "She says you know where to stand. That's most of it, son."]],
+  "ah_frank_diner": [["frank", "happy", "I have breakfast on Kettle Street now. Twice, if I drum on the counter in here."]],
+  "ah_inspector_o": [["inspector", "happy", "Mind the gap, Inspector. We have one now."]],
+  "ah_ng_dot": [["dot", "neutral", "More lamps out there than I remember, hon. I'm not complaining."]],
+  "ah_list_again": [["eli", "neutral", "I found the list again."], ["nico", "neutral", "And?"], ["eli", "happy", "Still {lamps}. I checked."]]
+ },
+ "npc": {
+  "dot<": [{"if": "act4_done & ah:reply & letters>=12", "say": "ah_dot_window", "turn": true}, {"if": "act4_done & ah:wed", "say": "ah_dot_cake", "turn": true}, {"if": "act4_done & ah:opened", "say": "ah_dot_mon", "turn": true}],
+  "walter<": [{"if": "act4_done & ah:drum>=7 & !ah:wed", "say": "ah_walter_drum", "turn": true}],
+  "otto<": [{"if": "act4_done & ah:drum>=6 & !ah:opened", "say": "ah_otto_drum", "turn": true}],
+  "arthur": [
+   {"if": "ah:reply & !ah:reply>=2", "say": "ah_reply2_1"},
+   {"if": "ah:wed", "say": "ah_arthur_w", "turn": true},
+   {"if": "ah:opened", "say": "ah_arthur_o", "turn": true},
+   {"if": "ah:opened", "say": "ah_arthur_o2", "turn": true},
+   {"if": "ah:arthur>=2", "say": "ah_arthur_wait"}
+  ],
+  "frank": [{"if": "ah:drum>=8", "say": "ah_frank_diner", "turn": true}, {"if": "ah:stand>=2", "say": "ah_frank_2", "turn": true}, {"if": "ah:stand>=1", "say": "ah_frank_1", "turn": true}, {"say": "ah_frank_0"}],
+  "inspector": [{"if": "ah:opened", "say": "ah_inspector_o"}]
+ },
+ "bubbles": {
+  "ah_calls_up": [["tess", "Nico! Line two! The phone's down THERE and I'm up HERE!"]],
+  "ah_small1": [["tess", "Coffee's cold."], ["nico", "I like it cold."], ["tess", "Liar."]],
+  "ah_small2": [["nico", "Funk's in the B's."], ["tess", "He likes Breakfasts."]],
+  "ah_small3": [["tess", "You've got soot on you."], ["nico", "It's salt."], ["tess", "It's BLACK, Nico."]],
+  "ah_small4": [["nico", "What's playing?"], ["tess", "Us, in about a minute."]],
+  "ah_small5": [["tess", "Second drawer won't shut."], ["nico", "I bought a shirt."], ["tess", "...One WHOLE shirt."]],
+  "ah_drum4": [["tess", "You're not helping."], ["nico", "No."], ["tess", "Good."]],
+  "ah_drum6_a": [["nico", "Mr. Sorrel."]],
+  "ah_drum6_b": [["nico", "Mr. Sorrel? Wait up."]],
+  "ah_drum6_c": [["nico", "FRANK!"]],
+  "ah_drum7_eli": [["eli", "Was that right? Tell me that was right."]],
+  "ah_drum7_a": [["tess", "Nico. You're in my light."]],
+  "ah_drum7_end": [["tess", "There."]],
+  "ah_kid_1": [["tess", "I was a GOOD KID!"], ["frank", "...Say again?"]],
+  "ah_kid_2": [["tess", "I was a good kid."], ["frank", "...I was wondering."]],
+  "ah_line3": [["tess", "Good night, Mr. Sorrel."]],
+  "ah_salt_hello": [["nico", "Hello?"]],
+  "ah_salt_echo": [["narrator", "...lo?"], ["narrator", "...lo?"]],
+  "ah_salt_left": [["inspector", "Do keep to the left, young man."]],
+  "ah_arthur_way": [["arthur", "It is on my way, young man."]],
+  "ah_walk1": [["abel", "Occupied!"]],
+  "ah_walk2": [["dot", "Don't stop, Georgie! They're going down while they're hot!"]],
+  "ah_walk3": [["pip", "Is that HER? She's little."]],
+  "ah_walk4": [["alvarez", "Biscuit! Let the lady PAST!"]],
+  "ah_open3_otis": [["otis", "All aboard for the SEA!"], ["otis", "...Forty years I've wanted to say that."]],
+  "ah_open5_pip": [["pip", "Whoa."]],
+  "ah_hour_dot": [["dot", "Eat, hon. Nobody ever eats at a station. That's why they look like that."]],
+  "ah_hour_otis": [["otis", "Forty years I said 'not today'. I'd like to find every one of those kids."]],
+  "ah_hour_birdie": [["birdie", "He's got a broom closet with a bed in it! I've got a whole CAROUSEL!"]],
+  "ah_hour_mara": [["mara", "Those shutters hadn't moved since '39. I oiled them with a BUCKET."]],
+  "ah_hour_eli": [["eli", "I can't count them. They keep hugging."]],
+  "ah_hour_pip": [["pip", "Can fish see in?"]],
+  "ah_hour_price": [["price", "I'm on duty. Is there any more of that pie?"]],
+  "ah_hour_inspector": [["inspector", "First passenger in forty-nine years. I ironed my cap."]],
+  "ah_hour_arthur": [["arthur", "FIRST TRAIN: ARRIVED. I've had that word ready since 1939."]],
+  "ah_hour_benny": [["benny", "Sam would've hated this. He got seasick in the bath."]],
+  "ah_hour_hollis": [["hollis_sister", "My headache's gone. I can hear the FISH."]],
+  "ah_hour_hank": [["hank", "The men who dug it eat first. The Mayor can wait."]],
+  "ah_hour_ed": [["strand_ed", "It's very nice. I'm not tired."]],
+  "ah_hour_abel": [["abel", "Occupied!"], ["lind", "By BOTH of us."]],
+  "ah_hour_tess": [["tess", "A man with a boat called. There's a light under the water. What does he do?"], ["nico", "What did you tell him?"], ["tess", "Look down."]],
+  "ah_hour_odette": [["tess", "Odette's on the line. She's not coming. She wants it described."]],
+  "ah_abel": [["lind", "HALF PAST FOUR, Abel?"], ["abel", "...I was early!"]],
+  "ah_l11_out": [["birdie", "ARTHUR!"]],
+  "ah_bench": [["arthur", "I still can't stand it. Look at it. Showing off."], ["birdie", "Eat your sandwich, Arthur."]],
+  "ah_l12_up": [["tess", "Up and left! It WORKS!"]],
+  "ah_l12_lamp": [["tess", "Tell Dot. On Monday. The window's on."]],
+  "ah_m25_up": [["tess", "Come up! And bring the coffee! It's about light!"]],
+  "ah_wed_file": [["nico", "It's on tape. The whole thing. W?"], ["tess", "Y."]]
+ },
+ "captions": {
+  "ah_open4": [
+   ["tess_radio", "Good evening, Bellwether. I'm on a train to the sea.", 3.2],
+   ["tess_radio", "I'll say that again.", 2.2],
+   ["tess_radio", "I'm on a TRAIN. To the SEA.", 3.0],
+   ["tess_radio", "If you're on Kettle Street and you felt the floor move: that's us.", 3.6],
+   ["otis", "Next stop... hold on. I've never said this one.", 3.2],
+   ["otis", "Lamplight Pier.", 2.8]
+  ],
+  "ah_roof_cards": [["eli", "Something's coming down. It says, 'Don't call it a coincidence.'", 3.4], ["mara", "Eli. Put it DOWN.", 2.2]],
+  "ah_roof_air": [["narrator", "\"...Yes.\"", 2.0], ["dot", "We HEARD that, hon!", 2.0], ["abel", "Occupied!", 1.6], ["birdie", "ABOUT TIME!", 2.0]]
+ },
+ "looks": {
+  "harold<": [["act4_done & ah:wed", "I SAID ASK AGAIN. SHE ASKED."], ["act4_done & ah:m75", "SHE HAS A QUESTION. IT IS NOT FOR ME."]],
+  "photo_1959": [["ah:drum>=7", "Rosie, nineteen. Five men in white jackets. One of them counts by her feet."], ["", "Rosie, nineteen. Five men in white jackets. Four of them look at the camera."]],
+  "vault_phone": [["ah:opened", "It rings whenever something nice has happened."], ["", "Brass, black cord. A card hangs over it: 6:15."]],
+  "arthur_plate": [["ah:plaque", "FOR ARTHUR, WHO HATED THE SEA AND CAME EVERY DAY. Below it, new and very straight: STILL DOES."]],
+  "arthur_jar": [["ah:plaque", "Fresh flowers. Fresh water. Neither of them ever noticed that there were two of them doing this."]],
+  "hatch": [["", "A suitcase full of records, on a hatch, on a railroad."]],
+  "pier_board": [["ah:opened", "FIRST TRAIN: ARRIVED. The paint is a slightly different black."], ["", "FIRST TRAIN: DELAYED."]],
+  "wed_photo": [["ah:wed", "Everybody. Dot, sitting. He's looking at the camera."]],
+  "rosie_window": [["letters>=12", "The window's open. There's a lamp in it. You can see it from the sea."]],
+  "paper_train": [["ah:opened", "Pip was here. One yard."], ["", "A train of 1939, in brown paper and string. DO NOT OPEN BEFORE SATURDAY."]],
+  "sam_letter": [["", "Sam's letter. It hangs a little crooked. Nobody straightens it."]]
+ },
+ "short": {"ah_where": "Where do you stand?", "ah_sign": "Sign with your finger.", "ah_sign_pad": "Hold {punch} and move the stick. {kick} signs for you.", "ah_101": "100 OF 100. AND ONE."}
+}

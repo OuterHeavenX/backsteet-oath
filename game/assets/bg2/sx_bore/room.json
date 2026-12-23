@@ -1,0 +1,25 @@
+{
+ "room": "sx_bore",
+ "width": 1920,
+ "art": 3,
+ "density": 2,
+ "standin": true,
+ "layers": [
+  {
+   "name": "base",
+   "files": [
+    "base_0.webp",
+    "base_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": 0,
+   "y": -28,
+   "density": 2,
+   "repeat": false
+  }
+ ],
+ "fg": [],
+ "glows": [],
+ "ambient": [],
+ "life": []
+}

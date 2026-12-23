@@ -205,7 +205,8 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	Audio.settle()
 	play_room_music(0.8)
 	_songs_ahead(id)
-	Audio.play_ambient(_ambient_for(rd))
+	var tone: Array = rd.get("ambient_as", [1.0, -10.0])      # the same sound deeper, higher or further away: [pitch, dB]
+	Audio.play_ambient(_ambient_for(rd), float(tone[1]), 0.0, float(tone[0]))
 	hud.set_bosses([])
 	hud.set_timer("")      # no counter (cup, ladder, shutter, lights) outlives the room it belonged to
 	hud.refresh_objective()

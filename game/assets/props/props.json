@@ -736,6 +736,50 @@
    12
   ]
  },
+ "salt_boy": {
+  "anchor": [
+   11,
+   36
+  ],
+  "file": "res://assets/props/salt_boy.png",
+  "footprint": [
+   18,
+   10
+  ]
+ },
+ "salt_gentleman": {
+  "anchor": [
+   14,
+   54
+  ],
+  "file": "res://assets/props/salt_gentleman.png",
+  "footprint": [
+   24,
+   10
+  ]
+ },
+ "salt_lady": {
+  "anchor": [
+   15,
+   52
+  ],
+  "file": "res://assets/props/salt_lady.png",
+  "footprint": [
+   26,
+   10
+  ]
+ },
+ "salt_nurse": {
+  "anchor": [
+   13,
+   50
+  ],
+  "file": "res://assets/props/salt_nurse.png",
+  "footprint": [
+   22,
+   10
+  ]
+ },
  "sandbags": {
   "anchor": [
    25,

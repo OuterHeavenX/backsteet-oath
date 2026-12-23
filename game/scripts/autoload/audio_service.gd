@@ -215,13 +215,15 @@ func settle() -> void:
 			duck_music(false)
 
 ## `db`: how loud it is here (less behind a door). "" ends it, over `fade` seconds.
-func play_ambient(id: String, db: float = -10.0, fade: float = 0.0) -> void:
+func play_ambient(id: String, db: float = -10.0, fade: float = 0.0, pitch: float = 1.0) -> void:
 	if _ambient_tween and _ambient_tween.is_valid():
 		_ambient_tween.kill()
 	if _hush and _hush.is_valid():
 		_hush.kill()          # the last scene went quiet; this place has a sound of its own
 	if id != "":
+		_ambient_db = db
 		_ambient.volume_db = db
+		_ambient.pitch_scale = pitch
 	if id == _current_ambient and (id == "" or _ambient.playing):
 		return
 	_current_ambient = id
@@ -243,12 +245,13 @@ func play_ambient(id: String, db: float = -10.0, fade: float = 0.0) -> void:
 	_ambient.play()
 
 var _hush: Tween
+var _ambient_db := -10.0      # as loud as this place wants it
 
 ## The sound of the place goes down to nothing, or comes back: for a scene in which one pair of slippers is all there is to hear.
 func hush_ambient(on: bool, secs: float = 1.5) -> void:
 	if _hush and _hush.is_valid():
 		_hush.kill()
-	var db := -60.0 if on else -10.0
+	var db := -60.0 if on else _ambient_db
 	if secs <= 0.0:
 		_ambient.volume_db = db
 		return

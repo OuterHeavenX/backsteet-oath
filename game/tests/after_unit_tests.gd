@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -488,3 +488,37 @@ func _bells() -> void:
 	check(j._bell_hit[1] == 1.0 and j._bell_words > 1.0, "bells: one that is lost moves and says once more which it was")
 	j.clear()
 	check(not j.busy() and j.bell_rows.is_empty(), "bells: gone with the rest")
+
+## What is written down for good about Line 4 answers conditions, a room says how its sound is played, a shy lamp keeps its name to itself.
+func _tones() -> void:
+	await evening("oq_kettle", "x:700")
+	check(Audio._ambient.pitch_scale == 1.0, "tones: a street sounds as it always did")
+	var book: Dictionary = GameState.after.get_or_add("line_ever", {})
+	check(not GameState.check("line:services>=1"), "tones: no service yet")
+	book.services = 3
+	book.lost = ["lost_runner", "lost_mime"]
+	check(GameState.check("line:services>=3") and not GameState.check("line:services>=4"), "tones: a number counts")
+	check(GameState.check("line:lost>=2") and not GameState.check("line:lost>=3"), "tones: a list counts by its length")
+	check(GameState.check("line:services>=9 | line:lost>=1"), "tones: such conditions can be joined")
+	await w.change_room("sx_bore", "x:900")
+	check(is_equal_approx(Audio._ambient.pitch_scale, 0.6) and is_equal_approx(Audio._ambient.volume_db, -14.0), "tones: the wind of the bore is deep (%s, %s)" % [Audio._ambient.pitch_scale, Audio._ambient.volume_db])
+	Audio.hush_ambient(true, 0.0)
+	Audio.hush_ambient(false, 0.0)
+	check(is_equal_approx(Audio._ambient.volume_db, -14.0), "tones: and comes back as loud as it was")
+	await w.change_room("oq_kettle", "x:700")
+	check(Audio._ambient.pitch_scale == 1.0, "tones: the street is itself again")
+	GameState.set_flag("sx_lift")
+	After.lamps.open_map("line_4")
+	await frames(20)
+	var m = w.top_menu()
+	m.hurry()
+	var found := false
+	for i in m.groups.size():
+		for k in m.groups[i].size():
+			if m.groups[i][k].id == "sx_kettle_open":
+				m.turned[i] = k
+				m._choose_lamp(i)
+				found = true
+	check(found and "?" in m.words.text and not "Kettle" in m.words.text, "tones: the wrapped station says no name (%s)" % m.words.text)
+	m.close()
+	await frames(10)

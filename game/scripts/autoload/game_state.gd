@@ -526,6 +526,10 @@ func _term(t: String) -> bool:
 		return range(1, 9).filter(func(i): return has_flag("bt_%da" % i)).size() >= int(t.substr(10))
 	if t.begins_with("letters>="):
 		return city_flags().keys().filter(func(f): return str(f).begins_with("ah_letter_")).size() >= int(t.substr(9))
+	if t.begins_with("line:"):           # line:services>=n, line:lost>=n, line:depth>=n: what is written down for good about Line 4
+		var at := t.find(">=")
+		var got = _after_book("line_ever").get(t.substr(5, at - 5), 0)
+		return (got.size() if got is Array or got is Dictionary else int(got)) >= int(t.substr(at + 2)) if at > 0 else false
 	if t == "night":
 		return night
 	if t.begins_with("ah:"):             # ah:drum, ah:drum>=3, ah:drum==3: how far the story of these evenings is

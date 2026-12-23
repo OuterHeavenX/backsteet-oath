@@ -404,7 +404,9 @@ func _choose_lamp(i: int) -> void:
 		words.text = After.lamps.short("lamp lit", lamps().number(l.id)).replace("{name}", l.name).replace("{by}", s[0])
 		says.text = "\"%s\"" % s[1] if s[1] != "" else ""
 	else:
-		words.text = After.lamps.short("lamp dark", lamps().number(l.id)).replace("{name}", l.name).replace("{off}", str(int(l.off)))
+		# "shy": its name would give something away; "off": a year, or words ("January 1979")
+		words.text = After.lamps.short("lamp dark", lamps().number(l.id)).replace("{name}", "?" if l.get("shy", false) else str(l.name)) \
+			.replace("{off}", l.off if l.off is String else str(int(l.off)))
 		says.text = str(l.get("hint", ""))
 	var way: Dictionary = {} if burns else lamps().way(l)
 	if way.has("says"):

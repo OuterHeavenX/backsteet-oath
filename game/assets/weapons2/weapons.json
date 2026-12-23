@@ -274,5 +274,53 @@
    20
   ],
   "density": 2
+ },
+ "signal_pole": {
+  "file": "res://assets/weapons2/signal_pole.png",
+  "grip": [
+   9,
+   5
+  ],
+  "tip": [
+   61,
+   5
+  ],
+  "density": 2
+ },
+ "hatbox": {
+  "file": "res://assets/weapons2/hatbox.png",
+  "grip": [
+   23,
+   24
+  ],
+  "tip": [
+   42,
+   20
+  ],
+  "density": 2
+ },
+ "cream_pie": {
+  "file": "res://assets/weapons2/cream_pie.png",
+  "grip": [
+   20,
+   20
+  ],
+  "tip": [
+   36,
+   20
+  ],
+  "density": 2
+ },
+ "sausages": {
+  "file": "res://assets/weapons2/sausages.png",
+  "grip": [
+   5,
+   6
+  ],
+  "tip": [
+   77,
+   6
+  ],
+  "density": 2
  }
 }

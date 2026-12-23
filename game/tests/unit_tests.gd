@@ -72,7 +72,7 @@ func test_content() -> void:
 	for e in errs:
 		print("  content: ", e)
 	check(errs.is_empty(), "content cross-references valid (%d issues)" % errs.size())
-	check(Content.rooms.size() == 51, "51 rooms defined (36 of Acts I to III + the 15 of Act IV)")
+	check(Content.rooms.size() == 58, "58 rooms defined (36 of Acts I to III, the 15 of Act IV, the 7 after it)")
 	var ext := 0
 	for r in Content.rooms.values():
 		if r.kind == "exterior":
