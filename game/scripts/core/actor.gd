@@ -998,6 +998,8 @@ const STROLL_REST := {"stroll": "stand", "bat_walk": "bat", "stroll_hold": "hold
 func _pose(pose: String) -> Array:
 	if BEATEN.has(pose):
 		return ["getup", "fixed", BEATEN[pose]]
+	if pose == "kneel":                    # down on one knee, a hand on the floor before them, for as long as a scene wants it
+		return ["pickup", "fixed", 1]
 	if rest_t < 6 and float(SpriteLib.anim_def(sheet, pose).get("stride", 0.0)) > 0.0:
 		return [pose, "stride", 0]
 	pose = STROLL_REST.get(pose, pose)
