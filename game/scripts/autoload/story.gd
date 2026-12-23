@@ -1140,18 +1140,24 @@ func _alliance(room: Node) -> void:
 	var p: Player = room.player
 	var allies: Array = []
 	var spots := [["jett", Vector2(380, 250)], ["saints_flanker", Vector2(410, 300)], ["lou", Vector2(440, 236)], ["rhea", Vector2(470, 280)], ["duke", Vector2(350, 320)]]
-	for s in spots:
+	var first := not GameState.has_flag("alliance_seen")
+	for s in (spots.slice(0, 2) if first else spots):      # "That's... two guys." The others come when they are spoken of
 		var a := _spawn_ally(room, s[0], s[1])
 		a.facing = -1
 		allies.append(a)
+	if first:
+		room.focus_camera(390)
 	await _wait(room, 0.5)
 	if not _valid(room):
 		return
-	if not GameState.has_flag("alliance_seen"):
-		await _say("alliance_tess" if GameState.has_flag("tess_raid_done") else "alliance")
+	if first:
+		var talk := "alliance_tess" if GameState.has_flag("tess_raid_done") else "alliance"
+		await _say_with(room, talk, {_line_of(talk, "Plus us."): _comrades.bind(room, spots.slice(2, 4), allies),
+			_line_of(talk, "And the Chain Dogs"): _comrades.bind(room, spots.slice(4), allies)})
 		GameState.set_flag("alliance_seen")
 	if not _valid(room):
 		return
+	room.release_camera()
 	world.hud.refresh_objective()      # they have met: now it is about the bridge
 	room.set_cutscene(false)
 	Audio.play_music("boss", 0.4)
@@ -1181,6 +1187,23 @@ func _alliance(room: Node) -> void:
 	world.autosave()
 
 ## She waits until nobody else is in the street (encounters.json, "calm"): what she has to say is not for Gray Jackets.
+## They come running along the bridge into the picture. Whoever skipped the talk finds them on their way into the fight.
+func _comrades(room: Node, who: Array, allies: Array) -> void:
+	for i in who.size():
+		var to: Vector2 = who[i][1]
+		var a := _spawn_ally(room, who[i][0], Vector2(room.cam_right() + 22.0 + 26.0 * i, to.y + 6.0))
+		a.facing = -1
+		allies.append(a)
+		if world.dialogue.active:
+			_run_up(room, a, to)
+
+func _run_up(room: Node, a: Enemy, to: Vector2) -> void:
+	a.scripted_anim = "run"
+	await room.walk_to(a, to, 190.0)
+	if _valid(room) and is_instance_valid(a):
+		a.scripted_anim = ""
+		a.facing = -1
+
 func _price_meet(room: Node) -> void:
 	var price: NPC = room.find_npc("price")
 	var p: Player = room.player
