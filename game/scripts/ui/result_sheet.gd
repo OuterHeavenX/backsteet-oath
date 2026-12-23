@@ -91,10 +91,11 @@ func build() -> void:
 
 ## A button at its place. Its own words, which nobody sees, may not hold it open wider than that.
 func _put(b: SheetKit.Card, r: Rect2) -> void:
+	paper.add_child(b)
 	b.clip_text = true
+	b.custom_minimum_size = Vector2.ZERO      # reckoned before its letters had their font; `fit` does it again in the next frame
 	b.position = r.position
 	b.size = r.size
-	paper.add_child(b)
 
 func _ready() -> void:
 	super._ready()
