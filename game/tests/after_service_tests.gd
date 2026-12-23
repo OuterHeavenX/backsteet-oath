@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## The bot has one thumb and one button: it walks to a door and strikes there, fights, walks west when nobody is left, and takes at the
 ## tube what the test tells it to.
 
-const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_guard", "leave", "station_stop", "loop",
+const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "station_stop", "loop",
 	"day", "idle", "ten18", "ten30", "pays", "pays_kick", "pays_hot", "pays_hot_kick", "board", "ways", "wake", "looks"]
 
 var l: Node:
@@ -482,6 +482,40 @@ func _ko() -> void:
 	check(await ride_on("punch", func(): return l.stop != null and l._black == null and l.step == "stop", 2000), "ko: again")
 	await _down("ko, again", l.bag.whole(0.5), GameState.cash)
 	check(int(l.ever().labels) == 2, "ko: another label")
+
+## A record that has him on his feet again, once.
+class Catches extends LineRecords:
+	var asked := 0
+
+	func knocked_out() -> bool:
+		asked += 1
+		if asked > 1:
+			return false
+		line.world.room.player.get_up(50)
+		return true
+
+## A record may catch him: then nothing is over, and the next time he does lie.
+func _ko_caught() -> void:
+	await _landing({}, {"services": 2, "seen": ["check"]}, OPEN)
+	var usual: LineRecords = l.records
+	var rec := Catches.new()
+	rec.line = l
+	l.records = rec
+	await _begin()
+	check(await ride_on("punch", func(): return l.stop != null and l._black == null and l.step == "stop", 2000), "caught: in a stop")
+	await frames(60)
+	var stop: Node = l.stop
+	floor_him()
+	check(await until(func(): return rec.asked == 1, 600), "caught: the record is asked first")
+	god = true                           # floor_him() has taken it from him, and the rest of this stop is not what is tested here
+	await frames(120)
+	check(l.service and l.stop == stop and not nico().dead and nico().hp > 0, "caught: he stands, and the stop goes on (%d)" % nico().hp)
+	check(await ride_on("punch", func(): return at_doors() and int(l.book().stop) == 1, 9000), "caught: and he can win it")
+	check(int(l.ever().get("labels", 0)) == 0, "caught: no label")
+	check(await ride_on("punch", func(): return l.stop != null and l._black == null and l.step == "stop", 2000), "caught: in the next one")
+	await _down("caught, the second time", l.bag.whole(0.5), GameState.cash)
+	check(rec.asked == 2 and int(l.ever().labels) == 1, "caught: only once")
+	l.records = usual
 
 func _ko_guard() -> void:
 	await _landing({}, {"services": 2}, ["sx_salt_seen"])
