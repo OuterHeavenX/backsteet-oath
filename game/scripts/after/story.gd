@@ -343,7 +343,10 @@ const INK := Color("1c1226")
 const PAPER := Color("f2e6c8")
 
 func _paper(n: CanvasItem, at: Vector2, size: Vector2, lines: int = 2) -> void:
-	if SpriteLib.draw_thing(n, "request_card", 0 if size.y < 8.0 else (2 if size.y < 10.5 else 3), at):
+	if SpriteLib.has_thing("request_card"):              # to be read from the left also when she looks that way
+		n.draw_set_transform(at, 0.0, Vector2(signf((n as Node2D).scale.x), 1.0))
+		SpriteLib.draw_thing(n, "request_card", 0 if size.y < 8.0 else (2 if size.y < 10.5 else 3))
+		n.draw_set_transform(Vector2.ZERO)
 		return
 	n.draw_rect(Rect2(at - size * 0.5, size).grow(0.8), INK)
 	n.draw_rect(Rect2(at - size * 0.5, size), PAPER)
