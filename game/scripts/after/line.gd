@@ -978,7 +978,7 @@ func _put_away() -> void:
 		_curtain(false, 0.2)
 
 func knocked_out(room: Node) -> bool:
-	if step == "home":                   # he is on his way to the landing already
+	if not service and stop == null:     # he is on his way to the landing already (`step` stays "home" long after that)
 		return true
 	if records.knocked_out():
 		return true
