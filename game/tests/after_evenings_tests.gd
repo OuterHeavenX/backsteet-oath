@@ -16,6 +16,8 @@ func S() -> Node:
 func at(id: String, book: Dictionary, opts: Dictionary = {}) -> void:
 	var o := opts.duplicate()
 	var after: Dictionary = opts.get("after", {}).duplicate(true)
+	if int(book.get("drum", 0)) >= 7 and int(book.get("home", 0)) == 0:          # that evening they have talked at home already (callers.gd)
+		book["home"] = 9
 	after["story"] = book
 	o["after"] = after
 	for f in ["act4_welcomed", "postgame_welcomed", "calls_told"]:
@@ -237,7 +239,11 @@ func _card() -> void:
 			await talk("otis")
 		await ended("card %d" % skip)
 		check(int(S().book().get("card", 0)) == 1 and S().due("ul_vault") in ["ah_phone", ""], "card %d: a telephone is ringing" % skip)
-		check(not await S().talk_otis(room(), npc("otis")), "card %d: once" % skip)
+		said.clear()
+		S().talk_otis(room(), npc("otis"))
+		await frames(60)
+		await quiet_moment()
+		check(not heard("isn't her"), "card %d: once, and then he has his news" % skip)
 		tidy("card %d" % skip)
 	skip_at = -1
 
