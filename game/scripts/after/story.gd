@@ -171,9 +171,6 @@ func enter(room: Node) -> void:
 			room.set_meta("ah_words", GameState.check("act4_done & !postgame_welcomed"))
 			if has("act4_done"):
 				_curb(room, has("lamp_list"))
-		"oq_roof":
-			if After.lamps != null and After.lamps.count() > 0:
-				_city(room)
 
 func _calls_up() -> bool:
 	return due("int_records") == "" and due("oq_roof") == "ah_m25"
@@ -1169,7 +1166,10 @@ func ah_m25(room) -> void:
 	_open(room, 346.0, 1.3, 176.0)
 	music("late_piano", 1.2)
 	var p: Player = room.player
-	var last := _city(room, true)
+	var city := CityLights.on(room)
+	if city != null:
+		var burning: Dictionary = After.lamps.burning()
+		city.hold(str(burning.find_key(burning.values().max())), 250.0, 420.0)      # the last one is still dark
 	var t := _tess(room, Story.ROOF_CHAIRS[0], 1)
 	room.act(t, "sit", 1)
 	var plate := _bit(room, Vector2(346, 215), Callable())
@@ -1194,10 +1194,8 @@ func ah_m25(room) -> void:
 		room.act(t, "sit", 1)
 		if on:
 			await _rest(room, 0.7)
-		if is_instance_valid(last):
-			last.set_meta("came", 0.0)
-			last.t = 0.0
-			last.visible = true
+		if is_instance_valid(city):
+			city.light_up()
 		if on:
 			await _rest(room, 1.0)
 			if valid(room):
@@ -1230,39 +1228,6 @@ func _sandwich(n: CanvasItem, at: Vector2, i: int) -> void:
 	n.draw_rect(Rect2(at + Vector2(-3, -6), Vector2(6, 7)), INK)
 	for row in [[-5.2, 1.6, "e8bd78"], [-3.6, 1.0, "7fae52"], [-2.6, 1.2, "c8503c"], [-1.4, 1.6, "e8bd78"]]:
 		n.draw_rect(Rect2(at.x - 2.3 + 0.2 * i, at.y + float(row[0]), 4.4, float(row[1])), Color(str(row[2])))
-
-## Every lamp that burns, as seen from the roof: the map laid down flat behind the parapet, uptown on the left, the sea on the right. `wait` = the last one
-## is still dark; it is returned as a light of its own.
-func _city(room, waits: bool = false) -> Bit:
-	for c in room.world_node.get_children():
-		if c is Bit and c.has_meta("city"):
-			c.free()
-	var burning: Dictionary = After.lamps.burning()
-	var top: int = burning.values().max() if not burning.is_empty() else 0
-	var at: Array = []
-	var end := Vector2(300, 150)
-	for l in After.lamps.list():
-		if burning.has(l.id):
-			var spot := Vector2(26.0 + 590.0 * (1.0 - float(l.at[0]) / 960.0), 126.0 + 27.0 * clampf(float(l.at[1]) / 520.0, 0.0, 1.0))
-			if waits and int(burning[l.id]) == top:
-				end = Vector2(clampf(spot.x, 250.0, 420.0), 146.0)      # near enough to be seen from the two chairs
-			else:
-				at.append(spot)
-	var b := _bit(room, Vector2(0, 2), func(n):
-		for s in at:
-			_far_lamp(n, s + Vector2(0, -2), 1.0), {"add": true, "stay": true})
-	b.set_meta("city", true)
-	if not waits:
-		return null
-	var one := _bit(room, Vector2(0, 2), func(n): _far_lamp(n, end + Vector2(0, -2), 1.5 * _strikes(n)), {"add": true, "live": true, "stay": true})
-	one.set_meta("city", true)
-	one.visible = false
-	return one
-
-func _far_lamp(n: CanvasItem, at: Vector2, k: float) -> void:
-	n.draw_circle(at, 7.0, Color(1.0, 0.66, 0.30, 0.10 * k))
-	n.draw_circle(at, 3.4, Color(1.0, 0.74, 0.38, 0.26 * k))
-	n.draw_circle(at, 1.3, Color(1.0, 0.94, 0.74, minf(0.95 * k, 1.0)))
 
 ## Dot has been to see somebody, and somebody has asked for seconds.
 func ah_m50(room) -> void:

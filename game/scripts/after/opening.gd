@@ -419,7 +419,7 @@ func _twelve(room) -> void:
 	if on:
 		await _story()._rest(room, 1.6)
 	if valid(room):
-		Audio.sfx("window", 0.0)
+		Audio.sfx("gate_squeal", -16.0, 0.0, 1.7)      # a sash that has not been pushed up since spring
 		Audio.sfx("wood_knock", -2.0)
 		_window_lamp(room, false)
 		room.focus_camera(WINDOW.x, 1.5, 140.0)

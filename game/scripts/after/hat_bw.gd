@@ -107,7 +107,7 @@ func each() -> bool:
 			var p := Puddle.new()
 			p.position = b.position
 			room.add_thing(p)
-			Audio.sfx("drip", -8.0)
+			Audio.sfx("splash", -20.0, 0.1, 1.8)
 	return false
 
 func attack_over(id: String) -> void:
