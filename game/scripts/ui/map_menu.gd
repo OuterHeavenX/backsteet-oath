@@ -25,6 +25,11 @@ func build() -> void:
 			var lamps := SheetKit.button("By night: %d of 100 lamps" % After.lamps.count(), After.lamps.open_map, 180.0, UIKit.MUSTARD)
 			key.add_child(lamps)
 			first_focus = lamps
+		var board: Dictionary = After.parts.calls.pause_card() if After.job == null and After.parts.has("calls") else {}
+		if not board.is_empty():                 # her show: three calls wait on the board
+			var b := SheetKit.button("%s: %s" % [board.text, board.sub], board["do"], 0.0, UIKit.CREAM)
+			b.disabled = bool(board.get("off", false))
+			c.add_child(b)
 		return
 	var bus: Dictionary = Content.services.bus
 	var row := UIKit.hbox(10)

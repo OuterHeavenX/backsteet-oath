@@ -1590,9 +1590,9 @@
   "num": {
    "minutes": {"clear": 2, "shutter": 3, "paint": 2, "chase": 1.5, "duel": 1.5, "dark": 3, "walk": 3, "carry": 2.5, "haul": 4, "hat": 3.5, "odd": 1, "first": 1.5},
    "record": {"clear": 110, "shutter": 100, "paint": 110, "chase": 80, "duel": 90, "dark": 150, "walk": 150, "carry": 150, "haul": 140, "hat": 200, "relaxed": 1.35, "first": 1.2},
-   "heat": {"won": 1, "hot": 2, "lost": 2, "top": 10, "friend_at": 5, "mirror": 6},
+   "heat": {"won": 1, "hot": 2, "lost": 2, "top": 10, "friend_at": 5, "mirror": 6, "record_10": 0.9},
    "crowd": {"standing": 3, "standing_3": 4, "standing_7": 5, "tokens": 2, "tokens_4": 3},
-   "show": {"calls": 9, "last_call": 1.5, "signoff": 3, "bus_heal": 0.35},
+   "show": {"calls": 9, "last_call": 1.5, "signoff": 3, "bus_heal": 0.35, "rest": 3, "odd_gap": 4, "odd_chance": 0.25, "nudge": 5400, "nudge_hour": 2},
    "loud": {"hp": 1.4, "home_under": 0.6, "every": 240},
    "clear": {"far": 260, "notice": 150, "busy": 300, "gap_b": 900, "more_b": 1200},
    "shutter": {"bash": 60, "hit": 3, "weapon": 5, "heavy": 8, "every": 420, "every_5": 330, "near": 70, "brace": 45, "mend": 8, "mend_to": 90, "window": 720, "window_open": 80, "window_hurt": 0.12, "keep": 70, "men": 8},
@@ -1603,17 +1603,38 @@
    "walk": {"speed": 50, "nerves": 5, "free": 180, "behind": 260, "safe": 36, "touch": 26, "apart": 400},
    "carry": {"cracks": 3, "pace": 0.85, "step_out": 180, "kick": 90},
    "haul": {"pieces": 6, "movers": 8, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10},
-   "hat": {"hp": 280, "hurt": 9}
+   "hat": {"hp": 280, "hurt": 9},
+   "twist": {
+    "from": 3,
+    "half": 0.5,
+    "tess_every": 5,
+    "slide": 1.4,
+    "skid": 8,
+    "noises": 5,
+    "shy_cash": 20,
+    "big_hp": 1.6,
+    "hits": 5,
+    "gift_rest": 600,
+    "gift_heal": 0.08,
+    "friend": 2400,
+    "friend_heat": 1500,
+    "friend_after": 600,
+    "low": 0.3,
+    "whistle_every": 300,
+    "whistle_near": 200,
+    "whistle_still": 60
+   },
+   "lamp": {"look": 45, "sign": 60, "on": 120, "up": 150, "end": 240, "calm": 20}
   },
   "stay": [["tess_radio", "neutral", "I'll put a long one on. Come home when you're ready."], ["tess_radio", "neutral", "You know where the board is."]],
   "crews": {"m1": "Three of them, all elbows.", "m2": "Quick ones. Don't blink.", "m3": "One of them is a wardrobe.", "m4": "They throw things.", "m5": "They brought tools.", "m6": "They hide behind each other.", "m7": "A bit of everything."},
   "twists": {
    "rain": {"text": "It's raining on both of you.", "not_places": ["underline", "floodgate"], "not_rooms": ["iy_foundry"]},
    "tess": {"text": "Long record. I'm coming with you.", "not": ["duel", "walk", "hat", "odd"], "rec": 240},
-   "sleepers": {"text": "There's a baby asleep. Finally.", "not": ["shutter", "hat", "odd"]},
+   "sleepers": {"text": "There's a baby asleep. Finally.", "not": ["shutter", "hat", "odd"], "panes": true},
    "shy": {"text": "One of them only came for the ride.", "not": ["duel", "hat", "odd"]},
    "big": {"text": "One of them had to duck under the awning.", "not": ["hat", "odd"], "level": 10},
-   "window": {"text": "The whole street's at the window.", "not": ["dark", "odd"]},
+   "window": {"text": "The whole street's at the window.", "not": ["dark", "odd"], "panes": true},
    "friend": {"text": "You've got company.", "not": ["duel", "hat", "odd"], "req": "act3_done"},
    "street": {
     "not": ["odd", "hat"],
@@ -1628,6 +1649,29 @@
      "uptown": [["up_plaza"], "The fountain's on a timer. Nobody knows whose."]
     }
    }
+  },
+  "panes": {
+   "oq_kettle": [[110, 82], [190, 82], [221, 82], [703, 82], [810, 82], [993, 79], [1135, 79], [1179, 95]],
+   "oq_brickrow": [[68, 106], [119, 107], [215, 106], [319, 106], [406, 106], [823, 98], [868, 96], [914, 99], [1075, 77], [1165, 77], [1264, 77]],
+   "cm_gate": [[54, 87], [166, 87], [543, 83], [640, 83], [1101, 84], [1153, 84]],
+   "nm_marquee": [[179, 95], [213, 95], [250, 95], [907, 81], [959, 81], [1051, 87], [1099, 87], [1148, 87], [1194, 87]],
+   "up_velvet": [[86, 95], [165, 95], [205, 95], [261, 95], [307, 95], [411, 95], [458, 95], [544, 95], [644, 95], [1010, 112]]
+  },
+  "hazards": {
+   "old_quarter": {"do": "front", "look": "bus", "y": [318, 344], "front": 420, "sides": [1], "warn": [110, 150], "every": 900, "foe": 0.12, "nico": 0.06, "cue": "bus_horn"},
+   "canal_market": {"do": "fish", "spots": [[-150, 300], [10, 272], [160, 318]], "size": [90, 16], "slide": 70, "over": 24},
+   "ironworks": {"do": "front", "look": "cart", "y": [320, 344], "front": 260, "sides": [-1], "warn": [90, 122], "every": 780, "foe": 0.15, "nico": 0.08, "cue": "chain_rattle"},
+   "neon_mile": {"do": "front", "look": "cab", "y": [318, 344], "front": 380, "sides": [1, -1], "warn": [110, 150], "every": 840, "foe": 0.12, "nico": 0.06, "cue": "car_pass"},
+   "underline": {"do": "rings", "size": [40, 14], "warn": [72, 98], "every": 420, "foe": 0.05, "nico": 0.04, "back": 60, "cue": "valve"},
+   "floodgate": {"do": "gate", "x": [780, 960], "warn": [90, 122], "every": 900, "active": 120, "push": 160, "cue": "alarm"},
+   "boardwalk": {"do": "tide"},
+   "uptown": {"do": "jets"}
+  },
+  "closed": {
+   "cup": [["narrator", "neutral", "A paper cup stands on the switchboard. BACK TOMORROW. T."]],
+   "quiet": [["tess", "neutral", "All three lines are dark. Leave it. Nights like that don't grow on trees."]],
+   "busy": [["tess_radio", "neutral", "One thing at a time, Vale. Finish that one. The lines will still be here."]],
+   "none": [["tess_radio", "neutral", "Nobody on the line. I've checked the plug twice."]]
   }
  },
  "characters": {
@@ -1723,7 +1767,28 @@
   "call pause": "Night calls",
   "call pause sub": "Tess is on the air",
   "call bell loud": "LOUD ONES FIRST",
-  "call count corner": "CORNER {n}/{all}"
+  "call count corner": "CORNER {n}/{all}",
+  "call cup": "BACK TOMORROW. T.",
+  "call quiet": "All three lines are dark",
+  "call line3": "LINE 3",
+  "call dots": ". . .",
+  "call nothing": "PAYS NOTHING",
+  "call best": "HEAT {n}, BEST {b}",
+  "call open board": "Open the board",
+  "call lamps": "LAMPS {n}",
+  "call others n": "OTHER LINES ({n})",
+  "call signoff": "3:00, SIGN-OFF",
+  "call signoff pay": "+{n} tickets",
+  "call last pay": "x{n}",
+  "call shh": "Shhh!",
+  "call baby": "WAAAAAH!",
+  "call father": "Thank you. THANK you.",
+  "call shy": "Don't mind me. I only came for the ride.",
+  "call ow": "Ow. Fair.",
+  "call catch 1": "Hey! Catch! It's still warm!",
+  "call catch 2": "Here! Bring it back clean!",
+  "call catch 3": "I was keeping these for the deposit!",
+  "call nudge": "3 LINES"
  },
  "enemies": {
   "bosses": {
@@ -1736,5 +1801,31 @@
    "nc_reggie": {"name": "Reggie Strand", "sprite": "strands_brawler", "hp": 280, "def": 2, "power": 1.0, "speed": 74, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_bw"},
    "nc_lisle": {"name": "Mr. Lisle", "sprite": "desk_brawler", "hp": 280, "def": 2, "power": 1.0, "speed": 74, "xp": 0, "cash": 0, "tier": 1, "script": "nc_hat_up"}
   }
+ },
+ "weapons": {"tuna": {"name": "Brenda", "family": "long", "attack": "swing_tuna", "power": 9, "durability": 30, "throw_power": 14, "throw": "spin", "icon": "p_tuna", "sprite": "fish", "break_fx": "splash"}},
+ "attacks": {
+  "swing_tuna": {
+   "anim": "swing",
+   "startup": 7,
+   "active": 6,
+   "recovery": 14,
+   "power": 0,
+   "x": [4, 60],
+   "z": [4, 48],
+   "depth": 14,
+   "hitstun": 32,
+   "kb": 210,
+   "multi": true,
+   "sfx": "tuna_slap",
+   "cancel": {"punch": "swing_tuna"},
+   "cancel_from": 18,
+   "dizzy": 20,
+   "hitstop": 6,
+   "shake": 1
+  }
+ },
+ "rooms": {
+  "int_records": {"props+": [{"type": "look_spot", "x": 235, "y": 224, "talk": "paper_cup", "label": "The board", "requires": "calls_told & stage==a4_pier | calls_told & stage==a4_tower | calls_told & stage==a4_fair"}]},
+  "oq_roof": {"props+": [{"type": "look_spot", "x": 356, "y": 266, "talk": "switchboard", "label": "The board", "requires": "gate:calls & stage==underline & tess_roof_done"}]}
  }
 }

@@ -4,6 +4,7 @@ extends AfterPart
 ## call_<kind>.gd (see call_kind.gd). Data and words: data/after/calls.json.
 ##
 ##   After.parts.calls.take("nc_oq_suds")        the call begins: black, two boxes, the bus, the street by night
+##   After.parts.calls.first_call()              the very first one, straight from the telephone scene (story.gd)
 ##   After.parts.calls.open_board()              the three cards
 ##   await After.parts.calls.ended               (for tests) a call is over and its sheet closed: true = won
 ##   if not await calls.go_on("oq_brickrow", "x:40", r): return "lost"      a call that runs through several streets: the next one
@@ -15,7 +16,8 @@ signal ended(won: bool)
 
 const KIND := "res://scripts/after/call_%s.gd"
 
-var state := ""                      # "" nothing runs, "air" on the way, "call" he is at it, "way" between two of its streets, "over" the sheet
+var state := ""                      # "" nothing runs, "air" on the way, "call" he is at it, "way" between two of its streets, "over" the sheet,
+                                     # "lamp" the street of the lamp he has lit, "shop" a moment at the booth before the next one
 var kind: CallKind = null
 var row: Dictionary = {}
 var heat := 0
@@ -26,6 +28,13 @@ var _dead := 0                       # ticks until Tess has to say something aga
 var _dead_said: Array = []
 var _bells: Array = []
 var _black: CanvasLayer
+var twists: CallTwists = null        # what is different tonight
+var _nudge_t := 0
+var _nudge_room := ""
+var _nudged: Dictionary = {}         # streets in which Tess has mentioned the board
+var _nudges: Array = []              # when she did, in seconds of play
+var _nudge_i := 0
+var _slip_t := 0                     # ticks the small light of the lines still blinks
 var _song := ""                      # what the record is, as long as it plays
 var scripts: Dictionary = {}         # for tests: kind -> a script that is played instead
 
@@ -83,6 +92,10 @@ func record(c: Dictionary) -> int:
 	var secs := float(c.get("rec", num("record", str(c.kind), 0.0)))
 	if int(_map("met").get(str(c.kind), 0)) == 0:
 		secs *= num("record", "first", 1.2)      # the first call of a kind: a longer record
+	if "tess" in c.get("twists", []):            # she is out there herself, and has put on a long one
+		secs = maxf(secs, float(own().twists.tess.get("rec", 240.0)))
+	elif heat >= int(num("heat", "top", 10.0)):
+		secs *= num("heat", "record_10", 0.9)
 	return int(secs * 60.0 * (num("record", "relaxed", 1.35) if Settings.difficulty == "relaxed" else 1.0))
 
 # ---------------------------------------------------------------- one call
@@ -91,12 +104,17 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 	var c := find(id)
 	if c.is_empty() or script_of(c) == "" or (After.job != self and After.why_not() != ""):
 		return
+	var moment := "" if again else _moment()
 	book()["out"] = id
 	if not After.start(self):
 		return
+	_slip_off()
 	run += 1
 	var r := run
+	var on_board := board.begin(id)
 	row = c
+	row["twists"] = on_board.get("twists", []).duplicate()
+	row["hot"] = on_board.get("hot", false)
 	heat = maxi(0, h)
 	state = "air"
 	_count("taken")
@@ -104,6 +122,9 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 	Audio.stop_music(0.8)
 	await curtain(true)
 	if not mine(r):
+		return
+	_drop_kind()
+	if moment != "" and not await _shop(moment, r):
 		return
 	if not again and not _air(c).is_empty():
 		await world.say_lines(_air(c))
@@ -119,7 +140,7 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 	if c.get("bus", true):              # the one on her own roof takes the stairs
 		Audio.sfx("bus_horn", -6.0)
 		var said: Array = own().get("bus", ["Bus is outside."])
-		caption("tess_radio", str(said[int(book().taken) % said.size()]))
+		caption("tess_radio", str(said[(int(book().taken) - 1) % said.size()]))
 	if not await world.change_room(str(c.room), "x:%d" % int(c.at)) or not mine(r):
 		return
 	state = "call"
@@ -131,7 +152,7 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 	if int(_map("met").get(str(c.kind), 0)) < 3:
 		kind.tess("hint")
 	var res: String = await kind.play()
-	if mine(r):
+	if mine(r) and valid(world.room if is_instance_valid(world) else null):
 		await _over(res == "won", r)
 
 ## The call goes on in the next street: a short black, then dress() again. The record plays on, but its time stands still meanwhile.
@@ -151,6 +172,7 @@ func go_on(id: String, spawn: String, r: int) -> bool:
 func plays() -> String:
 	match state:
 		"air": return "none"             # it begins when he stands in the street
+		"shop": return ""
 		"call", "way": return _song if clock > 0 or long == 0 else "none"
 	return ""
 
@@ -163,18 +185,27 @@ func _kind(c: Dictionary, r: int) -> CallKind:
 	k.heat = heat
 	k.r = r
 	add_child(k)
+	twists = CallTwists.new()
+	twists.calls = self
+	twists.kind = k
 	return k
 
 func _drop_kind() -> void:
 	if kind != null and is_instance_valid(kind):
 		if valid(world.room if world != null else null):
+			if twists != null:
+				twists.clear()
 			kind.clear()
 		kind.queue_free()
+	twists = null
 	kind = null
 
 ## Every street of the call, while the screen is black (World._load_room).
 func dress(room: Node) -> void:
-	if not state in ["air", "call", "way"] or kind == null:
+	if state == "shop":
+		room.close_street()
+		return
+	if not state in ["air", "call", "way", "lamp"] or (kind == null and state != "lamp"):
 		return
 	_no_curtain()
 	for n in room.npcs.duplicate():      # it is midnight: whoever stands here by day is asleep
@@ -183,8 +214,11 @@ func dress(room: Node) -> void:
 		After.lamps.enter(room)
 	Night.fall(room)
 	room.close_street()
+	if state == "lamp":
+		return
 	room.token_cap = kind.tokens()
 	kind.dress(room)
+	twists.dress(room, state == "air")
 
 func tick(room: Node) -> void:
 	if state != "call" or kind == null:
@@ -200,6 +234,7 @@ func tick(room: Node) -> void:
 			_dead = 900
 			_fill_the_air()
 	kind.hearts()
+	twists.tick()
 	kind.tick()
 	if kind == null:
 		return
@@ -215,15 +250,24 @@ func errand_call(_room: Node, e: Enemy, event: String, i: int) -> void:
 	if kind != null and state == "call":
 		kind.errand(e, event, i)
 
-## The record is over, and he is still busy: she has to say something.
+## The record is over, and he is still busy: she has to say something, nothing twice in a show. A line with a "+" only comes right after the
+## one before it: she has a cowbell, and she is not going to use it.
 func _fill_the_air() -> void:
-	var list: Array = own().get("dead", []).filter(func(s): return not s in _dead_said and not str(s).begins_with("+"))
-	if list.is_empty():
-		_dead_said.clear()
-		return
-	var s: String = list[randi() % list.size()]
+	var all: Array = own().get("dead", [])
+	var last := all.find(_dead_said[-1]) if not _dead_said.is_empty() else -1
+	var s := ""
+	if last >= 0 and last + 1 < all.size() and str(all[last + 1]).begins_with("+") and not all[last + 1] in _dead_said:
+		s = all[last + 1]
+	else:
+		if has("nc_odd_cat"):                    # the cat has the run of the desk now
+			all = all + own().get("dead_cat", [])
+		var list: Array = all.filter(func(l): return not l in _dead_said and not str(l).begins_with("+"))
+		if list.is_empty():
+			_dead_said.clear()
+			return
+		s = list[randi() % list.size()]
 	_dead_said.append(s)
-	caption("tess_radio", s)
+	caption("tess_radio", s.trim_prefix("+"))
 
 static func time(ticks: int) -> String:
 	var s := ceili(ticks / 60.0)
@@ -234,7 +278,7 @@ func bells() -> Array:
 	var res: Array = []
 	if long > 0:
 		res.append([short("call record").replace("{t}", time(long)), 1 if clock > 0 else 0])
-	var care := kind.care() if kind != null else []
+	var care := twists.care(kind.care()) if kind != null else []
 	if not care.is_empty():
 		res.append([str(care[0]), int(care[1])])
 	return res
@@ -243,8 +287,9 @@ func bells() -> Array:
 func _over(won: bool, r: int) -> void:
 	state = "over"
 	var in_time := long == 0 or clock > 0
-	var care := kind.care()
+	var care := twists.care(kind.care())
 	var room: Node = world.room
+	twists.over(won)
 	if won:
 		room.do_hitstop(14)
 		room.big_word(short("call handled"), Vector2(room.cam_x, 150), 1.0)
@@ -268,8 +313,11 @@ func _over(won: bool, r: int) -> void:
 		await _count_won(burn, r)
 		if not mine(r):
 			return
+		state = "over"
 	var word := await _sheet(won, marks, burn)
 	ended.emit(won)
+	if (mine(r) or After.job == null) and board.signed:
+		await _three_o_clock()
 	if mine(r) or After.job == null:
 		await _next(word)
 
@@ -292,6 +340,16 @@ func _sheet(won: bool, marks: Array, burn: int) -> String:
 		"tickets": Pay.tickets(m, heat, part) + (1 if burn >= 3 else 0) if won else 0}
 	if heat > 0:
 		res["third"] = [short("call heat"), str(heat)]
+	var rows: Array = []
+	if part > 0.0 and board.bonus(row) > 1.0:
+		rows.append([short("call last"), short("call last pay", board.bonus(row))])
+	if won and board.signed:                     # the ninth of the night: three o'clock
+		var off := num("show", "signoff", 3.0)
+		res.xp += Pay.xp(off)
+		res.tickets += Pay.tickets(off)
+		rows.append([short("call signoff"), short("call signoff pay", Pay.tickets(off))])
+	if not rows.is_empty():
+		res["rows"] = rows
 	var end: Array = row.get("end", [])
 	if won and end.size() > 2:
 		res["quote"] = [str(end[0]), str(end[2])]
@@ -302,8 +360,12 @@ func _sheet(won: bool, marks: Array, burn: int) -> String:
 			res["quote"] = [str(l[0]), str(l[2])]
 	res["go"] = [short("call next"), "next", board.headline()] if won else [short("call again"), "again"]
 	res["stay"] = [short("call stay"), "stay"]
-	if won:
-		res["more"] = [short("call others"), "board"]
+	if won and str(row.id) == CallBoard.FIRST:   # now the board opens for the first time
+		res["go"] = [short("call next"), "board", short("call board first")]
+	elif won and board.headline() == "":
+		res["go"] = [short("call stay"), "stay"]
+	elif won and board.others() > 0:
+		res["more"] = [short("call others n", board.others()), "board"]
 	return await After.finish(self, res, ["next", "board", "again"])
 
 ## The answer of the sheet. The next card lies on the button already.
@@ -320,11 +382,20 @@ func _next(word: String) -> void:
 		_:
 			stay()
 
+## Sign-off: she says good night to the town, on the dark street, and then the lines light up again at midnight.
+func _three_o_clock() -> void:
+	board.signed = false
+	_dead_said.clear()
+	var all: Array = own().get("closing", [])
+	var shows := int(book().get("shows", 1))
+	if not all.is_empty() and valid(world.room):
+		await world.say_lines([all[shows - 1] if shows <= all.size() else all[randi() % all.size()]])
+
 ## He stays in this street: the night is taken out of it while the screen is black, and by day its people are here again.
 func stay() -> void:
 	var here := str(world.room.room_id) if valid(world.room if world != null else null) else ""
 	var x := int(world.room.player.position.x) if here != "" else 0
-	var on_air := state != "air"
+	var on_air := state in ["call", "over", "lamp"]
 	_end()
 	After.over(self)
 	if here != "":
@@ -332,7 +403,8 @@ func stay() -> void:
 	_no_curtain()
 	var said: Array = own().get("stay", [])
 	if on_air and not said.is_empty():
-		caption(str(said[0][0]), str(said[0][2]))
+		var l: Array = said[int(book().get("taken", 0)) % said.size()]
+		caption(str(l[0]), str(l[2]))
 
 func _end() -> void:
 	_drop_kind()
@@ -354,6 +426,8 @@ func knocked_out(room: Node) -> bool:
 		get_up(room)
 		return true
 	board.lost(row, heat)
+	if twists != null:
+		twists.over(false)
 	var word := await _sheet(false, [], 0)
 	get_up(room)
 	ended.emit(false)
@@ -380,16 +454,142 @@ func give_up() -> void:
 func objective() -> String:
 	return short("call way").replace("{call}", str(row.get("card", ""))) if After.job == self and state != "" else ""
 
-# ---------------------------------------------------------------- the board
+# ---------------------------------------------------------------- the board, and the ways to it
 ## The three cards. True = he has taken one.
-func open_board() -> bool:
-	return await board.open()
+func open_board(place: String = "") -> bool:
+	return await board.open(place)
+
+## Straight from the telephone scene in the shop: her four men, or the board if he has met them.
+func first_call() -> void:
+	if int(known(CallBoard.FIRST)[0]) == 0 and board.can_come(find(CallBoard.FIRST)):
+		take(CallBoard.FIRST)
+	else:
+		await open_board()
+
+## The switchboard in the record shop, and on the roof while she broadcasts from there.
+func use_switchboard(_room: Node, _prop: Node) -> void:
+	await open_board()
+
+## The same place while Tess is at his side: a cup, and what she has written on it.
+func use_paper_cup(_room: Node, _prop: Node) -> void:
+	await board.tell_closed("cup")
 
 func pause_card() -> Dictionary:
 	return board.pause_card()
 
 func lamp_way(l: Dictionary) -> Dictionary:
 	return board.lamp_way(l)
+
+# ---------------------------------------------------------------- what goes on between two calls
+const LATER := ["nc_odd_fourteen", "nc_odd_harold", "nc_odd_glove"]      # after these nobody wants another scene at once
+
+## A scene of the story waits at the booth: it is played on the way to the next call. Never two within three calls, and not right after a
+## call that was one itself.
+func _moment() -> String:
+	var story: Node = After.parts.get("story")
+	var won := int(book().get("won", 0))
+	if story == null or won == 0 or won - int(book().get("moment", -9)) < int(num("show", "rest", 3.0)):
+		return ""
+	if After.job == self and (str(row.get("table", "")) == "hats" or str(row.get("id", "")) in LATER):
+		return ""
+	return str(story.due("int_records"))
+
+## By way of the shop: the moment there, and then the call he has tapped. False = this try is over.
+func _shop(id: String, r: int) -> bool:
+	if not await _into_shop(r):
+		return false
+	book()["moment"] = int(book().get("won", 0))
+	var story: Node = After.parts.get("story")
+	if not await story.ah_visit(world.room) and mine(r):
+		await After.on_event(world.room, id)
+	if not mine(r):
+		return false
+	state = "air"
+	Audio.stop_music(0.8)
+	await curtain(true)
+	return mine(r)
+
+func _into_shop(r: int) -> bool:
+	state = "shop"
+	GameState.night = false
+	if not await world.change_room("int_records", "x:226") or not mine(r):
+		return false
+	_no_curtain()
+	return true
+
+## The card without words: whoever is on line three. Afterwards the board lies there as before.
+func line3(id: String) -> void:
+	if not After.start(self):
+		return
+	_slip_off()
+	run += 1
+	var r := run
+	if str(world.room.room_id) != "int_records" or state != "":
+		state = "air"
+		await curtain(true)
+		if not mine(r):
+			return
+		_drop_kind()
+		if not await _into_shop(r):
+			return
+	state = "shop"
+	book()["moment"] = int(book().get("won", 0))
+	await After.on_event(world.room, id)
+	if mine(r) and not await open_board():
+		stay()
+
+## Another street, to see its lamp go on: black for a moment, then he stands there.
+func to_lamp(id: String, x: int, r: int) -> bool:
+	_drop_kind()
+	var was := state
+	state = "lamp"
+	Night.begin()
+	if not await world.change_room(id, "x:%d" % (x - 74 if x > 160 else x + 74), true) or not mine(r):
+		state = was
+		return false
+	return true
+
+func has_streets_ready(id: String) -> bool:
+	return Packs.missing(id).is_empty()
+
+# ---------------------------------------------------------------- the nudge
+func _physics_process(_d: float) -> void:
+	if _slip_t > 0:
+		_slip_t -= 1
+		if After.job == null and _slip_t % 30 == 0:
+			world.hud.job.slip(short("call nudge") if (_slip_t / 30) % 2 == 1 else "", "nc_clear")
+	if world == null or not is_instance_valid(world) or not valid(world.room):
+		return
+	var here := str(world.room.room_id)
+	if here != _nudge_room:
+		_nudge_room = here
+		_nudge_t = 0
+	if After.job != null or _nudged.has(here) or Content.room(here).get("kind", "") == "interior":
+		return
+	if not world.can_open_menu() or world.room.combat_active() or Story.busy:
+		_nudge_t = 0
+		return
+	_nudge_t += 1
+	if _nudge_t >= int(num("show", "nudge", 5400.0)) and _nudge_t % 60 == 0 and board.closed() == "":
+		nudge(here)
+
+## In the open city Tess mentions the board: once in a street, twice at most in an hour of play.
+func nudge(here: String) -> void:
+	var now := float(GameState.stats.get("playtime", 0.0))
+	_nudges = _nudges.filter(func(t): return now - t < 3600.0 and t <= now)
+	_nudged[here] = true
+	var all: Array = own().get("nudge", [])
+	if _nudges.size() >= int(num("show", "nudge_hour", 2.0)) or all.is_empty():
+		return
+	_nudges.append(now)
+	caption("tess_radio", str(all[_nudge_i % all.size()]))
+	_nudge_i += 1
+	_slip_t = 480
+
+func _slip_off() -> void:
+	if _slip_t > 0:
+		_slip_t = 0
+		world.hud.job.slip()
 
 # ---------------------------------------------------------------- black, and words over the picture
 ## Black between the street and the text boxes: they are to be seen, the street is not.
@@ -421,5 +621,7 @@ func _no_curtain() -> void:
 		world.hud.hush = false
 
 func caption(who: String, text: String) -> void:
+	if who == "tess_radio" and twists != null and twists.has("tess") and state == "call":
+		who = "tess"                             # tonight she stands beside him
 	if world != null and is_instance_valid(world):
 		world.hud.caption(Content.character_name(who), Story.format_text(text), reading(text) + 0.6)
