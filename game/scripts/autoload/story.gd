@@ -979,10 +979,11 @@ func _setback_arrive(room: Node) -> void:
 	busy = true
 	Audio.play_music("setback", 0.6)
 	room.set_cutscene(true)
-	room.focus_camera(600)
 	var first := not GameState.has_flag("setback_seen")
-	var mott_preview: Enemy = room.spawn_enemy("sergeant", Vector2(572, 282), {})
-	mott_preview.facing = -1
+	var p: Player = room.player
+	var east: bool = p.position.x > 640.0      # through the rail tunnel or the Chain Lot: then he stops on that side of them
+	var mott_preview: Enemy = room.spawn_enemy("sergeant", Vector2(664 if east else 572, 282), {})
+	mott_preview.facing = 1 if east else -1
 	var men: Array = []
 	for m in LOOTERS:
 		var e: Enemy = room.spawn_enemy(m[0], m[1], {"tier": 4})
@@ -993,14 +994,21 @@ func _setback_arrive(room: Node) -> void:
 			e.equip_weapon("crate")
 			room.walk_to(e, m[2], 44.0)
 	if first:      # he runs the last bit home
-		room.player.scripted_anim = "run"
-		await room.walk_to(room.player, Vector2(452, 286), 200.0)
-		room.player.scripted_anim = ""
+		p.scripted_anim = "run"
+		if p.position.x > 960.0:      # from far down the street, and we with him
+			await room.walk_to(p, Vector2(940, 286), 260.0)
+			if not _valid(room):
+				return
+		room.focus_camera(640 if east else 600)
+		await room.walk_to(p, Vector2(784 if east else 452, 286), 200.0)
 		if not _valid(room):
 			return
+		p.scripted_anim = ""
+		p.facing = -1 if east else 1
 		await _say("setback_arrive")
 		GameState.set_flag("setback_seen")
 	else:
+		room.focus_camera(640 if east else 600)
 		await _wait(room, 0.8)
 	if not _valid(room):
 		return
@@ -2335,6 +2343,11 @@ func talk(room: Node, npc: NPC) -> void:
 				await _chat(npc)
 		"bigmo":
 			await _bigmo(room, npc)
+		"price":
+			if room.room_id == "fr_pumpstation" and not GameState.has_flag("met_price"):      # spoken to before the street is quiet
+				await _price_meet(room)
+			else:
+				await _chat(npc)
 		_:
 			await _chat(npc)
 	busy = false

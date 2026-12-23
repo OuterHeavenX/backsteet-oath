@@ -1136,8 +1136,9 @@ func _update_events() -> void:
 			continue
 		if not _passed(ev):
 			continue
-		if ev.get("calm", false) and (enemies_alive() > 0 or not wave_queue.is_empty()):
-			continue      # a quiet scene waits until the fight around it is over
+		if ev.get("calm", false) and (enemies_alive() > 0 or not wave_queue.is_empty()) \
+				and (exits_locked or player.position.x < float(ev.get("no_later", INF))):
+			continue      # a quiet scene waits until the fight around it is over, or until he is about to walk away from it ("no_later")
 		fired_events[eid] = true
 		Story.on_event(self, eid)
 		return

@@ -2261,8 +2261,9 @@
     {
      "id": "price_meet",
      "at": 1120,
-     "requires": "alliance & !met_price",
-     "calm": true
+     "requires": "alliance & !met_price & !boss_sabine",
+     "calm": true,
+     "no_later": 1780
     }
    ],
    "pickups": [
