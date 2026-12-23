@@ -21,6 +21,7 @@ from kit import inside as ins
 from kit import shopfit as sf
 from kit.arch import *
 from scn import geo
+from things.wedding import print_small
 from scn.all import *
 
 FOOT = 196.
@@ -501,62 +502,13 @@ def hatch(K):
     geo.card(paper_png((('A - Z', MARK, 50, 2, '#a82a34'), ('HEAVY', BEBAS, 56, 56, '#2a2028')), '#f4ecd8', 130, 118), (p + q) / 2, z * .42, .30, .27, y=e - .128, rot=-.08, glow=.2, name='card sharp')
 
 
-@art2d.cached
-def wedding_png(w=300, h=304):
-    """the photograph as one sees it from the counter: a street at dusk, one lamp in one window, a long white table, and two who are the only bright things"""
-    im = Image.new('RGB', (w, h), '#a8553f')
-    d, r = ImageDraw.Draw(im), random.Random(29)
-    for y in range(0, 150, 9):                                                  # brick, the fascia, the window over the shop
-        for x in range(-20 + (y // 9 % 2) * 14, w, 28):
-            d.rectangle((x, y, x + 26, y + 7), fill=('#b0593f', '#9c4a38', '#a8523c')[r.randrange(3)])
-    d.rectangle((0, 104, w, 142), fill='#2f6a4c')
-    d.text((w / 2, 123), "ROSIE'S", font=art2d.font(RYE, 34), fill='#f0d9a0', anchor='mm')
-    d.rectangle((126, 16, 176, 92), fill='#efe0c0'), d.rectangle((132, 22, 170, 88), fill='#ffc860')
-    d.polygon([(140, 58), (162, 58), (168, 76), (134, 76)], fill='#fff6d8')
-    d.rectangle((0, 142, w, 250), fill='#5a3a3a')
-    skin, hair = ('#e8b48c', '#b87850', '#8a5638', '#f0c8a0', '#d89c70'), ('#2a1c1c', '#5a3420', '#8a8a90', '#c8a060', '#1c1a24', '#a83a2a')
-    for row, (y, k, n) in enumerate(((168, 13, 10), (196, 16, 8))):              # everybody
-        for i in range(n):
-            x = (i + .5) * w / n + r.uniform(-4, 4)
-            if row and 96 < x < 206:
-                continue
-            yy = y + r.uniform(-6, 6)
-            d.rounded_rectangle((x - k, yy + k * .7, x + k, 260), 8, fill=r.choice(('#3a5a8a', '#6a2a4a', '#2f6a5a', '#c88a3a', '#4a3a5a', '#8a3a34')))
-            d.ellipse((x - k * .72, yy - k * .8, x + k * .72, yy + k * .8), fill=r.choice(skin))
-            d.pieslice((x - k * .78, yy - k * .95, x + k * .78, yy + k * .7), 180, 360, fill=r.choice(hair))
-    for i in range(9):                                                          # a string of bulbs over all of them
-        x, y = 8 + i * 36, 150 + 7 * math.sin(i * 1.05 + .5)
-        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill='#ffe6a0')
-    im.paste(Image.blend(im, Image.new('RGB', im.size, '#4a2c34'), .42).crop((0, 142, w, 262)), (0, 142))      # they are the background, and glad to be
-    d = ImageDraw.Draw(im)
-    for x, body, hr, sk in ((104, '#f8c42c', '#1c1a24', '#e0a478'), (192, '#fffdf6', '#6a3420', '#b87850')):       # him, her
-        d.rounded_rectangle((x - 38, 206, x + 38, 300), 20, fill=body, outline='#2a1a20', width=5)
-        d.ellipse((x - 33, 136, x + 33, 212), fill=sk, outline='#2a1a20', width=5)
-        d.pieslice((x - 37, 126, x + 37, 208), 176, 364, fill=hr)
-    d.polygon([(72, 146), (58, 112), (88, 126), (98, 100), (112, 124), (142, 112), (136, 148)], fill='#1c1a24')
-    for s in (-1, 1):
-        d.ellipse((192 + s * 36 - 13, 142, 192 + s * 36 + 13, 210), fill='#6a3420')
-        d.rounded_rectangle((192 + s * 32 - 11, 212, 192 + s * 32 + 11, 270), 7, fill='#e0608e')
-    for x in (104, 192):
-        for s in (-1, 1):
-            d.ellipse((x + s * 12 - 5, 170, x + s * 12 + 5, 184), fill='#1c1a24')
-        d.arc((x - 13, 178, x + 13, 200), 20, 160, fill='#1c1a24', width=5)
-    d.rectangle((0, 262, w, h), fill='#f4ead8')                                 # the table
-    d.rectangle((0, 262, w, 270), fill='#fffaf0')
-    for x in range(16, w, 34):
-        d.line((x, 276, x + 5, h), fill='#dccdb8', width=4)
-    for x, c in ((26, '#d8a03a'), (68, '#c84a3a'), (232, '#4a8a8a'), (272, '#c84a3a')):
-        d.ellipse((x - 16, 254, x + 16, 266), fill='#ffffff', outline='#8a7a70', width=2), d.ellipse((x - 9, 246, x + 9, 262), fill=c)
-    d.ellipse((128, 236, 176, 262), fill='#c88a4a'), d.ellipse((132, 234, 172, 250), fill='#f8e8c8')
-    return Image.blend(im, Image.new('RGB', im.size, '#5a3426'), .10)
-
-
 def wed_photo(K):
-    x, z, w, h = X(520.6), Z(75.7), X(16.8), 17. / 26.63
+    """the frame that has always been empty: as wide as the photograph (cards/wedding.py) is, which is the only thing on this wall in its colors"""
+    x, z, w, h = X(521.6), Z(75.7), X(17.6), 14.1 / 26.63
     g = G('new frame')
-    ins._frame(g, x, z, w, h, wood('#5a3420', .4, .2, .1), 0., .05, 0., .045)
+    ins._frame(g, x, z, w, h, wood('#5a3420', .4, .2, .1), 0., .045, 0., .045)
     g.build()
-    geo.card(wedding_png(), x, z, w + .01, h + .01, y=-.014, rough=.35, glow=.16, name='photo sharp')
+    geo.card(print_small(), x, z, w + .01, h + .01, y=-.014, rough=.35, glow=.34, name='photo sharp')
 
 
 def bag(g, x, y, z, flap='#8f7a42', body='#6a5a34', w=.54, h=.42):
