@@ -113,6 +113,7 @@ func _ready() -> void:
 	await test_won_and_gone()
 	await test_on_the_spot()
 	await test_after_the_blow()
+	await test_side_jobs_gone()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1550,3 +1551,27 @@ func test_after_the_blow() -> void:
 	await frames(20)
 	check(room().boss_done and room().exits_locked and not GameState.has_flag("boss_quill"), "nobody leaves Quill lying there")
 	check(await until(func(): return GameState.has_flag("boss_quill"), 300) and not room().exits_locked, "and afterwards the lift is free")
+
+## The same in the side jobs that end with a fight and a scene: Brightside's back office, the dinner rush, the copper crew.
+func test_side_jobs_gone() -> void:
+	for row in [["diner3", 0, "oq_brickrow", "x:1080"], ["diner4", 0, "int_diner", "south"], ["train2", 1, "int_switch", "south"]]:
+		await start_world(func():
+			at(row[2], row[3], LATE + ["act1_done"], "underline").call()
+			GameState.quests[row[0]] = {"state": "active", "step": row[1], "data": {}})
+		var over := func(): return GameState.quests[row[0]].state == "done" or int(GameState.quests[row[0]].step) > row[1]
+		var fights := 0
+		var gap := 0
+		for i in 6000:
+			await frames(1)
+			if w.dialogue.active:
+				await _skip_at(0)
+			if over.call():
+				break
+			if room().enemies_alive() > 0 and room().exits_locked:
+				fights += 1
+			if fights > 0 and not room().exits_locked and not room().cutscene:
+				gap += 1
+			if i % 20 == 0:
+				_knock_out_all()
+		check(over.call() and fights > 0 and gap <= 3, "%s: nobody is out of the door before the scene (%d ticks)" % [row[0], gap])
+		check(await until(func(): return not Story.busy and not room().exits_locked and not room().cutscene, 900), "%s: and then it is open" % row[0])
