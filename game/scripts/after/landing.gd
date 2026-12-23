@@ -288,9 +288,9 @@ func wake(room, place: String = "") -> void:
 	world.hud.add_child(tag)
 	Audio.sfx("paper", -2.0)
 	await until(room, func(): return tag.shown > 0.5 and _any(p), 4.2)
-	tag.leave()
-	if not valid(room):
+	if not valid(room) or not is_instance_valid(tag):        # the game was closed while it hung there: it is gone with everything else
 		return
+	tag.leave()
 	var who := ""
 	for id in HERE:
 		if room.find_npc(id) != null and (who == "" or i % 2 == 1):

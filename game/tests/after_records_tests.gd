@@ -448,6 +448,12 @@ func _wake() -> void:
 			await snap("wake_worn")
 	check(w.hud.get_children().filter(func(c): return c.get_script() == la.Tag).is_empty(), "wake: no label is left on the screen")
 	tidy("wake")
+	SaveService.save_game()
+	la.wake(room(), "sx_salt")
+	await frames(40)
+	await close_and_load()               # closed while the label swings: this took the whole program down
+	await frames(30)
+	check(room() != null and nico().control_enabled and nico().calm.is_empty(), "wake: closed while the label hangs there, and nothing goes on")
 
 # ---------------------------------------------------------------- Arthur's wishes
 func _wishes() -> void:
