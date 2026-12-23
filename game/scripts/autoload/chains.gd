@@ -258,9 +258,11 @@ func _diner_backdoor(room: Node) -> void:
 	var foes := [_foe(room, "grays_brawler", 2, {"name": "Night Manager"}), _foe(room, "grays_blocker", 2), _foe(room, "dogs_weapon", 2)]
 	if not await Story._fight(room, foes, "Brightside's night crew won't let you leave!", [1, -1]):
 		return
+	room.lock_exits(true, "Not without that envelope!")      # whoever ran on now would have to do it all again
 	if not await _wait(room, 0.5):
 		return
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	await _say("diner3_found")
 	if not _valid(room):
 		return
@@ -327,11 +329,11 @@ func _diner_brawl(room: Node) -> void:
 	room.boss_active = false
 	room.boss_actors.clear()
 	world.boss_bar(null)
-	room.lock_exits(false)
 	if not await _wait(room, 0.8):
 		return
 	Audio.play_music("safe_hub", 1.0)
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	for n in guests:
 		if is_instance_valid(n):
 			n.mode = "idle"
@@ -732,9 +734,11 @@ func _train_switch(room: Node) -> void:
 		crew.append({"id": id, "tier": t, "name": "Copper Crew"})
 	if not await Story._fight(room, crew, "Not with the copper crew in here!", [1, 1, -1, 1, -1]):
 		return
+	room.lock_exits(true, "The breaker first!")
 	if not await _wait(room, 0.6):
 		return
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	await room.walk_to(room.player, Vector2(640.0, room.walk_top + 6.0), 90.0)
 	if not _valid(room):
 		return

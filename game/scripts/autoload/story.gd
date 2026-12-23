@@ -70,11 +70,12 @@ signal over_for_good         # nobody ever emits it: a scene that waits for it h
 
 ## A scene ends with its room. If the room has changed while they talked (the way out was already taken when the scene began, and
 ## on the web the next district may be a long time coming), nothing after this line may run: it would call people of a street that
-## no longer exists, and an exported game, with no debugger to catch it, does not survive that.
+## no longer exists, and an exported game, with no debugger to catch it, does not survive that. The same when he has been beaten
+## meanwhile (a friend or a bottle in the air won the fight without him): nobody speaks over the defeat menu.
 func _say(id: String) -> void:
 	if not is_instance_valid(world):
 		return
-	if world.room == null:       # between two rooms: an open question has just been closed, and this was to be the reply
+	if world.room == null or world.defeated:       # null, between two rooms: an open question has just been closed, and this was to be the reply
 		await over_for_good
 	var here: int = world.room.get_instance_id()
 	await world.say(id)
@@ -85,7 +86,7 @@ func _say(id: String) -> void:
 ## pressed SKIP: then the rest is not said either. (One part follows the other without the box closing in between.)
 func _say_part(id: String, from: int, to: int = 9999) -> bool:
 	var here: Node = world.room
-	if here == null:
+	if here == null or world.defeated:
 		await over_for_good
 	await world.say_lines(Content.lines(id).slice(from, to))
 	if not _valid(here):
@@ -517,8 +518,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			busy = false
 			return
 	Audio.play_music("victory", 0.2)
-	if LOSERS.has(str(cfg.id)):      # whoever is out of the door now would have to beat them again
-		room.lock_exits(true, cfg.get("lock_text", "No running now!"))
+	room.lock_exits(true, cfg.get("lock_text", "No running now!"))      # whoever is out of the door now would have to beat them again
 	var beaten: Array = []
 	for a in room.actors:
 		if a is Boss and a.dead:
@@ -611,6 +611,7 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			await _rook_ending(room)
 			return
 		_:
+			room.lock_exits(false)
 			if await Act4.boss_defeated(room, str(cfg.id)):
 				busy = false
 				return       # its scene has put everything in order, music and doors included
@@ -951,7 +952,8 @@ func _switch_fight(room: Node) -> void:
 	if not _valid(room):
 		return
 	await _say("switch_hint")
-	var ok := await _fight(room, ["yard_brawler", "yard_heavy", "yard_weapon", "yard_thrower"], "Clear out Otto's boys first!", [1, 1, -1, 1])
+	room.lock_exits(true, "Clear out Otto's boys first!")
+	var ok := await _fight(room, ["yard_brawler", "yard_heavy", "yard_weapon", "yard_thrower"], "", [1, 1, -1, 1])
 	if not ok:
 		return
 	await _wait(room, 0.6)
@@ -959,6 +961,7 @@ func _switch_fight(room: Node) -> void:
 		return
 	var gus: NPC = room.find_npc("gus")
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	if gus:
 		gus.mode = "idle"
 		gus.set_state("idle")
@@ -1206,13 +1209,15 @@ func _alliance(room: Node) -> void:
 		[{"id": "grays_blocker"}, {"id": "grays_weapon"}, {"id": "grays_flanker"}, {"id": "grays_thrower"}],
 		[{"id": "grays_heavy"}, {"id": "grays_blocker"}, {"id": "grays_weapon"}, {"id": "grays_brawler"}],
 	]
+	room.lock_exits(true, "Hold the bridge!")
 	for w in waves:
-		var ok := await _fight(room, w, "Hold the bridge!", [1, -1, 1, 1])
+		var ok := await _fight(room, w, "", [1, -1, 1, 1])
 		if not ok:
 			return
 		if not await _wait(room, 0.8):
 			return
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	await _say("alliance_done")
 	if not _valid(room):
 		return
@@ -1624,16 +1629,18 @@ func _tess_neon(room: Node) -> void:
 	room.lock_exits(true, "Help Tess!")
 	if not await _await_clear(room, saints):
 		return
-	room.lock_exits(false)
 	if not await _wait(room, 0.6):
 		return
 	room.set_cutscene(true)
+	room.lock_exits(false)      # not before: whoever ran on now would have to do it all again
 	# She stops fighting and becomes a person in the street again
 	var at: Vector2 = tess.position if is_instance_valid(tess) else Vector2(cx, 276)
 	if is_instance_valid(tess):
 		room.remove_actor(tess)
 	var t: NPC = room.spawn_npc("tess", "tess", at, {"mode": "idle", "talk": false, "facing": -1})
 	var side := -1.0 if p.position.x < at.x else 1.0
+	if at.x + 46.0 * side < 26.0 or at.x + 46.0 * side > room.width - 26.0 or room.point_blocked(Vector2(at.x + 46.0 * side, at.y + 6), 8.0):
+		side = -side      # a wall is there
 	await room.walk_to(p, Vector2(at.x + 46.0 * side, at.y + 6), 85.0)
 	if not _valid(room):
 		return
@@ -1765,10 +1772,10 @@ func _tess_raid(room: Node) -> void:
 	room.boss_active = false
 	room.boss_actors.clear()
 	world.boss_bar(null)
-	room.lock_exits(false)
 	if not await _wait(room, 0.8):
 		return
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	Audio.play_music("safe_hub", 1.0)
 	await room.walk_to(p, Vector2(TESS_BOOTH.x + 56, 262), 85.0)
 	if not _valid(room):

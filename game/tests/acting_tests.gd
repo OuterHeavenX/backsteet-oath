@@ -109,6 +109,11 @@ func _ready() -> void:
 	await test_first_acts()
 	await test_last_look()
 	await test_no_way_back()
+	await test_won_too_late()
+	await test_won_and_gone()
+	await test_on_the_spot()
+	await test_after_the_blow()
+	await test_side_jobs_gone()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1454,3 +1459,128 @@ func test_no_way_back() -> void:
 	check(w.dialogue.active and str(w.dialogue.lines[0][0]) == "eli", "back in the office he finds Eli all the same")
 	await _skip_at(0)
 	check(await until(idle, 900) and GameState.has_flag("found_eli"), "and the way to Rook is open")
+
+const TOWN := PAST_DUKE + ["met_jett", "boss_pikes", "act1_done", "act2_started"]
+
+func _hit(a: Actor, dmg: float) -> void:
+	a.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60}, dmg, 1, false)
+
+## Nico goes down, and a moment later the fight is won all the same (a bottle still in the air, a friend, a blow in the same tick):
+## whoever has something to say about it waits for the next try.
+func test_won_too_late() -> void:
+	for row in [["Jett on the canal", "cm_canalwalk", "x:1260", PAST_DUKE + ["jett_intro_seen"], "market", "met_jett"],
+			["Rook at half health", "rw_floor", "x:470", LATE + ["tess_roof_done", "tess_raid_done", "boss_kowal", "alliance", "boss_sabine", "found_eli", "rook_intro_seen"], "rook", "boss_rook"],
+			["Mott at Rosie's", "int_records", "south", LATE + ["tess_roof_done", "boss_kowal", "tess_raid_seen"], "tess_raid", "tess_raid_done"],
+			["the bridge", "fr_bridge", "x:300", LATE + ["boss_kowal", "tess_raid_done", "alliance_seen"], "floodgate", "alliance"]]:
+		await start_world(at(row[1], row[2], row[3], row[4]))
+		if row[1] == "int_records":
+			await _skip_at(0)
+		check(await until(func(): return room().enemies_alive() > 0 and not room().cutscene and not w.dialogue.active, 900), "%s: the fight has begun" % row[0])
+		if row[1] == "fr_bridge":
+			await until(func():
+				if int(GameState.stats.defeated) < 8:
+					_knock_out_all()
+				return int(GameState.stats.defeated) >= 8 and room().enemies_alive() == 4, 3000)
+		GameState.level = GameState.MAX_LEVEL      # (nobody is saved by the experience for the last man)
+		_hit(room().player, 99999.0)
+		for i in 5:
+			await get_tree().physics_frame
+		if room().boss_active and row[1] != "int_records":
+			room().boss_actors[0].hp = int(room().boss_actors[0].max_hp * 0.3)
+		else:
+			_knock_out_all()
+		var spoke := false
+		for i in 900:
+			await get_tree().process_frame
+			spoke = spoke or w.dialogue.active
+		check(w.defeated and w.top_menu() != null and not spoke and not GameState.has_flag(row[5]), "%s: nobody speaks over the defeat menu" % row[0])
+		w.dialogue.close()
+		await w.retry_here(0)
+		check(await until(func(): return not w.defeated and room().player.hp > 0 and (room().player.control_enabled or w.dialogue.active), 600), "%s: and he can try again" % row[0])
+
+## The last man is down, and the scene that belongs to the fight begins half a second later: the way out opens after it.
+func test_won_and_gone() -> void:
+	for row in [["Mott at Rosie's", "int_records", "south", LATE + ["tess_roof_done", "boss_kowal", "tess_raid_seen"], "tess_raid", "tess_raid_done"],
+			["the Mile", "nm_marquee", "x:800", TOWN + ["boss_otto"], "neon", "tess_neon_done"],
+			["Switch House 4", "int_switch", "south", TOWN, "ironworks", "rescued_gus"],
+			["the bridge", "fr_bridge", "x:300", LATE + ["boss_kowal", "tess_raid_done", "alliance_seen"], "floodgate", "alliance"]]:
+		await start_world(at(row[1], row[2], row[3], row[4]))
+		var fought := false
+		var gap := 0
+		for i in 3000:
+			await frames(1)
+			if GameState.has_flag(row[5]):
+				break
+			if w.dialogue.active:
+				await _skip_at(0)
+			fought = fought or room().exits_locked
+			if fought and not room().exits_locked and not room().cutscene and not GameState.has_flag(row[5]):
+				gap += 1
+			if i % 20 == 0:
+				_knock_out_all()
+		check(GameState.has_flag(row[5]) and gap == 0, "%s: nobody is out of the door before the scene (%d ticks)" % [row[0], gap])
+		check(await until(func(): return not Story.busy and not room().exits_locked and not room().cutscene, 900), "%s: and then it is open" % row[0])
+
+## There is no floor on his side of Tess: he goes to the other one, and not out of the street.
+func test_on_the_spot() -> void:
+	await start_world(at("nm_marquee", "x:800", TOWN + ["boss_otto"], "neon"))
+	await _skip_at(0)
+	await until(func(): return room().enemies_alive() > 0 and room().player.control_enabled, 300)
+	for i in 900:
+		if i % 10 == 0:
+			_knock_out_all()
+		if room().cutscene:
+			break
+		room().actor_for("tess").position = Vector2(30, 280)
+		room().player.position = Vector2(18, 280)
+		await frames(1)
+	check(await until(func(): return w.dialogue.active, 400) and room().player.position.x > 20.0, "the Mile: no floor on his side of Tess, and both are in the picture %s" % room().player.position.round())
+
+## Between the last blow and the last words: the lights of the vault come back before Nico walks up to Kowal, and the lift of the
+## archive waits as well.
+func test_after_the_blow() -> void:
+	await _fight_here("ul_vault", "x:560", LATE + ["tess_roof_done", "kowal_intro_seen"], "underline")
+	await until(func(): return not room().boss_actors.is_empty() and not Story.busy, 300)
+	var kowal: Boss = room().boss_actors[0]
+	room().begin_light_contest(kowal.position)
+	await frames(60)
+	check(room().vis.darkness < 0.9, "half of the lights are out (%.2f)" % room().vis.darkness)
+	room().player.position = Vector2(clampf(kowal.position.x - 300.0, 40.0, 900.0), 280)
+	_hit(kowal, 99999.0)
+	await until(func(): return room().cutscene, 300)
+	await frames(2)
+	check(room().lit_lights() == room().work_lights.size() and not w.dialogue.active, "the lights are on as soon as Kowal is beaten")
+	await until(func(): return w.dialogue.active, 600)
+	check(room().vis.darkness > 0.95, "and she speaks in the light (%.2f)" % room().vis.darkness)
+	await _fight_here("up_archive", "x:500", LATE + ["boss_kowal", "alliance", "boss_sabine", "found_eli", "boss_rook", "a4_paper_done", "quill_intro_seen"], "a4_tower")
+	await until(func(): return not room().boss_actors.is_empty() and not Story.busy, 300)
+	for b in room().boss_actors.duplicate():
+		_hit(b, 99999.0)
+	await until(func(): return room().boss_done, 300)
+	await frames(20)
+	check(room().boss_done and room().exits_locked and not GameState.has_flag("boss_quill"), "nobody leaves Quill lying there")
+	check(await until(func(): return GameState.has_flag("boss_quill"), 300) and not room().exits_locked, "and afterwards the lift is free")
+
+## The same in the side jobs that end with a fight and a scene: Brightside's back office, the dinner rush, the copper crew.
+func test_side_jobs_gone() -> void:
+	for row in [["diner3", 0, "oq_brickrow", "x:1080"], ["diner4", 0, "int_diner", "south"], ["train2", 1, "int_switch", "south"]]:
+		await start_world(func():
+			at(row[2], row[3], LATE + ["act1_done"], "underline").call()
+			GameState.quests[row[0]] = {"state": "active", "step": row[1], "data": {}})
+		var over := func(): return GameState.quests[row[0]].state == "done" or int(GameState.quests[row[0]].step) > row[1]
+		var fights := 0
+		var gap := 0
+		for i in 6000:
+			await frames(1)
+			if w.dialogue.active:
+				await _skip_at(0)
+			if over.call():
+				break
+			if room().enemies_alive() > 0 and room().exits_locked:
+				fights += 1
+			if fights > 0 and not room().exits_locked and not room().cutscene:
+				gap += 1
+			if i % 20 == 0:
+				_knock_out_all()
+		check(over.call() and fights > 0 and gap <= 3, "%s: nobody is out of the door before the scene (%d ticks)" % [row[0], gap])
+		check(await until(func(): return not Story.busy and not room().exits_locked and not room().cutscene, 900), "%s: and then it is open" % row[0])
