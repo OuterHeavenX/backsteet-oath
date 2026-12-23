@@ -63,6 +63,7 @@ var errand_spot := Vector2.INF
 var errand_i := -1
 var errand_stuck := 0
 var errand_near := INF            # so close he has come to the spot already
+var leaving := 0                  # he has had enough and goes home, that way (lose_heart)
 
 func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 	enemy_id = id
@@ -72,7 +73,7 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 	tier = mini(tier, Content.max_tier())
 	var E: Dictionary = Content.enemies
 	if E.get("bosses", {}).has(id):
-		_setup_boss(id, E.bosses[id])
+		_setup_boss(id, E.bosses[id].merged(opts.get("boss", {}), true) if opts.has("boss") else E.bosses[id])
 	else:
 		var parts := id.split("_")
 		gang = parts[0]
@@ -126,7 +127,7 @@ func setup_enemy(id: String, district_tier: int, opts: Dictionary = {}) -> void:
 	named = opts.get("name", "")
 	if named != "":
 		display_name = named
-	if GameState.ng_cycle > 0:
+	if GameState.ng_cycle > 0 and not opts.get("no_ng", false):
 		var bossy := is_boss
 		var more := GameState.ng_mult("boss_hp" if bossy else "hp")
 		if bossy and E.bosses[id].get("band", false):
@@ -213,6 +214,9 @@ func think() -> void:
 		set_state("knockdown")
 		z = maxf(z, 0.5)
 		vz = 90.0
+		return
+	if leaving != 0:
+		_go_home()
 		return
 	if hold:
 		# a held fighter must not sit on an attack token, or nobody else could attack
@@ -583,6 +587,37 @@ func take_bow() -> void:
 		bow_t = int(Content.tune("act4", "bow", 20.0))
 		guard_hold = 0
 
+## He has had enough: he says so, turns round and walks out of the picture, and nobody touches him any more. He counts and pays as if he
+## had been beaten.
+func lose_heart(say: String = "") -> void:
+	if dead or ally or is_boss or leaving != 0 or room == null:
+		return
+	_release_token()
+	errand = {}
+	errand_spot = Vector2.INF
+	pending_attack = ""
+	seek_spot = Vector2.INF
+	protect = null
+	hold = false
+	calling = 0
+	bow_t = 0
+	scripted_anim = ""
+	team = TEAM_NEUTRAL
+	leaving = 1 if position.x > room.cam_x else -1
+	if room.player and absf(room.player.position.x - position.x) < 200.0:
+		leaving = 1 if position.x >= room.player.position.x else -1
+	if say != "":
+		room.call_out(self, say, 1.6)
+	room.on_enemy_defeated(self)
+
+func _go_home() -> void:
+	vel = vel.move_toward(Vector2(leaving * maxf(ai_speed, 70.0), 0.0), 600 * DT)
+	facing = leaving
+	if state == "idle":
+		set_state("walk")
+	if not room.on_screen(self, 24.0) or position.x < 10.0 or position.x > room.width - 10.0 or state_t > 900:
+		room.remove_actor(self)
+
 ## Somebody with a job to do: {"kind": "nail", "ticks": 240, "spots": [[460, 232], ..], "speed": 90, "anim": "hammer",
 ## "again": true, "keep": true}. He walks to the nearest spot nobody else works at, needs `ticks` undisturbed ticks there,
 ## then Story.on_errand(room, self, "done"). With "again" he goes on to the next spot, otherwise he joins the fight.
@@ -755,6 +790,8 @@ func calc_raw(d: Dictionary) -> float:
 	var p := float(d.get("power", 5)) * power_mult
 	if atk_id == "e_swing" and held != "":
 		p += float(Content.weapon(held).get("power", 6)) * 0.6 * power_mult
+	if room and room.dark_brawl > 0.0 and target is Enemy:
+		p *= 0.5                 # they meant somebody else
 	return p
 
 func projectile_raw(id: String) -> float:

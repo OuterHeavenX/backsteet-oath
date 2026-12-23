@@ -87,6 +87,8 @@ func tick() -> void:
 	shadow.position = Vector2(0, 0)
 	if room.batter != null and not pierce and not lob and team == Actor.TEAM_PLAYER:
 		_meet_batter()
+	if not room.returns.is_empty() and team == Actor.TEAM_ENEMY:
+		_meet_fist()
 	if not lob or z < 16.0:
 		_check_hits()
 	if done:
@@ -132,6 +134,32 @@ func _meet_batter() -> void:
 	room.do_hitstop(5)
 	room.impulse(Vector2(signf(vx), 0), 1.6)
 
+## Where room.returns is set, a PUNCH or a KICK in time sends what comes flying back to where it came from, faster and harder.
+func _meet_fist() -> void:
+	var p: Player = room.player
+	if p == null or p.dead or not p.control_enabled or p.is_airborne() or lob:
+		return
+	var ahead := (position.x - p.position.x) * p.facing
+	if ahead < 0.0 or ahead > float(room.returns.get("reach", 64.0)) or signf(vx) == float(p.facing) or absf(position.y - p.position.y) > float(room.returns.get("depth", 12.0)):
+		return
+	if p.tickc - maxi(int(p.last_press.punch), int(p.last_press.kick)) > int(room.returns.get("ticks", 14)):
+		return
+	team = p.team
+	owner_actor = p
+	vx = -vx * float(room.returns.get("speed", 1.3))
+	raw *= float(room.returns.get("power", 1.5))
+	knockdown = true
+	flat = kind != "roll"
+	vz = 0.0
+	hit.clear()
+	hit[p.get_instance_id()] = true
+	spr.flip_h = not spr.flip_h
+	Audio.sfx("weapon_hit_blunt", 0.0, 0.05)
+	room.spawn_fx("hit_heavy", Vector2(position.x, position.y - z), 0.0)
+	room.float_text(p.position + Vector2(0, -66), "RETURN!", Color(1.0, 0.86, 0.35))
+	room.do_hitstop(4)
+	room.trick.emit("return", owner_actor, "hit", false)
+
 func _check_hits() -> void:
 	for t in room.actors:
 		if t.team == team or t.team == Actor.TEAM_NEUTRAL or not t.is_hittable():
@@ -154,10 +182,12 @@ func _check_hits() -> void:
 			return
 		# Heavy objects (crates, trash cans, tires, bricks) thrown by the player smash through a raised guard.
 		var d := {"power": raw, "kb": 160 if knockdown else 90, "launch": 140, "hitstun": 26, "knockdown": knockdown, "depth": 10,
-			"sfx": "weapon_hit_blunt", "fx": "hit_heavy" if knockdown else "hit_spark", "hitstop": 5, "shake": 1, "dizzy": 12,
+			"sfx": "weapon_hit_blunt", "fx": "hit_heavy" if knockdown else "hit_spark", "hitstop": 5, "shake": 1, "dizzy": Content.weapon(weapon_id).get("dizzy", 12),
 			"guard_break": knockdown and team == Actor.TEAM_PLAYER, "weapon": weapon_id, "thrown": true}
 		var attacker: Actor = owner_actor if owner_actor and is_instance_valid(owner_actor) else room.hazard_actor
 		var res: String = t.receive_hit(attacker, d, raw, 1 if vx > 0 else -1)
+		if attacker is Player and res != "miss":
+			room.trick.emit("thrown", t, res, t.dead or t.state == "knockdown")
 		if res == "miss" or pierce:
 			continue
 		match kind:

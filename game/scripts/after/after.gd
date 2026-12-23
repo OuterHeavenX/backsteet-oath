@@ -50,6 +50,26 @@ func drop() -> void:
 	if world != null and is_instance_valid(world) and world.hud != null:
 		world.hud.job.clear()
 
+func tick(room: Node) -> void:
+	if job != null:
+		job.tick(room)
+
+## The line under the picture that says what to do next: the running job first, then the parts in their order. Before the ending of a
+## New Game+ nobody but a running job says anything.
+func objective() -> String:
+	var res := job.objective() if job != null else ""
+	if res == "" and GameState.has_flag("act4_done"):
+		for p in parts.values():
+			if p is AfterPart and p != job and res == "":
+				res = p.objective()
+	return res
+
+func fill(text: String) -> String:
+	for p in parts.values():
+		if p is AfterPart and "{" in text:
+			text = p.fill(text)
+	return text
+
 ## What the pause menu offers besides its own cards, in the order of the parts. Nothing while a job runs.
 func pause_cards() -> Array:
 	if job != null:

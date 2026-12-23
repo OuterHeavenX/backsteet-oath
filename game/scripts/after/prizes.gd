@@ -42,6 +42,11 @@ func buy(id: String) -> bool:
 	return true
 
 # ---------------------------------------------------------------- on heads and in the street
+## Biscuit comes into a street after Nico: he gets his hat then.
+func enter(room: Node) -> void:
+	if not room.cutscene:
+		room.dress_player()
+
 func wear(who: String, id: String) -> void:
 	if id != "" and not GameState.has_prize(id):
 		return

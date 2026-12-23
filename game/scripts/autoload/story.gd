@@ -28,13 +28,16 @@ func format_text(s: String) -> String:
 	if "{told}" in s:       # Act IV: how long he took to tell her
 		var t := int(float(GameState.stats.get("a4_told", 0.0)))
 		s = s.replace("{told}", "%d:%02d" % [t / 60, t % 60])
-	return s
+	return After.fill(s) if "{" in s else s
 
 func objective_text() -> String:
 	if GameState.has_flag("a4_evening") and not GameState.has_flag("act4_done"):
 		return "Walk her west."
 	if Courier.active():
 		return "Rush job: get the parcel to %s." % Courier.place(str(Courier.job().dest))
+	var evening := After.objective()
+	if evening != "":
+		return format_text(evening)
 	var t := _of_stage("objectives")
 	return format_text(t if t != "" else "Explore Bellwether.")
 
@@ -2524,12 +2527,22 @@ func talk(room: Node, npc: NPC) -> void:
 			await _chat(npc)
 	busy = false
 
+## What a neighbour says: the first line whose condition holds. Lines with "turn": true take turns with what comes below them: this time
+## the first of them, next time the next one, then what the person has always said, then from the top again.
+var _turns: Dictionary = {}      # npc id -> the last line of that kind
 func _chat(npc: NPC) -> void:
 	var opts: Array = Content.npc_talk.get(npc.npc_id, [])
+	var last := str(_turns.get(npc.npc_id, ""))
+	var past := last == "" or not opts.any(func(o): return str(o.say) == last and GameState.check(o.get("if", "")))
 	for o in opts:
+		if not past:
+			past = str(o.say) == last
+			continue
 		if GameState.check(o.get("if", "")):
+			_turns[npc.npc_id] = str(o.say) if o.get("turn", false) else ""
 			await _say(o.say)
 			return
+	_turns.erase(npc.npc_id)
 
 func _hub_keeper(room: Node, npc: NPC) -> void:
 	var shop: Dictionary = Content.shops.get(npc.shop, {})

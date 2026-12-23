@@ -24,9 +24,10 @@ var dark_t := 0
 var dark_waves := 0
 var brain: Act4Boss = null           # Act IV: a script of his own, see act4/boss_brain.gd
 var brain_on := false
+var evade := -1.0                    # how often he jumps out of the way of an attack (-1 = only Jett does, as she always did)
 
-func setup_boss(id: String) -> void:
-	setup_enemy(id, Content.enemies.bosses[id].get("tier", 1))
+func setup_boss(id: String, opts: Dictionary = {}) -> void:
+	setup_enemy(id, Content.enemies.bosses[id].get("tier", 1), opts)
 	script_id = Content.enemies.bosses[id].get("script", id)
 	retreat_at = float(Content.enemies.bosses[id].get("retreat_at", 0.0))
 	match script_id:
@@ -63,7 +64,7 @@ func setup_boss(id: String) -> void:
 		"heavy":
 			armor_light = true
 			kb_scale = 0.5
-	var own := "res://scripts/act4/boss_%s.gd" % script_id
+	var own := str(opts.get("brain", "res://scripts/act4/boss_%s.gd" % script_id))
 	if ResourceLoader.exists(own):
 		brain = load(own).new()
 		brain.b = self
@@ -275,8 +276,8 @@ func setup_visual_swap(id: String) -> void:
 	char_id = id
 
 func notice_attack(attacker: Actor) -> void:
-	if script_id == "jett" and can_act() and evade_cd <= 0 and absf(attacker.position.x - position.x) < 60 and absf(attacker.position.y - position.y) < 16:
-		if randf() < (Content.tune("ngplus", "jett_evade", 0.5) if GameState.ng_cycle > 0 else 0.35):
+	if (script_id == "jett" or evade > 0.0) and can_act() and evade_cd <= 0 and absf(attacker.position.x - position.x) < 60 and absf(attacker.position.y - position.y) < 16:
+		if randf() < (evade if evade >= 0.0 else (Content.tune("ngplus", "jett_evade", 0.5) if GameState.ng_cycle > 0 else 0.35)):
 			evade_cd = 90
 			set_state("jump")
 			vz = 250.0

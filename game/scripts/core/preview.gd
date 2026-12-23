@@ -149,7 +149,11 @@ static func sweep() -> void:
 
 ## Stands in for the Room while a probe hit lands: accepts the presentation calls a hit makes and does nothing.
 class Quiet extends Node:
+	signal trick(what: String, target: Node, result: String, floored: bool)
+	signal nico_hit(attacker: Actor, result: String, floored: bool, blow: Dictionary)
 	var actors: Array = []
+	var dark_brawl := 0.0
+	var returns: Dictionary = {}
 	func do_hitstop(_a = null) -> void: pass
 	func impulse(_a = null, _b = null) -> void: pass
 	func shake(_a = null) -> void: pass

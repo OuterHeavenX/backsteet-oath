@@ -23,6 +23,8 @@ var door_push := 0
 var control_enabled := true
 var context_target: Variant = null
 var context_text := ""
+var always_run := false          # a chase: the stick alone runs
+var last_press := {"punch": -100, "kick": -100}      # tickc of the last PUNCH and KICK, whatever became of it
 
 func _init() -> void:
 	team = TEAM_PLAYER
@@ -55,6 +57,8 @@ func poll_input() -> void:
 	for a in ACTIONS:
 		if Input.is_action_just_pressed(a) and input_lock <= 0 and not need_release.has(a):
 			buf[a] = tickc
+			if last_press.has(a):
+				last_press[a] = tickc
 	move_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if move_input.length() > 0.3:
 		Playtest.once("first_move")
@@ -178,7 +182,9 @@ func _move_speed() -> float:
 	if held != "":
 		var w: Dictionary = Content.weapon(held)
 		sp *= 1.0 - 0.05 * float(w.get("slow", 0))
-		if w.get("carry", false):
+		if w.has("gentle"):
+			sp *= float(w.gentle.get("speed", 0.85))
+		elif w.get("carry", false):
 			var ht := GameState.upgrade_tier("harness")
 			sp *= minf(1.0, 0.68 + 0.08 * mini(ht, 3) + 0.04 * maxi(ht - 3, 0))
 	if carried_actor:
@@ -189,7 +195,8 @@ func _move_speed() -> float:
 
 func _ground_control() -> void:
 	var mv := move_input
-	var want_run := (held_action("run") or tap_run) and absf(mv.x) > 0.3 and carried_actor == null and not is_carrying_heavy() and not charging
+	var soft := gentle()
+	var want_run: bool = (held_action("run") or tap_run or always_run) and absf(mv.x) > 0.3 and carried_actor == null and (not is_carrying_heavy() or soft.get("run", false)) and not charging
 	var sp := run_speed if want_run else _move_speed()
 	var target := Vector2(mv.x * sp, mv.y * sp * depth_mult)
 	var accel := 1600.0 if mv.length() > 0.1 else 2000.0
@@ -230,6 +237,9 @@ func _ground_control() -> void:
 		return
 	if state == "run" and GameState.has_skill("slide") and carried_actor == null and not is_carrying_heavy() and consume("guard"):
 		start_attack("slide_tackle"); _special_flash(); return
+	if not soft.is_empty() and held_action("guard"):
+		_turn_back()
+		return
 	if held_action("guard") and carried_actor == null and not is_carrying_heavy():
 		if consume("jump") and GameState.has_skill("hurricane"):
 			start_attack("hurricane_kick"); _special_flash(); return
@@ -265,6 +275,9 @@ func _punch_action(running: bool) -> void:
 		return
 	if held != "":
 		var w: Dictionary = Content.weapon(held)
+		if not gentle().is_empty():
+			start_attack("shove")
+			return
 		if w.get("carry", false) or w.get("attack", "") == "":
 			throw_held()
 			return
@@ -286,10 +299,10 @@ func _kick_action(running: bool) -> void:
 		else:
 			throw_carried()
 		return
-	if is_carrying_heavy():
+	if is_carrying_heavy() and gentle().is_empty():
 		throw_held()
 		return
-	if running:
+	if running and not is_carrying_heavy():
 		start_attack("dropkick")
 		return
 	start_attack("kick")
@@ -385,8 +398,29 @@ func _attack_control() -> void:
 		if kick_next == "kick_triple":
 			_special_flash()
 
+## Something in both arms that must not break: a weapon with "carry" and "gentle": {"speed": 0.85, "run": false, "kick": 0.6}. ACTION
+## sets it down, PUNCH is a shove with the hip, KICK a weak kick, GUARD turns his back to them so that he gets the blow and not the
+## thing; no jump. It falls when he falls. Who gave it to him listens to room.nico_hit and counts the cracks.
+func gentle() -> Dictionary:
+	return Content.weapon(held).get("gentle", {}) if held != "" else {}
+
+func _turn_back() -> void:
+	var near: Actor = null
+	for a in room.actors:
+		if a is Enemy and a.team == TEAM_ENEMY and not a.dead and (near == null or a.position.distance_to(position) < near.position.distance_to(position)):
+			near = a
+	if near != null and absf(near.position.x - position.x) > 2.0 and state != "guard":
+		facing = -1 if near.position.x > position.x else 1
+	if state != "guard":
+		set_state("guard")
+	vel *= 0.3
+
 func _guard_control() -> void:
 	if guard_stun > 0:
+		return
+	if not gentle().is_empty():
+		if not held_action("guard"):
+			set_state("idle")
 		return
 	if perfect_counter_t > 0 and GameState.has_skill("counter") and consume("punch"):
 		perfect_counter_t = 0
@@ -421,8 +455,16 @@ func _special_flash() -> void:
 
 # ---------------------------------------------------------------- context actions
 func _interact() -> void:
+	var here: Dictionary = room.offer_for(self)
+	if not here.is_empty():
+		here.act.call()
+		return
 	if carried_actor:
 		throw_carried()
+		return
+	if not gentle().is_empty():
+		drop_weapon()
+		Audio.sfx("land", -8.0)
 		return
 	if is_carrying_heavy():
 		throw_held()
@@ -535,6 +577,8 @@ func calc_raw(d: Dictionary) -> float:
 		var up := GameState.weapon_upgrade_for_family(fam)
 		var m := GameState.mastery_level(fam)
 		return (float(w.get("power", 0)) + float(up.power) + p) * (1.0 + atk_s * 0.04 + tec * 0.03) * (1.0 + 0.06 * m)
+	if held != "" and is_carrying_heavy():
+		p *= float(gentle().get("kick", 1.0))
 	if d.get("stat", "atk") == "tec":
 		return p * (1.0 + atk_s * 0.03 + tec * 0.05)
 	return p * (1.0 + atk_s * 0.06)
@@ -582,6 +626,7 @@ func on_hit_landed(target: Node, res: String) -> void:
 		return
 	if target is Actor:
 		Playtest.once("first_hit")
+		room.trick.emit(atk_id, target, res, target.dead or target.state in ["knockdown", "thrown"])
 	if atk_id in ["punch_c", "kick_c"] and target is Actor:
 		room.tutor_event("combo3")
 	if atk_id == "reversal_throw" and target is Actor and res == "hit":
@@ -617,12 +662,33 @@ func on_attack_end() -> void:
 func on_perfect_guard(attacker: Actor) -> void:
 	super.on_perfect_guard(attacker)
 	perfect_counter_t = 26
+	room.trick.emit("perfect", attacker, "perfect", false)
 	room.tutor_event("perfect")
 	room.float_text(position + Vector2(0, -height - 10), "PERFECT!", Color(0.4, 1.0, 1.0))
 
 ## While a scene has taken the controls from him nobody can hurt him: a bottle still in the air, a blow already on its way.
 func is_hittable() -> bool:
 	return super.is_hittable() and not (room != null and room.cutscene)
+
+func receive_hit(attacker: Actor, d: Dictionary, raw: float, dir: int) -> String:
+	if state == "guard" and not gentle().is_empty() and is_hittable() and not in_invuln_window():
+		last_attacker = attacker
+		var got := apply_damage(maxi(1, int(max_hp * 0.04)), attacker)
+		damaged.emit(self, got)
+		flash = 0.8
+		flash_color = Color(1, 0.6, 0.4)
+		Audio.sfx("block")
+		room.spawn_fx("hit_spark", hit_point(), 0.0)
+		room.do_hitstop(2)
+		vel.x = dir * 50.0
+		invuln = maxi(invuln, 10)
+		if hp > 0:
+			room.nico_hit.emit(attacker, "back", false, d)
+			return "block"
+	var res := super.receive_hit(attacker, d, raw, dir)
+	if res != "miss" and room:
+		room.nico_hit.emit(attacker, res, dead or state in ["knockdown", "thrown"], d)
+	return res
 
 func apply_damage(dmg: int, attacker: Actor) -> int:
 	var d := super.apply_damage(dmg, attacker)
@@ -654,6 +720,11 @@ func on_defeated() -> void:
 func context_short() -> String:
 	if room == null or not control_enabled or dead or not calm.get("act", true):      # in a scene that has ACTION for itself nobody is spoken to
 		return ""
+	var here: Dictionary = room.offer_for(self)
+	if not here.is_empty():
+		return str(here.word)
+	if not gentle().is_empty():
+		return "SET DOWN"
 	if carried_actor or is_carrying_heavy():
 		return "THROW"
 	var ctx: Dictionary = room.find_context(self)
@@ -687,8 +758,13 @@ func _anim_for_state() -> Array:
 func current_context_text() -> String:
 	if room == null or not control_enabled or not calm.get("act", true):
 		return ""
+	var here: Dictionary = room.offer_for(self)
+	if not here.is_empty():
+		return "%s %s" % [InputPrompts.tag("interact"), here.label]
 	if carried_actor:
 		return "%s Throw" % InputPrompts.tag("interact")
+	if not gentle().is_empty():
+		return "%s Set it down" % InputPrompts.tag("interact")
 	if is_carrying_heavy():
 		return "%s Throw" % InputPrompts.tag("interact")
 	var ctx: Dictionary = room.find_context(self)

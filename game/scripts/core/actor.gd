@@ -241,6 +241,20 @@ func wear_hat(id: String, size: float = 1.0) -> void:
 		_hats.append(s)
 	_seat_hat()
 
+## The hat comes off and flies away, `dir` to the right (1) or to the left (-1). Null when there is none.
+func lose_hat(dir: int = 0, stay: int = 600) -> LooseHat:
+	if hat == "" or room == null:
+		return null
+	var id := hat
+	wear_hat("")
+	var side := dir if dir != 0 else -facing
+	return LooseHat.fly(room, id, position, z + height * 0.95, Vector2(side * randf_range(60.0, 110.0), randf_range(-14.0, 14.0)), randf_range(150.0, 210.0), stay)
+
+## A picture of this person as they are at this moment, hat and all: a sprite whose place is measured from their feet.
+func still() -> Sprite2D:
+	var s: Sprite2D = body.duplicate(0)
+	return s
+
 func _seat_hat() -> void:
 	if _hats.is_empty() or cur_frame >= sheet.head.size():
 		return
@@ -569,13 +583,17 @@ func _thrown_state() -> void:
 				var raw := 14.0
 				if thrower and is_instance_valid(thrower):
 					raw = thrower.calc_raw(d)
-				t.receive_hit(thrower if thrower and is_instance_valid(thrower) else self, d, raw, signf(vel.x))
+				var res: String = t.receive_hit(thrower if thrower and is_instance_valid(thrower) else self, d, raw, signf(vel.x))
+				if thrower is Player and res != "miss":
+					room.trick.emit("thrown_body", t, res, t.dead or t.state == "knockdown")
 	if not is_airborne() and state_t > 2:
 		var d2: Dictionary = Content.attack("thrown_body")
 		var raw2 := 10.0
 		if thrower and is_instance_valid(thrower):
 			raw2 = thrower.calc_raw(d2) * 0.8
 		apply_damage(int(round(raw2 * defense_factor())), thrower)
+		if room and is_instance_valid(thrower) and thrower is Player:
+			room.trick.emit("thrown_body", self, "hit", true)
 		set_state("knockdown")
 		lying = false
 		vz = 0.0
@@ -799,7 +817,7 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 		release_carried()
 		c.set_state("knockdown")
 		c.vz = 80.0
-	if is_carrying_heavy():
+	if is_carrying_heavy() and not Content.weapon(held).has("gentle"):
 		drop_weapon(true)
 	var dmg := int(round(raw * defense_factor() * incoming_mult()))
 	if raw > 0.0:
@@ -820,6 +838,8 @@ func take_damage_and_react(attacker: Actor, d: Dictionary, raw: float, dir: int,
 	var knock: bool = d.get("knockdown", false) or hp <= 0 or combo_hits >= combo_limit or state == "dizzy" or is_airborne()
 	if is_boss and not hp <= 0 and not d.get("knockdown", false):
 		knock = combo_hits >= combo_limit
+	if knock and is_carrying_heavy():
+		drop_weapon(true)
 	var from_back := dir != 0 and facing == dir
 	var low_anim: String = str(attacker.atk.get("anim", "")) if attacker and attacker.state == "attack" else ""
 	hurt_kind = "hurt_back" if from_back else ("hurt_low" if low_anim in ["kick", "kick_c", "sweep", "run_punch", "slam"] else "hurt_high")
@@ -1021,6 +1041,8 @@ func _anim_for_state() -> Array:
 		"attack":
 			return [atk.get("anim", "punch_a"), "fixed", _attack_frame()]
 		"guard":
+			if is_carrying_heavy():
+				return ["carry", "loop", 0]
 			return ["guard", "fixed", 0 if state_t < 3 else 1]
 		"hurt":
 			return [hurt_kind, "progress", float(state_t) / float(maxi(hitstun, 1))]

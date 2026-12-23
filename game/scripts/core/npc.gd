@@ -25,6 +25,7 @@ var bat_wait := 0            # she stays where she is while the throw is on its 
 var bat_spot := Vector2.INF
 var strikes := false         # "batter": whoever comes too close to her gets the bat too, now and then (no boss)
 var strike_cd := 60
+var strikes_boss := 0.0      # .. and a boss, for this share of his health (0 = she leaves him to Nico)
 
 func setup_npc(id: String, sprite_id: String, pos: Vector2, opts: Dictionary) -> void:
 	npc_id = id
@@ -171,7 +172,7 @@ func _bat_along() -> void:
 func _strike() -> bool:
 	var near: Actor = null
 	for a in room.actors:
-		if a is Enemy and a.team == TEAM_ENEMY and not a.is_boss and not a.dead and a.is_hittable() and a.state != "knockdown" \
+		if a is Enemy and a.team == TEAM_ENEMY and (not a.is_boss or strikes_boss > 0.0) and not a.dead and a.is_hittable() and a.state != "knockdown" \
 				and absf(a.position.y - position.y) < 12.0 and absf(a.position.x - position.x) < 38.0:
 			if near == null or absf(a.position.x - position.x) < absf(near.position.x - position.x):
 				near = a
@@ -182,7 +183,7 @@ func _strike() -> bool:
 	swing()
 	facing = side
 	near.receive_hit(self, {"power": 0.0, "kb": 120, "launch": 90, "hitstun": 30, "hitstop": 3, "shake": 1, "sfx": "weapon_hit_blunt", "fx": "hit_heavy"},
-		float(near.max_hp) * Content.tune("act4", "bat_share", 0.10) / near.defense_factor(), side)
+		float(near.max_hp) * (strikes_boss if near.is_boss else Content.tune("act4", "bat_share", 0.10)) / near.defense_factor(), side)
 	return true
 
 ## Is there something in Nico's hands that is meant to be thrown?

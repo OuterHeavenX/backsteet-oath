@@ -7,6 +7,18 @@ extends Act4Part
 func knocked_out(_room: Node) -> bool:
 	return false
 
+## Every tick of the fight while this piece's job runs: not in a pause, not in the moment of a hard blow.
+func tick(_room: Node) -> void:
+	pass
+
+## What he is to do next, as long as this piece has something to say about it; "" = the next one is asked.
+func objective() -> String:
+	return ""
+
+## Puts words of its own into a text: "{lamps}" and the like. Only asked for texts that still have a bracket.
+func fill(text: String) -> String:
+	return text
+
 ## The job ends without a result: the player has left for the title screen or loaded another save.
 func dropped() -> void:
 	pass
@@ -74,7 +86,7 @@ func beat(room, ids: Array, opts: Dictionary = {}) -> bool:
 			continue
 		if stop.is_valid() and stop.call():
 			return false
-		here = here.filter(func(e): return is_instance_valid(e) and not e.dead and not e.is_queued_for_deletion())
+		here = here.filter(func(e): return is_instance_valid(e) and not e.dead and not e.counted and not e.is_queued_for_deletion())
 		if waiting.is_empty() and here.is_empty():
 			return true
 		gap -= 1

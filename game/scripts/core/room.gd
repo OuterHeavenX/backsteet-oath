@@ -71,6 +71,20 @@ var crane: Dictionary = {}        # active crane hazard on a wave: {wave, zones,
 var lights_contest := false       # true while lights can be put out and switched back on
 var arena := Vector2.ZERO         # x range the present fight is held in (set_arena), zero = the whole room
 
+# What the evenings after the story lean on (scripts/after). Nothing here does anything until somebody sets it.
+## Something of Nico's landed: `what` is his attack, "thrown" for a thing he threw, "thrown_body" for a person, "perfect" for a guard in
+## time. `floored`: whoever it met flies or lies.
+signal trick(what: String, target: Node, result: String, floored: bool)
+## Something landed on Nico, or on his guard ("block").
+signal nico_hit(attacker: Actor, result: String, floored: bool, blow: Dictionary)
+var things: Array = []            # loose things of a scene that move with the fight: anything with tick(), see add_thing()
+var offers: Array = []            # what ACTION does at a place for a while, see offer()
+var token_gate := Callable()      # (enemy) -> int: 0 = he may not attack now, -1 = the usual rules, n = up to n at once
+var dark_brawl := 0.0             # in the dark: foes further than this from Nico take each other for him (at half strength)
+var carry_rect := Rect2()         # ground that moves, a handcar say: whoever stands on it goes along ..
+var carry_v := Vector2.ZERO       # .. at this speed
+var returns: Dictionary = {}      # a PUNCH or a KICK in time sends their throws back: {reach, depth, ticks, speed, power}
+
 # ---------------------------------------------------------------- build
 func build(id: String, spawn: String, w: Node) -> void:
 	world = w
@@ -309,15 +323,18 @@ func remove_actor(a: Actor) -> void:
 	if is_instance_valid(a):
 		a.queue_free()
 
+## `opts` may bring a body of its own ("body": a script that extends Enemy or Boss), and for a boss other numbers ("boss": {hp, def,
+## power, speed, xp, cash, ..}), another head ("brain": the path of a script like act4/boss_quill.gd) and "no_ng" (New Game+ leaves
+## the numbers as they are).
 func spawn_enemy(id: String, pos: Vector2, opts: Dictionary = {}) -> Enemy:
 	var e: Enemy
 	if Content.enemies.get("bosses", {}).has(id):
-		var b := Boss.new()
+		var b: Boss = opts.body.new() if opts.has("body") else Boss.new()
 		b.room = self
-		b.setup_boss(id)
+		b.setup_boss(id, opts)
 		e = b
 	else:
-		e = Enemy.new()
+		e = opts.body.new() if opts.has("body") else Enemy.new()
 		e.room = self
 		e.setup_enemy(id, int(opts.get("tier", tier)), opts)
 	if opts.has("hp_mult"):
@@ -344,7 +361,7 @@ func spawn_enemy(id: String, pos: Vector2, opts: Dictionary = {}) -> Enemy:
 	return e
 
 func spawn_npc(id: String, sprite: String, pos: Vector2, opts: Dictionary = {}) -> NPC:
-	var n := NPC.new()
+	var n: NPC = opts.body.new() if opts.has("body") else NPC.new()
 	n.room = self
 	n.setup_npc(id, sprite, pos, opts)
 	add_actor(n)
@@ -410,20 +427,45 @@ func remove_prop(p: Prop) -> void:
 	props.erase(p)
 	p.queue_free()
 
-func spawn_projectile(owner_a: Actor, id: String, from: Vector2, hz: float, dir: int, dur: int) -> void:
+func spawn_projectile(owner_a: Actor, id: String, from: Vector2, hz: float, dir: int, dur: int) -> Projectile:
 	var pr := Projectile.new()
 	world_node.add_child(pr)
 	var power: float = owner_a.projectile_raw(id) if owner_a.has_method("projectile_raw") else 8.0
 	pr.setup(self, owner_a, id, clamp_ground(from), hz, dir, dur, power)
 	projectiles.append(pr)
+	return pr
 
-func spawn_lob(owner_a: Actor, id: String, to: Vector2) -> void:
+func spawn_lob(owner_a: Actor, id: String, to: Vector2) -> Projectile:
 	var pr := Projectile.new()
 	world_node.add_child(pr)
 	var power: float = owner_a.projectile_raw(id) * 1.3 if owner_a.has_method("projectile_raw") else 12.0
 	pr.setup_lob(self, owner_a, id, owner_a.position, 40.0, clamp_ground(to), power)
 	projectiles.append(pr)
 	spawn_fx("target_shadow", clamp_ground(to), 0.0, null, 57)
+	return pr
+
+## A node with a function tick() that lives with the fight: it stands still in a pause and in the moment of a hard blow.
+func add_thing(n: Node, under: Node = null) -> void:
+	things.append(n)
+	(under if under else world_node).add_child(n)
+
+func remove_thing(n: Node) -> void:
+	things.erase(n)
+	if is_instance_valid(n):
+		n.queue_free()
+
+## Takes a fighter out of the fight at once, wherever he is (over the curb of a ring, out of a window): he counts and pays as if he had
+## been beaten. What is left is his picture as it was, a Node2D on the ground with the figure as its only child: it belongs to the caller.
+func take_out(e: Enemy) -> Node2D:
+	var left := Node2D.new()
+	left.position = e.position
+	left.add_child(e.still())
+	world_node.add_child(left)
+	e._release_token()
+	e.dead = true
+	on_enemy_defeated(e)
+	remove_actor(e)
+	return left
 
 func remove_projectile(p: Projectile) -> void:
 	projectiles.erase(p)
@@ -612,6 +654,11 @@ func _physics_process(_delta: float) -> void:
 			elif a.frozen and not cutscene and not a.get_meta("scripted_freeze", false):
 				a.frozen = false
 			a.tick()
+	if carry_v != Vector2.ZERO:
+		for a in actors + pickups:
+			if carry_rect.has_point(a.position) and not (a is Actor and (a.is_airborne() or a.state == "carried")):
+				a.position += carry_v * Actor.DT
+	After.tick(self)
 	_separate_bodies()
 	for p in projectiles.duplicate():
 		p.tick()
@@ -620,6 +667,11 @@ func _physics_process(_delta: float) -> void:
 			h.tick()
 	for p in pickups.duplicate():
 		p.tick()
+	for n in things.duplicate():
+		if is_instance_valid(n) and not n.is_queued_for_deletion():
+			n.tick()
+		else:
+			things.erase(n)
 	if not cutscene:
 		_update_events()
 		_update_waves()
@@ -949,15 +1001,31 @@ func hittables_for(a: Actor) -> Array:
 			continue
 		if t.is_hittable():
 			out.append(t)
+	if _gropes(a):
+		for t in actors:
+			if t != a and t is Enemy and t.team == a.team and t.is_hittable():
+				out.append(t)
 	if a.team == Actor.TEAM_PLAYER:
 		for p in props:
 			if p.is_hittable():
 				out.append(p)
 	return out
 
+## In the dark, and Nico not within reach of his eyes: he hits whoever is nearest.
+func _gropes(e: Actor) -> bool:
+	return dark_brawl > 0.0 and e is Enemy and e.team == Actor.TEAM_ENEMY and not e.is_boss and player != null and not cutscene \
+			and e.position.distance_to(player.position) > dark_brawl
+
 func pick_target(e: Actor) -> Actor:
 	var best: Actor = null
 	var best_d := INF
+	if _gropes(e):
+		for t in actors:
+			if t != e and t is Enemy and t.team == e.team and not t.dead and not t.is_boss and t.errand.is_empty() and t.position.distance_to(e.position) < minf(best_d, 90.0):
+				best_d = t.position.distance_to(e.position)
+				best = t
+		if best != null:
+			return best
 	for t in actors:
 		if t.team == e.team or t.team == Actor.TEAM_NEUTRAL or t.dead or t.state == "carried":
 			continue
@@ -984,6 +1052,11 @@ func request_token(e: Enemy) -> bool:
 		cap = 1
 	if token_cap >= 0:
 		cap = mini(cap, token_cap)
+	if token_gate.is_valid():
+		var most := int(token_gate.call(e))
+		if most == 0:
+			return false
+		cap = most if most > 0 else cap
 	if tokens.size() < cap:
 		tokens.append(e)
 		return true
@@ -1655,7 +1728,29 @@ func try_door(d: Dictionary) -> void:
 	tutor_event("door")
 	world.change_room(d.to, d.get("spawn", "south"), true)
 
+## For a while ACTION means something else at a place: `word` stands on the touch button, `label` at the lower edge. It comes before
+## people, doors and things, and it works with full hands. `at` is a place, or an actor whom it goes along with. The part that offered it
+## takes it back with withdraw().
+func offer(id: String, word: String, label: String, at: Variant, act: Callable, reach: Vector2 = Vector2(30, 20)) -> void:
+	withdraw(id)
+	offers.append({"id": id, "word": word, "label": label, "at": at, "act": act, "reach": reach})
+
+func withdraw(id: String = "") -> void:
+	offers = offers.filter(func(o): return id != "" and o.id != id)
+
+func offer_for(p: Player) -> Dictionary:
+	for o in offers:
+		if o.at is Actor and not is_instance_valid(o.at):
+			continue
+		var at: Vector2 = o.at.position if o.at is Node2D else o.at
+		if absf(at.x - p.position.x) <= o.reach.x and absf(at.y - p.position.y) <= o.reach.y:
+			return o
+	return {}
+
 func find_context(p: Player) -> Dictionary:
+	var here := offer_for(p)
+	if not here.is_empty():
+		return {"type": "offer", "offer": here, "label": here.label}
 	var best: Dictionary = {}
 	var best_d := INF
 	var beside: NPC = null      # whoever walks with him is always near: every door, thing and neighbour comes first

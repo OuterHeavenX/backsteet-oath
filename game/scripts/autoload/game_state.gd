@@ -65,6 +65,7 @@ var after: Dictionary = {}
 ## one in a "requires" asks for its gate too ("gate:line & sx_hatch"), or it is open on the first day of a new telling.
 const CITY := ["nc_", "bt_", "sx_", "ah_", "lamp_", "prize_"]
 var busy_evening := false         # a call, a bout or a ride runs (After.job): the streets keep out of it. Not saved
+var night := false                # it is between midnight and three (after/night.gd). Not saved
 
 func _process(delta: float) -> void:
 	if not get_tree().paused:
@@ -83,6 +84,7 @@ func reset_new_game() -> void:
 	new_game_plus = false
 	after = {}
 	busy_evening = false
+	night = false
 	hp = max_hp()
 	stats_changed.emit(); cash_changed.emit(cash, 0); xp_changed.emit(); inventory_changed.emit()
 
@@ -507,11 +509,15 @@ func _term(t: String) -> bool:
 		return range(1, 9).filter(func(i): return has_flag("bt_%da" % i)).size() >= int(t.substr(10))
 	if t.begins_with("letters>="):
 		return city_flags().keys().filter(func(f): return str(f).begins_with("ah_letter_")).size() >= int(t.substr(9))
-	if t.begins_with("ah:"):
-		var i := t.find(">=")
+	if t == "night":
+		return night
+	if t.begins_with("ah:"):             # ah:drum, ah:drum>=3, ah:drum==3: how far the story of these evenings is
+		var i := maxi(t.find(">="), t.find("=="))
 		var v = _after_book("story").get(t.substr(3) if i < 0 else t.substr(3, i - 3), 0)
 		var n := int(v) if v is int or v is float or v is bool else 0
-		return n >= int(t.substr(i + 2)) if i > 0 else n > 0
+		if i > 0:
+			return n >= int(t.substr(i + 2)) if t[i] == ">" else n == int(t.substr(i + 2))
+		return n > 0
 	return has_flag(t)
 
 func _after_book(key: String) -> Dictionary:

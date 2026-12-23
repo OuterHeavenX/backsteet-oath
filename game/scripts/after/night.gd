@@ -4,6 +4,8 @@ extends RefCounted
 ## over them. It gets lighter with every lamp he has lit. In a dark district he fights in the cone of one streetlight; the same
 ## street with all its lamps is warm from end to end. Nobody says so.
 ##
+##   Night.begin()               before the street is loaded: a street with a picture of its own for the night (a mood with
+##                               requires="night" in tools/scenery) is loaded with that one
 ##   Night.fall(room)            while the screen is black; the share of lamps decides how dark
 ##   Night.level(room, 0.3)      a blackout: this much light is left
 ##   Night.lift(room)            everything back, while the screen is black
@@ -22,15 +24,21 @@ static func share(room: Node) -> float:
 	var n: Array = After.lamps.of(str(room.district))
 	return float(n[0]) / n[1] if n[1] > 0 else 0.0
 
+static func begin() -> void:
+	GameState.night = true
+
 static func fall(room: Node, k: float = -1.0) -> void:
 	if room == null or room.vis == null or room.has_meta("night"):
 		return
+	begin()
+	room.vis.refresh_state(0.01)
 	if k < 0.0:
 		k = share(room)
 	var r := rule(room)
-	var span: Array = r.get("light", [0.54, 0.82])
+	var drawn: bool = room.vis.mood == "night"         # this street has a night of its own: nothing to tint, a little less light with few lamps
+	var span: Array = r.get("drawn", [0.72, 1.0]) if drawn else r.get("light", [0.54, 0.82])
 	var cold := Color(str(r.cold)) * float(r.get("over", 1.0)) if r.has("cold") else COLD
-	var how := float(r.get("tint", 1.0))
+	var how := 0.25 * (1.0 - k) if drawn else float(r.get("tint", 1.0))
 	var glows: Array = room.vis.glows.map(func(g): return g.energy)
 	room.set_meta("night", {"glows": glows, "modulate": room.modulate, "ground": -1.0})
 	var c := cold.lerp(WARM, k)
@@ -54,6 +62,7 @@ static func level(room: Node, k: float, secs: float = 0.4) -> void:
 	room.vis.set_darkness(k, secs)
 
 static func lift(room: Node) -> void:
+	GameState.night = false
 	if room == null or not is_instance_valid(room) or not room.has_meta("night"):
 		return
 	var was: Dictionary = room.get_meta("night")
@@ -70,3 +79,4 @@ static func lift(room: Node) -> void:
 	if s != null and float(was.ground) >= 0.0:
 		s.share(-1.0)
 		s.strength(was.ground)
+	room.vis.refresh_state(0.01)
