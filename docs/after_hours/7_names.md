@@ -49,7 +49,10 @@ The light of Opening Day in `sx_sea`: `room.vis.mix(["sea_gold_a", "sea_gold_b"]
 |`barrier_wait`|44 x 26|the barrier WAIT, standing by itself|
 |`turnstile`|40 x 40, 4|the arm turns by a quarter of its way per frame|
 |`sleeper_mouse`, `sleeper_news`, `sleeper_mouth`, `sleeper_caps`, `sleeper_case`|50 x 46, 2|an inspector asleep on a bench 46 wide: a mouse on the cap; under a newspaper; mouth open; two caps, one over the eyes; a suitcase as pillow. Frame 1: awake, sitting bolt upright|
-|`signal_lamp`|12 x 30, 3|red, amber, green|
+|`signal_lamp`|12 x 30, 3|red, amber, green: painted lit, the script darkens the one that is off|
+|`lever_red lever_amber lever_green`|18 x 36, 3|a lever of the signal box, its grip in its own color: upright, half, pulled|
+|`ticket_up`|22 x 15, 2|what somebody holds up over his head, anchor in the middle: a ticket with a red stub; an empty dark slip with a question mark|
+|`rope_ladder`|20 x 80|let down beside the wall for somebody who has been found|
 |`bucket`|16 x 14, 2|standing, tipped|
 |`cloth`|16 x 8|a folded white cloth|
 |`hatch_lid`|32 x 30, 3|the lid behind the record shop's counter: shut, half, against the shelf. Light of `int_records`|

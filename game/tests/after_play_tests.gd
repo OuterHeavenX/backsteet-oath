@@ -237,7 +237,8 @@ func _odd(k: CallKind, p: Player) -> Array:
 func _tent() -> void:
 	button = OS.get_environment("BUTTON") if OS.get_environment("BUTTON") in ["punch", "kick"] else "punch"
 	await evening("bw_bigtop", "x:640", {"level": env("LEVEL", 18), "lamps": env("LAMPS", 40)})
-	GameState.set_flag("bt_open")
+	for f in ["bt_open", "bt_met"]:
+		GameState.set_flag(f)
 	god = env("GOD", 1) == 1
 	seed(env("SEED", 1))
 	var t: Node = After.parts.bigtop
