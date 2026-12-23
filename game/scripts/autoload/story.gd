@@ -110,7 +110,7 @@ func _note(n: String) -> void:
 	GameState.add_note(n)
 
 # ---------------------------------------------------------------- room lifecycle
-func on_room_enter(room: Node, _first: bool) -> void:
+func on_room_enter(room: Node, first: bool) -> void:
 	busy = false
 	_spawn_followers(room)
 	_calm_card(room)
@@ -132,6 +132,8 @@ func on_room_enter(room: Node, _first: bool) -> void:
 		await get_tree().create_timer(0.6, false).timeout
 		if _valid(room):
 			await _say("postgame_welcome")
+	if first and GameState.stage == "rook" and GameState.has_flag("act3_done"):
+		_ending_in_town(room)             # the game was closed during these pictures
 	await get_tree().process_frame
 
 func on_room_exit(room: Node) -> void:
@@ -1380,9 +1382,16 @@ func _rook_ending(room: Node) -> void:
 	await SceneFlow.fade_out(1.0)
 	world.room.set_cutscene(false)
 	world._load_room("int_diner", "south")
+	await _ending_in_town(world.room)
+
+## From the diner on. It is saved now: `act3_done` while the stage is still "rook" says that the story stands here, and whoever closes
+## the game during these pictures sees them again (on_room_enter) without another fight.
+func _ending_in_town(diner: Node) -> void:
+	busy = true
 	Audio.play_music("ending", 1.0)
-	var diner: Node = world.room
 	diner.set_cutscene(true)
+	GameState.hp = GameState.max_hp()
+	SaveService.save_game()
 	_seat_ending_guests(diner)
 	diner.player.position = ENDING_NICO
 	diner.player.facing = 1
