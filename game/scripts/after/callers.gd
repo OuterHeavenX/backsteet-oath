@@ -71,6 +71,11 @@ func _hand(room, word: String, patience: float) -> bool:
 		p.set_calm({})
 	return valid(room)
 
+## PUNCH and KICK do at an offered place what ACTION does there: a telephone, a gate that stands ajar.
+func _struck(room, id: String) -> bool:
+	var p: Player = room.player
+	return p.control_enabled and p.tickc - maxi(int(p.last_press.punch), int(p.last_press.kick)) <= 1 and str(room.offer_for(p).get("id", "")) == id
+
 ## SKIP in the corner for a long stretch without words: true in the list once it was pressed.
 func _skipper(room) -> Array:
 	var gone_on := [false, null]
@@ -205,6 +210,9 @@ func _physics_process(_d: float) -> void:
 		else:
 			_hush()
 	_tick += 1
+	if _offered and world != null and is_instance_valid(world) and valid(world.room) and _struck(world.room, "stairs"):
+		_offered = false
+		_up_the_stairs(world.room)
 	if _tick % 20 == 0 and world != null and is_instance_valid(world) and valid(world.room):
 		_still_waits(world.room)
 
@@ -276,6 +284,7 @@ func _line_three(room) -> void:
 			if t % 180 == 0 and t % 1500 < 700:                # six times, and a while later again
 				Audio.sfx("phone_ring", -9.0, 0.0)
 			t += 1
+			got[0] = got[0] or _struck(room, "line3")
 		if got[0]:
 			room.withdraw("line3")
 			await After.on_event(room, id)
@@ -723,6 +732,8 @@ func _after_him(room) -> void:
 		if not get_tree().paused:
 			t[0] += 1
 			if called[0] < 3:
+				if _struck(room, "cry"):
+					cry.call()
 				if t[0] - called[1] >= 360 or called[1] == 0 and t[0] >= 360:
 					cry.call()
 				f.position.x = maxf(minf(f.position.x - 1.0, maxf(p.position.x - 70.0, f.position.x - 3.2)), 330.0)
@@ -1048,6 +1059,13 @@ func _vacancy(room, t: NPC, f: NPC, on: bool) -> void:
 	if valid(room):
 		_tent_end(room)
 
+## The drums in the tent: a cloth, and afterwards a man who says what he thinks of where Nico stood.
+func use_bt_drums(_room, _prop) -> void:
+	if has("ah_drum_on"):
+		await Story._say("ah_frank_%d" % _now("stand"))
+	else:
+		await world.say_lines([["narrator", "neutral", str(Content.looks["bt_drums"][0][1])]])
+
 ## The painted drummer holds his brushes still.
 func _reel_still(room, id: String, on: bool) -> void:
 	for x in room.vis.life.reels:
@@ -1288,6 +1306,7 @@ func _rings(room) -> bool:
 				room.withdraw("phone")
 			elif room.offers.is_empty():
 				room.offer("phone", short("sx_answer"), short("sx_answer"), VAULT_PHONE, func(): got[0] = true, Vector2(34, 34))
+			got[0] = got[0] or _struck(room, "phone")
 			if t % 170 == 0:
 				_bell = 1.4
 				Audio.sfx("phone_ring", -4.0 - minf(absf(room.player.position.x - VAULT_PHONE.x) * 0.012, 9.0), 0.0, 0.92)
@@ -1613,7 +1632,7 @@ func _kettle_opened(room) -> void:
 	var ring := _ring_at(room, STAIRS)
 	room.clear_arena()
 	room.offer("stairs", short("sx_go_in"), _stair_label(), STAIRS, func(): got[0] = true, Vector2(30, 34))
-	await until(room, func(): return got[0] or p.position.distance_to(STAIRS) < 26.0, 16.0)
+	await until(room, func(): return got[0] or _struck(room, "stairs") or p.position.distance_to(STAIRS) < 26.0, 16.0)
 	_away(ring)
 	if valid(room):
 		room.withdraw("stairs")
