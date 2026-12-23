@@ -223,7 +223,8 @@ func _spawn_ally(room: Node, id: String, pos: Vector2) -> Enemy:
 
 func _spawn_followers(room: Node) -> void:
 	var p: Player = room.player
-	if GameState.has_flag("follower_biscuit") and room.room_id != "nm_backalley":
+	# (two people alone at the top of the wheel; and at the end of Act IV the dog is out with Alvarez, act4/dawn.gd)
+	if GameState.has_flag("follower_biscuit") and not room.room_id in ["nm_backalley", "bw_gondola"] and not GameState.check("boss_georgina & !act4_done"):
 		var b: NPC = room.spawn_npc("biscuit", "biscuit", room.clamp_ground(p.position + Vector2(-26 * p.facing, 6)), {"mode": "follow", "talk": true, "label": "Pet Biscuit"})
 		b.follow_target = p
 	if Quests.is_active("escort"):

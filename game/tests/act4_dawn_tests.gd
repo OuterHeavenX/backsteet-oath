@@ -268,7 +268,12 @@ func _walk_errands() -> void:
 	act("move_left", false)
 	check(foes == 0, "walk_errands: nobody attacks two people who go home (%d)" % foes)
 	check(await until(func(): return nico().scripted_anim == "sit" and not SceneFlow.is_black(), 900), "walk_errands: they sit down")
-	check(npc("biscuit") == null or npc("biscuit").position.x > 400.0, "walk_errands: the dog has gone with Alvarez (%d)" % (npc("biscuit").position.x if npc("biscuit") else 0))
+	var dogs: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.npc_id == "biscuit")
+	check(dogs.size() == 1 and dogs[0].position.x > 400.0, "walk_errands: there is one Biscuit, and he has gone with Alvarez (%s)" % [dogs.map(func(n): return int(n.position.x))])
+	await start("bw_gondola", "x:480", "a4_date", ["a4_arch_done", "a4_booth_done", "a4_bottles_done", "a4_dance_done", "a4_name_seen", "follower_biscuit"])
+	check(npc("biscuit") == null and npc("tess") != null, "walk_errands: no dog in the cabin at the top of the wheel")
+	await start("oq_brickrow", "west", "a4_date", ["follower_biscuit"])
+	check(npc("biscuit") != null, "walk_errands: everywhere else he runs after Nico")
 
 func _closed_walk() -> void:
 	await evening()
