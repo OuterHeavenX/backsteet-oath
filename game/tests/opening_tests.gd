@@ -119,6 +119,7 @@ func _ready() -> void:
 	await test_duke_and_street()
 	await test_playtest_log()
 	await test_touch_deck()
+	await test_credits()
 	print("OPENING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1152,4 +1153,46 @@ func test_touch_deck() -> void:
 	Settings.save_settings()
 	InputPrompts.kind = "keyboard"
 	Settings.changed.emit()
+	await frames(2)
+
+# ---------------------------------------------------------------- the credits
+## A finger on the screen, as the browser and the system report it (the engine makes a mouse click of it for the buttons).
+func _finger(at_: Vector2, down: bool) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.position = get_tree().root.get_final_transform() * at_
+	ev.pressed = down
+	Input.parse_input_event(ev)
+
+func test_credits() -> void:
+	print("[credits by touch]")
+	if is_instance_valid(w):         # its layers lie over everything
+		w.queue_free()
+	await frames(2)
+	SceneFlow.busy = true            # their end leads to the title: it would take the tests away
+	var c: Control = load("res://scenes/credits.tscn").instantiate()
+	get_tree().root.add_child(c)
+	await frames(5)
+	var y: float = c.scroll.position.y
+	await frames(60)
+	var slow: float = y - c.scroll.position.y
+	_finger(Vector2(200, 200), true)
+	await frames(4)
+	y = c.scroll.position.y
+	await frames(60)
+	var fast: float = y - c.scroll.position.y
+	check(slow > 5.0 and fast > slow * 3.0, "a finger held on the picture speeds them up (%.0f, %.0f)" % [slow, fast])
+	check("finger" in c.hint.text, "and the line below says so (%s)" % c.hint.text)
+	_finger(Vector2(200, 200), false)
+	await frames(4)
+	check(not c.done and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT), "letting go does not end them")
+	check(absf(c.scroll.position.x + c.scroll.size.x / 2.0 - c.get_viewport_rect().size.x / 2.0) < 1.0, "they run up the middle (%s)" % c.scroll.size)
+	var spot: Vector2 = c.skip.get_global_rect().get_center()
+	_finger(spot, true)
+	await frames(3)
+	_finger(spot, false)
+	await frames(3)
+	check(c.done, "a tap on SKIP in the corner ends them")
+	c.queue_free()
+	SceneFlow.busy = false
+	InputPrompts.kind = "keyboard"
 	await frames(2)
