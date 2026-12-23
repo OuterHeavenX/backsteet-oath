@@ -54,6 +54,15 @@ The light of Opening Day in `sx_sea`: `room.vis.mix(["sea_gold_a", "sea_gold_b"]
 |`ticket_up`|22 x 15, 2|what somebody holds up over his head, anchor in the middle: a ticket with a red stub; an empty dark slip with a question mark|
 |`rope_ladder`|20 x 80|let down beside the wall for somebody who has been found|
 |`bucket`|16 x 14, 2|standing, tipped|
+|`line_phone`|40 x 46, 4|the telephone of Line 4 on the wall of the tunnel: a small shelf with a brass edge, a black apparatus on it, its number 4 on enamel. Hangs; rings, leaning left; rings, leaning right; the receiver is off, its cord hangs out of the picture. Lower middle of the shelf|
+|`notice_paper`|24 x 30|a typed notice on a nail: red head line, gray lines, a stamp. Center|
+|`blanket_lap`|32 x 24|a red and white checked blanket over the knees of somebody who sits and looks to the right (hips at 12 from the left, knees at 28): folds, fringe. Lower middle|
+|`pier_stone`|78 x 42|HIGH WATER: a block of the old pier to stand on, seen from slightly above: the upper face reaches from 39 left to 39 right of the anchor, 15 up and 14 down, worn, with an iron ring; its wet side 10 deep below. Anchor: middle of the upper face|
+|`mole_hole`|92 x 104|KNOCK FIRST: a hole in the tunnel wall as large as a person, broken bricks round its edge, boards that hold it, black inside, far away a lamp. Lower middle|
+|`earth_heap`|66 x 28|the heap beside it, a shovel in it. Lower middle|
+|`deck_chair`|74 x 56, 2|striped red and cream, on a wooden frame, for somebody who lies in it and looks to the right: 0 what is behind her (back rest, seat), 1 what is before her (arm rest, front leg, the end of a blanket, a thermos on the ground at the left). Lower middle, 4 above the edge|
+|`triangle`|18 x 24, 2|a triangle on a red string, hanging from a finger: still; struck (bright). Anchor: the upper end of the string|
+|`party_cake`|50 x 52|a trunk with a white cloth, on it a small lemon cake with one candle (not burning: the flame is the script's, its place is 50 above the ground). Lower middle|
 |`cloth`|16 x 8|a folded white cloth|
 |`hatch_lid`|32 x 30, 3|the lid behind the record shop's counter: shut, half, against the shelf. Light of `int_records`|
 |`find_pin88 find_form find_map find_flower find_bill find_stand find_list find_needle find_whistle find_badge`|12 x 12|lost property, in this order: number 88 on a pin; a form in three colors; a map with a river that is not ours; a white flower in a cap of water; a bill LEAK, LARGE; a small stand with nothing on it and a tag; a list OCCUPANTS, NOBODY (26); a phonograph needle on cotton; a whistle; a badge FIRST DAY. Center|
@@ -77,6 +86,8 @@ The light of Opening Day in `sx_sea`: `room.vis.mix(["sea_gold_a", "sea_gold_b"]
 |`bouquet`|14 x 16, 3|three small bunches of paper flowers|
 
 Already there: the mallet (`game/assets/weapons2/mallet.png`), barrels (`rally_barrel.gd`), umbrella.
+
+Stills of the room `bw_bigtop`, mood `show`, `requires='never'` (the script shows them with `room.vis.show_state(name, on)` while it hides the strip of the same person): `stool_empty` (Benny is in the ring: his stool alone, region 315-353, 162-224), `stand_empty` (Birdie has Walter and his piano over her head: the bandstand's wall and platform without them, region about 366-432, 96-216), `desk_empty` (Tess is in the ring: the radio desk without her, region about 766-820, 96-172).
 
 ### Group `calls` (light of `oq_kettle`)
 

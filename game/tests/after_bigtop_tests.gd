@@ -53,6 +53,10 @@ func _joints() -> void:
 	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
 	var t: Node = await curtain_up(3)
 	var hp := nico().hp
+	for x in [410.0, 520.0, 790.0]:      # Walter, the drums, Tess at the back
+		nico().position = Vector2(x, 224)
+		await frames(2)
+		check(not nico().current_context_text().contains(str({410.0: "Walter", 520.0: "Drums", 790.0: "Tess"}[x])), "joints: nobody looks at things in the middle of a bout (%s)" % nico().current_context_text())
 	for side in [-1, 1]:
 		var back := [null]
 		(func(): back[0] = await t.over_the_curb(nico(), side, 60)).call()

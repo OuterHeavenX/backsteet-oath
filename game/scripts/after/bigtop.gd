@@ -320,6 +320,7 @@ func dress(room: Node) -> void:
 	var curb: Array = own().get("lists", {}).get("ring", [344, 936])
 	room.set_arena(float(curb[0]), float(curb[1]))
 	room.lock_exits(true, str(own().get("sheet", {}).get("locked", "")))
+	room.close_street()                  # nobody looks at the drums in the middle of a bout
 	room.token_cap = 2
 
 func _play(r: int) -> void:

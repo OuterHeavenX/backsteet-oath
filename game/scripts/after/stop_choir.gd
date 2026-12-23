@@ -187,8 +187,9 @@ class Triangle extends LineProps.Drawn:
 	func _draw() -> void:
 		var c := Vector2(sin(shake * 1.9) * shake * 0.18, -25.0)
 		var p := PackedVector2Array([c + Vector2(-1.5, -7), c + Vector2(-8, 6), c + Vector2(8, 6), c + Vector2(1.5, -7)])
-		draw_line(c + Vector2(0, -13), c + Vector2(0, -7), Color("d8443c"), 1.4, true)
-		draw_polyline(p, CombatMarks.INK, 4.2, true)
-		draw_polyline(p, Color("e8eef2") if shake < 8 else Color("fff2b0"), 2.0, true)
+		if not SpriteLib.draw_thing(self, "triangle", 0 if shake < 8 else 1, c + Vector2(0, -13)):
+			draw_line(c + Vector2(0, -13), c + Vector2(0, -7), Color("d8443c"), 1.4, true)
+			draw_polyline(p, CombatMarks.INK, 4.2, true)
+			draw_polyline(p, Color("e8eef2") if shake < 8 else Color("fff2b0"), 2.0, true)
 		if shake > 6:
 			draw_arc(c, 24.0 - shake, 0.0, TAU, 24, Color(1.0, 0.92, 0.6, shake / 18.0), 1.6, true)

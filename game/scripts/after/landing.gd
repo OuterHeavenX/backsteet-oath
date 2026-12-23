@@ -323,7 +323,7 @@ class Wall extends Node2D:
 	var paper := Vector2.INF
 
 	func _draw() -> void:
-		if paper != Vector2.INF:
+		if paper != Vector2.INF and not SpriteLib.draw_thing(self, "notice_paper", 0, paper):
 			var r := Rect2(paper + Vector2(-12, -15), Vector2(24, 30))
 			draw_rect(Rect2(r.position + Vector2(1.5, 2), r.size), Color(0, 0, 0, 0.35))
 			draw_rect(r, Color("e6dcc0"))
@@ -361,6 +361,8 @@ class Chair extends Node2D:
 ## Red and white check over his knees.
 class Blanket extends Node2D:
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "blanket_lap", 0, Vector2(-6, -3)):
+			return
 		var q := PackedVector2Array([Vector2(-19, -21), Vector2(-10, -24), Vector2(2, -24), Vector2(8, -20), Vector2(9, -8), Vector2(4, -5), Vector2(-3, -7), Vector2(-10, -4), Vector2(-17, -6), Vector2(-21, -4)])
 		draw_colored_polygon(q, Color("9c2f2a"))
 		for i in 4:                                     # it hangs in folds: the stripes run with them

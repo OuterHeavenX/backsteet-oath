@@ -74,14 +74,14 @@ class Cake extends LineProps.Drawn:
 	var lit := true
 	func _draw() -> void:
 		ellipse(Vector2(0, 0), 26, 7, Color(0.02, 0.01, 0.04, 0.45))
-		if not SpriteLib.draw_thing(self, "trunk_b", 0, Vector2.ZERO):
+		if not SpriteLib.draw_thing(self, "party_cake"):
 			draw_rect(Rect2(-20, -20, 40, 20), CombatMarks.INK)
 			draw_rect(Rect2(-19, -19, 38, 18), Color("4a7050"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-22, -22), Vector2(22, -22), Vector2(23, -14), Vector2(14, -11), Vector2(5, -15), Vector2(-5, -11), Vector2(-14, -15), Vector2(-23, -12)]), Color("f4ece0"))
-		var pic := SpriteLib.thing("cake_lemon")
-		if not pic.is_empty():
-			draw_texture_rect(pic.tex, Rect2(-14, -41, 28, 19.2), false, Color(1.25, 1.1, 0.86))
-		draw_line(Vector2(0, -40), Vector2(0, -48), Color("e85a5a"), 2.2, true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-22, -22), Vector2(22, -22), Vector2(23, -14), Vector2(14, -11), Vector2(5, -15), Vector2(-5, -11), Vector2(-14, -15), Vector2(-23, -12)]), Color("f4ece0"))
+			var pic := SpriteLib.thing("cake_lemon")
+			if not pic.is_empty():
+				draw_texture_rect(pic.tex, Rect2(-14, -41, 28, 19.2), false, Color(1.25, 1.1, 0.86))
+			draw_line(Vector2(0, -40), Vector2(0, -48), Color("e85a5a"), 2.2, true)
 		if lit:
 			draw_circle(Vector2(0, -50), 13.0 + sin(t * 0.4), Color(1.0, 0.8, 0.35, 0.22), true, -1.0, true)
 			draw_circle(Vector2(sin(t * 0.3) * 0.5, -51), 2.6, Color(1.0, 0.9, 0.5), true, -1.0, true)

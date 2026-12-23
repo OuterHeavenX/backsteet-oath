@@ -34,6 +34,7 @@ func setup() -> void:
 		l["thing"] = thing("", where, {"size": Vector2(12, 34), "deep": 30.0, "hit": func(_who): _pulled.append(i), "use": [short("sx_act_lever"), short("sx_act_lever"), func(): _pulled.append(i), Vector2(24, 34)]})
 		l["arm"] = Arm.new()
 		l.arm.col = COL[i]
+		l.arm.pic = ["lever_red", "lever_amber", "lever_green"][i]
 		l.thing.add_child(l.arm)
 		l["lamp"] = thing("signal_lamp", at(X[i], 216), {"size": Vector2(12, 30), "frame": i, "lift": 52.0, "color": COL[i].darkened(0.2)})
 		l["light"] = glow(at(X[i], 150), 44.0, 0.0, Vector2.ZERO, COL[i])
@@ -183,12 +184,15 @@ func _herself() -> Dictionary:
 ## An iron lever as tall as a hip, with the color of its lamp on the grip; it leans over when it is pulled.
 class Arm extends Node2D:
 	var col := Color.WHITE
+	var pic := ""
 	var lean := 0.0:
 		set(v):
 			if absf(v - lean) > 0.004:
 				lean = v
 				queue_redraw()
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, pic, clampi(roundi(lean * 2.0), 0, 2)):
+			return
 		draw_rect(Rect2(-9, -5, 18, 6), CombatMarks.INK)
 		draw_rect(Rect2(-8, -4, 16, 4), Color(0.36, 0.34, 0.38))
 		var tip := Vector2(0, -4) + Vector2(sin(lean * 0.9 - 0.25), -cos(lean * 0.9 - 0.25)) * 30.0

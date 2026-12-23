@@ -105,11 +105,13 @@ class Hole extends LineProps.Drawn:
 		pts.append(Vector2(34 * k, 0))
 		return pts
 	func _draw() -> void:
-		draw_colored_polygon(_edge(1.13), Color("2a1c14"))
-		draw_colored_polygon(_edge(1.05), Color("9a7044"))
-		draw_colored_polygon(_edge(0.96), Color("5a3c26"))
-		draw_colored_polygon(_edge(0.84), Color("1a100c"))
-		draw_colored_polygon(_edge(0.60), Color("0a0607"))
+		var painted := SpriteLib.draw_thing(self, "mole_hole")
+		if not painted:
+			draw_colored_polygon(_edge(1.13), Color("2a1c14"))
+			draw_colored_polygon(_edge(1.05), Color("9a7044"))
+			draw_colored_polygon(_edge(0.96), Color("5a3c26"))
+			draw_colored_polygon(_edge(0.84), Color("1a100c"))
+			draw_colored_polygon(_edge(0.60), Color("0a0607"))
 		for i in 3:
 			draw_circle(Vector2(2, -34), 9.0 + 6.0 * i + sin(t * 0.13), Color(1.0, 0.74, 0.32, 0.12), true, -1.0, true)
 		draw_circle(Vector2(2, -34), 3.0, Color(1.0, 0.92, 0.66), true, -1.0, true)
@@ -117,6 +119,8 @@ class Hole extends LineProps.Drawn:
 			var k := 1.0 - dirt / 34.0
 			for i in 9:
 				draw_circle(Vector2(8.0 + (34.0 + 3.0 * i) * k, -22.0 - 90.0 * k * (1.0 - k) + 24.0 * k + 3.0 * sin(i * 2.0)), 2.2, Color("8a6238"), true, -1.0, true)
+		if SpriteLib.draw_thing(self, "earth_heap", 0, Vector2(65, 7)):
+			return
 		for i in 7:                                   # the heap
 			ellipse(Vector2(50.0 + 5.0 * i, 3.0 - 3.0 * (3 - absi(i - 3))), 12.0, 6.0 + 1.5 * (3 - absi(i - 3)), Color("7a5432").darkened(0.05 * (i % 3)))
 
@@ -128,6 +132,8 @@ class Chair extends LineProps.Drawn:
 	func _draw() -> void:
 		if back:
 			ellipse(Vector2(4, 5), 34, 7, Color(0.02, 0.01, 0.04, 0.45))
+		if SpriteLib.draw_thing(self, "deck_chair", 0 if back else 1):
+			return
 		var wood := Color("b07a44")
 		var seat := [Vector2(-25, -36), Vector2(-9, -8), Vector2(14, -14), Vector2(26, -15)]
 		if back:                                      # the part behind her

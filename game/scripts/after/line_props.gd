@@ -118,11 +118,12 @@ class Stone extends Drawn:
 		return absf(a.position.x - position.x) <= HALF.x + 4.0 and absf(a.position.y - position.y) <= HALF.y + 3.0
 	func _draw() -> void:
 		var top := PackedVector2Array([Vector2(-37, 9), Vector2(-33, -15), Vector2(31, -15), Vector2(37, 8), Vector2(34, 14), Vector2(-34, 14)])
-		draw_colored_polygon(PackedVector2Array([Vector2(-37, 9), Vector2(-34, 14), Vector2(34, 14), Vector2(37, 8), Vector2(38, 18), Vector2(33, 24), Vector2(-34, 24), Vector2(-38, 18)]), Color("4b4238"))
-		draw_colored_polygon(top, Color("a89a80"))
-		draw_polyline(PackedVector2Array([Vector2(-33, -15), Vector2(31, -15), Vector2(37, 8)]), Color("d8cba8"), 1.4, true)
-		for l in [[-20, -9, -6, -11], [6, 2, 21, 0], [-26, 5, -14, 6]]:
-			draw_line(Vector2(l[0], l[1]), Vector2(l[2], l[3]), Color("7c705c"), 1.2, true)
+		if not SpriteLib.draw_thing(self, "pier_stone"):
+			draw_colored_polygon(PackedVector2Array([Vector2(-37, 9), Vector2(-34, 14), Vector2(34, 14), Vector2(37, 8), Vector2(38, 18), Vector2(33, 24), Vector2(-34, 24), Vector2(-38, 18)]), Color("4b4238"))
+			draw_colored_polygon(top, Color("a89a80"))
+			draw_polyline(PackedVector2Array([Vector2(-33, -15), Vector2(31, -15), Vector2(37, 8)]), Color("d8cba8"), 1.4, true)
+			for l in [[-20, -9, -6, -11], [6, 2, 21, 0], [-26, 5, -14, 6]]:
+				draw_line(Vector2(l[0], l[1]), Vector2(l[2], l[3]), Color("7c705c"), 1.2, true)
 		for i in 9:                                       # the water licks at its foot
 			draw_circle(Vector2(-34 + i * 8.5, 23.0 + sin(t * 0.09 + i)), 1.7, Color(0.9, 1.0, 1.0, 0.55), true, -1.0, true)
 		if beckon > 0.0:

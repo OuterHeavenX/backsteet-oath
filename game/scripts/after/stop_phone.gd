@@ -134,11 +134,13 @@ class Phone extends Node2D:
 
 	func _draw() -> void:
 		var y := FOOT - 215.0
+		var now := 3 if lifted else (1 + rings / 3 % 2 if rings > 0 else 0)
+		if SpriteLib.draw_thing(self, "line_phone", now, Vector2(0, y + 13)):
+			return
 		draw_rect(Rect2(-28, y, 56, 5), Color("1a1226"))
 		draw_rect(Rect2(-27, y + 1, 54, 3), Color("8a5a34"))
 		for x in [-20.0, 20.0]:
 			draw_line(Vector2(x, y + 4), Vector2(x * 0.7, y + 13), Color("c9a24a"), 2.0, true)
 		var hop := -1.0 if rings > 0 and rings % 6 < 3 else 0.0
-		var f := 3 if lifted else (1 + rings / 3 % 2 if rings > 0 else 0)
-		if not SpriteLib.draw_thing(self, "desk_phone", f, Vector2(0, y + hop)):
+		if not SpriteLib.draw_thing(self, "desk_phone", now, Vector2(0, y + hop)):
 			draw_rect(Rect2(-14, y - 16 + hop, 28, 16), Color("20242c"))
