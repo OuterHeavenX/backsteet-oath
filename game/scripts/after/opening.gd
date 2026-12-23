@@ -1659,7 +1659,7 @@ func _opened(room, r: int) -> void:
 	p.position = Vector2(1376, 250)
 	face(p, 1)
 	pose(arthur, "write_book")
-	var plates: Array = range(4).map(func(i): return _plate_down(room, i))
+	var plates: Array = range(4).map(func(i): return _story()._bit(room, _plate_at(i), func(n): DayGuest.plate(n, Vector2.ZERO)))      # somebody has eaten after all
 	room.focus_camera(1360, 1.3, 200.0)
 	_watch(room)
 	await dark(false, 1.0)

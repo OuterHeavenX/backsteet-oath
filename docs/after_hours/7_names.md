@@ -146,6 +146,9 @@ Anchor: foot = the middle of the lower edge, hand = the hand that holds it. `_bi
 |`hand_lantern`|10 x 16, 2|hand. The flame moves, the glow stays in the script; `callers.gd _lantern`|
 |`record_box`|26 x 24, 2|foot. 0 red, A - M; 1 blue, N - Z; `callers.gd _box`|
 |`drum_stool`|16 x 16, 4|foot. One turn, a quarter per frame; `callers.gd _stool`|
+|`aid_tin`|19 x 18|foot. First aid, open, on the floor beside Nico's chair; `story.gd ah_off2`|
+|`long_lever`|15 x 25|foot, the hub 15 up. Post and quadrant in the winding house; `callers.gd _long_lever`|
+|`lever_arm`|5 x 24|the hub, upright, the script turns it; `callers.gd _long_lever`|
 |`broom`|14 x 46|the middle where the bristles touch the floor, upright, the script turns it; `callers.gd _broom`|
 |`cable_coil`|46 x 34|hand. Half wound up, its end trails to the right; `callers.gd _cable`|
 |`mic_stand`|78 x 54|the foot of the stand is 17 to the left of the anchor, the red plug ends 55 to the right; `story.gd _microphone`|

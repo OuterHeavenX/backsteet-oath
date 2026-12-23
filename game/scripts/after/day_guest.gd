@@ -162,8 +162,8 @@ func _draw() -> void:
 	else:
 		var f: Array = a.frames[clampi(_last, 0, a.frames.size() - 1)]
 		draw_texture_rect(f[0], Rect2(f[1], f[2]), false)
-	for i in plates:                        # along the arm, one behind the other
-		plate(self, Vector2(6.0 + i * 5.0, -27.0 - i * 1.5), i % 2 == 0)
+	for i in plates:                        # on her hands, one on the other, and none of them ever falls
+		plate(self, Vector2(14.0 + i % 2 * 2.0, (-13.5 if pose == "sit" else -18.5) - i * 2.9), true)
 	draw_set_transform(Vector2.ZERO)
 
 ## A plate from the Lucky Spoon seen from the side; `full` = there is something hot on it.

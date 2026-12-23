@@ -845,7 +845,7 @@ def spoon_png(v=1):
 
 def spoon_plate(K, i):
     g = G('spoon plate')
-    w, sh, red = C('#fffaf0', .15, .3), C('#d0c8c8', .10), C('#d23a3e', .15, .3)
+    w, sh, red = C('#fffaf0', .10, .3), C('#a8a0ac', .05), C('#d23a3e', .10, .3)
     g.lathe([(0, .5), (3.8, .5), (4.3, .8), (6.1, 1.5), (6.3, 1.5)], 0, 0, 0, w, 36)
     g.lathe([(6.3, 1.5), (6.4, 1.3), (6.1, 1.1), (4.2, .2), (3.5, -.5), (0, -.5)], 0, 0, 0, sh, 36)
     g.lathe([(5.6, 1.38), (6.0, 1.56)], 0, 0, 0, red, 36)
@@ -860,7 +860,7 @@ def spoon_plate(K, i):
         g.ball(-3.4, -2.0, 1.7, .95, C('#ffe04c', .2), 10, rz=.8)
         g.ball(-3.4, -2.7, 1.8, .6, C('#fff6b8', .24), 8, ry=.3)
     U(K, g)
-    lamp(K, 2, 4)
+    lamp(K, 2, 1.5, '#fff4e4')
 
 
 def lamp_wreath(K, i):
@@ -969,7 +969,7 @@ THINGS = dict(
     arthur_trunk=dict(SEA, fn=arthur_trunk, u=438, y=235, cell=(-22, 22, -22, 6)),
     letter_bundle=dict(SEA, fn=letter_bundle, u=1172, y=250, cell=(-11, 11, -10, 10), den=6, look=FINE),
     arrived_plate=dict(SEA, fn=arrived_plate, u=404, y=214, cell=(-40, 40, -9, 9), look=dict(ink_w=.7)),
-    spoon_plate=dict(room='oq_kettle@evening', fn=spoon_plate, u=700, y=252, cell=(-9, 9, -9, 5), den=6, frames=2, look=dict(ink_w=.85, ink_a=.9)),
+    spoon_plate=dict(DINER, fn=spoon_plate, u=380, y=246, cell=(-9, 9, -9, 5), den=6, frames=2, look=dict(ink_w=1.5, ink_a=1.)),
     lamp_wreath=dict(SEA, fn=lamp_wreath, u=1240, y=250, cell=(-16, 16, -16, 20), den=4, look=FINE),
     curb_lamp=dict(DINER, fn=curb_lamp, u=131, y=200, cell=(-7, 9, -56, 5), den=5, frames=2),
     gray_files=dict(DINER, fn=gray_files, u=78, y=240, cell=(-18, 18, -23, 6), den=5),
