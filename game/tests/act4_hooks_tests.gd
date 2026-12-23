@@ -49,7 +49,7 @@ func _finish() -> void:
 	await start("oq_brickrow", "x:700", "act2", [], {"level": 20})
 	for atk in Content.attacks:
 		var d: Dictionary = Content.attack(atk)
-		if atk.begins_with("e_") or not (d.get("multi", false) or d.has("hits")) or atk.get_slice("_", 0) in ["duke", "otto", "rook", "jett", "sabine", "pike", "lou", "kowal", "birdie", "quill", "tuck"]:
+		if atk.begins_with("e_") or not (d.get("multi", false) or d.has("hits")) or atk.get_slice("_", 0) in ["duke", "otto", "rook", "jett", "sabine", "pike", "lou", "kowal", "birdie", "quill", "tuck", "crisp", "nc"]:      # moves of bosses and of the crews' hats, never his
 			continue
 		var res := []
 		for hp in [100000, 1]:
@@ -121,7 +121,7 @@ func _words() -> void:
 func _rooms() -> void:
 	await start("oq_kettle", "x:900", "act2")
 	for id in Content.rooms:
-		if str(Content.rooms[id].get("district", "")) in ["uptown", "boardwalk"]:
+		if str(Content.rooms[id].get("district", "")) in ["uptown", "boardwalk", "sea_line"]:      # a tunnel without a service sends him to the landing by itself
 			continue
 		w._load_room(id, "west")
 		await frames(4)
