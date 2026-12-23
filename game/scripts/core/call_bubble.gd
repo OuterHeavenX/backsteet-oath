@@ -3,10 +3,11 @@ extends Node2D
 ## A few words in a bubble over somebody's head while the fight goes on ("Allow me, sir."). It follows the speaker,
 ## leaves with them and never stops the game. Use `room.call_out(who, text)`; `room.call_from(point, text)` is a voice
 ## out of a window or from behind a door. Long lines are broken into two or three. Where two would lie over each other, the
-## later one goes above.
+## later one goes above. Where the picture ends right above the speaker's head (a phone) it hangs beside his face instead of before it.
 
 const PAD := Vector2(5, 2)
 const LINE := 36                 # letters in a row
+const BESIDE := 17.0             # from the middle of a head to a bubble beside it
 const GAP := 7.0                 # between two bubbles, for the upper one's tail
 
 var who: Actor = null
@@ -17,6 +18,7 @@ var age := 0
 var box := Vector2.ZERO
 var paper := Color(0.99, 0.97, 0.90)
 var lift := 0.0                  # how far it has gone up (or down) for an older one
+var beside := 0                  # 1 = to the right of his head, -1 = to the left, 0 = above it
 var _label: Label
 
 func setup(speaker: Actor, text: String, ticks: int, col: Color) -> void:
@@ -71,6 +73,15 @@ func _follow() -> void:
 		x = clampf(x, r.cam_left() + half, maxf(r.cam_left() + half, r.cam_right() - half))
 	position = Vector2(x, who.position.y - who.z - who.cur_height() - who.overhead - 10.0 if spot == Vector2.INF else spot.y)
 	var sight := _in_sight()
+	if spot == Vector2.INF and r != null:
+		var hides := sight.x + box.y - position.y       # so far it would come down over his face
+		if hides < 8.0:
+			beside = 0
+		elif hides > 14.0 and beside == 0:
+			beside = 1 if r.cam_right() - who.position.x >= who.position.x - r.cam_left() else -1
+		if beside != 0:
+			position.x = clampf(who.position.x + beside * (box.x * 0.5 + BESIDE), r.cam_left() + box.x * 0.5 + 4.0, r.cam_right() - box.x * 0.5 - 4.0)
+			sight = _in_sight()
 	position.y = clampf(position.y, sight.x + box.y, maxf(sight.x + box.y, sight.y))
 	if r != null:
 		var want := _make_way(r, sight.x)
@@ -127,9 +138,16 @@ func _draw() -> void:
 	var from := spot.x if spot != Vector2.INF else (who.position.x if is_instance_valid(who) else position.x)
 	var tip := clampf(from - position.x, r.position.x + 7.0, r.end.x - 7.0)
 	var ink := Color(0.13, 0.09, 0.16)
+	var mouth := 0.0
+	if beside != 0 and is_instance_valid(who):
+		mouth = clampf(who.position.y - who.z - who.cur_height() * 0.68 - position.y, 7.0 - box.y, -6.0)
 	for grow in [1.2, 0.0]:
 		var c := ink if grow > 0.0 else paper
-		draw_colored_polygon(PackedVector2Array([Vector2(tip - 3.5 - grow, -1.0), Vector2(tip + 3.5 + grow, -1.0), Vector2(tip, 5.0 + grow * 1.6)]), c)
+		if beside != 0:
+			var e := r.position.x + 1.0 if beside > 0 else r.end.x - 1.0
+			draw_colored_polygon(PackedVector2Array([Vector2(e, mouth - 3.5 - grow), Vector2(e, mouth + 3.5 + grow), Vector2(e - beside * (6.0 + grow * 1.6), mouth)]), c)
+		else:
+			draw_colored_polygon(PackedVector2Array([Vector2(tip - 3.5 - grow, -1.0), Vector2(tip + 3.5 + grow, -1.0), Vector2(tip, 5.0 + grow * 1.6)]), c)
 		var s := StyleBoxFlat.new()
 		s.bg_color = c
 		s.set_corner_radius_all(4 + int(grow))

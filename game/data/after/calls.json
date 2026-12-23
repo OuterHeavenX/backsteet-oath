@@ -1852,7 +1852,7 @@
    "tess": {"text": "Long record. I'm coming with you.", "not": ["duel", "shutter", "walk", "hat", "odd"], "rec": 240},
    "sleepers": {"text": "There's a baby asleep. Finally.", "not": ["shutter", "hat", "odd"], "panes": true},
    "shy": {"text": "One of them only came for the ride.", "not": ["duel", "hat", "odd"]},
-   "big": {"text": "One of them had to duck under the awning.", "not": ["hat", "odd"], "level": 10},
+   "big": {"text": "One had to duck under the awning.", "not": ["hat", "odd"], "level": 10},
    "window": {"text": "The whole street's at the window.", "not": ["dark", "odd"], "panes": true},
    "friend": {"text": "You've got company.", "not": ["duel", "hat", "odd"], "req": "act3_done"},
    "street": {

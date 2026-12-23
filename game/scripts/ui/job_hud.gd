@@ -36,6 +36,7 @@ var plate_sub := ""
 var plate_low := false
 var plate_lamp := 0
 var plate_t := 0.0
+var _card := false                   # the name of a district lies over all this
 var signs_to := 0.0                  # the three signs of Line 4 hang this far down: a hint about them must not hang over them
 const PLATE_SECS := 2.85
 
@@ -130,7 +131,10 @@ func _process(delta: float) -> void:
 		if _flap[i] < 1.0:
 			_flap[i] = minf(1.0, _flap[i] + delta * 7.5)
 			again = true
-	if plate_t > 0.0 and not get_tree().paused:
+	if _card != _behind_card():
+		_card = not _card
+		again = true
+	if plate_t > 0.0 and not get_tree().paused and not _card:
 		plate_t -= delta
 		again = true
 	if _bell_words > 0.0 and not get_tree().paused:
@@ -148,12 +152,17 @@ func _draw() -> void:
 		_draw_strip()
 	if not bell_rows.is_empty() and plate_t <= 0.0:
 		_draw_bells()
-	if slip_text != "":
+	if slip_text != "" and not _card:
 		_draw_slip()
 	if not rows.is_empty():
 		_draw_board()
-	if plate_t > 0.0:
+	if plate_t > 0.0 and not _card:
 		_draw_lamp_plate()
+
+## On a phone the name of a district comes in right where the slip and the plate of a lamp hang: they wait until it has gone.
+func _behind_card() -> bool:
+	var hud = get_parent()
+	return hud is HUD and hud.card_t > 0.0 and hud.size.y * 0.36 < 122.0
 
 func _words(f: Font, at: Vector2, s: String, fs: int, col: Color, w: float = -1.0, how: int = HORIZONTAL_ALIGNMENT_LEFT, ink: int = 4) -> void:
 	draw_string_outline(f, at, s, how, w, fs, ink, Color(0.05, 0.03, 0.07, 0.92 * col.a))
