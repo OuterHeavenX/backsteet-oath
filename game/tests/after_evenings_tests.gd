@@ -239,6 +239,9 @@ func _tent() -> void:
 	check(int(S().book().get("tent", 0)) == 1 and GameState.has_flag("bt_open"), "tent: Walter is out, so it is open before the first word")
 	await until(func(): return heard("Don't eat the sandwich"), 1800)
 	await shot("tent_canvas")
+	if await until(func(): return not w.dialogue.active, 1800):
+		await frames(45)
+		await snap("tent_shoulder")
 	check(await until(func(): return room() != null and room().room_id == "bw_bigtop", 3600), "tent: and it stands: he comes out inside")
 	await frames(60)
 	check(not Story.busy or w.dialogue.active, "tent: the tent has its own words")
