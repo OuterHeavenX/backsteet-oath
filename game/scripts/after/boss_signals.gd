@@ -37,6 +37,7 @@ func setup() -> void:
 	b.guard_chance = 0.22
 	b.kb_scale = 0.7
 	b.keep = 74.0
+	b.combo_limit = 4                   # nobody holds on to her for long: four blows, and she is down and up again
 	b.held_dur = 9999
 	b.held_max = 9999
 
@@ -54,7 +55,7 @@ func moves() -> Array:
 	return [["reed_pole", 3.0, 0, 62], ["e_kick", 1.0, 0, 40]]
 
 func hurt(_attacker: Actor, _d: Dictionary, raw: float) -> float:
-	return raw * n("open", 1.25) if mode == "clear" else raw
+	return raw * (n("open", 1.4) if mode == "clear" else n("plain", 0.85))
 
 func soften(d: Dictionary) -> Dictionary:
 	if mode != "clear":

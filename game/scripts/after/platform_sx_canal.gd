@@ -250,12 +250,12 @@ class Lamp extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_anchors_preset(Control.PRESET_CENTER_TOP)
 
 	func _process(_d: float) -> void:
 		n += 1
 		shout = maxi(0, shout - 1)
 		visible = not get_tree().paused
+		position = Vector2(get_viewport_rect().size.x * 0.5, 0)
 		queue_redraw()
 
 	func _draw() -> void:

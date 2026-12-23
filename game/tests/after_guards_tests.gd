@@ -1,9 +1,9 @@
 extends "res://tests/after_base.gd"
 ## The minute, the manners of the inspectors, two stops and the first two guardians of Line 4 (core/punctual.gd, after/line_manners.gd,
 ## stop_senior.gd, stop_drill.gd, platform_sx_salt.gd, platform_sx_canal.gd, boss_porter.gd, boss_signals.gd, guards.gd).
-## LEVEL=24 measures the guardians at another level, TIMES=3 more often.
+## LEVEL=16,24 measures the guardians at other levels than 18.
 
-const PARTS := ["minute", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "lost", "again",
+const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "lost", "again",
 	"boggs_punch", "boggs_kick", "boggs_trick", "reed_punch", "reed_kick", "reed_trick"]
 
 var worth = null
@@ -109,6 +109,42 @@ func _minute() -> void:
 	check(bad == 0, "minute: nobody begins anything while he lies there")
 	check(await brawl("punch", _over_now, 12000), "minute: and PUNCH alone wins")
 	await _done("minute")
+
+## Somebody who only stands there, in the middle of the hall: how many strike with every gong, how far apart, and is it quiet in between?
+func _rhythm() -> void:
+	await _go(18)
+	for sec in [1, 3]:
+		var s := await stop_at("check", {"sec": sec, "part": "A" if sec == 1 else "B"})
+		s.notice()
+		await put(s.ox + 640.0)
+		var w0: Punctual = _line().watch
+		var at: Array = []
+		var blows: Array = []
+		w0.strike.connect(func():
+			at.append(Engine.get_physics_frames())
+			blows.append(0))
+		var was := {}
+		var most := 0
+		for i in 2600:
+			await frames(1)
+			var now := {}
+			for e in enemies():
+				if e.state == "attack" and not e.arche_id in Punctual.ANY_TIME:
+					now[e] = true
+					if not was.has(e) and not blows.is_empty():
+						blows[-1] += 1
+			most = maxi(most, _striking())
+			was = now
+			if at.size() >= 7:
+				break
+		var gaps := range(1, at.size()).map(func(i): return at[i] - at[i - 1])
+		print("NOTE rhythm, section %d: %d men, blows per minute %s, ticks between %s, %d at once" % [sec, enemies().size(), blows, gaps, most])
+		check(at.size() >= 4, "rhythm: the minute comes round, %d times" % at.size())
+		check(most <= 3, "rhythm: never more than three at once, %d" % most)
+		floor_him()
+		await until(_over_now, 900)
+		god = true
+		await _done("rhythm")
 
 func _manners() -> void:
 	await _go(18)
@@ -475,9 +511,9 @@ func _again() -> void:
 		await _done("again")
 
 func _measure(where: String, how: String) -> void:
-	var level := int(OS.get_environment("LEVEL")) if OS.get_environment("LEVEL") != "" else 18
-	await _go(level)
-	for i in maxi(1, int(OS.get_environment("TIMES"))):
+	var levels := OS.get_environment("LEVEL").split(",", false)
+	for level in levels if not levels.is_empty() else PackedStringArray(["18"]):
+		await _go(int(level))
 		_line().play_platform(where, "guardian", {"sec": 1})
 		await until(func(): return room().boss_active, 3000)
 		_count()
@@ -489,7 +525,7 @@ func _measure(where: String, how: String) -> void:
 		else:
 			won = await brawl(how, _busy, 12000)
 		var secs := (Engine.get_physics_frames() - t) / 60.0
-		print("NOTE %s level %d, %s: %.0f s, %.2f lives, %d at once" % [where, level, how, secs, float(hurt) / GameState.max_hp(), tight])
+		print("NOTE %s level %s, %s: %.0f s, %.2f lives, %d at once" % [where, level, how, secs, float(hurt) / GameState.max_hp(), tight])
 		check(won, "%s: %s alone wins" % [where, how])
 		check(tight <= 3, "%s: never more than three at once" % where)
 		await _done(where)

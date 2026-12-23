@@ -71,9 +71,12 @@ func moves() -> Array:
 func hurt(_attacker: Actor, d: Dictionary, raw: float) -> float:
 	if str(d.get("weapon", "")) == "trunk":           # it has slipped through his hands, but it does not hurt him
 		return -1.0
-	if mode == "blind" and step == "sit":
-		return raw * n("open", 1.25)
-	return raw
+	match mode:                                       # a man like a post: with full arms he feels more of it, and sitting there blind the most
+		"blind":
+			return raw * n("open", 1.9)
+		"loaded", "manners":
+			return raw * n("arms", 1.3)
+	return raw * n("plain", 0.7)
 
 func soften(d: Dictionary) -> Dictionary:
 	if mode == "stalk":
@@ -208,7 +211,7 @@ func _look_after_trunks() -> void:
 	for pr in room.projectiles:
 		if pr.weapon_id == "trunk" and not pr.done and LineSalt.passenger_at(room, pr.position + Vector2(signf(pr.vx) * 6.0, 0)) != null:
 			pr._land()
-	if trunks.size() + arms < 2 and nico().held != "trunk" and b.t % 90 == 0:
+	if trunks.size() + arms < (2 if mode == "blind" else 3) and nico().held != "trunk" and t % 80 == 0:
 		var x := _trunk(room.clamp_ground(MOUNTAIN))      # there is always more in the back
 		x.slide(1, 170.0 + 60.0 * (_new % 3), 150.0)
 		x.drift = [262.0, 304.0, 326.0][_new % 3]
@@ -476,6 +479,7 @@ func _lift() -> void:
 	_go("carry")
 	b.carried_actor = p
 	b.carry_t = 0
+	b.overhead = 44.0
 	p.carrier = b
 	p.lying = false
 	p.scripted_anim = ""
@@ -509,6 +513,7 @@ func _put_down_nico(hurts: bool) -> void:
 	if p == null or p.carrier != b:
 		return
 	b.carried_actor = null
+	b.overhead = 0.0
 	p.carrier = null
 	p.position = room.clamp_ground(b.position + Vector2(b.facing * 26.0, 1.0))
 	p.z = 0.0

@@ -18,14 +18,14 @@
    }
   },
   "bosses": {
-   "boggs": {"name": "Wendell Boggs", "title": "Head Porter", "sprite": "boggs", "hp": 900, "def": 10, "power": 1.9, "speed": 52, "xp": 520, "cash": 110, "tier": 6, "script": "porter", "height": 56, "brain": "res://scripts/after/boss_porter.gd"},
+   "boggs": {"name": "Wendell Boggs", "title": "Head Porter", "sprite": "boggs", "hp": 1450, "def": 10, "power": 1.9, "speed": 52, "xp": 520, "cash": 110, "tier": 6, "script": "porter", "height": 56, "brain": "res://scripts/after/boss_porter.gd"},
    "reed": {
     "name": "Miss Reed",
     "title": "Signals",
     "sprite": "reed",
-    "hp": 620,
+    "hp": 1400,
     "def": 9,
-    "power": 1.8,
+    "power": 1.1,
     "speed": 76,
     "xp": 520,
     "cash": 110,
@@ -45,7 +45,7 @@
   "reed_pole": {"anim": "swing", "startup": 18, "active": 5, "recovery": 26, "power": 11, "x": [4, 62], "z": [8, 44], "depth": 9, "hitstun": 28, "kb": 170, "launch": 120, "knockdown": true, "sfx": "weapon_hit_blunt", "telegraph": true, "hitstop": 6, "shake": 1}
  },
  "bubbles": {
-  "boggs_catch": [["boggs", "Got it. Where to?"], ["boggs", "I had it. I had it."], ["boggs", "I had it. I had it."]],
+  "boggs_catch": [["boggs", "Got it. Where to?"], ["boggs", "Who packed this? Stones?"], ["boggs", "I had it. I had it."]],
   "boggs_roll": [["boggs", "Who packed this? Stones?"], ["boggs", "Careful! That's somebody's."]],
   "boggs_lift": [["boggs", "This way, young man."], ["boggs", "Up we go."]],
   "boggs_manners": [["boggs", "Not with Mrs. Abernathy there."], ["boggs", "Mind the lady."]],
