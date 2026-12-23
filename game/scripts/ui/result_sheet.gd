@@ -21,6 +21,7 @@ const ARM_MS := 250
 const FILL := [20, 110]              # ticks in which the bar fills
 const COUNT := [90, 130]             # ... and the three fields count
 const DONE := 134
+const LAMP_WIDE := 276.0             # room for the name of a lamp, before the count
 
 signal answered(word: String)
 
@@ -269,8 +270,8 @@ func _draw_paper() -> void:
 		var tex := SpriteLib.ui2("lamps")
 		if tex and not l.is_empty():
 			p.draw_texture_rect_region(tex, Rect2(r2.position + Vector2(5, 1), Vector2(25, 25)), Rect2(int(After.lamps.own().places[l.place].lamp) * 128, 128 if on else 0, 128, 128))
-			var more_n: int = data.lamps.size() - 1
-			_text(UIKit.font_big, r2.position + Vector2(36, 17.5), Act4Part.short("lamp plate", After.lamps.number(id)).replace("{name}", str(l.name).to_upper()) + ("  +%d" % more_n if more_n > 0 else ""), 9.5, UIKit.CREAM if on else UIKit.DIM, 270)
+			var plate := lamp_words(data.lamps)
+			_text(UIKit.font_big, r2.position + Vector2(36, 17.5), plate, lamp_size(plate), UIKit.CREAM if on else UIKit.DIM)
 			_text(UIKit.font_num, r2.position + Vector2(300, 17.5), Act4Part.short("lamp count", After.lamps.count()), 10.0, UIKit.MUSTARD if on else UIKit.DIM, 80, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += 32.0
 	# what somebody says comes before the numbers: it has its line, or two, kept free
@@ -290,6 +291,18 @@ func _draw_paper() -> void:
 		y += 16.0
 	if quote != "" and y + tall <= bottom + 4.0:
 		paper.draw_multiline_string(UIKit.font_bold, Vector2(18, y + 11), quote, HORIZONTAL_ALIGNMENT_LEFT, 388.0, SheetKit.fs(9.5), -1, Color(1.0, 0.9, 0.78))
+
+## The line of the lamp, and how many more there are.
+static func lamp_words(ids: Array) -> String:
+	var l: Dictionary = After.lamps.lamp(ids[0])
+	return Act4Part.short("lamp plate", After.lamps.number(ids[0])).replace("{name}", str(l.name).to_upper()) + ("  +%d" % (ids.size() - 1) if ids.size() > 1 else "")
+
+## Its letters are as large as the space in front of the count allows.
+static func lamp_size(words: String) -> float:
+	var n := 9.5
+	while n > 5.0 and UIKit.font_big.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(n)).x > LAMP_WIDE:
+		n -= 0.5
+	return n
 
 func _mark(at: Vector2, r: float, on: bool) -> void:
 	var col := UIKit.MUSTARD if on else Color(1, 1, 1, 0.13)

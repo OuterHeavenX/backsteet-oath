@@ -593,12 +593,21 @@ func start_new_game_plus() -> void:
 	ng_cycle = keep.cycle
 	new_game_plus = true
 	after = keep.after
+	_leave_off()
 	stats["total_playtime"] = keep.total_time
 	stats["ladder_best"] = keep.ladder_best
 	if not notes.has("new_game_plus"):
 		notes.append("new_game_plus")
 	hp = max_hp()
 	stats_changed.emit(); cash_changed.emit(cash, 0); xp_changed.emit(); inventory_changed.emit()
+
+## What was only half done when the old telling was left does not go on in the new one: a service (the train went home), Opening Day (she
+## will ask again whether it is Saturday).
+func _leave_off() -> void:
+	if after.get("line") is Dictionary:
+		after.line["on"] = false
+	if after.get("story") is Dictionary and not after.story.has("opened"):
+		after.story.erase("day")
 
 ## Multipliers for New Game+ (1.0 on a first run).
 func ng_mult(kind: String) -> float:

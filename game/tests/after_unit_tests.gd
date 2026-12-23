@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture", "asks"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -395,6 +395,10 @@ func _company() -> void:
 	check(After.company(room()) == h and "Hollis" in After.why_not(), "company: not with Mr. Hollis (%s)" % After.why_not())
 	room().remove_npc(h)
 	await frames(2)
+	var soup: NPC = room().spawn_npc("trolley", "mags", nico().position + Vector2(-30, 0), {"escort": true, "mode": "leave"})
+	check("soup" in After.why_not(), "company: nor with the soup, and nobody has a trolley on his arm (%s)" % After.why_not())
+	room().remove_npc(soup)
+	await frames(2)
 	Chains.paint_running = "paint1"
 	check(After.why_not() != "", "company: not with a brush in his hand")
 	Chains.paint_running = ""
@@ -608,3 +612,13 @@ func _strips() -> void:
 	check(L.node.visible and L.node.modulate.a < 0.9, "strips: it comes in from nothing")
 	await frames(12)
 	check(is_equal_approx(L.node.modulate.a, 1.0), "strips: and is all there")
+
+## Somebody else who wants to begin while a job runs changes nothing about it: the sheet still counts from where that one began.
+func _asks() -> void:
+	await evening("oq_kettle", "x:700")
+	check(After.start(After.parts.calls), "asks: a call runs")
+	var from: Array = After.began.duplicate()
+	GameState.add_xp(50)
+	check(not After.start(After.parts.bigtop) and After.job == After.parts.calls and After.began == from, "asks: the tent has to wait, and the call keeps its beginning (%s, %s)" % [from, After.began])
+	After.over(After.parts.calls)
+	tidy("asks")

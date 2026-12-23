@@ -23,6 +23,7 @@ var words: Label
 var name_l: Label
 var _flip: Array = []
 var _new := ""                       # bought a moment ago
+var _new_at := -99                   # .. in this frame
 
 ## What he owns, without prices: from Status & Bag.
 static func wear_only() -> PrizeMenu:
@@ -168,6 +169,8 @@ func _fill() -> void:
 
 func _show(id: String) -> void:
 	chosen = id
+	if id != _new:
+		_new = ""
 	purse.text = "%d TICKETS" % Pay.have() if Pay.have() != 1 else "1 TICKET"
 	var p: Dictionary = After.prizes.prize(id)
 	var mine := GameState.has_prize(id)
@@ -216,6 +219,8 @@ func _press(id: String) -> void:
 
 func _go() -> void:
 	var id := chosen
+	if id == _new and Engine.get_process_frames() - _new_at < 20:
+		return                           # the second tap of a quick thumb: it does not take off again what the first one bought
 	var p: Dictionary = After.prizes.prize(id)
 	var kind := str(p.get("tab", ""))
 	if id == "street":
@@ -226,6 +231,7 @@ func _go() -> void:
 			return
 		Audio.sfx("purchase", -4.0)
 		_new = id
+		_new_at = Engine.get_process_frames()
 		if kind == "hats":
 			After.prizes.wear("nico", id)
 		elif kind == "records":

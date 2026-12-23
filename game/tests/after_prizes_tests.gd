@@ -32,7 +32,8 @@ func _counter() -> void:
 	m._press("cone")
 	check(m.chosen == "cone" and Pay.have() == 30 and not GameState.has_prize("cone"), "counter: a touch only shows it")
 	m._go()
-	check(GameState.has_prize("cone") and Pay.have() == 16 and GameState.worn("nico") == "cone", "counter: bought, and he has it on")
+	m._go()
+	check(GameState.has_prize("cone") and Pay.have() == 16 and GameState.worn("nico") == "cone", "counter: bought, and he has it on, also when the thumb taps twice")
 	m._press("tophat")
 	check(m.go.disabled, "counter: the top hat is too dear")
 	m._go()
@@ -116,6 +117,14 @@ func _manners() -> void:
 	await w.change_room("oq_kettle", "x:700")
 	await frames(20)
 	check(nico().hat == "cone", "manners: outside he has it on")
+	GameState.stage = "a4_date"
+	await w.change_room("oq_kettle", "x:600")
+	await quiet_moment()
+	check(not room().cutscene and nico().hat == "", "manners: not on their evening, not even while they only walk (%s)" % nico().hat)
+	GameState.stage = "epilogue"
+	await w.change_room("oq_kettle", "x:700")
+	await frames(20)
+	check(nico().hat == "cone", "manners: and the next day it is back")
 	_prizes().wear("nico", "crown")
 	check(GameState.worn("nico") == "cone", "manners: nobody wears what is not his")
 
@@ -144,5 +153,8 @@ func _songs() -> void:
 	check(plain == "old_quarter" and _prizes().song(Content.room("oq_kettle"), "old_quarter") == "canal_market", "songs: his record plays in the street")
 	check(_prizes().song(Content.room("int_diner"), "safe_hub") == "safe_hub", "songs: not in the diner")
 	check(_prizes().song(Content.room("sx_salt"), "line") == "line", "songs: not under the harbor")
+	GameState.stage = "a4_date"
+	check(_prizes().song(Content.room("bw_midway"), "boardwalk") == "boardwalk", "songs: nor on their evening at the pier, when it is told again")
+	GameState.stage = "epilogue"
 	_prizes().wear("song", "")
 	check(_prizes().song(Content.room("oq_kettle"), "old_quarter") == "old_quarter", "songs: and off again")

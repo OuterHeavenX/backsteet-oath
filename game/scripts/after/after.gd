@@ -58,6 +58,8 @@ func drop() -> void:
 		job.dropped()
 	job = null
 	paying = false
+	if lamps:
+		lamps.forget()
 	GameState.night = false
 	RoomVisuals.asked.clear()
 	if world != null and is_instance_valid(world) and world.hud != null:
@@ -130,17 +132,19 @@ func why_not() -> String:
 	if world.room.cutscene or world.transitioning or GameState.quiet_streets() or Story.ladder_active or Story.sparring or Story.busy or Chains.paint_running != "":
 		return Act4Part.short("lamp no now")
 	var with := company(world.room)
+	if with != null and with.npc_id == "trolley":
+		return Act4Part.short("lamp no soup")
 	if with != null:
 		return Act4Part.short("lamp no escort").replace("{name}", Content.character_name(with.npc_id))
 	return ""
 
 ## A call, a bout or a ride begins. The part does what it does until it says finish(); meanwhile it alone saves (saves_here).
 func start(part: AfterPart) -> bool:
+	if job != part and why_not() != "":
+		return false                     # (what runs keeps its beginning)
 	began = [GameState.level, GameState.xp, GameState.stripes()]
 	if job == part:
 		return true                      # the next one, straight from the sheet of the last
-	if why_not() != "":
-		return false
 	home = {"room": world.room.room_id, "x": int(world.room.player.position.x)}
 	world.autosave()
 	part.run += 1

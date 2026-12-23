@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## What the evenings after the story do to a save, and what a save does to them: games finished in 1.8.0 and before, broken books,
 ## New Game+, a browser closed at any moment. The three saves in fixtures/saves_1_8_0 were played by the bot with the released game.
 
-const PARTS := ["old", "broken", "there_and_back", "again", "small"]
+const PARTS := ["old", "broken", "there_and_back", "again", "second", "halfway", "sheet", "left", "small"]
 const OLD := "res://tests/fixtures/saves_1_8_0/save_%s.json"
 
 func _load(path: String) -> void:
@@ -120,6 +120,83 @@ func _again() -> void:
 		if GameState.check(str(r[2])):
 			loud.append(r[0])
 	check(loud.is_empty(), "again: none of the scenes after the ending is due (%s)" % ", ".join(loud))
+
+## The story told again with everything found already: no lamp sends him anywhere before the story does, and Tess knows nobody yet.
+func _second() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 40})
+	for f in ["bt_open", "sx_lift", "sx_hatch"]:
+		GameState.set_flag(f)
+	GameState.after["story"] = {"list": 1, "found": 4095, "given": 0, "card": 1, "phone": 1, "tent": 1, "off": 1}
+	GameState.after["calls"] = {"won": 9}
+	GameState.start_new_game_plus()
+	SaveService.save_game()
+	await close_and_load()
+	for stage in ["intro", "underline", "a4_pier"]:
+		GameState.set_stage(stage)
+		var open: Array = After.lamps.list().filter(func(l): return not After.lamps.way(l).is_empty()).map(func(l): return l.id)
+		check(open.is_empty(), "second, %s: no bus to where he has not been (%s)" % [stage, ", ".join(open.slice(0, 5))])
+		check(After.parts.story.due("int_records") in ["", "ah_calls"], "second, %s: and Tess says nothing they have not lived through (%s)" % [stage, After.parts.story.due("int_records")])
+	check(After.objective() == "", "second: nothing of the evenings is in the objective (%s)" % After.objective())
+
+## New Game+ begun in the middle of Opening Day and of a service: after the second ending neither goes on by itself.
+func _halfway() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 60})
+	GameState.after["story"] = {"list": 1, "asked": 1, "day": 3}
+	GameState.after["line"] = {"on": true, "sec": 2, "stop": 1, "step": "doors", "hand": [], "took": [], "used": [], "rec": {}}
+	GameState.start_new_game_plus()
+	for f in flags_until("epilogue"):
+		GameState.set_flag(f)
+	GameState.stage = "epilogue"
+	GameState.room = "oq_brickrow"
+	GameState.spawn = "x:700"
+	SaveService.save_game()
+	await close_and_load()
+	await frames(120)
+	check(After.job == null and room().room_id == "oq_brickrow", "halfway: he wakes up in his street, and no job runs (%s, %s)" % [After.job, room().room_id])
+	check(GameState.check("ah:asked & !ah:day"), "halfway: she will ask about Saturday again")
+	check(not After.parts.line.resumes("sx_landing"), "halfway: the old service has gone home")
+
+## The browser is closed while the sheet lies open that has just brought the twenty-fifth lamp: paid once, and the big map still comes.
+func _sheet() -> void:
+	await evening("oq_kettle", "x:700", {"lit": Content.after.lamps.lamps.filter(func(l): return not l.id in ["bt_1a", "sx_day"]).slice(0, 24).map(func(l): return l.id)})
+	GameState.set_flag("calls_told")
+	await frames(130)
+	var had: int = After.lamps.count()
+	for l in After.lamps.list():
+		if After.lamps.count() >= 24:
+			break
+		if not After.lamps.burns(l.id):
+			After.lamps.burning()[l.id] = After.lamps.count() + 1
+	check(After.lamps.count() == 24, "sheet: twenty-four burn (%d, %d)" % [had, After.lamps.count()])
+	check(After.start(After.parts.calls), "sheet: a call runs (%s)" % After.why_not())
+	GameState.set_flag("bt_1a")
+	var purse := Pay.have()
+	After.finish(After.parts.calls, {"title": "T", "xp": 100, "cash": 50, "tickets": 5})
+	check(await until(func(): return w.top_menu() is ResultSheet, 300), "sheet: it lies there")
+	var cash := GameState.cash
+	check(After.lamps.count() == 25 and Pay.have() == purse + 8, "sheet: paid, and twenty-five burn (%d, %d)" % [After.lamps.count(), Pay.have() - purse])
+	await close_and_load()
+	check(After.job == null and GameState.cash == cash and Pay.have() == purse + 8, "sheet: closed and opened again, nothing is paid twice and nothing is gone")
+	check(await until(func(): return w.top_menu() is LampMenu and w.top_menu().milestone == 25, 600), "sheet: the map of the twenty-fifth comes after all")
+	await until(func(): return w.top_menu() == null, 900)
+	await close_and_load()
+	await frames(300)
+	check(w.top_menu() == null and After.lamps._marks.is_empty(), "sheet: once")
+
+## Off to the title in the middle of a mural or a round, and into another game: nothing of the old one stands in its way.
+func _left() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 20})
+	After.lamps._plates.append("bt_1a")
+	After.lamps._marks.append(50)
+	After.lamps._busy = true
+	Chains.paint_running = "paint1"
+	Story.ladder_active = true
+	Story.sparring = true
+	await evening("oq_kettle", "x:700", {"lamps": 20})
+	await frames(5)
+	check(not "bt_1a" in After.lamps.untold() and After.lamps._marks.is_empty() and not After.lamps._busy, "left: no plate of another game")
+	await quiet_moment()
+	check(After.why_not() == "", "left: and an evening can begin (%s)" % After.why_not())
 
 func _small() -> void:
 	await evening("oq_kettle", "x:700", {"lamps": 100})
