@@ -37,8 +37,9 @@ PACKS = [
 ]
 
 def early():
-    """Painted things that a script outside Act IV knows by name: a scene of the first three acts may need them, so they stay in index.pck."""
-    code = "".join(open(os.path.join(d, f)).read() for d, _, fs in os.walk(os.path.join(GAME, "scripts")) if os.path.basename(d) != "act4" for f in fs if f.endswith(".gd"))
+    """Painted things that a script outside Act IV and the evenings after it knows by name: a scene of the first three acts may need
+    them, so they stay in index.pck."""
+    code = "".join(open(os.path.join(d, f)).read() for d, _, fs in os.walk(os.path.join(GAME, "scripts")) if os.path.basename(d) not in ("act4", "after") for f in fs if f.endswith(".gd"))
     things = json.load(open(os.path.join(GAME, "assets", "bg2", "_things", "things.json")))
     return {"bg2/_things/%s.webp" % n for n in things if '"%s"' % n in code}
 
