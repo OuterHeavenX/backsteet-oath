@@ -224,13 +224,13 @@ Gestures the story scenes describe (`docs/after_hours/4_story.md`). Rail, broom,
 | `stand` | Price | 4 | both fists on the belt | |
 | `feel`, `feel_talk` | Otis, Nico | 3, 2 | on one knee, a flat hand on a rail that hums, the head bent to it, eyes shut; talking, the head comes up | hand on the ground, 12 (Otis) or 13 (Nico) in front |
 | `drive` | Otis | 4 | at the window of a driver's cab, both hands low at the controls | hands 10 to 13 in front, 23 up |
-| `lever` | Otis | 4, once | pulls a long lever down with both hands | hands from 31 up, 15 in front, to 17 up, 12 in front |
+| `lever` | Otis | 4, once | pulls a long lever down with both hands (`callers.gd _long_lever` draws it) | hands from 31 up, 15 in front, to 17 up, 12 in front |
 | `hold_still`, `hold_still_talk` | Nico | 3, 2 | sits, his near hand held out to be bandaged | seat 11 up; hand 12 in front, 16 up |
 | `tend`, `tend_talk` | Tess | 4, 2 | on both knees, two hands at work: on his hand (25 before him, 1 or 2 nearer to us), at a low shelf | hands 11 to 15 in front, 14 to 18 up |
 | `write`, `write_talk` | Tess | 4, 2 | a card in one hand, a pencil in the other | |
 | `broom`, `broom_talk`, `broom_up` | Tess | 4, 2, 1 | short steps behind a broom (`stride`), standing with it and talking, standing with it and looking up | the near hand is the upper one, the far one 8.6 further down the stick; `hand_angle()` = the direction of the stick from the upper hand to the floor, `callers.gd _broom` draws it there |
 | `sit_down` | Frank | 3, once | lowers himself onto a stool | seat 11 up, hips 4 behind |
-| `cap_hold`, `cap_hold_talk` | Frank | 3, 2 | bareheaded, his cap in both hands before his belly (the cap is in the picture) | |
+| `cap_hold`, `cap_hold_talk` | Frank | 3, 2 | bareheaded, his cap in both hands before his belly (the cap is in the picture, a green one) | |
 | `look_up` | Frank | 2 | reads the labels on a high shelf | |
 | `cap_off` | Duke | 2 | his cap at his chest, his eyes on the ground | |
 

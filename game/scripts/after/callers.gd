@@ -573,7 +573,7 @@ func _sweep(room, t: NPC, from: Vector2, to: Vector2, seat: Vector2, secs: float
 	st._bit(room, t.position, _broom, {"on": t})
 	if room.room_id == "bw_bigtop":
 		st._bit(room, STOOL, _stool, {"live": true}).z_index = -2
-	t.scripted_anim = "walk"
+	t.scripted_anim = "broom"
 	t.facing = -1
 	var s := _skipper(room)
 	var n := int(secs * 60.0)
@@ -591,17 +591,20 @@ func _sweep(room, t: NPC, from: Vector2, to: Vector2, seat: Vector2, secs: float
 		await get_tree().physics_frame
 	if valid(room) and not s[0]:
 		t.position = to
-		room.act(t, "look_up", -1)
+		room.act(t, "broom_up", -1)
 		await _long(room, 1.8, s)
 	_no_skipper(s)
 
 ## Down from her hand to the floor, to and fro.
 func _broom(n: Node2D) -> void:
 	var h: Vector2 = n.at_hand()
-	var foot := Vector2(h.x + 9.0 + sin(n.t * 5.4) * 8.0, -1.0)
-	var d := (h - foot).normalized()
-	n.draw_line(foot, h + d * 17.0, st.INK, 3.4)
-	n.draw_line(foot, h + d * 17.0, Color("b98a54"), 1.8)
+	var way := Vector2.from_angle(deg_to_rad(n.hand.hand_angle()))      # from the upper hand to the floor, as her sheet has it
+	if way.y < 0.5:
+		way = Vector2(0.5, 1.0).normalized()
+	var foot: Vector2 = h + way * ((-1.0 - h.y) / way.y)
+	for part in [[foot, h + way * 10.4], [h + way * 6.8, h + way * 1.8], [h - way * 1.8, h - way * 7.0]]:      # her fists are closed round it
+		n.draw_line(part[0], part[1], st.INK, 3.4)
+		n.draw_line(part[0], part[1], Color("b98a54"), 1.8)
 	var side := Vector2(6.5, 0)
 	n.draw_colored_polygon(PackedVector2Array([foot + Vector2(-3, -8), foot + Vector2(3, -8), foot + side + Vector2(1, 1), foot - side + Vector2(-1, 1)]), st.INK)
 	n.draw_colored_polygon(PackedVector2Array([foot + Vector2(-2, -7), foot + Vector2(2, -7), foot + side, foot - side]), Color("d9b45c"))
@@ -1030,6 +1033,10 @@ func _vacancy(room, t: NPC, f: NPC, on: bool) -> void:
 	st._look(room, 560.0, 1.4, 196.0)
 	if on:
 		await st._go(room, f, STAND, 85.0)
+	if valid(room) and on:                                   # down onto the stool
+		f.position = STOOL
+		room.act(f, "sit_down", 1)
+		await st._rest(room, 0.9)
 	if valid(room):
 		_strip(room, "an_drummer", true)                     # his jacket hangs over the stool, the cloth is off, and he sits
 		st._drop_bits()
@@ -1149,7 +1156,7 @@ func ah_drum8(room) -> void:
 		return
 	face(p, -1)
 	var f := person(room, "frank", Vector2(292, 242), {"facing": -1})
-	room.act(f, "look_down", -1)
+	room.act(f, "cap_hold", -1)
 	await st._rest(room, 0.9)
 	var from := Engine.get_physics_frames()
 	for i in 9:
@@ -1168,7 +1175,7 @@ func ah_drum8(room) -> void:
 	st._look(room, 246.0, 1.8, 212.0)
 	face(p, 1)
 	room.act(t, "stand", 1)
-	var on: bool = await st._talk(room, "ah_drum8_1", {0: func(): room.act(t, "stand", 1), 1: func(): room.act(f, "", -1), 2: func(): room.act(t, "", 1), 5: func(): room.act(f, "look_down", -1)})
+	var on: bool = await st._talk(room, "ah_drum8_1", {0: func(): room.act(t, "stand", 1), 2: func(): room.act(t, "", 1)})
 	if on:
 		music("late_piano", 1.2)
 		st._look(room, 318.0, 1.7, 206.0)
@@ -1234,11 +1241,29 @@ var _bell := 0.0                 # the telephone in the winding house rings: sec
 
 ## The telephone and, once it is there, the cage; as long as the painter has not put them into the picture.
 func _winding_house(room) -> void:
+	if GameState.check("act4_done & ah:card"):
+		_pull = 3 if _now("phone") > 0 else 0
+		st._bit(room, LEVER + Vector2(13, -4.5), _long_lever, {"stay": true, "live": true})
 	if GameState.check("act4_done & ah:card") and not _painted(room, "phone"):
 		st._bit(room, VAULT_PHONE, _wall_phone, {"stay": true, "live": true})
 	if GameState.check("gate:line"):
 		if not _painted(room, "lift_up"):
 			st._bit(room, CAGE, func(n): _cage(n, 1.0), {"stay": true})
+
+## The long lever on its iron post, before Otis pulls it and for ever after. Its handle goes where his hands go (Otis, pose "lever").
+const HANDLE := [Vector2(10.1, -29.0), Vector2(10.3, -25.5), Vector2(11.9, -20.2), Vector2(13.1, -16.1)]
+var _pull := 0
+func _long_lever(n) -> void:
+	var hub := Vector2(0, -15)
+	var tip: Vector2 = hub + (HANDLE[_pull] - hub).normalized() * 21.0
+	for w in [1.2, 0.0]:
+		var iron: Color = st.INK if w > 0.0 else Color("4d6b70")
+		n.draw_rect(Rect2(-6 - w, -2 - w, 12 + 2 * w, 2 + 2 * w), iron)
+		n.draw_rect(Rect2(-2.2 - w, -15 - w, 4.4 + 2 * w, 14 + 2 * w), iron)
+		n.draw_circle(hub, 5.0 + w, iron)
+		n.draw_line(hub, tip, st.INK if w > 0.0 else Color("93a9ae"), 2.2 + 2 * w)
+		n.draw_line(tip, tip + (hub - tip) * 0.32, st.INK if w > 0.0 else Color("c8483c"), 3.4 + 2 * w)
+	n.draw_circle(hub, 1.6, Color("e8b84a"))
 
 func _wall_phone(n) -> void:
 	_bell = maxf(_bell - get_process_delta_time(), 0.0)
@@ -1362,7 +1387,7 @@ func ah_phone(room) -> void:
 		return
 	st._look(room, 170.0, 1.3, 196.0)
 	if on:
-		await st._go(room, o, LEVER + Vector2(22, 6), 75.0)
+		await st._go(room, o, LEVER + Vector2(38, -4), 75.0)      # his hands at the painted lever
 		if not valid(room):
 			return
 	face(o, -1)
@@ -1372,15 +1397,17 @@ func ah_phone(room) -> void:
 	if not _painted(room, "lift_up"):
 		cage = st._bit(room, CAGE, func(n): _cage(n, up[0]), {"live": true, "stay": true})
 	if on:                                                    # the engine of 1931, all of it
-		room.act(o, "pickup", -1)
+		room.act(o, "lever", -1)
 		Audio.sfx("metal_clang", -5.0, 0.0, 0.7)
 		var s := _skipper(room)
 		for i in 300:
 			if not valid(room) or s[0]:
 				break
+			_pull = mini(int(i / 12.0), 3)
 			if i == 40:
 				Audio.sfx("ride_motor", -3.0, 0.0, 0.7)
-				room.act(o, "", -1)
+			if i == 130:
+				room.act(o, "look_up", -1)
 			if i in [60, 140, 220]:
 				room.shake(2)
 				Audio.sfx("chain_rise", -6.0, 0.04, 0.8)
@@ -1390,6 +1417,7 @@ func ah_phone(room) -> void:
 	if not valid(room):
 		return
 	up[0] = 1.0
+	_pull = 3
 	Audio.sfx("lift_bell", -3.0)
 	room.vis.show_state("lift_up", true)
 	if on:
@@ -1397,7 +1425,7 @@ func ah_phone(room) -> void:
 		await st._talk(room, "ah_phone_3", {1: func(): face(o, 1)})
 	if valid(room):
 		st._done()
-		st._stands(o, LEVER + Vector2(22, 8), 1)
+		st._stands(o, LEVER + Vector2(38, 8), 1)
 		p.scripted_anim = ""
 		close(room)
 		music()
@@ -1423,7 +1451,7 @@ func ah_phone_after(room) -> void:
 		close(room)
 
 func _lantern(n: Node2D) -> void:
-	var h: Vector2 = n.at_hand()
+	var h: Vector2 = n.at_hand() if n.hand.scripted_anim != "lever" else Vector2(-13, -14)      # both hands: it stands on the floor
 	n.draw_circle(h + Vector2(1, 9), 16.0, Color(1.0, 0.75, 0.35, 0.16))
 	n.draw_rect(Rect2(h.x - 3, h.y + 3, 8, 11), st.INK)
 	n.draw_rect(Rect2(h.x - 1.6, h.y + 5, 5.2, 7), Color("ffd67a"))

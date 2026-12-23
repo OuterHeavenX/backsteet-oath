@@ -95,6 +95,9 @@ func _day_12() -> void:
 	await until(func(): return room() != null and room().room_id == "oq_kettle" and not SceneFlow.is_black(), 600)
 	await frames(330)
 	await snap("d1_bus")
+	await hands(func(): return is_instance_valid(npc("price")) and npc("price").scripted_anim == "wave", 1200, "still")
+	await frames(20)
+	await snap("d1_wave")
 	await hands(func(): return room().find_npc("georgina") != null and w.dialogue.active, 2400, "still")
 	await snap("d1_talk")
 	auto_dialogue = false
@@ -327,6 +330,10 @@ func _deliver(no: int, id: String, r: String, x: int) -> void:
 	(func():
 		await Story.talk(room(), n)
 		over[0] = true).call()
+	if no == 1:
+		await frames(20)
+		check(npc("price").scripted_anim == "sit", "letter 1: Price is on her stool")
+		await snap("letter_1_price")
 	await hands(func(): return w.ui_layer.get_children().any(func(c): return c is LetterCard) or over[0], 1200, "still")
 	check(not over[0], "letter %d: there is a card" % no)
 	if no in [1, 9]:

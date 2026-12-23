@@ -296,6 +296,10 @@ func one(no: int, skip: int = -1, shots: Dictionary = {}) -> void:
 	for part in shots:
 		await until(func(): return heard(part), 1800)
 		await shot(shots[part])
+	if skip < 0 and no in [5, 7]:
+		check(await until(func(): return npc("tess").scripted_anim == "tend", 1800), what + ": down at the lower shelf")
+		await frames(20)
+		await snap("off%d_shelf" % no)
 	await ended(what)
 	var secs := (Engine.get_physics_frames() - from) / 60.0
 	if skip < 0:
@@ -312,7 +316,7 @@ func one(no: int, skip: int = -1, shots: Dictionary = {}) -> void:
 
 func _off_a() -> void:
 	await one(1, -1, {"What's it sound like": "off1"})
-	await one(2, -1, {"all over my request": "off2"})
+	await one(2, -1, {"all over my request": "off2", "You're good at this": "off2_hand"})
 	await one(3, -1, {"It's packed, Nico": "off3"})
 
 func _off_b() -> void:
@@ -322,7 +326,7 @@ func _off_b() -> void:
 func _off_c() -> void:
 	await one(6, -1, {"There's one.": "off6"})
 	await one(7, -1, {"I said she's out": "off7"})
-	await one(8, -1, {"Are we fighting": "off8"})
+	await one(8, -1, {"Are we fighting": "off8", "What are you writing": "off8_write", "Arguments, Sept": "off8_talk"})
 
 func _off_d() -> void:
 	skip_at = -1
