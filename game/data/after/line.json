@@ -565,6 +565,7 @@
    "exits": {},
    "props": [
     {"type": "look_spot", "x": 1090, "y": 222, "talk": "sx_paper", "label": "A torn corner"},
+    {"type": "look_spot", "x": 885, "y": 222, "talk": "paper_train", "label": "The other track"},
     {"type": "look_spot", "x": 1010, "y": 222, "talk": "sx_pipe37", "label": "Pipe No. 37"},
     {"type": "look_spot", "x": 760, "y": 222, "talk": "sx_pipe39", "label": "Pipe No. 39"},
     {"type": "look_spot", "x": 540, "y": 222, "talk": "sx_pipe41", "label": "Pipe No. 41"}
@@ -589,6 +590,7 @@
     {"type": "crate", "x": 620, "y": 330},
     {"type": "crate", "x": 1440, "y": 246},
     {"type": "look_spot", "x": 330, "y": 222, "talk": "sx_calendars", "label": "The office"},
+    {"type": "look_spot", "x": 386, "y": 222, "talk": "pier_board", "label": "The board"},
     {"type": "look_spot", "x": 440, "y": 222, "talk": "sx_seaphone", "label": "Telephone"},
     {"type": "look_spot", "x": 1000, "y": 222, "talk": "sx_crack", "label": "Window 4"},
     {"type": "look_spot", "x": 1660, "y": 222, "talk": "sx_bench_g", "label": "The bench", "hide_if": "sx_sea_open"},
