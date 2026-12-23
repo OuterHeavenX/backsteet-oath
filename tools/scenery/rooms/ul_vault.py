@@ -661,7 +661,7 @@ def duct(K):
             for q in (d - .02, d + .6):
                 g.rod((X(a) + .5, q, Z(-9, d)), (X(a) + .5, q, Z(-60, d)), .012, iron(), 5)
     g.build()
-    note(('MIND THE DRAUGHT',), 724, 3, d - .035, 1.7, .36, '#e8b83a', '#22262c', name='draught', font='BebasNeue', px=340)
+    note(('MIND THE DRAFT',), 724, 3, d - .035, 1.7, .36, '#e8b83a', '#22262c', name='draught', font='BebasNeue', px=340)
 
 
 def lamps(K):

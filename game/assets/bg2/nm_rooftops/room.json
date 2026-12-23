@@ -248,16 +248,6 @@
    "color": "#ffc070",
    "energy": 0.16,
    "flicker": "none"
-  },
-  {
-   "x": 1242,
-   "y": 24,
-   "r": 40,
-   "color": "#cfe0ff",
-   "energy": 0.12,
-   "flicker": "none",
-   "unless": "act4_done",
-   "requires": "boss_rook"
   }
  ],
  "ambient": [

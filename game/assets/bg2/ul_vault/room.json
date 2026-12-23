@@ -275,33 +275,6 @@
    "energy": 0.18,
    "flicker": "none",
    "requires": "boss_kowal"
-  },
-  {
-   "x": 1010,
-   "y": 126,
-   "r": 34,
-   "color": "#ffc070",
-   "energy": 0.13,
-   "flicker": "none",
-   "requires": "boss_kowal"
-  },
-  {
-   "x": 1006,
-   "y": 187.0,
-   "r": 26,
-   "color": "#ff9a48",
-   "energy": 0.15,
-   "flicker": "flame",
-   "requires": "boss_kowal"
-  },
-  {
-   "x": 1084,
-   "y": 30,
-   "r": 36,
-   "color": "#cfe6f2",
-   "energy": 0.1,
-   "flicker": "none",
-   "requires": "boss_kowal"
   }
  ],
  "ambient": [

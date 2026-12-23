@@ -303,51 +303,6 @@
   },
   {
    "x": 1360,
-   "y": 134.0,
-   "r": 28,
-   "color": "#ff3a28",
-   "energy": 0.2,
-   "flicker": "none",
-   "unless": "boss_sabine",
-   "link": "gatered",
-   "requires": "boss_rook"
-  },
-  {
-   "x": 1360,
-   "y": 134.0,
-   "r": 28,
-   "color": "#ff3a28",
-   "energy": 0.2,
-   "flicker": "none",
-   "unless": "boss_sabine",
-   "link": "gatered",
-   "requires": "quest:case4=active",
-   "entry": true
-  },
-  {
-   "x": 1360,
-   "y": 134.0,
-   "r": 28,
-   "color": "#ff3a28",
-   "energy": 0.2,
-   "flicker": "none",
-   "unless": "boss_sabine",
-   "link": "gatered",
-   "requires": "quest:paint3=step1"
-  },
-  {
-   "x": 1360,
-   "y": 134.0,
-   "r": 28,
-   "color": "#ff3a28",
-   "energy": 0.2,
-   "flicker": "none",
-   "unless": "boss_sabine",
-   "link": "gatered",
-   "requires": "quest:paint3=done"
-  },
-  {
-   "x": 1360,
    "y": 140.6,
    "r": 28,
    "color": "#48ff90",

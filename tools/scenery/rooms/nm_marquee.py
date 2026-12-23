@@ -267,7 +267,7 @@ def narrow(K):
     for i in range(5):                                                   # five bells, five names
         g.box(X(1016), X(1019.6), -.03, .0, Z(182 + i * 3.2) - .045, Z(182 + i * 3.2) + .045, brass())
     f.done()
-    ne._tag('5 FLOORS|NO LIFT', 1003, 183, .80, .46, .09, '#f4ecd8', '#1c5a50', glow=.25)
+    ne._tag('5 FLOORS|NO ELEVATOR', 1003, 183, .80, .46, .09, '#f4ecd8', '#1c5a50', glow=.25)
     x, top = X(1012), Z(92, -.34)
     g = G('beam')
     g.box(x - .03, x + .03, -.42, 0., top + .02, top + .08, wood('#8a6a4a'))

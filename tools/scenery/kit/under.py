@@ -4472,7 +4472,7 @@ def ul_board(w=640, h=190):
     p.poly([(72, 120), (106, 62), (120, 84), (98, 120)], '#3c4a54')
     p.text('GREYLINE', 'BebasNeue', 122, 392, 72, '#e4e8e4', 440)
     p.rect(8, 136, w - 8, h - 8, '#c8a040')
-    p.text('CARGO VAULT.  AUTHORISED CREW ONLY', 'BebasNeue', 38, w / 2, 160, '#22282c', w - 60)
+    p.text('CARGO VAULT.  AUTHORIZED CREW ONLY', 'BebasNeue', 38, w / 2, 160, '#22282c', w - 60)
     return _aged(p.done(), 5, .25)
 
 

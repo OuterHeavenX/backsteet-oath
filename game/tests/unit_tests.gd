@@ -279,7 +279,10 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 		problems.append("no base layer")
 	for e in rm.get("fg", []) + rm.get("life", []):
 		gates.append(e)
-		for f in ([e.file] if e.has("file") else []) + e.get("files", []):
+		var pictures: Array = ([e.file] if e.has("file") else []) + e.get("files", [])
+		for i in range(1, int(e.get("pieces", 1))):
+			pictures.append(str(e.file).replace("_0.webp", "_%d.webp" % i))
+		for f in pictures:
 			if have.call(str(f)) == null:
 				problems.append("missing picture " + str(f))
 	var moving := 0
@@ -296,6 +299,16 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 				problems.append("animation sheet too small: " + str(e.file))
 	if moving > 60:
 		problems.append("%d moving parts" % moving)
+	for key in ["glows", "ambient", "reflect", "life"]:      # what two story states have in common is there once, not twice as bright
+		var seen := {}
+		for e in rm.get(key, []):
+			var bare: Dictionary = e.duplicate()
+			for k in ["requires", "unless", "entry"]:
+				bare.erase(k)
+			var as_text := JSON.stringify(bare, "", true)
+			if seen.has(as_text) and (e.has("requires") or e.has("unless") or seen[as_text]):
+				problems.append("%s: the same thing twice, only the conditions differ: %s" % [key, as_text.left(120)])
+			seen[as_text] = e.has("requires") or e.has("unless")
 	gates.append_array(rm.get("glows", []) + rm.get("ambient", []) + rm.get("reflect", []) + rm.get("moods", []))
 	for g in gates:
 		for k in ["requires", "unless"]:

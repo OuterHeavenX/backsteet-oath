@@ -354,61 +354,6 @@
    "requires": "boss_kowal"
   },
   {
-   "x": 1116.4,
-   "y": 173.7,
-   "r": 26,
-   "color": "#ffb860",
-   "energy": 0.15,
-   "flicker": "flame",
-   "requires": "quest:train4=done"
-  },
-  {
-   "x": 1218,
-   "y": 108.7,
-   "r": 34,
-   "color": "#ffb45c",
-   "energy": 0.16,
-   "flicker": "none",
-   "requires": "quest:train4=done"
-  },
-  {
-   "x": 1266,
-   "y": 166.5,
-   "r": 38,
-   "color": "#ff8a38",
-   "energy": 0.2,
-   "flicker": "flame",
-   "requires": "quest:train4=done"
-  },
-  {
-   "x": 1266,
-   "y": 172,
-   "r": 78,
-   "color": "#ff8a38",
-   "energy": 0.12,
-   "flicker": "flame",
-   "rim": 0.4,
-   "requires": "quest:train4=done"
-  },
-  {
-   "x": 1194,
-   "y": 120,
-   "r": 34,
-   "color": "#ffb45c",
-   "energy": 0.2,
-   "flicker": "none",
-   "requires": "quest:train4=done"
-  },
-  {
-   "x": 1187,
-   "y": 150,
-   "r": 110,
-   "color": "#ffb868",
-   "energy": 0.1,
-   "flicker": "none",
-   "requires": "quest:train4=done"
-  },
-  {
    "x": 1892.9,
    "y": 112.5,
    "r": 20,
@@ -599,27 +544,6 @@
    "w": 260,
    "h": 110,
    "rate": 1.6
-  },
-  {
-   "type": "steam",
-   "x": 1214.8,
-   "y": 131.7,
-   "rate": 3,
-   "requires": "quest:train4=done"
-  },
-  {
-   "type": "steam",
-   "x": 1259,
-   "y": 141.7,
-   "rate": 2,
-   "requires": "quest:train4=done"
-  },
-  {
-   "type": "steam",
-   "x": 1240,
-   "y": 158,
-   "rate": 2.2,
-   "requires": "quest:train4=done"
   }
  ],
  "reflect": [

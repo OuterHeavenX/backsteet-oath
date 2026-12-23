@@ -740,33 +740,6 @@
    "speed": 0.7
   },
   {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    46
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "unless": "boss_sabine"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    16
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "requires": "boss_sabine",
-   "unless": "boss_sabine"
-  },
-  {
    "type": "flicker",
    "name": "bascule_red",
    "pattern": "blink",
@@ -826,33 +799,6 @@
    ]
   },
   {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    46
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "unless": "boss_sabine",
-   "requires": "boss_sabine"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    16
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "requires": "boss_sabine"
-  },
-  {
    "type": "anim",
    "file": "bridge_down_an_mark4_down.webp",
    "x": 1295.667,
@@ -866,87 +812,6 @@
    "frames": 8,
    "fps": 4,
    "requires": "boss_sabine"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    46
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "unless": "boss_sabine",
-   "requires": "boss_rook"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    16
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "requires": "boss_rook"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    46
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "unless": "boss_sabine",
-   "requires": "boss_rook"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    16
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "requires": "boss_rook"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    46
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "unless": "boss_sabine",
-   "requires": "a4_lights_done"
-  },
-  {
-   "type": "water",
-   "rect": [
-    1200,
-    160,
-    184,
-    16
-   ],
-   "speed": 16,
-   "tint": "#a8d0d4",
-   "alpha": 0.26,
-   "requires": "a4_lights_done"
   }
  ]
 }

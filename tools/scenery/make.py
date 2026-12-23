@@ -246,7 +246,7 @@ def some_parts(a):
         data['props'][str(i)] = dict(file=f'prop_{i}.webp', x=round(b[0] - q['x'], 3), y=round(b[2] - q['y'], 3), density=den)
         say(f'prop_{i}', pic.shape)
     with open(f, 'w') as fh:
-        json.dump(data, fh, indent=1)
+        fh.write(json.dumps(data, indent=1) + '\n')
     if left:
         sys.exit('no such part: ' + ', '.join(sorted(left)))
 

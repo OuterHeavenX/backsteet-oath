@@ -22,8 +22,8 @@
   "usable_range": 110.0
  },
  "throwers": {
-  "_doc": "Somebody who throws things sometimes chooses his fists, and that comes off only when Nico comes close. After this many ticks he chooses again. The fights of the first three acts were balanced with throwers who then stood there for good; choosing again after 150 ticks they threw six times as often, and the campaign bot was beaten twice as often in the foundry (2.6 instead of 1.3 times). After 900 it is as it was. Act IV was balanced with 150.",
-  "rethink": 900,
+  "_doc": "Somebody who throws things sometimes chooses his fists, and that comes off only when Nico comes close. After this many ticks he chooses again. The fights of the first three acts were balanced with throwers who then stood there for good. Choosing again after 150 ticks they threw six times as often and the campaign bot was beaten twice as often from the ironworks to Jett (8.0 instead of 3.9 times); after 900 it was 4.6, after 3600 it is 3.9 again. Act IV was balanced with 150.",
+  "rethink": 3600,
   "rethink_act4": 150
  },
  "ngplus": {

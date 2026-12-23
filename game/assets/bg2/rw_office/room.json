@@ -224,25 +224,6 @@
    "energy": 0.16,
    "flicker": "none",
    "requires": "found_eli"
-  },
-  {
-   "x": 930,
-   "y": 140,
-   "r": 34,
-   "color": "#ff3a28",
-   "energy": 0.16,
-   "flicker": "none",
-   "link": "doorlamp",
-   "requires": "boss_rook"
-  },
-  {
-   "x": 930,
-   "y": 180,
-   "r": 46,
-   "color": "#ff4a30",
-   "energy": 0.18,
-   "flicker": "none",
-   "requires": "boss_rook"
   }
  ],
  "reflect": [

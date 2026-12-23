@@ -975,7 +975,7 @@ def _film_cup(im, d):
 
 
 FILMS = {     # name: (sky colours, drawing, lines (text, font, size, y, colour))
-    'grey': (('#1a2030', '#56607a', '#a8a08a'), _film_grey, [('HE HAS ALREADY SIGNED', _BEB, 21, 14, '#e8dcc0'), ('THE GREY HAT', _BEB, 58, 278, '#ffffff')]),
+    'grey': (('#1a2030', '#56607a', '#a8a08a'), _film_grey, [('HE HAS ALREADY SIGNED', _BEB, 21, 14, '#e8dcc0'), ('THE GRAY HAT', _BEB, 58, 278, '#ffffff')]),
     'pigeon': (('#f8a038', '#e8582a', '#a81e2a'), _film_pigeon, [('PIGEON!', 'BowlbyOne-Regular.ttf', 54, 4, '#fff4d0'), ('IT REMEMBERS YOUR CAR', _BEB, 29, 298, '#fff4d0')]),
     'pier': (('#0e1a48', '#1c5a80', '#28a0a0'), _film_pier, [('SHE CAME FROM', _BEB, 34, 8, '#8af0e8'), ('PIER 9', 'Shrikhand-Regular.ttf', 72, 252, '#ff7ab8')]),
     'ledger': (('#f4ead0', '#e8d8b0'), _film_ledger, [('MIDNIGHT', _BEB, 60, 226, '#c81e2a'), ('ACCOUNTANT', _BEB, 48, 282, '#28203a'), ('HE BALANCES THE BOOKS', _BEB, 24, 16, '#28203a')]),
@@ -1698,7 +1698,7 @@ def searchlight(K, u, y, length=150, angle=0., c='#c8d8ff', d=4., amp=9., speed=
     K.sprite(name or _name('beam', u), 'sway', u, y, o, amp=amp, speed=speed)
 
 
-def canopy(K, u0, u1, y0=128, y1=158, rows=('TONIGHT - THE GREY HAT', 'FIGHT NITE 10 PM'), d=0., out=1.5, c=MAGENTA, c2=CYAN, power=130, red=(0,), gaps='', dead=False, name=None, seed=0):
+def canopy(K, u0, u1, y0=128, y1=158, rows=('TONIGHT - THE GRAY HAT', 'FIGHT NITE 10 PM'), d=0., out=1.5, c=MAGENTA, c2=CYAN, power=130, red=(0,), gaps='', dead=False, name=None, seed=0):
     """cinema canopy: letter board (rows = its lines, a few letters hang crooked), running lamps round it, neon along the top. y0 .. y1 = the board on screen.
     dead = the lamps are out and the lines are dark (closed theatre); gaps = numbers of letters that have fallen off, as text: '3,7'"""
     dd, x0, x1 = d - out, X(u0), X(u1)
@@ -1758,7 +1758,7 @@ def _mask(g, x, z, h, happy, m, dark):
         g.tube([(x + s * .38 * h, -.05, z + .25 * h), (x + s * .62 * h, -.05, z + .12 * h), (x + s * .56 * h, -.05, z - .22 * h), (x + s * .74 * h, -.05, z - .45 * h)], .022, m, 5)
 
 
-def cinema(K, u0, u1, top, title='ORPHEUM', rows=('TONIGHT - THE GREY HAT', 'FIGHT NITE 10 PM'), films=('grey', 'ledger', 'pigeon', 'canal'), y=(128, 158), tower=(24, 113), who='towna', carpet_=True, beams=True, wall=None):
+def cinema(K, u0, u1, top, title='ORPHEUM', rows=('TONIGHT - THE GRAY HAT', 'FIGHT NITE 10 PM'), films=('grey', 'ledger', 'pigeon', 'canal'), y=(128, 158), tower=(24, 113), who='towna', carpet_=True, beams=True, wall=None):
     """picture palace, 300 units or wider: tall sign with running lamps, stepped tower with rays, canopy with letter board, lobby behind brass doors,
     ticket booth, poster cases (films), stills, red carpet. y = board of the canopy, tower = top and bottom of the tall sign. Returns the Face"""
     c, w, r = (u0 + u1) / 2, u1 - u0, R()

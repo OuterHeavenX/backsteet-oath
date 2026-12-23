@@ -154,6 +154,8 @@ func _epilogue() -> void:
 ## Nico with his back to the wall and somebody beside him in the same corner: he has to come out of it and go on fighting.
 func _corner() -> void:
 	await start("oq_brickrow", "x:700", "act2", [], {"level": 20})
+	var wait: int = Content.tuning.throwers.rethink
+	Content.tuning.throwers.rethink = 150        # a thrower of the old acts who chooses his fists would think that over for a minute
 	for place in [["the west end", 12.0], ["the east end", room().width - 12.0]]:
 		for id in ["strands_thrower", "dogs_thrower", "dogs_flanker", "dogs_brawler"]:
 			nico().position = Vector2(place[1], 250.0)
@@ -171,7 +173,7 @@ func _corner() -> void:
 			var blows := 0
 			var far := 0.0
 			var was := ""
-			while t < 1800 and blows < 2:      # a thrower of the old acts may choose his fists first and think it over after 900
+			while t < 900 and blows < 2:
 				await frames(1)
 				t += 1
 				nico().hp = nico().max_hp
@@ -184,6 +186,7 @@ func _corner() -> void:
 			check(blows >= 2, "%s, %s: he comes out of the corner and attacks (%d in %d ticks)" % [place[0], id, blows, t])
 			room().remove_actor(e)
 			await frames(2)
+	Content.tuning.throwers.rethink = wait
 
 ## Whatever goes wrong with the last man of a wave: the wave comes to its end.
 func _standstill() -> void:
