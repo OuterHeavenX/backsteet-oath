@@ -720,16 +720,16 @@ func ah_card(room) -> void:
 	save()
 	_open(room, 462.0)
 	var p: Player = room.player
-	var o := person(room, "otis", Vector2(434, 226), {"facing": 1})
-	room.act(o, "kneel", 1)
+	var o := person(room, "otis", Vector2(424, 226), {"facing": 1})
+	room.act(o, "feel", 1)
 	_bit(room, Vector2(500, 230), _bucket, {"live": true})
-	await _go(room, p, Vector2(472, 228), 85.0)
+	await _go(room, p, Vector2(476, 228), 85.0)
 	_hum(room)
 	await _rest(room, 0.6)
 	if valid(room):
-		room.act(p, "kneel", -1)
-	await _talk(room, "ah_card", {2: func(): room.act(o, "one_knee", 1), 4: func(): room.act(o, "look_up" if o.has_pose("look_up") else "one_knee", 1),
-		5: func(): room.act(p, "one_knee", -1), 6: func(): room.act(o, "kneel", 1), 7: func(): room.act(o, "one_knee", 1)})
+		room.act(p, "feel", -1)
+	await _talk(room, "ah_card", {2: func(): room.act(o, "feel", 1), 4: func(): room.act(o, "one_knee", 1),
+		5: func(): room.act(p, "one_knee", -1), 6: func(): room.act(o, "feel", 1), 7: func(): room.act(o, "one_knee", 1)})
 	_humming = false
 	if not valid(room):
 		return
@@ -834,13 +834,12 @@ func ah_off2(room) -> void:
 		_look(room, seat.x + 8.0)
 	var p: Player = room.player
 	p.position = seat
-	room.act(p, "sit", 1)
-	var t := _tess(room, seat + Vector2(27, 14), -1)
-	room.act(t, "kneel", -1)
+	room.act(p, "hold_still", 1)
+	var t := _tess(room, seat + Vector2(25, 2), -1)
+	room.act(t, "tend", -1)
 	_bit(room, t.position + Vector2(17, 5), func(n): _icon(n, "bandage", Vector2.ZERO, 15.0))
 	await _rest(room, 0.5)
-	var on: bool = await _talk(room, "ah_off2", {2: func(): room.act(t, "one_knee", -1); _bandage(room), 3: func(): room.act(t, "kneel", -1),
-		4: func(): room.act(t, "one_knee", -1), 5: func(): room.act(p, "sit", 1)})
+	var on: bool = await _talk(room, "ah_off2", {2: func(): room.act(t, "tend", -1); _bandage(room)})
 	if on:
 		await _rest(room, 0.5)
 		if valid(room):
@@ -1010,7 +1009,7 @@ func ah_off5(room) -> void:
 			_bit(room, t.position, func(n): _icon(n, "the_record", n.at_hand() + Vector2(2, 7), 15.0), {"on": t})
 			await _go(room, t, Vector2(478, 243), 60.0)
 			if valid(room):                          # U is on the second shelf from the bottom
-				room.act(t, "kneel", -1)
+				room.act(t, "tend", -1)
 				Audio.sfx("paper_slide", -8.0)
 			await _rest(room, 0.9)
 	_off_end(room, COUNTER)
@@ -1049,11 +1048,11 @@ func ah_off7(room) -> void:
 	if on and valid(room):
 		_drop_bits()
 		_look(room, 306.0)
-		_go(room, p, Vector2(320, 243), 75.0)
-		await _go(room, t, Vector2(292, 243), 75.0)
+		_go(room, p, Vector2(327, 243), 75.0)
+		await _go(room, t, Vector2(285, 243), 75.0)
 		if valid(room):
-			p.position = Vector2(320, 243)
-			room.act(t, "kneel", 1)
+			p.position = Vector2(327, 243)
+			room.act(t, "tend", 1)
 			room.act(p, "kneel", -1)
 			Audio.sfx("paper_slide", -12.0)
 		await _rest(room, 3.0)
@@ -1080,9 +1079,8 @@ func ah_off8(room) -> void:
 		room.shake(3)
 	await _rest(room, 0.7)
 	var pad := func():
-		room.act(t, "", 1)
-		_bit(room, t.position, func(n): _paper(n, n.at_hand() + Vector2(2, -2), Vector2(9, 11), 3), {"on": t, "own_light": true})
-	var on: bool = await _talk(room, "ah_off8", {0: func(): room.act(p, "", 1), 3: func(): room.act(p, "pockets", 1), 5: pad, 6: func(): room.act(t, "", -1),
+		room.act(t, "write", 1)
+	var on: bool = await _talk(room, "ah_off8", {0: func(): room.act(p, "", 1), 3: func(): room.act(p, "pockets", 1), 5: pad, 6: func(): room.act(t, "write", -1),
 		7: func(): room.act(p, "laugh", 1), 8: func(): room.act(t, "laugh", -1)})
 	if on and valid(room):
 		_bit(room, Vector2(549, 262), func(n):         # it comes down between them, from side to side
@@ -1257,6 +1255,7 @@ func ah_m50(room) -> void:
 	_open(room, 366.0, 1.5, 232.0)
 	var p: Player = room.player
 	var dot := person(room, "dot", Vector2(380, 246), {"facing": -1})
+	dot.apply_sheet(SpriteLib.character("dot_coat"))      # she has only just come from the bus
 	_bit(room, Vector2(424, 263), func(n): _icon(n, "egg_basket", Vector2(0, -23), 24.0))
 	await _go(room, p, Vector2(334, 284), 100.0)
 	face(p, 1)
@@ -1302,6 +1301,7 @@ func ah_m75(room) -> void:
 		4: func(): face(price, -1), 5: func(): face(price, 1), 6: func(): face(price, -1)})
 	if on:
 		_go(room, eli, Vector2(150, 330), 120.0)
+		room.act(price, "wave", -1)              # after him, very friendly
 		await _rest(room, 1.1)
 	if valid(room):
 		_done()

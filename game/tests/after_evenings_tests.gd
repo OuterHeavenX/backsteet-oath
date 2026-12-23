@@ -300,6 +300,10 @@ func one(no: int, skip: int = -1, shots: Dictionary = {}) -> void:
 		await until(func(): return not w.dialogue.active, 1800)
 		await frames(90)
 		await snap("off8_feather")
+	if skip < 0 and no in [5, 7]:
+		check(await until(func(): return npc("tess").scripted_anim == "tend", 1800), what + ": down at the lower shelf")
+		await frames(20)
+		await snap("off%d_shelf" % no)
 	await ended(what)
 	var secs := (Engine.get_physics_frames() - from) / 60.0
 	if skip < 0:
@@ -316,7 +320,7 @@ func one(no: int, skip: int = -1, shots: Dictionary = {}) -> void:
 
 func _off_a() -> void:
 	await one(1, -1, {"What's it sound like": "off1"})
-	await one(2, -1, {"all over my request": "off2"})
+	await one(2, -1, {"all over my request": "off2", "You're good at this": "off2_hand"})
 	await one(3, -1, {"It's packed, Nico": "off3"})
 
 func _off_b() -> void:
@@ -326,7 +330,7 @@ func _off_b() -> void:
 func _off_c() -> void:
 	await one(6, -1, {"There's one.": "off6"})
 	await one(7, -1, {"I said she's out": "off7"})
-	await one(8, -1, {"Are we fighting": "off8"})
+	await one(8, -1, {"Are we fighting": "off8", "What are you writing": "off8_write", "Arguments, Sept": "off8_talk"})
 
 func _off_d() -> void:
 	skip_at = -1
@@ -420,6 +424,9 @@ func _m75() -> void:
 		if skip < 0:
 			await until(func(): return heard("Jaywalking"), 1800)
 			await shot("m75")
+			await until(func(): return npc("price").scripted_anim == "wave", 1800)
+			await frames(25)
+			await snap("m75_wave")
 		await ended(what)
 		check(npc("eli").position == Vector2(150, 262) and npc("price").position == Vector2(600, 258) and S().due("int_diner") == "", what + ": everybody is back, once")
 		tidy(what)

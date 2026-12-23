@@ -10,7 +10,7 @@ extends Node2D
 ##   await dot.go(Vector2(520, 220), 90.0)
 ##   DayGuest.forget()                 the day is over
 
-const POSES := ["stand", "walk", "talk", "look_up", "wave", "cheer", "sit", "attention", "hold", "salute"]
+const POSES := ["stand", "walk", "talk", "look_up", "wave", "cheer", "sit", "attention", "hold", "salute", "drive", "cap_off"]
 static var _cut: Dictionary = {}          # sheet -> {pose: {fps, from, frames: [[texture, where it lies, size]]}}
 
 var room: Node

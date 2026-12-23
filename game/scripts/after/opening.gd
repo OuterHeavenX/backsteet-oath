@@ -193,6 +193,11 @@ func _read_out(room, npc: NPC, no: int, second: String) -> void:
 	var price: NPC = null
 	if no == 1 and room.find_npc("price") == null:
 		price = person(room, "price", Vector2(npc.position.x - 52.0 * side, room.walk_top + 14.0), {"facing": side})
+	var sits: NPC = room.find_npc("price") if no == 1 else null          # on her stool, across the counter from her
+	if sits != null:
+		sits.position = Vector2(373 - 52 * side, 275)
+		face(sits, side)
+		pose(sits, "sit")
 	var on: bool = await _story()._talk(room, "ah_l%d_a" % no)
 	pose(p, "")
 	if on:
@@ -203,6 +208,8 @@ func _read_out(room, npc: NPC, no: int, second: String) -> void:
 		Audio.sfx("splash", 2.0, 0.0, 0.6)
 	if price != null and is_instance_valid(price) and valid(room):
 		room.remove_npc(price)
+	elif sits != null and valid(room):
+		_story()._go(room, sits, sits.home, 90.0)
 	close(room)
 
 func show_letter(no: int) -> void:
@@ -780,24 +787,7 @@ func _on_the_way(room, x: float, said: Dictionary) -> void:
 				_guests.alvarez.say("ah_walk4")
 				Audio.sfx("dog_bark", -8.0)
 			"duke":
-				_guests.duke.pose = "attention"
-				_cap_in_hand(_guests.duke)
-
-## Duke says nothing. His cap is in his hand, that is a great deal.
-func _cap_in_hand(g: DayGuest) -> void:
-	g.add_child(CapHeld.new())
-
-class CapHeld extends Node2D:
-	func _draw() -> void:
-		var cap := SpriteLib.tex(SpriteLib.HAT_DIR + "flatcap.png")
-		if cap != null:                       # the checked one out of the hatbox, upside up, against his trouser leg
-			draw_set_transform(Vector2(-10, -31), 0.35, Vector2.ONE * 0.42)
-			draw_texture(cap, -cap.get_size() * 0.5)
-			draw_set_transform(Vector2.ZERO)
-			return
-		draw_colored_polygon(PackedVector2Array([Vector2(-15, -30), Vector2(-13, -34.6), Vector2(-6, -35), Vector2(-4, -30)]), Color("1c1226"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-14, -30.8), Vector2(-12.4, -33.8), Vector2(-6.6, -34.2), Vector2(-5, -30.8)]), Color("56708f"))
-		draw_rect(Rect2(-18, -31, 6, 1.4), Color("1c1226"))
+				_guests.duke.pose = "cap_off"
 
 func _let_go(room, he: Vector2, she: Vector2) -> void:
 	room.set_cutscene(true)
@@ -922,7 +912,7 @@ func _step3(r: int) -> void:
 	nine = TrainNine.put(room, 1230.0, 430.0, 1204.0)
 	nine.garland = true
 	nine.glow = 0.5
-	_ride(_guest(room, "otis", Vector2(1204, 190), -1), TrainNine.WINDOWS[0] - 8.0)
+	_ride(_guest(room, "otis", Vector2(1204, 190), -1), TrainNine.WINDOWS[0] - 8.0, "drive")
 	room.focus_camera(560, 1.0)
 	_watch(room)
 	await dark(false, 0.8)
@@ -941,6 +931,7 @@ func _step3(r: int) -> void:
 	nine.open(true)
 	if not _skipped:
 		for i in 2:
+			_guests.otis.pose = ["wave", "drive"][i]
 			_guests.otis.say("ah_open3_otis", i)
 			await _beat(room, r, 2.6)
 			if not _ok(room, r):
@@ -1550,7 +1541,7 @@ func _leave(room, r: int) -> void:
 		if _guests.has(g[0]):
 			_guests[g[0]].stay(Vector2(g[1], g[2]), -1)
 	if is_instance_valid(_guests.get("otis")):           # somebody has to drive
-		_ride(_guests.otis, TrainNine.WINDOWS[0] - 8.0)
+		_ride(_guests.otis, TrainNine.WINDOWS[0] - 8.0, "drive")
 	for a in [p, t, she]:
 		face(a, -1)
 	face(arthur, -1)

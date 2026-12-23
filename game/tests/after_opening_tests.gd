@@ -334,11 +334,16 @@ func _deliver(no: int, id: String, r: String, x: int) -> void:
 	(func():
 		await Story.talk(room(), n)
 		over[0] = true).call()
+	if no == 1:
+		await frames(20)
+		check(npc("price").scripted_anim == "sit", "letter 1: Price is on her stool")
 	await hands(func(): return w.ui_layer.get_children().any(func(c): return c is LetterCard) or over[0], 1200, "still")
 	check(not over[0], "letter %d: there is a card" % no)
 	if no in [1, 9]:
 		await frames(24)
 		await snap("letter_%d" % no)
+	if no == 1 and await hands(func(): return w.dialogue.active and w.dialogue.idx >= 1 and not w.ui_layer.get_children().any(func(c): return c is LetterCard), 2400, "still"):
+		await snap("letter_1_price")
 	check(await hands(func(): return over[0], 3000, "still"), "letter %d: read out" % no)
 	await quiet_moment()
 
