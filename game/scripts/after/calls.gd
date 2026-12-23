@@ -504,11 +504,16 @@ func _moment() -> String:
 		return ""
 	if After.job == self and (str(row.get("table", "")) == "hats" or str(row.get("id", "")) in LATER):
 		return ""
-	return str(story.due("int_records"))
+	return str(story.due(_booth()))
+
+## Where Tess is with her microphone: a moment never plays in an empty shop (story.gd).
+func _booth() -> String:
+	var story: Node = After.parts.get("story")
+	return story.booth() if story != null and story.has_method("booth") else "int_records"
 
 ## By way of the shop: the moment there, and then the call he has tapped. False = this try is over.
 func _shop(id: String, r: int) -> bool:
-	if not await _into_shop(r):
+	if not await _into_shop(r, _booth()):
 		return false
 	book()["moment"] = int(book().get("won", 0))
 	var story: Node = After.parts.get("story")
@@ -521,10 +526,10 @@ func _shop(id: String, r: int) -> bool:
 	await curtain(true)
 	return mine(r)
 
-func _into_shop(r: int) -> bool:
+func _into_shop(r: int, id: String = "int_records") -> bool:
 	state = "shop"
 	GameState.night = false
-	if not await world.change_room("int_records", "x:226") or not mine(r):
+	if not await world.change_room(id, "x:226") or not mine(r):
 		return false
 	_no_curtain()
 	return true
