@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## What the evenings after the story do to a save, and what a save does to them: games finished in 1.8.0 and before, broken books,
 ## New Game+, a browser closed at any moment. The three saves in fixtures/saves_1_8_0 were played by the bot with the released game.
 
-const PARTS := ["old", "broken", "there_and_back", "again", "second", "halfway", "sheet", "left", "small"]
+const PARTS := ["old", "broken", "there_and_back", "again", "second", "bag", "halfway", "sheet", "left", "small"]
 const OLD := "res://tests/fixtures/saves_1_8_0/save_%s.json"
 
 func _load(path: String) -> void:
@@ -150,6 +150,27 @@ func _second() -> void:
 		w._load_room("iy_foundry", "west")
 		await frames(3)
 		check(room().props.any(func(p): return str(p.talk) == "odd_ida") == told, "second: and so do the things of the odd calls (%s)" % told)
+
+## Letters that were still in his bag when the story began again: they wait there until its second ending.
+func _bag() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 40})
+	GameState.after["story"] = {"list": 1, "found": 1 + 16 + 1024, "given": 0, "l5b": 1}
+	check(not After.parts.opening.pause_card().is_empty(), "bag: after the ending the pause menu shows them")
+	GameState.start_new_game_plus()
+	SaveService.save_game()
+	await close_and_load()
+	GameState.set_stage("act2")
+	check(After.parts.opening.pause_card().is_empty(), "bag: in a new telling it does not")
+	for row in [["cm_pier", "hollis_sister"], ["bw_carousel", "birdie"], ["int_diner", "dot"]]:
+		w._load_room(row[0], "x:400")
+		await quiet_moment()
+		var n: NPC = npc(row[1])
+		if n == null:
+			n = room().spawn_npc(row[1], row[1], nico().position + Vector2(40, 0), {"mode": "idle"})
+		var took := [false]
+		(func(): took[0] = await After.talk(room(), n)).call()
+		await frames(200)
+		check(not took[0] and not GameState.has_flag("ah_letter_5") and int(GameState.after.story.given) == 0, "bag: %s hears nothing of a letter (%s, %d)" % [row[1], took[0], int(GameState.after.story.given)])
 
 ## New Game+ begun in the middle of Opening Day and of a service: after the second ending neither goes on by itself.
 func _halfway() -> void:
