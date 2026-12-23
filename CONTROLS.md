@@ -36,6 +36,7 @@ Menus: arrows/WASD or D-pad/stick to move, **Enter/Space/J/E** or **A** to confi
 - **Long moments without a text box:** tap **SKIP** in the corner, or press Esc or B. When no button is there, the first tap or
   press brings it up and the second one skips. Where Nico can still move (the dance, the walk home) hold **Guard** instead;
   Pause opens the menu there as always.
+- **The credits** run faster while a button or a finger is held; **SKIP** ends them.
 
 ## The fair on Lamplight Pier (Act IV)
 Nothing here can end the story: a game that is lost, skipped or only watched goes on just the same.
@@ -49,6 +50,29 @@ Nothing here can end the story: a game that is lost, skipped or only watched goe
 | The dance | Left and Right turn the two. Punch or Kick is a dip, Jump a twirl; both wait for the beat |
 | Top of the wheel | Hold Guard, or a finger on the sign, to take her hand |
 | The walk home | Hold the stick to the west. Letting go stops them, and that is all right |
+
+## A Hundred Lamps (after the story)
+Nothing new to learn: PUNCH alone wins every fight of an evening, and so does KICK alone. ACTION, guarding and the techniques make it quicker.
+Whoever is knocked out, hangs up, leaves the tent or rides home keeps what was won so far; every evening can be tried again.
+**Pause** has a card for the lamps, the calls, the tent and the line as soon as they are open, and while one of them runs a red card that ends it.
+
+| Where | What to do |
+|---|---|
+| Lamp map (Pause, or a lit string of lights in a street) | Pick a place on the map, then a lamp: it says who keeps it and what lights it. The button below goes there. **Q / E** or **LB / RB** switch places |
+| Night Calls (the switchboard in Rosie's Records) | Pick one of three cards. Bells on a card are the heat: tougher, better paid. After a call: the next one, or stay in the street |
+| The loud one | One of them wears a hat. When he goes down, the rest lose heart |
+| Shutter | Hit whoever hits the shutter. ACTION puts Nico's back against it when nobody is near |
+| Paint | One hit stops a brush. They paint three walls at once |
+| Chase | Hold the stick, jump what he throws, hit him from behind |
+| Duel | A ring that pushes back. Watch what he always does |
+| Lamps out | A breaker that is off hums. The louder, the closer |
+| Walk them home | Nobody touches them under a lamp. ACTION: WAIT HERE, ACTION again: COME ON |
+| Carry it home | ACTION puts it down; set it on a bench before a fight |
+| Moving men | What they drop goes back inside. Bang on the van and something slides out |
+| The Big Top (east end of the Midway) | Three bouts an evening, the last against a guest. The house wants a show: never the same blow twice. **ACTION on the star** in the ring shows off, and is the quickest way to applause when nobody is close |
+| Line 4 to the Sea (the lift in the Cargo Vault) | Walk into one of the lit doors, or tap it: the coins above it say what it pays, the sign what waits. **PUNCH** or **KICK** in front of a door takes it too |
+| The tube at a station | What goes up the tube is safe, the rest is lost with a knockout. Riding on without sending makes the next section pay more |
+| Men with a watch | They strike together when the minute is full. Floor the one with the watch and the others lose the beat |
 
 ## Moves
 | Move | Input |

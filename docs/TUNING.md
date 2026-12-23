@@ -40,6 +40,17 @@ in Act IV for a Nico who begins it at level 23 or more, and in courier ambushes,
 Archetype base HP / XP: brawler 40/9, flanker 32/9, blocker 52/12, heavy 95/18, weapon 46/12, thrower 30/10.
 At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights; 3 in Act IV for a Nico who begins it at level 18 or more). Room population cap: 6 (5 on Relaxed).
 
+## A Hundred Lamps (`data/after/*.json`)
+- **Pay** (`tuning.pay` in `lamps.json`, `scripts/after/pay.gd`): XP is a share of the bar, 5 % for each nominal minute, times `1 + 0.15 · heat`,
+  times the grade; cash $15 a minute times `1 + level / 20`; one ticket a minute (`+0.1 · heat`). A lamp is worth 3 tickets. At level 30 every full
+  bar is a night stripe and ten tickets.
+- **Foes** (`Pay.foes`): tier `2 + (level - 6) / 4`, not below the place's own, plus the heat, 8 at the most; every step beyond adds 12 % health and 6 %
+  power. The first night of a district is held at its own tier.
+- **Heat** (`calls.json`, `own.num.heat`): +1 for a call won, +2 for a hot one, -2 for a lost one, 10 at the most.
+- **The bag of the line** (`line.json`, `own.num.bag`): a coin is 2 % of a bar at depth 1; riding on without sending adds 20 % a station, 60 % at the
+  most; a knockout loses half of what is in the bag.
+- **Prizes:** 25 cost 640 tickets together; a player with a hundred lamps has won about 700.
+
 ## Economy
 - Earnings: the bot banked **$2,354** over all four acts without spending (about $1,300 by Rook's defeat). The 37 side jobs pay
   $3,255 more when each is done once, plus Cup rematches at $25 each, courier runs and night runs.

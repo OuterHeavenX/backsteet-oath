@@ -1,10 +1,11 @@
 # HANDOFF — continuation notes
 
-**Version:** 1.8.0-rc2, published on the play link: step 4 of the longer-game plan (Act IV, "West") and the scenery upgrade. Its zips
-are not uploaded yet (over 100 MB each; `release-builds` still holds those of 1.7.2-rc1). Everything that changed: `CHANGELOG.md`.
+**Version:** 1.9.0-rc1, step 5 of the longer-game plan (what can be played again and again: "A Hundred Lamps"). Its zips, like those of 1.8.0,
+are over 100 MB each and not uploaded; `release-builds` still holds those of 1.7.2-rc1. Everything that changed: `CHANGELOG.md`.
 **The plan for a game of five hours,** one release a step: 1 progression (1.5), 2 Tess (1.6), 3 side chains (1.7), 4 Act IV
-(1.8), 5 grind loops (Deep Tunnels, Ladder II, turf flare-ups), 6 balance pass and bot timing.
-**Where to read:** Act IV: design `docs/ACT_FOUR.md`, how its scenes are built `game/scripts/act4/README.md`. Scenery: manual
+(1.8), 5 grind loops (1.9: Night Calls, the Big Top, Line 4), 6 balance pass and bot timing.
+**Where to read:** A Hundred Lamps: plan `docs/AFTER_HOURS.md` (it names the design files in `docs/after_hours/`), how its pieces are built
+`game/scripts/after/README.md`; its data and texts are `game/data/after/*.json`, edited by hand (no generator). Act IV: design `docs/ACT_FOUR.md`, how its scenes are built `game/scripts/act4/README.md`. Scenery: manual
 `tools/scenery/README.md`, look `tools/scenery/ART_DIRECTION.md`, ledger `docs/assets/ENVIRONMENTS_V3.md`. Characters and poses:
 `tools/art2/chars/README.md`. Tess: `docs/TESS_STORY.md`. Side chains: `docs/SIDE_CHAINS.md` (code `chains.gd`, data
 `tools/content/side_chains_data.py`). Act IV data and texts are written by `python3 tools/content/act_four_data.py` from
@@ -36,8 +37,9 @@ godot --headless --fixed-fps 60 res://tests/feature_tests.tscn
 godot --headless --fixed-fps 60 res://tests/quest_tests.tscn
 godot --headless --fixed-fps 60 res://tests/chains_tests.tscn     # the four side-quest chains
 ONLY=fence godot --headless --fixed-fps 60 res://tests/act4_west_tests.tscn   # one part of an Act IV suite (all: without ONLY)
+ONLY=whole UNTIL=100 godot --headless --fixed-fps 60 res://tests/after_play_tests.tscn   # the evenings after the story, lamp by lamp
 godot --headless --fixed-fps 60 res://tests/autoplay.tscn        # report: user://autoplay_report.json
-cd .. && python3 tools/package.py 1.8.0-rc2                      # exports + zips into release/
+cd .. && python3 tools/package.py 1.9.0-rc1                      # exports + zips into release/
 SHOT_ROOM=oq_kettle SHOT_STEPS="wait:2;shot:x" tools/shots.sh /tmp/shots   # screenshots via Xvfb
 node tools/webtest/game_test.js http://127.0.0.1:8765/web/index.html?bo_debug=1 /tmp/out
 # shops by touch: needs a DEBUG web export (python3 tools/export_web.py <dir> --debug)

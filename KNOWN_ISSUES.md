@@ -1,13 +1,13 @@
-# Known Issues & Limitations (1.8.0-rc2)
+# Known Issues & Limitations (1.9.0-rc1)
 
 No known blocker or major bugs remain in the main campaign or on the tested platforms. The automated campaign
 run and every test suite pass on this build (see `CHANGELOG.md` for the numbers).
 
 ## Release gates still open
-- **The zips of 1.8.0 are not up yet.** The play link https://outerheavenx.github.io/backsteet-oath/ (GitHub Pages, branch `release-builds`)
-  serves 1.8.0-rc2. Its zips (136 to 235 MB) are too large for a branch, so `release-builds` still holds those of 1.7.2-rc1;
+- **The zips of 1.8.0 and 1.9.0 are not up.** The play link https://outerheavenx.github.io/backsteet-oath/ is GitHub Pages on the branch
+  `release-builds`. The zips (over 100 MB each) are too large for a branch, so `release-builds` still holds those of 1.7.2-rc1;
   the itch.io page holds whatever was last uploaded by hand.
-- **Human playtest not performed.** Nobody has played 1.8.0, or any version, start to finish. A five-person
+- **Human playtest not performed.** Nobody has played 1.9.0, or any version, start to finish. A five-person
   first-time test is prepared in `docs/polish/PLAYTEST_KIT.md`. Campaign length for a person is unknown: the bot takes
   about 100 in-game minutes for the four acts without shopping or side jobs (about 60 for the three acts of 1.7.2).
   This is the reason for the `-rc` label.
@@ -25,7 +25,24 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 - **Windows build** is exported but was not launched (no Windows machine available).
 - **itch.io not updated by this build.** The page holds whatever was last uploaded by hand.
 
+## 1.9.0-rc1 (A Hundred Lamps)
+- **Nobody has played it.** Every call, guest, stop, guardian and scene was played by tests, and a test player went through whole evenings by
+  itself; no person has. Whether it stays fun for hours is exactly what cannot be measured here.
+- **How long it lasts is an estimate.** A person is thought to need about twice as long as the test player, which makes it eight to ten hours
+  from the ending to the hundredth lamp. Pay, heat and prices are set for that pace.
+- **It opens after the story** (the first night calls during the Underline stage, everything else after the ending). A game that has
+  just begun shows nothing of it yet.
+- **One button is enough, and it shows.** All fights can be won with PUNCH alone or KICK alone at heat 0. A few calls are close when KICK is the
+  only button (they are named in `docs/TUNING.md`). From heat 6 on they are meant to be hard.
+- **The new songs and sounds have not been listened to** (six pieces, 26 sounds). Three things follow the music by the clock of the sound
+  system: the stationmaster's timetable, the two marches of the tent and the choir in the tunnel. How well they stay together in a browser is
+  not known.
+- **Weight on a tablet is unknown** for the full house of the Big Top, for Opening Day with its many people and for the wet tunnel.
+- **A game saved while an evening runs** goes on from its last pause (the tent, the line) or from the street (a call). Closing the page in the
+  middle of a fight loses that fight, nothing else.
+
 ## 1.8.0-rc1 and -rc2 (Act IV and the new look of the town)
+- **Superseded by 1.9.0-rc1.**
 - **Nobody has played it.** Scenes, fights and side jobs are checked by tests, by photographs of the running game and by
   automatic runs, not by a person. Whether the jokes land, the love story works and the stalls at the fair are fun is unknown.
 - **Balance is measured on bots only.** They reach the end at level 18. The wrecking ball takes them three to four minutes, Everett Quill

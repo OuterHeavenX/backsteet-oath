@@ -1,6 +1,6 @@
 # itch.io page draft: BACKSTREET OATH
 
-Written for 1.8.0-rc2. **The page itself has not been updated yet;** nothing is uploaded from here without the owner's word.
+Written for 1.9.0-rc1. **The page itself has not been updated yet;** nothing is uploaded from here without the owner's word.
 
 ## Page settings
 | Field | Value |
@@ -19,11 +19,11 @@ Written for 1.8.0-rc2. **The page itself has not been updated yet;** nothing is 
 | Average session | A few hours |
 | Languages | English |
 | Cover image | `release/itch/cover_630x500.png` (630×500) |
-| Screenshots | `release/itch/screenshot_1_kettle_street.png` … `screenshot_8_diner_shop.png` (1280×720, real gameplay); key art `key_art_1280x720.png`. **Take them again for 1.8.0:** the old ones show the look before the streets were repainted, and `tools/make_itch_assets.py` still builds the cover from the old title |
+| Screenshots | `release/itch/screenshot_1_kettle_street.png` … `screenshot_8_diner_shop.png` (1280×720, real gameplay); key art `key_art_1280x720.png`. **Take them again:** the old ones show the look before the streets were repainted, and `tools/make_itch_assets.py` still builds the cover from the old title |
 | Content note | Cartoon fistfights and improvised-weapon violence (no blood, no guns). Mild peril, arson mentioned in the story, a tender love story (a dance, a kiss). |
 
 ### Embed options (HTML upload)
-- Upload `backstreet-oath-v1.8.0-rc2-web.zip` (four data files inside, `index.pck` and `later1.pck` to `later3.pck`: they stay side by side) and tick **"This file will be played in the browser"**.
+- Upload `backstreet-oath-v1.9.0-rc1-web.zip` (five data files inside, `index.pck` and `later1.pck` to `later4.pck`: they stay side by side) and tick **"This file will be played in the browser"**.
 - Viewport: **1280 × 720**. Tick **Mobile friendly** (orientation: **Landscape**), **Fullscreen button**.
   Leave **"Automatically start on page load"** off; the game waits for a click or key press to start audio anyway.
 - **SharedArrayBuffer support: leave OFF.** The build is single-threaded and needs no special headers.
@@ -43,7 +43,7 @@ and gang bosses with something to say.
 **Fight like it's 1988**
 - Combos, finishers, running attacks, jump kicks, a guard with a forgiving *perfect guard* reward.
 - Grab dizzy thugs and throw them into their friends. Lift crates and trash cans. Roll a tire down the street.
-- 25 weapons in 6 families: wrenches and mallets, bats, pipes and umbrellas, chains and belts, bottles and bricks, road signs,
+- 26 weapons in 6 families: wrenches and mallets, bats, pipes and umbrellas, chains and belts, bottles and bricks, road signs,
   a cake for thirty-one...
 - Ten fighting manuals to buy and master, from the Rising Kick to the secret Oath Breaker.
 
@@ -54,8 +54,9 @@ and gang bosses with something to say.
 - Weapon mastery and Mara's five-tier workbench upgrades.
 
 **A neighborhood worth saving**
-- 51 hand-built places in nine parts of town: Old Quarter, Canal Market, Ironworks Yard, Neon Mile, the abandoned
-  Underline, Floodgate Road, Rook's Warehouse, the old boardwalk behind the fence, and uptown, where the letters come from.
+- 58 hand-built places in ten parts of town: Old Quarter, Canal Market, Ironworks Yard, Neon Mile, the abandoned
+  Underline, Floodgate Road, Rook's Warehouse, the old boardwalk behind the fence, uptown, where the letters come from, and the drowned
+  line below them all.
 - Ten story bosses with readable patterns: a lights-out tunnel brawl, a strongwoman who plays catch with barrels, and a
   crane that comes for the Ferris wheel at sunrise.
 - A complete story in four acts with funny, heartfelt dialogue, a love story that runs through all of it, a real ending
@@ -64,6 +65,16 @@ and gang bosses with something to say.
   listen to a fortune teller in a glass box, run rush parcels across town against the clock...
 - Lamplight Pier: once the fair is open, throw bottles, ring the bell, win a walrus and dance to the last song.
 - Benny's nine-bout fight ladder with a six-year champion to dethrone, and New Game+ for tougher streets.
+
+**A hundred lamps to light when the story is over**
+- **Night calls:** Tess takes requests on the radio, and somebody always needs a hand. Fifty-four calls of nine kinds, bells that make
+  them tougher, and eight gentlemen in very large hats.
+- **The Big Top:** a circus tent on the pier. Eight evenings against old friends who fight for the applause, in front of a house that
+  wants a show, and an open ring for whoever cannot stop.
+- **Line 4 to the Sea:** a tunnel that was closed in 1971 and never told. Pick a lit door, see what waits behind it, and decide at every
+  station whether to send your bag home or ride on.
+- Tickets for hats (for Nico, for Tess, for the dog), records that change the rules, a silent caller, twelve letters that were never
+  delivered, and one more wedding.
 
 **Play your way**
 - Keyboard, any controller (Steam Deck native Linux build) or touch controls in mobile browsers (landscape).
@@ -92,9 +103,9 @@ This build was produced in an environment whose network policy **blocks itch.io 
 2. Install butler (https://itch.io/docs/butler/) and log in once: `butler login`.
 3. Push the three channels from the `release/` folder:
    ```bash
-   butler push backstreet-oath-v1.8.0-rc2-web.zip            <your-account>/backstreet-oath:html5 --userversion 1.8.0-rc2
-   butler push backstreet-oath-v1.8.0-rc2-linux-x86_64.zip   <your-account>/backstreet-oath:linux --userversion 1.8.0-rc2
-   butler push backstreet-oath-v1.8.0-rc2-windows-x86_64.zip <your-account>/backstreet-oath:windows --userversion 1.8.0-rc2
+   butler push backstreet-oath-v1.9.0-rc1-web.zip            <your-account>/backstreet-oath:html5 --userversion 1.9.0-rc1
+   butler push backstreet-oath-v1.9.0-rc1-linux-x86_64.zip   <your-account>/backstreet-oath:linux --userversion 1.9.0-rc1
+   butler push backstreet-oath-v1.9.0-rc1-windows-x86_64.zip <your-account>/backstreet-oath:windows --userversion 1.9.0-rc1
    butler status <your-account>/backstreet-oath
    ```
 4. On the page's Edit screen: mark the `html5` upload "played in the browser", set the viewport to 1280×720, and
@@ -102,7 +113,7 @@ This build was produced in an environment whose network policy **blocks itch.io 
    platform tags.
 5. Open the page while it is still restricted and check:
    - The browser build boots, starts on a click, plays audio, and saves across a reload.
-   - The street after Canal Market opens: from there on the pictures come out of `later1.pck` to `later3.pck`.
+   - The street after Canal Market opens: from there on the pictures come out of `later1.pck` to `later4.pck`.
    - The fullscreen button works.
    - The Linux zip downloads and launches.
 
