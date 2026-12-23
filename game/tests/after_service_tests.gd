@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## The bot has one thumb and one button: it walks to a door and strikes there, fights, walks west when nobody is left, and takes at the
 ## tube what the test tells it to.
 
-const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "station_stop", "loop",
+const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "drill_ko", "station_stop", "loop",
 	"day", "idle", "ten18", "ten30", "pays", "pays_kick", "pays_hot", "pays_hot_kick", "board", "ways", "wake", "looks"]
 
 var l: Node:
@@ -497,6 +497,28 @@ func _leave_low() -> void:
 	check(last_home.get("how", "") == "left" and int(last_home.get("tickets", 0)) == 2, "leave_low: he has left, with half of the bag (%s)" % last_home)
 	await quiet_moment()
 	tidy("leave_low")
+
+## The drill of the timetable outside any service, on an evening on which a service has already ended: he goes down in it.
+func _drill_ko() -> void:
+	await _landing({"level": 24}, {"services": 6, "seen": ["check"]}, OPEN + ["sx_day"])
+	await _begin()
+	l.give_up()
+	await press_sheet("stay")
+	await until(func(): return not last_home.is_empty(), 900)
+	await quiet_moment()
+	tidy("drill_ko, before")
+	await w.change_room("sx_sea", "x:900")
+	await quiet_moment()
+	After.parts.arthur.drill(room())
+	check(await until(func(): return l.stop is LinePlatform and l.stop.mode == "drill", 1200), "drill_ko: the drill, without a service")
+	await frames(120)
+	floor_him()
+	check(await until(func(): return After.job == null, 900), "drill_ko: he goes down, and it is over")
+	god = true
+	await frames(90)
+	check(not nico().dead and nico().hp > 0 and nico().state != "knockdown", "drill_ko: he is on his feet (%s, %d)" % [nico().state, nico().hp])
+	await quiet_moment()
+	tidy("drill_ko")
 
 func _leave() -> void:
 	await _landing({}, {"services": 2, "seen": ["check"]}, OPEN)
