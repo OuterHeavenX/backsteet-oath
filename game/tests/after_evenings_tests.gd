@@ -420,6 +420,9 @@ func _m75() -> void:
 		if skip < 0:
 			await until(func(): return heard("Jaywalking"), 1800)
 			await shot("m75")
+			await until(func(): return npc("price").scripted_anim == "wave", 1800)
+			await frames(25)
+			await snap("m75_wave")
 		await ended(what)
 		check(npc("eli").position == Vector2(150, 262) and npc("price").position == Vector2(600, 258) and S().due("int_diner") == "", what + ": everybody is back, once")
 		tidy(what)

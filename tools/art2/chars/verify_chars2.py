@@ -75,7 +75,7 @@ for cid in ids:
     for k in scene:
         if k not in a:
             errs.append('missing ' + k)
-    if cid in ('biscuit', 'ball'):                                      # no person: no height, no fighter's minimum
+    if cid in ('biscuit', 'ball', 'dot_coat'):                                      # no person, or only the quiet poses: no fighter's minimum
         print('%-14s %3d frames %4dx%-4d height %3d %s' % (cid, n, W, H, js['height'], 'OK' if not errs else 'FAIL ' + '; '.join(errs[:6])))
         bad += bool(errs)
         continue

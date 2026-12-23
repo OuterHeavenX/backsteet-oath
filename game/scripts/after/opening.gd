@@ -712,11 +712,6 @@ func _step1(r: int) -> void:
 		await walk(room, price, Vector2(212, 238), 70.0)
 	if not _ok(room, r):
 		return
-	pose(price, "wave")                            # to him at the stop; then she holds the door
-	await _beat(room, r, 0.9)
-	if not _ok(room, r):
-		return
-	pose(price, "")
 	face(price, 1)
 	await _beat(room, r, 0.6)
 	if not _ok(room, r):

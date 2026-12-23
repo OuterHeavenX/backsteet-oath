@@ -1269,6 +1269,7 @@ func ah_m75(room) -> void:
 		4: func(): face(price, -1), 5: func(): face(price, 1), 6: func(): face(price, -1)})
 	if on:
 		_go(room, eli, Vector2(150, 330), 120.0)
+		room.act(price, "wave", -1)              # after him, very friendly
 		await _rest(room, 1.1)
 	if valid(room):
 		_done()

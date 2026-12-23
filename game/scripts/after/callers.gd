@@ -602,7 +602,7 @@ func _broom(n: Node2D) -> void:
 	if way.y < 0.5:
 		way = Vector2(0.5, 1.0).normalized()
 	var foot: Vector2 = h + way * ((-1.0 - h.y) / way.y)
-	for part in [[foot, h + way * 10.4], [h + way * 6.8, h + way * 1.8], [h - way * 1.8, h - way * 7.0]]:      # her fists are closed round it
+	for part in [[foot, h + way * 10.4], [h + way * 6.8, h + way * 1.8], [h - way * 1.8, h - way * 4.0]]:      # her fists are closed round it
 		n.draw_line(part[0], part[1], st.INK, 3.4)
 		n.draw_line(part[0], part[1], Color("b98a54"), 1.8)
 	var side := Vector2(6.5, 0)
