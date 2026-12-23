@@ -486,8 +486,8 @@ def lamp_light(im, k, show, toward, row_y):
         e += w * np.clip(al - np.asarray(s, np.float32) / 255, 0, 1)
     lum = rgb @ np.array([.3, .55, .15])
     base = np.array([.125, .075, .20]) * (.35 + 1.25 * lum[..., None]) + (rgb - lum[..., None]) * .075
-    out = np.clip(base, 0, 1) * (.55 + .45 * fall) * (1.0 - .06 * k) + e[..., None] * np.array([1.65, 1.08, .42]) * fall * (1.0 - .11 * k)
-    out = np.minimum(out, np.array([.84, .60, .40]))
+    out = np.clip(base, 0, 1) * (.55 + .45 * fall) * (1.0 - .06 * k) + e[..., None] * np.array([1.80, 1.12, .26]) * fall * (1.0 - .11 * k)
+    out = np.minimum(out, np.array([.90, .62, .36]))
     return Image.fromarray((np.concatenate([np.clip(out, 0, 1), al[..., None]], -1) * 255 + .5).astype('uint8'))
 
 

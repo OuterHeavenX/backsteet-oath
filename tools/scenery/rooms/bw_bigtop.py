@@ -36,6 +36,7 @@ FOOT = 214.
 LAYERS = []
 PREVIEW = ['nico', 'tess', 'dogs_heavy', 'dogs_brawler', 'strands_brawler']
 LOOK, META, LIGHTMAP = hour('bw_bigtop', 'house')
+LOOK = dict(LOOK, contrast=1.15, exposure=1.15, sat=.96)
 
 RYE, MARK, BEB, STEN = 'Rye-Regular.ttf', 'PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf', 'StardosStencil-Bold.ttf'
 STAR = (640., 281.)
@@ -79,14 +80,14 @@ def show_light(K):
     """the ring from above and hardly anything else"""
     rig.sky('#33255c', '#2a1c4c', '#3a2030', .20)
     for i, (u, c) in enumerate(((260, '#5a3a98'), (1020, '#4a4aa0'))):
-        o = geo.light('AREA', (X(u), -17., 13.), 380, c, 16., size_y=5.)
+        o = geo.light('AREA', (X(u), -17., 13.), 1000, c, 16., size_y=5.)
         o.visible_glossy = False
         geo.aim(o, (X(u), -3., 1.4))
     s = geo.light('SUN', (X(640), -8, 40), 5.4, '#ffeec8', math.radians(.6))
     s.rotation_euler = (0, 0, 0)
     gobo()
-    for u, p, c in ((640, 150, '#ffb070'), (560, 60, '#ff7a50'), (720, 60, '#ff7a50')):            # what the bright sawdust throws back at the curtain
-        o = geo.light('AREA', (X(u), -2.6, .25), p, c, 2.4, size_y=.6)
+    for u, p, c in ((640, 105, '#ffb070'), (560, 50, '#ff7a50'), (720, 50, '#ff7a50')):            # what the bright sawdust throws back at the curtain
+        o = geo.light('AREA', (X(u), -2.6, .75), p, c, 2.4, size_y=.6)
         o.visible_glossy = False
         geo.aim(o, (X(u), .6, 2.2))
 
@@ -437,7 +438,7 @@ def pole(K, u, side):
         g.lathe([(0, .20), (.145, .20)], bx, bd, 0, flat('#6a98a0', .1), 18)
         g.ball(bx + .05, bd - .02, .30, .075, flat('#e8b848', .95), 10, .05)
         g.build()
-        geo.card(towel(), X(318), Z(166, -.23), .62, 1.02, y=-.235, glow=.06, name='card sharp')
+        geo.card(towel(), X(337), Z(168, -.23), .62, 1.02, y=-.235, glow=.06, name='card sharp')
 
 
 @art2d.cached
@@ -590,14 +591,14 @@ def drums(K, z0):
     g.box(X(489), X(547), d0 - .03, d0 + .02, z - .05, z, bt.gold(sh))
     g.build()
     x, d = X(519), 1.50
-    skin, hoop, shellm = flat('#efe6d0', .7), brass(), paint('#a8342e', .25, .15, .2, coat=.5)
+    skin, hoop, shellm = fa.lum('#f6ecd4', .16), brass(), paint('#a8342e', .25, .15, .2, coat=.5)
     g = G('bass drum')
     g.lathe([(0, 0), (.36, 0), (.36, .015), (.385, .015), (.385, .05), (.37, .055), (.37, .38), (.385, .385), (.385, .42)], x, d - .16, z + .40, shellm, 30, 'y')
     g.lathe([(0, -.004), (.35, -.004)], x, d - .16, z + .40, skin, 30, 'y')
     g.ring(x, 0, z + .40, .352, .39, d - .18, d - .12, hoop, 30)
     g.build()
-    nm = circus((('R.N. + F.S.', 1.),), 300, 84, None, '#6a2a34', None, None, RYE, .02)
-    geo.card(nm, x, z + (.25 if not on else .40), .70, .20, y=d - .17, glow=.06, name='card sharp')
+    nm = circus((('R.N. + F.S.', 1.),), 300, 84, None, '#5a1420', None, None, RYE, .02)
+    geo.card(nm, x, z + (.25 if not on else .40), .70, .20, y=d - .17, glow=.10, name='card sharp')
     if on:
         g = G('kit')
         for u, dz, rr, hh in ((499, .62, .20, .16), (509, .84, .15, .20), (529, .84, .15, .20), (540, .52, .22, .30)):
@@ -624,9 +625,9 @@ def drums(K, z0):
                 t = q / .28
                 return px, d + .45 - .85 * t, z + top(p) * (1 - .10 * t * t)
             t = (q - .28) / .72
-            hem = .10 + .34 * math.exp(-((p - .5) / .20) ** 2)                      # it hangs a little too short in the middle: one can read what stands there
+            hem = .08 + .40 * math.exp(-((p - .5) / .24) ** 4)                      # it hangs a little too short in the middle: one can read what stands there
             zz = z + top(p) * .90 * (1 - t) + hem * t
-            return px + .02 * math.sin(p * 21) * t, d - .40 - .07 * t - .035 * math.sin(p * 34) * t, zz
+            return px + .02 * math.sin(p * 21) * t, d - .40 - .07 * t - (.05 * math.sin(p * 34) + .02 * math.sin(p * 71)) * t, zz
         g.sheet(drape, 44, 16, linen_(sh))
         g.build()
         g = G('sticks')
@@ -678,24 +679,24 @@ def curtain(K):
     d = .30
     for u in (556, 724):                                                          # two gilded columns
         x = X(u)
-        g.lathe([(.24, 0), (.24, .10), (.19, .16), (.17, .24), (.15, .30), (.15, 3.10), (.20, 3.18), (.24, 3.26), (.24, 3.40)], x, d, 0, cream, 22)
+        g.lathe([(.24, 0), (.24, .10), (.19, .16), (.17, .24), (.15, .30), (.15, 4.02), (.20, 4.10), (.24, 4.18), (.24, 4.34)], x, d, 0, cream, 22)
         for i in range(3):
-            g.tube([(x + .16 * math.sin(t * 5 + i * 2.094), d - .16 * math.cos(t * 5 + i * 2.094), .30 + 2.8 * t) for t in (e / 60 for e in range(61))], .022, gd, 5)
+            g.tube([(x + .16 * math.sin(t * 5 + i * 2.094), d - .16 * math.cos(t * 5 + i * 2.094), .30 + 3.7 * t) for t in (e / 80 for e in range(81))], .022, gd, 5)
         g.lathe([(.25, 0), (.27, .03), (.25, .06)], x, d, .10, gd, 22)
-        g.lathe([(.21, 0), (.25, .04), (.21, .08)], x, d, 3.14, gd, 22)
+        g.lathe([(.21, 0), (.25, .04), (.21, .08)], x, d, 4.06, gd, 22)
     zt, z0 = Z(72, d - .05), Z(92, d - .05)
     a, b = X(548), X(732)
     g.box(a, b, d - .08, d + 1.6, z0, zt, red)                                    # the board of STRAND'S and the box behind it
     g.box(a - .05, b + .05, d - .12, d + .1, zt, zt + .07, gd)
     g.box(a - .05, b + .05, d - .12, d + .1, z0 - .06, z0 + .01, gd)
-    crest = [(X(588), zt + .06), (X(692), zt + .06), (X(688), Z(58, d)), (X(668), Z(50, d)), (X(660), Z(42, d)), (X(640), Z(37, d)), (X(620), Z(42, d)), (X(612), Z(50, d)), (X(592), Z(58, d))]
+    crest = [(X(588), zt + .06), (X(692), zt + .06), (X(690), Z(56, d)), (X(672), Z(47, d)), (X(662), Z(38, d)), (X(640), Z(32, d)), (X(618), Z(38, d)), (X(608), Z(47, d)), (X(590), Z(56, d))]
     g.slab(crest, d - .04, d + .10, red)
     g.tube([(x, d - .06, z) for x, z in crest[1:]] + [(crest[0][0], d - .06, crest[0][1])], .04, gd, 7)
     for s in (-1, 1):                                                             # two scrolls
         cx, cz = X(640 + s * 72), zt + .28
         g.tube([(cx + s * (.34 - .30 * t) * math.cos(t * 9), d - .05, cz + (.30 - .27 * t) * math.sin(t * 9)) for t in (e / 30 for e in range(31))], .035, gd, 6)
     g.build()
-    walrus(X(640), d - .10, Z(57, d - .1), sh)
+    walrus(X(640), d - .10, Z(62, d - .1), sh)
     # STRAND'S in bulbs
     word, dead = "STRAND'S", (9, 47, 88)
     halves, i, step = ([], [], []), 0, 2.45
@@ -743,18 +744,18 @@ def curtain(K):
         u0, u1 = 562 + 156 * i / m, 562 + 156 * (i + 1) / m
         xa, xb = X(u0), X(u1)
         zz = Z(92, d)
-        g.sheet(lambda p, q: (xa + (xb - xa) * p, d + .08 - .06 * math.sin(math.pi * p), zz - q * (.22 + .24 * math.sin(math.pi * p) ** .8)), 10, 5, vel)
-        g.tube([(xa + (xb - xa) * p / 10, d + .06 - .06 * math.sin(math.pi * p / 10), zz - (.22 + .24 * math.sin(math.pi * p / 10) ** .8)) for p in range(11)], .022, gd, 5)
+        g.sheet(lambda p, q: (xa + (xb - xa) * p, d + .08 - .06 * math.sin(math.pi * p), zz - q * (.16 + .22 * math.sin(math.pi * p) ** .8)), 10, 5, vel)
+        g.tube([(xa + (xb - xa) * p / 10, d + .06 - .06 * math.sin(math.pi * p / 10), zz - (.16 + .22 * math.sin(math.pi * p / 10) ** .8)) for p in range(11)], .022, gd, 5)
     g.build()
     # what is behind it: a ladder, a broom, the boards worn into two hollows
     g = G('behind the curtain')
-    g.box(X(562), X(718), 1.90, 1.95, 0, 3.4, flat('#3a2028' if not sh else '#140a18', .95))
+    g.box(X(562), X(718), 1.90, 1.95, 0, 4.4, flat('#3a2028' if not sh else '#140a18', .95))
     wd = wood('#c89a5a', .4, .6, .4)
     for s in (0, 1):
         g.rod((X(628) + s * .42, 1.2, 0), (X(630) + s * .34, 1.75, 2.7), .035, wd, 6)
     for i in range(8):
         t = (i + .6) / 8.4
-        g.rod((X(628), 1.2 + .55 * t, 2.7 * t), (X(628) + .42, 1.2 + .55 * t, 2.7 * t), .022, wd, 6)
+        g.rod((X(628), 1.2 + .55 * t, 2.7 * t), (X(628) + .42 - .02 * t, 1.2 + .55 * t, 2.7 * t), .022, wd, 6)
     g.rod((X(658), .95, .30), (X(654), 1.4, 1.75), .022, wood('#a86a38'), 6)
     g.slab([(X(658) - .17, .02), (X(658) + .17, .02), (X(658) + .10, .36), (X(658) - .10, .36)], .90, .98, flat('#d8b060', .95))
     g.build()
@@ -794,10 +795,10 @@ def drapes(K):
                 nf = 11 if sh else 8
 
                 def fn(p, q, s=s, a=a, m=m):
-                    z = 3.32 * (1 - q)
+                    z = 4.25 * (1 - q)
                     inner = m
                     if not sh:                                                    # gathered by a golden rope at two fifths of its height
-                        inner = m + s * .62 * math.exp(-((q - .60) / .16) ** 2) - s * .10 * max(0., q - .7)
+                        inner = m + s * .62 * math.exp(-((q - .66) / .14) ** 2) - s * .10 * max(0., q - .7)
                     x = a + (inner - a) * p
                     amp = .11 + .05 * q
                     w = math.sin(p * nf * 2 * math.pi + .35 * math.sin(q * 5 + ph * 2) + ph * .5 * q)
@@ -807,7 +808,7 @@ def drapes(K):
                 g.sheet(fn, nf * 14, 20, vel)
                 g.tube([(fn(p / 60, 1.)[0], fn(p / 60, 1.)[1] - .015, .07) for p in range(61)], .030, gd, 5)
                 if not sh:
-                    e = [fn(p / 24, .60) for p in range(25)]
+                    e = [fn(p / 24, .66) for p in range(25)]
                     g.tube([(v[0], v[1] - .06, v[2] + .05 * math.sin(math.pi * p / 24)) for p, v in enumerate(e)], .035, gd, 6)
                     g.lathe([(.05, .30), (.06, .26), (.035, .22), (.075, .0), (0, .0)], e[-1][0] - s * -.02, d - .24, e[-1][2] - .36, gd, 12)
             if sh and bul:                                                        # somebody is just behind it
@@ -839,6 +840,8 @@ def walrus(x, d, z, sh):
         g.slab([(x, z - .20), (x + s * .21, z - .09), (x + s * .23, z - .31)], d - .40, d - .33, paint('#c8302c', .3, .2, .2))
     g.ball(x, d - .33, z + .125, .045, flat('#3a2018', .3), 10)
     g.ball(x, d - .40, z - .20, .055, paint('#c8302c', .3, .2, .2), 10)
+    k = 1.42                                                                      # as large as the board allows, his belly behind it
+    g.v = [(x + (a - x) * k, d + (b - d) * k, z + .26 + (c - z) * k) for a, b, c in g.v]
     g.build()
 
 
@@ -1358,7 +1361,7 @@ def program(K):
 
 
 @art2d.cached
-def beach(v=4):
+def beach(v=5):
     """what one sees through the flaps: night, the path of the moon, the legs of the pier, the net on the line with forty clothespins"""
     k, W, H = 6, 104, 170                                                          # units: x 1186 .. 1290, y 50 .. 220
     im = Image.new('RGB', (W * k, H * k))
@@ -1382,10 +1385,10 @@ def beach(v=4):
     d.ellipse((mx - 26, my - 26, mx + 26, my + 26), fill='#fff6dc')
     d.ellipse((mx - 14, my - 12, mx - 2, my), fill='#e8dcc0')
     d.ellipse((mx + 4, my + 4, mx + 16, my + 14), fill='#ece0c4')
-    for i in range(64):                                                           # the path of the moon
-        t = i / 63
+    for i in range(26):                                                           # the path of the moon
+        t = i / 25
         y = (hy + .6 + 21 * t) * k
-        w = (2.2 + 3.2 * t) * k * r.uniform(.4, 1.)
+        w = (5.5 - 2.0 * t) * k * r.uniform(.35, 1.)
         x = mx + r.uniform(-1, 1) * (1.4 + 1.6 * t) * k
         d.line((x - w / 2, y, x + w / 2, y), fill=mixc('#fff0c8', '#7a90d0', r.uniform(0, .6)), width=round(2 + 2 * t))
     for i, (x, w) in enumerate(((66, 3.0), (77, 3.6), (92, 4.4))):                # the pier
@@ -1527,7 +1530,7 @@ def front_row(K):
 def front_art(us, f, show):
     """the backs of the heads as one picture"""
     cast = bt.FRONT
-    path = art2d.cached(_front_art)(us, f, show, 6)
+    path = art2d.cached(_front_art)(us, f, show, 7)
     return path
 
 
@@ -1557,7 +1560,8 @@ def _front_art(us, f, show, v):
         layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         bt._paste(layer, pic, (u - 330) * Dn - hx * k, (top + 8.) * Dn - hy * k)
         a = np.asarray(layer, np.float32) / 255
-        al, lum = a[..., 3], a[..., :3] @ np.array([.3, .55, .15])
+        al = a[..., 3]
+        lum = np.asarray(Image.fromarray(((a[..., :3] @ np.array([.3, .55, .15])) * al * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(3.2 * Dn)), np.float32) / 255
         m = Image.fromarray((al * 255).astype('uint8'))
         s = ImageChops.offset(m, 0, round(1.0 * Dn)).filter(ImageFilter.GaussianBlur(.3 * Dn))
         rim = np.clip(al - np.asarray(s, np.float32) / 255, 0, 1)[..., None]

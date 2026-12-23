@@ -3,6 +3,7 @@
 company    the ten guests of the season hand in hand with their hats on, 420 x 72, its upper left corner is the anchor and lies at (430, 168):
            0 they stand, 1 they bow (everybody in their own way; Otto's hat falls off and Duke catches it), 2 all arms up, 3 they wave"""
 import hashlib
+import json
 import os
 
 import bpy
@@ -13,19 +14,19 @@ from kit import bigtop as bt
 from scn.all import *
 
 DEN = bt.DEN
-BASE = 66.                                                                      # their feet, units below the upper edge
+BASE = 69.5                                                                     # their feet, units below the upper edge
 # figure, x in the room, what they wear, how deep and how they bow, arm in the air: near, far
 COMPANY = (
     ('rhea', 448, dict(hat=('p_rain', 'brown')), dict(lean=34., tilt=14.)),
-    ('lou', 484, dict(hat=('p_rain', 'brown')), dict(lean=46., tilt=20.)),
-    ('duke', 528, dict(hat=('p_chef', 'white')), dict(lean=16., tilt=2., look=(1., -.6), expr='surprised')),
-    ('otto', 578, dict(hat=('p_bowler', 'brown')), dict(lean=52., tilt=18.)),
-    ('jett', 622, dict(hat=('p_goggles', 'brown')), dict(lean=40., tilt=-16., expr='wry')),
-    ('mae', 662, dict(hat=('p_feathers', 'white')), dict(lean=26., tilt=10.)),
-    ('kowal', 704, dict(hat=('p_nightcap', 'blue')), dict(lean=9., tilt=16., expr='tired')),
-    ('strands_heavy', 752, {}, dict(lean=44., tilt=22.)),
-    ('birdie', 802, dict(hat=('p_crown51', 'yellow')), dict(lean=20., tilt=-8., expr='laugh')),
-    ('walter', 838, {}, dict(lean=30., tilt=12.)))
+    ('lou', 485, dict(hat=('p_rain', 'brown')), dict(lean=46., tilt=20.)),
+    ('duke', 527, dict(hat=('p_chef', 'white')), dict(lean=16., tilt=2., look=(1., -.6), expr='surprised')),
+    ('otto', 576, dict(hat=('p_bowler', 'brown')), dict(lean=52., tilt=18.)),
+    ('jett', 618, dict(hat=('p_goggles', 'brown')), dict(lean=40., tilt=-16., expr='wry')),
+    ('mae', 661, dict(hat=None), dict(lean=26., tilt=10.)),
+    ('kowal', 702, dict(hat=('p_nightcap', 'blue')), dict(lean=9., tilt=16., expr='tired')),
+    ('strands_heavy', 749, {}, dict(lean=44., tilt=22.)),
+    ('birdie', 798, dict(hat=('p_crown51', 'yellow')), dict(lean=20., tilt=-8., expr='laugh')),
+    ('walter', 834, {}, dict(lean=30., tilt=12.)))
 
 
 def _poses(j):
@@ -36,8 +37,10 @@ def _poses(j):
                 hn=(right, -21.), hf=(-left, -21.), expr='happy' if j % 3 else 'grin', look=(1., 0.))
     if who == 'kowal':
         base['expr'] = 'smile'
+    if who == 'walter':                                                           # the last one in the row holds nobody on this side
+        base['hn'] = (5., -17.)
     stand = dict(base)
-    b = dict(base, hip=(-2.2, -16.8), hn=(right, -19.), hf=(-left, -19.), **{k: v for k, v in bow.items()})
+    b = dict(base, hip=(-2.2, -16.8), hn=(right if who != 'walter' else 4., -19.), hf=(-left, -19.), **{k: v for k, v in bow.items()})
     if who == 'duke':
         b['hn'] = (13., -40.)
         b['hand_n'] = 'open'
@@ -46,7 +49,7 @@ def _poses(j):
     if j % 2:
         w.update(hn=(12., -46. + j % 3), hf=(-7., -22.))
     else:
-        w.update(hn=(9., -22.), hf=(-9., -45. - j % 3), hand_f='open')
+        w.update(hn=(14.5, -41. - j % 3), hf=(-8., -22.))
     return [stand, b, up, w]
 
 
@@ -66,6 +69,19 @@ def _picture(i):
         if who == 'otto' and i == 1:
             o['hat'] = None
         pic, ox, oy, head, hand = bt.fig(who, _poses(j)[i], o)
+        if who == 'mae':                                                          # her feathers are taller than the drawing board of the figures
+            f = Image.open(os.path.join(HERE_HATS, 'feathers.png')).convert('RGBA')
+            k = DEN / 2
+            f = f.resize((round(f.width * k * .92), round(f.height * k * .92)), Image.LANCZOS)
+            a, b = FEATHERS
+            big = Image.new('RGBA', (pic.width + 160, pic.height + 160), (0, 0, 0, 0))
+            big.alpha_composite(pic, (80, 80))
+            ox, oy = ox + 80, oy + 80
+            bt._paste(big, f, ox + head[0] + a * k * .92, oy + head[1] + b * k * .92)
+            pic = big
+        k = .93 if who == 'duke' else .97 if who in ('mae', 'otto') else 1.             # nobody's hat may touch the upper edge
+        if k != 1.:
+            pic, ox, oy, hand = pic.resize((round(pic.width * k), round(pic.height * k)), Image.LANCZOS), ox * k, oy * k, (hand[0] * k, hand[1] * k)
         bt._paste(im, pic, (u - 430) * DEN - ox, BASE * DEN - oy)
         if who == 'duke' and i == 1:                                             # he has it already
             hat = Image.open(os.path.join(HERE_HATS, 'bowler.png')).convert('RGBA')
@@ -87,6 +103,10 @@ def _picture(i):
 
 
 HERE_HATS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'game', 'assets', 'sprites', 'hats')
+
+
+with open(os.path.join(HERE_HATS, 'hats.json')) as _fh:
+    FEATHERS = json.load(_fh)['feathers']
 
 
 def company(K, i):
