@@ -2736,7 +2736,8 @@ func _cup_start(room: Node) -> void:
 					alive = true
 			if not alive:
 				break
-			cup_timer -= get_physics_process_delta_time()
+			if not get_tree().paused:
+				cup_timer -= get_physics_process_delta_time()
 			world.hud.set_timer("%d" % int(ceil(cup_timer)))
 			await get_tree().physics_frame
 		if not _valid(room):

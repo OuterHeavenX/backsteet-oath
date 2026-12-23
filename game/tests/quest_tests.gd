@@ -336,6 +336,16 @@ func q_cup() -> void:
 	await talk_to("bigmo", 0)
 	check(GameState.has_flag("cup_entry"), "cup entry paid")
 	await goto_room("nm_backalley", "south")
+	for i in 600:
+		if Story.cup_timer > 0.0 and Story.cup_timer < 90.0:
+			break
+		await frames(1)
+	var left := Story.cup_timer
+	get_tree().paused = true      # as any menu does
+	for i in 120:
+		await get_tree().physics_frame
+	check(left > 0.0 and is_equal_approx(Story.cup_timer, left), "the clock of the Cup stands still while a menu is open (%.2f, %.2f)" % [left, Story.cup_timer])
+	get_tree().paused = false
 	for i in 60 * 40:
 		if not GameState.has_flag("cup_running") and i > 200:
 			break
