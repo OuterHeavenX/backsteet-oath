@@ -185,13 +185,14 @@ def jett(A):
     s = rig.solve(hold, b)
     hn, hf = s.fist_n, s.fist_f
 
+    # the head is pushed before the arms: his flying helmet lies over the picture and would hide them
     def h(**kw):                                                        # the hands are where 'carry' has them, the rest of him hangs from there
-        return P(**dict(dict(hn_at=('abs',) + hn, hf_at=('abs',) + hf, hand_n='fist', hand_f='fist', fist_ang_n=-84.0, fist_ang_f=-84.0, eb_n='back', eb_f='fwd', head=(5.2, 4.2),
+        return P(**dict(dict(hn_at=('abs',) + hn, hf_at=('abs',) + hf, hand_n='fist', hand_f='fist', fist_ang_n=-84.0, fist_ang_f=-84.0, eb_n='back', eb_f='fwd', head=(7.6, 8.4),
                              lift_n=True, lift_f=True, wang=hold['wang'], bounds=(-34.0, -66.0, 34.0, 2.0)), **kw))
     A['hang'] = dict(frames=[
-        h(hip=(-4.6, -24.6), lean=12.0, tilt=-10.0, fn=(-12.0, -9.4), ff=(-15.0, -11.4), toe_n=52.0, toe_f=60.0, expr='effort'),
-        h(hip=(-1.6, -24.9), lean=0.0, tilt=-2.0, fn=(-0.6, -6.6), ff=(-2.8, -7.2), toe_n=36.0, toe_f=42.0, expr='grin'),
-        h(hip=(2.4, -24.6), lean=-13.0, tilt=6.0, fn=(13.6, -12.5), ff=(11.4, -10.0), toe_n=4.0, toe_f=12.0, expr='shout')], fps=4, loop=True, vel=[(-1.5, 0), (0, 0), (1.5, 0)])
+        h(hip=(4.2, -27.2), lean=12.0, tilt=-10.0, fn=(-3.2, -12.0), ff=(-6.2, -14.0), toe_n=52.0, toe_f=60.0, expr='effort'),
+        h(hip=(7.2, -27.5), lean=0.0, tilt=-2.0, fn=(8.2, -9.2), ff=(6.0, -9.8), toe_n=36.0, toe_f=42.0, expr='grin'),
+        h(hip=(10.4, -27.2), lean=-13.0, tilt=6.0, fn=(21.6, -15.1), ff=(19.4, -12.6), toe_n=4.0, toe_f=12.0, expr='shout')], fps=4, loop=True, vel=[(-1.5, 0), (0, 0), (1.5, 0)])
     return A
 
 

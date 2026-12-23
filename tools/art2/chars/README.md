@@ -210,7 +210,7 @@ Guests of the Big Top and people of the last line. Chairs, stools, the trapeze a
 | `stuck` | Kowal | 2 | up to her hips in the ground, cross | ground line 21 above her soles: what is below is cut off by the game |
 | `spin_kick`, `slide`, `uppercut` | Mae | 5, 4, 6 | what Nico learns from manuals, with his numbers | contact 1, 1, 2 |
 | `sit` | Mae | 3 | on a corner stool, forearms on her knees | seat 16 up |
-| `hang` | Jett | 3 | from a trapeze bar: legs behind, straight, in front; the script chooses (`loop_t` = 0, 1, 2 in every tick) | hands where `carry` has them, 52 up; feet 7 off the ground |
+| `hang` | Jett | 3 | from a trapeze bar: legs behind, straight, in front; the script chooses (`loop_t` = 0, 1, 2 in every tick) | hands where `carry` has them, 52 up; he hangs 7 before them, so that arms and hands stay beside a hat; feet 9 off the ground |
 
 All seven: Nico, Tess, Mara, Eli, Dot, Kiki, Benny. A name somebody has no drawing for falls back to `stand`, `talk` or `walk`. Tess in the band jacket is `tess_fair`: every pose of hers, no headphones. Portraits: Nico and Tess have a sixth face, `tender`; everybody else looks `happy` instead.
 
