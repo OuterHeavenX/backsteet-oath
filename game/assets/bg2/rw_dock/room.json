@@ -96,6 +96,18 @@
    "density": 3,
    "repeat": false,
    "requires": "boss_rook"
+  },
+  {
+   "name": "bound_home",
+   "files": [
+    "state_bound_home.webp"
+   ],
+   "parallax": 1.0,
+   "x": 1226.333,
+   "y": 50.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
   }
  ],
  "fg": [
@@ -132,6 +144,14 @@
    "density": 2
   },
   {
+   "file": "fg_reel.webp",
+   "x": 1181.0,
+   "y": 370.0,
+   "parallax": 1.25,
+   "fade": true,
+   "density": 2
+  },
+  {
    "file": "fg_posts.webp",
    "x": 1500.0,
    "y": 366.93,
@@ -143,14 +163,6 @@
    "file": "fg_drums.webp",
    "x": 699.5,
    "y": 367.15,
-   "parallax": 1.25,
-   "fade": true,
-   "density": 2
-  },
-  {
-   "file": "fg_reel.webp",
-   "x": 1181.0,
-   "y": 370.0,
    "parallax": 1.25,
    "fade": true,
    "density": 2
@@ -443,7 +455,8 @@
    "every": [
     2,
     7
-   ]
+   ],
+   "unless": "act4_done"
   },
   {
    "type": "flicker",
@@ -506,7 +519,8 @@
    "every": [
     5,
     13
-   ]
+   ],
+   "dim": true
   },
   {
    "type": "flicker",
@@ -533,12 +547,12 @@
   {
    "type": "anim",
    "file": "an_clerk.webp",
-   "x": 411.333,
-   "y": 117.333,
+   "x": 411.667,
+   "y": 117.667,
    "density": 3,
    "cell": [
-    106,
-    103
+    104,
+    102
    ],
    "cols": 4,
    "frames": 4,
@@ -552,12 +566,12 @@
   {
    "type": "anim",
    "file": "an_gull sign.webp",
-   "x": 1325.667,
-   "y": 61.333,
+   "x": 1326.0,
+   "y": 61.667,
    "density": 3,
    "cell": [
-    103,
-    74
+    100,
+    72
    ],
    "cols": 4,
    "frames": 4,
@@ -565,17 +579,18 @@
    "wait": [
     1.5,
     6.0
-   ]
+   ],
+   "unless": "act4_done"
   },
   {
    "type": "anim",
    "file": "an_pole.webp",
-   "x": 241.333,
+   "x": 241.667,
    "y": 134.667,
    "density": 3,
    "cell": [
-    45,
-    97
+    43,
+    95
    ],
    "cols": 6,
    "frames": 6,
@@ -589,7 +604,7 @@
    "density": 3,
    "cell": [
     271,
-    227
+    226
    ],
    "cols": 4,
    "frames": 4,
@@ -604,11 +619,11 @@
    "type": "anim",
    "file": "an_tapping.webp",
    "x": 756.667,
-   "y": 159.667,
+   "y": 161.0,
    "density": 3,
    "cell": [
     43,
-    46
+    42
    ],
    "cols": 3,
    "frames": 3,
@@ -704,6 +719,25 @@
    "period": 1.3,
    "duty": 0.55,
    "requires": "mara_arrived"
+  },
+  {
+   "type": "anim",
+   "file": "bound_home_an_gull dark sign.webp",
+   "x": 1326.0,
+   "y": 61.667,
+   "density": 3,
+   "cell": [
+    100,
+    72
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 2.4,
+   "requires": "act4_done",
+   "wait": [
+    1.5,
+    6.0
+   ]
   }
  ]
 }

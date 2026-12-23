@@ -153,8 +153,8 @@ def run_out(k, loss, den=3):
 
 
 def boxes(folder, meta, least=2.):
-    """[(entry, its picture as it ought to be, grey levels at the edge, fades)] for the lamps whose light still ends at the edges of a box: all that are
-    kept as dimming, and of the others those that light a piece of wall (WIDE units each way) and visibly end there"""
+    """[(entry, its picture as it ought to be, grey levels at the edge, fades)] for the lamps whose light visibly ends at the edges of a box: those kept
+    as dimming, and of the others the ones that light a piece of wall (WIDE units each way). Small signs and bulbs in a row are left alone"""
     den = meta.get('density', 3)
     here = [L for L in meta['layers'] if L.get('files') and L.get('parallax', 1.0) == 1.0 and L.get('density', 2) == den]
     found = []
@@ -168,7 +168,7 @@ def boxes(folder, meta, least=2.):
         under = _under(folder, [L for L in here if L['name'] == 'base' or any(_gate(L)) and _gate(L) == _gate(e)], (e['x'], e['y'], w, h), den)[..., :3]
         loss = np.clip((under * (1 - p[..., :3]) if e.get('dim') else under - p[..., :3]) @ LUM, 0, 1)
         k, much, edge, fades = run_out(p[..., 3], loss, den)
-        if much > least and (e.get('dim') or edge > SEEN):
+        if much > least and edge > SEEN:
             found.append((e, np.concatenate([p[..., :3], k[..., None]], -1), edge, fades))
     return found
 

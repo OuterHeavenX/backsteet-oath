@@ -33,6 +33,7 @@ STATES = dict(
     gate_whole=dict(region=GATE, unless='mara_arrived'),                            # chained, DELIVERIES ONLY
     gate_smashed=dict(region=GATE, requires='mara_arrived'),                        # "Mara's patched-up tow truck smashes straight through"
     eli_gone_a=dict(region=(1022, 1054, 122, 164), requires='boss_rook'),           # Eli is home: nobody needs the poster any more
+    bound_home=dict(region=(1234, 1390, 58, 212), requires='act4_done'),            # the neon is off, and everything on the board goes home
 )
 SUNLIT = [(636, 860, 286, 330), (1150, 1300, 276, 318)]
 SLAB, CAPS, HAND = 'AlfaSlabOne-Regular.ttf', 'BebasNeue-Regular.ttf', 'PermanentMarker-Regular.ttf'
@@ -110,8 +111,8 @@ def chalk_(rows, w=300, h=200, c=(236, 234, 222), seed=1):
 
 
 @art2d.cached
-def tonight(w=520, h=430):
-    """what goes where: the seven docks on one blackboard"""
+def tonight(home=False, w=520, h=430):
+    """what goes where: the seven docks on one blackboard. home = after the company: seven people have been here with chalk"""
     im = Image.new('RGBA', (w, h), '#22302c')
     d, r = ImageDraw.Draw(im), random.Random(5)
     for _ in range(26):                                                             # wiped a hundred times
@@ -125,7 +126,22 @@ def tonight(w=520, h=430):
         y = 95 + i * 47
         d.text((36, y), a, font=art2d.font(SLAB, 42), fill='#f0c24a', anchor='mm')
         d.text((68, y), b, font=art2d.font(CAPS, 50), fill='#f2ecd8', anchor='lm')
-        d.text((w - 18, y), c, font=art2d.fit(d, c, HAND, 230, 40), fill='#e88a6a' if c in ('DUMP', '?', 'IN A MINUTE', 'AGAIN') else '#a8d8c4', anchor='rm')
+        if not home:
+            d.text((w - 18, y), c, font=art2d.fit(d, c, HAND, 230, 40), fill='#e88a6a' if c in ('DUMP', '?', 'IN A MINUTE', 'AGAIN') else '#a8d8c4', anchor='rm')
+    if home:
+        for i, (_, _, c) in enumerate(rows):                                        # wiped with a sleeve, still to be guessed
+            y = 95 + i * 47
+            d.text((w - 18, y), c, font=art2d.fit(d, c, HAND, 230, 40), fill='#3c4c46', anchor='rm')
+        for a, b in (((130, 50), (392, 20)), ((136, 20), (396, 54))):               # not tonight
+            for k in (-2, 0, 2):
+                d.line((a[0] + k, a[1] + k, b[0], b[1] - k), fill='#f0a08a', width=5)
+        hands = ((HAND, 52, '#f4f0e4'), ('RockSalt-Regular.ttf', 36, '#f6dc7a'), (CAPS, 66, '#f4f0e4'), ('Yellowtail-Regular.ttf', 66, '#f2a8b8'),
+                 (HAND, 48, '#a8dcf0'), ('SedgwickAveDisplay-Regular.ttf', 56, '#b8e8a0'), (SLAB, 46, '#f4f0e4'))
+        for i, (f, s, c) in enumerate(hands):                                       # seven hands, one word
+            t = Image.new('RGBA', (250, 100), (0, 0, 0, 0))
+            ImageDraw.Draw(t).text((125, 50), 'HOME' if 'Yellow' not in f else 'Home', font=art2d.font(f, s), fill=c, anchor='mm')
+            t = t.rotate((3, -2, 1, 4, -3, 2, -1)[i], resample=Image.BICUBIC)
+            im.alpha_composite(t, ((262, 276, 254, 270, 264, 250, 266)[i], 95 + i * 47 - 50))
     return im
 
 
@@ -159,9 +175,9 @@ def papersun(s=260):
 
 
 @art2d.cached
-def notcoming(w=200, h=280):
-    """Eli's poster with the opinion of the management on it"""
-    im = Image.open(art2d.poster('missing')).convert('RGBA').resize((w, h))
+def notcoming(src, w=200, h=280):
+    """Eli's poster (src) with the opinion of the management on it"""
+    im = Image.open(src).convert('RGBA').resize((w, h))
     s = Image.new('RGBA', (170, 54), '#e8ece8')
     d = ImageDraw.Draw(s)
     d.rectangle((3, 3, 166, 50), outline=SLATE, width=4)
@@ -348,6 +364,8 @@ def shells(K):
 def greyline(K):
     """lower case, cold, and one letter that has had enough"""
     word, x, z, d = 'greyline', X(1310), Z(92, DW), DW - .14
+    off = K.state == 'bound_home'                                                   # nobody pays for the current any more
+    lit = flat('#a9b6b4', .5) if off else emit('#dcefe6', 3.0, 1.9)
     g = G('greyline board')
     g.box(x - 1.95, x + 1.95, DW - .10, DW - .045, z - .42, z + .46, paint('#39464e', .4, .15, .4))
     g.build()
@@ -356,12 +374,13 @@ def greyline(K):
     for i, c in enumerate(word):
         w = wid[c]
         with grab() as o:
-            text(c, x + at + w / 2, z + (-.09 if c in 'gy' else .07 if c in 'li' else 0.), .62 if c in 'gyli' else .46, emit('#dcefe6', 3.0, 1.9), 'Righteous-Regular.ttf', y=d, ext=.012, bev=0, name='text sharp')
-        if c == 'y':
+            text(c, x + at + w / 2, z + (-.09 if c in 'gy' else .07 if c in 'li' else 0.), .62 if c in 'gyli' else .46, lit, 'Righteous-Regular.ttf', y=d, ext=.012, bev=0, name='text sharp')
+        if c == 'y' and not off:
             K.flicker('letter_y', (U(x + at) - 5, U(x + at + w) + 5, 78, 108), o, 'buzz', every=[2, 7])
         at += w
-    light('AREA', (x, d - .5, z), 16, '#dcefe6', 2.6, (math.radians(-90), 0, 0), .6)
-    life.alive(K, 'gull sign', 'gull', 1344, SY(z + .46, DW - .08), -1, DW - .08)
+    if not off:
+        light('AREA', (x, d - .5, z), 16, '#dcefe6', 2.6, (math.radians(-90), 0, 0), .6)
+    life.alive(K, 'gull dark sign' if off else 'gull sign', 'gull', 1344, SY(z + .46, DW - .08), -1, DW - .08)
     life.bird(K, 'gull', 1272, SY(z + .46, DW - .08), 'stand', 1, DW - .08)
 
 
@@ -790,7 +809,7 @@ def between(K):
     hang(note((('HIGH VOLTAGE', CAPS, 60, 40, INK), ('AND BERT', HAND, 40, 90, INK)), '#e0c050', 230, 120), 832, 146, .50, .26, DW - .30)
     # x 1022..1064: Eli, and what the management has stuck on him
     if K.state != 'eli_gone_a':
-        hang(notcoming(), 1038, 143, .52, .73, DW - .03, -.03)
+        hang(notcoming(art2d.poster('missing')), 1038, 143, .52, .73, DW - .03, -.03)
     # x 1244..1366: the board
     g = G('board')
     x, z = X(1306), ZL + 1.38
@@ -799,7 +818,7 @@ def between(K):
     for a, c in ((-.8, '#f0ece0'), (-.6, '#f0c24a'), (.3, '#f0ece0')):
         g.tube([(x + a, DW - .17, z - 1.085), (x + a + .10, DW - .17, z - 1.085)], .014, flat(c), 6)
     g.build()
-    hang(tonight(), 1306, SY(z, DW - .125), 2.52, 2.08, DW - .125)
+    hang(tonight(True) if K.state == 'bound_home' else tonight(), 1306, SY(z, DW - .125), 2.52, 2.08, DW - .125)
     light('AREA', (x, DW - .75, z + 1.5), 26, '#f0ffe0', 1.8, (math.radians(-28), 0, 0), .3)
 
 
