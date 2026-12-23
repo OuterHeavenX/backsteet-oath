@@ -571,6 +571,12 @@ func test_paint_wall() -> void:
 	check(await until(func(): return Chains.paint_running == "paint1", 1500), "Kiki starts painting")
 	check(room().exits_locked, "nobody leaves while she paints")
 	check(w.hud.timer_label.text.begins_with("MURAL"), "the HUD shows the mural meter: " + w.hud.timer_label.text)
+	get_tree().paused = true      # as any menu does
+	var before := Chains._paint_pct("paint1")
+	for i in 120:
+		await get_tree().physics_frame
+	check(is_equal_approx(Chains._paint_pct("paint1"), before) and _taggers().is_empty(), "while a menu is open nobody paints and nobody comes (%.3f, %.3f)" % [before, Chains._paint_pct("paint1")])
+	get_tree().paused = false
 	check(await until(func(): return not _taggers().is_empty(), 300), "the first of the Yard Boys heads straight for the wall")
 	var tg: Enemy = _taggers()[0] if not _taggers().is_empty() else null
 	check(tg != null and tg.tier >= 3, "the Foundry crew is at least tier 3")

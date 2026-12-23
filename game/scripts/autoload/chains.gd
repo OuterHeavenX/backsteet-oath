@@ -512,6 +512,8 @@ func _paint_wall(room: Node, qid: String) -> void:
 		await get_tree().physics_frame
 		if not _valid(room) or paint_running != qid:
 			return
+		if get_tree().paused:
+			continue      # (the signal also comes while a menu is open: nobody paints then)
 		dt = get_physics_process_delta_time()
 		# the crew
 		next_spawn -= dt
