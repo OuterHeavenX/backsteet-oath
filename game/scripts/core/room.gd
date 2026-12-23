@@ -84,6 +84,9 @@ var dark_brawl := 0.0             # in the dark: foes further than this from Nic
 var carry_rect := Rect2()         # ground that moves, a handcar say: whoever stands on it goes along ..
 var carry_v := Vector2.ZERO       # .. at this speed
 var returns: Dictionary = {}      # a PUNCH or a KICK in time sends their throws back: {reach, depth, ticks, speed, power}
+var closed := false               # the street belongs to a call or a ride: close_street()
+var ways: Array = []              # .. its sides that stay open meanwhile: "west", "east", "south"
+var closed_word := ""             # .. and what is said at the others
 
 # ---------------------------------------------------------------- build
 func build(id: String, spawn: String, w: Node) -> void:
@@ -941,9 +944,9 @@ func move_actor(a: Actor, d: Vector2) -> Vector2:
 		left = minf(left, p.x)
 		right = maxf(right, p.x)
 	elif a == player and not exits_locked:
-		left = -12.0
-		right = width + 12.0
-	if a is Enemy and (a as Enemy).entering:
+		left = -12.0 if not closed or "west" in ways else left
+		right = width + 12.0 if not closed or "east" in ways else right
+	if a is Enemy and ((a as Enemy).entering or (a as Enemy).leaving != 0):
 		left = -80.0
 		right = width + 80.0
 	nx = clampf(nx, left, right)
@@ -1131,8 +1134,8 @@ func _update_waves() -> void:
 		return
 	for wv in enc.get("waves", []):
 		var wid: String = wv.id
-		if waves_done.has(wid) or active_waves.has(wid) or wv.get("manual", false):
-			continue
+		if waves_done.has(wid) or active_waves.has(wid) or wv.get("manual", false) or (GameState.busy_evening and not wv.get("after", false)):
+			continue            # (a call, a bout or a ride: only the waves of the evenings themselves, whatever the story has here waits)
 		if wv.has("requires") and not GameState.check(wv.requires):
 			continue
 		if wv.has("hide_if") and GameState.check(wv.hide_if):
@@ -1148,7 +1151,8 @@ func _update_waves() -> void:
 	var bcfg: Dictionary = enc.get("boss", {})
 	# boss_done / Story.busy: the boss flag is only saved after the defeat scene, so without this a second
 	# fight could start in the pause before that scene if the player stood past the trigger line.
-	if not bcfg.is_empty() and not boss_active and not boss_done and not Story.busy and not GameState.has_flag("boss_" + bcfg.id):
+	if not bcfg.is_empty() and not boss_active and not boss_done and not Story.busy and not GameState.has_flag("boss_" + bcfg.id) \
+			and (not GameState.busy_evening or bcfg.get("after", false)):
 		if (not bcfg.has("requires") or GameState.check(bcfg.requires)) and _passed(bcfg) and _visible_enemies() == 0 and wave_queue.is_empty():
 			# stragglers that wandered off-screen leave the arena instead of blocking the fight
 			for t in actors.duplicate():
@@ -1442,6 +1446,60 @@ func lock_exits(on: bool, reason: String = "") -> void:
 	exits_locked = on
 	lock_reason = reason
 
+## The street belongs to whatever runs in it (After.job): ACTION finds its offers, weapons, things to lift and people with
+## "on_job", but no doors, neighbors, shops or buses, and every way out is shut except the sides named in `open`.
+func close_street(open: Array = [], reason: String = "") -> void:
+	closed = true
+	ways = open
+	closed_word = reason
+
+func open_street() -> void:
+	closed = false
+	ways = []
+	closed_word = ""
+
+## What is said at this side (or "door"), as long as nobody gets out there; "" = the way is free.
+func _shut(side: String) -> String:
+	if exits_locked:
+		return lock_reason if lock_reason != "" else "You can't leave yet!"
+	if closed and not side in ways:
+		return closed_word if closed_word != "" else Act4Part.short("lamp no way")
+	return ""
+
+## Whatever a call, a bout or a ride has set in this room is as usual again (After.over does this). What it has put into the picture
+## it takes out itself, and night turns into day on black (Night.lift).
+func at_rest() -> void:
+	lock_exits(false)
+	open_street()
+	clear_arena()
+	clear_lane_hazards()
+	release_camera()
+	withdraw()
+	for t in things.duplicate():
+		remove_thing(t)
+	things.clear()
+	token_gate = Callable()
+	token_cap = -1
+	dark_brawl = 0.0
+	returns = {}
+	carry_rect = Rect2()
+	carry_v = Vector2.ZERO
+	if is_instance_valid(player):
+		player.at_rest()
+
+## Other people come. The sheets nobody here wears any more leave the memory, then those of `come` are unpacked, one a frame: behind a
+## curtain or on black. Without it a long evening in one room keeps everybody it has ever seen, 5 to 9 MB each.
+func change_cast(come: Array) -> void:
+	for id in SpriteLib.sheets():
+		var s := SpriteLib.character(id)
+		if not id in come and not actors.any(func(a): return is_instance_valid(a) and not a.is_queued_for_deletion() and is_same(a.sheet, s)):
+			SpriteLib.forget_character(id)
+	for id in come:
+		SpriteLib.character(str(id))
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+
 func on_enemy_defeated(e: Enemy) -> void:
 	if e.counted or e.ally:
 		return
@@ -1670,8 +1728,9 @@ func _check_exits() -> void:
 		player.position.x = clampf(p.x, 8, width - 8)
 		return
 	var e: Dictionary = ex[side]
-	if exits_locked:
-		_bounce_back(lock_reason if lock_reason != "" else "You can't leave yet!")
+	var why := _shut(side)
+	if why != "":
+		_bounce_back(why)
 		return
 	if e.has("requires") and not GameState.check(e.requires):
 		_bounce_back(e.get("locked_text", "The way is blocked."))
@@ -1688,12 +1747,12 @@ func _say_why_not(ex: Dictionary, p: Vector2) -> void:
 		return
 	var way := "west" if player.move_input.x < -0.5 else ("east" if player.move_input.x > 0.5 else "")
 	var stop := 7.5 + player.half_w * 0.7
-	var held: bool = exits_locked and way != "" and ex.has(way) and player.state in ["idle", "walk", "run"] \
+	var held: bool = way != "" and ex.has(way) and _shut(way) != "" and player.state in ["idle", "walk", "run"] \
 			and (p.x <= stop if way == "west" else p.x >= width - stop)
 	_push_t = _push_t + 1 if held else 0
 	if _push_t >= 40:
 		_push_t = -900
-		world.toast(lock_reason if lock_reason != "" else "You can't leave yet!")
+		world.toast(_shut(way))
 
 func _bounce_back(msg: String) -> void:
 	player.position.x = clampf(player.position.x, 10, width - 10)
@@ -1715,8 +1774,8 @@ func door_at(a: Actor) -> Dictionary:
 func try_door(d: Dictionary) -> void:
 	if transition_cd > 0 or d.is_empty():
 		return
-	if exits_locked:
-		_bounce_back(lock_reason)
+	if exits_locked or closed:
+		_bounce_back(_shut("door"))
 		return
 	if d.has("requires") and not GameState.check(d.requires):
 		if edge_msg_cd <= 0:
@@ -1755,7 +1814,7 @@ func find_context(p: Player) -> Dictionary:
 	var best_d := INF
 	var beside: NPC = null      # whoever walks with him is always near: every door, thing and neighbour comes first
 	for n in npcs:
-		if not is_instance_valid(n) or not n.talkable or n.dead:
+		if not is_instance_valid(n) or not n.talkable or n.dead or (closed and not n.on_job):
 			continue
 		var dx := absf(n.position.x - p.position.x)
 		var dy := absf(n.position.y - p.position.y)
@@ -1768,10 +1827,10 @@ func find_context(p: Player) -> Dictionary:
 			best = {"type": "npc", "node": n, "label": n.context_label()}
 	if not best.is_empty():
 		return best
-	var d := door_at(p)
+	var d := door_at(p) if not closed else {}
 	if not d.is_empty():
 		return {"type": "door", "door": d, "label": "Enter " + d.get("label", "")}
-	for pr in props:
+	for pr in (props if not closed else []):
 		if pr.type == "bus_stop" and absf(pr.position.x - p.position.x) < 26 and absf(pr.position.y - p.position.y) < 20:
 			return {"type": "npc", "node": pr, "label": "Bus Stop"}
 		if pr.can_use() and absf(pr.position.x - p.position.x) < pr.half_w + 16.0 and p.position.y - pr.position.y > -8.0 and p.position.y - pr.position.y < 26.0:

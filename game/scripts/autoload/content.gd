@@ -128,7 +128,11 @@ static func lay_over(base: Dictionary, over: Dictionary) -> void:
 		var v = over[k]
 		if key.begins_with("_"):
 			continue
-		if v is Array and (key.ends_with("+") or key.ends_with("<")):
+		if v is Dictionary and key.ends_with("~") and base.get(key.left(-1)) is Array:
+			for q in v:
+				for row in _rows(base[key.left(-1)], str(q)):
+					lay_over(row, v[q])
+		elif v is Array and (key.ends_with("+") or key.ends_with("<")):
 			var into := key.left(-1)
 			var have: Array = base[into] if base.get(into) is Array else []
 			base[into] = have + v if key.ends_with("+") else v + have
@@ -136,6 +140,15 @@ static func lay_over(base: Dictionary, over: Dictionary) -> void:
 			lay_over(base[key], v)
 		else:
 			base[key] = v
+
+## The entry of a list that "name~" speaks of: by its "id", or by its number.
+static func _rows(list: Array, q: String) -> Array:
+	var hit := list.filter(func(e): return e is Dictionary and str(e.get("id", "")) == q)
+	if hit.is_empty() and q.is_valid_int() and int(q) >= 0 and int(q) < list.size() and list[int(q)] is Dictionary:
+		hit = [list[int(q)]]
+	if hit.is_empty():
+		push_error("Content: nothing in the list is called " + q)
+	return hit
 
 func _load(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):

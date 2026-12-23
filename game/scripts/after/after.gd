@@ -44,11 +44,36 @@ func knocked_out(room: Node) -> bool:
 ## Whatever runs is let go of (a new game, another save, the title screen).
 func drop() -> void:
 	if job != null:
+		job.run += 1
 		job.dropped()
 	job = null
 	paying = false
+	GameState.night = false
+	RoomVisuals.asked.clear()
 	if world != null and is_instance_valid(world) and world.hud != null:
 		world.hud.job.clear()
+
+## A new room, and a job runs: its rules hold here too (World, before anybody else sees the room).
+func dress(room: Node) -> void:
+	if job != null:
+		job.dress(room)
+
+## A saved game begins in this room. If it was closed in the middle of a job that goes on from there, the job runs again before the room
+## is built: no quiet evening, no dog, no patrols.
+func resume(room_id: String) -> void:
+	for p in parts.values():
+		if job == null and p is AfterPart and p.resumes(room_id):
+			began = [GameState.level, GameState.xp]
+			home = {"room": room_id, "x": 0}
+			p.run += 1
+			job = p
+
+## Whoever walks with him because a story wants it (not the dog): nobody takes a call with Mr. Hollis on his arm. null = he is alone.
+func company(room: Node) -> NPC:
+	for n in room.npcs:
+		if is_instance_valid(n) and not n.dead and n.npc_id != "biscuit" and (n.escort or n.mode in ["follow", "beside"]):
+			return n
+	return null
 
 func tick(room: Node) -> void:
 	if job != null:
@@ -92,10 +117,11 @@ func why_not() -> String:
 		return Act4Part.short("lamp no now")
 	if job != null or world.room.combat_active() or world.room.exits_locked:
 		return Act4Part.short("lamp no fight")
-	if world.room.cutscene or world.transitioning or GameState.quiet_streets() or Story.ladder_active or Story.sparring:
+	if world.room.cutscene or world.transitioning or GameState.quiet_streets() or Story.ladder_active or Story.sparring or Story.busy or Chains.paint_running != "":
 		return Act4Part.short("lamp no now")
-	if Quests.is_active("escort"):       # Mr. Hollis would go home at the first street outside the market
-		return Act4Part.short("lamp no escort")
+	var with := company(world.room)
+	if with != null:
+		return Act4Part.short("lamp no escort").replace("{name}", Content.character_name(with.npc_id))
 	return ""
 
 ## A call, a bout or a ride begins. The part does what it does until it says finish(); meanwhile it alone saves (saves_here).
@@ -107,7 +133,9 @@ func start(part: AfterPart) -> bool:
 		return false
 	home = {"room": world.room.room_id, "x": int(world.room.player.position.x)}
 	world.autosave()
+	part.run += 1
 	job = part
+	part.dress(world.room)
 	return true
 
 ## It is over: pay, lamps, save, and only then the sheet with the results (ui/result_sheet.gd says what `res` may hold; its "xp" is
@@ -134,9 +162,13 @@ func finish(part: AfterPart, res: Dictionary, on: Array = ["next"]) -> String:
 		over(part)
 	return answer
 
-## The part has nothing left to do in this room; the street belongs to itself again.
+## The part has nothing left to do: this room has its own rules again (Room.at_rest), and the street belongs to itself.
 func over(part: AfterPart) -> void:
 	if job == part:
+		part.run += 1
+		RoomVisuals.asked.clear()
+		if world != null and is_instance_valid(world) and is_instance_valid(world.room):
+			world.room.at_rest()
 		job = null
 	if world != null and is_instance_valid(world) and world.hud != null:
 		world.hud.job.clear()

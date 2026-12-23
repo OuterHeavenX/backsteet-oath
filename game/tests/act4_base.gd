@@ -276,4 +276,5 @@ func use(id: String) -> bool:
 func dummy(x: float, y: float, id: String = "desk_brawler") -> Enemy:
 	var e: Enemy = room().spawn_enemy(id, Vector2(x, y), {"tier": 1})
 	e.hold = true
+	e.guard_chance = 0.0          # a test must not hang on a throw of the dice
 	return e

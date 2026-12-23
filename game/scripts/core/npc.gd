@@ -16,6 +16,7 @@ var wander_t := 0
 var follow_target: Actor = null
 var follow_gap := 34.0
 var escort := false
+var on_job := false          # he belongs to the call or the ride that runs: he can be spoken to in a closed street (Room.close_street)
 var bark_t := 0
 var label_override := ""
 var swing_t := 0             # "batter": ticks left of the swing
@@ -49,6 +50,7 @@ func setup_npc(id: String, sprite_id: String, pos: Vector2, opts: Dictionary) ->
 		walk_speed = 95.0 if id != "biscuit" else 120.0
 	if mode == "batter":
 		walk_speed = 128.0
+	on_job = opts.get("on_job", false)
 	if opts.get("escort", false):
 		escort = true
 		team = TEAM_PLAYER

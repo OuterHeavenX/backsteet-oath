@@ -122,6 +122,27 @@ func held_action(a: String) -> bool:
 ## "act" is false. Buttons named in "keys" stay in the buffer for the scene, which asks for them with consume(). {} ends it.
 var calm: Dictionary = {}
 
+## After a knock-out that is not the end (a bout, a call): he gets up with this much health and has a moment to look round.
+func get_up(health: int) -> void:
+	dead = false
+	lying = false
+	hp = clampi(health, 1, GameState.max_hp())
+	GameState.hp = hp
+	set_state("getup")
+	invuln = 90
+	GameState.stats_changed.emit()
+
+## Nothing of a call, a bout or a ride is left on him: he runs only when he wants to, and what must not break is out of his arms.
+func at_rest() -> void:
+	always_run = false
+	if not calm.is_empty():
+		set_calm({})
+	if held != "" and Content.weapon(held).has("gentle"):
+		held = ""
+		weapon_spr.visible = false
+		if state == "carry":
+			set_state("idle")
+
 func set_calm(c: Dictionary) -> void:
 	calm = c
 	scripted_anim = ""

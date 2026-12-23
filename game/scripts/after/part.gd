@@ -2,10 +2,33 @@ class_name AfterPart
 extends Act4Part
 ## What the evenings after the story are made of: the scene helpers of act4/part.gd and what calls, bouts and rides have in common.
 
+## Counts the tries. Whatever waits in a scene of a try that is over must stop: `run += 1; var r := run` where it begins, and behind every
+## await `if not mine(r): return`.
+var run := 0
+
+func mine(r: int) -> bool:
+	return r == run and After.job == self
+
 # ---------------------------------------------------------------- to be overridden
-## Nico has gone down while this piece's job runs. True = it has dealt with it (he is on his feet again, in whatever room).
+## Nico has gone down while this piece's job runs. True = it has dealt with it. It asks what now (ResultSheet, a bench), gets him up
+## (get_up) and says what comes next (run += 1), but it does not play the next try itself: until it returns the next knock-out goes
+## unheard and the pause menu stays shut. False is the ordinary defeat with its loss of cash: never for a job.
 func knocked_out(_room: Node) -> bool:
 	return false
+
+## The rules of the job for this room: closed streets, who may attack, whether he always runs, the night. Called when the job begins and
+## in every room he enters while it runs, because room and player are new there.
+func dress(_room: Node) -> void:
+	pass
+
+## A saved game is loaded in this room: does the job of this piece go on there? (It then has it at once, before the room is built.)
+func resumes(_room_id: String) -> bool:
+	return false
+
+## He gets up again after a knock-out, with this share of his health.
+func get_up(room: Node, share: float = 1.0) -> void:
+	if valid(room) and is_instance_valid(room.player):
+		room.player.get_up(roundi(GameState.max_hp() * share))
 
 ## Every tick of the fight while this piece's job runs: not in a pause, not in the moment of a hard blow.
 func tick(_room: Node) -> void:

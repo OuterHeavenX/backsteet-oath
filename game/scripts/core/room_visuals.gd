@@ -18,6 +18,7 @@ var v2 := false
 var art := 2
 var mood := ""                 # which of the room's complete pictures is on screen ("" = the main one, else a folder of its own)
 var moods: Array = []          # room.json "moods": [{name, requires, unless}], the last one that fits the story is shown
+static var asked: Dictionary = {}      # room id -> mood ("" = the main one): what a ride wants whatever the story says; After.over() forgets it
 var _roots: Array = []         # the room's own holders [background, glows behind, glows in front, foreground]
 var _fading: Array = []        # [{nodes, t, secs}] the picture that is giving way to another
 var prop_art: Dictionary = {}  # index in rooms.json -> {file, x, y, density}: the prop as this room's light shows it
@@ -98,6 +99,9 @@ func build(r: Node2D, bg_root: Node2D, glow_back: Node2D, glow_front: Node2D, fg
 ## The room as it looks at this point of the story: the last mood whose condition holds and whose pictures exist.
 func _pick_mood() -> String:
 	var res := ""
+	var want = asked.get(str(room.room_id))
+	if want is String and (want == "" or FileAccess.file_exists("res://assets/bg2/%s/%s/room.json" % [room.room_id, want])):
+		return want
 	for m in moods:
 		if _visible_by_state(m) and FileAccess.file_exists("res://assets/bg2/%s/%s/room.json" % [room.room_id, m.name]):
 			res = str(m.name)

@@ -76,6 +76,10 @@ static func character(id: String) -> Dictionary:
 static func forget_character(id: String) -> void:
 	_chars.erase(id)
 
+## The sheets that are in memory now (Room.change_cast).
+static func sheets() -> Array:
+	return _chars.keys()
+
 ## A hat that can be put on: {texture, at} (tools/art2/chars/hats.py), {} when there is none of this name.
 static func hat(id: String) -> Dictionary:
 	var all = _read_json(HAT_DIR + "hats.json")

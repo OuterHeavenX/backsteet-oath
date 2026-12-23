@@ -1,9 +1,10 @@
 extends "res://tests/after_base.gd"
 ## What the evenings after the story lean on in the engine: tricks and blows that are told, hats that fly, offers of ACTION, foes who go
 ## home, the dark, throws that come back, a load that must not break, moving ground, guests with numbers of their own, talk that takes
-## turns, conditions, the cards of the pause menu.
+## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
-const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause"]
+const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -227,3 +228,183 @@ func _pause() -> void:
 	var cards: Array = After.pause_cards()
 	check(cards.size() >= 1 and "28" in str(cards[0].sub), "pause: the lamps have a card (%s)" % [cards])
 	await tidy("pause")
+
+## A piece that runs as a job and is gone again at the end of the test.
+func _dummy_part() -> AfterPart:
+	var p: AfterPart = load("res://tests/after_dummy.gd").new()
+	p.name = "dummy"
+	After.add_child(p)
+	After.parts["dummy"] = p
+	return p
+
+func _no_dummy(p: AfterPart) -> void:
+	After.parts.erase("dummy")
+	p.queue_free()
+
+func _street() -> void:
+	await evening("oq_kettle", "x:700")
+	var p := _dummy_part()
+	check(After.why_not() == "" and After.start(p), "street: a job begins (%s)" % After.why_not())
+	check(p.dressed == ["oq_kettle"] and room().closed, "street: its rules hold at once")
+	var stop: Node = room().props.filter(func(q): return q.type == "bus_stop")[0]
+	await put(stop.position.x, stop.position.y + 6.0)
+	check(room().find_context(nico()).is_empty(), "street: no bus while somebody is on the line (%s)" % [room().find_context(nico())])
+	var door: Dictionary = room().data.doors[0]
+	await put(float(door.x), room().walk_top + 2.0)
+	check(room().find_context(nico()).is_empty(), "street: no doors either")
+	room().try_door(door)
+	await frames(4)
+	check(room().room_id == "oq_kettle" and not w.transitioning, "street: not even by pushing up")
+	var man: NPC = room().spawn_npc("somers", "alvarez", nico().position + Vector2(20, 0), {})
+	await frames(2)
+	check(room().find_context(nico()).is_empty(), "street: neighbors wait")
+	man.on_job = true
+	check(room().find_context(nico()).get("node") == man, "street: whoever belongs to the call can be spoken to")
+	room().remove_npc(man)
+	await put(30.0, 290.0)
+	steer(Vector2(-1, 0))
+	await frames(70)
+	steer(Vector2.ZERO)
+	check(room().room_id == "oq_kettle" and nico().position.x > 4.0, "street: the west side is shut (%.0f)" % nico().position.x)
+	await put(room().width - 30.0, 290.0)
+	steer(Vector2(1, 0))
+	await until(func(): return room() != null and room().room_id != "oq_kettle", 240)
+	steer(Vector2.ZERO)
+	await until(func(): return not w.transitioning, 240)
+	check(room().room_id == "oq_brickrow" and p.dressed == ["oq_kettle", "oq_brickrow"] and room().closed, "street: the east side is open, and the rules come along (%s)" % [p.dressed])
+	room().lock_exits(true, "Not yet!")
+	room().set_arena(200, 700)
+	room().offer("x", "X", "x", Vector2.ZERO, func(): pass)
+	room().token_cap = 1
+	room().token_gate = func(_e): return 0
+	room().returns = {"reach": 1.0}
+	room().dark_brawl = 40.0
+	nico().always_run = true
+	nico().set_calm({"speed": 40})
+	RoomVisuals.asked["oq_kettle"] = ""
+	var r := p.run
+	check(p.mine(r), "street: this try is the present one")
+	After.over(p)
+	check(not p.mine(r) and RoomVisuals.asked.is_empty(), "street: when it is over no scene of it goes on")
+	await tidy("street")
+	_no_dummy(p)
+
+func _up() -> void:
+	await evening("oq_kettle", "x:700")
+	var p := _dummy_part()
+	After.start(p)
+	var r := p.run
+	god = false
+	nico().hp = 0
+	nico().take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+	check(await until(func(): return p.falls == 1 and not nico().dead, 600), "up: the job sees to him")
+	god = true
+	check(nico().hp == roundi(GameState.max_hp() * 0.5) and GameState.hp == nico().hp and nico().state == "getup", "up: he gets up with half of it (%d, %s)" % [nico().hp, nico().state])
+	check(not p.mine(r) and p.mine(p.run), "up: the scenes of the lost try stop")
+	await frames(90)
+	check(w.top_menu() == null and not w.defeated and nico().control_enabled, "up: no menu, he can go on")
+	After.over(p)
+	await tidy("up")
+	_no_dummy(p)
+
+func _resume() -> void:
+	await evening("oq_kettle", "x:700")
+	var p := _dummy_part()
+	p.here = "oq_brickrow"
+	GameState.set_flag("follower_biscuit")
+	w._load_room("oq_brickrow", "x:500", true)
+	await quiet_moment()
+	check(After.job == p and p.dressed == ["oq_brickrow"] and room().closed, "resume: a saved ride goes on where it was closed (%s)" % [p.dressed])
+	check(npc("biscuit") == null, "resume: without the dog")
+	check(After.home.room == "oq_brickrow", "resume: and knows where it is")
+	After.over(p)
+	p.asked = 0
+	await w.change_room("oq_kettle", "x:600", true)
+	check(After.job == null and p.asked == 0, "resume: only when a game is loaded")
+	await tidy("resume")
+	_no_dummy(p)
+
+func _company() -> void:
+	await evening("oq_kettle", "x:700")
+	check(After.why_not() == "", "company: alone he may go")
+	var h: NPC = room().spawn_npc("hollis", "hollis", nico().position + Vector2(-30, 0), {"escort": true, "mode": "follow"})
+	check(After.company(room()) == h and "Hollis" in After.why_not(), "company: not with Mr. Hollis (%s)" % After.why_not())
+	room().remove_npc(h)
+	await frames(2)
+	Chains.paint_running = "paint1"
+	check(After.why_not() != "", "company: not with a brush in his hand")
+	Chains.paint_running = ""
+	Story.busy = true
+	check(After.why_not() != "", "company: not in the middle of a story")
+	Story.busy = false
+	check(After.why_not() == "", "company: then again")
+
+func _cast() -> void:
+	await evening("oq_kettle", "x:700")
+	var a: NPC = room().spawn_npc("kiki", "kiki", Vector2(500, 280), {})
+	SpriteLib.character("walter")
+	await room().change_cast(["birdie", "kiki"])
+	check("kiki" in SpriteLib.sheets() and "birdie" in SpriteLib.sheets() and "nico" in SpriteLib.sheets(), "cast: who is here stays, who comes is there")
+	check(not "walter" in SpriteLib.sheets(), "cast: whoever nobody wears is gone")
+	room().remove_npc(a)
+	await room().change_cast([])
+	check(not "kiki" in SpriteLib.sheets(), "cast: and who has left as well (%s)" % [SpriteLib.sheets()])
+
+func _mood() -> void:
+	await evening("bw_steps", "x:700")
+	check(room().vis.mood == "open", "mood: the story's picture (%s)" % room().vis.mood)
+	RoomVisuals.asked["bw_steps"] = ""
+	await w.change_room("bw_steps", "x:700", true)
+	await quiet_moment()
+	check(room().vis.mood == "", "mood: another one is asked for (%s)" % room().vis.mood)
+	RoomVisuals.asked["bw_steps"] = "not_painted"
+	await w.change_room("bw_steps", "x:700", true)
+	await quiet_moment()
+	check(room().vis.mood == "open", "mood: one that is not painted does not count")
+	RoomVisuals.asked.clear()
+
+## While a call runs nothing of the main story starts in the same street: no waves, no boss.
+func _patrol() -> void:
+	await evening("oq_kettle", "x:700")
+	var p := _dummy_part()
+	After.start(p)
+	var enc: Dictionary = room().enc.duplicate(true)
+	enc["waves"] = [{"id": "zz1", "at": 0, "enemies": [["dogs_brawler", 900, 290]]}, {"id": "zz2", "at": 0, "after": true, "enemies": [["dogs_brawler", 940, 290]]}]
+	enc["boss"] = {"id": "nobody", "enemies": [["duke", 900, 290]], "at": 0}
+	room().enc = enc
+	await put(960.0, 290.0)
+	await frames(90)
+	check(not room().active_waves.has("zz1") and not room().waves_done.has("zz1") and not room().boss_active, "patrol: the story's own fights wait")
+	check(room().active_waves.has("zz2") or room().waves_done.has("zz2") or not room().wave_queue.is_empty() or not enemies().is_empty(), "patrol: those of the evenings begin")
+	enc["waves"] = []
+	enc.erase("boss")
+	for e in enemies():
+		room().remove_actor(e)
+	After.over(p)
+	_no_dummy(p)
+
+func _overlay() -> void:
+	var t := {"props": [{"id": "bench", "x": 10}, {"type": "crate", "x": 20}], "waves": [{"id": "a", "n": 1}]}
+	Content.lay_over(t, {"props~": {"bench": {"x": 15, "hide_if": "sx_day"}, "1": {"x": 25}}, "waves~": {"a": {"n": 2}}, "props+": [{"id": "new"}]})
+	check(t.props[0].x == 15 and t.props[0].hide_if == "sx_day" and t.props[1].x == 25 and t.waves[0].n == 2 and t.props.size() == 3, "overlay: one entry of a list can be changed (%s)" % [t])
+	check(not t.has("props~"), "overlay: and leaves no name behind")
+	check(Content.load_errors.is_empty(), "overlay: the files of the evenings fit (%s)" % [Content.load_errors])
+
+## The first part that has a function gets the call: two with the same name would swallow each other.
+func _names() -> void:
+	var mine := AfterPart.new()
+	var common := mine.get_method_list().map(func(m): return str(m.name))
+	mine.free()
+	var seen := {}
+	var twice: Array = []
+	for host in [Act4, After]:
+		for n in host.parts:
+			for m in host.parts[n].get_script().get_script_method_list():
+				var f := str(m.name)
+				if f in common or f.begins_with("_") or f.begins_with("talk_") or f.begins_with("retry_") or f.begins_with("@"):
+					continue
+				if f.begins_with("errand_") or f.begins_with("use_") or f.begins_with("clear_") or f.begins_with("intro_") or f.begins_with("beaten_") or f.begins_with("ah_") or f.begins_with("a4_") or f.begins_with("count_"):
+					if seen.has(f) and f != "use_booth":        # (the Tuesday job hands that one on to the date)
+						twice.append("%s in %s and %s" % [f, seen[f], n])
+					seen[f] = n
+	check(twice.is_empty() and seen.size() > 60, "names: no two pieces answer the same call (%s, %d names)" % [twice, seen.size()])

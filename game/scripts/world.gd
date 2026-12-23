@@ -184,6 +184,8 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 		id = "oq_kettle"
 		spawn = "west"
 	SpriteLib.clear_room_cache(str(Content.room(id).get("district", "")))
+	if first:
+		After.resume(id)      # the game was closed at a stop of the line: the ride goes on, so nobody else may think this is a quiet evening
 	GameState.room = id
 	GameState.spawn = spawn
 	GameState.enter_room(id)
@@ -207,6 +209,7 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	hud.set_timer("")      # no counter (cup, ladder, shutter, lights) outlives the room it belonged to
 	hud.refresh_objective()
 	room.player.lock_input(12)
+	After.dress(room)
 	await Story.on_room_enter(room, first)
 	if is_instance_valid(room) and room.room_id == id and not room.cutscene and not room.combat_active():
 		autosave()
@@ -484,12 +487,7 @@ func on_player_defeated() -> void:
 		var p: Player = room.player
 		await get_tree().create_timer(1.0).timeout
 		if is_instance_valid(p):
-			p.dead = false
-			p.lying = false
-			p.hp = GameState.hp
-			p.set_state("getup")
-			p.invuln = 90
-			GameState.stats_changed.emit()
+			p.get_up(GameState.hp)
 		return
 	if After.job != null:                  # a call, a bout or a ride: it ends in its own way
 		defeated = true

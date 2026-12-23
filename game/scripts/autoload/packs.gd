@@ -8,7 +8,7 @@ extends Node
 const LIST := "res://data/web_packs.json"
 const RETRY := 4.0
 
-var packs: Array = []        # [{file, size, key, rooms, stage, fetch, state: "waiting" | "loading" | "ready", got, pause, wanted}]
+var packs: Array = []        # [{file, size, key, rooms, stage, need, fetch, state: "waiting" | "loading" | "ready", got, pause, wanted}]
 var _saved: Array = []       # the stages of the saved games, looked up whenever the title screen comes up
 var _screen: CanvasLayer
 var _text: Label
@@ -33,13 +33,14 @@ func _ready() -> void:
 		return
 	for p in d.get("packs", []):
 		packs.append({"file": str(p.file), "size": int(p.get("size", 0)), "key": str(p.get("key", "")), "rooms": p.get("rooms", []),
-			"stage": str(p.get("stage", "")), "fetch": str(p.get("fetch", "")), "state": "waiting", "got": 0, "pause": 0.0, "wanted": false})
+			"stage": str(p.get("stage", "")), "need": str(p.get("need", "")), "fetch": str(p.get("fetch", "")), "state": "waiting", "got": 0, "pause": 0.0, "wanted": false})
 
-## The file this room cannot do without and that has not arrived yet; {} = the room can be shown. From a file's `stage` on
-## its people walk about everywhere.
+## The file this room cannot do without and that has not arrived yet; {} = the room can be shown. From a file's `stage` on, or as soon as
+## its `need` holds (a condition), its people walk about everywhere.
 func missing(room_id: String) -> Dictionary:
 	for p in packs:
-		if p.state != "ready" and (room_id in p.rooms or (p.get("stage", "") != "" and GameState.check("stage>=" + p.stage))):
+		if p.state != "ready" and (room_id in p.rooms or (p.get("stage", "") != "" and GameState.check("stage>=" + p.stage)) \
+				or (p.get("need", "") != "" and GameState.check(p.need))):
 			return p
 	return {}
 

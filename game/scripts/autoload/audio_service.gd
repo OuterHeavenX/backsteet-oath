@@ -118,7 +118,7 @@ func play_music(id: String, fade: float = 0.8) -> void:
 		new_p.play()
 		if Time.get_ticks_msec() - t > 30:
 			LoadMarks.note("song_%s_began_in_%d" % [id, Time.get_ticks_msec() - t])
-		_tween.tween_property(new_p, "volume_db", 0.0, fade)
+		_tween.tween_property(new_p, "volume_db", _song_db, fade)
 	if old.playing:
 		_tween.tween_property(old, "volume_db", -40.0, fade)
 		_tween.chain().tween_callback(old.stop)
@@ -187,9 +187,19 @@ func current_music() -> String:
 	return _current_music
 
 func duck_music(on: bool) -> void:
-	var target := -8.0 if on else 0.0
+	var target := _song_db - 8.0 if on else _song_db
 	if _active_music.playing:
 		create_tween().tween_property(_active_music, "volume_db", target, 0.25)
+
+## The music comes out of a loudspeaker in the wall: another pitch, quieter, and over it the air of the place (`air`, an ambient loop). An
+## effect on a bus would be lost in a browser, which plays every sound as a sample; pitch and loudness are not. It ends with the room.
+var _song_db := 0.0
+func loudspeaker(id: String, pitch: float = 0.97, db: float = -6.0, air: String = "tunnel_radio") -> void:
+	_song_db = db
+	play_music(id, 0.4)
+	music_speed(pitch)
+	if air != "":
+		play_ambient(air)
 
 ## How fast the present piece is played, 1 = as written (a pianist in a hurry, Act IV). The next piece begins at 1 again.
 func music_speed(x: float) -> void:
@@ -198,6 +208,7 @@ func music_speed(x: float) -> void:
 ## What a scene did to the music (its pace, standing still, playing low) ends with the room, also when the scene was cut short.
 func settle() -> void:
 	hold_music(false)
+	_song_db = 0.0
 	if _current_music != "":
 		_active_music.pitch_scale = 1.0
 		if not (_tween and _tween.is_running()):      # it is neither coming nor going

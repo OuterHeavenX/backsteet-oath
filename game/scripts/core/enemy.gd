@@ -615,7 +615,9 @@ func _go_home() -> void:
 	facing = leaving
 	if state == "idle":
 		set_state("walk")
-	if not room.on_screen(self, 24.0) or position.x < 10.0 or position.x > room.width - 10.0 or state_t > 900:
+	if state_t > 860:         # something stands in his way
+		modulate.a = maxf(modulate.a - DT * 1.5, 0.0)
+	if not room.on_screen(self, -24.0) or position.x < -60.0 or position.x > room.width + 60.0 or state_t > 900:
 		room.remove_actor(self)
 
 ## Somebody with a job to do: {"kind": "nail", "ticks": 240, "spots": [[460, 232], ..], "speed": 90, "anim": "hammer",
