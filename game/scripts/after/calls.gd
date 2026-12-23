@@ -110,9 +110,10 @@ func take(id: String, h: int = 0, again: bool = false) -> void:
 	kind = _kind(c, r)
 	var p: Player = world.room.player
 	p.hp = clampi(p.hp + int(GameState.max_hp() * num("show", "bus_heal", 0.35)), 1, GameState.max_hp())
-	Audio.sfx("bus_horn", -6.0)
-	var said: Array = own().get("bus", ["Bus is outside."])
-	caption("tess_radio", str(said[int(book().taken) % said.size()]))
+	if c.get("bus", true):              # the one on her own roof takes the stairs
+		Audio.sfx("bus_horn", -6.0)
+		var said: Array = own().get("bus", ["Bus is outside."])
+		caption("tess_radio", str(said[int(book().taken) % said.size()]))
 	if not await world.change_room(str(c.room), "x:%d" % int(c.at)) or not mine(r):
 		return
 	state = "call"

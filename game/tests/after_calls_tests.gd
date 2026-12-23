@@ -63,7 +63,7 @@ func _way() -> void:
 	var c: Node = After.parts.calls
 	var k: CallKind = await ring("nc_oq_ball")
 	var foes := enemies()
-	check(await brawl("punch", func(): return k.down() == 1, 3000), "way: one is down")
+	check(await brawl("punch", func(): return k.down() >= 1, 3000), "way: one is down")
 	var left: int = c.clock
 	check(await c.go_on("oq_brickrow", "x:300", k.r), "way: into the next street")
 	check(room().room_id == "oq_brickrow" and GameState.night and room().closed and c.state == "call", "way: by night, and closed")

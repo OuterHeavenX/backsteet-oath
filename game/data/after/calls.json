@@ -1248,7 +1248,13 @@
   ],
   "odd": [
    {
+    "place": "old_quarter",
     "id": "nc_odd_cat",
+    "room": "oq_roof",
+    "at": 122,
+    "who": "nc_catlady",
+    "req": "tess_raid_done | act4_done",
+    "bus": false,
     "card": "My cat is on your roof",
     "air": [["nc_catlady", "sad", "My cat is on your roof."], ["tess_radio", "surprised", "On MY roof? Ma'am, that's right over my head. ...I can hear it walking."]],
     "caps": ["It's over the window now.", "Now it's over the sink.", "It's stopped. What did you do?"],
@@ -1260,12 +1266,16 @@
      ["nc_catlady", "happy", "That's her. She does that. Leave her, then. I only wanted to know."]
     ],
     "end": ["tess_radio", "happy", "The orange one's ours. That's Funk. He went up there to see if anybody'd come."],
-    "again": [["nc_catlady", "neutral", "My cat's on your roof again. I don't want her back. I just like somebody to go and look."]],
-    "req": "tess_raid_done | act4_done"
+    "again": [["nc_catlady", "neutral", "My cat's on your roof again. I don't want her back. I just like somebody to go and look."]]
    },
    {
+    "place": "old_quarter",
     "id": "nc_odd_fourteen",
+    "room": "oq_chainlot",
+    "at": 120,
+    "who": "nc_tully",
     "once": true,
+    "req": "boss_duke",
     "card": "Walk me to my door",
     "air": [["nc_tully", "neutral", "I'd like somebody to walk me to my door. Number fourteen. It isn't far. There's no house on it anymore, just the door."], ["tess_radio", "neutral", "...He's on his way, ma'am. He walks slow when you ask him to."]],
     "walk": [
@@ -1279,7 +1289,11 @@
     "end": ["nc_tully", "neutral", "I'm home now. The other one. The radio's on. You needn't say anything, dear."]
    },
    {
+    "place": "old_quarter",
     "id": "nc_odd_window",
+    "room": "oq_kettle",
+    "at": 1290,
+    "who": "nc_tenant",
     "card": "I'm five foot two. I measured",
     "air": [["nc_tenant", "neutral", "I'm locked out. My window's open. It's on the second floor. I'm five foot two. I've measured."], ["tess_radio", "neutral", "Our man can lift things, sir. He can also throw them. I'm only saying both."]],
     "meet": [["nc_tenant", "neutral", "Evening. It's one of those three. They look different from the inside."]],
@@ -1296,7 +1310,11 @@
     "again": [["nc_tenant", "happy", "It's me. Five foot two. I've got the keys this time. I'd just like to go in the other way."]]
    },
    {
+    "place": "canal_market",
     "id": "nc_odd_reception",
+    "room": "cm_canalwalk",
+    "at": 430,
+    "who": "nc_dancer",
     "card": "She thinks it's my feet",
     "air": [["nc_dancer", "neutral", "We dance to your show, my wife and I, down by the canal. Tonight we only get crackle. She thinks it's my feet."], ["tess_radio", "happy", "It's never the feet, sir. It's the bridge. Nico, go and be an antenna."]],
     "meet": [["nc_dancer", "neutral", "Here, it's not heavy. The antenna's from the closet."]],
@@ -1306,7 +1324,12 @@
     "again": [["nc_dancer", "neutral", "It's the two of us at the canal. The chalk washed off. We've tried four spots. I've stepped on her twice."]]
    },
    {
+    "place": "ironworks",
     "id": "nc_odd_ida",
+    "room": "iy_foundry",
+    "at": 480,
+    "who": "nc_idawife",
+    "req": "boss_otto",
     "card": "Say good night to a furnace",
     "air": [
      ["nc_idawife", "neutral", "My husband looks after Little Ida, at the foundry. He's lost his voice. Somebody has to say good night to her, or she sulks till noon."],
@@ -1330,7 +1353,12 @@
     "again": [["nc_idawife", "neutral", "My husband's voice is fine now. She won't have it. She wants the polite one."]]
    },
    {
+    "place": "neon_mile",
     "id": "nc_odd_stars",
+    "room": "nm_rooftops",
+    "at": 1240,
+    "who": "nc_olly",
+    "req": "boss_jett",
     "card": "There's only signs",
     "air": [
      ["nc_olly", "neutral", "My book says there are stars over Bellwether. I've looked. There's only signs."],
@@ -1345,9 +1373,13 @@
     "again": [["nc_olly", "neutral", "It's Olly. I told my class. They'd like to see it too. It's four kids. ...It's nine kids."]]
    },
    {
+    "place": "neon_mile",
     "id": "nc_odd_nothing",
-    "card": "I'd like to report nothing",
+    "room": "nm_marquee",
+    "at": 390,
+    "who": "price",
     "req": "act3_done",
+    "card": "I'd like to report nothing",
     "air": [["price", "neutral", "This is Officer Price. I'd like to report nothing. Eleven blocks of it. I don't know what to do with my hands."], ["tess_radio", "surprised", "...Nothing at all? Stay calm, officer. I'm sending somebody."]],
     "meet": [["price", "neutral", "You're here about the nothing."], ["nico", "neutral", "Where was it?"], ["price", "neutral", "Everywhere."]],
     "eat": [["price", "neutral", "I don't eat on duty."], ["nico", "neutral", "Are you on duty?"], ["price", "surprised", "...I don't know. What does it feel like when you're not?"]],
@@ -1357,7 +1389,11 @@
     "again": [["price", "happy", "Officer Price. Nothing again. There's more of it than last time. I brought my own doughnut."]]
    },
    {
+    "place": "underline",
     "id": "nc_odd_toll",
+    "room": "ul_tunnel",
+    "at": 330,
+    "who": "nc_toll",
     "card": "Two hundred tins, no opener",
     "air": [
      ["nc_toll", "neutral", "Topsider? Is this the lamp that talks? ...We've got two hundred tins down here, and nobody thought of an opener. We don't like to ask."],
@@ -1370,7 +1406,11 @@
     "again": [["nc_toll", "neutral", "Toll gate. We're down to the ones with no labels. We'd like somebody here when we open them."]]
    },
    {
+    "place": "floodgate",
     "id": "nc_odd_dog",
+    "room": "fr_dockgate",
+    "at": 1240,
+    "who": "nc_watch",
     "card": "He's eight inches tall",
     "air": [["nc_watch", "neutral", "So I told the doctor, who's going to walk Major, then? He's a big dog, miss. Inside. ...Eight inches. Don't tell him."], ["tess_radio", "neutral", "Nobody's mentioning it. Nico, don't mention it."]],
     "cone": [["tess_radio", "neutral", "What was that?"], ["nico", "neutral", "A cone. It's been dealt with."]],
@@ -1379,7 +1419,11 @@
     "again": [["nc_watch", "neutral", "Night watch. Major's been standing at the door since ten with the leash in his mouth. He won't say what he wants."]]
    },
    {
+    "place": "boardwalk",
     "id": "nc_odd_glove",
+    "room": "bw_steps",
+    "at": 320,
+    "who": "nc_glove",
     "once": true,
     "card": "Nine gloves and no hands",
     "air": [
@@ -1400,7 +1444,11 @@
     "stay": ["tess_radio", "neutral", "If one of your hands is colder than the other, Bellwether: the Steps, by the railing. There's eight left."]
    },
    {
+    "place": "boardwalk",
     "id": "nc_odd_harold",
+    "room": "bw_midway",
+    "at": 860,
+    "who": "harold",
     "once": true,
     "card": "SOMETHING IN MY THROAT",
     "air": [["harold", "neutral", "GOOD EVENING. THIS IS HAROLD. I HAVE SOMETHING IN MY THROAT."], ["tess_radio", "surprised", "Harold? How are you even calling?"], ["harold", "neutral", "COLLECT."]],
@@ -1429,7 +1477,11 @@
     }
    },
    {
+    "place": "uptown",
     "id": "nc_odd_hopscotch",
+    "room": "up_velvet",
+    "at": 640,
+    "who": "nc_umbrella",
     "card": "How does it go?",
     "air": [["nc_umbrella", "neutral", "Good evening. I'm calling for a colleague. He'd like to know how one plays hopscotch. He's fifty-four. ...I'm the colleague."], ["tess_radio", "neutral", "Two umbrellas. Nico, this is an emergency."]],
     "meet": [["nc_umbrella", "neutral", "Good evening. I've read about it. I understand there is a stone."]],
