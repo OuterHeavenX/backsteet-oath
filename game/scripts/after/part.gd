@@ -11,6 +11,17 @@ func knocked_out(_room: Node) -> bool:
 func dropped() -> void:
 	pass
 
+## The world wants to save while this piece's job runs. Only where he can go on from (a stop of the line, the start of a call).
+func saves_here() -> bool:
+	return false
+
+## What the pause menu calls giving up ("HANG UP"), and what it does; "" = nothing to give up.
+func quit_word() -> String:
+	return ""
+
+func give_up() -> void:
+	pass
+
 # ---------------------------------------------------------------- its data and its book
 ## The table "own" of data/after/<name>.json.
 func own() -> Dictionary:
@@ -27,3 +38,67 @@ func book(key: String = "") -> Dictionary:
 func num(group: String, key: String, fallback: float = 0.0) -> float:
 	var v = own().get("num", {}).get(group, {}).get(key, fallback)
 	return LaneHazard.warning(v) if v is Array and v.size() == 2 else float(v)
+
+# ---------------------------------------------------------------- fighters
+## People come in and are beaten: true when the last one is down, false when the room is gone or `opts.stop` (a Callable) said so.
+##   ids     ["rats_brawler", {"id": "rats_heavy", "name": "Big Lou"}, ..]
+##   opts    heat, floor (the tier of the place), sides [1, -1], max (on their feet at once), gap (seconds), hat, opts (for all of them),
+##           on_spawn(enemy), stop() -> bool
+## Nobody can hang up a fight: after 20 seconds without a blow whoever is out of the picture walks in again, after a minute the furthest
+## one has gone home and counts as beaten.
+func beat(room, ids: Array, opts: Dictionary = {}) -> bool:
+	var p := Pay.foes(int(opts.get("floor", 2)), int(opts.get("heat", 0)))
+	var most := int(opts.get("max", 4 if GameState.level < 12 else 5))
+	var sides: Array = opts.get("sides", [1, -1])
+	var stop: Callable = opts.get("stop", Callable())
+	var waiting := ids.duplicate()
+	var here: Array = []
+	var n := 0
+	var gap := 0
+	var sum := 0                 # as in Room._watch_standstill: nothing has changed for this many ticks
+	var since := 0
+	while valid(room):
+		if get_tree().paused:
+			await get_tree().physics_frame
+			continue
+		if stop.is_valid() and stop.call():
+			return false
+		here = here.filter(func(e): return is_instance_valid(e) and not e.dead and not e.is_queued_for_deletion())
+		if waiting.is_empty() and here.is_empty():
+			return true
+		gap -= 1
+		if not waiting.is_empty() and here.size() < most and gap <= 0:
+			var row = waiting.pop_front()
+			var o: Dictionary = {"tier": p.tier, "hp_mult": p.hp, "power_mult": p.power, "drops": []}
+			o.merge(opts.get("opts", {}), true)
+			if row is Dictionary:
+				for k in row:
+					o[k] = float(row[k]) * float(o.get(k, 1.0)) if k in ["hp_mult", "power_mult"] else row[k]
+			var e := Story._spawn_from_side(room, str(row.id) if row is Dictionary else str(row), int(o.get("side", sides[n % sides.size()])), o)
+			here.append(e)
+			if opts.has("on_spawn"):
+				opts.on_spawn.call(e)
+			n += 1
+			gap = int(float(opts.get("gap", 0.5)) * 60.0)
+		var now := int(room.player.hp) + waiting.size()
+		for e in here:
+			now += 100000 + int(e.hp)
+		since = 0 if now != sum else since + 1
+		sum = now
+		if since >= int(Content.tune("after", "gone", 3600.0)):
+			since = 0
+			here.sort_custom(func(a, b): return absf(a.position.x - room.player.position.x) > absf(b.position.x - room.player.position.x))
+			room.remove_actor(here.pop_front())
+		elif since > 0 and since % int(Content.tune("after", "still", 1200.0)) == 0:
+			for e in here:
+				e.start_afresh()
+		await get_tree().physics_frame
+	return false
+
+## Everybody who came in with beat() leaves the field at once (the call is over before they are).
+func clear_foes(room) -> void:
+	if not valid(room):
+		return
+	for a in room.actors.duplicate():
+		if is_instance_valid(a) and a is Enemy and not a.ally and not a.dead:
+			room.remove_actor(a)

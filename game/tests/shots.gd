@@ -99,7 +99,8 @@ func _ready() -> void:
 					w.hud.visible = false
 			"cash": GameState.cash = int(parts[1])
 			"hat":                                # hat:<id>: Nico puts it on (hat: = takes it off)
-				GameState.after["hat"] = parts[1]
+				GameState.after["wear"] = {"nico": parts[1]}
+				GameState.after["prizes"] = {parts[1]: 1}
 				w.room.dress_player()
 			"shopask":
 				# shopask:<upgrade|food|respec|skill>:<id>:<row text prefix>: select a row and press it, as a tap would

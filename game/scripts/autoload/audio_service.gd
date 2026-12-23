@@ -244,6 +244,9 @@ func hush_ambient(on: bool, secs: float = 1.5) -> void:
 	_hush = create_tween()
 	_hush.tween_property(_ambient, "volume_db", db, secs)
 
+func has_music(id: String) -> bool:
+	return ResourceLoader.exists(MUSIC_DIR + id + ".ogg")
+
 func has_sfx(id: String) -> bool:
 	return ResourceLoader.exists(SFX_DIR + id + ".ogg")
 

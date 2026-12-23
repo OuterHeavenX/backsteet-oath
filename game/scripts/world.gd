@@ -233,6 +233,8 @@ func play_room_music(fade: float = 0.8) -> void:
 	var rd: Dictionary = Content.room(GameState.room)
 	var plain := str(rd.get("music", "old_quarter"))
 	var id := GameState.pick(rd.music_if, plain) if rd.has("music_if") else plain
+	if id == plain and After.prizes != null:
+		id = After.prizes.song(rd, plain)      # a record he has bought, played by the whole street
 	if id == "":
 		Audio.stop_music(fade)
 	else:
@@ -274,13 +276,18 @@ func change_room(id: String, spawn: String, may_stay: bool = false) -> bool:
 	await SceneFlow.fade_in(0.22)
 	return true
 
-## The bus. Whoever does not get there gets the fare back.
+## The bus. Whoever does not get there gets the fare back. The night bus pass of the fair makes it free.
+func bus_fare() -> int:
+	return 0 if GameState.has_prize("pass") else int(Content.services.bus.price)
+
 func ride(stop: String, spawn: String, fare: int) -> void:
 	if not await change_room(stop, spawn, true):
 		GameState.cash += fare
 		GameState.cash_changed.emit(GameState.cash, fare)
 
 func autosave() -> void:
+	if After.job != null and not After.job.saves_here():
+		return      # in the middle of a call, a bout or a ride there is nothing to come back to
 	if room and room.player:
 		GameState.hp = maxi(room.player.hp, 1)
 	if SaveService.save_game():

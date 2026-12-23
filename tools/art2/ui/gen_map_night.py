@@ -36,9 +36,8 @@ class NightPen(Pen):
                     r.random()                                     # the same dice as by day: the same houses
         super().windows(x0, y0, x1, y1, nx, ny, '#1c1630')
 
-    def text(self, s, *a, **k):
-        if s == 'UNDERLINE':
-            super().text(s, *a, **k)
+    def text(self, *_a, **_k):
+        """The names stand on the lamps' own sheet (ui/lamp_menu.gd): they light up with the place that is chosen."""
 
 
 def arr(im):

@@ -418,9 +418,9 @@ func _build_techniques() -> void:
 # ---------------------------------------------------------------- bag
 func _build_bag() -> void:
 	var gs := GameState
-	body.add_child(SheetKit.section("Takeout bag", "%d / %d" % [gs.bag.size(), Content.bag_size]))
+	body.add_child(SheetKit.section("Takeout bag", "%d / %d" % [gs.bag.size(), gs.bag_size()]))
 	var grid := _grid()
-	for i in Content.bag_size:
+	for i in gs.bag_size():
 		if i < gs.bag.size():
 			grid.add_child(_food_card(i))
 		else:

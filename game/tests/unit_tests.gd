@@ -471,15 +471,18 @@ func test_hats() -> void:
 func test_after_hours_state() -> void:
 	GameState.reset_new_game()
 	check(GameState.after.is_empty() and not GameState.check("lamps>=1"), "a new game has no lamps")
-	GameState.after = {"lamps": {"pier_1": 1, "nc_kettle": 1}, "tickets": 7, "hat": "straw"}
-	check(GameState.check("lamp:pier_1 & lamps>=2 & !lamp:pier_2 & !lamps>=3"), "conditions know the lamps")
+	GameState.after = {"lamps": {"pier_01": 1, "nc_old_quarter_1": 2, "no_such_lamp": 3}, "purse": {"tickets": 7, "ever": 9},
+		"prizes": {"cone": 1, "no_such_prize": 1}, "wear": {"nico": "cone", "biscuit": "crown"}, "flags": {"ah_x": true, "act4_done": true}}
+	check(GameState.check("lamp:pier_01 & lamps>=2 & !lamp:pier_02 & !lamps>=4"), "conditions know the lamps")
 	var parsed := SaveService.validate_payload_text(JSON.stringify(SaveService.build_payload()))
 	GameState.reset_new_game()
 	GameState.from_dict(parsed.data)
-	check(GameState.check("lamp:nc_kettle & lamps>=2") and GameState.after.tickets is int and GameState.after.tickets == 7, "they come back from a save, numbers whole")
+	check(GameState.check("lamp:nc_old_quarter_1 & lamps>=2 & !lamps>=3") and Pay.have() == 7 and GameState.after.purse.tickets is int, "they come back from a save, numbers whole, invented ones gone")
+	check(GameState.after.prizes == {"cone": 1} and GameState.worn("nico") == "cone" and GameState.worn("biscuit") == "", "nobody wears what is not owned")
+	check(GameState.has_flag("ah_x") and not GameState.has_flag("act4_done"), "flags of the evenings only where they belong")
 	GameState.set_flag("act4_done")
 	GameState.start_new_game_plus()
-	check(GameState.check("lamps>=2 & !act4_done") and str(GameState.after.hat) == "straw", "New Game+ keeps them")
+	check(GameState.check("lamps>=2 & !act4_done") and GameState.worn("nico") == "cone", "New Game+ keeps them")
 	var old := GameState.to_dict()
 	old.erase("after")
 	GameState.from_dict(old)

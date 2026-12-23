@@ -33,6 +33,7 @@ var cast_shadow := {}
 var reflects: Array = []      # [{rect: Rect2, alpha: float}]
 var ambient_nodes: Array = []
 var t := 0.0
+var pools: Array = []          # light on the ground that is not in the picture (strings of lights): [x, y, reach, color, energy]
 var darkness := 1.0          # scene light multiplier (boss "lights out"); 1 = normal
 var _dark_target := 1.0
 var _dark_speed := 1.0
@@ -556,6 +557,11 @@ func light_at(p: Vector2) -> Color:
 			if near > 0.0:
 				var warm: Color = G.color
 				c = c.lerp(Color(maxf(c.r, warm.r), maxf(c.g, warm.g), maxf(c.b, warm.b)), minf(near * float(G.energy) * 1.7, 0.9))
+	for P in pools:
+		var in_it := 1.0 - Vector2((p.x - P[0]) / P[2], (p.y - P[1]) / (P[2] * 0.8)).length()
+		if in_it > 0.0:
+			var w2: Color = P[3]
+			c = c.lerp(Color(maxf(c.r, w2.r), maxf(c.g, w2.g), maxf(c.b, w2.b)), minf(in_it * P[4] * 1.4, 0.8))
 	return c
 
 ## Props drawn for this room already carry its light; the shared ones (crates, bins) take it from the light map like people do.

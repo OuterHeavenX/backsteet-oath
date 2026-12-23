@@ -35,7 +35,7 @@ var map_meta: Dictionary = {}
 ## What came after Act IV (docs/AFTER_HOURS.md) brings its own files: each holds pieces of the tables above and is laid over
 ## them, so nothing of it stands between the lines of the story. See lay_over() for how. What only the part itself reads is
 ## in its table "own" and lies here, name of the file -> table.
-const AFTER := ["lamps", "calls", "bigtop", "line", "story"]
+const AFTER := ["lamps", "calls", "bigtop", "line", "inspectors", "story"]
 const AFTER_FILE := "res://data/after/%s.json"
 var after: Dictionary = {}
 

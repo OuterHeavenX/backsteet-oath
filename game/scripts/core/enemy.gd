@@ -179,9 +179,10 @@ func _setup_boss(id: String, b: Dictionary) -> void:
 	if b.has("weapon"):
 		equip_weapon(b.weapon)
 
-## Act IV: these fighters take into account how strong the save was when the act began (GameState.band_value).
+## Act IV: these fighters take into account how strong the save was when the act began (GameState.band_value). The evenings after it
+## have a scale of their own (Pay.foes): there it would count twice.
 func banded() -> bool:
-	return gang in ["desk", "strands"] or (room != null and str(room.get("district")) in ["uptown", "boardwalk"])
+	return not GameState.busy_evening and (gang in ["desk", "strands"] or (room != null and str(room.get("district")) in ["uptown", "boardwalk"]))
 
 # ---------------------------------------------------------------- AI
 func think() -> void:

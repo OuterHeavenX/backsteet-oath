@@ -5,7 +5,15 @@ extends PartsHost
 ##
 ## What the player has done lies in GameState.after (it survives New Game+), see part.gd, book().
 
-const PARTS := ["lamps", "calls", "bigtop", "line", "story"]
+const PARTS := ["lamps", "prizes", "calls", "bigtop", "line", "story"]
+
+var lamps: Node:                      # After.lamps.count(), see lamps.gd
+	get: return parts.get("lamps")
+var prizes: Node:                     # After.prizes.has("cone"), see prizes.gd
+	get: return parts.get("prizes")
+var home := {}                        # where he stood when the job began: {room, x}
+var paying := false                   # the sheet with the results is open: the card of a new level waits
+var began: Array = [1, 0]             # level and XP when the job began: the sheet fills its bar from there
 
 ## The piece whose call, bout or ride runs at this moment. Meanwhile the streets keep out of it: no patrols, no ambushes, no parcels.
 var job: AfterPart = null:
@@ -23,9 +31,6 @@ func folder() -> String:
 func owns(room: Node) -> bool:
 	return room != null and Content.room(room.room_id).has("after")
 
-func on_room_exit(room: Node) -> void:
-	super.on_room_exit(room)
-
 ## Somebody is spoken to while a call, a bout or a ride runs: that comes before every story.
 func talk_first(room: Node, npc: NPC) -> bool:
 	var f := "talk_" + npc.npc_id
@@ -41,3 +46,64 @@ func drop() -> void:
 	if job != null:
 		job.dropped()
 	job = null
+	paying = false
+	if world != null and is_instance_valid(world) and world.hud != null:
+		world.hud.job.clear()
+
+# ---------------------------------------------------------------- a job from the first to the last tick
+## Why nothing can begin at this moment, in words; "" = it can.
+func why_not() -> String:
+	if Courier.active():
+		return Act4Part.short("lamp no parcel")
+	if world == null or world.room == null or world.room.player == null:
+		return Act4Part.short("lamp no now")
+	if job != null or world.room.combat_active() or world.room.exits_locked:
+		return Act4Part.short("lamp no fight")
+	if world.room.cutscene or world.transitioning or GameState.quiet_streets() or Story.ladder_active or Story.sparring:
+		return Act4Part.short("lamp no now")
+	return ""
+
+## A call, a bout or a ride begins. The part does what it does until it says finish(); meanwhile it alone saves (saves_here).
+func start(part: AfterPart) -> bool:
+	began = [GameState.level, GameState.xp]
+	if job == part:
+		return true                      # the next one, straight from the sheet of the last
+	if why_not() != "":
+		return false
+	home = {"room": world.room.room_id, "x": int(world.room.player.position.x)}
+	world.autosave()
+	job = part
+	return true
+
+## It is over: pay, lamps, save, and only then the sheet with the results (ui/result_sheet.gd says what `res` may hold; its "xp" is
+## what the job itself brings, what the fighters brought on the way is added here). Returns the
+## answer: the word that came with the button, "next" or "stay" as a rule. `on` = the part goes straight on with another one: the
+## streets stay quiet. A part that has not gone on is out of it when this returns.
+func finish(part: AfterPart, res: Dictionary, on: Array = ["next"]) -> String:
+	world.hud.job.clear()
+	world.hud.set_timer("")
+	res = res.duplicate()
+	res["from"] = began
+	res["xp"] = [int(res.get("xp", 0)), Pay.grown(began)]
+	paying = true
+	Pay.give(res)
+	var fresh: Array = lamps.look() if lamps else []
+	res["lamps"] = fresh
+	SaveService.save_game()
+	var answer: String = await ResultSheet.ask(world, res)
+	if lamps:
+		lamps.told(fresh)
+	paying = false
+	began = [GameState.level, GameState.xp]
+	if not answer in on:
+		over(part)
+	return answer
+
+## The part has nothing left to do in this room; the street belongs to itself again.
+func over(part: AfterPart) -> void:
+	if job == part:
+		job = null
+	if world != null and is_instance_valid(world) and world.hud != null:
+		world.hud.job.clear()
+		world.hud.set_timer("")
+		world.hud.refresh_objective()

@@ -323,6 +323,10 @@ func spawn_enemy(id: String, pos: Vector2, opts: Dictionary = {}) -> Enemy:
 	if opts.has("hp_mult"):
 		e.max_hp = maxi(1, int(e.max_hp * float(opts.hp_mult)))
 		e.hp = e.max_hp
+	if opts.has("power_mult"):
+		e.power_mult *= float(opts.power_mult)
+	if opts.get("hat", "") != "":
+		e.wear_hat(str(opts.hat))
 	if opts.has("name"):
 		e.named = opts.name
 		e.display_name = opts.name
@@ -1136,8 +1140,8 @@ func _update_events() -> void:
 		return      # (on the way out nothing begins: its flag would be set, and its words cut short, see Story._say)
 	for ev in enc.get("events", []):
 		var eid: String = ev.id
-		if fired_events.has(eid):
-			continue
+		if fired_events.has(eid) or (GameState.busy_evening and not ev.get("after", false)):
+			continue      # (a call, a bout or a ride: whatever this street has to tell waits until it is over)
 		if ev.has("requires") and not GameState.check(ev.requires):
 			continue
 		if ev.has("hide_if") and GameState.check(ev.hide_if):
@@ -2000,10 +2004,16 @@ func set_cutscene(on: bool) -> void:
 	dress_player()
 	_player_control()
 
-## The hat he has chosen (GameState.after.hat). For a scene with Tess he takes it off.
+## The hat he has chosen (GameState.after.wear.nico). Whoever has something to tell him gets his face: in a scene he takes it off.
+var hats_on := false             # ... unless the scene is about the hat
 func dress_player() -> void:
-	var with_her := cutscene and actors.any(func(a): return a is NPC and a.npc_id == "tess")
-	player.wear_hat("" if with_her else str(GameState.after.get("hat", "")))
+	var was := player.hat
+	player.wear_hat("" if cutscene and not hats_on else str(GameState.worn("nico")))
+	if was != "" and player.hat == "":
+		Audio.sfx("cloth", -10.0)
+	var dog := find_npc("biscuit")
+	if dog != null:
+		dog.wear_hat(str(GameState.worn("biscuit")), 0.62)
 
 ## The player has control over himself while no scene runs and he is not half of a couple's picture.
 func _player_control() -> void:

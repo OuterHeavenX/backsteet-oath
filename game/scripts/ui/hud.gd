@@ -37,6 +37,7 @@ var bulbs_total := 0
 var bulbs_lit := 0.0
 var bulbs_want := 0
 var bulbs_out := -1              # one of the lit lamps that has gone out again: a gap in the row
+var job: JobHud                  # what a call, a bout or a ride shows, and the plates of the lamps
 var bulbs_words := 0.0           # height of the words somebody hangs under the lamps; messages begin below them
 var shown_hp := 0.0
 var cash_flash := 0.0
@@ -169,7 +170,7 @@ func _ready() -> void:
 	add_child(flash_rect)
 
 	fps_label = UIKit.outlined(UIKit.num_label("", UIKit.CREAM, 10), 3)
-	UIKit.place(fps_label, Control.PRESET_TOP_LEFT, 8, 58, 220, 12)
+	UIKit.place(fps_label, Control.PRESET_TOP_LEFT, 8, 79, 220, 12)
 	fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fps_label.visible = false
 	add_child(fps_label)
@@ -197,6 +198,9 @@ func _ready() -> void:
 	bulbs.draw.connect(_draw_bulbs)
 	bulbs.visible = false
 	add_child(bulbs)
+
+	job = JobHud.new()
+	add_child(job)
 
 	toast_box = UIKit.vbox(2)
 	UIKit.place(toast_box, Control.PRESET_CENTER_TOP, -160, 34, 320, 0)
@@ -292,8 +296,8 @@ func _process(delta: float) -> void:
 	if obj_label.offset_right != -right_pad:
 		obj_label.offset_right = -right_pad
 		obj_label.offset_left = -right_pad - 258.0
-	# a counter (cup, ladder, shutter, lights) takes the objective's place while it runs
-	obj_label.visible = timer_label.text == ""
+	# a counter (cup, ladder, shutter, lights) takes the objective's place while it runs, and so does whatever a job puts up
+	obj_label.visible = timer_label.text == "" and After.job == null
 	# on phones the boss bar fits between the stick and the buttons instead of running under them
 	var want_w := 286.0 if touch_overlay else 340.0
 	if boss_w != want_w:
@@ -326,6 +330,7 @@ func _process(delta: float) -> void:
 		bulbs_lit = move_toward(bulbs_lit, float(bulbs_want), delta * 3.0)
 		bulbs.queue_redraw()
 	var toast_y := 102.0 if stamps.visible else (46.0 + bulbs_words + 14.0 * timer_sub.text.count("\n") if bulbs.visible or timer_sub.text != "" else 34.0)
+	toast_y = maxf(toast_y, job.below())
 	if hint_panel.visible:      # it stands below whatever hangs under the clock: the stamps, the lamps and the words of those who light them
 		var hint_y := maxf(60.0, toast_y)
 		if hint_panel.position.y != hint_y:
@@ -470,7 +475,7 @@ func _hold_messages(in_scene: bool) -> void:
 		if LEVEL_SECS - levelup_t < FRESH:
 			_level_later = levelup.get_meta("said")
 		levelup.visible = false
-	if in_scene or talk:
+	if in_scene or talk or After.paying:
 		return
 	if not _level_later.is_empty():
 		var l := _level_later
@@ -503,7 +508,7 @@ func toast(msg: String, col: Color = UIKit.CREAM, dur: float = 2.6) -> void:
 
 const LEVEL_SECS := 3.2
 func show_level_up(level: int, gains: Dictionary) -> void:
-	if world != null and world.room != null and (world.room.cutscene or world.dialogue_active()):
+	if world != null and world.room != null and (world.room.cutscene or world.dialogue_active() or After.paying):
 		_level_later = [level, gains]
 		return
 	if world != null and world.has_method("cheer_level"):
@@ -654,6 +659,7 @@ func _update_cinema(delta: float) -> void:
 	var hud_a := 0.0 if hush else 1.0 - e
 	plate.modulate.a = hud_a
 	obj_label.modulate.a = hud_a
+	job.modulate.a = hud_a
 	if card_t > 0.0:
 		card_t -= delta
 		card.queue_redraw()

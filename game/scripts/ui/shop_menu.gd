@@ -269,7 +269,7 @@ func _buy_food(id: String) -> void:
 	var choice := 0
 	if it.get("takeout", false):
 		choice = await _ask("%s for $%d? You have $%d." % [it.get("name", id), price, GameState.cash],
-			["Eat it now  ($%d)" % price, "Take it to go  ($%d, bag %d/%d)" % [price, GameState.bag.size(), Content.bag_size]])
+			["Eat it now  ($%d)" % price, "Take it to go  ($%d, bag %d/%d)" % [price, GameState.bag.size(), GameState.bag_size()]])
 		if choice < 0:
 			return
 		if choice == 1 and GameState.bag_full():

@@ -61,6 +61,9 @@ var ng_cycle := 0                 # New Game+ cycle (0 = first run)
 ## What he does after hours (docs/AFTER_HOURS.md): lamps, tickets, hats, stars, letters, records. It belongs to the city, not to
 ## this telling of the story: New Game+ keeps it. scripts/after/after.gd says what is in it.
 var after: Dictionary = {}
+## Flags with these heads belong to the city as well (lamps, stars, stations, letters): they lie in `after.flags`. Whoever asks for
+## one in a "requires" asks for its gate too ("gate:line & sx_hatch"), or it is open on the first day of a new telling.
+const CITY := ["nc_", "bt_", "sx_", "ah_", "lamp_", "prize_"]
 var busy_evening := false         # a call, a bout or a ride runs (After.job): the streets keep out of it. Not saved
 
 func _process(delta: float) -> void:
@@ -232,7 +235,11 @@ func consume(item_id: String) -> Dictionary:
 	return res
 
 func bag_full() -> bool:
-	return bag.size() >= Content.bag_size
+	return bag.size() >= bag_size()
+
+## One more than usual for whoever has bought the extra pocket at the fair.
+func bag_size() -> int:
+	return Content.bag_size + (1 if has_prize("pocket") else 0)
 
 func add_to_bag(item_id: String) -> bool:
 	if bag_full():
@@ -307,15 +314,67 @@ func weapon_upgrade_for_family(family: String) -> Dictionary:
 
 # ---------------------------------------------------------------- flags / story
 func set_flag(f: String, v: Variant = true) -> void:
-	if flags.get(f) == v:
+	var into := city_flags() if is_city(f) else flags
+	if into.get(f) == v:
 		return
-	flags[f] = v
+	into[f] = v
 	flag_changed.emit(f)
 
 func has_flag(f: String) -> bool:
 	if f.begins_with("boss_"):
 		return bool(bosses.get(f.substr(5), false)) or bool(flags.get(f, false))
-	return bool(flags.get(f, false))
+	return bool((city_flags() if is_city(f) else flags).get(f, false))
+
+static func is_city(f: String) -> bool:
+	for head in CITY:
+		if f.begins_with(head):
+			return true
+	return false
+
+## Hats, records and what else he has won or bought at the fair (after.prizes), and what sits on whose head (after.wear).
+func has_prize(id: String) -> bool:
+	return id != "" and after.get("prizes") is Dictionary and after.prizes.has(id)
+
+func worn(who: String) -> String:
+	var w = after.get("wear")
+	var id := str(w.get(who, "")) if w is Dictionary else ""
+	return id if has_prize(id) else ""
+
+## What a save says about the evenings, made safe: a broken book is an empty one, numbers stay within bounds, unknown lamps, prizes
+## and flags go. Whatever the pieces keep for themselves (calls, bigtop, line, story) they check when they read it.
+func _clean_after(raw) -> Dictionary:
+	var d: Dictionary = _ints(raw) if raw is Dictionary else {}
+	for k in d.keys():
+		if k in ["seen", "v"]:
+			d[k] = clampi(int(d[k]), 0, 999) if d[k] is int or d[k] is float else 0
+		elif not d[k] is Dictionary:
+			d.erase(k)
+	var own: Dictionary = Content.after.get("lamps", {})
+	var known: Array = own.get("lamps", []).map(func(l): return l.id)
+	if d.has("lamps"):
+		var ids: Array = d.lamps.keys().filter(func(id): return id in known)
+		ids.sort_custom(func(a, b): return int(d.lamps[a]) < int(d.lamps[b]))
+		var clean := {}
+		for id in ids:
+			clean[id] = clean.size() + 1
+		d.lamps = clean
+	if d.has("purse"):
+		var n := clampi(int(d.purse.get("tickets", 0)), 0, 9999)
+		d.purse = {"tickets": n, "ever": maxi(n, int(d.purse.get("ever", 0)))}
+	if d.has("prizes"):
+		for id in d.prizes.keys():
+			if not own.get("prizes", {}).has(id):
+				d.prizes.erase(id)
+	if d.has("flags"):
+		for f in d.flags.keys():
+			if not is_city(str(f)):
+				d.flags.erase(f)
+	return d
+
+func city_flags() -> Dictionary:
+	if not after.get("flags") is Dictionary:
+		after["flags"] = {}
+	return after.flags
 
 func defeat_boss(id: String) -> void:
 	bosses[id] = true
@@ -339,7 +398,8 @@ func add_note(id: String) -> void:
 		notes.append(id)
 
 ## Tiny condition language: terms joined by '&' (all) or '|' (any, lower precedence).
-## Terms: flag, !flag, stage>=id, stage<id, stage==id, quest:id=state, has:item, level>=n, boss:id, gear:id, skill:id, lamp:id, lamps>=n
+## Terms: flag, !flag, stage>=id, stage<id, stage==id, quest:id=state, has:item, level>=n, boss:id, gear:id, skill:id, lamp:id, lamps>=n,
+## gate:name (is that piece of the evenings after the story open? data/after/lamps.json, "gates")
 ## JSON stores every number as a float: whole numbers inside quest data (counters) come back as ints, as saved.
 static func _ints(v: Variant) -> Variant:
 	match typeof(v):
@@ -438,6 +498,8 @@ func _term(t: String) -> bool:
 		return after.get("lamps", {}).has(t.substr(5))
 	if t.begins_with("lamps>="):
 		return after.get("lamps", {}).size() >= int(t.substr(7))
+	if t.begins_with("gate:"):
+		return check(str(Content.after.get("lamps", {}).get("gates", {}).get(t.substr(5), "no_such_gate")))
 	return has_flag(t)
 
 # ---------------------------------------------------------------- world memory
@@ -544,7 +606,8 @@ func from_dict(d: Dictionary) -> void:
 	food = _stat_dict(p.get("food", {}), 0, 99)
 	for s in food:
 		food[s] = mini(int(food[s]), int(Content.food_caps.get(s, 8)))
-	bag = _id_array(p.get("bag", []), Content.items).slice(0, Content.bag_size)
+	after = _clean_after(d.get("after"))      # before the bag: the extra pocket is in it
+	bag = _id_array(p.get("bag", []), Content.items).slice(0, bag_size())
 	key_items = {}
 	var ki = p.get("key_items", {})
 	if typeof(ki) == TYPE_DICTIONARY:
@@ -599,7 +662,6 @@ func from_dict(d: Dictionary) -> void:
 	if typeof(st) == TYPE_DICTIONARY:
 		for k in st:
 			stats[k] = st[k]
-	after = _ints(d.after) if typeof(d.get("after")) == TYPE_DICTIONARY else {}
 	hp = clampi(int(p.get("hp", max_hp())), 1, max_hp())
 	stats_changed.emit(); cash_changed.emit(cash, 0); xp_changed.emit(); inventory_changed.emit()
 

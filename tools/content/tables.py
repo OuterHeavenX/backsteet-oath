@@ -7,7 +7,7 @@ import json
 import os
 
 DATA = os.path.join(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')), 'game', 'data')
-AFTER = ('lamps', 'calls', 'bigtop', 'line', 'story')                    # the order counts: content.gd, AFTER
+AFTER = ('lamps', 'calls', 'bigtop', 'line', 'inspectors', 'story')                    # the order counts: content.gd, AFTER
 WHERE = {'rooms': ('rooms', 'rooms'), 'encounters': ('encounters', 'rooms'), 'lines': ('dialogue', 'lines'), 'npc': ('dialogue', 'npc'),
          'bubbles': ('dialogue', 'bubbles'), 'captions': ('dialogue', 'captions'), 'looks': ('dialogue', 'looks'), 'short': ('dialogue', 'short'),
          'characters': ('characters', 'characters'), 'items': ('items', 'items'), 'quests': ('quests', 'quests'), 'shops': ('shops', 'shops'),

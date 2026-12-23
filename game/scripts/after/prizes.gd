@@ -1,0 +1,88 @@
+extends AfterPart
+## What the tickets of the fair buy, and what sits on whose head: thirteen hats, seven records for the streets, four useful things
+## (docs/AFTER_HOURS.md, Prizes). Seventeen more hats are won: they belong to lieutenants, guests and one inspector. The table is
+## "prizes" in data/after/lamps.json; what he owns lies in GameState.after.prizes, what he wears in GameState.after.wear.
+##
+##   GameState.has_prize("thermos")       ask from anywhere
+##   After.prizes.give("walrus")          he has won or bought it
+##   After.prizes.wear("nico", "cone")    "" = takes it off; "biscuit" once he owns the elastic string
+
+func own() -> Dictionary:
+	return Content.after.get("lamps", {})
+
+func table() -> Dictionary:
+	return own().get("prizes", {})
+
+func prize(id: String) -> Dictionary:
+	return table().get(id, {})
+
+func owned() -> Dictionary:
+	return book("prizes")
+
+## The prizes of one page of the counter, in the order of the table.
+func of_tab(tab: String) -> Array:
+	return table().keys().filter(func(id): return str(table()[id].get("tab", "")) == tab and _exists(id))
+
+## A record whose piece lies in a file that has not been loaded yet is not on offer.
+func _exists(id: String) -> bool:
+	var track := str(prize(id).get("track", ""))
+	return track == "" or Audio.has_music(track)
+
+func give(id: String) -> void:
+	if not table().has(id):
+		push_warning("no such prize: " + id)
+		return
+	owned()[id] = 1
+	GameState.inventory_changed.emit()
+
+func buy(id: String) -> bool:
+	if GameState.has_prize(id) or not prize(id).has("cost") or not Pay.spend_tickets(int(prize(id).cost)):
+		return false
+	give(id)
+	return true
+
+# ---------------------------------------------------------------- on heads and in the street
+func wear(who: String, id: String) -> void:
+	if id != "" and not GameState.has_prize(id):
+		return
+	var w := book("wear")
+	w[who] = id
+	if id != "":              # there is one of each: who gets it takes it from the other
+		for other in w.keys():
+			if other != who and w[other] == id:
+				w[other] = ""
+	if world != null and world.room != null and is_instance_valid(world.room) and world.room.player != null:
+		world.room.hats_on = true
+		world.room.dress_player()
+		world.room.hats_on = false
+	GameState.inventory_changed.emit()
+
+## The piece this street plays: the record he has chosen, as long as nobody else wants music here.
+func song(room: Dictionary, plain: String) -> String:
+	var id := GameState.worn("song")
+	if id == "" or After.job != null or room.get("kind", "") == "interior" or room.has("after"):
+		return plain
+	var track := str(prize(id).get("track", ""))
+	return track if track != "" and Audio.has_music(track) else plain
+
+# ---------------------------------------------------------------- the hat tree on the Midway, the reel machine in the record shop
+func use_prizes(room: Node, _prop: Node) -> void:
+	if not has("ah_prizes"):
+		flag("ah_prizes")
+		if not await say(room, "prize_first"):
+			return
+	var all := of_tab("hats").filter(func(id): return prize(id).has("cost")) + of_tab("records") + of_tab("useful")
+	if all.all(func(id): return GameState.has_prize(id)) and not has("ah_prizes_all"):
+		flag("ah_prizes_all")
+		if not await say(room, "prize_all"):
+			return
+	world.push_menu(PrizeMenu.new())
+
+func use_reels(room: Node, _prop: Node) -> void:
+	if not of_tab("records").any(func(id): return GameState.has_prize(id)):
+		await say(room, "prize_no_records")
+		return
+	var m := PrizeMenu.new()
+	m.tab = "records"
+	m.only = true
+	world.push_menu(m)

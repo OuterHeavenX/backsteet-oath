@@ -211,10 +211,12 @@ func _set_frame(f: int) -> void:
 # ---------------------------------------------------------------- hats
 var hat := ""                          # the one on this head ("" = none)
 var _hats: Array[Sprite2D] = []        # on the body, in the shadow on the ground and in the wet street
+var hat_size := 1.0                    # a dog's head is smaller
 
 ## Puts on a hat (assets/sprites/hats, drawn by tools/art2/chars/hats.py); "" takes it off. Whoever has a sheet `<id>_hat`, with
 ## the hair pressed flat, changes into it. A hat follows the head by itself, whatever the body does.
-func wear_hat(id: String) -> void:
+func wear_hat(id: String, size: float = 1.0) -> void:
+	hat_size = size
 	var h := SpriteLib.hat(id) if id != "" else {}
 	var now := id if not h.is_empty() else ""
 	if now == hat:
@@ -246,6 +248,7 @@ func _seat_hat() -> void:
 	for s in _hats:
 		s.position = at
 		s.rotation = sheet.tilt[cur_frame]
+		s.scale = Vector2(hat_size, hat_size)
 
 var _shadow_base := 1.0
 var lean := 0.0             # a scene tips them over on their feet (radians, + = to the right): a dip, a head on a shoulder

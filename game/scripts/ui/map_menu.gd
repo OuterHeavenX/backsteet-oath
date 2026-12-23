@@ -38,7 +38,7 @@ func build() -> void:
 	var first: Control = null
 	for stop in stops:
 		var unlocked := GameState.bus_stops.has(stop)
-		var right: Control = SheetKit.chip("$%d" % int(bus.price), Color(UIKit.CASHC.r, UIKit.CASHC.g, UIKit.CASHC.b, 0.16), UIKit.CASHC, 10.0) if unlocked else SheetKit.chip("LOCKED", Color(1, 1, 1, 0.06), UIKit.DIM, 9.0)
+		var right: Control = SheetKit.chip("$%d" % host.bus_fare() if host.bus_fare() > 0 else "PASS", Color(UIKit.CASHC.r, UIKit.CASHC.g, UIKit.CASHC.b, 0.16), UIKit.CASHC, 10.0) if unlocked else SheetKit.chip("LOCKED", Color(1, 1, 1, 0.06), UIKit.DIM, 9.0)
 		var b := SheetKit.item(("Ride to %s" % bus.stops[stop]) if unlocked else "??? (not visited)", func(): _ride(stop),
 			str(bus.stops[stop]) if unlocked else "???", "Ride there now" if unlocked else "Not visited yet", UIKit.DIM, null, right)
 		b.disabled = not unlocked
@@ -143,7 +143,7 @@ func _district_known(d: String) -> bool:
 	return false
 
 func _ride(stop: String) -> void:
-	var price := int(Content.services.bus.price)
+	var price: int = host.bus_fare()
 	if not GameState.spend(price):
 		Audio.sfx("deny")
 		host.toast("Not enough cash for the fare.")
@@ -151,9 +151,9 @@ func _ride(stop: String) -> void:
 	Audio.sfx("bus_horn")
 	var w = host
 	w.close_all_menus()
-	w.ride(stop, "x:%d" % _stop_x(stop), price)
+	w.ride(stop, "x:%d" % stop_x(stop), price)
 
-func _stop_x(stop: String) -> int:
+static func stop_x(stop: String) -> int:
 	for p in Content.room(stop).get("props", []):
 		if p.type == "bus_stop":
 			return int(p.x) + 30
