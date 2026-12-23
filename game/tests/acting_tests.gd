@@ -109,6 +109,7 @@ func _ready() -> void:
 	await test_first_acts()
 	await test_last_look()
 	await test_no_way_back()
+	await test_won_too_late()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1440,3 +1441,41 @@ func test_no_way_back() -> void:
 	check(w.dialogue.active and str(w.dialogue.lines[0][0]) == "eli", "back in the office he finds Eli all the same")
 	await _skip_at(0)
 	check(await until(idle, 900) and GameState.has_flag("found_eli"), "and the way to Rook is open")
+
+const TOWN := PAST_DUKE + ["met_jett", "boss_pikes", "act1_done", "act2_started"]
+
+func _hit(a: Actor, dmg: float) -> void:
+	a.take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60}, dmg, 1, false)
+
+## Nico goes down, and a moment later the fight is won all the same (a bottle still in the air, a friend, a blow in the same tick):
+## whoever has something to say about it waits for the next try.
+func test_won_too_late() -> void:
+	for row in [["Jett on the canal", "cm_canalwalk", "x:1260", PAST_DUKE + ["jett_intro_seen"], "market", "met_jett"],
+			["Rook at half health", "rw_floor", "x:470", LATE + ["tess_roof_done", "tess_raid_done", "boss_kowal", "alliance", "boss_sabine", "found_eli", "rook_intro_seen"], "rook", "boss_rook"],
+			["Mott at Rosie's", "int_records", "south", LATE + ["tess_roof_done", "boss_kowal", "tess_raid_seen"], "tess_raid", "tess_raid_done"],
+			["the bridge", "fr_bridge", "x:300", LATE + ["boss_kowal", "tess_raid_done", "alliance_seen"], "floodgate", "alliance"]]:
+		await start_world(at(row[1], row[2], row[3], row[4]))
+		if row[1] == "int_records":
+			await _skip_at(0)
+		check(await until(func(): return room().enemies_alive() > 0 and not room().cutscene and not w.dialogue.active, 900), "%s: the fight has begun" % row[0])
+		if row[1] == "fr_bridge":
+			await until(func():
+				if int(GameState.stats.defeated) < 8:
+					_knock_out_all()
+				return int(GameState.stats.defeated) >= 8 and room().enemies_alive() == 4, 3000)
+		GameState.level = GameState.MAX_LEVEL      # (nobody is saved by the experience for the last man)
+		_hit(room().player, 99999.0)
+		for i in 5:
+			await get_tree().physics_frame
+		if room().boss_active and row[1] != "int_records":
+			room().boss_actors[0].hp = int(room().boss_actors[0].max_hp * 0.3)
+		else:
+			_knock_out_all()
+		var spoke := false
+		for i in 900:
+			await get_tree().process_frame
+			spoke = spoke or w.dialogue.active
+		check(w.defeated and w.top_menu() != null and not spoke and not GameState.has_flag(row[5]), "%s: nobody speaks over the defeat menu" % row[0])
+		w.dialogue.close()
+		await w.retry_here(0)
+		check(await until(func(): return not w.defeated and room().player.hp > 0 and (room().player.control_enabled or w.dialogue.active), 600), "%s: and he can try again" % row[0])

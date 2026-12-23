@@ -70,11 +70,12 @@ signal over_for_good         # nobody ever emits it: a scene that waits for it h
 
 ## A scene ends with its room. If the room has changed while they talked (the way out was already taken when the scene began, and
 ## on the web the next district may be a long time coming), nothing after this line may run: it would call people of a street that
-## no longer exists, and an exported game, with no debugger to catch it, does not survive that.
+## no longer exists, and an exported game, with no debugger to catch it, does not survive that. The same when he has been beaten
+## meanwhile (a friend or a bottle in the air won the fight without him): nobody speaks over the defeat menu.
 func _say(id: String) -> void:
 	if not is_instance_valid(world):
 		return
-	if world.room == null:       # between two rooms: an open question has just been closed, and this was to be the reply
+	if world.room == null or world.defeated:       # null, between two rooms: an open question has just been closed, and this was to be the reply
 		await over_for_good
 	var here: int = world.room.get_instance_id()
 	await world.say(id)
@@ -85,7 +86,7 @@ func _say(id: String) -> void:
 ## pressed SKIP: then the rest is not said either. (One part follows the other without the box closing in between.)
 func _say_part(id: String, from: int, to: int = 9999) -> bool:
 	var here: Node = world.room
-	if here == null:
+	if here == null or world.defeated:
 		await over_for_good
 	await world.say_lines(Content.lines(id).slice(from, to))
 	if not _valid(here):
