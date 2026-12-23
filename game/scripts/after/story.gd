@@ -143,6 +143,8 @@ func _may(id: String, at: String) -> bool:
 		return not GameState.stage in CallBoard.AWAY and (upstairs() or not GameState.check(AWAY))
 	if at in ["int_records", "oq_roof"] and GameState.check(AWAY):
 		return false
+	if id.begins_with("ah_off") and id != "ah_off10" and After.parts.opening.note_hangs():
+		return false                         # she sits on the roof already and has left a note: only her rehearsal comes before that
 	return not id.begins_with("ah_off") or int(book().get("off_at", -1)) != _deeds()
 
 ## Grows with whatever he does in the evenings: two moments off the air never follow each other through the door.
@@ -741,7 +743,7 @@ func _bucket(n: Bit) -> void:
 ## Ten times two people who work nights and live over the shop. Each is over in fifteen seconds. The place in the book first; then the red
 ## lamp goes out, a long record runs, and nobody listens.
 func _off(room, no: int) -> void:
-	book()["off"] = no
+	book()["off"] = 10 if no == 9 and int(book().get("roof", 0)) > 0 else no      # (nobody practises a question that has been asked)
 	book()["off_at"] = _deeds()
 	save()
 	_open(room, 226.0 if room.room_id == "int_records" else 344.0)
@@ -1116,7 +1118,9 @@ func ah_off10(room) -> void:
 	_bit(room, t.position, func(n):
 		var h: Vector2 = n.at_hand() if cards[0] else Vector2(-7, -22)
 		_paper(n, h + Vector2(1, -5), Vector2(9, 7), 2), {"on": t})
-	_bit(room, BOOTH + Vector2(0, 6), _microphone)
+	var painted: bool = After.parts.callers._painted(room, "mic_plug")      # the end of its cable, on the edge of the counter
+	room.vis.show_state("mic_plug", true, true)
+	_bit(room, BOOTH + Vector2(0, 6), _microphone.bind(painted))
 	p.position = Vector2(300, 262)
 	room.act(t, "talk", -1)
 	_go(room, p, DOOR + Vector2(10, 4), 40.0)
@@ -1129,16 +1133,21 @@ func ah_off10(room) -> void:
 		6: func(): room.act(p, "pockets", -1), 7: func(): room.act(t, "headphones", -1)})
 	if on:
 		await _rest(room, 0.9)
+	if valid(room):
+		room.vis.show_state("mic_plug", false)            # plugged in again: she is on the air
 	_off_end(room, BOOTH, Vector2.INF, true)
 
-## It stands before her, and its cable ends on the floor, right at his feet.
-func _microphone(n: Bit) -> void:
+## It stands before her, and its cable ends right beside him: on the counter, or on the floor as long as nobody has painted that.
+func _microphone(n: Bit, painted: bool) -> void:
 	var foot := Vector2(-17, 0)
-	n.draw_polyline(PackedVector2Array([foot + Vector2(0, -2), foot + Vector2(8, 5), Vector2(8, 7), Vector2(24, 4), Vector2(38, 8), Vector2(45, 7)]), INK, 1.6)
-	n.draw_rect(Rect2(45, 4.6, 7, 4.8), INK)
-	n.draw_rect(Rect2(46, 5.6, 5, 2.8), Color("d8cfc0"))
-	n.draw_line(Vector2(52, 6), Vector2(55, 6), Color("d8b060"), 1.0)
-	n.draw_line(Vector2(52, 8), Vector2(55, 8), Color("d8b060"), 1.0)
+	if painted:
+		n.draw_polyline(PackedVector2Array([foot + Vector2(0, -2), foot + Vector2(8, 5), Vector2(8, 7), Vector2(26, 3), Vector2(42, -8), Vector2(54, -24), Vector2(62, -33), Vector2(70, -35)]), INK, 1.6)
+	else:
+		n.draw_polyline(PackedVector2Array([foot + Vector2(0, -2), foot + Vector2(8, 5), Vector2(8, 7), Vector2(24, 4), Vector2(38, 8), Vector2(45, 7)]), INK, 1.6)
+		n.draw_rect(Rect2(45, 4.6, 7, 4.8), INK)
+		n.draw_rect(Rect2(46, 5.6, 5, 2.8), Color("d8cfc0"))
+		n.draw_line(Vector2(52, 6), Vector2(55, 6), Color("d8b060"), 1.0)
+		n.draw_line(Vector2(52, 8), Vector2(55, 8), Color("d8b060"), 1.0)
 	n.draw_rect(Rect2(foot + Vector2(-6, -2), Vector2(12, 3)), INK)
 	n.draw_line(foot, foot + Vector2(0, -36), INK, 2.0)
 	n.draw_circle(foot + Vector2(1, -39), 4.2, INK)

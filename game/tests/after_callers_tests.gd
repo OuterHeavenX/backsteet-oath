@@ -5,7 +5,8 @@ extends "res://tests/after_base.gd"
 
 const PARTS := ["due", "drum1", "drum2", "drum3", "drum3_slow", "drum4", "drum5", "drum6", "drum6_skip", "drum7_0", "drum7_1", "drum7_2", "drum7_skip", "kid", "home_0", "home_1", "home_2", "drum8", "line3",
 	"rings", "evening3", "evening6", "evening7", "phone", "phone_skip", "salt", "canal", "kettle", "hatch", "hatch_skip", "hatch_later", "arthur", "arthur_skip", "plaque", "ticket",
-	"line_kettle", "line_sea", "line_lost", "save_a", "save_b", "save_c", "visits"]
+	"line_kettle", "line_sea", "line_lost", "save_a", "save_b", "save_c", "visits",
+	"boxes_drum3", "boxes_drum6", "boxes_drum7", "boxes_home", "boxes_arthur", "boxes_after", "save_hatch", "save_canal", "save_arthur", "save_ticket"]
 
 var skip_at := -1                # SKIP at this box of every conversation; -1 = let them talk
 var said: Array = []             # every line that came up: "who: text"
@@ -771,3 +772,116 @@ func _visits() -> void:
 			check((npc("arthur") != null) != bench[i], "visits: he is either on his bench or at his board (%d)" % i)
 	check(there == [true, false, false, true, false, false], "visits: Frank has breakfast on every third (%s)" % [there])
 	check(bench == [true, false, true, false, true, false], "visits: Arthur's bench on every other one (%s)" % [bench])
+
+# ---------------------------------------------------------------- SKIP at every single box, and the game closed at the rest of the places
+func _boxes_drum3() -> void:
+	for skip in range(1, 9):
+		skip_at = skip
+		await tent({"drum": 2})
+		await scene("ah_drum3")
+		check(await until(func(): return w.hud.timer_label.text != "", 4000), "boxes, drum3 %d: the clock runs" % skip)
+		steer(Vector2(1, 0))
+		await until(func(): return int(B().drum) == 4, 900)
+		steer(Vector2.ZERO)
+		await ended("boxes, drum3 %d" % skip)
+		check(npc("tess") == null and room().room_id == "bw_bigtop", "boxes, drum3 %d: she sits at her desk again" % skip)
+	skip_at = -1
+
+func _boxes_drum6() -> void:
+	for skip in [1, 2, 3, 5, 6, 8, 9]:
+		await _bench_way(skip, true, "boxes, drum6 %d" % skip)
+		await ended("boxes, drum6 %d" % skip, 120)
+		check(room().room_id == "bw_bigtop" and int(B().drum) == 6 and npc("frank") == null and npc("tess") == null, "boxes, drum6 %d: back in the tent, and nobody is there twice" % skip)
+	skip_at = -1
+
+func _boxes_drum7() -> void:
+	for skip in [1, 2, 3, 5, 6, 7, 8]:
+		await _stand_at(skip % 3, skip)
+		check(npc("frank") == null and npc("tess") == null and npc("eli") == null, "boxes, drum7 %d: nobody is left in the ring" % skip)
+	skip_at = -1
+
+func _boxes_home() -> void:
+	for skip in range(8):
+		skip_at = skip
+		for stand in 3:
+			if stand != skip % 3:
+				continue
+			await at("int_records", book_({"drum": 7, "stand": stand}), {"spawn": "x:380"})
+			await until(func(): return Story.busy, 300)
+			await ended("boxes, home %d" % skip)
+			check(int(B().home) >= 1 and npc("tess") != null, "boxes, home %d: heard" % skip)
+		await at("int_records", book_({"drum": 7, "stand": 1, "home": 5}), {"spawn": "x:380"})
+		await until(func(): return Story.busy, 300)
+		await ended("boxes, breakfast %d" % skip)
+		check(int(B().drum) == 8 and npc("frank") != null, "boxes, breakfast %d: he stays for it" % skip)
+	skip_at = -1
+
+func _boxes_arthur() -> void:
+	for skip in [2, 3, 5, 6, 7, 8]:
+		await _sea(skip)
+	skip_at = -1
+
+func _boxes_after() -> void:
+	for skip in [1, 4, 5, 6, 8, 9]:
+		await _after_sea(skip)
+	skip_at = -1
+
+## The game goes away in the middle of a box and comes back: he has his hands free, and what the scene brings is his.
+func _closed_at(what: String, line: String, key: String, value: int) -> void:
+	check(await until(func(): return heard(line), 5000), "closed, %s: in its middle" % what)
+	await close_and_load()
+	said.clear()
+	w.dialogue.line_shown.connect(func(_n): said.append("%s: %s" % [w.dialogue.speaker, w.dialogue.full_text]))
+	await frames(30)
+	check(int(B().get(key, 0)) >= value, "closed, %s: the book has it (%s)" % [what, B()])
+	await until(func(): return After.job == null or After.parts.line.step == "cards", 1200)
+
+func _save_hatch() -> void:
+	for line in ["it's the FLOOR", "What's the password", "We're a STOP"]:
+		await at("sx_landing", book_({"phone": 1, "salt": 2, "canal": 1, "kettle": 1}), {"flags": ["sx_lift", "sx_salt_open", "sx_canal_open", "sx_kettle_seen", "sx_kettle_open"]})
+		await w.change_room("sx_kettle", "x:330")
+		await until(func(): return offered("stairs"), 300)
+		C()._up_the_stairs(room())
+		await _closed_at("hatch", line, "hatch", 1)
+		await ended("closed, hatch")
+		check(GameState.has_flag("sx_hatch") and room() != null, "closed, hatch: the way home is open (%s)" % room().room_id)
+		await w.change_room("int_records", "x:300")
+		await ended("closed, hatch, at home")
+		check(npc("tess") != null and nico().visible, "closed, hatch: and there they are")
+
+func _save_canal() -> void:
+	await at("sx_landing", book_({"phone": 1, "salt": 2}), {"flags": ["sx_lift", "sx_mail_wait", "sx_salt_open", "sx_salt_seen", "sx_canal_seen", "sx_canal_open"]})
+	await w.change_room("sx_canal", "x:600")
+	await frames(30)
+	C().use_sx_mailcar(room(), null)
+	await _closed_at("canal", "undeliverable", "canal", 1)
+	await ended("closed, canal")
+	check(GameState.has_key("mailbag") and S().letter("found", 1), "closed, canal: the bag is his")
+
+func _save_arthur() -> void:
+	for line in ["Quiet", "She bought it herself"]:
+		await at("sx_landing", book_({"phone": 1, "salt": 2, "canal": 1, "kettle": 1, "arthur": 1}), {"flags": ["sx_lift", "sx_salt_open", "sx_canal_open", "sx_kettle_open", "sx_hatch", "sx_sea_open"]})
+		await w.change_room("sx_sea", "x:560")
+		await _closed_at("arthur", line, "arthur", 2)
+		await ended("closed, arthur")
+		check(GameState.has_key("ticket_one") and "Price" in Story.objective_text(), "closed, arthur: and he knows where to go (%s)" % Story.objective_text())
+		await w.change_room("sx_sea", "x:560")
+		await frames(60)
+		check(npc("arthur") != null and not Story.busy, "closed, arthur: he is at his board")
+		await w.change_room("bw_steps", "x:300")
+		check(await until(func(): return heard("DEAD"), 1500), "closed, arthur: the bench is still to come")
+		await ended("closed, the bench")
+
+func _save_ticket() -> void:
+	await at("int_diner", book_({"arthur": 2}), {"spawn": "south", "flags": ["sx_sea_open"]})
+	await quiet_moment()
+	C().first_price(room(), npc("price"))
+	await _closed_at("price", "TRAIN TICKET", "price", 1)
+	await ended("closed, price")
+	check("Ask Tess" in Story.objective_text(), "closed, price: on to Tess (%s)" % Story.objective_text())
+	await w.change_room("int_records", "x:380")
+	await quiet_moment()
+	C().first_tess(room(), npc("tess"))
+	await _closed_at("tess", "mother's name", "asked", 1)
+	await ended("closed, tess")
+	check(GameState.has_flag("sx_hatch") and "Saturday" in Story.objective_text(), "closed, tess: and then it is Saturday (%s)" % Story.objective_text())
