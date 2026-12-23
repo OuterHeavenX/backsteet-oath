@@ -48,6 +48,11 @@ static func tick(delta: float, counting: bool) -> void:
 		_piece_frames = 0
 		_piece_t = 0.0
 
+static func start_pieces() -> void:
+	slow_pieces = 0
+	_piece_frames = 0
+	_piece_t = 0.0
+
 ## A quarter of a minute of slow play in a row, loading and menus not counted.
 static func struggling() -> bool:
 	return slow_pieces >= 3

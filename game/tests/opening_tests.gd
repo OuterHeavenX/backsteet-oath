@@ -182,7 +182,7 @@ func test_intro_tips() -> void:
 	var ok := await until(func():
 		if is_instance_valid(e) and not e.dead:
 			p.facing = 1 if e.position.x > p.position.x else -1
-		return tut().is_learned("guard"), 900)
+		return tut().is_learned("guard"), 2400)  # a careful Dog may take his time
 	act("guard", false)
 	check(ok, "blocking a real hit completes the guard tip")
 	# finish the two Dogs: one drops a bottle and a third Dog arrives

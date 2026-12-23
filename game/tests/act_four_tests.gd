@@ -727,6 +727,7 @@ func _screen() -> void:
 		for i in int(fps * secs):
 			PerfStats.tick(1.0 / fps, true)
 	Settings.slow_told = false
+	PerfStats.start_pieces()  # the clock of the pieces has run through all the parts before this one
 	play.call(60.0, 30.0)
 	await frames(3)
 	check(not PerfStats.struggling() and helps.call() == 0, "slow device: nothing is said while the game runs well")
