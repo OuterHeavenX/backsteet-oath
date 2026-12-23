@@ -63,7 +63,8 @@ func tick() -> void:
 	_walked += 1
 	for g in 2:
 		var near := standing(g)
-		if near.any(func(e): return not e.hold or minf(absf(e.position.x - nico.position.x), absf(e.position.x - who.position.x)) < 135.0) and near.any(func(e): return e.hold):
+		if not said.has("group%d" % g) and near.any(func(e): return not e.hold or minf(absf(e.position.x - nico.position.x), absf(e.position.x - who.position.x)) < 135.0) and near.any(func(e): return e.hold):
+			said["group%d" % g] = true             # once: later they may stand still because a record has their ear
 			notice(g)
 			shout(near[0])
 	_sits -= 1

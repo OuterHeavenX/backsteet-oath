@@ -144,7 +144,7 @@ func _rails() -> void:
 		_next += 1
 		return
 	var far: float = front - th.position.x - 13.0
-	if strip == null and far <= v / 60.0 * LaneHazard.warning(n("warn", 90.0)):
+	if strip == null and far <= v / 60.0 * LaneHazard.warning(n("warn", 90.0)) * room.warn_mult:
 		strip = LaneHazard.strip(room, Rect2(front, DEPTH.x - 2.0, EDGE, DEPTH.y - DEPTH.x + 4.0), {"warn": int(n("warn", 90.0)), "act": "mark", "lock": 999, "active": 600, "arrow": Vector2.RIGHT, "warn_sfx": "car_bell"})
 	if strip != null:
 		strip.position.x = front + EDGE * 0.5
@@ -181,6 +181,8 @@ func _no_strip() -> void:
 func _bump(th: AfterThing) -> void:
 	trunks[_next] = null
 	_next += 1
+	if room.dry and is_instance_valid(strip):            # RAIN: no trunk touches him; the others fall as ever
+		room.spared.emit(strip)
 	_no_strip()
 	room.spawn_debris("debris_wood", th.position + Vector2(0, -10))
 	th.gone()
@@ -188,11 +190,11 @@ func _bump(th: AfterThing) -> void:
 	Audio.sfx("crate_break")
 	room.shake(7)
 	v *= 0.72
-	_fall(n("share", 0.05), 150.0)
+	_fall(n("share", 0.05), 150.0, [] if room.dry else [nico])
 
 ## Everybody on the deck falls, backwards.
-func _fall(share: float, high: float) -> void:
-	for a in standing() + [nico]:
+func _fall(share: float, high: float, him: Array) -> void:
+	for a in standing() + him:
 		if a.is_airborne() or not a.is_hittable() or absf(a.position.x - car.position.x) > HALF + 6.0:
 			continue
 		a.receive_hit(room.hazard_actor, {"power": 0.0, "kb": 150, "launch": high, "knockdown": true, "unblockable": true, "hitstun": 30, "sfx": "punch_heavy", "hitstop": 3},
@@ -209,7 +211,7 @@ func _buffers() -> void:
 	Audio.sfx("car_jerk", 3.0)
 	Audio.sfx("gong_soft", -6.0)
 	room.shake(9)
-	_fall(0.0, 170.0)
+	_fall(0.0, 170.0, [nico])
 	room.big_word(_say("end"), Vector2(room.cam_x - 30.0, 150), 1.4)
 
 func clear() -> void:

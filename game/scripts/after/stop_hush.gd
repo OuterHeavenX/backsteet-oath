@@ -12,6 +12,7 @@ const QUIET := 0.45                  # of the volume he has set for blows and st
 var beds: Array = []
 var _lay: Dictionary = {}            # who was lying in the last tick
 var _seen: Dictionary = {}           # weapons on the floor that have been heard
+var _heard := false                  # what lay there from the beginning is among them (a record lays its hatboxes down after setup())
 var _crates: Dictionary = {}         # what could break, and where it stood
 var _answered := false
 var _falls := 0
@@ -19,8 +20,6 @@ var _falls := 0
 func setup() -> void:
 	beds = LineProps.five(self)
 	LineProps.YellowLine.new().put(room, at(30, LINE), -6)
-	for p in room.pickups:
-		_seen[p] = true
 	for p in room.props:
 		if p.breakable:
 			_crates[p] = p.position
@@ -45,6 +44,10 @@ func _first(e: Enemy) -> void:
 		room.call_out(e, str(line.own().says_more.whisper[2]), 2.6)
 
 func tick() -> void:
+	if not _heard:
+		_heard = true
+		for p in room.pickups:
+			_seen[p] = true
 	for b in beds:
 		if b.turns():
 			_up(b)
@@ -103,6 +106,10 @@ func _hush(on: bool) -> void:
 		Audio._set_bus("SFX", Settings.sfx_volume * QUIET)
 	else:
 		Audio.apply_volumes()
+
+## The game may be closed in the middle of it, and then nobody asks for clear(): the whole town would whisper from then on.
+func _exit_tree() -> void:
+	_hush(false)
 
 func clear() -> void:
 	Audio.duck_music(false)

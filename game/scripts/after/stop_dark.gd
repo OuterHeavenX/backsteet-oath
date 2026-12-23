@@ -171,7 +171,7 @@ func _no_ticket(e: Enemy) -> void:
 
 func _who_is_there() -> Dictionary:
 	timer("sx_who", 0)
-	if not await until(func(): return (found >= 4 or _left <= 0) and standing().all(func(e): return e.hold)):
+	if not await until(func(): return (found >= 4 or _left <= 0) and not _busy()):
 		return {}
 	Story.world.hud.set_timer("")
 	dim(_dark, 0.7)
@@ -186,14 +186,17 @@ func _who_is_there() -> Dictionary:
 	room.call_out(figures[-1], str(line.own().says_more.whisper[3]), 1.8)
 	return {"coins": 1 if found >= 2 else 0} if await wait(80) else {}
 
+## Somebody who has been found is still at it. (Whoever only stands and listens to a record holds still as well: `hold` says nothing.)
+func _busy() -> bool:
+	var up := standing()
+	return hidden.any(func(h): return h.found and h.who in up)
+
 func _search() -> void:
 	var spot := nico.position + Vector2(nico.facing * AHEAD, 0)
 	_ring.position = spot
-	var busy := false
 	for h in hidden:
 		var e = h.who
 		if h.found:
-			busy = busy or (is_instance_valid(e) and not e.dead and not e.counted and not e.hold)
 			continue
 		if not is_instance_valid(e):
 			h.found = true
@@ -204,7 +207,7 @@ func _search() -> void:
 		e.modulate = Color(1, 1, 1, 0.16 + 0.84 * h.t / 18.0)
 		if h.t >= 18.0 or not e.hold:
 			_found(h)
-	if busy or found >= 4:
+	if found >= 4 or _busy():
 		return
 	_left -= 1
 	if _left % 420 == 0 and _left > 0:   # nobody can hold his breath for ever

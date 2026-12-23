@@ -98,6 +98,7 @@ func _record() -> void:
 	var id: String = await CardBoard.ask(line.world, {"title": "Kettle Street After Dark", "sub": short("sx_hint_record"), "cards": cards})
 	if id != "" and alive():
 		line.records.put_on(id)
+		await line.records._needle_down(id)      # the room does not change behind these doors: the new song has to be put on here
 
 func clear() -> void:
 	if is_instance_valid(_skipper):

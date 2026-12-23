@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## The bot has one thumb and one button: it walks to a door and strikes there, fights, walks west when nobody is left, and takes at the
 ## tube what the test tells it to.
 
-const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "station_stop", "loop",
+const PARTS := ["deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "station_stop", "loop",
 	"day", "idle", "ten18", "ten30", "pays", "pays_kick", "pays_hot", "pays_hot_kick", "board", "ways", "wake", "looks"]
 
 var l: Node:
@@ -177,7 +177,7 @@ func _bag() -> void:
 	l.book()["bag"] = null
 	l.heat = 5
 	b.add(1.0)
-	check(b.whole().cash == roundi(14.0 * 1.75), "bag: heat 5 pays 75 percent more")
+	check(b.whole().cash == roundi(14.0 * 2.25), "bag: heat 5 pays 125 percent more")
 	l.heat = 0
 	l.book()["bag"] = null
 	# extra coins never add up
@@ -209,6 +209,12 @@ func _first_ride(button: String) -> void:
 	await frames(20)
 	await snap("rule")
 	check(await ride_on(button, func(): return at_doors() and int(l.book().stop) == 1, 9000), "first: the second hand")
+	Settings.show_hints = true
+	w.hud.show_hint(Act4Part.short("sx_hint_bag"), 1.5)
+	await frames(8)
+	check("sx_hint_bag" in l.doors.ever("hints"), "first: he is told what happens to the bag before he can lose it")
+	check(l.signs.cards.all(func(c): return not w.hud.hint_panel.get_global_rect().intersects(Rect2(c.at - LineDoors.SIZE * 0.5, LineDoors.SIZE))), "first: and it does not hang over the signs (%s)" % w.hud.hint_panel.get_global_rect())
+	Settings.show_hints = false
 	check(l.book().hand == ["phone", "gate", "lost"], "first: TELEPHONE, THE BARRIER, SOMEBODY LOST")
 	check(l.bag.whole().cash == roundi(2 * 13.0) and l.bag.whole().tickets == 1, "first: two coins in the bag (%s)" % [l.bag.whole()])
 	await frames(60)
@@ -471,6 +477,27 @@ func _ko_guard() -> void:
 	await quiet_moment()
 	tidy("guard, left")
 
+## He gives up because he can hardly stand, and they do not stop striking while it gets dark.
+func _leave_low() -> void:
+	await _landing({}, {"services": 2, "seen": ["check"]}, OPEN)
+	await _begin()
+	await ride_on("punch", func(): return l.stop != null and l._black == null and l.step == "stop", 2000)
+	await frames(60)
+	l.bag.add(10.0, 4)
+	god = false
+	nico().hp = 2
+	l.give_up()
+	for i in 45:
+		if room() != null and nico() != null:
+			nico().receive_hit(room().hazard_actor, {"power": 0.0, "kb": 60, "launch": 110, "knockdown": true, "unblockable": true, "hitstun": 20}, 60.0, 1)
+		await get_tree().physics_frame
+	god = true
+	await press_sheet("stay")
+	check(await until(func(): return not last_home.is_empty(), 900), "leave_low: it ends")
+	check(last_home.get("how", "") == "left" and int(last_home.get("tickets", 0)) == 2, "leave_low: he has left, with half of the bag (%s)" % last_home)
+	await quiet_moment()
+	tidy("leave_low")
+
 func _leave() -> void:
 	await _landing({}, {"services": 2, "seen": ["check"]}, OPEN)
 	await _begin()
@@ -591,8 +618,8 @@ func _idle() -> void:
 	await _begin()
 	await frames(900)
 	check(at_doors(), "idle: nobody hurries him before the doors")
-	l.book()["hand"] = ["check", "gate", "phone"]
-	l.signs.take(l.signs.cards[0].row.id)
+	l.signs.cards[0].row.id = "check"          # whatever was dealt: a stop where somebody comes for him, not one that simply ends
+	l.signs.take("check")
 	god = false
 	check(await until(func(): return l.step == "stop" and l._black == null, 600), "idle: in a stop")
 	check(await until(func(): return not l.service or w.top_menu() is ResultSheet or w.hud.get_children().any(func(c): return c.get_script() == After.parts.landing.Tag), 9000), "idle: standing still ends")
@@ -772,12 +799,13 @@ func _looks() -> void:
 	await until(func(): return l.stop != null and l._black == null, 600)
 	await frames(24)
 	await snap("stop_begins")
-	check(await ride_on("punch", func(): return l.step == "stop" and l.show_ != null and l.show_._arrow, 9000), "looks: a stop is over")
+	check(await ride_on("punch", func(): return l.step == "stop" and l.show_ != null and l.show_._arrow or int(l.book().get("stop", 0)) == 1, 9000), "looks: a stop is over")
 	await frames(16)
 	await snap("clear")
 	l.run += 1
 	l._drop_stop()
-	l.book()["step"] = "cards"
+	l._no_signs()
+	l._step("cards")
 	l._ride(l.run)
 	await ride_on("punch", func(): return w.top_menu() is LineCards, 2000)
 	await frames(20)

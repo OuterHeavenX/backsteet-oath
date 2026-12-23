@@ -148,7 +148,7 @@ func _tell() -> void:
 		g.queue_redraw()
 	if heat_label != null:
 		heat_label.text = "%s %d" % [line.words("heat"), heat]
-		heat_note.text = line.words("heat_sub").replace("{p}", str(roundi(heat * line.num("bag", "heat_pay", 0.15) * 100.0))) if heat > 0 else line.words("heat_none")
+		heat_note.text = line.words("heat_sub").replace("{p}", str(roundi(heat * line.num("bag", "heat_pay", 0.25) * 100.0))) if heat > 0 else line.words("heat_none")
 		steps[0].disabled = heat <= 0
 		steps[1].disabled = heat >= line.top_heat()
 
