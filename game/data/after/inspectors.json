@@ -18,7 +18,7 @@
    }
   },
   "bosses": {
-   "boggs": {"name": "Wendell Boggs", "title": "Head Porter", "sprite": "boggs", "hp": 1450, "def": 10, "power": 1.9, "speed": 52, "xp": 520, "cash": 110, "tier": 6, "script": "porter", "height": 56, "brain": "res://scripts/after/boss_porter.gd"},
+   "boggs": {"name": "Wendell Boggs", "title": "Head Porter", "sprite": "boggs", "hp": 1480, "def": 10, "power": 1.9, "speed": 52, "xp": 520, "cash": 110, "tier": 6, "script": "porter", "height": 56, "brain": "res://scripts/after/boss_porter.gd"},
    "reed": {
     "name": "Miss Reed",
     "title": "Signals",
