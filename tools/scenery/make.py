@@ -684,7 +684,7 @@ def cmd_lint(a):
             t = todo.pop()
             todo += t.get_children()
             for q in t.get_symbols():
-                if q.is_referenced() and q.is_global() and q.get_name() not in names:
+                if q.is_referenced() and q.is_global() and not q.is_assigned() and q.get_name() not in names:      # (assigned: the i of a list at the top of a file)
                     print(f'{m}: {q.get_name()} is unknown (in {t.get_name()}, line {t.get_lineno()})')
                     bad += 1
     say('clean' if not bad else f'{bad} unknown names')
