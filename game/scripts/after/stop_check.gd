@@ -28,11 +28,11 @@ func play() -> Dictionary:
 		if not rest.is_empty():                      # he has had his two seconds
 			shout(rest[mini(1, rest.size() - 1)], "keeper")
 	notice()
-	if crew() > 3 and not await fight(ids(crew() - 3), {"max": 2}):
+	if crew() > 3 and not await fight(ids(mini(int(n("more", 1.0)), crew() - 3)), {"max": 2}):
 		return {}
 	if not await until(func(): return standing().size() <= 1):
 		return {}
-	if not await fight(ids(crew() - 1), {"sides": [-1], "max": 4, "on_spawn": _second}):
+	if not await fight(ids(mini(int(n("second", 3.0)), crew() - 1)), {"sides": [-1], "max": 4, "on_spawn": _second}):
 		return {}
 	if not await until(func(): return standing().is_empty()):
 		return {}

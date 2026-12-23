@@ -83,7 +83,7 @@ func tick() -> void:
 	_t += 1
 	for i in RINGS:
 		if _t == _due(i) - LEAD:
-			ring = LaneHazard.ring(room, nico.position, Vector2(34, 13), {"warn": [LEAD, LEAD], "act": "mark", "look": "gold", "cue": "close"})
+			ring = LaneHazard.ring(room, nico.position, Vector2(34, 13), {"warn": [LEAD / room.warn_mult, LEAD / room.warn_mult], "act": "mark", "look": "gold", "cue": "close"})
 	var near: int = NEAR[1] if Settings.difficulty == "relaxed" else NEAR[0]
 	if LineProps.pressed(nico, _tap):
 		_tap[0] = false

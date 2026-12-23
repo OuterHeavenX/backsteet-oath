@@ -527,10 +527,14 @@ func _doors(r: int) -> bool:
 	world.add_child(signs)
 	signs.open(self, room, o.hand)
 	_hud().arrow(false)
+	world.hud.job.plate_t = minf(world.hud.job.plate_t, 0.3)       # a lamp lit just before he set out would hang over the middle sign
 	_curtain(false)
 	var stop_no := int(o.get("stop", 0))
-	if doors.services() == 0 and stop_no < 2:
+	var told := doors.ever("hints")
+	if doors.services() == 0 and stop_no < 2 and not "sx_hint_doors" in told:
 		_hint("sx_hint_doors")
+	elif not bag.empty() and not "sx_hint_bag" in told:       # he has something to lose now, and he is still on his feet
+		_hint("sx_hint_bag")
 	elif room.player.hp < GameState.max_hp() * 0.4 and o.hand.any(func(id): return doors.info(id).kind == "rest"):
 		_hint("sx_hint_rest")
 	if stop_no == 0:
@@ -971,6 +975,8 @@ func _put_away() -> void:
 		_curtain(false, 0.2)
 
 func knocked_out(room: Node) -> bool:
+	if step == "home":                   # he is on his way to the landing already
+		return true
 	if records.knocked_out():
 		return true
 	run += 1
@@ -1010,6 +1016,7 @@ func _bend_over(room: Node) -> void:
 ## The bench of the landing. Half of the bag was in his pockets; knocked out, he has a luggage label on his jacket.
 func _wake(how: String, r: int) -> void:
 	var place := str(world.room.room_id)
+	world.room.player.invuln = 999                    # nobody knocks him down on the way out: the bag is halved once
 	var d := bag.take(bag.n("lost_share", 0.5))
 	await _curtain(true, 0.25)
 	if not _on(r):

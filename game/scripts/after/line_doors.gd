@@ -95,6 +95,7 @@ func can_come(id: String, kinds: Array) -> bool:
 		"hush": return not dodgers
 		"dark": return line.day() or "weapon" in kinds
 		"trunks": return dodgers or "thrower" in kinds
+		"moles": return int(line.book().get("stop", 0)) < stops(line.sec) - 1      # behind the last door there is nothing left to pass
 		"mail": return GameState.check("ah:canal") and not line.has("sx_mail_wait")
 	return true
 
@@ -309,8 +310,11 @@ func card(id: String) -> Dictionary:
 		marks.append("mk_note")
 	elif str(row.kind) == "rest" and id != "box":
 		marks.append("mk_cup")
-	if id == "mail" and line.letter_in("mail"):
-		marks.append("mk_letter")
+	if id == "mail":
+		if line.letter_in("mail"):
+			marks.append("mk_letter")
+		else:
+			under = ""                       # all twelve are found, or this section or service has given what it had
 	return {"id": id, "sign": str(row.get("sign", "")), "icon": str(row.get("icon", "")), "coins": coins(id), "under": under, "marks": marks,
 		"fresh": not id in ever("seen") and id != "check"}
 

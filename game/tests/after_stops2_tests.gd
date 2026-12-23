@@ -4,7 +4,8 @@ extends "res://tests/after_base.gd"
 ## is knocked out or gives up in the middle.
 
 const PARTS := ["tide", "tide_kick", "wave", "mail", "mail_kick", "mail_late", "hush", "hush_kick", "sleepers", "lastcall", "car", "car_kick", "car_idle",
-	"express", "express_kick", "express_late", "number9", "choir", "cake", "whale", "moles", "idle", "lost", "quit"]
+	"express", "express_kick", "express_late", "number9", "choir", "cake", "whale", "moles", "idle", "lost", "quit",
+	"meet_a", "meet_b"]
 const ALL := ["tide", "mail", "hush", "lastcall", "car", "express", "choir", "cake", "whale", "moles"]
 
 var worth: Variant = null
@@ -441,3 +442,87 @@ func _quit() -> void:
 			await frames(60)
 			tidy("%s, given up after %d" % [id, at_])
 			check(room().npcs.is_empty() and not Audio._held and room().vis.darkness > 0.9, id + ", given up: nobody and nothing is left")
+
+# ---------------------------------------------------------------- a record and a stop that have to get on with each other
+func _end_it(what: String) -> void:
+	if not _over():
+		_stop_it()
+	line.records.end_service()
+	await frames(40)
+	tidy(what)
+
+## NIGHT TRAMS puts two hatboxes behind the yellow line, EVENINGS OFF warns longer, the last door has nothing behind it.
+func _meet_a() -> void:
+	await _down(18)
+	line.records.put_on("trams")
+	worth = null
+	var s := await stop_at("hush", {"sec": 3})
+	room().token_cap = 0
+	await frames(50)
+	check(room().pickups.any(func(p): return p.kind == "weapon" and p.weapon_id == "hatbox" and p.position.y < s.LINE), "meet: the hatboxes lie behind the line")
+	check(s.beds.all(func(b): return b.stir == 0 and b.stirred == 0), "meet: and wake nobody by lying there")
+	await close_and_load()                   # closed in the middle of the whispering
+	check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX")) - linear_to_db(Settings.sfx_volume)) < 0.1, "meet: whoever closes the game there does not go on in whispers")
+	await _down(18)
+	line.records.put_on("evenings")
+	worth = null
+	s = await stop_at("choir", {"sec": 2})
+	steer(Vector2(-1, 0))
+	check(await until(func(): return is_instance_valid(s.ring), 1500), "meet: the first ring")
+	steer(Vector2.ZERO)
+	check(s.ring.warn == s.LEAD, "meet: it closes on the beat, however long everything else warns (%d)" % s.ring.warn)
+	await _end_it("meet, choir")
+	line._new_section(2)
+	line.book()["stop"] = 2
+	GameState.after.line_ever["services"] = 12
+	check(not line.doors.can_come("moles", LineDoors.ALL), "meet: KNOCK FIRST is not the last door before the station")
+	line.book()["stop"] = 1
+	check(line.doors.can_come("moles", LineDoors.ALL), "meet: but the one before it")
+	line.records.put_on("rain")
+	worth = null
+	s = await stop_at("car", {"sec": 4})
+	god = false
+	room().token_cap = 0
+	check(await until(func(): return s._next >= 1, 1500), "meet: the first trunk hits the car")
+	await frames(3)
+	check(not nico().state in ["knockdown", "hitstun"] and int(line.records.told.get("rain", 0)) > 0, "meet: RAIN, and no trunk touches him (%s)" % nico().state)
+	god = true
+	await _end_it("meet, car")
+
+## The small voice, and whoever stops to listen; the song out of the whale.
+func _meet_b() -> void:
+	await _down(18, true)
+	line.records.put_on("microphone")
+	worth = null
+	var s := await stop_at("dark", {"sec": 1})
+	room().token_cap = 0
+	for h in s.hidden:
+		if not h.found:
+			s._found(h)
+	line.records._clock["microphone"] = 1
+	await frames(20)
+	check(s.standing().size() > 0 and s.standing().all(func(e): return e.hold), "meet: all four found, and those who fight listen to the voice")
+	check(not _over() and s.figures.is_empty(), "meet: that does not end it")
+	check(await brawl("punch", _over, 7000) and int(worth.get("coins", 0)) == 2, "meet: all four found are two coins, %s" % [worth])
+	await _end_it("meet, dark")
+	line.records.put_on("microphone")
+	worth = null
+	s = await stop_at("lost", {"sec": 2})
+	room().token_cap = 0
+	await until(func(): return s._on, 1500)
+	nico().position = s.standing(0)[0].position + Vector2(40, 0)
+	await frames(60)
+	line.records._clock["microphone"] = 1
+	await frames(12)
+	check(s.standing(0).any(func(e): return e.hold and line.records._listening.has(e)), "meet: SOMEBODY LOST: they look up as well")
+	await _end_it("meet, lost")
+	worth = null
+	s = await stop_at("whale", {"sec": 2})
+	await frames(30)
+	s._skip = true
+	if await until(func(): return w.top_menu() is CardBoard, 1500):
+		w.top_menu()._born = 0
+		w.top_menu()._choose("rain")
+	await until(_over, 600)
+	check(Audio.current_music() == str(line.records.rows().rain.plays[0]), "meet: the record out of the whale is the one he hears (%s)" % Audio.current_music())
+	await _end_it("meet, whale")
