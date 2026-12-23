@@ -44,6 +44,8 @@ func brawl(button: String, cond: Callable, max_frames: int = 7200) -> bool:
 			continue
 		var near: Enemy = null
 		for e in enemies():
+			if e is Boss and e.brain is BtGuest and e.brain.out:
+				continue                 # he has tapped out and lies there until his partner is done
 			if near == null or e.position.distance_to(p.position) < near.position.distance_to(p.position):
 				near = e
 		if near == null:
