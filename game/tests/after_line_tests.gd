@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Line 4 to the sea: a service (scripts/after/line.gd), its stops (stop_<id>.gd) and platforms.
 
-const PARTS := ["frame", "lose", "platforms", "guardian"]
+const PARTS := ["frame", "lose", "platforms", "guardian", "dodgers"]
 
 func _frame() -> void:
 	await evening("sx_landing", "x:500", {"level": 18, "lamps": 28, "after": {"line_ever": {"services": 2}}})
@@ -75,3 +75,34 @@ func _guardian() -> void:
 	await frames(60)
 	check(not room().boss_active and enemies().is_empty(), "guardian: and nobody is left on the platform")
 	tidy("guardian, lost")
+
+## After Opening Day: people without a ticket in the odd sections, inspectors in the even ones. And three records at most.
+func _dodgers() -> void:
+	await evening("sx_landing", "x:500", {"level": 24, "lamps": 28})
+	GameState.set_flag("sx_day")
+	var l: Node = After.parts.line
+	var worth := [null]
+	l.stopped.connect(func(v): worth[0] = v)
+	await stop_at("check", {"sec": 3})
+	check(l.dodging() and enemies().size() == 3 and enemies().all(func(e): return e.gang in ["rats", "saints"]), "dodgers: two old gangs in the third section")
+	await snap("dodgers")
+	check(await brawl("punch", func(): return worth[0] != null, 14000) and worth[0].get("coins", 0) == 2, "dodgers: every one of them has bought a ticket")
+	await frames(30)
+	tidy("dodgers")
+	worth[0] = null
+	await stop_at("check", {"sec": 2, "part": "B"})
+	check(not l.dodging() and enemies().all(func(e): return e.gang == "insp"), "dodgers: inspectors in the second")
+	l.give_up()
+	floor_him()
+	await until(func(): return worth[0] != null, 900)
+	god = true
+	await frames(60)
+	for id in ["rain", "quiet", "mother", "sundays"]:
+		l.records.put_on(id)
+	check(l.records.on == ["quiet", "mother", "sundays"] and l.has_record("mother") and not l.has_record("rain"), "records: three play, the oldest has made room")
+	l.records.spent["mother"] = true
+	check(not l.has_record("mother") and l.records.offer().size() == 3 and not "kettle" in l.records.rows().keys().filter(func(i): return i in l.records.offer(20)), "records: what is used up is over, and the rare one waits")
+	l.records.end_service()
+	check(l.records.on.is_empty(), "records: the service is over")
+	check(l.lost_next().get("id", "") == "runner", "somebody lost: the runner is the first")
+	tidy("dodgers, records")

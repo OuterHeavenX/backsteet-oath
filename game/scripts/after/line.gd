@@ -20,14 +20,46 @@ const PLATFORM_X := {"sx_salt": 390.0, "sx_canal": 570.0, "sx_kettle": 430.0, "s
 var stop: LineStop = null
 var sec := 1
 var heat := 0
-var records: Array = []              # ids of the records that play in this service, at most three
+var records := LineRecords.new()
 var watch := Punctual.new()
-var _kinds: Array = ["brawler", "flanker", "blocker", "thrower"]
+var _kinds: Array = ["brawler", "flanker", "blocker", "thrower"]      # the four kinds of inspectors of this section
+var _gangs: Array = ["rats", "saints"]                                # its two gangs, if it has dodgers
+
+func _ready() -> void:
+	records.line = self
 
 # ---------------------------------------------------------------- what the stops ask
-## `count` fighters for this section: inspectors of the four kinds it has drawn, in turn.
+## Opening Day is over: the roles have turned round, and own.stops.<id>.day says what a sign says now.
+func day() -> bool:
+	return GameState.has_flag("sx_day")
+
+## This section is full of people without a ticket, from two old gangs, instead of inspectors who practice: after Opening Day every
+## other one.
+func dodging() -> bool:
+	return day() and sec % 2 == 1
+
+## One of the twelve letters lies in this stop (the tea urn, a pocket, a coat, the sack): show the envelope, and say so in the result.
+func letter_in(_id: String) -> bool:
+	return false
+
+## Who is lost next (a row of own.lost); when everybody has been found, one of them again: they do get lost.
+func lost_next() -> Dictionary:
+	var all: Array = own().get("lost", []).filter(func(l): return GameState.check(str(l.get("req", ""))))
+	var found: Array = book("line_ever").get("lost", [])
+	var left := all.filter(func(l): return not l.id in found)
+	return left[0] if not left.is_empty() else all[randi() % all.size()]
+
+## A hat out of a box: whoever is hit by one wears it, Nico until the next station.
+func wear(who_: Actor, hat: String) -> void:
+	who_.wear_hat(hat)
+
+## `count` fighters for this section: inspectors of the four kinds it has drawn, or people of its two gangs, in turn.
 func who(count: int, heavies: int = 1) -> Array:
 	var res: Array = []
+	if dodging():
+		for i in count:
+			res.append("%s_%s" % [_gangs[i % 2], ["brawler", "flanker", "weapon"][(i / 2) % 3]])
+		return res
 	for i in 60:
 		var k: String = _kinds[i % _kinds.size()]
 		if res.size() >= count:
@@ -45,7 +77,7 @@ func strength(hot: int) -> Dictionary:
 	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": p.power, "drops": []}
 
 func has_record(id: String) -> bool:
-	return id in records
+	return records.has(id)
 
 ## A foe of this stop has an errand of its own: the stop knows what it means (AfterPiece.errand).
 func errand_stop(_room: Node, e: Enemy, event: String, i: int) -> void:
@@ -56,7 +88,7 @@ func errand_stop(_room: Node, e: Enemy, event: String, i: int) -> void:
 func play_stop(id: String, o: Dictionary = {}) -> void:
 	var where := str(o.get("room", "sx_bore"))
 	var ox: float = PLATFORM_X.get(where, PART_X[str(o.get("part", "A"))])
-	var s: LineStop = load(STOP % id).new()
+	var s: LineStop = load(STOP % (id if ResourceLoader.exists(STOP % id) else "check")).new()
 	s.id = id
 	s.ox = ox
 	s.part_name = "P" if where != "sx_bore" else str(o.get("part", "A"))

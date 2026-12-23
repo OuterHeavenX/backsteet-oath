@@ -17,6 +17,7 @@ const ARRIVE := {"sx_salt": 1390.0, "sx_canal": 1550.0, "sx_kettle": 1396.0, "sx
 const SPAN := {"sx_salt": Vector2(380, 1020), "sx_canal": Vector2(560, 1200), "sx_kettle": Vector2(420, 1060), "sx_sea": Vector2(760, 1400)}
 const RING := {"sx_salt": Vector2(220, 1180), "sx_canal": Vector2(460, 1200), "sx_kettle": Vector2(300, 1240), "sx_sea": Vector2(470, 1560)}
 const GUARD := {"sx_salt": "boggs", "sx_canal": "reed", "sx_kettle": "crisp", "sx_sea": "arthur"}
+const FIRST := {"sx_salt": "ah_salt_echo", "sx_canal": "", "sx_kettle": "ah_kettle", "sx_sea": "ah_arthur"}
 
 var kind := "rush"
 var ruling := false
@@ -99,6 +100,10 @@ func guardian(id: String, share: float) -> bool:
 	b.hold = true
 	if kind == "guardian":
 		line.station_seen(where())
+		if FIRST[where()] != "":                        # what he sees when he comes out of the tunnel for the first time
+			await After.on_event(room, FIRST[where()])
+		if not alive():
+			return false
 		await After.boss_intro(room, id, [b])
 		if not alive():
 			return false
