@@ -24,7 +24,7 @@ var keeper: Node2D = null            # who signs the lamp this call may light, i
 var calls: AfterPart:                # calls.gd
 	get: return part
 var _big := false                    # twist "big": the tall one is among them
-var _guard := false                  # one who blocks has been here (see crew)
+var _blocker := false                # one who blocks has been here (see crew)
 var _shout_t := 200
 var _shouted: Array = []
 
@@ -107,9 +107,9 @@ func crew(count: int = 0) -> Array:
 		res.append(one(m[i % 3] if i < 3 else m[0]))
 	if heat < 2:                               # on the first nights one man in a whole call has learned to hide behind his arms, no more
 		for i in res.size():
-			if res[i] == one("K") and _guard:
+			if res[i] == one("K") and _blocker:
 				res[i] = one("B")
-			_guard = _guard or res[i] == one("K")
+			_blocker = _blocker or res[i] == one("K")
 	if twist("big") and not _big and not one("H") in res:      # one of them had to duck under the awning
 		res[0] = one("H")
 	_big = _big or twist("big")

@@ -29,6 +29,7 @@ func check(cond: bool, name: String) -> void:
 
 func _ready() -> void:
 	Story.busy = true   # keep story events from firing inside test rooms
+	test_scripts("res://scripts/")
 	test_content()
 	test_lay_over()
 	test_assets()
@@ -356,6 +357,15 @@ func _check_baked_room(r: String, rm: Dictionary, folder: String) -> void:
 	for q in problems:
 		print("  scenery %s: %s" % [r, q])
 	check(problems.is_empty(), "baked scenery is complete: %s (%d problems)" % [r, problems.size()])
+
+## Every script compiles. (Two branches that both add the same function merge without a conflict, and most tests would not notice.)
+func test_scripts(dir: String) -> void:
+	for d in DirAccess.get_directories_at(dir):
+		test_scripts(dir + d + "/")
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			var s := load(dir + f) as GDScript
+			check(s != null and s.can_instantiate(), "script compiles: " + dir + f)
 
 ## Single things of the scenes (tools/scenery/things): what a script asks for is there, and nothing is there that no script asks for.
 const WAITING := ["mirror_win", "more", "mugs", "tally5", "train_near_open"]                         # painted; the scenes that show them are being built
