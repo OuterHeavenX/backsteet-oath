@@ -1403,6 +1403,19 @@ func test_no_way_back() -> void:
 		check(w.defeated and w.top_menu() != null and not spoke, "beaten %d ticks after Otto: only the menu speaks" % wait)
 		await w.retry_here(0)
 		check(await until(func(): return idle.call() and not w.defeated and room().player.hp > 0, 300) and not GameState.has_flag("boss_otto"), "and he can try again")
+	# beside the way out when Otto goes down, and running for it: the door waits until he has said his last words
+	await _fight_here("iy_foundry", "x:860", PAST_DUKE + ["met_jett", "boss_pikes", "otto_intro_seen"], "foundry")
+	await until(func(): return not room().boss_actors.is_empty() and idle.call(), 300)
+	room().player.position = Vector2(60, 280)
+	room().boss_actors[0].take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60}, 99999.0, 1, false)
+	act("move_left", true)
+	await until(func(): return w.dialogue.active or room() == null or room().room_id != "iy_foundry", 900)
+	act("move_left", false)
+	check(w.dialogue.active and room() != null and room().room_id == "iy_foundry", "nobody leaves before Otto has spoken")
+	for i in 6:
+		if await until(func(): return w.dialogue.active, 120):
+			await _skip_at(0)
+	check(await until(idle, 900) and GameState.has_flag("boss_otto") and not room().exits_locked, "then the way is open")
 	# out of the office before Eli could open his mouth: the guards are back, and so is the scene
 	await start_world(at("rw_office", "x:60", LATE + ["boss_kowal", "alliance", "boss_sabine"], "warehouse"))
 	room().waves_done["o0"] = true

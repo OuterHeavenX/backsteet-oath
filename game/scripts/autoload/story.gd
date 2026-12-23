@@ -533,6 +533,8 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			busy = false
 			return
 	Audio.play_music("victory", 0.2)
+	if LOSERS.has(str(cfg.id)):      # whoever is out of the door now would have to beat them again
+		room.lock_exits(true, cfg.get("lock_text", "No running now!"))
 	var beaten: Array = []
 	for a in room.actors:
 		if a is Boss and a.dead:
