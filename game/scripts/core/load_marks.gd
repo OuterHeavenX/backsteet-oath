@@ -7,10 +7,14 @@ extends Node
 ##   BO_MARK world_ready ms=...              a room is built and has drawn its first frames
 ##   BO_MARK dialogue ms=...                 a dialogue box is open (the load test skips the intro here)
 ##   BO_MARK control ms=...                  the player can act: no fade, cutscene, dialogue, menu or input lock
+## And whenever another menu has come to rest:
+##   BO_MENU <class> [["words", x, y], ..]   what can be pressed in it, each with its middle in the game's units
 
 var _scene_id := 0
 var _frames := 0
 var _done: Dictionary = {}
+var _menu_id := 0
+var _menu_t := 0
 
 static func wanted() -> bool:
 	if OS.has_feature("web"):
@@ -60,6 +64,7 @@ func _process(_d: float) -> void:
 	if room == null or not is_instance_valid(room) or room.get("player") == null or room.player == null:
 		return
 	_mark("world_ready")
+	_menu(sc.top_menu())
 	if sc.dialogue_active():
 		_mark("dialogue")
 	var p = room.player
@@ -68,3 +73,16 @@ func _process(_d: float) -> void:
 	if not p.control_enabled or p.input_lock > 0 or not sc.menus.is_empty():
 		return
 	_mark("control")
+
+func _menu(m: Control) -> void:
+	var id := m.get_instance_id() if is_instance_valid(m) else 0
+	_menu_t = _menu_t + 1 if id == _menu_id else 0
+	_menu_id = id
+	if id == 0 or _menu_t != 40:
+		return
+	var rows: Array = []
+	for b in m.find_children("*", "BaseButton", true, false):
+		if b.is_visible_in_tree() and not b.disabled:
+			var c: Vector2 = b.get_global_rect().get_center()
+			rows.append([str(b.get("text")), int(c.x), int(c.y)])
+	print("BO_MENU %s %s" % [m.get_script().get_global_name(), JSON.stringify(rows)])
