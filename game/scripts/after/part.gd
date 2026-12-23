@@ -170,7 +170,7 @@ func beat(room, ids: Array, opts: Dictionary = {}) -> bool:
 		if get_tree().paused:
 			await get_tree().physics_frame
 			continue
-		if stop.is_valid() and stop.call():
+		if opts.has("stop") and (not stop.is_valid() or stop.call()):      # whoever asked for the fight may be gone himself
 			return false
 		here = here.filter(func(e): return is_instance_valid(e) and not e.dead and not e.counted and not e.is_queued_for_deletion())
 		if waiting.is_empty() and here.is_empty():
