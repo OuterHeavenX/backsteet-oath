@@ -21,7 +21,7 @@ from scn import core, geo
 from scn.all import *
 from scn.shade import Sh, cached
 
-KRAFT, TWINE, WAX, RED = '#c88d4a', '#fbf3da', '#8a1c1a', '#ee1418'
+KRAFT, TWINE, WAX, RED = '#c88d4a', '#fbf3da', '#8a1c1a', '#e60a10'
 CREAMY, SEABLUE = '#f3e6c4', '#2f86a6'
 D0, WIDE = 5.2, 2.3                                                     # near side of the cars, their width
 CARS = ((430, 800), (810, 1180))

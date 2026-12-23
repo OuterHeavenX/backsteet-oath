@@ -39,7 +39,7 @@ HOURS = dict(
     # the lamps burn under water: every shadow points up
     sx_canal=dict(base=_hour('#7fe8d8', [0, -.8], .52, '#04120f', '#0f4648', '#b8fff0', .60, .78, .62, (.92, 1.03, 1.0))),
     # milk glass everywhere, no dark corner
-    sx_kettle=dict(base=_hour('#fff2d8', [0, .5], .28, '#2c2620', '#8890b8', '#fff6e0', .40, 1.0, .80, (1.01, 1.0, .97), exposure=1.16, contrast=1.06, vignette=.12, shadow=.16)),
+    sx_kettle=dict(base=_hour('#fff2d8', [0, .5], .28, '#1c1612', '#8890b8', '#fff6e0', .30, 1.0, .80, (1.01, 1.0, .97), exposure=1.12, contrast=1.13, sat=1.18, vignette=.12, shadow=.16)),
     # seven iron eyelids and one desk lamp; then they open; then it is evening down here for good
     sx_sea=dict(
         shut=_hour('#8fd0c8', [-.3, .5], .34, '#070d12', '#16303c', '#ffd8a0', .50, .66, .52, (.93, 1.0, 1.02)),

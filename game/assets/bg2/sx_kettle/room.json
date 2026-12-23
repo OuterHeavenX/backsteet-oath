@@ -35,7 +35,7 @@
     "state_one_stain.webp"
    ],
    "parallax": 1.0,
-   "x": 739.0,
+   "x": 738.667,
    "y": 278.333,
    "density": 3,
    "repeat": false,
@@ -117,10 +117,10 @@
   "alpha": 0.16
  },
  "grade": {
-  "lift": "#2c2620",
+  "lift": "#0c0a08",
   "gain": "#fffaf0",
-  "saturation": 1.0,
-  "contrast": 1.04,
+  "saturation": 1.14,
+  "contrast": 1.1,
   "vignette": 0.12
  },
  "glows": [
@@ -189,7 +189,7 @@
    "color": "#ffe2a8",
    "energy": 0.1,
    "flicker": "none",
-   "requires": "sx_kettle_open"
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
   },
   {
    "x": 617,
@@ -198,7 +198,7 @@
    "color": "#ffe2a8",
    "energy": 0.1,
    "flicker": "none",
-   "requires": "sx_kettle_open"
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
   },
   {
    "x": 664,
@@ -207,7 +207,7 @@
    "color": "#ffe2a8",
    "energy": 0.1,
    "flicker": "none",
-   "requires": "sx_kettle_open"
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
   },
   {
    "x": 711,
@@ -216,7 +216,7 @@
    "color": "#ffe2a8",
    "energy": 0.1,
    "flicker": "none",
-   "requires": "sx_kettle_open"
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
   },
   {
    "x": 758,
@@ -225,7 +225,7 @@
    "color": "#ffe2a8",
    "energy": 0.1,
    "flicker": "none",
-   "requires": "sx_kettle_open"
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
   },
   {
    "x": 805,
@@ -234,7 +234,7 @@
    "color": "#ffe2a8",
    "energy": 0.1,
    "flicker": "none",
-   "requires": "sx_kettle_open"
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
   },
   {
    "x": 852,
@@ -243,7 +243,7 @@
    "color": "#ffe2a8",
    "energy": 0.1,
    "flicker": "none",
-   "requires": "sx_kettle_open"
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
   },
   {
    "x": 615,
@@ -290,7 +290,7 @@
    "y": 114.667,
    "density": 3,
    "cell": [
-    192,
+    193,
     197
    ],
    "cols": 4,
@@ -383,11 +383,11 @@
    "type": "anim",
    "file": "open3_an_bow_ends_open.webp",
    "x": 437.333,
-   "y": 114.667,
+   "y": 114.333,
    "density": 3,
    "cell": [
     192,
-    195
+    197
    ],
    "cols": 4,
    "frames": 4,

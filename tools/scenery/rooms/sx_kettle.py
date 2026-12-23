@@ -40,6 +40,7 @@ DISTRICT = 'sea_line'
 FOOT = 214
 PREVIEW = ['nico', 'insp_brawler', 'crisp', 'insp_heavy', 'tess']
 LOOK, META, LIGHTMAP = hour('sx_kettle')
+META = dict(META, grade=dict(META['grade'], lift='#0c0a08', saturation=1.14, contrast=1.10))
 LAYERS = []
 
 CREAM, PEARL, COBALT, NAVY, GOLD = '#f5eedd', '#e6dcc6', '#2f5fb0', '#1d3a78', '#e2a63c'
@@ -58,7 +59,7 @@ ON = dict(open1=(1050, 1145), open2=(765, 845, 940, 1050, 1145), open3=(560, 615
 STATES = dict(
     lit=dict(region=(532, 888, 2, 92), requires='sx_kettle_open'),
     one_stain=dict(region=(746, 814, 286, 314), requires='sx_kettle_open'),
-    open1=dict(region=(936, 1188, 62, 262), requires='sx_day'),
+    open1=dict(region=(936, 1188, 62, 262), requires='sx_day', over='lit'),
     open2=dict(region=(626, 1188, 62, 262), requires='sx_day & lamps>=75', over='open1'),
     open3=dict(region=(422, 1188, 62, 262), requires='sx_day & lamps>=100', over='open2'))
 
@@ -443,7 +444,7 @@ def stamp_png(w=260, h=180):
     d.ellipse((168, 22, 292, 146), outline='#3a3440', width=6)
     d.text((230, 84), "'39", font=art2d.font(CAPS, 56), fill='#3a3440', anchor='mm')
     for i, t in enumerate(('TOO LONG.', 'RETURNED.')):
-        d.text((300, 232 + i * 70), t, font=art2d.fit(d, t, HAND, 400, 74), fill='#2a55b8', anchor='mm')
+        d.text((300, 232 + i * 70), t, font=art2d.fit(d, t, HAND, 400, 74), fill='#173a9c', anchor='mm')
     return im
 
 
@@ -592,7 +593,7 @@ def far_wall(K):
     g.box(X(546.5), X(873.5), d - .19, d - .15, z(75.6), z(12.6), gold())
     g.build()
     at(name_png(), 549, 871, 14, 74, d=d - .20, glow=.03, name='name sharp')
-    if K.state == 'lit':
+    if K.state == 'lit' or K.state in OPEN:                              # the day comes after the evening the station was opened
         g = G('small globes')
         for i in range(7):
             u = 570 + 47 * i
@@ -775,7 +776,7 @@ def west(K):
     o.visible_glossy = False
     # ---- in front of the gate, on brass: PRIVATE. A. CRANE. 41 STEPS.
     at(sign_png(('PRIVATE.       . CRANE.', '41 STEPS.'), bg='#24539e', fg='#fff8e4', w=640, h=150, font=FED, edge='#e6b050', rule=None, k=1.0), 166, 262, 116, 137, d=-.06, name='private sharp solid')
-    at(sign_png(('A',), fg='#1a4080', w=60, h=74, font=FED, edge=None, clear=True, k=1.12), 210.2, 219.2, 117.6, 127.4, d=-.066, name='shadow of an A sharp')
+    at(sign_png(('A',), fg='#1a4080', w=60, h=74, font=FED, edge=None, clear=True, k=1.12), 210.2, 219.2, 117.6, 127.4, d=-.066, name='shadow of an A sharp noink')
     at(days_png(), 261, 287, 137.5, 166, d=-.08, name='days sharp solid')
     # ---- the tube, so polished that one is in it, long and thin
     br, x = brass(), X(128)
@@ -952,7 +953,7 @@ def present(K):
         card(corner_png(), 1090, 129, 33, 35, .0, .16, 'corner sharp')
         card(parcel.label_png(('SORRY',), 210, 110, hole=False), 1094, 142.5, 22, 11, -.08, .19)
     if end > 1175:
-        card(stamp_png(), 1161, 157.5, 31, 22, .04, .14, 'stamp sharp')
+        card(stamp_png(), 1161, 157.5, 31, 22, .04, .14, 'stamp sharp noink')
     g.build()
     if end > 640:                                                        # S4: still drawing current
         c = t.at(615, 124, .02)
@@ -1161,11 +1162,11 @@ def east(K):
     # ---- the one tile
     x0, x1, z0, z1 = X(1350.2), X(1357.2), Z(160.4), Z(156)
     g.build()
-    at(sign_png(('CORRECT', 'CHANGE'), fg='#3a2412', w=150, h=84, font=CAPS, edge=None, clear=True, k=1.05), 1206.5, 1220, 146.4, 156.2, d=-.15, name='change sharp')
+    at(sign_png(('CORRECT', 'CHANGE'), fg='#3a2412', w=150, h=84, font=CAPS, edge=None, clear=True, k=1.05), 1206.5, 1220, 146.4, 156.2, d=-.15, name='change sharp noink')
     at(parcel.label_png(('NONE', 'NEEDED.'), 150, 90, hole=False, seed=1), 1207, 1219, 158.5, 166, d=-.05, rot=.05, name='thanks sharp solid')
     at(sign_png(('KETTLE STREET',), bg='#24539e', fg='#fff8e4', w=680, h=120, font=FED, edge='#e6b050', rule=None, k=1.08), 1234, 1306, 129.5, 142.5, d=-.12, glow=.18, name='plate sharp solid')
-    at(sign_png(('FOUND 1971.',), bg='#e6b050', fg='#3a2412', w=200, h=52, font=CAPS, edge=None, k=1.1), 1318, 1336, 151.6, 156.6, d=-.29, name='leaf sharp')
-    at(sign_png(('TO BE OPENED BY THE MAYOR',), fg='#b02a24', w=1100, h=104, font=CAPS, edge=None, clear=True, k=1.12), 1220, 1320, 175.8, 186.0, d=-.775, glow=.2, name='mayor sharp')
+    at(sign_png(('FOUND 1971.',), bg='#e6b050', fg='#3a2412', w=200, h=52, font=CAPS, edge=None, k=1.1), 1318, 1336, 151.6, 156.6, d=-.29, name='leaf sharp noink')
+    at(sign_png(('TO BE OPENED BY THE MAYOR',), fg='#b02a24', w=1100, h=104, font=CAPS, edge=None, clear=True, k=1.12), 1220, 1320, 175.8, 186.0, d=-.775, glow=.2, name='mayor sharp noink')
 
 
 def odd_tile(K):
@@ -1175,8 +1176,8 @@ def odd_tile(K):
     g.box(x - .165, x + .165, -.062, -.052, z - .085, z + .085, flat('#dcc79a', .5))
     g.box(x - .165, x + .165, -.066, -.062, z - .085, z - .07, flat('#fff8e4', .3))
     g.build()
-    at(years_png(), 1339.6, 1349.4, 131, 153.4, d=-.056, name='years sharp')
-    at(sign_png(('x',), fg='#5a5464', w=60, h=60, font=HAND, edge=None, clear=True, k=1.2), 1347.6, 1351, 154.4, 158.4, d=-.056, name='cross sharp')
+    at(years_png(), 1339.6, 1349.4, 131, 153.4, d=-.056, name='years sharp noink')
+    at(sign_png(('x',), fg='#5a5464', w=60, h=60, font=HAND, edge=None, clear=True, k=1.2), 1347.6, 1351, 154.4, 158.4, d=-.056, name='cross sharp noink')
 
 
 def door(K):
