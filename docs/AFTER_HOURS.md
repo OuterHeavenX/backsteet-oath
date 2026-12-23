@@ -29,7 +29,8 @@ Sizes are screen units: the screen is 640 x 360, a person is 48 tall, the walls 
 |`bt_applause.gd` `bt_rules.gd`, `hud.gd` (sign, flowers)|the house: applause, sign, gifts, star, shouts, Tess at her desk; the rules|T1 (quiet house done)|
 |`bigtop.gd` `bt_open.gd`, `ui/bt_board.gd`, `enter`/`goodbye` in `bt_guest.gd`|the evening from curtain to sheet, the posters, the open ring, the people in the tent|T4 (frame done)|
 |`bt_guest.gd`, `bt_duke bt_pikes bt_otto bt_jett .gd`|guests|T2 (base done)|
-|`bt_kowal bt_mae bt_birdie bt_benny bt_company .gd`|guests, the last evening, the bow|T3|
+|`bt_kowal bt_mae bt_birdie .gd`|guests|T3|
+|`bt_benny bt_company .gd`|the last evening, the bow. Everybody who only looks in for one trick is the plain guest of T2 and T3 with `visit` set (ticks until his trick)|T5|
 |`line.gd`, `line_bag.gd`, `line_doors.gd`, `ui/line_*.gd`|the service: record, doors, bag, tube, cards, stations, landing, saving|L1 (frame done)|
 |`stop_<check gate trunks lost phone tea dark box>.gd`|stops|L2|
 |`stop_<tide mail hush car express senior choir cake whale moles lastcall drill>.gd`|stops|L3|
