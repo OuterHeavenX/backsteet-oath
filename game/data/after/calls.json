@@ -1846,7 +1846,7 @@
    "lamp": {"look": 45, "sign": 60, "on": 120, "up": 150, "end": 240, "calm": 20}
   },
   "stay": [["tess_radio", "neutral", "I'll put a long one on. Come home when you're ready."], ["tess_radio", "neutral", "You know where the board is."]],
-  "crews": {"m1": "Three of them, all elbows.", "m2": "Quick ones. Don't blink.", "m3": "One of them is a wardrobe.", "m4": "They throw things.", "m5": "They brought tools.", "m6": "They hide behind each other.", "m7": "A bit of everything."},
+  "crews": {"m1": "Nothing clever. All elbows.", "m2": "Quick ones. Don't blink.", "m3": "One of them is a wardrobe.", "m4": "They throw things.", "m5": "They brought tools.", "m6": "They hide behind each other.", "m7": "A bit of everything."},
   "twists": {
    "rain": {"text": "It's raining on both of you.", "not_places": ["underline", "floodgate"], "not_rooms": ["iy_foundry"]},
    "tess": {"text": "Long record. I'm coming with you.", "not": ["duel", "walk", "hat", "odd"], "rec": 240},

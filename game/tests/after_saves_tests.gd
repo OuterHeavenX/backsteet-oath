@@ -137,6 +137,26 @@ func _second() -> void:
 		check(open.is_empty(), "second, %s: no bus to where he has not been (%s)" % [stage, ", ".join(open.slice(0, 5))])
 		check(After.parts.story.due("int_records") in ["", "ah_calls"], "second, %s: and Tess says nothing they have not lived through (%s)" % [stage, After.parts.story.due("int_records")])
 	check(After.objective() == "", "second: nothing of the evenings is in the objective (%s)" % After.objective())
+	for h in After.parts.hats.own().get("hats", []):
+		After.parts.hats._map("best")[h.id] = [2, 90]
+	for ids in After.parts.odds.WHERE.values():
+		for id in ids:
+			GameState.set_flag("nc_odd_" + id)
+	var seen := 0
+	for told in [false, true]:                 # nobody of theirs stands in the streets before Tess has told him about the calls
+		GameState.set_stage("market")
+		if told:
+			GameState.set_stage("neon")
+			GameState.set_stage("underline")
+			GameState.set_flag("calls_told")
+		for r in ["oq_chainlot", "cm_canalwalk", "iy_foundry"]:
+			w.change_room(r, "x:420", true)
+			await frames(150)
+			var marks: Array = room().world_node.get_children().filter(func(c): return c is OddThings.Drawn)
+			var men: Array = After.parts.hats.own().get("hats", []).filter(func(h): return npc(str(h.comes[0])) != null)
+			check(room().room_id == r and (told or marks.is_empty() and men.is_empty()), "second, %s: %d marks and %d men with hats %s" % [r, marks.size(), men.size(), "now" if told else "too early"])
+			seen += marks.size() + men.size() if told else 0
+	check(seen > 1, "second: after the telephone they are there again (%d)" % seen)
 
 ## New Game+ begun in the middle of Opening Day and of a service: after the second ending neither goes on by itself.
 func _halfway() -> void:

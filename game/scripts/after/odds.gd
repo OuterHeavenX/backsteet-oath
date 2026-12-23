@@ -29,6 +29,8 @@ func enter(room: Node) -> void:
 	_watch = Callable()
 	_greeted = false
 	_sky = false
+	if not GameState.check("gate:calls"):          # a new telling of the story: none of this has happened yet
+		return
 	for id in WHERE.get(str(room.room_id), []):
 		if GameState.has_flag("nc_odd_" + id) and _running() != "nc_odd_" + id:
 			call("_" + id, room)
@@ -237,7 +239,7 @@ func use_harold(room: Node, prop: Prop) -> void:
 	var dark := _dark_place()
 	var show := int(book().get("shows", 0)) + 1
 	var jobs: Node = Act4.parts.jobs_pier
-	if not GameState.has_flag("nc_odd_harold") or int(book().get("harold", 0)) >= show or dark == "" or room.combat_active():
+	if not GameState.check("gate:calls & nc_odd_harold") or int(book().get("harold", 0)) >= show or dark == "" or room.combat_active():
 		await jobs.use_harold(room, prop)
 		return
 	book()["harold"] = show

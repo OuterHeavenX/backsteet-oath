@@ -84,7 +84,7 @@ func _home(what: String) -> void:
 func _play(id: String, at: String, buttons: Array, opts: Dictionary = {}) -> void:
 	var c: Node = After.parts.calls
 	for b in buttons:
-		await evening(at, "x:300", opts)
+		await evening(at, "x:300", {"flags": ["calls_told"]}.merged(opts))      # otherwise the telephone would ring first, in her shop
 		var cash: int = GameState.xp + GameState.level * 100000
 		check(await _solo(id, b, opts), "%s: done with %s" % [id, b if b != "" else "nothing at all"])
 		check(GameState.has_flag("nc_odd_" + id), "%s: it is written down" % id)
