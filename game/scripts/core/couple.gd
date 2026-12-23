@@ -16,10 +16,11 @@ var leaving := false
 var live := false           # begun while the player had control: the end of a cutscene does not part them
 var live_pose := ""         # what a live couple does again when the conversation that changed it is over
 const APART := 40.0         # whoever came from further away than this stays near when the two let go
+const IN_THE_PICTURE := {"georgina_coat": "georgina"}      # a sheet in other clothes: under this name a couple is drawn
 
 ## The picture of these two in what they are wearing now ("" when nobody has drawn one).
 static func picture_of(a: Actor, b: Actor) -> String:
-	var id := "pair_%s_%s" % [a.char_id, b.char_id]
+	var id := "pair_%s_%s" % [IN_THE_PICTURE.get(a.char_id, a.char_id), IN_THE_PICTURE.get(b.char_id, b.char_id)]
 	return id if SpriteLib.has_sheet(id) else ""
 
 func join(r: Node, a: Actor, b: Actor, pose: String, at: Vector2) -> void:

@@ -5,7 +5,7 @@ extends PartsHost
 ##
 ## What the player has done lies in GameState.after (it survives New Game+), see part.gd, book().
 
-const PARTS := ["lamps", "prizes", "calls", "bigtop", "line", "story"]
+const PARTS := ["lamps", "prizes", "calls", "bigtop", "line", "story", "opening"]
 
 var lamps: Node:                      # After.lamps.count(), see lamps.gd
 	get: return parts.get("lamps")
