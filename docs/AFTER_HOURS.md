@@ -26,7 +26,8 @@ Sizes are screen units: the screen is 640 x 360, a person is 48 tall, the walls 
 |`call_dark.gd` `call_walk.gd` `call_carry.gd` `call_haul.gd`|kinds|C3|
 |`call_hat.gd`, `hat_<oq cm iy nm ul fr bw up>.gd`, part `hats.gd` (where they stand afterwards, what they say and do for him)|the eight men in hats|C4|
 |`call_odd.gd`, `odd_<id>.gd`, part `odds.gd` (what each of them leaves behind in the city)|twelve odd calls|C5|
-|`bigtop.gd` `bt_applause.gd` `bt_rules.gd` `bt_open.gd`, `ui/bt_board.gd`|the evening, the house, the rules, the open ring, the posters|T1 (frame done)|
+|`bt_applause.gd` `bt_rules.gd`, `hud.gd` (sign, flowers)|the house: applause, sign, gifts, star, shouts, Tess at her desk; the rules|T1 (quiet house done)|
+|`bigtop.gd` `bt_open.gd`, `ui/bt_board.gd`, `enter`/`goodbye` in `bt_guest.gd`|the evening from curtain to sheet, the posters, the open ring, the people in the tent|T4 (frame done)|
 |`bt_guest.gd`, `bt_duke bt_pikes bt_otto bt_jett .gd`|guests|T2 (base done)|
 |`bt_kowal bt_mae bt_birdie bt_benny bt_company .gd`|guests, the last evening, the bow|T3|
 |`line.gd`, `line_bag.gd`, `line_doors.gd`, `ui/line_*.gd`|the service: record, doors, bag, tube, cards, stations, landing, saving|L1 (frame done)|
@@ -145,8 +146,11 @@ A call that goes through several streets: `room` is where the bus stops, the nex
 
 ## 7. The Big Top
 
-The frame (`bigtop.gd`): `raise(no, from)`; states `curtain bout pause guest over`; `show` (BtShow; `bt_applause.gd` replaces it as soon as it exists: `answer(who) small(what) count(star) air(trigger) tick()`), `guests` (their heads), `fighting()`, `guest_out()`. Bouts are rows of `own.evenings[n].bouts`. A **guest** is a `BtGuest`: `trick()` (waits with `await ticks(n)`, false = leave at once), `due()` (until the next one), `ready()`, `tap_out()`; numbers `tn(group, key)`.
-A **rule** (`own.evenings[n].rules`: `returns curb above lamps echo barrels turns ..`) is a small class in `bt_rules.gd` with `begin() tick() end()`; it lives for the whole evening and rests during a guest who has the same one.
+The frame (`bigtop.gd`): `raise(no, from, alone)` (from 0, 1 a bout, 2 the main event; alone = ONLY THE GUEST); states `curtain bout pause hello guest over`; `guests` (their heads), `fighting()`, `guest_out()`, `over_the_curb(who, side, stay)` (Nico and Otto fly into the tiers and come back), `hint_once("bt_hint_3")`. Bouts are rows of `own.evenings[n].bouts`.
+The **house** is `show`, a `BtShow` (quiet, only keeps the books; `bt_applause.gd` extends it and replaces it as soon as it exists): `points sign knows(word) word(attack) warm(to) turn() answer(who) small(what) count(star) air(trigger) tick()`.
+A **guest** is a `BtGuest`: `trick()` (waits with `await ticks(n)`, false = leave at once), `due()` (until the next one), `ready()`, `tap_out()`, `enter(r)` and `goodbye(r)` (through the curtain, hand and hat); numbers `tn(group, key)`.
+A **rule** (`own.evenings[n].rules`: `returns curb above lamps barrels turns`; `echo` is Mae herself) is a class in `bt_rules.gd` (`BtRule`: `begin() tick() end() resting`); `tent.set_rules([..])`, `tent.rule("curb")`; it lives for the whole evening and rests during a guest who brings the same trick along.
+**Evening 8** has a `BtCompany` beside it: `begin() opening(r) bout(i) tick() main_event(r) ours() fallen() bow(r) leave()`.
 **Stars**: a = won, b and c = `[what is counted, how many]`; a star counts within one evening (the counters of finished bouts are kept through AGAIN); it is written down (`bt_<n>b`) the moment it is reached.
 **Tests:** `await curtain_up(no, from)`, then `t.show.told` holds everything the house was told.
 

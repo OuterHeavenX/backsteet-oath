@@ -10,8 +10,16 @@ var tent: AfterPart                  # bigtop.gd
 var room: Node:
 	get: return tent.world.room if tent != null and tent.world != null and is_instance_valid(tent.world) else null
 
-## The curtain goes up, before the first bout and for every new try: Tess stands beside him with her bat, Harold is at the microphone.
+## Every try begins (the first bout, AGAIN, GO ON): Tess stands beside him with her bat, Harold is at the microphone.
 func begin() -> void:
+	pass
+
+## Once an evening, before the first bell: Harold is wheeled to the desk. False = the evening is over.
+func opening(r: int) -> bool:
+	return tent.mine(r)
+
+## Bout 0 or 1 begins: what else lies or stands in the ring for it.
+func bout(_i: int) -> void:
 	pass
 
 ## Every tick of a bout and of the main event.
@@ -26,6 +34,10 @@ func main_event(r: int) -> bool:
 ## Nico has gone down in the main event. True = it is not over, she has given him her hand (once an evening).
 func fallen() -> bool:
 	return false
+
+## BRAVO. In this evening the house does not throw anything: OURS!
+func ours() -> void:
+	pass
 
 ## Benny has lowered his hands: everybody comes out, and they bow. False = the evening is over.
 func bow(r: int) -> bool:

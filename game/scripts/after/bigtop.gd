@@ -26,6 +26,7 @@ var only := false                    # ONLY THE GUEST: what was left out is not 
 var tries := 0                       # of this bout
 var guests: Array = []               # BtGuest: the heads of those who stand in the ring for the main event
 var company: BtCompany = null        # only in evening 8
+var rules: Array = []                # BtRule: what this evening plays by
 var men: Array = []                  # of this bout
 var kept: Dictionary = {}            # the counters of the stars when this bout began
 
@@ -95,10 +96,15 @@ func dress(room: Node) -> void:
 
 func _play(r: int) -> void:
 	show.begin(kept)
+	set_rules(evening(no).get("rules", []))
 	if company != null:
 		company.begin()
+		if tries == 0 and bout == 0 and not await company.opening(r):
+			return
 	while mine(r) and bout < 2:
 		state = "bout"
+		if company != null:
+			company.bout(bout)
 		if not await _bout(evening(no).bouts[bout], r):
 			return
 		state = "pause"
@@ -198,6 +204,79 @@ func guest(id: String, at: Vector2, share: float = 1.0) -> Boss:
 	b.wear_hat(str(h[0]), float(h[1]))
 	return b
 
+# ---------------------------------------------------------------- what rules and guests share
+## These rules are in force from now on, the old ones no longer.
+func set_rules(keys: Array) -> void:
+	for x in rules:
+		if is_instance_valid(x):
+			x.end()
+			x.queue_free()
+	rules = []
+	for k in keys:
+		var x := BtRule.make(str(k), self)
+		if x != null:
+			rules.append(x)
+			add_child(x)
+			x.begin()
+
+func rule(key: String) -> BtRule:
+	for x in rules:
+		if x.key == key:
+			return x
+	return null
+
+## Over the curb with somebody who comes back (Nico, Otto): an arc of 34 ticks into the tiers on that side (-1 west, 1 east), the house
+## holds him for `stay` ticks, then he climbs in again. Nobody reaches him meanwhile. False = the fight is over.
+func over_the_curb(who: Actor, side: int, stay: int) -> bool:
+	var r := run
+	var ring: Array = own().get("lists", {}).get("ring", [344, 936])
+	var edge := float(ring[0] if side < 0 else ring[1])
+	who.set_state("knockdown")
+	who.set_meta("scripted_freeze", true)
+	who.frozen = true
+	who.invuln = 100000
+	who.vel = Vector2.ZERO
+	var ok := await _fly(who, Vector2(edge + side * 62.0, who.position.y), 20.0, int(num("curb", "arc", 34.0)), 58.0, r)
+	for i in stay:
+		if not ok or not mine(r) or not is_instance_valid(who):
+			break
+		await get_tree().physics_frame
+	if ok and mine(r) and is_instance_valid(who):
+		who.set_state("jump")
+		who.facing = -side
+		ok = await _fly(who, Vector2(edge - side * 40.0, who.position.y), 0.0, 24, 30.0, r)
+	if not is_instance_valid(who):
+		return false
+	who.z = 0.0
+	who.vz = 0.0
+	who.frozen = false
+	who.remove_meta("scripted_freeze")
+	who.invuln = 30
+	if who.hp > 0:
+		who.set_state("idle")
+	who.position.x = clampf(who.position.x, float(ring[0]) + 20.0, float(ring[1]) - 20.0)
+	return ok and mine(r) and fighting()
+
+func _fly(who: Actor, to: Vector2, up: float, count: int, high: float, r: int) -> bool:
+	var from := who.position
+	var z0 := who.z
+	for i in count:
+		if not mine(r) or not is_instance_valid(who):
+			return false
+		var u := (i + 1.0) / count
+		who.position = from.lerp(to, u)
+		who.z = lerpf(z0, up, u) + 4.0 * high * u * (1.0 - u)
+		await get_tree().physics_frame
+	return true
+
+## A hint of the tent (bt_hint_*) the first time it is of use, and never again.
+func hint_once(id: String) -> void:
+	if not book().get("seen") is Dictionary:
+		book()["seen"] = {}
+	if not book().seen.has(id):
+		book().seen[id] = 1
+		hint(id)
+
 ## Do blows count at this moment? What a guest does asks here before every step.
 func fighting() -> bool:
 	return After.job == self and state in ["bout", "guest"]
@@ -213,6 +292,9 @@ func tick(_room: Node) -> void:
 		return
 	if show != null:
 		show.tick()
+	for x in rules:
+		if not x.resting:
+			x.tick()
 	if company != null:
 		company.tick()
 
@@ -269,6 +351,7 @@ func _clear() -> void:
 	if valid(room):
 		_ring_is_empty()
 		clear_foes(room)
+	set_rules([])
 	_send_company_home()
 	if show != null and is_instance_valid(show):
 		show.leave()
@@ -303,6 +386,7 @@ func _again() -> void:
 
 func dropped() -> void:
 	state = ""
+	set_rules([])
 	_send_company_home()
 	if show != null and is_instance_valid(show):
 		show.queue_free()

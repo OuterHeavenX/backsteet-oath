@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## The Big Top: an evening from the curtain to the sheet (scripts/after/bigtop.gd), the house, the rules, and the guests.
 
-const PARTS := ["frame", "lose", "leave"]
+const PARTS := ["frame", "lose", "leave", "joints"]
 
 func _frame() -> void:
 	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
@@ -47,3 +47,34 @@ func _leave() -> void:
 	await frames(60)
 	check(After.job == null, "leave: he leaves the ring")
 	tidy("leave")
+
+## What the pieces of the tent share: over the curb and back, the words of the sign, the hints that come once.
+func _joints() -> void:
+	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
+	var t: Node = await curtain_up(3)
+	var hp := nico().hp
+	for side in [-1, 1]:
+		var back := [null]
+		(func(): back[0] = await t.over_the_curb(nico(), side, 60)).call()
+		await frames(50)
+		check(signf(nico().position.x - 640.0) == side and absf(nico().position.x - 640.0) > 296.0, "joints: he lies in the tiers (%d)" % nico().position.x)
+		check(not nico().is_hittable() and nico().z > 5.0, "joints: nobody reaches him there")
+		check(await until(func(): return back[0] != null, 120), "joints: and he comes back")
+		check(back[0] == true and absf(nico().position.x - 640.0) < 296.0 and nico().z == 0.0 and nico().hp == hp, "joints: into the ring, unhurt")
+		await frames(20)
+		steer(Vector2(-side, 0))
+		var x := nico().position.x
+		await frames(20)
+		check(absf(nico().position.x - x) > 10.0, "joints: and he can walk again")
+		steer(Vector2.ZERO)
+	var gone := [null]
+	(func(): gone[0] = await t.over_the_curb(nico(), 1, 200)).call()
+	await frames(60)
+	t.give_up()
+	await until(func(): return gone[0] != null, 60)
+	check(gone[0] == false and not nico().frozen, "joints: the evening ends while he lies out there, and he is not stuck")
+	await frames(30)
+	check(BtShow.word("punch_c") == "COMBO" and BtShow.word("swing_long") == "PROP" and BtShow.word("thrown") == "THROW" and BtShow.word("punch_a") == "", "joints: the words of the sign")
+	t.hint_once("bt_hint_3")
+	check(GameState.after.bigtop.seen.has("bt_hint_3"), "joints: a hint is given once")
+	tidy("joints")

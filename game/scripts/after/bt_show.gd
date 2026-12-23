@@ -7,6 +7,7 @@ extends Node
 var tent: AfterPart                  # bigtop.gd
 var points := 20.0                   # applause, 0 to 100
 var stars: Dictionary = {}           # what was counted this evening: {"pancake": 2, "bravo": 1}
+var sign: Array = ["", ""]           # the last two tricks, the older one first
 var told: Array = []                 # everything the house was told, in order: [["answer", "duke"], ..] (tests read it)
 var room: Node:
 	get: return tent.world.room if tent != null and tent.world != null and is_instance_valid(tent.world) else null
@@ -14,7 +15,20 @@ var room: Node:
 ## A try begins (the first bout, or AGAIN): 20 points, an empty sign, the counters as they stood when this bout began.
 func begin(kept: Dictionary = {}) -> void:
 	points = 20.0
+	sign = ["", ""]
 	stars = kept.duplicate()
+
+## What the sign calls one of his attacks (own.signs). "" = it counts as nothing: a light blow that only leads somewhere.
+static func word(what: String) -> String:
+	if what.begins_with("swing_"):
+		return "PROP"
+	if what == "thrown":
+		return "THROW"
+	return str(Content.after.get("bigtop", {}).get("signs", {}).get(what, ""))
+
+## Does the house remember this trick? (Benny does as well.)
+func knows(w: String) -> bool:
+	return w != "" and w in sign
 
 ## Every tick of the fight.
 func tick() -> void:
@@ -22,6 +36,14 @@ func tick() -> void:
 
 func add(n: float) -> void:
 	points = clampf(points + n, 10.0, 100.0)
+
+## The house is at least that warm from now on (the whistle in the corner, Tess's hand).
+func warm(to: float) -> void:
+	points = maxf(points, minf(to, 100.0))
+
+## Tess has hit somebody (evening 8): whatever he does next counts as new.
+func turn() -> void:
+	told.append(["turn", "tess"])
 
 ## He has answered the guest's own trick: +20, and the trick clock of the guest goes on.
 func answer(who: String) -> void:
@@ -44,6 +66,6 @@ func count(star: String, n: int = 1) -> void:
 func air(trigger: String) -> void:
 	told.append(["air", trigger])
 
-## A line that a guest or a neighbour calls out: own bubbles of bigtop.json; see BtGuest.call_line().
+## The evening is over: the house goes home.
 func leave() -> void:
 	pass
