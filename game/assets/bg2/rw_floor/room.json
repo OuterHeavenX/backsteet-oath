@@ -26,7 +26,19 @@
    "y": 32.333,
    "density": 3,
    "repeat": false,
-   "requires": "boss_rook"
+   "requires": "boss_rook & !act4_done"
+  },
+  {
+   "name": "gate_day",
+   "files": [
+    "state_gate_day.webp"
+   ],
+   "parallax": 1.0,
+   "x": 904.333,
+   "y": 32.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "act4_done"
   },
   {
    "name": "eli_gone_a",
@@ -184,7 +196,16 @@
    "color": "#8a70ff",
    "energy": 0.2,
    "flicker": "slow",
-   "requires": "boss_rook"
+   "requires": "boss_rook & !act4_done"
+  },
+  {
+   "x": 995,
+   "y": 190,
+   "r": 64,
+   "color": "#ffd8a0",
+   "energy": 0.14,
+   "flicker": "none",
+   "requires": "act4_done"
   }
  ],
  "reflect": [
@@ -301,7 +322,7 @@
    "name": "chesslamp",
    "pattern": "slow",
    "file": "off_chesslamp.webp",
-   "x": 792.667,
+   "x": 793.0,
    "y": 152.333,
    "density": 3,
    "every": [
@@ -312,12 +333,12 @@
   {
    "type": "anim",
    "file": "an_banner.webp",
-   "x": 679.333,
-   "y": 99.667,
+   "x": 679.667,
+   "y": 99.333,
    "density": 3,
    "cell": [
     122,
-    126
+    127
    ],
    "cols": 8,
    "frames": 8,
@@ -331,11 +352,11 @@
    "type": "anim",
    "file": "an_alarm.webp",
    "x": 850.333,
-   "y": 66.667,
+   "y": 67.667,
    "density": 3,
    "cell": [
     176,
-    143
+    140
    ],
    "cols": 8,
    "frames": 8,
@@ -345,11 +366,11 @@
    "type": "anim",
    "file": "an_pigeon.webp",
    "x": 474.667,
-   "y": -8.667,
+   "y": -8.333,
    "density": 3,
    "cell": [
     43,
-    44
+    43
    ],
    "cols": 5,
    "frames": 5,
@@ -454,17 +475,17 @@
   {
    "type": "anim",
    "file": "gate_light_an_patrol.webp",
-   "x": 931.667,
-   "y": 110.0,
+   "x": 932.667,
+   "y": 110.333,
    "density": 3,
    "cell": [
-    398,
-    625
+    392,
+    621
    ],
    "cols": 2,
    "frames": 2,
    "fps": 2.2,
-   "requires": "boss_rook"
+   "requires": "boss_rook & !act4_done"
   }
  ]
 }
