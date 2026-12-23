@@ -80,8 +80,8 @@ def p_neon_post(g, x, d, p, lit=True):
 
 def p_bus_stop(g, x, d, p):
     m, y = paint('#2f6a55', .4, .35, .55, under='#6a5a4c'), d + .08
-    # sign pole on the left
-    a = x - .86
+    # the sign: on the left, or on the right where somebody sits on the left ("sign": "right" in rooms.json)
+    a = x + 1.30 if p.get('sign') == 'right' else x - .86
     g.tube([(a, y, 0), (a, y, 2.75)], .028, m, 8)
     g.lathe([(.20, -.03), (.20, .03)], a, y, 2.58, chrome(), 22, 'y')
     g.lathe([(0, -.032), (.19, -.032)], a, y, 2.58, flat('#2a5ab0', .35), 22, 'y')

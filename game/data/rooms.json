@@ -89,7 +89,8 @@
     {
      "type": "bus_stop",
      "x": 150,
-     "y": 222
+     "y": 222,
+     "sign": "right"
     },
     {
      "type": "lamp_post",
