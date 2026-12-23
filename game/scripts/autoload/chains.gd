@@ -695,7 +695,7 @@ func _train_room_enter(room: Node) -> void:
 		else:
 			Quests.fail("train3")
 			_toast("Otis wouldn't leave the line and went back to the platform. Talk to him to try again.")
-	if rid != TRAIN_ROOM:
+	if rid != TRAIN_ROOM or (After.job != null and After.job.has_method("saturday")):      # on Opening Day she has other passengers
 		return
 	room.set_cutscene(true)          # set before the room's first autosave check
 	if Quests.is_active("train4"):
