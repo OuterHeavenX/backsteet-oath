@@ -9,7 +9,7 @@ const SHEET := {"title": "THE WHALE HAS GOT THE TICKETS", "sub": "CALL 112, CANA
 	"marks": [["HANDLED", true], ["NOT ONE COUPON", true], ["BEFORE THE KETTLE", false]], "from": [18, 1204, 0], "xp": [461, 310], "cash": 1386,
 	"tickets": 13, "third": ["HEAT", "10"], "rows": [["Shutters standing", "3 of 3"], ["Time", "12:41"], ["Longest round", "4"]],
 	"lamps": ["nc_canal_market_1"], "quote": ["tess", "You were on the air for that. The whole of it. Say hello to eleven people."],
-	"go": ["ANOTHER SERVICE", "next", "Bell and Low, a shutter"], "stay": ["STAY HERE", "stay"], "more": ["OTHER LINES (2)", "board"]}
+	"go": ["ANOTHER SERVICE", "next", "Bell and Low, a shutter"], "stay": ["STAY HERE", "stay"], "more": ["ONLY THE SECOND BOUT", "board"]}
 
 ## Opens the screen on every shape of window, looks at it, closes it. `open` puts it up.
 func _on_all(what: String, open: Callable, ready: Callable = Callable()) -> void:
@@ -50,6 +50,8 @@ func _sheet() -> void:
 	_ask_sheet(got)
 	await frames(10)
 	check(got[0] == "", "sheet: it waits")
+	for b in [w.top_menu().go, w.top_menu().stay, w.top_menu().more]:
+		check(absf(b.size.x - 190.0) < 0.5, "sheet: %s keeps to its place (%s)" % [b.text, b.size])
 	await key("ui_accept")
 	check(got[0] == "" and w.top_menu() is ResultSheet and w.top_menu().done(), "sheet: the first press only finishes the counting")
 	await key("ui_accept")

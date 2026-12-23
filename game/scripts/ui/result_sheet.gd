@@ -82,18 +82,19 @@ func build() -> void:
 		v.add_child(l)
 		go.box.add_child(v)
 		go.fit()
-	go.position = Vector2(16, 292 - h)
-	go.size = Vector2(190, h)
-	stay.position = Vector2(214, 242)
-	stay.size = Vector2(190, 50)
-	paper.add_child(go)
-	paper.add_child(stay)
+	_put(go, Rect2(16, 292 - h, 190, h))
+	_put(stay, Rect2(214, 242, 190, 50))
 	if data.has("more"):
 		more = SheetKit.button(str(data.more[0]), _answer.bind(str(data.more[1])))
-		more.position = Vector2(214, 200)
-		more.size = Vector2(190, 39)
-		paper.add_child(more)
+		_put(more, Rect2(214, 200, 190, 39))
 	first_focus = go
+
+## A button at its place. Its own words, which nobody sees, may not hold it open wider than that.
+func _put(b: SheetKit.Card, r: Rect2) -> void:
+	b.clip_text = true
+	b.position = r.position
+	b.size = r.size
+	paper.add_child(b)
 
 func _ready() -> void:
 	super._ready()
