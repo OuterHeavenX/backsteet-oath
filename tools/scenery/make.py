@@ -308,7 +308,7 @@ def cmd_card(a):
 
 def final_room(a):
     """everything the game needs for one room, or for one of its moods (a complete set of pictures in a folder of its own)"""
-    from scn import core, geo, listing, out, post
+    from scn import core, geo, glints, listing, out, post
     den, spp = a.d if a.d != 1 else 3, a.spp        # 8 samples and the denoiser look the same as 16 (compared on a shop front)
     who = a.id + ('@' + a.mood if a.mood else '')
     folder = out.fresh_folder(os.path.join(core.CACHE, 'new', who))         # takes the place of the room's folder when all is done
@@ -387,6 +387,7 @@ def final_room(a):
 
     K = load_room(a.id, mood=a.mood)
     look_up(K)
+    masks = glints.masks(K)
     sx0, sx1 = span(K)
     box = (sx0, sx1, out.Y0, out.Y1)
     geo.show_props(K, False)
@@ -513,6 +514,7 @@ def final_room(a):
     for name, st in states.items():
         K2 = load_room(a.id, name, mood=a.mood)
         look_up(K2)
+        masks.update(glints.masks(K2, K))
         geo.show_props(K2, False)
         over = st.get('over')
         r, full = patch(K2, 'state_' + name, st['region'], fulls.get(over, img))
@@ -532,6 +534,7 @@ def final_room(a):
         moving(K2, full, life, gate, named)
         say('state', name)
     records.write(meta0)
+    glints.save(masks, folder)
     life = meta0['life']
     base_meta = {k: v for k, v in meta0.items() if k != 'life'}
     meta = dict(room=a.id, width=int(K.W), art=3, density=den, layers=out.stack(layers, folder), fg=fg, lightmap=dict(file='light.png', cell=8))
@@ -558,8 +561,8 @@ def final_room(a):
 
 def cmd_records(a):
     """lamps, smoke, mirrors on the ground and small life of finished rooms, worked out anew from their files (scn/records.py). Nothing is drawn;
-    `--final` writes room.json. All rooms without a name"""
-    from scn import out, records
+    `--final` writes room.json and where the glints of the water may show (scn/glints.py). All rooms without a name"""
+    from scn import glints, out, records
     for who in a.names or sorted(os.listdir(out.BG)):
         rid, _, mood = who.partition('@')
         if _meta(os.path.join(out.BG, rid)).get('art') != 3:
@@ -571,12 +574,15 @@ def cmd_records(a):
             if not meta:
                 continue
             K = load_room(rid, mood=m)
+            masks = glints.masks(K)
             states = {n: st for n, st in want(K, 'STATES', {}).items() if m in st.get('moods', (m,))}
             drawn = {l.get('name') for l in meta['layers']}
             plain, new = records.lists(K), records.lists(K)
             for n, st in states.items():
                 if n in drawn:
-                    records.add_state(new, plain, load_room(rid, n, mood=m), st, states)
+                    K2 = load_room(rid, n, mood=m)
+                    masks.update(glints.masks(K2, K))
+                    records.add_state(new, plain, K2, st, states)
             records.write(new)
             made = [e for e in meta['life'] if records.painted(e)]                      # pictures of moving parts: only a render makes them
             new['life'] = [e for e in new['life'] if not records.painted(e)] + made
@@ -591,8 +597,9 @@ def cmd_records(a):
                     meta[key] = new[key]
             say(rid + ('@' + m if m else ''), f'{len(odd)} lines differ' if odd else 'as it should be')
             print(*odd, sep='\n') if odd else None
-            if odd and a.final:
-                out.dump(os.path.join(folder, 'room.json'), meta)
+            if a.final:
+                glints.save(masks, folder)
+                out.dump(os.path.join(folder, 'room.json'), meta) if odd else None
 
 
 def cmd_listing(a):

@@ -517,7 +517,8 @@
    ],
    "speed": 16,
    "tint": "#a8d0d4",
-   "alpha": 0.3
+   "alpha": 0.3,
+   "mask": "water_0.png"
   },
   {
    "type": "pigeons",
@@ -557,7 +558,8 @@
    "speed": 16,
    "tint": "#a8d0d4",
    "alpha": 0.26,
-   "unless": "boss_sabine"
+   "unless": "boss_sabine",
+   "mask": "water_1.png"
   },
   {
    "type": "water",

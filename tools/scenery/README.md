@@ -119,7 +119,8 @@ More options, for the parts that need them (all are passed on to the game as the
   horses jump, `skip=[11]` leaves a place empty. A scene speeds a wheel up or stops it with `room.vis.life.set_spin(name, degrees_per_second, seconds)`.
 * **On a distant layer**: `parallax=.12` puts any moving part on the layer with that parallax, so it shifts and sinks with it; `repeat=1024` repeats it there. Lights of a far town are
   such parts, gated district by district (`rooms/bw_gondola.py`). A name in `room.vis.rise(['city'], 60, 26)` sinks the layer and all that lives on it: the town under a lift.
-* **Water**: `wt.live_water(..., behind=True, shimmer=False)` for a sea that belongs to a distant layer, so its glints lie behind rails, barges and flagpoles. Water inside the room's own picture keeps the plain call.
+* **Water**: `wt.live_water(..., behind=True, shimmer=False)` for a sea that belongs to a distant layer, so its glints lie behind rails, barges and flagpoles. Water inside the room's own picture keeps the plain call: `scn/glints.py` works out where the camera sees water in the
+  rectangle (`water_0.png`), so what stands before it stays dry. Name the surface `water`; `make.py records <room> --final` writes the picture anew.
 * `K.anim(..., extra=True)`: something that is not in the base picture at all; `fn(-1)` hides it, `requires` / `unless` let it come and go.
 * Windows of the kind `same` (`K.add_life('window', rect=.., kind='same')`) do nothing until a scene calls `life.start_same(seconds)`: then all go dark and light up in the same second.
 * See-through pictures (a cab, a booth) that are cut out of the room: no `glass()`, it turns to grain. A thin pane like `sheen()` in `rooms/bw_wheel.py` does it.

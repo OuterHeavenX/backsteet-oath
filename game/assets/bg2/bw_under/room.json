@@ -350,7 +350,8 @@
     26
    ],
    "tint": "#ffd8a8",
-   "alpha": 0.22
+   "alpha": 0.22,
+   "parallax": 0.9992
   },
   {
    "type": "birds",
