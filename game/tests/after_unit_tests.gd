@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -84,6 +84,33 @@ func _offers() -> void:
 	check(nico().context_short() == "THROW", "offers: only there")
 	room().withdraw("shake")
 	check(room().offers.is_empty(), "offers: taken back")
+
+## One word on the button that waits for a thumb: any of the five buttons, one press at a time, and he does not strike meanwhile.
+func _gesture() -> void:
+	await evening("oq_kettle", "x:700")
+	var part: AfterPart = After.parts.calls
+	var p := nico()
+	var seen := []
+	var res := [null]
+	act("punch", true)
+	await frames(2)
+	var go := func(): res[0] = await part.gesture(room(), "CLAP", p.position + Vector2(30, 0), 3, func(i): seen.append(i))
+	go.call()
+	await frames(20)
+	act("punch", false)
+	check(p.context_short() == "CLAP" and seen.is_empty(), "gesture: the word stands on the button, and a button held since before does not count")
+	for b in ["punch", "kick", "interact"]:
+		await tap(b)
+		await frames(24)
+		check(p.state in ["idle", "walk"], "gesture: %s is not a blow" % b)
+	check(seen == [0, 1, 2] and res[0] == true, "gesture: three presses, one after the other (%s)" % [seen])
+	check(p.calm.is_empty() and room().offers.is_empty(), "gesture: his hands are his own again")
+	go.call()
+	await frames(4)
+	part.run += 1
+	await frames(4)
+	check(res[0] == false and p.calm.is_empty(), "gesture: another try has begun, nobody waits for it any more")
+	tidy("gesture")
 
 ## A thing that any blow and anything thrown strikes, that stands in the way, that can be used, and that is gone when the job is.
 func _things() -> void:

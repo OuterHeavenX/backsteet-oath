@@ -75,4 +75,4 @@ func care() -> Array:
 	return [short("call bell loud"), 1 if _loud_first else 0]
 
 func counter() -> Array:
-	return [short("call count corner").replace("{n}", str(down())).replace("{all}", str(_all())), ""]
+	return [short("call count corner", down()).replace("{all}", str(_all())), ""]

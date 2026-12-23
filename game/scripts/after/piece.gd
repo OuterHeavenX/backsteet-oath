@@ -39,6 +39,10 @@ func until(cond: Callable, limit: int = 0) -> bool:
 		await get_tree().physics_frame
 	return false
 
+## One word on the ACTION button that waits for a thumb, see AfterPart.gesture().
+func gesture(word: String, at: Vector2 = Vector2.INF, times: int = 1, each: Callable = Callable(), rest: int = 14) -> bool:
+	return alive() and await part.gesture(room, word, at, times, each, rest) and alive()
+
 # ---------------------------------------------------------------- who is there
 ## The options every one of them comes with: {tier, hp_mult, power_mult, hat}.
 func strength() -> Dictionary:
@@ -82,5 +86,6 @@ func notice(group: int = -1) -> void:
 		e.hold = false
 		e.seek_spot = Vector2.INF
 
+## A few words from the table `short`; {n} in them becomes `k` (without a second argument it is taken out).
 static func short(id: String, k = "") -> String:
 	return Act4Part.short(id, k)

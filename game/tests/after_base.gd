@@ -6,6 +6,8 @@ extends "res://tests/act4_base.gd"
 ## A finished game in room `id` at `spawn`. opts: those of start(), and `lamps` (how many burn: the first of the list), `lit` (their
 ## ids), `after` (put into GameState.after as it is), `list` (false = Eli has not found the list yet).
 func evening(id: String, spawn: String, opts: Dictionary = {}) -> void:
+	if OS.get_environment("SNAP") != "":
+		RenderingServer.render_loop_enabled = false
 	var o := opts.duplicate()
 	o["level"] = int(opts.get("level", 18))
 	await start(id, spawn, "epilogue", ["lamp_list"] if opts.get("list", true) else [], o)
@@ -16,6 +18,19 @@ func evening(id: String, spawn: String, opts: Dictionary = {}) -> void:
 		GameState.after.lamps[lit[i]] = i + 1
 	for k in opts.get("after", {}):
 		GameState.after[k] = opts.after[k]
+
+## A photograph of this moment: <folder>/<n>.png, if SNAP=<folder> is set and the game has a window (xvfb-run, without --headless). In an
+## ordinary run nothing happens, so the calls may stay in a test. Between the photographs nothing is drawn: such a run is about as
+## quick as one without a window.
+func snap(n: String) -> void:
+	var to := OS.get_environment("SNAP")
+	if to == "" or DisplayServer.get_name() == "headless":
+		return
+	RenderingServer.render_loop_enabled = true
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [to, n])
+	RenderingServer.render_loop_enabled = false
 
 ## Swings, kicks or whatever `button` does until `cond` holds; Nico goes to the nearest of them by himself. For fights that a test has
 ## to win with one button.

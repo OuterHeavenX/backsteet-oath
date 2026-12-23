@@ -9,6 +9,57 @@ var run := 0
 func mine(r: int) -> bool:
 	return r == run and After.job == self
 
+## One word on the ACTION button, and nothing goes on until a thumb does it, `times` times: ZIPPER, CLAP, SIT DOWN. Any of the five buttons
+## will do, pressed anew; the tap that closed a box does not count. He stands still meanwhile. `each` is called after every press with its
+## number (from 0), `rest` ticks before the next one counts; `at` = where a gold ring lies on the ground (INF = none).
+## False = the room is gone, or this try is over.
+##   if not await gesture(room, short("act clap"), Vector2.INF, 5, func(i): Audio.sfx("clack")): return
+func gesture(room: Node, word: String, at: Vector2 = Vector2.INF, times: int = 1, each: Callable = Callable(), rest: int = 14) -> bool:
+	if not valid(room):
+		return false
+	var r := run
+	var on_job := After.job == self
+	var p: Player = room.player
+	var was: Dictionary = p.calm
+	var pressed := [false]             # a lambda keeps a copy of a number, but shares a list
+	p.set_calm({"speed": 0.0, "pose": str(was.get("pose", "")), "keys": ["punch", "kick", "jump", "guard"], "drop": false})
+	var ring: CombatMarks.Zone = null
+	if at != Vector2.INF:
+		ring = CombatMarks.Zone.new()
+		ring.position = at
+		ring.look(CombatMarks.USE_COL, 26.0, 10.0, 0.5)
+		ring.z_index = -14
+		room.add_child(ring)
+	var done := 0
+	var t := 12
+	var ok := true
+	while done < times and ok:
+		if not get_tree().paused:
+			t -= 1
+			if t > 0:
+				p.buf.clear()
+			elif room.offers.is_empty():
+				room.offer("gesture", word, word, p, func(): pressed[0] = true, Vector2(9999, 9999))
+			for a in ["punch", "kick", "jump", "guard"]:
+				if t <= 0 and p.consume(a):
+					pressed[0] = true
+			if pressed[0]:
+				pressed[0] = false
+				room.withdraw("gesture")
+				if each.is_valid():
+					each.call(done)
+				done += 1
+				t = rest
+		if done < times:
+			await get_tree().physics_frame
+			ok = valid(room) and is_instance_valid(p) and r == run and (not on_job or After.job == self)
+	if is_instance_valid(ring):
+		ring.queue_free()
+	if valid(room) and is_instance_valid(p):
+		room.withdraw("gesture")
+		p.set_calm(was)
+	return ok
+
 # ---------------------------------------------------------------- to be overridden
 ## Nico has gone down while this piece's job runs. True = it has dealt with it. It asks what now (ResultSheet, a bench), gets him up
 ## (get_up) and says what comes next (run += 1), but it does not play the next try itself: until it returns the next knock-out goes

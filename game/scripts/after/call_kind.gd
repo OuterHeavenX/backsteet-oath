@@ -20,6 +20,7 @@ const LOUD_HATS := ["bobble", "propeller", "party"]
 
 var row: Dictionary = {}             # its line in own.calls, own.hats or own.odd
 var said: Dictionary = {}            # which of Tess's lines of this kind have been heard
+var keeper: Node2D = null            # who signs the lamp this call may light, if he stands there already (a man in a hat); null = somebody comes
 var calls: AfterPart:                # calls.gd
 	get: return part
 var _shout_t := 200
@@ -67,6 +68,17 @@ func n(key: String, fallback: float = 0.0) -> float:
 func form() -> String:
 	var met := int(calls._map("met").get(str(row.get("kind", "")), 0))
 	return str(row.get("form", "B" if heat >= 10 or (met >= 2 and met % 2 == 0) else "A"))
+
+## How long a warning is, in ticks: a number or a pair [normal, relaxed]. From heat 8 on they are a little shorter. (LaneHazard asks
+## LaneHazard.warning itself: give it `warn(..)` in a pair, [w, w], when it is to be shorter.)
+func warn(v) -> int:
+	var t := LaneHazard.warning(v)
+	return t if heat < 8 or Settings.difficulty == "relaxed" else maxi(48, int(t * calls.num("heat", "warn_8", 0.85)))
+
+## Has this call one of the twists of own.twists ("rain", "tess", "sleepers", "shy", "big", "window", "friend", "street")? The board
+## deals them, call_twists.gd plays them; a kind only asks when it wants to behave differently.
+func twist(id: String) -> bool:
+	return id in row.get("twists", [])
 
 # ---------------------------------------------------------------- who is there
 func place() -> String:

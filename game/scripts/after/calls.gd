@@ -62,6 +62,13 @@ func _air(c: Dictionary) -> Array:
 	var again: Array = c.get("again", [])
 	return again if not again.is_empty() and int(known(str(c.id))[0]) > 0 else c.get("air", [])
 
+## What a man in a hat gives him for his next call: "xp" (the stamped card), "candle" (for a dark street). put = one more of it;
+## without a number: how many he has.
+func gift(key: String, put: int = 0) -> int:
+	if put != 0:
+		_map("gift")[key] = maxi(0, int(_map("gift").get(key, 0)) + put)
+	return int(_map("gift").get(key, 0))
+
 ## So many minutes this call is worth, for pay (own.num.minutes).
 func minutes(c: Dictionary) -> float:
 	return num("minutes", "first" if c.get("once", false) else str(c.kind), 2.0)
