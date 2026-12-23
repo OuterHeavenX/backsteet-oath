@@ -630,6 +630,58 @@ def _cypress(g, x, y, z, h, r):
     g.lathe([(0, 0), (h * .13, h * .10), (h * .15, h * .3), (h * .09, h * .7), (0, h)], x, y, z, m, 8)
 
 
+def _wood(g, late=False):
+    """what stands against the sky along the crest: umbrella pines, round crowns and cypresses in groves, so the hill ends in leaves and not in lawns"""
+    r = random.Random(41)
+    tones = [leaf(a, b) for a, b in (('#1c4a3c', '#2c6048'), ('#24523f', '#3a7050'), ('#1e463e', '#30625a'))]
+    bark = flat('#2a3048' if late else '#34405e', .9)
+    u = 0.
+    while u < 1024:
+        grove = .5 + .5 * math.sin(u * .043 + 1.) * math.sin(u * .017 + 2.2)                  # tall and close here, low and thin there
+        h = (.48 + .76 * grove) * r.uniform(.74, 1.22)
+        d = 16.8 + r.uniform(0., 1.3)
+        z = sk.ztop(_crest(u) - 3 + r.uniform(-3, 4), 16.7) - .1
+        m, kind = r.choice(tones), r.choice(('pine', 'round', 'round', 'cypress') if grove > .45 else ('round', 'round', 'cypress'))
+        sd = r.randrange(1 << 20)
+        for off in (-1024, 0, 1024):
+            if -60 < u + off < 1084:
+                x = X(u + off)
+                if kind == 'pine':
+                    lean = (sd % 7 - 3) * .03
+                    g.tube([(x, d, z - .4), (x + lean * h, d, z + h * .72)], .022, bark, 5)
+                    for q, (dx, dz, k_) in enumerate(((0., 0., 1.), (-.26, -.07, .62), (.25, -.05, .66))):
+                        c = h * k_
+                        g.lathe([(0, 0), (c * .30, c * .03), (c * .40, c * .12), (c * .33, c * .22), (c * .15, c * .29), (0, c * .31)], x + (lean + dx) * h, d + .05 * q, z + h * (.68 + dz), m, 10)
+                elif kind == 'round':
+                    for q, (dx, dz, k_) in enumerate(((0., 0., 1.), (-.24, -.04, .70), (.22, -.10, .74))):
+                        c = h * k_ * .86
+                        g.lathe([(0, 0), (c * .24, c * .10), (c * .36, c * .38), (c * .31, c * .68), (c * .17, c * .90), (0, c)], x + dx * h, d + .06 * q, z + dz * h, m, 10)
+                else:
+                    _cypress(g, x, d, z, h * 1.25, random.Random(sd))
+        u += r.uniform(3.4, 7.5) * (1.25 - .5 * grove)
+
+
+def _upper_station(g, late=False):
+    """where the hill car arrives: a little hall at the upper end of the TRACK, its mouth lit, a clock nobody up there needs, a lamp on the roof"""
+    x, y = TRACK[1]
+    d = 3.0
+    z, x = sk.ztop(y + 5, d), X(x) - .28
+    wall, trim, dark = stone('#dfe2ea', .8, .15, .1, False, .02), stone('#f2f2f4', .7, .1, .1, False, .02), flat('#28325a', .5)
+    warm = emit('#ffd9a0', 3., 1.9) if not late else emit('#ffb070', 1.4, 1.)
+    g.box(x - .62, x + .62, d, d + 1.1, z - .25, z + .52, wall)
+    g.box(x - .70, x + .70, d - .06, d + 1.1, z + .52, z + .57, trim)
+    g.poly([(x - .70, d - .05, z + .57), (x + .70, d - .05, z + .57), (x, d - .05, z + .92)], trim)
+    g.poly([(x - .52, d - .06, z + .60), (x + .52, d - .06, z + .60), (x, d - .06, z + .86)], wall)
+    g.ball(x, d - .08, z + .70, .075, emit('#e6f0ff', 4., 2.2) if not late else dark, 10)
+    g.box(x - .06, x + .50, d - .02, d - .005, z - .05, z + .40, warm)                          # the mouth, on the side the car comes from
+    for u in (-.10, .54):
+        g.box(x + u - .035, x + u + .035, d - .07, d, z - .25, z + .52, trim)
+    for u in (-.50, -.30):
+        g.quad(x + u - .06, x + u + .06, z + .10, z + .38, d - .005, warm if u < -.4 else dark)
+    g.tube([(x, d + .4, z + .9), (x, d + .4, z + 1.18)], .012, dark, 5)
+    g.ball(x, d + .4, z + 1.2, .036, emit('#ff6a58', 6., 2.6), 8)
+
+
 def _hill(K, late=False):
     """terraces from the crest down: each a clipped hedge on a pale wall with villas, cypresses, pools; the track of the incline climbs through them"""
     _air(K, late)
@@ -663,7 +715,7 @@ def _hill(K, late=False):
                     if -200 < u + off < W + 200:
                         a, b = X(u + off), X(u + q + off)
                         c = (a + b) / 2
-                        g.box(a, b, d, d + 5., z - 7, z, wall, top=lawn)
+                        g.box(a, b, d, d + (2.9 if j else 1.7), z - 7, z, wall, top=lawn)      # no deeper: the back edge of a lawn must not show against the sky
                         g.box(a - .03, b + .03, d - .05, d + .06, z - .02, z + .06, cap)
                         g.box(a + .1, b - .1, d - .16, d - .01, z - 7, z - hh, hedge)
                         if kind == 'villa':
@@ -698,6 +750,8 @@ def _hill(K, late=False):
                 g.ball(x + .40, d - .03, z + .29, .034, lampm if not late else emit('#ff9a70', 3., 1.8), 6)
                 if not late:
                     sp.halo(x + .40, z + .29, .34, '#cfe0ff', .28, d - .05)
+    _upper_station(g, late)
+    _wood(g, late)
     g.build()
 
 
