@@ -148,7 +148,8 @@ func _stars(room: Node) -> void:
 		OddThings.thing(n, "star_switch", func():
 			OddThings.ink_box(n, Rect2(-6, -18, 12, 18), Color("3a3f6a"))
 			n.draw_line(Vector2(0, -7), Vector2(0, -3 if _sky else -12), Color("ffe9a0"), 2.6, true), 1 if _sky else 0, Vector2(0, 0))
-		n.draw_string(UIKit.font_bold, Vector2(-14, -22), short("odd stars"), HORIZONTAL_ALIGNMENT_CENTER, 28, 7, Color("ffe9a0")), {"live": true}).name = "StarSwitch"
+		if not SpriteLib.has_thing("star_switch"):      # STARS stands on its plate
+			n.draw_string(UIKit.font_bold, Vector2(-14, -22), short("odd stars"), HORIZONTAL_ALIGNMENT_CENTER, 28, 7, Color("ffe9a0")), {"live": true}).name = "StarSwitch"
 	_spot(room, Vector2(1362, 226), "odd_stars", short("odd stars").capitalize())
 
 func use_odd_stars(room: Node, _prop: Prop) -> void:

@@ -359,7 +359,7 @@ class Letters extends Node2D:
 				draw_line(at + Vector2(4, -13), at + Vector2(4, -13 + 13 * minf(part * 2.0, 1.0)), white, 4.0)
 				if part > 0.5:
 					draw_line(at + Vector2(4, -7), at + Vector2(4 + 9 * (part * 2.0 - 1.0), -7), white, 4.0)
-			if part >= 1.0:          # wet paint runs
+			if part >= 1.0 and (pic.is_empty() or not ORDER.contains(word[i])):      # wet paint runs; the painted letters have runs of their own
 				draw_line(at + Vector2(5 + i % 3 * 3, 0), at + Vector2(5 + i % 3 * 3, 3 + (i * 5) % 6), Color(white, 0.8 * a), 1.4)
 		if _smear > 0 and _smear < word.length() and k < word.length():
 			var s := Vector2(_smear * 15.0 + 5.0, -8.0)
