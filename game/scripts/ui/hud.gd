@@ -373,6 +373,13 @@ func _draw_bulbs() -> void:
 		bulbs.draw_circle(at + Vector2(-0.9, -1.0), 1.0, Color(1, 1, 1, 0.35 + 0.6 * on), true, -1.0, true)
 		bulbs.draw_rect(Rect2(at.x - 1.6, 1.0, 3.2, 3.0), Color(0.45, 0.36, 0.22))
 
+## What is said stands above the bar of a boss, not across it.
+func _lift_caption() -> void:
+	if caption_box != null:
+		var up := 38.0 if boss_box.visible else 0.0
+		caption_box.offset_top = -64.0 - up
+		caption_box.offset_bottom = -6.0 - up
+
 ## Words that turn by themselves while the game goes on: a radio, a loudspeaker, a song. One at a time, low on the screen.
 func caption(who: String, text: String, secs: float) -> void:
 	if caption_box == null:
@@ -381,6 +388,7 @@ func caption(who: String, text: String, secs: float) -> void:
 		caption_box.alignment = BoxContainer.ALIGNMENT_END
 		UIKit.place(caption_box, Control.PRESET_CENTER_BOTTOM, -190, -64, 380, 58)
 		add_child(caption_box)
+	_lift_caption()
 	for c in caption_box.get_children():
 		c.queue_free()
 		caption_box.remove_child(c)
@@ -428,6 +436,7 @@ func _set_panel(t: String, mode: String) -> void:
 func set_bosses(list: Array) -> void:
 	bosses = list.duplicate() if list else []
 	boss_box.visible = not bosses.is_empty()
+	_lift_caption()
 	if not bosses.is_empty():
 		var names: Array = []
 		for b in bosses:
