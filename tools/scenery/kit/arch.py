@@ -95,14 +95,14 @@ class Shop:
 
     def lamps(s, power=170, color='#ffd09a', n=None, size=1.1, y=None):
         """invisible ceiling panels that light the room"""
-        n = n or max(1, round(s.w / 2.2))
+        n, power = n or max(1, round(s.w / 2.2)), power * (.03 if core.K.asleep else 1)
         for i in range(n):
             geo.light('AREA', (s.x0 + s.w * (i + .5) / n, y if y is not None else s.y0 + s.depth * .45, s.z1 - .06), power, color, size, (0, 0, 0))
         return s
 
     def fill(s, power=70, color='#fff0dc', tilt=62):
         """unseen soft light from just behind the glass: shows the fronts of machines, counters and people"""
-        n = max(1, round(s.w / 3.))
+        n, power = max(1, round(s.w / 3.)), power * (.05 if core.K.asleep else 1)
         for i in range(n):
             geo.light('AREA', (s.x0 + s.w * (i + .5) / n, s.y0 + .12, s.z1 - .30), power, color, s.w / n * .9, (math.radians(tilt), 0, 0), .35)
         return s
@@ -121,8 +121,9 @@ class Shop:
         for x in xs:
             s.g.tube([(x, y, s.z1), (x, y, s.z1 - drop)], .01, rubber(), 5)
             s.g.lathe([(.03, .22), (.06, .2), (.2, .02), (.21, 0), (.18, 0)], x, y, s.z1 - drop - .2, paint(shade_, .3, .1, .2), 18)
-            s.g.ball(x, y, s.z1 - drop - .17, .07, emit('#ffdca0', 26, 5), 10)
-            geo.light('POINT', (x, y, s.z1 - drop - .3), power, color, .08)
+            s.g.ball(x, y, s.z1 - drop - .17, .07, emit('#ffdca0', 26, 5) if not core.K.asleep else flat('#b8a888', .3), 10)
+            if not core.K.asleep:
+                geo.light('POINT', (x, y, s.z1 - drop - .3), power, color, .08)
         return s
 
     def shelf(s, x0, x1, z, depth=.3, mat=None):
@@ -191,6 +192,8 @@ class Face:
         """one window; u = centre, y = top line, w and h in units.
         style: sash, casement, steel (factory grid), arch, round, plain, boarded, bricked, shutters, broken
         fill: curtain, nets, blind, plant, lamp, tv, cat, person (who=id), fan, bare, shelf, laundry, candles or None = chance"""
+        if core.K.asleep and u not in core.K.awake:                      # they sleep behind drawn curtains
+            lit, fill = False, 'curtain' if fill in ('person', 'tv', 'lamp', 'candles') else fill
         g, r, d = s.g, R(), s.d
         x, hw, z1, z0 = X(u), X(w) / 2, s.z(y), s.z(y + h)
         fm = paint(frame or s.frame, .5, .3, .6, under='#8c8478')
@@ -371,6 +374,7 @@ class Face:
 
     def door(s, u, w=1.0, h=2.1, style='panel', color='#7a2a30', frame=None, transom=.35, lit=True, glow='#ffc070', number=None, z=0., steps=0, sign=None):
         """style: panel, glass, shop, steel, double, roller, plank, garage. w, h in metres; z = height of the step it stands on"""
+        lit = lit and not core.K.asleep
         g, d, x = s.g, s.d, X(u)
         hw = w / 2
         top = z + h + (transom or 0)
@@ -801,9 +805,9 @@ def gooseneck(g, x, d, z, color='#ffe2b0', power=60, cap='#2f6a4c'):
 
 def bulbs(g, pts, r=.035, c='#ffd890', cam=3.4):
     """marquee bulbs at [(x, y, z)] metres"""
-    m = emit(c, 12, cam)
-    for p in pts:
-        g.lathe([(0, -r), (r * .7, -r * .7), (r, 0), (r * .7, r * .7), (0, r)], p[0], p[1], p[2], m, 8)
+    m, out = emit(c, 12, cam), flat('#8a8474', .3)
+    for i, p in enumerate(pts):                                                  # after midnight three of four are out
+        g.lathe([(0, -r), (r * .7, -r * .7), (r, 0), (r * .7, r * .7), (0, r)], p[0], p[1], p[2], out if core.K.asleep and i % 4 != 1 else m, 8)
 
 
 def tank(g, u, y, d=2., r=.75, h=1.5, legs=1.1, mat=None):

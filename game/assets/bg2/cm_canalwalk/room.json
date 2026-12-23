@@ -1041,5 +1041,11 @@
    "amp": 7,
    "speed": 0.8
   }
+ ],
+ "moods": [
+  {
+   "name": "night",
+   "requires": "night"
+  }
  ]
 }

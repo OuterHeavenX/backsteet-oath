@@ -12,11 +12,16 @@ Left to right, and what the walls tell:
   narrower than the sofa. A gull has taken a seat.
 * Stalls, four trades to a row, no two alike, the canal in the gaps.
 * Hollis Books: the shop cat asleep between the books, 3 FOR 1.00, CLOSED WEDNESDAYS because Wednesdays are for reading; upstairs the
-  books have eaten one window."""
+  books have eaten one window.
+
+Quarter past one at night (mood `night`): the stalls are roped down to their knees and the canal shows, stripe beside stripe. What is awake: the shop
+cat between the books, with two green eyes; the man who came in for five minutes in spring, still reading under the green lamp; one window over
+Fong's with a radio on its sill. Fong's shutters are down, but the broth simmers till six and shines out under one of them."""
 import random
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
+from district import canal_market
 from kit import art2d
 from kit import shopfit as sf
 from kit import skyport as sp
@@ -34,6 +39,7 @@ STATES = dict(
     eli_gone_a=dict(region=(9, 29, 162, 194), requires='boss_rook'),
     eli_gone_b=dict(region=(1086, 1107, 162, 196), requires='boss_rook'),
 )
+MOODS = dict(night=dict(requires='night'))
 GOLD, CREAM, INK, TEAL = '#f0c050', '#f4ead4', '#1c1a22', '#1f6a68'
 BOLD, SLAB, RYE, HAND, CAPS = 'BowlbyOne-Regular.ttf', 'AlfaSlabOne-Regular.ttf', 'Rye-Regular.ttf', 'PermanentMarker-Regular.ttf', 'BebasNeue-Regular.ttf'
 
@@ -356,7 +362,8 @@ def warehouse(K):
     for k in range(3):
         wt.rope_coil(f.g, X(103 + k * 7), .3, h[2], .13, 4 + k, ('#c8a868', '#b89050', '#d8c090')[k])
     f.g.sheet(lambda s, t: (h[0] + .1 + .5 * s, .4 - .05 * math.sin(s * 9), h[3] - .1 - (.7 + .1 * s) * t), 8, 4, cloth('#e8dcc0'))
-    light('POINT', (X(110), .2, h[3] - .2), 40, '#ffd090', .1)
+    if not K.asleep:
+        light('POINT', (X(110), .2, h[3] - .2), 40, '#ffd090', .1)
     f.band(110.5, .08, .06)
     f.picture(pell(), 110, 122.5, 7.4, .80, name='card sharp', fade=.18)
     for u in (8, 212, 80, 140):
@@ -378,7 +385,9 @@ def warehouse(K):
         z = Z(161, .5)
         g.tube([(X(u), .5, z + .3), (X(u), .5, z)], .008, iron(), 4)
         g.lathe([(.05, 0), (.09, -.03), (.09, -.05), (.07, -.06), (.07, -.22), (.09, -.23), (.09, -.26), (0, -.26)], X(u), .5, z, brass(), 14)
-        g.lathe([(.072, -.07), (.072, -.21)], X(u), .5, z, emit(('#ffd070', '#ff7050', '#70e0a0', '#ffd070')[i], 3.0, 1.6), 14)
+        g.lathe([(.072, -.07), (.072, -.21)], X(u), .5, z, emit(('#ffd070', '#ff7050', '#70e0a0', '#ffd070')[i], 3.0, 1.6) if i == 1 or not K.asleep else flat('#6a7a78', .2), 14)
+    if K.asleep:                                                                   # the red one burns all night: somebody may still come home
+        light('POINT', (X(52), .40, Z(161, .5) - .15), 16, '#ff6a48', .06)
     for z in (1.35, 1.75):
         s.shelf(s.x0, s.x1, z)
         s.goods(s.x0, s.x1, z, kind='jar', colors=('#c84a3a', '#d8b060', '#3a7a7a', '#e8dcc0', '#2a2a36'))
@@ -440,6 +449,13 @@ def kiosk(K):
     for j in range(2):                                                             # magazines on strings
         for k in range(6):
             card(art2d.cover(j * 6 + k), x0 + .22 + k * .28, 1.88 - j * .40, .23, .32, y=d1 - .06 - j * .02, rot=r.uniform(-.04, .04), name='card sharp')
+    if K.asleep:                                                                   # his shutter: planks, hooked in from outside
+        q = G('kiosk shutter')
+        for k in range(8):
+            a = x0 + .09 + k * (x1 - x0 - .18) / 8
+            q.box(a, a + (x1 - x0 - .18) / 8 - .012, d0 + .01, d0 + .05, .85, 1.96, paint('#3f8a60', .5, .4, .5))
+        q.box(x0 + .02, x1 - .02, d0 - .03, d0 + .01, 1.30, 1.40, iron())
+        q.build()
     text('NEWS', (x0 + x1) / 2, 2.05, .19, paint(GOLD, .4, .2, .3), SLAB, y=d0 - .10, width=.9)
     b = G('kiosk board')
     b.box(X(172), X(200), d0 - .10, d0 - .05, 1.97, 2.14, P)
@@ -645,6 +661,8 @@ def mural_wall(K):
     g.build()
     for u in (300, 440):
         K.glow(u, 160, 40, '#ffe0a0', .10)
+        if K.asleep:                                                               # they burn for the wall
+            light('POINT', (X(u), d - .62, zt + .62), 95, '#ffd492', .10)
 
 
 def moored(K, name, u, y, objs, region, tilt=1.2, frames=6, fps=3):
@@ -663,8 +681,8 @@ def moored(K, name, u, y, objs, region, tilt=1.2, frames=6, fps=3):
 def water_view(K):
     """what lies behind the arch and between the stalls: our side of the canal; the far side is the layer behind the street"""
     K.wz = -.8
-    moored(K, 'barge', 326, 153, wt.barge(K, 326, 153, 'flowers', 'MARIGOLD', '#c8503c', '#f0c040', k=.65), (264, 388, 98, 158))
-    moored(K, 'luck', 1040, 152, wt.fishing_boat(K, 1040, 152, "LOU'S LUCK", k=.95), (984, 1079, 36, 134), 1.4)
+    moored(K, 'barge', 326, 153, wt.barge(K, 326, 153, 'flowers', 'MARIGOLD', '#c8503c', '#f0c040', k=.65, seller=not K.asleep), (264, 388, 98, 158))
+    moored(K, 'luck', 1040, 152, wt.fishing_boat(K, 1040, 152, "LOU'S LUCK", k=.95, lit=K.asleep), (984, 1079, 36, 134), 1.4)
     for a, b in ((800, 1080), (1340, 1602)):
         wt.coping(K, a, b, 181, 189)
         wt.railing(K, a, b, 186)
@@ -697,14 +715,16 @@ def fong(K):
     g.lathe([(0, 0), (.16, .02), (.27, .10), (.29, .13), (.26, .12), (0, .04)], X(556), .85, .97, iron(), 20)      # the wok
     for k in range(7):
         g.tube([(X(556) - .18 + k * .06, .85, 1.08), (X(556) - .16 + k * .05, .83, 1.15), (X(556) - .10 + k * .04, .84, 1.09)], .012, flat('#f4d88a'), 5)
-    K.add_ambient('steam', 556, SY(1.15, .85), rate=1.2)
-    living('cook', 'townc', X(600), 1.5, 0, 'talk', 4, 4., clip=(586, 616, 146, 196), wait=[1.5, 5.], dress=4)
+    if not K.asleep:
+        K.add_ambient('steam', 556, SY(1.15, .85), rate=1.2)
+        living('cook', 'townc', X(600), 1.5, 0, 'talk', 4, 4., clip=(586, 616, 146, 196), wait=[1.5, 5.], dress=4)
     for k, (u, m) in enumerate(((611, 3), (624, 4), (634, 2))):                    # bamboo steamers
         for j in range(m):
             g.lathe([(.17, 0), (.17, .10), (.155, .10), (.155, .0)], X(u), .82, .95 + j * .105, flat('#d8a860', .7), 20)
             g.lathe([(.175, .085), (.178, .092), (.175, .10)], X(u), .82, .95 + j * .105, flat('#8a5a2c'), 20)
         g.lathe([(.18, 0), (.17, .03), (0, .08)], X(u), .82, .95 + m * .105, cloth('#e0b870', '#c08c48', .022), 20)
-        K.add_ambient('steam', u, SY(1.0 + m * .105, .82), rate=1.4)
+        if not K.asleep:
+            K.add_ambient('steam', u, SY(1.0 + m * .105, .82), rate=1.4)
     # -------- right window: two guests and the calendar
     s = f.shop(680, 788, 138, 202, mull=(716, 752), frame='#7a1f1c', depth=2.8, wall='#d87a2c', base_mat=paint('#8a2420', .5, .4, .5), floor=tiles('#e8d8b8', .3, .3))
     s.fill(210); s.lamps(200, '#ffc080'); s.pendants((X(702), X(768)), 1.0, .30, 110, shade_='#c5302c')
@@ -717,12 +737,21 @@ def fong(K):
         for sd in (-1, 1):
             g.lathe([(.05, 0), (.13, .08), (.14, .09), (.11, .07), (0, .06)], x + sd * .24, .95, .77, flat('#f4ead8', .2, .6), 16)
             g.tube([(x + sd * .24 - .02, .92, .84), (x + sd * .24 + .16, .90, 1.02)], .007, flat('#7a2a20'), 4)
-            K.add_ambient('steam', u + sd * 6.7, SY(.9, .95), rate=.5)
-    living('guest', 'towna', X(690), 1.45, -.16, 'talk', 4, 3.6, clip=(680, 703, 150, 186), wait=[2., 7.], dress=6)
-    person('townd', X(780), 1.45, -.16, dress=3, flip=True)
+            if not K.asleep:
+                K.add_ambient('steam', u + sd * 6.7, SY(.9, .95), rate=.5)
+    if not K.asleep:
+        living('guest', 'towna', X(690), 1.45, -.16, 'talk', 4, 3.6, clip=(680, 703, 150, 186), wait=[2., 7.], dress=6)
+        person('townd', X(780), 1.45, -.16, dress=3, flip=True)
     card(note((('1988', SLAB, 70, 44, '#c5302c'), ('YEAR OF THE', CAPS, 34, 92, INK), ('LONG NOODLE', CAPS, 40, 126, INK)), '#fff2d4', 200, 150, '#c5302c'), X(735), 1.14, .80, .60, y=s.y1 - .06, name='card sharp')
     for i, (t, p) in enumerate((('NOODLES', '2.75'), ('DUCK', '3.10'), ('BROTH', '1.25'), ('TEA', '.50'))):
         card(note(((t, CAPS, 46, 40, '#8a2420'), (p, SLAB, 48, 96, INK)), '#ffe0a0', 150, 128), X((697, 715, 755, 773)[i]), 1.24, .48, .40, y=s.y1 - .06, name='card sharp')
+    if K.asleep:
+        shutter(f.g, 533, 640, 138, 202, '#a8382e')
+        shutter(f.g, 680, 788, 138, 191, '#a8382e')                                # not quite down: the big pot simmers till six
+        light('AREA', (X(734), .55, .95), 90, '#ffa850', 3.2, (0, 0, 0), .5)
+        light('POINT', (X(734), -.45, .34), 26, '#ffa850', .3)
+        K.add_ambient('steam', 722, 196, rate=1.1)
+        K.add_ambient('steam', 752, 196, rate=.8)
     # -------- the door, 36 wide, between two red posts
     f.door(660, 1.24, 2.1, 'shop', '#8a2420', transom=.30, number=8, glow='#ffc070')
     w = Face(520, 800, 104, d=-.05, name='fong things')
@@ -767,12 +796,15 @@ def fong(K):
         for i, u in enumerate((546, 580, 614, 706, 740, 774)):
             x, z, y = X(u), Z(146.5, -.62), -.62
             g.tube([(x, y, z + .4), (x, y, z + .14)], .006, iron(), 4)
-            g.lathe([(.05, .15), (.05, .13), (.13, .08), (.155, 0), (.13, -.08), (.05, -.13), (.05, -.15)], x, y, z, emit('#ff4a2c', 2.2, 1.25), 18)
+            g.lathe([(.05, .15), (.05, .13), (.13, .08), (.155, 0), (.13, -.08), (.05, -.13), (.05, -.15)], x, y, z, emit('#ff4a2c', 3.4, 1.9) if i in (1, 4) and K.asleep else cloth('#a83426') if K.asleep else emit('#ff4a2c', 2.2, 1.25), 18)
+            if K.asleep and i in (1, 4):                                          # two of six still burn
+                light('POINT', (x, y - .25, z - .1), 34, '#ff6a3a', .12)
             g.lathe([(.055, .17), (.055, .13)], x, y, z, flat(GOLD), 12)
             g.lathe([(.055, -.13), (.055, -.17)], x, y, z, flat(GOLD), 12)
             g.tube([(x, y, z - .17), (x, y, z - .30)], .014, flat('#e8a030'), 5)
         g.build()
-    K.glow(660, 176, 100, '#ffb060', .12)
+    if not K.asleep:
+        K.glow(660, 176, 100, '#ffb060', .12)
     K.glow(580, 147, 60, '#ff6a4a', .14, flicker='flame')
     K.glow(740, 147, 60, '#ff6a4a', .14, flicker='flame')
     f.done()
@@ -783,7 +815,8 @@ def fong(K):
     a.win(569, 68, 15, 29, fill='nets', head='hood')
     a.win(614, 68, 15, 29, fill='plant', head='hood')
     a.win(640, 68, 15, 29, fill='blind', head='hood')
-    a.planter(614, 98); a.planter(543, 98)
+    a.planter(614, 98)
+    a.planter(543, 98) if not K.asleep else radio(K, 541)
     a.picture(bowl(), 591.5, 83, .74, .98, fade=.22)
     a.cornice(58, h=.18, proj=.16, teeth=False, mat=T)
     a.done()
@@ -829,6 +862,32 @@ def fong(K):
     g.build()
 
 
+def shutter(g, u0, u1, y0, y1, c):
+    """a roller shutter in front of a window; y1 = how far it is down"""
+    a, b, z1, z0 = X(u0) - .05, X(u1) + .05, Z(y0), Z(y1)
+    M, n = paint(c, .55, .45, .6, under='#6a5a50'), int((z1 - z0) / .105)
+    for i in range(n):
+        q = z0 + (z1 - z0) * i / n
+        g.prism([(-.075, q), (-.075, q + .012), (-.115, q + .05), (-.075, q + .098)], a, b, M)
+    g.box(a, b, -.12, -.06, z0 - .06, z0, iron())
+    for x in (a - .05, b):
+        g.box(x, x + .05, -.13, 0, Z(202), z1, iron())
+
+
+def radio(K, u):
+    """somebody over the noodles cannot sleep either; the little radio on the sill knows what is on at this hour"""
+    g, x, z, d = G('radio'), X(u), Z(97) + .03, -.13
+    g.box(x - .24, x + .24, d - .02, d + .13, z, z + .29, paint('#c8402e', .3, .1, .2))
+    g.box(x - .20, x + .02, d - .03, d - .02, z + .05, z + .23, flat('#3a2a26'))
+    for i in range(4):
+        g.box(x - .19, x + .01, d - .036, d - .03, z + .07 + i * .042, z + .085 + i * .042, flat('#c8b08a'))
+    g.box(x + .05, x + .21, d - .03, d - .02, z + .14, z + .23, emit('#ffd070', 6, 3.6))
+    g.ball(x + .13, d - .03, z + .08, .035, brass(), 8)
+    g.tube([(x + .18, d + .05, z + .28), (x + .46, d + .05, z + .74)], .009, steel(), 4)
+    g.build()
+    K.glow(u, 92, 20, '#ffc060', .16, 'slow')
+
+
 def sofa(K):
     """three neighbours measured the window. Nobody measured the sofa"""
     g = G('sofa beam')
@@ -856,7 +915,7 @@ def sofa(K):
         for q in (-.72, .72):                                                      # slings and rope
             g.tube([(x + q, y - .47, zs + .08), (x + q, y - .47, zs + .5), (x, y, zs + 1.62), (x + q, y + .44, zs + .9), (x + q, y + .44, zs + .08), (x + q, y - .47, zs + .08)], .016, wt.manila(), 5)
         g.tube([(x, y, zs + 1.62), (x, y, z + .1)], .018, wt.manila(), 5)
-        wt.gull(g, x - .34, y - .1, zs + .48, True, 'stand')
+        wt.gull(g, x - .34, y - .1, zs + .48, True, 'sleep' if K.asleep else 'stand')
         g.build()
         card(note((('THIS SIDE', SLAB, 40, 34, '#c8402e'), ('UP', SLAB, 58, 88, '#c8402e')), '#e8dcc0', 180, 124), x, zs + .22, .62, .30, y=y - .435, rot=math.pi, name='card sharp')
     K.sprite('sofa', 'sway', 732.5, SY(z, y), o, amp=1.7, speed=.42)
@@ -911,6 +970,38 @@ def stalls_two(K):
 
 
 # ================================================================================================= HOLLIS BOOKS, x 1080..1340
+def night_cat(K, x, y, z):
+    """by day she sleeps here. At night she is on duty: a dark shape on the pile of books and two green eyes that follow the street"""
+    C, n = flat('#7a4422', .9), 6
+    g = G('person night cat')
+    g.lathe([(0, 0), (.13, .01), (.145, .10), (.10, .24), (.06, .31), (0, .33)], x, y, z, C, 14)
+    g.tube([(x + .11, y, z + .03), (x + .26, y - .04, z + .02), (x + .30, y - .06, z - .10), (x + .27, y - .06, z - .20)], [.034, .032, .028, .016], C, 7)
+    g.build()
+    heads = []
+    for i in range(n):                                                             # looks left, ahead, right; blinks
+        with grab() as o:
+            q, dx = G('person night cat head'), (-.05, -.02, .03, .03, .0, .0)[i]
+            q.ball(x + dx * .4, y - .05, z + .39, .098, C, 12)
+            for sd in (-1, 1):
+                q.poly([(x + dx * .4 + sd * .092, y - .05, z + .43), (x + dx * .4 + sd * .022, y - .06, z + .475), (x + dx * .4 + sd * .074, y - .05, z + .56)], C, False)
+                e = x + dx * .4 + dx * .6 + sd * .050
+                if i == 4:
+                    q.tube([(e - .022, y - .15, z + .40), (e, y - .152, z + .392), (e + .022, y - .15, z + .40)], .006, flat('#1c1210'), 4)
+                else:
+                    q.ball(e, y - .145, z + .402, .038, emit('#7dff6a', 6, 3.4), 10)
+                    q.ball(e + dx * .12, y - .172, z + .402, .010, flat('#10200c'), 6, rz=.028)
+            q.build()
+        heads.append(o)
+
+    def pose(i):
+        k = (1, 1, 4, 1, 0, 0, 0, 1, 2, 2, 4, 2, 1, 1)[i]
+        for j, o in enumerate(heads):
+            for p in o:
+                p.hide_render = j != k
+    pose(0)
+    K.anim('cat', geo.bounds([p for o in heads for p in o], 1.), 14, 3, pose, wait=[1.5, 4.])
+
+
 def hollis(K):
     SAGE, T, GREEN = stucco('#9dbb92', .5, .3, '#8a9a80', .2), stone('#f2ecda'), paint('#4a9478', .4, .3, .4)
     f = Face(1080, 1340, 62, SAGE, trim=T, name='hollis')
@@ -937,8 +1028,11 @@ def hollis(K):
         g.box(X(1128) - .34, X(1128) + .34, .42, .80, zz, zz + .075, flat(c, .6))
         g.quad(X(1128) - .20, X(1128) + .20, zz + .025, zz + .05, .417, flat('#e8c060'))
         zz += .077
-    sf._sleeping_cat(K, X(1128), .44, zz, '#e88a38', 'cat', .98)
-    light('POINT', (X(1128), .36, zz + .5), 14, '#ffe0b0', .06)
+    if K.asleep:
+        night_cat(K, X(1128), .44, zz)
+    else:
+        sf._sleeping_cat(K, X(1128), .44, zz, '#e88a38', 'cat', .98)
+    light('POINT', (X(1128), .36, zz + .5), 16 if K.asleep else 14, '#a8d8e8' if K.asleep else '#ffe0b0', .06)
     f.picture(note((('CAT NOT', CAPS, 46, 38, INK), ('FOR SALE', CAPS, 46, 88, '#c8402e')), '#fff4d8', 180, 124), 1128, 196.5, .34, .20, out=.02)
     # -------- right window: somebody who came in for five minutes in spring
     s = f.shop(1231, 1329, 137, 200, mull=(1280,), frame='#1f5a48', depth=2.6, wall='#6a4a34', base_mat=GREEN, floor=wood('#8a5a3a'))
@@ -957,6 +1051,8 @@ def hollis(K):
     g.box(X(1306) - .42, X(1306) + .42, 1.0, 1.5, 0, .5, AR); g.box(X(1306) - .42, X(1306) + .42, 1.42, 1.6, .5, 1.25, AR)
     living('reader', 'townb', X(1306), 1.25, -.22, 'talk', 4, 2.4, clip=(1290, 1324, 146, 196), wait=[5., 12.], dress=5)
     wt.table_lamp(g, X(1290), .62, .60, '#2f8a5a')
+    if K.asleep:                                                                   # it is only one more chapter
+        light('POINT', (X(1294), .80, 1.45), 95, '#ffd08a', .15)
     g.box(s.x0, s.x1, .33, .85, 0, .60, wood('#8a5a3a'))
     for i, u in enumerate((1238, 1249, 1261, 1274, 1312, 1322)):                   # new arrivals on stands
         card(art2d.cover(20 + i), X(u), .60 + .22, .27, .38, y=.50, rot=r.uniform(-.05, .05), name='card sharp')
@@ -991,8 +1087,9 @@ def hollis(K):
         G_.box(a, b_, .02, .12, c, e, T)
     G_.box(h[0] - .1, h[1] + .1, -.10, .14, h[2] - .10, h[2], T)
     G_.box(h[0], h[1], 1.0, 1.05, h[2] - .5, h[3], flat('#c89860'))
-    light('POINT', (X(1233), .5, h[3] - .1), 40, '#ffd090', .1)
-    living('upstairs', 'townd', X(1233), .45, h[2] - .75, 'talk', 4, 2.6, clip=(1221, 1245, 72, 102), wait=[3., 8.], dress=7)
+    if not K.asleep:
+        light('POINT', (X(1233), .5, h[3] - .1), 40, '#ffd090', .1)
+        living('upstairs', 'townd', X(1233), .45, h[2] - .75, 'talk', 4, 2.6, clip=(1221, 1245, 72, 102), wait=[3., 8.], dress=7)
     f.planter(1280, 101); f.planter(1102, 101, flowers=False)
     f.cornice(63, h=.30, proj=.26, teeth=True, mat=T)
     f.roof(2.0)
@@ -1015,7 +1112,7 @@ def hollis(K):
     w.picture(note((('POETRY', SLAB, 40, 34, '#1f5a48'), ('TUESDAY, 8.', CAPS, 40, 78, INK), ('BRING A CUSHION', CAPS, 30, 114, INK)), '#e8f0d8'), 1096.5, 158, .46, .34, -.03)
     w.pipe(1081.5, 66); w.star(1160, 66 + 40, .13); w.star(1262, 106, .13)
     w.g.build()
-    K.glow(1210, 172, 90, '#ffc070', .12)
+    K.glow(1210, 172, 90, '#ffc070', .12) if not K.asleep else K.glow(1294, 172, 44, '#ffc070', .14)
     # bargain box
     g = G('bargain')
     x0, x1, W = X(1147), X(1187), wood('#a07048')
@@ -1126,6 +1223,9 @@ def front(K):
 
 
 def build(K):
+    if canal_market.fall(K, awake=(543,)):
+        canal_market.pool(145, 240, 700, wide=74)                                  # Pell's wall lamp
+        canal_market.pool(960, 280, 420, '#9fd0e8', 120)                           # and the moon, where the roofs let it through
     ground(K)
     water_view(K)
     warehouse(K)
@@ -1136,7 +1236,10 @@ def build(K):
     hollis(K)
     stalls_two(K)
     front(K)
-    K.add_life('birds', y=[14, 70], rate=.07)
-    K.add_life('pigeons', x=1264, y=232.5, count=4)
-    K.add_life('pigeons', x=228, y=231.6, count=4)
+    if K.asleep:
+        canal_market.moon(K, 470, 10)
+    else:
+        K.add_life('birds', y=[14, 70], rate=.07)
+        K.add_life('pigeons', x=1264, y=232.5, count=4)
+        K.add_life('pigeons', x=228, y=231.6, count=4)
     K.add_ambient('paper', 700, 300, w=500)

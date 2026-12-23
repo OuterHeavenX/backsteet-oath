@@ -13,7 +13,10 @@ Left to right, and what the pictures tell:
 * The bridge keeper's hut, with rules (PROPOSALS: MIDDLE ONLY), and what his magnet brought up: FOUND IN CANAL. YOURS?
 * Canal Court: greyline has emptied one house and boarded it up. The neighbours dry their washing on it, and somebody has painted
   a window with a cat and flowers on the plywood.
-* The yard where BOATS ARE MENDED; one of them since 1979."""
+* The yard where BOATS ARE MENDED; one of them since 1979.
+
+Quarter past one at night (mood `night`): every lamp of the town hangs upside down in the canal, and three stripes come from closer by: the
+houseboat's window, the trawler's red lamp, the barber's red one. The barber has gone home; a heron sits in his chair and waits to be served."""
 import random
 
 from PIL import Image, ImageDraw
@@ -27,6 +30,7 @@ from scn.all import *
 
 PREVIEW = ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'jett', 'sal']
 LAYERS = canal_market.pick('sky', 'far', 'mid2')
+MOODS = dict(night=dict(requires='night', LAYERS=canal_market.pick('sky', 'far', 'mid2', hour='night')))
 STATES = dict(
     eli_gone_a=dict(region=(36, 62, 170, 200), requires='boss_rook'),            # Eli is home: nobody needs the posters any more
     eli_gone_b=dict(region=(1216, 1264, 168, 216), requires='boss_rook'),
@@ -166,11 +170,41 @@ def quay(K, u0, u1, tree=None):
         h.build()
 
 
+def FEW(K):
+    """share of the windows with a light in them"""
+    return .07 if K.asleep else .12
+
+
+def lights_on_water(K):
+    """what has no lamp of its own in the far bank: the town behind the bridge, the boats, the lamps of our own quay"""
+    z = -.8
+    for u, l, w in ((792, 70, 8), (838, 92, 10), (884, 78, 8), (936, 100, 11), (1012, 96, 10), (1060, 74, 8), (1104, 88, 9)):      # the old town, seen through the arch
+        wt.trail(u, WL + 1.5, WL + l, w, '#ffb450', z=z)
+    wt.trail(972, 200, 251, 11, '#ff4a34', z=z, core_='#ffc0a0')                  # the barber's red lamp
+    wt.trail(1408, 186, 202, 8, '#ff4a34', z=z, core_='#ffc0a0')                  # the trawler's
+    wt.trail(212, 180, 202, 9, '#ffd078', z=z)                                    # the houseboat: somebody is up
+    for u in (150, 1250, 1820):                                                    # the lamps of this quay, on the near water under the boards
+        wt.trail(u, 356, 402, 13, '#ffb450', z=z)
+    with grab() as o:                                                              # under the stone bridge the water sees no sky, only the dark houses behind it
+        g = G('mirror dark')
+        g.box(X(330), X(456), D(WL, z) + .9, D(WL, z) + 1., z, z + 6., flat('#1a3a48'))
+        g.build()
+    for q in o:
+        q.visible_camera = q.visible_shadow = q.visible_diffuse = False
+    wt.trail(396, 160, 200, 9, '#ffb450', z=z)
+    wt.trail(960, 322, 402, 26, '#bfe8dc', a=.55, z=z, core_='#f4fff4')            # and the moon, under the bridge
+
+
 def canal(K):
-    wt.surface(K, None, None, WL, 402, 'canal', z=-.8, spark=.62, refl=.60, wave=.46, dull=((749, 34), (1148, 34)),       # at the mill and at the quay's end
-               live=[(0, 1920, 153, 246), (0, 1920, 358, 388)])
-    wt.far_bank(K, 0, 338, WL, gaps=[(320, 460)], top=(8, 44), shops=('SAIL LOFT', 'TEA ROOM', 'ROOMS'), sofa=False, water=.18, boats=.7)
-    wt.far_bank(K, 448, 640, WL, gaps=[(380, 446)], top=(10, 40), shops=('BUTTONS',), sofa=False, water=.3, boats=.7, trees=.5)
+    if K.asleep:
+        wt.surface(K, None, None, WL, 402, 'night', z=-.8, c='#12505c', deep='#07222f', glint='#8fd0c8', spark=.10, refl=.62, wave=.34, dull=((749, 34), (1148, 34)),
+                   live=[(0, 1920, 153, 246), (0, 1920, 358, 388)])
+        lights_on_water(K)
+    else:
+        wt.surface(K, None, None, WL, 402, 'canal', z=-.8, spark=.62, refl=.60, wave=.46, dull=((749, 34), (1148, 34)),       # at the mill and at the quay's end
+                   live=[(0, 1920, 153, 246), (0, 1920, 358, 388)])
+    wt.far_bank(K, 0, 338, WL, gaps=[(320, 460)], top=(8, 44), shops=('SAIL LOFT', 'TEA ROOM', 'ROOMS'), sofa=False, lit=FEW(K), water=.18, boats=.7)
+    wt.far_bank(K, 448, 640, WL, gaps=[(380, 446)], top=(10, 40), shops=('BUTTONS',), sofa=False, lit=FEW(K), water=.3, boats=.7, trees=.5)
     # the old town behind the bridge is a picture layer: these shapes stand in for it in the mirror of the water
     with grab() as o:
         g, r, u = G('mirror houses'), random.Random(9), 736
@@ -187,7 +221,7 @@ def canal(K):
         g.build()
     for q in o:
         q.visible_camera = q.visible_shadow = q.visible_diffuse = False
-    wt.far_bank(K, 1150, 1474, WL, top=(20, 54), shops=('NET & TWINE', 'KITES'), sofa=False, water=.18, boats=.7)
+    wt.far_bank(K, 1150, 1474, WL, top=(20, 54), shops=('NET & TWINE', 'KITES'), sofa=False, lit=FEW(K), water=.18, boats=.7)
     dice = K.rng.getstate()                                                          # everything after this keeps its own
     h = G('quay end noink')                                                          # green hangs over the end of the quay, or it looks cut off
     d, _, zq = far()
@@ -200,7 +234,7 @@ def canal(K):
     K.rng.setstate(dice)
     quay(K, 1474, 1564)
     quay(K, 1800, 1920, tree=1796)
-    wt.far_bank(K, 1564, 1800, WL, gaps=[(1772, 2000)], top=(16, 54), shops=('SOUP', 'CLOGS'), sofa=False, water=.18, boats=.7)
+    wt.far_bank(K, 1564, 1800, WL, gaps=[(1772, 2000)], top=(16, 54), shops=('SOUP', 'CLOGS'), sofa=False, lit=FEW(K), water=.18, boats=.7)
     wt.stone_bridge(K, 338, 448, WL, people=3)
     wt.flotsam(K, 0, 1920, 158, 186, 46)
     r, g, z = random.Random(5), G('lilies noink flat'), -.79
@@ -252,7 +286,7 @@ def mill(K):
     fr, col = paint('#f4eee0', .5, .3, .3), [X(u) for u in (660, 686)]
     for i, x in enumerate(col):
         for j, l in enumerate((131, 108)):
-            wt._window(g, r, E_, x, z(l), .30, .44, y, fr, TR, (i + j) % 2)
+            wt._window(g, r, E_, x, z(l), .30, .44, y, fr, TR, (i + j) % 2 and not K.asleep)
             for t in range(5):
                 q = math.pi * (t + .5) / 5
                 g.box(x + .21 * math.cos(q) - .035, x + .21 * math.cos(q) + .035, y - .02, y, z(l) + .47 + .06 * math.sin(q), z(l) + .53 + .06 * math.sin(q), TR)
@@ -369,10 +403,10 @@ def boatyard(K):
     g.poly([(x0 - .12, df - .16, zt - .04), (x1 + .12, df - .16, zt - .04), (x1 + .12, df + 1.1, zt + .80), (x0 - .12, df + 1.1, zt + .80)], corrugated('#b05a44', .10, .6, .6))
     for i in range(3):
         g.box(x0 + .42 + i * .40, x0 + .46 + i * .40, df + .94, df + .99, zq + .35, zq + .95, flat(('#d8a83a', '#c8503c', '#3a7a8a')[i]))
-    g.box(x0 + 1.9, x0 + 2.35, df - .02, df, zq + .62, zq + .98, emit('#ffd890', 1.2, .8))
+    g.box(x0 + 1.9, x0 + 2.35, df - .02, df, zq + .62, zq + .98, emit('#ffd890', 1.2, .8) if not K.asleep else flat('#26394a', .2, .5))
     g.box(x0 + 2.11, x0 + 2.14, df - .03, df - .02, zq + .62, zq + .98, flat(CREAM))
     g.build()
-    light('POINT', (x0 + .95, df + .5, zq + .9), 14, '#ffd090', .12).visible_glossy = False
+    light('POINT', (x0 + .95, df + .5, zq + .9), 2 if K.asleep else 14, '#ffd090', .12).visible_glossy = False
     board(note((('BOATS MENDED', SLAB, 62, 48, '#1f4a58'),), CREAM, 420, 96, '#1f4a58'), 1846, zq + 1.33, 1.9, .40, df - .06)
     g = G('trestles')
     xb, yb = X(1888), d + .95
@@ -386,13 +420,26 @@ def boatyard(K):
 
 # ================================================================================================= boats
 def boats(K):
-    wt.houseboat(K, 236, 178, '#4a8a80', k=.48, name='home')
+    """without wind (at night) only the trawler and the barber move"""
+    wt.houseboat(K, 236, 178, '#4a8a80', k=.48, name=None if K.asleep else 'home', lit=.3 if K.asleep else .5)
     wt.swans(K, 634, 184, 3, .86, name='swans', to=(24, 1), period=40.)
-    wt.fishing_boat(K, 1394, 184, 'TWO SISTERS', '#2c6a90', '#e8b040', k=.60, name='sisters', how='rock')
-    wt.barge(K, 1676, 184, 'cloth', 'PLAIN JANE', '#3a5a8a', '#e09a38', k=.60, name='jane', how='rock')
-    wt.rowboat(K, 120, 199, '#3a7a8a', label='No 4', k=.84, name='row4', how='rock')
+    wt.fishing_boat(K, 1394, 184, 'TWO SISTERS', '#2c6a90', '#e8b040', k=.60, name='sisters', how='rock', lit=K.asleep)
+    wt.barge(K, 1676, 184, 'cloth', 'PLAIN JANE', '#3a5a8a', '#e09a38', k=.60, name=None if K.asleep else 'jane', how='rock', seller=not K.asleep)
+    wt.rowboat(K, 120, 199, '#3a7a8a', label='No 4', k=.84, name=None if K.asleep else 'row4', how='rock')
     wt.rowboat(K, 496, 197, '#c8885a', CREAM, 'PATIENCE', cover=True, k=.80)
     barber(K)
+
+
+def guest():
+    """after midnight the chair is taken by the only customer who can sit still; the red lantern on the canopy was left on for him"""
+    g = G('heron in the chair')
+    heron(g, -.02, .04, .52, 1.25)
+    g.tube([(.62, -.60, 2.34), (.62, -.60, 2.16)], .010, iron(), 4)
+    g.lathe([(.05, .15), (.12, .10), (.15, 0), (.12, -.10), (.05, -.15)], .62, -.60, 2.02, emit('#ff4a2c', 4, 2.4), 16)
+    for z in (.16, -.16):
+        g.lathe([(.055, .02), (.055, -.02), (0, -.02)], .62, -.60, 2.02 + z, brass(), 12)
+    g.build()
+    light('POINT', (.50, -.75, 1.85), 40, '#ff7a50', .12)
 
 
 def barber(K):
@@ -422,11 +469,15 @@ def barber(K):
         g.box(.72, .76, -.30, .10, .55, .60, S)
         g.lathe([(.15, 0), (.15, .02), (0, .02)], -1.05, -.40, 1.30, S, 18, 'y')           # mirror
         g.build()
-        person('townc', -.06, .02, .02, 'idle', 0, False, .35, dress=4)
+        if K.asleep:
+            guest()
+        else:
+            person('townc', -.06, .02, .02, 'idle', 0, False, .35, dress=4)
+            person('towna', .56, .06, .22, 'talk', 1, True, .35, dress=2)
         g = G('cape')                                                             # white cape, only the head looks out
         g.sheet(lambda s, t: (-.06 + (.10 + .24 * t ** .7) * math.cos(math.pi * (1 + s)) + .10 * t, .0 + (.10 + .20 * t) * math.sin(math.pi * (1 + s)) - .05, 1.40 - .78 * t + .02 * math.sin(s * 22) * t), 22, 7, cloth('#f4f2ec'))
-        g.build()
-        person('towna', .56, .06, .22, 'talk', 1, True, .35, dress=2)
+        if not K.asleep:
+            g.build()
         g = G('barber sign')
         g.box(-1.16, .96, -.66, -.62, 2.50, 3.06, paint('#1f3a4a', .4, .2, .3))
         g.build()
@@ -463,6 +514,8 @@ def bridge(K):
 # ================================================================================================= the quay and the boardwalk
 def sails(K):
     """boats lie at our side of the pier, below the picture: only the shadows of their masts and sails are seen, long and soft on the boards"""
+    if K.asleep:                                                                   # no sun, no shadows
+        return
     d, m = D(374), cloth('#b8b0a0')
     with grab() as o:
         g = G('sail shadows noink')
@@ -542,7 +595,7 @@ def walk_left(K):
     pottery(g, X(268), -.10, 0, .17, 'flowers'); pottery(g, X(259), -.12, 0, .13, 'bush')
     card(note((('HOUSE BARGE', CAPS, 50, 34, INK), ('NO BELL. SHOUT', CAPS, 60, 86, '#a83a2c')), '#f6eccc', 250, 124), X(268), 1.06, .84, .42, y=-.012)
     g.box(X(268) - .02, X(268) + .02, .0, .03, 0, 1.2, wood('#7a5a40'))
-    wt.net_rack(K, 440, 60, 216, 1.9, name='nets')
+    wt.net_rack(K, 440, 60, 216, 1.9, name=None if K.asleep else 'nets')
     wt.pot_stack(g, 368, 217, 3)
     # Sal's place: bench, rods, bucket; a heron fishes there, too
     W = wood('#8a6440')
@@ -591,8 +644,9 @@ def hut(K):
     # the wheel that closes the gates
     xw, zw = X(1167), .82
     g.build()
-    light('POINT', ((x0 + x1) / 2, .5, 2.2), 26, '#ffd090', .1)
-    living('keeper', 'townb', X(1191), .62, -.02, 'talk', 4, 3.5, clip=(1181, 1209, 164, 189), wait=[5, 12], dress=7)
+    light('POINT', ((x0 + x1) / 2, .5, 2.2), 6 if K.asleep else 26, '#ffd090', .1)
+    if not K.asleep:
+        living('keeper', 'townb', X(1191), .62, -.02, 'talk', 4, 3.5, clip=(1181, 1209, 164, 189), wait=[5, 12], dress=7)
     board(note((('NO JUMPING IN', CAPS, 62, 46, CREAM), ('PROPOSALS:', CAPS, 70, 104, '#ffd070'), ('MIDDLE ONLY', CAPS, 70, 162, '#ffd070')), '#1f3a4a', 290, 196), 1195, .435, 1.20, .81, -.06)
     if K.state != 'eli_gone_b':
         board(art2d.poster('missing'), 1228, 1.12, .43, .59, .02, .02)
@@ -712,12 +766,15 @@ def front(K):
 
 def neighbours(K):
     """two pairs who have been talking since lunch"""
+    if K.asleep:
+        return
     d, df, zq = far()
     for name, who, u, dr, fl in (('chat_a', 'townc', 470, 3, False), ('chat_b', 'towna', 482, 6, True), ('chat_c', 'townb', 1866, 9, False)):
         living(name, who, X(u), d + .62, zq + .015, 'talk', 4, 3.2, wait=[2, 8], k=E_, dress=dr, flip=fl)
 
 
 def build(K):
+    canal_market.fall(K)
     canal(K)
     mill(K)
     canal_court(K)
@@ -735,6 +792,9 @@ def build(K):
         K.glow(u, 150, 26, '#ffe2a0', .10)
     K.glow(1195, 176, 26, '#ffc880', .14, rim=.4)
     K.glow(960, 168, 60, '#d8fff0', .08)
+    if K.asleep:
+        canal_market.moon(K, 560, 8)
+        return
     # nobody walks on air: there is no quay from the houseboat's water gate to the far side of the stone bridge, at the mill and in its cut, and before the three other houses with a water gate
     K.add_life('pedestrians', y=138.5, parallax=1., scale=.36, rate=.22, gap=[[227, 448], [640, 1150], [1267, 1322], [1421, 1480], [1676, 1741]])
     K.add_life('birds', y=[14, 64], rate=.08)

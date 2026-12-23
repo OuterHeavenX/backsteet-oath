@@ -12,7 +12,11 @@ Left to right, and what the pictures tell:
 * The Pike sisters' heap of bicycles: BIKES. DON'T ASK. After they have changed sides: BIKES. ASK. SORRY. And they get their own stall.
 * The clock in the big gable has a herring for its long hand. BAIT is sold out on the pier, and at the end of it somebody fishes under the last lamp.
 * Out there the freighter Alder Star, the lighthouse, the ironworks over the harbour mouth, and very small a big wheel that has not turned
-  for years (`wheel_lit`). A seal waits below the fisherman's line. The boards before the bridge still say WALK YOUR HORSE."""
+  for years (`wheel_lit`). A seal waits below the fisherman's line. The boards before the bridge still say WALK YOUR HORSE.
+
+Quarter past one at night (mood `night`): the sea lies still under the moon, its road runs up to the jetty. The hall has let its shutters down; behind
+the last one the kippers get their second smoke, a gull asleep in front of it. Number 7 cannot sleep. The man at the end of the jetty is still there: he
+has brought a lamp, the last one of the land, and the seal has seen it."""
 import math
 import random
 
@@ -30,6 +34,7 @@ from scn.all import *
 
 PREVIEW = ['nico', 'dogs_brawler', 'townb', 'dogs_heavy', 'rhea', 'lou']
 LAYERS = canal_market.pick('sky')                       # the horizon belongs to the room: its wheel must be able to light up
+MOODS = dict(night=dict(requires='night', LAYERS=canal_market.pick('sky', hour='night')))
 LEAF = (1146, 1440, -28, 262)
 STATES = dict(
     bridge_up=dict(region=LEAF, unless='boss_pikes'),                              # (api) the way to the Ironworks is shut
@@ -114,23 +119,40 @@ def far_out(K, name, objs, u, y, to, period, bob):
     K.sprite(name, 'drift', u, y, objs, to=to, period=period, bob=bob, parallax=.9999)
 
 
+def lights_on_water(K):
+    """riding lights and lamps, each with its stripe. The moon stands over 800 in this room, whatever the camera does"""
+    for i, (w, a) in enumerate(((46, .55), (24, .85))):
+        wt.trail(800, 118.6, 204, w, '#a8dcd0', a=a, z=SEA, core_='#fdfbe0', seed=i)
+    for u, y, y1, w, c in ((572, 129, 200, 11, '#ffcf78'), (884, 158, 206, 11, '#ffb450'), (942, 160, 200, 7, '#ff4634'), (1022, 184, 204, 9, '#ffc060'), (1352, 143, 180, 6, '#5cff9c'),
+                           (1262, 122, 170, 9, '#ff8a3c'), (1306, 122, 186, 12, '#ff8a3c'), (1340, 122, 170, 9, '#ff9a4a'), (1388, 122, 182, 10, '#ff8a3c'), (1426, 122, 168, 9, '#ff9a4a'),
+                           (1118, 120, 140, 5, '#ffcf80'), (1092, 120, 146, 5, '#ffcf80'), (1092, 206, 214, 8, '#ffb450')):
+        wt.trail(u, y, y1, w, c, z=SEA)
+
+
 def sea(K):
-    wt.surface(K, 470, None, 118, 214, 'harbor', live=[(500, 1180, 126, 146), (690, 1100, 166, 200)], c='#1f8a92', deep='#0c5560', path=(840, 46))
+    if K.asleep:
+        wt.surface(K, 470, None, 118, 214, 'night', live=[(500, 1180, 126, 146), (690, 1100, 166, 200)], c='#12505f', deep='#072433', glint='#8fd0c8', spark=.08, wave=.5, refl=.5)
+        lights_on_water(K)
+    else:
+        wt.surface(K, 470, None, 118, 214, 'harbor', live=[(500, 1180, 126, 146), (690, 1100, 166, 200)], c='#1f8a92', deep='#0c5560', path=(840, 46))
     K.wz = SEA
     r, y = random.Random(4), 13.2
     g = G('far shore noink')
-    sp.hillside(g, X(486), r, .2, y=y - .1, w=150, top=106, green=('#7ba08c', '#a8bf96'), ground='#94b094')
+    sp.hillside(g, X(486), r, .2, y=y - .1, w=150, top=106, **(dict(green=('#2f5a50', '#48765a'), ground='#2f5a50', lit=.2) if K.asleep else dict(green=('#7ba08c', '#a8bf96'), ground='#94b094')))
     sp.arch_bridge(g, X(1126), r, .22, y=y, top=96, deck=108, span=62, n=2, c='#7fa6a8', pier='#b8b8a8', foot=SEA)
     g.build()
     g = G('works')
-    sp.ironworks(g, X(1334), r, .34, y=y, w=250, top=54, c='#8a7a80', z=SEA, stacks=4)
+    sp.ironworks(g, X(1334), r, .34, y=y, w=250, top=54, c='#8a7a80', z=SEA, stacks=4, glow=1.4 if K.asleep else 1.)
     g.build()
     K.add_ambient('smoke', 1300, 60, w=8, h=4, rate=.6)
     at = wt.breakwater(K, 505, 596, 127, h=1.3, k=.42)
     wt.lighthouse(K, 572, at=at, h=6.2, k=.40, name='beacon')
-    far_out(K, 'alder', wt.freighter(K, 800, 119.6, k=.13, c='#7a4048'), 800, 119.6, [46, 0], 90., [.4, 7., .4])
-    far_out(K, 'sail1', wt.sailboat(K, 716, 119.8, k=.25), 716, 119.8, [-24, 0], 44., [.5, 4.4, .8])
-    wt.sailboat(K, 1074, 137, k=.34, sail='#f0d8b0', stripe='#2c62a0', number='12', flip=True, name='sail2', to=(20, 0), period=52.)
+    far_out(K, 'alder', wt.freighter(K, 800, 119.6, k=.13, c='#7a4048', lit=K.asleep), 800, 119.6, [46, 0], 90., [.4, 7., .4])
+    if K.asleep:
+        canal_market.moon(K, 800, 34, 11., .9999)
+    else:
+        far_out(K, 'sail1', wt.sailboat(K, 716, 119.8, k=.25), 716, 119.8, [-24, 0], 44., [.5, 4.4, .8])
+        wt.sailboat(K, 1074, 137, k=.34, sail='#f0d8b0', stripe='#2c62a0', number='12', flip=True, name='sail2', to=(20, 0), period=52.)
     wheel(K, K.state == 'wheel_lit')
     wt.sea_mark(K, 942, 158, k=.58, no='7', name='mark')
     seal(K, 906, 193)
@@ -204,7 +226,7 @@ def gable(g, u0, u1, ye, yp, d=.06, depth=2.3, burnt=False, lamp=.10, step=17.):
     n = max(4, int((u1 - u0) / step) // 2 * 2)
     top = lambda u: yp + (ye - yp) * abs(u - c) / (c - u0)
     if not burnt:
-        gl = sp.panes(light='#d4eeec', dark='#5f9aa2', cw=.30, ch=.42, bar=.05, lamp=lamp)
+        gl = sp.panes(light='#d4eeec', dark='#5f9aa2', cw=.30, ch=.42, bar=.05, lamp=0. if core.K.asleep else lamp)
         g.poly([(x0, d, ze), (x1, d, ze), (X(c), d, zp)], gl)
         for xa in (x0, x1):
             g.poly([(xa, d, ze), (X(c), d, zp), (X(c), d + depth, zp), (xa, d + depth, ze)], sp.panes(light='#eaf8f4', dark='#8cc0c4', cw=.4, ch=.4, bar=.06))
@@ -238,6 +260,8 @@ def gable(g, u0, u1, ye, yp, d=.06, depth=2.3, burnt=False, lamp=.10, step=17.):
 def pane_story(g, u0, u1, y0, y1, kind):
     """one pane of the glass wall with its own fate: board, vent (open), warm (somebody still up there), red (what the glazier had left)"""
     a, b, z0, z1 = X(u0) + .04, X(u1) - .04, Z(y1), Z(y0)
+    if core.K.asleep and kind == 'warm' and u0 < 260:                              # of three lamps in the loft one is left: somebody still counts
+        kind = 'vent'
     if kind == 'board':
         g.box(a, b, .0, .05, z0, z1, wood('#a88a60', along='z'))
         g.slab([(a, z0 + .1), (b, z1 - .22), (b, z1 - .10), (a, z0 + .22)], -.02, .0, wood('#c8a878'))
@@ -327,6 +351,9 @@ def hung(g, x, y, z, L=.4, ang=0., c='#8fb0c0', belly='#e4ece8'):
     g.slab(P(((-.40, .015), (-.36, .05), (-.32, .015), (-.36, -.02))), y - .008, y - .004, flat('#14141a'))
 
 
+NIGHT_HAND = 0.                                                                   # turns the herring so that it points at the three
+
+
 def thief(K, u, z):
     """the gull that has been here before"""
     g = G('thief noink')
@@ -344,13 +371,29 @@ def thief(K, u, z):
             q.location.x = x - .10 * k
             q.location.z = zz + .02 * k
             q.rotation_euler.y = a - .16 * k
-    K.anim('thief', (u - 28, u + 20, SY(z) - 26, SY(z) + 8), 6, 7, fn, wait=[1.2, 4.])
+    if not K.asleep:
+        K.anim('thief', (u - 28, u + 20, SY(z) - 26, SY(z) + 8), 6, 7, fn, wait=[1.2, 4.])
+
+
+def shutter(g, u0, u1, y1=214., c='#3a7a86', y0=138.):
+    """the roller shutter of a stall; y1 = how far it is down"""
+    a, b, z0, z1 = X(u0) - .04, X(u1) + .04, Z(y1), Z(y0)
+    M, n = paint(c, .55, .45, .6, under='#6a5a50'), int((z1 - z0) / .118)
+    for i in range(n):
+        q = z0 + (z1 - z0) * i / n
+        g.prism([(-.03, q), (-.03, q + .014), (-.075, q + .055), (-.03, q + .11)], a, b, M)
+    g.box(a, b, -.08, -.02, z0 - .07, z0, iron())
+    for i in (-1, 1):
+        g.box((a + b) / 2 + i * .5 - .07, (a + b) / 2 + i * .5 + .07, -.10, -.08, z0 + .02, z0 + .05, brass())
 
 
 def hall_left(K):
     f = Face(0, 172, 112, paint('#d2dcd4', .5, .4, .5), trim=white(), name='hall')
     g = f.g
     for u0, u1, k in ((9, 82, 'shell'), (92, 166, 'fish')):
+        if K.asleep:
+            shutter(g, u0, u1, c='#3a8272' if k == 'shell' else '#a84a3c')
+            continue
         s = stall_room(f, u0, u1)
         counter(g, X(u0) + .04, X(u1) - .04, u0, k, edge='#2f7a6a' if k == 'shell' else '#2c62a0')
         if k == 'shell':                                                          # tanks on the back shelf, Bert in the big one
@@ -367,6 +410,9 @@ def hall_left(K):
         for j in range(5):                                                        # price cards
             wt.price(g, X(u0) + .35 + j * .5, .20, .92, ('$2', '90c', '$1.25', '60c', '$3')[(j + u0) % 5], .24)
     f.done()
+    if K.asleep:                                                                   # painted on the shutter in white, by the same hand
+        card(pike('#e8ecdf'), X(129), 1.2, 2.1, .62, y=-.085, name='card sharp')
+        card(note((('NO CREDIT.', CAPS, 54, 40, CREAM), ('NO LEANING.', CAPS, 54, 92, CREAM)), '#2f7a6a', 250, 130, CREAM), X(45), 1.3, 1.0, .52, y=-.085, name='card sharp')
     card(pike('#2c62a0'), X(129), .33, 1.75, .46, y=.108, name='card sharp')                                 # painted on the tiles by hand
     card(note((('NO CREDIT.', CAPS, 54, 40, CREAM), ('NO LEANING.', CAPS, 54, 92, CREAM)), '#2f7a6a', 250, 130, CREAM), X(45), .34, .84, .42, y=.108, name='card sharp')
     g = G('hall iron')
@@ -392,6 +438,8 @@ def hall_left(K):
     f.g.build()
     card(note((('COLD HANDS', CAPS, 52, 40, INK), ('WARM HEARTS', CAPS, 52, 92, RED)), '#e8e4d4', 220, 130, INK), X(152), Z(151, 2.9), .74, .44, y=2.93, name='card sharp')
     card(note((('HE BITES.', HAND, 46, 40, INK), ('SO DOES BERT.', HAND, 40, 92, RED)), '#f6eccc', 220, 130), X(59), 1.86, .92, .50, y=1.42, name='card sharp')
+    if K.asleep:
+        return
     living('oyster', 'townc', X(30), 1.15, 0, 'talk', 4, 4., wait=[2., 6.], clip=(16, 46, 148, 190), dress=2)
     living('monger', 'towna', X(112), 1.2, 0, 'talk', 4, 4., wait=[1., 5.], clip=(98, 128, 148, 190), dress=4, flip=True)
     g = G('hall scale')
@@ -452,6 +500,11 @@ def hall_right(K):
     f = Face(230, 404, 112, paint('#d2dcd4', .5, .4, .5), trim=white(), name='hall')
     g = f.g
     s = stall_room(f, 240, 316, lamps=2)
+    if K.asleep:
+        shutter(g, 240, 316, c='#2c5a8a')
+        shutter(g, 326, 397, 186, '#8a5a3a')                                      # up a hand's breadth: smoke has to go somewhere
+        light('AREA', (X(361), .60, 1.02), 80, '#ff9a48', 2., (0, 0, 0), .5)
+        light('POINT', (X(361), -.5, .5), 30, '#ff9a48', .3)
     counter(g, X(240) + .04, X(316) - .04, 7, 'fish')
     for j in range(5):
         wt.price(g, X(240) + .3 + j * .52, .20, .92, ('$1.50', '80c', '$2', '50c', '$1')[j], .24)
@@ -490,14 +543,16 @@ def hall_right(K):
     for i in range(12):
         q = i * math.pi / 6
         g.rod((x + .47 * math.sin(q), -.135, z + .47 * math.cos(q)), (x + (.38 if i % 3 == 0 else .42) * math.sin(q), -.135, z + (.38 if i % 3 == 0 else .42) * math.cos(q)), .014, flat(INK), 5)
-    g.rod((x, -.14, z), (x + .24 * math.sin(4.2), -.14, z + .24 * math.cos(4.2)), .022, flat(INK), 6)
+    hr = .654 if K.asleep else 4.2                                                 # quarter past one, or eight
+    g.rod((x, -.14, z), (x + .24 * math.sin(hr), -.14, z + .24 * math.cos(hr)), .022, flat(INK), 6)
     g.build()
     with grab() as o:                                                             # it ticks with its tail
         h = G('herring')
         hung(h, .16, -.02, 0, .62, math.pi, '#4f7fa8')
         h.build(at=[(x, -.16, z)])
-        o[0].rotation_euler.y = -.5
-    K.anim('clock', (299, 335, 34, 66), 3, 2, lambda i: setattr(o[0].rotation_euler, 'y', -.5 + (0, .05, .11)[max(0, i)]), mode='pingpong', wait=[1., 3.])
+        a0 = NIGHT_HAND if K.asleep else -.5
+        o[0].rotation_euler.y = a0
+    K.anim('clock', (299, 335, 34, 66), 3, 2, lambda i: setattr(o[0].rotation_euler, 'y', a0 + (0, .05, .11)[max(0, i)]), mode='pingpong', wait=[1., 3.])
     f = Face(230, 404, 112, name='hall signs')
     f.sign(233, 402, 115, 134, 'BELLWETHER FISH HALL', SLAB, bg=NAVY, fg='#f8ecc8', rim='chrome', depth=.16, fit=.86)
     f.g.build()
@@ -506,10 +561,13 @@ def hall_right(K):
         card(note((('HOT', BOLD, 60, 40, '#f8ecc8'), ('KIPPERS', BOLD, 60, 96, '#f8ecc8')), '#a8602a', 260, 140), X(361), Z(145), 1.1, .50, y=-.10, name='card sharp')
     else:
         card(note((('KIPPERS', BOLD, 66, 44, '#f8ecc8'), ('SMOKED TWICE', CAPS, 44, 100, '#ffd868')), '#8a4a2a', 300, 140, '#f8ecc8'), X(361), Z(145), 1.35, .56, y=-.10, name='card sharp')
-    living('seller', 'townb', X(262), 1.2, 0, 'talk', 4, 4., wait=[2., 7.], clip=(247, 277, 150, 190), dress=3)
-    living('smoker', 'towna', X(379), 1.2, 0, 'talk', 4, 4., wait=[3., 8.], clip=(364, 394, 150, 190), dress=6)
-    thief(K, 342, .93)
+    if not K.asleep:
+        living('seller', 'townb', X(262), 1.2, 0, 'talk', 4, 4., wait=[2., 7.], clip=(247, 277, 150, 190), dress=3)
+        living('smoker', 'towna', X(379), 1.2, 0, 'talk', 4, 4., wait=[3., 8.], clip=(364, 394, 150, 190), dress=6)
+        thief(K, 342, .93)
     g = G('hall scale 2')
+    if K.asleep:
+        wt.gull(g, X(387), -.36, 0, True, 'sleep', 1.2)                           # waits for the shutter
     wt.scale_(g, X(303), .75, 2.55)
     for i in range(4):
         wt.fish_box(g, X(306), 2.1, .28 * i, fish=i == 3)
@@ -531,7 +589,7 @@ def hall_new(K):
         wt.fish_box(g, X(420), 1.3, .27 * i, fish=i == 2)
         wt.fish_box(g, X(434), 1.8, .27 * i, fish=False)
     m = metal('#8aa0a4', .5, .1, .3)
-    for i in range(8):                                                            # roller door, half up, brand new
+    for i in range(int((z1 - z0) / .09) if K.asleep else 8):                      # roller door, half up, brand new
         g.box(x0, x1, .06, .12, z1 - .09 * (i + 1), z1 - .09 * i - .012, m)
     for u in (411, 441):
         g.box(X(u) - .05, X(u) + .05, -.06, .02, 0, z1 + .1, wood('#e0bc88', along='z'))
@@ -592,11 +650,20 @@ def pier(K):
     g.lathe([(.12, 0), (.14, .24)], X(856), d - .2, 0, metal('#5a8a9a', .4, .2, .3), 12)
     g.build()
     wt.bulb_string(K, [(u, y) for u, y in posts], 8, d=d, power=16, name='loose')
+    if K.asleep:                                                                   # his own lamp, on the last post
+        q = G('last lamp')
+        x, y, z = X(886), d - .16, Z(112, d) + .02
+        q.tube([(X(892), d, z + .12), (x, y, z + .10)], .016, iron(), 5)
+        q.lathe([(.10, 0), (.03, .09), (0, .10)], x, y, z, iron(), 12)
+        q.lathe([(.055, 0), (.075, -.06), (.055, -.17), (0, -.17)], x, y, z, emit('#ffd488', 9, 3.8), 12)
+        q.build()
+        light('POINT', (x - .10, y - .25, z - .12), 95, '#ffc070', .10)
+        K.glow(886, 114, 34, '#ffce88', .20, 'flame')
     living('angler', 'townb', X(870), d, 0, 'idle', 4, 3., clip=(854, 886, 100, 156), dress=5, k=.92)
     with grab() as o:
         wt.fishing_boat(K, 590, 190, "LOU'S LUCK", '#2c62a0', k=.72, crew=False)
     wt.rock(K, 'luck', 590, 190, o, tilt=.9, frames=6, fps=4)
-    wt.tug(K, 1022, 181, 'ROSALIND', k=.62, name='rosalind', to=(10, 0), period=40.)
+    wt.tug(K, 1022, 181, 'ROSALIND', k=.62, name='rosalind', lit=K.asleep, to=(10, 0), period=40.)
     wt.rowboat(K, 706, 199, '#c85a4a', label='SAL', k=.86, name='row', to=(5, 0), period=19.)
 
 
@@ -722,6 +789,10 @@ def front(K):
 
 
 def build(K):
+    if canal_market.fall(K, awake=(200,)):
+        canal_market.pool(1092, 246, 1500, wide=84)                                # the quay lamp
+        canal_market.pool(222, 240, 700, wide=70)                                  # the lantern at number 7
+        canal_market.pool(1330, 262, 500, '#9fd0e8', 110)                          # moonlight between the girders
     sea(K)
     ground(K)
     hall_left(K)
@@ -732,12 +803,14 @@ def build(K):
     quay(K)
     bridge(K)
     front(K)
-    K.glow(45, 160, 40, '#ffd8a0', .10)
-    K.glow(278, 160, 40, '#ffd8a0', .10)
+    if not K.asleep:
+        K.glow(45, 160, 40, '#ffd8a0', .10)
+        K.glow(278, 160, 40, '#ffd8a0', .10)
     K.glow(361, 160, 40, '#ffb060', .18, rim=.4)
     K.glow(520, 150, 30, '#ffe2a0', .10)
     K.glow(222, 164, 20, '#ffd080', .14)
-    K.add_life('birds', y=[14, 70], rate=.10)
-    K.add_life('pigeons', x=1042, y=227, count=4)
-    K.add_life('pigeons', x=413, y=228, count=4)
+    if not K.asleep:
+        K.add_life('birds', y=[14, 70], rate=.10)
+        K.add_life('pigeons', x=1042, y=227, count=4)
+        K.add_life('pigeons', x=413, y=228, count=4)
     K.add_ambient('smoke', 361, 60, w=10, h=4, rate=.4)
