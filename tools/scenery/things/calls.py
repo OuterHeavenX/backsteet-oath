@@ -534,7 +534,7 @@ def carry_plates(i):
 
 # ================================================================================================= the ship in its bottle
 def sail(g, x, y, z, w, h, c='#fff4dc', bulge=.07, c2=None):
-    m = cloth(c, c2, .03) if c2 else C(c, .2, .7)
+    m = cloth(c, c2, .03) if c2 else C(c, .36, .7)
     g.sheet(lambda u, v: (x + w * (u - .5) * (1 - .14 * v) + bulge * math.sin(PI * v), y - .03 * math.sin(PI * u), z + h * v), 6, 6, m)
     g.tube([(x - w * .53, y, z), (x + w * .53, y, z)], .009, C('#8a4a24', .1), 5)
     g.tube([(x - w * .46, y, z + h), (x + w * .46, y, z + h)], .009, C('#8a4a24', .1), 5)
@@ -605,7 +605,7 @@ def carry_ship(i):
         h.build()
         if i in (1, 2):                                               # what fell lies in the water
             f = G('fallen noink')
-            for k, (x, z, a) in enumerate(((.07, .09, 78), (-.02, .10, -74))[:i]):
+            for k, (x, z, a) in enumerate(((.07, .09, 78), (-.08, .07, -84))[:i]):
                 v = len(f.v)
                 mast(f, x, z, .30, .17, -.16 - .05 * k)
                 tilt(f, v, a, x, z)
@@ -637,13 +637,11 @@ def carry_ship(i):
         crack(b, [(.20, cz + .02), (.10, cz + .07), (.13, cz - .02), (.03, cz - .04)], cy - r - .004, '#ffffff', .009)
     if i >= 2:
         crack(b, [(-.36, cz + .15), (-.27, cz + .08), (-.33, cz + .02)], cy - r + .012, '#ffffff', .009)
-        plaster(b, .15, yf, cz - .03, .10, 35)
-        for x in ((-.30, .30) if i == 2 else (-.36, -.02, .33)):
+        plaster(b, .20, yf, cz - .20, .085, 35)
+        for x in ((-.30, .30) if i == 2 else (-.36, .33)):
             rr = (r if x < .3 else r * .93) + .015
             b.tube([(x + .02 * math.sin(k * .8), cy + rr * math.sin(k * 2 * PI / 30), cz + rr * math.cos(k * 2 * PI / 30)) for k in range(31)], .019, C(STRING, .22, .8), 6)
         bow(b, -.30 if i == 2 else -.36, cy - .20, cz + r + .0, .14, r=.021)
-    if i == 3:
-        plaster(b, -.20, yf, cz + .10, .09, -30)
     b.build()
 
 
@@ -789,8 +787,11 @@ def carry_lobster(i):
     # the label of his suitcase: he came with one, and leaves with the bucket
     v = len(g.v)
     g.slab([(-.20, .12), (.02, .12), (.02, .27), (-.20, .27)], .035, .045, C('#ffe6a0', .2))
-    g.ring(-.09, 0, .195, .034, .052, .028, .034, C(RED, .22), 18)
-    g.ball(-.09, .030, .195, .020, C(RED, .22), 8, ry=.006)
+    k_ = C('#2f5fc0', .2)                                             # a room key
+    g.ring(-.145, 0, .195, .016, .036, .026, .034, k_, 16)
+    g.box(-.112, -.015, .026, .034, .186, .204, k_)
+    for x in (-.050, -.024):
+        g.box(x - .008, x + .008, .026, .034, .158, .190, k_)
     tilt(g, v, [-6, 10, 16, -14][i], -.09, .2)
     for x in (-1, 1):
         g.ball(x * r1, cy - .02, h - .05, .030, z2, 8)
