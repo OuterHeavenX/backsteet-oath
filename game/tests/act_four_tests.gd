@@ -721,6 +721,26 @@ func _screen() -> void:
 	check(is_equal_approx(w.hud.bulbs_lit, 4.0), "lamps: the next one goes on")
 	w.hud.set_bulbs(0, 0)
 	check(not w.hud.bulbs.visible, "lamps: gone")
+	# a device that cannot keep up is told once what helps
+	var helps := func() -> int: return w.hud.toast_box.get_children().filter(func(p): return "Running slow" in str(p.get_meta("said", [""])[0])).size()
+	var play := func(fps: float, secs: float):
+		for i in int(fps * secs):
+			PerfStats.tick(1.0 / fps, true)
+	Settings.slow_told = false
+	play.call(60.0, 30.0)
+	await frames(3)
+	check(not PerfStats.struggling() and helps.call() == 0, "slow device: nothing is said while the game runs well")
+	play.call(30.0, 11.0)
+	play.call(60.0, 6.0)
+	play.call(30.0, 11.0)
+	await frames(3)
+	check(helps.call() == 0, "slow device: a few slow seconds are no reason")
+	play.call(30.0, 6.0)
+	await frames(3)
+	check(PerfStats.struggling() and helps.call() == 1 and Settings.slow_told, "slow device: a quarter of a minute is")
+	await frames(30)
+	check(helps.call() == 1, "slow device: said once")
+	PerfStats.slow_pieces = 0
 	Content.encounters["cm_canalwalk"] = keep
 
 ## The web version: a street whose pictures are still on their way (Packs). Here the file is only pretended.

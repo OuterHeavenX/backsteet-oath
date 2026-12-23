@@ -14,6 +14,7 @@ func _ready() -> void:
 		out = "user://shots"
 	DirAccess.make_dir_recursive_absolute(out)
 	Audio.unlocked = true
+	Settings.slow_told = true      # photographs are taken on slow machines
 	fast = env("SHOT_FAST") != ""
 	RenderingServer.render_loop_enabled = not fast
 	if env("SHOT_EFFECTS") != "":

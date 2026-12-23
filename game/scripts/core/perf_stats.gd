@@ -14,6 +14,12 @@ static var _win_t := 0.0
 static var _win_worst := 0.0
 static var shown_fps := 0.0
 static var shown_worst := 0.0
+# does this device keep up? Pieces of play, five seconds each, that ran below SLOW_FPS, one after the other
+const SLOW_FPS := 42.0
+const PIECE := 5.0
+static var slow_pieces := 0
+static var _piece_frames := 0
+static var _piece_t := 0.0
 
 static func tick(delta: float, counting: bool) -> void:
 	var ms := delta * 1000.0
@@ -35,6 +41,16 @@ static func tick(delta: float, counting: bool) -> void:
 		slow_20 += 1
 	if ms > 33.4:
 		slow_33 += 1
+	_piece_frames += 1
+	_piece_t += delta
+	if _piece_t >= PIECE:
+		slow_pieces = slow_pieces + 1 if _piece_frames / _piece_t < SLOW_FPS else 0
+		_piece_frames = 0
+		_piece_t = 0.0
+
+## A quarter of a minute of slow play in a row, loading and menus not counted.
+static func struggling() -> bool:
+	return slow_pieces >= 3
 
 static func avg_fps() -> float:
 	return frames / seconds if seconds > 0.0 else 0.0

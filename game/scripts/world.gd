@@ -80,6 +80,8 @@ var _debug_rooms: PackedStringArray = []
 func _process(delta: float) -> void:
 	# count gameplay frames only: not paused, not mid-transition, and not the first second after a room loads
 	PerfStats.tick(delta, not get_tree().paused and room != null and not transitioning and not SceneFlow.busy and room.ticks > 60)
+	if PerfStats.struggling() and not Settings.slow_told and can_open_menu():
+		_tell_what_helps()
 	if not debug_fps:
 		return
 	var talking := dialogue != null and dialogue.active
@@ -103,6 +105,14 @@ func _process(delta: float) -> void:
 		print("BO_PERF fps=%d worst_frame_ms=%.1f room=%s enemies=%d actors=%d player=%d,%d state=%s touch=%s song=%.2f sounds=%s" % [fps, _frame_max_ms, room.room_id if room else "-", en, room.actors.size() if room else 0, int(pp.x), int(pp.y), room.player.state if room and room.player else "-", str(touch.visible), Audio.music_at(), Audio.in_memory()])
 		_fps_t = 0.0
 		_frame_max_ms = 0.0
+
+## Said once per device, after a quarter of a minute of slow play: which setting makes the picture lighter.
+func _tell_what_helps() -> void:
+	var lighter := "Effects: Reduced" if Settings.effects_full() else ("Color grade & bloom: Off" if Settings.post_fx else "")
+	Settings.slow_told = true
+	Settings.save_settings()
+	if lighter != "":
+		hud.toast("Running slow here? Settings > Graphics > %s helps." % lighter, UIKit.CREAM, 7.0)
 
 ## The playfield is always 360 px tall. Taller screens (tablets, 16:10) get extra space: with touch
 ## controls it becomes a control deck under the street; otherwise the street is centered.

@@ -49,6 +49,7 @@ var effects := "full"            # "full" or "reduced" (fewer particles, no cast
 var pier_lit := false            # the story has been played to its end on this device: the title keeps the open pier
 var cinematic_bars := true
 var show_fps := false
+var slow_told := false           # on a device that cannot keep up: which setting helps has been said once
 var post_fx := true                # colour grade + bloom screen pass (off by default on touch browsers)
 var combat_camera := "close"       # "close" (tighter framing in fights) or "wide" (the 1.3 framing)
 var combat_guides := true          # Nico's keyline, lane rings and the highlight on usable objects
@@ -207,6 +208,7 @@ func load_settings() -> void:
 	effects = fx_q if fx_q in ["full", "reduced"] else "full"
 	cinematic_bars = bool(cfg.get_value("display", "cinematic_bars", cinematic_bars))
 	show_fps = bool(cfg.get_value("display", "show_fps", show_fps))
+	slow_told = bool(cfg.get_value("display", "slow_told", slow_told))
 	post_fx = bool(cfg.get_value("display", "post_fx", _default_post_fx()))
 	var cc: String = str(cfg.get_value("display", "combat_camera", combat_camera))
 	combat_camera = cc if cc in ["close", "wide"] else "close"
@@ -243,6 +245,7 @@ func save_settings() -> void:
 	cfg.set_value("display", "effects", effects)
 	cfg.set_value("display", "cinematic_bars", cinematic_bars)
 	cfg.set_value("display", "show_fps", show_fps)
+	cfg.set_value("display", "slow_told", slow_told)
 	cfg.set_value("display", "post_fx", post_fx)
 	cfg.set_value("display", "combat_camera", combat_camera)
 	cfg.set_value("access", "combat_guides", combat_guides)
