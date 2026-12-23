@@ -66,6 +66,14 @@ func count(star: String, n: int = 1) -> void:
 func air(trigger: String) -> void:
 	told.append(["air", trigger])
 
+## Something laid out in the ring before the bell (peanuts on the star from the second try on): pies mallet coins peanuts.
+func lay(_gift: String, _at: Vector2) -> void:
+	pass
+
+## One row of own.air at once, whatever was said before: say("bt_bow", "1").
+func say(table: String, id: String) -> void:
+	told.append(["say", table, id])
+
 ## The evening is over: the house goes home.
 func leave() -> void:
 	pass

@@ -35,9 +35,10 @@ var stamps: StampCard
 var bulbs: Control              # a row of lamps under the clock that go on one by one
 var bulbs_total := 0
 var bulbs_lit := 0.0
-var bulbs_want := 0
+var bulbs_want := 0.0
 var bulbs_out := -1              # one of the lit lamps that has gone out again: a gap in the row
 var job: JobHud                  # what a call, a bout or a ride shows, and the plates of the lamps
+var trick_sign: TrickSign        # the Big Top: what the house remembers, under the lamps
 var bulbs_words := 0.0           # height of the words somebody hangs under the lamps; messages begin below them
 var shown_hp := 0.0
 var cash_flash := 0.0
@@ -199,6 +200,10 @@ func _ready() -> void:
 	bulbs.visible = false
 	add_child(bulbs)
 
+	trick_sign = TrickSign.new()
+	UIKit.place(trick_sign, Control.PRESET_CENTER_TOP, -90, 40, 180, 13)
+	add_child(trick_sign)
+
 	job = JobHud.new()
 	add_child(job)
 
@@ -326,8 +331,8 @@ func _process(delta: float) -> void:
 	elif _panel_mode != "":
 		_set_panel("", "")
 	# toasts stack under the tip panel while it is up, so the two never overlap
-	if bulbs.visible and bulbs_lit != float(bulbs_want):
-		bulbs_lit = move_toward(bulbs_lit, float(bulbs_want), delta * 3.0)
+	if bulbs.visible and bulbs_lit != bulbs_want:
+		bulbs_lit = move_toward(bulbs_lit, bulbs_want, delta * 3.0)
 		bulbs.queue_redraw()
 	var toast_y := 102.0 if stamps.visible else (46.0 + bulbs_words + 14.0 * timer_sub.text.count("\n") if bulbs.visible or timer_sub.text != "" else 34.0)
 	toast_y = maxf(toast_y, job.below())
@@ -350,14 +355,26 @@ func show_stamps(words: Array, fresh: String = "", secs: float = 3.0) -> void:
 	stamps.put(words, fresh, secs)
 
 ## A row of `total` lamps, the first `lit` of them on, `out` (counted from 0) dark all the same. 0 lamps = none on the screen.
-func set_bulbs(lit: int, total: int = 12, out: int = -1) -> void:
+## `lit` may be a fraction (3.6: the fourth glows a little more than half); `at_once` = they do not fade there, they are there.
+func set_bulbs(lit: float, total: int = 12, out: int = -1, at_once: bool = false) -> void:
 	bulbs_total = total
 	bulbs_out = out
 	bulbs_want = lit
-	if not bulbs.visible:
+	if not bulbs.visible or at_once:
 		bulbs_lit = lit
 	bulbs.visible = total > 0
 	bulbs.queue_redraw()
+
+## The two plates under the lamps: the older trick, the last one, and a flower for every BRAVO. `shake` = the last one came again.
+## Messages begin below them. no_sign() takes them away.
+func set_sign(old: String, last: String, shake: bool = false, flowers: int = 0) -> void:
+	trick_sign.put(old, last, shake, flowers)
+	bulbs_words = 16.0
+
+func no_sign() -> void:
+	if trick_sign.visible:
+		trick_sign.away()
+		bulbs_words = 0.0
 
 func _draw_bulbs() -> void:
 	var step := 14.0
@@ -684,6 +701,7 @@ func _update_cinema(delta: float) -> void:
 	plate.modulate.a = hud_a
 	obj_label.modulate.a = hud_a
 	job.modulate.a = hud_a
+	trick_sign.modulate.a = hud_a
 	if card_t > 0.0:
 		card_t -= delta
 		card.queue_redraw()
