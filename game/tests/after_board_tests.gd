@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## Night Calls: the board (what lies on it, for thousands of boards), the show from midnight to three, the ways to the board, what is different
 ## tonight, and the lamp scene. The kinds are quiet dummies (after_quiet_kind.gd) wherever it is not about them.
 
-const PARTS := ["deal_young", "deal_town", "deal_end", "deal_lamps", "deal_all", "first", "show", "signoff", "losses", "middle", "wrong", "young", "ngplus",
+const PARTS := ["deal_young", "deal_town", "deal_end", "deal_lamps", "deal_all", "first", "show", "signoff", "losses", "middle", "wrong", "streets", "keep", "young", "ngplus",
 	"ways", "closed", "nudge", "moment", "line3", "lamp_here", "lamp_there", "rhythm", "rain", "tess", "sleepers", "baby", "shy", "shyhit", "big", "window",
 	"friend", "price", "heat5", "whistle", "tuna", "bus", "fish", "cart", "cab", "pipes", "gate", "tide", "jets", "still", "fall", "looks", "panes"]
 const KINDS := ["clear", "shutter", "paint", "chase", "duel", "dark", "walk", "carry", "haul", "hat", "odd"]
@@ -268,7 +268,7 @@ func _signoff() -> void:
 	var plain: int = Pay.xp(c.minutes(c.find(id)), 0)
 	c.open_board()
 	await _open()
-	check(w.top_menu().data.cards.all(func(x): return x.state == "call last"), "signoff: LAST CALL stands on the cards")
+	check(w.top_menu().data.cards.all(func(x): return x.get("blank", false) or x.state == "call last"), "signoff: LAST CALL stands on the cards")
 	await snap("board_last")
 	await _choose(id)
 	await _ride()
@@ -1009,3 +1009,32 @@ func _panes() -> void:
 			await frames(150)
 			print("NOTE panes %s_%d cam %.0f of %.0f" % [id, i, room().cam_left(), room().width])
 			await snap("panes_%s_%d" % [id, i])
+
+## A chase goes through three streets: who has company keeps it round the corner, and the one who only came for the ride still leaves something.
+func _streets() -> void:
+	await _city("oq_kettle", {}, true)
+	c.scripts = {}                                  # the real chase
+	c.book().merge({"shows": 1, "won": 3, "taken": 3}, true)
+	GameState.set_flag("lamp_list", false)
+	_deal_it("nc_oq_tuba", ["friend", "shy"])
+	var k: CallKind = await ring("nc_oq_tuba")
+	check(await until(func(): return not c.twists.friends.is_empty(), 200), "streets: Duke comes along")
+	var before: int = GameState.cash
+	k.thief.position.x = k.x1 - 30.0
+	await until(func(): return k.mode == "gone", 300)
+	nico().position.x = k.x1 - 40.0
+	check(await until(func(): return c.state == "call" and k.leg == 1, 600), "streets: round the corner")
+	check(await until(func(): return not c.twists.friends.is_empty(), 200), "streets: and Duke with him")
+	check(c.twists._friend_t < 2400, "streets: his break is no longer than before (%d)" % c.twists._friend_t)
+	k.holds = 3
+	check(await until(func(): return c.state == "over", 200), "streets: got him")
+	check(GameState.cash >= before + 20, "streets: the other one has left his twenty dollars")
+	await _done("streets")
+
+## The first evening, and one of its three cards is gone (New Game+ has closed the street): nobody lies there twice.
+func _keep() -> void:
+	await _city()
+	c.book().merge({"shows": 0, "slot": 2, "won": 2, "taken": 2, "best": {"nc_oq_first": [1, 1], "nc_oq_suds": [1, 1]}}, true)
+	c.book()["cards"] = [{"id": "nc_oq_ball", "role": 0, "hot": false, "twists": []}, {"id": "nc_cm_anchor", "role": 1, "hot": false, "twists": []}, {"id": "nc_nobody", "role": 2, "hot": false, "twists": []}]
+	var ids: Array = b.cards().map(func(e): return e.id)
+	check(ids.size() == 3 and ids.count("nc_oq_ball") == 1 and ids.count("nc_cm_anchor") == 1, "keep: three different ones (%s)" % str(ids))
