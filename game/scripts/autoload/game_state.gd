@@ -419,7 +419,7 @@ func add_note(id: String) -> void:
 ## Tiny condition language: terms joined by '&' (all) or '|' (any, lower precedence).
 ## Terms: flag, !flag, stage>=id, stage<id, stage==id, quest:id=state, has:item, level>=n, boss:id, gear:id, skill:id, lamp:id, lamps>=n,
 ## gate:name (is that piece of the evenings after the story open? data/after/lamps.json, "gates"), calls>=n (Night Calls won),
-## evenings>=n (of the Big Top), letters>=n (found on Line 4), ah:key and ah:key>=n (what after/story.gd has noted)
+## evenings>=n (of the Big Top), letters>=n (found on Line 4), ah:key and ah:key>=n (what after/story.gd has noted), ng (a second telling)
 ## JSON stores every number as a float: whole numbers inside quest data (counters) come back as ints, as saved.
 static func _ints(v: Variant) -> Variant:
 	match typeof(v):
@@ -532,6 +532,8 @@ func _term(t: String) -> bool:
 		return (got.size() if got is Array or got is Dictionary else int(got)) >= int(t.substr(at + 2)) if at > 0 else false
 	if t == "night":
 		return night
+	if t == "ng":                        # the story is being told once more
+		return ng_cycle > 0
 	if t.begins_with("ah:"):             # ah:drum, ah:drum>=3, ah:drum==3: how far the story of these evenings is
 		var i := maxi(t.find(">="), t.find("=="))
 		var v = _after_book("story").get(t.substr(3) if i < 0 else t.substr(3, i - 3), 0)
