@@ -95,7 +95,7 @@
    ["ah_m25", "oq_roof", "act4_done & ah:fresh & lamps>=25 & !ah:m25"],
    ["ah_drum4", "int_records", "act4_done & ah:drum==3"],
    ["ah_home", "int_records", "act4_done & ah:drum>=7 & !ah:home"],
-   ["ah_drum8", "int_records", "act4_done & ah:home>=4 & !ah:drum>=8"],
+   ["ah_drum8", "int_records", "act4_done & ah:home>=4 & !ah:drum>=8 | act4_done & ah:home & lamps>=100 & !ah:drum>=8"],
    ["ah_off1", "int_records", "!ah:off & calls>=2 | act4_done & !ah:off & lamps>=16"],
    ["ah_off2", "int_records", "ah:off==1 & calls>=5 | act4_done & ah:off==1 & lamps>=22"],
    ["ah_off3", "int_records", "act4_done & ah:off==2 & calls>=8 | act4_done & ah:off==2 & lamps>=30"],
@@ -111,11 +111,15 @@
    ["ah_phone", "ul_vault", "act4_done & ah:card & !ah:phone"],
    ["ah_phone_after", "ul_vault", "act4_done & ah:opened & !ah:phone>=2"]
   ],
-  "after_bout": [["ah_drum3", "act4_done & ah:drum==2 & evenings>=3"], ["ah_drum6", "act4_done & ah:drum==5 & evenings>=5"], ["ah_drum7", "act4_done & ah:drum==6 & evenings>=7"]],
+  "after_bout": [
+   ["ah_drum3", "act4_done & ah:drum==2 & evenings>=3 | act4_done & ah:drum==2 & lamps>=100"],
+   ["ah_drum6", "act4_done & ah:drum==5 & evenings>=5 | act4_done & ah:drum==5 & lamps>=100"],
+   ["ah_drum7", "act4_done & ah:drum==6 & evenings>=7 | act4_done & ah:drum==6 & lamps>=100"]
+  ],
   "line3": [
-   ["ah_drum1", "!ah:drum & calls>=3 | !ah:drum & evenings>=1"],
-   ["ah_drum2", "act4_done & ah:drum==1 & calls>=8 | act4_done & ah:drum==1 & evenings>=2"],
-   ["ah_drum5", "ah:drum==4 & ah:since4>=3 | ah:drum==4 & evenings>=5"],
+   ["ah_drum1", "!ah:drum & calls>=3 | !ah:drum & evenings>=1 | !ah:drum & lamps>=100"],
+   ["ah_drum2", "act4_done & ah:drum==1 & calls>=8 | act4_done & ah:drum==1 & evenings>=2 | act4_done & ah:drum==1 & lamps>=100"],
+   ["ah_drum5", "ah:drum==4 & ah:since4>=3 | ah:drum==4 & evenings>=5 | ah:drum==4 & lamps>=100"],
    ["ah_line3", "ah:drum>=8 & ah:since8>=10"]
   ],
   "objectives": [
@@ -987,7 +991,7 @@
   "paper_train": [["ah:opened", "Pip was here. One yard."], ["", "A train of 1939, in brown paper and string. DO NOT OPEN BEFORE SATURDAY."]],
   "sam_letter": [["", "Sam's letter. It hangs a little crooked. Nobody straightens it."]]
  },
- "short": {"ah_where": "Where do you stand?", "ah_sign": "Sign with your finger.", "ah_sign_pad": "Hold {punch} and move the stick. {kick} signs for you.", "ah_101": "100 OF 100. AND ONE."},
+ "short": {"ah_where": "Where do you stand?", "ah_sign": "Sign with your finger.", "ah_sign_pad": "Hold {punch} and move the stick. {kick} signs for you.", "ah_101": "100 OF 100. AND ONE.", "ah_call": "CALL", "ah_push": "PUSH"},
  "rooms": {
   "int_records": {
    "props+": [{"type": "look_spot", "x": 206, "y": 224, "talk": "photo_1959", "label": "A photograph", "requires": "gate:calls"}, {"type": "look_spot", "x": 520, "y": 224, "talk": "wed_photo", "label": "The new photograph", "requires": "act4_done & ah:wed"}]

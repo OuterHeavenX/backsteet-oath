@@ -340,6 +340,9 @@ func _play(r: int) -> void:
 			return
 		if company != null and not await company.opening(r):
 			return
+		await After.parts.callers.before_bout(world.room)      # she has forgotten to tell somebody something
+		if not mine(r):
+			return
 	while mine(r) and bout < 2:
 		if not await _bell(r):
 			return
