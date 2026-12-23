@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## at that level, once with every kind of player; they print how long it took.
 
 const PARTS := ["crisp16", "crisp18", "crisp24", "crisp30", "stains", "crisp_scene", "kettle", "sea16", "sea18", "sea24", "sea30", "questions", "blows",
-	"nothing", "late", "late_skip", "rows", "pier", "drill", "drill_again", "lost"]
+	"nothing", "late", "late_skip", "rows", "pier", "drill", "drill_again", "lost", "courtesy", "evenings"]
 
 var worth := [null]
 var took := 0
@@ -132,6 +132,7 @@ func _crisp(level: int) -> void:
 		if not _wanted(who[0]):
 			continue
 		await _open(level)
+		GameState.set_flag("sx_hatch")                  # else callers.gd offers him the stairs home as soon as she is beaten
 		worth[0] = null
 		await platform_at("sx_kettle", "guardian", {"sec": 3})
 		await _boxes()
@@ -286,6 +287,7 @@ func _sea(level: int) -> void:
 
 func _start_615(level: int, opts: Dictionary = {}) -> void:
 	await _open(level, opts)
+	GameState.after["story"] = {"arthur": 2}          # else callers.gd goes on with its story as soon as the platform is over
 	worth[0] = null
 	await platform_at("sx_sea", "guardian", {"sec": 4})
 	await _boxes()
@@ -312,7 +314,7 @@ func _blows() -> void:
 	check(await until(_ended, 3600), "blows: over")
 
 func _nothing() -> void:
-	await _alone("nothing at all", _idle, 200.0, 300.0)
+	await _alone("nothing at all", _idle, 200.0, 306.0)
 	var s = After.parts.line.stop
 	check(s.calls == 2 and s.ended == "late" and s.now == 375, "nothing: twice on time, the third time he was feeding the fish")
 	check(await until(_ended, 3600), "nothing: over")
@@ -523,3 +525,55 @@ func _lost() -> void:
 		god = true
 		await frames(60)
 		tidy("lost " + at[0])
+
+## On the pier as everywhere: nobody begins anything while he lies on the floor or has just got up, and "Sit down a minute" is meant.
+func _courtesy() -> void:
+	await _start_615(20)
+	var s = After.parts.line.stop
+	god = false
+	for how in ["floor", "low"]:
+		await until(func(): return After.parts.line.watch.quiet == 0 and nico().can_act() and s.window == 0, 900)
+		s.window = 400
+		await frames(30)
+		if how == "floor":
+			nico().take_damage_and_react(room().hazard_actor, {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
+		else:
+			nico().hp = int(nico().max_hp * 0.15)
+		await frames(3)
+		var begun := []
+		var was := {}
+		for i in 130:
+			s.window = 400
+			for e in enemies():
+				if e.state == "attack" and was.get(e, "attack") != "attack":
+					begun.append(e.char_id)
+				was[e] = e.state
+			await frames(1)
+		check(begun.is_empty(), "courtesy, %s: nobody strikes meanwhile (%s)" % [how, begun])
+		nico().hp = nico().max_hp
+	s.window = 0
+	god = true
+	After.parts.line.give_up()
+	await until(_ended, 900)
+	await frames(60)
+	tidy("courtesy")
+
+## The record that makes every warning longer: the trolley still comes on the stroke of the minute.
+func _evenings() -> void:
+	await _start_615(20)
+	var s = After.parts.line.stop
+	room().warn_mult = 1.5
+	await until(func(): return s.rows.any(func(r): return r.id == "LUGGAGE" and not r.h.is_empty()), 1200)
+	var h: LaneHazard = null
+	for r in s.rows:
+		if not r.h.is_empty():
+			h = r.h[0]
+	check(h != null, "evenings: the lane is marked")
+	if h != null:
+		var at: int = s.now
+		await until(func(): return not is_instance_valid(h) or h.t >= h.warn, 400)
+		check(absf(s._left(at + 1)) < 12.0, "evenings: it comes on the minute (%d ticks beside it)" % int(s._left(at + 1)))
+	After.parts.line.give_up()
+	await until(_ended, 900)
+	await frames(60)
+	tidy("evenings")

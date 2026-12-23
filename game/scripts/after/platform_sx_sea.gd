@@ -317,7 +317,7 @@ func _strike() -> void:
 		_rush_hour()
 
 func _gate(e: Enemy) -> int:
-	if stopped or over or e.hold:
+	if stopped or over or e.hold or line.watch.quiet > 0:      # quiet: he lies there, has just got up, or may sit down a minute
 		return 0
 	if window > 0:
 		return int(line.num("watch", "at_once", 3.0))
@@ -409,7 +409,7 @@ func _where_to() -> Array:
 const BEFORE := {"LUGGAGE": 72, "WINDOWS": 72, "ROLL CALL": 84}
 
 func _warn(id: String) -> int:
-	return LaneHazard.warning(BEFORE[id]) if BEFORE.has(id) else 0
+	return int(round(LaneHazard.warning(BEFORE[id]) * room.warn_mult)) if BEFORE.has(id) else 0      # as long as the mark itself
 
 func _spot(id: String) -> float:
 	return clampf(SPOT[id], span().x + 60.0, span().y - 60.0)
@@ -500,6 +500,10 @@ func _man(r: Dictionary) -> void:
 	r.man = e
 	if e is Enemy:
 		e.damaged.connect(func(_a, _d): _broken(r))
+		for q in rows:                             # what is on its way already passes him by, or his own trolley would make him late
+			for h in q.h:
+				if is_instance_valid(h):
+					h.skip = h.skip + [e]
 	var c := LittleClock.new()
 	c.who = e
 	c.z_index = 3
@@ -945,7 +949,8 @@ func _rings() -> bool:
 			got[0] = true
 		if (got[0] and t > 60) or not await _beat(1) or _skip:
 			break
-	ring.queue_free()
+	if is_instance_valid(ring):                    # the room may be gone by now
+		ring.queue_free()
 	if not alive():
 		return false
 	room.withdraw("answer")
