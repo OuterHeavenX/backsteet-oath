@@ -996,6 +996,19 @@ func test_second_phase() -> void:
 		var from := b.position
 		check(await until(func(): return b.position.distance_to(from) > 8.0 or b.state == "attack", 300), "Rook, %d: he fights again" % int(dx))
 
+	# with his back to the wall he has no room for that step: he speaks where he stands
+	for xs in [[1085.0, 1105.0], [40.0, 18.0]]:
+		await start_world(at("rw_floor", "x:470", LATE + ["tess_roof_done", "tess_raid_done", "boss_kowal", "alliance", "boss_sabine", "found_eli",
+			"rook_intro_seen"], "rook"))
+		var r := room()
+		await until(func(): return r.boss_active and not r.cutscene and not r.boss_actors.is_empty(), 900)
+		var b: Boss = r.boss_actors[0]
+		r.player.position = Vector2(xs[0], 270)
+		b.position = Vector2(xs[1], 270)
+		b.hp = int(b.max_hp * 0.45)
+		check(await until(func(): return w.dialogue.active, 200), "Rook at the wall, %d: nobody waits for a step he cannot take" % int(xs[1]))
+		check(signf(b.position.x - r.player.position.x) == r.player.facing and b.facing == -r.player.facing, "Rook at the wall, %d: they look at each other" % int(xs[1]))
+
 ## Rook on his knees, and who arrests him is in the picture. Then the Lucky Spoon, with room for everybody.
 func test_arrest() -> void:
 	for x in [560.0, 60.0, 900.0]:

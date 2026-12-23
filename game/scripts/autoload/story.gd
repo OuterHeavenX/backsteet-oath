@@ -923,8 +923,9 @@ func rook_phase_two(room: Node, b: Boss) -> void:
 		if not _valid(room) or not is_instance_valid(b):
 			return
 	var side := 1.0 if b.position.x >= p.position.x else -1.0
-	if side * (b.position.x - p.position.x) < 56.0:      # a step back, if there is room behind him
-		await room.walk_to(b, room.clamp_ground(Vector2(clampf(p.position.x + side * 64.0, 60.0, room.width - 60.0), b.position.y)), 90.0)
+	var back: Vector2 = room.clamp_ground(Vector2(clampf(p.position.x + side * 64.0, 60.0, room.width - 60.0), b.position.y))
+	if side * (b.position.x - p.position.x) < 56.0 and side * (back.x - b.position.x) > 0.0:      # a step back, if there is room behind him
+		await room.walk_to(b, back, 90.0)
 		if not _valid(room) or not is_instance_valid(b):
 			return
 		b.set_meta("cutscene_active", true)
