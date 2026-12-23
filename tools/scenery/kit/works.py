@@ -153,8 +153,8 @@ def hot(t=1., crust=.3, seed=0., scale=5., k=1.):
 
 
 @cached
-def lettering(path, color='#e8e0d0', wear=.45, on='plain', pitch=.16, x0=0.):
-    """paint on a wall, half gone; on = ribs, brick or plain. Use wallname()"""
+def lettering(path, color='#e8e0d0', wear=.45, on='plain', pitch=.16, x0=0., ghost=0.):
+    """paint on a wall, half gone; on = ribs, brick or plain. ghost = how much of it is left where it has flaked off: .4 and every letter keeps its outline. Use wallname()"""
     s = Sh('lettering')
     im = s.n('ShaderNodeTexImage', interpolation='Cubic', extension='CLIP')
     im.image = image(path)
@@ -162,7 +162,8 @@ def lettering(path, color='#e8e0d0', wear=.45, on='plain', pitch=.16, x0=0.):
     uv, p = s.uv(), s.xyz(s.pos())
     n, f = s.noise(uv, 2.6, 6, .7), s.noise(uv, 26., 3, .7)
     t = .40 + wear * .34
-    a = s.mul(im.outputs[1], s.smooth(s.add(n, s.mul(f, .22)), t - .07, t + .07))
+    a = s.smooth(s.add(n, s.mul(f, .22)), t - .07, t + .07)
+    a = s.mul(im.outputs[1], s.mixf(a, ghost, 1.) if ghost else a)
     col, nrm = s.times(lin(color), s.mix(n, (.72,) * 3, (1.12,) * 3)), None
     if on == 'ribs':
         q = s.sub(.5, s.mul(s.ma('COSINE', s.mul(s.ma('DIVIDE', s.sub(p[0], x0), pitch), 6.28318)), .5))
@@ -3101,9 +3102,9 @@ def _mark(kind, name=None, v=1):
     return im
 
 
-def container(g, u, d=0., z=0., line=None, view='side', size=20, ajar=0, fill='cartons', color=None, rust=.5, dents=None, lit=0):
+def container(g, u, d=0., z=0., line=None, view='side', size=20, ajar=0, fill='cartons', color=None, rust=.5, dents=None, lit=0, at=(0., None, 1.)):
     """steel container, its front at depth d, standing z metres up. line = one of LINES, view side or end (the doors), size 20 or 40 feet, ajar = degrees the doors stand open,
-    fill = goods inside (see GOODS) or home (somebody sleeps here), lit = watts of a lamp in it. 20 feet are 170 units, an end is 68, all are 69 high. Returns (width, height) in metres"""
+    fill = goods inside (see GOODS) or home (somebody sleeps here), lit = watts of a lamp in it, at = (metres to the right, height of its middle, size) of the name on a side. 20 feet are 170 units, an end is 68, all are 69 high. Returns (width, height) in metres"""
     r, x, H = R(), X(u), 2.59
     name = line or r.choice(list(LINES))
     c0, ink, mark = LINES.get(name, ('#6c7482', '#e8e4da', 'star'))
@@ -3135,8 +3136,8 @@ def container(g, u, d=0., z=0., line=None, view='side', size=20, ajar=0, fill='c
                 g.quad(x + sd * 1.0 - .17, x + sd * 1.0 + .17, z + .025, z + .125, d + .001, liner())
         path = _mark(mark, name)
         iw, ih = Image.open(path).size
-        h = min(1.02, (w - 1.3) / iw * ih)
-        _hang(lettering(path, ink, .30 + .25 * rust, 'ribs', .28, x0 + t), x + (0 if size == 20 else -w * .12), z + H * .55, h * iw / ih, h, d + .008)
+        h = min(1.02, (w - 1.3) / iw * ih) * at[2]
+        _hang(lettering(path, ink, .15 + .12 * rust, 'ribs', .28, x0 + t, ghost=.42), x + at[0] + (0 if size == 20 else -w * .12), z + (at[1] or H * .55), h * iw / ih, h, d + .008)
         _t(num, x1 - .62, z + H - .26, .115, ink, y=d + .012, wear=.25)
         for k, q in enumerate(('MAX. GROSS 24 000 KG', 'TARE 2 210 KG')):
             _t(q, x0 + .60, z + .38 - .10 * k, .055, ink, y=d + .012, wear=.2)

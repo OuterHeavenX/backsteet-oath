@@ -352,11 +352,11 @@
    "type": "anim",
    "file": "an_rain_rain.webp",
    "x": 532.0,
-   "y": 23.667,
+   "y": 24.0,
    "density": 3,
    "cell": [
     246,
-    281
+    279
    ],
    "cols": 4,
    "frames": 4,
@@ -366,11 +366,11 @@
    "type": "anim",
    "file": "an_globe_red.webp",
    "x": 25.0,
-   "y": 73.667,
+   "y": 74.0,
    "density": 3,
    "cell": [
     42,
-    53
+    48
    ],
    "cols": 8,
    "frames": 8,
@@ -379,12 +379,12 @@
   {
    "type": "anim",
    "file": "an_globe_green.webp",
-   "x": 102.667,
-   "y": 73.667,
+   "x": 103.0,
+   "y": 74.0,
    "density": 3,
    "cell": [
-    43,
-    53
+    42,
+    48
    ],
    "cols": 8,
    "frames": 8,
@@ -393,11 +393,11 @@
   {
    "type": "anim",
    "file": "an_scale.webp",
-   "x": 146.667,
+   "x": 147.0,
    "y": 178.667,
    "density": 3,
    "cell": [
-    37,
+    36,
     33
    ],
    "cols": 6,
@@ -430,12 +430,12 @@
   {
    "type": "anim",
    "file": "an_spinner.webp",
-   "x": 610.667,
-   "y": 173.667,
+   "x": 611.0,
+   "y": 174.333,
    "density": 3,
    "cell": [
-    80,
-    155
+    78,
+    150
    ],
    "cols": 8,
    "frames": 8,

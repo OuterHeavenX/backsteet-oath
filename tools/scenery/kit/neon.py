@@ -2796,7 +2796,7 @@ def hotel(K, u0, u1, top, name='HOTEL ARDENT', wall=None, who='towna', c=MAGENTA
             cx = X(p) + w * .45
             person(who, cx, s.y1 - .56, .06, 'cower', 2, glow=.6, dress=2)
             g.lathe([(.05, 0), (.05, .02), (.02, .05), (0, .06)], cx + .42, s.y1 - .82, .91, brass(), 14)
-            _tag('BACK IN|5 MINUTES', U(cx - .50), SY(1.06, s.y1 - .88), .36, .26, s.y1 - .88, '#f4e8d0', '#a81e2a', glow=.4)
+            _tag('NOBODY|HERE', U(cx - .56), SY(1.075, s.y1 - .88), .46, .31, s.y1 - .88, '#f4e8d0', '#6a1020', glow=.25)
             g.lathe([(.05, 0), (.03, .02), (.03, .18), (0, .18)], X(q) - .30, s.y1 - .75, .91, brass(), 10)
             g.lathe([(.17, .18), (.11, .36), (0, .36)], X(q) - .30, s.y1 - .75, .91, emit('#5ae0a0', 3, 1.3), 16)
         else:                                                 # armchair, palm, painting

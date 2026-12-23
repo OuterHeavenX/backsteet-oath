@@ -257,6 +257,14 @@
    "flicker": "none"
   },
   {
+   "x": 1518,
+   "y": 107.5,
+   "r": 36,
+   "color": "#ffc88a",
+   "energy": 0.18,
+   "flicker": "none"
+  },
+  {
    "x": 1652,
    "y": 84,
    "r": 26,
@@ -552,12 +560,12 @@
   {
    "type": "anim",
    "file": "an_mabel.webp",
-   "x": 55.667,
+   "x": 56.0,
    "y": 110.667,
    "density": 3,
    "cell": [
-    206,
-    197
+    204,
+    196
    ],
    "cols": 6,
    "frames": 6,
@@ -566,12 +574,12 @@
   {
    "type": "anim",
    "file": "an_doris.webp",
-   "x": 161.333,
-   "y": 81.667,
+   "x": 161.667,
+   "y": 83.0,
    "density": 3,
    "cell": [
-    249,
-    300
+    245,
+    293
    ],
    "cols": 8,
    "frames": 16,
@@ -580,12 +588,12 @@
   {
    "type": "anim",
    "file": "an_clerk.webp",
-   "x": 281.667,
-   "y": 143.667,
+   "x": 282.667,
+   "y": 144.667,
    "density": 3,
    "cell": [
-    107,
-    137
+    101,
+    131
    ],
    "cols": 4,
    "frames": 4,
@@ -619,11 +627,11 @@
    "type": "anim",
    "file": "an_spill.webp",
    "x": 487.667,
-   "y": 99.667,
+   "y": 100.0,
    "density": 3,
    "cell": [
     118,
-    377
+    375
    ],
    "cols": 4,
    "frames": 4,
@@ -632,12 +640,12 @@
   {
    "type": "anim",
    "file": "an_brother.webp",
-   "x": 537.667,
-   "y": 146.333,
+   "x": 538.333,
+   "y": 147.333,
    "density": 3,
    "cell": [
-    101,
-    90
+    97,
+    87
    ],
    "cols": 4,
    "frames": 4,
@@ -651,12 +659,12 @@
   {
    "type": "anim",
    "file": "an_minnows.webp",
-   "x": 577.0,
-   "y": 177.333,
+   "x": 577.333,
+   "y": 178.333,
    "density": 3,
    "cell": [
-    106,
-    53
+    103,
+    48
    ],
    "cols": 3,
    "frames": 3,
@@ -674,8 +682,8 @@
    "y": 182.333,
    "density": 3,
    "cell": [
-    303,
-    153
+    307,
+    150
    ],
    "cols": 4,
    "frames": 4,
@@ -698,11 +706,11 @@
   {
    "type": "anim",
    "file": "an_jets2.webp",
-   "x": 999.667,
-   "y": 187.333,
+   "x": 999.333,
+   "y": 187.0,
    "density": 3,
    "cell": [
-    316,
+    308,
     132
    ],
    "cols": 4,
@@ -726,12 +734,12 @@
   {
    "type": "anim",
    "file": "an_storm_flag0.webp",
-   "x": 916.667,
-   "y": 33.667,
+   "x": 917.333,
+   "y": 35.0,
    "density": 3,
    "cell": [
-    107,
-    95
+    103,
+    88
    ],
    "cols": 6,
    "frames": 6,
@@ -740,12 +748,12 @@
   {
    "type": "anim",
    "file": "an_storm_flag1.webp",
-   "x": 915.667,
-   "y": 53.667,
+   "x": 917.0,
+   "y": 54.333,
    "density": 3,
    "cell": [
-    109,
-    90
+    103,
+    85
    ],
    "cols": 6,
    "frames": 6,
@@ -754,12 +762,12 @@
   {
    "type": "anim",
    "file": "an_wave1.webp",
-   "x": 1243.0,
+   "x": 1244.0,
    "y": -13.0,
    "density": 3,
    "cell": [
-    283,
-    291
+    276,
+    289
    ],
    "cols": 7,
    "frames": 9,
@@ -772,12 +780,12 @@
   {
    "type": "anim",
    "file": "an_tug.webp",
-   "x": 1116.0,
-   "y": 7.667,
+   "x": 1117.0,
+   "y": 8.333,
    "density": 3,
    "cell": [
-    378,
-    184
+    374,
+    182
    ],
    "cols": 5,
    "frames": 6,
@@ -787,12 +795,12 @@
   {
    "type": "anim",
    "file": "an_watchman.webp",
-   "x": 1783.333,
-   "y": 5.333,
+   "x": 1783.667,
+   "y": 6.0,
    "density": 3,
    "cell": [
-    102,
-    121
+    99,
+    119
    ],
    "cols": 4,
    "frames": 4,
@@ -801,6 +809,44 @@
    "wait": [
     4.0,
     11.0
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_father.webp",
+   "x": 1491.667,
+   "y": 78.0,
+   "density": 3,
+   "cell": [
+    86,
+    158
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 3.0,
+   "mode": "loop",
+   "wait": [
+    5.0,
+    12.0
+   ]
+  },
+  {
+   "type": "anim",
+   "file": "an_child.webp",
+   "x": 1521.667,
+   "y": 101.333,
+   "density": 3,
+   "cell": [
+    78,
+    114
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4.0,
+   "mode": "loop",
+   "wait": [
+    3.0,
+    9.0
    ]
   },
   {
@@ -925,6 +971,28 @@
     3.8000000000000003,
     3.0
    ]
+  },
+  {
+   "type": "drift",
+   "file": "sp_elevator.webp",
+   "x": 1521.5,
+   "y": 183.71,
+   "pivot": [
+    34.5,
+    38.1
+   ],
+   "density": 3,
+   "to": [
+    0,
+    -58
+   ],
+   "period": 34,
+   "bob": [
+    0.3,
+    3.1,
+    0.7
+   ],
+   "z": 1
   },
   {
    "type": "sway",
