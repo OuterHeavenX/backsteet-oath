@@ -16,6 +16,7 @@ var _up := false
 var _t := 0
 var _level := 99.0
 var _follow := false
+var _tries := 0                      # how often he has held it up
 
 func dress() -> void:
 	good = randi() % 3
@@ -46,10 +47,14 @@ func play() -> bool:
 		return false
 	return await say(row.after)
 
-## They come after him and dance, as long as he stands still. Returns how long they have danced by now.
+## They come after him and dance, as long as he stands still. Returns how long they have danced by now. A thumb that is still on the stick
+## when he lifts it is no step, and the third time he stands there until the song is over, whatever the thumb does.
 func _hold(from: int) -> int:
 	_up = true
 	_follow = false
+	_tries += 1
+	var held := 0
+	var loose := false
 	still("carry")
 	var side := 1.0 if man.position.x > nico.position.x else -1.0
 	if nico.position.x < 420.0:
@@ -76,7 +81,9 @@ func _hold(from: int) -> int:
 			t += 1
 			if t >= SONG or (t > 260 and pressed()):
 				return SONG
-		if steering():
+		held += 1
+		loose = loose or not steering()
+		if steering() and (loose or held > 60) and _tries < 3:
 			break
 	if not alive():
 		return t
