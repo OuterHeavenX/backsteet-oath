@@ -1144,7 +1144,7 @@ def murk(j=0, i=0, w=136, h=136):
 # ================================================================================================= in front of the fight
 def front(K):
     m = M(K)
-    ir, hi = pick(K, ('#2e2620', '#a8763c'), ('#141c1e', '#5ca89c'), ('#5c687a', '#c8dcf8'))
+    ir, hi = pick(K, ('#1f2023', '#a8763c'), ('#141c1e', '#5ca89c'), ('#5c687a', '#c8dcf8'))
     I, H = flat(ir, .5, .5), emit(hi, .5, pick(K, .55, .5, .7))
     for i, u in enumerate((700, 1400)):
         with grab() as o:
