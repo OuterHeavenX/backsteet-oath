@@ -110,6 +110,7 @@ func _ready() -> void:
 	await test_last_look()
 	await test_no_way_back()
 	await test_won_too_late()
+	await test_won_and_gone()
 	print("ACTING TESTS: %d passed, %d failed" % [passes, fails])
 	get_tree().quit(fails)
 
@@ -1479,3 +1480,26 @@ func test_won_too_late() -> void:
 		w.dialogue.close()
 		await w.retry_here(0)
 		check(await until(func(): return not w.defeated and room().player.hp > 0 and (room().player.control_enabled or w.dialogue.active), 600), "%s: and he can try again" % row[0])
+
+## The last man is down, and the scene that belongs to the fight begins half a second later: the way out opens after it.
+func test_won_and_gone() -> void:
+	for row in [["Mott at Rosie's", "int_records", "south", LATE + ["tess_roof_done", "boss_kowal", "tess_raid_seen"], "tess_raid", "tess_raid_done"],
+			["the Mile", "nm_marquee", "x:800", TOWN + ["boss_otto"], "neon", "tess_neon_done"],
+			["Switch House 4", "int_switch", "south", TOWN, "ironworks", "rescued_gus"],
+			["the bridge", "fr_bridge", "x:300", LATE + ["boss_kowal", "tess_raid_done", "alliance_seen"], "floodgate", "alliance"]]:
+		await start_world(at(row[1], row[2], row[3], row[4]))
+		var fought := false
+		var gap := 0
+		for i in 3000:
+			await frames(1)
+			if GameState.has_flag(row[5]):
+				break
+			if w.dialogue.active:
+				await _skip_at(0)
+			fought = fought or room().exits_locked
+			if fought and not room().exits_locked and not room().cutscene and not GameState.has_flag(row[5]):
+				gap += 1
+			if i % 20 == 0:
+				_knock_out_all()
+		check(GameState.has_flag(row[5]) and gap == 0, "%s: nobody is out of the door before the scene (%d ticks)" % [row[0], gap])
+		check(await until(func(): return not Story.busy and not room().exits_locked and not room().cutscene, 900), "%s: and then it is open" % row[0])

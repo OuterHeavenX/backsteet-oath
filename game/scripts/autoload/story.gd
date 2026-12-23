@@ -967,7 +967,8 @@ func _switch_fight(room: Node) -> void:
 	if not _valid(room):
 		return
 	await _say("switch_hint")
-	var ok := await _fight(room, ["yard_brawler", "yard_heavy", "yard_weapon", "yard_thrower"], "Clear out Otto's boys first!", [1, 1, -1, 1])
+	room.lock_exits(true, "Clear out Otto's boys first!")
+	var ok := await _fight(room, ["yard_brawler", "yard_heavy", "yard_weapon", "yard_thrower"], "", [1, 1, -1, 1])
 	if not ok:
 		return
 	await _wait(room, 0.6)
@@ -975,6 +976,7 @@ func _switch_fight(room: Node) -> void:
 		return
 	var gus: NPC = room.find_npc("gus")
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	if gus:
 		gus.mode = "idle"
 		gus.set_state("idle")
@@ -1222,13 +1224,15 @@ func _alliance(room: Node) -> void:
 		[{"id": "grays_blocker"}, {"id": "grays_weapon"}, {"id": "grays_flanker"}, {"id": "grays_thrower"}],
 		[{"id": "grays_heavy"}, {"id": "grays_blocker"}, {"id": "grays_weapon"}, {"id": "grays_brawler"}],
 	]
+	room.lock_exits(true, "Hold the bridge!")
 	for w in waves:
-		var ok := await _fight(room, w, "Hold the bridge!", [1, -1, 1, 1])
+		var ok := await _fight(room, w, "", [1, -1, 1, 1])
 		if not ok:
 			return
 		if not await _wait(room, 0.8):
 			return
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	await _say("alliance_done")
 	if not _valid(room):
 		return
@@ -1633,10 +1637,10 @@ func _tess_neon(room: Node) -> void:
 	room.lock_exits(true, "Help Tess!")
 	if not await _await_clear(room, saints):
 		return
-	room.lock_exits(false)
 	if not await _wait(room, 0.6):
 		return
 	room.set_cutscene(true)
+	room.lock_exits(false)      # not before: whoever ran on now would have to do it all again
 	# She stops fighting and becomes a person in the street again
 	var at: Vector2 = tess.position if is_instance_valid(tess) else Vector2(cx, 276)
 	if is_instance_valid(tess):
@@ -1774,10 +1778,10 @@ func _tess_raid(room: Node) -> void:
 	room.boss_active = false
 	room.boss_actors.clear()
 	world.boss_bar(null)
-	room.lock_exits(false)
 	if not await _wait(room, 0.8):
 		return
 	room.set_cutscene(true)
+	room.lock_exits(false)
 	Audio.play_music("safe_hub", 1.0)
 	await room.walk_to(p, Vector2(TESS_BOOTH.x + 56, 262), 85.0)
 	if not _valid(room):
