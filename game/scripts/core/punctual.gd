@@ -21,12 +21,14 @@ signal floored(keeper: Enemy)        # the one with the watch has gone down
 
 const GANG := "insp"
 const ANY_TIME := ["flanker", "thrower"]      # runners and clerks do not wait for the minute
-const STEP_UP := 100                 # so long before the minute they walk to their places
+const STEP_UP := 130                 # so long before the minute they walk to their places, and the runners leave him alone
+const STEP_IN := 14                  # the last step, all of them together: it is what one sees coming
 const GLOW := 36
-const LATE := 44                     # so long after the window whoever has not struck yet lets it be
 const AFTER_FALL := 40               # nobody touches him for so long after he has got up
-const PLACES := [Vector2(32, 0), Vector2(47, -15), Vector2(47, 15)]      # where they stand, seen from Nico: one step apart
-const TURN := 13                     # and one after the other
+const ROWS := [0.0, -14.0, 14.0]     # how far apart they wait
+const ROOM := 9.0                    # and how far out of reach
+const TURN := 8                      # they strike so many ticks apart: the last one has begun before the first blow lands
+const HURRY := 1.45
 
 static var _told := false            # the hint has been shown since the game was opened
 
@@ -43,6 +45,9 @@ var face: Face
 var manners := LineManners.new()
 var _had: Array = []                 # who has had the watch already
 var _side := 1
+var _blow: Dictionary = {}           # whose turn it is -> the blow he has in mind
+var _blown := false                  # the one with the watch has only been pushed over
+var _ran := false                    # one of the runners and clerks has had his chance since the last minute
 
 func begin(r: Node) -> void:
 	end()
@@ -96,12 +101,27 @@ func _gate(e: Enemy) -> int:
 		return 0
 	if rest:
 		return -1
-	var most := int(num("at_once", 3.0))
-	if e.arche_id in ANY_TIME:
-		if room.tokens.any(func(o): return is_instance_valid(o) and o != e and o is Enemy and o.arche_id in ANY_TIME):
-			return 0
-		return most if open else 1
-	return most if open else 0
+	if not e.arche_id in ANY_TIME:
+		return 0                     # they do not ask: the watch tells them (_volley)
+	return 1 if _may_run() else 0
+
+## One of the runners and clerks between two minutes, and none in the last moments before it: then it is quiet, and one can hear it coming.
+func _may_run() -> bool:
+	if not staff().any(func(e): return not e.arche_id in ANY_TIME):
+		return true
+	if lost > 0:
+		return not _ran
+	return not _ran and not open and int(num("minute", 240.0)) - t > STEP_UP
+
+func _mind_runners(men: Array) -> void:
+	for e in men:
+		if not e.arche_id in ANY_TIME:
+			continue
+		if e.state == "attack":
+			_ran = true
+		elif e.token and not _may_run():
+			e._release_token()
+			e.pending_attack = ""
 
 func tick() -> void:
 	if room == null or not is_instance_valid(room) or room.player == null:
@@ -110,6 +130,9 @@ func tick() -> void:
 	if fallen():
 		if quiet == 0:
 			_let_go()
+		# getting up he throws back whoever stands too close: that was no blow, and the watch stays in the hand
+		if room.player.state == "getup" and keeper != null and is_instance_valid(keeper) and keeper.state == "knockdown":
+			_blown = true
 		quiet = maxi(quiet, AFTER_FALL)
 	manners.tick(self, men)
 	if rest:
@@ -122,9 +145,12 @@ func tick() -> void:
 	if men.is_empty():
 		_drop()
 		return
-	if keeper != null and (not is_instance_valid(keeper) or keeper.dead or not keeper in men or keeper.state in ["knockdown", "thrown", "carried"]):
+	if _blown and (keeper == null or not is_instance_valid(keeper) or keeper.dead or not keeper.state in ["knockdown", "getup"]):
+		_blown = false
+	if not _blown and keeper != null and (not is_instance_valid(keeper) or keeper.dead or not keeper in men or keeper.state in ["knockdown", "thrown", "carried"]):
 		_floored(keeper if is_instance_valid(keeper) else null)
 	if lost > 0:
+		_mind_runners(men)
 		lost -= 1
 		if lost == 0:
 			_hand_on(men)
@@ -139,8 +165,9 @@ func tick() -> void:
 
 func _run_on(men: Array) -> void:
 	t += 1
+	_mind_runners(men)
 	var left := int(num("minute", 240.0)) - t
-	if left <= STEP_UP and left > GLOW / 2 and turn.is_empty() and t % 10 == 0:
+	if left <= STEP_UP and left > GLOW and turn.size() < int(num("at_once", 3.0)) and t % 10 == 0:
 		_call_up(men)
 	if left > 0 and left <= STEP_UP:
 		_to_places(left)
@@ -151,12 +178,12 @@ func _run_on(men: Array) -> void:
 			room.world.hint(Act4Part.short("sx_hint_watch"), 7.0)
 	if left <= 0:
 		t = 0
-		_strike(men)
-	var window := int(num("window", 50.0))
-	if open and t >= window:
-		open = false
-	if minutes > 0 and t == window + LATE:
-		_too_late(men)
+		_strike()
+	if open:
+		_volley()
+		if t >= int(num("window", 50.0)):
+			open = false
+			_dismiss()               # whoever has not reached him lets it be
 
 # ---------------------------------------------------------------- the minute
 func ready(e: Enemy) -> bool:
@@ -164,80 +191,121 @@ func ready(e: Enemy) -> bool:
 
 func _next(men: Array) -> Array:
 	var p: Vector2 = room.player.position
-	var res := men.filter(func(e): return not e.arche_id in ANY_TIME and not e in turn and ready(e) and e.seek_spot == Vector2.INF and not manners.has(e))
-	res.sort_custom(func(a, b): return a.position.distance_squared_to(p) < b.position.distance_squared_to(p))
+	# where fewer than three are left who wait for the minute, a runner makes up the number
+	var res := men.filter(func(e): return e.arche_id != "thrower" and not e in turn and ready(e) and not e.token and e.seek_spot == Vector2.INF and not manners.has(e))
+	res.sort_custom(func(a, b):
+		if (a.arche_id in ANY_TIME) != (b.arche_id in ANY_TIME):
+			return b.arche_id in ANY_TIME
+		return a.position.distance_squared_to(p) < b.position.distance_squared_to(p))
 	return res
 
 ## The nearest ones walk to their places, all on the side of the first: they are honest, they come from the front.
 func _call_up(men: Array) -> void:
-	turn = []
-	for e in _next(men).slice(0, int(num("at_once", 3.0))):
+	var fresh := turn.is_empty()
+	for e in _next(men).slice(0, int(num("at_once", 3.0)) - turn.size()):
 		turn.append(e)
+		_blow[e] = e.choose_attack()
+		e.ai_speed *= HURRY
 	if turn.is_empty():
 		return
-	var p: Vector2 = room.player.position
-	_side = 1 if turn[0].position.x >= p.x else -1
-	if (p.x - room.edge_west() if _side < 0 else room.edge_east() - p.x) < 46.0:      # there is no room for them there
-		_side = -_side
-	for e in turn:
-		e.seek_spot = _place(e, 0)
+	if fresh:
+		var p: Vector2 = room.player.position
+		_side = 1 if turn[0].position.x >= p.x else -1
+		if (p.x - room.edge_west() if _side < 0 else room.edge_east() - p.x) < 60.0:      # there is no room for them there
+			_side = -_side
+	for i in turn.size():
+		turn[i].seek_spot = _place(turn[i], i, false)
 
-func _place(e: Enemy, i: int) -> Vector2:
+## Where he waits, just out of reach of his own blow, and (`near`) where he strikes from.
+func _place(e: Enemy, i: int, near: bool) -> Vector2:
 	var p: Vector2 = room.player.position
-	var off: Vector2 = PLACES[mini(i, 2)]
-	var to: Vector2 = room.clamp_ground(p + Vector2(off.x * _side, off.y))
+	var reach: Vector2 = e._attack_range(_blow[e])
+	var row: float = ROWS[mini(i, 2)]
+	var x := reach.y - 4.0 if reach.x < 40.0 else (reach.x + reach.y) * 0.5
+	if near:
+		row = signf(row) * minf(absf(row), float(Content.attack(_blow[e]).get("depth", 8)) - 3.0)
+	else:
+		x += ROOM
+	var to: Vector2 = room.clamp_ground(p + Vector2(x * _side, row))
 	return e._around(to) if e.target != null and is_instance_valid(e.target) else to
 
 func _to_places(left: int) -> void:
-	for i in range(turn.size() - 1, -1, -1):
-		var e = turn[i]
+	for e in turn.duplicate():
 		if not is_instance_valid(e) or e.dead or e.seek_spot == Vector2.INF or not ready(e):      # a blow has got in his way
-			if is_instance_valid(e) and not e.dead and e.seek_spot != Vector2.INF:
-				e.seek_spot = Vector2.INF
-			turn.remove_at(i)
+			_leave(e)
 	for i in turn.size():
 		var e: Enemy = turn[i]
-		e.seek_spot = _place(e, i)
+		e.seek_spot = _place(e, i, left <= STEP_IN)
+		if left <= STEP_IN:
+			_step_in(e)
 		var there := e.position.distance_to(e.seek_spot) < 9.0
 		if there:
 			e._face_target()
-		e.scripted_anim = "attention" if there and left <= GLOW and e.has_pose("attention") else ""
+		e.scripted_anim = "attention" if there and left <= GLOW and left > STEP_IN and e.has_pose("attention") else ""
 
-func _strike(men: Array) -> void:
-	open = true
-	minutes += 1
-	var most := int(num("at_once", 3.0))
-	if turn.size() < most:
-		for e in _next(men):
-			if turn.size() < most and e.position.distance_to(room.player.position) < 150.0:
-				turn.append(e)
-	var n := 0
-	for e in turn:
-		if not is_instance_valid(e) or e.dead:
-			continue
+## Walking to a spot ends a few units before it; a blow wants to be exact.
+func _step_in(e: Enemy) -> void:
+	if e.position.distance_to(e.seek_spot) < 16.0:
+		e.position = e.position.move_toward(e.seek_spot, 1.2)
+		e._face_target()
+
+## He is one of many again.
+func _leave(e) -> void:
+	turn.erase(e)
+	_blow.erase(e)
+	if is_instance_valid(e) and not e.dead:
+		e.ai_speed /= HURRY
 		e.seek_spot = Vector2.INF
 		e.scripted_anim = ""
-		if not e.can_act() or room.tokens.size() >= most:
-			continue
-		room.tokens.append(e)
-		e.token = true
-		e.intent = "attack"
-		e.decide_cd = 10
-		e.pending_attack = e.choose_attack()
-		e.react_t = 3 + n * TURN
-		n += 1
+
+func _dismiss() -> void:
+	for e in turn.duplicate():
+		if e != null:
+			_leave(e)
 	turn = []
+	_blow = {}
+
+func _strike() -> void:
+	open = true
+	_ran = false
+	minutes += 1
 	Audio.sfx("clack", -5.0, 0.0)
 	if minutes % 3 == 1 and keeper != null and not manners.first_words(self):
 		manners.speak(keeper, "keeper", (minutes / 3) % 4)
 	strike.emit()
 
-## Whoever has had his chance and is still on his way puts his hands down again.
-func _too_late(men: Array) -> void:
-	for e in men:
-		if e.token and e.state != "attack" and not e.arche_id in ANY_TIME:
-			e._release_token()
-			e.pending_attack = ""
+## While the window is open: one after the other, from where they stand. Whoever is not there yet still has until it closes.
+func _volley() -> void:
+	for i in range(turn.size() - 1, -1, -1):
+		var e = turn[i]
+		if e == null:                    # he has had his turn
+			continue
+		if not ready(e):
+			_leave(e)
+			continue
+		e.seek_spot = _place(e, i, true)
+		_step_in(e)
+		e.scripted_anim = ""
+		if t < i * TURN or room.tokens.size() >= int(num("at_once", 3.0)):
+			continue
+		var id: String = _blow[e]
+		var d: Vector2 = (e.position - room.player.position).abs()
+		var reach: Vector2 = e._attack_range(id)
+		if d.x < reach.x - 2.0 or d.x > reach.y + 2.0 or d.y > float(Content.attack(id).get("depth", 8)) - 1.0:
+			continue
+		# he keeps his place in the row for the others, so nobody moves up while they strike
+		_struck(e, id)
+
+func _struck(e: Enemy, id: String) -> void:
+	var i := turn.find(e)
+	_leave(e)
+	turn.insert(i, null)
+	e._face_target()
+	e.vel = Vector2.ZERO
+	room.tokens.append(e)
+	e.token = true
+	e.intent = "attack"
+	e._launch_attack(id)
 
 func _let_go() -> void:
 	open = false
@@ -245,17 +313,14 @@ func _let_go() -> void:
 		if e.token and e.state != "attack":
 			e._release_token()
 			e.pending_attack = ""
-	for e in turn:
-		if is_instance_valid(e) and not e.dead:
-			e.seek_spot = Vector2.INF
-			e.scripted_anim = ""
-	turn = []
+	_dismiss()
 
 # ---------------------------------------------------------------- the watch
 func _floored(e: Enemy) -> void:
 	keeper = null
 	_let_go()
 	t = 0
+	_ran = false
 	lost = maxi(lost, int(num("no_time", 300.0)))
 	_drop()
 	floored.emit(e)

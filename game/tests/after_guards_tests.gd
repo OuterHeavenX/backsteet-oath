@@ -69,7 +69,7 @@ func _minute() -> void:
 		await frames(1)
 		var hitting := enemies().filter(func(e): return e.state == "attack" and not e.arche_id in Punctual.ANY_TIME)
 		together = maxi(together, _striking())
-		if not w0.open and w0.t > 50 + Punctual.LATE + 60 and not hitting.is_empty():
+		if not w0.open and w0.t > 50 + 60 and not hitting.is_empty():
 			early += 1
 		if w0.keeper != null and i > 700 and w0.t > 214 and w0.t < 218 and w0.turn.size() > 1:
 			await snap("minute_glow")
@@ -129,7 +129,7 @@ func _rhythm() -> void:
 			await frames(1)
 			var now := {}
 			for e in enemies():
-				if e.state == "attack" and not e.arche_id in Punctual.ANY_TIME:
+				if e.state == "attack":
 					now[e] = true
 					if not was.has(e) and not blows.is_empty():
 						blows[-1] += 1
@@ -139,6 +139,8 @@ func _rhythm() -> void:
 				break
 		var gaps := range(1, at.size()).map(func(i): return at[i] - at[i - 1])
 		print("NOTE rhythm, section %d: %d men, blows per minute %s, ticks between %s, %d at once" % [sec, enemies().size(), blows, gaps, most])
+		var good := blows.slice(0, -1).filter(func(n): return n >= 2).size()
+		check(good * 4 >= (blows.size() - 1) * 3, "rhythm: with a gong comes more than one blow, %d of %d" % [good, blows.size() - 1])
 		check(at.size() >= 4, "rhythm: the minute comes round, %d times" % at.size())
 		check(most <= 3, "rhythm: never more than three at once, %d" % most)
 		floor_him()
@@ -243,9 +245,11 @@ func _traits() -> void:
 					s._bark = 1
 					s.man.set_state("idle")
 					var x0 := nico().position.x
-					for j in 100:
+					for j in 330:                    # he does not shout while it is his turn to strike
 						await frames(1)
 						s.man.position.y = nico().position.y
+						if absf(nico().position.x - x0) > 30.0:
+							break
 					check(absf(nico().position.x - x0) > 30.0, "traits: the loud one pushes him away, %.0f" % (nico().position.x - x0))
 				"soft":
 					s.men[1].hp = 10

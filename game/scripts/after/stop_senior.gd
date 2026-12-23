@@ -108,7 +108,7 @@ func tick() -> void:
 	if man == null or not is_instance_valid(man) or man.dead or man.hold or man.gift != "loud" or line.watch.quiet > 0:
 		return
 	_bark -= 1
-	if _bark <= 0 and man.state in ["idle", "walk"] and man.position.distance_to(nico.position) < 90.0:
+	if _bark <= 0 and man.state in ["idle", "walk"] and not man in line.watch.turn and man.position.distance_to(nico.position) < 90.0:
 		_bark = 420
 		man._release_token()
 		_ring = LaneHazard.ring(room, man.position, Vector2(_loud(1, 70.0), _loud(1, 70.0) * 0.4), {"warn": int(_loud(2, 48.0)), "act": "mark", "follow": man, "speed": 200.0,
