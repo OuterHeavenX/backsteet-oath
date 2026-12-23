@@ -272,6 +272,48 @@
    "fitch": {"name": "Mrs. Fitch", "dept": "Season Tickets", "kind": "brawler", "trait": "twice", "hat": "fox_fur", "says": "Yours ran out before you were born."},
    "sprague": {"name": "Mr. Sprague", "dept": "Stairs", "kind": "blocker", "trait": "quick", "hat": "brass_helmet", "says": "Up is closed. Down is closed."},
    "penhallow": {"name": "Miss Penhallow", "dept": "Platforms", "kind": "weapon", "trait": "iron", "hat": "bonnet", "says": "You're standing on my line."}
+  },
+  "landing": {
+   "finds": {
+    "find_pin88": "Number 88, on a pin. He came first. He also came last.",
+    "find_form": "A form, in triplicate. Section four, line two: EXIT. Somebody has ticked it, very firmly.",
+    "find_map": "A map of a city with a river in the wrong place. On the back: BEST TOUR SO FAR.",
+    "find_flower": "A white flower in a cap of water. She waited. She had only just found the second shoe.",
+    "find_bill": "A bill. LEAK, LARGE. CAUSE: MOON. Payable at low tide.",
+    "find_stand": "A small stand with nothing on it. You're careful not to bump into it.",
+    "find_list": "OCCUPANTS: NOBODY (26). Somebody has added one more nobody, in pencil. In yellow pencil.",
+    "find_needle": "A phonograph needle on cotton, for a shop on Kettle Street. Delivered to the right address, one floor low.",
+    "find_whistle": "A teacher's whistle. It has a dent in it, and it has never once been needed twice.",
+    "find_badge": "A badge: FIRST DAY. He says he won't need it. He's had one."
+   },
+   "finds_all": "Ten outlines, ten things, and nobody missing. Somebody has dusted the empty stand as well.",
+   "shelf_empty": "Ten outlines in pencil, waiting for things nobody has lost yet.",
+   "stove_cold": "The stove is cold. The kindling is laid, the kettle is full, the match is on the brick. They have been waiting for a reason.",
+   "stove": ["You sit down. The stove doesn't ask where you've been.", "Your boots steam. It smells of coal, tea and a little of harbor.", "The hole in the kettle is mended with a penny. It has been good for one more cup since 1939.", "Behind the stove a very small door opens by the width of a nose. It closes again. You weren't there either.", "Six socks on the pipe, none of them a pair. You've never felt so well looked after."],
+   "slate_clean": "The slate at the tube is clean. Somebody has sharpened the chalk.",
+   "slate": "On the slate, in chalk: SERVICES {n}. DEPTH {d}. BEST BAG {b}. The next line is empty, and ruled.",
+   "letters_none": "Twelve pigeonholes, eleven streets and a question mark. The letters are still somewhere down the line.",
+   "letters": "DEAD LETTERS. {n} of 12 found, {m} brought home. Behind each one somebody has written the time.",
+   "letters_all": "DEAD LETTERS, and all twelve holes are empty. Somebody has dusted them, and not put up a new sign.",
+   "signs": "Twenty little signs, one for every door down there. {n} of them have met you.",
+   "signs_all": "Twenty little signs, and every one of them has met you. The first is getting worn from being pointed at.",
+   "whale_daily": "VISITED DAILY.",
+   "no_notice": "A nail for notices. Nobody has done anything yet.",
+   "chalk": [["line:services>=30", "LET HIM SLEEP."], ["line:services>=20", "HIS BENCH. HE KNOWS."], ["line:services>=15", "HIS BENCH."]],
+   "players": ["I'll see your fifteen cents.", "That's not a king. That's me.", "Whose turn is it? Whose turn was it in '71?", "I had aces in '64. Remind me who won."],
+   "lunch": ["Lunch is from twelve to twelve thirty. It's always twelve down here.", "I can't check you now, young man. My hands are full.", "It's egg. We've been told not to talk about the egg.", "You fall very tidily. The others said so too.", "Half? Go on. The big half."],
+   "boggs": ["Two sugars, young man. One for each shoulder.", "My break has been on the timetable since 1952. I'd hate to be late for it.", "You carry things for a living? ...So there's two of us. I wondered.", "I've put the lady back on her pillar. She didn't mind. She never does."],
+   "boggs_day": ["Sit down, Inspector. The bench has been told.", "They came with luggage. REAL luggage. I had to go and stand behind a pillar.", "Two sugars. It's a holiday. It's been a holiday for days."],
+   "reed": ["1620. It only comes in if I hold the pole up. So I hold the pole up.", "That was green just now, young man. I thought you'd like to know what it looks like.", "They play the same song every night at ten. I've stopped a train for less."],
+   "kowal": ["I'm not here. I'm retired.", "Socks. They have one each and call it six.", "It's quiet. Not vault quiet. Somebody else's quiet.", "If Otis asks: I came down to look at the lift. In May.", "Hold that end. ...No, the wool. Do I look as if I'd hand you a wrench?"],
+   "wake": {
+    "finch": ["There he is. All in one piece, dear, I've counted.", "You talk in your sleep. It's mostly 'ow'.", "Don't get up. Nobody's ever in a hurry here. We only look it."],
+    "insp_lunch": ["We took your shoes off. Then we put them on again. It seemed forward.", "You were out for eleven minutes. I'd have said ten, but I was asked.", "I saved you a crust. It's the good end."],
+    "boggs": ["I carried you, young man. No charge. I've had heavier hats.", "This side up, I told them. They would have laid you on your jacket."],
+    "reed": ["Red means stop. I'd like that to have been clearer.", "I walked ahead with the lamp. Everybody stood aside. It was rather nice."],
+    "kowal": ["You snore like a winch. I slept like a baby.", "I told them the bench. They wanted to file you."],
+    "nobody": ["Nobody there. The blanket has been tucked in on both sides.", "Nobody there. There's a cup next to you, still warm, and somebody's cap going round the corner."]
+   }
   }
  },
  "rooms": {
@@ -561,6 +603,10 @@
   "sx_open_salt": "Salt Street is open.",
   "sx_open_canal": "Canal Low Level is open.",
   "sx_open_kettle": "Kettle Street is open. Yes, that one.",
-  "sx_open_sea": "Lamplight Pier is late."
+  "sx_open_sea": "Lamplight Pier is late.",
+  "rec new": "NEW",
+  "rec out": "Off the pile: {n}",
+  "land talk": "Talk",
+  "land somewhere": "no fixed address"
  }
 }
