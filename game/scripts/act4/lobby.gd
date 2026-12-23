@@ -981,7 +981,8 @@ func _floor(room, no: float, wid: String, brisk: bool) -> int:
 		if not await tick(room):
 			return -1
 	Audio.sfx("door", -4.0)
-	_door.hall = FLOORS.map(func(f): return f[1]).find(wid) + 1
+	var behind := FLOORS.map(func(f): return f[1]).find(wid)
+	_door.hall = behind + 1 if behind >= 0 else -1      # between two floors there is no hall, and certainly not the Atrium
 	_door.slide(1.0, 0.33)
 	_ajar = true
 	_shut = false

@@ -288,6 +288,7 @@ func lift_ride() -> void:
 	await until(func(): return heard("harold3_lift"), 1500)
 	check(heard("harold3_lift"), "ride: which floor, please")
 	check(await until(func(): return room().active_waves.has("h3"), 1500), "ride: a bell where there is no floor")
+	check(Act4.parts["lobby"]._door.hall == -1, "ride: and no floor behind the door, only light (%d)" % Act4.parts["lobby"]._door.hall)
 	check(room().batter == npc("tess") or await until(func(): return room().batter == npc("tess"), 120), "ride: she has her bat out")
 	check(said("MAN") or said("building") or true, "ride: he is a man")
 	await clear_wave("h3", 4000)

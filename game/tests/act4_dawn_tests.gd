@@ -1,7 +1,7 @@
 extends "res://tests/act4_base.gd"
 ## The end of Act IV (scripts/act4/dawn.gd): sunrise on the pier, the evening on Kettle Street, the last picture, the cards.
 
-const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "walk_skipped", "walk_cut", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
+const PARTS := ["after_fight", "later", "names", "closed", "walk", "other_way", "walk_skipped", "walk_cut", "walk_errands", "closed_walk", "last_picture", "last_skipped", "she_takes_his",
 	"closed_cards", "table", "photographs", "welcome", "again",
 	"sunrise_skipped", "sunrise_hurried", "welcome_busy"]
 const DAWN := ["a4_four_seen", "boss_georgina"]
@@ -250,6 +250,30 @@ func _walk_cut() -> void:
 	await frames(420)
 	check(npc("alvarez").position.x == 780.0 and npc("biscuit").position.x == 806.0 and npc("birdie").position.x == 720.0, "walk_cut: who has passed them stays behind them (%d %d %d)" % [npc("alvarez").position.x, npc("biscuit").position.x, npc("birdie").position.x])
 	check(["alvarez", "duke", "mara", "dot"].all(func(id): return npc(id) == null or npc(id).scripted_anim == "") and npc("birdie").scripted_anim == "carry", "walk_cut: nobody waves or walks on the spot")
+
+## Side jobs of the street that were never finished: the ambush for Dot's eggs and coffee waits for another day, and the dog that
+## runs after Nico stays with Alvarez.
+func _walk_errands() -> void:
+	await start("oq_kettle", "x:1000", "a4_sunrise", EVENING + ["follower_biscuit"], {"keys": KEYS + ["coffee_sack", "egg_basket"]})
+	Quests.start("diner1")
+	Quests.start("dog")
+	check(await hands(), "walk_errands: the stick is his")
+	var foes := 0
+	act("move_left", true)
+	for i in 1500:
+		foes = maxi(foes, enemies().size())
+		if nico().position.x < 151.0:
+			break
+		await frames(1)
+	act("move_left", false)
+	check(foes == 0, "walk_errands: nobody attacks two people who go home (%d)" % foes)
+	check(await until(func(): return nico().scripted_anim == "sit" and not SceneFlow.is_black(), 900), "walk_errands: they sit down")
+	var dogs: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.npc_id == "biscuit")
+	check(dogs.size() == 1 and dogs[0].position.x > 400.0, "walk_errands: there is one Biscuit, and he has gone with Alvarez (%s)" % [dogs.map(func(n): return int(n.position.x))])
+	await start("bw_gondola", "x:480", "a4_date", ["a4_arch_done", "a4_booth_done", "a4_bottles_done", "a4_dance_done", "a4_name_seen", "follower_biscuit"])
+	check(npc("biscuit") == null and npc("tess") != null, "walk_errands: no dog in the cabin at the top of the wheel")
+	await start("oq_brickrow", "west", "a4_date", ["follower_biscuit"])
+	check(npc("biscuit") != null, "walk_errands: everywhere else he runs after Nico")
 
 func _closed_walk() -> void:
 	await evening()

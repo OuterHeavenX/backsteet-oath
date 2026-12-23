@@ -579,7 +579,14 @@ func _fence_skip() -> void:
 			b.pressed.emit()
 		check(await until(func(): return not Story.busy and not room().cutscene, 9000), "fence_skip %d: it is over" % after)
 		check(b == null or room().ticks - t0 < 240, "fence_skip %d: soon (%d ticks)" % [after, room().ticks - t0])
-		await frames(150)
+		var moved := 0.0
+		var talks := false
+		for i in 150:
+			moved = maxf(moved, absf(nico().position.x - 120.0))
+			talks = talks or room().bubbles.any(func(q): return is_instance_valid(q) and not q.is_queued_for_deletion() and q.who == nico())
+			await frames(1)
+		check(moved < 1.0, "fence_skip %d: he stays at the fence, no scene walks him on (%.0f)" % [after, moved])
+		check(not talks, "fence_skip %d: nobody goes on talking about the hammers" % after)
 		after_the_fence("fence_skip %d" % after)
 		check(nico().held == "wood_bat" and nico().held_dur == 5, "fence_skip %d: he has his bat back (%s %d)" % [after, nico().held, nico().held_dur])
 		check(room().world_node.get_children().filter(func(c): return c.get_script() != null and "west_things" in str(c.get_script().resource_path)).is_empty(), "fence_skip %d: boards and light are gone" % after)
