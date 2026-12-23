@@ -1131,7 +1131,7 @@ LINES['tuesday_1'] = [
     [T, 'happy', "It's behind the counter. You trip over it every day."],
 ]
 LINES['tuesday_2'] = [
-    [T, 'happy', "A lady rang in from uptown. She wanted to know where I'd been all these years."],
+    [T, 'happy', "A lady called in from uptown. She wanted to know where I'd been all these years."],
     [N, 'neutral', "What did you tell her?"],
     [T, 'neutral', "Turn the dial right until it won't go any further. That's me."],
     [N, 'neutral', "And?"],
@@ -1221,7 +1221,7 @@ chat('jett', EVE3, 'a4_chat3_jett', ['jett', 'happy', "I'm sitting in somebody's
 chat('benny', EVE3, 'a4_chat3_benny', ['benny', 'happy', "Twenty kids, one fair, no ring. I'm bringing ice."])
 chat('price', EVE3, 'a4_chat3_price', ['price', 'neutral', "I'm off duty till sunrise. Then I'm really not."])
 chat('alvarez', EVE3 + ' & quest:dog=done', 'a4_chat3_alvarez', ['alvarez', 'happy', "I'm taking my knitting to Kettle Street tonight. I'm not allowed to say why."])
-chat('gus', EVE3, 'a4_chat3_gus', ['gus', 'neutral', "I'm bringing the boat round. Fish don't sleep either."])
+chat('gus', EVE3, 'a4_chat3_gus', ['gus', 'neutral', "I'm bringing the boat around. Fish don't sleep either."])
 
 chat('otto', 'a4_crew_done & !act4_done', 'a4_chat3_otto', ['otto', 'neutral', "Four men, one night, every bolt. Building's just wrecking with better manners."])
 chat('birdie', 'stage==a4_sunrise', 'a4_chat_birdie_asleep', [B, 'neutral', "Zzz... tusks are extra... zzz."])
@@ -1295,7 +1295,7 @@ LOOKS['lemon'] += [['', "LEMON ICE, 10c. Somebody has painted the ten over a fiv
 LOOKS['waffles'] += [['', "One waffle, shaped like a walrus. Tusks are extra."]]
 LOOKS['urn'] = [['stage==a4_sunrise', "Dot's coffee. It's been up all night too. (Full health.)"]]
 LOOKS['kids_photo'] = [
-    ['a4_booth_done', "Two kids, one candy floss, AUG. '79. THEY OWE ME FOR ELEVEN RIDES. Pinned next to it: four new pictures. TWELVE."],
+    ['a4_booth_done', "Two kids, one cotton candy, AUG. '79. THEY OWE ME FOR ELEVEN RIDES. Pinned next to it: four new pictures. TWELVE."],
 ]
 LOOKS['table_three'] = [['act4_done', "RESERVED. GEORGIE. NO RUSH."]]
 LOOKS['ticket_house'] = [['act4_done', "The card in the window. The last three words are crossed out. BACK."],

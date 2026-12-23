@@ -854,7 +854,7 @@ The shipped talk rows change at `boss_rook`, so without new ones the old cast ta
 |`benny`|"Victor's keeping his mouth shut for this roof. First time he ever did."|"Read that note again, kid. He was always better with a pencil."|"Twenty kids, one fair, no ring. I'm bringing ice."|
 |`price`|"Forty-one G.C.s, kid. I'm on twenty-six."|"If you get upstairs, look for a shelf with my files on it."|"I'm off duty till sunrise. Then I'm really not."|
 |`alvarez`|"Biscuit bit a man in gloves. The man apologized to Biscuit."|"Biscuit won't walk past that gate. He sits down and looks at the sea."|"I'm taking my knitting to Kettle Street tonight. I'm not allowed to say why."|
-|`gus`|"They said Greyline was finished. Finished what?"|"Low water at ten. That pier's got legs like a heron."|"I'm bringing the boat round. Fish don't sleep either."|
+|`gus`|"They said Greyline was finished. Finished what?"|"Low water at ten. That pier's got legs like a heron."|"I'm bringing the boat around. Fish don't sleep either."|
 
 After the ending: Tess "I play it at three. All of it."; Benny and Price keep their shipped rows, Price's booth line now on `act3_done | game_complete`.
 

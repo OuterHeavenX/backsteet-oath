@@ -22,7 +22,7 @@ const WALRUS_SEAT := Vector2(526, 247)   # her other side: it has the window fro
 ## Who is in the hall at five to twelve: the sheet, where they stand once there is a floor to dance on, which way they look and how
 ## much they rock with the organ. Two who stand together rock in step; the two pictures of couples dance themselves.
 const GUESTS := [["townb", 300, 223, 1, 1.0], ["townd", 313, 225, 1, 1.0], ["gus", 350, 235, 1, 0.4], ["pair_townc_towna", 404, 231, 1, 0.0],
-	["rosa", 463, 227, 1, 0.3], ["townc", 477, 229, -1, 0.3], ["pair_townb_townd", 546, 233, -1, 0.0], ["towna", 598, 228, -1, 0.8],
+	["rosa", 463, 227, 1, 0.3], ["townc", 477, 229, -1, 0.3], ["pair_townb_townd", 546, 233, -1, 0.0], ["alvarez", 336, 233, 1, 0.4],
 	["townd", 634, 229, -1, 1.0], ["townc", 647, 227, -1, 1.0], ["marv", 812, 225, 1, 0.5], ["towna", 827, 228, 1, 0.5],
 	["rosa", 946, 226, -1, 0.0], ["townb", 960, 229, -1, 0.6]]
 
@@ -1477,6 +1477,7 @@ func _four_in_the_morning(room: Node) -> void:
 			sheet.queue_free()
 		return
 	Story.busy = true
+	next.set_cutscene(true)            # nobody walks about in the dark
 	await wait(next, 2.4)
 	if is_instance_valid(sheet):
 		create_tween().tween_property(title, "modulate:a", 0.0, 0.5)
@@ -1484,6 +1485,7 @@ func _four_in_the_morning(room: Node) -> void:
 	await SceneFlow.fade_in(1.2)
 	if valid(next):
 		save()
+		next.set_cutscene(false)
 		Story.busy = false
 
 ## A save that was made up there after all (the wheel is over, the morning has not begun): down to the Midway.

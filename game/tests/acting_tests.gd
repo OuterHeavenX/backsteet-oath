@@ -266,6 +266,17 @@ func test_bubbles() -> void:
 	var low: float = (b.position.y + 5.0 - c.position.y) * c.zoom.y + get_viewport().get_visible_rect().size.y * 0.5
 	check(low <= w.hud.boss_box.get_global_rect().position.y, "a voice from the front stays above the boss bar (%.0f, bar from %.0f)" % [low, w.hud.boss_box.get_global_rect().position.y])
 	w.hud.boss_box.visible = false
+	w.hud.toast("A message at the top of the picture.")
+	w.hud.toast("And a second one under it.")
+	await frames(20)
+	r.call_from(Vector2(r.cam_x, 60.0), "Up here, sir!", 2.0)
+	await frames(4)
+	b = r.bubbles.back()
+	var notes := 0.0
+	for note in w.hud.toast_box.get_children():
+		notes = maxf(notes, note.get_global_rect().end.y)
+	var head: float = (b.position.y - b.box.y - c.position.y) * c.zoom.y + get_viewport().get_visible_rect().size.y * 0.5
+	check(notes > 40.0 and head >= notes, "a voice from above is read under the messages (%.0f, messages to %.0f)" % [head, notes])
 
 ## A message, the LEVEL UP card and a new objective do not lie over somebody who is talking: they come when he has finished.
 func test_messages_wait() -> void:

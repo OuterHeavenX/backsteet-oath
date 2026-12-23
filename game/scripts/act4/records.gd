@@ -257,6 +257,8 @@ func errand_shred(room, e: Enemy, event: String, _i: int) -> void:
 
 ## He says it when he has got his breath back, if he is still there.
 func _desk_word(room, e: Enemy, id: String) -> void:
+	if not await wait(room, 1.6):      # the big word is over his head until then
+		return
 	await until(room, func(): return not is_instance_valid(e) or e.state not in ["hurt", "knockdown"], 3.0)
 	if valid(room) and is_instance_valid(e) and not e.dead:
 		room.call_out(e, str(Content.bubbles[id][0][1]), 2.4)

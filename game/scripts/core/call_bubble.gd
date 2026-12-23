@@ -110,6 +110,9 @@ func _in_sight() -> Vector2:
 	var at := get_global_transform_with_canvas()
 	var k := maxf(at.get_scale().y, 0.01)
 	var low: float = 3.0 + (w.hud.bar_top.get_global_rect().end.y if w.hud.bar_top.visible else 0.0)
+	for note in w.hud.toast_box.get_children():      # under a message, not behind it
+		if note is Control and note.modulate.a > 0.3 and absf(at.origin.x - note.get_global_rect().get_center().x) < box.x * 0.5 * k + note.size.x * 0.5 + 2.0:
+			low = maxf(low, note.get_global_rect().end.y + 3.0)
 	var plate: Control = w.hud.plate
 	if plate.is_visible_in_tree() and plate.modulate.a > 0.1 and at.origin.x - box.x * 0.5 * k < plate.get_global_rect().end.x:
 		low = maxf(low, plate.get_global_rect().end.y + 3.0)

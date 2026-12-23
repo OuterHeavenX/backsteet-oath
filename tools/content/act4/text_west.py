@@ -811,11 +811,11 @@ LINES['a4_pepper_peace'] = [
     ['pepper', HAP, "We're friends now. That's four dollars."],
 ]
 LINES['a4_kids_photo'] = [
-    ['narrator', NEU, "Forty photographs of children. In one: two of them, one candy floss. AUG. '79. THEY OWE ME FOR ELEVEN RIDES."],
+    ['narrator', NEU, "Forty photographs of children. In one: two of them, one cotton candy. AUG. '79. THEY OWE ME FOR ELEVEN RIDES."],
 ]
 LINES['a4_kids_photo_tess'] = [
-    ['narrator', NEU, "Forty photographs of children. In one: two of them, one candy floss. AUG. '79. THEY OWE ME FOR ELEVEN RIDES."],
-    ['tess', NEU, "That was my candy floss."],
+    ['narrator', NEU, "Forty photographs of children. In one: two of them, one cotton candy. AUG. '79. THEY OWE ME FOR ELEVEN RIDES."],
+    ['tess', NEU, "That was my cotton candy."],
     ['nico', NEU, "I was holding it for you."],
 ]
 

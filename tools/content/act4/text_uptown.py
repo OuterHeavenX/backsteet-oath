@@ -165,7 +165,7 @@ LINES['a4_model_1'] = [
     ['nico', 'surprised', "Mara? How'd you get up here?"],
     ['mara', 'neutral', "Toolbox. Nobody stops a toolbox. Now look at this. White towers, private beach, tiny umbrellas."],
     ['nico', 'neutral', "Where's Kettle Street?"],
-    ['mara', 'angry', "The gray ramp. LOADING BAY 4. That's Dot, that's Tess, that's everybody. We're where the trucks turn round."],
+    ['mara', 'angry', "The gray ramp. LOADING BAY 4. That's Dot, that's Tess, that's everybody. We're where the trucks turn around."],
 ]
 LINES['a4_model_2'] = [
     ['mara', 'neutral', "And there's the name, in brass. G.C. Grand Crescent. It's not a person. It's a building."],
@@ -626,7 +626,7 @@ SCENES['a4_tell'] = [
 ]
 
 LINES['a4_phone_1'] = [
-    ['tess', 'neutral', "Vale? Floor 31 went dead on me. I've been ringing every phone in that building."],
+    ['tess', 'neutral', "Vale? Floor 31 went dead on me. I've been calling every phone in that building."],
     ['nico', 'neutral', "G.C. is Georgina Crane. It's Rook's deal again. You keep the shop, the street goes, and I don't tell you why."],
     ['tess', 'neutral', "How long have you known?"],
 ]
@@ -845,7 +845,7 @@ SCENES['velvet3'] = [
 ]
 
 LINES['velvet4_offer'] = [
-    ['odette', 'neutral', "Your mechanic had that brass line up by lunch. Two hundred yards. It went round my stoop like I was a puddle."],
+    ['odette', 'neutral', "Your mechanic had that brass line up by lunch. Two hundred yards. It went around my stoop like I was a puddle."],
     ['odette', 'neutral', "Now it's a heap, and somebody has to say what it is. I've said plenty on this street. You say."],
 ]
 LINES['velvet4_sell'] = [['odette', 'happy', "Three hundred dollars. Do you know what they paid to put it down? Buy yourself a coat that shuts."]]
@@ -978,7 +978,7 @@ CHAT['alvarez'] = [{'if': EVENING_2 + ' & quest:dog=done', 'say': 'alvarez_a4_2'
 CHAT['gus'] = [{'if': EVENING_2, 'say': 'gus_a4_2'}]
 
 # New people. Offers and reminders of their jobs go above these rows.
-LINES['odette_a4_2'] = [['odette', 'neutral', "Jett rang. He wants to know if I've fed you. I said you look late, not hungry."]]
+LINES['odette_a4_2'] = [['odette', 'neutral', "Jett called. He wants to know if I've fed you. I said you look late, not hungry."]]
 LINES['odette_a4_3'] = [['odette', 'neutral', "There's a fair, I hear. I'm not leaving this house for it. Tell it I'll wave."]]
 LINES['odette_velvet3'] = [['odette', 'happy', "Sundays at four. He's never late and he's never right."]]
 LINES['odette_velvet4'] = [['odette', 'happy', "That cardigan was knitted straight. Do it a favor and stand up in it."]]

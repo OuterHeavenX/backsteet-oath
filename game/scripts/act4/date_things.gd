@@ -375,7 +375,12 @@ class Spot extends Node2D:
 		draw_colored_polygon(_oval(48.0 * k, 18.0 * k), Color(warm, (0.10 + 0.10 * pulse) * power))
 		var top := Color(warm, 0.0)
 		var low := Color(warm, 0.10 * power)
-		draw_polygon(PackedVector2Array([Vector2(-9, -250), Vector2(9, -250), Vector2(46 * k, 0), Vector2(-46 * k, 0)]), PackedColorArray([top, top, low, low]))
+		var cone := PackedVector2Array([Vector2(-9, -250), Vector2(9, -250)])      # it ends round, on the front half of the oval
+		var cols := PackedColorArray([top, top])
+		for i in 15:
+			cone.append(Vector2(cos(PI * i / 14.0) * 48.0, sin(PI * i / 14.0) * 18.0) * k)
+			cols.append(low)
+		draw_polygon(cone, cols)
 
 	func _oval(rx: float, ry: float) -> PackedVector2Array:
 		var pts := PackedVector2Array()

@@ -251,7 +251,7 @@ LINES['paint1_offer'] = [
 LINES['paint1_fetch'] = [
     ['hank', 'neutral', "Furnace orange? For a mural? On Bay 2?"],
     ['hank', 'happy', "...Forty years I've looked at that wall. Tell the kid to paint it loud."],
-    ['hank', 'neutral', "Here. Two tins. It's the stuff we put on the crane hooks. It'll outlast the crane."],
+    ['hank', 'neutral', "Here. Two cans. It's the stuff we put on the crane hooks. It'll outlast the crane."],
 ]
 LINES['paint1_start'] = [
     ['kiki', 'happy', "Furnace orange! Look at it, it's practically warm."],
@@ -339,7 +339,7 @@ LINES['paint4_ready'] = [['kiki', 'happy', "A photo of the real Line 4? Kessler 
 LINES['paint_wall_back'] = [['kiki', 'neutral', "Okay, take two. Keep them off me this time, yeah?"]]
 
 ITEMS['furnace_orange'] = OD([('name', 'Furnace Orange'), ('kind', 'key'), ('icon', 'paint_tins'),
-                              ('desc', "Two tins of Hank's crane-hook paint. For Kiki's wall at Bay 2.")])
+                              ('desc', "Two cans of Hank's crane-hook paint. For Kiki's wall at Bay 2.")])
 ITEMS['uv_lamps'] = OD([('name', 'UV Lamps'), ('kind', 'key'), ('icon', 'uv_lamps'),
                         ('desc', "Three blacklights from Glow Golf (1984-1991). For Kiki's wall on Arcade Row.")])
 ITEMS['marine_paint'] = OD([('name', 'Marine Paint'), ('kind', 'key'), ('icon', 'marine_paint'),
@@ -385,7 +385,7 @@ LINES['train1_offer'] = [
     ['otis', 'neutral', "Heard something from up top. Greyline's sending a scrap crew for Number 9 on Friday. Last train on the line. She's been sitting in the vault siding since '79."],
     ['otis', 'sad', "Forty years I rode her. I'd like to take her out once more before they cut her up. Kessler Street to Floodgate and back. One last run."],
     [N, 'surprised', "Does she still run?"],
-    ['otis', 'neutral', "She'll run. She won't move an inch without her dead man's handle, though. And a Mole called Digger Vos swings it round Tunnel 3 like a club."],
+    ['otis', 'neutral', "She'll run. She won't move an inch without her dead man's handle, though. And a Mole called Digger Vos swings it around Tunnel 3 like a club."],
     [N, 'happy', "Then I'll take it off him."],
 ]
 LINES['train1_wait'] = [['otis', 'neutral', "Digger Vos. Big fella, out in Tunnel 3, past the work cart. Brass handle, about yay long."]]

@@ -26,6 +26,7 @@
   "a4_pier a4_ladder_done": "Somebody runs this place. Try the carousel, at the west end of the Midway.",
   "a4_uptown": "The pier's license is at Greyline. Take the bus to the Marquee Strip, then Velvet Street up to the Plaza.",
   "a4_uptown @up_velvet": "The hill car at the east end of Velvet Street goes up to the Plaza.",
+  "a4_uptown @up_incline": "The hill car goes up to the Plaza.",
   "a4_uptown @up_plaza": "Greyline's front door is at the east end of the Plaza. The license is inside.",
   "a4_tower": "Find the pier's license in Greyline's records, on Floor 31.",
   "a4_tower boss_quill": "You have the license. The door marked PRIVATE is open.",
@@ -39,7 +40,8 @@
   "a4_date a4_booth_done": "Milk Bottle Alley, past the taffy kitchen. Tess has a bat and an opinion.",
   "a4_date a4_bottles_done": "The carousel hall, at the west end of the Midway. There's music.",
   "a4_date a4_dance_done": "The wheel, out on Wheel Pier. Two seats.",
-  "a4_sunrise": "Something is coming to the end of the pier. Go west, to the wheel.",
+  "a4_sunrise": "Two hours until sunrise. Dot has coffee on the Midway.",
+  "a4_sunrise a4_four_seen": "Something is coming to the end of the pier. Go west, to the wheel.",
   "a4_sunrise georgina_intro_seen": "Keep the pier lit until the sun comes up.",
   "a4_sunrise boss_georgina": "The sun is up. Walk down Kettle Street.",
   "epilogue act4_done": "The pier is open. Walk it with Tess, and see who else has work for you."
@@ -59,7 +61,8 @@
   "a4_fair a4_crew_done": "Licensed and open. Now it needs every lamp it has, and the Front Desk will want them off again.",
   "a4_date": "Walk with her: the photo booth, the bottle stall, the carousel, then the wheel. Everything else is optional and open all night.",
   "a4_date a4_dance_done": "Through the carousel hall and out over the water. Everything else is open all night.",
-  "a4_sunrise": "Two hours to go. Coffee is on the Midway. Georgina Crane is at the end of the pier with a wrecking ball.",
+  "a4_sunrise": "It is four in the morning. The pier is licensed, open and lit, and nobody has gone home.",
+  "a4_sunrise a4_four_seen": "Two hours to go. Georgina Crane is at the end of the pier with a wrecking ball.",
   "a4_sunrise boss_georgina": "No hurry.",
   "epilogue act4_done": "Tess is at Rosie's Records and waits under the arch on Tuesdays. Harold on the Midway, Odette on Velvet Street and Mags in the Plaza kitchen have work. The Alley Cat Cup can be replayed for cash."
  }
