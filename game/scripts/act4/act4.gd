@@ -12,6 +12,10 @@ func part_names() -> Array:
 func folder() -> String:
 	return "res://scripts/act4/%s.gd"
 
+## Before the end of the third act only west.gd has something to do: it says whether Tess is at home (the flag tess_out).
+func needed() -> int:
+	return super() if world == null or GameState.ng_cycle > 0 or GameState.check("stage>=dockgate") else 1
+
 ## Act IV is being played: from the hammering on Kettle Street to the last step west.
 func on() -> bool:
 	return GameState.stage.begins_with("a4_")
