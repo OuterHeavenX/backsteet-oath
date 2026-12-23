@@ -497,10 +497,11 @@ func _go_home(r: int) -> bool:
 	await tent.until(room, func(): return not tent.mine(r) or two.all(func(b): return not is_instance_valid(b) or b.state in ["idle", "walk"]), 1.6)
 	if not tent.mine(r):
 		return false
-	for k in 34:
+	var ticks := 54 if two.any(func(b): return is_instance_valid(b) and b.has_pose("bow")) else 34
+	for k in ticks:
 		for b in two:
 			if is_instance_valid(b):
-				_bend(b, sin(PI * (k + 1) / 34.0))
+				_bend(b, float(k + 1) / ticks)
 		await room.get_tree().physics_frame
 		if not tent.mine(r):
 			return false
@@ -510,11 +511,14 @@ func _go_home(r: int) -> bool:
 	tent.guests = []
 	return true
 
-## A bow for whoever has no drawing of one: from the feet, towards the two of them.
+## A bow towards the two of them, `k` = how much of it is over (0 to 1): everybody has their own; who has no drawing of one bends from the feet.
 func _bend(b: Actor, k: float) -> void:
 	b.facing = 1 if room.player.position.x >= b.position.x else -1
+	if b.has_pose("bow"):
+		b.scripted_anim = "bow" if k < 0.92 else ""
+		return
 	b.scripted_anim = "talk"
-	b.lean = 0.42 * k * b.facing
+	b.lean = 0.42 * sin(PI * k) * b.facing
 
 # ---- and Benny
 func _benny(r: int) -> bool:
@@ -773,8 +777,12 @@ func _bows(n: int, r: int, benny: Actor) -> bool:
 		Audio.sfx("applause", -5.0 + 2.5 * i)
 		if i > 0:
 			Audio.sfx("crowd_cheer", -5.0 + 2.5 * i)
+		var there := benny != null and is_instance_valid(benny)
+		var stood := benny.scripted_anim if there else ""
+		if there and benny.has_pose("bow"):
+			benny.scripted_anim = "bow"
 		for k in 48:
-			if benny != null and is_instance_valid(benny):
+			if there and is_instance_valid(benny) and not benny.has_pose("bow"):
 				benny.lean = 0.42 * sin(PI * (k + 1) / 48.0)
 			if not await _w(1.0 / 60.0, r):
 				return false
@@ -782,6 +790,8 @@ func _bows(n: int, r: int, benny: Actor) -> bool:
 		if not await _w(0.35, r):
 			return false
 		row.frame = 0
+		if there and is_instance_valid(benny):
+			benny.scripted_anim = stood
 		room.pair_end(true)
 	return true
 

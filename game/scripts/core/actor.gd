@@ -1015,8 +1015,11 @@ func _pose(pose: String) -> Array:
 	if rest_t < 6 and float(SpriteLib.anim_def(sheet, pose).get("stride", 0.0)) > 0.0:
 		return [pose, "stride", 0]
 	pose = STROLL_REST.get(pose, pose)
-	if pose in ["sit", "stand"] and is_speaking():
-		return ["sit_talk" if pose == "sit" else "talk", "talk", room.talk_pace()]
+	if is_speaking():
+		if pose in ["sit", "stand"]:
+			return ["sit_talk" if pose == "sit" else "talk", "talk", room.talk_pace()]
+		if sheet.get("anims", {}).has(pose + "_talk"):      # who darns puts the sock down to say something
+			return [pose + "_talk", "loop", 0]
 	return [pose, "loop", 0]
 
 func _anim_for_state() -> Array:

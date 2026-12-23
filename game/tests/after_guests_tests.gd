@@ -427,7 +427,7 @@ func _jett() -> void:
 			_place(nico(), 560, 335 if g.strip.position.y < 300.0 else 250)
 		await frames(1)
 	check(passes[0] == 3 and lost == before, "jett: three passes, and none of them met him (%d)" % passes[0])
-	check(g.pose == "victory" and g.b.position.distance_to(Vector2(640, 281)) < 20.0, "jett: \"Thank you! Thank you!\"")
+	check(g.pose in ["bow", "victory"] and g.b.position.distance_to(Vector2(640, 281)) < 20.0, "jett: \"Thank you! Thank you!\"")
 	await frames(16)
 	await snap("jett_3_bow")
 	await _over(g)

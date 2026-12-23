@@ -181,4 +181,4 @@ func _bows() -> void:
 	room.spawn_fx("land_dust", b.position, 0.0)
 	safe = false
 	tell(2)
-	await open_for(int(tn("bar", "bow", 40.0)), "victory")
+	await open_for(int(tn("bar", "bow", 40.0)), "bow" if b.has_pose("bow") else "victory")
