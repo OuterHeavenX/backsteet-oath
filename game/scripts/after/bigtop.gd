@@ -726,7 +726,8 @@ func fighting() -> bool:
 
 ## One of the guests has tapped out.
 func guest_out(g: BtGuest) -> void:
-	show.air("win")
+	if company == null:              # in the last evening it is only over when Benny says so
+		show.air("win")
 	_stars()
 	_spots_off(g.b)
 	if g.b.is_inside_tree():

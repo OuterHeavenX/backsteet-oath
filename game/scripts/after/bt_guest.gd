@@ -282,9 +282,10 @@ func was_hit(_attacker: Actor, _d: Dictionary) -> void:
 	if not out and b.hp <= 1 and tricks >= marks().size():
 		tap_out()
 
-## Shares of his health at which he stops until his trick has been played once more: every main event shows it three times.
+## Shares of his health at which he stops until his trick has been played once more: every main event shows it three times. Whoever only
+## looks in shows it once, however quickly he is beaten.
 func marks() -> Array:
-	return [] if visit >= 0 else tent.own().get("num", {}).get("trick_at", [])
+	return [tn("company", "visit_at", 0.4)] if visit >= 0 else tent.own().get("num", {}).get("trick_at", [])
 
 func _mark() -> int:
 	return int(b.max_hp * float(marks()[tricks])) if tricks < marks().size() else 1
