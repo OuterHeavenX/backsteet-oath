@@ -489,28 +489,26 @@
   "bw_carousel": {"events+": [{"id": "bt_find", "at": 960, "from_east": true, "requires": "act4_done & !bt_open"}]}
  },
  "attacks": {
-  "enemy": {
-   "otto_bull": {
-    "anim": "run_punch",
-    "startup": 80,
-    "active": 130,
-    "recovery": 20,
-    "power": 15,
-    "x": [0, 34],
-    "z": [6, 54],
-    "depth": 12,
-    "hitstun": 30,
-    "kb": 280,
-    "launch": 180,
-    "knockdown": true,
-    "multi": true,
-    "move": 270,
-    "armor": [0, 210],
-    "telegraph": true,
-    "sfx": "slam",
-    "hitstop": 6,
-    "shake": 3
-   }
+  "otto_bull": {
+   "anim": "run_punch",
+   "startup": 80,
+   "active": 130,
+   "recovery": 20,
+   "power": 15,
+   "x": [0, 34],
+   "z": [6, 54],
+   "depth": 12,
+   "hitstun": 30,
+   "kb": 280,
+   "launch": 180,
+   "knockdown": true,
+   "multi": true,
+   "move": 270,
+   "armor": [0, 210],
+   "telegraph": true,
+   "sfx": "slam",
+   "hitstop": 6,
+   "shake": 3
   }
  },
  "weapons": {

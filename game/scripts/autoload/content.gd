@@ -254,10 +254,25 @@ func validate() -> PackedStringArray:
 		var a: String = w.get("attack", "")
 		if a != "" and not attacks.has(a):
 			errs.append("weapon %s unknown attack %s" % [wid, a])
+	for a in attacks:                      # the table is flat here: a section laid over it would hide every blow inside it
+		if not attacks[a].has("power"):
+			errs.append("attack %s has no power (a section where a blow should be?)" % a)
 	for arch in enemies.get("archetypes", {}):
 		for pair in enemies.archetypes[arch].get("attacks", []):
 			if not attacks.has(pair[0]):
 				errs.append("archetype %s unknown attack %s" % [arch, pair[0]])
+	for gang in enemies.get("gangs", {}):
+		var own_blows: Dictionary = enemies.gangs[gang].get("as", {})
+		for arch in own_blows:
+			if own_blows[arch] is Dictionary:
+				for pair in own_blows[arch].get("attacks", []):
+					if not attacks.has(pair[0]):
+						errs.append("gang %s %s unknown attack %s" % [gang, arch, pair[0]])
+	for boss in enemies.get("bosses", {}):
+		if enemies.bosses[boss] is Dictionary:
+			for pair in enemies.bosses[boss].get("attacks", []):
+				if pair is Array and not attacks.has(pair[0]):
+					errs.append("boss %s unknown attack %s" % [boss, pair[0]])
 	for sid in shops:
 		var s: Dictionary = shops[sid]
 		for entry in s.get("stock", []):

@@ -612,13 +612,11 @@
   "sx_sea": {"waves": [], "npcs": [], "events": []}
  },
  "attacks": {
-  "enemy": {
-   "insp_punch": {"anim": "punch_c", "startup": 16, "active": 4, "recovery": 26, "power": 10, "x": [4, 34], "z": [14, 44], "depth": 8, "hitstun": 30, "kb": 170, "launch": 130, "knockdown": true, "sfx": "ticket_punch", "telegraph": true, "hitstop": 6},
-   "insp_gate": {"anim": "swing", "startup": 18, "active": 6, "recovery": 26, "power": 8, "x": [2, 46], "z": [6, 46], "depth": 14, "hitstun": 24, "kb": 260, "sfx": "weapon_hit_metal", "telegraph": true, "hitstop": 5}
-  },
   "crisp_glove": {"anim": "punch_c", "startup": 14, "active": 4, "recovery": 24, "power": 9, "x": [4, 36], "z": [14, 44], "depth": 9, "hitstun": 26, "kb": 220, "launch": 90, "sfx": "punch_heavy", "telegraph": true, "hitstop": 5},
   "crisp_spotless": {"anim": "punch_c", "startup": 20, "active": 4, "recovery": 24, "power": 9, "x": [4, 36], "z": [14, 44], "depth": 9, "hitstun": 26, "kb": 220, "launch": 140, "sfx": "punch_heavy", "telegraph": true, "hitstop": 5, "knockdown": true},
-  "crisp_clip": {"anim": "punch_b", "startup": 10, "active": 32, "recovery": 22, "power": 5, "x": [4, 34], "z": [14, 44], "depth": 9, "hitstun": 15, "kb": 40, "hits": 3, "interval": 14, "sfx": "ticket_punch", "telegraph": true, "hitstop": 3}
+  "crisp_clip": {"anim": "punch_b", "startup": 10, "active": 32, "recovery": 22, "power": 5, "x": [4, 34], "z": [14, 44], "depth": 9, "hitstun": 15, "kb": 40, "hits": 3, "interval": 14, "sfx": "ticket_punch", "telegraph": true, "hitstop": 3},
+  "insp_punch": {"anim": "punch_c", "startup": 16, "active": 4, "recovery": 26, "power": 10, "x": [4, 34], "z": [14, 44], "depth": 8, "hitstun": 30, "kb": 170, "launch": 130, "knockdown": true, "sfx": "ticket_punch", "telegraph": true, "hitstop": 6},
+  "insp_gate": {"anim": "swing", "startup": 18, "active": 6, "recovery": 26, "power": 8, "x": [2, 46], "z": [6, 46], "depth": 14, "hitstun": 24, "kb": 260, "sfx": "weapon_hit_metal", "telegraph": true, "hitstop": 5}
  },
  "weapons": {
   "signal_pole": {"name": "Signal Pole", "family": "long", "attack": "swing_long", "power": 12, "durability": 22, "throw_power": 10, "throw": "spin", "icon": "w_signal_pole", "sprite": "signal_pole"},
