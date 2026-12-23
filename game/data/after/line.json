@@ -8,8 +8,8 @@
    "gate": {"secs": 40, "per_man": 3, "walk": 46, "run": 150, "tired": [50, 44], "dash": 30},
    "trunks": {"every": 110, "warn": 70, "front": 230, "share": 0.08, "count": 14, "cash": 4, "hat_every": 6},
    "tide": {"every": 480, "warn": 84, "push": 110},
-   "car": {"speed": 36, "foes": 7, "every": 330, "share": 0.05},
-   "express": {"secs": [45, 60]},
+   "car": {"speed": 36, "foes": 7, "every": 300, "share": 0.05, "warn": 90},
+   "express": {"secs": [45, 60], "hp": 0.55},
    "dark": {"seen": [18, 27], "speed": 50, "level": 0.28, "half": 0.62, "look": [40, 54]},
    "hush": {"near": 70},
    "mail": {"speed": 0.75, "secs": 75},
@@ -24,7 +24,8 @@
    "record": {"most": 3},
    "lost": {"speed": 62, "secs": 75, "near": 110, "sits": 120, "late": 150},
    "tea": {"share": 0.45},
-   "box": {"show": [34, 44]}
+   "box": {"show": [34, 44]},
+   "lastcall": {"ticks": 480}
   },
   "stops": {
    "check": {
@@ -339,6 +340,17 @@
     "kowal": ["You snore like a winch. I slept like a baby.", "I told them the bench. They wanted to file you."],
     "nobody": ["Nobody there. The blanket has been tucked in on both sides.", "Nobody there. There's a cup next to you, still warm, and somebody's cap going round the corner."]
    }
+  },
+  "stop_words": {
+   "tide": {"stone": ["One at a time on the stone, young man.", "This one's taken.", "I saw it first. In 1939."], "wet": ["My good socks!", "Seventeen years I've kept these dry!", "I'll be a moment!"]},
+   "mail": {"back": "Return to sender.", "theirs": "Is that for us?", "got": "Mail! Actual mail!"},
+   "hush": {"stir": "Mm?", "year": "What year is it?", "answer": "(Eighty-eight.)", "still": "Still?"},
+   "car": {"brakes": "No brakes, young man.", "room": "Room for one more?", "gap": "MIND THE GAP", "away": "FORWARDED", "end": "ALL OUT"},
+   "express": {"clock": "EXPRESS", "clock_day": "NUMBER 9", "late": "The six fifteen!", "day": "Number 9!", "along": "I'm on it! I'm on it!"},
+   "choir": {"ask": "Young man. We're one triangle short.", "late": "...One.", "poor": "Thursdays, young man. We practice Thursdays.", "good": "Seventeen years without a triangle. It was the triangle!"},
+   "cake": {"talk": ["Sixty-one today. They took me on for the summer.", "Blow. I haven't got the breath.", "I wished for a passenger. Every year.", "...Now I'll have to think of something else."]},
+   "moles": {"talk": ["It's open. It's a hole.", "This isn't work. It's a hobby.", "Go on. Mind your head. Straight on to the station."]},
+   "lastcall": {"right": ["My stop!", "That's me!", "Already?", "So it does stop there.", "Thank you, young man. I'd have slept to the sea."], "wrong": ["Is this {place}?", "No.", "Then why are you here?"], "late": "...He'll get the next one."}
   }
  },
  "rooms": {
@@ -509,7 +521,8 @@
  },
  "weapons": {
   "signal_pole": {"name": "Signal Pole", "family": "long", "attack": "swing_long", "power": 12, "durability": 22, "throw_power": 10, "throw": "spin", "icon": "w_signal_pole", "sprite": "signal_pole"},
-  "hatbox": {"name": "Hatbox", "family": "throwable", "attack": "", "power": 0, "durability": 1, "throw_power": 9, "throw": "break", "icon": "w_hatbox", "sprite": "hatbox", "break_fx": "dust", "break_sfx": "cloth"}
+  "hatbox": {"name": "Hatbox", "family": "throwable", "attack": "", "power": 0, "durability": 1, "throw_power": 9, "throw": "break", "icon": "w_hatbox", "sprite": "hatbox", "break_fx": "dust", "break_sfx": "cloth"},
+  "mail_sack": {"name": "Mail Sack", "family": "heavy", "attack": "", "power": 0, "durability": 1, "throw_power": 14, "throw": "bounce", "knockdown": true, "carry": true, "icon": "mailbag", "sprite": "hatbox"}
  },
  "captions": {
   "rec_arguments": [["tess_radio", "A, for Arguments. My mother never lost one. Every fourth word is for the whole room.", 4.4]],
@@ -640,6 +653,13 @@
   "rec new": "NEW",
   "rec out": "Off the pile: {n}",
   "land talk": "Talk",
-  "land somewhere": "no fixed address"
+  "land somewhere": "no fixed address",
+  "sx_mail_tube": "TUBE",
+  "sx_mail_sack": "SACK",
+  "sx_tap": "TAP",
+  "sx_tap_him": "Tap him on the shoulder",
+  "sx_ting": "TING",
+  "sx_blow": "BLOW",
+  "sx_go_in": "GO IN"
  }
 }
