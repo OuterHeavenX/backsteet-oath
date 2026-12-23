@@ -109,10 +109,13 @@ func _watch(c: Chalk, a: Actor) -> void:
 		_toll(c)
 	else:
 		count("jumped")
+		if a.state != "knockdown":
+			mid(2, true)
 
 func _toll(_c: Chalk) -> void:
-	paid += 1
-	GameState.add_cash(-1)
+	if GameState.cash > 0:               # out of an empty pocket he pays nothing, and gets nothing back
+		paid += 1
+		GameState.add_cash(-1)
 	Audio.sfx("coin", -4.0)
 	room.float_text(nico().position + Vector2(0, -52), Act4Part.short("hat dollar"), Color(0.98, 0.86, 0.40))
 	count("toll")

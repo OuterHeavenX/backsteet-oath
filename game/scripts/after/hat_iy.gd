@@ -68,7 +68,7 @@ func _shift() -> void:
 	Audio.sfx("whistle")
 	Audio.sfx("train_horn", -12.0)
 	count("shift")
-	mid(0)
+	mid(0 if shifts < 3 else 2)          # the fourth time nobody comes
 	if shifts < 3:
 		shifts += 1
 		for e in kind.standing():

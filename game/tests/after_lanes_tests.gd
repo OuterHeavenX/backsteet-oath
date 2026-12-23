@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## TIMES prints how long that took.
 
 const PARTS := ["dark", "darkkick", "darkhot", "darkidle", "candle", "walk", "walkkick", "walkhot", "walkidle", "traits", "traits2", "carry", "carrykick", "carryhot", "carryidle", "things", "things2",
-	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "rest", "rest2", "warm", "warm2", "waits", "lies"]
+	"haul", "haulkick", "haulhot", "haulidle", "pieces", "falls", "hangs", "alldark", "allwalk", "allwalk2", "allcarry", "allcarry2", "allhaul", "swans", "rest", "rest2", "warm", "warm2", "waits", "lies", "corner"]
 
 var _over = null
 var _hurt := 0
@@ -519,6 +519,23 @@ func _waits() -> void:
 	check(k._doing == "BESIDE ME", "waits: he says what he waits for (%s)" % k._doing)
 	check(await until(func(): return k._next == 1, 3600), "waits: and dares the gap alone")
 	await _hang_up("waits gap")
+
+## Mr. Somers walks on while Nico fights far behind him: he waits at the corner, and the call is not over the moment the last man falls.
+func _corner() -> void:
+	var k := await _begin("nc_oq_sleep", 0)
+	kill_all()
+	k.who.position.x = k.to_x() - k.dir() * 20.0
+	await put(k.to_x() - k.dir() * 500.0, 284.0)
+	var e: Enemy = k.put(k.one("B"), nico().position + Vector2(200, 0), {"group": 10})
+	e.hp = 99999
+	e.max_hp = 99999
+	await frames(2100)
+	check(After.parts.calls.state == "call", "corner: he waits at the corner while Nico fights")
+	e.hp = 1
+	kill_all()
+	await frames(240)
+	check(After.parts.calls.state == "call", "corner: the last one falls, and it goes on (%s)" % After.parts.calls.state)
+	await _hang_up("corner")
 
 ## What lies about stays within reach and stays where it was put.
 func _lies() -> void:
