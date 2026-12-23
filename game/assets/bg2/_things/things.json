@@ -267,6 +267,7 @@
  "walter_console": {"w": 189, "h": 186, "ox": 103.0, "oy": 158.0, "den": 4, "frames": 2},
  "walter_piano": {"w": 152, "h": 213, "ox": 78.0, "oy": 186.0, "den": 4, "frames": 2},
  "waltz_page": {"w": 126, "h": 299, "ox": 63.0, "oy": 210.0, "den": 6, "frames": 4},
+ "wedding_small": {"w": 125, "h": 100, "ox": 62.6, "oy": 98.0, "den": 6, "frames": 1},
  "wheel_two": {"w": 103, "h": 59, "ox": 54.0, "oy": 58.0, "den": 8, "frames": 5},
  "word_agnes": {"w": 595, "h": 158, "ox": 35.0, "oy": 125.0, "den": 5, "frames": 1},
  "word_chair": {"w": 485, "h": 168, "ox": 35.0, "oy": 128.0, "den": 5, "frames": 1},
