@@ -25,7 +25,7 @@ const AT_WORK := {"LUGGAGE": "lift", "TEA": "offer", "WINDOWS": "look_up", "ROLL
 const WEEKDAY := [[2, "LUGGAGE"], [4, "TEA"], [6, "WINDOWS"], [8, "LUGGAGE"], [10, "ROLL CALL"], [12, "RELIEF"]]
 const RUSH := ["LAMPS", "LUGGAGE", "TEA", "WINDOWS", "ROLL CALL", "LUGGAGE", "RELIEF"]
 const CREW := ["insp_brawler", "insp_flanker", "insp_blocker"]
-const AGAIN := [3, 1]            # so much he has in hand at most after the first and the second call
+const AGAIN := [2, 1]            # so much he has in hand at most after the first and the second call
 const BACK := [15, 10]           # and so many minutes the clock goes back: 6:00, 6:05. The whole evening never lasts five of ours
 const FIVE := 5
 
@@ -888,6 +888,7 @@ func _late_scene() -> bool:
 	if not await _rings() or not await _picks_up():
 		return false
 	a.scripted_anim = "cap_off"
+	flaps.words = ""                                          # nothing in hand any more, and nobody counts
 	for i in 12:                                              # and behind him, row for row
 		flaps.rows([0, 1, 2].map(func(k): return [LineFlaps.time(TILL + 15 * (i + k + 1)), "SERVICE", "LATE" if k == 0 else "", false]))
 		Audio.sfx("clack", -5.0, 0.03, 1.0 - 0.02 * i)

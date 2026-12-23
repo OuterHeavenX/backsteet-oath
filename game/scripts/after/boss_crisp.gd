@@ -173,7 +173,9 @@ func _wipe() -> bool:
 
 ## On her way to a stain nothing stops her: a blow is brushed off like lint. It is on her knees that she can be beaten.
 func hurt(_attacker: Actor, _d: Dictionary, raw: float) -> float:
-	return raw * n("on_the_way", 0.35) if not spot.is_empty() and kneeling == 0 else raw
+	if spot.is_empty():
+		return raw
+	return raw * (n("on_her_knees", 0.8) if kneeling > 0 else n("on_the_way", 0.35))
 
 func soften(d: Dictionary) -> Dictionary:
 	if spot.is_empty():

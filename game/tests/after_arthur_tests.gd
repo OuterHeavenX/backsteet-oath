@@ -112,7 +112,7 @@ func _sea_player(over: Callable, men: bool, asks: bool, fights: bool) -> void:
 			await _strike_at(who.position, "punch")
 		elif asks and s.arthur.can_ask():
 			if await _toward(him.position + Vector2(24.0 if nico().position.x > him.position.x else -24.0, 0), Vector2(9, 7)):
-				await tap("punch", 2)
+				await tap("punch" if men else "interact", 2)      # his fists would hit whoever stands beside him as well
 		elif fights and not enemies().is_empty():
 			var near: Enemy = enemies()[0]
 			for e in enemies():
@@ -508,6 +508,8 @@ func _drill_again() -> void:
 
 ## At the hands of the men, without anybody to protect him: he goes down in the end, and is still worth nothing.
 func _lost() -> void:
+	for id in ["crisp_clip", "crisp_glove", "crisp_spotless"]:
+		check(not Content.attack(id).is_empty(), "lost: %s is a blow the game knows" % id)
 	for at in [["sx_kettle", "guardian"], ["sx_sea", "guardian"]]:
 		await _open(16)
 		worth[0] = null
