@@ -41,6 +41,9 @@ static func hang(r: Node) -> LampStrings:
 	var where := place_of(r.room_id)
 	if where == "":
 		return null
+	for c in r.get_children():
+		if c is LampStrings:          # a call hangs them before the night falls, the room asks once more when he has come in
+			return c
 	var s := LampStrings.new()
 	s.room = r
 	s.place = where

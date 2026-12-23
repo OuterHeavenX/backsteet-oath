@@ -34,6 +34,8 @@ static func on(r: Node) -> CityLights:
 static func hang(r: Node) -> CityLights:
 	if r.room_id != ROOM:
 		return null
+	if on(r) != null:
+		return on(r)
 	var c := CityLights.new()
 	r.add_child(c)
 	return c

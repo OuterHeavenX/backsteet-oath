@@ -19,6 +19,9 @@ var _tex: Texture2D
 static func hang(r: Node) -> Pennies:
 	if r.room_id != ROOM:
 		return null
+	for c in r.get_children():
+		if c is Pennies:
+			return c
 	var p := Pennies.new()
 	p.room = r
 	r.add_child(p)

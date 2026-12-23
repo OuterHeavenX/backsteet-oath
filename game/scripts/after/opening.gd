@@ -59,7 +59,7 @@ func objective() -> String:
 
 func pause_card() -> Dictionary:
 	var left := range(1, 13).filter(func(i): return carries(i))
-	if left.is_empty() or After.job != null:
+	if left.is_empty() or After.job != null or not has("act4_done"):      # (in a story told again they wait in the bag)
 		return {}
 	return {"text": Content.item_name("mailbag") if Content.has_method("item_name") else "First Mail to the Sea", "off": true, "do": Callable(),
 		"sub": ", ".join(left.map(func(i): return Content.character_name(str(_letter(i).npc)) if i < 12 else "41 Kettle Street"))}
@@ -251,7 +251,7 @@ func talk_gus(room, npc) -> bool:
 
 ## Forty-nine years with a headache: she gets the answer herself.
 func talk_hollis_sister(room, npc) -> bool:
-	if room.room_id != "cm_pier" or int(book().get("l5b", 0)) != 1 or not carries(5) or not _story().quiet(room):
+	if not has("act4_done") or room.room_id != "cm_pier" or int(book().get("l5b", 0)) != 1 or not carries(5) or not _story().quiet(room):
 		return false
 	_story().set_letter("given", 5)
 	GameState.set_flag("ah_letter_5")
@@ -270,7 +270,7 @@ func talk_hollis_sister(room, npc) -> bool:
 	return true
 
 func talk_birdie(room, npc) -> bool:
-	if room.room_id != "bw_carousel" or not carries(11) or not _story().quiet(room):
+	if not has("act4_done") or room.room_id != "bw_carousel" or not carries(11) or not _story().quiet(room):
 		return false
 	if not due_now(11):
 		if room.get_meta("not_yet", false):

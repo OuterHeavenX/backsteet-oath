@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The hundred lamps: what lights each of them, what is said when one goes on, the strings over the streets, the way to a dark one, the
 ## map at 0, 28 and 100. (The brass key and the night stripes: after_unit_tests, parts key and stripes.)
 
-const PARTS := ["each", "plates", "strings", "ways", "city", "small"]
+const PARTS := ["each", "plates", "strings", "ways", "city", "small", "once"]
 
 ## Makes the condition of a lamp true, and nothing else.
 func _earn(cond: String) -> void:
@@ -239,3 +239,15 @@ func _small() -> void:
 	await frames(40)
 	check(p._left.all(func(v): return v == 0), "and then it is quiet")
 	tidy("small")
+
+## In a call the strings are hung before the night falls: one string, one city over the roof, and no lantern burns while the power is out.
+func _once() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 100})
+	GameState.set_flag("calls_told")
+	await ring("nc_cm_boats")
+	var hung: Array = room().get_children().filter(func(c): return c is LampStrings)
+	check(hung.size() == 1, "once: one string over the street of a call (%d)" % hung.size())
+	check(hung.all(func(s): return int(s._lit) == 0), "once: and it is dark while all three breakers are off (%s)" % str(hung.map(func(s): return int(s._lit))))
+	await evening("oq_roof", "x:300", {"lamps": 100})
+	After.lamps.enter(room())
+	check(room().get_children().filter(func(c): return c is CityLights).size() == 1, "once: the city shines once over the roof")
