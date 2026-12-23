@@ -168,6 +168,18 @@
    "sprite": "brick",
    "break_fx": "debris_wood"
   },
+  "bucket_paint": {
+   "name": "Bucket of Paint",
+   "family": "throwable",
+   "attack": "",
+   "power": 0,
+   "durability": 1,
+   "throw_power": 7,
+   "throw": "drop",
+   "icon": "w_bucket_paint",
+   "sprite": "bucket_paint",
+   "break_fx": "splash"
+  },
   "fish": {
    "name": "Mackerel",
    "family": "throwable",

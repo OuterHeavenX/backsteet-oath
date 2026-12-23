@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/after_corner_tests.gd" id="1"]
+
+[node name="AfterCornerTests" type="Node"]
+script = ExtResource("1")

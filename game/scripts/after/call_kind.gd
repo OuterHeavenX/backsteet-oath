@@ -44,6 +44,10 @@ func tick() -> void:
 func care() -> Array:
 	return []
 
+## The bell in the place of the record's, for a kind in which the record is only the clock: as care(). [] = the record has its own.
+func second() -> Array:
+	return []
+
 ## What stands at the top of the screen, and below it: "" = the time the record still plays.
 func counter() -> Array:
 	return ["", ""]

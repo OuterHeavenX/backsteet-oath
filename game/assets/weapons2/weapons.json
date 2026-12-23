@@ -322,5 +322,17 @@
    6
   ],
   "density": 2
+ },
+ "bucket_paint": {
+  "file": "res://assets/weapons2/bucket_paint.png",
+  "grip": [
+   15,
+   4
+  ],
+  "tip": [
+   28,
+   18
+  ],
+  "density": 2
  }
 }
