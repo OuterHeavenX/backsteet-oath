@@ -13,6 +13,8 @@ func _open(level: int, opts: Dictionary = {}) -> Node:
 	var o := {"level": level, "lamps": 28, "after": {"line_ever": {"services": 3}}}
 	o.merge(opts, true)
 	await evening("sx_landing", "x:500", o)
+	if OS.get_environment("RELAXED") != "":
+		Settings.difficulty = "relaxed"
 	var l: Node = After.parts.line
 	if l.stopped.is_connected(_paid):
 		l.stopped.disconnect(_paid)
@@ -46,9 +48,19 @@ func _toward(at: Vector2, near: Vector2 = Vector2(5, 5)) -> bool:
 	var d := at - nico().position
 	var x := 0.0 if absf(d.x) <= near.x else signf(d.x)
 	var y := 0.0 if absf(d.y) <= near.y else signf(d.y)
-	steer(Vector2(x, y))
+	var was: float = nico().position.x
+	steer(Vector2(x, y if _round == 0 else 1.0))
 	await frames(2)
+	if x != 0.0 and _round == 0:                       # a crate on the way: a thumb steers round it
+		_stuck = _stuck + 1 if nico() != null and nico().can_act() and absf(nico().position.x - was) < 0.3 else 0
+		if _stuck > 10:
+			_stuck = 0
+			_round = 24
+	_round = maxi(0, _round - 1)
 	return x == 0.0 and y == 0.0
+
+var _stuck := 0
+var _round := 0
 
 func _strike_at(at: Vector2, button: String) -> void:
 	var d := at - nico().position
@@ -334,10 +346,14 @@ func _late() -> void:
 			await frames(40)
 			await snap("615_man")
 		s.lose(s.hand - 1, "")
-		await until(func(): return s.arthur.can_ask(), 700)
-		nico().position = s.arthur.him.position + Vector2(-26, 2)
-		nico().facing = 1
-		await tap("kick", 2)
+		for i in 12:                                    # one of the men before his feet is meant himself, then once more
+			await until(func(): return s.arthur.can_ask() and nico().can_act(), 700)
+			nico().position = s.arthur.him.position + Vector2(-26, 2)
+			nico().facing = 1
+			await tap("kick", 2)
+			if s.over:
+				break
+			await frames(20)
 		check(s.over and s.ended == "late", "late: the last question puts out the last lamp")
 		check(GameState.has_flag("sx_sea_open") or await until(func(): return GameState.has_flag("sx_sea_open"), 60), "late: the station is open before the first word")
 		check(await until(func(): return enemies().is_empty(), 30), "late: nobody fights any more")
