@@ -2,23 +2,181 @@
  "room": "sx_landing",
  "width": 800,
  "art": 3,
- "density": 2,
- "standin": true,
+ "density": 3,
  "layers": [
   {
    "name": "base",
    "files": [
-    "base_0.webp"
+    "base_0.webp",
+    "base_1.webp"
    ],
    "parallax": 1.0,
-   "x": 0,
+   "x": -30,
    "y": -28,
-   "density": 2,
+   "density": 3,
    "repeat": false
   }
  ],
- "fg": [],
- "glows": [],
- "ambient": [],
- "life": []
+ "fg": [
+  {
+   "file": "fg_chair.webp",
+   "x": 315.0,
+   "y": 430.0,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_rope.webp",
+   "x": 48.0,
+   "y": 400.0,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_bench.webp",
+   "x": 673.5,
+   "y": 415.5,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#b8d0c0",
+  "dir": [
+   0.8,
+   0.4
+  ],
+  "strength": 0.3
+ },
+ "cast_shadow": {
+  "dir": [
+   0,
+   0.3
+  ],
+  "alpha": 0.12
+ },
+ "grade": {
+  "lift": "#0c0d0e",
+  "gain": "#fffaf0",
+  "saturation": 1.0,
+  "contrast": 1.04,
+  "vignette": 0.24
+ },
+ "glows": [
+  {
+   "x": 30,
+   "y": 167,
+   "r": 7,
+   "color": "#70f0b0",
+   "energy": 0.16,
+   "flicker": "none"
+  },
+  {
+   "x": 16,
+   "y": 128,
+   "r": 34,
+   "color": "#6cf0a8",
+   "energy": 0.2,
+   "flicker": "flame",
+   "rim": 0.3
+  },
+  {
+   "x": 712,
+   "y": 112,
+   "r": 40,
+   "color": "#d4ecd8",
+   "energy": 0.26,
+   "flicker": "none",
+   "rim": 0.4
+  },
+  {
+   "x": 687.5,
+   "y": 169.5,
+   "r": 8,
+   "color": "#ffd8a0",
+   "energy": 0.05,
+   "flicker": "none"
+  }
+ ],
+ "ambient": [
+  {
+   "type": "drip",
+   "x": 108,
+   "y": 108,
+   "rate": 0.5
+  },
+  {
+   "type": "dust_motes",
+   "x": 420,
+   "y": 90,
+   "w": 330,
+   "h": 130,
+   "rate": 1.4
+  }
+ ],
+ "reflect": [],
+ "props": {},
+ "life": [
+  {
+   "type": "anim",
+   "file": "an_mouse.webp",
+   "x": 527.0,
+   "y": 204.667,
+   "density": 3,
+   "cell": [
+    39,
+    42
+   ],
+   "cols": 3,
+   "frames": 3,
+   "fps": 6,
+   "mode": "pingpong",
+   "wait": [
+    22,
+    38
+   ],
+   "runs": 1
+  },
+  {
+   "type": "anim",
+   "file": "an_moth.webp",
+   "x": 699.0,
+   "y": 103.333,
+   "density": 3,
+   "cell": [
+    79,
+    56
+   ],
+   "cols": 6,
+   "frames": 6,
+   "fps": 9,
+   "sync": false
+  },
+  {
+   "type": "sway",
+   "file": "sp_pointer.webp",
+   "x": 748,
+   "y": 111.2,
+   "pivot": [
+    9,
+    30.6
+   ],
+   "density": 3,
+   "amp": 2,
+   "speed": 3.1
+  }
+ ],
+ "moods": [
+  {
+   "name": "lit",
+   "requires": "line:services>=1"
+  }
+ ]
 }

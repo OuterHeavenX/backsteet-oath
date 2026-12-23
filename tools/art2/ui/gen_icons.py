@@ -959,7 +959,7 @@ for _k in MAN_COL:
 def weapon_icon(wid):
     def fn():
         im = Image.open(os.path.join(ASSETS, 'weapons2', wid + '.png')).convert('RGBA')
-        ang = 0 if wid in ('tire', 'brick', 'cloche', 'baseball', 'trunk', 'cake_box') else 45
+        ang = 0 if wid in ('tire', 'brick', 'cloche', 'baseball', 'trunk', 'cake_box', 'hatbox', 'cream_pie', 'bucket_paint') else 45
         r = im.rotate(ang, resample=Image.BICUBIC, expand=True)
         bb = r.getbbox()
         r = r.crop(bb)
@@ -1861,15 +1861,16 @@ def main(ids=None):
     sys.modules.setdefault('gen_icons', sys.modules[__name__])
     import icons_a4                      # Act IV: fills REG as well
     import icons_loops                   # A Hundred Lamps
+    import icons_line                    # ... and Line 4: door pictograms, marks, records (26, 9 and 40 units)
     os.makedirs(OUT, exist_ok=True)
-    want = [os.path.basename(p)[:-4] for p in sorted(glob.glob(os.path.join(ASSETS, 'icons', '*.png')))] + EXTRA_IDS + icons_a4.IDS + icons_loops.IDS
+    want = [os.path.basename(p)[:-4] for p in sorted(glob.glob(os.path.join(ASSETS, 'icons', '*.png')))] + EXTRA_IDS + icons_a4.IDS + icons_loops.IDS + icons_line.IDS
     missing = [i for i in want if i not in REG]
     if missing:
         print('MISSING icon drawers:', missing)
     for i in (ids or want):
         if i in REG:
             im = REG[i]()
-            assert im.size == (S, S), (i, im.size)
+            assert im.size == (S, S) or i in icons_line.IDS, (i, im.size)
             save(im, os.path.join(OUT, i + '.png'))
     print('icons2:', len([i for i in want if i in REG]), '/', len(want))
 

@@ -805,8 +805,8 @@
  },
  "salt_boy": {
   "anchor": [
-   11,
-   36
+   15,
+   48
   ],
   "density": 3,
   "file": "res://assets/props2/salt_boy.png",
@@ -817,8 +817,8 @@
  },
  "salt_gentleman": {
   "anchor": [
-   14,
-   54
+   11,
+   58
   ],
   "density": 3,
   "file": "res://assets/props2/salt_gentleman.png",
@@ -829,7 +829,7 @@
  },
  "salt_lady": {
   "anchor": [
-   15,
+   18,
    52
   ],
   "density": 3,
@@ -841,8 +841,8 @@
  },
  "salt_nurse": {
   "anchor": [
-   13,
-   50
+   11,
+   52
   ],
   "density": 3,
   "file": "res://assets/props2/salt_nurse.png",

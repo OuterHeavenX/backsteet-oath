@@ -2,24 +2,402 @@
  "room": "sx_kettle",
  "width": 1440,
  "art": 3,
- "density": 2,
- "standin": true,
+ "density": 3,
  "layers": [
   {
    "name": "base",
    "files": [
     "base_0.webp",
-    "base_1.webp"
+    "base_1.webp",
+    "base_2.webp"
    ],
    "parallax": 1.0,
    "x": 0,
    "y": -28,
-   "density": 2,
+   "density": 3,
    "repeat": false
+  },
+  {
+   "name": "lit",
+   "files": [
+    "state_lit.webp"
+   ],
+   "parallax": 1.0,
+   "x": 524.333,
+   "y": -5.667,
+   "density": 3,
+   "repeat": false,
+   "requires": "sx_kettle_open"
+  },
+  {
+   "name": "one_stain",
+   "files": [
+    "state_one_stain.webp"
+   ],
+   "parallax": 1.0,
+   "x": 738.667,
+   "y": 278.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "sx_kettle_open"
+  },
+  {
+   "name": "open1",
+   "files": [
+    "state_open1.webp"
+   ],
+   "parallax": 1.0,
+   "x": 928.333,
+   "y": 54.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "sx_day"
+  },
+  {
+   "name": "open2",
+   "files": [
+    "state_open2.webp"
+   ],
+   "parallax": 1.0,
+   "x": 618.333,
+   "y": 54.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "sx_day & lamps>=75"
+  },
+  {
+   "name": "open3",
+   "files": [
+    "state_open3_0.webp",
+    "state_open3_1.webp"
+   ],
+   "parallax": 1.0,
+   "x": 414.333,
+   "y": 54.333,
+   "density": 3,
+   "repeat": false,
+   "requires": "sx_day & lamps>=100"
   }
  ],
- "fg": [],
- "glows": [],
+ "fg": [
+  {
+   "file": "fg_rope.webp",
+   "x": 290.0,
+   "y": 383.0,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  },
+  {
+   "file": "fg_cart.webp",
+   "x": 1031.5,
+   "y": 393.5,
+   "parallax": 1.2,
+   "fade": true,
+   "density": 2
+  }
+ ],
+ "lightmap": {
+  "file": "light.png",
+  "cell": 8
+ },
+ "rim": {
+  "color": "#fff2d8",
+  "dir": [
+   0,
+   0.5
+  ],
+  "strength": 0.28
+ },
+ "cast_shadow": {
+  "dir": [
+   0,
+   0.3
+  ],
+  "alpha": 0.16
+ },
+ "grade": {
+  "lift": "#0c0a08",
+  "gain": "#fffaf0",
+  "saturation": 1.14,
+  "contrast": 1.1,
+  "vignette": 0.12
+ },
+ "glows": [
+  {
+   "x": 615,
+   "y": 124,
+   "r": 26,
+   "color": "#ffc070",
+   "energy": 0.08,
+   "flicker": "none",
+   "link": "lamp1939",
+   "unless": "sx_day & lamps>=75 | sx_day & lamps>=100"
+  },
+  {
+   "x": 300,
+   "y": 88,
+   "r": 48,
+   "color": "#fff0cc",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 498,
+   "y": 88,
+   "r": 48,
+   "color": "#fff0cc",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 702,
+   "y": 88,
+   "r": 48,
+   "color": "#fff0cc",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 894,
+   "y": 88,
+   "r": 48,
+   "color": "#fff0cc",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 1092,
+   "y": 88,
+   "r": 48,
+   "color": "#fff0cc",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 1290,
+   "y": 88,
+   "r": 48,
+   "color": "#fff0cc",
+   "energy": 0.1,
+   "flicker": "none"
+  },
+  {
+   "x": 570,
+   "y": 77,
+   "r": 22,
+   "color": "#ffe2a8",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
+  },
+  {
+   "x": 617,
+   "y": 77,
+   "r": 22,
+   "color": "#ffe2a8",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
+  },
+  {
+   "x": 664,
+   "y": 77,
+   "r": 22,
+   "color": "#ffe2a8",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
+  },
+  {
+   "x": 711,
+   "y": 77,
+   "r": 22,
+   "color": "#ffe2a8",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
+  },
+  {
+   "x": 758,
+   "y": 77,
+   "r": 22,
+   "color": "#ffe2a8",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
+  },
+  {
+   "x": 805,
+   "y": 77,
+   "r": 22,
+   "color": "#ffe2a8",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
+  },
+  {
+   "x": 852,
+   "y": 77,
+   "r": 22,
+   "color": "#ffe2a8",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_kettle_open | lamps>=75 & sx_day"
+  },
+  {
+   "x": 615,
+   "y": 124,
+   "r": 30,
+   "color": "#ffc070",
+   "energy": 0.1,
+   "flicker": "none",
+   "requires": "sx_day & lamps>=100"
+  }
+ ],
  "ambient": [],
- "life": []
+ "reflect": [
+  {
+   "rect": [
+    0,
+    214,
+    1440.0,
+    130
+   ],
+   "alpha": 0.22
+  }
+ ],
+ "props": {},
+ "life": [
+  {
+   "type": "flicker",
+   "name": "lamp1939",
+   "pattern": "buzz",
+   "file": "off_lamp1939.webp",
+   "x": 580.333,
+   "y": 96.333,
+   "density": 3,
+   "every": [
+    45,
+    70
+   ],
+   "unless": "sx_day & lamps>=75 | sx_day & lamps>=100"
+  },
+  {
+   "type": "anim",
+   "file": "an_bow_ends.webp",
+   "x": 437.333,
+   "y": 114.667,
+   "density": 3,
+   "cell": [
+    193,
+    197
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4,
+   "runs": 2,
+   "wait": [
+    22,
+    48
+   ],
+   "unless": "sx_day & lamps>=100"
+  },
+  {
+   "type": "still",
+   "file": "sp_gate_shut.webp",
+   "x": 214,
+   "y": 214,
+   "pivot": [
+    93,
+    213
+   ],
+   "density": 3,
+   "name": "gate_shut",
+   "unless": "sx_hatch"
+  },
+  {
+   "type": "still",
+   "file": "sp_gate_ajar.webp",
+   "x": 214,
+   "y": 214,
+   "pivot": [
+    93,
+    204
+   ],
+   "density": 3,
+   "name": "gate_ajar",
+   "requires": "sx_hatch"
+  },
+  {
+   "type": "still",
+   "file": "sp_footstool.webp",
+   "x": 541,
+   "y": 221,
+   "pivot": [
+    33,
+    45
+   ],
+   "density": 3,
+   "name": "footstool",
+   "unless": "ah:day==3"
+  },
+  {
+   "type": "still",
+   "file": "sp_clock_hour.webp",
+   "x": 1192,
+   "y": 130,
+   "pivot": [
+    9,
+    21
+   ],
+   "density": 3,
+   "name": "clock_hour"
+  },
+  {
+   "type": "still",
+   "file": "sp_clock_minute.webp",
+   "x": 1192,
+   "y": 130,
+   "pivot": [
+    9,
+    30
+   ],
+   "density": 3,
+   "name": "clock_minute"
+  },
+  {
+   "type": "still",
+   "file": "sp_paper_flowers.webp",
+   "x": 1259,
+   "y": 177,
+   "pivot": [
+    27,
+    48
+   ],
+   "density": 3,
+   "name": "paper_flowers",
+   "requires": "sx_kettle_open"
+  },
+  {
+   "type": "anim",
+   "file": "open3_an_bow_ends_open.webp",
+   "x": 437.333,
+   "y": 114.333,
+   "density": 3,
+   "cell": [
+    192,
+    197
+   ],
+   "cols": 4,
+   "frames": 4,
+   "fps": 4,
+   "requires": "sx_day & lamps>=100",
+   "runs": 2,
+   "wait": [
+    22,
+    48
+   ]
+  }
+ ]
 }

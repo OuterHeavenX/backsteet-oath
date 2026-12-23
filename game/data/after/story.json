@@ -141,7 +141,7 @@
  "items": {
   "lamp_list": {"name": "The Clipboard", "kind": "key", "icon": "manifest", "desc": "Schedule of Lamps Discontinued, 1979 to 1988. One hundred lines for somebody's name."},
   "mailbag": {"name": "First Mail to the Sea", "kind": "key", "icon": "mailbag", "desc": "Twelve letters of August 31, 1939. A little wet. A little late."},
-  "ticket_one": {"name": "Ticket No. 1", "kind": "key", "icon": "ticket", "desc": "One child, one way. Paid in nickels."},
+  "ticket_one": {"name": "Ticket No. 1", "kind": "key", "icon": "ticket1", "desc": "One child, one way. Paid in nickels."},
   "white_bottle": {"name": "The White One", "kind": "key", "icon": "white_bottle", "desc": "Twice a day, with water. For Miss Hollis, Pier Square."},
   "lamp_key": {"name": "A Brass Key", "kind": "key", "icon": "gate_key", "desc": "STREET LAMPS, ALL DISTRICTS. G.C."}
  },
