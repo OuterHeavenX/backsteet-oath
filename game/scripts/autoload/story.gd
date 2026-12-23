@@ -536,6 +536,9 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			b.set_meta("scripted_freeze", true)
 			b.frozen = true
 	room.set_cutscene(true)
+	if cfg.id == "kowal":                  # light, before he walks up to her
+		room.end_light_contest()
+		room.vis.set_darkness(1.0, 1.2)
 	if LOSERS.has(str(cfg.id)):
 		await _face_to_face(room, beaten, LOSERS[str(cfg.id)])
 		if not _valid(room):
@@ -590,8 +593,6 @@ func boss_defeated(room: Node, cfg: Dictionary, _ids: Array) -> void:
 			GameState.give_key("gate_key")
 			_set_stage("warehouse")
 		"kowal":
-			room.end_light_contest()
-			room.vis.set_darkness(1.0, 1.2)
 			await _say("kowal_defeat")
 			GameState.defeat_boss("kowal")
 			_note("deeds")
