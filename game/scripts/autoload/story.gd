@@ -349,6 +349,8 @@ func _mara_meet(room: Node) -> void:
 	world.autosave()
 
 # ---------------------------------------------------------------- bosses
+const MEETING := 90.0         # nearer than this nobody makes a speech at him
+
 func start_boss(room: Node, cfg: Dictionary) -> void:
 	busy = true
 	var p: Player = room.player
@@ -358,8 +360,14 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 	var bx := clampf(p.position.x + 170.0 * side, 80.0, room.width - 60.0)
 	if cfg.has("x"):
 		bx = float(cfg.x)
+	elif (bx - p.position.x) * side < MEETING:      # no floor left on that side of him: they come from the other one
+		side = -side
+		bx = p.position.x + 170.0 * side
 	for i in ids.size():
-		var b: Enemy = room.spawn_enemy(ids[i], Vector2(bx + i * 30 * side, room.walk_top + 40 + i * 50), {})
+		var at := Vector2(bx + i * 30 * side, room.walk_top + 40 + i * 50)
+		if not cfg.has("x"):
+			at = _open_spot(room, [at])
+		var b: Enemy = room.spawn_enemy(ids[i], at, {})
 		b.facing = -side
 		b.leash = true
 		bosses.append(b)
@@ -375,6 +383,7 @@ func start_boss(room: Node, cfg: Dictionary) -> void:
 		GameState.set_flag(seen_flag)
 	elif not GameState.has_flag(seen_flag):
 		room.set_cutscene(true)
+		p.facing = side
 		Audio.sfx("boss_intro")
 		room.focus_camera((p.position.x + bx) * 0.5)
 		await _wait(room, 0.6)
