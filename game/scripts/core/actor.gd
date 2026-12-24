@@ -82,6 +82,7 @@ var combo_timer := 0
 var lying := false
 var overhead := 0.0                 # how high something in the hands stands over the head: words in a bubble stay above it
 var heavy := false                  # nobody pushes it aside, they go round it (a trolley, Act IV)
+var passes := false                 # he has a way of his own and squeezes past Nico: whoever only stands in it does not stop him (Room._separate_bodies)
 var dead := false
 var held := ""
 var held_dur := 0

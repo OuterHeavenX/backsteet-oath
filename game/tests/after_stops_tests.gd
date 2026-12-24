@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## Seven stops of Line 4 (scripts/after/stop_<check gate trunks lost tea dark box>.gd) and what two of them become after Opening Day:
 ## PUNCH alone, KICK alone, whoever stands still, whoever is knocked out in the middle.
 
-const PARTS := ["check", "check_day", "gate", "gate_idle", "turnstile", "turnstile_idle", "trunks", "trunks_idle", "lost", "lost_again", "lost_idle", "tea", "dark", "dark_fight",
+const PARTS := ["check", "check_day", "gate", "gate_idle", "turnstile", "turnstile_idle", "trunks", "trunks_idle", "lost", "lost_again", "lost_idle", "lost_wait", "tea", "dark", "dark_fight",
 	"dark_idle", "who", "who_idle", "box", "box_wrong", "lose_a", "lose_b"]
 
 var worth: Variant = null
@@ -220,6 +220,19 @@ func _lost_idle() -> void:
 	check(await until(_over, 7000), "lost: he runs the rest by himself")
 	check(last._walked > 4000, "lost: after 75 seconds")
 	await _done("lost, standing still", 2)
+
+## Nobody bars the way any more, only Nico himself: he waits in the lost man's lane, and then right where the ladder hangs.
+func _lost_wait() -> void:
+	for x in [300.0, 40.0]:
+		await _line(16, false, {"services": 2, "lost": []})
+		var s := await _begin("lost", {"sec": 1})
+		await until(func(): return s._on, 1500)
+		kill_all()
+		var spot := Vector2(s.at(x).x, s._lane if x > 110.0 else room().walk_top + 20.0)
+		await put(spot.x, spot.y)
+		check(await until(_over, 1500), "lost_wait: he gets past whoever waits at %d (he is at %d)" % [x, s.s_of(s.who) if is_instance_valid(s) and is_instance_valid(s.who) else -1])
+		check(nico().position.distance_to(spot) < 3.0, "lost_wait: and does not push him away")
+		await _done("lost, Nico waits at %d" % x, 2)
 
 # ---------------------------------------------------------------- tea
 func _tea() -> void:

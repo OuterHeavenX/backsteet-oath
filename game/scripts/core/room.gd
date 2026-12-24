@@ -719,9 +719,11 @@ func _separate_bodies() -> void:
 					var light: Actor = b if a.heavy else a
 					light.position = move_actor(light, Vector2((dir if a.heavy else -dir) * push * 2.0, 0))
 				elif a == player:
-					b.position = move_actor(b, Vector2(dir * push * 2.0, 0))
+					if not b.passes:
+						b.position = move_actor(b, Vector2(dir * push * 2.0, 0))
 				elif b == player:
-					a.position = move_actor(a, Vector2(-dir * push * 2.0, 0))
+					if not a.passes:
+						a.position = move_actor(a, Vector2(-dir * push * 2.0, 0))
 				else:
 					a.position = move_actor(a, Vector2(-dir * push, 0))
 					b.position = move_actor(b, Vector2(dir * push, 0))

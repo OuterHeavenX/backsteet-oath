@@ -28,7 +28,8 @@ func _physics_process(_d: float) -> void:
 		return
 	while _seen < SpriteLib.stand_ins.size():
 		_seen += 1
-		test.check(false, "a stand-in: no picture for %s (%s)" % [SpriteLib.stand_ins[_seen - 1], GameState.room])
+		if not "test_" in str(SpriteLib.stand_ins[_seen - 1]):      # (a test's own cake needs none)
+			test.check(false, "a stand-in: no picture for %s (%s)" % [SpriteLib.stand_ins[_seen - 1], GameState.room])
 	var w = test.w
 	if w == null or not is_instance_valid(w) or not w.is_inside_tree():
 		_miss.clear()

@@ -21,6 +21,7 @@ func setup() -> void:
 	_lane = clampf(284.0, room.walk_top + 20.0, room.walk_bot - 20.0)
 	who = figure("lost_" + row.id, row.sheet, room.clamp_ground(at(560, _lane)), {"escort": true, "facing": 1, "hp": 9999})
 	who.min_hp = 1
+	who.passes = true                    # Nico may wait for him in his lane, or right where the ladder hangs
 	if row.has("hat"):
 		who.wear_hat(row.hat)
 	who.damaged.connect(func(_a, _d): _ow())
