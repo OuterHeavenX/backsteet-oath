@@ -322,7 +322,17 @@ func _one(what: String, k: String, places: Array, button: String = "interact") -
 			break
 		await frames(20)
 		if _key(room().find_context(nico())) == k:
+			var hits := [0]
+			var count := func(_a, _b, _c, _d): hits[0] += 1
+			var here := room()
+			here.nico_hit.connect(count)
 			got = await _press(button)
+			if is_instance_valid(here):
+				here.nico_hit.disconnect(count)
+			if got.is_empty() and hits[0] > 0 and room() == here:      # somebody has struck him down while he asked: once more, like the first time
+				await until(func(): return nico().state in ["idle", "walk", "run"], 240)
+				if _key(room().find_context(nico())) == k:
+					got = await _press(button)
 			if got.is_empty() and (_key(room().find_context(nico())) != k or Story.busy):      # (Big Mo's Cup has begun)
 				break                                  # he has walked on, or what he has begun with his words goes on
 			if got.is_empty():
