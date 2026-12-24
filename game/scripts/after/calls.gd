@@ -613,7 +613,10 @@ func has_streets_ready(id: String) -> bool:
 
 # ---------------------------------------------------------------- the nudge
 func _physics_process(_d: float) -> void:
-	if world == null or not is_instance_valid(world) or not valid(world.room):
+	if world == null or not is_instance_valid(world):
+		_slip_t = 0                  # he has left for the title: the light does not go on blinking in another game
+		return
+	if not valid(world.room):
 		return
 	if _slip_t > 0:
 		_slip_t -= 1

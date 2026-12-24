@@ -195,7 +195,9 @@ func _owed() -> void:
 	t.guests[0].tap_out()
 	check(await until(func(): return t.won(1), 600), "owed: it is won")
 	check(GameState.after.bigtop.has("owed"), "owed: the save knows what he has not been given yet")
+	t._gave = 1                          # he left between the third star and the sheet
 	After.drop()
+	check(t._gave == 0, "owed: in another game nobody says on the sheet that he gave him a hat")
 	w._load_room("bw_under", "door:bigtop")
 	await frames(30)
 	check(GameState.cash > int(had[0]) and Pay.have() >= int(had[1]) + 6, "owed: he has it ($%d, %d tickets)" % [GameState.cash - int(had[0]), Pay.have() - int(had[1])])

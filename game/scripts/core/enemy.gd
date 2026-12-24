@@ -44,6 +44,7 @@ var cooldowns: Dictionary = {}
 var throw_item := "bottle"
 var counter_pending := 0
 var stuck_t := 0
+var aim_t := 0                       # how long a boss or a friend has been walking up for the blow he has chosen now
 var leash := false
 var hold := false                 # scripted: stand where you are and do not attack until released
 var protect: Enemy = null         # bodyguard: while waiting, stand between the target and this ally
@@ -275,6 +276,7 @@ func _decide() -> void:
 		if intent == "attack" and pending_attack == "":
 			pending_attack = choose_attack()
 			react_t = react
+			aim_t = 0
 		return
 	if token:
 		intent = "attack"
@@ -386,7 +388,10 @@ func _steer() -> void:
 			stuck_t = 0
 			_release_token()
 			intent = "wait"
-			if is_boss or ally:      # they keep what they have chosen until it is done: this one will never be, so another one
+		if is_boss or ally:          # they keep what they have chosen until it is done: this one will never be, so another one
+			aim_t += 1
+			if aim_t > 240:
+				aim_t = 0
 				pending_attack = ""
 		return
 	if queues:
