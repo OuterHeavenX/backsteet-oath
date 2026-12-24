@@ -12,6 +12,7 @@ extends "res://tests/after_person.gd"
 
 const PARTS := ["calls", "calls2", "calls3", "tent", "whole", "monkey"]
 
+var _nerves := -1                    # what is left of them when the walk is over
 var c: Node
 var button := "punch"
 var _stuck := 0
@@ -96,8 +97,8 @@ func _nights(dice: int, count: int, with: String) -> void:
 		var m: ResultSheet = w.top_menu()
 		all += t
 		kinds[kind] = int(kinds.get(kind, 0)) + 1
-		print("NOTE %2d %-14s %-7s heat %2d %5.1f s  %s  hp %3d%%  lamps %3d  %s  %s" % [i + 1, id, kind, heat, t / 60.0, "won " if res[0] == null and m.data.title != Act4Part.short("call dead") else "LOST",
-			left, After.lamps.count(), str(_weight()), room().room_id])
+		print("NOTE %2d %-14s %-7s heat %2d %5.1f s  %s  hp %3d%%  lamps %3d  %s  %s%s" % [i + 1, id, kind, heat, t / 60.0, "won " if res[0] == null and m.data.title != Act4Part.short("call dead") else "LOST",
+			left, After.lamps.count(), str(_weight()), room().room_id, "  nerves %d" % _nerves if _nerves >= 0 else ""])
 		won += 1 if m.data.title != Act4Part.short("call dead") else 0
 	if w.top_menu() is ResultSheet:
 		await press_sheet("stay")
@@ -135,8 +136,11 @@ func _where() -> String:
 # ---------------------------------------------------------------- how he plays
 func _play(limit: int) -> int:
 	var t := 0
+	_nerves = -1
 	while t < limit and c.state in ["call", "way"]:
 		var p := nico()
+		if c.kind != null and "nerves" in c.kind:      # somebody he sees home: how much more would he have stood?
+			_nerves = c.kind.nerves
 		if env("GOOD", 0) == 1 and p != null and room() != null and c.kind != null and p.control_enabled and c.state == "call" and not w.transitioning and not w.dialogue.active and await _careful(p):
 			t += 3
 			continue

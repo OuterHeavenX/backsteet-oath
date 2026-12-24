@@ -5,7 +5,8 @@ extends LaneKind
 ##
 ## Row: path, sheet, hat, trait (what is special about this one), says = {start touch wait go lost home far and the trait's own};
 ## groups = [[room, x, men]] where the design wants them (otherwise the widest dark stretches), stands = ticks he waits at first,
-## stops = [room, [x ..]] for the one who measures, joints = [x ..] for the one who fears the gaps, nerves.
+## stops = [room, [x ..]] for the one who measures, joints = [x ..] for the one who fears the gaps, nerves, free = how long nobody touches
+## him after a hand on his sleeve.
 
 const LANE := 280.0
 
@@ -192,7 +193,7 @@ func _fetch(e: Enemy) -> void:
 
 func _touch(e: Enemy) -> void:
 	nerves -= 1
-	_free = int(n("free"))
+	_free = int(row.get("free", n("free")))
 	_told = false
 	Audio.sfx("whiff", -4.0)
 	room.shake(2)

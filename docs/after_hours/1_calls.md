@@ -252,7 +252,7 @@ For each: what it asks, what stands on the screen, what the thumb does, how it e
 |`corpse`|whoever of them comes within 40 u sees her face and runs for 120 ticks, each man once|
 |`measures`|stops at four marks for 100 ticks and writes it down|
 |`gaps`|stops at every joint of the bridge; ACTION: ARM, 60 u side by side, both slowly|
-|`big`|hides behind Nico, which does not work; when he is frightened he jumps, and everybody within 60 u falls over; four nerves|
+|`big`|hides behind Nico, which does not work; when he is frightened he jumps, and everybody within 60 u falls over (four nerves in this draft; built with five, like the others)|
 |`odette`|has an umbrella and hits a man herself every 360 ticks; the dots are called PATIENCE|
 
 - *Engine.* `npc.gd` `escort`, `follow`. New: mode `home` (walk to x, wait, come on), touch instead of damage.

@@ -75,7 +75,9 @@ before and after the last small changes, so they show the order of size and no m
 - Heat 10, level 30, careful: 43 of 54; the ones with something in his arms 2 of 7. One button won 8 of 13 calls at heat 4 (level 18)
   and 6 of 13 at heat 8 (level 26); Relaxed leaves nearly twice as much health.
 - **Played again since men walk round crates and booths** (level 18, heat 0, all 62 calls and hats twice with each button): PUNCH 124 of 124, 84 s and
-  75 % health on average, KICK 122 of 124, 82 s and 70 %. Lost once each: `nc_iy_board` and `nc_bw_ed`. Nothing got longer or harder.
+  75 % health on average, KICK 122 of 124, 82 s and 70 %. Nothing got longer or harder. Lost once each: `nc_iy_board` and `nc_bw_ed`, and with
+  KICK the older walking had lost them as often. Ed has five nerves like the others now and 280 ticks of peace after a hand on his sleeve (KICK 36 of 36,
+  before that 21 of 24); the men of the switch house hit with three quarters of their force at heat 0 (KICK 23 of 24).
 - `nc_cm_ring` was played again for longer with KICK after the table had been made: with six nerves the groom gave up in 5 of 13 calls, however healthy Nico
   was. He has the longest way and turns back on it, so he has eight now: 24 of 24 (18 KICK, 6 PUNCH, 121 to 192 s).
 - **Close with one button at heat 0** (won, but now and then with less than 40 % left): `nc_nm_sign`, `nc_up_swan`, `nc_iy_agnes` with either;

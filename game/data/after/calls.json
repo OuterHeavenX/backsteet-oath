@@ -384,6 +384,7 @@
    {
     "place": "ironworks",
     "id": "nc_iy_board",
+    "gentle": 0.75,
     "kind": "dark",
     "room": "iy_spur",
     "at": 1150,
@@ -975,7 +976,7 @@
     "end": ["strand_ed", "happy", "I'm in. The lamp's on. I counted the posts so I wouldn't think. There's forty-one. Thank you. Sorry."],
     "again": [["strand_ed", "neutral", "It's Ed. I'm not scared tonight. I just thought he might be passing. Sorry."], ["tess_radio", "happy", "He's passing, Ed. He's been passing all night."]],
     "gone": "All the cousins walked Ed home. He still counted the posts.",
-    "nerves": 4,
+    "free": 280,
     "says": {
      "start": ["Hello. Sorry. It's me."],
      "touch": ["AAH! Sorry! Sorry, everybody.", "Don't DO that! ...Are you all right?", "Sorry! Was that a person?", "I'm very easily startled. Sorry."],

@@ -310,7 +310,7 @@ func _traits2() -> void:
 	e.position = k.who.position + Vector2(30, 0)
 	k._touch(e)
 	await frames(8)
-	check(e.state == "knockdown" and k.nerves == 3, "ed: he jumps, and they fall over")
+	check(e.state == "knockdown" and k.nerves == 4, "ed: he jumps, and they fall over")
 	await snap("walk_ed")
 	await _hang_up("ed")
 	k = await _begin("nc_up_odette", 0)
