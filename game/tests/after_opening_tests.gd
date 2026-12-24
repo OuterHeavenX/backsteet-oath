@@ -534,7 +534,7 @@ func _roof_skipped() -> void:
 	check(not Story.busy, "roof skipped: never twice")
 
 func _wedding() -> void:
-	await ready_for_it("int_records", 460, {"drum": 8, "opened": 4, "wed": 1, "roof": 1, "home": 5, "day": 7, "reply": 2, "phone": 2, "tent": 1}, 100, ["sx_day", "bt_open"])
+	await ready_for_it("int_records", 460, {"drum": 8, "opened": 4, "wed": 1, "roof": 1, "home": 5, "day": 7, "reply": 2, "phone": 2, "tent": 1}, 100, ["sx_day", "bt_open", "bt_met"])
 	GameState.quests["train4"] = {"state": "done", "step": 0}
 	await w.change_room("int_records", "x:460")
 	await frames(30)
