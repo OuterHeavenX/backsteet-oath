@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## at every box, loaded in its middle; afterwards the room is as it was, and nothing comes twice.
 
 const PARTS := ["due", "drum1", "drum2", "drum3", "drum3_slow", "drum4", "drum5", "drum6", "drum6_skip", "drum7_0", "drum7_1", "drum7_2", "drum7_skip", "kid", "home_0", "home_1", "home_2", "drum8", "line3",
-	"rings", "evening3", "evening6", "evening7", "phone", "phone_skip", "salt", "canal", "kettle", "hatch", "hatch_skip", "hatch_later", "arthur", "arthur_skip", "plaque", "ticket",
+	"rings", "evening3", "evening6", "evening7", "phone", "phone_skip", "salt", "canal", "kettle", "hatch", "hatch_skip", "hatch_left", "hatch_later", "arthur", "arthur_skip", "plaque", "ticket",
 	"line_kettle", "line_sea", "line_lost", "save_a", "save_b", "save_c", "visits",
 	"boxes_drum3", "boxes_drum6", "boxes_drum7", "boxes_home", "boxes_arthur", "boxes_after", "save_hatch", "save_canal", "save_arthur", "save_ticket"]
 
@@ -557,6 +557,23 @@ func _hatch_skip() -> void:
 		skip_at = skip
 		await _up("hatch, SKIP %d" % skip, skip % 2 == 0)
 	skip_at = -1
+
+## He leaves for the title at the second knock: what the scene still does then has no shop to do it in. A call on a street that is gone ends
+## an exported game; here it is an error in the log, and the scene never comes back.
+func _hatch_left() -> void:
+	await at("int_records", book_({"phone": 1, "salt": 2, "canal": 1, "kettle": 1}), {"flags": ["sx_lift", "sx_salt_open", "sx_canal_open", "sx_kettle_open"]})
+	var back := [false]
+	(func():
+		await C()._knocks(room())
+		back[0] = true).call()
+	for i in 2:
+		check(await until(func(): return offered("hand"), 900), "hatch_left: knock %d" % (i + 1))
+		await tap("punch")
+		await until(func(): return not offered("hand"), 60)
+	w.queue_free()
+	for i in 60:
+		await get_tree().physics_frame
+	check(back[0], "hatch_left: the scene has ended by itself")
 
 ## The scene broke off (the game was closed before the stairs): the stairs wait, and nothing else is shut.
 func _hatch_later() -> void:

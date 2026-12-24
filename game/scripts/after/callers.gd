@@ -1790,7 +1790,7 @@ func _knocks(room) -> void:
 		bell.call()
 		if on:
 			await st._rest(room, 0.35)
-			if i == 1:
+			if i == 1 and valid(room):
 				room.act(t, "", -1)
 			on = await _part(room, "ah_hatch_1", i, i + 1, {i: func(): room.act(t, ["talk", "stand", "headphones"][i], [-1, 1, -1][i])})
 	if not valid(room):
