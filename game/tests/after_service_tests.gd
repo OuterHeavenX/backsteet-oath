@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## The bot has one thumb and one button: it walks to a door and strikes there, fights, walks west when nobody is left, and takes at the
 ## tube what the test tells it to.
 
-const PARTS := ["floor", "deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "drill_ko", "mailcar", "station_stop", "loop",
+const PARTS := ["floor", "deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_once", "leave_low", "drill_ko", "mailcar", "station_stop", "loop",
 	"day", "idle", "ten18", "ten30", "pays", "pays_kick", "pays_hot", "pays_hot_kick", "board", "ways", "wake", "looks"]
 
 var l: Node:
@@ -600,6 +600,37 @@ func _leave() -> void:
 	await until(func(): return not last_home.is_empty(), 900)
 	await quiet_moment()
 	tidy("leave, hatch")
+
+## Leaving costs half of the bag, and once: not a second time before the screen is black. And a bag that is on its way up is his: nobody
+## can leave the line meanwhile and lose half of it.
+func _leave_once() -> void:
+	for way in ["left", "home"]:
+		await _landing({}, {"services": 2, "seen": ["check"]}, OPEN)
+		await _begin()
+		l.bag.add(20.0, 4)
+		var had: Dictionary = l.bag.whole()
+		check(l.quit_word() != "" and had.cash > 0, "leave once, %s: he has a bag, and may leave" % way)
+		if way == "left":
+			l.give_up()
+		else:
+			l._home(l.run)
+		var again := false
+		for i in 600:
+			if w.top_menu() is ResultSheet:
+				break
+			if w.can_open_menu() and l.quit_word() != "":
+				again = true
+				l.give_up()
+			await frames(1)
+		check(not again, "leave once, %s: the pause menu does not offer it again on the way out" % way)
+		check(await until(func(): return w.top_menu() is ResultSheet, 900), "leave once, %s: the sheet" % way)
+		var said: Dictionary = (w.top_menu() as ResultSheet).data
+		var part := 0.5 if way == "left" else 1.0
+		check(absi(int(said.cash) - roundi(had.cash * part)) <= 1 and int(said.tickets) == ceili(had.tickets * part), "leave once, %s: $%s of $%s, %s of %s tickets" % [way, said.cash, had.cash, said.tickets, had.tickets])
+		await press_sheet("stay")
+		await until(func(): return not last_home.is_empty(), 900)
+		await quiet_moment()
+		tidy("leave once, " + way)
 
 ## The third door of a section leads onto the platform of the next station, once that is open.
 func _station_stop() -> void:
