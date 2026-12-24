@@ -122,7 +122,7 @@ func step_way(want: String, to: Array) -> Dictionary:
 		if want in str(row[0]) and GameState.check(str(row[0])):
 			if _she_is_out(row):
 				to = After.lamps.own().steps.harold3[clampi(Quests.step("harold3"), 0, 1)]
-			return {"text": short("lamp bus"), "do": After.lamps.bus.bind(str(to[0]), int(to[1])), "says": _said(row)}
+			return {"text": After.lamps.by_bus(), "do": After.lamps.bus.bind(str(to[0]), int(to[1])), "says": _said(row)}
 	return {}
 
 func fill(text: String) -> String:

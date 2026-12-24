@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## The hat tree: buying, wearing, taking off, on whose head and when; and that each useful thing does what its card says.
 
-const PARTS := ["table", "counter", "turns", "heads", "manners", "useful", "songs"]
+const PARTS := ["table", "counter", "turns", "heads", "manners", "useful", "songs", "told"]
 
 func _prizes() -> Node:
 	return After.prizes
@@ -56,6 +56,9 @@ func _counter() -> void:
 	check(m.dog.visible, "counter: now the dog can too")
 	m._go_dog()
 	check(GameState.worn("biscuit") == "cone" and GameState.worn("nico") == "", "counter: there is one cone")
+	check(m.mirror.dog and m.mirror.dog_hat == "cone" and m.mirror.hat == "", "counter: and the mirror shows it on the dog (%s, %s)" % [m.mirror.hat, m.mirror.dog_hat])
+	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveService.slot_path(SaveService.current_slot)))
+	check(kept.data.after.wear.get("biscuit", "") == "cone", "counter: who wears what is saved at once")
 	await screen(m, "counter")
 	m.close()
 	await frames(10)
@@ -205,6 +208,34 @@ func _useful() -> void:
 	check(not _prizes().sip(room()) and GameState.hp == GameState.max_hp(), "useful: nobody drinks when he is well")
 
 ## A record plays in the street and nowhere it is not wanted.
+## What the tickets are for is said twice: after his first calls, when there is no fair yet, and when the hat tree stands there. Once each.
+func _told() -> void:
+	var early := Act4Part.short("tickets early", 3)
+	var tree := Act4Part.short("prize tree", 9)
+	check(early != tree and early.begins_with("3 ") and tree.begins_with("9 "), "told: there are two sentences (%s / %s)" % [early, tree])
+	await start("oq_kettle", "x:700", "underline", ["calls_told", "tess_roof_done"], {"level": 14})
+	GameState.after["purse"] = {"tickets": 3, "ever": 3}
+	for go in [["cm_canalwalk", 1], ["oq_kettle", 0]]:
+		await w.change_room(go[0], "x:500")
+		await quiet_moment()
+		var heard := await until(func(): return _toast(early), 300)
+		check(heard == (go[1] == 1), "told: before the fair, in %s: %s" % [go[0], heard])
+		await until(func(): return not _toast(early), 600)
+	await evening("oq_kettle", "x:700", {"lamps": 28})
+	GameState.after["purse"] = {"tickets": 9, "ever": 9}
+	for go in [["cm_canalwalk", 1], ["oq_kettle", 0]]:
+		await w.change_room(go[0], "x:500")
+		await quiet_moment()
+		var heard := await until(func(): return _toast(tree), 300)
+		check(heard == (go[1] == 1) and not _toast(early), "told: when the tree stands there, in %s: %s" % [go[0], heard])
+		await until(func(): return not _toast(tree), 600)
+
+func _toast(text: String) -> bool:
+	return w.hud.toast_box.get_children().any(func(c): return _has(c, text))
+
+func _has(n: Node, text: String) -> bool:
+	return (n is Label and n.text == text) or n.get_children().any(func(c): return _has(c, text))
+
 func _songs() -> void:
 	await evening("oq_kettle", "x:700", {"lamps": 28})
 	var plain: String = _prizes().song(Content.room("oq_kettle"), "old_quarter")

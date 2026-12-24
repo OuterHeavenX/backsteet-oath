@@ -258,6 +258,7 @@ class BoardCard extends Button:
 			draw_colored_polygon(HUD._skew_rect(Rect2(12, y, bw, 7), 2.5), Color(0.06, 0.16, 0.2))
 			draw_colored_polygon(HUD._skew_rect(Rect2(12, y, maxf(4.0, bw * clampf(float(pay[0]), 0.0, 1.0)), 7), 2.5), UIKit.XPC)
 			_t(UIKit.font_num, Vector2(12 + bw + 12, y + 7.5), "$%d" % int(pay[1]), 10.0, UIKit.CASHC)
-			_t(UIKit.font_num, Vector2(12, y + 7.5), "%d T" % int(pay[2]), 10.0, UIKit.MUSTARD, w - 24.0, HORIZONTAL_ALIGNMENT_RIGHT)
+			_t(UIKit.font_num, Vector2(12, y + 7.5), str(int(pay[2])), 10.0, UIKit.MUSTARD, w - 24.0 - 17.0, HORIZONTAL_ALIGNMENT_RIGHT)
+			draw_texture_rect(SpriteLib.icon("ticket"), Rect2(w - 12.0 - 14.0, y - 3.5, 14, 14), false)
 		var note := str(info.get("note", ""))
 		draw_string(UIKit.font_bold, Vector2(12, h - 20), note, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(UIKit.font_bold, note, w - 24.0, 9.5, 1), UIKit.CREAM if info.get("hot", false) else UIKit.DIM)

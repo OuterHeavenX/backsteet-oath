@@ -97,7 +97,7 @@ Everything in this file that belongs to the time after the ending carries `act4_
   ["tess_radio", "happy", "Caller, you're on the air. That's not a wrong number you've got there. That's a delivery boy."],
   ["nico", "surprised", "I'm on the RADIO?"],
   ["tess_radio", "happy", "You're on the radio. Say something useful."],
-  ["nico", "neutral", "...I'm on my way."],
+  ["nico", "neutral", "...I'm on my way. The rest can wait ten minutes."],
   ["tess_radio", "neutral", "You heard him, Kettle Street. If there's trouble on your corner, call me. I know a guy."]],
  "ah_calls_booth": [
   ["tess", "neutral", "You've got good timing. I've got three lines blinking and two hands."],

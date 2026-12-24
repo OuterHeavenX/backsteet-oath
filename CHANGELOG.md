@@ -28,7 +28,7 @@ play first (the night calls can begin before that).
 - **The story goes on.** Somebody rings line three every night and only taps. Ten quiet moments with Tess when the show is off the air. Twelve
   letters that lay in a mail car for forty-nine years. An opening day. And after the hundredth lamp an evening that needs no fists at all.
 - **Tickets and hats.** The evenings pay in experience, money and fair tickets. On the Midway stands a hat tree: thirteen hats to buy, seventeen
-  that have to be earned, for Nico, for Tess and for the dog, seven records for the shop, and seven useful things (an elastic string that
+  that have to be earned, for Nico and for the dog, seven records for the shop, and seven useful things (an elastic string that
   keeps a hat on, a thermos, an extra pocket, a whistle that calls a friend, a night bus pass, Brenda, a tuna, and one more turn of a key).
 - **After level 30** the bar goes on filling: every full one is a night stripe and ten tickets.
 - **Seven new places,** built like the rest of the town: the Lower Landing, the Bore, Salt Street, Canal Low Level, Kettle Street's lower
@@ -45,9 +45,13 @@ play first (the night calls can begin before that).
   the middle of a fight; rows of lamps and the foam at the piers go to the screen in one piece.
 - **On a phone or a small tablet** speech bubbles hang beside a face and not before it, big words and cards stay in the picture, the strings of lights
   hang where they can be seen, and the title menu does not reach into the logo.
+- **For fingers:** every list follows the finger wherever it starts, also on the table of the basic moves, between two things and in the middle of a
+  weapon's row, where a touch did nothing at all until now. When another app or another tab was in front, the first thing to be seen afterwards is
+  the pause, and not a fight that went on. The names on the city map are whole, also with large text, and the button that takes Nico
+  to a lamp says what the bus costs.
 - **Nobody is safe behind a crate any more.** Men of every gang walk round what stands between them and Nico. Until now only the tower's
   staff did: in 180 of 367 places beside a crate, a booth or a pillar nobody reached him within a quarter of a minute, now they do in all of 877,
-  and from straight above or below it as well.
+  and from straight above or below it as well. Nor does anybody run to and fro in the slot between a post and the wall.
   Whoever comes in from outside, or has had enough and goes home, gets round what stands at the edge of the picture, too; until now he could
   stay behind it, and the wave stood still for up to forty seconds. Two oil drums that caught whoever stepped between them stand a little further apart.
 - **Repairs on the way:** an attack that did not exist kept an enemy's turn forever, and the others stood and waited; the data check now names such a row.

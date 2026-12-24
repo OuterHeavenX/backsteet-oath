@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The screens of the evenings on every shape of screen: nothing hangs over an edge, nothing lies on something else, every button is as
 ## large as a thumb and can be reached with the arrow keys alone, Back leads out.
 
-const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate", "large", "status", "cards", "cards_large"]
+const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate", "large", "status", "cards", "cards_large", "lists", "city", "page"]
 const SIZES := [Vector2i(1280, 720), Vector2i(1280, 960), Vector2i(1194, 834), Vector2i(2338, 1080)]
 
 const SHEET := {"title": "THE WHALE HAS GOT THE TICKETS", "sub": "CALL 112, CANAL MARKET", "mark": "CLEAN",
@@ -92,6 +92,104 @@ func _open_wardrobe() -> void:
 	for id in After.prizes.table():
 		After.prizes.give(id)
 	w.push_menu(PrizeMenu.wear_only())
+
+## Every list follows the finger wherever it starts: nothing in it keeps the touch for itself.
+func _lists() -> void:
+	get_tree().root.size = Vector2i(1194, 834)
+	InputPrompts.kind = "touch"
+	await evening("oq_kettle", "x:700", {"lamps": 40})
+	var open := {"journal": func(): w.push_menu(JournalMenu.new()), "map": func(): w.push_menu(MapMenu.new()), "help": func(): w.push_menu(HelpMenu.new()),
+		"settings": func(): w.push_menu(SettingsMenu.new()), "tips": func(): w.push_menu(TipsMenu.new()), "controls": func(): w.push_menu(ControlsMenu.new()),
+		"notes": func(): w.push_menu(PlaytestMenu.new()), "builds": func(): w.push_menu(BuildGuideMenu.new()), "pause": func(): w.push_menu(PauseMenu.new()),
+		"slots": func(): w.push_menu(SlotMenu.new())}
+	for i in 4:
+		open["bag, page %d" % i] = func():
+			w.push_menu(StatusMenu.new())
+			w.top_menu()._set_tab(i)
+	for id in Content.shops:
+		open["shop " + str(id)] = func():
+			var m := ShopMenu.new()
+			m.shop_id = id
+			w.push_menu(m)
+	var lists := 0
+	for what in open:
+		open[what].call()
+		await frames(10)
+		for sc in _below(w.top_menu(), func(c): return c is SheetKit.Scroll):
+			lists += 1
+			var deaf := _below(sc, func(c): return c is Control and c != sc and c.is_visible_in_tree() and c.mouse_filter == Control.MOUSE_FILTER_STOP and not c is ScrollBar)
+			check(deaf.is_empty(), "lists: %s: a finger on %s does not move the list" % [what, deaf.map(func(c): return "%s (%s)" % [c.get_class(), _words(c)]).slice(0, 4)])
+		w.close_all_menus()
+		await frames(4)
+	check(lists >= 14, "lists: %d of them were looked at" % lists)
+	InputPrompts.kind = "keyboard"
+	get_tree().root.size = Vector2i(1280, 720)
+
+func _below(n: Node, fits: Callable) -> Array:
+	var out := []
+	for c in n.get_children():
+		if fits.call(c):
+			out.append(c)
+		out.append_array(_below(c, fits))
+	return out
+
+func _words(n: Node) -> String:
+	var l := _below(n, func(c): return c is Label)
+	return str(l[0].text).left(24) if l.size() > 0 else ""
+
+## The old map of the city: every name stands inside its picture, whole, in both sizes of the text.
+func _city() -> void:
+	for large in [false, true]:
+		Settings.large_text = large
+		UIKit.build_theme()
+		for size in SIZES:
+			get_tree().root.size = size
+			await evening("oq_kettle", "x:700", {"lamps": 40})
+			for r in Content.rooms:
+				GameState.visited[r] = true
+			w.push_menu(MapMenu.new())
+			await frames(20)
+			var names := _below(w.top_menu(), func(c): return c is Label and c.is_visible_in_tree() and c.get_parent().clip_contents and MapMenu.DISTRICTS.any(func(d): return Content.district_name(d) == c.text))
+			check(names.size() >= 7, "city: %d names on the map" % names.size())
+			for l in names:
+				var box := Rect2(Vector2.ZERO, l.get_parent().size)
+				check(box.encloses(l.get_rect()), "city: %s hangs over the frame at %s, large text %s (%s in %s)" % [l.text, size, large, l.get_rect(), box.size])
+				for o in names:
+					check(o == l or not l.get_rect().grow(-1.0).intersects(o.get_rect().grow(-1.0)), "city: %s lies on %s at %s, large text %s" % [l.text, o.text, size, large])
+			await snap("city%s_%d" % ["_large" if large else "", size.x])
+			w.close_all_menus()
+			await frames(4)
+	Settings.large_text = false
+	UIKit.build_theme()
+	get_tree().root.size = Vector2i(1280, 720)
+
+## Another app was in front: the first thing he sees when he comes back is the pause, in a fight as in a quiet street; nothing is opened
+## where nothing may be opened, and later not either.
+func _page() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 40})
+	w.page_hidden = true
+	await frames(3)
+	check(w.top_menu() is PauseMenu and w.menus.size() == 1, "page: back in the street: the pause")
+	w.page_hidden = true
+	await frames(3)
+	check(w.menus.size() == 1, "page: away once more: it is still one")
+	w.close_all_menus()
+	await frames(30)
+	check(w.top_menu() == null, "page: once")
+	After.parts.calls.take("nc_oq_suds", 0, true)
+	await until(func(): return enemies().size() > 0 and not room().cutscene and not w.transitioning, 1200)
+	await frames(60)
+	w.page_hidden = true
+	await frames(3)
+	check(w.top_menu() is PauseMenu and get_tree().paused, "page: back in a fight: it stands still")
+	w.close_all_menus()
+	await frames(10)
+	check(w.top_menu() == null and After.job != null, "page: and goes on")
+	w.dialogue.play([["nico", "neutral", "One moment."]])
+	await frames(4)
+	w.page_hidden = true
+	await frames(4)
+	check(w.top_menu() == null and not w.page_hidden, "page: a talk waits by itself")
 
 func _pause() -> void:
 	await _on_all("pause", func(): w.push_menu(PauseMenu.new()))

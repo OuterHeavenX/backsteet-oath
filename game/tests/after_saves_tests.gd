@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## What the evenings after the story do to a save, and what a save does to them: games finished in 1.8.0 and before, broken books,
 ## New Game+, a browser closed at any moment. The three saves in fixtures/saves_1_8_0 were played by the bot with the released game.
 
-const PARTS := ["old", "broken", "there_and_back", "again", "second", "bag", "halfway", "sheet", "left", "small"]
+const PARTS := ["old", "broken", "there_and_back", "again", "second", "bag", "halfway", "sheet", "left", "small", "lost"]
 const OLD := "res://tests/fixtures/saves_1_8_0/save_%s.json"
 
 func _load(path: String) -> void:
@@ -238,6 +238,40 @@ func _left() -> void:
 	check(not "bt_1a" in After.lamps.untold() and After.lamps._marks.is_empty() and not After.lamps._busy, "left: no plate of another game")
 	await quiet_moment()
 	check(After.why_not() == "", "left: and an evening can begin (%s)" % After.why_not())
+
+## Knocked out, and the page is closed while the sheet with the bad news still lies there: he wakes up as he would have after its button,
+## and not with the one point of health he lay there with.
+func _lost() -> void:
+	var ways := {
+		"a call": func():
+			await evening("oq_kettle", "x:700", {"lamps": 28})
+			After.parts.calls.take("nc_oq_suds", 0, true)
+			await until(func(): return After.parts.calls.kind != null and nico() != null and not room().cutscene and not w.transitioning, 900),
+		"the tent": func():
+			await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
+			await curtain_up(3, 2)}
+	for what in ways:
+		await ways[what].call()
+		await frames(60)
+		check(After.job != null, "lost: %s has begun" % what)
+		floor_him()
+		var over := await until(func(): return w.top_menu() is ResultSheet, 1800)
+		check(over, "lost: %s ends with its sheet" % what)
+		if not over:
+			continue
+		check(nico().hp <= 0, "lost: %s: he lies there" % what)
+		await close_and_load()
+		check(nico().hp == GameState.max_hp() and GameState.hp == GameState.max_hp(), "lost: %s, the page closed on the sheet: he is well again (%d of %d)" % [what, nico().hp, GameState.max_hp()])
+		check(not nico().dead and w.can_open_menu(), "lost: %s: and on his feet" % what)
+	# half a life, as after a bout at the gym, stays half a life: the save asks what he will get up with, not what is left while he lies
+	await evening("oq_kettle", "x:700", {"lamps": 28})
+	nico().hp = 0
+	GameState.hp = 71
+	w.autosave()
+	check(GameState.hp == 71, "lost: saving takes nothing away from it (%d)" % GameState.hp)
+	GameState.hp = 1
+	await close_and_load()
+	check(nico().hp == 71, "lost: he gets up with what he was given (%d)" % nico().hp)
 
 func _small() -> void:
 	await evening("oq_kettle", "x:700", {"lamps": 100})

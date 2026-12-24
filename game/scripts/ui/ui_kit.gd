@@ -226,6 +226,7 @@ static func hbox(sep: int = 4) -> HBoxContainer:
 static func spacer(h: float = 4.0) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, h)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE      # a finger that starts between two things moves the list
 	return c
 
 ## Text with an outline (for text drawn over the world).

@@ -135,7 +135,8 @@ func _pick(slot: int) -> void:
 		"ngplus":
 			if not has:
 				return
-			var ok: bool = await ConfirmMenu.ask(host, "Start New Game+ in slot %d? You keep your level, stats, techniques, gear, bag and cash. The story restarts with tougher crews, and this slot's finished save is replaced (the previous save stays as the slot's backup)." % slot)
+			var kept := "gear, bag and cash" if int(SaveService.slot_info(slot).get("lamps", 0)) == 0 else "gear, bag, cash, lamps, tickets and hats"
+			var ok: bool = await ConfirmMenu.ask(host, "Start New Game+ in slot %d? You keep your level, stats, techniques, %s. The story restarts with tougher crews, and this slot's finished save is replaced (the previous save stays as the slot's backup)." % [slot, kept])
 			if not ok:
 				return
 			if SaveService.load_game(slot):

@@ -66,6 +66,7 @@ func _ready() -> void:
 	_layout_ui()
 	_load_room(GameState.room, GameState.spawn, true)
 	if OS.has_feature("web"):
+		_watch_page(true)
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		debug_fps = q != null and "bo_debug" in str(q)
 		# debug exports only (tools/webtest/shop_test.js): open this shop, with some cash, once the street is playable
@@ -84,6 +85,8 @@ var _dbg_talk := false
 var _debug_shop := ""
 var _debug_rooms: PackedStringArray = []
 func _process(delta: float) -> void:
+	if page_hidden:
+		_come_back()
 	if Engine.get_process_frames() % 8 == 0 and room != null and Audio.unlocked and not transitioning and not room.combat_active():
 		Ahead.a_little()
 	# count gameplay frames only: not paused, not mid-transition, and not the first second after a room loads
@@ -310,10 +313,9 @@ func ride(stop: String, spawn: String, fare: int) -> void:
 func autosave() -> void:
 	if After.job != null and not After.job.saves_here():
 		return      # in the middle of a call, a bout or a ride there is nothing to come back to
-	if room and room.player:
-		GameState.hp = maxi(room.player.hp, 1)
-	if SaveService.save_game():
-		pass
+	if room and room.player and room.player.hp > 0:      # (whoever lies on the ground: GameState.to_dict)
+		GameState.hp = room.player.hp
+	SaveService.save_game()
 
 func is_sim_paused() -> bool:
 	return sim_hold
@@ -489,6 +491,7 @@ func open_bus() -> void:
 ## The street closes (the title, the credits, another game). Whoever outlives it (the autoloads, their parts, scenes that wait for their next
 ## second) finds from now on that there is none, instead of holding on to a thing that is gone: a call on a freed object ends the whole game.
 func _exit_tree() -> void:
+	_watch_page(false)
 	for it in [Story, Quests, Courier, Chains]:
 		if it.world == self:
 			it.world = null
@@ -497,6 +500,28 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if can_open_menu() and not OS.has_feature("editor_hint"):
 			open_pause()
+
+## A browser sends no word of the kind above when another tab or another app comes to the front (an iPad does it with every message that
+## is tapped). It only stops drawing, and the fight went on under his nose the moment he came back.
+var _hidden_word: JavaScriptObject = null       # whoever does not keep it is never called
+
+func _watch_page(on: bool) -> void:
+	if not OS.has_feature("web"):
+		return
+	var page := JavaScriptBridge.get_interface("document")
+	if on and _hidden_word == null:
+		_hidden_word = JavaScriptBridge.create_callback(func(_e): page_hidden = page_hidden or bool(page.hidden))
+		page.addEventListener("visibilitychange", _hidden_word)
+	elif not on and _hidden_word != null:
+		page.removeEventListener("visibilitychange", _hidden_word)
+		_hidden_word = null
+
+var page_hidden := false                         # it was away: the first picture he sees again is the pause
+
+func _come_back() -> void:
+	page_hidden = false
+	if can_open_menu():
+		open_pause()
 
 func _on_pad_disconnected() -> void:
 	if can_open_menu():

@@ -181,9 +181,9 @@ func _show(id: String) -> void:
 		words.text = str(p.does).replace("{n}", str(After.lamps.turns_left()))
 	if id == "" and wardrobe:
 		words.text = Act4Part.short("prize nothing")
-	mirror.hat = id if kind == "hats" else GameState.worn("nico")
 	mirror.dog = GameState.has_prize("string")
-	mirror.dog_hat = GameState.worn("biscuit") if GameState.worn("biscuit") != mirror.hat else ""
+	mirror.dog_hat = GameState.worn("biscuit")
+	mirror.hat = id if kind == "hats" and id != mirror.dog_hat else GameState.worn("nico")      # (what the dog has on is seen on the dog)
 	mirror.spin = kind == "records" or id == "street"
 	mirror.icon = kind == "useful"
 	mirror.id = id
@@ -238,7 +238,6 @@ func _go() -> void:
 			After.prizes.wear("nico", id)
 		elif kind == "records":
 			After.prizes.wear("song", id)
-		host.autosave()
 	elif kind == "hats":
 		After.prizes.wear("nico", "" if GameState.worn("nico") == id else id)
 		Audio.sfx("cloth", -6.0)
@@ -246,13 +245,21 @@ func _go() -> void:
 		After.prizes.wear("song", "" if GameState.worn("song") == id else id)
 	if kind == "records" or id == "street":
 		host.play_room_music(0.6)
+	_keep()
 	_show(id)
 	mirror.jump()
 
 func _go_dog() -> void:
 	After.prizes.wear("biscuit", "" if GameState.worn("biscuit") == chosen else chosen)
 	Audio.sfx("dog_bark", -10.0)
+	_keep()
 	_show(chosen)
+	mirror.jump()
+
+## What he wears is saved like what he buys. In the middle of a fight it waits for the next door, like everything else.
+func _keep() -> void:
+	if is_instance_valid(host.room) and not host.room.combat_active():
+		host.autosave()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_top() and not only:

@@ -19,9 +19,7 @@ func build() -> void:
 		key.add_child(_key_item(Color(0.45, 0.4, 0.42), "Not yet"))
 		c.add_child(key)
 		if GameState.has_flag("lamp_list") and After.job == null:
-			var gap := Control.new()
-			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			key.add_child(gap)
+			key.add_child(SheetKit.spacer_h())
 			var lamps := SheetKit.button("By night: %d of 100 lamps" % After.lamps.count(), After.lamps.open_map, 180.0, UIKit.MUSTARD)
 			lamps.pad.y = 11.0                    # as high as a thumb on a phone
 			lamps.fit()
@@ -108,14 +106,19 @@ func _map_frame(box: Vector2, cur_d: String) -> Control:
 		dot.size = Vector2(12, 12)
 		holder.add_child(dot)
 		if big:
-			var l := UIKit.label(Content.district_name(d) if known else "???", UIKit.INK if map_tex == null else Color.WHITE, 0, HORIZONTAL_ALIGNMENT_CENTER)
+			var l := SheetKit.label(Content.district_name(d) if known else "???", 9.0 if Settings.large_text else 10.0, UIKit.INK if map_tex == null else Color.WHITE)
 			l.add_theme_color_override("font_outline_color", UIKit.INK)
 			l.add_theme_constant_override("outline_size", 3 if map_tex else 0)
 			l.visible = d != "underline" or map_tex == null   # the v2 map art has the Underline label baked in
-			l.position = pos + Vector2(-50, 5)
-			l.size = Vector2(100, 10)
 			holder.add_child(l)
+			_under(l, pos, holder.custom_minimum_size.x)
+			l.ready.connect(_under.bind(l, pos, holder.custom_minimum_size.x))      # (only then it knows its letters)
 	return frame
+
+## A name under its dot, and inside the picture: the west end and the east end lie close to the frame.
+static func _under(l: Label, pos: Vector2, wide: float) -> void:
+	l.size = Vector2.ZERO
+	l.position = Vector2(clampf(pos.x - l.size.x * 0.5, 5.0, maxf(5.0, wide - l.size.x - 5.0)), pos.y + 5.0)
 
 func _key_item(col: Color, text: String) -> HBoxContainer:
 	var h := UIKit.hbox(5)

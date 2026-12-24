@@ -112,9 +112,7 @@ func _header() -> Control:
 func _bar_caption(name: String, value: String) -> HBoxContainer:
 	var r := UIKit.hbox(4)
 	r.add_child(SheetKit.caps(name, 7.5, UIKit.DIM))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_child(sp)
+	r.add_child(SheetKit.spacer_h())
 	r.add_child(SheetKit.num(value, 10.0, UIKit.CREAM))
 	return r
 
@@ -389,6 +387,7 @@ func _build_techniques() -> void:
 		var rs := SheetKit.flat(Color(1, 1, 1, 0.035) if i % 2 == 0 else Color(0, 0, 0, 0), 4.0)
 		rs.content_margin_left = 8; rs.content_margin_right = 6; rs.content_margin_top = 2; rs.content_margin_bottom = 3
 		r.add_theme_stylebox_override("panel", rs)
+		r.mouse_filter = Control.MOUSE_FILTER_PASS       # a finger that starts here moves the list
 		var h := UIKit.hbox(8)
 		var nl := SheetKit.label(basics[i][0], 9.5, UIKit.CREAM, UIKit.font_bold)
 		nl.custom_minimum_size = Vector2(SheetKit.fs(120), 0)
@@ -478,6 +477,7 @@ func _empty_slot() -> Control:
 	var s := SheetKit.flat(Color(0, 0, 0, 0), 6.0, Color(1, 1, 1, 0.09), 1)
 	s.content_margin_left = 9; s.content_margin_top = 2; s.content_margin_bottom = 2
 	p.add_theme_stylebox_override("panel", s)
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.custom_minimum_size = Vector2(0, SheetKit.fs(22) + (12.0 if _touch() else 8.0))
 	var l := SheetKit.caps("Empty", 8.0, Color(1, 1, 1, 0.22))
@@ -521,9 +521,7 @@ func _build_weapons() -> void:
 		nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		c.box.add_child(nl)
 		c.box.add_child(SheetKit.Pips.new(GameState.MASTERY_STEPS.size(), lv, UIKit.MUSTARD, SheetKit.fs(7)))
-		var sp := Control.new()
-		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.box.add_child(sp)
+		c.box.add_child(SheetKit.spacer_h())
 		var lvl := SheetKit.num("LV %d" % lv, 11.0, UIKit.MUSTARD if lv > 0 else UIKit.DIM)
 		lvl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		c.box.add_child(lvl)
@@ -542,9 +540,7 @@ func _build_weapons() -> void:
 		nl2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		c2.box.add_child(nl2)
 		c2.box.add_child(SheetKit.Pips.new(u.tiers.size(), tier, UIKit.XPC, SheetKit.fs(7)))
-		var sp2 := Control.new()
-		sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c2.box.add_child(sp2)
+		c2.box.add_child(SheetKit.spacer_h())
 		var tl := SheetKit.num("TIER %d / %d" % [tier, u.tiers.size()], 11.0, UIKit.XPC if tier > 0 else UIKit.DIM)
 		tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		c2.box.add_child(tl)

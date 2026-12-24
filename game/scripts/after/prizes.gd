@@ -82,13 +82,17 @@ func enter(room: Node) -> void:
 
 const FIRST_TICKETS := 8                 # what the cheapest hat costs
 
-## He has tickets for the first time, and nobody has said yet what they are for. Once.
+## He has tickets for the first time, and nobody has said yet what they are for. Once; and once in the third act, when there is no fair yet.
 func _tree_told(room: Node) -> void:
-	if has("ah_prizes") or has("ah_tree_told") or After.job != null or not GameState.check("gate:prizes & lamp_list") or Pay.have() < FIRST_TICKETS:
+	var early: bool = not has("act4_done")
+	var told := "ah_tickets_told" if early else "ah_tree_told"
+	if has(told) or After.job != null or Pay.have() < (2 if early else FIRST_TICKETS):
 		return
-	if await wait(room, 2.5) and After.job == null and not room.cutscene and not Story.busy and not world.dialogue_active() and not has("ah_tree_told"):
-		flag("ah_tree_told")
-		world.toast(short("prize tree", Pay.have()), UIKit.MUSTARD)
+	if not early and (has("ah_prizes") or not GameState.check("gate:prizes & lamp_list")):
+		return
+	if await wait(room, 2.5) and After.job == null and not room.cutscene and not Story.busy and not world.dialogue_active() and not has(told):
+		flag(told)
+		world.toast(short("tickets early" if early else "prize tree", Pay.have()), UIKit.MUSTARD)
 
 func wear(who: String, id: String) -> void:
 	if id != "" and not GameState.has_prize(id):

@@ -44,6 +44,7 @@ var cooldowns: Dictionary = {}
 var throw_item := "bottle"
 var counter_pending := 0
 var stuck_t := 0
+var hang_t := 0            # .. of these so many right beside his target, with something in the way (_steer)
 var aim_t := 0                       # how long a boss or a friend has been walking up for the blow he has chosen now
 var leash := false
 var hold := false                 # scripted: stand where you are and do not attack until released
@@ -374,26 +375,31 @@ func _steer() -> void:
 			if not _foot_at(nearer).has_area():
 				desired = nearer
 				barred = false
-		if barred:                            # a column stands where he would stand: from the other side, then, if there is room
-			var other := Vector2(tp.x - want_side * (rng.x + rng.y) * 0.5, tp.y)
-			if other.x > room.edge_west() + 12.0 and other.x < room.edge_east() - 12.0 and not _foot_at(other).has_area():
+		var d: Dictionary = Content.attack(pending_attack)
+		var deep := float(d.get("depth", 8))
+		var other := Vector2(tp.x - want_side * (rng.x + rng.y) * 0.5, tp.y)
+		# in a niche the free side may only be reached through him: whoever has gone to and fro before him for a while takes the front as well
+		var beside := not run_up and absf(dx) < 40.0 and absf(position.y - tp.y) > deep - 1.0 and (barred or _foot_at(other).has_area())
+		hang_t = hang_t + 1 if beside else maxi(hang_t - 2, 0)
+		var hangs := beside and hang_t > 90
+		if barred or hangs:                   # a column stands where he would stand: from the other side, then, if there is room
+			if not hangs and other.x > room.edge_west() + 12.0 and other.x < room.edge_east() - 12.0 and not _foot_at(other).has_area():
 				desired = other
 				beyond = true
 			else:                             # .. and there something stands too: from the front, then, or from behind
 				corner = true
-				for off: Vector2 in [Vector2(4, 8), Vector2(-4, 8), Vector2(4, -8), Vector2(-4, -8)]:
+				for off: Vector2 in [Vector2(4, 8), Vector2(-4, 8), Vector2(4, -8), Vector2(-4, -8), Vector2(7, 8), Vector2(-7, 8), Vector2(7, -8), Vector2(-7, -8)]:
 					var front := tp + Vector2(off.x * want_side, off.y)
 					if front.y > room.walk_top + 1.0 and front.y < room.walk_bot - 1.0 and not _foot_at(front).has_area():
 						desired = front
 						break
-		var d: Dictionary = Content.attack(pending_attack)
-		var depth_ok := absf(position.y - tp.y) <= float(d.get("depth", 8)) - 1.0
+		var depth_ok := absf(position.y - tp.y) <= deep - 1.0
 		var adx := absf(dx)
-		var in_range := (barred and not run_up or adx >= rng.x - 2) and adx <= rng.y + 2
+		var in_range := ((barred or corner) and not run_up or adx >= rng.x - 2) and adx <= rng.y + 2
 		if pending_attack in ["e_charge", "otto_charge", "rook_dash", "jett_dash", "sabine_bash"]:
 			depth_ok = absf(position.y - tp.y) <= 6.0
 		elif corner:                          # .. as far as the blow reaches
-			depth_ok = absf(position.y - tp.y) <= float(d.get("depth", 8)) + target.depth_r - 0.5
+			depth_ok = absf(position.y - tp.y) <= deep + target.depth_r - 0.5
 		if depth_ok and in_range and (room.on_screen(self, 6) or ally):
 			vel = vel.move_toward(Vector2.ZERO, 900 * DT)
 			_face_target()
@@ -401,6 +407,7 @@ func _steer() -> void:
 			if react_t <= 0:
 				var a := pending_attack
 				pending_attack = ""
+				hang_t = 0
 				_launch_attack(a)
 			return
 		_move_toward(_around(desired) if beyond else _past(desired), ai_speed * (1.15 if flank else 1.0))
@@ -465,8 +472,10 @@ func _around(goal: Vector2) -> Vector2:
 	if signf(goal.x - tp.x) == signf(position.x - tp.x) or absf(position.x - tp.x) > 120.0:
 		return _past(goal)
 	var way := 1.0 if position.y >= tp.y else -1.0
-	# too close to the edge there: on the other side, unless what he stands behind bars that way
-	if absf(room.clamp_ground(Vector2(tp.x, tp.y + way * 34.0)).y - tp.y) < 28.0 and not _foot_at(Vector2(position.x, tp.y)).has_area():
+	# too close to the edge there: on the other side, unless something bars that way: where he stands, or where his target's body pushes him to
+	var dx := position.x - tp.x
+	if absf(room.clamp_ground(Vector2(tp.x, tp.y + way * 34.0)).y - tp.y) < 28.0 and not _foot_at(Vector2(position.x, tp.y)).has_area() \
+			and not (absf(dx) < 14.0 and _foot_at(Vector2(tp.x + signf(dx) * 14.0, tp.y)).has_area()):
 		way = -way
 	return _past(Vector2(goal.x, tp.y + way * 34.0))
 
@@ -475,7 +484,7 @@ func _around(goal: Vector2) -> Vector2:
 func _past(goal: Vector2) -> Vector2:
 	var foot := _foot_at(goal)
 	if foot.has_area():
-		goal.y = _beside(foot, goal.y)
+		goal.y = _beside(foot, goal.y, goal.y)
 	var hw := half_w * 0.7
 	for lies: Rect2 in room.feet():           # it lies across, between him and the place he wants to: out to one end of it, then past that
 		var from := lies.position.x - hw
@@ -500,7 +509,7 @@ func _past(goal: Vector2) -> Vector2:
 			break
 		foot = _foot_at(Vector2(position.x + way * step, position.y))
 		if foot.has_area():
-			return Vector2(position.x + way * step, _beside(foot, position.y))
+			return Vector2(position.x + way * step, _beside(foot, position.y, goal.y))
 	return goal
 
 ## Is it worth while to go to that depth right here, and is the way on from there clear? Not if he is as good as there (_move_toward stops
@@ -524,11 +533,15 @@ func _foot_at(p: Vector2) -> Rect2:
 			return foot
 	return Rect2()
 
-func _beside(foot: Rect2, y: float) -> float:
+## Past it above or below: on the side on which his goal `to` lies, or on the nearer one if it is neither. (The nearer one for the sake of
+## three steps leads into the slot between a post and the wall, and out of there he runs into his target's shoulder, again and again.)
+func _beside(foot: Rect2, y: float, to: float) -> float:
 	var up := foot.position.y - 3.0
 	var down := foot.end.y + 3.0
 	if up < room.walk_top + 1.0 or down > room.walk_bot - 1.0:
 		return down if up < room.walk_top + 1.0 else up
+	if to <= up or to >= down:
+		return up if to <= up else down
 	return up if y - up < down - y else down
 
 func _anim_for_state() -> Array:

@@ -75,7 +75,7 @@ and gang bosses with something to say.
   wants a show, and an open ring for whoever cannot stop.
 - **Line 4 to the Sea:** a tunnel that was finished in 1939 and never opened. Pick a lit door, see what waits behind it, and decide at every
   station whether to send your bag home or ride on.
-- Tickets for hats (for Nico, for Tess, for the dog), records that change the rules, a silent caller, twelve letters that were never
+- Tickets for hats (for Nico and for the dog), records that change the rules, a silent caller, twelve letters that were never
   delivered, and one more wedding.
 
 **Play your way**

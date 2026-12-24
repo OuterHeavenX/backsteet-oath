@@ -242,13 +242,13 @@ func way(l: Dictionary) -> Dictionary:
 		if Quests.is_active(q):          # he is at it: the step he is at, and there
 			var at: Array = own().steps[q]
 			var to: Array = _open_place(q, at[clampi(Quests.step(q), 0, at.size() - 1)])
-			return {"text": short("lamp bus"), "do": bus.bind(str(to[0]), int(to[1])), "says": Quests.step_text(q)}
+			return {"text": by_bus(), "do": bus.bind(str(to[0]), int(to[1])), "says": Quests.step_text(q)}
 	var then: Array = l.get("then", [])
 	if not then.is_empty() and GameState.check(str(then[0])):
-		return {"text": short("lamp bus"), "do": bus.bind(str(then[1]), int(then[2])), "says": str(then[3])}
+		return {"text": by_bus(), "do": bus.bind(str(then[1]), int(then[2])), "says": str(then[3])}
 	if l.has("go"):
-		return {"text": short("lamp bus"), "do": bus.bind(str(l.go[0]), int(l.go[1]))}
-	return {"text": short("lamp bus"), "do": bus.bind(str(own().places[l.place].stop))}
+		return {"text": by_bus(), "do": bus.bind(str(l.go[0]), int(l.go[1]))}
+	return {"text": by_bus(), "do": bus.bind(str(own().places[l.place].stop))}
 
 ## Some steps have several places (three letters, three witnesses, three parcels): the first one where he has not been yet.
 func _open_place(q: String, to: Array) -> Array:
@@ -259,6 +259,11 @@ func _open_place(q: String, to: Array) -> Array:
 		if not been:
 			return at
 	return to[0]
+
+## What stands on the button for a ride with bus(): the driver's two dollars too, as on the list at the stop.
+func by_bus() -> String:
+	var fare: int = world.bus_fare()
+	return short("lamp bus") + (", $%d" % fare if fare > 0 else "")
 
 ## By bus, straight from the map: to a stop, or to a door further on (`x`). The driver takes his two dollars unless he knows the pass.
 func bus(room_id: String, x: int = -1) -> void:

@@ -1195,7 +1195,7 @@ func lamp_way(lamp: Dictionary) -> Dictionary:
 	var card_: bool = GameState.check("ah:card")            # (in a story told again Number 9 may lie under the rubble once more)
 	var want := "!ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")
 	var to: Array = ["ul_vault", 380] if card_ else ["ul_station", 500]
-	var res := {"text": short("lamp bus"), "do": After.lamps.bus.bind(to[0], to[1])}
+	var res := {"text": After.lamps.by_bus(), "do": After.lamps.bus.bind(to[0], to[1])}
 	for row in Content.after.get("story", {}).get("objectives", []):
 		if want in str(row[0]):
 			res["says"] = str(row[1])

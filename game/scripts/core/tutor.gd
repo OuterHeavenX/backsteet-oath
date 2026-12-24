@@ -212,7 +212,7 @@ func _opportunity(id: String) -> bool:
 		"door":
 			return r.enemies_alive() == 0 and not r.data.get("doors", []).is_empty()
 		"diner":
-			return r.room_id == "int_diner"
+			return r.room_id == "int_diner" and not GameState.has_flag("act4_done")      # (then people have other things to tell him there)
 		"lights":
 			return r.lights_contest
 		"blocker":

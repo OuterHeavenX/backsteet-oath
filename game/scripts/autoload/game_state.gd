@@ -632,10 +632,11 @@ func mark_collected(key: String) -> void:
 	collected[key] = true
 
 # ---------------------------------------------------------------- serialization
+## In a save nobody lies on the ground: the button under the bad news helps him up, and so it is when the page is closed instead.
 func to_dict() -> Dictionary:
 	return {
 		"player": {
-			"level": level, "xp": xp, "hp": hp, "cash": cash, "points": points, "auto_alloc": auto_alloc,
+			"level": level, "xp": xp, "hp": hp if hp > 0 else max_hp(), "cash": cash, "points": points, "auto_alloc": auto_alloc,
 			"auto_index": auto_index, "alloc": alloc, "food": food, "bag": bag, "key_items": key_items,
 			"gear": gear, "skills": skills, "mastery": mastery, "upgrades": upgrades
 		},

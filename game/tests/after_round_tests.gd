@@ -8,7 +8,7 @@ extends "res://tests/after_base.gd"
 ##
 ## WHO=rats_flanker sends somebody else than a brawler, ROOMS=a,b looks at these rooms only (in part "one" and "edge").
 
-const PARTS := ["one", "two", "three", "four", "edge", "net", "run_up", "across", "ways", "other_side"]
+const PARTS := ["one", "two", "three", "four", "edge", "net", "run_up", "across", "ways", "other_side", "slots_a", "slots_b"]
 const SOON := 900                      # ticks
 ## Not at the edge of the picture: an open car that nobody walks into. (And houses in which nobody fights are left out everywhere.)
 const NOT := ["ul_train"]
@@ -124,6 +124,66 @@ func _net() -> void:
 	SceneFlow.busy = false
 
 ## Can he stand there?
+## What stands so close to the wall, or to the street's lower edge, that nobody fits between: Nico beside it, right at the wall and a step
+## in front of it, and the man from its other side. He must not slip in there, run into Nico's shoulder and turn round, again and again.
+## (WHO=<gang>_<archetype> another man.)
+func _slots_a() -> void: await _slots(0)
+func _slots_b() -> void: await _slots(1)
+
+func _slots(part: int) -> void:
+	var tries := 0
+	var ticks := 0
+	var things := 0
+	var rooms := _rooms()
+	for i in rooms.size():
+		if i % 2 != part or rooms[i] in NOT:
+			continue
+		var id: String = rooms[i]
+		await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18, "flags": ["found_eli"]})
+		kill_all()
+		await frames(3)
+		SceneFlow.busy = true
+		for foot: Rect2 in room().feet().duplicate():
+			var up: float = foot.position.y - 2.0 - room().walk_top
+			var down: float = room().walk_bot - foot.end.y - 2.0
+			var high := up >= 0.0 and up < 14.0
+			if foot.size.x > 500.0 or not (high or down >= 0.0 and down < 14.0):
+				continue
+			var edge: float = room().walk_top if high else room().walk_bot
+			var dir := 1.0 if high else -1.0
+			things += 1
+			for off: float in [1.0, 7.0]:
+				for east: bool in [false, true]:
+					for from_y: float in [0.0, 24.0]:
+						var gap := 11.0 if from_y == 0.0 else 16.0
+						var here := Vector2(foot.end.x + gap if east else foot.position.x - gap, edge + dir * off)
+						var from := Vector2(foot.position.x - 60.0 if east else foot.end.x + 60.0, edge + dir * from_y)
+						if not _free(here) or not _free(from):
+							continue
+						kill_all()
+						nico().position = here
+						var e: Enemy = room().spawn_enemy(OS.get_environment("WHO") if OS.get_environment("WHO") != "" else "dogs_brawler", from)
+						e.position = from
+						var hits := [0]
+						var count := func(_a, _b, _c, _d): hits[0] += 1
+						room().nico_hit.connect(count)
+						var t := 0
+						while t < SOON and hits[0] == 0 and is_instance_valid(e):
+							nico().hp = nico().max_hp
+							nico().vel = Vector2.ZERO
+							await frames(1)
+							t += int(not room().cutscene)
+						room().nico_hit.disconnect(count)
+						tries += 1
+						ticks += t
+						check(hits[0] > 0, "%s: at the wall, %s of what stands at %s, he is found by whoever comes from %s (Nico at %s, the man at %s)" % [id,
+							"east" if east else "west", foot.get_center().round(), from.round(), here.round(), e.position.round() if is_instance_valid(e) else "nowhere"])
+						await frames(2)
+		kill_all()
+		SceneFlow.busy = false
+	print("NOTE  %d things, %d tries, %d ticks each" % [things, tries, ticks / maxi(tries, 1)])
+	check(tries > 120, "there was something at the wall (%d)" % tries)
+
 func _free(p: Vector2) -> bool:
 	return not room().point_blocked(p, 8.0) and p.x > room().edge_west() + 14.0 and p.x < room().edge_east() - 14.0
 

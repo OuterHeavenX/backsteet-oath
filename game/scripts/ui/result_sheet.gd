@@ -83,8 +83,10 @@ func build() -> void:
 		v.add_child(l)
 		go.box.add_child(v)
 		go.fit()
+	if data.has("more"):
+		h = 92.0                             # as high as the two beside it
 	_put(go, Rect2(16, 292 - h, 190, h))
-	_put(stay, Rect2(214, 242, 190, 50))
+	_put(stay, Rect2(214, 242, 190, 50) if data.has("more") else Rect2(214, 292 - h, 190, h))
 	if data.has("more"):
 		more = SheetKit.button(str(data.more[0]), _answer.bind(str(data.more[1])))
 		_put(more, Rect2(214, 200, 190, 39))
