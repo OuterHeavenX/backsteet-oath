@@ -487,7 +487,7 @@ func dropped() -> void:
 	_bells = []
 
 func quit_word() -> String:
-	return short("call hang up") if state != "over" else ""
+	return short("call hang up") if not state in ["over", "lamp"] else ""      # (it is won, and he is on his way to the lamp: hanging up would cost him his pay)
 
 ## An odd call cannot be lost: whoever hangs up finds it on the board again, as if he had walked out of the street.
 func _odd() -> bool:
