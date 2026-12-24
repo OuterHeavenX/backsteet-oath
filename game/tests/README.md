@@ -40,6 +40,8 @@ than five minutes: run its parts side by side (`ONLY=`).
 
 - A part of an `after_*` suite takes photographs at every `await snap("name")` when `SNAP=<folder>` is set and the game has a window; `TOUCH=1` = with the pad and the five buttons, `LARGE=1` = with large letters
   (`xvfb-run`, without `--headless`); in an ordinary run these lines do nothing.
+- `PHOTOS=<folder>` before a suite of `act4_*` or `after_*` with a window: it photographs by itself every kind of menu, scenes, boxes, jobs and
+  free play (`photographer.gd`), for looking at afterwards.
 - `black_watch.gd` stands beside every one of these suites. A menu that nobody can see because something dark lies over it, a game that is
   paused without a menu, or a window that stays black for eight seconds is a failure, whatever the test itself was looking at. So are five
   seconds of free play in which Nico, what he holds, his health or the buttons on the screen cannot be seen, in which he cannot move, or

@@ -30,6 +30,8 @@ var answer := 0
 var boxes: Array = []            # ids of the conversations that were shown, in order (see `heard`)
 var _seen_box := ""
 
+var now_part := ""               # the part that is running
+
 ## A suite that builds on another suite (and cannot have a second PARTS) says here which parts are its own.
 func all_parts() -> Array:
 	return get_script().get_script_constant_map().get("PARTS", [])
@@ -48,9 +50,12 @@ func _ready() -> void:
 	if OS.get_environment("QUIT") != "":       # somebody leaves in the middle of it (quitter.gd)
 		get_tree().root.add_child.call_deferred(load("res://tests/quitter.gd").new().of(self))
 	add_child(load("res://tests/black_watch.gd").new().of(self))
+	if OS.get_environment("PHOTOS") != "" and DisplayServer.get_name() != "headless":
+		add_child(load("res://tests/photographer.gd").new().of(self, OS.get_environment("PHOTOS")))
 	var only := OS.get_environment("ONLY").split(",", false)
 	for part in all_parts():
 		if only.is_empty() or part in only:
+			now_part = str(part)
 			Settings.difficulty = "normal"
 			god = true
 			auto_dialogue = true
