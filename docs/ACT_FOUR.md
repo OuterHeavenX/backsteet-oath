@@ -521,7 +521,7 @@ No room loads more than six fighter sheets, Nico and Tess included. So Duke is a
 
 **A scene ends with its room.** If the room changes while a talk is open (a bus, a debug jump, the way back to the hub), `world.gd` closes the text box, and `Story._say` never returns into another room: whatever the scene still wanted to do is dropped, its flag stays unset, and it starts again on the next visit. A scene that changes rooms on purpose must not do so while a `_say` is open.
 
-**No fight without an end.** A fighter who has not come nearer to Nico for a while looks for another side of him (`enemy.gd` `_open_side`, `start_afresh`), and a room in which nobody has been hit for 40 seconds calls everybody who is left to him (`room.gd` `patience`, `_watch_standstill`). Before this one man behind a crate could hold a street shut for good.
+**No fight without an end.** A fighter who has not come nearer to Nico for a while looks for another side of him (`enemy.gd` `_open_side`, `start_afresh`), and a room in which nobody has been hit for 40 seconds calls everybody who is left to him (`room.gd` `patience`, `_watch_standstill`). Before this one man behind a crate could hold a street shut for good. Since 1.9 the fights a scene starts itself (`Story._fight`) have the same net, men of every gang walk round what stands in their way, and whoever comes into the picture or leaves it does so too (`after_round`).
 
 **Skipping.** Scenes without a text box (the fence, the wheel, the dance, the dawn) show the SKIP button in the same corner (`DateThings.Skipper`); it jumps to the state in which the scene would have ended.
 
