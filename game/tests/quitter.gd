@@ -249,7 +249,7 @@ func _give_up(w: Node) -> void:
 		if i % 8 == 7 and _world() != null:
 			await _get_on(_world(), i + 1)
 		await get_tree().physics_frame
-	check(After.job == null, "giving up ends the job (%s)" % _name_of(After.job))
+	check(After.job == null, "giving up ends the job (%s; %s)" % [_name_of(After.job), _state()])
 
 func _down(w: Node) -> void:
 	var p: Player = w.room.player
@@ -292,6 +292,9 @@ func _get_on(w: Node, i: int) -> void:
 		if w.top_menu().has_method("hurry"):
 			w.top_menu().hurry()
 			await _ticks(2)
+		for wait in ["armed_at", "_born"]:         # a quarter of a second by the clock on the wall: a paused test has 3600 ticks in less
+			if w.top_menu() != null and w.top_menu().get(wait) != null:
+				w.top_menu().set(wait, -9999)
 		await _press("ui_cancel")
 
 func _yes(w: Node) -> void:
