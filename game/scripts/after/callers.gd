@@ -1265,6 +1265,8 @@ func ah_line3(room) -> void:
 	Pay.give({"tickets": 1})
 	_keep()
 	var t: NPC = await _booth(room)
+	if not valid(room):
+		return
 	var s := _skipper(room)
 	_fingers(0.0, WHOLE, -2.0)
 	if await _long(room, 6.0, s) and not s[0]:
@@ -1613,8 +1615,9 @@ func ah_canal(room) -> void:
 	Audio.stop_music(0.8)
 	var p: Player = room.player
 	await st._go(room, p, MAILCAR, 90.0)
-	if valid(room):
-		room.act(p, "look_up", 1)
+	if not valid(room):
+		return
+	room.act(p, "look_up", 1)
 	var i := person(room, "inspector", Vector2(800, 246), {"sprite": "insp_brawler", "facing": -1})      # his cap under his arm: this is a grave to him
 	room.act(i, "cap_off", -1)
 	var on: bool = await st._talk(room, "ah_canal", {2: func(): room.act(p, "", 1), 3: func(): room.act(p, "", -1)})

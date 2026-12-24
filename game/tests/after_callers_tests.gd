@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## at every box, loaded in its middle; afterwards the room is as it was, and nothing comes twice.
 
 const PARTS := ["due", "drum1", "drum2", "drum3", "drum3_slow", "drum4", "drum5", "drum6", "drum6_skip", "drum7_0", "drum7_1", "drum7_2", "drum7_skip", "kid", "home_0", "home_1", "home_2", "drum8", "line3",
-	"rings", "evening3", "evening6", "evening7", "phone", "phone_skip", "salt", "canal", "kettle", "hatch", "hatch_skip", "hatch_left", "hatch_later", "arthur", "arthur_skip", "plaque", "ticket",
+	"rings", "evening3", "evening6", "evening7", "phone", "phone_skip", "salt", "canal", "kettle", "hatch", "hatch_skip", "hatch_left", "left_early", "hatch_later", "arthur", "arthur_skip", "plaque", "ticket",
 	"line_kettle", "line_sea", "line_lost", "save_a", "save_b", "save_c", "visits",
 	"boxes_drum3", "boxes_drum6", "boxes_drum7", "boxes_home", "boxes_arthur", "boxes_after", "save_hatch", "save_canal", "save_arthur", "save_ticket"]
 
@@ -574,6 +574,19 @@ func _hatch_left() -> void:
 	for i in 60:
 		await get_tree().physics_frame
 	check(back[0], "hatch_left: the scene has ended by itself")
+
+## The scene begins while the picture already fades to the title, and the street goes away under his first steps. (Without a debugger a call
+## on it ends the game: then this suite prints no result at all.)
+func _left_early() -> void:
+	for row in [["ah_canal", "sx_canal", {}], ["ah_line3", "int_records", {"since8": 12, "drum": 8}], ["ah_off5", "int_records", {"off": 4}]]:
+		await at(row[1], book_(row[2]), {"flags": ["sx_lift", "sx_salt_open", "sx_canal_open"]})
+		After.on_event(room(), row[0])
+		await frames(4)
+		check(Story.busy, "left_early, %s: it has begun" % row[0])
+		w.queue_free()
+		for i in 60:
+			await get_tree().physics_frame
+		check(not is_instance_valid(w), "left_early, %s: and the game goes on" % row[0])
 
 ## The scene broke off (the game was closed before the stairs): the stairs wait, and nothing else is shut.
 func _hatch_later() -> void:
