@@ -263,6 +263,8 @@ func offers_here() -> bool:
 	if room() == null or not _free():
 		return false
 	for o in room().offers.duplicate():
+		if str(o.id).begins_with("door:"):             # (which door he takes is thought over: door_for)
+			continue
 		var id := "%s:%s" % [room().room_id, o.id]
 		if After.job == After.parts.line and not After.job.lingers():      # inside a service: whatever is there, once in each
 			id += ":%d:%d" % [int(After.parts.line.ever().get("services", 0)), int(After.job.book().get("stop", 0))]
@@ -270,8 +272,14 @@ func offers_here() -> bool:
 			continue
 		tried[id] = int(tried.get(id, 0)) + 1
 		note_once("he presses what offers itself: %s '%s'" % [id, o.label])
-		if not await press_at(str(o.id)):
-			print("NOTE nothing answers at %s" % id)
+		var there := func() -> bool: return room() != null and room().offers.any(func(x): return str(x.id) == str(o.id))
+		if o.at is Vector2 and o.reach.x > 40.0:        # what reaches far is pressed from where he comes from, a step before it
+			await walk(o.at.x - 34.0 * signf(o.at.x - nico().position.x), 300)
+			if there.call() and not room().find_context(nico()).is_empty():
+				await tap("interact", 3)
+				await frames(20)
+				return true
+		if there.call() and not await press_at(str(o.id)) and there.call():
 			check(false, "whole: %s offers itself, and no button answers there" % id)
 		await frames(20)
 		return true

@@ -729,7 +729,7 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 			if await at_the_clock(j.stop):
 				continue
 			var some := func() -> bool: return room() != null and ((j.lingers() and room().offers.any(func(o): return int(tried.get("%s:%s" % [room().room_id, o.id], 0)) < 2)) \
-				or (enemies().is_empty() and _free() and room().offers.any(func(o): return int(tried.get("%s:%s:%d:%d" % [room().room_id, o.id, int(j.ever().get("services", 0)), int(j.book().get("stop", 0))], 0)) < 1)))
+				or (enemies().is_empty() and _free() and room().offers.any(func(o): return not str(o.id).begins_with("door:") and int(tried.get("%s:%s:%d:%d" % [room().room_id, o.id, int(j.ever().get("services", 0)), int(j.book().get("stop", 0))], 0)) < 1)))
 			var clock := func() -> bool: return j.stop != null and j.stop.get("rows") != null and j.stop.rows.any(func(r): return r.state in ["man", "doing"] and r.man is Enemy)
 			wants_door = func(ids): return door_for(str(l.id), ids) if door_for(str(l.id), ids) >= 0 else any
 			await ride_on(button, func(): return w.top_menu() is ResultSheet or w.top_menu() is LineCards or After.job != j or some.call() or clock.call(), 6000)

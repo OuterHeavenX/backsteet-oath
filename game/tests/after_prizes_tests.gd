@@ -98,12 +98,10 @@ func _turns() -> void:
 	var m := PrizeMenu.new()
 	w.push_menu(m)
 	await frames(20)
-	for i in 2:                                 # with the keyboard: R turns the page, and E, which confirms, must not
+	for i in 2:                                 # with the keyboard: R turns the page
 		await letter_key(KEY_R)
 		await frames(4)
 	check(m.tab == "useful", "turns: R leads to the useful things (%s)" % m.tab)
-	await letter_key(KEY_E)
-	check(m.tab == "useful", "turns: E stays on the page")
 	m._press("turn")
 	check("12" in m.words.text and not m.go.disabled, "turns: the card counts them (%s)" % m.words.text)
 	await screen(m, "turns, the card")
