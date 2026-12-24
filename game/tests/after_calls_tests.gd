@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Night Calls: one call from tap to tap (scripts/after/calls.gd), the board, and the kinds of calls.
 
-const PARTS := ["frame", "lose", "hang", "way", "hangway", "late", "ownloss", "falls", "swept", "holdout", "decided", "oddly", "stacked"]
+const PARTS := ["frame", "lose", "hang", "way", "hangway", "late", "ownloss", "falls", "swept", "holdout", "decided", "oddly", "stacked", "hotter"]
 
 func _frame() -> void:
 	await evening("oq_kettle", "x:900", {"level": 18, "lamps": 14})
@@ -263,3 +263,35 @@ func _stacked() -> void:
 	ys.sort()
 	check(ys.size() == 3 and ys[1] - ys[0] >= 13.9 and ys[2] - ys[1] >= 13.9, "stacked: three lines, none on another (%s)" % [ys])
 	tidy("stacked")
+
+## Heat begins only when all three lamps of a district burn. The sheet of the call that lights the third says so, once, and from the next
+## one on it grows with every call he wins there.
+func _hotter() -> void:
+	await evening("oq_kettle", "x:900", {"level": 18, "lamps": 28})
+	var c: Node = After.parts.calls
+	for f in ["calls_told", "nc_old_quarter_2", "nc_old_quarter_3"]:
+		GameState.set_flag(f)
+	c.book().merge({"shows": 1, "at": {"old_quarter": 1}, "won": 9, "taken": 9}, true)
+	var heats: Array = []
+	var quotes: Array = []
+	for i in 3:
+		await ring("nc_oq_ball")
+		for k in 200:
+			if w.top_menu() is ResultSheet:
+				break
+			if c.state == "call":
+				kill_all()
+			await frames(15)
+		check(w.top_menu() is ResultSheet and c.known("nc_oq_ball")[0] == i + 1, "hotter: call %d is won" % i)
+		quotes.append(str(w.top_menu().data.get("quote", ["", ""])[1]))
+		heats.append(c.board.heat_of("old_quarter"))
+		if i == 0:
+			w.top_menu().hurry()
+			await frames(40)
+			await snap("hotter")
+		await press_sheet("stay")
+		await until(func(): return After.job == null and not w.transitioning, 900)
+		await quiet_moment()
+	check(heats == [0, 1, 2], "hotter: nothing yet, then a step with every call (%s)" % [heats])
+	check("hotter" in quotes[0] and not "hotter" in quotes[1] and not "hotter" in quotes[2], "hotter: and he is told so, once (%s)" % [quotes])
+	tidy("hotter")

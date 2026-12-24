@@ -161,7 +161,7 @@ func _hush() -> void:
 
 # ---------------------------------------------------------------- what stays in the rooms, and what happens by itself
 var _tick := 0
-var _offered := false                # the stairs of Kettle Street offer themselves
+var _offered := ""                   # what offers itself at a station: the stairs of Kettle Street, the open door of the mail car
 var _zone: CombatMarks.Zone = null   # the gold ring at a thing of the line that still waits for him
 
 func leave(_room: Node) -> void:
@@ -174,7 +174,7 @@ func enter(room: Node) -> void:
 		Story.busy = true                  # nothing that is due in this room begins behind the dark, or two scenes would run at once
 	_tick = 0
 	_zone = null
-	_offered = false
+	_offered = ""
 	match str(room.room_id):
 		"int_records":
 			if GameState.spawn == "x:440" and has("sx_hatch"):
@@ -243,9 +243,8 @@ func _physics_process(_d: float) -> void:
 		else:
 			_hush()
 	_tick += 1
-	if _offered and world != null and is_instance_valid(world) and valid(world.room) and _struck(world.room, "stairs"):
-		_offered = false
-		_up_the_stairs(world.room)
+	if _offered != "" and world != null and is_instance_valid(world) and valid(world.room) and _struck(world.room, _offered):
+		_taken(world.room)
 	if _tick % 20 == 0 and world != null and is_instance_valid(world) and valid(world.room):
 		_still_waits(world.room)
 		_drums_along(world.room)
@@ -257,11 +256,12 @@ func _fingers_later(db: float) -> void:
 		_fingers(0.0, SHORT, db, true)
 
 ## What a broken-off evening has left undone in a station: the bag in the mail car, the stairs, the ticket. Nothing of it can be missed for
-## good, and none of it begins in a fight.
+## good, and none of it begins in a fight. A service closes the street, and in a closed street nobody can use a thing or a door: whatever
+## waits here has to be an offer.
 func _still_waits(room) -> void:
 	var l: Node = After.parts.get("line")
 	var free: bool = not Story.busy and not room.cutscene and not room.combat_active() and not world.transitioning and not world.dialogue_active() \
-		and (After.job == null or After.job == l and l.service and l.step == "cards")
+		and (After.job == null or After.job == l and l.lingers())
 	var at := Vector2.INF
 	match str(room.room_id):
 		"sx_canal":
@@ -279,15 +279,27 @@ func _still_waits(room) -> void:
 	if at == Vector2.INF or not free:
 		_away(_zone)
 		_zone = null
-		if _offered:
-			room.withdraw("stairs")
-			_offered = false
+		if _offered != "":
+			room.withdraw(_offered)
+			_offered = ""
 		return
 	if not is_instance_valid(_zone):
 		_zone = _ring_at(room, at)
-	if room.room_id == "sx_kettle" and not _offered:
-		_offered = true
-		room.offer("stairs", short("sx_go_in"), _stair_label(), STAIRS, func(): _up_the_stairs(room), Vector2(30, 34))
+	if _offered == "" and room.room_id == "sx_kettle":
+		_offered = "stairs"
+		room.offer("stairs", short("sx_go_in"), _stair_label(), STAIRS, _taken.bind(room), Vector2(30, 34))
+	elif _offered == "" and room.room_id == "sx_canal":
+		_offered = "mailcar"
+		room.offer("mailcar", short("call look"), short("sx_mailcar"), MAILCAR, _taken.bind(room), Vector2(38, 50))
+
+func _taken(room) -> void:
+	var what := _offered
+	_offered = ""
+	room.withdraw(what)
+	if what == "stairs":
+		_up_the_stairs(room)
+	elif what == "mailcar" and not Story.busy and _now("canal") == 0:
+		ah_canal(room)
 
 
 # ================================================================ THE DRUMMER

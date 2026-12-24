@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## The bot has one thumb and one button: it walks to a door and strikes there, fights, walks west when nobody is left, and takes at the
 ## tube what the test tells it to.
 
-const PARTS := ["floor", "deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "drill_ko", "station_stop", "loop",
+const PARTS := ["floor", "deal", "platforms", "bag", "first", "first_kick", "sizes", "choose", "saved", "saved_station", "ko", "ko_caught", "ko_guard", "leave", "leave_low", "drill_ko", "mailcar", "station_stop", "loop",
 	"day", "idle", "ten18", "ten30", "pays", "pays_kick", "pays_hot", "pays_hot_kick", "board", "ways", "wake", "looks"]
 
 var l: Node:
@@ -412,6 +412,39 @@ func _saved_station() -> void:
 	check(await until(func(): return room() != null and room().room_id == "sx_landing" and not w.transitioning, 900), "station: nobody wakes in the bore")
 	await quiet_moment()
 	tidy("station")
+
+## A service closes the street, and in a closed street no thing and no door answers: the mail car with the first letters has to offer itself,
+## to ACTION, PUNCH and KICK. Twelve lamps, the roof and the wedding hang on it.
+func _mailcar() -> void:
+	for with in (["interact", "punch", "kick"] if OS.get_environment("WITH") == "" else [OS.get_environment("WITH")]):
+		await _landing({"level": 20}, {"services": 4, "seen": ["check"]}, ["sx_lift", "act4_welcomed", "calls_told", "bt_open", "bt_met", "sx_mail_wait", "sx_salt_seen", "sx_salt_open", "sx_canal_seen"])
+		var book := {"list": 1, "card": 1, "phone": 1, "salt": 2, "off": 10, "m25": 1, "m50": 1, "m75": 1}
+		GameState.after["story"] = book
+		var there := func(): return room() != null and room().offers.any(func(o): return o.id == "mailcar")
+		await _begin("sx_canal")
+		check(not there.call(), "mailcar, %s: not while Miss Reed is there" % with)
+		check(await ride_on("punch", there, 16000), "mailcar, %s: once she has opened the station it offers itself" % with)
+		check(l.service and room().closed and "mail car" in Story.objective_text(), "mailcar, %s: in the middle of a service, and he is told (%s)" % [with, Story.objective_text()])
+		if with == "kick":                     # closed and opened again at this very moment
+			await _reload("mailcar, cards")
+			book = GameState.after.story
+			check(await until(there, 600), "mailcar: after loading it still does (%s)" % str([l.step, l.sec, room().room_id, nico().position.round(), Story.busy, room().cutscene, room().combat_active(), GameState.has_flag("sx_canal_open"), book.get("canal"),
+				After.parts.callers._zone, After.parts.callers._offered, room().offers.map(func(o): return o.id), l._black, w.transitioning]))
+		check(await press_at("mailcar", with), "mailcar, %s: he stands before it" % with)
+		check(await until(func(): return int(book.get("canal", 0)) == 1, 90), "mailcar, %s: the button opens it" % with)
+		var calm := [0]
+		check(await until(func():
+			calm[0] = calm[0] + 1 if not Story.busy and not room().cutscene and not w.dialogue.active else 0
+			return calm[0] > 20, 5000), "mailcar, %s: the scene comes to its end" % with)
+		check(GameState.has_key("mailbag") and After.parts.story.letter("found", 1) and not GameState.has_flag("sx_mail_wait"), "mailcar, %s: the bag, and the first letter" % with)
+		check(l.service and not there.call() and not "mail car" in Story.objective_text(), "mailcar, %s: and the service goes on (%s)" % [with, Story.objective_text()])
+		check(l.doors.can_come("mail", ["sort"]) or l.doors.can_come("mail", []), "mailcar, %s: from now on there is mail behind a door" % with)
+		check(await ride_on("punch", func(): return at_doors() and l.sec == 3, 6000, func(): return "ride"), "mailcar, %s: through the tube to the next doors" % with)
+		l.give_up()
+		await press_sheet("stay")
+		await until(func(): return not last_home.is_empty(), 900)
+		await quiet_moment()
+	tidy("mailcar")
 
 # ---------------------------------------------------------------- how it can end
 func _down(where: String, half: Dictionary, cash: int) -> void:

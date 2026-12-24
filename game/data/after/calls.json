@@ -1994,6 +1994,7 @@
   "call dead": "THE LINE WENT DEAD",
   "call no": "CALL {n}",
   "call heat": "HEAT",
+  "call hotter": "All three burn. Calls there come hotter now, and pay more.",
   "call bell": "HANDLED",
   "call record": "UNDER {t}",
   "call next": "NEXT CALL",

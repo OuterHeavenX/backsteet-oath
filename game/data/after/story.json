@@ -128,6 +128,9 @@
    ["ah:day>=5 & !ah:opened", "Show Miss Crane the windows."],
    ["ah:day & !ah:opened", "Walk Miss Crane to her train."],
    ["ah:asked & !ah:day", "Everything is ready. Tell Tess when it's Saturday."],
+   ["sx_canal_open & !ah:canal & !ah:roof", "A lamp burns in the mail car at Canal Low Level. Line 4."],
+   ["ah:list & lamps>=50 & !ah:m50 & !ah:roof", "Dot has something for you. The Lucky Spoon."],
+   ["ah:m50 & lamps>=75 & !ah:m75 & !ah:roof", "They stop talking when you come in. The Lucky Spoon."],
    ["ah:price & !ah:asked", "Georgina Crane would have to come through the shop. Ask Tess."],
    ["ah:arthur>=2 & !ah:price", "Deliver Ticket No. 1. Officer Price knows the address."],
    ["ah:phone & !ah:arthur>=2", "Take the cage down. Somebody is waiting for a train."],
@@ -997,7 +1000,10 @@
   "paper_train": [["ah:opened", "Pip was here. One yard."], ["", "A train of 1939, in brown paper and string. DO NOT OPEN BEFORE SATURDAY."]],
   "sam_letter": [["", "Sam's letter. It hangs a little crooked. Nobody straightens it."]]
  },
- "short": {"ah_where": "Where do you stand?", "ah_sign": "Sign with your finger.", "ah_sign_pad": "Hold {punch} and move the stick. {kick} signs for you.", "ah_101": "100 OF 100. AND ONE.", "ah_call": "CALL", "ah_push": "PUSH"},
+ "short": {"ah_where": "Where do you stand?", "ah_sign": "Sign with your finger.", "ah_sign_pad": "Hold {punch} and move the stick. {kick} signs for you.", "ah_101": "100 OF 100. AND ONE.", "ah_call": "CALL", "ah_push": "PUSH",
+  "ah_mail_car": "Its letter lies in a mail car at Canal Low Level, the second station of Line 4.",
+  "ah_mail_more": "Its letter is still down on Line 4. Look for the door THE MAIL.",
+  "ah_mail_wait": "First the ones behind you. Then the mail."},
  "rooms": {
   "int_records": {
    "props+": [{"type": "look_spot", "x": 206, "y": 224, "talk": "photo_1959", "label": "A photograph", "requires": "gate:calls"}, {"type": "look_spot", "x": 520, "y": 224, "talk": "wed_photo", "label": "The new photograph", "requires": "act4_done & ah:wed"}]

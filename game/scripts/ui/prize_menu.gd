@@ -177,6 +177,8 @@ func _show(id: String) -> void:
 	var kind := str(p.get("tab", ""))
 	name_l.text = str(p.get("name", "Whatever the street plays" if id == "street" else "")).to_upper()
 	words.text = str(p.get("does", "")) if mine and p.has("does") else str(p.get("says", ""))
+	if p.has("again"):
+		words.text = str(p.does).replace("{n}", str(After.lamps.turns_left()))
 	if id == "" and wardrobe:
 		words.text = Act4Part.short("prize nothing")
 	mirror.hat = id if kind == "hats" else GameState.worn("nico")

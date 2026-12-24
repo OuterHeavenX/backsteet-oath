@@ -244,9 +244,9 @@ func _progress(what: String) -> void:
 		var have := int(stars[what])
 		if have >= int(goal[1]):
 			GameState.set_flag(id)
-			tent._write()
 			Audio.sfx("quest_complete")
 			tent.world.hud.toast(str(tent.own().stars.get(id, "")), UIKit.MUSTARD, 4.0)
+			tent._write()                    # (and the guest's hat with it, if this was the last of the three)
 		elif tent.own().progress.has(id):
 			_one_toast(str(tent.own().progress[id]), " %d/%d" % [have, int(goal[1])])
 

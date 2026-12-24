@@ -210,7 +210,8 @@
    "thermos": {"tab": "useful", "name": "Thermos", "cost": 50, "icon": "p_thermos", "says": "COFFEE. NOT MINE. I HAVE TUSKS.", "does": "More health between two rounds of an evening."},
    "tuna": {"tab": "useful", "name": "Brenda, a tuna", "cost": 36, "icon": "p_tuna", "says": "FORTY POUNDS. SHE ANSWERS TO BRENDA.", "does": "She lies ready wherever an evening begins."},
    "brass_whistle": {"tab": "useful", "name": "Brass whistle", "cost": 40, "icon": "p_whistle", "says": "BLOW IT WHEN IT HURTS. SOMEBODY HEARS.", "does": "Once an evening, a friend comes running when he is low."},
-   "pocket": {"tab": "useful", "name": "Extra pocket", "cost": 60, "icon": "p_pocket", "says": "ONE MORE. DO NOT PUT A FISH IN IT.", "does": "Seven places in the takeout bag."}
+   "pocket": {"tab": "useful", "name": "Extra pocket", "cost": 60, "icon": "p_pocket", "says": "ONE MORE. DO NOT PUT A FISH IN IT.", "does": "Seven places in the takeout bag."},
+   "turn": {"tab": "useful", "name": "One more turn", "cost": 40, "again": true, "icon": "gate_key", "says": "TICKET IN, LAMP ON. I UNDERSTAND THIS KEY.", "does": "The brass key lights one more dark lamp on your map. Turns left: {n}."}
   }
  },
  "tuning": {

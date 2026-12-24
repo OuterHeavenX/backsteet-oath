@@ -192,6 +192,33 @@ func platform_at(where: String, kind: String, opts: Dictionary = {}) -> LinePlat
 	await frames(6)
 	return l.stop as LinePlatform
 
+## He stands before a thing, a person or an offer and presses a button, as a player has to: whoever calls the scene itself never learns that
+## nobody can get at it (a job closes the street, and there only offers answer). `what` = id of an offer, `talk` of a look spot, or an npc.
+## False = nothing there answers to him.
+func press_at(what: String, button: String = "interact") -> bool:
+	var at := Vector2.INF
+	for o in room().offers:
+		if o.id == what:
+			at = o.at.position if o.at is Node2D else o.at
+	for p in room().props:
+		if at == Vector2.INF and str(p.get("talk")) == what and p.can_use():
+			at = p.position
+	var n: NPC = room().find_npc(what)
+	if at == Vector2.INF and n != null:
+		at = n.position + Vector2(-26.0 if n.position.x > 120.0 else 26.0, 2.0)
+	if at == Vector2.INF:
+		return false
+	steer(Vector2.ZERO)
+	for dy in [12.0, 24.0, 2.0]:
+		await put(at.x, at.y + dy)
+		await frames(3)
+		if not room().find_context(nico()).is_empty():
+			break
+	if room().find_context(nico()).is_empty():
+		return false
+	await tap(button, 3)
+	return true
+
 ## He goes down for good, whatever happens to him otherwise.
 func floor_him() -> void:
 	god = false
@@ -287,7 +314,8 @@ func tidy(what: String) -> void:
 	check(r.arena == Vector2.ZERO, what + ": no arena")
 	check(r.offers.is_empty() and r.things.is_empty(), what + ": no offers, no loose things")
 	check(not r.token_gate.is_valid() and r.token_cap == -1 and r.dark_brawl == 0.0 and r.returns.is_empty() and r.carry_v == Vector2.ZERO, what + ": the rules of the street are the usual ones")
-	check(not nico().always_run and nico().calm.is_empty() and nico().control_enabled, what + ": he has himself in hand")
+	check(not nico().always_run and nico().calm.is_empty() and nico().control_enabled, what + ": he has himself in hand (%s, run %s, calm %s, control %s, %s '%s')" % [r.room_id, nico().always_run, nico().calm,
+		nico().control_enabled, nico().state, nico().scripted_anim])
 	check(nico().held == "" or not Content.weapon(nico().held).has("gentle"), what + ": nothing of theirs in his arms")
 	check(not r.has_meta("night"), what + ": the night is over")
 	check(not get_tree().paused and w.top_menu() == null, what + ": no menu open (%s)" % (w.top_menu().get_script().resource_path.get_file() if w.top_menu() != null else ""))

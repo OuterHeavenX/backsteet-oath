@@ -23,10 +23,17 @@ func owned() -> Dictionary:
 func of_tab(tab: String) -> Array:
 	return table().keys().filter(func(id): return str(table()[id].get("tab", "")) == tab and _exists(id))
 
-## A record whose piece lies in a file that has not been loaded yet is not on offer.
+## A record whose piece lies in a file that has not been loaded yet is not on offer, nor another turn of the brass key when he has none, or
+## enough of them for every lamp it fits.
 func _exists(id: String) -> bool:
+	if again(id):
+		return After.lamps._brass().has("left") and After.lamps.turns_left() < After.lamps.dark_for_key()
 	var track := str(prize(id).get("track", ""))
 	return track == "" or Audio.has_music(track)
+
+## Bought once more every time, and never owned.
+func again(id: String) -> bool:
+	return bool(prize(id).get("again", false))
 
 func give(id: String) -> void:
 	if not table().has(id):
@@ -37,9 +44,12 @@ func give(id: String) -> void:
 	GameState.inventory_changed.emit()
 
 func buy(id: String) -> bool:
-	if GameState.has_prize(id) or not prize(id).has("cost") or not Pay.spend_tickets(int(prize(id).cost)):
+	if GameState.has_prize(id) or not prize(id).has("cost") or not _exists(id) or not Pay.spend_tickets(int(prize(id).cost)):
 		return false
-	give(id)
+	if again(id):
+		After.lamps.more_turns()
+	else:
+		give(id)
 	return true
 
 # ---------------------------------------------------------------- the thermos
@@ -99,7 +109,7 @@ func use_prizes(room: Node, _prop: Node) -> void:
 		flag("ah_prizes")
 		if not await say(room, "prize_first"):
 			return
-	var all := of_tab("hats").filter(func(id): return prize(id).has("cost")) + of_tab("records") + of_tab("useful")
+	var all := of_tab("hats").filter(func(id): return prize(id).has("cost")) + of_tab("records") + of_tab("useful").filter(func(id): return not again(id))
 	if all.all(func(id): return GameState.has_prize(id)) and not has("ah_prizes_all"):
 		flag("ah_prizes_all")
 		if not await say(room, "prize_all"):

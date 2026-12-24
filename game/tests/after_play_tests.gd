@@ -491,7 +491,15 @@ func _stand() -> String:
 
 func _state() -> String:
 	return "job %s, busy %s, scene %s, box %s, black %s, under way %s, menu %s, room %s, nico %s" % [After.job.name if After.job != null else "none", Story.busy, room() != null and room().cutscene, w.dialogue.active,
-		SceneFlow.is_black(), w.transitioning, w.top_menu(), room().room_id if room() != null else "none", nico().position if nico() != null else null]
+		SceneFlow.is_black(), w.transitioning, _class_of(w.top_menu()), room().room_id if room() != null else "none", nico().position if nico() != null else null]
+
+func _class_of(m: Control) -> String:
+	if m == null:
+		return "none"
+	var kind: Script = m.get_script()
+	while kind != null and kind.get_global_name() == &"" and kind.get_base_script() != null:
+		kind = kind.get_base_script()
+	return str(kind.get_global_name()) if kind != null else m.get_class()
 
 ## Everything that is still open is put away, everything that still talks is heard.
 func _calm() -> bool:
@@ -507,7 +515,10 @@ func _calm() -> bool:
 			await frames(6)
 		elif After.job == null and room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black() and not w.transitioning:
 			free += 1
-			if free > 40:
+			if free > 40 and not nico().control_enabled:      # he sits somewhere, beside somebody, until he wants to get up
+				await tap("move_right", 3)
+				free = 20
+			elif free > 40:
 				return true
 		else:
 			free = 0
@@ -797,7 +808,9 @@ func _fumble(ticks: int, fingers: bool) -> bool:
 			last = now
 			since = Engine.get_physics_frames()
 		elif Engine.get_physics_frames() - since >= 5400:
-			return false
+			if not await _looks(now):
+				return false
+			since = Engine.get_physics_frames()
 		var m: Control = w.top_menu()
 		if m is ConfirmMenu or m is SlotMenu or m is SettingsMenu:       # not out of the game, and nobody else's saves
 			await key("ui_cancel")
@@ -805,6 +818,8 @@ func _fumble(ticks: int, fingers: bool) -> bool:
 		elif m is DefeatMenu:
 			_put_away(m)
 			await _wait(4)
+		elif fingers and m != null and _dice.randf() < 0.25:
+			await _touch_a_button(m)
 		elif fingers:
 			await _poke()
 		elif m != null:
@@ -814,6 +829,46 @@ func _fumble(ticks: int, fingers: bool) -> bool:
 		else:
 			await _press()
 	return true
+
+## What can be pressed in a menu, with its middle: all but the ways out of the game.
+func _buttons(m: Control) -> Array:
+	var out: Array = []
+	for b in m.find_children("*", "BaseButton", true, false):
+		var words := str(b.get("text"))
+		if b.is_visible_in_tree() and not b.disabled and not ["Quit", "New Game", "Load"].any(func(x): return x in words):
+			var at: Vector2 = b.get_global_rect().get_center()
+			if get_tree().root.get_visible_rect().has_point(at):
+				out.append(at)
+	return out
+
+func _touch_a_button(m: Control) -> void:
+	var all := _buttons(m)
+	if not all.is_empty():
+		await _touch_here(all[_dice.randi() % all.size()])
+
+func _touch_here(at: Vector2) -> void:
+	_glass(0, at, true)
+	await _wait(5)
+	_glass(0, at, false)
+	await _wait(12)
+
+## Bad luck or the end? Somebody who looks tries every button there is, one after the other, then PAUSE, then ACTION.
+func _looks(was: String) -> bool:
+	hands_off()
+	await _wait(20)
+	var m: Control = w.top_menu()
+	print("NOTE monkey: nothing moves, he looks: %s, %d buttons" % [_state(), _buttons(m).size() if m != null else 0])
+	if m != null:
+		for at in _buttons(m):
+			await _touch_here(at)
+			if not is_instance_valid(m) or _sign() != was:
+				return true
+	for b in ["pause", "ui_cancel", "interact"]:
+		await key(b)
+		await _wait(20)
+		if _sign() != was:
+			return true
+	return false
 
 func _wait(n: int) -> void:
 	for i in n:

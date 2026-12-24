@@ -481,6 +481,7 @@ func _note_run(d: Dictionary) -> void:
 
 ## Saves in the middle of the job. Whoever loads this stands on the beach before the tent, with everything he had.
 func _write() -> void:
+	_hat(no)
 	var was := [GameState.room, GameState.spawn, GameState.hp]
 	GameState.room = "bw_under"
 	GameState.spawn = "door:bigtop"
@@ -832,6 +833,18 @@ func _stars() -> void:
 func won(i: int) -> bool:
 	return has("bt_%da" % i) or GameState.check("lamp:bt_%da" % i)
 
+## Whoever has all three stars of an evening gets the hat of its guest, there and then (_write asks, wherever a star is written down): it
+## hangs on the tree on the Midway, and the guest has a line about it on the sheet of that evening ("hat" and "gives" in the data).
+var _gave := 0                       # the evening whose hat he got tonight
+
+func _hat(i: int) -> void:
+	var id := str(evening(i).get("hat", ""))
+	if id == "" or GameState.has_prize(id) or not ["a", "b", "c"].all(func(k): return has("bt_%d%s" % [i, k])):
+		return
+	_gave = i
+	After.prizes.give(id)
+	world.toast(short("bt_hat", str(After.prizes.prize(id).name)), UIKit.MUSTARD)
+
 ## The first star, and nothing is left open any more. Before the first word, so whoever skips it or closes the game has it.
 func _win() -> void:
 	victory = true
@@ -1012,6 +1025,9 @@ func _sheet(won_it: bool) -> String:
 		if no == 8:
 			res.go[0] = str(own().get("posters", {}).get("bt_open_ring", [""])[0])
 		res["more"] = [str(own().get("board", {}).get("second_only" if no == 8 else "guest_only", "")), "only"]
+	if _gave == no:
+		res["quote"] = evening(no).get("gives", [])
+	_gave = 0
 	victory = false
 	return await After.finish(self, res, ["next", "again", "only", "stay"])
 

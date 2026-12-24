@@ -887,6 +887,13 @@ func _tube(r: int, pay: bool) -> bool:
 		Audio.sfx("cash", -6.0)
 	return await wait(room, 1.5) and _on(r)
 
+## The station is open, everything has been said, and he has not come to the tube yet: now he may look around. Whatever waits for him in
+## here offers itself only then (callers.gd), or two scenes would run at once.
+var _lingers := false
+
+func lingers() -> bool:
+	return service and _lingers and step == "cards"
+
 ## At the brass tube: SEND IT UP, RIDE ON, GO HOME.
 func _cards(r: int) -> bool:
 	var where := LineDoors.station(sec)
@@ -901,7 +908,10 @@ func _cards(r: int) -> bool:
 	room.set_arena(60, room.width)
 	room.player.always_run = true
 	_hud().arrow(true)
-	if not await until(room, func(): return not _on(r) or room.player.position.x <= 206.0) or not _on(r):
+	_lingers = true
+	var there: bool = await until(room, func(): return not _on(r) or room.player.position.x <= 206.0)
+	_lingers = false
+	if not there or not _on(r):
 		return false
 	_hud().arrow(false)
 	room.player.always_run = false
@@ -1145,7 +1155,8 @@ func objective() -> String:
 	var where := LineDoors.station(sec)
 	var left := LineDoors.stops(sec) - int(book().get("stop", 0))
 	if str(book().get("step", "")) in ["platform", "cards"] or left <= 0:
-		return words("at_station").replace("{name}", station_name(where))
+		var mail: bool = where == "sx_canal" and GameState.check("sx_canal_open & !ah:canal")      # the first letters: he is not to walk past them
+		return words("at_mail" if mail else "at_station").replace("{name}", station_name(where))
 	return words("next_stop" if left > 1 else "last_stop").replace("{name}", station_name(where)).replace("{n}", str(left))
 
 func pause_card() -> Dictionary:
@@ -1166,7 +1177,7 @@ func lamp_way(_lamp: Dictionary) -> Dictionary:
 	if GameState.check("gate:line"):
 		return {"text": short("lamp bus"), "do": _go_there}
 	var card_: bool = GameState.check("ah:card")            # (in a story told again Number 9 may lie under the rubble once more)
-	var want := "ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")
+	var want := "!ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")
 	var to: Array = ["ul_vault", 380] if card_ else ["ul_station", 500]
 	var res := {"text": short("lamp bus"), "do": After.lamps.bus.bind(to[0], to[1])}
 	for row in Content.after.get("story", {}).get("objectives", []):

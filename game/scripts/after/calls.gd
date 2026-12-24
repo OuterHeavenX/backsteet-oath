@@ -398,6 +398,9 @@ func _sheet(won: bool, marks: Array, burn: int) -> String:
 		if not lost.is_empty():
 			var l: Array = lost[randi() % lost.size()]
 			res["quote"] = [str(l[0]), str(l[2])]
+	if won and not book().get("heat_told", false) and board.lamps_done(str(row.get("place", ""))):
+		book()["heat_told"] = true               # the first district that burns: from now on its calls grow hotter with every one he wins
+		res["quote"] = ["tess", short("call hotter")]
 	res["go"] = [short("call next"), "next", board.headline()] if won else [short("call again"), "again"]
 	res["stay"] = [short("call stay"), "stay"]
 	if won and str(row.id) == CallBoard.FIRST:   # now the board opens for the first time

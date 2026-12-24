@@ -154,6 +154,14 @@ func give_key() -> void:
 func turns_left() -> int:
 	return int(_brass().get("left", 0))
 
+## The hat tree sells more of them (prizes.gd): nobody who plays on stands before a lamp he can never light.
+func more_turns(n: int = 1) -> void:
+	_brass()["left"] = turns_left() + n
+
+## Dark lamps the key would fit.
+func dark_for_key() -> int:
+	return list().filter(func(l): return bool(l.get("key", false)) and not burns(l.id)).size()
+
 ## Lamps that burn because somebody had a key, not because the job is done: {id: true}.
 func by_hand() -> Dictionary:
 	var t = _brass().get("turned")

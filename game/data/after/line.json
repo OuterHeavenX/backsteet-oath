@@ -420,6 +420,7 @@
    "next_stop": "Next station: {name}. {n} more stops.",
    "last_stop": "Next station: {name}. One more stop.",
    "at_station": "{name}. The brass tube is at the west end.",
+   "at_mail": "{name}. A lamp burns in the mail car. The brass tube is at the west end.",
    "pause": "Line 4 to the Sea",
    "pause_sub": "{n} services, depth {d}",
    "pause_new": "The cage goes down from the cargo vault"
@@ -774,6 +775,7 @@
   "sx_hint_ask": "He can't be hit. He can be asked.",
   "sx_hint_answer": "Answer it.",
   "sx_answer": "ANSWER",
+  "sx_mailcar": "The mail car",
   "sx_row_late": "{n}: LATE",
   "sx_step": "Left. Right. Mind the gap. Left.",
   "sx_tea": "TEA",

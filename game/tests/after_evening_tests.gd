@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## One evening of the Big Top from the poster to the house lights (scripts/after/bigtop.gd), the posters (ui/bt_board.gd), the open
 ## ring (bt_open.gd), the people in the tent, and everything that can go wrong on the way: scripts/after/*.gd of the tent.
 
-const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "in_the_way", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers", "sits_in", "measure"]
+const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "in_the_way", "leave", "go_on", "guest_only", "stands", "stars", "hats", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers", "sits_in", "measure"]
 
 func tent() -> Node:
 	return After.parts.bigtop
@@ -411,6 +411,50 @@ func _stars() -> void:
 	await frames(60)
 	check(After.lamps.burns("bt_1b"), "stars: and its lamp burns")
 	tidy("stars")
+
+## The hat of a guest: with the last of his three stars, whichever that is, once, and he has a line about it on the sheet.
+func _hats() -> void:
+	for no in range(1, 9):
+		var last: String = "abc"[no % 3]                # won last, or the second or the third star last, on an evening he then loses
+		await in_tent({"level": 18, "won": ["a", "b", "c"].filter(func(k): return k != last).map(func(k): return "bt_%d%s" % [no, k]), "book": {"met": {str(no): 2}, "open_met": 1}})
+		var t := tent()
+		var row: Dictionary = t.evening(no)
+		check(not GameState.has_prize(row.hat) and SpriteLib.hat(row.hat).get("texture") != null, "hats: evening %d, not yet" % no)
+		t.raise(no, 1 if no == 8 else 2, true)
+		check(await until(func(): return t.fighting(), 1500), "hats: evening %d begins" % no)
+		if last == "a":
+			check(await mow(func(): return w.top_menu() is ResultSheet, 9000), "hats: evening %d is won" % no)
+		else:
+			t.show.count(str(row[last][0]), int(row[last][1]))
+			await frames(3)
+			check(GameState.has_prize(row.hat), "hats: evening %d, the last star of the three, and it is his" % no)
+			if no == 1:
+				await snap("hat_toast")
+			floor_him()
+			await until(func(): return w.top_menu() is ResultSheet, 1200)
+			god = true
+		check(GameState.has_prize(row.hat) and w.top_menu() is ResultSheet and w.top_menu().data.get("quote", []) == row.gives, "hats: evening %d, the guest has a line about it" % no)
+		if w.top_menu() is ResultSheet:
+			w.top_menu().hurry()
+			await frames(40)
+			await snap("hat_%d" % no)
+		await press_sheet("stay")
+		await frames(60)
+		t.raise(no, 1 if no == 8 else 2, true)
+		await until(func(): return t.fighting(), 1500)
+		floor_him()
+		await until(func(): return w.top_menu() is ResultSheet, 1200)
+		god = true
+		check(w.top_menu() is ResultSheet and not w.top_menu().data.has("quote"), "hats: evening %d, he says it once" % no)
+		await press_sheet("stay")
+		await frames(60)
+	var m := PrizeMenu.new()
+	w.push_menu(m)
+	await frames(20)
+	await screen(m, "hats, the tree")
+	m.close()
+	await frames(10)
+	tidy("hats")
 
 func _eight() -> void:
 	await in_tent({"level": 18, "won": ["bt_7a", "bt_8a"], "book": {"open_met": 1}})

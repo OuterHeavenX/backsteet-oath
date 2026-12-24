@@ -303,6 +303,8 @@
   "evenings": [
    {
     "id": "bt_1",
+    "hat": "chef",
+    "gives": ["duke", "You earned the hat, delivery boy. Nobody laughs at the hat."],
     "guests": ["duke"],
     "rules": [],
     "b": ["bravo", 3],
@@ -311,6 +313,8 @@
    },
    {
     "id": "bt_2",
+    "hat": "rain",
+    "gives": ["lou", "Take my rain hat! You'll want it in the front row."],
     "guests": ["rhea", "lou"],
     "rules": ["returns"],
     "b": ["tuna", 3],
@@ -319,6 +323,8 @@
    },
    {
     "id": "bt_3",
+    "hat": "bowler",
+    "gives": ["otto", "My mother picked that bowler. She says it's yours now."],
     "guests": ["otto"],
     "rules": ["curb"],
     "b": ["out", 7],
@@ -327,6 +333,8 @@
    },
    {
     "id": "bt_4",
+    "hat": "goggles",
+    "gives": ["jett", "Take the goggles. I land with my eyes shut anyway."],
     "guests": ["jett"],
     "rules": ["above"],
     "b": ["above", 12],
@@ -335,6 +343,8 @@
    },
    {
     "id": "bt_5",
+    "hat": "nightcap",
+    "gives": ["kowal", "Take the nightcap, topsider. I sleep fine without."],
     "guests": ["kowal"],
     "rules": ["lamps"],
     "b": ["bravo", 2],
@@ -343,6 +353,8 @@
    },
    {
     "id": "bt_6",
+    "hat": "feathers",
+    "gives": ["mae", "You want the feathers? Please. Take the feathers."],
     "guests": ["mae"],
     "rules": ["echo"],
     "b": ["copied", 7],
@@ -354,6 +366,8 @@
    },
    {
     "id": "bt_7",
+    "hat": "crown51",
+    "gives": ["birdie", "My paper crown, son. 1951. It held up better than I did."],
     "guests": ["birdie"],
     "rules": ["barrels"],
     "b": ["rally", 5],
@@ -365,6 +379,8 @@
    },
    {
     "id": "bt_8",
+    "hat": "towel",
+    "gives": ["benny", "My towel, kid. Nobody ever threw it in. Don't you start."],
     "guests": ["rhea", "lou", "duke", "otto", "jett", "mae", "kowal", "birdie", "benny"],
     "rules": ["turns"],
     "b": ["ours", 5],
@@ -697,6 +713,7 @@
   "bt_walter": [["lamp:bt_7a", "bt_walter_2"], ["", "bt_walter_1"]]
  },
  "short": {
+  "bt_hat": "{n}: it hangs on the tree on the Midway.",
   "bt_hint_1": "Never the same twice: {punch}, then {kick}, then both.",
   "bt_hint_1b": "Stand in the gold ring before Duke does.",
   "bt_hint_2": "{punch} or {kick} just before the fish arrives.",

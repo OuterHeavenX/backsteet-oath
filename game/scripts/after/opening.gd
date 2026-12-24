@@ -129,7 +129,10 @@ func _where(no: int) -> Array:
 func letter_way(l: Dictionary) -> Dictionary:
 	var no := int(str(l.id).trim_prefix("ah_letter_"))
 	if not carries(no):
-		return After.parts.line.lamp_way(l) if no < 12 else {}
+		var res: Dictionary = After.parts.line.lamp_way(l) if no < 12 else {}
+		if not res.is_empty() and not res.has("says"):      # the line is open, and nobody knows of any mail yet: where it is
+			res["says"] = short("ah_mail_more" if int(book().get("canal", 0)) > 0 else "ah_mail_car")
+		return res
 	var to := _where(no)
 	return {"text": short("lamp bus"), "do": _by_bus.bind(str(to[0]), int(to[1]))}
 
@@ -317,9 +320,14 @@ func talk_birdie(room, npc) -> bool:
 	return true
 
 ## Before anything else that somebody has to say (after.gd, talk_first): whoever stands before them with a letter for them gives it to
-## them, and when the shop is swept Tess wants to know whether it is Saturday.
+## them, and when the shop is swept Tess wants to know whether it is Saturday. Nobody reads a letter while there is a fight in the street:
+## he is told so, or he would press and press.
 func comes_first(room, npc: NPC) -> bool:
-	if not valid(room) or not has("act4_done") or not _story().quiet(room):
+	if not valid(room) or not has("act4_done"):
+		return false
+	if not _story().quiet(room):
+		if room.combat_active() and _mail_for(room, npc):
+			world.toast(short("ah_mail_wait"), UIKit.CREAM)
 		return false
 	match npc.npc_id:
 		"tess":
@@ -328,6 +336,9 @@ func comes_first(room, npc: NPC) -> bool:
 			return room.room_id == "sx_sea" and has("sx_day") and (int(book().get("reply", 0)) == 1 or _may_ask_him())
 		"hollis_sister":
 			return room.room_id == "cm_pier" and int(book().get("l5b", 0)) == 1 and carries(5)
+	return _mail_for(room, npc)
+
+func _mail_for(room, npc: NPC) -> bool:
 	for no in range(1, 12):
 		if str(_letter(no).npc) == npc.npc_id and room.room_id == str(_where(no)[0]) and due_now(no) and (no != 5 or int(book().get("l5b", 0)) == 0):
 			return true

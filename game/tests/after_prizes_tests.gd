@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## The hat tree: buying, wearing, taking off, on whose head and when; and that each useful thing does what its card says.
 
-const PARTS := ["table", "counter", "heads", "manners", "useful", "songs"]
+const PARTS := ["table", "counter", "turns", "heads", "manners", "useful", "songs"]
 
 func _prizes() -> Node:
 	return After.prizes
@@ -21,6 +21,7 @@ func _table() -> void:
 		if p.has("icon"):
 			check(SpriteLib.icon(p.icon) != null, "table: %s has its icon" % id)
 	check(cost > 500 and cost < 800, "table: everything together costs %d tickets" % cost)
+	_won_ways()
 
 func _counter() -> void:
 	await evening("bw_midway", "x:812", {"lamps": 28})
@@ -72,6 +73,63 @@ func _counter() -> void:
 		check(all.ids().size() == _prizes().of_tab(t).size(), "counter: all of %s in the wardrobe" % t)
 	all.close()
 	await frames(10)
+
+## Every prize has a way to it: it is bought, or something in the game gives it to him, and that is written in the data of whoever does.
+func _won_ways() -> void:
+	var from := {}
+	for row in After.parts.bigtop.own().evenings:
+		from[str(row.hat)] = str(row.id)
+	for row in After.parts.calls.own().get("hats", []):
+		from[str(load("res://scripts/after/call_hat.gd").SHELF.get(str(row.id).trim_prefix("nc_hat_"), ""))] = str(row.id)
+	check(from.size() == 16, "table: eight guests and eight men in hats, and every hat is another one (%s)" % [from])
+	for id in _prizes().table():
+		if not _prizes().prize(id).has("cost"):
+			check(from.has(id) or id in ["pass", "inspector"], "table: somebody gives him %s" % id)
+
+## One more turn of the brass key, as often as there are dark lamps it fits: nobody who goes on playing stands before a lamp for good.
+func _turns() -> void:
+	await evening("bw_midway", "x:812", {"lamps": 60})
+	GameState.after["purse"] = {"tickets": 100, "ever": 100}
+	GameState.set_flag("ah_prizes")
+	check(not "turn" in _prizes().of_tab("useful") and not _prizes().buy("turn"), "turns: not before he has the key")
+	After.lamps.give_key()
+	var had: int = After.lamps.turns_left()
+	check(had == 12 and "turn" in _prizes().of_tab("useful"), "turns: then it lies on the counter (%d)" % had)
+	var m := PrizeMenu.new()
+	w.push_menu(m)
+	await frames(20)
+	m._tab("useful")
+	await frames(4)
+	m._press("turn")
+	check("12" in m.words.text and not m.go.disabled, "turns: the card counts them (%s)" % m.words.text)
+	await screen(m, "turns, the card")
+	await snap("turn")
+	m._go()
+	check(After.lamps.turns_left() == 13 and Pay.have() == 60 and not GameState.has_prize("turn") and "13" in m.words.text, "turns: one more, and it stays on the counter (%d, %s)" % [After.lamps.turns_left(), m.words.text])
+	m._go()
+	check(After.lamps.turns_left() == 13 and Pay.have() == 60, "turns: a thumb that taps twice buys one")
+	for i in 24:
+		await get_tree().process_frame
+	m._go()
+	check(After.lamps.turns_left() == 14 and Pay.have() == 20, "turns: and one more")
+	for i in 24:
+		await get_tree().process_frame
+	m._press("turn")
+	check(m.go.disabled, "turns: then the tickets are gone")
+	m._go()
+	check(After.lamps.turns_left() == 14 and Pay.have() == 20, "turns: nothing for nothing")
+	m.close()
+	await frames(10)
+	var dark: Array = After.lamps.list().filter(func(l): return After.lamps.fits(l) and not After.lamps.burns(l.id))
+	check(After.lamps.dark_for_key() == dark.size(), "turns: how many lamps it still fits (%d)" % dark.size())
+	for l in dark:
+		if After.lamps.turns_left() > 0 and dark.find(l) < dark.size() - 1:
+			After.lamps.turn(l.id)
+			await frames(2)
+			After.lamps.more_turns()
+	GameState.after.purse.tickets = 100
+	check(After.lamps.dark_for_key() == 1 and not "turn" in _prizes().of_tab("useful") and not _prizes().buy("turn") and Pay.have() == 100, "turns: nobody sells him one that fits nothing (%d dark)" % After.lamps.dark_for_key())
+	tidy("turns")
 
 ## Wherever his head goes, the hat goes: for every frame of every movement of Nico and of the dog.
 func _heads() -> void:
