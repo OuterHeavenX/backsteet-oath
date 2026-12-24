@@ -171,7 +171,7 @@ def _bus(K, i):
     b0, b1 = rx + r_ + .16, fx - r_ - .16
     aw = b1 - b0
     v.side(b0 - .03, b1 + .03, .59, 1.18, vh.chrome(), .006)
-    v.card(missed_png(v=2), (b0 + b1) / 2, .885, aw, .54, out=.016)
+    v.card(missed_png(v=2), (b0 + b1) / 2, .885, aw, .54, out=.016, glow=.45)
     v.text('3113', a0 + .56, 1.05, .15, CREAM, w=.40)
     # lamps, bumpers, mirror
     amb, red = emit('#ff9a30', 6, 2.8), emit('#ff2c1c', 6, 2.4)
@@ -263,7 +263,7 @@ def yard_cart(K, i):
     a0, a1, W, r = -1.13, 1.13, .92, .175
     v = vh.Veh('yard cart', K.u + (a1 + .10) * 28., K.y, W, -1, wall=None)
     g = v.g
-    iron_, edge, dk = paint('#8a4a34', .55, .55, .7), paint('#b8663c', .5, .4, .5), vh.dark()
+    iron_, edge, dk = paint('#a85a3c', .6, .45, .5), paint('#d08050', .55, .35, .4), vh.dark()
     zb, zt = .30, .585
     g.box(a0, a1, .0, .055, zb, zt, iron_)
     g.box(a0, a1, W - .055, W, zb, zt, iron_)
@@ -293,9 +293,9 @@ def yard_cart(K, i):
                 g.slab(q, b + .0, b + .02, st)
         g.box(a - .09, a + .09, .004, .04, .22, zb + .01, dk)
     # three coils of steel, with bands, on wooden chocks
-    for k, (a, c, e) in enumerate(((-.62, '#8fa2bc', .245), (-.02, '#a8b6ca', .262), (.60, '#8498b4', .250))):
+    for k, (a, c, e) in enumerate(((-.62, '#c2cfe4', .245), (-.02, '#d6deec', .262), (.60, '#b8c6de', .250))):
         z, b0, b1 = zt + e - .01, .16, .70
-        g.lathe([(e, b1), (e, b0 + .012), (e * .985, b0), (e * .40, b0), (e * .38, b0 + .02), (e * .38, b1)], a, 0., z, metal(c, .34, .12, .25), 36, 'y')
+        g.lathe([(e, b1), (e, b0 + .012), (e * .985, b0), (e * .40, b0), (e * .38, b0 + .02), (e * .38, b1)], a, 0., z, paint(c, .38, .10, .25), 36, 'y')
         for j, q in enumerate((.90, .80, .70, .60, .50)):               # the edges of the sheet, wound up
             g.lathe([(e * q, b0 - .004), (e * (q - .035), b0 - .004)], a, 0., z, flat('#3c4660' if j % 2 else '#4c5876', .6), 36, 'y')
         for t in (.9 + k * .5, 2.6 + k * .4):                           # steel bands across the ring
@@ -318,11 +318,11 @@ def yard_cart(K, i):
     chain(g, swag((-.36, .06, zt + .43), (a0 + .05, -.01, zt + .28), .20 + .02 * sw, side=.02 * sw))
     e = [(a0 + .02, -.03, zt + .26), (a0 - .035 - .02 * sw, -.04, zt + .02), (a0 - .06 + .025 * sw, -.04, zt - .24), (a0 - .10 - .045 * sw, -.04, .055)]
     chain(g, e)
-    v.card(brakes_png(v=1), .0, (zb + zt) / 2 + .003, 1.62, .235, b=-.002, glow=1.1, name='chalk sharp noink')
+    v.card(brakes_png(v=1), .0, (zb + zt) / 2 + .003, 1.62, .235, b=-.002, glow=2., name='chalk sharp noink')
     v.done()
     x, y, z = v.at(0, 0, .6)
-    key(x - .8, y, z, 52, '#ffe0b8', .9, -1.6, -2.4, 1.6)
-    key(x + 1., y, z, 16, '#9db4ff', .9, 1.8, -2.2, 1.0)
+    key(x - .8, y, z, 105, '#ffe0b8', .9, -1.6, -2.4, 1.6)
+    key(x + 1., y, z, 34, '#9db4ff', .9, 1.8, -2.2, 1.0)
 
 
 # ================================================================================================= the cab
@@ -471,7 +471,7 @@ def crate_cards(K, i):
 KETTLE = dict(room='oq_kettle', u=700, y=262, den=3)
 THIN = dict(ink_w=.85, ink_a=.90)
 THINGS = dict(
-    night_bus=dict(KETTLE, fn=night_bus, cell=(-222, 14, -92, 12), frames=3),
+    night_bus=dict(KETTLE, fn=night_bus, cell=(-222, 14, -92, 12), frames=3, look=dict(exposure=1.22)),
     yard_cart=dict(fn=yard_cart, room='iy_gate', u=640, y=262, den=4, cell=(-12, 86, -48, 10), frames=3, look=dict(THIN, exposure=1.75)),
     night_cab=dict(fn=cab(1), room='nm_marquee', u=640, y=262, den=3, cell=(-142, 12, -66, 12), frames=3),
     night_cab_l=dict(fn=cab(-1), room='nm_marquee', u=640, y=262, den=3, cell=(-12, 142, -66, 12), frames=3),
