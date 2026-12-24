@@ -63,6 +63,11 @@ func _ready() -> void:
 	Chains.night_run = false
 	Story.ladder_active = false
 	Story.sparring = false
+	for f in ["cup_running", "ladder_running"]:      # nor from a save that was made between two rounds: Big Mo and Mae stand where they belong
+		if GameState.has_flag(f):
+			GameState.set_flag(f, false)
+			if f == "cup_running":
+				GameState.set_flag("cup_entry")          # .. and he has paid: it begins again when he comes into the alley
 	_layout_ui()
 	_load_room(GameState.room, GameState.spawn, true)
 	if OS.has_feature("web"):

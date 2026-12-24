@@ -1356,7 +1356,7 @@ func pause_card() -> Dictionary:
 	if not GameState.check("gate:bigtop"):
 		return {}
 	var here: bool = valid(world.room) and world.room.room_id == "bw_bigtop"
-	return {"text": "The Big Top", "sub": "%d of 24 stars" % star_count() + After.lamps.fare_word("  ·  bus $%d", "bw_bigtop"), "off": After.why_not() != "", "do": func():
+	return {"text": "The Big Top", "sub": "%d of 24 stars" % star_count() + After.lamps.fare_word("  ·  bus $%d", "bw_bigtop"), "off": After.why_not() != "" or not After.lamps.can_pay("bw_bigtop"), "do": func():
 		if here:
 			world.close_all_menus()
 			program.call_deferred()

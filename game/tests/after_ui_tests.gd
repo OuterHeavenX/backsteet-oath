@@ -190,6 +190,21 @@ func _page() -> void:
 	w.page_hidden = true
 	await frames(4)
 	check(w.top_menu() == null and not w.page_hidden, "page: a talk waits by itself")
+	# between two doors of the line a curtain lies over everything, but not over the menus (black_watch.gd looks too)
+	await evening("sx_landing", "x:440", {"lamps": 40, "level": 18})
+	await stop_at("tea", {"sec": 1})
+	var l: Node = After.parts.line
+	l._curtain(true)
+	await until(func(): return l._black.get_child(0).color.a > 0.95, 120)
+	w.page_hidden = true
+	await frames(90)
+	check(w.top_menu() is PauseMenu and w.top_menu().get_canvas_layer_node().layer > l._black.layer, "page: the pause lies above the black between two doors")
+	w.close_all_menus()
+	l._curtain(false)
+	w.page_hidden = true
+	await frames(90)
+	check(w.top_menu() is PauseMenu and not l.get_children().any(func(c): return c is CanvasLayer), "page: and the black opens under it")
+	w.close_all_menus()
 
 func _pause() -> void:
 	await _on_all("pause", func(): w.push_menu(PauseMenu.new()))

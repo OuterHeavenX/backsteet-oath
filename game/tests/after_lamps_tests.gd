@@ -184,6 +184,21 @@ func _fare() -> void:
 				check(buttons.size() >= 80 and (rides == 0 if free else rides > 30), "fare: from %s, pass %s: %d buttons, %d of them cost something" % [where, free, buttons.size(), rides])
 				w.transitioning = false
 	GameState.cash_changed.disconnect(count)
+	# with one dollar in his pocket the map says why the bus does not come, and the cards in the pause are off
+	await evening("oq_kettle", "x:440", {"lit": [], "cash": 1, "flags": ["bt_open", "bt_met", "sx_lift", "calls_told", "sx_hatch"]})
+	After.lamps.open_map("line_4")
+	await frames(20)
+	var m: LampMenu = w.top_menu()
+	m.hurry()
+	check("$2" in m.go.text and m.says.text != MapMenu.POOR, "fare: the button on the map says '%s'" % m.go.text)
+	m._go()
+	await frames(5)
+	check(w.top_menu() == m and m.says.text == MapMenu.POOR and GameState.cash == 1, "fare: without two dollars the map says '%s'" % m.says.text)
+	w.close_all_menus()
+	for cash in [1, 2]:
+		GameState.cash = cash
+		var cards: Array = After.pause_cards().filter(func(c): return "bus $" in str(c.get("sub", "")))
+		check(cards.size() == 2 and cards.all(func(c): return c.off == (cash < 2)), "fare: %d cards of the pause with $%d" % [cards.size(), cash])
 
 ## The map with nothing, with the twenty-eight of a finished game and with everything on it, in its three shapes.
 func _city() -> void:

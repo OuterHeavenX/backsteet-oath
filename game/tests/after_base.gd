@@ -170,6 +170,7 @@ func at_doors() -> bool:
 func press_sheet(button: String = "stay") -> void:
 	if await until(func(): return w.top_menu() is ResultSheet, 900):
 		await frames(20)
+		await until(func(): return get_node("BlackWatch").dark_for == 0, 90)        # nobody presses what he cannot see
 		var m: ResultSheet = w.top_menu()
 		m.hurry()
 		m.armed_at = 0               # a test runs faster than the clock on the wall

@@ -2,7 +2,7 @@ class_name PauseMenu
 extends Menu
 ## Pause sheet: Resume, the other menus as a two-column grid of cards (short enough that it never scrolls on a
 ## phone), Quit at the bottom. The card on the right says where you are and what you are doing.
-## While a call, a bout or a ride runs, saving and leaving have to wait for its end; a red card gives it up.
+## While a call, a bout or a ride runs, saving has to wait for its end; a red card gives it up.
 
 func build() -> void:
 	var v := make_sheet("PAUSED", 0.4, 640.0, 420.0)
@@ -15,8 +15,9 @@ func build() -> void:
 	g.add_child(SheetKit.action("Map", func(): host.push_menu(MapMenu.new()), "Bellwether and where you are"))
 	var job: AfterPart = After.job
 	var safe: bool = Content.room(GameState.room).get("safe", false)
-	var save_btn := SheetKit.action("Save Game" if safe or job else "Save Game (safe rooms only)", _save, "After this one" if job else ("Pick a slot" if safe else "Diner, noodle bar, canteen..."))
-	save_btn.disabled = not safe or job != null
+	var later: bool = job != null or Story.ladder_active or Story.sparring        # (Benny holds onto his bat until the bout is over)
+	var save_btn := SheetKit.action("Save Game" if safe or later else "Save Game (safe rooms only)", _save, "After this one" if later else ("Pick a slot" if safe else "Diner, noodle bar, canteen..."))
+	save_btn.disabled = not safe or later
 	g.add_child(save_btn)
 	g.add_child(SheetKit.action("Settings", func(): host.push_menu(SettingsMenu.new()), "Sound, difficulty, screen, touch"))
 	g.add_child(SheetKit.action("Help & tips", func(): host.push_menu(HelpMenu.new()), "Controls and fighting tips"))

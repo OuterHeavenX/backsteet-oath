@@ -256,9 +256,9 @@ func _go_dog() -> void:
 	_show(chosen)
 	mirror.jump()
 
-## What he wears is saved like what he buys. In the middle of a fight it waits for the next door, like everything else.
+## What he wears is saved like what he buys. In the middle of a fight, a cup or a bout it waits for the next door, like everything else.
 func _keep() -> void:
-	if is_instance_valid(host.room) and not host.room.combat_active():
+	if is_instance_valid(host.room) and not host.room.combat_active() and not host.room.exits_locked and not Story.busy:
 		host.autosave()
 
 func _unhandled_input(event: InputEvent) -> void:

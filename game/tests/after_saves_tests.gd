@@ -287,3 +287,46 @@ func _small() -> void:
 	GameState.after["story"] = {"sign": pts}
 	var size := JSON.stringify(GameState.to_dict().get("after")).length()
 	check(size < 8192, "small: the fullest book is %d letters long" % size)
+	await _between_rounds()
+
+## A hat changed in the 3-2-1 of Big Mo's cup, and the page closed: the cup he has paid for begins again, and Mae is where she belongs.
+func _between_rounds() -> void:
+	for at in [["nm_backalley", "bigmo", "cup_running", []], ["int_rec", "mae", "ladder_running", ["ladder_champion"]]]:
+		await evening(at[0], "x:420", {"lamps": 28, "flags": at[3]})
+		if at[1] == "bigmo":
+			Quests.start("cup")
+		After.prizes.give("lampshade")
+		await quiet_moment()
+		check(npc(at[1]) != null, "between rounds: %s is there" % at[1])
+		w.autosave()
+		var before := FileAccess.get_file_as_string(SaveService.slot_path(SaveService.current_slot))
+		GameState.set_flag(at[2])
+		Story.busy = true
+		room().lock_exits(true, "")
+		if at[1] == "mae":
+			for on in [true, false]:
+				Story.ladder_active = on
+				w.open_pause()
+				await frames(3)
+				var save: Array = _buttons_of(w.top_menu()).filter(func(b): return _said(b).begins_with("Save Game"))
+				check(save.size() == 1 and save[0].disabled == on, "between rounds: by hand it can be saved %s" % ("after the bout" if on else "again"))
+				w.close_all_menus()
+				await frames(3)
+		var m := PrizeMenu.wear_only()
+		w.push_menu(m)
+		await frames(5)
+		m._show("lampshade")
+		m._go()
+		check(GameState.worn("nico") == "lampshade" and FileAccess.get_file_as_string(SaveService.slot_path(SaveService.current_slot)) == before, "between rounds: %s: a hat, and nothing is saved in the middle of it" % at[2])
+		w.close_all_menus()
+		Story.busy = false
+		SaveService.save_game()
+		await close_and_load()
+		if at[1] == "bigmo":
+			check(await until(func(): return Story.cup_timer > 0.0 and enemies().size() == 2, 900), "between rounds: a save from there: the cup he has paid for begins again")
+			for i in 3:
+				await until(func(): return enemies().size() >= [2, 3, 4][i], 900)
+				kill_all()
+				await frames(20)
+			check(await until(func(): return Quests.state("cup") == "done", 1200) and "champion_wraps" in GameState.gear, "between rounds: and can be won")
+		check(await until(func(): return not GameState.has_flag(at[2]) and npc(at[1]) != null, 900), "between rounds: a save from there: %s is there" % at[1])

@@ -59,6 +59,7 @@ play first (the night calls can begin before that).
   (a column or a trunk stands there) takes another one after four seconds instead of trying forever. Whoever leaves for the title in the middle
   of a fight, a ride or a scene leaves nothing behind that goes on: that was tried from several hundred moments, in the old scenes too. The line
   with the objective is written anew when a side job moves on, not only in the next street. What somebody says under a name card can be read. Funk, the record shop's cat, lets himself be petted.
+  A game saved by hand in the middle of Benny's ladder used to lose Nico's weapon, and Mae was not there afterwards; saving waits for the end of the bout now.
 - **Tests:** 15,256 unit checks, and 65 suites that play the game, 36 of them new. Everything was drawn by software: nothing here was tried on a
   real tablet, phone, graphics card or Steam Deck.
 

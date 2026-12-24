@@ -229,6 +229,13 @@ func _told() -> void:
 		var heard := await until(func(): return _toast(tree), 300)
 		check(heard == (go[1] == 1) and not _toast(early), "told: when the tree stands there, in %s: %s" % [go[0], heard])
 		await until(func(): return not _toast(tree), 600)
+	# told again: whoever knows the tree is not promised a fair
+	for knows in ["ah_prizes", "ah_tree_told"]:
+		await start("oq_kettle", "x:700", "underline", ["calls_told", "tess_roof_done", knows], {"level": 22, "ng": 1})
+		GameState.after["purse"] = {"tickets": 214, "ever": 214}
+		await w.change_room("cm_canalwalk", "x:500")
+		await quiet_moment()
+		check(not await until(func(): return _toast(Act4Part.short("tickets early", 214)), 300), "told: in a story told again he knows it (%s)" % knows)
 
 func _toast(text: String) -> bool:
 	return w.hud.toast_box.get_children().any(func(c): return _has(c, text))

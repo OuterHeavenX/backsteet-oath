@@ -358,6 +358,13 @@ class Signs extends CanvasLayer:
 		if line != null and is_instance_valid(line.world) and is_instance_valid(line.world.hud):
 			line.world.hud.job.signs_to = 0.0
 
+	## Up there it would lie on every menu: it is not there while one is open.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PAUSED and layer == HIGH:
+			hide()
+		elif what == NOTIFICATION_UNPAUSED:
+			show()
+
 	## They can be tapped once they are up.
 	func ready_(c: Dictionary) -> bool:
 		return taken == "" and c.up >= 1.0

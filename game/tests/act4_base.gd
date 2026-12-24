@@ -47,6 +47,7 @@ func _ready() -> void:
 		UIKit.build_theme()
 	if OS.get_environment("QUIT") != "":       # somebody leaves in the middle of it (quitter.gd)
 		get_tree().root.add_child.call_deferred(load("res://tests/quitter.gd").new().of(self))
+	add_child(load("res://tests/black_watch.gd").new().of(self))
 	var only := OS.get_environment("ONLY").split(",", false)
 	for part in all_parts():
 		if only.is_empty() or part in only:

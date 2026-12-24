@@ -266,18 +266,27 @@ func by_bus(there: String = "") -> String:
 	return short("lamp bus") + fare_word(", $%d", there)
 
 func fare_word(form: String, there: String) -> String:
-	var fare: int = 0 if valid(world.room) and world.room.room_id == there else world.bus_fare()
-	return form % fare if fare > 0 else ""
+	return form % fare(there) if fare(there) > 0 else ""
+
+func fare(there: String) -> int:
+	return 0 if valid(world.room) and world.room.room_id == there else world.bus_fare()
+
+func can_pay(there: String) -> bool:
+	return GameState.cash >= fare(there)
 
 ## By bus, straight from the map: to a stop, or to a door further on (`x`). The driver takes his two dollars unless he knows the pass.
 func bus(room_id: String, x: int = -1) -> void:
-	var fare: int = world.bus_fare()
-	if not GameState.spend(fare):
-		toast("Not enough cash for the fare.")
+	var price: int = world.bus_fare()
+	if not GameState.spend(price):
+		Audio.sfx("deny", -6.0, 0.0)
+		if world.top_menu() is LampMenu:
+			world.top_menu().says.text = MapMenu.POOR      # (what is said on the street lies behind the map)
+		else:
+			toast(MapMenu.POOR)
 		return
 	Audio.sfx("bus_horn")
 	world.close_all_menus()
-	world.ride(room_id, "x:%d" % (x if x >= 0 else MapMenu.stop_x(room_id)), fare)
+	world.ride(room_id, "x:%d" % (x if x >= 0 else MapMenu.stop_x(room_id)), price)
 
 # ---------------------------------------------------------------- the map
 func pause_card() -> Dictionary:

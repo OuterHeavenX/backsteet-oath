@@ -127,7 +127,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 
 ## Minor issues
 - Difficulty rises from the Neon Mile on for players who never buy food or manuals. Over all four acts a bot that never shops is
-  knocked out 20 to 24 times, one that spends half its cash on food 6 to 9 times, and one on Relaxed 6 times (measured again
+  knocked out 20 to 24 times, one that spends half its cash on food 6 to 9 times, and one on Relaxed 4 to 6 times (measured again
   for 1.9, since men walk round crates). Food, Dot's free plate and Relaxed difficulty are the intended relief.
 - Permanent food bonuses are cheap relative to income (about $250 buys all of them). Whether that is a problem
   needs player evidence; see `docs/polish/ECONOMY_REVIEW.md`.

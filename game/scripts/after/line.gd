@@ -422,12 +422,16 @@ func saves_here() -> bool:
 	return _saving
 
 ## Everything goes black for a moment, and only the sign he has chosen is still there. Whoever is moved is moved behind it.
+## It lies over all that is written on the screen, but under the menus, and it opens under them too: they stop the game, and a sheet or
+## the pause would lie in the dark until somebody presses a button he cannot see.
+const BLACK_LAYER := 15
+
 func _curtain(on: bool, secs: float = 0.13) -> void:
 	if _black == null:
 		if not on:
 			return
 		_black = CanvasLayer.new()
-		_black.layer = 119
+		_black.layer = BLACK_LAYER
 		var c := ColorRect.new()
 		c.color = Color(SceneFlow.DARK, 0.0)
 		c.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -441,6 +445,7 @@ func _curtain(on: bool, secs: float = 0.13) -> void:
 		await tw.finished
 		return
 	_black = null
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tw.tween_callback(l.queue_free)
 
 ## Behind the curtain into another room, or to another place in this one. False = this try is over.
@@ -1169,7 +1174,7 @@ func pause_card() -> Dictionary:
 	if not GameState.check("gate:line"):
 		return {}
 	var sub := words("pause_sub").replace("{n}", str(doors.services())).replace("{d}", str(int(ever().get("depth", 0)))) if doors.services() > 0 else words("pause_new")
-	return {"text": words("pause"), "sub": sub + After.lamps.fare_word("  ·  bus $%d", "sx_landing"), "off": After.why_not() != "", "do": _go_there}
+	return {"text": words("pause"), "sub": sub + After.lamps.fare_word("  ·  bus $%d", "sx_landing"), "off": After.why_not() != "" or not After.lamps.can_pay("sx_landing"), "do": _go_there}
 
 func _go_there() -> void:
 	if world.room.room_id == "sx_landing":

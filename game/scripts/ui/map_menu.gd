@@ -159,11 +159,13 @@ func _district_known(d: String) -> bool:
 			return true
 	return false
 
+const POOR := "Not enough cash for the fare."
+
 func _ride(stop: String) -> void:
 	var price: int = host.bus_fare()
 	if not GameState.spend(price):
 		Audio.sfx("deny")
-		host.toast("Not enough cash for the fare.")
+		host.toast(POOR)
 		return
 	Audio.sfx("bus_horn")
 	var w = host
