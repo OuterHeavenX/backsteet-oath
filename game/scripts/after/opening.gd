@@ -22,6 +22,14 @@ func _ok(room, r: int = -1) -> bool:
 	return valid(room) and (r < 0 or mine(r))
 
 # ---------------------------------------------------------------- what goes on in the rooms
+## With the last letter in the bag it is evening on Kettle Street (the picture asks for ah:evening), until he goes on from there without
+## it. The calls have their own night.
+func leave(_room: Node) -> void:
+	if carries(12) and After.job == null:
+		book()["evening"] = 1
+	else:
+		book().erase("evening")
+
 func enter(room: Node) -> void:
 	if not has("act4_done") and book().has("day") and not book().has("opened"):
 		for k in ["day", "hour", "day_told"]:      # a new story has begun in the middle of that Saturday: it will be Saturday again
@@ -514,6 +522,8 @@ func talk_tess(room, _npc) -> bool:
 func saturday() -> void:
 	if not After.start(self):
 		return
+	if valid(world.room):
+		world.room.player.drop_weapon()        # nobody fetches a lady with a lead pipe in his hand: it stays in the shop
 	book()["day"] = 1
 	book().erase("hour")
 	RoomVisuals.asked = ASKED.duplicate()
@@ -1815,6 +1825,7 @@ func ah_roof(room) -> void:
 	var p: Player = room.player
 	Audio.stop_music(1.2)
 	open(room)
+	p.drop_weapon()                                # whatever he came up with lies by the door
 	room.focus_camera(320, 1.0, 130.0)
 	p.position = Vector2(150, 286)
 	face(p, 1)

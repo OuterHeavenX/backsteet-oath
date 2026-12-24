@@ -61,8 +61,12 @@ func after_bout(room) -> bool:
 	return id != "" and await After.on_event(room, id)
 
 # ---------------------------------------------------------------- what counts by itself
-## So many visits, so many calls since something: conditions like ah:home>=4 wait for them.
+## So many visits, so many calls since something: conditions like ah:home>=4 wait for them. (On the way to the next call the room itself
+## and calls.gd both ask in the same visit.)
 func _visits(room) -> void:
+	if room.has_meta("ah_counted"):
+		return
+	room.set_meta("ah_counted", true)
 	for row in [["int_records", "home"], ["int_diner", "opened"]]:
 		if room.room_id == row[0] and int(book().get(row[1], 0)) > 0:
 			book()[row[1]] = int(book()[row[1]]) + 1
@@ -533,6 +537,7 @@ func ah_list(room) -> void:
 ## After a second ending: the list has not moved.
 func ah_list_again(room) -> void:
 	book().erase("again")
+	_his_again()
 	save()
 	_open(room, 156.0, 1.35, 201.0)
 	var eli: NPC = person(room, "eli", Vector2(150, 262), {"facing": 1})
@@ -545,6 +550,16 @@ func ah_list_again(room) -> void:
 	_done()
 	close(room)
 	await After.lamps.open_map()
+
+## A new story began with an empty bag and an empty notebook. What the evenings had put into them is his again with the list: a ticket that
+## still has to be delivered, the letters, the brass key, and what he has written down about it.
+func _his_again() -> void:
+	for row in [["lamp_list", "ah:list"], ["mailbag", "ah:found"], ["ticket_one", "ah:arthur>=2"], ["white_bottle", "ah:l5b & !ah_letter_5"], ["lamp_key", "ah:m50"]]:
+		if GameState.check(row[1]) and not GameState.has_key(row[0]):
+			GameState.give_key(row[0])
+	for row in [["ah_lamps", "ah:list"], ["ah_line", "ah:card"], ["ah_ticket", "ah:arthur>=2"], ["ah_drummer", "ah:drum>=6"], ["ah_open", "ah:opened"], ["ah_roof", "ah:roof"]]:
+		if GameState.check(row[1]):
+			GameState.add_note(row[0])
 
 var _new_list := false
 

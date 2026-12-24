@@ -28,6 +28,7 @@ ONLY=fence,queue godot --headless --fixed-fps 60 res://tests/act4_west_tests.tsc
 | `after_bigtop` `after_evening` `after_house` `after_guests` `after_guests2` `after_company` | The Big Top: the frame, the evening and its posters, the house that has to be entertained, the guests |
 | `after_line` `after_service` `after_stops` `after_stops2` `after_records` `after_guards` `after_arthur` | Line 4 to the sea: the frame, a service from the landing to the sheet, the stops, the records and the landing, the guardians |
 | `after_evenings` `after_callers` `after_opening` | The story around them: off the air; the man who only taps, and the stationmaster; letters, Opening Day, the wedding |
+| `after_tale` `after_orders` | The story from the first call to the photograph on the wall, in one piece; and in the orders nobody thought of: one kind of evening and nothing else, the second telling, closed in the middle, old saves, a dog and a pipe. `LOG=1` tells the tale |
 | `after_play` | Somebody who plays on and on: many calls or evenings in one game, with two feet and one button |
 
 `act4_base.gd` holds what the suites of Act IV share, `after_base.gd` what those of A Hundred Lamps share. A whole one can take longer

@@ -30,6 +30,10 @@ var answer := 0
 var boxes: Array = []            # ids of the conversations that were shown, in order (see `heard`)
 var _seen_box := ""
 
+## A suite that builds on another suite (and cannot have a second PARTS) says here which parts are its own.
+func all_parts() -> Array:
+	return get_script().get_script_constant_map().get("PARTS", [])
+
 func _ready() -> void:
 	await get_tree().process_frame
 	Settings.show_hints = false
@@ -42,7 +46,7 @@ func _ready() -> void:
 		Settings.large_text = true
 		UIKit.build_theme()
 	var only := OS.get_environment("ONLY").split(",", false)
-	for part in get_script().get_script_constant_map().get("PARTS", []):
+	for part in all_parts():
 		if only.is_empty() or part in only:
 			Settings.difficulty = "normal"
 			god = true

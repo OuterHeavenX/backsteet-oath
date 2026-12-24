@@ -847,10 +847,19 @@ func _opened(where: String, r: int) -> bool:
 	toast("sx_first_tube")
 	if not await _tube(r, true):
 		return false
+	if where != "sx_sea":                  # (what Arthur has to say has a place of its own in the book of the story)
+		book()["words"] = where            # what is said now is still owed to whoever closes the game in the middle of it
 	_save()
+	return await _parting(where, r)
+
+## The guardian's last words and what the story has to say to them; heard once to the end, or once more after the game was closed.
+func _parting(where: String, r: int) -> bool:
+	var room: Node = world.room
 	await After.boss_defeated(room, LinePlatform.GUARD[where])
 	if not _on(r):
 		return false
+	book().erase("words")
+	_save()
 	var callers: Node = After.parts.get("callers")
 	if callers != null and callers.has_method("station_opened"):
 		await callers.station_opened(room, where)
@@ -885,6 +894,8 @@ func _cards(r: int) -> bool:
 			return false
 	_curtain(false)
 	var room: Node = world.room
+	if str(book().get("words", "")) == where and (not await _parting(where, r) or not _on(r)):
+		return false
 	room.release_camera()
 	room.set_arena(60, room.width)
 	room.player.always_run = true
@@ -1153,7 +1164,7 @@ func _go_there() -> void:
 func lamp_way(_lamp: Dictionary) -> Dictionary:
 	if GameState.check("gate:line"):
 		return {"text": short("lamp bus"), "do": _go_there}
-	var card_: bool = GameState.check("ah:card") and GameState.check("quest:train4=done")
+	var card_: bool = GameState.check("ah:card")            # (in a story told again Number 9 may lie under the rubble once more)
 	var want := "ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")
 	var to: Array = ["ul_vault", 380] if card_ else ["ul_station", 500]
 	var res := {"text": short("lamp bus"), "do": After.lamps.bus.bind(to[0], to[1])}
