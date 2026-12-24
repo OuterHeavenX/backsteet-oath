@@ -175,7 +175,8 @@ class Bulb extends Node2D:
 	const POST_TOP := 123.0              # how high the painted post is
 	const STEPS := [[0.05, 0.35], [0.16, 0.0], [0.24, 0.95], [0.42, 0.03], [0.47, 0.6], [0.55, 0.1]]      # until this second: this bright
 	const GROWN := 1.1
-	const MOTHS := [[17.0, 9.0, 2.3, 0.0], [12.0, 14.0, -3.1, 2.0], [23.0, 7.0, 1.7, 4.4]]
+	const SHINE := 0.9                   # on whoever stands under it; it lies behind them, or it would hang before their faces like mist
+	const MOTHS := [[16.0, 9.0, 2.3, 0.0], [11.0, 14.0, -3.1, 2.0], [19.0, 7.0, 1.7, 4.4]]
 	var lit := false
 	var k := 0.0                         # how bright it is now
 	var s := 0.0                         # seconds since the switch
@@ -243,7 +244,7 @@ class Bulb extends Node2D:
 			var a := _awake()
 			var warm := Color(col.r * a.r, col.g * a.g, col.b * a.b)          # the night over the street would make it gray
 			var most := maxf(warm.r, maxf(warm.g, warm.b))
-			room.vis.add_follow_light(self, 90.0, Color(warm.r / most, warm.g / most, warm.b / most), 0.75, Vector2(pool.x, -30))
+			room.vis.add_follow_light(self, 90.0, Color(warm.r / most, warm.g / most, warm.b / most), SHINE * _pale(), Vector2(pool.x, 0), true)
 			if room.vis.glows.size() > had:
 				_glow = room.vis.glows.back()
 		for p in CallTwists.panes_of(calls, str(l["in"][0])):
@@ -258,7 +259,7 @@ class Bulb extends Node2D:
 			s += d
 			k = _bright()
 			if not _glow.is_empty():
-				_glow.energy = 0.75 * k
+				_glow.energy = SHINE * _pale() * k
 		queue_redraw()
 		_light.queue_redraw()
 		_front.queue_redraw()
@@ -275,6 +276,9 @@ class Bulb extends Node2D:
 	func _awake() -> Color:
 		var night: Color = get_parent().modulate if get_parent() is CanvasItem else Color.WHITE
 		return Color(1.0 / clampf(night.r, 0.3, 2.0), 1.0 / clampf(night.g, 0.3, 2.0), 1.0 / clampf(night.b, 0.3, 2.0))
+	## Where hardly any night lies over the street its light would burn the ground out to white.
+	func _pale() -> float:
+		return 0.55 if _awake().r < 1.05 else 1.0
 	func _draw() -> void:
 		if post >= 0:
 			_draw_post()
@@ -327,7 +331,7 @@ class Bulb extends Node2D:
 			return
 		var soft := SpriteLib.tex("res://assets/fx2/glow_soft_premul.png")
 		if soft:                                          # the wall behind it, and the pool on the ground
-			for r in [[glass, 58.0, 58.0, 0.46], [pool, 96.0, 32.0, 0.34], [pool, 58.0, 19.0, 0.30]]:
+			for r in [[glass, 58.0, 58.0, 0.46], [pool, 96.0, 32.0, 0.34 * _pale()], [pool, 58.0, 19.0, 0.30 * _pale()]]:
 				_light.draw_texture_rect(soft, Rect2(r[0] - Vector2(r[1], r[2]), Vector2(r[1], r[2]) * 2.0), false, _shine(r[3] * k))
 		var points := PackedVector2Array()
 		var colors := PackedColorArray()
@@ -368,7 +372,7 @@ class Bulb extends Node2D:
 		var here := clampf((s - 1.0) / 0.6, 0.0, 1.0)
 		for m in MOTHS:
 			var t: float = s * m[2] + m[3]
-			var at := glass + Vector2(cos(t) * m[0] + 3.0 * sin(t * 2.7), sin(t * 1.4) * m[1] + 2.0 * cos(t * 3.3)) * lerpf(2.4, 1.0, here)
+			var at := glass + Vector2(-5.0 * signf(tag.x), 0) + Vector2(cos(t) * m[0] + 3.0 * sin(t * 2.7), sin(t * 1.4) * m[1] + 2.0 * cos(t * 3.3)) * lerpf(2.4, 1.0, here)
 			var flap := 0.35 + 0.65 * absf(sin(s * 27.0 + m[3]))
 			var lean := 0.7 * sin(t * 1.9 + m[3])
 			for w in [-1.0, 1.0]:

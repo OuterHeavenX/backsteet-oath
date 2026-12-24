@@ -400,14 +400,16 @@ class Tag extends Control:
 		var w := 270.0
 		var h := 84.0
 		draw_set_transform(Vector2(size.x * 0.5, lerpf(-110.0, 62.0, k)), sin(minf(shown, 3.0) * 5.0) * 0.05 * exp(-shown * 1.4) - 0.02)
-		draw_line(Vector2(0, -140), Vector2(0, -2), Color("d8c8a0"), 2.0, true)
+		var painted := SpriteLib.has_thing("lost_tag")
+		draw_line(Vector2(0, -140), Vector2(0, -36 if painted else -2), Color("d8c8a0"), 2.0, true)
 		var q := PackedVector2Array([Vector2(-w * 0.5 + 18, 0), Vector2(w * 0.5 - 18, 0), Vector2(w * 0.5, 16), Vector2(w * 0.5, h), Vector2(-w * 0.5, h), Vector2(-w * 0.5, 16)])
 		draw_colored_polygon(Transform2D(0.0, Vector2(2, 4)) * q, Color(0, 0, 0, 0.45))
-		draw_colored_polygon(q, Color("e8d6a8"))
-		q.append(q[0])
-		draw_polyline(q, Color("6a4a2c"), 1.6, true)
-		draw_circle(Vector2(0, 9), 5.5, Color("b0402c"), true, -1.0, true)
-		draw_circle(Vector2(0, 9), 2.6, Color("1c1420"), true, -1.0, true)
+		if not SpriteLib.draw_thing(self, "lost_tag"):
+			draw_colored_polygon(q, Color("e8d6a8"))
+			q.append(q[0])
+			draw_polyline(q, Color("6a4a2c"), 1.6, true)
+			draw_circle(Vector2(0, 9), 5.5, Color("b0402c"), true, -1.0, true)
+			draw_circle(Vector2(0, 9), 2.6, Color("1c1420"), true, -1.0, true)
 		var dot := text.find(". ")
 		var head := text.substr(0, dot + 1) if dot > 0 else text
 		draw_string(UIKit.font_big, Vector2(-w * 0.5 + 10, 33), head, HORIZONTAL_ALIGNMENT_CENTER, w - 20.0, 14, Color("9c2c22"))
@@ -423,6 +425,8 @@ class Worn extends Node2D:
 		visible = p.state in ["idle", "walk", "run"]
 
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "worn_label"):
+			return
 		draw_line(Vector2(0, -3), Vector2(0, 1), Color("d8c8a0"), 0.9)
 		draw_rect(Rect2(-3.6, 0.4, 7.2, 9.2), Color("2a1a18"))
 		draw_rect(Rect2(-3, 1, 6, 8), Color("ecdcb0"))

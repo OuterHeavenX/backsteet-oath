@@ -8,7 +8,11 @@ The small white plate or tag is empty: the game writes the lamp's number on it (
 lamp_old_quarter   a bare bulb under a tin saucer, iron gooseneck, a cobweb;   lamp_canal_market  red paper, patched, on a pulley
 lamp_ironworks     a works lamp in its cage, on a pipe with a clamp;           lamp_neon_mile     a star of two tubes on two chains
 lamp_underline     a miner's lantern on a chain;                               lamp_floodgate     a ship's lantern of green glass, on a davit with a rope
-lamp_uptown        a globe with a moon, a brass scroll, a sticking plaster;    lamp_boardwalk     a white bulb of the fair on a striped cord, with a shell"""
+lamp_uptown        a globe with a moon, a brass scroll, a sticking plaster;    lamp_boardwalk     a white bulb of the fair on a striped cord, with a shell
+
+Three small things besides: harold_bits  what falls out of a walrus (0 button, 1 four dimes, 2 a tooth, 3 a card);
+lost_tag  the label of the lost property, as big as it hangs over the picture (its foot = the middle of its upper edge; the game writes on it);
+worn_label  the same on his jacket"""
 import math
 import os
 import tempfile
@@ -515,6 +519,85 @@ def lamp_own_post(K, i):
     g.build()
 
 
+# ================================================================================================= three small things
+def harold_bits(K, i):
+    """the foot is the middle of the thing, a little low; seen for two seconds in a tray"""
+    o, g = At(K), G('bit %d' % i)
+    if i == 0:                       # blue, two holes, somebody is still missing it
+        m = paint('#4a80d0', .2, .1, .2)
+        g.lathe([(u(3.5), .02), (u(3.5), -.03), (u(3.0), -.05), (u(2.5), -.03), (0, -.03)], o.x(0), 0, o.z(0), m, 28, 'y')
+        for a in (-1.05, 1.05):
+            g.lathe([(u(.62), -.036), (0, -.036)], o.x(a), 0, o.z(0), flat('#1c1c34', .9), 12, 'y')
+        g.tube(o.line([(-1.05, 0), (.2, .5), (1.05, 0), (2.4, -1.6), (3.6, -1.2), (4.2, -2.6)], -.05), u(.3), flat('#f0e6d0', .9), 5)
+    elif i == 1:                     # four dimes in a leaning pile
+        m, e = metal('#dfe4ee', .22, .0, .1, .6), metal('#8c92a4', .4, .0, .3, .6)
+        for q, a in enumerate((0, .7, -.4, .5)):
+            g.lathe([(0, 0), (u(3.3), 0), (u(3.3), u(1.35)), (0, u(1.35))], o.x(a), 0, o.z(-2.2 + q * 1.75), e if q % 2 else m, 22)
+    elif i == 2:                     # a milk tooth, well kept
+        m = flat('#fffaf0', .25, .6)
+        g.sheet(lambda a, b: (o.x((2.7 + .35 * math.sin(b * math.pi)) * math.cos(a * math.tau) * (1 - .1 * b)), .06 * math.sin(a * math.tau), o.z(-.6 + b * 3.6)), 20, 6, m)
+        for a in (-1.6, 0, 1.6):
+            g.ball(o.x(a), 0, o.z(3.0), u(1.35), m, 14, rz=u(1.0))
+        for a in (-1, 1):
+            g.tube(o.line([(a * 1.3, .2), (a * 1.75, -2.2), (a * 1.35, -4.4)]), [u(1.35), u(1.05), u(.4)], m, 10)
+        g.ball(o.x(-1.2), -.06, o.z(1.6, -.06), u(.5), flat('#ffffff', .1), 8, ry=.01)
+    else:                            # it has waited nine years: yellow, a corner folded, a moon and a line of writing
+        g.slab([(o.x(a), o.z(b)) for a, b in ((-3.6, -4.4), (7.6, -4.0), (7.4, 2.6), (5.2, 4.6), (-3.4, 4.2))], -.02, .0, paint('#f2d888', .6, .1, .35))
+        g.slab([(o.x(a), o.z(b)) for a, b in ((5.2, 4.6), (5.4, 2.3), (7.4, 2.6))], -.035, -.02, flat('#c8a050', .7))
+        for b, w in ((1.9, 2.6), (.0, 4.2), (-1.8, 3.2)):
+            g.box(o.x(-2.4), o.x(-2.4 + w * 1.7), -.03, -.02, o.z(b - .32), o.z(b + .32), flat('#7a4a34', .9))
+        g.lathe([(u(1.5), -.03), (0, -.03)], o.x(5.6), 0, o.z(-1.8), flat('#c84a3c', .8), 16, 'y')
+    g.build()
+
+
+def lost_tag(K, i):
+    """270 x 84 units of stiff brown paper"""
+    o, g = At(K), G('label')
+    sun((.15, 1., -.55), 5.2, '#ffe6d2')                                                        # it hangs before the picture, not in its evening
+    w, h = 135., 84.
+    e = [(-w + 18, 0), (-w, -16), (-w, -h), (w, -h), (w, -16), (w - 18, 0)]
+    pts = []
+    rnd = np.random.RandomState(4)
+    for (a0, b0), (a1, b1) in zip(e, e[1:] + e[:1]):                                           # handled by many hands
+        n = max(2, int(math.hypot(a1 - a0, b1 - b0) / 9))
+        for q in range(n):
+            t = q / n
+            j = 0 if q == 0 else rnd.uniform(-.5, .35)
+            nx, nz = (b1 - b0), -(a1 - a0)
+            L = math.hypot(nx, nz)
+            pts.append((a0 + (a1 - a0) * t + nx / L * j, b0 + (b1 - b0) * t + nz / L * j))
+    g.slab([(o.x(a), o.z(b)) for a, b in pts], -.05, .0, paint('#f0dcaa', .85, .25, .30, under='#d0b480', bump=.10))
+    inner = [(-w + 20, -3.6), (-w + 3.8, -17.6), (-w + 3.8, -h + 3.8), (w - 3.8, -h + 3.8), (w - 3.8, -17.6), (w - 20, -3.6)]
+    red = flat('#b0483a', .9)
+    for (a0, b0), (a1, b1) in zip(inner, inner[1:]):                                           # a printed line
+        g.tube(o.line([(a0, b0), (a1, b1)], -.05), u(.55), red, 5)
+    g.lathe([(u(7.4), -.05), (u(7.4), -.075), (u(3.6), -.075), (u(3.2), -.05)], o.x(0), 0, o.z(-9), paint('#c0503c', .6, .3, .3), 32, 'y')
+    g.lathe([(u(4.2), -.075), (u(4.0), -.11), (u(3.0), -.11), (u(2.6), -.07)], o.x(0), 0, o.z(-9), brass(), 28, 'y')
+    g.lathe([(u(2.8), -.076), (0, -.076)], o.x(0), 0, o.z(-9), flat('#1c1420', .9), 20, 'y')
+    s = flat('#dcc89c', .95)
+    for q in (-1, 1):
+        g.tube(o.line(curve([(q * .6, -9.5, -.09), (q * 2.6, -4, -.12), (q * 1.6, 6, -.08), (q * .5, 14, -.06), (-q * .6, 22, -.06), (q * .5, 30, -.06), (-q * .4, 38, -.06)])), u(.95), s, 7)
+    g.build()
+    st = G('stamps noink')
+    c = flat('#c89a7c', .95)
+    for r in (13.5, 11.8):                                                                      # Line 4 has stamped it, crooked, twice
+        ring(st, o, 116, -h + 17, r, .34, c, -.052, n=40)
+    ring(st, o, -118, -h + 13, 9.5, .7, flat('#d8b888', .95), -.052, n=40)                       # and somebody has put a cup on it
+    st.build()
+    text('LINE 4', o.x(116), o.z(-h + 17), 5.4 / 26.63, c, 'BebasNeue-Regular.ttf', y=-.053, ext=.001, bev=0., name='stamp words noink sharp', rot=.22)
+
+
+def worn_label(K, i):
+    o, g = At(K), G('small label')
+    sun((.15, 1., -.55), 4.6, '#ffe6d2')
+    g.slab([(o.x(a), o.z(b)) for a, b in ((-2.4, 0), (-3.6, -1.6), (-3.4, -9.4), (3.5, -9.2), (3.6, -1.6), (2.4, 0))], -.02, .0, paint('#f0dcaa', .85, .2, .25))
+    g.lathe([(u(.8), -.02), (u(.8), -.04), (0, -.04)], o.x(0), 0, o.z(-1.8), flat('#b0402c', .7), 14, 'y')
+    g.tube(o.line([(0, -1.8), (-.9, .8), (.2, 2.6), (.9, .8), (0, -1.6)], -.04), u(.3), flat('#d8c8a0', .9), 5)
+    for b, w, c in ((-4.1, 2.3, '#9c2c22'), (-6.0, 2.0, '#6a5444'), (-7.6, 1.4, '#6a5444')):
+        g.box(o.x(-w), o.x(w), -.03, -.02, o.z(b - .42), o.z(b + .42), flat(c, .9))
+    g.build()
+
+
 R_ = 'oq_kettle'
 S_ = dict(room=R_, u=700, y=130, den=5, frames=2, cell=(-24, 18, -34, 24))
 THINGS = dict(
@@ -526,4 +609,7 @@ THINGS = dict(
     lamp_floodgate=dict(S_, fn=lamp_floodgate),
     lamp_uptown=dict(S_, fn=lamp_uptown),
     lamp_boardwalk=dict(S_, fn=lamp_boardwalk),
-    lamp_own_post=dict(room=R_, fn=lamp_own_post, u=700, y=214, den=3, frames=3, cell=(-24, 24, -136, 10)))
+    lamp_own_post=dict(room=R_, fn=lamp_own_post, u=700, y=214, den=3, frames=3, cell=(-24, 24, -136, 10)),
+    harold_bits=dict(room=R_, fn=harold_bits, u=700, y=150, den=8, frames=4, cell=(-10, 11, -10, 9)),
+    lost_tag=dict(room='sx_landing', fn=lost_tag, u=700, y=90, den=3, cell=(-142, 142, -44, 92)),
+    worn_label=dict(room='sx_landing', fn=worn_label, u=700, y=150, den=8, cell=(-6, 6, -6, 13)))

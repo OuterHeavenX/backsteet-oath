@@ -106,6 +106,7 @@
  "hand_licence": {"w": 95, "h": 137, "ox": 48.0, "oy": 226.0, "den": 6, "frames": 1},
  "hand_slip": {"w": 65, "h": 84, "ox": 32.0, "oy": 203.0, "den": 6, "frames": 1},
  "handcar": {"w": 570, "h": 199, "ox": 285.0, "oy": 199.0, "den": 3, "frames": 8},
+ "harold_bits": {"w": 95, "h": 83, "ox": 32.0, "oy": 45.0, "den": 8, "frames": 4},
  "harold_box": {"w": 148, "h": 292, "ox": 74.0, "oy": 293.0, "den": 4, "frames": 2},
  "hatbox": {"w": 74, "h": 76, "ox": 37.0, "oy": 75.0, "den": 4, "frames": 4},
  "hatbox_open": {"w": 121, "h": 108, "ox": 56.0, "oy": 93.0, "den": 4, "frames": 3},
@@ -173,6 +174,7 @@
  "loot_horn": {"w": 127, "h": 106, "ox": 64.0, "oy": 54.0, "den": 4, "frames": 1},
  "loot_portrait": {"w": 153, "h": 172, "ox": 77.0, "oy": 84.0, "den": 4, "frames": 1},
  "loot_tuba": {"w": 155, "h": 112, "ox": 81.0, "oy": 58.0, "den": 4, "frames": 1},
+ "lost_tag": {"w": 815, "h": 374, "ox": 408.0, "oy": 117.0, "den": 3, "frames": 1},
  "mail_sack": {"w": 99, "h": 88, "ox": 49.0, "oy": 87.0, "den": 4, "frames": 1},
  "major_seat": {"w": 94, "h": 108, "ox": 47.0, "oy": 99.5, "den": 4, "frames": 2},
  "mic_stand": {"w": 322, "h": 224, "ox": 98.0, "oy": 190.0, "den": 4, "frames": 1},
@@ -312,5 +314,6 @@
  "word_lamp": {"w": 235, "h": 280, "ox": 91.0, "oy": 117.0, "den": 4, "frames": 1},
  "word_nico": {"w": 381, "h": 194, "ox": 22.0, "oy": 168.0, "den": 4, "frames": 1},
  "word_sorry": {"w": 499, "h": 163, "ox": 3.0, "oy": 97.0, "den": 5, "frames": 1},
+ "worn_label": {"w": 62, "h": 102, "ox": 31.0, "oy": 24.0, "den": 8, "frames": 1},
  "writ": {"w": 74, "h": 99, "ox": 37.0, "oy": 154.0, "den": 4, "frames": 4}
 }

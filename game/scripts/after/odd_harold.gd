@@ -53,6 +53,8 @@ func _tray(n: CanvasItem) -> void:
 		f[1] += 1
 		var t: float = minf(f[1] / 16.0, 1.0)
 		var at := Vector2([-13.0, -5.0, 4.0, 11.0][i], -48.0 + 30.0 * t * t - (sin(clampf((f[1] - 16) / 12.0, 0.0, 1.0) * PI) * 5.0))
+		if SpriteLib.draw_thing(n, "harold_bits", i, at):
+			continue
 		match i:
 			0:
 				OddThings.ink_dot(n, at, 3.0, Color("4a78c8"))

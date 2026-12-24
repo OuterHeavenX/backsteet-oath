@@ -40,7 +40,7 @@
  "odd_dog": ["sfx:chain_rattle", "sfx:dog_bark", "sfx:slippers", "thing:major_seat"],
  "odd_fourteen": ["sfx:lamp_on", "sfx:lock_click"],
  "odd_glove": ["hat:goodhat", "thing:gloves_nine", "thing:gloves_two"],
- "odd_harold": ["face:tess", "sfx:knock", "sfx:phone_click"],
+ "odd_harold": ["face:tess", "sfx:knock", "sfx:phone_click", "thing:harold_bits"],
  "odd_hopscotch": ["hat:bowler", "icon:w_umbrella", "sfx:applause", "sfx:windows_on", "weapon:umbrella"],
  "odd_ida": ["icon:w_shovel", "sfx:crate_fall", "sfx:door_iron", "sfx:foghorn", "sfx:shockwave", "sfx:valve", "weapon:shovel"],
  "odd_nothing": ["hat:bowler", "sfx:car_pass", "sfx:creak", "thing:cat_walk"],
