@@ -115,7 +115,7 @@ is still the fallback for a missing picture (excluded from exports).
 ## Tests
 ```bash
 cd game
-godot --headless res://tests/unit_tests.tscn                        # 15,256 checks: data, pictures, stats, saves, combat
+godot --headless res://tests/unit_tests.tscn                        # 15,329 checks: data, pictures, stats, saves, combat
 godot --headless --fixed-fps 60 res://tests/feature_tests.tscn      # techniques, weapons, boss AI
 godot --headless --fixed-fps 60 res://tests/quest_tests.tscn        # the original six side jobs end-to-end
 godot --headless --fixed-fps 60 res://tests/expansion_tests.tscn    # the Underline, 4 side jobs, the ladder, NG+
