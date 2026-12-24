@@ -26,7 +26,7 @@
  "call_paint": ["sfx:crate_fall", "sfx:splash", "sfx:stamp", "sfx:tin_hit", "thing:crew_ladder", "thing:wall_letters", "weapon:broom", "weapon:bucket_paint"],
  "call_shutter": ["sfx:bolt_drop", "sfx:shutter_rise", "sfx:splash", "sfx:tuna_slap", "thing:shutter_dent"],
  "call_walk": ["sfx:lamp_off", "sfx:splash", "sfx:surf", "sfx:ui_confirm", "weapon:umbrella"],
- "calls": ["fx:scrap_paper", "hat:goodhat", "sfx:bus_horn", "sfx:chain_rise", "sfx:desk_bell", "sfx:lamp_on", "sfx:paper", "sfx:phone_click", "sfx:windows_on"],
+ "calls": ["fx:scrap_paper", "hat:goodhat", "sfx:bus_horn", "sfx:chain_rise", "sfx:desk_bell", "sfx:lamp_on", "sfx:paper", "sfx:phone_click", "sfx:windows_on", "thing:lamp_boardwalk", "thing:lamp_canal_market", "thing:lamp_floodgate", "thing:lamp_ironworks", "thing:lamp_neon_mile", "thing:lamp_old_quarter", "thing:lamp_own_post", "thing:lamp_underline", "thing:lamp_uptown"],
  "hat_bw": ["fx:splash", "hat:lobster", "hat:tophat", "sfx:clack", "sfx:splash", "sfx:tuna_slap", "sfx:whoosh", "weapon:mallet"],
  "hat_cm": ["fx:steam_puff", "sfx:paper_slide", "thing:chalk_line", "thing:tin_dollar", "weapon:fish"],
  "hat_fr": ["sfx:alarm", "sfx:clack", "sfx:gate_squeal", "sfx:splash", "thing:gate_lever", "thing:spout"],
