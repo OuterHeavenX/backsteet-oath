@@ -284,6 +284,23 @@ func test_bubbles() -> void:
 		notes = maxf(notes, note.get_global_rect().end.y)
 	var head: float = (b.position.y - b.box.y - c.position.y) * c.zoom.y + get_viewport().get_visible_rect().size.y * 0.5
 	check(notes > 40.0 and head >= notes, "a voice from above is read under the messages (%.0f, messages to %.0f)" % [head, notes])
+	for old in w.hud.toast_box.get_children() + r.bubbles:
+		old.free()
+	r.bubbles.clear()
+	w.hud.show_card("Mr. Pettibone", "Lost Umbrellas")
+	await frames(24)
+	var tall := r.spawn_npc("townb", "townb", Vector2(r.cam_left() + 120.0, r.walk_top + 4.0), {"mode": "idle", "talk": false})
+	tall.overhead = 26.0                      # something hangs over his head already (the watch of an inspector)
+	r.call_out(tall, "Forty-one black ones, and not one of them is yours, sir.", 3.0)
+	await frames(6)
+	b = r.bubbles.back()
+	var edge: float = w.hud.card.get_global_rect().position.y + w.hud.card_edge()
+	head = b.get_global_transform_with_canvas().origin.y - b.box.y * b.get_global_transform_with_canvas().get_scale().y
+	check(w.hud.card_t > 0.0 and b.who == tall and head >= edge, "words under a name card hang below it (%.0f, card to %.0f)" % [head, edge])
+	await until(func(): return w.hud.card_t <= 0.0, 200)
+	var still: float = b.position.y if is_instance_valid(b) else INF
+	await frames(10)
+	check(is_instance_valid(b) and absf(b.position.y - still) < 1.0, "and do not jump up when it has gone")
 
 ## A message, the LEVEL UP card and a new objective do not lie over somebody who is talking: they come when he has finished.
 func test_messages_wait() -> void:

@@ -19,6 +19,7 @@ var box := Vector2.ZERO
 var paper := Color(0.99, 0.97, 0.90)
 var lift := 0.0                  # how far it has gone up (or down) for an older one
 var beside := 0                  # 1 = to the right of his head, -1 = to the left, 0 = above it
+var under_card := -INF           # the lower edge of a name card that was out when these words began
 var _label: Label
 
 func setup(speaker: Actor, text: String, ticks: int, col: Color) -> void:
@@ -36,6 +37,9 @@ func setup(speaker: Actor, text: String, ticks: int, col: Color) -> void:
 	box = _label.get_minimum_size() + PAD * 2.0
 	_label.position = Vector2(-box.x * 0.5, -box.y) + PAD
 	z_index = 30
+	var w = Story.world
+	if w != null and is_instance_valid(w) and w.hud.card_t > 0.3:
+		under_card = w.hud.card.get_global_rect().position.y + w.hud.card_edge()
 	_follow()
 
 ## The same words in rows of about the same length.
@@ -147,6 +151,8 @@ func _in_sight() -> Vector2:
 	var plate: Control = w.hud.plate
 	if plate.is_visible_in_tree() and plate.modulate.a > 0.1 and at.origin.x - box.x * 0.5 * k < plate.get_global_rect().end.x:
 		low = maxf(low, maxf(plate.get_global_rect().end.y, w.hud.get_global_rect().position.y + w.hud.job.left_to()) + 3.0)
+	if at.origin.x - box.x * 0.5 * k < w.hud.card_right():          # nor behind the name that has just been called out; there it stays until its end
+		low = maxf(low, under_card + 3.0)
 	var under: float = position.y + (w.hud.get_global_rect().end.y - 9.0 - at.origin.y) / k      # nor behind the strip with the buttons
 	var bar: Control = w.hud.boss_box
 	if bar.is_visible_in_tree() and absf(at.origin.x - bar.get_global_rect().get_center().x) < (box.x * k + bar.size.x) * 0.5 + 6.0:

@@ -752,6 +752,13 @@ func show_card(title: String, sub: String, accent: Color = UIKit.DANGER) -> void
 func screen_flash(strength: float = 0.7) -> void:
 	flash_rect.color = Color(1, 0.96, 0.9, clampf(strength * Settings.flash, 0.0, 0.85))
 
+## How far down and how far to the right the card reaches when it is out.
+func card_edge() -> float:
+	return card.size.y * 0.36 + 25.0
+
+func card_right() -> float:
+	return card.get_global_rect().position.x + card.size.x * 0.62 + 30.0
+
 func _draw_card() -> void:
 	if card_t <= 0.0:
 		return
