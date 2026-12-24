@@ -105,6 +105,10 @@ func ahead() -> Array:
 		res.append_array(["weapon:broom", "weapon:bottle"])
 	if has("window") or has("sleepers"):
 		res.append("sfx:windows_on")
+		var streets: Array = [str(kind.row.get("room", ""))] + kind.row.get("route", []).map(func(q): return str(q[0]))
+		for id in Panes.HOMES:
+			if id.trim_prefix("pane_") in streets:
+				res.append("thing:" + id)
 	if GameState.has_prize("tuna"):
 		res.append_array(["weapon:tuna", "sfx:tuna_slap"])
 	if has("street"):
@@ -195,6 +199,10 @@ func _open_panes() -> void:
 	panes.z_index = -13
 	for at in all.slice(0, 4 if has("sleepers") else 6):
 		panes.list.append({"at": Vector2(at[0], at[1]), "on": has("window"), "head": has("window"), "t": randf() * 9.0})
+	if has("sleepers") and not panes.list.any(func(p): return Panes.home(p.at) in Panes.BABIES):      # the baby sleeps in this street, too
+		for at in all.slice(4):
+			if Panes.home(Vector2(at[0], at[1])) in Panes.BABIES:
+				panes.list.append({"at": Vector2(at[0], at[1]), "on": false, "head": false, "t": randf() * 9.0})
 	room.add_child(panes)
 
 func noise(near: float) -> void:
@@ -205,15 +213,31 @@ func noise(near: float) -> void:
 	awake = noises >= int(n("noises", 5.0))
 	var at := Vector2(near, 130.0)
 	if panes != null and is_instance_valid(panes):
-		var dark: Array = panes.list.filter(func(p): return not p.on)
-		if not dark.is_empty():
-			dark.sort_custom(func(a, b): return absf(a.at.x - near) < absf(b.at.x - near))
-			dark[0].on = true
-			dark[0].head = true
-			at = dark[0].at
-	at.x = clampf(at.x, room.cam_left() + 60.0, room.cam_right() - 60.0)
+		panes.awake = awake
+		var next: Array = panes.list.filter(func(p): return not p.on)
+		next.sort_custom(func(a, b): return absf(a.at.x - near) < absf(b.at.x - near))
+		var baby: Array = panes.list.filter(func(p): return Panes.home(p.at) in Panes.BABIES)
+		if awake:                                     # it cries where it lives, also if its window is lit already
+			next = baby + next
+		else:                                         # its house is the last to wake
+			next = next.filter(func(p): return not p in baby) + next
+		if not next.is_empty():
+			next[0].on = true
+			next[0].head = true
+			at = next[0].at
 	Audio.sfx("windows_on", -6.0)
-	room.call_from(at + Vector2(0, 8), Act4Part.short("call baby" if awake else "call shh"), 1.6)
+	_from_window(at, Act4Part.short("call baby" if awake else "call shh"), 1.6)
+
+## Words out of a window: over it, or below its sill where the picture ends, never before the face. From beyond the picture they come in at
+## its edge. A street without windows has a voice in the air.
+func _from_window(at: Vector2, words: String, secs: float) -> void:
+	if Panes.home(at)[0] == "":
+		room.call_from(Vector2(clampf(at.x, room.cam_left() + 60.0, room.cam_right() - 60.0), at.y + 8.0), words, secs)
+		return
+	room.call_from(Vector2(clampf(at.x, room.cam_left() + 4.0, room.cam_right() - 4.0), at.y - 16.0), words, secs)
+	var b: CallBubble = room.bubbles.back()
+	b.pane = 34.0
+	b._follow()
 
 ## The bell of the kind, as it stands now: with the baby awake it is gone.
 func care(c: Array) -> Array:
@@ -252,8 +276,8 @@ func _throw_down() -> void:
 		var l: Array = panes.list.duplicate()
 		l.sort_custom(func(a, b): return absf(a.at.x - x) < absf(b.at.x - x))
 		from = l[0].at
-	from.x = clampf(from.x, room.cam_left() + 70.0, room.cam_right() - 70.0)
-	room.call_from(from + Vector2(0, 8), Act4Part.short("call catch %d" % (_gifts % 3 + 1)), 1.8)
+		panes.cheer(from)
+	_from_window(from, Act4Part.short("call catch %d" % (_gifts % 3 + 1)), 1.8)
 	Audio.sfx("throw", -4.0)
 	_gifts += 1
 
@@ -554,18 +578,111 @@ func clear() -> void:
 
 # ---------------------------------------------------------------- what is drawn
 ## Windows that light up in the painted houses, some with a head in them.
+## The neighbors at their windows. Every painted window has its own picture, and so the same woman always lives behind the same one
+## (tools/scenery/things/panes.py: the order of the windows is that of its frames, four each: looks right, looks left, a habit, hooray).
+## The order here never changes. Which of them light up stands in own.panes of calls.json: not the one with the tuba (Brick Row 164) nor
+## the two behind the bed sheet (Neon Mile 22 and 58), a lit window would lie over what hangs in front of it.
 class Panes extends Node2D:
-	var list: Array = []
-	func _process(_d: float) -> void:
+	const HOMES := {
+		"pane_oq_kettle": [Vector2(111, 88), Vector2(137, 88), Vector2(649, 84.5), Vector2(703, 84.5), Vector2(757, 84.5), Vector2(995, 81), Vector2(1065, 81), Vector2(1206, 96.5), Vector2(1372, 93.5), Vector2(1468, 93.5), Vector2(1500, 93.5)],
+		"pane_oq_brickrow": [Vector2(26, 108.5), Vector2(164, 108.5), Vector2(450, 108.5), Vector2(824, 98), Vector2(1026, 78.5), Vector2(1124, 78.5), Vector2(1172, 78.5), Vector2(1218, 78.5), Vector2(1264, 84)],
+		"pane_cm_gate": [Vector2(54, 87.5), Vector2(166, 87.5), Vector2(569, 82.5), Vector2(640, 82.5), Vector2(682, 84), Vector2(732.5, 84), Vector2(1102, 86), Vector2(1140, 86), Vector2(1318, 86)],
+		"pane_nm_marquee": [Vector2(22, 67.5), Vector2(22, 115.5), Vector2(58, 115.5), Vector2(214, 94.5), Vector2(908, 81.9), Vector2(1047, 87.3), Vector2(1197, 87.3), Vector2(1284, 84.85)],
+		"pane_up_velvet": [Vector2(86, 95.5), Vector2(166, 95.5), Vector2(308, 105.5), Vector2(456, 95.5), Vector2(600.25, 97.5), Vector2(733.75, 97.5)],
+		"pane_up_white": [Vector2(832, 106), Vector2(887, 106), Vector2(932, 106), Vector2(947, 106)],
+	}
+	const BABIES := [["pane_oq_kettle", 3], ["pane_oq_brickrow", 7], ["pane_cm_gate", 3], ["pane_nm_marquee", 6], ["pane_up_velvet", 5]]
+	const WARM := Color(1.0, 0.70, 0.34)
+	const BURNS := 0.92                      # how much of the night a lamp behind glass does not mind
+	var list: Array = []                     # {at, on, head, t}: a lamp may bring a list of one
+	var wide := 1.0                          # the glow, for the narrow windows uptown
+	var awake := false                       # the baby
+	var dead := false
+	var _glow := Node2D.new()
+	func _init() -> void:
+		_glow.show_behind_parent = true
+		_glow.material = RoomVisuals.veil_material()
+		_glow.draw.connect(_draw_glow)
+		add_child(_glow)
+	func tick() -> void:                     # (whoever is a thing of a room is asked every tick)
+		pass
+	func _process(d: float) -> void:
+		for p in list:
+			if p.on:
+				_live(p, d * 60.0)
 		queue_redraw()
-	func _draw() -> void:
+		_glow.queue_redraw()
+	## Which picture, which window of it: ["", 0] = none is painted at this place.
+	static func home(at: Vector2) -> Array:
+		for id in HOMES:
+			for i in HOMES[id].size():
+				if at.distance_squared_to(HOMES[id][i]) < 0.5:
+					return [id, i]
+		return ["", 0]
+	## The color that brings something back which the night has dimmed: `much` = 1 all of it. A picture gets darker with the street's lamps
+	## as well (SpriteLib.shade_thing), a glow does not.
+	static func over(n: Node, much: float, picture: bool = true) -> Color:
+		var c := SpriteLib.daylight if picture else Color.WHITE
+		while n is CanvasItem:
+			c *= n.modulate
+			n = n.get_parent()
+		return Color(lerpf(c.r, 1.0, much) / maxf(c.r, 0.1), lerpf(c.g, 1.0, much) / maxf(c.g, 0.1), lerpf(c.b, 1.0, much) / maxf(c.b, 0.1))
+	func cheer(from: Vector2, ticks: float = 110.0) -> void:
+		for p in list:
+			p["joy"] = ticks + minf(absf(p.at.x - from.x) * 0.12, 50.0)
+			p["joy_in"] = minf(absf(p.at.x - from.x) * 0.12, 50.0)
+	func _live(p: Dictionary, ticks: float) -> void:
+		p.t += ticks / 60.0
+		p["lit"] = float(p.get("lit", 0.0)) + ticks
+		p["joy"] = maxf(float(p.get("joy", 0.0)) - ticks, 0.0)
+		p["joy_in"] = maxf(float(p.get("joy_in", 0.0)) - ticks, 0.0)
+		p["rest"] = float(p.get("rest", fmod(p.at.x * 0.37, 90.0))) - ticks
+		if p.rest > 0.0:
+			return
+		var r := get_parent()                # somebody turns his head a little later than the street moves on
+		var who: Node2D = r.player if r != null and r.get("player") != null else null
+		var side := 0 if who == null or who.global_position.x >= p.at.x else 1
+		if int(p.get("look", 0)) < 2 and randf() < 0.22 and p.lit > 100.0:
+			p["look"] = 2
+			p["rest"] = randf_range(55.0, 95.0)
+		else:
+			p["look"] = side
+			p["rest"] = randf_range(35.0, 120.0)
+	func _frame(p: Dictionary, i: int, id: String) -> int:
+		var look := int(p.get("look", 0))
+		if awake and [id, i] in BABIES:
+			look = 2
+		elif p.get("joy", 0.0) > 0.0 and p.get("joy_in", 0.0) <= 0.0:
+			look = 3 if fmod(p.joy, 24.0) > 9.0 else look % 2
+		return i * 4 + look
+	## The lamp: it catches, goes out again, burns.
+	static func burning(p: Dictionary) -> float:
+		var t := float(p.get("lit", 99.0))
+		return 0.55 if t < 3.0 else 0.0 if t < 6.0 else 0.8 if t < 8.0 else 0.35 if t < 10.0 else minf(1.0, 0.6 + (t - 10.0) / 40.0)
+	func _draw_glow() -> void:
+		var g := SpriteLib.tex("res://assets/fx2/glow_soft_premul.png")
+		if g == null:
+			return
+		var lift := over(self, BURNS, false)
 		for p in list:
 			if not p.on:
 				continue
-			p.t += 0.016
+			var k := burning(p) * (0.30 + 0.015 * sin(p.t * 5.0 + p.at.x))
+			var c := Color(WARM.r * k * lift.r, WARM.g * k * lift.g, WARM.b * k * lift.b, k)
+			_glow.draw_texture_rect(g, Rect2(p.at - Vector2(38.0 * wide, 40), Vector2(76.0 * wide, 80)), false, c)
+			_glow.draw_texture_rect(g, Rect2(p.at + Vector2(-30.0 * maxf(wide, 0.85), 6), Vector2(60.0 * maxf(wide, 0.85), 74)), false, Color(c.r * 0.6, c.g * 0.6, c.b * 0.6, k * 0.6))
+	func _draw() -> void:
+		var lift := over(self, BURNS)
+		for p in list:
+			if not p.on:
+				continue
+			if not p.has("home"):
+				p["home"] = home(p.at)
+			var h: Array = p.home
+			var k := burning(p)
+			if h[0] != "" and SpriteLib.draw_thing(self, h[0], _frame(p, h[1], h[0]), p.at, Color(lift, k)):
+				continue
 			var r := Rect2(p.at - Vector2(8, 13), Vector2(16, 26))
-			draw_rect(r.grow(5.0), Color(1.0, 0.72, 0.34, 0.10))
-			draw_rect(r.grow(2.0), Color(1.0, 0.72, 0.34, 0.20))
 			draw_rect(r, Color("ffd07a"))
 			if p.head:
 				var x := sin(p.t * 1.7) * 1.6

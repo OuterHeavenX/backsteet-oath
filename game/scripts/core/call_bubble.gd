@@ -19,6 +19,8 @@ var box := Vector2.ZERO
 var paper := Color(0.99, 0.97, 0.90)
 var lift := 0.0                  # how far it has gone up (or down) for an older one
 var beside := 0                  # 1 = to the right of his head, -1 = to the left, 0 = above it
+var pane := 0.0                  # a voice out of a lit window: from the tip down to its sill. Without room above, the words hang below the sill, not before the face
+var below := false
 var under_card := -INF           # the lower edge of a name card that was out when these words began
 var _label: Label
 
@@ -79,6 +81,11 @@ func _follow() -> void:
 	if spot != Vector2.INF and r != null:
 		_step_aside(r)
 	var sight := _in_sight()
+	if pane > 0.0:
+		var over := sight.x + box.y - spot.y
+		below = over > (-4.0 if below else 4.0)
+		if below:
+			position.y = spot.y + pane + 7.0 + box.y
 	if spot == Vector2.INF and r != null:
 		var hides := sight.x + box.y - position.y       # so far it would come down over his face
 		if hides < 8.0:

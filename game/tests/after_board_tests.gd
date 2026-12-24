@@ -1018,6 +1018,7 @@ func _panes() -> void:
 		p.z_index = -13
 		for at in c.own().panes[id]:
 			check(at[0] > 0.0 and at[0] < room().width, "panes: a window in %s" % id)
+			check(CallTwists.Panes.home(Vector2(at[0], at[1]))[0] == "pane_" + id, "panes: somebody lives there, %s %s" % [id, at])
 			p.list.append({"at": Vector2(at[0], at[1]), "on": true, "head": true, "t": 0.0})
 		room().add_child(p)
 		for i in 2:
