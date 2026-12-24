@@ -246,7 +246,25 @@ func _old_jobs() -> void:
 				GameState.quests = {q: {"state": "active", "step": i, "data": {}}}
 				var way: Dictionary = After.lamps.way(After.lamps.lamp(id))
 				check(way.has("do") and str(way.get("says", "")) == Quests.step_text(q), "old_jobs: %s step %d says what to do (%s)" % [q, i, way.get("says", "")])
-				check(not Content.room(str(at[i][0])).is_empty() and int(at[i][1]) < int(Content.room(str(at[i][0])).width), "old_jobs: %s step %d: a place that exists" % [q, i])
+				for to in at[i] if at[i][0] is Array else [at[i]]:
+					check(not Content.room(str(to[0])).is_empty() and int(to[1]) < int(Content.room(str(to[0])).width), "old_jobs: %s step %d: a place that exists (%s)" % [q, i, to])
+	# three letters, three witnesses, three parcels: the map goes on to the next one, in whatever order he finds them
+	for row in [["job_velvet", "velvet2", "mail", 7], ["job_case", "case1", "w", 7], ["job_lightning", "parcels", "found", 3]]:
+		var places: Array = Content.after.lamps.steps[row[1]][0]
+		check(places.size() == 3, "old_jobs: %s has three places" % row[1])
+		for first in 3:
+			GameState.quests = {row[1]: {"state": "active", "step": 0, "data": {}}}
+			for to in places:
+				GameState.collected.erase(str(to[3]))
+			for k in 2:                              # two of the three, beginning with another one each time
+				var done: Array = places[(first + k) % 3]
+				if row[2] == "found":
+					GameState.mark_collected(str(done[3]))
+				else:
+					GameState.quests[row[1]].data[row[2]] = int(GameState.quests[row[1]].data.get(row[2], 0)) | int(done[3])
+			var last: Array = places[(first + 2) % 3]
+			var bound: Array = After.lamps.way(After.lamps.lamp(row[0])).do.get_bound_arguments()
+			check(str(bound[0]) == str(last[0]) and int(bound[1]) == int(last[1]), "old_jobs: %s: only %s is left, and that is where he goes (%s)" % [row[1], last, bound])
 	GameState.quests = {}
 	for f in ["wed", "opened"]:                 # whoever has not found her dog hears nothing of what he does by now
 		GameState.after.story[f] = 1

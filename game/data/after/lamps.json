@@ -48,14 +48,18 @@
    "job_velvet": ["velvet1", "velvet2", "velvet3", "velvet4"], "job_trolley": ["trolley"], "job_harold": ["harold3", "harold4"]
   },
   "steps": {
-   "dog": [["iy_spur", 1480], ["oq_brickrow", 840]], "escort": [["cm_gate", 1210]], "parcels": [["cm_canalwalk", 200], ["cm_gate", 420]],
+   "dog": [["iy_spur", 1480], ["oq_brickrow", 840]], "escort": [["cm_gate", 1210]],
+   "parcels": [[["cm_canalwalk", 200, "found", "cm_canalwalk:prop6"], ["iy_gate", -1, "found", "iy_gate:prop5"], ["nm_marquee", -1, "found", "nm_marquee:prop6"]], ["cm_gate", 420]],
    "punch": [["ul_tunnel", 120], ["ul_station", 480]], "train1": [["ul_tunnel", 1200], ["ul_station", 480]],
    "train2": [["fr_pumpstation", 640], ["iy_spur", 1150], ["ul_station", 480]], "train3": [["ul_station", 480]], "train4": [["ul_station", 480]],
    "mural": [["oq_chainlot", 340], ["cm_gate", 570]], "paint1": [["iy_spur", 550], ["iy_foundry", 1020]], "paint2": [["nm_arcade", 500], ["nm_arcade", 880]],
    "paint3": [["fr_pumpstation", 640], ["fr_dockgate", 620]], "paint4": [["ul_station", 480], ["ul_station", 520]],
-   "case1": [["cm_gate", 660], ["oq_kettle", 460]], "case2": [["iy_spur", 200], ["iy_spur", 550], ["oq_kettle", 460]],
+   "case1": [[["cm_gate", 660, "w", 1], ["cm_canalwalk", 480, "w", 2], ["cm_gate", 1210, "w", 4]], ["oq_kettle", 460]],
+   "case2": [["iy_spur", 200], ["iy_spur", 550], ["oq_kettle", 460]],
    "case3": [["nm_arcade", 620], ["oq_kettle", 460]], "case4": [["fr_dockgate", 440]],
-   "velvet1": [["up_velvet", 1060], ["up_velvet", 1060]], "velvet2": [["iy_spur", 550], ["up_velvet", 1060]], "velvet3": [["up_velvet", 1060], ["up_velvet", 1060]],
+   "velvet1": [["up_velvet", 1060], ["up_velvet", 1060]],
+   "velvet2": [[["iy_spur", 550, "mail", 1], ["oq_brickrow", 1400, "mail", 2], ["nm_arcade", 500, "mail", 4]], ["up_velvet", 1060]],
+   "velvet3": [["up_velvet", 1060], ["up_velvet", 1060]],
    "velvet4": [["up_velvet", 780]], "trolley": [["up_plaza", 1240]], "harold3": [["up_lobby", 1180], ["bw_carousel", 940]], "harold4": [["bw_carousel", 920]]
   },
   "places": {
