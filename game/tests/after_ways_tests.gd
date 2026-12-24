@@ -3,7 +3,7 @@ extends "res://tests/after_play_tests.gd"
 ## scene how it is earned and which part of which suite plays that. `table` holds it against the data; the other parts bring about what no
 ## other suite does: the blow that wins, the button that hands a letter over, the card that is pressed.
 
-const MINE := ["table", "reach", "stripe", "marks", "guests", "seventh", "guardians", "courier", "repaired", "letters_a", "letters_b", "hollis", "birdie", "twelfth", "tree", "own_a", "own_b", "own_c", "own_d", "records",
+const MINE := ["table", "bag", "walls", "reach", "stripe", "marks", "guests", "seventh", "guardians", "courier", "repaired", "letters_a", "letters_b", "hollis", "birdie", "twelfth", "tree", "own_a", "own_b", "own_c", "own_d", "records",
 	"lost", "post", "late", "asleep", "wishes", "whole_line"]
 
 func all_parts() -> Array:
@@ -190,6 +190,41 @@ func _repaired() -> void:
 	check(s.man.title != "" and w.hud.card_sub == s.man.title, "repaired: %s, %s" % [s.man.display_name, w.hud.card_sub])
 	After.parts.line.give_up()
 	await until(func(): return After.job == null, 600)
+
+## The tunnel belongs to a service from its first door to its last, so nobody could ever read what hangs in it: the whale, the jackets on the
+## shield, the pennies, the notice. Between two stops, when nobody fights, they answer.
+func _walls() -> void:
+	await _under(31, ALL_OPEN)
+	deals = ["tea", "phone", "tea"]
+	var l := await _service("landing")
+	await ride_on("punch", at_doors, 3000)
+	await _read("sx_notice", func(): return w.dialogue.active)
+	check(at_doors(), "walls: and the doors still stand there")
+	var had := {}
+	for i in 3:
+		await ride_on("punch", func(): return l.stop is LineStop and l.step == "stop", 6000)
+		check(not room().looks, "walls: not in the middle of a stop")
+		await until(func(): return room().looks or After.job == null, 6000)
+		for x in [["sx_whale", func(): return w.dialogue.active], ["sx_shield", func(): return _toast("Twelve jackets")], ["sx_penny", func(): return _toast("A penny in every ring")]]:
+			var at: float = room().props.filter(func(p): return str(p.talk) == x[0])[0].position.x
+			if not had.has(x[0]) and room().looks and at > room().arena.x + 40.0 and at < room().arena.y - 20.0:
+				had[x[0]] = true
+				await _read(x[0], x[1])
+	check(had.size() == 3, "walls: all of them (%s)" % [had.keys()])
+	check(await ride_on("punch", func(): return l.step == "platform" or l.stop is LinePlatform, 9000), "walls: and the service goes on")
+	deals = []
+	l.give_up()
+	await until(func(): return After.job == null, 900)
+
+func _read(what: String, says: Callable) -> void:
+	auto_dialogue = false
+	steer(Vector2.ZERO)
+	await until(func(): return nico().control_enabled and nico().can_act(), 300)
+	check(await press_at(what), "walls: %s answers to a button" % what)
+	check(await until(says, 90), "walls: %s says something" % what)
+	auto_dialogue = true
+	await until(func(): return not w.dialogue.active, 900)
+	await frames(20)
 
 func _toast(part: String) -> bool:
 	return w.hud.toast_box.get_children().any(func(c): return part in str(c.get_meta("said", [""])[0]))
@@ -751,3 +786,36 @@ func _courier() -> void:
 	check(Courier.runs() == 15, "courier: the fifteenth parcel, to %s" % to)
 	await _hands_free("punch")
 	check("lightning_jacket" in GameState.gear and await until(func(): return After.lamps.burns("job_lightning"), 300), "courier: the jacket, and a lamp")
+
+# ---------------------------------------------------------------- he comes back later
+## A bag full of letters, one of them half delivered, goes through New Game+: nobody takes one before the ending, everybody after it.
+func _bag() -> void:
+	await _bag_of(0b1011 | 16, 0, "int_diner", "x:300", {"l5b": 1})
+	GameState.give_key("white_bottle")
+	var s: Dictionary = S().book().duplicate(true)
+	GameState.start_new_game_plus()
+	await close_world()
+	check(int(S().book().get("found", 0)) == int(s.found) and not GameState.has_flag("act4_done"), "bag: the letters come along (%s)" % S().book())
+	await w.change_room("int_diner", "x:300")
+	await frames(60)
+	check(not After.parts.opening.due_now(1), "bag: nobody reads them before the end of the story")
+	for f in ["act4_done", "postgame_welcomed", "act4_welcomed", "calls_told", "tess_roof_done", "game_complete"]:
+		GameState.set_flag(f)
+	GameState.stage = "epilogue"
+	button = "punch"
+	for row in [["dot", "int_diner", "x:300", 1], ["hollis_sister", "cm_pier", "x:420", 5]]:
+		await w.change_room("oq_market", "x:500")
+		await w.change_room(row[1], row[2])
+		await frames(140)
+		await _hands_free("punch")
+		await _put_all_away()
+		await _street_free(row[0])
+		check(npc(row[0]) != null and await press_at(row[0]), "bag: %s answers in the second round" % row[0])
+		check(await until(func(): return S().letter("given", row[3]), 600), "bag: letter %d" % row[3])
+		await _hands_free("punch")
+
+func close_world() -> void:
+	w.queue_free()
+	await frames(2)
+	Story.busy = false
+	await _world()
