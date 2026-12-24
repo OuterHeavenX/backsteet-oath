@@ -235,18 +235,20 @@ func ask(what: String, limit: int = 6000) -> bool:
 			print("NOTE ask: %s was up" % w.top_menu().get_script().resource_path.get_file())
 			w.close_all_menus()
 		await frames(20)
-		if not await quiet_moment(60) or not enemies().is_empty() or nico().input_lock > 0:
+		if not await quiet_moment(60) or room().combat_active() or nico().input_lock > 0:
 			continue
 		for d in [Vector2(-26, 2), Vector2(26, 2), Vector2(-14, 10), Vector2(14, 10), Vector2(0, 14), Vector2(-32, 10), Vector2(32, 10), Vector2(0, 4)]:
 			if not is_instance_valid(it):
 				return false
 			await put(room().clamp_ground(it.position + d).x, room().clamp_ground(it.position + d).y)
-			if not enemies().is_empty() or not await quiet_moment(60):
+			if room().combat_active() or not await quiet_moment(60):
 				break                          # (his steps have called somebody)
 			if room().find_context(nico()).get("node") != it:
 				continue
 			var r := room()
 			await tap("interact", 3)
+			if room() == r and room().combat_active() and not Story.busy and not w.dialogue.active:
+				break                          # (somebody has come round the corner just as he pressed)
 			if limit > 0 and await until(func(): return Story.busy or w.dialogue.active or room() != r, 20):
 				return await until(func(): return not Story.busy and not w.dialogue.active, limit)
 			return true
