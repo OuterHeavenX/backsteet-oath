@@ -74,6 +74,8 @@ before and after the last small changes, so they show the order of size and no m
 
 - Heat 10, level 30, careful: 43 of 54; the ones with something in his arms 2 of 7. One button won 8 of 13 calls at heat 4 (level 18)
   and 6 of 13 at heat 8 (level 26); Relaxed leaves nearly twice as much health.
+- **Played again since men walk round crates and booths** (level 18, heat 0, all 62 calls and hats twice with each button): PUNCH 124 of 124, 84 s and
+  75 % health on average, KICK 122 of 124, 82 s and 70 %. Lost once each: `nc_iy_board` and `nc_bw_ed`. Nothing got longer or harder.
 - `nc_cm_ring` was played again for longer with KICK after the table had been made: with six nerves the groom gave up in 5 of 13 calls, however healthy Nico
   was. He has the longest way and turns back on it, so he has eight now: 24 of 24 (18 KICK, 6 PUNCH, 121 to 192 s).
 - **Close with one button at heat 0** (won, but now and then with less than 40 % left): `nc_nm_sign`, `nc_up_swan`, `nc_iy_agnes` with either;
@@ -100,7 +102,7 @@ hit, the plain KICK too: before that whoever hammered KICK had the star without 
 166, 179, 163 s and 1.5, 1.3, 1.2, 0.9 lives, never knocked out; it was 170, 156, 180, 171 s and 1.4, 0.7, 1.1, 1.1.)
 
 **Line 4:** Mr. Boggs takes 84, 58 and 91 s with PUNCH at level 18, 24 and 30, 87, 72 and 106 s with KICK; Miss Reed 92 to 98 and 109 to 127 s; Miss Crisp 65
-to 77 and 89 to 146 s; Arthur's 6:15 on the pier 72 to 173 s. The Express at heat 5 to 8 is beaten in time 8 times of 8 with PUNCH, 9 of 12 with KICK.
+to 78 and 88 to 178 s; Arthur's 6:15 on the pier 72 to 173 s. The Express at heat 5 to 8 is beaten in time 8 times of 8 with PUNCH, 9 of 12 with KICK.
 
 ## Economy
 - Earnings: the bot banked **$2,354** over all four acts without spending (about $1,300 by Rook's defeat). The 37 side jobs pay

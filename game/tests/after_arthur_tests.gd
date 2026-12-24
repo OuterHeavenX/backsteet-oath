@@ -140,7 +140,7 @@ func _idle(over: Callable) -> void:
 
 # ---------------------------------------------------------------- Miss Crisp
 func _crisp(level: int) -> void:
-	for who in [["PUNCH", _plain("punch"), 55.0, 170.0], ["KICK", _plain("kick"), 55.0, 170.0], ["buckets", _mess, 40.0, 150.0]]:
+	for who in [["PUNCH", _plain("punch"), 55.0, 170.0], ["KICK", _plain("kick"), 55.0, 200.0], ["buckets", _mess, 40.0, 150.0]]:
 		if not _wanted(who[0]):
 			continue
 		await _open(level)
