@@ -63,6 +63,7 @@ func _ready() -> void:
 	Chains.night_run = false
 	Story.ladder_active = false
 	Story.sparring = false
+	Story.held_weapon_for_cup = ""      # .. and what Big Mo or Benny held for him belongs to the game he left
 	for f in ["cup_running", "ladder_running"]:      # nor from a save that was made between two rounds: Big Mo and Mae stand where they belong
 		if GameState.has_flag(f):
 			GameState.set_flag(f, false)
