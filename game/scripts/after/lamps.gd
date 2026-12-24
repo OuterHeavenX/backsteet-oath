@@ -147,7 +147,7 @@ func _brass() -> Dictionary:
 	return book("brass")
 
 func give_key() -> void:
-	if not _brass().has("left"):
+	if turns_left() <= 0 and by_hand().is_empty():       # (a book without a turn in it is no key: older saves have one from the first evening on)
 		_brass()["left"] = int(own().get("key", 12))
 		_brass()["turned"] = {}
 

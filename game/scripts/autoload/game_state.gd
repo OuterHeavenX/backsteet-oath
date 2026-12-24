@@ -370,13 +370,15 @@ func _clean_after(raw) -> Dictionary:
 		for id in ids:
 			clean[id] = clean.size() + 1
 		d.lamps = clean
+	if d.has("brass") and not d.brass.has("left"):        # he has not been given the key yet: that is not the same as a key without a turn
+		d.erase("brass")
 	if d.has("brass"):
 		var t = d.brass.get("turned", {})
 		var by_hand := {}
 		for id in (t if t is Dictionary else {}):
 			if id in known and d.get("lamps", {}).has(id):
 				by_hand[id] = 1
-		d.brass = {"left": clampi(int(d.brass.get("left", 0)), 0, int(own.get("key", 12))), "turned": by_hand}
+		d.brass = {"left": clampi(int(d.brass.get("left", 0)), 0, own.get("lamps", []).filter(func(l): return l.get("key", false)).size()), "turned": by_hand}
 	if d.has("purse"):
 		var n := clampi(int(d.purse.get("tickets", 0)), 0, 9999)
 		d.purse = {"tickets": n, "ever": maxi(n, int(d.purse.get("ever", 0)))}

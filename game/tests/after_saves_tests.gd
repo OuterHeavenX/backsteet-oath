@@ -57,7 +57,7 @@ func _broken() -> void:
 		GameState.reset_new_game()
 		GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
 		check(GameState.after is Dictionary, "broken, %s: there is a book" % what)
-		check(Pay.have() >= 0 and Pay.have() <= 9999 and GameState.stripes() >= 0 and After.lamps.turns_left() <= 12, "broken, %s: its numbers are sound (%d, %d)" % [what, Pay.have(), After.lamps.turns_left()])
+		check(Pay.have() >= 0 and Pay.have() <= 9999 and GameState.stripes() >= 0 and After.lamps.turns_left() <= Content.after.lamps.lamps.filter(func(l): return l.get("key", false)).size(), "broken, %s: its numbers are sound (%d, %d)" % [what, Pay.have(), After.lamps.turns_left()])
 		check(GameState.worn("nico") == "" and not GameState.has_prize("cone"), "broken, %s: nobody wears a rumor" % what)
 		if w and is_instance_valid(w):
 			w.queue_free()

@@ -1,7 +1,8 @@
 extends "res://tests/after_play_tests.gd"
 ## Everything the data promises for the evenings after the story is kept, and by its own way.
 
-const MINE := ["repaired", "letters_a", "letters_b", "hollis", "birdie", "twelfth", "tree", "own_a", "own_b", "own_c", "own_d"]
+const MINE := ["reach", "stripe", "marks", "repaired", "letters_a", "letters_b", "hollis", "birdie", "twelfth", "tree", "own_a", "own_b", "own_c", "own_d", "records",
+	"lost", "post", "late", "asleep", "wishes", "whole_line"]
 
 func all_parts() -> Array:
 	return MINE
@@ -54,8 +55,8 @@ func _toast(part: String) -> bool:
 func _says(text: String) -> bool:
 	return room().bubbles.any(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion() and x._label.text.replace("\n", " ").contains(text))
 
-func _under(services: int, flags: Array, ever: Dictionary = {}) -> void:
-	await evening("sx_landing", "x:500", {"level": 22, "lamps": 28, "after": {"line": {}, "line_ever": ever.merged({"services": services})}})
+func _under(services: int, flags: Array, ever: Dictionary = {}, level: int = 22) -> void:
+	await evening("sx_landing", "x:500", {"level": level, "lamps": 28, "after": {"line": {}, "line_ever": ever.merged({"services": services})}})
 	for f in flags:
 		GameState.set_flag(f)
 
@@ -267,3 +268,273 @@ func _own_a() -> void: await _own(["old_quarter", "canal_market"])
 func _own_b() -> void: await _own(["ironworks", "neon_mile"])
 func _own_c() -> void: await _own(["underline", "floodgate"])
 func _own_d() -> void: await _own(["boardwalk", "uptown"])
+
+# ---------------------------------------------------------------- Line 4
+## The hand that lies behind the next doors, as long as it is not empty: [stop, ..]. What stands there has to be a stop that can come here.
+var deals: Array = []
+var _last_deal := ""
+
+func _physics_process(_d: float) -> void:
+	var l: Node = After.parts.get("line")
+	if deals.is_empty() or l == null or not l.service or not l.book().has("hand") or not (l.book().hand as Array).is_empty() or l.step == "doors":
+		return
+	_last_deal = str(deals.pop_front())
+	check(l.doors.can_come(_last_deal, l.book().get("kinds", [])) or false, "line: %s can stand behind a door of section %d" % [_last_deal, l.sec])
+	l.book()["hand"] = [_last_deal]
+
+const ALL_OPEN := ["sx_salt_seen", "sx_salt_open", "sx_canal_seen", "sx_canal_open", "sx_kettle_seen", "sx_kettle_open", "sx_sea_seen", "sx_sea_open"]
+
+## Down the lift, to the board, and off. `wish`: what Arthur has on his mind tonight.
+func _service(from: String, wish: String = "") -> Node:
+	var l: Node = After.parts.line
+	l.begin(from, 0)
+	await until(func(): return l.service and not l.book().is_empty(), 60)
+	if wish != "":
+		check(l.wishes.rows().keys().filter(func(k): return GameState.check(l.wishes.NEEDS.get(k, ""))).has(wish), "wish: %s is one he can have today" % wish)
+		l.wishes.restore(wish, false)
+		l.book()["wish"] = wish
+	return l
+
+## Twelve of the twenty records, chosen with the cards on the table; the twelfth one is a lamp.
+func _records() -> void:
+	var twelve: Array = After.parts.line.own().records.keys()
+	await _under(3, ALL_OPEN + ["sx_day"])
+	GameState.quests["harold3"] = {"state": "done", "step": 0}       # the twentieth lies there only when Walter has his piano, and seldom
+	var l: Node = After.parts.line
+	var heard: Array = []
+	for i in 200:
+		var had: Array = l.book("line_ever").get("heard", []).duplicate()
+		if had.size() >= twelve.size():
+			break
+		check(After.lamps.burns("sx_records") == (had.size() >= 12) or had.size() == 12, "records: %d of them, and the lamp" % had.size())
+		var id := [""]
+		(func(): id[0] = await l.records.choose("start")).call()
+		if not await until(func(): return w.top_menu() is CardBoard, 300):
+			break
+		var m: CardBoard = w.top_menu()
+		await frames(10)
+		var new: Array = m.cards.filter(func(k): return not str(k.info.id) in had)
+		m._born = 0
+		(new[0] if not new.is_empty() else m.cards[0]).pressed.emit()
+		await until(func(): return id[0] != "", 600)
+		heard.append(id[0])
+		if l.book("line_ever").heard.size() == 12:
+			check(await until(func(): return After.lamps.burns("sx_records"), 200), "records: the twelfth lights a lamp")
+		l.records.end_service()
+		await frames(20)
+	check(l.book("line_ever").heard.size() == 20, "records: all twenty lie on the table sooner or later (%d, %s)" % [l.book("line_ever").heard.size(), twelve.filter(func(k): return not k in l.book("line_ever").heard)])
+	tidy("records")
+
+func _lost_with(there: Array, lamp: String) -> void:
+	await _under(6, ALL_OPEN, {"lost": there})
+	deals = ["lost"]
+	var l := await _service("landing", "found")
+	check(not After.lamps.burns(lamp), "%s: %d are up" % [lamp, there.size()])
+	check(await ride_on("punch", func(): return l.book("line_ever").get("lost", []).size() > there.size(), 30000), "%s: one more comes up with him" % lamp)
+	check(l.wishes.done, "wish found: come true")
+	deals = []
+	l.give_up()
+	await until(func(): return After.job == null, 900)
+	check(await until(func(): return After.lamps.burns(lamp), 600), "%s: a lamp comes on" % lamp)
+
+func _lost() -> void:
+	var all: Array = After.parts.line.own().lost.map(func(x): return x.id)
+	await _lost_with(all.slice(0, 4), "sx_lost5")
+	await _lost_with(all.slice(0, 9), "sx_lost10")
+
+## One wish after the other, each in a service of its own, by the stop that it asks for.
+func _at_it(l: Node, stops: Array) -> bool:
+	if stops.is_empty():
+		return l.stop is LinePlatform and room().room_id == "sx_sea" and l.stop.get("flaps") != null
+	return l.stop is LineStop and l.stop.id == stops[0] and l.step != "doors"
+
+## The sack on his shoulder and west with it, whoever stands there.
+func _carry() -> void:
+	var l: Node = After.parts.line
+	while _at_it(l, ["mail"]) and nico() != null:
+		var to: float = nico().position.x - 60.0 if l.stop.where == "nico" else (l.stop.sack.position.x if is_instance_valid(l.stop.sack) else nico().position.x)
+		var d := Vector2(to, (l.stop.sack.position.y if is_instance_valid(l.stop.sack) and l.stop.where != "nico" else 281.0)) - nico().position
+		steer(Vector2(0.0 if absf(d.x) < 6.0 else signf(d.x), 0.0 if absf(d.y) < 5.0 else signf(d.y)))
+		await frames(2)
+	steer(Vector2.ZERO)
+
+## He stands beside Arthur and asks him one question after the other; in between he keeps the men from their work.
+func _delay() -> void:
+	var l: Node = After.parts.line
+	while _at_it(l, []) and nico() != null and not l.stop.over:
+		var s = l.stop
+		var him: NPC = s.arthur.him
+		if s.arthur.can_ask() and is_instance_valid(him):
+			var d := him.position + Vector2(24.0 if nico().position.x > him.position.x else -24.0, 0) - nico().position
+			steer(Vector2(0.0 if absf(d.x) < 9.0 else signf(d.x), 0.0 if absf(d.y) < 7.0 else signf(d.y)))
+			if absf(d.x) < 9.0 and absf(d.y) < 7.0:
+				await tap("interact", 2)
+			await frames(2)
+		else:
+			await brawl("punch", func(): return not _at_it(l, []) or s.over or s.arthur.can_ask(), 60)
+			await frames(2)
+	steer(Vector2.ZERO)
+
+func _wish(id: String, stops: Array, opts: Dictionary = {}) -> void:
+	var flags: Array = ALL_OPEN + opts.get("flags", [])
+	await _under(9, flags, opts.get("ever", {}), opts.get("level", 22))
+	S().book()["canal"] = 1
+	deals = stops.duplicate()
+	var l := await _service(opts.get("from", "landing"), id)
+	var over := func(): return l.wishes.done or After.job == null
+	var plays: Callable = opts.get("plays", func(): await brawl(opts.get("button", "punch"), func(): return over.call() or not _at_it(l, stops), 9000))
+	for i in maxi(stops.size(), 1):             # in the stop he asks for he knows what it is about
+		await ride_on(opts.get("button", "punch"), func(): return over.call() or _at_it(l, stops), 9000, func(): return "ride")
+		if _at_it(l, stops):
+			await plays.call()
+	check(await ride_on(opts.get("button", "punch"), over, 40000, func(): return "ride"), "wish %s: come true (%s, %s)" % [id, _last_deal, l.book()])
+	deals = []
+	l.give_up()
+	await until(func(): return After.job == null, 900)
+
+func _post() -> void:
+	await _wish("post", ["mail", "mail"], {"from": "sx_salt", "plays": _carry})
+
+func _late() -> void:
+	await _wish("late", [], {"flags": ["sx_day"], "from": "sx_kettle", "plays": _delay})
+
+## The third time that five sleep on is a lamp as well.
+func _asleep() -> void:
+	await _wish("asleep", ["hush", "hush", "hush"], {"button": "kick", "ever": {"asleep": 2}})
+	check(await until(func(): return After.lamps.burns("sx_asleep"), 600), "sx_asleep: the third time a lamp comes on")
+
+func _wishes() -> void:
+	await _wish("early", ["express", "express"], {"from": "sx_kettle"})
+	await _wish("unseen", ["dark", "dark"], {"flags": ["sx_day"]})
+	await _wish("hat", ["box", "box", "box"])
+	await _wish("thirsty", [])
+	await _wish("clean", [], {"from": "sx_canal"})
+
+## From the landing to the sea and on, with everything still in the bag.
+func _whole_line() -> void:
+	await _under(9, ALL_OPEN + ["sx_day"])
+	var l := await _service("landing", "through")
+	check(not After.lamps.burns("sx_through") and not After.lamps.burns("sx_depth6"), "whole_line: two dark lamps")
+	check(await ride_on("punch", func(): return After.lamps.burns("sx_through") or After.job == null, 60000, func(): return "ride"), "whole_line: to the sea, and nothing sent up")
+	check(l.wishes.done, "wish through: come true")
+	check(await ride_on("punch", func(): return After.lamps.burns("sx_depth6") or After.job == null, 60000, func(): return "ride") and After.lamps.burns("sx_depth6"), "whole_line: deeper than the last station")
+	l.give_up()
+	await until(func(): return After.job == null, 900)
+
+# ---------------------------------------------------------------- the last level, and the four times the whole town looks up
+func _stripe() -> void:
+	await evening("oq_kettle", "x:900", {"level": GameState.MAX_LEVEL, "lamps": 14, "flags": ["calls_told"]})
+	GameState.xp = GameState.xp_needed(GameState.MAX_LEVEL) - 1
+	c = After.parts.calls
+	button = "punch"
+	var had: int = Pay.have()
+	c.take("nc_oq_first", 0, true)
+	await until(func(): return c.state == "call" and c.kind != null, 3600)
+	await _play(24000)
+	check(await _to_the_sheet(), "stripe: a call at the last level")
+	await press_sheet("stay")
+	await until(func(): return After.job == null and not w.transitioning, 1800)
+	check(GameState.stripes() == 1 and GameState.level == GameState.MAX_LEVEL and Pay.have() >= had + 10, "stripe: the bar runs over: one night stripe, ten tickets")
+	tidy("stripe")
+
+## One lamp short of it he hands over a letter; what the town has to say about it begins where he walks in.
+func _marks() -> void:
+	button = "punch"
+	for row in [[25, "oq_roof", "m25"], [50, "int_diner", "m50"], [75, "int_diner", "m75"], [100, "oq_roof", "roof"]]:
+		var n: int = row[0]
+		var last := "ah_letter_%d" % (3 if n < 100 else 12)
+		var book := READY.duplicate()
+		book.merge({"found": 4 if n < 100 else 4095, "given": 0 if n < 100 else 2047, "drum": 8, "off": 10}, true)
+		for k in ["m25", "m50", "m75"]:
+			if n <= int(k.substr(1)):
+				book.erase(k)
+		var lit: Array = Content.after.lamps.lamps.map(func(l): return l.id).filter(func(id): return id != last).slice(0, n - 1)
+		await evening("oq_market", "x:500", {"lit": lit, "after": {"story": book}, "flags": ["postgame_welcomed", "calls_told", "tess_roof_done", "sx_day", "act4_welcomed"]})
+		GameState.give_key("mailbag")
+		GameState.after.get("prizes", {}).erase("pass")
+		check(After.lamps.count() == n - 1, "marks: %d burn" % After.lamps.count())
+		await w.change_room("int_rec" if n < 100 else "oq_kettle", "x:300" if n < 100 else "x:900")
+		await frames(90)
+		await _hands_free("punch")
+		check(await brawl("punch", func(): return not room().combat_active(), 6000), "marks: the street is free")
+		check(await press_at("benny" if n < 100 else "letter12"), "marks: the letter for the %dth" % n)
+		await _hands_free("punch", 9000)
+		check(await until(func(): return After.lamps.count() >= n, 300), "marks: %d (%d)" % [n, After.lamps.count()])
+		await _put_all_away()
+		if n == 25:
+			check(GameState.has_prize("pass") and w.bus_fare() == 0, "marks: the night bus costs nothing any more")
+		await close_and_load()                   # he closes the game before he has been told
+		await w.change_room(row[1], "x:300")
+		check(await until(func(): return S().book().has(row[2]) or n == 100 and Story.busy, 1500), "marks: %s begins where he walks in" % row[2])
+		if n == 100:                             # the end of it all: his name, in his own hand
+			check(await until(func(): return w.ui_layer.get_children().any(func(k): return k is SignField), 9000), "marks: he may sign the list")
+			for k in w.ui_layer.get_children():
+				if k is SignField:
+					k.by_himself()
+			check(await until(func(): return S().book().has("roof"), 3000), "marks: a hundred lamps, and the roof")
+		else:
+			await _hands_free("punch", 14000)
+			await _put_all_away()
+			check(not Story.busy, "marks: %s comes to its end" % row[2])
+		if n == 50:
+			check(After.lamps.turns_left() == 12, "marks: the brass key, a dozen turns, though he has closed the game before he had it (%d)" % After.lamps.turns_left())
+			Pay.add_tickets(40)
+			check(After.prizes.buy("turn"), "marks: and one more from the hat tree")
+			w.autosave()
+			await close_and_load()
+			check(After.lamps.turns_left() == 13, "marks: all thirteen lie in the save (%d)" % After.lamps.turns_left())
+
+func _put_all_away() -> void:
+	for i in 20:
+		await frames(30)
+		var m: Control = w.top_menu()
+		if m is LampMenu:
+			m.hurry()
+			m.close()
+		elif m != null:
+			_put_away(m)
+		elif not Story.busy and i > 8:
+			return
+
+# ---------------------------------------------------------------- whatever has something to say can be got at
+## (At odd services an inspector sits over the lunchbox on the landing, and he comes first.)
+## A tour through the whole city with a finished game: whoever and whatever the new part listens to stands so that a button gets there.
+func _reach() -> void:
+	for turn in 2:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves_1_8_0/save_finished_all.json"))
+		await evening("oq_market", "x:500", {"lamps": 60, "after": {"story": READY.merged({"found": 2047 if turn == 0 else 0, "given": 0, "l11a": 1, "bench": turn, "phone": 2}, true), "line_ever": {"services": 10 + 2 * turn, "lost": ["runner", "groom"]}}})
+		GameState.quests = d.data.story.quests
+		for f in d.data.story.flags:
+			GameState.set_flag(str(f))
+		for f in ALL_OPEN + ["sx_day", "sx_lift", "sx_hatch", "bt_open", "bt_met", "calls_told", "lamp_list", "act4_welcomed", "postgame_welcomed", "tess_roof_done", "boss_birdie"]:
+			GameState.set_flag(f)
+		var never: Array = []
+		var n := 0
+		for id in Content.rooms:
+			if str(Content.rooms[id].get("kind", "")) == "train" or id in ["ul_train", "sx_bore"]:
+				continue
+			await w.change_room(id, "x:300")
+			await frames(50)
+			await _hands_free("punch", 9000)
+			await _put_all_away()
+			if room() == null or room().room_id != id:
+				continue
+			var all: Array = room().npcs.filter(func(x): return After.wants("talk_" + x.npc_id) or After.parts.opening._mail_for(room(), x)) \
+				+ room().props.filter(func(p): return p.can_use() and p.type != "bus_stop")
+			for x in all:
+				if not is_instance_valid(x):
+					continue
+				n += 1
+				var got := false
+				var why := ""
+				for dx in range(-48, 49, 3):
+					for dy in ([2, 10, 18] if not got else []):
+						nico().position = room().clamp_ground(x.position + Vector2(dx, dy))
+						var k: Dictionary = room().find_context(nico())
+						if k.get("node") == x:
+							got = true
+							break
+						why = str(k.get("label", "")) if k.has("label") else why
+				if not got and (x is Prop or x.talkable):        # (who only walks up and down has nothing to say and does not ask to be spoken to)
+					never.append("%s: %s (%s%s)" % [id, x.npc_id if x is NPC else x.talk, "not talkable " if x is NPC and not x.talkable else "", why])
+		check(n > 80 and never.is_empty(), "reach: %d things and people, out of reach: %s" % [n, "; ".join(never)])
