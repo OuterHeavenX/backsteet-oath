@@ -195,11 +195,13 @@ func _draw_strip() -> void:
 		var mx := x + w * float(m)
 		draw_line(Vector2(mx + 2.0, r.position.y - 1.0), Vector2(mx, r.end.y + 1.0), UIKit.CREAM if _v >= float(m) else Color(1, 1, 1, 0.5), 1.5)
 
-## A row in the middle: bell and words, bell and words; without the words the bells move together.
+## A row in the middle: bell and words, bell and words. When their time is up the words go first, and only then the bells move together: a bell
+## that slides over words which are still fading makes both of them unreadable.
 func _draw_bells() -> void:
 	var f := UIKit.font_bold
 	var y := 73.0 if strip_label != "" else 56.0
-	var k := clampf(_bell_words / 0.35, 0.0, 1.0)
+	var seen := going(_bell_words).x
+	var k := going(_bell_words).y
 	var wide: Array = []
 	var total := 0.0
 	for b in bell_rows:
@@ -211,9 +213,13 @@ func _draw_bells() -> void:
 		var lost: bool = b[1] == 0
 		var col := UIKit.MUSTARD if b[1] == 2 else (Color(0.62, 0.58, 0.66) if lost else UIKit.CREAM)
 		bell(self, Vector2(x + 6.0, y), 4.6 + 2.4 * _bell_hit[i], col, b[1] == 2, lost)
-		if k > 0.0:
-			_words(f, Vector2(x + 15.0, y + 3.5), b[0], 9, Color(col, k))
+		if seen > 0.0:
+			_words(f, Vector2(x + 15.0, y + 3.5), b[0], 9, Color(col, seen))
 		x += wide[i]
+
+## `t` seconds before the words are gone: how much of them can still be seen (x), and how much of their room they still have (y).
+static func going(t: float) -> Vector2:
+	return Vector2(clampf((t - 0.3) / 0.3, 0.0, 1.0), clampf(t / 0.3, 0.0, 1.0))
 
 ## A desk bell: full when it is won, an outline while it is to be had, struck through when it is gone.
 static func bell(c: CanvasItem, at: Vector2, r: float, col: Color, full: bool, lost: bool = false) -> void:

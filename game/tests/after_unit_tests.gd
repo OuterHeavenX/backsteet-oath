@@ -583,6 +583,8 @@ func _bells() -> void:
 	check(j.busy() and j.below() > 60.0 and j._bell_words > 3.0, "bells: two of them hang there with their words")
 	await frames(260)
 	check(j._bell_words == 0.0, "bells: the words go after four seconds (%.1f)" % j._bell_words)
+	var over := range(0, 80).filter(func(n): return JobHud.going(n / 20.0).x > 0.0 and JobHud.going(n / 20.0).y < 1.0)
+	check(over.is_empty() and JobHud.going(3.0) == Vector2.ONE and JobHud.going(0.0) == Vector2.ZERO, "bells: they only move together once the words have faded (%s)" % [over])
 	j.bells([["UNDER 1:10", 1], ["NO SPILL", 0]])
 	check(j._bell_hit[1] == 1.0 and j._bell_words > 1.0, "bells: one that is lost moves and says once more which it was")
 	j.clear()
