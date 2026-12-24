@@ -43,6 +43,8 @@ folders the whole is called *after*; players only ever read A HUNDRED LAMPS.
 
 A script that shows a new picture or plays a new sound: `python3 tools/content/after_ahead.py` writes it into `ahead.json`, and it is loaded
 while the screen is black instead of in the middle of a fight (`scripts/core/ahead.gd`).
+`python3 tools/content/after_promises.py` compares the data with the scripts: a look spot without a text, a text nobody plays, a flag nobody
+sets. It has to come out empty.
 
 ## Rules
 - **PUNCH alone wins, KICK alone wins, ACTION is only quicker.** Whoever does nothing at all sees every job end by itself. Nobody loses a thing he
