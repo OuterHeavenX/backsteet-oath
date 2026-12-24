@@ -1535,7 +1535,7 @@ def front(K):
         for q in (-.62, -.25, .25, .62):
             g.lathe([(.56, -.03), (.60, -.02), (.60, .02), (.56, .03)], x + q, d, .30, iron(), 28, 'x')
         g.build()
-        lamp('POINT', (x - .3, d - 2.6, 1.6), 40, TURQ, .8)
+        lamp('POINT', (x - 2.5, d - 1.9, 2.0), 420, TURQ, .5)                # beside it: its ball would be seen in front of the barrel
     K.front('barrel', [(960, 396)], o, parallax=1.15, dark=.5)
 
 

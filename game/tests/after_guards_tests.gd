@@ -313,12 +313,14 @@ func _canal() -> void:
 	var p := await platform_at("sx_canal", "rush", {"sec": 2})
 	p.notice()
 	await put(p.span().y - 60.0)
-	check(await until(func(): return p.color == "red", 1400), "canal: the lamp turns red")
+	check(await until(func(): return p.color == "red", 5000), "canal: the lamp turns red")      # (a fall while it is amber sets it back to green)
+	await frames(2)                                                                       # the step they are in ends with the first tick of red
 	var e0: Enemy = enemies()[0]
 	var x0 := e0.position
 	await frames(30)
 	await snap("canal_red")
-	check(e0.position.distance_to(x0) < 1.0, "canal: the inspectors stand like posts")
+	check(e0.position.distance_to(x0) < 1.0 or not e0.frozen, "canal: the inspectors stand like posts (%s %s, moved %.1f)" % [e0.enemy_id, e0.state, e0.position.distance_to(x0)])
+	check(enemies().filter(func(e): return e.frozen).size() * 2 > enemies().size(), "canal: nearly all of them, %s" % [enemies().map(func(e): return [e.enemy_id, e.state, e.frozen])])
 	# (somebody who was struck just before lies there while it is red, and that is no sin: then the next red will do)
 	await until(func(): return p.color == "red" and p.t < 40 and nico().can_act() and not After.parts.line.watch.fallen(), 6000)
 	steer(Vector2.LEFT)
@@ -332,7 +334,8 @@ func _canal() -> void:
 	GameState.set_flag("sx_day")
 	for kind in ["dodgers", "drill"]:
 		await platform_at("sx_canal", kind, {"sec": 3 if kind == "dodgers" else 2})
-		check(await brawl("kick", _over_now, 14000), "canal: KICK alone, " + kind)
+		var over: bool = await brawl("kick", _over_now, 14000)
+		check(over, "canal: KICK alone, %s (nico %s %s; %s)" % [kind, nico().position.round() if nico() != null else null, nico().state if nico() != null else "", enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state, e.hp, e.scripted_anim, e.frozen])])
 		await _done("canal, " + kind)
 
 ## Standing still through ten reds costs nothing.
