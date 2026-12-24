@@ -62,9 +62,11 @@ func top_layer() -> CanvasLayer:
 func is_black() -> bool:
 	return _rect.color.a > 0.99
 
-## Leaves the game as it is, also while the screen is black between two rooms.
+## Leaves the game as it is, also while the screen is black between two rooms. An evening's job ends here and now: whatever still waits in
+## it for its next second must not wake up when the street is gone.
 func to_title() -> void:
 	busy = false
+	After.drop()
 	goto("res://scenes/title.tscn", 0.0 if is_black() else 0.35)
 
 func goto(scene_path: String, t: float = 0.35) -> void:

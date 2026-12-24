@@ -158,6 +158,8 @@ func gone(room, id: String) -> void:
 
 ## Walks somebody to a place while the scene waits. In a cutscene nobody bumps into anything.
 func walk(room, who, to: Vector2, speed: float = 70.0, anim: String = "walk") -> bool:
+	if not valid(room) or typeof(who) == TYPE_OBJECT and not is_instance_valid(who):      # the street is gone, and he with it
+		return valid(room)
 	var a: Actor = who if who is Actor else (figure(room, str(who)) if valid(room) else null)
 	if a == null:
 		return valid(room)

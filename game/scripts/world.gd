@@ -486,6 +486,13 @@ func open_bus() -> void:
 	m.bus_mode = true
 	push_menu(m)
 
+## The street closes (the title, the credits, another game). Whoever outlives it (the autoloads, their parts, scenes that wait for their next
+## second) finds from now on that there is none, instead of holding on to a thing that is gone: a call on a freed object ends the whole game.
+func _exit_tree() -> void:
+	for it in [Story, Quests, Courier, Chains]:
+		if it.world == self:
+			it.world = null
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if can_open_menu() and not OS.has_feature("editor_hint"):
@@ -558,4 +565,4 @@ func retry_here(loss: int) -> void:
 func quit_to_title() -> void:
 	close_all_menus()
 	get_tree().paused = false
-	SceneFlow.goto("res://scenes/title.tscn")
+	SceneFlow.to_title()

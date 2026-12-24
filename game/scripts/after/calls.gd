@@ -613,12 +613,12 @@ func has_streets_ready(id: String) -> bool:
 
 # ---------------------------------------------------------------- the nudge
 func _physics_process(_d: float) -> void:
+	if world == null or not is_instance_valid(world) or not valid(world.room):
+		return
 	if _slip_t > 0:
 		_slip_t -= 1
 		if After.job == null and _slip_t % 30 == 0:
 			world.hud.job.slip(short("call nudge") if (_slip_t / 30) % 2 == 1 else "", "nc_clear")
-	if world == null or not is_instance_valid(world) or not valid(world.room):
-		return
 	var here := str(world.room.room_id)
 	if here != _nudge_room:
 		_nudge_room = here

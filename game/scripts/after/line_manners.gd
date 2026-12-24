@@ -423,6 +423,8 @@ class Rest extends Node:
 	var _unseen := 0
 
 	static func here(r: Node) -> Array:
+		if not is_instance_valid(r) or not r.is_inside_tree():        # he has left for the title, and somebody was just looking for a place to sit
+			return []
 		return r.get_tree().get_nodes_in_group(GROUP).filter(func(x): return x.room == r and is_instance_valid(x.e) and not x.is_queued_for_deletion())
 
 	## `at` = where he sits down; INF = the wall behind him, where there is room.
