@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 ## MEASURE=5:18:punch,7:30:clever,.. with ONLY=measure plays these main events and prints how long they take and what they cost Nico
 ## (evening, level, punch / kick / clever: somebody who answers every trick).
 
-const PARTS := ["whole_count", "mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
+const PARTS := ["whole_count", "mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "shaken", "clean_punch", "clean_kick", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
 	"broken_5", "broken_6", "broken_7", "idle", "company", "ring", "measure"]
 
 var lost := 0                        # health Nico has lost since _guest_in()
@@ -423,6 +423,92 @@ func _rounds() -> void:
 			# he leaves in the corner
 			god = true
 			await _leave(t, "rounds")
+
+## Her unannounced blows only shake him, however hard they are: the third star of the evening is a question of listening.
+func _shaken() -> void:
+	var t: Node = await _guest_in(6)
+	var g: BtGuest = t.guests[0]
+	for what in ["rook_uppercut", "e_counter", "jett_dash"]:
+		_place(nico(), 560, 290)
+		_place(g.b, 584, 290)
+		g.b.facing = -1
+		nico().dizzy_meter = 0.0
+		nico().combo_hits = 0
+		await frames(2)
+		var before := lost
+		g.b.start_attack(what)
+		var down := false
+		for i in 50:
+			await frames(1)
+			down = down or nico().state == "knockdown"
+		check(lost > before and not down, "shaken: %s hits him, and he stays on his feet (lost %d, %s)" % [what, lost - before, nico().state])
+		await until(func(): return nico().state == "idle" and g.b.state == "idle", 200)
+	# the same thing called out: that one counts
+	_place(nico(), 560, 290)
+	_place(g.b, 590, 290)
+	g.b.hold = false
+	_lands(g.b, "kick_c")
+	g.word = "RISING KICK"
+	g.from = "kick_c"
+	g.clock = 0
+	check(await until(func(): return nico().state == "knockdown", 260) and g.trick_on, "shaken: what she has called out floors him")
+	await _over(g, 260)
+	await _leave(t, "shaken")
+
+## One button and the stick, and more than half a second until he believes his ears: he steps out of her lane whenever she calls. Three
+## evenings, and in at least two of them a whole round without lying on the floor (measured: 47 clean rounds of 60, in 20 evenings of 20).
+func _clean(button: String) -> void:
+	var stars := 0
+	for i in 3:
+		seed(i + 7)
+		var t: Node = await _guest_in(6, 24, false)
+		await until(func(): return t.fighting(), 1500)
+		god = false
+		var heard := 0
+		var away := 0.0
+		for k in 30000:
+			if w.top_menu() is ResultSheet or t.show == null:
+				break
+			if not t.fighting():
+				act(button, false)
+				steer(Vector2.ZERO)
+				await frames(4)
+				continue
+			var g: BtGuest = t.guests[0]
+			var d: Vector2 = g.b.position - nico().position
+			heard = heard + 1 if g.trick_on and g.b.state == "attack" else 0
+			if heard > 36:
+				if away == 0.0:
+					away = 1.0 if nico().position.y < 281.0 else -1.0
+				act(button, false)
+				steer(Vector2(0, away))
+			else:
+				away = 0.0
+				var near: bool = absf(d.x) < 30.0 and absf(d.y) < 9.0
+				act(button, near and k % 4 < 2)
+				if near:
+					steer(Vector2.ZERO if signf(d.x) == float(nico().facing) else Vector2(signf(d.x), 0))
+				else:
+					steer(Vector2(0.0 if absf(d.x) < 22.0 else signf(d.x), 0.0 if absf(d.y) < 5.0 else signf(d.y)))
+			await frames(1)
+		act(button, false)
+		steer(Vector2.ZERO)
+		god = true
+		var n: int = t.show.stars.get("round", 0) if t.show != null else 0
+		print("NOTE  clean %s: %d of 3 rounds without lying down, %s" % [button, n, w.top_menu().data.get("title", "?") if w.top_menu() is ResultSheet else "no sheet"])
+		stars += 1 if n > 0 else 0
+		if w.top_menu() is ResultSheet:
+			check(not w.top_menu().data.lost, "clean %s: and he wins" % button)
+			await press_sheet("stay")
+		await frames(30)
+	check(stars >= 2, "clean %s: whoever listens gets the star (%d of 3 evenings)" % [button, stars])
+
+func _clean_punch() -> void:
+	await _clean("punch")
+
+func _clean_kick() -> void:
+	await _clean("kick")
+
 
 ## One blow across both marks: one bell. And whoever gives up while Benny asks.
 func _crossed() -> void:

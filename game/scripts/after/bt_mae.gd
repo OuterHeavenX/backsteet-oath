@@ -6,7 +6,6 @@ extends BtGuest
 ## And three rounds: at two thirds and at one third of her health the bell rings, both go to their corners, a stool, Benny asks. Not in
 ## the open ring, and not when she only looks in (visit).
 
-const LOCK := 14                     # the last ticks of the call: she has made up her mind where it goes
 const CORNERS := [Vector2(372, 240), Vector2(908, 240)]
 const TURNS := ["HURRICANE", "GIANT SWING"]       # these go round, so she does
 
@@ -95,7 +94,8 @@ func trick() -> void:
 	act = "off"
 	firm = true
 	# she winds up for the whole call: blows hurt her, but they do not talk her out of it
-	var call := int(tn("echo", "call", 30.0))
+	var call := int(tn("echo", "call", 72.0))
+	var lock := int(tn("echo", "lock", 36.0))     # so long before the blow she has made up her mind where it goes
 	var up := d.duplicate()
 	up.merge({"air": false, "startup": call + int(d.startup) + 2, "armor": [0, 999], "telegraph": true}, true)
 	b.scripted_anim = ""
@@ -108,7 +108,7 @@ func trick() -> void:
 			return
 		if b.state != "attack":
 			return
-		if i < call - LOCK:
+		if i < call - lock:
 			_after_him(far)
 	d.armor = [0, 999]
 	d.telegraph = false
@@ -164,7 +164,16 @@ func _after_him(far: float) -> void:
 func _rounds() -> bool:
 	return visit < 0 and tent.no >= 1 and tent.no <= 8
 
+## Her unannounced blows only shake him. What puts him on the floor is what she calls out, and what floors anybody (five blows in a row,
+## a blow when he is dizzy). So one whole round without going down is a question of listening, of stepping aside, and of what he gave her
+## to give back.
+func _box() -> void:
+	if not trick_on and b.state == "attack" and b.atk.get("knockdown", false):
+		b.atk = b.atk.duplicate()
+		b.atk.knockdown = false
+
 func tick() -> bool:
+	_box()
 	if corner:
 		return false
 	if not out and _rounds() and tent.fighting():

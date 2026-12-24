@@ -232,7 +232,7 @@
    "bar": {"first": 480, "every": 900, "passes": 3, "warn": [80, 108], "red": 30, "swing": 90, "low": 26, "high": 60, "lane": 13, "reach": 44, "tall": 40, "hit": 0.06, "cost": 0.08, "down": 110, "bow": 40},
    "lamps": {"y": 226, "dark": 0.3, "dark_each": 0.08, "snuff_ticks": 40, "snuff_every": 300, "kowal_every": 378},
    "mole": {"first": 600, "every": 780, "dig": 40, "speed": 95, "warn": [148, 196], "red": 48, "hit": 0.08, "stuck": 150},
-   "echo": {"call": [30, 45], "every": 165, "open": 30, "water": 0.25, "wraps": 1.15, "whistle": 60},
+   "echo": {"call": [72, 95], "lock": 36, "every": 165, "open": 30, "water": 0.25, "wraps": 1.15, "whistle": 60},
    "barrels": {"every": 480, "warn": [70, 95], "lane": 14, "speed": 160, "hit": 0.07, "back": 0.3},
    "catch": {"every": 420, "returns": 5, "foot": 0.14, "sit": 150},
    "piano": {"lift": 50, "speed": 46, "carry": 420, "blows": 6, "open": 180, "near": 40, "near_ticks": 60, "warn": 72, "red": 48, "hit": 0.13, "home": 120},
