@@ -838,11 +838,16 @@ def plank(f, a, c, r0, r1, n=9):
     g.commit()
 
 
-def wait(f, c, r, d, k=1.0):
+def wait(f, c, k=1.0, hooks=0.0):
+    """An upright plate, the letters one below the other: his picture is turned round when he looks to the left, and so it can be read
+    from both sides. c = its middle; hooks = so far up reach the two rings it hangs from."""
     g = f.cv.group()
-    q = lambda x, y: add(c, add(mul(r, x * k), mul(d, y * k)))
-    g.fill(g.mask(polys=[[q(-5.6, -2.7), q(5.6, -2.7), q(5.6, 2.7), q(-5.6, 2.7)]]), Mat(hexc('#2b3a72'), hexc('#1c2650'), hexc('#5a70b0')), shade=0.3, hi=0.2)
-    text(g, c, r, d, 3.2 * k, 'WAIT', (255, 252, 240), 1.5)
+    q = lambda x, y: add(c, (x * k, y * k))
+    for x in (-1.7, 1.7) if hooks else ():
+        g.line([q(x, -9.0 - hooks), q(x, -8.6)], 1.3, IRON.ink, clip_to_group=False)
+    g.fill(g.mask(polys=[[q(-3.0, -9.0), q(3.0, -9.0), q(3.0, 9.0), q(-3.0, 9.0)]]), Mat(hexc('#2b3a72'), hexc('#1c2650'), hexc('#5a70b0')), shade=0.3, hi=0.2)
+    for i, ch in enumerate('WAIT'):
+        text(g, q(0.0, -6.3 + 4.2 * i), (1.0, 0.0), (0.0, 1.0), 3.3 * k, ch, (255, 252, 240), 1.5)
     g.commit()
 
 
@@ -859,7 +864,7 @@ def barrier(f, steps):
             c = add(s.fist_f, mul(d, 1.5))
             plank(f, add(c, mul(d, -21.0)), add(c, mul(d, 21.0)), 2.5, 2.7)
             e = add(c, mul(d, 14.6))
-            wait(f, add(e, (0.0, 3.6)), d, perp(d))
+            wait(f, add(e, (0.0, 12.6)), hooks=1.6)
             lantern(f, add(add(c, mul(d, 17.4)), (0.0, -2.4)), 0.92, ang=math.degrees(a))
         out = [('gate', bar)] + [x for x in steps if x[0] != 'arm_f']
         arm = [x for x in steps if x[0] == 'arm_f']
@@ -885,8 +890,7 @@ def barrier(f, steps):
             g.commit()
         plank(f, q(-11.5, 13.0), q(11.5, 13.0), 2.7, 2.4, 7)
         plank(f, q(-11.5, 26.0), q(11.5, 26.0), 3.1, 2.8, 7)
-        r = norm((1.0, -sl))
-        wait(f, q(0.0, 19.6), r, perp(r), 1.12)
+        wait(f, q(0.0, 19.6), 1.1)
         lantern(f, q(8.0, 28.6), 1.0)
     return insert(steps, 'arm_n', 'gate', stood, before=True)
 
