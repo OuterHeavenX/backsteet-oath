@@ -39,7 +39,7 @@ func enter(room: Node) -> void:
 	if has("lamp_list"):
 		LampStrings.hang(room)
 		CityLights.hang(room)
-		if GameState.room == room.room_id:
+		if GameState.room == room.room_id and (After.job == null or After.job.get("state") != "lamp"):      # (he is brought to a lamp: it goes on before his eyes, and the sheet has it)
 			look()
 		for m in own().get("milestones", []):       # the game was closed between the last lamp and its map
 			if has("lamp_due_%d" % int(m)) and not has("lamp_seen_%d" % int(m)) and not int(m) in _marks and GameState.check("gate:lamps"):
