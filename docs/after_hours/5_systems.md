@@ -237,7 +237,7 @@ It opens on the place he is in; if that is complete, on the place where the fewe
 |-|-|-|
 |finger|nearest place; the empty sea closes the drawer (wide only)|lamp button: text; again on the same lamp: like GO|
 |pad|stick or cross: nearest place in that direction; A goes down to the lamps; LB, RB next place|left, right; A = GO; B back up to the map|
-|keys|arrows, Enter, Esc, Q and E as LB and RB|the same|
+|keys|arrows, Enter, Esc, Q and R as LB and RB (E confirms)|the same|
 
 Back on the map closes. Nothing here asks a second time, nothing scrolls, no text is smaller than 8.5.
 

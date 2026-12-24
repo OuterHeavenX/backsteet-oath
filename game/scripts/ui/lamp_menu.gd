@@ -563,11 +563,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_to_map()
 		return
-	var turn := 0
-	if event is InputEventJoypadButton and event.pressed:
-		turn = {JOY_BUTTON_LEFT_SHOULDER: -1, JOY_BUTTON_RIGHT_SHOULDER: 1}.get(event.button_index, 0)
-	elif event is InputEventKey and event.pressed and not event.echo:
-		turn = {KEY_Q: -1, KEY_E: 1}.get(event.physical_keycode, 0)
+	# LB and RB, Q and R as in the journal: E presses whatever is chosen, in every menu
+	var turn := -1 if event.is_action_pressed("ui_page_up") else (1 if event.is_action_pressed("ui_page_down") else 0)
 	if turn != 0:
 		get_viewport().set_input_as_handled()
 		next_place(turn)

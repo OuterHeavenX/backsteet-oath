@@ -181,6 +181,18 @@ func _city() -> void:
 						await key("ui_right")
 					check(m.buttons.size() == many and been.size() == many and been.keys().all(func(b): return b in m.buttons), "city: %s at %s: the arrows reach %d of %d lamps" % [place, size, been.size(), many])
 					m._to_map()
+			if n == 28:                            # E confirms in every menu, so it must not turn the page as well: R does, and Q goes back
+				m.choose("old_quarter")
+				m._to_map()
+				await letter_key(KEY_R)
+				var next: String = m.place
+				check(next != "old_quarter", "city: R leads to the next district")
+				await letter_key(KEY_E)
+				check(not m.on_map and m.place == next, "city: E goes down to its lamps (%s)" % m.place)
+				await letter_key(KEY_R)
+				check(is_instance_valid(m) and w.top_menu() == m and m.place != next and m.on_map and not w.transitioning, "city: and from a lamp R leads on, nobody is on the bus")
+				await letter_key(KEY_Q)
+				check(m.place == next, "city: Q goes back")
 			await screen(m, "city %s, %d lamps" % [size, n], false)
 			m.close()
 			await frames(6)

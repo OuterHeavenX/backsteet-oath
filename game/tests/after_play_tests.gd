@@ -1,4 +1,4 @@
-extends "res://tests/after_base.gd"
+extends "res://tests/after_person.gd"
 ## Somebody who plays on and on: Night Calls off the real board and evenings in the tent, one after the other in ONE game, with two feet and
 ## one button. It finds what one job leaves behind for the next, and says how long everything takes, what it pays and what stays in memory.
 ##   COUNT=40 calls (the usual run: 3)   LEVEL=18   LAMPS=14   HEAT=..   BUTTON=punch|kick|both   SEED=1   GOD=0 (he can be knocked out)   RELAXED=1
@@ -412,7 +412,9 @@ func _tent() -> void:
 # ---------------------------------------------------------------- the whole part
 ## Somebody who has finished the story opens the list, picks one of the dark lamps, takes the way it offers, plays what comes, and goes
 ## wherever a scene waits for him. One line for every step with the minutes of the game, and a sum at the end.
-##   SAVE=finished_all|finished   UNTIL=100 lamps (the usual run: three more)   MINUTES=900   TRIES=3 for each lamp   BUTTON SEED GOD as above
+##   SAVE=finished_all|finished|<absolute path>   UNTIL=100 lamps (the usual run: three more)   MINUTES=900   TRIES=3 for each lamp
+##   KEEP=<folder>: after every new lamp a save, save_<number>.json   BUTTON SEED GOD as above
+## What a person does besides fighting is in after_person.gd.
 var _from := 0                       # the tick it began with
 var _tries := {}                     # lamp -> how often he has gone for it
 var _seen := {}                      # scene -> minute
@@ -424,17 +426,18 @@ func _minutes() -> float:
 
 func _whole() -> void:
 	var file: String = OS.get_environment("SAVE") if OS.get_environment("SAVE") != "" else "finished_all"
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves_1_8_0/save_%s.json" % file))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file if file.begins_with("/") else "res://tests/fixtures/saves_1_8_0/save_%s.json" % file))
 	if w and is_instance_valid(w):
 		w.queue_free()
 		await frames(2)
 	GameState.reset_new_game()
-	GameState.from_dict(d.data)
+	GameState.from_dict(d.get("data", d))
 	Story.busy = false
 	await _world()
 	seed(env("SEED", 1))
 	god = env("GOD", 1) == 1
 	button = OS.get_environment("BUTTON") if OS.get_environment("BUTTON") in ["punch", "kick"] else "punch"
+	fist = button
 	c = After.parts.calls
 	_from = Engine.get_physics_frames()
 	if not After.wants("ah_list"):             # the scenes that open the four doors are not there: they stand open
@@ -451,25 +454,46 @@ func _whole() -> void:
 		await w.change_room("int_diner", "door:out" if Content.room("int_diner").get("doors", []).any(func(d): return d.id == "out") else "x:300")
 		await until(func(): return GameState.has_flag("act4_welcomed"), 3600)
 		print("NOTE %6.1f min  Dot's welcome: %s" % [_minutes(), GameState.has_flag("act4_welcomed")])
+	var last_evening := false
+	var refused := 0
+	_kept = After.lamps.count()
 	while _minutes() < env("MINUTES", 900):
 		if not check2(await _calm(), "whole: he has his hands free again (%s)" % _state()):
 			break
-		if await _scene_waits():
+		_keeps()
+		if last_evening:
+			break
+		if await offers_here():
+			await _whatever({"id": ""})
+			continue
+		if await _scene_waits() or await _told(deliver, "a letter") or await _told(errand, Story.objective_text()) or await _told(line_three, "line three"):
 			continue
 		if goal == 0:                        # the usual run: it goes on, and that is all it wants to know
 			goal = After.lamps.count() + 3
-		if After.lamps.count() >= goal:
-			break
+		if After.lamps.count() >= goal and (goal < 100 or GameState.check("ah:wed")):
+			if goal < 100:
+				break
+			last_evening = true               # every lamp burns, they are married: what does he do tonight?
+		if await _with_the_key():
+			continue
 		var l := _next_lamp()
-		if l.is_empty():
+		if l.is_empty() and After.lamps.count() < 100:
 			print("NOTE no dark lamp is left that he knows a way to: %s" % [After.lamps.list().filter(func(x): return not After.lamps.burns(x.id)).map(func(x): return x.id)])
 			break
-		_tries[l.id] = int(_tries.get(l.id, 0)) + 1
+		elif l.is_empty():                   # an evening in the tent, for its own sake or because the drummer only plays there
+			l = After.lamps.lamp("bt_%da" % (1 + randi() % 8))
 		var before: int = After.lamps.count()
 		var at := _minutes()
-		var way: Dictionary = After.lamps.way(l)
-		if way.has("do"):
-			way.do.call()
+		if After.lamps.burns(l.id):          # (a lamp that burns has no button on the map)
+			if await travel("bw_bigtop"):
+				await press_at("bt_board")
+		elif not await lamp_map(l):
+			refused += 1
+			if not check2(refused < 12, "whole: the map takes him somewhere (%s, %s)" % [l.id, After.why_not()]):
+				break
+			continue
+		refused = 0
+		_tries[l.id] = int(_tries.get(l.id, 0)) + 1
 		await _whatever(l)
 		var got: int = After.lamps.count() - before
 		idle = 0 if got > 0 else idle + 1
@@ -477,8 +501,50 @@ func _whole() -> void:
 			int(100.0 * GameState.xp / GameState.xp_needed(GameState.level)), Pay.have(), GameState.cash, room().room_id if room() != null else "?", "" if After.lamps.burns(l.id) else "   (still dark)"])
 	print("NOTE whole: %.1f minutes, %d lamps, level %d, %.0f XP, %d tickets, $%d, %d sheets, %d times on the floor, scenes %s" % [_minutes(), After.lamps.count(), GameState.level, Pay.grown(grown), Pay.have(),
 		GameState.cash, _sheets, _downs, _seen])
+	print("NOTE whole: with the key %s, tries %s" % [After.lamps.by_hand().keys(), _tries])
+	print("NOTE whole: story %.1f min with every box tapped away, %.1f min of reading in it; %s" % [scenes / 3600.0, reading / 60.0, Story.objective_text()])
 	print("NOTE whole: %s" % str(_weight()))
 	check(After.lamps.count() >= goal or OS.get_environment("UNTIL") != "", "whole: three more lamps (%d of %d)" % [After.lamps.count(), goal])
+
+var _kept := 0
+## KEEP=<folder>: the save of this moment, whenever a lamp has gone on.
+func _keeps() -> void:
+	var n: int = After.lamps.count()
+	if n == _kept:
+		return
+	_kept = n
+	print("NOTE %6.1f min  LAMP %d  level %d  %d tickets  $%d" % [_minutes(), n, GameState.level, Pay.have(), GameState.cash])
+	var to := OS.get_environment("KEEP")
+	if to != "":
+		DirAccess.make_dir_recursive_absolute(to)
+		var f := FileAccess.open("%s/save_%d.json" % [to, n], FileAccess.WRITE)
+		f.store_string(JSON.stringify(GameState.to_dict()))
+		f.close()
+
+## He has gone somewhere to press or to speak: what came of it, and how long it was.
+func _told(what: Callable, name_: String) -> bool:
+	var at := _minutes()
+	if not await what.call():
+		return false
+	await _whatever({"id": ""}, 1800)
+	await _calm()
+	print("NOTE %6.1f min  %s, %.1f min, now in %s" % [_minutes(), name_, _minutes() - at, room().room_id if room() != null else "?"])
+	return true
+
+## A lamp he has failed at three times, and the list says the brass key fits.
+func _with_the_key() -> bool:
+	if not GameState.has_key("lamp_key"):
+		return false
+	for l in After.lamps.list():
+		if bool(l.get("key", false)) and not After.lamps.burns(l.id) and int(_tries.get(l.id, 0)) >= 3:
+			if After.lamps.turns_left() == 0 and not await buy_a_turn():
+				return false
+			await _calm()
+			var ok := await lamp_map(l, "key")
+			check(ok, "whole: the brass key lights %s" % l.id)
+			print("NOTE %6.1f min  %-14s with the brass key after %d tries: %s, %d turns left" % [_minutes(), l.id, _tries[l.id], ok, After.lamps.turns_left()])
+			return ok
+	return false
 
 ## Everything that can hold a fight or a scene up, for the note about an evening that does not come to its end.
 func _stand() -> String:
@@ -511,9 +577,13 @@ func _calm() -> bool:
 		elif m is ResultSheet:
 			await press_sheet("stay")
 		elif m is CardBoard or m is LineBoard or m is LampMenu or m != null:
-			_put_away(m)
+			await _put_away(m)
 			await frames(6)
 		elif After.job == null and room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black() and not w.transitioning:
+			if not enemies().is_empty() and (room().exits_locked or room().combat_active()):      # somebody has been waiting for him here
+				await brawl(button, func(): return w.top_menu() != null or After.job != null or enemies().is_empty(), 1800)
+				free = 0
+				continue
 			free += 1
 			if free > 40 and not nico().control_enabled:      # he sits somewhere, beside somebody, until he wants to get up
 				await tap("move_right", 3)
@@ -526,18 +596,18 @@ func _calm() -> bool:
 	return false
 
 func _put_away(m: Control) -> void:
-	if m is BtBoard or (m is CardBoard and not m is LineCards):
+	if m.get("_born") != null:
 		m._born = -9999
-		m._choose("")
-	elif m is LineBoard:
-		m._choose(false)
-	elif m is DefeatMenu:          # one of its two buttons, as everybody has to: closed without an answer he would lie there for good
+	if m is DefeatMenu:            # one of its two buttons, as everybody has to
 		_downs += 1
-		if m.retry_enabled and randf() < 0.5:
-			w.retry_here(m.loss)
-		else:
+		if not await pick(button_with(m, "street again" if not m.boss_retry else "Retry") if m.retry_enabled and randf() < 0.5 else button_with(m, "Wake up")):
+			check(false, "whole: the menu after a defeat answers the keys")
 			w.respawn_at_hub(m.loss)
-	else:
+		return
+	var name_: String = m.get_script().resource_path.get_file()
+	await menus_away()
+	if is_instance_valid(m) and w.top_menu() == m:
+		check(false, "whole: %s goes away with the key for BACK" % name_)
 		m.close()
 
 ## A scene that waits in some room (story.gd, own.due): he goes there.
@@ -550,20 +620,22 @@ func _scene_waits() -> bool:
 			continue
 		_seen[id] = int(_seen.get(id, 0)) + 1
 		var at := _minutes()
-		await w.change_room(where, "x:%d" % int(float(Content.room(where).width) * 0.5))
+		if not await travel(where):
+			await _calm()
+			if story.due(where) == id and not await travel(where):
+				print("NOTE he does not get to %s for %s: %s" % [where, id, _state()])
+				continue
 		var from := Engine.get_physics_frames()
 		while story.due(where) == id and Engine.get_physics_frames() - from < 7200:
 			if w.top_menu() != null:
-				_put_away(w.top_menu())
+				await _put_away(w.top_menu())
+			elif After.job != null:
+				await _whatever({"id": ""})
 			elif room() != null and nico() != null and not room().cutscene and not Story.busy and not w.dialogue.active:
 				if not enemies().is_empty():
 					await brawl(button, func(): return w.top_menu() != null or enemies().is_empty(), 1200)
 				elif not room().offers.is_empty():          # a telephone that rings: somebody has to pick it up
-					var o: Dictionary = room().offers[0]
-					var spot: Vector2 = o.at.position if o.at is Node2D else o.at
-					await put(spot.x + 10.0, spot.y + 10.0)
-					await frames(6)
-					await tap("interact", 3)
+					await press_at(str(room().offers[0].id))
 			await frames(3)
 		var done: bool = story.due(where) != id
 		check(done, "whole: the scene %s is played when he comes to %s (%s)" % [id, where, _state()])
@@ -579,6 +651,10 @@ func _next_lamp() -> Dictionary:
 	for l in After.lamps.list():
 		if After.lamps.burns(l.id) or not After.lamps.way(l).has("do") or (OS.get_environment("PLACE") != "" and str(l.place) != OS.get_environment("PLACE")):
 			continue
+		if str(l.id).begins_with("bt_") and not After.parts.bigtop.open_no(int(str(l.id).substr(3, 1))):      # that poster is still rolled up
+			continue
+		if OS.get_environment("UNTIL") == "" and not str(l.id).substr(0, 3) in ["nc_", "bt_"]:      # the usual run is short: calls and the tent
+			continue
 		var n := int(_tries.get(l.id, 0))
 		if n < least:
 			least = n
@@ -591,7 +667,7 @@ func _next_lamp() -> Dictionary:
 func _whatever(l: Dictionary, limit: int = 90000) -> void:
 	var from := Engine.get_physics_frames()
 	var still := 0
-	var looked := 0
+	var looked := 6 if l.id == "" else 0         # nothing in particular has brought him here
 	var ended := false
 	var told := 1
 	while Engine.get_physics_frames() - from < limit:
@@ -609,21 +685,20 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 		elif m is LineCards:
 			await _tube(m, str(l.id))
 		elif m is BtBoard:
-			m._born = -9999
-			m._answer({"do": "raise", "no": clampi(int(str(l.id).substr(3, 1)), 1, 8) if str(l.id).begins_with("bt_") else After.parts.bigtop.due_no(), "from": 0} if not ended else {"do": ""})
+			await _poster(m, 0 if ended else (clampi(int(str(l.id).substr(3, 1)), 1, 8) if str(l.id).begins_with("bt_") else After.parts.bigtop.due_no()))
 		elif m is LineBoard:
 			if ended:
 				m._choose(false)
 			else:
-				m.at = "landing" if str(l.id) in ["sx_through"] or randf() < 0.4 else After.parts.line.last_from()
-				m.heat = randi() % (After.parts.line.top_heat() + 1)
-				m._choose(true)
+				await _begins(m, str(l.id))
 		elif m is CardBoard:
 			var open: Array = m.data.cards.filter(func(x): return x.get("open", true)).map(func(x): return str(x.id))
-			m._born = -9999
-			m._choose(str(open[0] if randf() < 0.8 else open[randi() % open.size()]) if not ended and not open.is_empty() else "")
+			if ended or open.is_empty():
+				await menus_away()
+			else:
+				await pick_card(m, "line3" if "line3" in open else str(open[0] if randf() < 0.8 else open[randi() % open.size()]))
 		elif m != null:
-			_put_away(m)
+			await _put_away(m)
 		elif room() == null or nico() == null or w.transitioning or w.dialogue.active or room().cutscene or Story.busy:
 			steer(Vector2.ZERO)
 			still = 0
@@ -638,20 +713,41 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 				print("NOTE %6.1f min  he leaves the open ring in round %s" % [_minutes(), j.ring.at])
 				j.give_up()
 				await frames(60)
-			await brawl(button, func(): return w.top_menu() != null or After.job != j or Story.busy, 1200)
+			if j.no >= 1 and j.no <= 8:
+				var piece := Engine.get_physics_frames()
+				while Engine.get_physics_frames() - piece < 600 and After.job == j and w.top_menu() == null and not Story.busy:
+					await tent_step(str(l.id))
+				hands_off()
+			else:
+				await brawl(button, func(): return w.top_menu() != null or After.job != j or Story.busy, 1200)
 			still = 0
 		elif j == After.parts.line:
 			var any := randi() % 3
-			wants_door = func(ids): return _door(str(l.id), ids, any)
-			await ride_on(button, func(): return w.top_menu() is ResultSheet or w.top_menu() is LineCards or After.job != j, 6000)
-			wants_door = Callable()
 			still = 0
+			if (j.lingers() or enemies().is_empty()) and w.top_menu() == null and await offers_here():                # what waits on the platform, before he goes to the tube
+				continue
+			if await at_the_clock(j.stop):
+				continue
+			var some := func() -> bool: return room() != null and ((j.lingers() and room().offers.any(func(o): return int(tried.get("%s:%s" % [room().room_id, o.id], 0)) < 2)) \
+				or (enemies().is_empty() and _free() and room().offers.any(func(o): return int(tried.get("%s:%s:%d:%d" % [room().room_id, o.id, int(j.ever().get("services", 0)), int(j.book().get("stop", 0))], 0)) < 1)))
+			var clock := func() -> bool: return j.stop != null and j.stop.get("rows") != null and j.stop.rows.any(func(r): return r.state in ["man", "doing"] and r.man is Enemy)
+			wants_door = func(ids): return door_for(str(l.id), ids) if door_for(str(l.id), ids) >= 0 else any
+			await ride_on(button, func(): return w.top_menu() is ResultSheet or w.top_menu() is LineCards or After.job != j or some.call() or clock.call(), 6000)
+			wants_door = Callable()
 		elif j != null:
 			still = 0
+			if j == After.parts.opening and room() != null and nico() != null:       # the hour with Miss Crane: from window to window
+				if not room().offers.is_empty():
+					await tap(button, 2)
+				elif room().get("couple") != null and is_instance_valid(room().couple):
+					var to: float = j._nearest(room().couple.position.x)
+					steer(Vector2(signf(to - room().couple.position.x) if absf(to - room().couple.position.x) > 4.0 else 0.0, 0))
+					await frames(6)
+					steer(Vector2.ZERO)
 		else:
 			still += 1
-			if still == 60 and not ended:
-				_look_round(looked)
+			if still == 60 and not ended and looked < 6:
+				await _look_round(looked, str(l.id))
 				looked += 1
 				still = 0 if looked < 6 else still
 			if still > 240 or (ended and still > 60):
@@ -659,37 +755,66 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 		await frames(3)
 	steer(Vector2.ZERO)
 
-## The door he takes: the one the lamp he is after asks for, else any.
-const DOORS := {"sx_lost5": "lost", "sx_lost10": "lost", "sx_asleep": "hush", "sx_records": "phone"}
-func _door(id: String, ids: Array, any: int) -> int:
-	return ids.find(DOORS[id]) if DOORS.get(id, "") in ids else any
+## The posters: with the arrows to the evening, and its curtain up. 0 = he goes back.
+func _poster(m: BtBoard, no: int) -> void:
+	m._born = -9999
+	if no == 0:
+		await menus_away()
+		return
+	if m.front == null:
+		await pick(m.cards[no - 1])
+	for i in 9:
+		if m.at != no:
+			await key("ui_right" if m.at < no else "ui_left")
+	await frames(4)
+	await key("ui_accept")
+	await frames(4)
+	if is_instance_valid(m) and w.top_menu() == m:
+		check(false, "whole: the poster of evening %d answers (at %d, focus %s)" % [no, m.at, get_viewport().gui_get_focus_owner()])
+		await menus_away()
+
+## The board in the landing: where he starts, how hot.
+func _begins(m: LineBoard, id: String) -> void:
+	m._born = -9999
+	var from: String = "landing" if id == "sx_through" or randf() < 0.4 else str(After.parts.line.last_from())
+	if id.begins_with("ah_letter_") and GameState.check("sx_canal_open & !ah:canal"):       # the mail car is one station past Salt Street
+		from = "sx_salt"
+	for g in m.glasses:
+		if g.id == from and m.at != from:
+			await pick(g)
+	if m.at != from:
+		note_once("the board of the line does not take %s, he starts from %s" % [from, m.at])
+	if w.top_menu() == m:
+		await pick(m.start)
+	if is_instance_valid(m) and w.top_menu() == m:
+		check(false, "whole: the board of the line answers")
+		await menus_away()
 
 ## At the tube: with an empty bag he rides on, a full one he sends up half of the time, and somebody who is nearly down goes home. For one
 ## lamp nothing may go up on the way.
 func _tube(m: LineCards, id: String = "") -> void:
 	var cards: Array = m.data.cards.map(func(x): return str(x.id))
-	var word := "home" if not "ride" in cards or nico().hp < GameState.max_hp() * 0.35 else ("send" if "send" in cards and id != "sx_through" and randf() < 0.5 else "ride")
-	m._born = -9999
-	m._choose(word)
+	var word := "home" if not "ride" in cards or nico().hp < GameState.max_hp() * 0.35 else ("send" if "send" in cards and id != "sx_through" and (id == "sx_depth6" or randf() < 0.5) else "ride")
+	await pick_card(m, word)
 	await frames(6)
 
 ## He is where the way has led him, and nothing has begun by itself: the board of this place, whoever stands near, whatever can be used.
-func _look_round(turn: int) -> void:
+func _look_round(turn: int, id: String = "") -> void:
 	var here: String = room().room_id
 	if here == "bw_bigtop":
-		After.parts.bigtop.program()
+		await press_at("bt_board")
+	elif here == "sx_landing" and id == "sx_late15" and GameState.has_flag("sx_day"):       # it is Arthur whom he has to ask: up on the pier and down his stairs
+		if await travel("sx_sea") and await until(func(): return _free(), 600):
+			await press_at("arthur")
 	elif here == "sx_landing":
-		After.parts.line.open_board()
+		await press_at("sx_board")
 	else:
-		var near: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.talkable and After.wants("talk_" + n.npc_id)) \
-			+ room().props.filter(func(p): return p.talk != "" and p.can_use() and After.wants("use_" + p.talk))
-		near = near.filter(func(n): return absf(n.position.x - nico().position.x) < 320.0)
-		near.sort_custom(func(a, b): return absf(a.position.x - nico().position.x) < absf(b.position.x - nico().position.x))
+		var near: Array = room().npcs.filter(func(n): return is_instance_valid(n) and n.talkable and After.wants("talk_" + n.npc_id)).map(func(n): return [n.npc_id, n.position.x]) \
+			+ room().props.filter(func(p): return p.talk != "" and p.can_use() and After.wants("use_" + p.talk)).map(func(p): return [p.talk, p.position.x])
+		near = near.filter(func(n): return absf(n[1] - nico().position.x) < 320.0)
+		near.sort_custom(func(a, b): return absf(a[1] - nico().position.x) < absf(b[1] - nico().position.x))
 		if turn < near.size():
-			if near[turn] is NPC:
-				Story.talk(room(), near[turn])
-			else:
-				Story.use_prop(room(), near[turn])
+			await press_at(str(near[turn][0]))
 
 # ---------------------------------------------------------------- any button at any time
 ## Nobody plays like this, and nothing may break by it: directions, blows, ACTION, PAUSE, BACK and the arrows in no order at all, in the middle of
@@ -816,7 +941,7 @@ func _fumble(ticks: int, fingers: bool) -> bool:
 			await key("ui_cancel")
 			await _wait(4)
 		elif m is DefeatMenu:
-			_put_away(m)
+			await _put_away(m)
 			await _wait(4)
 		elif fingers and m != null and _dice.randf() < 0.25:
 			await _touch_a_button(m)

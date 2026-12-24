@@ -234,6 +234,16 @@ func key(action: String) -> void:
 		get_viewport().push_input(e)
 	await get_tree().process_frame
 
+## One press of a key as it stands on the keyboard: what it means there is for the game to say.
+func letter_key(code: Key) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		get_viewport().push_input(e)
+	await get_tree().process_frame
+
 static func _buttons_of(n: Node, out: Array = []) -> Array:
 	for c in n.get_children():
 		if c is BaseButton and c.is_visible_in_tree():
