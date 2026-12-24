@@ -752,7 +752,9 @@ func _shelves() -> void:
 		match e.get_slice(":", 0):
 			"sfx": there = ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % id)
 			"foe": there = not Ahead.foe(id).is_empty()
-			_: there = Ahead.one(e) != null
+			_:
+				var made := SpriteLib.stand_ins.size()
+				there = Ahead.one(e) != null and SpriteLib.stand_ins.size() == made      # (a colored block is not a picture)
 		if not there:
 			wrong.append(e)
 	SpriteLib._tex = shelf[0]                 # a street of the old city never sees all of this together

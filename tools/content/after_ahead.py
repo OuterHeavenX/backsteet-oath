@@ -49,8 +49,8 @@ MORE = {
     "boss_porter": ["foe:insp_thrower", "face:boggs", "sfx:boss_intro"], "boss_arthur": ["foe:insp_brawler", "foe:insp_flanker", "foe:insp_blocker"], "boss_signals": ["foe:insp_brawler", "foe:insp_flanker"],
     "bigtop": ["weapon:tuna", "fx:scrap_paper", "fx:target_shadow", "sfx:crate_fall", "sfx:ui_move"], "bt_open": ["pickup:cash_stack", "prop:barrel"],
     "bt_applause": ["thing:peanuts", "thing:coin_hat"],
-    "bt_birdie": ["weapon:barrel"], "bt_duke": ["weapon:bottle"], "bt_pikes": ["thing:tuna", "weapon:fish", "weapon:crate"],
-    "bt_rules": ["weapon:barrel"],
+    "bt_birdie": ["prop:barrel"], "bt_duke": ["weapon:bottle"], "bt_pikes": ["thing:tuna", "weapon:fish", "weapon:crate"],
+    "bt_rules": ["prop:barrel"],
 }
 
 def names(file):
