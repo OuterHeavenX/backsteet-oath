@@ -284,8 +284,8 @@ func _kettle() -> void:
 	await frames(30)
 
 # ---------------------------------------------------------------- THE 6:15
-func _sea(level: int) -> void:
-	for who in [["PUNCH", _plain("punch"), 30.0, 200.0], ["KICK", _plain("kick"), 30.0, 200.0], ["the clever one", _clever, 30.0, 150.0]]:
+func _sea(level: int) -> void:                    # (KICK alone at level 30: 130 to 217 s in ten tries)
+	for who in [["PUNCH", _plain("punch"), 30.0, 200.0], ["KICK", _plain("kick"), 30.0, 260.0], ["the clever one", _clever, 30.0, 150.0]]:
 		if not _wanted(who[0]):
 			continue
 		await _start_615(level)

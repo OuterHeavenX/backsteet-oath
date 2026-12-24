@@ -41,7 +41,9 @@ than five minutes: run its parts side by side (`ONLY=`).
 - A part of an `after_*` suite takes photographs at every `await snap("name")` when `SNAP=<folder>` is set and the game has a window; `TOUCH=1` = with the pad and the five buttons, `LARGE=1` = with large letters
   (`xvfb-run`, without `--headless`); in an ordinary run these lines do nothing.
 - `black_watch.gd` stands beside every one of these suites. A menu that nobody can see because something dark lies over it, a game that is
-  paused without a menu, or a window that stays black for eight seconds is a failure, whatever the test itself was looking at.
+  paused without a menu, or a window that stays black for eight seconds is a failure, whatever the test itself was looking at. So are five
+  seconds of free play in which Nico, what he holds, his health or the buttons on the screen cannot be seen, in which he cannot move, or
+  in which time runs slowly.
 - `HOT=1` before an `after_*` suite empties the shelves at the start of every job and names what is loaded while somebody plays, and every
   tick that took longer than 15 ms (`hot.gd`; run it with `--verbose`).
 - `after_play` takes `COUNT` `LEVEL` `LAMPS` `HEAT` `BUTTON=punch|kick|both` `SEED` `GOD=0` (he can be knocked out) and `ROWS=nc_a,nc_b`
