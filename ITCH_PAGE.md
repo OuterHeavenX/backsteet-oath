@@ -67,7 +67,8 @@ and gang bosses with something to say.
 - Benny's nine-bout fight ladder with a six-year champion to dethrone, and New Game+ for tougher streets.
 
 **A hundred lamps to light when the story is over**
-- It begins at the Lucky Spoon after the ending: Eli has a list. A finished save goes on right there.
+- It begins at the Lucky Spoon after the ending: Eli has a list. A finished save goes on right there (one from before 1.8 has
+  Act IV to play first).
 - **Night calls:** Tess takes requests on the radio, and somebody always needs a hand. Fifty-four calls of nine kinds, bells that make
   them tougher, and eight gentlemen in very large hats.
 - **The Big Top:** a circus tent on the beach. Eight evenings against old friends who fight for the applause, in front of a house that

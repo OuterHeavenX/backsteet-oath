@@ -38,7 +38,8 @@ Tested by automated play; no human playtest yet). Play it in the browser: https:
   kinds, eight gentlemen in hats, twelve odd ones), *the Big Top* (eight evenings of three bouts in a circus tent whose house wants a show, then an
   open ring of up to 35 rounds) and *Line 4 to the Sea* (twenty kinds of stops in the dark, four stations and those who guard them, twenty
   records that change the rules). Every lamp lights a bulb over the streets; tickets buy hats for Nico, Tess and the dog; at level 30 the bar goes on filling.
-  It begins after the ending in the Lucky Spoon, where Eli has the list; a finished save goes on right there.
+  The calls begin in Act III, the rest after the ending in the Lucky Spoon, where Eli has the list; a save finished in 1.8.0 goes on right
+  there, an older one has Act IV to play first.
 - 3 save slots with backup and corruption recovery, JSON export/import, keyboard/controller rebinding,
   touch controls, accessibility options (text size and speed, shake/flash, Relaxed difficulty).
 
