@@ -494,7 +494,7 @@ func _write() -> void:
 ## Waits, or until he presses something (not before 40 ticks): nobody has to hear a joke twice.
 func tap_wait(sec: float, r: int, least: int = 40) -> bool:
 	for i in int(sec * 60.0):
-		if not valid(world.room) or not mine(r):
+		if not mine(r) or not valid(world.room):
 			return false
 		while get_tree().paused:
 			await get_tree().physics_frame
@@ -503,7 +503,7 @@ func tap_wait(sec: float, r: int, least: int = 40) -> bool:
 		if i >= least and ["punch", "kick", "jump", "interact"].any(func(a): return Input.is_action_just_pressed(a)):
 			break
 		await get_tree().physics_frame
-	return valid(world.room) and mine(r)
+	return mine(r) and valid(world.room)
 
 ## The card with the rule of the evening.
 func rule_card(title: String, sub: String = "", r: int = -1) -> bool:
@@ -952,17 +952,17 @@ func _meanwhile(r: int) -> bool:
 	if s != null and s.has_method("after_bout"):
 		if company != null and s._first(s.own().get("after_bout", []), 1) != "":      # the last evening: the ring is full of people who would stand in the way
 			await dark(true, 0.4)
-			if not valid(world.room) or not mine(r):
+			if not mine(r) or not valid(world.room):
 				return false
 			_send_company_home()
 			_sweep()
 			_spots_off(null)
 			spot(world.room.player, WARM)
 			await dark(false, 0.3)
-			if not valid(world.room) or not mine(r):
+			if not mine(r) or not valid(world.room):
 				return false
 		await s.after_bout(world.room)
-	return valid(world.room) and mine(r)
+	return mine(r) and valid(world.room)
 
 ## No fight any more: the bar goes, whoever still stands goes with the others.
 func _ring_is_empty() -> void:
