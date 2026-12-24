@@ -193,7 +193,7 @@ func _look_into(o: Object, path: String, out: Dictionary, depth: int) -> void:
 		if not p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			continue
 		var v = o.get(p.name)
-		if v is RefCounted and not v is Resource and v.get_script() != null and depth < 3:
+		if is_instance_valid(v) and v is RefCounted and not v is Resource and v.get_script() != null and depth < 3:
 			_look_into(v, path + "." + p.name, out, depth + 1)
 		else:
 			out[path + "." + p.name] = _word(v, 0)

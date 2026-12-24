@@ -8,9 +8,9 @@ extends "res://tests/after_base.gd"
 ##
 ## WHO=rats_flanker sends somebody else than a brawler, ROOMS=a,b looks at these rooms only (in part "one" and "edge").
 
-const PARTS := ["one", "two", "three", "four", "edge", "net", "run_up", "across"]
+const PARTS := ["one", "two", "three", "four", "edge", "net", "run_up", "across", "ways", "other_side"]
 const SOON := 900                      # ticks
-## Not here: an open car without an edge, and houses in which nobody fights.
+## Not at the edge of the picture: an open car that nobody walks into. (And houses in which nobody fights are left out everywhere.)
 const NOT := ["ul_train"]
 const HALLS := ["up_lobby", "wh_floor"]
 
@@ -29,10 +29,14 @@ func _three() -> void:
 func _four() -> void:
 	await _quarter(3)
 
+func _rooms() -> Array:
+	var rooms: Array = Content.rooms.keys().filter(func(id): return id in HALLS or not Content.rooms[id].get("interior", false))
+	rooms.sort()
+	return rooms
+
 func _quarter(no: int) -> void:
 	var only := OS.get_environment("ROOMS").split(",", false)
-	var rooms: Array = Content.rooms.keys().filter(func(id): return not id in NOT and (id in HALLS or not Content.rooms[id].get("interior", false)))
-	rooms.sort()
+	var rooms := _rooms()
 	if not only.is_empty():
 		rooms = Array(only) if no == 0 else []
 	for i in rooms.size():
@@ -46,8 +50,7 @@ func _quarter(no: int) -> void:
 ## of the picture and wants back in, or he has had enough and goes home.
 func _edge() -> void:
 	var only := OS.get_environment("ROOMS").split(",", false)
-	var rooms: Array = Content.rooms.keys().filter(func(id): return not id in NOT and (id in HALLS or not Content.rooms[id].get("interior", false)))
-	rooms.sort()
+	var rooms := _rooms().filter(func(id): return not id in NOT)
 	var late := 0
 	for id: String in (rooms if only.is_empty() else Array(only)):
 		await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18})
@@ -125,7 +128,7 @@ func _free(p: Vector2) -> bool:
 	return not room().point_blocked(p, 8.0) and p.x > room().edge_west() + 14.0 and p.x < room().edge_east() - 14.0
 
 func _room_of(id: String) -> void:
-	await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18})
+	await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18, "flags": ["found_eli"]})      # (or the scene of the office moves Nico about in the middle of it)
 	kill_all()
 	await frames(3)
 	SceneFlow.busy = true
@@ -223,9 +226,117 @@ func _across() -> void:
 					e.position = from
 					var t := 0
 					while t < 400 and e.position.distance_to(goal) > 4.0:      # his feet alone, without his head
-						e.position = r.move_actor(e, (e._past(goal) - e.position).limit_length(1.2))
+						_step(e, goal)
 						t += 1
 					ways += 1
 					check(t < 400, "across: %s: he gets from %s to %s round %s (he is at %s)" % [id, from.round(), goal.round(), foot, e.position.round()])
 					r.remove_actor(e)
+	# the end of the bridge, a hair's breadth in the lane of the water: he goes on, and does not wait there to be called
+	await evening("cm_canalwalk", "x:663", {"level": 18})
+	kill_all()
+	await frames(3)
+	var late: Enemy = room().spawn_enemy("rats_brawler", Vector2(1182, 253.9))
+	late.position = Vector2(1182, 253.9)
+	for t in 400:
+		if late.position.x < 900.0:
+			break
+		_step(late, Vector2(890, late.position.y))
+	check(late.position.x < 900.0 and late.position.y < 256.0, "across: he walks onto the bridge (he is at %s)" % late.position.round())
 	check(ways > 40, "across: there was something to walk round (%d)" % ways)
+
+## Forty ways in every room from anywhere to anywhere near something solid, with his feet alone: he arrives every time. And no two things
+## stand so close to each other that a broad man gets caught between them (two oil drums did, until 1.8.0). MANY=5000 for more.
+func _ways() -> void:
+	var only := OS.get_environment("ROOMS").split(",", false)
+	var many := int(OS.get_environment("MANY")) if OS.get_environment("MANY") != "" else 40
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	var all := 0
+	for id: String in (_rooms() if only.is_empty() else Array(only)):
+		await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18, "flags": ["found_eli"]})
+		kill_all()
+		await frames(3)
+		var r: Room = room()
+		var feet: Array = r.feet().filter(func(f): return f.size.x < 500.0)
+		if feet.is_empty():
+			continue
+		for i in feet.size():
+			for k in range(i + 1, feet.size()):
+				var a: Rect2 = feet[i]
+				var b: Rect2 = feet[k]
+				var wide := maxf(a.position.x, b.position.x) - minf(a.end.x, b.end.x)
+				var deep := maxf(a.position.y, b.position.y) - minf(a.end.y, b.end.y)
+				var wall: bool = maxf(a.position.y, b.position.y) <= r.walk_top + 2.0      # both stand at the wall, so nobody comes from behind
+				check(wall or not (wide > 0.0 and wide < 18.2 and deep < 4.0), "ways: %s: a man fits between %s and %s" % [id, a, b])
+		var e: Enemy = r.spawn_enemy(OS.get_environment("WHO") if OS.get_environment("WHO") != "" else "dogs_brawler", Vector2(r.width * 0.5, 300))
+		var lost_way := []
+		var n := 0
+		for tries in many * 8:
+			if n >= many:
+				break
+			var c: Vector2 = feet[dice.randi() % feet.size()].get_center()
+			var ends := [Vector2.ZERO, Vector2.ZERO]
+			for i in 2:
+				ends[i] = Vector2(c.x + dice.randf_range(-120, 120), clampf(c.y + dice.randf_range(-40, 40), r.walk_top + 2.0, r.walk_bot - 2.0))
+			if ends.any(func(p): return p.x < r.edge_west() + 14.0 or p.x > r.edge_east() - 14.0 or e._foot_at(p).has_area()):
+				continue
+			n += 1
+			e.position = ends[0]
+			var t := 0
+			while t < 700 and e.position.distance_to(ends[1]) >= 4.0:
+				_step(e, ends[1])
+				t += 1
+			if t >= 700:
+				lost_way.append([ends[0].round(), ends[1].round(), e.position.round()])
+		r.remove_actor(e)
+		all += n
+		check(lost_way.is_empty(), "ways: %s: he arrives every time (%d of %d did not: %s)" % [id, lost_way.size(), n, lost_way.slice(0, 3)])
+	print("NOTE  %d ways" % all)
+
+## And when something stands where he would stand, too wide to reach across, he comes to the open side of Nico (or strikes in passing, from
+## right in front of him or behind him), he does not poke past the corner of it.
+func _other_side() -> void:
+	var tried := 0
+	for id: String in ["oq_brickrow", "cm_gate", "nm_marquee", "rw_dock"]:
+		await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18})
+		kill_all()
+		await frames(3)
+		SceneFlow.busy = true
+		var r: Room = room()
+		for foot: Rect2 in r.feet().duplicate():
+			if foot.size.x < 36.0 or foot.size.x > 160.0 or foot.size.y < 10.0:
+				continue
+			for west: bool in [true, false]:
+				var out := -1.0 if west else 1.0
+				var y := clampf(foot.get_center().y, r.walk_top + 3.0, r.walk_bot - 3.0)
+				var here := Vector2(foot.position.x - 11.0 if west else foot.end.x + 11.0, y)
+				var from := Vector2(foot.end.x + 60.0 if west else foot.position.x - 60.0, y)
+				if not [here, from, here + Vector2(20, 0) * out, here + Vector2(40, 0) * out].all(_free):
+					continue
+				kill_all()
+				nico().position = here
+				var e: Enemy = r.spawn_enemy("dogs_brawler", from)
+				e.position = from
+				var at := []
+				var struck := func(_a, _b, _c, _d):
+					if absf(e.position.x - nico().position.x) < 38.0:      # (a leap or a charge may well begin beside the thing and end past it)
+						at.append((e.position.x - nico().position.x) * out)
+				r.nico_hit.connect(struck)
+				for t in SOON:
+					if not at.is_empty() or not is_instance_valid(e):
+						break
+					nico().hp = nico().max_hp
+					nico().vel = Vector2.ZERO
+					await frames(1)
+				r.nico_hit.disconnect(struck)
+				tried += 1
+				check(not at.is_empty() and at[0] > -2.5, "other_side: %s, beside %s, Nico %s of it: the man comes to the open side (he struck from %s)" % [id, foot, "west" if west else "east", at])
+		kill_all()
+		SceneFlow.busy = false
+	print("NOTE  %d sides" % tried)
+	check(tried >= 5, "other_side: there was something to try (%d)" % tried)
+
+func _step(e: Enemy, goal: Vector2) -> void:
+	var to := e._past(goal) - e.position
+	if to.length() >= 3.0:                     # nearer than that he is there (Enemy._move_toward)
+		e.position = room().move_actor(e, to.limit_length(1.2))

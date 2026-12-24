@@ -46,9 +46,10 @@ play first (the night calls can begin before that).
 - **On a phone or a small tablet** speech bubbles hang beside a face and not before it, big words and cards stay in the picture, the strings of lights
   hang where they can be seen, and the title menu does not reach into the logo.
 - **Nobody is safe behind a crate any more.** Men of every gang walk round what stands between them and Nico. Until now only the tower's
-  staff did: in 180 of 367 places beside a crate, a booth or a pillar nobody reached him within a quarter of a minute, now they do in all of 854.
+  staff did: in 180 of 367 places beside a crate, a booth or a pillar nobody reached him within a quarter of a minute, now they do in all of 877,
+  and from straight above or below it as well.
   Whoever comes in from outside, or has had enough and goes home, gets round what stands at the edge of the picture, too; until now he could
-  stay behind it, and the wave stood still for up to forty seconds.
+  stay behind it, and the wave stood still for up to forty seconds. Two oil drums that caught whoever stepped between them stand a little further apart.
 - **Repairs on the way:** an attack that did not exist kept an enemy's turn forever, and the others stood and waited; the data check now names such a row.
   Three bosses' health bars no longer stay on the screen after a lost fight that is not repeated. A boss who cannot get to where his blow would land
   (a column or a trunk stands there) takes another one after four seconds instead of trying forever. Whoever leaves for the title in the middle

@@ -367,6 +367,7 @@ func _steer() -> void:
 		var desired := Vector2(tp.x + want_side * (rng.x + rng.y) * 0.5, tp.y)
 		var beyond: bool = queues
 		var barred := _foot_at(desired).has_area()
+		var corner := false                   # neither here nor there: past the corner of it, then
 		var run_up := rng.x > 40.0            # a charge or a leap: never from right beside him, whatever stands around
 		if barred and run_up:                 # .. so from this side of what is in the way, if there is room for it
 			var nearer := Vector2(tp.x + want_side * (rng.x + 8.0), tp.y)
@@ -379,6 +380,7 @@ func _steer() -> void:
 				desired = other
 				beyond = true
 			else:                             # .. and there something stands too: from the front, then, or from behind
+				corner = true
 				for off: Vector2 in [Vector2(4, 8), Vector2(-4, 8), Vector2(4, -8), Vector2(-4, -8)]:
 					var front := tp + Vector2(off.x * want_side, off.y)
 					if front.y > room.walk_top + 1.0 and front.y < room.walk_bot - 1.0 and not _foot_at(front).has_area():
@@ -390,7 +392,7 @@ func _steer() -> void:
 		var in_range := (barred and not run_up or adx >= rng.x - 2) and adx <= rng.y + 2
 		if pending_attack in ["e_charge", "otto_charge", "rook_dash", "jett_dash", "sabine_bash"]:
 			depth_ok = absf(position.y - tp.y) <= 6.0
-		elif barred:                          # .. or past the corner of it, as far as the blow reaches
+		elif corner:                          # .. as far as the blow reaches
 			depth_ok = absf(position.y - tp.y) <= float(d.get("depth", 8)) + target.depth_r - 0.5
 		if depth_ok and in_range and (room.on_screen(self, 6) or ally):
 			vel = vel.move_toward(Vector2.ZERO, 900 * DT)
