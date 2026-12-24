@@ -95,7 +95,7 @@ func _follow() -> void:
 		position.y -= lift
 	queue_redraw()
 
-## A voice next to the clock or the meters of the tent moves a little outward rather than down into the fight.
+## A voice next to the clock, the meters of the tent or a name that is being called out moves a little outward rather than down into the fight.
 func _step_aside(r) -> void:
 	var w = Story.world
 	if w == null or not is_instance_valid(w) or not is_inside_tree():
@@ -104,7 +104,8 @@ func _step_aside(r) -> void:
 	var from := position.x
 	for i in 12:
 		var at := get_global_transform_with_canvas()
-		if w.hud.hangs_to(at.origin.x, box.x * 0.5 * at.get_scale().x) == 0.0:
+		var half: float = box.x * 0.5 * at.get_scale().x
+		if w.hud.hangs_to(at.origin.x, half) == 0.0 and (under_card == -INF or at.origin.x - half >= w.hud.card_right()):
 			return
 		var next: float = position.x + out
 		if next + box.x * 0.5 + 4.0 > r.cam_right() or next - box.x * 0.5 - 4.0 < r.cam_left():
@@ -165,6 +166,9 @@ func _draw() -> void:
 	var tip := clampf(from - position.x, r.position.x + 7.0, r.end.x - 7.0)
 	var ink := Color(0.13, 0.09, 0.16)
 	var mouth := 0.0
+	var way := 1.0                     # the tail points down; up at a window whose voice had to go below the clock; from its very middle nowhere
+	if spot != Vector2.INF and position.y - spot.y > 12.0:
+		way = -1.0 if position.y - box.y > spot.y - 2.0 else 0.0
 	if beside != 0 and is_instance_valid(who):
 		mouth = clampf(who.position.y - who.z - who.cur_height() * 0.68 - position.y, 7.0 - box.y, -6.0)
 	for grow in [1.2, 0.0]:
@@ -172,8 +176,9 @@ func _draw() -> void:
 		if beside != 0:
 			var e := r.position.x + 1.0 if beside > 0 else r.end.x - 1.0
 			draw_colored_polygon(PackedVector2Array([Vector2(e, mouth - 3.5 - grow), Vector2(e, mouth + 3.5 + grow), Vector2(e - beside * (6.0 + grow * 1.6), mouth)]), c)
-		else:
-			draw_colored_polygon(PackedVector2Array([Vector2(tip - 3.5 - grow, -1.0), Vector2(tip + 3.5 + grow, -1.0), Vector2(tip, 5.0 + grow * 1.6)]), c)
+		elif way != 0.0:
+			var e := -1.0 if way > 0.0 else 1.0 - box.y
+			draw_colored_polygon(PackedVector2Array([Vector2(tip - 3.5 - grow, e), Vector2(tip + 3.5 + grow, e), Vector2(tip, e + way * (6.0 + grow * 1.6))]), c)
 		var s := StyleBoxFlat.new()
 		s.bg_color = c
 		s.set_corner_radius_all(4 + int(grow))

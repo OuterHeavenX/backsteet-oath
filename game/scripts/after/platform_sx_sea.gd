@@ -181,8 +181,7 @@ func rule_on() -> void:
 	full = int(n("in_hand", 15.0)) + (3 if GameState.ng_cycle > 0 else 0)
 	hand = full
 	if mode == "615":
-		Story.world.hud.set_bulbs(hand, full)
-		flaps.words = short("sx_in_hand")
+		_lamps(hand)
 		line.hint("sx_hint_clock", 7.0)
 	else:
 		best = int(line.book("line_ever").get("late", 0))
@@ -331,6 +330,11 @@ func _end(how: String) -> void:
 	ended = how
 	over = true
 
+## One lamp for every minute he has in hand, and under them it says how many that are.
+func _lamps(left: int) -> void:
+	Story.world.hud.set_bulbs(left, full)
+	flaps.words = short("sx_in_hand %d" % left if left in [0, 1, 15] else "sx_in_hand", left)
+
 ## A minute or two of his are gone.
 func lose(minutes: int, why: String) -> void:
 	if mode == "room" or over:
@@ -344,7 +348,7 @@ func lose(minutes: int, why: String) -> void:
 			GameState.set_flag("sx_late15")
 		flaps.tally(_late_word(late), short("sx_best", best) if best > 0 else "")
 	else:
-		Story.world.hud.set_bulbs(hand, full)
+		_lamps(hand)
 	if mode == "615" and hand <= 0:
 		_end("late")
 		return
@@ -792,7 +796,7 @@ func _call() -> void:
 			return
 	arthur.say(str(said[2]))
 	hand = mini(hand, AGAIN[mini(calls - 1, 1)])
-	Story.world.hud.set_bulbs(hand, full)
+	_lamps(hand)
 	sub = 0.0
 	Audio.play_from("timetable", 0.0)
 	for e in standing():
@@ -851,7 +855,7 @@ func _late() -> bool:
 	room.clear_arena()
 	_lights(false)
 	_at_attention(1000.0)
-	Story.world.hud.set_bulbs(0, full)
+	_lamps(0)
 	Audio.run_down(2.0)
 	var skipper := Things.Skipper.new()
 	skipper.room = room

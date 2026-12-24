@@ -220,7 +220,7 @@ func _last_word() -> void:
 	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28})
 	var t: Node = await curtain_up(1, 0)
 	var heard := {}
-	room().call_from(Vector2(790, 150), "")
+	room().call_from(Vector2(790, 112), "")
 	await frames(3)
 	t.show.gap = 9999                # whatever she says from now on is about him lying there
 	floor_him()
@@ -229,7 +229,7 @@ func _last_word() -> void:
 		if w.top_menu() != null:
 			break
 		for b in room().bubbles:
-			if is_instance_valid(b) and b.spot.distance_to(Vector2(790, 150)) < 2.0:
+			if is_instance_valid(b) and b.spot.distance_to(Vector2(790, 112)) < 2.0:
 				heard[b.get_instance_id()] = true
 	check(heard.size() == 1, "last word: one sentence from the desk (%d)" % heard.size())
 	await press_sheet("stay")

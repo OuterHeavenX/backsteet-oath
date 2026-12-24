@@ -226,7 +226,7 @@ At 100: big word `BRAVO!` at (640, 118), 60 ticks; the bulbs run down to 20 with
 
 ### 5.7 Tess at the microphone
 
-`bt_say(trigger)`: a bubble from her desk, `call_from(Vector2(790, 150), text, 1.4 + 0.045 * letters)`, lamp ON AIR burning, strip `talk`. The desk is always in the picture. At most one line in 360 ticks, one waits, the more important one wins, each line once per evening. The first time an evening is played its own lines; in every repeat each trigger flips a coin between its own line and the pool. A trigger without a line of its own takes the pool. In evening 8 Harold sits in the chair and does it, always with his own lines; in the open ring it is Tess with the pool and the lines `round_5` to `round_40` as those rounds begin.
+`bt_say(trigger)`: a bubble from her desk, `call_from(Vector2(790, 112), text, 1.4 + 0.045 * letters)`, lamp ON AIR burning, strip `talk`. The desk is always in the picture. At most one line in 360 ticks, one waits, the more important one wins, each line once per evening. The first time an evening is played its own lines; in every repeat each trigger flips a coin between its own line and the pool. A trigger without a line of its own takes the pool. In evening 8 Harold sits in the chair and does it, always with his own lines; in the open ring it is Tess with the pool and the lines `round_5` to `round_40` as those rounds begin.
 
 |Trigger|When|Rank|
 |-|-|-|

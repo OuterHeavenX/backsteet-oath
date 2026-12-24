@@ -272,7 +272,7 @@
    "gift_order": ["pies", "mallet", "coins", "peanuts"],
    "star": [640, 281],
    "star_r": [22, 10],
-   "desk": [790, 150],
+   "desk": [790, 112],
    "pancake_r": [30, 13],
    "springs": [[470, 300], [810, 262]],
    "spring_r": [24, 11],

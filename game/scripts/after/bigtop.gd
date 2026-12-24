@@ -950,7 +950,7 @@ func _won(r: int) -> void:
 func _meanwhile(r: int) -> bool:
 	var s: Node = After.parts.get("story")
 	if s != null and s.has_method("after_bout"):
-		if company != null and s._first(s.own().get("after_bout", []), 1) != "":      # the last evening: the ring is full of people who would stand in the way
+		if (company != null or not guests.is_empty()) and s._first(s.own().get("after_bout", []), 1) != "":      # nobody whom he has just beaten stands about in it, and the last evening fills the ring
 			await dark(true, 0.4)
 			if not mine(r) or not valid(world.room):
 				return false

@@ -38,6 +38,7 @@ var bulbs_out := -1              # one of the lit lamps that has gone out again:
 var job: JobHud                  # what a call, a bout or a ride shows, and the plates of the lamps
 var trick_sign: TrickSign        # the Big Top: what the house remembers, under the lamps
 var bulbs_words := 0.0           # height of the words somebody hangs under the lamps; messages begin below them
+var board_to := 0.0              # the timetable of Lamplight Pier hangs this far down, with the words under it (LineFlaps)
 var shown_hp := 0.0
 var cash_flash := 0.0
 var plate: Control
@@ -335,8 +336,8 @@ func _process(delta: float) -> void:
 	if bulbs.visible and bulbs_lit != bulbs_want:
 		bulbs_lit = move_toward(bulbs_lit, bulbs_want, delta * 3.0)
 		bulbs.queue_redraw()
-	var toast_y := 102.0 if stamps.visible else (46.0 + bulbs_words + 14.0 * timer_sub.text.count("\n") if bulbs.visible or timer_sub.text != "" else 34.0)
-	toast_y = maxf(toast_y, job.below())
+	var toast_y := 102.0 if stamps.visible else (bulbs.offset_bottom + 9.0 + bulbs_words + 14.0 * timer_sub.text.count("\n") if bulbs.visible or timer_sub.text != "" else 34.0)
+	toast_y = maxf(toast_y, maxf(job.below(), board_to))
 	if hint_panel.visible:      # it stands below whatever hangs under the clock: the stamps, the lamps and the words of those who light them
 		var hint_y := maxf(60.0, toast_y)
 		if hint_panel.position.y != hint_y:
@@ -395,7 +396,7 @@ func set_bulbs(lit: float, total: int = 12, out: int = -1, at_once: bool = false
 ## Messages begin below them. no_sign() takes them away.
 func set_sign(old: String, last: String, shake: bool = false, flowers: int = 0) -> void:
 	trick_sign.put(old, last, shake, flowers)
-	bulbs_words = 16.0
+	bulbs_words = TrickSign.tall(flowers) + 3.0
 
 func no_sign() -> void:
 	if trick_sign.visible:
@@ -739,6 +740,7 @@ func _update_cinema(delta: float) -> void:
 	obj_label.modulate.a = hud_a
 	job.modulate.a = hud_a
 	trick_sign.modulate.a = hud_a
+	bulbs.modulate.a = hud_a if trick_sign.visible else 1.0          # applause is not counted in a scene; other lamps have something to say there
 	if card_t > 0.0:
 		card_t -= delta
 		card.queue_redraw()

@@ -489,7 +489,11 @@ func _once(what: String) -> bool:
 func _physics_process(_d: float) -> void:
 	if room == null or tent.show != self:
 		return
-	if tent.state in ["", "curtain"] or After.paying or murmur == null:      # null: he left while the curtain was still black
+	var out: bool = room.room_id != "bw_bigtop"          # a scene after the evening goes out on the pier: no meter there, and no house to be heard
+	for a in [murmur, claps]:
+		if a != null and a.stream_paused != out:
+			a.stream_paused = out
+	if tent.state in ["", "curtain"] or After.paying or murmur == null or out:      # null: he left while the curtain was still black
 		_dark_screen()
 		return
 	if get_tree().paused:

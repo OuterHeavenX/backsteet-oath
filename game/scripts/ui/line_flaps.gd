@@ -37,7 +37,6 @@ static func put(on: HUD, stop: Node) -> LineFlaps:
 	b.hud = on
 	b.whose = stop
 	b.add_to_group("hangs")
-	b.set_meta("to", TOP + H + 3.0)          # (HUD.hangs_to: bubbles and big words stay below)
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.place(b, Control.PRESET_CENTER_TOP, -W * 0.5, TOP, W, H + 36.0)
 	on.add_child(b)
@@ -59,12 +58,19 @@ func _hang(on: bool) -> void:
 	var y := TOP + H + 1.0 if on else 25.0
 	hud.bulbs.offset_top = y
 	hud.bulbs.offset_bottom = y + 12.0
-	hud.bulbs_words = y - 25.0 + 14.0 if on else 0.0
+	hud.bulbs_words = 14.0 if on else 0.0
+	_ends(on)
 	if on:
 		_stand()
 	else:
 		hud.bulbs.offset_left = -90.0
 		hud.bulbs.offset_right = 90.0
+
+## The board with the two words under it ends here: bubbles hang below that, and messages (HUD.hangs_to, HUD.board_to).
+func _ends(on: bool) -> void:
+	var low := TOP + H + (3.0 if _tally[0] == "" else 25.0)
+	set_meta("to", low)
+	hud.board_to = low + 3.0 if on else 0.0
 
 func away() -> void:
 	if is_queued_for_deletion():
@@ -101,6 +107,8 @@ func tally(left: String, right: String = "") -> void:
 	if left != _tally[0]:
 		_tally_hit = 1.0
 	_tally = [left, right]
+	if is_instance_valid(hud):
+		_ends(true)
 	queue_redraw()
 
 func _process(delta: float) -> void:

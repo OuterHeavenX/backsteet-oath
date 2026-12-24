@@ -7,7 +7,7 @@ extends "res://tests/after_base.gd"
 ## (evening, level, punch / kick / clever: somebody who answers every trick).
 
 const PARTS := ["whole_count", "duke", "pikes", "ten", "otto", "jett", "duke_wins", "pikes_wins", "otto_wins", "jett_wins", "broken_1", "broken_2",
-	"broken_3", "broken_4", "idle", "company", "measure"]
+	"broken_3", "broken_4", "idle", "company", "drummer", "measure"]
 
 var lost := 0                        # health Nico has lost since _guest_in()
 
@@ -159,6 +159,27 @@ func _otto_wins() -> void:
 
 func _jett_wins() -> void:
 	await _wins(4)
+
+## Whoever comes to Nico after a main event has him to himself: the one he has just beaten does not stand between them.
+func _drummer() -> void:
+	for no in [1, 2]:
+		var t: Node = await _guest_in(no)
+		GameState.after["story"] = {"list": 1, "drum": 2, "stand": 0}
+		for l in Content.after.lamps.lamps:
+			GameState.after.lamps[l.id] = 1
+		await quiet_moment()
+		for g in t.guests:
+			_place(g.b, 700, 280)
+			g.b.hp = 1
+		await brawl("punch", func(): return t.state != "guest", 2400)
+		check(await until(func(): return int(GameState.after.story.drum) == 3, 3000), "drummer: he comes after evening %d" % no)
+		await frames(30)
+		check(enemies().is_empty(), "drummer: evening %d: nobody else stands in the ring" % no)
+		await snap("drummer_%d" % no)
+		check(await until(func(): return w.top_menu() is ResultSheet, 14000), "drummer: evening %d: then the sheet" % no)
+		await press_sheet("stay")
+		await frames(60)
+		tidy("drummer %d" % no)
 
 func _measure() -> void:
 	for row in OS.get_environment("MEASURE").split(",", false):

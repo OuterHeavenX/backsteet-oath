@@ -263,7 +263,7 @@ func _draw_paper() -> void:
 		_text(UIKit.font_num, r.position + Vector2(9, 26), fields[i][1], 13.0, fields[i][2])
 	y += 37.0
 	# what else there is to say: a lamp above all, then the numbers, then what somebody said
-	var bottom := 236.0 if not data.has("more") and data.get("go", []).size() < 3 else 197.0
+	var bottom := 197.0 if data.has("more") else (218.0 if data.get("go", []).size() > 2 else 236.0)      # above the buttons: three, a high one, a low one
 	for id in data.get("lamps", []).slice(0, 1):
 		var l: Dictionary = After.lamps.lamp(id)
 		var on := t >= DONE

@@ -1,8 +1,8 @@
 class_name TrickSign
 extends Control
 ## The sign of the Big Top, under the row of bulbs: what the house remembers. Two plates, the older trick at the left (dim), the last one
-## at the right (bright). A new trick pushes the old ones over, the same one again shakes the right plate, and beside them hangs a paper
-## flower for every BRAVO of the evening. See HUD.set_sign().
+## at the right (bright). A new trick pushes the old ones over, the same one again shakes the right plate, and under the left one hangs a
+## garland with a paper flower for every BRAVO of the evening (beside the plates the voice from the desk has its place). See HUD.set_sign().
 
 const PLATE := Vector2(86, 13)
 const GAP := 4.0
@@ -41,6 +41,10 @@ func put(a: String, b: String, shake: bool, count: int) -> void:
 	visible = true
 	queue_redraw()
 
+## How far down it hangs, with so many flowers.
+static func tall(count: int) -> float:
+	return PLATE.y + (13.0 if count > 0 else 0.0)
+
 func away() -> void:
 	visible = false
 	old = ""
@@ -71,9 +75,19 @@ func _draw() -> void:
 		draw_set_transform(Vector2(x + step + PLATE.x - 14.0, PLATE.y + 3.0), deg_to_rad(-6.0))
 		_words("AGAIN?", Vector2(-34, 5), 68.0, 12, Color(1.0, 0.72, 0.60, a))
 		draw_set_transform(Vector2.ZERO)
-	for i in mini(flowers, 8):
-		var k := 1.0 + (2.0 * _bloom if i == flowers - 1 else 0.0)
-		_flower(Vector2(x + step * 2.0 + 5.0 + i * 10.0, PLATE.y * 0.5), k, PAPER[i % PAPER.size()])
+	var n := mini(flowers, 8)
+	var thread := PackedVector2Array([Vector2(x + 2.0, PLATE.y + 1.0)])
+	var at := PackedVector2Array()
+	for i in n:
+		var u2 := (i + 0.5) / n
+		at.append(Vector2(x + PLATE.x * (0.5 + (u2 - 0.5) * minf(1.0, n * 0.15 + 0.1)), PLATE.y + 5.0 + 3.0 * sin(PI * u2)))
+		thread.append(at[i])
+	thread.append(Vector2(x + PLATE.x - 2.0, PLATE.y + 1.0))
+	if n > 0:
+		draw_polyline(thread, Color(0.05, 0.03, 0.07, 0.85), 2.4, true)
+		draw_polyline(thread, Color("b99a64"), 1.0, true)
+	for i in n:
+		_flower(at[i], 1.0 + (2.0 * _bloom if i == flowers - 1 else 0.0), PAPER[i % PAPER.size()])
 
 ## `light` 1 = the last trick, 0 = the older one. An empty plate is a dark board with two screws.
 func _plate(x: float, s: String, light: float, alpha: float) -> void:

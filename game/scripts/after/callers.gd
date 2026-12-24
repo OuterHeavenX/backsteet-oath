@@ -822,9 +822,9 @@ func _bench(room) -> void:
 	st._open(room, 1022.0, 1.7, 196.0)
 	Audio.stop_music(0.5)
 	var p: Player = room.player
-	var f := person(room, "frank", Vector2(1038, 227), {"facing": -1})
+	var f := person(room, "frank", Vector2(1034, 227), {"facing": -1})
 	room.act(f, "drum_air", -1)
-	p.position = Vector2(1004, 227)
+	p.position = Vector2(1008, 227)
 	room.act(p, "sit", 1)
 	await dark(false, 0.5)
 	if valid(room):
