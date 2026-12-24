@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 ## MEASURE=1:18:punch,3:30:clever,.. with ONLY=measure plays these main events and prints how long they take and what they cost Nico
 ## (evening, level, punch / kick / clever: somebody who answers every trick).
 
-const PARTS := ["duke", "pikes", "ten", "otto", "jett", "duke_wins", "pikes_wins", "otto_wins", "jett_wins", "broken_1", "broken_2",
+const PARTS := ["whole_count", "duke", "pikes", "ten", "otto", "jett", "duke_wins", "pikes_wins", "otto_wins", "jett_wins", "broken_1", "broken_2",
 	"broken_3", "broken_4", "idle", "company", "measure"]
 
 var lost := 0                        # health Nico has lost since _guest_in()
@@ -544,3 +544,41 @@ func _company() -> void:
 	t.give_up()
 	await frames(30)
 	tidy("company")
+
+# ---------------------------------------------------------------- the whole count
+## Three pancakes, three fish sent back, Otto over the curb three times, Jett off the bar twice: with the two other stars of the evening in his
+## pocket the last one brings the guest's hat, there and then.
+func _whole_count() -> void:
+	for row in [[1, "pancake", 3, "c", "chef"], [2, "tuna", 3, "b", "rain"], [3, "bull", 3, "c", "bowler"], [4, "bar", 2, "c", "goggles"]]:
+		var no: int = row[0]
+		var t: Node = await _guest_in(no)
+		for k in ["a", "b", "c"]:
+			if k != row[3]:
+				GameState.set_flag("bt_%d%s" % [no, k])
+		var g: BtGuest = t.guests[1] if no == 2 else t.guests[0]
+		var star := "bt_%d%s" % [no, row[3]]
+		var tries := 0
+		while int(t.show.stars.get(row[1], 0)) < int(row[2]) and tries < 12:
+			tries += 1
+			check(not GameState.has_flag(star) and not GameState.has_prize(row[4]), "whole_count: %s is not his yet" % star)
+			for x in t.guests:
+				x.b.hp = x.b.max_hp
+			if no == 2:
+				await _tuna_up(t)
+			else:
+				_place(nico(), 560, 290)
+				_place(g.b, 720, 280)
+				await _call(g)
+			var from := room().ticks
+			while g.trick_on and room().ticks - from < 1500:
+				if not await _clever(t, no):
+					steer(Vector2.ZERO)
+					await frames(1)
+			steer(Vector2.ZERO)
+			await _over(g)
+			await frames(90)
+		check(GameState.has_flag(star), "whole_count: %s after %d of %d (%d tries)" % [star, t.show.stars.get(row[1], 0), row[2], tries])
+		check(GameState.has_prize(row[4]), "whole_count: and the hat of the evening, %s" % row[4])
+		t.give_up()
+		await frames(40)
+		tidy("whole_count")
