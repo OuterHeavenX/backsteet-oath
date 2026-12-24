@@ -18,7 +18,7 @@
  "bt_rules": ["sfx:barrel_roll", "sfx:crowd_ooh", "sfx:save", "sfx:spring", "thing:trampoline", "weapon:barrel"],
  "call_carry": ["hat:lobster", "hat:swan", "sfx:bottle_clink", "sfx:clack", "sfx:creak", "sfx:gong_soft", "sfx:icicle", "sfx:plates", "sfx:splash", "sfx:surf", "sfx:whoosh"],
  "call_chase": ["hat:woolcap", "sfx:car_bell", "sfx:crate_fall", "sfx:deny", "sfx:foghorn", "sfx:tire_bounce", "sfx:tuba_blat", "thing:loot_anchor", "thing:loot_book", "thing:loot_gloria", "thing:loot_horn", "thing:loot_portrait", "thing:loot_tuba", "thing:moved_bike", "weapon:tire", "weapon:trunk"],
- "call_clear": ["sfx:ball_thud", "sfx:clack", "sfx:dog_bark", "thing:folding_seat", "weapon:shovel"],
+ "call_clear": ["sfx:ball_thud", "sfx:clack", "sfx:dog_bark", "thing:crate_cards", "thing:folding_seat", "thing:street_ball", "weapon:shovel"],
  "call_dark": ["sfx:breaker", "sfx:breaker_off", "sfx:click", "sfx:neon_buzz_loop"],
  "call_duel": ["sfx:crowd_cheer", "sfx:crowd_ooh", "sfx:slippers", "sfx:tuna_slap", "weapon:bat", "weapon:chain", "weapon:fish"],
  "call_hat": ["sfx:boss_intro", "sfx:ko"],
