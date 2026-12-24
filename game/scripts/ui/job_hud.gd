@@ -36,6 +36,8 @@ var plate_sub := ""
 var plate_low := false
 var plate_lamp := 0
 var plate_t := 0.0
+var _card := false                   # the name of a district lies over all this
+var bag_to := 0.0                    # what he carries on Line 4 hangs this far down at the left
 var signs_to := 0.0                  # the three signs of Line 4 hang this far down: a hint about them must not hang over them
 const PLATE_SECS := 2.85
 
@@ -107,6 +109,14 @@ func lamp_plate(title: String, sub: String = "", lamp: int = 0) -> void:
 func below() -> float:
 	return maxf(signs_to, _below())
 
+## What hangs under his plate at the left ends here: a bubble stays out of it.
+func left_to() -> float:
+	return maxf(bag_to, 78.0 if slip_text != "" else 0.0)
+
+## The strip and the bells under the clock end here (HUD.hangs_to).
+func hangs() -> float:
+	return 78.0 if not bell_rows.is_empty() else (66.0 if strip_label != "" else 0.0)
+
 func _below() -> float:
 	if plate_t > 0.0:
 		return 106.0 if plate_low else 88.0
@@ -130,7 +140,10 @@ func _process(delta: float) -> void:
 		if _flap[i] < 1.0:
 			_flap[i] = minf(1.0, _flap[i] + delta * 7.5)
 			again = true
-	if plate_t > 0.0 and not get_tree().paused:
+	if _card != _behind_card():
+		_card = not _card
+		again = true
+	if plate_t > 0.0 and not get_tree().paused and not _card:
 		plate_t -= delta
 		again = true
 	if _bell_words > 0.0 and not get_tree().paused:
@@ -148,12 +161,17 @@ func _draw() -> void:
 		_draw_strip()
 	if not bell_rows.is_empty() and plate_t <= 0.0:
 		_draw_bells()
-	if slip_text != "":
+	if slip_text != "" and not _card:
 		_draw_slip()
 	if not rows.is_empty():
 		_draw_board()
-	if plate_t > 0.0:
+	if plate_t > 0.0 and not _card:
 		_draw_lamp_plate()
+
+## On a phone the name of a district comes in right where the slip and the plate of a lamp hang: they wait until it has gone.
+func _behind_card() -> bool:
+	var hud = get_parent()
+	return hud is HUD and hud.card_t > 0.0 and hud.size.y * 0.36 < 122.0
 
 func _words(f: Font, at: Vector2, s: String, fs: int, col: Color, w: float = -1.0, how: int = HORIZONTAL_ALIGNMENT_LEFT, ink: int = 4) -> void:
 	draw_string_outline(f, at, s, how, w, fs, ink, Color(0.05, 0.03, 0.07, 0.92 * col.a))

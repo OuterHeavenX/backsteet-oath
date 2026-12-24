@@ -3,10 +3,11 @@ extends Node2D
 ## A few words in a bubble over somebody's head while the fight goes on ("Allow me, sir."). It follows the speaker,
 ## leaves with them and never stops the game. Use `room.call_out(who, text)`; `room.call_from(point, text)` is a voice
 ## out of a window or from behind a door. Long lines are broken into two or three. Where two would lie over each other, the
-## later one goes above.
+## later one goes above. Where the picture ends right above the speaker's head (a phone) it hangs beside his face instead of before it.
 
 const PAD := Vector2(5, 2)
 const LINE := 36                 # letters in a row
+const BESIDE := 17.0             # from the middle of a head to a bubble beside it
 const GAP := 7.0                 # between two bubbles, for the upper one's tail
 
 var who: Actor = null
@@ -17,6 +18,7 @@ var age := 0
 var box := Vector2.ZERO
 var paper := Color(0.99, 0.97, 0.90)
 var lift := 0.0                  # how far it has gone up (or down) for an older one
+var beside := 0                  # 1 = to the right of his head, -1 = to the left, 0 = above it
 var _label: Label
 
 func setup(speaker: Actor, text: String, ticks: int, col: Color) -> void:
@@ -70,13 +72,41 @@ func _follow() -> void:
 		var half := box.x * 0.5 + 4.0
 		x = clampf(x, r.cam_left() + half, maxf(r.cam_left() + half, r.cam_right() - half))
 	position = Vector2(x, who.position.y - who.z - who.cur_height() - who.overhead - 10.0 if spot == Vector2.INF else spot.y)
+	if spot != Vector2.INF and r != null:
+		_step_aside(r)
 	var sight := _in_sight()
+	if spot == Vector2.INF and r != null:
+		var hides := sight.x + box.y - position.y       # so far it would come down over his face
+		if hides < 8.0:
+			beside = 0
+		elif hides > 14.0 and beside == 0:
+			beside = 1 if r.cam_right() - who.position.x >= who.position.x - r.cam_left() else -1
+		if beside != 0:
+			position.x = clampf(who.position.x + beside * (box.x * 0.5 + BESIDE), r.cam_left() + box.x * 0.5 + 4.0, r.cam_right() - box.x * 0.5 - 4.0)
+			sight = _in_sight()
 	position.y = clampf(position.y, sight.x + box.y, maxf(sight.x + box.y, sight.y))
 	if r != null:
 		var want := _make_way(r, sight.x)
 		lift = want if age == 0 else lerpf(lift, want, 0.3)
 		position.y -= lift
 	queue_redraw()
+
+## A voice next to the clock or the meters of the tent moves a little outward rather than down into the fight.
+func _step_aside(r) -> void:
+	var w = Story.world
+	if w == null or not is_instance_valid(w) or not is_inside_tree():
+		return
+	var out := 4.0 if position.x > r.cam_x else -4.0
+	var from := position.x
+	for i in 12:
+		var at := get_global_transform_with_canvas()
+		if w.hud.hangs_to(at.origin.x, box.x * 0.5 * at.get_scale().x) == 0.0:
+			return
+		var next: float = position.x + out
+		if next + box.x * 0.5 + 4.0 > r.cam_right() or next - box.x * 0.5 - 4.0 < r.cam_left():
+			break
+		position.x = next
+	position.x = from
 
 func rect() -> Rect2:
 	return Rect2(position.x - box.x * 0.5, position.y - box.y, box.x, box.y)
@@ -110,13 +140,14 @@ func _in_sight() -> Vector2:
 	var at := get_global_transform_with_canvas()
 	var k := maxf(at.get_scale().y, 0.01)
 	var low: float = 3.0 + (w.hud.bar_top.get_global_rect().end.y if w.hud.bar_top.visible else 0.0)
-	for note in w.hud.toast_box.get_children():      # under a message, not behind it
-		if note is Control and note.modulate.a > 0.3 and absf(at.origin.x - note.get_global_rect().get_center().x) < box.x * 0.5 * k + note.size.x * 0.5 + 2.0:
+	for note in w.hud.toast_box.get_children() + [w.hud.hint_panel]:      # under a message, not behind it
+		if note is Control and note.is_visible_in_tree() and note.modulate.a > 0.3 and absf(at.origin.x - note.get_global_rect().get_center().x) < box.x * 0.5 * k + note.size.x * 0.5 + 2.0:
 			low = maxf(low, note.get_global_rect().end.y + 3.0)
+	low = maxf(low, w.hud.hangs_to(at.origin.x, box.x * 0.5 * k) + 3.0)      # nor on the clock
 	var plate: Control = w.hud.plate
 	if plate.is_visible_in_tree() and plate.modulate.a > 0.1 and at.origin.x - box.x * 0.5 * k < plate.get_global_rect().end.x:
-		low = maxf(low, plate.get_global_rect().end.y + 3.0)
-	var under := INF
+		low = maxf(low, maxf(plate.get_global_rect().end.y, w.hud.get_global_rect().position.y + w.hud.job.left_to()) + 3.0)
+	var under: float = position.y + (w.hud.get_global_rect().end.y - 9.0 - at.origin.y) / k      # nor behind the strip with the buttons
 	var bar: Control = w.hud.boss_box
 	if bar.is_visible_in_tree() and absf(at.origin.x - bar.get_global_rect().get_center().x) < (box.x * k + bar.size.x) * 0.5 + 6.0:
 		under = position.y + (bar.get_global_rect().position.y - 8.0 - at.origin.y) / k
@@ -127,9 +158,16 @@ func _draw() -> void:
 	var from := spot.x if spot != Vector2.INF else (who.position.x if is_instance_valid(who) else position.x)
 	var tip := clampf(from - position.x, r.position.x + 7.0, r.end.x - 7.0)
 	var ink := Color(0.13, 0.09, 0.16)
+	var mouth := 0.0
+	if beside != 0 and is_instance_valid(who):
+		mouth = clampf(who.position.y - who.z - who.cur_height() * 0.68 - position.y, 7.0 - box.y, -6.0)
 	for grow in [1.2, 0.0]:
 		var c := ink if grow > 0.0 else paper
-		draw_colored_polygon(PackedVector2Array([Vector2(tip - 3.5 - grow, -1.0), Vector2(tip + 3.5 + grow, -1.0), Vector2(tip, 5.0 + grow * 1.6)]), c)
+		if beside != 0:
+			var e := r.position.x + 1.0 if beside > 0 else r.end.x - 1.0
+			draw_colored_polygon(PackedVector2Array([Vector2(e, mouth - 3.5 - grow), Vector2(e, mouth + 3.5 + grow), Vector2(e - beside * (6.0 + grow * 1.6), mouth)]), c)
+		else:
+			draw_colored_polygon(PackedVector2Array([Vector2(tip - 3.5 - grow, -1.0), Vector2(tip + 3.5 + grow, -1.0), Vector2(tip, 5.0 + grow * 1.6)]), c)
 		var s := StyleBoxFlat.new()
 		s.bg_color = c
 		s.set_corner_radius_all(4 + int(grow))

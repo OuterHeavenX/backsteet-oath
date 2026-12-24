@@ -100,7 +100,12 @@ class Hud extends Control:
 	static func place(room: Node, at: Vector2) -> Vector2:
 		return room.world_node.get_global_transform_with_canvas() * at
 
+	func _exit_tree() -> void:
+		if is_instance_valid(line.world) and is_instance_valid(line.world.hud):
+			line.world.hud.job.bag_to = 0.0
+
 	func _process(d: float) -> void:
+		line.world.hud.job.bag_to = 0.0 if not is_visible_in_tree() else (111.0 if line.heat > 0 else 95.0)
 		_clock += d
 		_rule_t = maxf(0.0, _rule_t - d)
 		_new = maxf(0.0, _new - d * 2.5)

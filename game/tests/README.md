@@ -33,7 +33,7 @@ ONLY=fence,queue godot --headless --fixed-fps 60 res://tests/act4_west_tests.tsc
 `act4_base.gd` holds what the suites of Act IV share, `after_base.gd` what those of A Hundred Lamps share. A whole one can take longer
 than five minutes: run its parts side by side (`ONLY=`).
 
-- A part of an `after_*` suite takes photographs at every `await snap("name")` when `SNAP=<folder>` is set and the game has a window
+- A part of an `after_*` suite takes photographs at every `await snap("name")` when `SNAP=<folder>` is set and the game has a window; `TOUCH=1` = with the pad and the five buttons, `LARGE=1` = with large letters
   (`xvfb-run`, without `--headless`); in an ordinary run these lines do nothing.
 - `after_play` takes `COUNT` `LEVEL` `LAMPS` `HEAT` `BUTTON=punch|kick|both` `SEED` `GOD=0` (he can be knocked out) and `ROWS=nc_a,nc_b`
   (only these calls): with them it is the measuring tool for how hard the calls are.

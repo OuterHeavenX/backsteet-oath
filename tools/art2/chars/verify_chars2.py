@@ -10,6 +10,8 @@ MIN = dict(idle=6, walk=8, run=8, jump=3, land=2, punch_a=4, punch_b=4, punch_c=
 CIV = ['idle', 'walk', 'run', 'talk', 'cower', 'victory']
 ATTACKS = ['punch_a', 'punch_b', 'punch_c', 'kick', 'kick_c', 'jump_kick', 'jump_punch', 'run_punch', 'dropkick',
            'throw', 'swing', 'sweep', 'rising_kick', 'slam']
+# The game asks these three couples for one picture each: Eli and Mara for `squeeze`, the guests of the ball for `dance`.
+ONLY = dict(pair_eli_mara=dict(squeeze=5), pair_townb_townd=dict(dance=8), pair_townc_towna=dict(dance=8))
 PAIR = dict(dance=8, hug=5, kiss=6, shoulder=4, forehead=3, dance_twirl=8, dance_dip=6)    # drawn pictures of a couple (pair.py)
 V1D = os.path.join(D, '..', 'characters')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,7 +20,8 @@ bad = 0
 ids = sys.argv[1:] or sorted(f[:-5] for f in os.listdir(D) if f.endswith('.json'))
 RANGES = {'normal': (92, 100), 'slim': (92, 100), 'tall': (96, 108), 'heavy': (104, 116), 'big': (104, 120),
           'kid': (76, 84), 'elder': (84, 100), 'ed': (104, 120),         # ed = Little Ed, a wider 'big'
-          'quill': (96, 108), 'twins': (104, 120), 'georgina': (84, 100), 'georgina_coat': (80, 92), 'clerk': (76, 92)}   # as tall, big, elder; the clerk is meant to be small
+          'quill': (96, 108), 'twins': (104, 120), 'georgina': (84, 100), 'georgina_coat': (80, 92), 'clerk': (76, 92),     # as tall, big, elder; the clerk is meant to be small
+          'l_tea': (84, 100), 'l_gate': (104, 116), 'l_bell': (104, 116)}                    # Mrs. Finch bows over her tray; the men with the gate and the bell are heavies
 
 
 def body_height(cid):
@@ -61,7 +64,7 @@ for cid in ids:
             errs.append('bad frame list ' + k)
     if 'pair' in js:
         import pair
-        for k, m in (dict(stand=2, walk=8) if tuple(js['pair']) in pair.ARM else PAIR).items():
+        for k, m in (dict(stand=2, walk=8) if tuple(js['pair']) in pair.ARM else ONLY.get(cid, PAIR)).items():
             if k not in a or len(set(a[k]['frames'])) < m or len(a[k].get('spots', ())) != 2:
                 errs.append('pair ' + k)
         for i, f in enumerate(js['frames']):

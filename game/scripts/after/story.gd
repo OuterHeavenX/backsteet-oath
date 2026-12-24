@@ -309,8 +309,9 @@ class Bit extends Node2D:
 			if not is_instance_valid(hand):
 				queue_free()
 				return
-			var h := hand.hand_point()
-			position = hand.position + Vector2(0, 0.4)
+			var held := hand.scripted_anim.begins_with("hold_")       # also before whoever holds this hand, and she stands a step nearer to us
+			var h := hand.hand_point() - Vector2(0, 2.6 if held else 0.0)
+			position = hand.position + Vector2(0, 3.0 if held else 0.4)
 			scale.x = hand.facing
 			set_meta("at", h)
 			queue_redraw()
@@ -866,8 +867,10 @@ func _bandage(room) -> void:
 			return
 	var b := _bit(room, room.player.position, func(n):
 		var h: Vector2 = n.at_hand()
-		var out := Vector2(1, 0.1) if str(n.hand.scripted_anim).begins_with("hold_") else Vector2(0.2, 1)
-		n.draw_set_transform(h - out * 0.9, out.angle(), Vector2(0.86, 1.0))      # round the palm; his fingers look out of it
+		var pose := str(n.hand.scripted_anim)
+		var out := Vector2(0.76, 0.65) if pose.begins_with("hold_hand") else (Vector2(1, 0.1) if pose.begins_with("hold_") else Vector2(0.2, 1))
+		var k := 0.74 if pose.begins_with("hold_hand") else 1.0                   # his hand in hers: only what looks out between the fingers and the cuff
+		n.draw_set_transform(h - out * 0.9, out.angle(), Vector2(0.86, 1.0) * k)      # round the palm; his fingers look out of it
 		n.draw_circle(Vector2.ZERO, 3.3, INK)
 		n.draw_circle(Vector2.ZERO, 2.7, Color("f6f0e4"))
 		for x in [-0.9, 0.8]:

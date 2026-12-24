@@ -2,7 +2,7 @@
 bandage, a cap in both hands, a driver at his window.
 
 A pose with whole='story' is drawn as always, step by step, with these keys on top (story() below):
-  cap        (colour, degrees, scale, where)   a flat cap: where = 'both' lies before the body between the two hands, 'near' in the near hand
+  cap        (colour, degrees, scale, where)   a flat cap: where = 'both' is held before the body in the two hands, 'near' in the near hand
   bare       True: the hat of the spec is off (the hair under it stays)
   card       degrees                a small card in the far hand, 'words' = lines written on it, a pencil in the near hand (False: only the card)
 The broom is NOT in the picture (callers.gd draws it): the near hand is the upper one, wang = the direction of the stick from there to the
@@ -19,11 +19,15 @@ from wear_ring import also
 from wear_sea import long_coat
 from wear_strands import at, hp, insert, seqs
 
+def mixc(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
 PAPER = Mat((255, 250, 232), (206, 190, 196), (255, 255, 250))
 PEAK = Mat(hexc('#4a3040'), hexc('#2a1a30'), hexc('#7a5a68'))
 BROOM_GRIP = 8.6
 WIDE = (-30.0, -58.0, 30.0, 2.0)
-FRANKS, DUKES = '#86b494', '#56708f'
+FRANKS, DUKES = '#e6cc8e', '#56708f'          # Frank's is a wheat tweed: a green one turned into gray iron under the red lamp of the booth
 
 
 # ============================================================================= what the poses put into the picture
@@ -45,6 +49,30 @@ def _cap(f, col, ang, k, where):
         g.line(tt(catmull([(x - 0.10, 0.22), (x - 0.02, -0.16), (-0.06 + 0.35 * x, -0.60)], False, 4)), 0.75, m.shadow, 0.9)
     g.line(tt(catmull([(-0.88, 0.12), (0.0, 0.14), (1.04, 0.0)], False, 4)), 0.9, m.shadow)
     g.dot(*T(-0.10, -0.62), 0.55, m.light)
+    g.commit()
+
+
+def _cap_both(f, col, ang, k, _):
+    """The same cap turned a little towards us in two hands: a round crown in eight pieces, a band, a short peak, his far thumb over the edge."""
+    s, m = f.s, Mat(hexc(col), mixc(hexc(col), (74, 48, 64), 0.42), mixc(hexc(col), (255, 255, 250), 0.5))
+    c = add(mul(add(s.fist_n, s.fist_f), 0.5), (0.4, -0.8))
+    a, kk = math.radians(ang), f.R * k
+    T = lambda x, y: add(c, rot((x * kk, y * kk), a))
+    tt = lambda pts: [T(x, y) for x, y in pts]
+    g = f.cv.group()
+    g.fill(g.mask(polys=[tt(catmull([(0.30, 0.16), (0.94, 0.06), (1.34, 0.24), (1.28, 0.42), (0.80, 0.46), (0.34, 0.40)], True, 5))]), PEAK, shade=0.3, hi=0.3)
+    g.commit()
+    g = f.cv.group()
+    g.fill(g.mask(polys=[tt(catmull([(-0.90, 0.26), (-1.08, -0.12), (-0.88, -0.58), (-0.14, -0.82), (0.62, -0.66), (1.06, -0.22), (1.06, 0.10), (0.46, 0.28), (-0.30, 0.34)], True, 6))]), m, shade=0.55, hi=0.5)
+    for x in (-0.62, -0.08, 0.48):
+        g.line(tt(catmull([(x - 0.08, 0.20), (x - 0.04, -0.24), (-0.04 + 0.42 * x, -0.76)], False, 4)), 0.7, m.shadow, 0.95)
+    g.line(tt(catmull([(-1.02, -0.22), (0.0, -0.32), (1.00, -0.28)], False, 4)), 0.5, m.shadow, 0.6)
+    g.line(tt(catmull([(-0.96, 0.12), (0.02, 0.18), (1.10, 0.0)], False, 4)), 1.0, PEAK.base)
+    g.dot(*T(-0.10, -0.81), 0.7, PEAK.base)
+    g.commit()
+    g = f.cv.group()
+    x, y = s.fist_f
+    g.fill(g.mask(polys=[catmull([(x - 1.9, y + 2.4), (x - 1.5, y + 0.2), (x - 0.2, y - 0.9), (x + 1.4, y - 0.2), (x + 2.0, y + 2.4), (x, y + 3.2)], True, 5)]), f.L.skin, shade=0.4, hi=0.3)
     g.commit()
 
 
@@ -72,7 +100,7 @@ def story(f, _):
         f.L.spec = dict(f.L.spec, hat=None)
     st = f.steps()
     if p.get('cap'):
-        st = insert(st, 'arm_n', 'cap', lambda: _cap(f, *p['cap']), before=True)
+        st = insert(st, 'arm_n', 'cap', lambda: (_cap_both if p['cap'][3] == 'both' else _cap)(f, *p['cap']), before=True)
     if p.get('card') is not None:
         st = insert(st, 'arm_f', 'card', lambda: _card(f, p['card'], p.get('words', 0)))
         if p.get('to') is not None:
@@ -192,13 +220,13 @@ def frank(A):
 
     def z(**kw):
         return T(**dict({k: base[k] for k in ('hip', 'lean', 'twist', 'tilt', 'fn', 'ff', 'toe_f', 'expr')}, **kw))
-    q = dict(hn=(6.0, -20.2), hf=(13.8, -19.8), hand_n='fist', hand_f='fist', eb_n='back', eb_f='down', fist_ang_n=4.0, fist_ang_f=8.0, far_arm_front=True, cap=(FRANKS, 12.0, 0.88, 'both'), lean=2.0)
+    q = dict(hn=(6.0, -20.2), hf=(13.8, -19.8), hand_n='fist', hand_f='fist', eb_n='back', eb_f='down', fist_ang_n=4.0, fist_ang_f=8.0, far_arm_front=True, cap=(FRANKS, -3.0, 0.92, 'both'), lean=2.0)
     kit = [T(**dict(dict(p), snare=False)) for p in A['drum']['frames']]        # at the painted drums of the bandstand: his brushes, no drum of his own
     A['brushes'] = seqs([kit[0], kit[3]], seq=[0, 0, 0, 0, 0, 0, 0, 1], fps=5)
     A['brush_beat'] = once([kit[2], kit[1], kit[0]], fps=8)
-    A['cap_hold'] = seqs([z(tilt=6.0, look=(1.0, 0.7), **q), z(tilt=7.5, look=(1.0, 0.7), **dict(q, hn=(6.0, -19.8), hf=(14.0, -19.2), cap=(FRANKS, 5.0, 0.88, 'both'))), z(tilt=-2.0, look=(1.0, -0.1), **q)],
+    A['cap_hold'] = seqs([z(tilt=6.0, look=(1.0, 0.7), **q), z(tilt=7.5, look=(1.0, 0.7), **dict(q, hn=(6.0, -19.8), hf=(14.0, -19.2), cap=(FRANKS, 4.0, 0.92, 'both'))), z(tilt=-2.0, look=(1.0, -0.1), **q)],
                          seq=[0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 2, 2, 2, 2], fps=4)
-    A['cap_hold_talk'] = seqs([z(tilt=0.0, **dict(q, expr='talk')), z(tilt=-2.5, **dict(q, expr='talk_b', cap=(FRANKS, 8.0, 0.88, 'both')))], fps=5)
+    A['cap_hold_talk'] = seqs([z(tilt=0.0, **dict(q, expr='talk')), z(tilt=-2.5, **dict(q, expr='talk_b', cap=(FRANKS, -7.0, 0.92, 'both')))], fps=5)
     A['look_up'] = seqs([z(tilt=-12.0, look=(1.0, -0.8), hn=(3.0, -17.0), hand_n='relax', hf_at=('hip', 0.8, 0.4), hand_f='pocket'), z(tilt=-6.0, look=(1.0, -0.3), hn=(3.0, -17.0), hand_n='relax', hf_at=('hip', 0.8, 0.4), hand_f='pocket')],
                         seq=[0, 0, 0, 0, 0, 1, 1, 1, 1], fps=4)
     s = A['sit']['frames'][0]

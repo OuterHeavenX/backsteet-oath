@@ -280,6 +280,18 @@ def _in_palette(atlas, pal):
         if miss.max() <= 0:
             break
         pal = np.concatenate([pal, cols[miss.argmax()][None]])
+    for _ in range(24):                         # a full one: a colour nobody would miss (its neighbour is as good) makes room for one that is not there
+        P = pre(pal.astype(float))
+        d = dist(P)
+        miss = d.min(1) * count
+        if d.min(1).max() < 200.0 or miss.max() < 2000.0:
+            break
+        use = np.bincount(d.argmin(1), weights=count, minlength=len(pal))
+        gap = ((P[:, None] - P[None]) ** 2).sum(-1) + np.eye(len(P)) * 1e9
+        cost = gap.min(1) * use
+        if cost.min() > miss.max() * 0.25:
+            break
+        pal[cost.argmin()] = cols[np.where(d.min(1) >= 200.0, miss, 0.0).argmax()]
     near = dist(pre(pal.astype(float))).argmin(1)
     out = Image.fromarray(near[inv.reshape(-1)].reshape(a.shape[:2]).astype(np.uint8), 'P')
     out.putpalette(pal.astype(np.uint8).tobytes(), 'RGBA')

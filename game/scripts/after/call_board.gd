@@ -541,12 +541,18 @@ func paint(on: Control, info: Dictionary, free: Rect2) -> void:
 	var lines: Array = info.twists
 	var y := h - (84.0 if int(info.lamp) > 0 else 70.0) - 13.0 * (lines.size() - 1) if lines.size() > 1 else h - 98.0
 	var f := UIKit.font_bold
-	on.draw_multiline_string(f, Vector2(12, 84), str(info.text), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(f, str(info.text), w - 24.0, 11.0, 4, y - 84.0), 4, Color(1.0, 0.93, 0.84))
+	var words_px := SheetKit.snug(f, str(info.text), w - 24.0, 11.0, 4, y - 84.0)
+	on.draw_multiline_string(f, Vector2(12, 84), str(info.text), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, words_px, 4, Color(1.0, 0.93, 0.84))
 	if lines.is_empty():
 		on.draw_multiline_string(f, Vector2(12, y), str(info.crew), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(f, str(info.crew), w - 24.0, 9.0, 2, 28.0), 2, UIKit.DIM)
-	for i in lines.size():
-		var rows := 2 if lines.size() == 1 else 1
-		on.draw_multiline_string(f, Vector2(12, y + 13.0 * i), str(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(f, str(lines[i]), w - 24.0, 9.0, rows, 28.0), rows, UIKit.CREAM)
+	if lines.size() == 1:
+		on.draw_multiline_string(f, Vector2(12, y), str(lines[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, SheetKit.snug(f, str(lines[0]), w - 24.0, 9.0, 2, 28.0), 2, UIKit.CREAM)
+	elif not lines.is_empty():                   # several of them share what the words above leave free, all in one size
+		var over := 84.0 - f.get_ascent(11) + f.get_multiline_string_size(str(info.text), HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, words_px).y
+		var under := h - (84.0 if int(info.lamp) > 0 else 70.0) + 5.0
+		var all := "\n".join(lines.map(func(l): return str(l)))
+		var px := SheetKit.snug(f, all, w - 24.0, 9.0, 6, under - over - 2.0)
+		on.draw_multiline_string(f, Vector2(12, under + f.get_ascent(px) - f.get_multiline_string_size(all, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, px).y), all, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, px, 6, UIKit.CREAM)
 	if int(info.lamp) > 0:                       # winning this one lights a lamp
 		var tex := SpriteLib.ui2("lamps")
 		if tex:
