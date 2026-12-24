@@ -40,6 +40,7 @@ func enter(room: Node) -> void:
 		return
 	if not has("act4_done") or GameState.quiet_streets():
 		return
+	_all_eleven()                              # the game was closed while the last of them was read
 	match str(room.room_id):
 		"int_records":
 			if note_hangs() and _story().due("int_records") != "ah_off10":
