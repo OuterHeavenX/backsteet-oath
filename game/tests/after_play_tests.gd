@@ -620,6 +620,8 @@ func _scene_waits() -> bool:
 			continue
 		_seen[id] = int(_seen.get(id, 0)) + 1
 		var at := _minutes()
+		if room().room_id == where and not await travel("oq_kettle"):      # these scenes wait for him to come in
+			await _calm()
 		if not await travel(where):
 			await _calm()
 			if story.due(where) == id and not await travel(where):

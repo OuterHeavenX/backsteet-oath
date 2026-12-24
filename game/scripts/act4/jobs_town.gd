@@ -578,7 +578,8 @@ func _van_gone(room, piano: Node2D) -> void:
 func _moved_in(room, about: bool) -> void:
 	if about:
 		for id in HOME:
-			person(room, id, HOME[id], {"mode": "wander", "facing": 1})
+			var n := person(room, id, HOME[id], {"mode": "wander", "facing": 1})
+			n.talkable = id == "lind" and After.parts.has("opening") and After.parts.opening.carries(4)      # there is a letter for her
 	if _moved == null and (Quests.state("velvet3") != "done" or not _painted(room, "velvet3")):
 		_moved = Things.put(room, Things.Moved.new(), Vector2(1352, 224))
 

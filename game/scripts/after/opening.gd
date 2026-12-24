@@ -195,6 +195,8 @@ func _mail(room, npc: NPC, no: int, second: String = "_b") -> bool:
 		GameState.give_key("white_bottle")
 	save()
 	await _read_out(room, npc, no, second)
+	if no == 4 and valid(room) and is_instance_valid(npc):
+		npc.talkable = false                   # the neighbours of Velvet Street have nothing else to say
 	_all_eleven()
 	return true
 

@@ -322,17 +322,26 @@ func _found() -> void:
 func _deliver(no: int, id: String, r: String, x: int) -> void:
 	await ready_for_it(r, x, {}, 20)
 	give_letter(no)
-	op().enter(room())
+	if r == "up_velvet":                       # everybody has moved in there: it is the way with the hundred lamps that needs it
+		GameState.quests["velvet3"] = {"state": "done", "step": 9}
+	await w.change_room(r, "x:%d" % x)         # through the door, with the letter in his bag: whoever is there has to answer to a button
 	await frames(140)
 	await quiet_moment()
 	var n := npc(id)
 	check(n != null, "letter %d: %s is in %s" % [no, id, r])
 	if n == null:
 		return
-	nico().position = n.position + Vector2(40, 10)
 	var over := [false]
+	for i in 6:                                # (some of them walk up and down)
+		if not enemies().is_empty():
+			await brawl("punch", func(): return enemies().is_empty(), 3000)
+			hands_off()
+			await frames(60)
+		if not Story.busy:
+			await press_at(id)
+	check(Story.busy, "letter %d: %s answers to ACTION" % [no, id])
 	(func():
-		await Story.talk(room(), n)
+		await until(func(): return not Story.busy, 12000)
 		over[0] = true).call()
 	if no == 1:
 		await frames(20)

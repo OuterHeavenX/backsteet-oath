@@ -363,7 +363,7 @@ func deliver() -> bool:
 		if no == 12:
 			await until(func(): return not room().offers.is_empty(), 300)
 		if not await up_to(whom):
-			print("NOTE letter %d: nobody answers in %s: %s is not there (%s)" % [no, room().room_id, whom, room().npcs.map(func(n): return n.npc_id)])
+			print("NOTE letter %d: nobody answers in %s: %s is not there (%s), he is at %s, closed %s, offers %s" % [no, room().room_id, whom, room().npcs.map(func(n): return [n.npc_id, n.position.round(), n.mode, n.talkable]), nico().position.round() if nico() != null else null, room().closed, room().offers.map(func(o): return o.id)])
 		await frames(20)
 		return true
 	return false
