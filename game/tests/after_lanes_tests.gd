@@ -79,7 +79,7 @@ func _play(button: String, k: CallKind, limit: int = 16000) -> int:
 			goal = k.arm.thing.position
 		elif kind in ["walk", "carry"]:
 			goal = Vector2(k.to_x(), 280.0)
-			if kind == "walk" and k.last_leg():
+			if kind == "walk":                # beside whoever he brings home, not at the end of the street without him
 				goal.x = clampf(goal.x, k.who.position.x - 60.0, k.who.position.x + 60.0)
 		if goal == Vector2.INF:
 			steer(Vector2.ZERO)
