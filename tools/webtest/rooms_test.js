@@ -18,6 +18,16 @@ const fs = require('fs');
   // with the stack and the last mark before it: a fault inside the engine names no place by itself
   page.on('pageerror', e => logs.push(`pageerror: ${e.message} after ${Date.now() - born} ms, behind "${logs[logs.length - 1]}"\n${e.stack || ''}`));
   const wait = ms => page.waitForTimeout(ms);
+  // what the page itself holds (the engine, every file of the game that has arrived, sounds) and what the graphics process holds, in MB. Linux only
+  const cdp = await browser.newBrowserCDPSession();
+  const held = async () => {
+    const all = (await cdp.send('SystemInfo.getProcessInfo')).processInfo, mb = {};
+    for (const p of all) {
+      try { const m = /VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${p.id}/status`, 'utf8')); mb[p.type] = Math.max(mb[p.type] || 0, Math.round(m[1] / 1024)); } catch (e) { }
+    }
+    return `${mb.renderer || '?'} + ${mb.GPU || '?'}`;
+  };
+  const holds = [];
   // BLOCK_PACK=<seconds>: the later files of the web version cannot be reached for that long (a picture of the wait is taken)
   const block = +(process.env.BLOCK_PACK || 0) * 1000;
   let refused = 0;
@@ -29,6 +39,7 @@ const fs = require('fs');
   const tap = async (x, y) => { await page.touchscreen.tap(x * k, y * k); await wait(500); };
   await waitFor(() => logs.some(l => l.includes('BO_MARK title_ready')), 60000);
   await wait(500);
+  holds.push(`title ${await held()}`);
   await tap(gw / 2, gh / 2); await wait(900);
   await tap(124, gh - 181); await wait(900);                     // New Game
   await tap(gw / 2, gh / 2 - 26);                                // Slot 1
@@ -52,6 +63,7 @@ const fs = require('fs');
     const seen = () => logs.filter(l => l.startsWith(`BO_ROOM ${r} `)).length > (r === 'oq_kettle' ? 1 : 0);
     if (!await waitFor(seen, 40000)) { console.log(r, 'NOT REACHED'); break; }
     await wait(2600);
+    holds.push(`${r} ${await held()}`);
     await page.screenshot({ timeout: 120000, path: `${out}/web_${r}.png` });
     for (let i = 0; i < 12 && talk() === 'BO_TALK open'; i++) await tap(gw - 44, Math.max(top, 0) + 20);
   }
@@ -64,6 +76,7 @@ const fs = require('fs');
   const gl = new Map();
   for (const l of logs) if (/WebGL|GL_|INVALID_/.test(l) && !/ReadPixels|too many errors|Using Device/.test(l)) { const k = l.replace(/0x[0-9a-f]+/g, '..').slice(0, 200); gl.set(k, (gl.get(k) || 0) + 1); }
   console.log('graphics driver:', [...gl].map(([k, n]) => `${n} x ${k}`).join(' / ') || `nothing (${logs.filter(l => /ReadPixels/.test(l)).length} waits for photographs)`);
+  console.log('page + graphics process, MB:', holds.join(' | '));
   console.log('js_heap_mb', mem, '| errors:', logs.filter(l => /rror/.test(l) && !/too many errors/.test(l)).join(' / ') || 'none');
   await browser.close();
 })();
