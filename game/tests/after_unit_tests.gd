@@ -686,6 +686,7 @@ func _made() -> void:
 
 ## A new game does not wait for the later acts (PartsHost.needed): nothing of theirs may lie open while they are still missing.
 func _early() -> void:
+	await evening("oq_kettle", "x:700")      # (without a world all of them are there at once)
 	var keep := GameState.to_dict()
 	var flags: Array = ["intro_done", "tess_met", "met_mara", "mara_arrived", "met_price", "met_jett", "dog_found", "found_eli", "dot_meal_done", "act1_done",
 		"act2_started", "tess_list_done", "arcade_backroom", "cup_entry", "ladder_offered", "ladder_champion", "weights_returned", "mural_seen"]
