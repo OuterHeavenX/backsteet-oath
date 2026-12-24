@@ -345,6 +345,30 @@ func _process(delta: float) -> void:
 		toast_box.offset_top = toast_y
 		toast_box.offset_bottom = toast_y
 
+## How far down the clock and the meters under it hang where something `half` wide to both sides of `x` wants to be read (all on the
+## screen). 0 = nothing hangs there.
+func hangs_to(x: float, half: float) -> float:
+	if not is_visible_in_tree():
+		return 0.0
+	var off := absf(x - global_position.x - size.x * 0.5) - half - 4.0
+	var low := 0.0
+	if timer_label.text != "" and off < timer_label.size.x * 0.5:
+		low = timer_label.offset_bottom
+	if timer_sub.text != "" and off < timer_sub.get_minimum_size().x * 0.5:
+		low = maxf(low, timer_sub.offset_top + 14.0 * (1 + timer_sub.text.count("\n")))
+	if bulbs.visible and off < 96.0:
+		low = maxf(low, bulbs.offset_bottom + 1.0 + bulbs_words)
+	if job.busy() and off < 114.0:
+		low = maxf(low, job.hangs())
+	for c in get_tree().get_nodes_in_group("hangs"):         # the clock and the flaps of Lamplight Pier
+		if c.is_visible_in_tree() and off < c.size.x * 0.5:
+			low = maxf(low, c.get_meta("to", 0.0))
+	if obj_label.is_visible_in_tree() and obj_label.modulate.a > 0.1 and obj_label.text != "":
+		var words := minf(obj_label.size.x, obj_label.get_theme_font("font").get_string_size(obj_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, obj_label.get_theme_font_size("font_size")).x)
+		if x + half > obj_label.get_global_rect().end.x - words - 4.0:
+			low = maxf(low, obj_label.position.y + obj_label.size.y)
+	return global_position.y + low if low > 0.0 else 0.0
+
 ## The clock at the top of the screen, and a second, smaller line under it.
 func set_timer(t: String, sub: String = "") -> void:
 	timer_label.text = t

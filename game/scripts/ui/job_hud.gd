@@ -37,6 +37,7 @@ var plate_low := false
 var plate_lamp := 0
 var plate_t := 0.0
 var _card := false                   # the name of a district lies over all this
+var bag_to := 0.0                    # what he carries on Line 4 hangs this far down at the left
 var signs_to := 0.0                  # the three signs of Line 4 hang this far down: a hint about them must not hang over them
 const PLATE_SECS := 2.85
 
@@ -107,6 +108,14 @@ func lamp_plate(title: String, sub: String = "", lamp: int = 0) -> void:
 ## Messages begin below whatever hangs here.
 func below() -> float:
 	return maxf(signs_to, _below())
+
+## What hangs under his plate at the left ends here: a bubble stays out of it.
+func left_to() -> float:
+	return maxf(bag_to, 78.0 if slip_text != "" else 0.0)
+
+## The strip and the bells under the clock end here (HUD.hangs_to).
+func hangs() -> float:
+	return 78.0 if not bell_rows.is_empty() else (66.0 if strip_label != "" else 0.0)
 
 func _below() -> float:
 	if plate_t > 0.0:

@@ -36,6 +36,8 @@ static func put(on: HUD, stop: Node) -> LineFlaps:
 	var b := LineFlaps.new()
 	b.hud = on
 	b.whose = stop
+	b.add_to_group("hangs")
+	b.set_meta("to", TOP + H + 3.0)          # (HUD.hangs_to: bubbles and big words stay below)
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.place(b, Control.PRESET_CENTER_TOP, -W * 0.5, TOP, W, H + 36.0)
 	on.add_child(b)

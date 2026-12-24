@@ -14,7 +14,20 @@ func _physics_process(_dt: float) -> void:
 	if age > life:
 		queue_free()
 		return
+	_come_down()
 	queue_redraw()
+
+## Where the picture is low (a phone cuts the sky off) the word hangs below the clock and the meters, all of it to be read.
+func _come_down() -> void:
+	var world = Story.world
+	if world == null or not is_instance_valid(world) or world.hud == null:
+		return
+	var at := get_global_transform_with_canvas()
+	var f: Font = UIKit.font_big if UIKit.font_big else UIKit.body_font()
+	var k := maxf(at.get_scale().y, 0.01)
+	var half := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5 * k
+	var top: float = world.hud.hangs_to(at.origin.x, half) + 2.0
+	position.y += maxf(0.0, top + size * 0.55 * k - at.origin.y) / k
 
 func _draw() -> void:
 	var f: Font = UIKit.font_big if UIKit.font_big else UIKit.body_font()

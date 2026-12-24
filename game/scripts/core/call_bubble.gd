@@ -124,10 +124,11 @@ func _in_sight() -> Vector2:
 	for note in w.hud.toast_box.get_children():      # under a message, not behind it
 		if note is Control and note.modulate.a > 0.3 and absf(at.origin.x - note.get_global_rect().get_center().x) < box.x * 0.5 * k + note.size.x * 0.5 + 2.0:
 			low = maxf(low, note.get_global_rect().end.y + 3.0)
+	low = maxf(low, w.hud.hangs_to(at.origin.x, box.x * 0.5 * k) + 3.0)      # nor on the clock
 	var plate: Control = w.hud.plate
 	if plate.is_visible_in_tree() and plate.modulate.a > 0.1 and at.origin.x - box.x * 0.5 * k < plate.get_global_rect().end.x:
-		low = maxf(low, plate.get_global_rect().end.y + 3.0)
-	var under := INF
+		low = maxf(low, maxf(plate.get_global_rect().end.y, w.hud.get_global_rect().position.y + w.hud.job.left_to()) + 3.0)
+	var under: float = position.y + (w.hud.get_global_rect().end.y - 9.0 - at.origin.y) / k      # nor behind the strip with the buttons
 	var bar: Control = w.hud.boss_box
 	if bar.is_visible_in_tree() and absf(at.origin.x - bar.get_global_rect().get_center().x) < (box.x * k + bar.size.x) * 0.5 + 6.0:
 		under = position.y + (bar.get_global_rect().position.y - 8.0 - at.origin.y) / k
