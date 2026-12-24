@@ -42,6 +42,17 @@ func tick() -> void:
 func clear() -> void:
 	pass
 
+## What is loaded behind the curtain (core/ahead.gd): what every ride needs, the list of its script, and whoever is at work in this section.
+func ahead() -> Array:
+	var res: Array = Ahead.of("line") + Ahead.of(self)
+	if str(info().get("kind", "work")) != "rest":
+		for id_ in ids(6):
+			if not "foe:" + str(id_) in res:
+				res.append("foe:" + str(id_))
+	if "foe:insp_thrower" in res:      # whoever is hit by a hatbox wears what was in it, and Nico in a hat is another sheet
+		res.append("who:nico_hat")
+	return res
+
 # ---------------------------------------------------------------- tools
 func at(s: float, y: float = 281.0) -> Vector2:
 	return Vector2(ox + s, y)

@@ -34,6 +34,9 @@ var _dark_to := INF
 var _waits := 0                      # ticks he stands and waits for Nico although nobody is left
 var _behind: Dictionary = {}         # group -> ticks until two more come from behind
 
+func also() -> String:
+	return "BF"
+
 func trait_is(t: String) -> bool:
 	return str(row.get("trait", "")) == t
 

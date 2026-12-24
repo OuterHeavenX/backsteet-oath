@@ -24,6 +24,12 @@ var _side := 1
 func code() -> String:
 	return str(row.id).get_slice("_", 2)
 
+func ahead() -> Array:
+	return super() + Ahead.of("hat_" + code()) + ["foe:" + boss_id()]
+
+func also() -> String:
+	return "BF"
+
 func boss_id() -> String:
 	return str(row.comes[0])
 

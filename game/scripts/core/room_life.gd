@@ -398,6 +398,10 @@ func _make_lane(e: Dictionary, bg_root: Node2D) -> void:
 	var lane := {"node": Node2D.new(), "parallax": float(e.get("parallax", 0.5)), "kind": str(e.type), "entry": e, "timer": randf_range(0.0, 3.0), "items": []}
 	if lane.kind == "birds":
 		lane.parallax = float(e.get("parallax", 0.1))
+	elif lane.kind == "pedestrians":
+		_strolling = WALKERS.duplicate()
+		_strolling.shuffle()
+		_strolling.resize(3)
 	_insert_at_parallax(bg_root, lane.node, lane.parallax)
 	var hz: Dictionary = meta.get("haze", {})
 	if not hz.is_empty() and lane.kind in ["pedestrians", "traffic"] and not PerfDebug.off("haze"):
@@ -412,6 +416,24 @@ func _make_lane(e: Dictionary, bg_root: Node2D) -> void:
 
 const WALKERS := ["towna", "townb", "townc", "townd", "ines", "otis", "sal", "hank", "marv", "pip", "rosa", "teddy"]
 
+var _strolling: Array = WALKERS            # who walks by over there today
+var _ahead: Array = []                     # what fetch() has loaded: held as long as this street is there
+
+## Whoever passes by, the train and the birds: loaded while the screen is black, and not when they come. Over there in the distance walk
+## three of the twelve today; those who pass on the pavement go along from street to street (World._load_room).
+func fetch() -> void:
+	for lane in lanes:
+		var f := str(lane.entry.get("file", ""))
+		match lane.kind:
+			"pedestrians":
+				for who in _strolling:
+					_ahead.append(SpriteLib.character(who))
+			"train": _ahead.append([_facing(f, 1.0), _facing(f, -1.0)])
+			"birds": _ahead.append(_animal(lane.entry, "bird"))
+	if _passers_on and not room.interior and _passers_here():
+		for who in PASSERS:
+			_ahead.append(SpriteLib.character(who))
+
 func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 	var e: Dictionary = lane.entry
 	var p: float = lane.parallax
@@ -421,8 +443,7 @@ func _spawn_lane_item(lane: Dictionary, cam_left: float, view_w: float) -> void:
 	var x := left if dir > 0 else right
 	match lane.kind:
 		"pedestrians":
-			var who: String = WALKERS[randi() % WALKERS.size()]
-			var sheet := SpriteLib.character(who)
+			var sheet := SpriteLib.character(_strolling[randi() % _strolling.size()])
 			if not sheet.get("v2", false):
 				return
 			var s := Sprite2D.new()

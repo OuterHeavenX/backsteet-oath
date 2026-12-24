@@ -22,6 +22,13 @@ const FIRST := {"sx_salt": "ah_salt_echo", "sx_canal": "", "sx_kettle": "ah_kett
 var kind := "rush"
 var ruling := false
 
+## With the guardian on it nobody else is at work here.
+func ahead() -> Array:
+	if not kind in ["guardian", "guard"]:
+		return super()
+	var it := {"boggs": "boss_porter", "reed": "boss_signals", "crisp": "boss_crisp", "arthur": "boss_arthur"}
+	return Ahead.of("line") + Ahead.of(self) + Ahead.of(str(it[GUARD[where()]])) + ["foe:" + GUARD[where()], "who:nico_hat"]
+
 func play() -> Dictionary:
 	var ok := false
 	match kind:

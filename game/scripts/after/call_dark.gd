@@ -26,6 +26,9 @@ var _hidden: Array = []
 var _due: Array = []                 # whoever wants to know who has switched that on: letters, one after the other
 var _asked := 0                      # for so many boxes they have come already
 
+func also() -> String:
+	return "BF"
+
 func dress(_r: Node) -> void:
 	_full = room.vis._dark_target
 	room.vis.set_darkness(LEVELS[0] * _full, 0.01)

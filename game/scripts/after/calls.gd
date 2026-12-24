@@ -223,6 +223,7 @@ func dress(room: Node) -> void:
 	room.close_street()
 	if state == "lamp":
 		return
+	Ahead.turn_to(kind.ahead() + twists.ahead())
 	room.token_cap = kind.tokens()
 	kind.dress(room)
 	twists.dress(room, state == "air")

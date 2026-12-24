@@ -37,6 +37,24 @@ func dress(_room: Node) -> void:
 func play() -> String:
 	return "won"
 
+## What is loaded behind the curtain (core/ahead.gd): the list of its script, and the people who may come. A kind that sends for others than
+## those of its mix says so in `also`.
+func ahead() -> Array:
+	var who := str(MIXES.get(str(row.get("mix", "m1")), "BBF")) + "B" + also() + ("H" if twist("big") else "")
+	var res: Array = Ahead.of("calls") + Ahead.of(self)
+	if row.has("house"):
+		res.append("who:" + str(row.house))
+	for i in who.length():
+		if not "foe:" + one(who[i]) in res:
+			res.append("foe:" + one(who[i]))
+	for h in LOUD_HATS + [GANGS.get(place(), ["", ""])[1], str(row.get("hat", ""))]:
+		if h != "":
+			res.append("hat:" + h)
+	return res
+
+func also() -> String:
+	return ""
+
 ## Every tick of the fight (not in a pause, not in the moment of a hard blow).
 func tick() -> void:
 	pass

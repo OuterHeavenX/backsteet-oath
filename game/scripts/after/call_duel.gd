@@ -37,6 +37,12 @@ var _sat := false
 var _t := 0
 var _going := false                  # the round has begun
 
+func ahead() -> Array:
+	return super() + row.get("men", []).map(func(m): return "foe:" + str(m[1]))
+
+func also() -> String:
+	return "F"
+
 func dress(_r: Node) -> void:
 	ring = float(row.ring)
 	room.set_arena(ring - HALF.x, ring + HALF.x)

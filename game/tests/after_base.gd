@@ -28,6 +28,10 @@ var _told_ahead := {}
 func evening(id: String, spawn: String, opts: Dictionary = {}) -> void:
 	if OS.get_environment("SNAP") != "":
 		RenderingServer.render_loop_enabled = false
+	if OS.get_environment("HOT") != "" and get_node_or_null("Hot") == null:
+		var hot: Node = load("res://tests/hot.gd").new()
+		hot.name = "Hot"
+		add_child(hot)
 	_was_below = _was_below or BELOW.any(func(r): return GameState.visited.has(r)) or id in BELOW
 	var o := opts.duplicate()
 	o["level"] = int(opts.get("level", 18))

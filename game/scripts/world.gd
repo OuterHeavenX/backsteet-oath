@@ -84,6 +84,8 @@ var _dbg_talk := false
 var _debug_shop := ""
 var _debug_rooms: PackedStringArray = []
 func _process(delta: float) -> void:
+	if Engine.get_process_frames() % 8 == 0 and room != null and Audio.unlocked and not transitioning and not room.combat_active():
+		Ahead.a_little()
 	# count gameplay frames only: not paused, not mid-transition, and not the first second after a room loads
 	PerfStats.tick(delta, not get_tree().paused and room != null and not transitioning and not SceneFlow.busy and room.ticks > 60)
 	if PerfStats.struggling() and not Settings.slow_told and can_open_menu():
@@ -188,7 +190,8 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	if not Content.rooms.has(id):
 		id = "oq_kettle"
 		spawn = "west"
-	SpriteLib.clear_room_cache(str(Content.room(id).get("district", "")), After.job.cast() if After.job != null else [])
+	var stay: Array = After.job.cast() if After.job != null else []
+	SpriteLib.clear_room_cache(str(Content.room(id).get("district", "")), stay if Content.room(id).has("after") else stay + RoomLife.PASSERS)
 	if first:
 		After.resume(id)      # the game was closed at a stop of the line: the ride goes on, so nobody else may think this is a quiet evening
 	GameState.room = id
@@ -199,6 +202,11 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 	room_holder.add_child(r)
 	r.build(id, spawn, self)
 	room = r
+	if not first:                      # (the first street of a game does that little by little, see _process)
+		if r.vis.life != null:
+			r.vis.life.fetch()
+		if not Content.encounters.get(id, {}).get("waves", []).is_empty() or not Content.encounters.get(id, {}).get("boss", {}).is_empty():
+			Ahead.fight()
 	if debug_fps:
 		print("BO_ROOM %s build_ms=%d tex_mb=%.1f" % [id, (Time.get_ticks_usec() - t0) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0])
 	var rd: Dictionary = Content.room(id)

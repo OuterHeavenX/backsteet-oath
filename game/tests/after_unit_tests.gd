@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture", "asks"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture", "asks", "shelves"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -647,3 +647,43 @@ func _asks() -> void:
 	check(not After.start(After.parts.bigtop) and After.job == After.parts.calls and After.began == from, "asks: the tent has to wait, and the call keeps its beginning (%s, %s)" % [from, After.began])
 	After.over(After.parts.calls)
 	tidy("asks")
+
+## What is loaded behind the curtain with a job: the lists name real things, no script plays a sound its list does not know
+## (else: python3 tools/content/after_ahead.py), and what a job held is let go of with it.
+func _shelves() -> void:
+	var lists: Dictionary = SpriteLib._read_json(Ahead.FILE)
+	var wrong: Array = []
+	var seen: Dictionary = {}
+	var shelf := [SpriteLib._tex.duplicate(), SpriteLib._chars.duplicate()]
+	for of in lists:
+		if lists[of] is Array:
+			for e in lists[of]:
+				seen[e] = true
+	for e in seen.keys() + Ahead.FIGHT:
+		var id: String = e.get_slice(":", 1)
+		var there := true
+		match e.get_slice(":", 0):
+			"sfx": there = ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % id)
+			"foe": there = not Ahead.foe(id).is_empty()
+			_: there = Ahead.one(e) != null
+		if not there:
+			wrong.append(e)
+	SpriteLib._tex = shelf[0]                 # a street of the old city never sees all of this together
+	SpriteLib._chars = shelf[1]
+	check(seen.size() > 150 and wrong.is_empty(), "ahead: every name in the lists is a thing of the game %s" % [wrong])
+	var play := RegEx.create_from_string("Audio\\.play\\(\"(\\w+)\"")
+	for of in lists:
+		var path := "res://scripts/after/%s.gd" % of
+		if lists[of] is Array and FileAccess.file_exists(path):
+			for m in play.search_all(FileAccess.get_file_as_string(path)):
+				var e := "sfx:" + m.get_string(1)
+				if not e in lists[of] and not e in Ahead.FIGHT:
+					wrong.append("%s %s" % [of, e])
+	check(wrong.is_empty(), "ahead: every sound of a script is in its list %s" % [wrong])
+	await evening("oq_kettle", "x:700")
+	check(After.start(After.parts.calls), "ahead: a call runs")
+	Ahead.turn_to(["foe:rats_weapon", "thing:trunk_a"])
+	check(Ahead._held.has("who:rats_weapon") and Ahead._held.has("thing:trunk_a"), "ahead: a job holds its figures and things (%s)" % [Ahead._held.keys()])
+	After.over(After.parts.calls)
+	check(Ahead._held.is_empty(), "ahead: and lets go of them when it is over")
+	tidy("shelves")

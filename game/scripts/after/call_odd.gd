@@ -6,8 +6,15 @@ extends CallKind
 
 var it: OddCall = null
 
+## Nobody fights here: only what this one shows and plays.
+func ahead() -> Array:
+	return Ahead.of("calls") + Ahead.of("odd_base") + Ahead.of(_file())
+
+func _file() -> String:
+	return "odd_" + str(row.id).trim_prefix("nc_odd_")
+
 func dress(_r: Node) -> void:
-	it = load("res://scripts/after/odd_%s.gd" % str(row.id).trim_prefix("nc_odd_")).new()
+	it = load("res://scripts/after/%s.gd" % _file()).new()
 	it.name = "One"
 	it.k = self
 	it.part = part

@@ -202,6 +202,7 @@ func _put_on(s: LineStop, x: float, r: int) -> void:
 	watch.begin(room)
 	if not service:
 		records.speak()
+	Ahead.turn_to(s.ahead())
 	s.setup()
 	room._update_camera(true)                         # what a record says stays inside the picture, and this is the picture
 	records.begin_stop(s)
