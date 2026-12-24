@@ -246,7 +246,7 @@ func _bag_of(found: int, given: int, to: String, at: String, more: Dictionary = 
 	var b := READY.duplicate()
 	b.merge({"found": found, "given": given})
 	b.merge(more, true)
-	await evening("oq_market", "x:500", {"lamps": 20, "after": {"story": b}, "flags": ["postgame_welcomed", "calls_told", "tess_roof_done", "sx_day", "sx_sea_open", "boss_birdie", "act4_welcomed"]})
+	await evening("oq_chainlot", "x:500", {"lamps": 20, "after": {"story": b}, "flags": ["postgame_welcomed", "calls_told", "tess_roof_done", "sx_day", "sx_sea_open", "boss_birdie", "act4_welcomed"]})
 	GameState.give_key("mailbag")
 	GameState.quests["velvet3"] = {"state": "done", "step": 0}
 	await w.change_room(to, at)
@@ -640,7 +640,7 @@ func _marks() -> void:
 			if n <= int(k.substr(1)):
 				book.erase(k)
 		var lit: Array = Content.after.lamps.lamps.map(func(l): return l.id).filter(func(id): return id != last).slice(0, n - 1)
-		await evening("oq_market", "x:500", {"lit": lit, "after": {"story": book}, "flags": ["postgame_welcomed", "calls_told", "tess_roof_done", "sx_day", "act4_welcomed"]})
+		await evening("oq_chainlot", "x:500", {"lit": lit, "after": {"story": book}, "flags": ["postgame_welcomed", "calls_told", "tess_roof_done", "sx_day", "act4_welcomed"]})
 		GameState.give_key("mailbag")
 		GameState.after.get("prizes", {}).erase("pass")
 		check(After.lamps.count() == n - 1, "marks: %d burn" % After.lamps.count())
@@ -693,7 +693,7 @@ func _put_all_away() -> void:
 func _reach() -> void:
 	for turn in 2:
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves_1_8_0/save_finished_all.json"))
-		await evening("oq_market", "x:500", {"lamps": 60, "after": {"story": READY.merged({"found": 2047 if turn == 0 else 0, "given": 0, "l11a": 1, "bench": turn, "phone": 2}, true), "line_ever": {"services": 10 + 2 * turn, "lost": ["runner", "groom"]}}})
+		await evening("oq_chainlot", "x:500", {"lamps": 60, "after": {"story": READY.merged({"found": 2047 if turn == 0 else 0, "given": 0, "l11a": 1, "bench": turn, "phone": 2}, true), "line_ever": {"services": 10 + 2 * turn, "lost": ["runner", "groom"]}}})
 		GameState.quests = d.data.story.quests
 		for f in d.data.story.flags:
 			GameState.set_flag(str(f))
@@ -782,7 +782,7 @@ func _guardians() -> void:
 ## The last rank of the courier comes with a jacket, and the jacket with a lamp.
 func _courier() -> void:
 	await evening("cm_gate", "x:500", {"level": 22, "lamps": 14})
-	for r in ["cm_pier", "cm_canalwalk", "oq_market", "oq_kettle"]:
+	for r in ["cm_pier", "cm_canalwalk", "oq_chainlot", "oq_kettle"]:
 		GameState.visited[r] = true
 	GameState.gear.erase("lightning_jacket")
 	GameState.quests["parcels"] = {"state": "done", "step": 0}
@@ -821,7 +821,7 @@ func _bag() -> void:
 	GameState.stage = "epilogue"
 	button = "punch"
 	for row in [["dot", "int_diner", "x:300", 1], ["hollis_sister", "cm_pier", "x:420", 5]]:
-		await w.change_room("oq_market", "x:500")
+		await w.change_room("oq_chainlot", "x:500")
 		await w.change_room(row[1], row[2])
 		await frames(140)
 		await _hands_free("punch")

@@ -204,13 +204,22 @@ func _fight(room: Node, ids: Array, lock_text: String = "", sides: Array = [1]) 
 		i += 1
 		if not await _wait(room, 0.35):
 			return false
+	var sum := 0
+	var still := 0               # as in Room._watch_standstill: for so long nobody has won or lost anything, and whoever is left starts afresh
 	while _valid(room):
-		var alive := false
-		for e in list:
-			if is_instance_valid(e) and not e.dead:
-				alive = true
-		if not alive:
+		list = list.filter(func(e): return is_instance_valid(e) and not e.dead)
+		if list.is_empty():
 			break
+		if not get_tree().paused:
+			var now := int(room.player.hp) if room.player != null else 0
+			for e in list:
+				now += 100000 + int(e.hp)
+			still = 0 if now != sum else still + 1
+			sum = now
+			if still >= int(room.patience):
+				still = 0
+				for e in list:
+					e.start_afresh()
 		await get_tree().physics_frame
 	if not _valid(room):
 		return false

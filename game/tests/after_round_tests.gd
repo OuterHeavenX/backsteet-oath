@@ -8,7 +8,7 @@ extends "res://tests/after_base.gd"
 ##
 ## WHO=rats_flanker sends somebody else than a brawler, ROOMS=a,b looks at these rooms only (in part "one" and "edge").
 
-const PARTS := ["one", "two", "three", "four", "edge"]
+const PARTS := ["one", "two", "three", "four", "edge", "net"]
 const SOON := 900                      # ticks
 ## Not here: an open car without an edge, and houses in which nobody fights.
 const NOT := ["ul_train"]
@@ -96,6 +96,29 @@ func _edge() -> void:
 		SceneFlow.busy = false
 	print("NOTE  %d times, %d of them stood still, the longest way took %d ticks" % [places, late, slowest])
 	check(places > (0 if not only.is_empty() else 200), "there was something at the edge (%d)" % places)
+
+## And should somebody not come after all, whatever the reason: a fight of the story (an ambush on a parcel, the crew on the train) does not
+## wait for him for ever, he starts afresh from the other side.
+func _net() -> void:
+	await evening("cm_gate", "x:700", {"level": 18})
+	kill_all()
+	await frames(3)
+	SceneFlow.busy = true
+	var over := [false]
+	var fight := func():
+		over[0] = await Story._fight(room(), ["dogs_brawler"], "", [1])
+	fight.call()
+	await until(func(): return not enemies().is_empty(), 60)
+	var e: Enemy = enemies()[0]
+	e.ai_speed = 0.0
+	var side := signf(e.position.x - room().cam_x)
+	check(not room().on_screen(e, 0.0), "net: he is outside, and he does not come (%s)" % e.position.round())
+	await frames(int(room().patience) - 200)
+	check(is_instance_valid(e) and signf(e.position.x - room().cam_x) == side and not over[0], "net: he gets his time")
+	check(await until(func(): return signf(e.position.x - room().cam_x) == -side, 400), "net: then he comes in from the other side")
+	kill_all()
+	check(await until(func(): return over[0], 400), "net: and when he is beaten the fight is over")
+	SceneFlow.busy = false
 
 ## Can he stand there?
 func _free(p: Vector2) -> bool:
