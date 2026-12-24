@@ -95,9 +95,14 @@ func _hand_over(no: int, who: String, to: String, at: String, by: String = "punc
 	await _bag_of(1 << (no - 1), 0, to, at)
 	var lamp := "ah_letter_%d" % no
 	check(not After.lamps.burns(lamp) and npc(who) != null, "letter %d: %s is in %s" % [no, who, to])
-	await _street_free(who)
-	check(await press_at(who), "letter %d: %s answers to a button" % [no, who])
-	check(await until(func(): return S().letter("given", no) or GameState.has_key("white_bottle"), 300), "letter %d: and takes it" % no)
+	var taken := func(): return S().letter("given", no) or GameState.has_key("white_bottle")
+	for i in 3:                                 # somebody may come round the corner just then
+		await _street_free(who)
+		check(await press_at(who), "letter %d: %s answers to a button" % [no, who])
+		if await until(taken, 200):
+			break
+		await _hands_free(by)
+	check(taken.call(), "letter %d: and takes it" % no)
 	check(await _hands_free(by), "letter %d: with %s alone to the end" % [no, by])
 	tidy("letter %d" % no)
 	if no != 5:
