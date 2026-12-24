@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 ## MEASURE=5:18:punch,7:30:clever,.. with ONLY=measure plays these main events and prints how long they take and what they cost Nico
 ## (evening, level, punch / kick / clever: somebody who answers every trick).
 
-const PARTS := ["whole_count", "mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "shaken", "clean_punch", "clean_kick", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
+const PARTS := ["whole_count", "mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "all_back", "mid_call", "shaken", "clean_punch", "clean_kick", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
 	"broken_5", "broken_6", "broken_7", "idle", "company", "ring", "measure"]
 
 var lost := 0                        # health Nico has lost since _guest_in()
@@ -423,6 +423,81 @@ func _rounds() -> void:
 			# he leaves in the corner
 			god = true
 			await _leave(t, "rounds")
+
+## Every word of the table comes back in earnest: it reaches whoever stands there, also the dashes, and misses whoever is out of her lane.
+func _all_back() -> void:
+	var t: Node = await _guest_in(6)
+	var g: BtGuest = t.guests[0]
+	var seen := {}
+	for what in t.own().signs.keys() + ["swing_long"]:
+		var word: String = BtShow.word(what)
+		if seen.has(word):
+			continue
+		seen[word] = true
+		for aside in [false, true]:
+			_place(nico(), 560, 280)
+			nico().set_state("idle")
+			_place(g.b, 600, 280)
+			if word == "PROP":
+				nico().equip_weapon("bat")
+			await frames(2)
+			g.tricks = 1
+			g.b.hold = false
+			_lands(g.b, what)
+			g.clock = 0
+			await until(func(): return g.trick_on and g.b.state == "attack", 150)
+			var before := lost
+			await frames(34)
+			check(not str(g.b.atk.anim) in ["jump_kick", "jump_punch", "dropkick"], "all back: %s: she stands on the floor while she calls it (%s)" % [word, g.b.atk.anim])
+			steer(Vector2(0, 1) if aside else Vector2.ZERO)
+			await until(func(): return not g.firm, 260)
+			steer(Vector2.ZERO)
+			check((lost > before) != aside, "all back: %s: %s" % [word, "he has stepped aside, and it misses" if aside else "it hits whoever stands there"])
+			await _over(g, 260)
+			nico().held = ""
+			nico().weapon_spr.visible = false
+			await until(func(): return nico().state == "idle" and g.b.state == "idle", 200)
+	check(seen.size() == t.own().echo.size(), "all back: that was the whole table (%d of %d)" % [seen.size(), t.own().echo.size()])
+	await _leave(t, "all back")
+
+## The call lasts more than a second, so everything can end in the middle of it: her round, her evening, his.
+func _mid_call() -> void:
+	for how in ["bell", "beaten", "floored", "give_up"]:
+		var t: Node = await _guest_in(6)
+		var g: BtGuest = t.guests[0]
+		_place(nico(), 560, 280)
+		_place(g.b, 600, 280)
+		g.tricks = 2 if how != "bell" else 1
+		g.b.hold = false
+		_lands(g.b, "slam_land")
+		g.clock = 0
+		await until(func(): return g.trick_on and g.b.state == "attack", 150)
+		await frames(20)
+		check(g.b.zone.visible and g.b.tell.visible, "mid call, %s: her mark lies on the floor" % how)
+		match how:
+			"bell":
+				g.b.hp = int(g.b.max_hp * 0.6)
+				check(await until(func(): return g.corner, 260) and not g.b.zone.visible and not g.b.in_armor_window() and not g.firm, "mid call: the bell waits for the blow, then both go")
+				check(await until(func(): return not g.corner, 1500) and g.b.scripted_anim == "" and g.round_no == 2, "mid call: round two")
+			"beaten":
+				g.b.hp = 1
+				var before := lost
+				check(await until(func(): return g.out, 10), "mid call: whoever has nothing left does not finish the word")
+				await frames(10)
+				check(lost == before and not g.b.zone.visible and not g.b.tell.visible and not g.b.in_armor_window() and g.b.spin == 0.0, "mid call: and nothing of it is left")
+				await until(func(): return w.top_menu() is ResultSheet, 1500)
+				await press_sheet("stay")
+				await frames(30)
+				tidy("mid call, " + how)
+				continue
+			"floored":
+				floor_him()
+				check(await until(func(): return w.top_menu() is ResultSheet, 900), "mid call: he goes down for good, and the sheet comes")
+				await press_sheet("stay")
+				await frames(60)
+				tidy("mid call, " + how)
+				continue
+		await _leave(t, "mid call, " + how)
 
 ## Her unannounced blows only shake him, however hard they are: the third star of the evening is a question of listening.
 func _shaken() -> void:

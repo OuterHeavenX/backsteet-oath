@@ -8,6 +8,7 @@ extends BtGuest
 
 const CORNERS := [Vector2(372, 240), Vector2(908, 240)]
 const TURNS := ["HURRICANE", "GIANT SWING"]       # these go round, so she does
+const FLIES := ["jump_kick", "jump_punch", "dropkick"]      # poses that leave the ground with their first picture
 
 var word := ""                       # what she has to give back
 var from := ""                       # .. his attack
@@ -98,15 +99,18 @@ func trick() -> void:
 	var lock := int(tn("echo", "lock", 36.0))     # so long before the blow she has made up her mind where it goes
 	var up := d.duplicate()
 	up.merge({"air": false, "startup": call + int(d.startup) + 2, "armor": [0, 999], "telegraph": true}, true)
+	if str(d.anim) in FLIES and b.has_pose("land"):
+		up["anim"] = "land"                       # she crouches for the jump; the drawn wind-up is in the air already
 	b.scripted_anim = ""
 	b.facing = 1 if nico().position.x >= b.position.x else -1
 	b.start_attack(move, up)
 	var reach: Vector2 = b._attack_range(move)
-	var far := clampf((reach.x + reach.y) * 0.5, 18.0, 120.0)
+	# a dash is over after 35 to 50 units: from the middle of its range (130) she would stop short of him, so she starts from the near end
+	var far := clampf(reach.x if d.has("move") else (reach.x + reach.y) * 0.5, 18.0, 120.0)
 	for i in call:
 		if not await ticks(1):
 			return
-		if b.state != "attack":
+		if b.state != "attack" or b.hp <= 1 and tricks >= marks().size():      # (beaten in the middle of a word: that was that)
 			return
 		if i < call - lock:
 			_after_him(far)
