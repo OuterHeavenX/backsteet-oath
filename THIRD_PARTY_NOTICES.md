@@ -33,7 +33,7 @@ the licence texts `OFL.txt` and `APACHE-2.0.txt` beside it.
 | rc3 rooms, parallax, props, title backdrop, map | `tools/art/gen_environments.py` | Project-owned |
 | rc3 weapons, icons, effects, pickups, UI, logo, app icon | `tools/art/gen_items_ui.py` (+ helper modules) | Project-owned |
 | Fonts "Oath Pixel" and "Oath Big" (rc3 UI, no longer used by default) | `tools/art/gen_font.py` from original glyph bitmaps | Project-owned; may be released under SIL OFL 1.1 |
-| Music (21 pieces) and 144 sound effects | Synthesized by `tools/audio/gen_audio.py` (numpy + ffmpeg encoding) | Project-owned |
+| Music (27 pieces) and 170 sound effects | Synthesized by `tools/audio/gen_audio.py` (numpy + ffmpeg encoding) | Project-owned |
 | Cover / key art | `tools/make_cover.py`, composed from the assets above | Project-owned |
 | Story, dialogue, names, maps, data | Written for this project | Project-owned |
 

@@ -8,7 +8,7 @@ real tablet or phone.
 | Export | Command (from the project root) | Tests |
 |---|---|---|
 | Release | `python3 tools/export_web.py <dir>` | `load_test`, `game_test`, `proof_test`, `audio_test`, `sound_test`, `touch_test`, `phone_test`, `menu_drag_test` |
-| Debug | `python3 tools/export_web.py <dir> --debug` | all of the above, and `rooms_test`, `shop_test` (a release build ignores the shortcuts they use) |
+| Debug | `python3 tools/export_web.py <dir> --debug` | all of the above, and `rooms_test`, `shop_test`, `after_test`, `upgrade_test` (a release build ignores the shortcuts they use) |
 | Debug, one file, with the game's test scenes | `python3 tools/export_web.py <dir> --debug --one-file --tests` | `scene_test` and `suite_test` only. Never publish this one |
 
 Serve it with `python3 tools/webtest/serve.py <dir> <port>`; the address is then `http://127.0.0.1:<port>/index.html`. Never run two

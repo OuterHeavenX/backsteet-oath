@@ -19,7 +19,7 @@ Written for 1.9.0-rc1. **The page itself has not been updated yet;** nothing is 
 | Average session | A few hours |
 | Languages | English |
 | Cover image | `release/itch/cover_630x500.png` (630×500) |
-| Screenshots | `release/itch/screenshot_1_kettle_street.png` … `screenshot_8_diner_shop.png` (1280×720, real gameplay); key art `key_art_1280x720.png`. **Take them again:** the old ones show the look before the streets were repainted, and `tools/make_itch_assets.py` still builds the cover from the old title |
+| Screenshots | `release/itch/screenshot_1_kettle_street.png` … `screenshot_10_kessler_station.png` (1280×720, real gameplay); key art `key_art_1280x720.png`. **Take them again:** the old ones show the look before the streets were repainted, and `tools/make_itch_assets.py` still builds the cover from the old title |
 | Content note | Cartoon fistfights and improvised-weapon violence (no blood, no guns). Mild peril, arson mentioned in the story, a tender love story (a dance, a kiss). |
 
 ### Embed options (HTML upload)
@@ -67,11 +67,13 @@ and gang bosses with something to say.
 - Benny's nine-bout fight ladder with a six-year champion to dethrone, and New Game+ for tougher streets.
 
 **A hundred lamps to light when the story is over**
+- It begins at the Lucky Spoon after the ending: Eli has a list. A finished save goes on right there (one from before 1.8 has
+  Act IV to play first).
 - **Night calls:** Tess takes requests on the radio, and somebody always needs a hand. Fifty-four calls of nine kinds, bells that make
   them tougher, and eight gentlemen in very large hats.
-- **The Big Top:** a circus tent on the pier. Eight evenings against old friends who fight for the applause, in front of a house that
+- **The Big Top:** a circus tent on the beach. Eight evenings against old friends who fight for the applause, in front of a house that
   wants a show, and an open ring for whoever cannot stop.
-- **Line 4 to the Sea:** a tunnel that was closed in 1971 and never told. Pick a lit door, see what waits behind it, and decide at every
+- **Line 4 to the Sea:** a tunnel that was finished in 1939 and never opened. Pick a lit door, see what waits behind it, and decide at every
   station whether to send your bag home or ride on.
 - Tickets for hats (for Nico, for Tess, for the dog), records that change the rules, a silent caller, twelve letters that were never
   delivered, and one more wedding.
@@ -90,6 +92,7 @@ Controller: A jump · X punch · Y kick · B grab · LB guard · RB run. Full li
 
 ## Install notes
 - **Browser:** click Run. Saves stay in your browser; export a backup from *Manage Saves* if you clear site data.
+  If a street stutters: *Settings → Effects: Reduced*.
 - **Linux / Steam Deck:** unzip, run `start.sh`. Steam Deck: add `start.sh` as a non-Steam game (no Proton needed).
 - **Windows:** unzip, run `BackstreetOath.exe` (SmartScreen may warn about an unsigned build).
 
