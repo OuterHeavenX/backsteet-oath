@@ -386,6 +386,8 @@ func _steer() -> void:
 			stuck_t = 0
 			_release_token()
 			intent = "wait"
+			if is_boss or ally:      # they keep what they have chosen until it is done: this one will never be, so another one
+				pending_attack = ""
 		return
 	if queues:
 		var place: int = room.manners.place(self)

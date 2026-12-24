@@ -192,7 +192,16 @@ func _stalk() -> bool:
 			_go("fetch")
 			return false
 		next = 60
-	return not LineManners.round_it(b, nico())
+	if LineManners.round_it(b, nico()):
+		return false
+	if b.pending_attack == "boggs_lift" and _held_up():      # his arms do not reach over a trunk, his fist does
+		b.pending_attack = "e_heavy_punch"
+	return true
+
+## Something solid lies between his feet and Nico's, and he is too far away to take hold of him.
+func _held_up() -> bool:
+	var dx := nico().position.x - b.position.x
+	return absf(dx) > 27.0 and b._foot_at(b.position + Vector2(signf(dx) * 6.0, 0)).has_area()
 
 # ---------------------------------------------------------------- trunks
 func _trunk(at: Vector2) -> Trunk:

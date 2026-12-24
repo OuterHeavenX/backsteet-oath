@@ -587,9 +587,29 @@ func _all_round() -> void:
 							await frames(1)
 						if not ok:
 							bad += 1
-							print("NOTE   all_round: nico %s side %d gap %d dy %d k %.1f: b %s %s token %s" % [pos, side, gap, dy, k, b.position.round(), b.state, b.token])
+							print("NOTE   all_round: nico %s side %d gap %d dy %d k %.1f: b %s %s token %s, he wants %s" % [pos, side, gap, dy, k, b.position.round(), b.state, b.token, b.pending_attack])
 						nico().set_state("idle")
 	check(bad == 0 and n > 80, "all_round: he never walks on the spot (%d of %d)" % [bad, n])
+	# and he may have set his heart on lifting Nico, with a trunk between them that his arms do not reach over
+	for heart in [["he", "boggs_lift", true], ["anybody", "e_grab", false]]:
+		b.brain._done()
+		b.brain.next = 9999
+		b.brain.all_next = 9999
+		b.set_state("idle")
+		b.position = Vector2(736, 292)          # beyond its foot, and there he stays
+		b.brain.trunks[0].stand(Vector2(712, 299))
+		b.pending_attack = str(heart[1])
+		b.decide_cd = 1
+		var took := 0
+		for i in 700:
+			nico().position = Vector2(700, 292)
+			b.brain.next = 9999
+			await frames(1)
+			took += 1
+			if b.state == "attack" or b.brain.mode != "stalk":
+				break
+		check(took < (120 if heart[2] else 600), "all_round: he takes another one when his arms are too short (%s, after %d ticks)" % [heart[0], took])
+		nico().set_state("idle")
 	_line().give_up()
 	await until(_over_now, 600)
 	await _done("all_round")
