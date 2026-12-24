@@ -319,3 +319,21 @@ func test_bosses() -> void:
 			if a is Enemy:
 				r.remove_actor(a)
 		await frames(10)
+	# Whoever has walked for a while in this fight does not forget the blow he has just chosen, only one he has been after for four seconds.
+	p.position = Vector2(500, 290)
+	var duke: Enemy = r.spawn_enemy("duke", Vector2(640, 290), {})
+	for i in 120:
+		if duke.state in ["idle", "walk", "run"] and not duke.entering:
+			break
+		await get_tree().physics_frame
+	duke.pending_attack = "duke_chain"
+	duke.intent = "attack"
+	duke.decide_cd = 9999
+	duke.aim_t = 0
+	duke.stuck_t = 236                 # he has walked nearly four seconds since the fight began, for other blows
+	for i in 20:
+		p.position = Vector2(500, 290)
+		await get_tree().physics_frame
+	check(duke.pending_attack == "duke_chain" or duke.state == "attack", "a boss keeps the blow he has just chosen, however long he has walked before (%s, %s)" % [duke.pending_attack, duke.state])
+	r.remove_actor(duke)
+	await frames(10)
