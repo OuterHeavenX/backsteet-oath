@@ -632,7 +632,12 @@ func _scene_waits() -> bool:
 				print("NOTE he does not get to %s for %s: %s" % [where, id, _state()])
 				continue
 		var from := Engine.get_physics_frames()
+		var other := false              # one scene a visit: with this one the stationmaster's mail may have come due, and that is first in the row
 		while story.due(where) == id and Engine.get_physics_frames() - from < 7200:
+			var plays: bool = Story.busy or w.dialogue.active or (room() != null and room().cutscene)
+			if other and not plays:
+				break
+			other = other or plays
 			if w.top_menu() != null:
 				await _put_away(w.top_menu())
 			elif After.job != null:
@@ -643,7 +648,7 @@ func _scene_waits() -> bool:
 				elif not room().offers.is_empty():          # a telephone that rings: somebody has to pick it up
 					await press_at(str(room().offers[0].id))
 			await frames(3)
-		var done: bool = story.due(where) != id
+		var done: bool = story.due(where) != id or other
 		check(done, "whole: the scene %s is played when he comes to %s (%s)" % [id, where, _state()])
 		check(await _calm(), "whole: %s lets him go again (%s)" % [id, _state()])
 		print("NOTE %6.1f min  %-14s scene in %s, %.1f min" % [_minutes(), id, where, _minutes() - at])
