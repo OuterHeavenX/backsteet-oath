@@ -297,7 +297,7 @@
    "jett": {"hp": 1060, "def": 12, "power": 1.7, "speed": 128},
    "kowal": {"hp": 1150, "def": 12, "power": 1.5, "speed": 72},
    "mae": {"hp": 1150, "def": 12, "power": 1.35, "speed": 84},
-   "birdie": {"hp": 1650, "def": 12, "power": 1.8, "speed": 70},
+   "birdie": {"hp": 1400, "def": 12, "power": 1.8, "speed": 70},
    "benny": {"hp": 1000, "def": 12, "power": 1.9, "speed": 86}
   },
   "evenings": [
@@ -339,7 +339,7 @@
     "rules": ["lamps"],
     "b": ["bravo", 2],
     "c": ["mole", 3],
-    "bouts": [[["moles_brawler", "W"], ["moles_brawler", "E"], ["moles_brawler", "C"], ["moles_weapon", "C"]], [["moles_heavy", "C"], ["moles_weapon", "W"], ["moles_brawler", "E"], "then", ["moles_brawler", "C"], ["moles_brawler", "C"]]]
+    "bouts": [[["moles_brawler", "W"], ["moles_brawler", "E"], ["moles_brawler", "C"], ["moles_weapon", "C"]], [["moles_heavy", "C", {"hp_mult": 0.8}], ["moles_weapon", "W"], "then", ["moles_brawler", "E"], ["moles_brawler", "C"]]]
    },
    {
     "id": "bt_6",

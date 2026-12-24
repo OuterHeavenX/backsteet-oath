@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## Somebody who plays on and on: Night Calls off the real board and evenings in the tent, one after the other in ONE game, with two feet and
 ## one button. It finds what one job leaves behind for the next, and says how long everything takes, what it pays and what stays in memory.
-##   COUNT=40 calls (the usual run: 3)   LEVEL=18   LAMPS=14   HEAT=..   BUTTON=punch|kick|both   SEED=1   GOD=0 (he can be knocked out)
+##   COUNT=40 calls (the usual run: 3)   LEVEL=18   LAMPS=14   HEAT=..   BUTTON=punch|kick|both   SEED=1   GOD=0 (he can be knocked out)   RELAXED=1
 ##   ROWS=nc_a,nc_b (only these calls, one after the other, instead of what the board deals; each at LEVEL, with full health; one that has no
 ##   end after 233 seconds is given up and called HANG). The health in the line is what he had left when the call was over.
 ##   GOOD=1: somebody who plays with care. He has spent his points and learned the techniques of his level, guards three blows of four that
@@ -31,7 +31,7 @@ func _weight() -> Array:
 		snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1)]
 
 func _nights(dice: int, count: int, with: String) -> void:
-	await evening("oq_kettle", "x:900", {"level": env("LEVEL", 18), "lamps": env("LAMPS", 14)})
+	await evening("oq_kettle", "x:900", {"level": env("LEVEL", 18), "lamps": env("LAMPS", 14), "relaxed": env("RELAXED", 0) == 1})
 	GameState.set_flag("calls_told")
 	for r in Content.rooms:                  # he knows the whole city
 		if not r in BELOW:
@@ -346,6 +346,9 @@ func _first_things(k: CallKind, kind: String, foes: Array) -> Array:
 				var score: float = slack - 10000.0 if slack < 500.0 else far
 				if score < best[1]:
 					best = [k._ladder.position if q.man == k._up and k._ladder != null else q.man.position, score]
+			var by := _near(foes)                # whoever stands before him is dealt with first, if there is time for it
+			if by != null and best[1] > -5000.0 and by.position.distance_to(at) < 90.0:
+				return [by.position, 30.0, 9.0, 0]
 			if best[0] != Vector2.INF:
 				return [best[0], 30.0, 9.0, 0]
 		"walk":                              # whoever reaches for the one he takes home
