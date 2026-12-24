@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## the wedding. The hands of these tests press a button now and then (`pace`), nothing at all, or SKIP wherever it can be pressed.
 
 const PARTS := ["asked", "day_12", "day_34", "day_5", "day_hour", "day_6", "day_skipped", "day_loaded", "day_still", "day_punch", "day_kick", "found", "letters_a", "letters_b", "lind", "hollis", "birdie",
-	"twelfth", "reply", "roof", "roof_skipped", "wedding", "sign", "train"]
+	"twelfth", "twelfth_closed", "reply", "roof", "roof_skipped", "wedding", "sign", "train"]
 
 func op() -> Node:
 	return After.parts.opening
@@ -443,6 +443,24 @@ func _twelfth() -> void:
 	await frames(30)
 	check(not room().offers.any(func(o): return o.id == "letter12"), "twelfth: never twice")
 
+## The game is closed while the last of the eleven is being read: the letter is delivered, and the twelfth is in the bag all the same.
+func _twelfth_closed() -> void:
+	await ready_for_it("int_diner", 300, {"found": 2047, "given": 2046}, 40)
+	await frames(130)
+	await quiet_moment()
+	auto_dialogue = false
+	nico().position = npc("dot").position + Vector2(40, 10)
+	Story.talk(room(), npc("dot"))
+	check(await until(func(): return s().letter("given", 1) and w.dialogue.active, 600), "twelfth_closed: she has her letter, and they talk")
+	await close_and_load()
+	auto_dialogue = true
+	await frames(60)
+	check(has_flag("ah_letter_1") and not op().carries(1), "twelfth_closed: delivered is delivered")
+	check(op().carries(12), "twelfth_closed: there is one more in the bag")
+	await w.change_room("oq_kettle", "x:960")
+	await frames(60)
+	check(room().offers.any(func(o): return o.id == "letter12"), "twelfth_closed: he can knock at his own door")
+
 func _reply() -> void:
 	await ready_for_it("int_diner", 300, {"opened": 3, "day": 7}, 60, ["sx_day"])
 	op().enter(room())
@@ -516,7 +534,7 @@ func _roof_skipped() -> void:
 	check(not Story.busy, "roof skipped: never twice")
 
 func _wedding() -> void:
-	await ready_for_it("int_records", 460, {"drum": 8, "opened": 4, "wed": 1, "roof": 1, "home": 5, "day": 7, "reply": 2, "phone": 2, "tent": 1}, 100, ["sx_day", "bt_open"])
+	await ready_for_it("int_records", 460, {"drum": 8, "opened": 4, "wed": 1, "roof": 1, "home": 5, "day": 7, "reply": 2, "phone": 2, "tent": 1}, 100, ["sx_day", "bt_open", "bt_met"])
 	GameState.quests["train4"] = {"state": "done", "step": 0}
 	await w.change_room("int_records", "x:460")
 	await frames(30)

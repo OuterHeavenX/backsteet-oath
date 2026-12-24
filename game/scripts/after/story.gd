@@ -1018,9 +1018,10 @@ func ah_off5(room) -> void:
 	var t := _tess(room, COUNTER, 1)
 	room.act(t, "lean_on", 1)
 	await _go(room, p, Vector2(430, 274), 95.0)
-	if valid(room):
-		room.act(p, "offer", -1)
-		Audio.sfx("paper_slide", -5.0)
+	if not valid(room):
+		return
+	room.act(p, "offer", -1)
+	Audio.sfx("paper_slide", -5.0)
 	var disc := _bit(room, Vector2(406, 263), func(n): _icon(n, "the_record", Vector2(0, -23), 17.0))
 	await _rest(room, 0.4)
 	var on: bool = await _talk(room, "ah_off5", {0: func(): room.act(p, "", -1), 1: func(): room.act(t, "", 1), 4: func(): room.act(p, "pockets", -1),
