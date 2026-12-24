@@ -1,7 +1,9 @@
 extends "res://tests/after_play_tests.gd"
-## Everything the data promises for the evenings after the story is kept, and by its own way.
+## Everything the data promises for the evenings after the story is kept, and by its own way: WAYS says for each lamp, prize, record, wish and
+## scene how it is earned and which part of which suite plays that. `table` holds it against the data; the other parts bring about what no
+## other suite does: the blow that wins, the button that hands a letter over, the card that is pressed.
 
-const MINE := ["reach", "stripe", "marks", "repaired", "letters_a", "letters_b", "hollis", "birdie", "twelfth", "tree", "own_a", "own_b", "own_c", "own_d", "records",
+const MINE := ["table", "reach", "stripe", "marks", "guests", "seventh", "guardians", "courier", "repaired", "letters_a", "letters_b", "hollis", "birdie", "twelfth", "tree", "own_a", "own_b", "own_c", "own_d", "records",
 	"lost", "post", "late", "asleep", "wishes", "whole_line"]
 
 func all_parts() -> Array:
@@ -9,6 +11,146 @@ func all_parts() -> Array:
 
 func S() -> Node:
 	return After.parts.story
+
+# ---------------------------------------------------------------- the table
+## [what, ids, how he earns it, the suites and parts where that is played]
+const WAYS := [
+	["lamp", "pier_01 pier_02 pier_03 pier_04 pier_05 pier_06 pier_07 pier_08 pier_09 pier_10 pier_11 pier_12", "burn since the night of the fair, the end of the story", "act4_dawn last_picture"],
+	["lamp", "job_diner job_runner", "burn since Eli found the list: walk into the diner", "after_evenings list"],
+	["lamp", "job_dog job_escort job_cup", "the three old jobs, brought home", "quest_tests"],
+	["lamp", "job_ladder", "nine bouts of the ladder, Mae the last", "expansion_tests"],
+	["lamp", "job_wall1 job_wall2 job_wall3 job_wall4 job_train", "Kiki's four walls and the last run", "chains_tests"],
+	["lamp", "job_case job_velvet job_trolley", "the last case, the brass line, the trolley", "act4_jobs_town cases_ends, act4_jobs_town brass, act4_jobs_mix plaza"],
+	["lamp", "job_harold", "Walter gets his music back", "act4_jobs_pier organ"],
+	["lamp", "job_lightning", "fifteen parcels and eight gold watches: Lightning, the last rank of the courier", "after_ways courier"],
+	["lamp", "nc_old_quarter_1 nc_old_quarter_2", "win two calls there, and the district's own one", "after_ways own_a"],
+	["lamp", "nc_old_quarter_3", "beat the man with the hat", "after_hats oq_punch"],
+	["prize", "burger", "beat the man with the hat", "after_hats oq_punch"],
+	["lamp", "nc_canal_market_1 nc_canal_market_2", "win two calls there, and the district's own one", "after_ways own_a"],
+	["lamp", "nc_canal_market_3", "beat the man with the hat", "after_hats cm_punch"],
+	["prize", "admiral", "beat the man with the hat", "after_hats cm_punch"],
+	["lamp", "nc_ironworks_1 nc_ironworks_2", "win two calls there, and the district's own one", "after_ways own_b"],
+	["lamp", "nc_ironworks_3", "beat the man with the hat", "after_hats iy_punch"],
+	["prize", "whistle", "beat the man with the hat", "after_hats iy_punch"],
+	["lamp", "nc_neon_mile_1 nc_neon_mile_2", "win two calls there, and the district's own one", "after_ways own_b"],
+	["lamp", "nc_neon_mile_3", "beat the man with the hat", "after_hats nm_punch"],
+	["prize", "mirror", "beat the man with the hat", "after_hats nm_punch"],
+	["lamp", "nc_underline_1 nc_underline_2", "win two calls there, and the district's own one", "after_ways own_c"],
+	["lamp", "nc_underline_3", "beat the man with the hat", "after_hats ul_punch"],
+	["prize", "candles", "beat the man with the hat", "after_hats ul_punch"],
+	["lamp", "nc_floodgate_1 nc_floodgate_2", "win two calls there, and the district's own one", "after_ways own_c"],
+	["lamp", "nc_floodgate_3", "beat the man with the hat", "after_hats fr_punch"],
+	["prize", "corporal", "beat the man with the hat", "after_hats fr_punch"],
+	["lamp", "nc_uptown_1 nc_uptown_2", "win two calls there, and the district's own one", "after_ways own_d"],
+	["lamp", "nc_uptown_3", "beat the man with the hat", "after_hats up_punch"],
+	["prize", "swan", "beat the man with the hat", "after_hats up_punch"],
+	["lamp", "nc_boardwalk_1 nc_boardwalk_2", "win two calls there, and the district's own one", "after_ways own_d"],
+	["lamp", "nc_boardwalk_3", "beat the man with the hat", "after_hats bw_punch"],
+	["prize", "lobster", "beat the man with the hat", "after_hats bw_punch"],
+	["lamp", "bt_1a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_2a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_3a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_4a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_5a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_6a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_7a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_8a", "win the evening's main event", "after_ways guests"],
+	["lamp", "bt_1b", "three BRAVOS by blows of many kinds", "after_house whole_count"],
+	["lamp", "bt_1c", "three pancakes in the gold ring", "after_guests whole_count"],
+	["lamp", "bt_2b", "a blow when the fish is there, three times", "after_guests whole_count"],
+	["lamp", "bt_2c", "the second sister within ten seconds", "after_guests ten"],
+	["lamp", "bt_3b", "seven men floored at the curb", "after_house whole_count"],
+	["lamp", "bt_3c", "step out of Otto's lane, three times", "after_guests whole_count"],
+	["lamp", "bt_4b", "twelve kicks out of a jump", "after_house whole_count"],
+	["lamp", "bt_4c", "jump and kick while Jett swings, twice", "after_guests whole_count"],
+	["lamp", "bt_5b", "two BRAVOS", "after_house whole_count"],
+	["lamp", "bt_5c", "jump when the hill comes up, three times", "after_guests2 whole_count"],
+	["lamp", "bt_6b", "seven different things for Mae to copy", "after_guests2 whole_count"],
+	["lamp", "bt_6c", "one round on his feet", "after_guests2 rounds"],
+	["lamp", "bt_7b", "five barrels sent back in one game", "after_guests2 catch"],
+	["lamp", "bt_7c", "hit her until she sets the piano down", "after_guests2 piano"],
+	["lamp", "bt_8b", "a blow in the ring when both swing, five times", "after_company five"],
+	["lamp", "bt_8c", "a pie thrown down Tess's line", "after_company three"],
+	["prize", "chef", "all three stars of the evening", "after_guests whole_count"],
+	["prize", "rain", "all three stars of the evening", "after_guests whole_count"],
+	["prize", "bowler", "all three stars of the evening", "after_guests whole_count"],
+	["prize", "goggles", "all three stars of the evening", "after_guests whole_count"],
+	["prize", "nightcap", "all three stars of the evening", "after_guests2 whole_count"],
+	["prize", "feathers", "all three stars of the evening", "after_guests2 whole_count"],
+	["prize", "crown51", "all three stars of the evening", "after_ways seventh"],
+	["prize", "towel", "all three stars of the evening", "after_company five"],
+	["prize", "colander paper popcorn bobble cone propeller boater miner motorman lampshade walrus tophat crown", "bought at the hat tree with two keys", "after_ways tree"],
+	["prize", "rec_marquee rec_tide rec_rail rec_ladies rec_morning rec_floors rec_waltz string thermos tuna brass_whistle pocket", "bought at the hat tree with two keys", "after_ways tree"],
+	["prize", "turn", "bought at the hat tree, once he has the brass key", "after_ways tree"],
+	["prize", "pass", "the 25th lamp", "after_ways marks"],
+	["prize", "inspector", "the end of Opening Day", "after_opening day_punch, after_opening day_kick"],
+	["lamp", "ah_letter_1 ah_letter_2 ah_letter_3 ah_letter_4", "ACTION in front of whoever it is for", "after_ways letters_a"],
+	["lamp", "ah_letter_6 ah_letter_7 ah_letter_8 ah_letter_9 ah_letter_10", "ACTION in front of whoever it is for", "after_ways letters_b"],
+	["lamp", "ah_letter_5", "over Rosa's counter, and the answer to Miss Hollis", "after_ways hollis"],
+	["lamp", "ah_letter_11", "NOT YET: first to Arthur, then to Birdie", "after_ways birdie"],
+	["lamp", "ah_letter_12", "eleven delivered, then knock at his own door", "after_ways twelfth"],
+	["lamp", "sx_salt_open sx_canal_open", "beat the guardian on the platform", "after_ways guardians"],
+	["lamp", "sx_kettle_open", "beat Miss Crisp", "after_arthur crisp18"],
+	["lamp", "sx_sea_open", "make Arthur late", "after_arthur sea18"],
+	["lamp", "sx_day", "bring the first train in", "after_opening day_punch"],
+	["lamp", "sx_through sx_depth6", "ride on at every station, with everything still in the bag", "after_ways whole_line"],
+	["lamp", "sx_lost5 sx_lost10", "bring the fifth and the tenth up the ladder", "after_ways lost"],
+	["lamp", "sx_asleep", "five sleep on, three times", "after_ways asleep"],
+	["lamp", "sx_records", "choose the twelfth record off the table", "after_ways records"],
+	["lamp", "sx_late15", "after Opening Day: keep Arthur a quarter of an hour", "after_arthur drill"],
+	["record", "arguments breakfasts chacha divorce evenings firstflat insomnia dancing landlords mother trams onemore parades quiet rain sundays microphone uncles weddings kettle", "choose it off the table; the last one comes when Walter has his piano, and seldom", "after_ways records"],
+	["wish", "post late asleep", "the stop he asks for, in one service", "after_ways post, after_ways late, after_ways asleep"],
+	["wish", "early unseen hat thirsty clean", "the stop he asks for, in one service", "after_ways wishes"],
+	["wish", "found", "bring somebody up", "after_ways lost"],
+	["wish", "through", "the whole line and nothing sent up", "after_ways whole_line"],
+	["scene", "ah_calls", "walk into the record shop", "after_evenings calls"],
+	["scene", "ah_list", "walk into the diner", "after_evenings list"],
+	["scene", "ah_list_again", "walk into the diner after the next ending", "after_evenings ngplus"],
+	["scene", "ah_off1 ah_off2 ah_off3", "sit with her in the shop when enough calls are won or lamps burn", "after_evenings off_a"],
+	["scene", "ah_off4 ah_off5", "the same", "after_evenings off_b"],
+	["scene", "ah_off6 ah_off7 ah_off8", "the same", "after_evenings off_c"],
+	["scene", "ah_off9 ah_off10", "the same", "after_evenings off_d"],
+	["scene", "ah_m25 ah_m50 ah_m75 ah_roof", "one more lamp, then the roof or the diner", "after_ways marks"],
+	["scene", "ah_wed", "the roof, after a hundred", "after_opening wedding"],
+	["scene", "ah_reply1", "the diner, after Opening Day", "after_opening reply"],
+	["scene", "ah_drum1 ah_drum2 ah_drum5 ah_line3", "line three rings in the shop: ANSWER", "after_callers rings"],
+	["scene", "ah_drum3", "win the third evening", "after_callers evening3"],
+	["scene", "ah_drum4", "walk into the shop once he has walked west", "after_callers drum4"],
+	["scene", "ah_drum6", "win the fifth", "after_callers evening6"],
+	["scene", "ah_drum7", "win the seventh", "after_callers evening7"],
+	["scene", "ah_home", "walk into the shop after that", "after_callers home_0"],
+	["scene", "ah_drum8", "walk into the shop four calls later", "after_callers drum8"],
+	["scene", "ah_plaque", "walk to Seagate Steps when Arthur is beaten", "after_callers plaque"],
+	["scene", "ah_abel", "walk down Kettle Street when Mrs. Lind has her letter", "after_opening lind"],
+	["scene", "ah_phone", "the telephone in the winding house: ANSWER", "after_callers phone"],
+	["scene", "ah_phone_after", "the same after Opening Day", "after_opening train"],
+	["mark", "25 50 75 100", "so many lamps, whichever they are", "after_ways marks"],
+	["mark", "stripe", "the bar runs over at the last level", "after_ways stripe"]]
+
+## Nothing in the data without a way, no way without something in the data, and every part that is named is there.
+func _table() -> void:
+	await evening("oq_kettle", "x:900", {"lamps": 20})
+	var own: Dictionary = After.parts.line.own()
+	var s: Dictionary = S().own()
+	var there := {"lamp": Content.after.lamps.lamps.map(func(l): return str(l.id)), "prize": After.prizes.table().keys(), "record": own.records.keys(), "wish": own.wishes.keys(),
+		"scene": (s.due + s.after_bout + s.line3).map(func(x): return str(x[0])), "mark": Content.after.lamps.milestones.map(func(x): return str(int(x))) + ["stripe"]}
+	var count := {}
+	for what in there:
+		var rows: Array = WAYS.filter(func(x): return x[0] == what)
+		var ids: Array = []
+		for x in rows:
+			ids.append_array(Array(str(x[1]).split(" ")))
+		count[what] = ids.size()
+		for id in there[what]:
+			check(ids.count(id) == 1, "table: %s %s has %d ways" % [what, id, ids.count(id)])
+		for id in ids:
+			check(id in there[what], "table: there is no %s %s" % [what, id])
+	check(count == {"lamp": 100, "prize": 44, "record": 20, "wish": 10, "scene": there.scene.size(), "mark": 5}, "table: %s" % count)
+	for x in WAYS:
+		for by in str(x[3]).split(", "):
+			var at: PackedStringArray = str(by).split(" ")
+			var f := "res://tests/%s.gd" % (at[0] if at[0].ends_with("_tests") else at[0] + "_tests")
+			check(FileAccess.file_exists(f) and (at.size() < 2 or ("\nfunc _%s(" % at[1]) in FileAccess.get_file_as_string(f)), "table: nobody plays %s (%s)" % [by, x[1]])
 
 # ---------------------------------------------------------------- what stood in the data and nobody could have
 ## The telephone of Seagate 1, the two on their bench, the department of a senior: each was written and could not be seen or heard.
@@ -535,6 +677,77 @@ func _reach() -> void:
 							got = true
 							break
 						why = str(k.get("label", "")) if k.has("label") else why
-				if not got and (x is Prop or x.talkable):        # (who only walks up and down has nothing to say and does not ask to be spoken to)
+				if not got and (x is Prop or x.talkable or After.parts.opening._mail_for(room(), x)):        # (who only walks up and down has nothing to say and does not ask to be spoken to)
 					never.append("%s: %s (%s%s)" % [id, x.npc_id if x is NPC else x.talk, "not talkable " if x is NPC and not x.talkable else "", why])
 		check(n > 80 and never.is_empty(), "reach: %d things and people, out of reach: %s" % [n, "; ".join(never)])
+
+# ---------------------------------------------------------------- the main events, the guardians
+func _guests() -> void:
+	for no in range(1, 9):
+		await evening("bw_bigtop", "x:900", {"level": 30, "lamps": 28})
+		var t: Node = await curtain_up(no, 2)
+		var star := "bt_%da" % no
+		check(not After.lamps.burns(star), "guests %d: a dark lamp" % no)
+		check(await brawl(["punch", "kick"][no % 2], func(): return GameState.has_flag(star), 24000), "guests %d: won with %s alone" % [no, ["punch", "kick"][no % 2]])
+		if t.state != "over":
+			await until(func(): return t.state == "over", 600)
+		await until(func(): return w.top_menu() is ResultSheet, 9000)
+		await press_sheet("stay")
+		await until(func(): return After.job == null and not w.transitioning, 1800)
+		check(await until(func(): return After.lamps.burns(star), 300), "guests %d: its lamp comes on" % no)
+
+## Birdie's crown: her third star is the last of the three, and the hat comes with it.
+func _seventh() -> void:
+	await evening("bw_bigtop", "x:900", {"level": 18, "lamps": 28, "flags": ["bt_7a", "bt_7b"]})
+	var t: Node = await curtain_up(7, 2)
+	var g: BtGuest = t.guests[0]
+	for i in 10:
+		if GameState.has_flag("bt_7c"):
+			break
+		g.b.hp = int(g.b.max_hp * (0.6 if g.pianos == 0 else 0.3))
+		nico().position = Vector2(600, 290)
+		g.b.position = Vector2(500, 270)
+		g.b.hold = false
+		g.clock = 0
+		if not await until(func(): return is_instance_valid(g.piano) and g.carries, 900):
+			continue
+		await brawl("punch", func(): return not g.carries, 900)
+		await frames(120)
+	check(GameState.has_flag("bt_7c") and GameState.has_prize("crown51"), "seventh: the piano never drops, and the paper crown is his (%s)" % t.show.stars)
+	t.give_up()
+	await frames(60)
+
+func _guardians() -> void:
+	for x in [["sx_salt", 1, "punch"], ["sx_canal", 2, "kick"]]:
+		await _under(4, [])
+		S().book().merge({"salt": 2, "canal": 1}, true)
+		var over := [false]
+		After.parts.line.stopped.connect(func(_v): over[0] = true, CONNECT_ONE_SHOT)
+		await platform_at(x[0], "guardian", {"sec": x[1]})
+		check(await until(func(): return room().boss_active, 2400), "guardians: %s begins" % x[0])
+		check(await brawl(x[2], func(): return over[0], 20000), "guardians: %s, with %s alone" % [x[0], x[2]])
+		check(await until(func(): return After.lamps.burns(x[0] + "_open"), 900), "guardians: %s is open, and a lamp comes on" % x[0])
+		After.parts.line.give_up()
+		await frames(120)
+
+## The last rank of the courier comes with a jacket, and the jacket with a lamp.
+func _courier() -> void:
+	await evening("cm_gate", "x:500", {"level": 22, "lamps": 14})
+	for r in ["cm_pier", "cm_canalwalk", "oq_market", "oq_kettle"]:
+		GameState.visited[r] = true
+	GameState.gear.erase("lightning_jacket")
+	GameState.quests["parcels"] = {"state": "done", "step": 0}
+	GameState.quests["courier"] = {"state": "done", "step": 0, "times": 14, "data": {"intro": true, "runs": 14, "gold": 8}}
+	GameState.after.lamps.erase("job_lightning")
+	button = "punch"
+	await _hands_free("punch")
+	await _street_free("teddy")
+	check(await press_at("teddy"), "courier: he answers")
+	check(await until(func(): return Courier.active(), 1500), "courier: Teddy has a parcel for him")
+	var to := str(Courier.job().get("dest", ""))
+	await w.change_room(to, "west")
+	await until(func(): return not enemies().is_empty(), 900)
+	await brawl("punch", func(): return Courier.runs() == 15, 9000)
+	check(Courier.runs() == 15, "courier: the fifteenth parcel, to %s" % to)
+	await _hands_free("punch")
+	check("lightning_jacket" in GameState.gear and await until(func(): return After.lamps.burns("job_lightning"), 300), "courier: the jacket, and a lamp")
