@@ -50,6 +50,12 @@ than five minutes: run its parts side by side (`ONLY=`).
 - `ONLY=monkey` of `after_play` presses anything at any time, on keys and on glass, in calls, evenings, services and menus: he may never be left
   where no button does anything. `MINUTES=4` of the game, `SEED=`, `KIND=call,tent,line,walk` only these, `HANDS=pad` or `touch`.
 
+- `QUIT=<seed> HOW=<way>` before any part of an `act4_*` or `after_*` suite: somebody leaves in the middle of it (`quitter.gd`), and only the code of
+  the game is left to deal with that. `title` = Quit to Title, a while there, Continue; `give_up` = the button that ends an evening's job; `down` = he is
+  knocked out; `new` and `load` = to the title and into another game, whose inside must look like that of a game just opened
+  (`BASE=<file>`, written by `HOW=new BASE=<file> .. res://tests/fresh_start.tscn`). Outside of the editor a call on a freed object ends
+  the whole game, so a scene that waits for its next second when the street is gone is no small matter.
+
 - `autoplay.tscn` is the bot that plays the whole campaign through the same actions as a keyboard. Its variables stand at the top of
   `autoplay.gd` (difficulty, shopping, New Game+, a save to begin with, a stage to stop at).
 - `shots.tscn` photographs any moment (`tools/shots.sh`), `tools/film.sh` takes a film strip of the bot, `perf.tscn` measures frame

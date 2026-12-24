@@ -33,6 +33,8 @@ func until(room, cond: Callable, limit: float = 0.0) -> bool:
 		if get_tree().paused:
 			await get_tree().physics_frame
 			continue
+		if not cond.is_valid():          # whoever asked is gone (the tent's company, when somebody leaves for the title)
+			return false
 		if cond.call():
 			return true
 		t += 1
