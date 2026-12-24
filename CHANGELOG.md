@@ -45,12 +45,14 @@ play first (the night calls can begin before that).
   the middle of a fight; rows of lamps and the foam at the piers go to the screen in one piece.
 - **On a phone or a small tablet** speech bubbles hang beside a face and not before it, big words and cards stay in the picture, the strings of lights
   hang where they can be seen, and the title menu does not reach into the logo.
+- **Nobody is safe behind a crate any more.** Men of every gang walk round what stands between them and Nico. Until now only the tower's
+  staff did: in 180 of 367 places beside a crate, a booth or a pillar nobody reached him within a quarter of a minute, now they do in all of 854.
 - **Repairs on the way:** an attack that did not exist kept an enemy's turn forever, and the others stood and waited; the data check now names such a row.
   Three bosses' health bars no longer stay on the screen after a lost fight that is not repeated. A boss who cannot get to where his blow would land
   (a column or a trunk stands there) takes another one after four seconds instead of trying forever. Whoever leaves for the title in the middle
   of a fight, a ride or a scene leaves nothing behind that goes on: that was tried from several hundred moments, in the old scenes too. The line
-  with the objective is written anew when a side job moves on, not only in the next street. What somebody says under a name card can be read.
-- **Tests:** 15,256 unit checks, and 61 suites that play the game, 32 of them new. Everything was drawn by software: nothing here was tried on a
+  with the objective is written anew when a side job moves on, not only in the next street. What somebody says under a name card can be read. Funk, the record shop's cat, lets himself be petted.
+- **Tests:** 15,256 unit checks, and 65 suites that play the game, 36 of them new. Everything was drawn by software: nothing here was tried on a
   real tablet, phone, graphics card or Steam Deck.
 
 ## 1.8.0-rc2 (2026-12-23): the title menu fits with a finished game

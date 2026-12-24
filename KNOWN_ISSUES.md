@@ -28,8 +28,11 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
 ## 1.9.0-rc1 (A Hundred Lamps)
 - **Nobody has played it.** Every call, guest, stop, guardian and scene was played by tests, and a test player went through whole evenings by
   itself; no person has. Whether it stays fun for hours is exactly what cannot be measured here.
-- **How long it lasts is an estimate.** A person is thought to need about twice as long as the test player, which makes it eight to ten hours
-  from the ending to the hundredth lamp. Pay, heat and prices are set for that pace.
+- **How long it lasts was measured with a test player only.** It never pauses, taps every text away and was never knocked out: from a finished
+  game (28 lamps, level 22) to the hundredth lamp it took 300 minutes of game time in one unbroken run, with 64 calls, evenings and services. A
+  person is thought to need more, perhaps eight to ten hours. Pay, heat and prices are set for that pace.
+- **Money and tickets pile up.** Everything the hat tree sells once costs 676 tickets together; the test player bought nothing and had 1,024 and
+  $46,725 at the end. After that there is only one more turn of the brass key to buy, again and again. Nothing new to spend cash on is planned.
 - **It opens after the story** (the first night calls during the Underline stage, everything else after the ending). A game that has
   just begun shows nothing of it yet.
 - **One button is enough, and it shows.** All fights can be won with PUNCH alone or KICK alone at heat 0. A few calls are close with one
@@ -38,7 +41,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
   system: the stationmaster's timetable, the two marches of the tent and the choir in the tunnel. How well they stay together in a browser is
   not known.
 - **Weight on a tablet is unknown** for the full house of the Big Top, for Opening Day with its many people and for the wet tunnel.
-- **The web version loads more again:** 60 MB before the title screen (55 MB in 1.8.0), 88 MB more while the story is played (75 MB) and 26 MB
+- **The web version loads more again:** 60 MB before the title screen (55 MB in 1.8.0) besides the engine itself (38 MB, 10 MB of them on the wire, as before), 88 MB more while the story is played (75 MB) and 26 MB
   for the new places, fetched near the end of Act IV. In an emulated iPad with software rendering the page needed up to 835 MB of memory with a
   finished game (719 MB in 1.8.0). If the page reloads by itself, please report the device and the place.
 - **A game saved while an evening runs** goes on from its last pause (the tent, the line) or from the street (a call). Closing the page in the

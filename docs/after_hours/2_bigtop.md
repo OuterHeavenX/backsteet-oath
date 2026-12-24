@@ -244,7 +244,7 @@ At 100: big word `BRAVO!` at (640, 118), 60 ticks; the bulbs run down to 20 with
 
 |He uses|He gets|
 |-|-|
-|PUNCH only, or KICK only|every win, all eight evenings, and the stars that ask for a place or for good timing (1c, 2b, 2c, 3b, 3c, 5c, 6c, 7b, 7c); in evening 8 Tess's turns fill the bulbs even for him|
+|PUNCH only, or KICK only|every win, all eight evenings, and the stars that ask for a place or for good timing (1c, 2b, 2c, 3b, 3c, 5c, 6c, 7b, 7c; 6c for whoever steps out of her lane when she calls, or gives her nothing but KICKs, which do not throw him down when they come back); in evening 8 Tess's turns fill the bulbs even for him|
 |PUNCH and KICK, standing|COMBO, KICK, ROUNDHOUSE in turn: always new, all BRAVO stars|
 |also stick and JUMP|seven tricks without a single manual: also 6b|
 |no ACTION at all|peanuts, coins and pancakes are collected by walking; pies and mallet are extras|
@@ -345,7 +345,7 @@ Lamps as in the old fight (she walks to one and swings, a hit stops her). No rei
 
 ### 8.7 Mae: the echo (`bt_mae.gd`)
 
-*The echo.* A trick of his has landed on her: the next time she is free she does the same. Bubble "YOURS! " and the name on the sign, [30, 45] ticks, then the move. If it does not hit him, +8 and she stands open for 30 ticks. At most one echo in 150 ticks; in between she boxes as before (`MOVESETS.mae`). He chooses what comes back: that is the whole trick of the evening.
+*The echo.* A trick of his has landed on her: the next time she is free she does the same. Bubble "YOURS! " and the name on the sign, [72, 95] ticks, then the move; for the last 36 of them she has made up her mind where it goes and no longer follows him. If it does not hit him, +8 and she stands open for 30 ticks. At most one echo in 150 ticks; in between she boxes as before (`MOVESETS.mae`), but only what she calls out throws him down: her other blows shake him, and five in a row floor him as they floor anybody (this is what makes star 6c a matter of listening). He chooses what comes back: that is the whole trick of the evening.
 
 |His|Hers|
 |-|-|
@@ -883,7 +883,7 @@ Pool for repeats and the open ring:
  "bar":{"first":480,"every":900,"passes":3,"warn":[80,108],"red":30,"swing":90,"low":26,"high":60,"lane":13,"reach":44,"tall":40,"hit":0.08,"cost":0.12,"down":150,"bow":40},
  "lamps":{"y":226,"dark":0.3,"dark_each":0.08,"snuff_ticks":40,"snuff_every":300,"kowal_every":378},
  "mole":{"first":600,"every":780,"dig":40,"speed":95,"warn":[148,196],"red":48,"hit":0.1,"stuck":150},
- "echo":{"call":[30,45],"every":150,"open":30,"water":0.25,"wraps":1.15,"whistle":60},
+ "echo":{"call":[72,95],"lock":36,"every":150,"open":30,"water":0.25,"wraps":1.15,"whistle":60},
  "barrels":{"every":480,"warn":[70,95],"lane":14,"speed":160},
  "catch":{"every":420,"returns":5,"foot":0.14,"sit":150},
  "piano":{"lift":50,"speed":46,"carry":420,"blows":6,"open":180,"near":40,"near_ticks":60,"warn":72,"red":48,"hit":0.13,"home":120},
