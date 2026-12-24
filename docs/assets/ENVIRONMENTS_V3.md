@@ -12,10 +12,10 @@ Apache 2.0, listed there with their copyright lines); the game contains only pic
 
 | what | sources | files in the game |
 | --- | --- | --- |
-| 51 rooms, some with a second complete picture for another hour | `rooms/<room>.py`, `district/<district>.py`, `kit/*.py` | `game/assets/bg2/<room>/` and `<room>/<mood>/` |
+| 58 rooms, some with a second complete picture for another hour | `rooms/<room>.py`, `district/<district>.py`, `kit/*.py` | `game/assets/bg2/<room>/` and `<room>/<mood>/` |
 | distant layers (sky, sea, skylines) | `district/<district>.py`, `kit/skyline.py`, `kit/skyport.py`, `kit/water.py` | `game/assets/bg2/_district/` |
 | things that move in several rooms (cars, clouds, gulls) | `kit/life.py` | `game/assets/bg2/_life/` |
-| things the scenes of Act IV move about | `things/<group>.py` | `game/assets/bg2/_things/` with `things.json` |
+| things the scenes of Act IV and of the evenings after it move about | `things/<group>.py` | `game/assets/bg2/_things/` with `things.json` |
 | photographs of the ending | `cards/<id>.py` | `game/assets/cards/` |
 | title screen | `title.py` | `game/assets/title/` |
 | props of the rooms | `kit/props.py`, `kit/props_a4.py` | `game/assets/props2/` and `prop_<n>.webp` in the room's folder |

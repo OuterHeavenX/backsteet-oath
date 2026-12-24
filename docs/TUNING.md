@@ -42,7 +42,7 @@ At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights
 
 ## A Hundred Lamps (`data/after/*.json`)
 - **Pay** (`tuning.pay` in `lamps.json`, `scripts/after/pay.gd`): XP is a share of the bar, 5 % for each nominal minute, times `1 + 0.15 · heat`,
-  times the grade; cash $15 a minute times `1 + level / 20`; one ticket a minute (`+0.1 · heat`). A lamp is worth 3 tickets. At level 30 every full
+  times the grade; cash $15 a minute times `1 + level / 20`, the heat and the grade; one ticket a minute (`+0.1 · heat`). A lamp is worth 3 tickets. At level 30 every full
   bar is a night stripe and ten tickets.
 - **Foes** (`Pay.foes`): tier `2 + (level - 6) / 4`, not below the place's own, plus the heat, 8 at the most; every step beyond adds 12 % health and 6 %
   power. The first night of a district is held at its own tier.

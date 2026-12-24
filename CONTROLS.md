@@ -69,7 +69,7 @@ Whoever is knocked out, hangs up, leaves the tent or rides home keeps what was w
 | Walk them home | Nobody touches them under a lamp. ACTION: WAIT HERE, ACTION again: COME ON |
 | Carry it home | ACTION puts it down; set it on a bench before a fight |
 | Moving men | What they drop goes back inside. Bang on the van and something slides out |
-| The Big Top (east end of the Midway) | Three bouts an evening, the last against a guest. The house wants a show: never the same blow twice. **ACTION on the star** in the ring shows off, and is the quickest way to applause when nobody is close |
+| The Big Top (on the beach, down the ladder on the Midway) | Three bouts an evening, the last against a guest. The house wants a show: never the same blow twice. **ACTION on the star** in the ring shows off, and is the quickest way to applause when nobody is close |
 | Line 4 to the Sea (the lift in the Cargo Vault) | Walk into one of the lit doors, or tap it: the coins above it say what it pays, the sign what waits. **PUNCH** or **KICK** in front of a door takes it too |
 | The tube at a station | What goes up the tube is safe, the rest is lost with a knockout. Riding on without sending makes the next section pay more |
 | Men with a watch | They strike together when the minute is full. Floor the one with the watch and the others lose the beat |
