@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## One evening of the Big Top from the poster to the house lights (scripts/after/bigtop.gd), the posters (ui/bt_board.gd), the open
 ## ring (bt_open.gd), the people in the tent, and everything that can go wrong on the way: scripts/after/*.gd of the tent.
 
-const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers", "sits_in", "measure"]
+const PARTS := ["board", "posters", "people", "punch", "kick", "sisters", "thrice", "in_the_way", "leave", "go_on", "guest_only", "stands", "stars", "eight", "open_punch", "open_kick", "open_low", "open_all", "ways", "looks", "helpers", "sits_in", "measure"]
 
 func tent() -> Node:
 	return After.parts.bigtop
@@ -651,6 +651,19 @@ func _varied(over: Callable) -> void:
 				await frames(1)
 				await brawl("punch", func(): return over.call() or near.call(), 20)
 
+## Nico stands on the very spot where the guest of the evening wants to stop: the evening goes on all the same.
+func _in_the_way() -> void:
+	for no in [3, 2, 7]:
+		await in_tent({"won": range(1, 9).map(func(i): return "bt_%da" % i)})
+		var t := tent()
+		t.raise(no, 2)
+		check(await until(func(): return not t.guests.is_empty(), 1500), "in the way, evening %d: the guest is announced" % no)
+		nico().position = Vector2(t.guests[0].b.position.x + 3.0, 257.0)
+		await until(func(): return t.fighting(), 900)
+		check(t.fighting(), "in the way, evening %d: the fight begins (%s)" % [no, t.state])
+		t.give_up()
+		await frames(90)
+
 ## Nobody holds a hand over him here: MEASURE="3:24:kick,9:18:punch:relaxed" plays evening 3 (9 = the open ring) at that level with one
 ## button and says what it costs: seconds of fight, how often he went down and got up again (AGAIN, in the ring: how far he got). A fifth word is the round, or the bout, he begins with.
 func _measure() -> void:
@@ -710,6 +723,9 @@ func _measure() -> void:
 		var d: Dictionary = w.top_menu().data if w.top_menu() is ResultSheet else {}
 		print("NOTE %s: %s, %d s of fight, fell %d times, %.1f lives, %s, best row %d, pays %s" % [row, d.get("title", "?"), fight / 60, falls, float(lost[0]) / GameState.max_hp(),
 			t.show.stars if t.show != null else {}, t.top_blows, [d.get("xp", 0), GameState.xp_needed(GameState.level), d.get("cash", 0), d.get("tickets", 0)]])
+		if falls < 6 and not w.top_menu() is ResultSheet:
+			print("NOTE HANG %s: state %s, bout %d, nico %s, foes %s, offers %s, box %s, cutscene %s" % [row, t.state, t.bout, [nico().position, nico().state, nico().control_enabled],
+				enemies().map(func(e): return [e.enemy_id, e.position, e.state, e.hp, e.hold]), room().offers.map(func(o): return o.id), w.dialogue.active, room().cutscene])
 		print("NOTE   ", " | ".join(marks))
 		print("NOTE   ", by)
 		god = true

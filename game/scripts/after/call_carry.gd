@@ -56,10 +56,10 @@ func dress(_r: Node) -> void:
 	_boot.visible = false
 	for i in _groups.size():
 		if _groups[i][0] == path()[leg][0]:
-			crowd(i, float(_groups[i][1]), int(_groups[i][2]) + (1 if heat >= 3 else 0), {"hp_mult": n("hp", 0.7), "power_mult": n("power", 0.75)} if heat < 4 else {})      # a shove is not a punch
-	if heat < 4:                          # nobody hits a man with a cake as eagerly as he would like to
-		for e in standing():
-			e.aggression *= n("eager", 0.6)
+			crowd(i, float(_groups[i][1]), int(_groups[i][2]) + (1 if heat >= 3 else 0), {"hp_mult": lerpf(n("hp", 0.7), n("hp_10", 0.9), hotter()),
+				"power_mult": lerpf(n("power", 0.75), n("power_10", 0.8), hotter())})      # a shove is not a punch
+	for e in standing():                  # nobody hits a man with a cake as eagerly as he would like to
+		e.aggression *= lerpf(n("eager", 0.6), n("eager_10", 0.9), hotter())
 	if last_leg():
 		_door = mark(Vector2(to_x(), 268), 34.0, 30.0, 0.4)
 		if trips == 2 and not _shelves.is_empty():
@@ -167,6 +167,8 @@ func _on_the_ground() -> void:
 	if _down == 20 and not _by_hand:
 		room.offer("take", short("call act carry"), short("call act carry"), arm.thing, func(): _take_up(false), Vector2(34, 34))
 	var d := nico.position - arm.thing.position
+	if _by_hand and not _on_shelf and absf(d.x) > 24.0 and awake().is_empty():      # he has gone from it and nobody is left: he walks onto it, as the top of the screen says
+		_by_hand = false
 	if not _by_hand and _down > 30 and absf(d.x) < 20.0 and absf(d.y) < 16.0 and nico.state in ["idle", "walk", "run"]:
 		_take_up(false)
 		return

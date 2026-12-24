@@ -21,7 +21,7 @@ var _word_takes := 1500.0            # ticks for a whole word; on the first nigh
 
 func dress(_r: Node) -> void:
 	word = str(row.word)
-	_word_takes = lerpf(n("word_0", 2200.0), n("word", 1500.0), clampf(heat / 4.0, 0.0, 1.0))
+	_word_takes = lerpf(n("word_0", 2200.0), n("word", 1700.0), clampf(heat / 3.0, 0.0, 1.0))
 	var old := GameState.has_flag("nc_word_" + place())
 	for i in 3:
 		var x := float(row.x[i])

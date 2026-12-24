@@ -150,10 +150,15 @@ func goodbye(r: int) -> bool:
 ## He walks by himself, whatever his head would rather do.
 func _stride(to: Vector2, speed: float, r: int) -> bool:
 	b.scripted_anim = "walk"
-	while is_instance_valid(b) and b.position.distance_to(to) > 1.0:
+	var least := INF
+	var held_up := 0                     # Nico stands where he wants to go: two bodies do not share a place, so he is there when he gets no nearer
+	while is_instance_valid(b) and b.position.distance_to(to) > 1.0 and held_up < 40:
 		if not b.get_tree().paused:
 			b.position = b.position.move_toward(to, speed / 60.0)
 			b.modulate.a = minf(1.0, b.modulate.a + 0.08)
+			var far := b.position.distance_to(to)
+			held_up = 0 if far < least - 0.2 else held_up + 1
+			least = minf(least, far)
 		await b.get_tree().physics_frame
 		if not is_instance_valid(b) or not b.is_inside_tree() or not tent.mine(r):
 			return false

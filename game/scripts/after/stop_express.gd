@@ -17,7 +17,8 @@ var lane: LaneHazard = null
 ## They are at it already: nobody loses seconds because somebody still has to walk in.
 func setup() -> void:
 	var who := ids(crew())
-	var hp := n("hp", 0.55)              # it is about being quick, with either button: they do not take as much as elsewhere
+	# it is about being quick, with either button: they do not take as much as elsewhere, and as there are more of them in the heat, a little less still
+	var hp := n("hp", 0.55) * maxf(0.5, 1.0 - n("hot", 0.03) * heat)
 	_rest = who.slice(5).map(func(id): return {"id": id, "hp_mult": hp})
 	for i in mini(5, who.size()):
 		var e := put(who[i], at(430.0 - 78.0 * i, [300, 252, 322, 276, 304][i]), {"hold": true, "hp_mult": hp})

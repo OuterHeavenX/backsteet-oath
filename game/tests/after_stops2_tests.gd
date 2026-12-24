@@ -5,7 +5,7 @@ extends "res://tests/after_base.gd"
 
 const PARTS := ["tide", "tide_kick", "wave", "mail", "mail_kick", "mail_late", "hush", "hush_kick", "sleepers", "lastcall", "car", "car_kick", "car_idle",
 	"express", "express_kick", "express_late", "number9", "choir", "cake", "whale", "moles", "idle", "lost", "quit",
-	"meet_a", "meet_b"]
+	"meet_a", "meet_b", "measure"]
 const ALL := ["tide", "mail", "hush", "lastcall", "car", "express", "choir", "cake", "whale", "moles"]
 
 var worth: Variant = null
@@ -57,6 +57,18 @@ func _waits(limit: int = 9000) -> Callable:
 
 func _coins(w: Dictionary, n: int, what: String) -> void:
 	check(int(w.get("coins", -1)) == n, "%s: %d coins, not %s" % [what, n, w])
+
+## How often a stop is won: MEASURE="express:kick:5:18:4:2,.." plays this stop with this button at heat 5, level 18, section 4, twice. SEED=1
+func _measure() -> void:
+	seed(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 1)
+	for q in OS.get_environment("MEASURE").split(",", false):
+		var c := q.split(":")
+		await _down(int(c[3]))
+		var won := 0
+		for i in int(c[5]):
+			var got := await _play(c[0], {"sec": int(c[4]), "heat": int(c[2])}, q, _fights(c[1]))
+			won += 1 if int(got.get("coins", 0)) > 0 else 0
+		print("NOTE MEASURED %s: won %d of %s" % [q, won, c[5]])
 
 # ---------------------------------------------------------------- HIGH WATER
 func _tide() -> void:
