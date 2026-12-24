@@ -166,6 +166,8 @@ func at_doors() -> bool:
 	var line_: Node = After.parts.line
 	return line_.step == "doors" and line_.signs != null and is_instance_valid(line_.signs) and line_.signs.cards.all(func(c): return c.up >= 1.0) and line_._black == null
 
+var _sheets := 0
+
 ## Presses the button of the open result sheet once it can be pressed: "go", "stay" or "more".
 func press_sheet(button: String = "stay") -> void:
 	if await until(func(): return w.top_menu() is ResultSheet, 900):
@@ -173,6 +175,8 @@ func press_sheet(button: String = "stay") -> void:
 		await until(func(): return get_node("BlackWatch").dark_for == 0, 90)        # nobody presses what he cannot see
 		var m: ResultSheet = w.top_menu()
 		m.hurry()
+		_sheets += 1
+		await snap("sheet_%s_%d" % [name.trim_prefix("After").trim_suffix("Tests").to_lower(), _sheets])
 		m.armed_at = 0               # a test runs faster than the clock on the wall
 		var b: SheetKit.Card = m.get(button)
 		if b != null:

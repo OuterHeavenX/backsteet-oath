@@ -45,15 +45,32 @@ func fade_out(t: float = 0.3, col: Color = DARK) -> void:
 	_rect.color = Color(col, _rect.color.a)
 	_rect.material = _wipe if col == DARK else null
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
-	var tw := create_tween()
-	tw.tween_property(_rect, "color:a", 1.0, t)
-	await tw.finished
+	await _fade(1.0, t)
 
 func fade_in(t: float = 0.3) -> void:
-	var tw := create_tween()
-	tw.tween_property(_rect, "color:a", 0.0, t)
-	await tw.finished
+	if await _fade(0.0, t):
+		_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## The light is on, now, whatever was about to get dark.
+func light() -> void:
+	_asked += 1
+	_rect.color.a = 0.0
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## Only the fade that was asked for last paints. One that is still under way ends in its own time, because somebody waits for it, but
+## it cannot make the screen dark again after a later one has brought the light back. True = it was the last.
+var _asked := 0
+func _fade(to: float, t: float) -> bool:
+	_asked += 1
+	var me := _asked
+	var tw := create_tween()
+	tw.tween_method(_paint.bind(me), _rect.color.a, to, t)
+	await tw.finished
+	return me == _asked
+
+func _paint(a: float, who: int) -> void:
+	if who == _asked:
+		_rect.color.a = a
 
 ## For the one thing that is still to be seen when the screen is dark.
 func top_layer() -> CanvasLayer:

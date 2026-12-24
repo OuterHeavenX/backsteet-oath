@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The screens of the evenings on every shape of screen: nothing hangs over an edge, nothing lies on something else, every button is as
 ## large as a thumb and can be reached with the arrow keys alone, Back leads out.
 
-const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate", "large", "status", "cards", "cards_large", "lists", "city", "page"]
+const PARTS := ["sheet", "lost_sheet", "board", "prizes", "wardrobe", "pause", "plate", "large", "status", "cards", "cards_large", "lists", "city", "page", "fades"]
 const SIZES := [Vector2i(1280, 720), Vector2i(1280, 960), Vector2i(1194, 834), Vector2i(2338, 1080)]
 
 const SHEET := {"title": "THE WHALE HAS GOT THE TICKETS", "sub": "CALL 112, CANAL MARKET", "mark": "CLEAN",
@@ -165,6 +165,29 @@ func _city() -> void:
 
 ## Another app was in front: the first thing he sees when he comes back is the pause, in a fight as in a quiet street; nothing is opened
 ## where nothing may be opened, and later not either.
+## Two fades at once: the one that was asked for last decides, and only the light lets a finger through to what lies below it.
+func _fades() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 40})
+	await quiet_moment()
+	var is_light := func(): return SceneFlow._rect.color.a < 0.01 and SceneFlow._rect.mouse_filter == Control.MOUSE_FILTER_IGNORE
+	SceneFlow.fade_out(1.0)                    # somebody's scene, and the player has left it
+	await frames(6)
+	await SceneFlow.fade_in(0.2)
+	await frames(70)
+	check(is_light.call(), "fades: a slow one from before does not make it dark again (%.2f)" % SceneFlow._rect.color.a)
+	SceneFlow.fade_in(1.0)
+	await frames(6)
+	await SceneFlow.fade_out(0.2)
+	await frames(70)
+	check(SceneFlow.is_black() and SceneFlow._rect.mouse_filter == Control.MOUSE_FILTER_STOP, "fades: nor does it bring the light too early (%.2f)" % SceneFlow._rect.color.a)
+	SceneFlow.light()
+	check(is_light.call(), "fades: light() is at once")
+	SceneFlow.fade_out(0.5)
+	await frames(6)
+	SceneFlow.light()
+	await frames(40)
+	check(is_light.call(), "fades: .. and it stays, whatever was under way")
+
 func _page() -> void:
 	await evening("oq_kettle", "x:700", {"lamps": 40})
 	w.page_hidden = true

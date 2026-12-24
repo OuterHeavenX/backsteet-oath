@@ -76,7 +76,7 @@ func start(id: String, spawn: String, stage: String, flags: Array = [], opts: Di
 		await get_tree().process_frame
 	hands_off()
 	get_tree().paused = false
-	SceneFlow._rect.color.a = 0.0          # the last game may have ended between two rooms, in the dark
+	SceneFlow.light()                      # the last game may have ended between two rooms, in the dark
 	Settings.difficulty = "relaxed" if opts.get("relaxed", false) else "normal"
 	GameState.reset_new_game()
 	Story.busy = false
