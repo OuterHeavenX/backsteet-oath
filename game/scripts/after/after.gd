@@ -157,6 +157,7 @@ func start(part: AfterPart) -> bool:
 	world.autosave()
 	part.run += 1
 	job = part
+	world.hud.job.plate_t = minf(world.hud.job.plate_t, 0.3)      # a lamp lit just before would hang over the counter of the job
 	part.dress(world.room)
 	return true
 

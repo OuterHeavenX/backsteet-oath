@@ -60,6 +60,11 @@ func _plates() -> void:
 	GameState.set_flag("nc_canal_market_1")
 	check(l.look() == ["nc_canal_market_1"] and l.untold().size() == 1, "plates: one is waiting to be told")
 	check(await until(func(): return l.untold().is_empty() and w.hud.job.plate_t > 0.0, 400), "plates: the plate comes up in the street")
+	await frames(20)
+	check(w.hud.job.plate_t > 1.5, "plates: it hangs there for a while (%.2f)" % w.hud.job.plate_t)
+	check(After.start(After.parts.calls) and w.hud.job.plate_t <= 0.3, "plates: a job begins, and it makes way for the counter of the job (%.2f)" % w.hud.job.plate_t)
+	After.drop()
+	await frames(30)
 	l.told(l.untold())
 	for id in ["nc_uptown_1", "nc_uptown_2", "nc_uptown_3"]:
 		GameState.set_flag(id)

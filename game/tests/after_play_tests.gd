@@ -422,6 +422,8 @@ func _tent() -> void:
 ## What a person does besides fighting is in after_person.gd.
 var _from := 0                       # the tick it began with
 var _tries := {}                     # lamp -> how often he has gone for it
+var _astray := {}                    # lamp -> how often something else came of it: another card, or the man in the hat was not due yet
+var _other_card := false
 var _seen := {}                      # scene -> minute
 var _sheets := 0
 var _downs := 0
@@ -499,11 +501,15 @@ func _whole() -> void:
 			continue
 		refused = 0
 		_tries[l.id] = int(_tries.get(l.id, 0)) + 1
+		_other_card = str(l.id).begins_with("nc_") and str(l.id).ends_with("_3") and not After.parts.calls.board.hat_due(str(l.place))
 		await _whatever(l)
 		var got: int = After.lamps.count() - before
 		idle = 0 if got > 0 else idle + 1
 		print("NOTE %6.1f min  %-14s %d. try %5.1f min  %+d lamps = %3d  level %d.%02d  %d tickets  $%d  %s%s" % [_minutes(), l.id, _tries[l.id], _minutes() - at, got, After.lamps.count(), GameState.level,
 			int(100.0 * GameState.xp / GameState.xp_needed(GameState.level)), Pay.have(), GameState.cash, room().room_id if room() != null else "?", "" if After.lamps.burns(l.id) else "   (still dark)"])
+		if _other_card and not After.lamps.burns(l.id) and int(_astray.get(l.id, 0)) < 6:      # that was not a try for this lamp at all
+			_tries[l.id] -= 1
+			_astray[l.id] = int(_astray.get(l.id, 0)) + 1
 	print("NOTE whole: %.1f minutes, %d lamps, level %d, %.0f XP, %d tickets, $%d, %d sheets, %d times on the floor, scenes %s" % [_minutes(), After.lamps.count(), GameState.level, Pay.grown(grown), Pay.have(),
 		GameState.cash, _sheets, _downs, _seen])
 	print("NOTE whole: with the key %s, tries %s" % [After.lamps.by_hand().keys(), _tries])
@@ -699,6 +705,8 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 		if m is ResultSheet:
 			_sheets += 1
 			ended = true
+			if str(l.id).begins_with("nc_"):
+				print("NOTE %6.1f min  %-14s the sheet says: %s" % [_minutes(), l.id, str(m.data.get("title", m.data.keys())).left(80)])
 			await press_sheet("go" if l.id != "" and randf() < 0.35 and not After.lamps.burns(l.id) else "stay")
 		elif m is LineCards:
 			await _tube(m, str(l.id))
@@ -714,7 +722,10 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 			if ended or open.is_empty():
 				await menus_away()
 			else:
-				await pick_card(m, "line3" if "line3" in open else str(open[0] if randf() < 0.8 else open[randi() % open.size()]))
+				var card := str("line3" if "line3" in open else open[0] if randf() < 0.8 else open[randi() % open.size()])
+				_other_card = _other_card or card != str(open[0])
+				print("NOTE %6.1f min  %-14s he takes %s of %s, heat %d" % [_minutes(), l.id, card, open, c.board.heat_for(card) if card != "line3" else 0])
+				await pick_card(m, card)
 		elif m != null:
 			await _put_away(m)
 		elif room() == null or nico() == null or w.transitioning or w.dialogue.active or room().cutscene or Story.busy:

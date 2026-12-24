@@ -541,7 +541,6 @@ func _doors(r: int) -> bool:
 	signs.open(self, room, o.hand)
 	room.looks = true
 	_hud().arrow(false)
-	world.hud.job.plate_t = minf(world.hud.job.plate_t, 0.3)       # a lamp lit just before he set out would hang over the middle sign
 	_curtain(false)
 	var stop_no := int(o.get("stop", 0))
 	var told := doors.ever("hints")
