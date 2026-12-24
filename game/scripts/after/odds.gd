@@ -74,7 +74,7 @@ func _near(room: Node, x: float, d: float = 40.0) -> bool:
 # ---------------------------------------------------------------- the twelve
 ## Funk sits on his shelf, where he always sat. Now he can be spoken to.
 func _cat(room: Node) -> void:
-	_spot(room, Vector2(453, 238), "odd_cat", "Funk")
+	_spot(room, Vector2(462, 238), "odd_cat", "Funk")       # (from where he comes round the counter: closer than 476 he does not get)
 
 func use_odd_cat(_room: Node, _prop: Prop) -> void:
 	Audio.sfx("purr", 0.0, 0.0)
