@@ -23,6 +23,7 @@ const LOOKS := {
 const GLOW := Color(1.0, 0.80, 0.50)
 
 const LEVEL := 170.0             # the height the camera looks at meanwhile
+const CLEAR := 48.0              # so far from whoever signs stands Nico
 
 ## Where the lamp hangs: [the middle of its glass from the x of the place, its height in the room, which post of its own it has (-1 = it hangs on
 ## what is there), how much of the cord over it shows, where the post stands]. The bubble of whoever signs reaches up to about 158, three lines to 145; on a tablet the
@@ -92,6 +93,8 @@ static func _scene(calls: AfterPart, room: Node, l: Dictionary, at: Vector2, kee
 	lamp.hang(l, spot.x - at.x)
 	room.add_child(lamp)
 	var strings := Night.strings(room)
+	var nico: Actor = room.player
+	var aside := _aside(room, nico, spot)
 	var t := 0
 	var still := 0                               # ticks without a thumb: only a fresh tap counts
 	var pace := maxf(70.0, who.position.distance_to(spot) / (n(calls, "sign", 60.0) / 60.0))
@@ -103,6 +106,14 @@ static func _scene(calls: AfterPart, room: Node, l: Dictionary, at: Vector2, kee
 		if not is_instance_valid(who):
 			break
 		t += 1
+		if aside != Vector2.INF and is_instance_valid(nico) and nico.state in ["idle", "walk", "run"] and nico.z <= 0.0:
+			nico.facing = 1 if aside.x > nico.position.x else -1
+			nico.scripted_anim = "walk"
+			nico.position = nico.position.move_toward(aside, 1.5)
+			if nico.position == aside or t >= n(calls, "on", 120.0):
+				aside = Vector2.INF
+				nico.scripted_anim = ""
+				nico.facing = 1 if spot.x > nico.position.x else -1
 		if t < n(calls, "sign", 60.0):
 			var d := spot - who.position
 			if d.length() > pace / 60.0:
@@ -129,6 +140,8 @@ static func _scene(calls: AfterPart, room: Node, l: Dictionary, at: Vector2, kee
 		if tap and t >= n(calls, "sign", 60.0) and still >= n(calls, "calm", 20.0):
 			break
 		still = 0 if tap or _held() else still + 1
+	if aside != Vector2.INF and is_instance_valid(nico) and nico.scripted_anim == "walk":
+		nico.scripted_anim = ""
 	if calls.valid(room) and is_instance_valid(lamp):
 		if not lamp.lit:
 			lamp.on(calls, l)
@@ -136,6 +149,18 @@ static func _scene(calls: AfterPart, room: Node, l: Dictionary, at: Vector2, kee
 		if is_instance_valid(who):
 			who.position = spot
 			lamp.watched_by(who, room)
+
+## Where Nico goes when he stands right before whoever signs, or behind: the side he is on, if there is room. INF: he stays where he is.
+static func _aside(room: Node, nico: Actor, spot: Vector2) -> Vector2:
+	var off := nico.position.x - spot.x
+	if absf(off) >= CLEAR or absf(nico.position.y - spot.y) > 66.0:
+		return Vector2.INF
+	var side := 1.0 if off > 0.0 else -1.0
+	for way in [side, -side]:
+		var to := Vector2(spot.x + way * (CLEAR + 4.0), nico.position.y)
+		if room.clamp_ground(to).distance_to(to) < 1.0 and room.free_way(nico.position, to):
+			return to
+	return Vector2.INF
 
 static func _first_pose(who: Actor, names: Array) -> String:
 	for p in names:

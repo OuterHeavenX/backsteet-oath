@@ -582,11 +582,15 @@ func _lamp_here() -> void:
 	c.book().merge({"shows": 1, "at": {"canal_market": 1}}, true)
 	c.take("nc_cm_fong")
 	await _ride()
+	var there: Array = After.lamps.lamp("nc_canal_market_1")["in"]
+	await put(float(there[1]) - 10.0, 262.0)          # right before the place
 	c.kind.says = "won"
 	check(await until(func(): return w.hud.hush and c.state == "over", 300), "lamp_here: the scene")
 	var t0 := Engine.get_physics_frames()
 	await frames(70)
 	check(room().find_npc("keeper_nc_canal_market_1") != null and room().cutscene, "lamp_here: Mr. Fong has walked in")
+	var signs: Node2D = room().find_npc("keeper_nc_canal_market_1")
+	check(signs != null and absf(signs.position.x - nico().position.x) > 44.0 and nico().scripted_anim == "", "lamp_here: and Nico has made room for him (%s, %s)" % [signs.position if signs else null, nico().position])
 	await snap("lamp_sign")
 	await frames(110)
 	await snap("lamp_on")
