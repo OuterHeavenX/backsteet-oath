@@ -511,6 +511,8 @@ func talk_tess(room, _npc) -> bool:
 func saturday() -> void:
 	if not After.start(self):
 		return
+	if valid(world.room):
+		world.room.player.drop_weapon()        # nobody fetches a lady with a lead pipe in his hand: it stays in the shop
 	book()["day"] = 1
 	book().erase("hour")
 	RoomVisuals.asked = ASKED.duplicate()
@@ -1812,6 +1814,7 @@ func ah_roof(room) -> void:
 	var p: Player = room.player
 	Audio.stop_music(1.2)
 	open(room)
+	p.drop_weapon()                                # whatever he came up with lies by the door
 	room.focus_camera(320, 1.0, 130.0)
 	p.position = Vector2(150, 286)
 	face(p, 1)
