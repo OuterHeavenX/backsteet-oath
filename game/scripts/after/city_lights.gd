@@ -109,7 +109,7 @@ func _draw() -> void:
 		var k := 1.0 + 0.7 * maxf(0.0, 1.0 - (_t - d.on) / 24.0) if d.on > 0 else 1.0        # it flares up once
 		if d.has("starts"):
 			var s: int = _t - d.on
-			k = 1.6 * (0.85 if s < 7 else (0.05 if s < 24 else (0.9 if s < 31 else (0.1 if s < 54 else 1.0))))
+			k = 1.6 * (smoothstep(0.0, 54.0, s) if Settings.steady() else 0.85 if s < 7 else 0.05 if s < 24 else 0.9 if s < 31 else 0.1 if s < 54 else 1.0)
 		k *= 0.93 + 0.07 * sin(_t * 0.045 + d.ph)
 		var c: Color = d.col
 		if d.sea:                                                  # a light in deep water: wide, and without a point

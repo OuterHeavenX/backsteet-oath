@@ -277,6 +277,10 @@ func _default_post_fx() -> bool:
 func effects_full() -> bool:
 	return effects == "full"
 
+## A lamp that goes on grows bright without stuttering first: for whoever has turned the flashes or the effects down.
+func steady() -> bool:
+	return flash < 0.5 or not effects_full()
+
 func incoming_damage_mult() -> float:
 	return 0.6 if difficulty == "relaxed" else 1.0
 

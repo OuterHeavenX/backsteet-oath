@@ -85,7 +85,7 @@ func light(p: Vector2) -> void:
 	_fresh_tex.update(_fresh)
 	burning.append(p)
 	_tw = create_tween()
-	for step in [[0.75, 0.06], [0.1, 0.10], [0.0, 0.16], [0.9, 0.05], [0.25, 0.09], [1.0, 0.35]]:
+	for step in [[1.0, 0.8]] if Settings.steady() else [[0.75, 0.06], [0.1, 0.10], [0.0, 0.16], [0.9, 0.05], [0.25, 0.09], [1.0, 0.35]]:
 		_tw.tween_method(_set_k, _k, step[0], step[1])
 		_k = step[0]
 	_tw.tween_callback(func(): show_lamps(burning))

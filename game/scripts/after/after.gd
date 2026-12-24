@@ -16,6 +16,7 @@ var prizes: Node:                     # After.prizes.has("cone"), see prizes.gd
 var home := {}                        # where he stood when the job began: {room, x}
 var paying := false                   # the sheet with the results is open: the card of a new level waits
 var began: Array = [1, 0, 0]          # level, XP and night stripes when the job began: the sheet fills its bar from there
+var waiting: Array = []               # lamps lit before it began that still wait for their plate in the street: they do not belong on its sheet
 
 ## The piece whose call, bout or ride runs at this moment. Meanwhile the streets keep out of it: no patrols, no ambushes, no parcels.
 var job: AfterPart = null:
@@ -84,6 +85,7 @@ func resume(room_id: String) -> void:
 	for p in parts.values():
 		if job == null and p is AfterPart and p.resumes(room_id):
 			began = [GameState.level, GameState.xp, GameState.stripes()]
+			waiting = []
 			home = {"room": room_id, "x": 0}
 			p.run += 1
 			job = p
@@ -153,6 +155,9 @@ func start(part: AfterPart) -> bool:
 	began = [GameState.level, GameState.xp, GameState.stripes()]
 	if job == part:
 		return true                      # the next one, straight from the sheet of the last
+	if lamps:                            # what he has earned by now belongs to the time before
+		lamps.look()
+		waiting = lamps.untold()
 	home = {"room": world.room.room_id, "x": int(world.room.player.position.x)}
 	world.autosave()
 	part.run += 1
@@ -180,6 +185,8 @@ func finish(part: AfterPart, res: Dictionary, on: Array = ["next"]) -> String:
 		if sent.has(k):
 			res[k] = int(res.get(k, 0)) + int(sent[k])
 	var fresh: Array = lamps.look() if lamps else []
+	if lamps:                            # .. and those that went on along the way: a ride goes from room to room, and every one looks for them
+		fresh.append_array(lamps.untold().filter(func(id): return not id in waiting and not id in fresh))
 	res["lamps"] = fresh
 	SaveService.save_game()
 	var answer: String = await ResultSheet.ask(world, res)

@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The hundred lamps: what lights each of them, what is said when one goes on, the strings over the streets, the way to a dark one, the
 ## map at 0, 28 and 100. (The brass key and the night stripes: after_unit_tests, parts key and stripes.)
 
-const PARTS := ["each", "plates", "strings", "ways", "fare", "city", "small", "once"]
+const PARTS := ["each", "plates", "strings", "ways", "fare", "city", "small", "once", "on_the_way", "steady"]
 
 ## Makes the condition of a lamp true, and nothing else.
 func _earn(cond: String) -> void:
@@ -330,3 +330,47 @@ func _once() -> void:
 	await evening("oq_roof", "x:300", {"lamps": 100})
 	After.lamps.enter(room())
 	check(room().get_children().filter(func(c): return c is CityLights).size() == 1, "once: the city shines once over the roof")
+
+## A ride goes from room to room, and every one of them looks for lamps: what has gone on along the way is on the sheet at its end. What
+## was lit before the ride and still waits for its plate does not belong there.
+func _on_the_way() -> void:
+	await evening("oq_kettle", "x:700", {"lamps": 20})
+	var l: Node = After.lamps
+	check(await until(func(): return l.untold().is_empty(), 3000), "on the way: nothing is waiting any more")
+	var dark: Array = l.list().filter(func(x): return not l.burns(x.id) and l.condition(x).is_valid_identifier()).map(func(x): return x.id)
+	check(dark.size() >= 3, "on the way: three dark lamps for it (%d)" % dark.size())
+	_earn(l.condition(l.lamp(dark[0])))
+	var line: AfterPart = After.parts.line
+	check(After.start(line) and l.untold() == [dark[0]], "on the way: a ride begins while the plate of what he did before is still waiting (%s)" % [l.untold()])
+	_earn(l.condition(l.lamp(dark[1])))
+	l.enter(room())
+	check(l.burns(dark[1]), "on the way: the next room has seen what he has done")
+	_earn(l.condition(l.lamp(dark[2])))
+	After.finish(line, {"title": "T", "xp": 10, "cash": 5, "tickets": 1})
+	await until(func(): return w.top_menu() is ResultSheet, 300)
+	var m := w.top_menu() as ResultSheet
+	check(m != null and m.data.lamps == [dark[2], dark[1]], "on the way: both of them are on the sheet, the old one is not (%s)" % [m.data.lamps if m else "no sheet"])
+	await press_sheet("stay")
+	check(After.job == null and l.untold() == [dark[0]], "on the way: only that one gets its plate in the street (%s)" % [l.untold()])
+
+## Whoever has turned the flashes or the effects down sees no lamp stutter: it grows bright, over the street, behind a window.
+func _steady() -> void:
+	var was := [Settings.flash, Settings.effects]
+	for set_to in [[1.0, "full"], [0.0, "full"], [1.0, "reduced"]]:
+		Settings.flash = set_to[0]
+		Settings.effects = set_to[1]
+		var b := CallLamp.Bulb.new()
+		var falls := [0, 0]
+		var last := [0.0, 0.0]
+		for n in 66:
+			b.s = n / 60.0
+			var now := [b._bright(), CallTwists.Panes.burning({"lit": float(n)})]
+			for i in 2:
+				falls[i] += int(now[i] < last[i] - 0.001)
+				last[i] = now[i]
+		b.free()
+		var quiet: bool = set_to != [1.0, "full"]
+		check(falls == [0, 0] if quiet else falls.min() > 0, "steady: %s it %s (%s)" % [set_to, "only grows" if quiet else "stutters first", falls])
+		check(last[0] > 0.9 and last[1] > 0.9, "steady: %s and in the end it burns (%s)" % [set_to, last])
+	Settings.flash = was[0]
+	Settings.effects = was[1]

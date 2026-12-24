@@ -306,10 +306,11 @@ class Bulb extends Node2D:
 		_front.queue_redraw()
 		_bloom.queue_redraw()
 	func _bright() -> float:
-		var soft := 0.5 if Settings.effects == "reduced" else 1.0
+		if s < GROWN and Settings.steady():
+			return smoothstep(0.0, GROWN, s)
 		for i in STEPS.size():
 			if s < STEPS[i][0]:
-				return STEPS[i][1] * soft
+				return STEPS[i][1]
 		if s < GROWN:
 			return lerpf(0.35, 1.0, smoothstep(0.55, GROWN, s))
 		return 1.0 - 0.025 * (0.5 + 0.5 * sin(s * 5.0)) * (0.5 + 0.5 * sin(s * 1.7))

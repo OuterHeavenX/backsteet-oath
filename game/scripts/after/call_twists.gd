@@ -659,6 +659,8 @@ class Panes extends Node2D:
 	## The lamp: it catches, goes out again, burns.
 	static func burning(p: Dictionary) -> float:
 		var t := float(p.get("lit", 99.0))
+		if Settings.steady():
+			return minf(1.0, t / 40.0)
 		return 0.55 if t < 3.0 else 0.0 if t < 6.0 else 0.8 if t < 8.0 else 0.35 if t < 10.0 else minf(1.0, 0.6 + (t - 10.0) / 40.0)
 	func _draw_glow() -> void:
 		var g := SpriteLib.tex("res://assets/fx2/glow_soft_premul.png")
