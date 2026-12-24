@@ -257,7 +257,17 @@ func _down(w: Node) -> void:
 	p.hp = 0
 	GameState.hp = 0
 	p.take_damage_and_react(w.room.hazard_actor, {"knockdown": true, "kb": 60, "launch": 110}, 0.0, 1, false)
-	check(await _till(func(): return is_instance_valid(w) and (w.top_menu() is DefeatMenu or w.top_menu() is ResultSheet or w.room != null and w.room.player != null and w.room.player.hp > 0 and not w.defeated), 3600), "somebody sees to him")
+	var seen := false
+	for i in 3600:                    # (whoever finds him may want to say something first)
+		if not is_instance_valid(w):
+			break
+		seen = w.top_menu() is DefeatMenu or w.top_menu() is ResultSheet or w.room != null and w.room.player != null and w.room.player.hp > 0 and not w.defeated
+		if seen:
+			break
+		if i % 8 == 7 and w.dialogue.active:
+			await _get_on(w, i)
+		await get_tree().physics_frame
+	check(seen, "somebody sees to him (%s)" % _state())
 	if not is_instance_valid(w):
 		return
 	if w.top_menu() is DefeatMenu:
