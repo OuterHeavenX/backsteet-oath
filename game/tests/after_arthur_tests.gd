@@ -285,7 +285,7 @@ func _kettle() -> void:
 
 # ---------------------------------------------------------------- THE 6:15
 func _sea(level: int) -> void:
-	for who in [["PUNCH", _plain("punch"), 45.0, 200.0], ["KICK", _plain("kick"), 45.0, 200.0], ["the clever one", _clever, 45.0, 150.0]]:
+	for who in [["PUNCH", _plain("punch"), 30.0, 200.0], ["KICK", _plain("kick"), 30.0, 200.0], ["the clever one", _clever, 30.0, 150.0]]:
 		if not _wanted(who[0]):
 			continue
 		await _start_615(level)

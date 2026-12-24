@@ -143,8 +143,16 @@ func _changed(a: Dictionary, b: Dictionary) -> Array:
 	return out
 
 var _last := ""
+var pressed := true                     # has the last _press() pressed at all?
+var _film: Array = []                  # the first ticks of the last press: what could stand between the button and the answer
+
+func _in_reach(k: String) -> bool:
+	return _key(room().find_context(nico())) == k and nico().state in ["idle", "walk", "run"]
+
 ## Presses `button` where he stands and says what changed within two seconds that does not change by itself. [] = nothing answered.
-func _press(button: String) -> Array:
+## With `what` he presses only if that is still in reach and he stands on his feet: a passer-by may have walked on in the meantime, and
+## somebody may have struck him down.
+func _press(button: String, what := "") -> Array:
 	var was_auto := auto_dialogue
 	auto_dialogue = false
 	Audio.unlocked = true
@@ -163,11 +171,18 @@ func _press(button: String) -> Array:
 		await frames(14)                                # (a press that closed a menu does not count in the street)
 		auto_dialogue = false
 		idle.clear()
+	pressed = room() != null and nico() != null and (what == "" or _in_reach(what))
+	if not pressed:
+		auto_dialogue = was_auto
+		return []
 	before = _state()
 	var got := {}
+	_film = []
 	act(button, true)
 	for i in ANSWER:
 		await frames(1)
+		if i < 12 and nico() != null:
+			_film.append("%s%s, lock %d, buffer %s, at %s%s" % [nico().state, "" if nico().control_enabled else " without the stick", nico().input_lock, nico().buf, _key(room().find_context(nico())), ", busy" if Story.busy else ""])
 		if i == 3:
 			act(button, false)
 		for k in _changed(before, _state()):
@@ -261,6 +276,29 @@ func _ring_check(what: String, prompts: Dictionary) -> void:
 			near = near or not str(k).begins_with("lift:") and prompts[k].any(func(p): return absf(p.x - at.x) < 34.0 and absf(p.y - at.y) < 34.0)
 		check(near, "%s: the gold ring at %s has no button" % [what, at.round()])
 
+const GONE := ["gone"]
+
+## He presses `button` for `k`. Whoever has walked on in the meantime he goes after, and when somebody has struck him down he gets up first.
+## [] = it was in reach, he stood on his feet, and nothing answered; GONE = it is not there any more, or something else has begun.
+func _reach(k: String, button: String, places: Array) -> Array:
+	var r := room()
+	for i in 6:
+		var got := await _press(button, k)
+		if pressed:
+			return got
+		if room() != r or Story.busy or room().cutscene or w.dialogue.active or w.top_menu() != null:
+			return GONE
+		await until(func(): return nico() == null or nico().state in ["idle", "walk", "run"], 240)
+		if room() != r or nico() == null:
+			return GONE
+		if _in_reach(k):
+			continue
+		var them := room().npcs.filter(func(n): return is_instance_valid(n) and _name_of(n) == k)
+		if them.is_empty() and k.begins_with("npc:"):
+			return GONE
+		nico().position = places[0] if them.is_empty() else room().clamp_ground(them[0].position + Vector2(18, 2))
+	return GONE
+
 ## One of them: he stands in the middle of the places where it answers, and presses. True = the room is as it was.
 func _one(what: String, k: String, places: Array, button: String = "interact") -> bool:
 	if k == "enemy":
@@ -297,23 +335,14 @@ func _one(what: String, k: String, places: Array, button: String = "interact") -
 	var label := nico().current_context_text()
 	check(label != "" and nico().context_short() != "", "%s: %s says what the button does" % [what, k])
 	var r := room()
-	var got := await _press(button)
-	for i in 3:                                 # one of the two has moved in the meantime: once more
-		if not got.is_empty() or room() != r or _key(room().find_context(nico())) == k and nico().state in ["idle", "walk", "run"]:
-			break
-		await until(func(): return nico().state in ["idle", "walk", "run"], 240)       # (somebody has hit him just then)
-		if _key(room().find_context(nico())) == k:
-			got = await _press(button)
-			continue
-		var them := room().npcs.filter(func(n): return is_instance_valid(n) and _name_of(n) == k)
-		nico().position = places[0] if them.is_empty() else room().clamp_ground(them[0].position + Vector2(18, 2))
-		if _key(room().find_context(nico())) != k:
-			return true
-		got = await _press(button)
+	var got := await _reach(k, button, places)
+	if got == GONE:
+		return true
 	check(not got.is_empty(), "%s: %s answers to %s (%s)" % [what, k, button, label])
 	if got.is_empty():
 		print("NOTE nothing: paused %s tick %d lock %d buf %s mode %s, " % [get_tree().paused, nico().tickc, nico().input_lock, nico().buf, _mode(k)], "busy %s, scene %s, moving %s, cd %d, job %s, state %s, calm %s, input %s, hint '%s', offers %s, key %s, black %s" % [Story.busy, room().cutscene, w.transitioning, room().transition_cd, After.job, nico().state, nico().calm, nico().control_enabled,
 			w.hud.hint_label.text, room().offers.size(), _key(room().find_context(nico())), SceneFlow.is_black()])
+		print("NOTE nothing, tick by tick: ", _film)
 	if tell or got == ["sound"]:
 		print("NOTE %s: %s [%s] -> %s  %d ms" % [what, k, label, got, Time.get_ticks_msec()])
 	var clean := await _settle(r)
@@ -322,21 +351,11 @@ func _one(what: String, k: String, places: Array, button: String = "interact") -
 			break
 		await frames(20)
 		if _key(room().find_context(nico())) == k:
-			var hits := [0]
-			var count := func(_a, _b, _c, _d): hits[0] += 1
-			var here := room()
-			here.nico_hit.connect(count)
-			got = await _press(button)
-			if is_instance_valid(here):
-				here.nico_hit.disconnect(count)
-			if got.is_empty() and hits[0] > 0 and room() == here:      # somebody has struck him down while he asked: once more, like the first time
-				await until(func(): return nico().state in ["idle", "walk", "run"], 240)
-				if _key(room().find_context(nico())) == k:
-					got = await _press(button)
-			if got.is_empty() and (_key(room().find_context(nico())) != k or Story.busy):      # (Big Mo's Cup has begun)
-				break                                  # he has walked on, or what he has begun with his words goes on
+			got = await _reach(k, button, places)
+			if got == GONE or got.is_empty() and Story.busy:      # he has walked on, or what he has begun with his words goes on (Big Mo's Cup)
+				break
 			if got.is_empty():
-				print("NOTE nothing, again: paused %s tick %d lock %d %s busy %s" % [get_tree().paused, nico().tickc, nico().input_lock, _mode(k), Story.busy])
+				print("NOTE nothing, again: paused %s tick %d lock %d %s busy %s: " % [get_tree().paused, nico().tickc, nico().input_lock, _mode(k), Story.busy], _film)
 			check(not got.is_empty(), "%s: %s answers to %s for the %s time" % [what, k, button, ["second", "third"][i]])
 			clean = await _settle(r)
 	return clean
