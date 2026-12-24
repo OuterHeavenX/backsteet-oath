@@ -159,14 +159,13 @@ func _people() -> void:
 	await in_tent()
 	GameState.after.bigtop = {}
 	GameState.set_flag("bt_met", false)
-	tent().bt_first(room())
+	check(await ask("birdie", 0), "people: Birdie can be spoken to")
 	check(await on_board(), "people: Birdie tells him, then the posters")
 	check(GameState.has_flag("bt_met") and (w.top_menu() as BtBoard).at == 1, "people: on evening one")
 	w.top_menu()._born = 0
 	w.top_menu()._back()
 	await frames(20)
-	var birdie: NPC = room().find_npc("birdie")
-	Story.talk(room(), birdie)
+	check(await ask("birdie", 0), "people: and a second time")
 	check(await on_board(), "people: Birdie opens the board")
 	w.top_menu()._born = 0
 	w.top_menu()._back()
@@ -177,20 +176,20 @@ func _people() -> void:
 		GameState.stats["ladder_best"] = 0 if kind == "none" else 4
 		GameState.set_flag("ladder_champion", kind == "champ")
 		auto_dialogue = false
-		Story.talk(room(), room().find_npc("benny"))
+		check(await ask("benny", 0), "people: Benny can be spoken to")
 		await frames(12)
 		check(w.dialogue.active and w.dialogue.lines[0][2] == Content.lines("bt_benny_" + kind)[0][2], "people: Benny knows how far he came (%s)" % kind)
 		auto_dialogue = true
 		await until(func(): return not w.dialogue.active and not Story.busy, 300)
 	auto_dialogue = false
-	Story.talk(room(), room().find_npc("benny"))
+	check(await ask("benny", 0), "people: Benny can be spoken to")
 	check(await until(func(): return w.dialogue.choosing, 300), "people: the second time he has his shop")
 	check(w.dialogue.choice_box.get_child_count() == 3, "people: shop, chat, leave, and no ladder in the tent")
 	answer = 2
 	auto_dialogue = true
 	await until(func(): return not w.dialogue.active and not Story.busy, 300)
 	for id in ["use_bt_tess", "use_bt_walter"]:
-		tent().call(id, room(), null)
+		check(await ask(id.trim_prefix("use_"), 0), "people: %s: there is a place for it" % id)
 		await frames(10)
 		check(w.dialogue.active, "people: %s has something to say" % id)
 		await until(func(): return not w.dialogue.active and not Story.busy, 300)

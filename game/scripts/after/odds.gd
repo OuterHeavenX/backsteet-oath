@@ -21,6 +21,7 @@ const PAIRS := [4, 3, 5, 2, 6, 1, 7, 0, 8]      # which post has a pair next
 var _watch := Callable()             # asked in every tick while something waits for him to pass
 var _greeted := false
 var _sky := false
+var _enough := false
 
 func root() -> String:
 	return "calls"
@@ -155,9 +156,14 @@ func _stars(room: Node) -> void:
 	_spot(room, Vector2(1362, 226), "odd_stars", short("odd stars").capitalize())
 
 func use_odd_stars(room: Node, _prop: Prop) -> void:
-	if _sky or room.combat_active():
+	if room.combat_active():
+		world.toast(short("ah_stars_wait"), UIKit.CREAM)
+		return
+	if _sky:                                 # the lever goes back, and so do the lights
+		_enough = true
 		return
 	_sky = true
+	_enough = false
 	room.world_node.get_node("StarSwitch").queue_redraw()
 	Audio.sfx("windows_off", -4.0)
 	room.vis.set_darkness(0.3, 1.0)
@@ -165,8 +171,11 @@ func use_odd_stars(room: Node, _prop: Prop) -> void:
 	var sky := OddThings.StarSky.new(room)
 	room.add_child(sky)
 	sky.show_it(true)
-	if not await wait(room, 9.0):
-		return
+	for i in 90:
+		if not await wait(room, 0.1):
+			return
+		if _enough:
+			break
 	sky.show_it(false)
 	Audio.sfx("windows_on", -8.0)
 	Audio.hush_ambient(false, 1.0)

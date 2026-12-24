@@ -246,12 +246,23 @@ func _by_day(rooms: Array) -> void:
 		check(room().things.is_empty(), "marks: %s: nothing that goes with a job" % id)
 		await snap("mark_" + str(d[0]))
 		if d[0] == "stars":
-			After.parts.odds.use_odd_stars(room(), null)
+			check(await ask("odd_stars", 0), "marks: the stars answer")
 			await frames(170)
 			await snap("mark_stars_2")
 			check(room().find_children("*", "CanvasLayer", true, false).any(func(l): return l is OddThings.StarSky), "marks: stars over the roofs")
 			await frames(520)
 			check(not After.parts.odds._sky, "marks: and lights again")
+			await frames(100)
+			check(await ask("odd_stars", 0), "marks: once more")
+			await frames(60)
+			check(After.parts.odds._sky and await ask("odd_stars", 0), "marks: the lever answers while the stars are out")
+			await frames(30)
+			check(not After.parts.odds._sky, "marks: and turns the lights on again")
+			dummy(nico().position.x + 220.0, nico().position.y)
+			await tap("interact", 3)
+			await frames(10)
+			check(not After.parts.odds._sky and w.hud.toast_box.get_children().any(func(c): return "Then the stars." in str(c.get_meta("said", ["?"])[0])), "marks: in a fight he is told why not")
+			kill_all()
 		elif d[2] != "":
 			await use(d[2])
 			await frames(100)
@@ -262,9 +273,7 @@ func _marks3() -> void:
 	GameState.set_flag("nc_odd_harold")
 	await w.change_room("bw_midway", "x:930")
 	for i in 2:
-		for p in room().props:
-			if p.type == "harold":
-				Story.use_prop(room(), p)
+		check(await ask(str(room().props.filter(func(p): return p.type == "harold").map(func(p): return GameState.pick(p.talk, ""))[0]), 0), "marks: Harold answers")
 		await frames(110)
 		if i == 0:
 			await snap("mark_harold_2")

@@ -547,7 +547,7 @@ func _hatch() -> void:
 	print("NOTE   hatch, with hands: %d s" % took)
 	await _up("hatch, without hands", false)
 	print("NOTE   hatch, nobody presses: %d s" % took)
-	C().use_hatch(room(), null)
+	check(await ask("hatch", 0), "hatch: he can knock")
 	check(await until(func(): return room().room_id == "sx_kettle" and not w.transitioning, 900), "hatch: a door for ever, down")
 	await frames(40)
 	check(not offered("stairs"), "hatch: and the stairs need no scene any more")
@@ -682,7 +682,7 @@ func _ticket() -> void:
 		if price == null:
 			price = room().spawn_npc("price", "price", Vector2(600, 258), {"mode": "idle"})
 		took = Engine.get_physics_frames()
-		Story.talk(room(), price)
+		check(await ask("price", 0), "price, SKIP %d: she can be spoken to" % skip)
 		await frames(4)
 		check(int(B().get("price", 0)) == 1, "price, SKIP %d: written down first" % skip)
 		await ended("price, SKIP %d" % skip)
@@ -692,7 +692,7 @@ func _ticket() -> void:
 		await quiet_moment()
 		await put_board_away()
 		took = Engine.get_physics_frames()
-		Story.talk(room(), npc("tess"))
+		check(await ask("tess", 0), "tess, SKIP %d: she can be spoken to" % skip)
 		await frames(4)
 		check(int(B().get("asked", 0)) == 1, "ask, SKIP %d: written down first" % skip)
 		if skip < 0:

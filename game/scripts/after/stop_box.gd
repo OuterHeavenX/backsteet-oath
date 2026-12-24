@@ -31,7 +31,7 @@ func setup() -> void:
 	for i in 3:
 		var l := {"on": 0, "pull": 0}
 		var where := at(X[i], 226)
-		l["thing"] = thing("", where, {"size": Vector2(12, 34), "deep": 30.0, "hit": func(_who): _pulled.append(i), "use": [short("sx_act_lever"), short("sx_act_lever"), func(): _pulled.append(i), Vector2(24, 34)]})
+		l["thing"] = thing("", where, {"size": Vector2(12, 34), "deep": 30.0, "hit": func(_who): _pulled.append(i)})
 		l["arm"] = Arm.new()
 		l.arm.col = COL[i]
 		l.arm.pic = ["lever_red", "lever_amber", "lever_green"][i]
@@ -95,14 +95,14 @@ func _light(i: int, ticks: int) -> void:
 func _show() -> bool:
 	showing = true
 	given = 0
-	for l in levers:
-		l.ring.visible = false
+	_hide_rings()
 	for c in row:
 		_light(c, int(n("show", 34.0)))
 		if not await wait(int(n("show", 34.0)) + 12):
 			return false
-	for l in levers:
-		l.ring.visible = true
+	for i in 3:
+		levers[i].ring.visible = true
+		room.offer(_offer_of(i), short("sx_act_lever"), short("sx_act_lever"), levers[i].thing, func(): _pulled.append(i), Vector2(24, 34))
 	showing = false
 	_idle = 0
 	_rest = 0
@@ -139,12 +139,14 @@ func _again() -> void:
 func shout_out(text: String) -> void:
 	room.call_out(woman, text, 1.7)
 
+## A lever can be pulled as long as its ring is there: while she shows the row, no word stands on the button either.
+func _offer_of(i: int) -> String:
+	return "thing:%d" % levers[i].thing.get_instance_id()
+
 func _hide_rings() -> void:
-	for l in levers:
-		l.ring.visible = false
-	if done != "":
-		for l in levers:
-			room.withdraw("thing:%d" % l.thing.get_instance_id())
+	for i in 3:
+		levers[i].ring.visible = false
+		room.withdraw(_offer_of(i))
 
 func _right() -> Dictionary:
 	if not await wait(24):

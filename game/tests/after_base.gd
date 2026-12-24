@@ -219,6 +219,43 @@ func press_at(what: String, button: String = "interact") -> bool:
 	await tap(button, 3)
 	return true
 
+## Somebody, or a look spot by its `talk`, is asked with ACTION and not by a call: he is put where the game itself says that the button is
+## about it, and this comes back when the answer is over. limit 0 = as soon as he has pressed. False = no such place, or no answer.
+func ask(what: String, limit: int = 6000) -> bool:
+	var it: Node2D = room().find_npc(what)
+	for p in room().props:
+		if it == null and is_instance_valid(p) and GameState.pick(p.talk, "") == what and p.can_use():
+			it = p
+	if it == null:
+		return false
+	steer(Vector2.ZERO)
+	for i in 40:                               # nobody chats in a fight, nor while a scene or a sheet has just come up by itself
+		kill_all()
+		if w.top_menu() != null:
+			print("NOTE ask: %s was up" % w.top_menu().get_script().resource_path.get_file())
+			w.close_all_menus()
+		await frames(20)
+		if not await quiet_moment(60) or room().combat_active() or nico().input_lock > 0:
+			continue
+		for d in [Vector2(-26, 2), Vector2(26, 2), Vector2(-14, 10), Vector2(14, 10), Vector2(0, 14), Vector2(-32, 10), Vector2(32, 10), Vector2(0, 4)]:
+			if not is_instance_valid(it):
+				return false
+			await put(room().clamp_ground(it.position + d).x, room().clamp_ground(it.position + d).y)
+			if room().combat_active() or not await quiet_moment(60):
+				break                          # (his steps have called somebody)
+			if room().find_context(nico()).get("node") != it:
+				continue
+			var r := room()
+			await tap("interact", 3)
+			if room() == r and room().combat_active() and not Story.busy and not w.dialogue.active:
+				break                          # (somebody has come round the corner just as he pressed)
+			if limit > 0 and await until(func(): return Story.busy or w.dialogue.active or room() != r, 20):
+				return await until(func(): return not Story.busy and not w.dialogue.active, limit)
+			return true
+	print("NOTE ask: %s in %s at %s stands %s, talkable %s; busy %s, scene %s, lock %d; at %s the button is about %s; foes %d, closed %s" % [what, room().room_id, it.position.round(), it.get("mode"), it.get("talkable"), Story.busy, room().cutscene, nico().input_lock,
+		nico().position.round(), room().find_context(nico()), enemies().size(), room().closed])
+	return false
+
 ## He goes down for good, whatever happens to him otherwise.
 func floor_him() -> void:
 	god = false

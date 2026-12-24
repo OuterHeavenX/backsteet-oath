@@ -759,7 +759,7 @@ func _pays_hot_kick() -> void:
 func _board() -> void:
 	await _landing({}, {"services": 3})
 	InputPrompts.kind = "touch"
-	l.use_sx_board(room(), null)
+	check(await ask("sx_board", 0), "board: he can get at it")
 	check(await until(func(): return w.top_menu() is LineBoard, 300), "board: it opens")
 	await frames(20)
 	var m: LineBoard = w.top_menu()
@@ -774,7 +774,7 @@ func _board() -> void:
 		GameState.set_flag(f)
 	GameState.set_flag("sx_sea_open", false)
 	l.ever()["heat"] = 4
-	l.use_sx_handcar(room(), null)
+	check(await ask("sx_handcar", 0), "board: and at the handcar")
 	await until(func(): return w.top_menu() is LineBoard, 300)
 	await frames(20)
 	m = w.top_menu()

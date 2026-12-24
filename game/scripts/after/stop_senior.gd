@@ -72,7 +72,8 @@ func play() -> Dictionary:
 	await until(func(): return standing().any(func(e): return not e.hold) or s_of(nico) < 320.0, 110)
 	if not alive():
 		return {}
-	man.scripted_anim = ""
+	if is_instance_valid(man):             # (who is strong enough has him down and gone before he has said his sentence)
+		man.scripted_anim = ""
 	notice()
 	if not await until(func(): return not is_instance_valid(man) or man.dead):
 		return {}

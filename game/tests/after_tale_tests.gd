@@ -110,7 +110,8 @@ func speak(id: String, stays := true) -> void:
 	check(n != null, "%s is in %s" % [id, room().room_id])
 	if n != null:
 		var from := came.size()
-		await play(func(): await room().talk_to(n))
+		check(await ask(id, 0), "%s can be spoken to" % id)       # (letters are turned over in settle)
+		await frames(20)
 		if stays:
 			await settle("talk to " + id)
 		else:
@@ -173,7 +174,7 @@ func letter(no: int) -> void:
 func opening_day() -> void:
 	answer = 0
 	if After.job != o():
-		await play(func(): await room().talk_to(npc("tess")))
+		check(await ask("tess"), "Tess can be asked")
 	var i := 0
 	while i < 40000 and (After.job == o() or i < 120):
 		await frames(1)

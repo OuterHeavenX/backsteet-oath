@@ -30,6 +30,7 @@ ONLY=fence,queue godot --headless --fixed-fps 60 res://tests/act4_west_tests.tsc
 | `after_evenings` `after_callers` `after_opening` | The story around them: off the air; the man who only taps, and the stationmaster; letters, Opening Day, the wedding |
 | `after_tale` `after_orders` | The story from the first call to the photograph on the wall, in one piece; and in the orders nobody thought of: one kind of evening and nothing else, the second telling, closed in the middle, old saves, a dog and a pipe. `LOG=1` tells the tale |
 | `after_ways` | Every lamp, prize, record, wish and scene of the evenings and the one way it is earned (the table `WAYS`); the ways no other suite plays |
+| `after_answers` | Everything that looks as if it could be used: found by itself in every room, call, stop, evening and scene, and pressed with ACTION, PUNCH and KICK |
 | `after_play` | Somebody who plays on and on: many calls or evenings in one game, with two feet and one button |
 
 `act4_base.gd` holds what the suites of Act IV share, `after_base.gd` what those of A Hundred Lamps share. A whole one can take longer
