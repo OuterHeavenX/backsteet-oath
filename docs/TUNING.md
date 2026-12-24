@@ -70,8 +70,8 @@ level 18, a player who does nothing but walk up and strike. Careful (`GOOD=1`): 
 | carry | 21 of 21, 127 s (169), 75 % | 21 of 21, 74 s (94), 83 % | 11 of 14, 106 s (181), 58 % | 9 of 14, 128 s (157), 50 % |
 | haul | 15 of 15, 107 s (140), 79 % | 19 of 19, 109 s (144), 70 % | 5 of 5, 105 s (115), 71 % | 3 of 3, 136 s (155), 62 % |
 
-- Heat 10, level 30, careful: 43 of 54; the ones with something in his arms 2 of 7. One button at heat 4 (level 18) wins about 6 of 10, at heat 8 (level 26)
-  about half; Relaxed leaves twice as much health.
+- Heat 10, level 30, careful: 43 of 54; the ones with something in his arms 2 of 7. One button won 8 of 13 calls at heat 4 (level 18)
+  and 6 of 13 at heat 8 (level 26); Relaxed leaves nearly twice as much health.
 - **Close with one button at heat 0** (won, but now and then with less than 40 % left): `nc_nm_sign`, `nc_up_swan`, `nc_iy_agnes` with either;
   `nc_nm_corpse`, `nc_bw_queue`, `nc_ul_bulbs`, `nc_up_chairs`, `nc_up_tailor`, `nc_oq_court`, `nc_cm_ring`, `nc_iy_board` with KICK.
 
