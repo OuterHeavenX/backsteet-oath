@@ -10,8 +10,6 @@ var hp_label: Label
 var xp_bar: ColorRect
 var lvl_label: Label
 var cash_label: Label
-var weapon_icon: TextureRect
-var weapon_label: Label
 var obj_label: Label
 var prompt_label: Label
 var boss_box: PanelContainer
@@ -43,6 +41,7 @@ var bulbs_words := 0.0           # height of the words somebody hangs under the 
 var shown_hp := 0.0
 var cash_flash := 0.0
 var plate: Control
+var _shows: Dictionary = {}      # what the plate shows (_plate_now)
 var trail_hp := 0.0
 var hurt_face_t := 0.0
 var last_hp := -1
@@ -111,10 +110,6 @@ func _ready() -> void:
 	hp_back.add_child(hp_bar)
 	xp_bar = ColorRect.new()
 	v.add_child(xp_bar)
-	weapon_icon = UIKit.icon_rect(null, 12)
-	v.add_child(weapon_icon)
-	weapon_label = UIKit.label("Fists", UIKit.DIM)
-	v.add_child(weapon_label)
 
 	obj_label = UIKit.label("", UIKit.CREAM)
 	UIKit.place(obj_label, Control.PRESET_TOP_RIGHT, -264, 6, 258, 24)
@@ -227,6 +222,7 @@ func _ready() -> void:
 	GameState.flag_changed.connect(func(_f): refresh_objective())
 	Settings.changed.connect(func():
 		UIKit.apply(self)
+		_shows = {}
 		refresh_objective())
 	shown_hp = float(GameState.hp)
 	refresh()
@@ -240,8 +236,6 @@ func refresh() -> void:
 	hp_bar.color = Color(0.9, 0.3, 0.3) if float(GameState.hp) / mx > 0.3 else Color(1.0, 0.55, 0.2)
 	if GameState.points > 0:
 		lvl_label.text += "  +%d pt" % GameState.points
-	if plate:
-		plate.queue_redraw()
 
 func refresh_objective() -> void:
 	obj_label.text = "> " + Story.objective_text()
@@ -259,27 +253,17 @@ func _process(delta: float) -> void:
 	trail_hp = maxf(float(GameState.hp), move_toward(trail_hp, float(GameState.hp), mx * delta * 0.35))
 	if hurt_face_t > 0.0:
 		hurt_face_t -= delta
-	plate.queue_redraw()
 	if cash_flash > 0.0:
 		cash_flash -= delta
 		cash_label.modulate = Color(1.4, 1.4, 1.4) if int(cash_flash * 10) % 2 == 0 else Color.WHITE
 	else:
 		cash_label.modulate = Color.WHITE
+	var shows := _plate_now()
+	if shows != _shows:
+		_shows = shows
+		plate.queue_redraw()
 	var p: Player = world.room.player if world and world.room else null
 	if p:
-		if p.held != "":
-			var w := Content.weapon(p.held)
-			weapon_icon.texture = SpriteLib.icon(w.get("icon", "w_" + p.held))
-			var pips := ""
-			if int(w.get("durability", 1)) > 1:
-				var n := int(ceil(10.0 * float(p.held_dur) / float(maxi(p.held_max, 1))))
-				pips = "  " + "|".repeat(n)
-			weapon_label.text = w.get("name", p.held) + pips
-			weapon_label.add_theme_color_override("font_color", UIKit.CREAM)
-		else:
-			weapon_icon.texture = SpriteLib.icon("stat_atk")
-			weapon_label.text = "Fists"
-			weapon_label.add_theme_color_override("font_color", UIKit.DIM)
 		set_prompt(p.current_context_text() if not world.dialogue_active() and InputPrompts.kind != "touch" else "")
 	# the action prompt sits above the boss bar while one is showing
 	var prompt_y := -64.0 if boss_box.visible else -48.0
@@ -621,10 +605,39 @@ func _skew_bar(c: Control, r: Rect2, frac: float, trail: float, fill: Color, bac
 		var hl := Rect2(fr.position, Vector2(fr.size.x, maxf(1.0, r.size.y * 0.35)))
 		c.draw_colored_polygon(_skew_rect(hl, sk * 0.35), Color(1, 1, 1, 0.22))
 
-func _draw_plate() -> void:
-	var c := plate
+## All that the plate is made of. It is drawn again only when something of this has changed (thirty shapes and texts are too much for every
+## tick), so _draw_plate may use nothing else that moves. Its two pictures stay loaded for as long as they are in here.
+func _plate_now() -> Dictionary:
+	var r: Room = world.room if world else null
+	var p: Player = r.player if r else null
 	var mx := float(GameState.max_hp())
 	var hpf := clampf(float(GameState.hp) / mx, 0.0, 1.0)
+	var face := 0
+	if hurt_face_t > 0.0:
+		face = 3
+	elif hpf < 0.3:
+		face = 4
+	elif r and r.combat_active():
+		face = 2
+	var s := {"hp": GameState.hp, "full": hpf, "trail": trail_hp / mx, "face": face, "photo": SpriteLib.portrait_info("nico").texture,
+		"level": GameState.level, "points": GameState.points, "stripes": GameState.stripes(), "ng": GameState.ng_cycle, "cash": GameState.cash,
+		"flash": cash_flash > 0.0 and int(cash_flash * 10) % 2 == 0, "xp": float(GameState.xp) / float(GameState.xp_needed(GameState.level)),
+		"arm": "", "pips": -1}
+	if p and p.held != "":
+		var w := Content.weapon(p.held)
+		s.arm = str(w.get("name", p.held))
+		s.icon = SpriteLib.icon(w.get("icon", "w_" + p.held))
+		if int(w.get("durability", 1)) > 1:
+			s.pips = int(ceil(10.0 * float(p.held_dur) / float(maxi(p.held_max, 1))))
+	else:
+		s.icon = SpriteLib.icon("stat_atk")
+	return s
+
+func _draw_plate() -> void:
+	if _shows.is_empty():
+		_shows = _plate_now()
+	var c := plate
+	var s := _shows
 	# backing plate with a slanted right edge
 	c.draw_colored_polygon(PackedVector2Array([Vector2(-6, -6), Vector2(196, -6), Vector2(182, 50), Vector2(-6, 50)]), Color(0.05, 0.035, 0.07, 0.62))
 	c.draw_line(Vector2(-6, 50), Vector2(182, 50), Color(0.95, 0.72, 0.23, 0.55), 1.0)
@@ -637,17 +650,9 @@ func _draw_plate() -> void:
 	sb.set_corner_radius_all(5)
 	sb.anti_aliasing = true
 	c.draw_style_box(sb, med)
-	var pi := SpriteLib.portrait_info("nico")
-	if pi.texture:
-		var expr := 0
-		if hurt_face_t > 0.0:
-			expr = 3
-		elif hpf < 0.3:
-			expr = 4
-		elif world and world.room and world.room.combat_active():
-			expr = 2
-		var ps := float(pi.size)
-		c.draw_texture_rect_region(pi.texture, med.grow(-1.5), Rect2(expr * ps, 0, ps, ps))
+	if s.photo:
+		var ps := float(s.photo.get_height())
+		c.draw_texture_rect_region(s.photo, med.grow(-1.5), Rect2(s.face * ps, 0, ps, ps))
 	# name + level badge + cash
 	var fb := UIKit.font_big
 	var fn := UIKit.font_num
@@ -655,45 +660,33 @@ func _draw_plate() -> void:
 	c.draw_string(fb, Vector2(40, 10), "NICO", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UIKit.CREAM)
 	var badge := Rect2(80, 1, 26, 10)
 	c.draw_colored_polygon(_skew_rect(badge, 2.0), UIKit.MUSTARD)
-	c.draw_string(fn, Vector2(84, 9.5), "LV %d" % GameState.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.INK)
-	if GameState.points > 0:
-		c.draw_string(fn, Vector2(110, 9.5), "+%d" % GameState.points, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.XPC)
-	elif GameState.stripes() > 0:
-		_stripes(c, Vector2(111, 2.5), GameState.stripes())
-	if GameState.ng_cycle > 0:
-		var ng := "NG+" if GameState.ng_cycle == 1 else "NG+%d" % GameState.ng_cycle
+	c.draw_string(fn, Vector2(84, 9.5), "LV %d" % s.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.INK)
+	if s.points > 0:
+		c.draw_string(fn, Vector2(110, 9.5), "+%d" % s.points, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.XPC)
+	elif s.stripes > 0:
+		_stripes(c, Vector2(111, 2.5), s.stripes)
+	if s.ng > 0:
+		var ng := "NG+" if s.ng == 1 else "NG+%d" % s.ng
 		c.draw_string_outline(fn, Vector2(0, 45), ng, HORIZONTAL_ALIGNMENT_CENTER, 34, 9, 3, Color(0.05, 0.03, 0.07))
 		c.draw_string(fn, Vector2(0, 45), ng, HORIZONTAL_ALIGNMENT_CENTER, 34, 9, UIKit.DANGER.lightened(0.2))
-	var cash_col := UIKit.CASHC.lightened(0.5) if cash_flash > 0.0 and int(cash_flash * 10) % 2 == 0 else UIKit.CASHC
-	c.draw_string_outline(fn, Vector2(124, 10), "$%d" % GameState.cash, HORIZONTAL_ALIGNMENT_RIGHT, 52, 11, 3, Color(0.05, 0.03, 0.07))
-	c.draw_string(fn, Vector2(124, 10), "$%d" % GameState.cash, HORIZONTAL_ALIGNMENT_RIGHT, 52, 11, cash_col)
+	var cash_col := UIKit.CASHC.lightened(0.5) if s.flash else UIKit.CASHC
+	c.draw_string_outline(fn, Vector2(124, 10), "$%d" % s.cash, HORIZONTAL_ALIGNMENT_RIGHT, 52, 11, 3, Color(0.05, 0.03, 0.07))
+	c.draw_string(fn, Vector2(124, 10), "$%d" % s.cash, HORIZONTAL_ALIGNMENT_RIGHT, 52, 11, cash_col)
 	# HP + XP
-	var hp_col := Color(0.9, 0.26, 0.28) if hpf > 0.3 else Color(1.0, 0.55, 0.2)
-	_skew_bar(c, Rect2(40, 15, 112, 8), hpf, trail_hp / mx, hp_col, Color(0.25, 0.07, 0.1), 3.0)
-	c.draw_string_outline(fn, Vector2(156, 23), "%d" % GameState.hp, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color(0.05, 0.03, 0.07))
-	c.draw_string(fn, Vector2(156, 23), "%d" % GameState.hp, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UIKit.CREAM)
-	var need := GameState.xp_needed(GameState.level)
-	var xpf := float(GameState.xp) / float(need)
-	_skew_bar(c, Rect2(40, 26, 104, 3), xpf, 0.0, UIKit.XPC, Color(0.06, 0.16, 0.2), 1.5)
+	var hp_col := Color(0.9, 0.26, 0.28) if s.full > 0.3 else Color(1.0, 0.55, 0.2)
+	_skew_bar(c, Rect2(40, 15, 112, 8), s.full, s.trail, hp_col, Color(0.25, 0.07, 0.1), 3.0)
+	c.draw_string_outline(fn, Vector2(156, 23), "%d" % s.hp, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color(0.05, 0.03, 0.07))
+	c.draw_string(fn, Vector2(156, 23), "%d" % s.hp, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UIKit.CREAM)
+	_skew_bar(c, Rect2(40, 26, 104, 3), s.xp, 0.0, UIKit.XPC, Color(0.06, 0.16, 0.2), 1.5)
 	# weapon row
-	var p: Player = world.room.player if world and world.room else null
-	var wname := "Fists"
-	var wtex := SpriteLib.icon("stat_atk")
-	var dur := -1.0
-	if p and p.held != "":
-		var w := Content.weapon(p.held)
-		wname = str(w.get("name", p.held))
-		wtex = SpriteLib.icon(w.get("icon", "w_" + p.held))
-		if int(w.get("durability", 1)) > 1:
-			dur = float(p.held_dur) / float(maxi(p.held_max, 1))
-	if wtex:
-		c.draw_texture_rect(wtex, Rect2(40, 33, 12, 12), false)
-	c.draw_string_outline(UIKit.font_small, Vector2(55, 43), wname, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3, Color(0.05, 0.03, 0.07))
-	c.draw_string(UIKit.font_small, Vector2(55, 43), wname, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.CREAM if dur != -1.0 or (p and p.held != "") else UIKit.DIM)
-	if dur >= 0.0:
-		var n := int(ceil(10.0 * dur))
+	var what: String = s.arm if s.arm != "" else "Fists"
+	if s.icon:
+		c.draw_texture_rect(s.icon, Rect2(40, 33, 12, 12), false)
+	c.draw_string_outline(UIKit.font_small, Vector2(55, 43), what, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3, Color(0.05, 0.03, 0.07))
+	c.draw_string(UIKit.font_small, Vector2(55, 43), what, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UIKit.CREAM if s.arm != "" else UIKit.DIM)
+	if s.pips >= 0:
 		for i in 10:
-			c.draw_rect(Rect2(124 + i * 5, 37, 3.5, 5), UIKit.MUSTARD if i < n else Color(0.3, 0.25, 0.3, 0.8))
+			c.draw_rect(Rect2(124 + i * 5, 37, 3.5, 5), UIKit.MUSTARD if i < s.pips else Color(0.3, 0.25, 0.3, 0.8))
 
 func _draw_boss() -> void:
 	var c := boss_draw
