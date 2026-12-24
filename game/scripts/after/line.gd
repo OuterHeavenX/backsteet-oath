@@ -576,6 +576,14 @@ func _no_signs(keep_taken: bool = false) -> void:
 		_no_signs()
 
 # ---------------------------------------------------------------- the stop behind one of them
+## Its sign and the one line that says what is to be done, for four seconds; "" = away with it.
+func show_rule(id: String) -> void:
+	if id == "":
+		_hud().no_rule()
+		return
+	var row := doors.info(id)
+	_hud().rule(str(row.get("sign", "")), Story.format_text(str(row.get("say", ""))))
+
 func _play_stop(id: String, r: int) -> bool:
 	var o := book()
 	var row := doors.info(id)
@@ -610,7 +618,7 @@ func _play_stop(id: String, r: int) -> bool:
 		return false
 	_no_signs()
 	_curtain(false, 0.18)
-	_hud().rule(str(row.get("sign", "")), Story.format_text(str(row.get("say", ""))))
+	show_rule(id)
 	world.hud.refresh_objective()
 	var worth: Dictionary = await s.play()
 	if not _on(r):

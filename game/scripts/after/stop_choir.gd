@@ -51,6 +51,7 @@ func play() -> Dictionary:
 		return {}
 	nico.facing = -1
 	_spot.visible = false
+	line.show_rule("")               # first they ask him; it comes back with the first ring
 	room.call_out(singers[6], str(LineProps.words(self, "ask")), 2.0)
 	_hand = Triangle.new()
 	_hand.of = nico
@@ -83,6 +84,8 @@ func tick() -> void:
 	_t += 1
 	for i in RINGS:
 		if _t == _due(i) - LEAD:
+			if i == 0:
+				line.show_rule(id)
 			ring = LaneHazard.ring(room, nico.position, Vector2(34, 13), {"warn": [LEAD / room.warn_mult, LEAD / room.warn_mult], "act": "mark", "look": "gold", "cue": "close"})
 	var near: int = NEAR[1] if Settings.difficulty == "relaxed" else NEAR[0]
 	if LineProps.pressed(nico, _tap):
@@ -120,6 +123,7 @@ func _missed(i: int) -> void:
 	var s: NPC = singers[(i * 3 + 1) % 8]
 	line.pose(s, "watch")
 	if i in [1, 5]:
+		line.show_rule("")
 		room.call_out(s, str(LineProps.words(self, "late")), 1.2)
 
 func _play(bar: int, beat: int) -> void:
