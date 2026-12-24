@@ -542,6 +542,15 @@ func _key() -> void:
 	check(lamps.burns(dark) and m.current().id == dark and not m.key.visible, "key: the second one turns it, and the lamp stays chosen")
 	m.close()
 	await frames(10)
+	# a save of 1.9.0-rc1: Dot has handed him the key, and it has not one turn. A key that has been used up stays used up.
+	for row in [[{"left": 0, "turned": {}}, {"m50": 1}, 12], [{"left": 0, "turned": {}, "given": 1}, {"m50": 1}, 0], [{"left": 5, "turned": {}}, {"m50": 1}, 5], [{"left": 0, "turned": {}}, {}, 0]]:
+		var d = JSON.parse_string(JSON.stringify(GameState.to_dict()))
+		d.after["brass"] = row[0]
+		d.after["story"] = row[1]
+		for i in 2:
+			GameState.from_dict(JSON.parse_string(JSON.stringify(d)))
+			d = GameState.to_dict()
+		check(lamps.turns_left() == row[2], "key: %s, %s: %d turns (%d)" % [row[0], row[1], row[2], lamps.turns_left()])
 
 ## At the last level the bar goes on: stripes and tickets, and the sheet of a job counts them.
 func _stripes() -> void:

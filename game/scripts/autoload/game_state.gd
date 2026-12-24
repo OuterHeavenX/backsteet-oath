@@ -378,7 +378,9 @@ func _clean_after(raw) -> Dictionary:
 		for id in (t if t is Dictionary else {}):
 			if id in known and d.get("lamps", {}).has(id):
 				by_hand[id] = 1
-		d.brass = {"left": clampi(int(d.brass.get("left", 0)), 0, own.get("lamps", []).filter(func(l): return l.get("key", false)).size()), "turned": by_hand}
+		d.brass = {"left": clampi(int(d.brass.get("left", 0)), 0, own.get("lamps", []).filter(func(l): return l.get("key", false)).size()), "turned": by_hand, "given": int(d.brass.get("given", 0))}
+		if d.brass.given == 0 and d.brass.left == 0 and by_hand.is_empty() and d.get("story", {}).get("m50", 0):      # the key of 1.9.0-rc1, which came without a turn
+			d.brass.merge({"left": int(own.get("key", 12)), "given": 1}, true)
 	if d.has("purse"):
 		var n := clampi(int(d.purse.get("tickets", 0)), 0, 9999)
 		d.purse = {"tickets": n, "ever": maxi(n, int(d.purse.get("ever", 0)))}

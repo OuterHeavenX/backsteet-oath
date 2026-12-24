@@ -150,6 +150,7 @@ func give_key() -> void:
 	if turns_left() <= 0 and by_hand().is_empty():       # (a book without a turn in it is no key: older saves have one from the first evening on)
 		_brass()["left"] = int(own().get("key", 12))
 		_brass()["turned"] = {}
+		_brass()["given"] = 1
 
 func turns_left() -> int:
 	return int(_brass().get("left", 0))
