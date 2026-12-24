@@ -17,7 +17,8 @@ built: `game/scripts/after/README.md`. A finished game of any earlier version go
 - **The Big Top: a second fight ladder.** Birdie finds her grandfather's tent. Eight evenings of three bouts, and the house does not
   want a beating, it wants a show: other tricks count for more, the same one twice for less, and when the sign says BRAVO flowers and
   peanuts fly. The guests are old acquaintances (Duke, the Pike sisters, Otto, Jett, Ruth Kowal, Mae, Birdie, Benny), each with a number
-  nobody has seen from them before. Every evening has three stars. After the last one the ring stays open: round after round, as long as he stands.
+  nobody has seen from them before. Every evening has three stars, and on the later ones a drummer whom nobody can see joins the march. After
+  the last one the ring stays open: round after round, as long as he stands.
 - **Line 4 to the Sea: deeper tunnels.** Behind the winding house of the Underline a lift goes down to a line that was delivered in 1939 and
   never opened. A service is a chain of stops behind doors that say what waits there: some twenty kinds, from a ticket check to a runaway car
   and a platform full of sleepers. What he earns goes into a bag; a brass tube at each station sends it up, and a knockout before that costs
@@ -33,10 +34,16 @@ built: `game/scripts/after/README.md`. A finished game of any earlier version go
   station, Lamplight Pier below the sea with its glass wall, and the tent with its house of three hundred. Most of them exist in several states, from the
   first visit in the dark to opening day. 24 streets have strings of lights, old rooms change with what is brought back to them.
 - **A new gang with manners** (the inspectors), twelve new figures, new poses for the guests, thirty hats that fly off
-  when somebody is hit, and 147 painted single things: from a wedding cake to a lobster that must not be put down.
+  when somebody is hit, and 173 painted single things: from a wedding cake to a lobster that must not be put down.
 - **Six pieces of music and 26 sounds,** synthesized like the others (measured for level and length; nobody has listened to them critically yet).
 - **The web version comes in five files.** The fifth holds the seven new places and arrives while Act IV is played; a door that leads there
   before that waits like the others and offers to stay.
+- **The title comes sooner.** The scenes of the later acts are no longer read before the title shows: they are made one by one while it stands and
+  behind the curtain between two rooms. Starting the game takes about half as much work as in 1.8.0, although there is so much more of it.
+- **Fewer hitches.** What a call, an evening in the tent or a stop of the line is going to show and play is fetched while the screen is black, not in
+  the middle of a fight; rows of lamps and the foam at the piers go to the screen in one piece.
+- **On a phone or a small tablet** speech bubbles hang beside a face and not before it, big words and cards stay in the picture, the strings of lights
+  hang where they can be seen, and the title menu does not reach into the logo.
 - **Repairs on the way:** an attack that did not exist kept an enemy's turn forever, and the others stood and waited; the data check now names such a row.
   Three bosses' health bars no longer stay on the screen after a lost fight that is not repeated.
 

@@ -1,14 +1,9 @@
-extends AfterPart
+extends "res://scripts/after/story.gd"
 ## For the tests: a story that has a moment at the booth and somebody on line three whenever the test wants one.
-
-const AWAY := "never"            # she is always at home
 
 var moment := ""
 var silent := ""
 var told: Array = []
-
-func root() -> String:
-	return "story"
 
 func due(room_id: String) -> String:
 	return moment if room_id == "int_records" else ""
