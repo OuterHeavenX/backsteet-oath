@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.9.0-rc1 (2026-12-23): A Hundred Lamps
+## 1.9.0-rc1 (2026-12-24): A Hundred Lamps
+Published in the browser: the play link https://outerheavenx.github.io/backsteet-oath/ serves this build (checked byte for byte against the
+smoke-tested export). The zips are not uploaded: they are larger than the 100 MB a file in a branch may have.
+
 Step 5 of the longer-game plan: what Bellwether does in the evening when its story is over. Three things that can be played again and
 again, a list that holds them together, and a story that goes on between them. Design: `docs/AFTER_HOURS.md`; how its code is
 built: `game/scripts/after/README.md`. A finished game of 1.8.0 goes on right here; one of an older version has Act IV to
@@ -71,8 +74,7 @@ play first (the night calls can begin before that).
   real tablet, phone, graphics card or Steam Deck.
 
 ## 1.8.0-rc2 (2026-12-23): the title menu fits with a finished game
-Published in the browser: the play link https://outerheavenx.github.io/backsteet-oath/ serves this build
-(checked byte for byte against the smoke-tested export). The zips are not uploaded yet, see 1.8.0-rc1.
+Published in the browser, then replaced on the play link by 1.9.0-rc1. The zips are not uploaded, see 1.8.0-rc1.
 - **Title menu:** with a finished game the menu has one entry more (New Game+), and on a tablet or phone the last one, Credits, was
   cut off at the lower edge of the screen; on a computer it lay over the version number. The list grows upward now.
 - **Tests:** the menu with all its entries on four shapes of screen, with touch and keyboard spacing (`ONLY=title_menu` runs it alone).

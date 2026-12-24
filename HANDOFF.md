@@ -1,7 +1,8 @@
 # HANDOFF — continuation notes
 
-**Version:** 1.9.0-rc1, step 5 of the longer-game plan (what can be played again and again: "A Hundred Lamps"). Its zips, like those of 1.8.0,
-are over 100 MB each and not uploaded; `release-builds` still holds those of 1.7.2-rc1. Everything that changed: `CHANGELOG.md`.
+**Version:** 1.9.0-rc1, on `main` and on the play link: step 5 of the longer-game plan (what can be played again and again: "A Hundred
+Lamps"). Its zips, like those of 1.8.0, are over 100 MB each and not uploaded; `release-builds` still holds those of 1.7.2-rc1. Everything
+that changed: `CHANGELOG.md`.
 **The plan for a game of five hours,** one release a step: 1 progression (1.5), 2 Tess (1.6), 3 side chains (1.7), 4 Act IV
 (1.8), 5 grind loops (1.9: Night Calls, the Big Top, Line 4), 6 balance pass and bot timing.
 **Where to read:** A Hundred Lamps: plan `docs/AFTER_HOURS.md` (it names the design files in `docs/after_hours/`), how its pieces are built

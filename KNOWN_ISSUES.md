@@ -51,7 +51,7 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
   middle of a fight loses that fight, nothing else.
 
 ## 1.8.0-rc1 and -rc2 (Act IV and the new look of the town)
-- **Superseded by 1.9.0-rc1.**
+- **Superseded by 1.9.0-rc1** on `main` and the play link.
 - **Nobody has played it.** Scenes, fights and side jobs are checked by tests, by photographs of the running game and by
   automatic runs, not by a person. Whether the jokes land, the love story works and the stalls at the fair are fun is unknown.
 - **Balance is measured on bots only.** They reach the end at level 18. The wrecking ball takes them three to four minutes, Everett Quill
