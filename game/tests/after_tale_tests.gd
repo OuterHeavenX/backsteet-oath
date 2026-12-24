@@ -76,7 +76,8 @@ func settle(what: String, secs: float = 150.0) -> void:
 				c.turn_over()
 			elif c is SignField and i % 40 == 0:
 				c.by_himself()
-		var idle: bool = After.job == null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black() and not w.transitioning and m == null
+		var idle: bool = After.job == null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black() and not w.transitioning and m == null \
+				and (After.lamps._marks.is_empty() or i > 1200 or not nico().control_enabled)      # the fiftieth lamp opens the map by itself in a moment (not while he sits)
 		free = free + 1 if idle else 0
 		var offer: Array = room().offers.map(func(x): return str(x.id))
 		if i % 50 == 0 and (not idle or "phone" in offer or "line3" in offer) and not w.dialogue.active and not offer.is_empty():

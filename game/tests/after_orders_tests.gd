@@ -350,7 +350,7 @@ func _minute() -> void:
 				was = now
 				say("MINUTE %5.1f s  %s" % [(Engine.get_physics_frames() - from) / 60.0, now])
 			if i % 60 == 0 and nico() != null and not room().cutscene and not w.dialogue.active:
-				nico().position.x += 6.0
+				nico().position.x = minf(nico().position.x + 6.0, room().width - 60.0)
 			var m: Control = w.top_menu()
 			if m != null and i % 200 == 199:
 				await snap("minute_map_" + how)
