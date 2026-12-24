@@ -24,7 +24,7 @@ EXPLAINED = {
         "star_tickets": "the lamp of the star pays the three tickets (lamps.json, tickets)", "gap_b": "the second gap of clear is in its waves",
         "cracks": "a carried thing counts its cracks in its picture", "rows2": "the second half of the 6:15 takes its rows from the minutes",
         "sec2": "the crews of a section are written out in line.gd, crew()", "sec5": "the same", "heat4": "the same",
-        "usual": "how long a stop takes, for whoever plans one", "counts": "says in words what line_wishes.gd counts", "_places": "a note",
+        "usual": "how long a stop takes, for whoever plans one", "counts": "says in words what line_wishes.gd counts",
     },
     "unset": {},
     "missing": {"lines bt_lost_air": "the say() of bt_applause.gd takes it from its own list (own.air)"},
@@ -141,7 +141,7 @@ def fields(o, path, f):                         # unread
         rows = [set(v) for v in o.values() if isinstance(v, dict)]
         table = len(rows) > 3 and len(rows) == len(o) and len(set.intersection(*rows)) > 1      # its keys are names, not fields
         for k, v in o.items():
-            plain = not table and re.fullmatch(r"[a-z_]\w*", k)
+            plain = not table and re.fullmatch(r"[a-z]\w*", k)         # (what begins with _ is a note)
             if plain and k not in words and k not in props and not named(k) and not any(isinstance(x, str) and k == x for x in said):
                 tell("unread", path + k, f)
             else:
