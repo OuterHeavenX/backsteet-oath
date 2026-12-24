@@ -10,7 +10,7 @@
    "trunks": {"every": 110, "warn": 70, "front": 230, "share": 0.08, "count": 14, "cash": 4, "hat_every": 6},
    "tide": {"every": 480, "warn": 84, "push": 110},
    "car": {"speed": 36, "foes": 7, "every": 300, "share": 0.05, "warn": 90},
-   "express": {"secs": [45, 60], "hp": 0.45},
+   "express": {"secs": [45, 60], "hp": 0.45, "hot": 0.03},
    "dark": {"seen": [18, 27], "speed": 50, "level": 0.28, "half": 0.62, "look": [40, 54]},
    "hush": {"near": 70},
    "mail": {"speed": 0.75, "secs": 75},

@@ -32,8 +32,8 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
   from the ending to the hundredth lamp. Pay, heat and prices are set for that pace.
 - **It opens after the story** (the first night calls during the Underline stage, everything else after the ending). A game that has
   just begun shows nothing of it yet.
-- **One button is enough, and it shows.** All fights can be won with PUNCH alone or KICK alone at heat 0. A few calls are close when KICK is the
-  only button (they are named in `docs/TUNING.md`). From heat 6 on they are meant to be hard.
+- **One button is enough, and it shows.** All fights can be won with PUNCH alone or KICK alone at heat 0. A few calls are close with one
+  button, most of them with KICK (they are named in `docs/TUNING.md`). From heat 6 on they are meant to be hard.
 - **The new songs and sounds have not been listened to** (six pieces, 26 sounds). Three things follow the music by the clock of the sound
   system: the stationmaster's timetable, the two marches of the tent and the choir in the tunnel. How well they stay together in a browser is
   not known.

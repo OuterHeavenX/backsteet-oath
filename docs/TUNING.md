@@ -47,9 +47,49 @@ At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights
 - **Foes** (`Pay.foes`): tier `2 + (level - 6) / 4`, not below the place's own, plus the heat, 8 at the most; every step beyond adds 12 % health and 6 %
   power. The first night of a district is held at its own tier.
 - **Heat** (`calls.json`, `own.num.heat`): +1 for a call won, +2 for a hot one, -2 for a lost one, 10 at the most.
-- **The bag of the line** (`line.json`, `own.num.bag`): a coin is 2 % of a bar at depth 1; riding on without sending adds 20 % a station, 60 % at the
-  most; a knockout loses half of what is in the bag.
+- **The bag of the line** (`line.json`, `own.num.bag`): a coin is 2 % of a bar, and every step of heat adds 25 % to it; riding on without sending
+  adds 20 % a station, 60 % at the most; a knockout loses half of what is in the bag.
 - **Prizes:** 25 cost 676 tickets together; a player with a hundred lamps has won about 700.
+- **What grows more slowly with the heat** (`calls.json`, `own.num`): from heat 4 on `soft` (dark, walk) takes up to 25 % off their blows and `lean`
+  (haul, dark, walk) up to 30 % off their health, all of it at heat 10; whoever carries something meets men with 70 % of their health and half their
+  force up to heat 3, 90 % and 80 % at heat 10 (`hp_10`, `power_10`). A call may say `gentle` itself: less force at heat 0, nothing of it left at heat 4.
+
+**Night Calls, measured** (`after_play_tests`, Normal, GOD=0; each cell: won, seconds on average and at the most, health left when won). One button:
+level 18, a player who does nothing but walk up and strike. Careful (`GOOD=1`): points spent, techniques learned, guards three blows of four; level 22 at heat
+4, level 26 at heat 8. Every call three to seven times with each button at heat 0, once or twice for the careful player.
+
+| Kind | Heat 0, PUNCH | Heat 0, KICK | Careful, heat 4 | Careful, heat 8 |
+|---|---|---|---|---|
+| clear | 18 of 18, 33 s (52), 81 % | 22 of 22, 42 s (59), 64 % | 12 of 12, 49 s (82), 79 % | 12 of 12, 52 s (85), 84 % |
+| shutter | 15 of 15, 102 s (111), 79 % | 15 of 15, 100 s (108), 69 % | 10 of 10, 105 s (115), 66 % | 10 of 10, 106 s (116), 48 % |
+| paint | 24 of 24, 91 s (119), 64 % | 24 of 24, 99 s (121), 58 % | 13 of 16, 93 s (127), 60 % | 16 of 16, 91 s (112), 62 % |
+| chase | 18 of 18, 34 s (45), 72 % | 18 of 18, 33 s (51), 72 % | 12 of 12, 45 s (64), 64 % | 12 of 12, 55 s (73), 56 % |
+| duel | 12 of 12, 50 s (54), 77 % | 12 of 12, 43 s (47), 90 % | 7 of 8, 62 s (81), 44 % | 8 of 8, 59 s (66), 56 % |
+| dark | 21 of 21, 82 s (118), 71 % | 21 of 21, 86 s (110), 59 % | 6 of 6, 116 s (136), 52 % | 4 of 5, 124 s (152), 39 % |
+| walk | 21 of 21, 93 s (146), 72 % | 25 of 25, 111 s (202), 59 % | 7 of 7, 116 s (131), 59 % | 5 of 5, 140 s (164), 31 % |
+| carry | 21 of 21, 127 s (169), 75 % | 21 of 21, 74 s (94), 83 % | 11 of 14, 106 s (181), 58 % | 9 of 14, 128 s (157), 50 % |
+| haul | 15 of 15, 107 s (140), 79 % | 19 of 19, 109 s (144), 70 % | 5 of 5, 105 s (115), 71 % | 3 of 3, 136 s (155), 62 % |
+
+- Heat 10, level 30, careful: 43 of 54; the ones with something in his arms 2 of 7. One button won 8 of 13 calls at heat 4 (level 18)
+  and 6 of 13 at heat 8 (level 26); Relaxed leaves nearly twice as much health.
+- **Close with one button at heat 0** (won, but now and then with less than 40 % left): `nc_nm_sign`, `nc_up_swan`, `nc_iy_agnes` with either;
+  `nc_nm_corpse`, `nc_bw_queue`, `nc_ul_bulbs`, `nc_up_chairs`, `nc_up_tailor`, `nc_oq_court`, `nc_cm_ring`, `nc_iy_board` with KICK.
+
+**The Big Top, measured** (`after_evening_tests`, part `measure`, Normal; seconds of fight / times on the floor, one button, one to three evenings each):
+
+| Evening | 18 PUNCH | 18 KICK | 24 PUNCH | 24 KICK | 30 PUNCH | 30 KICK |
+|---|---|---|---|---|---|---|
+| 1 Duke | 159 / 0 | 181 / 1 | 138 / 0 | 143 / 0 | 136 / 0 | 164 / 0 |
+| 2 Rhea and Lou | 146 / 0 | 139 / 0 | 142 / 0 | 135 / 0 | 158 / 0 | 164 / 0 |
+| 3 Otto | 121 / 0 | 132 to 210 / 0 to 2 | 124 / 0 | 130 / 0 | 118 / 0 | 279 / 2 |
+| 4 Jett | 357 / 2 | 229 / 1 | 164 to 171 / 0 | 177 / 0 | 185 / 0 | 195 / 0 |
+| 5 Kowal | 164 / 0 | 200 / 1 | 210 / 0 | 158 / 0 | 188 / 0 | 221 / 1 |
+| 6 Mae | 203 / 0 | 187 / 0 | 181 / 0 | 178 / 0 | 188 / 0 | 177 / 0 |
+| 7 Birdie | 130 / 0 | 155 / 0 | 141 / 0 | 165 / 0 | 152 / 0 | 159 to 166 / 0 |
+| 8 everybody | 230 / 0 | 312 / 2 | 241 / 0 | 331 to 405 / 2 to 3 | 252 / 0 | 320 / 1 |
+
+**Line 4:** Mr. Boggs takes 84, 58 and 91 s with PUNCH at level 18, 24 and 30, 87, 72 and 106 s with KICK; Miss Reed 92 to 98 and 109 to 127 s; Miss Crisp 65
+to 77 and 89 to 146 s; Arthur's 6:15 on the pier 72 to 173 s. The Express at heat 5 to 8 is beaten in time 8 times of 8 with PUNCH, 9 of 12 with KICK.
 
 ## Economy
 - Earnings: the bot banked **$2,354** over all four acts without spending (about $1,300 by Rook's defeat). The 37 side jobs pay

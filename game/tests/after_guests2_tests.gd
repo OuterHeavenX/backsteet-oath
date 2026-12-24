@@ -183,7 +183,7 @@ func _mole() -> void:
 	await snap("kowal_3_red")
 	var before := lost
 	check(await until(func(): return not g.under, 80), "mole: up she comes")
-	check(nico().state == "knockdown" and absf(_part_of(nico(), lost - before) - 0.1) < 0.02, "mole: he flies, ten percent (%d)" % (lost - before))
+	check(nico().state == "knockdown" and absf(_part_of(nico(), lost - before) - float(After.parts.bigtop.own().num.mole.hit)) < 0.02, "mole: he flies, and it costs what the table says (%d)" % (lost - before))
 	await frames(8)
 	await snap("kowal_4_up")
 	check(await _over(g), "mole: she stands there again")
