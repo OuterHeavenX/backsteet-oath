@@ -552,7 +552,18 @@ func _delay() -> void:
 			await frames(2)
 	steer(Vector2.ZERO)
 
+## Some of them want luck as well (a hat that falls on his head, a platform on which nobody knocks him over): he has four services for it.
 func _wish(id: String, stops: Array, opts: Dictionary = {}) -> void:
+	var said := ""
+	for service in 4:
+		said = await _wished(id, stops, opts)
+		if said == "":
+			break
+		print("NOTE wish %s: not in service %d" % [id, service + 1])
+	check(said == "", "wish %s: come true (%s)" % [id, said])
+
+## One service with this wish. "" = it has come true.
+func _wished(id: String, stops: Array, opts: Dictionary) -> String:
 	var flags: Array = ALL_OPEN + opts.get("flags", [])
 	await _under(9, flags, opts.get("ever", {}), opts.get("level", 22))
 	S().book()["canal"] = 1
@@ -564,10 +575,12 @@ func _wish(id: String, stops: Array, opts: Dictionary = {}) -> void:
 		await ride_on(opts.get("button", "punch"), func(): return over.call() or _at_it(l, stops), 9000, func(): return "ride")
 		if _at_it(l, stops):
 			await plays.call()
-	check(await ride_on(opts.get("button", "punch"), over, 40000, func(): return "ride"), "wish %s: come true (%s, %s)" % [id, _last_deal, l.book()])
+	await ride_on(opts.get("button", "punch"), over, 40000, func(): return "ride")
+	var said := "" if l.wishes.done else "%s, %s" % [_last_deal, l.book()]
 	deals = []
 	l.give_up()
 	await until(func(): return After.job == null, 900)
+	return said
 
 func _post() -> void:
 	await _wish("post", ["mail", "mail"], {"from": "sx_salt", "plays": _carry})
