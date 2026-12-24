@@ -88,10 +88,31 @@ func dress(r: Node, first: bool) -> void:
 		room.spawn_weapon_pickup("tuna", nico.position + Vector2(34, 12), 0, 0.0)
 	if has("street"):
 		_street_begins()
-	# whoever may come later is unpacked now, while the screen is black, and not in the middle of the fight
+
+## What of this may be seen and heard, for the curtain (core/ahead.gd): whoever may come later is unpacked while the screen is black, and
+## not in the middle of the fight.
+func ahead() -> Array:
+	var res: Array = []
 	if has("friend") or kind.heat >= int(calls.num("heat", "friend_at", 5.0)) or _whistle_left():
 		for id in _friend_row().get("ally", []):
-			SpriteLib.character(str(Content.enemies.bosses.get(id, {}).get("sprite", id)))
+			res.append("foe:" + str(id) if Content.enemies.bosses.has(id) else "who:" + str(id))
+		res.append_array(["sfx:bus_door", "sfx:whistle"])
+	if has("rain"):
+		res.append("fx:splash")
+	if has("tess"):
+		res.append_array(THROWS.map(func(w): return "weapon:" + w))
+	if has("window"):
+		res.append_array(["weapon:broom", "weapon:bottle"])
+	if has("window") or has("sleepers"):
+		res.append("sfx:windows_on")
+	if GameState.has_prize("tuna"):
+		res.append_array(["weapon:tuna", "sfx:tuna_slap"])
+	if has("street"):
+		var h := _hazard()
+		res.append_array(["fx:splash", "sfx:splash", "sfx:whoosh", "sfx:jet_shimmer", "sfx:" + str(h.get("cue", "whoosh"))])
+		if h.has("look"):
+			res.append("thing:" + str(h.look))
+	return res
 
 ## The first big one of the call: call_kind.gd asks for one H in its crew, and here he gets his size.
 func known(e: Enemy) -> void:

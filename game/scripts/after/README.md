@@ -41,6 +41,9 @@ folders the whole is called *after*; players only ever read A HUNDRED LAMPS.
 |record|`line_records.gd`|`own.records`|
 |lamp|whoever sets its condition|`lamps.json` `own.lamps`: `if` = the condition, `hint`, `later`, `go`|
 
+A script that shows a new picture or plays a new sound: `python3 tools/content/after_ahead.py` writes it into `ahead.json`, and it is loaded
+while the screen is black instead of in the middle of a fight (`scripts/core/ahead.gd`).
+
 ## Rules
 - **PUNCH alone wins, KICK alone wins, ACTION is only quicker.** Whoever does nothing at all sees every job end by itself. Nobody loses a thing he
   already has: a lost evening pays something, a knockout ends in the landing, at the desk or on his feet, never in the old menu.

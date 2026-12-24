@@ -64,6 +64,7 @@ func drop() -> void:
 		job.run += 1
 		job.dropped()
 	job = null
+	Ahead.turn_to([])
 	paying = false
 	if _made.has("lamps"):
 		_made.lamps.forget()
@@ -188,6 +189,7 @@ func over(part: AfterPart) -> void:
 	if job == part:
 		part.run += 1
 		RoomVisuals.asked.clear()
+		Ahead.turn_to([])
 		if world != null and is_instance_valid(world) and is_instance_valid(world.room):
 			world.room.at_rest()
 		job = null

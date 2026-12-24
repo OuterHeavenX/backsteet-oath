@@ -143,6 +143,7 @@ func _black(r: int, come: Array) -> bool:
 	await room.change_cast(come)
 	if not mine(r):
 		return false
+	Ahead.turn_to(_ahead())
 	_empty_hands(true)
 	_write()
 	room.vis.set_mood(MOOD, 0.01)
@@ -168,6 +169,23 @@ func _cast(from: int) -> Array:
 	if no != 8:
 		ids.append_array(evening(no).get("guests", []))
 	return ids
+
+## What this evening shows and plays beside its sheets (core/ahead.gd): the house, the rules, the guests with what they do, and what its
+## men carry. The open ring has everybody.
+func _ahead() -> Array:
+	var res: Array = Ahead.of("bigtop") + Ahead.of("bt_applause") + Ahead.of("bt_rules") + Ahead.of("bt_guest")
+	var guests_: Array = evening(no).get("guests", [])
+	if no == NO_OPEN or no == 8:
+		guests_ = BRAINS.keys()
+		res.append_array(Ahead.of("bt_open") if no == NO_OPEN else Ahead.of("bt_company"))
+	for g in guests_:
+		res.append_array(Ahead.of("bt_" + str(BRAINS.get(g, g))))
+	var gangs: Array = own().get("open", []).map(func(b): return b.abc) if no == NO_OPEN else evening(no).get("bouts", [])
+	for list in gangs:
+		for row in list:
+			var id := str(row[0] if row is Array else row)
+			res.append_array(Ahead.foe(id).filter(func(e): return str(e).begins_with("weapon:")))
+	return res
 
 func _new_house() -> void:
 	if show != null and is_instance_valid(show):

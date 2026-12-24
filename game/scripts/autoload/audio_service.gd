@@ -159,6 +159,18 @@ func prepare_music(id: String) -> void:
 		AudioServer.register_stream_as_sample(s)
 		LoadMarks.note("song_%s_unpacked_in_%d" % [id, Time.get_ticks_msec() - t])
 
+## Loads a sound that is going to be needed in a fight, and in a browser unpacks it as well (ahead.gd).
+func prepare_sfx(id: String) -> void:
+	var s := _stream(SFX_DIR + id + ".ogg")
+	if s != null and OS.has_feature("web") and unlocked and s.can_be_sampled() and not AudioServer.is_stream_registered_as_sample(s):
+		AudioServer.register_stream_as_sample(s)
+
+## Lets go of the unpacked form of such a sound, unless it is heard at this moment.
+func pack_sfx(id: String) -> void:
+	var s: AudioStream = _cache.get(SFX_DIR + id + ".ogg")
+	if s != null and OS.has_feature("web") and _ambient.stream != s and not _pool.any(func(p): return p.playing and p.stream == s):
+		WebSound.forget(s)
+
 ## For the browser tests (world.gd): "sounds held unpacked / MB".
 func in_memory() -> String:
 	return WebSound.in_memory() if OS.has_feature("web") else "-"

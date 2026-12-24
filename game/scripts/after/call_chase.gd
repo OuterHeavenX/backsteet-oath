@@ -37,6 +37,9 @@ var _thirds := 0
 var _sign := 0
 var _trail: Trail = null
 
+func also() -> String:
+	return "BF"
+
 func quirk() -> String:
 	return str(row.get("quirk", ""))
 

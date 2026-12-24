@@ -124,8 +124,10 @@ class Stone extends Drawn:
 			draw_polyline(PackedVector2Array([Vector2(-33, -15), Vector2(31, -15), Vector2(37, 8)]), Color("d8cba8"), 1.4, true)
 			for l in [[-20, -9, -6, -11], [6, 2, 21, 0], [-26, 5, -14, 6]]:
 				draw_line(Vector2(l[0], l[1]), Vector2(l[2], l[3]), Color("7c705c"), 1.2, true)
-		for i in 9:                                       # the water licks at its foot
-			draw_circle(Vector2(-34 + i * 8.5, 23.0 + sin(t * 0.09 + i)), 1.7, Color(0.9, 1.0, 1.0, 0.55), true, -1.0, true)
+		var foam := Batch.new()                           # the water licks at its foot
+		for i in 9:
+			foam.circle(Vector2(-34 + i * 8.5, 23.0 + sin(t * 0.09 + i)), 1.7, Color(0.9, 1.0, 1.0, 0.55))
+		foam.draw(self)
 		if beckon > 0.0:
 			var c := Color(CombatMarks.USE_COL, beckon * (0.65 + 0.35 * sin(t * 0.3)))
 			draw_colored_polygon(top, Color(c, c.a * 0.28))

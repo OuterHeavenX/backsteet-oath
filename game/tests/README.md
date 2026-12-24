@@ -36,6 +36,8 @@ than five minutes: run its parts side by side (`ONLY=`).
 
 - A part of an `after_*` suite takes photographs at every `await snap("name")` when `SNAP=<folder>` is set and the game has a window; `TOUCH=1` = with the pad and the five buttons, `LARGE=1` = with large letters
   (`xvfb-run`, without `--headless`); in an ordinary run these lines do nothing.
+- `HOT=1` before an `after_*` suite empties the shelves at the start of every job and names what is loaded while somebody plays, and every
+  tick that took longer than 15 ms (`hot.gd`; run it with `--verbose`).
 - `after_play` takes `COUNT` `LEVEL` `LAMPS` `HEAT` `BUTTON=punch|kick|both` `SEED` `GOD=0` (he can be knocked out) and `ROWS=nc_a,nc_b`
   (only these calls): with them it is the measuring tool for how hard the calls are.
 - `ONLY=whole` of `after_play` is a player who goes after the hundred lamps from a finished game of 1.8.0 on: he takes whatever way

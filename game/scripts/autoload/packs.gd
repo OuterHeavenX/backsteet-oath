@@ -117,6 +117,7 @@ func _process(delta: float) -> void:
 					p.state = "ready"
 					SpriteLib.forget_missing()
 					Audio.forget_missing()
+					Ahead.start_over()
 					LoadMarks.note("pack_ready" if packs.all(func(q): return q.state == "ready" or not due(q)) else "pack_part")
 				else:
 					s[0] = "failed"

@@ -107,6 +107,12 @@ func _of(state: String) -> Array:
 	return pieces.filter(func(p): return p.state == state)
 
 # ---------------------------------------------------------------- who is there
+func also() -> String:
+	return "K" if heat >= 5 else ""
+
+func ahead() -> Array:
+	return super() + row.get("pics", []).map(func(p): return "thing:" + str(p).get_slice(":", 0))
+
 func _movers() -> int:
 	return int(row.get("movers", n("movers")))
 
