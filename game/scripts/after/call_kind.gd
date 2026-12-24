@@ -123,7 +123,9 @@ func strength() -> Dictionary:
 	# where many of them stand round him while he has something else to do they hit more gently (a kind, or one call: "gentle"); at heat 4 that is over
 	var gentle := lerpf(float(row.get("gentle", n("gentle", 1.0))), 1.0, clampf(heat / 4.0, 0.0, 1.0))
 	# and where he has more to look after than himself their blows grow more slowly with the heat: `soft` is what they lack at heat 10
-	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": float(p.power) * gentle * (1.0 - n("soft") * hotter()), "hat": GANGS.get(place(), ["", ""])[1]}
+	# from heat 4 on a man more stands there: where the way is long each of them has a little less in him, half of `lean` at first, all of it at heat 10
+	var lean := n("lean") * (0.5 + 0.5 * hotter()) if heat >= 4 else 0.0
+	return {"tier": p.tier, "hp_mult": float(p.hp) * (1.0 - lean), "power_mult": float(p.power) * gentle * (1.0 - n("soft") * hotter()), "hat": GANGS.get(place(), ["", ""])[1]}
 
 ## 0 up to heat 3, 1 at heat 10: for what grows only in the hot half.
 func hotter() -> float:

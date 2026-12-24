@@ -244,7 +244,7 @@
     "sheet": "townc",
     "hat": "flowers",
     "nerves": 6,
-    "mix": "m2",
+    "mix": "m1",
     "who": "nc_groom",
     "card": "She's waiting on the bridge",
     "air": [
@@ -352,7 +352,7 @@
     "x": [480, 1200],
     "pastime": "work",
     "mix": "m5",
-    "gentle": 0.75,
+    "gentle": 0.6,
     "who": "hank",
     "card": "A shift that doesn't exist",
     "air": [
@@ -1044,7 +1044,7 @@
     "house": "townd",
     "talks": {"MY AUNT": ["I'm in the middle of a row, young man.", "Is this the scenic route?", "Slower. That's my old school.", "Knit one, purl one, left at the lamp."], "THE RADIO": ["This is Kettle Street After Dark. Who's carrying me?"]},
     "says": {"house": ["Auntie! Don't you move!", "That's the YELLOW one! That's mine!", "Put her down! ...Gently!"], "off": ["Send my knitting on!"], "home": ["Turn it up. She's talking about us."]},
-    "movers": 14
+    "movers": 12
    },
    {
     "place": "uptown",
@@ -1798,8 +1798,8 @@
     "bored": 1300
    },
    "duel": {"ring": 170, "push": 70, "cheat": 900, "hp": 900, "hp_level": 0.05, "hp_min": 0.8, "hp_max": 1.6, "sits_at": 0.1, "hp_three": 0.4, "tell": 40, "tell_wide": 60, "open": 40, "clinch": 90, "greet": 300, "hand": 420, "hand_cash": 10},
-   "dark": {"light": 110, "candle": 150, "hum": 600, "spark": 150, "sees": 60, "apart": 350, "off": 120, "every": 540, "alone": 2700, "still": 900, "come": 2, "soft": 0.25},
-   "walk": {"speed": 56, "nerves": 5, "free": 180, "behind": 260, "safe": 70, "touch": 26, "apart": 400, "asleep": 34, "still": 900, "behind_men": 2, "soft": 0.25},
+   "dark": {"light": 110, "candle": 150, "hum": 600, "spark": 150, "sees": 60, "apart": 350, "off": 120, "every": 540, "alone": 2700, "still": 900, "come": 2, "soft": 0.25, "lean": 0.25},
+   "walk": {"speed": 56, "nerves": 5, "free": 180, "behind": 260, "safe": 70, "touch": 26, "apart": 400, "asleep": 34, "still": 900, "behind_men": 2, "soft": 0.25, "lean": 0.2},
    "carry": {
     "cracks": 3,
     "pace": 0.85,
@@ -1819,7 +1819,7 @@
     "power_10": 0.8,
     "eager_10": 0.9
    },
-   "haul": {"pieces": 6, "movers": 18, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10, "full": 4, "mad": 260, "still": 1500, "power": 0.4, "bun": 0.12},
+   "haul": {"pieces": 6, "movers": 18, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10, "full": 4, "mad": 260, "still": 1500, "power": 0.4, "bun": 0.12, "lean": 0.3},
    "hat": {
     "hp": 280,
     "hurt": 9,

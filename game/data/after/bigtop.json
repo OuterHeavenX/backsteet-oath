@@ -294,7 +294,7 @@
    "rhea": {"hp": 720, "def": 12, "power": 2.0, "speed": 82},
    "lou": {"hp": 640, "def": 12, "power": 2.0, "speed": 94},
    "otto": {"hp": 950, "def": 12, "power": 1.3, "speed": 52},
-   "jett": {"hp": 1060, "def": 12, "power": 1.7, "speed": 128},
+   "jett": {"hp": 980, "def": 12, "power": 1.5, "speed": 128},
    "kowal": {"hp": 1150, "def": 12, "power": 1.5, "speed": 72},
    "mae": {"hp": 1150, "def": 12, "power": 1.35, "speed": 84},
    "birdie": {"hp": 1250, "def": 12, "power": 1.8, "speed": 70},
