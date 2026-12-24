@@ -1153,7 +1153,7 @@ func _hint(id: String) -> void:
 		hint(id)
 
 func objective() -> String:
-	if After.job == null and GameState.room == "sx_landing" and GameState.check("gate:line & !ah:arthur>=2") and not GameState.check("sx_canal_open & !ah:canal"):
+	if After.job == null and GameState.room == "sx_landing" and GameState.check("gate:line & !ah:arthur>=2") and not GameState.check("sx_canal_open & !ah:canal | ah:arthur==1 & sx_sea_open"):
 		return words("at_board")                 # he is down there: nobody tells him to take the cage
 	if After.job != self or not service:
 		return ""

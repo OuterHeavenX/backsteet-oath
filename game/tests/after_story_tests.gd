@@ -338,6 +338,9 @@ func _down_there() -> void:
 	GameState.set_flag("sx_hatch")
 	GameState.set_flag("sx_sea_open")
 	After.parts.story.book()["arthur"] = 1
+	await w.change_room("sx_landing", "x:380")     # the game was closed out there, and he wakes in the landing
+	await hear_out()
+	check("ticket" in Story.objective_text(), "down_there: the ticket, not one more service through the whole tunnel (%s)" % Story.objective_text())
 	await w.change_room("bw_steps", "x:585")
 	await frames(30)
 	check("ticket" in Story.objective_text() and "to sx_sea" in round_here(60.0), "down_there: his ticket, and his stairs (%s, %s)" % [Story.objective_text(), round_here(60.0)])
