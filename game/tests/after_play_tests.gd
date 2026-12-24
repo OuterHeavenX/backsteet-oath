@@ -413,7 +413,7 @@ func _tent() -> void:
 ## Somebody who has finished the story opens the list, picks one of the dark lamps, takes the way it offers, plays what comes, and goes
 ## wherever a scene waits for him. One line for every step with the minutes of the game, and a sum at the end.
 ##   SAVE=finished_all|finished|<absolute path>   UNTIL=100 lamps (the usual run: three more)   MINUTES=900   TRIES=3 for each lamp
-##   KEEP=<folder>: after every new lamp a save, save_<number>.json   BUTTON SEED GOD as above
+##   LAMP=<id>: only this one   KEEP=<folder>: after every new lamp a save, save_<number>.json   BUTTON SEED GOD as above
 ## What a person does besides fighting is in after_person.gd.
 var _from := 0                       # the tick it began with
 var _tries := {}                     # lamp -> how often he has gone for it
@@ -657,6 +657,8 @@ func _next_lamp() -> Dictionary:
 	for l in After.lamps.list():
 		if After.lamps.burns(l.id) or not After.lamps.way(l).has("do") or (OS.get_environment("PLACE") != "" and str(l.place) != OS.get_environment("PLACE")):
 			continue
+		if OS.get_environment("LAMP") != "" and str(l.id) != OS.get_environment("LAMP"):
+			continue
 		if str(l.id).begins_with("bt_") and not After.parts.bigtop.open_no(int(str(l.id).substr(3, 1))):      # that poster is still rolled up
 			continue
 		if OS.get_environment("UNTIL") == "" and not str(l.id).substr(0, 3) in ["nc_", "bt_"]:      # the usual run is short: calls and the tent
@@ -813,6 +815,9 @@ func _look_round(turn: int, id: String = "") -> void:
 	elif here == "sx_landing" and id == "sx_late15" and GameState.has_flag("sx_day"):       # it is Arthur whom he has to ask: up on the pier and down his stairs
 		if await travel("sx_sea") and await until(func(): return _free(), 600):
 			await press_at("arthur")
+	elif here == "sx_sea" and id == "sx_late15":
+		await alone()
+		await up_to("arthur")
 	elif here == "sx_landing":
 		await press_at("sx_board")
 	else:
