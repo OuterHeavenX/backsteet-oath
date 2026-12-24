@@ -597,21 +597,156 @@ class Fish extends Node2D:
 					draw_circle(Vector2.ZERO, 3.0, Color("9fb8c8"))
 			draw_set_transform(Vector2.ZERO)
 
-## The bus, the cart or the cab that goes with the front of the mark. Its picture is not painted yet.
+## The bus, the cart or the cab that goes with the front of the mark: its nose is where the node is, the rest is behind it (tools/scenery/things/ride.py).
+## When the mark has reached the end of the street, it drives on until nobody sees it any more.
 class Rider extends Node2D:
+	const Painted := preload("res://scripts/act4/stall_things.gd")
+	## Pictures to the right and to the left, how long it is, how far it rolls from one picture of its wheels to the next; then where on it
+	## something burns: `lights` [x behind the nose, y, radius, color, strength], and `lit` the panes that have a lamp behind them, [x behind
+	## the nose, y, width, height, how far its upper corners lean in, in front and behind, and how strongly]: the night of the street does not make them darker.
+	const RIDES := {
+		"bus": {"right": "night_bus", "left": "night_bus", "long": 208.0, "step": 12.0, "lights": [[5, -21, 17, "ffe2a0", 0.55], [205, -22, 12, "ff4028", 0.5],
+			[60, -61, 46, "ffc860", 0.16], [50, -44, 34, "ffd890", 0.16], [92, -44, 34, "ffd890", 0.16], [134, -44, 34, "ffd890", 0.16], [176, -44, 34, "ffd890", 0.16]],
+			"lit": [[46, -51, 26.5, 17.5], [76.5, -51, 26.5, 17.5], [107, -51, 26.5, 17.5], [137.5, -51, 26.5, 17.5], [168, -51, 26.5, 17.5],
+				[19.5, -54, 18, 28.5], [4.5, -53.5, 8, 21.5], [17.8, -63.6, 82.5, 9], [3, -25, 3.6, 7.8], [201, -27.5, 2.2, 10.5]]},
+		"cart": {"right": "yard_cart", "left": "yard_cart", "long": 69.0, "step": 7.0, "lights": [[66, -28, 13, "ff5030", 0.6], [66, -28, 4, "ffb080", 0.8]], "lit": []},
+		"cab": {"right": "night_cab", "left": "night_cab_l", "long": 124.0, "step": 10.0, "lights": [[5, -18, 16, "ffe2a0", 0.55], [122, -19, 11, "ff4028", 0.5],
+			[68, -47, 19, "ffd890", 0.3], [58, -32, 24, "ffd890", 0.14]],
+			"lit": [[41.2, -36.5, 22, 10.4, 9.6, 0], [66.7, -36.5, 21, 10.4, 0, 4.3], [63, -53.2, 10.8, 11.6, 0.9, 0.9, 0.6], [2.9, -20.1, 3.9, 4.7], [116, -21, 6.3, 5.2]]}}
 	var look := "bus"
 	var mark: LaneHazard
 	var dir := 1.0
+	var _room: Node
+	var _speed := 0.0
+	var _way := 0.0
+	var _under: Node2D                 # on the road, below everybody: its shadow, its light, its dust
+	var _over: Node2D                  # what burns
+	var _dust: Array = []              # [place in the street, drift, age, how long, size, spark]
+
+	func _ready() -> void:
+		_room = mark.room
+		_speed = mark.front
+		_under = Node2D.new()
+		_under.z_index = -4
+		_under.draw.connect(_draw_under)
+		add_child(_under)
+		_over = Node2D.new()
+		_over.material = RoomVisuals.veil_material()
+		_over.draw.connect(_draw_over)
+		add_child(_over)
+
 	func tick() -> void:
-		if not is_instance_valid(mark) or mark.over_now:
-			visible = false
-			if get_parent() != null:
-				queue_free()
-			return
-		position = Vector2(mark.front_x() - dir * 18.0, mark.position.y + 6.0)
-		visible = mark.t > mark.warn - 30
+		if is_instance_valid(mark) and not mark.over_now:
+			# The cab keeps to the middle of the mark: on Marquee Strip a car is parked at the lower edge of its lane, and it passes behind that.
+			position = Vector2(mark.front_x() - dir * 18.0, mark.position.y + (0.0 if look == "cab" else 6.0))
+			visible = mark.t > mark.warn - 30
+		else:
+			position.x += dir * _speed / 60.0
+			var tail: float = position.x - dir * float(RIDES[look].long)
+			if not visible or not is_instance_valid(_room) or tail > _room.width + 90.0 or tail < -90.0:
+				visible = false
+				if get_parent() != null:
+					queue_free()
+				return
+		_way += _speed / 60.0
+		_leave()
 		queue_redraw()
+		_under.queue_redraw()
+		_over.queue_redraw()
+
+	## What it leaves behind: dust from its wheels, a puff from its exhaust, sparks under iron on stone.
+	func _leave() -> void:
+		for d in _dust:
+			d[0] += d[1]
+			d[2] += 1
+			if d[5]:
+				d[1].y += 0.09
+		_dust = _dust.filter(func(d): return d[2] < d[3])
+		if not visible or not Settings.effects_full():
+			return
+		var n := int(_way / (_speed / 60.0))
+		var tail: float = position.x - dir * float(RIDES[look].long)
+		if look == "cart":
+			for x in ([14.0, 56.0] if n % 2 == 0 else [71.0]):
+				_dust.append([Vector2(position.x - dir * x, position.y - 1.0), Vector2(-dir * randf_range(0.2, 1.6), randf_range(-1.5, -0.3)), 0, randi_range(8, 17), 1.0, true])
+			if n % 7 == 0:
+				_dust.append([Vector2(tail, position.y - 2.0), Vector2(dir * 0.4, -0.08), 0, 34, 9.0, false])
+		elif n % 3 == 0:
+			_dust.append([Vector2(tail + dir * randf_range(0.0, 8.0), position.y - 3.0), Vector2(dir * randf_range(0.5, 1.2), -0.12), 0, 44, 19.0 if look == "bus" else 14.0, false])
+			if n % 12 == 0:
+				_dust.append([Vector2(tail, position.y - 9.0), Vector2(dir * 0.9, -0.30), 0, 56, 15.0 if look == "bus" else 10.0, false])
+
+	func _name() -> String:
+		return RIDES[look].right if dir > 0.0 else RIDES[look].left
+
+	func _frame() -> int:
+		return int(_way / float(RIDES[look].step)) % 3
+
+	## A small sway on its springs; the cart has none, it rattles.
+	func _sway() -> Transform2D:
+		if look == "cart":
+			return Transform2D(sin(_way * 0.17) * 0.006, Vector2(0, -absf(sin(_way * 0.21)) * 0.7))
+		return Transform2D(sin(_way * 0.021) * 0.0035, Vector2(0, -sin(_way * 0.035) * 0.45))
+
+	func _draw_under() -> void:
+		var soft := SpriteLib.tex("res://assets/fx2/glow_soft.png")
+		if soft == null:
+			return
+		var long: float = RIDES[look].long
+		for k in [[0.60, 13.0, 0.60], [0.52, 7.0, 0.55]]:
+			_under.draw_texture_rect(soft, Rect2(-dir * long * 0.5 - long * k[0], -4.0 - k[1], long * k[0] * 2.0, k[1] * 2.0), false, Color(0.03, 0.02, 0.08, k[2]))
+		for d in _dust:
+			if d[5]:
+				continue
+			var p: float = float(d[2]) / d[3]
+			var r: float = d[4] * (0.5 + p)
+			_under.draw_texture_rect(soft, Rect2(d[0] - position - Vector2(r, r * 0.7), Vector2(r * 2.0, r * 1.4)), false, Color(0.72, 0.70, 0.80, 0.24 * (1.0 - p) * minf(1.0, p * 6.0)))
+		if look != "cart":                      # its light runs ahead of it, wider and weaker
+			for k in [[24.0, 34.0, 8.0, 0.60], [62.0, 58.0, 12.0, 0.46], [112.0, 82.0, 16.0, 0.32]]:
+				_under.draw_texture_rect(soft, Rect2(dir * k[0] - k[1], -5.0 - k[2], k[1] * 2.0, k[2] * 2.0), false, Color(1.0, 0.90, 0.62, k[3]))
+
+	func _draw_over() -> void:
+		var glow := SpriteLib.tex("res://assets/fx2/glow_soft_premul.png")
+		var art := SpriteLib.thing(_name())
+		if glow == null or art.is_empty():
+			return
+		_over.draw_set_transform_matrix(_sway())
+		var cell: float = _frame() * float(art.w)
+		for l in RIDES[look].lit:               # the same panes once more, as light
+			var lean := Vector2(l[4], l[5]) if l.size() > 4 else Vector2.ZERO
+			var on := PackedVector2Array()
+			var uv := PackedVector2Array()
+			for q in [Vector2(l[0], l[1] + l[3]), Vector2(l[0] + lean.x, l[1]), Vector2(l[0] + l[2] - lean.y, l[1]), Vector2(l[0] + l[2], l[1] + l[3])]:
+				on.append(Vector2(-dir * q.x, q.y))
+				uv.append((on[-1] * float(art.den) + Vector2(art.ox + cell, art.oy)) / art.tex.get_size())
+			var k: float = l[6] if l.size() > 6 else 1.0
+			_over.draw_colored_polygon(on, Color(0.85 * k, 0.72 * k, 0.42 * k, 0.0), uv, art.tex)
+		for l in RIDES[look].lights:
+			var c := Color(str(l[3]))
+			var e: float = l[4]
+			_over.draw_texture_rect(glow, Rect2(-dir * l[0] - l[2], l[1] - l[2], l[2] * 2.0, l[2] * 2.0), false, Color(c.r * e, c.g * e, c.b * e, e))
+		_over.draw_set_transform(Vector2.ZERO)
+		if look != "cart" or not Settings.effects_full():
+			return
+		var up := 1.0 / clampf(SpriteLib.daylight.r, 0.35, 1.0)     # they burn, whatever the night does to the street
+		for x in [14.0, 56.0]:                  # where the iron grinds
+			var e: float = up * (0.34 + 0.16 * sin(_way * 0.9 + x))
+			_over.draw_texture_rect(glow, Rect2(-dir * x - 8.0, -5.5, 16.0, 9.0), false, Color(e, 0.46 * e, 0.12 * e, 0.0))
+		for d in _dust:
+			if d[5]:                            # a streak that is hot in front and red behind
+				var a: float = up * sqrt(1.0 - float(d[2]) / d[3])
+				var at: Vector2 = d[0] - position
+				var long: float = maxf(d[1].length() * 3.5, 3.0)
+				_over.draw_set_transform(at, d[1].angle())
+				_over.draw_texture_rect(glow, Rect2(-long * 1.5, -1.9, long * 2.0, 3.8), false, Color(a, 0.42 * a, 0.10 * a, 0.0))
+				_over.draw_texture_rect(glow, Rect2(-long * 0.7, -1.1, long, 2.2), false, Color(a, 0.86 * a, 0.50 * a, 0.0))
+		_over.draw_set_transform(Vector2.ZERO)
+
 	func _draw() -> void:
+		draw_set_transform_matrix(_sway())
+		if Painted.Ink.draw(self, _name(), _frame(), Vector2.ZERO, 0.6):
+			return
+		draw_set_transform(Vector2.ZERO)
 		var s := dir
 		var long: float = {"bus": 150.0, "cart": 62.0, "cab": 92.0}[look]
 		var tall: float = {"bus": 62.0, "cart": 26.0, "cab": 34.0}[look]

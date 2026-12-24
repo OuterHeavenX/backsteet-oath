@@ -234,7 +234,20 @@ func counter() -> Array:
 # ---------------------------------------------------------------- the things they are busy with
 ## Three hands of cards and a small pile of coins on top of a crate.
 class Cards extends Node2D:
+	## The night over a street darkens what is painted, but not the people: what they have in their hands is seen as well as they are.
+	static func as_seen(k: float = 1.0) -> Color:
+		var up := lerpf(1.0, 1.0 / clampf(SpriteLib.daylight.r, 0.5, 1.0), k)
+		return Color(up, up, up)
+
+	var _day := Color.WHITE
+	func _process(_dt: float) -> void:
+		if SpriteLib.daylight != _day:
+			_day = SpriteLib.daylight
+			queue_redraw()
+
 	func _draw() -> void:
+		if SpriteLib.draw_thing(self, "crate_cards", 0, Vector2.ZERO, as_seen()):
+			return
 		for c in [[-9, -24, -0.3], [-3, -27, 0.15], [5, -23, 0.4], [9, -26, -0.1]]:
 			draw_set_transform(Vector2(c[0], c[1]), c[2], Vector2(1.0, 0.6))
 			draw_rect(Rect2(-3, -4, 6, 8), Color("1a1226"))
@@ -247,6 +260,7 @@ class Cards extends Node2D:
 
 ## A basketball. While they play it goes from hand to hand; later any blow sends it down the lane, and it bowls people over.
 class Ball extends AfterThing:
+	const Painted := preload("res://scripts/act4/stall_things.gd")
 	const SPEED := 300.0
 	var men: Array = []
 	var v := 0.0
@@ -276,6 +290,7 @@ class Ball extends AfterThing:
 			var a: Actor = men[_i % men.size()]
 			var b: Actor = men[(_i + 1) % men.size()]
 			var from := a.position + Vector2(a.facing * 12.0, 2.0)
+			_turn += 0.05 if k < 110 else -0.2   # from the fingertips; a pass spins backwards
 			if k < 110:
 				position = from
 				lift = absf(cos(k * PI / 27.5)) * 20.0
@@ -297,7 +312,7 @@ class Ball extends AfterThing:
 				Audio.sfx("ball_thud", -10.0)
 			vz = -vz * 0.62 if vz < -40.0 else 0.0
 		if v != 0.0:
-			_turn += v * 0.004
+			_turn += v / 60.0 / 6.5              # it rolls as far as it goes
 			position.x += v / 60.0
 			if position.x < room.edge_west() + 10.0 or position.x > room.edge_east() - 10.0:
 				v = -v * 0.6
@@ -317,6 +332,11 @@ class Ball extends AfterThing:
 	func _draw() -> void:
 		draw_set_transform(Vector2(0, 0), 0.0, Vector2(1.0, 0.35))
 		draw_circle(Vector2.ZERO, 5.5, Color(0, 0, 0, 0.35))
+		draw_set_transform(Vector2.ZERO)
+		var seam := posmod(roundi(_turn / TAU * 8.0), 8)
+		if Painted.Ink.draw(self, "street_ball", seam, Vector2(0, -lift), 0.6):
+			SpriteLib.draw_thing(self, "street_ball", seam, Vector2(0, -lift), Cards.as_seen(0.9))
+			return
 		draw_set_transform(Vector2(0, -6.0 - lift), _turn)
 		draw_circle(Vector2.ZERO, 6.6, Color("1a1226"))
 		draw_circle(Vector2.ZERO, 5.6, Color("d9732e"))

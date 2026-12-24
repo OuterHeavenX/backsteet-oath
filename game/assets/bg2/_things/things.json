@@ -51,6 +51,7 @@
  "coin_hat": {"w": 129, "h": 99, "ox": 62.0, "oy": 99.0, "den": 6, "frames": 1},
  "company": {"w": 1260, "h": 216, "ox": 0.0, "oy": 0.0, "den": 3, "frames": 4},
  "corner_stool": {"w": 135, "h": 118, "ox": 66.0, "oy": 118.0, "den": 5, "frames": 1},
+ "crate_cards": {"w": 175, "h": 83, "ox": 87.0, "oy": 188.0, "den": 6, "frames": 1},
  "crew_ladder": {"w": 58, "h": 241, "ox": 29.0, "oy": 238.0, "den": 3, "frames": 4},
  "curb_lamp": {"w": 50, "h": 264, "ox": 20.0, "oy": 258.0, "den": 5, "frames": 2},
  "deck_chair": {"w": 278, "h": 264, "ox": 162.0, "oy": 238.0, "den": 4, "frames": 2},
@@ -179,6 +180,9 @@
  "mugs": {"w": 420, "h": 60, "ox": 2.0, "oy": -7.0, "den": 4, "frames": 1},
  "nap_box": {"w": 112, "h": 73, "ox": 56.0, "oy": 62.0, "den": 4, "frames": 1},
  "night_barge": {"w": 300, "h": 97, "ox": 147.0, "oy": 85.0, "den": 6, "frames": 1},
+ "night_bus": {"w": 621, "h": 230, "ox": 619.0, "oy": 230.0, "den": 3, "frames": 3},
+ "night_cab": {"w": 382, "h": 163, "ox": 379.0, "oy": 163.0, "den": 3, "frames": 3},
+ "night_cab_l": {"w": 383, "h": 162, "ox": 3.0, "oy": 162.0, "den": 3, "frames": 3},
  "notice_paper": {"w": 98, "h": 121, "ox": 49.0, "oy": 59.0, "den": 4, "frames": 1},
  "number": {"w": 108, "h": 82, "ox": 56.0, "oy": 80.0, "den": 5, "frames": 12},
  "old_ticket": {"w": 49, "h": 62, "ox": 24.0, "oy": 191.0, "den": 6, "frames": 2},
@@ -236,6 +240,7 @@
  "spoon_plate": {"w": 80, "h": 37, "ox": 40.0, "oy": 26.0, "den": 6, "frames": 2},
  "spout": {"w": 99, "h": 258, "ox": 51.0, "oy": 244.0, "den": 3, "frames": 4},
  "star_switch": {"w": 58, "h": 95, "ox": 29.0, "oy": 89.0, "den": 5, "frames": 2},
+ "street_ball": {"w": 90, "h": 89, "ox": 45.0, "oy": 83.0, "den": 6, "frames": 8},
  "strip_gloss": {"w": 424, "h": 991, "ox": 0.0, "oy": -18.0, "den": 4, "frames": 1},
  "strip_j": {"w": 576, "h": 348, "ox": 288.0, "oy": 348.0, "den": 6, "frames": 2},
  "strip_k": {"w": 576, "h": 348, "ox": 288.0, "oy": 348.0, "den": 6, "frames": 2},
@@ -303,5 +308,6 @@
  "word_lamp": {"w": 235, "h": 280, "ox": 91.0, "oy": 117.0, "den": 4, "frames": 1},
  "word_nico": {"w": 381, "h": 194, "ox": 22.0, "oy": 168.0, "den": 4, "frames": 1},
  "word_sorry": {"w": 499, "h": 163, "ox": 3.0, "oy": 97.0, "den": 5, "frames": 1},
- "writ": {"w": 74, "h": 99, "ox": 37.0, "oy": 154.0, "den": 4, "frames": 4}
+ "writ": {"w": 74, "h": 99, "ox": 37.0, "oy": 154.0, "den": 4, "frames": 4},
+ "yard_cart": {"w": 293, "h": 144, "ox": 9.0, "oy": 143.0, "den": 4, "frames": 3}
 }
