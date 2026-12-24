@@ -242,7 +242,7 @@ func think() -> void:
 		pending_attack = ""
 		intent = "approach"
 		if position.distance_to(seek_spot) > 5.0:
-			_move_toward(seek_spot, ai_speed)
+			_move_toward(_past(seek_spot), ai_speed)
 		else:
 			vel = vel.move_toward(Vector2.ZERO, 600 * DT)
 		return
@@ -255,7 +255,7 @@ func think() -> void:
 	if keen > 0:
 		keen -= 1
 	if leash and not room.on_screen(self, -10):
-		_move_toward(Vector2(clampf(position.x, room.cam_left() + 30, room.cam_right() - 30), position.y), ai_speed)
+		_move_toward(_past(Vector2(clampf(position.x, room.cam_left() + 30, room.cam_right() - 30), position.y)), ai_speed)
 		return
 	boss_update()
 	if state != "idle" and state != "walk" and state != "run":
@@ -715,14 +715,15 @@ func _release_token() -> void:
 	token = false
 	intent = "wait"
 
+## Straight in at his own depth, round whatever stands at the edge of the picture.
 func _enter_screen() -> void:
 	var cam_l: float = room.cam_left()
 	var cam_r: float = room.cam_right()
 	if position.x < cam_l + 24:
-		_move_toward(Vector2(cam_l + 40, position.y), ai_speed)
+		_move_toward(_past(Vector2(cam_l + 40, position.y)), ai_speed)
 		facing = 1
 	elif position.x > cam_r - 24:
-		_move_toward(Vector2(cam_r - 40, position.y), ai_speed)
+		_move_toward(_past(Vector2(cam_r - 40, position.y)), ai_speed)
 		facing = -1
 	else:
 		entering = false
