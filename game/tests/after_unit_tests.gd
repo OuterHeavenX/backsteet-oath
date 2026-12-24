@@ -666,6 +666,8 @@ func _made() -> void:
 	check(host.warm_up() and host.parts.size() == 2, "made: one more behind every curtain (%d)" % host.parts.size())
 	GameState.stage = "dockgate"
 	check(host.parts.keys() == Act4.PARTS and not host.warm_up(), "made: when the story needs them all are there (%d)" % host.parts.size())
+	check(Story.prop_uses.harold.get_object() == After.parts.odds and Story.prop_uses.booth.get_object().get_parent() == host,
+		"made: Harold's machine belongs to the evenings, however late the parts of Act IV are made")
 	host.free()
 	Story.prop_uses = uses
 	Story.errand_calls = errands

@@ -62,10 +62,19 @@ func warm_up() -> bool:
 	for m in p.get_method_list():
 		var f := str(m.name)
 		if f.begins_with("use_"):
-			Story.prop_uses[f.substr(4)] = Callable(p, f)
+			_offer(Story.prop_uses, f.substr(4), Callable(p, f))
 		elif f.begins_with("errand_"):
-			Story.errand_calls[f.substr(7)] = Callable(p, f)
+			_offer(Story.errand_calls, f.substr(7), Callable(p, f))
 	return true
+
+## Which of the two hosts is asked when both know a thing (Harold's machine): the one with the higher rank, whichever was made first.
+var rank := 0
+
+func _offer(table: Dictionary, id: String, what: Callable) -> void:
+	var had: Object = table[id].get_object() if table.has(id) else null
+	if had is Act4Part and had.get_parent() is PartsHost and had.get_parent().rank > rank:
+		return
+	table[id] = what
 
 func _part(f: String) -> Act4Part:
 	for p in parts.values():

@@ -29,6 +29,9 @@ func part_names() -> Array:
 func folder() -> String:
 	return "res://scripts/after/%s.gd"
 
+func _init() -> void:
+	rank = 1                          # Harold's machine: these evenings are asked before Act IV
+
 ## The telephone rings for the first time when the Underline is reached (calls_told); in a first telling nothing of all this happens before.
 func needed() -> int:
 	return super() if world == null or GameState.ng_cycle > 0 or GameState.check("stage>=neon | calls_told") else 0
