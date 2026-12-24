@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## What goes on meanwhile: which scene is due where, and the scenes of scripts/after/story.gd and opening.gd.
 
-const PARTS := ["due", "pointers", "mail_wait", "to_the_tent", "old_jobs", "by_the_map", "down_there", "coffee", "not_one_silent", "drawer", "looks"]
+const PARTS := ["due", "pointers", "mail_wait", "to_the_tent", "old_jobs", "by_the_map", "down_there", "coffee", "not_one_silent", "drawer", "looks", "she_is_out"]
 
 func _due() -> void:
 	await evening("int_canteen", "x:300", {"level": 18, "lamps": 28})
@@ -492,3 +492,52 @@ func _sheet(row: Array) -> ResultSheet:
 	m.data = {"title": row[1], "sub": "CALL 23", "marks": [["HANDLED", true]], "from": [22, 100, 0], "xp": [461, 310], "cash": 86, "tickets": 3, "third": ["HEAT", "1"], "lamps": row[2], "quote": row[3],
 		"go": ["NEXT CALL", "next", "Four men and a trombone"], "stay": ["STAY HERE", "stay"], "more": ["OTHER LINES (2)", "board"]}
 	return m
+
+## Whoever has begun to fetch Walter and does something else first has Tess beside him in her jacket: nothing sends him to ask her. And three
+## things that wait only for somebody who closed the game, or stayed away from the roof, at the wrong moment.
+func _she_is_out() -> void:
+	var flags := ["act4_welcomed", "postgame_welcomed", "calls_told", "bt_open", "bt_met", "sx_lift", "sx_salt_open", "sx_canal_open", "sx_kettle_open", "sx_hatch", "sx_sea_open"]
+	await evening("int_canteen", "x:300", {"cash": 500, "flags": flags, "lit": []})
+	var b := {"list": 1, "tent": 1, "card": 1, "phone": 1, "salt": 2, "canal": 1, "arthur": 2, "plaque": 1, "price": 1, "off": 10, "drum": 2, "m25": 1}
+	for more in [{}, {"asked": 1}]:
+		b.merge(more)
+		book_of(b, [], {"harold3": 0})
+		check("Atrium" in Story.objective_text(), "she_is_out: %s: first the elevator (%s)" % [more, Story.objective_text()])
+		check(await take_me("sx_day", "up_lobby"), "she_is_out: and the map brings him there")
+		await w.change_room("int_records", "x:300")
+		await hear_out()
+		check(npc("tess") != null and npc("tess").mode == "beside" and not After.parts.story.quiet(room()), "she_is_out: in the shop she stands beside him with her jacket on, and this is not the time to ask")
+		Quests.set_step("harold3", 1)
+		check("carousel" in Story.objective_text(), "she_is_out: then home with him (%s)" % Story.objective_text())
+		GameState.quests["harold3"] = {"state": "done", "step": 0}
+		check("Tess" in Story.objective_text() and "Walter" not in Story.objective_text(), "she_is_out: and then she can be asked (%s)" % Story.objective_text())
+		await w.change_room("int_canteen", "x:300")
+	# he has met Arthur, and not yet taken his ticket
+	b.merge({"arthur": 1}, true)
+	for k in ["asked", "price"]:
+		b.erase(k)
+	book_of(b)
+	check("ticket" in str(After.lamps.way(After.lamps.lamp("sx_day")).get("says", "")), "she_is_out: the first train: Arthur has a ticket (%s)" % [After.lamps.way(After.lamps.lamp("sx_day"))])
+	check(await take_me("sx_day", "sx_sea"), "she_is_out: and it lies down there")
+	check(await until(func(): return int(After.parts.story.book().get("arthur", 0)) == 2, 1200), "she_is_out: he gives it to him")
+	# the game was closed before they went up the stairs: the eleventh letter asks for the plaque
+	await evening("int_canteen", "x:300", {"cash": 500, "flags": flags + ["sx_day"], "lit": []})
+	b.merge({"arthur": 2, "price": 1, "asked": 1, "day": 7, "opened": 5, "found": 2047, "given": 1023}, true)
+	b.erase("plaque")
+	book_of(b)
+	check(await take_me("ah_letter_11", "bw_steps"), "she_is_out: letter 11: first up to the pier")
+	check(await until(func(): return int(After.parts.story.book().get("plaque", 0)) == 1, 900), "she_is_out: the plaque")
+	await hear_out()
+	check(await take_me("ah_letter_11", "sx_sea"), "she_is_out: then to Arthur")
+	await hear_out()
+	check(await press_at("arthur"), "she_is_out: he answers")
+	check(await until(func(): return int(After.parts.story.book().get("l11a", 0)) == 1, 600), "she_is_out: and has been asked")
+	await hear_out()
+	# a hundred lamps, and he has never been on the roof: what waits there now is no coffee
+	await evening("int_canteen", "x:300", {"flags": flags + ["sx_day"], "lamps": 100})
+	b.merge({"plaque": 1, "drum": 8, "home": 5, "fresh": 1, "m50": 1, "m75": 1}, true)
+	b.erase("m25")
+	for d in [7, 8]:
+		b["drum"] = d
+		book_of(b)
+		check(("coffee" in Story.objective_text()) == (After.parts.story.due("oq_roof") == "ah_m25"), "she_is_out: drummer %d: the roof (%s, %s)" % [d, Story.objective_text(), After.parts.story.due("oq_roof")])

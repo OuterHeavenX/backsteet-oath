@@ -1183,6 +1183,8 @@ func lamp_way(lamp: Dictionary) -> Dictionary:
 	if GameState.check("gate:line"):
 		match str(lamp.get("id", "")):
 			"sx_day":                        # the first train: from the ticket on that goes on above the ground
+				if GameState.check("ah:arthur==1 & sx_sea_open"):
+					return After.parts.story.step_way("ah:arthur==1", ["sx_sea", 582])
 				if GameState.check("ah:arthur>=2 & !ah:price"):
 					return After.parts.story.step_way("!ah:price", ["oq_kettle", 460])
 				if GameState.check("ah:price"):

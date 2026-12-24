@@ -106,14 +106,23 @@ func lamp_way(l: Dictionary) -> Dictionary:
 func objective() -> String:
 	for row in own().get("objectives", []):
 		if GameState.check(str(row[0])):
-			return str(row[1])
+			return _said(row)
 	return ""
+
+## A row with "her" in it needs Tess in the shop. While she is out with him to fetch Walter it says that this comes first.
+func _said(row: Array) -> String:
+	return short("ah_walter_%d" % (Quests.step("harold3") + 1)) if _she_is_out(row) else str(row[1])
+
+func _she_is_out(row: Array) -> bool:
+	return row.size() > 2 and Quests.is_active("harold3")
 
 ## The way to a lamp whose game is not open yet: the words of the next step that has `want` in its condition, and the bus there.
 func step_way(want: String, to: Array) -> Dictionary:
 	for row in own().get("objectives", []):
 		if want in str(row[0]) and GameState.check(str(row[0])):
-			return {"text": short("lamp bus"), "do": After.lamps.bus.bind(str(to[0]), int(to[1])), "says": str(row[1])}
+			if _she_is_out(row):
+				to = After.lamps.own().steps.harold3[clampi(Quests.step("harold3"), 0, 1)]
+			return {"text": short("lamp bus"), "do": After.lamps.bus.bind(str(to[0]), int(to[1])), "says": _said(row)}
 	return {}
 
 func fill(text: String) -> String:
