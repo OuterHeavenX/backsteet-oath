@@ -460,6 +460,7 @@ func _all_back() -> void:
 			await until(func(): return not g.firm, 260)
 			steer(Vector2.ZERO)
 			check((lost > before) != aside, "all back: %s: %s" % [word, "he has stepped aside, and it misses" if aside else "it hits whoever stands there"])
+			check((nico().state == "knockdown") != aside, "all back: %s: what she calls out puts him down (%s)" % [word, nico().state])
 			await _over(g, 260)
 			nico().held = ""
 			nico().weapon_spr.visible = false

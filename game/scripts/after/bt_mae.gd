@@ -158,6 +158,9 @@ func _like_his(move: String) -> Dictionary:
 		d["anim"] = pose_of_his
 	if int(d.get("hits", 1)) > 1:
 		d["power"] = float(d.power) * 0.65       # three blows together cost what one big one does
+	elif not d.get("knockdown", false):          # what she calls out puts him down, the plain KICK as well
+		d["knockdown"] = true
+		d["launch"] = 130
 	return d
 
 ## While she calls it she comes near enough, and into his lane; a little slower than he can step out of it.
