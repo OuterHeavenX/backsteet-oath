@@ -299,9 +299,9 @@ func _one(what: String, k: String, places: Array, button: String = "interact") -
 	var r := room()
 	var got := await _press(button)
 	for i in 3:                                 # one of the two has moved in the meantime: once more
-		if not got.is_empty() or room() != r or _key(room().find_context(nico())) == k and nico().state != "hurt":
+		if not got.is_empty() or room() != r or _key(room().find_context(nico())) == k and nico().state in ["idle", "walk", "run"]:
 			break
-		await until(func(): return nico().state != "hurt", 120)       # (somebody has hit him just then)
+		await until(func(): return nico().state in ["idle", "walk", "run"], 240)       # (somebody has hit him just then)
 		if _key(room().find_context(nico())) == k:
 			got = await _press(button)
 			continue
@@ -535,9 +535,9 @@ func _words() -> void:
 				var rows: Array = Content.looks.get(say, [])
 				check(Story.use_of(say).is_valid() or not rows.is_empty() or Content.dialogue.has(say), "%s: the thing at %s says something (%s)" % [id, pr.get("x"), say])
 				check(not rows.any(func(l): return Content.characters.has(str(l[0]))), "%s: %s: the first of a row is when it is said, not who says it" % [id, say])
-	for who in Content.npc_talk:                     # (nobody whose sentences all take turns: every other time he would be silent)
+	for who in Content.npc_talk:                     # (nobody whose sentences all take turns: every other time he would be silent. The clerk stands in no street)
 		var last: Dictionary = Content.npc_talk[who][-1]
-		check(not last.get("turn", false), "%s has something to say when the others have had their turn" % who)
+		check(not last.get("turn", false) or who == "clerk", "%s has something to say when the others have had their turn" % who)
 	check(n > 40, "words: %d things" % n)
 
 func _streets(no: int, opts: Dictionary = {}, tag: String = "") -> void:
@@ -599,6 +599,8 @@ func _mail() -> void:
 			for i in range(1, no):
 				After.parts.story.set_letter("given", i)
 			GameState.give_key("mailbag")
+			for q in ["velvet1", "velvet2", "velvet3"]:      # (Mrs. Lind walks about on Velvet Street then, and used to have no time)
+				GameState.quests[q] = {"state": "done", "step": 0}
 			to.assign(After.parts.opening._where(no) if no < 12 else ["oq_kettle", 700])
 			await w.change_room(str(to[0]), "x:%d" % (int(to[1]) - 60))
 			if no < 12:

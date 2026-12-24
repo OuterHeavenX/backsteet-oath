@@ -273,7 +273,7 @@ func _card() -> void:
 		await at("ul_station", {"list": 1}, {"spawn": "x:300", "quests": ["train1", "train2", "train3", "train4"]})
 		await put(390)
 		if skip < 0:
-			S().talk_otis(room(), npc("otis"))
+			check(await ask("otis", 0), "card: Otis can be spoken to")
 			await until(func(): return heard("isn't her"), 1200)
 			await shot("card_rail")
 		else:
@@ -281,11 +281,13 @@ func _card() -> void:
 		await ended("card %d" % skip)
 		check(int(S().book().get("card", 0)) == 1 and S().due("ul_vault") in ["ah_phone", ""], "card %d: a telephone is ringing" % skip)
 		said.clear()
-		S().talk_otis(room(), npc("otis"))
+		answer = 1                       # (he asks whether he wants to ride tonight)
+		check(await ask("otis", 0), "card %d: and once more" % skip)
 		await frames(60)
 		await quiet_moment()
 		check(not heard("isn't her"), "card %d: once, and then he has his news (%s)" % [skip, str(said).left(120)])
 		tidy("card %d" % skip)
+		answer = 0
 	skip_at = -1
 
 ## One of the ten: due, played or skipped, once, and everybody where they belong.
@@ -496,7 +498,7 @@ func _town(who: Array) -> void:
 				var n0 := said.size()
 				var over := [false]
 				var one_talk := func():
-					await Story.talk(room(), npc(id))
+					await ask(id)
 					over[0] = true
 				one_talk.call()
 				for k in 40:                       # whoever sells something opens his shop behind his words

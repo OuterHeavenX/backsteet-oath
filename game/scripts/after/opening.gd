@@ -153,6 +153,7 @@ func _somebody_waits(room: Node) -> void:
 			person(room, id, Vector2(int(to[1]), room.walk_top + 14.0), {"talk": true, "facing": -1})
 		var n: NPC = room.find_npc(id)
 		if n != null and not id == "arthur":
+			n.talkable = true                      # (Mrs. Lind also walks about on Velvet Street with nothing to say)
 			_flag_up(room, n, no)
 
 ## A small envelope over the head of whoever there is mail for.

@@ -360,20 +360,22 @@ func _here() -> Array:
 ## Everything in the room answers: every look spot and everybody who sits there. Boxes are tapped away.
 func _all_answer(what: String) -> void:
 	for pr in room().props.filter(func(p): return p.type == "look_spot" and not p.talk in ["sx_board", "sx_handcar"] and p.can_use()):
+		if room().npcs.any(func(n): return is_instance_valid(n) and n.talkable and n.position.distance_to(pr.position) < 16.0):
+			continue                         # (somebody sits in front of it, and the button is about him)
 		var before: int = w.hud.get_instance_id()
 		var spoke := [false]
 		var id := GameState.pick(pr.talk, "")
 		var known: bool = Story.use_of(id).is_valid() or Content.looks.has(id)
 		check(known and before != 0, "%s: %s has an answer" % [what, id])
 		(func():
-			await Story.use_prop(room(), pr)
+			check(await ask(id), "%s: %s answers to the button" % [what, id])
 			spoke[0] = true).call()
 		check(await until(func(): return spoke[0], 900), "%s: %s comes to an end" % [what, id])
 	for n in room().npcs.duplicate():
 		if is_instance_valid(n) and n.talkable:
 			var done := [false]
 			(func():
-				await Story.talk(room(), n)
+				check(await ask(n.npc_id), "%s: %s answers to the button" % [what, n.npc_id])
 				done[0] = true).call()
 			check(await until(func(): return done[0], 900), "%s: %s has said it" % [what, n.npc_id])
 	await frames(10)
@@ -394,7 +396,7 @@ func _landing() -> void:
 	var p := nico()
 	GameState.hp = 10
 	p.hp = 10
-	await play(func(): await After.parts.landing.use_sx_stove(room(), null))
+	check(await ask("sx_stove"), "landing: the stove answers")
 	check(p.hp == p.max_hp and GameState.hp == p.max_hp, "landing: the stove mends him")
 	await _visit(10, ["sx_canal_open", "sx_kettle_seen"], {"lost": ["runner", "groom", "mime"]})
 	await _all_answer("10 services")
@@ -409,7 +411,7 @@ func _landing_day() -> void:
 	await _all_answer("20 services")
 	check(After.parts.landing._last_find == lost.size() - 2 or After.parts.landing._last_find >= -1, "landing_day: the shelf goes on")
 	for i in lost.size():
-		await play(func(): await After.parts.landing.use_sx_shelf(room(), null))
+		check(await ask("sx_shelf"), "landing_day: the shelf answers")
 	await _visit(31, ["sx_day"], {"lost": lost, "seen": stops, "depth": 9, "bag": 44})
 	await snap("landing_31")
 	await _all_answer("31 services, after Opening Day")

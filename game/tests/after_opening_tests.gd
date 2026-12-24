@@ -79,12 +79,12 @@ func _asked() -> void:
 	answer = 1
 	await frames(130)
 	await quiet_moment()
-	await play(func(): await Story.talk(room(), npc("tess")))
+	check(await play(func(): check(await ask("tess"), "tess can be spoken to")), "tess comes to an end")
 	check(int(book().get("day", 0)) == 0 and After.job == null, "asked: not yet means not yet")
 	check(book().has("day_told"), "asked: she says how long it takes")
 	answer = 0
 	room().remove_meta("ah_not_yet")
-	await play(func(): await Story.talk(room(), npc("tess")))
+	check(await play(func(): check(await ask("tess"), "tess can be spoken to")), "tess comes to an end")
 	check(await until(func(): return After.job == op() and room() != null and room().room_id == "oq_kettle", 600), "asked: it is Saturday")
 	check(int(book().day) == 1, "asked: step one")
 	check(room().vis.mood == "evening", "asked: in the evening")
@@ -332,9 +332,10 @@ func _deliver(no: int, id: String, r: String, x: int) -> void:
 	nico().position = n.position + Vector2(40, 10)
 	var over := [false]
 	(func():
-		await Story.talk(room(), n)
+		check(await ask(id), "letter %d: %s can be spoken to" % [no, id])
 		over[0] = true).call()
 	if no == 1:
+		await until(func(): return Story.busy, 600)
 		await frames(20)
 		check(npc("price").scripted_anim == "sit", "letter 1: Price is on her stool")
 	await hands(func(): return w.ui_layer.get_children().any(func(c): return c is LetterCard) or over[0], 1200, "still")
@@ -379,7 +380,7 @@ func _hollis() -> void:
 	await w.change_room("cm_pier", "x:260")
 	await frames(40)
 	check(npc("hollis_sister") != null, "hollis: Miss Hollis waits")
-	await play(func(): await Story.talk(room(), npc("hollis_sister")))
+	check(await play(func(): check(await ask("hollis_sister"), "hollis_sister can be spoken to")), "hollis_sister comes to an end")
 	check(has_flag("ah_letter_5") and not GameState.has_key("white_bottle") and not op().carries(5), "hollis: forty-nine years, and now")
 	tidy("hollis")
 
@@ -387,12 +388,12 @@ func _birdie() -> void:
 	await ready_for_it("bw_carousel", 940, {"plaque": 1, "opened": 1, "day": 7}, 40, ["sx_day", "boss_birdie"])
 	give_letter(11)
 	check(not op().due_now(11), "birdie: somebody ought to be asked")
-	await play(func(): await Story.talk(room(), npc("birdie")))
+	check(await play(func(): check(await ask("birdie"), "birdie can be spoken to")), "birdie comes to an end")
 	check(op().carries(11), "birdie: not yet")
 	await w.change_room("sx_sea", "x:560")
 	await frames(40)
 	check(npc("arthur") != null, "birdie: Arthur is at his board")
-	await play(func(): await Story.talk(room(), npc("arthur")))
+	check(await play(func(): check(await ask("arthur"), "arthur can be spoken to")), "arthur comes to an end")
 	check(book().has("l11a"), "birdie: it is yet")
 	tidy("arthur asked")
 	await _deliver_eleven()
@@ -402,7 +403,7 @@ func _deliver_eleven() -> void:
 	await frames(60)
 	var over := [false]
 	(func():
-		await Story.talk(room(), npc("birdie"))
+		check(await ask("birdie"), "birdie can be spoken to")
 		over[0] = true).call()
 	check(await hands(func(): return over[0], 4000, "still"), "birdie: she runs")
 	check(npc("birdie") == null and int(book().bench) >= 1 and has_flag("ah_letter_11"), "birdie: and is gone")
@@ -418,14 +419,14 @@ func _twelfth() -> void:
 	nico().position = npc("dot").position + Vector2(40, 10)
 	var over := [false]
 	(func():
-		await Story.talk(room(), npc("dot"))
+		check(await ask("dot"), "dot can be spoken to")
 		over[0] = true).call()
 	await hands(func(): return over[0], 3000, "still")
 	check(op().carries(12), "twelfth: there is one more in the bag")
 	await w.change_room("oq_kettle", "x:960")
 	await frames(60)
 	check(room().offers.any(func(o): return o.id == "letter12"), "twelfth: he can knock at his own door")
-	op()._twelve(room())
+	check(await press_at("letter12"), "twelfth: and does")
 	await hands(func(): return w.dialogue.active and w.dialogue.lines.size() == 4, 3000, "still")
 	await snap("l12_door")
 	await hands(func(): return room().find_npc("tess") == null and not w.dialogue.active, 2400, "still")
@@ -452,7 +453,7 @@ func _reply() -> void:
 	await frames(60)
 	var over := [false]
 	(func():
-		await Story.talk(room(), npc("arthur"))
+		check(await ask("arthur"), "arthur can be spoken to")
 		over[0] = true).call()
 	await hands(func(): return w.ui_layer.get_children().any(func(c): return c is LetterCard) or over[0], 1200, "still")
 	await frames(24)

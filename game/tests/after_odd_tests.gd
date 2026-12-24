@@ -246,7 +246,7 @@ func _by_day(rooms: Array) -> void:
 		check(room().things.is_empty(), "marks: %s: nothing that goes with a job" % id)
 		await snap("mark_" + str(d[0]))
 		if d[0] == "stars":
-			After.parts.odds.use_odd_stars(room(), null)
+			check(await ask("odd_stars", 0), "marks: the stars answer")
 			await frames(170)
 			await snap("mark_stars_2")
 			check(room().find_children("*", "CanvasLayer", true, false).any(func(l): return l is OddThings.StarSky), "marks: stars over the roofs")
@@ -262,9 +262,7 @@ func _marks3() -> void:
 	GameState.set_flag("nc_odd_harold")
 	await w.change_room("bw_midway", "x:930")
 	for i in 2:
-		for p in room().props:
-			if p.type == "harold":
-				Story.use_prop(room(), p)
+		check(await ask(str(room().props.filter(func(p): return p.type == "harold").map(func(p): return GameState.pick(p.talk, ""))[0]), 0), "marks: Harold answers")
 		await frames(110)
 		if i == 0:
 			await snap("mark_harold_2")
