@@ -61,6 +61,9 @@ func snap(n: String) -> void:
 ## to win with one button.
 func brawl(button: String, cond: Callable, max_frames: int = 7200) -> bool:
 	var t := 0
+	var stuck := 0                       # ticks against something solid
+	var aside := 0                       # .. and then he steps round it, as anybody would
+	var way := 1.0
 	while t < max_frames and not cond.call():
 		var p := nico()
 		if p == null or room() == null:
@@ -84,9 +87,16 @@ func brawl(button: String, cond: Callable, max_frames: int = 7200) -> bool:
 			await tap(button, 2)
 			t += 4
 		else:
-			steer(Vector2(0.0 if absf(d.x) < 22.0 else signf(d.x), 0.0 if absf(d.y) < 5.0 else signf(d.y)))
+			var was := p.position.x
+			steer(Vector2(0.0 if absf(d.x) < 22.0 else signf(d.x), way if aside > 0 else 0.0 if absf(d.y) < 5.0 else signf(d.y)))
 			await frames(2)
 			t += 2
+			aside = maxi(0, aside - 2)
+			stuck = stuck + 2 if is_instance_valid(p) and p.state == "walk" and absf(d.x) >= 22.0 and absf(p.position.x - was) < 0.2 else 0
+			if stuck > 40 and is_instance_valid(p) and room() != null:
+				stuck = 0
+				aside = 44
+				way = 1.0 if p.position.y < (room().walk_top + room().walk_bot) * 0.5 else -1.0
 	steer(Vector2.ZERO)
 	return cond.call()
 
@@ -229,6 +239,15 @@ func ask(what: String, limit: int = 6000) -> bool:
 	if it == null:
 		return false
 	steer(Vector2.ZERO)
+	var said := [0]                            # (whoever skips at the first box is through before the button is up again)
+	var hear := func(_n): said[0] += 1
+	w.dialogue.line_shown.connect(hear)
+	var res := await _ask(what, it, limit, said)
+	if w != null and is_instance_valid(w) and w.dialogue.line_shown.is_connected(hear):
+		w.dialogue.line_shown.disconnect(hear)
+	return res
+
+func _ask(what: String, it: Node2D, limit: int, said: Array) -> bool:
 	for i in 40:                               # nobody chats in a fight, nor while a scene or a sheet has just come up by itself
 		kill_all()
 		if w.top_menu() != null:
@@ -246,8 +265,9 @@ func ask(what: String, limit: int = 6000) -> bool:
 			if room().find_context(nico()).get("node") != it:
 				continue
 			var r := room()
+			said[0] = 0
 			await tap("interact", 3)
-			if room() == r and room().combat_active() and not Story.busy and not w.dialogue.active:
+			if room() == r and room().combat_active() and not Story.busy and not w.dialogue.active and said[0] == 0:
 				break                          # (somebody has come round the corner just as he pressed)
 			if limit > 0 and await until(func(): return Story.busy or w.dialogue.active or room() != r, 20):
 				return await until(func(): return not Story.busy and not w.dialogue.active, limit)

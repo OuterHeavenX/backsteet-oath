@@ -368,7 +368,7 @@ func _tree() -> void:
 	for t in ["hats", "records", "useful"]:
 		var n := 0
 		while m.tab != t and n < 5:
-			_letter_key(KEY_E)
+			_letter_key(KEY_R)
 			await frames(8)
 			n += 1
 		for page in 6:
@@ -390,7 +390,8 @@ func _tree() -> void:
 				break
 			m._page(1)
 			await frames(8)
-	check(cost.all(func(id): return GameState.has_prize(id) or id == "turn"), "tree: everything it sells, with two keys")
+	check(cost.all(func(id): return GameState.has_prize(id) or id == "turn"), "tree: everything it sells, with two keys (not: %s; %d tickets left)" % [
+		cost.filter(func(id): return not GameState.has_prize(id) and id != "turn"), Pay.have()])
 	await key("ui_cancel")
 	await frames(20)
 	check(w.top_menu() == null, "tree: and away")
