@@ -255,7 +255,7 @@ func think() -> void:
 	if keen > 0:
 		keen -= 1
 	if leash and not room.on_screen(self, -10):
-		_move_toward(Vector2(clampf(position.x, room.cam_left() + 30, room.cam_right() - 30), position.y), ai_speed)
+		_move_toward(_past(Vector2(clampf(position.x, room.cam_left() + 30, room.cam_right() - 30), position.y)), ai_speed)
 		return
 	boss_update()
 	if state != "idle" and state != "walk" and state != "run":
@@ -367,6 +367,12 @@ func _steer() -> void:
 		var desired := Vector2(tp.x + want_side * (rng.x + rng.y) * 0.5, tp.y)
 		var beyond: bool = queues
 		var barred := _foot_at(desired).has_area()
+		var run_up := rng.x > 40.0            # a charge or a leap: never from right beside him, whatever stands around
+		if barred and run_up:                 # .. so from this side of what is in the way, if there is room for it
+			var nearer := Vector2(tp.x + want_side * (rng.x + 8.0), tp.y)
+			if not _foot_at(nearer).has_area():
+				desired = nearer
+				barred = false
 		if barred:                            # a column stands where he would stand: from the other side, then, if there is room
 			var other := Vector2(tp.x - want_side * (rng.x + rng.y) * 0.5, tp.y)
 			if other.x > room.edge_west() + 12.0 and other.x < room.edge_east() - 12.0 and not _foot_at(other).has_area():
@@ -381,7 +387,7 @@ func _steer() -> void:
 		var d: Dictionary = Content.attack(pending_attack)
 		var depth_ok := absf(position.y - tp.y) <= float(d.get("depth", 8)) - 1.0
 		var adx := absf(dx)
-		var in_range := (barred or adx >= rng.x - 2) and adx <= rng.y + 2
+		var in_range := (barred and not run_up or adx >= rng.x - 2) and adx <= rng.y + 2
 		if pending_attack in ["e_charge", "otto_charge", "rook_dash", "jett_dash", "sabine_bash"]:
 			depth_ok = absf(position.y - tp.y) <= 6.0
 		elif barred:                          # .. or past the corner of it, as far as the blow reaches
@@ -719,10 +725,10 @@ func _enter_screen() -> void:
 	var cam_l: float = room.cam_left()
 	var cam_r: float = room.cam_right()
 	if position.x < cam_l + 24:
-		_move_toward(Vector2(cam_l + 40, position.y), ai_speed)
+		_move_toward(_past(Vector2(cam_l + 40, position.y)), ai_speed)
 		facing = 1
 	elif position.x > cam_r - 24:
-		_move_toward(Vector2(cam_r - 40, position.y), ai_speed)
+		_move_toward(_past(Vector2(cam_r - 40, position.y)), ai_speed)
 		facing = -1
 	else:
 		entering = false
