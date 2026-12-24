@@ -359,7 +359,9 @@ func tidy(what: String) -> void:
 	check(not Story.busy, what + ": Story is not busy")
 	check(not r.exits_locked, what + ": the exits are open")
 	check(r.arena == Vector2.ZERO, what + ": no arena")
-	check(r.offers.is_empty() and r.things.is_empty(), what + ": no offers, no loose things")
+	# (what a station still has for him is no leftover: the open mail car, the stairs of Kettle Street; callers.gd offers it as soon as he is free)
+	var waits: String = After.parts.callers._offered
+	check(r.offers.all(func(o): return waits != "" and o.id == waits) and r.things.is_empty(), what + ": no offers, no loose things (%s, %d)" % [r.offers.map(func(o): return o.id), r.things.size()])
 	check(not r.token_gate.is_valid() and r.token_cap == -1 and r.dark_brawl == 0.0 and r.returns.is_empty() and r.carry_v == Vector2.ZERO, what + ": the rules of the street are the usual ones")
 	check(not nico().always_run and nico().calm.is_empty() and nico().control_enabled, what + ": he has himself in hand (%s, run %s, calm %s, control %s, %s '%s')" % [r.room_id, nico().always_run, nico().calm,
 		nico().control_enabled, nico().state, nico().scripted_anim])
