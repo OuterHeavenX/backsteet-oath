@@ -134,8 +134,9 @@ func _build_main() -> void:
 	if not OS.has_feature("web"):
 		btns.append(entry.call("Quit", func(): get_tree().quit()))
 	btns[0].accent = UIKit.MUSTARD
-	btns[0].fit()
-	for b in btns:
+	for b in btns:                       # as tall as a finger likes, as long as all of them fit below the logo
+		b.most = (get_viewport_rect().size.y - 22.0 - 106.0) / btns.size() - 2.0
+		b.fit()
 		main_box.add_child(b)
 	main_box.modulate.a = 0.0
 	await get_tree().process_frame
