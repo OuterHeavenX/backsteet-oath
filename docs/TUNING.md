@@ -93,8 +93,9 @@ before and after the last small changes, so they show the order of size and no m
 | 8 everybody | 230 / 0 | 312 / 2 | 241 / 0 | 331 to 405 / 2 to 3 | 252 / 0 | 320 / 1 |
 
 Mae's third star ("One whole round without going down") was out of reach: a call of 30 ticks, and every blow of hers threw him down: no clean round
-in 60. With 72 ticks, the last 36 of them without following him, and blows that only shake him unless she calls them out, somebody with one
-button who steps aside 34 to 46 ticks after the call has 8 to 12 clean rounds of 12, at level 18, 24 and 30. Whoever hammers KICK has them as well.
+in 60. With 72 ticks, the last 36 of them without following him, blows that only shake him unless she calls them out, and five of those in a row
+instead of three before he falls, somebody who steps aside 40 to 46 ticks after the call has 8 to 12 clean rounds of 12, with one button or several,
+at level 18, 24 and 30. The fight is as long as before (89 to 105 s) and costs him 0.3 to 0.4 lives instead of 0.9 to 1.3. Whoever hammers KICK has them as well.
 
 **Line 4:** Mr. Boggs takes 84, 58 and 91 s with PUNCH at level 18, 24 and 30, 87, 72 and 106 s with KICK; Miss Reed 92 to 98 and 109 to 127 s; Miss Crisp 65
 to 77 and 89 to 146 s; Arthur's 6:15 on the pier 72 to 173 s. The Express at heat 5 to 8 is beaten in time 8 times of 8 with PUNCH, 9 of 12 with KICK.

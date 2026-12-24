@@ -540,7 +540,7 @@ func _shaken() -> void:
 	check(nico().combo_limit == 3, "shaken: and in the street three in a row floor him, as ever (%d)" % nico().combo_limit)
 
 ## One button and the stick, and more than half a second until he believes his ears: he steps out of her lane whenever she calls. Three
-## evenings, and in at least two of them a whole round without lying on the floor (measured: 47 clean rounds of 60, in 20 evenings of 20).
+## evenings, and in at least two of them a whole round without lying on the floor (measured: 66 clean rounds of 72, in 24 evenings of 24).
 func _clean(button: String) -> void:
 	var stars := 0
 	for i in 3:
