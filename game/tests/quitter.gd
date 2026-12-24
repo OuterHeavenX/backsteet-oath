@@ -99,6 +99,9 @@ func _leave(w: Node) -> void:
 			await _give_up(w)
 		"down":
 			await _down(w)
+	if how == "title" and After.job != null and After.job == After.parts.get("opening"):
+		await _the_day()
+		return _end()
 	await _calm(9000)
 	if how == "title" and _goes_on():         # the line and the tent go on from their last pause: he gets off, and that is that
 		where += ", and it went on as %s %s" % [_name_of(After.job), _step_of(After.job)]
@@ -217,6 +220,19 @@ func _word(v, depth: int) -> String:
 				bits.sort()
 			return "{" + ", ".join(bits) + "}"
 	return str(v)
+
+## Opening Day has no way out but the evening: its step begins again, and it goes on from there (after_opening plays it to its end).
+func _the_day() -> void:
+	var from := int(After.parts.opening.book().get("day", 0))
+	var seen := {}
+	for i in 1800:
+		if i % 8 == 7 and _world() != null:
+			await _get_on(_world(), i + 1)
+			seen[[_world().room.room_id, _world().dialogue.active, Story.busy, int(After.parts.opening.book().get("day", 0))]] = true
+		await get_tree().physics_frame
+	check(from > 0 and seen.size() > 1 and After.job == After.parts.opening, "the day goes on from its step %d (%s)" % [from, _state()])
+	check(Story.world == get_tree().current_scene and not get_tree().paused, "and the story knows the street it is in")
+	check(_loud().is_empty(), "the sound is as before: %s" % [_loud()])
 
 func _give_up(w: Node) -> void:
 	var m = await _pause(w)
