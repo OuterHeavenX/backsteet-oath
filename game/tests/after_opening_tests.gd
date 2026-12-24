@@ -21,7 +21,7 @@ func ready_for_it(id: String, x: int, more: Dictionary = {}, lamps := 60, flags:
 	b.merge(more, true)
 	await evening(id, "x:%d" % x, {"lamps": lamps, "after": {"story": b}})
 	GameState.give_gear("the_record")
-	for f in ["postgame_welcomed", "calls_told", "tess_roof_done"] + flags:
+	for f in ["act4_welcomed", "postgame_welcomed", "calls_told", "tess_roof_done"] + flags:      # (Dot has said her welcome long ago)
 		GameState.set_flag(f)
 	var e := Quests.state("velvet3")
 	if e != "done":
