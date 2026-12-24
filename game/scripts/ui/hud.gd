@@ -220,6 +220,7 @@ func _ready() -> void:
 	GameState.xp_changed.connect(refresh)
 	GameState.stage_changed.connect(func(_s): refresh_objective())
 	GameState.flag_changed.connect(func(_f): refresh_objective())
+	Quests.quest_changed.connect(func(_q): refresh_objective())
 	Settings.changed.connect(func():
 		UIKit.apply(self)
 		_shows = {}
@@ -244,7 +245,15 @@ func set_prompt(t: String) -> void:
 	if prompt_label.text != t:
 		prompt_label.text = t
 
+## What stands in the books of the evenings changes without a signal: while he walks about the line is asked for once a second.
+var _asks := 1.0
+
 func _process(delta: float) -> void:
+	_asks -= delta
+	if _asks <= 0.0:
+		_asks = 1.0
+		if world != null and is_instance_valid(world) and world.can_open_menu():
+			refresh_objective()
 	var mx := float(GameState.max_hp())
 	shown_hp = lerpf(shown_hp, float(GameState.hp), 0.25)
 	if last_hp >= 0 and GameState.hp < last_hp:

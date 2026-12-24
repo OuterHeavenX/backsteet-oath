@@ -512,8 +512,13 @@ func _she_is_out() -> void:
 		check(npc("tess") != null and npc("tess").mode == "beside" and not After.parts.story.quiet(room()), "she_is_out: in the shop she stands beside him with her jacket on, and this is not the time to ask")
 		Quests.set_step("harold3", 1)
 		check("carousel" in Story.objective_text(), "she_is_out: then home with him (%s)" % Story.objective_text())
+		check("carousel" in w.hud.obj_label.text, "she_is_out: at the top of the screen too, at once (%s)" % w.hud.obj_label.text)
 		GameState.quests["harold3"] = {"state": "done", "step": 0}
 		check("Tess" in Story.objective_text() and "Walter" not in Story.objective_text(), "she_is_out: and then she can be asked (%s)" % Story.objective_text())
+		await hear_out()
+		await until(func(): return w.can_open_menu(), 600)
+		await frames(70)
+		check(w.hud.obj_label.text == "> " + Story.objective_text(), "she_is_out: and the top of the screen follows by itself (%s)" % w.hud.obj_label.text)
 		await w.change_room("int_canteen", "x:300")
 	# he has met Arthur, and not yet taken his ticket
 	b.merge({"arthur": 1}, true)
