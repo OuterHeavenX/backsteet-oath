@@ -553,6 +553,8 @@ func ah_drum4(room) -> void:
 	Audio.stop_music(0.8)
 	var t: NPC = st._tess(room, Vector2(268, 262), -1)
 	await st._go(room, room.player, Vector2(222, 262), 95.0)
+	if not valid(room):
+		return
 	await _told(room, t)
 	if valid(room):
 		await dark(true, 0.6)
@@ -1564,12 +1566,12 @@ func ah_salt(room) -> void:
 		music()
 	var l: Node = After.parts.get("line")
 	if l != null and After.job == l and not l.stopped.is_connected(_keep_left):
-		l.stopped.connect(_keep_left, CONNECT_ONE_SHOT)
+		l.stopped.connect(_keep_left.bind(l.run), CONNECT_ONE_SHOT)
 
 ## Over the last one down.
-func _keep_left(_worth: Dictionary) -> void:
+func _keep_left(_worth: Dictionary, of: int) -> void:
 	var room: Node = world.room if world != null and is_instance_valid(world) else null
-	if not valid(room) or room.room_id != "sx_bore":
+	if not valid(room) or room.room_id != "sx_bore" or of != int(After.parts.get("line").run):      # (another service, perhaps another game)
 		return
 	var who: Actor = null
 	for a in room.actors:

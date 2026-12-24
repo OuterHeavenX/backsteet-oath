@@ -2386,7 +2386,7 @@ func _ladder(room: Node) -> void:
 			world.hud.set_timer(t)
 			Audio.sfx("countdown_tick")
 			if not await _wait(room, 0.7):
-				break
+				return              # he has left for the title in the middle of it; the next street begins without a ladder (World)
 		world.hud.set_timer("")
 		var list: Array = []
 		var k := 0
@@ -2414,10 +2414,12 @@ func _ladder(room: Node) -> void:
 			if not alive:
 				break
 			await get_tree().physics_frame
+		if not _valid(room):
+			return                  # (as above: neither the bar nor the music of Benny's place belongs to the title)
 		world.boss_bar(null)
-		if not _valid(room) or ladder_lost:
+		if ladder_lost:
 			for e in list:
-				if is_instance_valid(e) and not e.dead and room and is_instance_valid(room):
+				if is_instance_valid(e) and not e.dead:
 					room.remove_actor(e)
 			break
 		cleared = n
