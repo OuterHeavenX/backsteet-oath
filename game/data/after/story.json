@@ -143,7 +143,7 @@
    ["ah:list & !ah:tent", "Birdie has found something in the loft. The carousel."],
    ["ah:tent & !bt_open", "The tent needs a pianist. Walter is still in Greyline's elevator."],
    ["ah:list & quest:train4=done & !ah:card", "Otis hears something in the rails. Kessler Street Station."],
-   ["ah:list & !quest:train4=done", "Otis wants to dig out Number 9. Kessler Street Station."],
+   ["ah:list & !quest:train4=done & !ah:card", "Otis wants to dig out Number 9. Kessler Street Station."],
    ["ah:wed", "A hundred lamps, and one. Stay as long as you like."],
    ["ah:list", "Light the hundred lamps. The list is on the map."]
   ]
