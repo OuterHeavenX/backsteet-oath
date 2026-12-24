@@ -30,9 +30,12 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
   itself; no person has. Whether it stays fun for hours is exactly what cannot be measured here.
 - **How long it lasts was measured with a test player only.** It never pauses, taps every text away and was never knocked out: from a finished
   game (28 lamps, level 22) to the hundredth lamp it took 300 minutes of game time in one unbroken run, with 64 calls, evenings and services. A
-  person is thought to need more, perhaps eight to ten hours. Pay, heat and prices are set for that pace.
+  second run with other dice had 99 lamps after 347 minutes and stopped there, because it goes for no lamp more than three times (three more
+  players who only had that one left lit it at once). A person is thought to need more, perhaps eight to ten hours. Pay, heat and prices are set
+  for that pace.
 - **Money and tickets pile up.** Everything the hat tree sells once costs 676 tickets together; the test player bought nothing and had 1,024 and
-  $46,725 at the end. After that there is only one more turn of the brass key to buy, again and again. Nothing new to spend cash on is planned.
+  $46,725 at the end (1,248 and $63,904 in the second run). After that there is only one more turn of the brass key to buy, again and again.
+  Nothing new to spend cash on is planned.
 - **It opens after the story** (the first night calls during the Underline stage, everything else after the ending). A game that has
   just begun shows nothing of it yet.
 - **One button is enough, and it shows.** All fights can be won with PUNCH alone or KICK alone at heat 0. A few calls are close with one
