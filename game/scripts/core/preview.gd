@@ -156,6 +156,8 @@ class Quiet extends Node:
 	var actors: Array = []
 	var dark_brawl := 0.0
 	var returns: Dictionary = {}
+	var manners: Node = self        # and nobody stands in line behind whoever goes down (Manners.struck)
+	func struck(_a = null, _b = null, _c = null) -> void: pass
 	func do_hitstop(_a = null) -> void: pass
 	func impulse(_a = null, _b = null) -> void: pass
 	func shake(_a = null) -> void: pass

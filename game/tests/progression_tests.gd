@@ -98,6 +98,7 @@ func _ready() -> void:
 	GameState.inventory_changed.connect(func(): signals_seen += 1)
 	GameState.xp_changed.connect(func(): signals_seen += 1)
 	test_previews_leave_no_trace()
+	test_previews_of_every_gang()
 	await test_abandoned_bench()
 	test_food_previews()
 	test_stat_point_previews()
@@ -148,6 +149,30 @@ func test_previews_leave_no_trace() -> void:
 	check(Audio.unlocked and not GameState.is_blocking_signals(), "sound and signals are back on after a preview")
 	GameState.add_cash(1)
 	check(signals_seen == 1, "signals really are live again")
+
+## The numbers are taken from a real blow at somebody of the gang he met last, in a stand-in for a room. Whatever that blow asks of a room has to be
+## there, for the men of every gang: the Front Desk and the inspectors stand in line, and the first who goes down pulls at the others.
+func test_previews_of_every_gang() -> void:
+	midgame()
+	var b := Preview.Bench.new()
+	b.sheet()
+	for file in ["actor", "enemy"]:
+		var body := FileAccess.get_file_as_string("res://scripts/core/%s.gd" % file).get_slice("func take_damage_and_react", 1).get_slice("\nfunc ", 0)
+		var asks := RegEx.create_from_string("\\broom\\.([a-z_]+)")
+		for hit in asks.search_all(body):
+			var what := hit.get_string(1)
+			check(what in b.room or b.room.has_method(what) or b.room.has_signal(what), "a blow in the shop's stand-in room finds room.%s (%s.gd)" % [what, file])
+	b.close()
+	for gang in Content.enemies.gangs:
+		for id in Content.rooms:
+			if Preview.district_gang(str(Content.room(id).get("district", ""))) != gang:
+				continue
+			GameState.visited = {id: true}
+			GameState.room = id
+			var one := Preview.Bench.new()
+			check(one.strike("sweep") > 0 and str(one.ref.gang) == gang, "a number measured on %s" % gang)
+			one.close()
+			break
 
 func test_abandoned_bench() -> void:
 	midgame()
