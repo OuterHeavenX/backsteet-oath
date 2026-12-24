@@ -1,7 +1,7 @@
 extends "res://tests/after_base.gd"
 ## What goes on meanwhile: which scene is due where, and the scenes of scripts/after/story.gd and opening.gd.
 
-const PARTS := ["due", "pointers", "mail_wait", "to_the_tent", "old_jobs", "by_the_map", "down_there", "coffee", "not_one_silent"]
+const PARTS := ["due", "pointers", "mail_wait", "to_the_tent", "old_jobs", "by_the_map", "down_there", "coffee", "not_one_silent", "drawer", "looks"]
 
 func _due() -> void:
 	await evening("int_canteen", "x:300", {"level": 18, "lamps": 28})
@@ -236,6 +236,11 @@ func _old_jobs() -> void:
 				check(way.has("do") and str(way.get("says", "")) == Quests.step_text(q), "old_jobs: %s step %d says what to do (%s)" % [q, i, way.get("says", "")])
 				check(not Content.room(str(at[i][0])).is_empty() and int(at[i][1]) < int(Content.room(str(at[i][0])).width), "old_jobs: %s step %d: a place that exists" % [q, i])
 	GameState.quests = {}
+	for f in ["wed", "opened"]:                 # whoever has not found her dog hears nothing of what he does by now
+		GameState.after.story[f] = 1
+	for l in After.lamps.list():
+		GameState.after.lamps[l.id] = 1
+	check(not Content.npc_talk.alvarez.any(func(r): return "ah_" in str(r.say) and GameState.check(str(r.get("if", "")))), "old_jobs: Mrs. Alvarez still misses him")
 
 ## Every letter in the bag, by the button beside its lamp, and into the right hands by ACTION.
 func _by_the_map() -> void:
@@ -362,3 +367,116 @@ func _not_one_silent() -> void:
 				check("other two" in str(way.get("says", "")), "not_one_silent: no man in a hat yet, and it says when (%s)" % l.id)
 		check(silent.is_empty(), "not_one_silent: after %s nothing is said about %s" % [all[i - 1] if i > 0 else "the list", silent])
 	await tidy("not_one_silent")
+	check("BRAVOS" not in str(After.lamps.way(After.lamps.lamp("bt_5b")).says) and "Evening 1" in str(After.lamps.way(After.lamps.lamp("bt_5b")).says), "not_one_silent: the fifth evening comes after the others")
+	check("Three BRAVOS" in str(After.lamps.way(After.lamps.lamp("bt_1b")).says), "not_one_silent: what the second star is for (%s)" % After.lamps.way(After.lamps.lamp("bt_1b")).says)
+	check(await take_me("bt_5b", "bw_bigtop"), "not_one_silent: into the tent")
+	await hear_out()
+	check(await press_at("bt_board"), "not_one_silent: the posters answer")
+	check(await until(func(): return w.top_menu() is BtBoard, 200) and w.top_menu().at == 1, "not_one_silent: and the one that is open lies in front")
+
+## Whatever the drawer of the lamp map has to say stands in it whole, on every screen and in large letters, beside its buttons and not under them.
+func _drawer() -> void:
+	await evening("int_canteen", "x:300", {"cash": 500, "flags": ["act4_welcomed", "postgame_welcomed", "calls_told", "bt_open", "bt_met", "sx_lift"], "lit": []})
+	book_of({"list": 1, "tent": 1, "card": 1, "phone": 1, "off": 10, "m50": 1, "found": 1040, "l5b": 1})
+	After.lamps.give_key()
+	var large := Settings.large_text
+	for size in [Vector2i(1280, 720), Vector2i(1194, 834), Vector2i(2338, 1080)]:
+		for big in [false, true]:
+			get_tree().root.size = size
+			Settings.large_text = big
+			UIKit.build_theme()
+			After.lamps.open_map("old_quarter")
+			await frames(20)
+			var m := w.top_menu() as LampMenu
+			m.hurry()
+			var bad: Array = []
+			for l in After.lamps.list():
+				var steps := [["", 0]]
+				for q in Content.after.lamps.jobs.get(l.id, []):
+					for i in Content.quests[q].steps.size():
+						steps.append([q, i])
+				for step in steps:
+					GameState.quests = {} if step[0] == "" else {step[0]: {"state": "active", "step": step[1], "data": {}}}
+					if m.place != l.place or m.current().get("id", "") != l.id:
+						m.choose(l.place)
+						for i in m.groups.size():
+							if l in m.groups[i]:
+								m.turned[i] = m.groups[i].find(l)
+								m._choose_lamp(i)
+					else:
+						m._choose_lamp(m.chosen)
+					var low := m.says.position.y + m.says.get_line_count() * m.says.get_line_height()
+					var floor_ := m.body.size.y + 6.0
+					if m.shape == "long":
+						for b in [m.go, m.key]:
+							floor_ = minf(floor_, b.position.y) if b.visible else floor_
+					if low > floor_ and m.says.text != "":
+						bad.append("%s %s: %d > %d, %s" % [l.id, step, low, floor_, m.says.text])
+			check(bad.is_empty(), "drawer: %s%s: %d do not fit: %s" % [size, ", large" if big else "", bad.size(), bad.slice(0, 3)])
+			m.close()
+			await frames(10)
+	Settings.large_text = large
+	UIKit.build_theme()
+	get_tree().root.size = Vector2i(1280, 720)
+
+## Photographs of the texts that are new (SIZE, TOUCH, LARGE: see tests/README.md).
+func _looks() -> void:
+	await evening("oq_kettle", "x:900", {"cash": 500, "flags": ["act4_welcomed", "postgame_welcomed", "calls_told"], "lit": After.lamps.list().slice(0, 13).map(func(l): return l.id), "level": 22})
+	book_of({"list": 1, "tent": 1, "off": 10, "m25": 1, "fresh": 1})
+	await alone()
+	w.hud.refresh_objective()
+	w.toast(Act4Part.short("prize tree", 11), UIKit.MUSTARD)
+	await frames(30)
+	await snap("top_pianist")
+	for f in [["bt_open"], ["bt_met", "sx_lift"]]:
+		for x in f:
+			GameState.set_flag(x)
+	GameState.after.story.merge({"card": 1, "phone": 1, "arthur": 2, "price": 1, "asked": 1, "day": 7, "opened": 2, "reply": 1})
+	GameState.set_flag("sx_canal_open")
+	GameState.after.story["canal"] = 1
+	w.hud.refresh_objective()
+	w.toast(Act4Part.short("bt_hat", "Champion's nightcap"), UIKit.MUSTARD)
+	w.toast(Act4Part.short("ah_mail_wait"), UIKit.CREAM)
+	await frames(30)
+	await snap("top_mail")
+	for f in ["bt_open", "bt_met", "sx_lift", "sx_canal_open"]:
+		GameState.set_flag(f, false)
+	book_of({"list": 1, "tent": 1, "off": 10, "m25": 1, "fresh": 1, "m50": 1})
+	After.lamps.give_key()
+	for row in [["big_top", -1, {}], ["line_4", -1, {}], ["uptown", 0, {"velvet2": 0}], ["ironworks", 0, {"paint1": 1}], ["neon_mile", 4, {}], ["old_quarter", 9, {}]]:
+		GameState.quests = {}
+		for q in row[2]:
+			GameState.quests[q] = {"state": "active", "step": row[2][q], "data": {}}
+		After.lamps.open_map(row[0])
+		await frames(40)
+		var m := w.top_menu() as LampMenu
+		m.hurry()
+		if row[1] >= 0:
+			m._choose_lamp(row[1])
+		await frames(30)
+		await snap("map_" + row[0])
+		m.close()
+		await frames(20)
+	for row in [["hot", "THE WHOLE STREET'S AWAKE", ["nc_old_quarter_3"], ["tess", Act4Part.short("call hotter")]], ["hat", "CATCH OF THE DAY", ["bt_2c"], ["rhea", Act4Part.short("bt_hat", "Fisherman's sou'wester")]]]:
+		w.push_menu(_sheet(row))
+		await frames(200)
+		check(w.top_menu() is ResultSheet and w.top_menu().paper.get_meta("quote", "") != "", "looks: the sheet, and what somebody says on it is there")
+		await snap("sheet_" + row[0])
+		w.close_all_menus()
+		await frames(20)
+	GameState.after["purse"] = {"tickets": 64, "ever": 90}
+	var p := PrizeMenu.new()
+	p.tab = "useful"
+	w.push_menu(p)
+	await frames(30)
+	await snap("prizes_turn")
+	w.close_all_menus()
+	await w.change_room("sx_landing", "x:380")
+	await frames(90)
+	await snap("landing")
+
+func _sheet(row: Array) -> ResultSheet:
+	var m := ResultSheet.new()
+	m.data = {"title": row[1], "sub": "CALL 23", "marks": [["HANDLED", true]], "from": [22, 100, 0], "xp": [461, 310], "cash": 86, "tickets": 3, "third": ["HEAT", "1"], "lamps": row[2], "quote": row[3],
+		"go": ["NEXT CALL", "next", "Four men and a trombone"], "stay": ["STAY HERE", "stay"], "more": ["OTHER LINES (2)", "board"]}
+	return m

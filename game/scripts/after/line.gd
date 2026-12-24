@@ -1185,8 +1185,7 @@ func lamp_way(lamp: Dictionary) -> Dictionary:
 				if GameState.check("ah:price"):
 					return After.parts.story.step_way("!ah:asked" if not GameState.check("ah:asked") else "!ah:day", ["oq_kettle", 1030])
 			"sx_late15":                     # he offers the drill at his own board
-				if has("sx_day"):
-					return {"text": short("lamp bus"), "do": After.parts.opening.to_arthur}
+				return {"text": short("lamp bus"), "do": After.parts.opening.to_arthur} if has("sx_day") else lamp_way({"id": "sx_day"})
 		return {"text": short("lamp bus"), "do": _go_there}
 	var card_: bool = GameState.check("ah:card")            # (in a story told again Number 9 may lie under the rubble once more)
 	var want := "!ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")

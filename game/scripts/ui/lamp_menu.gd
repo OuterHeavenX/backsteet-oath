@@ -438,11 +438,21 @@ func _choose_lamp(i: int) -> void:
 	for b in buttons:
 		b.queue_redraw()
 
+## Under the name of the lamp, whole: where the letters are large or the place is small, a size smaller, but never under a button.
 func _says_below() -> void:
+	var end := drawer.size.y - 8.0
 	if shape == "long":
-		says.position.y = words.position.y + 16.0 * maxi(1, words.get_line_count()) + 4.0
-	else:
-		says.position.y = words.position.y + 14.0 * maxi(1, words.get_line_count()) + 1.0
+		words.position.y = (buttons.back().position.y + 54.0) if not buttons.is_empty() else 34.0
+		for c in [go, key]:
+			end = minf(end, c.position.y) if c.visible else end
+	for size_ in [10.0, 9.0, 8.0, 7.0]:
+		says.add_theme_font_size_override("font_size", SheetKit.fs(size_))
+		if shape == "long":
+			says.position.y = words.position.y + 16.0 * maxi(1, words.get_line_count()) + 4.0
+		else:
+			says.position.y = words.position.y + 14.0 * maxi(1, words.get_line_count()) + 1.0
+		if says.position.y + says.get_line_count() * says.get_line_height() <= end:
+			return
 
 func _label(c: SheetKit.Card, s: String) -> void:
 	c.text = s

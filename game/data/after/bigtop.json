@@ -728,6 +728,7 @@
   "bt_hint_7b": "Keep hitting while her arms are full.",
   "bt_hint_8": "Let Tess hit first. Then you.",
   "bt_hint_star": "Stand on the star and press {interact} to show off.",
+  "bt_next": "The posters open one after the other. Evening {n} is next.",
   "bt_goal": "Tonight: {name}. The posters hang by the way out."
  },
  "enemies": {"bosses": {"benny": {"name": "Benny", "title": "Tenth Bout", "sprite": "benny", "hp": 520, "def": 12, "power": 1.9, "speed": 86, "xp": 0, "cash": 0, "tier": 6, "script": "benny"}}}
