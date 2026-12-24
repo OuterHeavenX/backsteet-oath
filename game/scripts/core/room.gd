@@ -1209,7 +1209,7 @@ func start_wave(wid: String) -> void:
 		_start_wave(wv)
 
 func wave_over(wid: String) -> void:
-	while active_waves.has(wid):
+	while active_waves.has(wid) and is_inside_tree():
 		await get_tree().physics_frame
 
 ## Whoever of this wave has not come in yet stays outside (the lift's door is shut). Returns how many that were.
@@ -2075,8 +2075,10 @@ func pair_meet(id_a: String, id_b: String, pose: String, at: Vector2 = Vector2.I
 		player.control_enabled = false
 	walk_to(a, mid + gap, speed)
 	await walk_to(b, mid - gap, speed)
-	while is_instance_valid(a) and a.get_meta("cutscene_active", false):
+	while is_inside_tree() and is_instance_valid(a) and a.get_meta("cutscene_active", false):
 		await get_tree().physics_frame
+	if not is_inside_tree():
+		return null
 	var c: Couple = pair_start(id_a, id_b, pose, at) if is_instance_valid(a) and is_instance_valid(b) else null
 	_player_control()
 	return c
@@ -2101,7 +2103,7 @@ func walk_together(id_a: String, id_b: String, to: Vector2, speed: float = 45.0)
 	if ahead.position.distance_to(mid + hand) > 5.0:
 		walk_to(ahead, mid + hand, 60.0)
 		await walk_to(behind, mid - hand, 60.0)
-		while is_instance_valid(ahead) and ahead.get_meta("cutscene_active", false):
+		while is_inside_tree() and is_instance_valid(ahead) and ahead.get_meta("cutscene_active", false):
 			await get_tree().physics_frame
 	if is_instance_valid(ahead) and is_instance_valid(behind):
 		act(ahead, "stroll_hold_back", dir)
@@ -2109,7 +2111,7 @@ func walk_together(id_a: String, id_b: String, to: Vector2, speed: float = 45.0)
 	var way := to - mid
 	var gone := 0.0
 	var reach := 0.0      # the first few ticks also bring the hands together
-	while is_instance_valid(ahead) and is_instance_valid(behind) and gone < way.length():
+	while is_inside_tree() and is_instance_valid(ahead) and is_instance_valid(behind) and gone < way.length():
 		if ahead.scripted_anim == "stroll_hold_back" and behind.scripted_anim == "stroll_hold":
 			gone = minf(gone + maxf(speed, 5.0) / 60.0, way.length())
 			reach = minf(reach + 0.1, 1.0)
@@ -2229,6 +2231,8 @@ func walk_to(a: Actor, target: Vector2, speed: float = 70.0) -> void:
 			a.set_state("walk")
 		var was := a.position
 		await get_tree().physics_frame
+		if not is_inside_tree():      # the street has gone while they were on their way
+			return
 		if get_tree().paused:
 			continue
 		guard += 1
