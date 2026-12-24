@@ -131,6 +131,7 @@ func close_and_load() -> void:
 	hands_off()
 	get_tree().paused = false
 	Story.busy = false
+	SceneFlow.light()                      # a new game begins in the light, wherever the old one was closed
 	check(SaveService.load_game(SaveService.current_slot), "close_and_load: there was a save (%s)" % SaveService.last_error)
 	await _world()
 
