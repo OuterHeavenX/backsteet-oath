@@ -704,6 +704,7 @@
   "sx_pipe41": [["", "A needle goes down. Somebody hums along, a little flat."]],
   "sx_bench_g": [["", "RESERVED. PASSENGER No. 1. The cushion has been brushed. Today, by the look of it."]],
   "sx_bench_name": [["narrator", "RESERVED. MISS G. CRANE. The cushion has been brushed. Today, by the look of it."]],
+  "sx_seaphone": [["sx_day", "A line to upstairs. One question a day for forty-nine years: Is she running? She is."], ["", "A line to upstairs, worn bright by one question a day. The receiver is still warm."]],
   "sx_crack": [["", "A hand's breadth of sea. On the floor below it, a saucer. Something out there is on time as well."]],
   "sx_calendars": [["", "Forty-nine calendars, every day crossed off. Not one cross is crooked."]]
  },

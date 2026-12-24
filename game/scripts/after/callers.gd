@@ -186,6 +186,8 @@ func enter(room: Node) -> void:
 		"bw_steps":
 			if not _now_and_then(room, "bench_n", 2, ["arthur", "birdie"], GameState.check("act4_done & ah:bench")):
 				room.vis.show_state("bench_shoes", true, true)       # two pairs of shoes under it: the man who hated the sea is in it
+			elif GameState.check("act4_done & ah:bench"):
+				_on_the_bench(room)
 		"ul_vault":
 			_winding_house(room)
 		"sx_sea":
@@ -232,6 +234,13 @@ func _now_and_then(room, key: String, each: int, who: Array, due: bool) -> bool:
 	for id in who:
 		gone(room, id)
 	return false
+
+## Whoever comes near the two of them on their bench hears what they are at. Once a visit.
+func _on_the_bench(room) -> void:
+	if await until(room, func():
+			var a: NPC = room.find_npc("arthur")
+			return a != null and absf(room.player.position.x - a.position.x) < 120.0 and After.job == null and st.quiet(room)):
+		await bubbles(room, "ah_bench")
 
 func _physics_process(_d: float) -> void:
 	if _drum != null and Engine.get_physics_frames() >= _drum_till:

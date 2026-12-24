@@ -22,6 +22,7 @@ func setup() -> void:
 			"hp_mult": n("hp_relaxed" if Settings.difficulty == "relaxed" else "hp", 2.2)}) as Senior
 	man.facing = 1
 	man.words = str(row.says)
+	man.title = str(row.dept)
 	man.gift = str(row.trait)
 	man.share = n("twice", 0.3)
 	man.team_of = standing
@@ -146,6 +147,7 @@ func clear() -> void:
 class Senior extends Enemy:
 	var gift := ""
 	var words := ""
+	var title := ""                 # his department: world.boss_bar writes it under his name
 	var share := 0.3
 	var team_of: Callable            # who his helpers are
 	var _again := false
