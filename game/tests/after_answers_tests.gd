@@ -5,13 +5,18 @@ extends "res://tests/after_base.gd"
 ## them and presses the real button; within two seconds something has to happen that would not have happened by itself.
 ##   ONLY=streets1 ROOMS=oq_kettle,cm_gate      only these rooms        SAY=1      prints every thing and what its answer was
 
-const PARTS := ["streets1", "streets2", "streets3", "streets4", "streets5", "streets6",
+const PARTS := ["words", "streets1", "streets2", "streets3", "streets4", "streets5", "streets6",
 	"calls_a", "calls_p", "calls_k", "odd_a", "odd_p", "odd_k", "hats", "stops1_a", "stops1_p", "stops1_k", "stops2_a", "stops2_p", "stops2_k", "stops_day",
 	"wed1", "wed2", "wed3", "wed4", "wed5", "wed6", "mail", "roof", "patrol", "landing", "tent_open", "tent1", "tent2", "salt", "canal", "kettle", "sea", "day1", "day2", "scenes", "again", "glass"]
 
 const STEP := Vector2(6, 4)
 const ANSWER := 120                     # ticks: two seconds
 var tell := OS.get_environment("SAY") != ""
+
+## Each evening begins with a book of its own, and nothing of the last one still runs.
+func evening(id: String, spawn: String, opts: Dictionary = {}) -> void:
+	_job_away()
+	await super(id, spawn, opts.duplicate(true))
 
 # ---------------------------------------------------------------- what is there
 ## Every place he can walk to from where he stands.
@@ -114,7 +119,7 @@ func _state() -> Dictionary:
 	var g: Dictionary = GameState.to_dict()
 	var s := {"room": r.get_instance_id(), "box": w.dialogue.active, "scene": r.cutscene, "menu": w.menus.size(), "toast": toasts, "hint": w.hud.hint_label.text,
 		"bubble": r.bubbles.filter(func(b): return is_instance_valid(b)).map(func(b): return b.get_instance_id()), "offers": r.offers.map(func(o): return "%s %s" % [o.id, o.word]), "going": w.transitioning,
-		"job": After.job, "held": nico().held, "calm": str(nico().calm), "people": r.npcs.size(), "things": r.things.size(), "props": r.props.size(), "arms": nico().carried_actor != null,
+		"job": After.job, "word": r.fx_root.get_children().filter(func(f): return f.has_meta("words")).map(func(f): return f.get_instance_id()), "held": nico().held, "calm": str(nico().calm), "people": r.npcs.size(), "things": r.things.size(), "props": r.props.size(), "arms": nico().carried_actor != null,
 		"story": hash(g.story), "after": hash(g.after), "player": hash([g.player.cash, g.player.bag, g.player.key_items, g.player.food]), "exits": r.exits_locked}
 	var on := {}
 	for p in Audio._pool:
@@ -130,19 +135,21 @@ func _air(id: Variant) -> bool:
 func _changed(a: Dictionary, b: Dictionary) -> Array:
 	var out: Array = []
 	for k in a:
-		if k in ["toast", "bubble", "sound"]:             # only what is new: that an old one goes is no answer
+		if k in ["toast", "bubble", "word", "sound"]:     # only what is new: that an old one goes is no answer
 			if b.has(k) and b[k].any(func(x): return not x in a[k] and not (k == "sound" and _air(x))):
 				out.append(k)
 		elif not b.has(k) or str(b[k]) != str(a[k]):
 			out.append(k)
 	return out
 
+var _last := ""
 ## Presses `button` where he stands and says what changed within two seconds that does not change by itself. [] = nothing answered.
 func _press(button: String) -> Array:
 	var was_auto := auto_dialogue
 	auto_dialogue = false
 	Audio.unlocked = true
 	var before := _state()
+	_last = "%s in %s" % [_key(room().find_context(nico())), room().room_id]
 	var idle := {}
 	for i in 24:
 		await frames(1)
@@ -164,7 +171,7 @@ func _press(button: String) -> Array:
 		if i == 3:
 			act(button, false)
 		for k in _changed(before, _state()):
-			if not idle.has(k) or k in ["toast", "bubble"]:
+			if not idle.has(k) or k in ["toast", "bubble", "word"]:
 				got[k] = true
 		if got.keys().any(func(k): return k != "sound") and i > 6:
 			break
@@ -178,7 +185,10 @@ func _settle(r: Room) -> bool:
 		if not is_instance_valid(w) or room() == null:
 			await frames(10)
 			continue
-		if i == 12:
+		if i > 3 and not enemies().is_empty():               # a scene with somebody in it who has to be beaten first
+			kill_all()
+		if i == 12 and tell:
+			print("NOTE last pressed: %s" % _last)
 			print("NOTE not settled in %s: busy %s, scene %s, box %s, black %s, moving %s, menu %s, up %s" % [room().room_id, Story.busy, room().cutscene, w.dialogue.active, SceneFlow.is_black(), w.transitioning,
 				w.top_menu(), w.ui_layer.get_children().filter(func(c): return c.visible).map(func(c): return c.get_script().resource_path.get_file() if c.get_script() != null else str(c.name))])
 		for c in w.ui_layer.get_children():                 # the letter in his hands, and a line to sign
@@ -193,6 +203,8 @@ func _settle(r: Room) -> bool:
 		if await until(func(): return w.top_menu() != null or room() != r or room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black(), 240) and w.top_menu() == null:
 			break
 	await until(func(): return room() != null and not w.transitioning and not SceneFlow.is_black(), 900)      # a door he has gone through: only on the other side can he go back
+	if room() != r:
+		await quiet_moment(900)                             # what waits for him over there is heard out as well
 	return is_instance_valid(w) and room() == r and is_instance_valid(r) and After.job == null and nico().control_enabled and not r.exits_locked and nico().calm.is_empty()
 
 ## A scene that is due begins a moment after he has come in: only when nothing has begun for a while is he on his own.
@@ -280,12 +292,24 @@ func _one(what: String, k: String, places: Array, button: String = "interact") -
 					there = _key(room().find_context(nico())) == k
 	if not there:
 		if tell:
-			print("NOTE %s: %s is gone" % [what, k])
+			print("NOTE %s: %s is gone; at %s there is '%s', closed %s, scene %s, job %s, people %s" % [what, k, nico().position.round(), _key(room().find_context(nico())), room().closed, room().cutscene, After.job, room().npcs.map(func(n): return n.npc_id if is_instance_valid(n) else "?")])
 		return true                            # it left while the others were tried; the next one enters again
 	var label := nico().current_context_text()
 	check(label != "" and nico().context_short() != "", "%s: %s says what the button does" % [what, k])
 	var r := room()
 	var got := await _press(button)
+	for i in 3:                                 # one of the two has moved in the meantime: once more
+		if not got.is_empty() or room() != r or _key(room().find_context(nico())) == k and nico().state != "hurt":
+			break
+		await until(func(): return nico().state != "hurt", 120)       # (somebody has hit him just then)
+		if _key(room().find_context(nico())) == k:
+			got = await _press(button)
+			continue
+		var them := room().npcs.filter(func(n): return is_instance_valid(n) and _name_of(n) == k)
+		nico().position = places[0] if them.is_empty() else room().clamp_ground(them[0].position + Vector2(18, 2))
+		if _key(room().find_context(nico())) != k:
+			return true
+		got = await _press(button)
 	check(not got.is_empty(), "%s: %s answers to %s (%s)" % [what, k, button, label])
 	if got.is_empty():
 		print("NOTE nothing: paused %s tick %d lock %d buf %s mode %s, " % [get_tree().paused, nico().tickc, nico().input_lock, nico().buf, _mode(k)], "busy %s, scene %s, moving %s, cd %d, job %s, state %s, calm %s, input %s, hint '%s', offers %s, key %s, black %s" % [Story.busy, room().cutscene, w.transitioning, room().transition_cd, After.job, nico().state, nico().calm, nico().control_enabled,
@@ -393,7 +417,9 @@ func _crawl(what: String, button: String, ticks: int, on: Callable, fell := true
 			var been := false
 			var a := _state()
 			nico().position = room().clamp_ground(at)
-			for i in 30:
+			for i in 480:                          # (at the turnstile the next passenger is a few steps off)
+				if i > 30 and been:
+					break
 				await frames(1)
 				been = been or not _changed(a, _state()).is_empty() or room().offers.any(func(o): return true)
 			if not been and room() != null and room().get_instance_id() == a.room and _rings().any(func(q): return q.distance_to(at) < 12.0):
@@ -495,12 +521,33 @@ func _stops2_p() -> void: await _stops_with("punch", STOPS2)
 func _stops2_k() -> void: await _stops_with("kick", STOPS2)
 
 # ---------------------------------------------------------------- the town when its story is over
+## Whatever has a word before it knows whom to call or what to say, in every room, whether he can be there tonight or not.
+func _words() -> void:
+	var n := 0
+	for id in Content.rooms:
+		for pr in Content.rooms[id].get("props", []):
+			var t: Variant = pr.get("talk")
+			for row in (t if t is Array else [t]):
+				var say := str(row) if row is String else (str(row.get("say", "")) if row is Dictionary else (str(row[-1]) if row is Array else ""))
+				if say == "":
+					continue
+				n += 1
+				var rows: Array = Content.looks.get(say, [])
+				check(Story.use_of(say).is_valid() or not rows.is_empty() or Content.dialogue.has(say), "%s: the thing at %s says something (%s)" % [id, pr.get("x"), say])
+				check(not rows.any(func(l): return Content.characters.has(str(l[0]))), "%s: %s: the first of a row is when it is said, not who says it" % [id, say])
+	for who in Content.npc_talk:                     # (nobody whose sentences all take turns: every other time he would be silent)
+		var last: Dictionary = Content.npc_talk[who][-1]
+		check(not last.get("turn", false), "%s has something to say when the others have had their turn" % who)
+	check(n > 40, "words: %d things" % n)
+
 func _streets(no: int, opts: Dictionary = {}, tag: String = "") -> void:
 	var ids: Array = Content.rooms.keys()
 	var only := OS.get_environment("ROOMS").split(",", false)
 	for i in ids.size():
 		if (i % 6 == no if only.is_empty() else ids[i] in only):
 			var id: String = ids[i]
+			if id == "ul_train" and tag != "":
+				continue                       # only Otis takes him there, and what happens in it is a ride
 			await _walk_through(id + tag, func():
 				if tag == "":
 					await evening(id, _spawn_of(id), opts)
@@ -525,7 +572,7 @@ func _streets6() -> void: await _streets(5)
 const DONE := {"list": 1, "fresh": 1, "card": 1, "phone": 2, "salt": 2, "canal": 1, "arthur": 2, "price": 1, "asked": 1, "off": 10, "drum": 8, "m25": 1, "m50": 1, "m75": 1, "home": 5, "opened": 4,
 	"roof": 1, "wed": 1, "day": 7, "reply": 2, "tent": 1, "abel": 2, "hatch": 2, "plaque": 1, "bench": 1}
 const OPEN := ["postgame_welcomed", "act4_welcomed", "calls_told", "tess_roof_done", "bt_open", "bt_met", "sx_lift", "sx_salt_seen", "sx_salt_open", "sx_canal_seen", "sx_canal_open", "sx_kettle_seen",
-	"sx_kettle_open", "sx_sea_seen", "sx_sea_open", "sx_hatch", "sx_day"]
+	"sx_kettle_open", "sx_sea_seen", "sx_sea_open", "sx_hatch", "sx_day", "rescued_gus"]
 func _later(lamps: int, story: Dictionary = {}, more: Dictionary = {}) -> Dictionary:
 	var b := DONE.duplicate()
 	b.merge(story, true)
@@ -556,6 +603,9 @@ func _mail() -> void:
 			await w.change_room(str(to[0]), "x:%d" % (int(to[1]) - 60))
 			if no < 12:
 				var who := str(After.parts.opening._letter(no).npc) if no != 11 else "arthur"      # hers is asked about first
+				await frames(30)
+				if npc(who) == null:
+					print("NOTE here are: %s" % [room().npcs.map(func(n): return n.npc_id)])
 				check(npc(who) != null and npc(who).talkable, "letter %d: %s is in %s, and has time" % [no, who, to[0]])
 			else:
 				check(room().offers.any(func(o): return o.id == "letter12"), "letter 12: he can knock"))
@@ -643,6 +693,7 @@ func _saturday(steps: Array) -> void:
 		RoomVisuals.asked = o.ASKED.duplicate()
 		await quiet_moment()
 		check(After.start(o), "saturday %d begins" % step)
+		After.parts.story.book().erase("opened")          # (that it is written down at all means that the day is over)
 		After.parts.story.book()["day"] = step
 		o._day()
 		await _crawl("saturday %d" % step, ["interact", "punch", "kick"][step % 3], 3600, func(): return After.job == o and int(After.parts.story.book().get("day", 0)) <= step)
@@ -740,6 +791,8 @@ func _glass() -> void:
 				w.touch._refresh_active()
 	for action in ["interact", "punch", "kick"]:    # a closed one: all three
 		for row in [["phone", "stop"], ["tea", "stop"], ["cake", "stop"], ["lastcall", "stop"], ["nc_cm_boats", "call"], ["nc_odd_cat", "call"], ["nc_cm_stall", "call"]]:
+			if OS.get_environment("IDS") != "" and not row[0] in OS.get_environment("IDS").split(","):
+				continue
 			_job_away()
 			await evening("sx_landing" if row[1] == "stop" else "oq_kettle", "x:700", {"lamps": 20})
 			if row[1] == "stop":
@@ -748,7 +801,7 @@ func _glass() -> void:
 				await ring(row[0])
 			w.touch._refresh_active()
 			var t := 0
-			while t < 1800 and (room().offers.is_empty() or not nico().control_enabled or w.dialogue.active):
+			while t < 1800 and (room().offers.is_empty() or not nico().control_enabled or nico().input_lock > 0 or w.dialogue.active):
 				if t % 60 == 0:
 					kill_all()
 				await frames(6)
@@ -766,6 +819,8 @@ func _glass() -> void:
 			var a := _state()
 			await _finger(action)
 			var got := await until(func(): return not _changed(a, _state()).is_empty(), ANSWER)
+			if not got:
+				print("NOTE glass: %s: %s, action %s, control %s, touch shown %s, active %s, calm %s, lock %s, offers %s, lit %s" % [row[0], action, w.touch.action_live, nico().control_enabled, w.touch.visible, w.touch.active, nico().calm, nico().input_lock, room().offers.map(func(q): return q.id), After.parts.line.stop.get("cake")])
 			check(got, "glass: %s: %s with a finger on %s" % [row[0], o.word, action])
 	_job_away()
 

@@ -123,7 +123,7 @@ func _where(no: int) -> Array:
 	if no == 5 and int(book().get("l5b", 0)) > 0:
 		return ["cm_pier", 200]
 	if no == 11 and not GameState.check(str(_letter(11).due)):
-		return ["sx_sea", 462] if has("sx_day") else ["sx_landing", 440]
+		return ["sx_sea", 462] if has("sx_sea_open") else ["sx_landing", 440]
 	return [str(_letter(no).room), int(PLACES[no])]
 
 func letter_way(l: Dictionary) -> Dictionary:

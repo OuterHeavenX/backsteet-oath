@@ -926,7 +926,7 @@
   "lind<": [{"if": "act4_done & ah:opened & ah:abel>=2", "say": "ah_lind_o", "turn": true}, {"if": "act4_done & ah:abel>=2", "say": "ah_lind_b"}, {"if": "act4_done & ah:abel", "say": "ah_lind_c"}],
   "abel": [{"say": "ah_abel_b"}],
   "strand_ed<": [{"if": "act4_done & ah:wed", "say": "ah_strand_ed_w", "turn": true}, {"if": "act4_done & ah:list & bt_open", "say": "ah_strand_ed_l", "turn": true}],
-  "clerk<": [{"if": "act4_done & ah:wed", "say": "ah_clerk_w", "turn": true}]
+  "clerk<": [{"if": "act4_done & ah:wed", "say": "ah_clerk_w"}]
  },
  "bubbles": {
   "ah_calls_up": [["tess", "Nico! Line two! The phone's down THERE and I'm up HERE!"]],
