@@ -13,8 +13,8 @@ play first (the night calls can begin before that).
   on her desk at a time, for eight districts: 54 calls of nine kinds (clear a street, hold a shutter, take the brushes from painters,
   run after a thief, a fair duel, a blackout, see somebody home, carry a birthday cake through a brawl, empty a moving van faster than
   it is filled), eight gentlemen in remarkable hats who each fight in a way of their own, and twelve odd calls in which hardly anybody is hit. Rain, sleepers, a
-  neighbor at the window or Tess herself make the same street another one. Whoever wins may take the next call hotter: stronger
-  people, better pay, up to heat 10. The phone rings for the first time early in the third act.
+  neighbor at the window or Tess herself make the same street another one. Where all three lamps of a district burn, each
+  call won makes the next one there hotter: stronger people, better pay, up to heat 10. The phone rings for the first time early in the third act.
 - **The Big Top: a second fight ladder.** Birdie finds her grandfather's tent. Eight evenings of three bouts, and the house does not
   want a beating, it wants a show: other tricks count for more, the same one twice for less, and when the sign says BRAVO flowers and
   peanuts fly. The guests are old acquaintances (Duke, the Pike sisters, Otto, Jett, Ruth Kowal, Mae, Birdie, Benny), each with a number
@@ -28,8 +28,8 @@ play first (the night calls can begin before that).
 - **The story goes on.** Somebody rings line three every night and only taps. Ten quiet moments with Tess when the show is off the air. Twelve
   letters that lay in a mail car for forty-nine years. An opening day. And after the hundredth lamp an evening that needs no fists at all.
 - **Tickets and hats.** The evenings pay in experience, money and fair tickets. On the Midway stands a hat tree: thirteen hats to buy, seventeen
-  that have to be earned, for Nico, for Tess and for the dog, seven records for the shop, and six useful things (an elastic string that keeps
-  a hat on, a thermos, an extra pocket, a whistle that calls a friend, a night bus pass, and Brenda, a tuna).
+  that have to be earned, for Nico, for Tess and for the dog, seven records for the shop, and seven useful things (an elastic string that
+  keeps a hat on, a thermos, an extra pocket, a whistle that calls a friend, a night bus pass, Brenda, a tuna, and one more turn of a key).
 - **After level 30** the bar goes on filling: every full one is a night stripe and ten tickets.
 - **Seven new places,** built like the rest of the town: the Lower Landing, the Bore, Salt Street, Canal Low Level, Kettle Street's lower
   station, Lamplight Pier below the sea with its glass wall, and the tent with its house of a hundred and twenty. Most of them exist in several states, from the

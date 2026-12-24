@@ -1,5 +1,5 @@
 extends AfterPart
-## What the tickets of the fair buy, and what sits on whose head: thirteen hats, seven records for the streets, four useful things
+## What the tickets of the fair buy, and what sits on whose head: thirteen hats, seven records for the streets, seven useful things
 ## (docs/AFTER_HOURS.md, Prizes). Seventeen more hats are won: they belong to lieutenants, guests and one inspector. The table is
 ## "prizes" in data/after/lamps.json; what he owns lies in GameState.after.prizes, what he wears in GameState.after.wear.
 ##
