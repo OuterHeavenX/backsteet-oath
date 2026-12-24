@@ -604,6 +604,10 @@ func _put_away(m: Control) -> void:
 			check(false, "whole: the menu after a defeat answers the keys")
 			w.respawn_at_hub(m.loss)
 		return
+	if m is LineCards:             # the tube asks, and there is no BACK: he goes home
+		await pick_card(m, "home")
+		await frames(6)
+		return
 	var name_: String = m.get_script().resource_path.get_file()
 	await menus_away()
 	if is_instance_valid(m) and w.top_menu() == m:
@@ -796,7 +800,8 @@ func _begins(m: LineBoard, id: String) -> void:
 ## lamp nothing may go up on the way.
 func _tube(m: LineCards, id: String = "") -> void:
 	var cards: Array = m.data.cards.map(func(x): return str(x.id))
-	var word := "home" if not "ride" in cards or nico().hp < GameState.max_hp() * 0.35 else ("send" if "send" in cards and id != "sx_through" and (id == "sx_depth6" or randf() < 0.5) else "ride")
+	var long: bool = not id in ["sx_depth6", "sx_through"] and int(After.parts.line.book().get("sec", 0)) >= 9      # enough for one evening
+	var word := "home" if long or not "ride" in cards or nico().hp < GameState.max_hp() * 0.35 else ("send" if "send" in cards and id != "sx_through" and (id == "sx_depth6" or randf() < 0.5) else "ride")
 	await pick_card(m, word)
 	await frames(6)
 

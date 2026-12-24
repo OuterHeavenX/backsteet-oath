@@ -327,6 +327,8 @@ func alone() -> void:
 	hands_off()
 
 func speak(where: String, whom: String, why: String) -> bool:
+	if whom == "line3" and room().room_id == where:          # it begins to ring when he comes in
+		await travel("oq_kettle")
 	if not await travel(where):
 		print("NOTE he does not get to %s (%s): he is in %s" % [where, why, room().room_id if room() != null else "?"])
 		return w.top_menu() != null or After.job != null
