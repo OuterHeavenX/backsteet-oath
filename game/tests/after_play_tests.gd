@@ -2,7 +2,11 @@ extends "res://tests/after_base.gd"
 ## Somebody who plays on and on: Night Calls off the real board and evenings in the tent, one after the other in ONE game, with two feet and
 ## one button. It finds what one job leaves behind for the next, and says how long everything takes, what it pays and what stays in memory.
 ##   COUNT=40 calls (the usual run: 3)   LEVEL=18   LAMPS=14   HEAT=..   BUTTON=punch|kick|both   SEED=1   GOD=0 (he can be knocked out)
-##   ROWS=nc_a,nc_b (only these calls, one after the other, instead of what the board deals)
+##   ROWS=nc_a,nc_b (only these calls, one after the other, instead of what the board deals; each at LEVEL, with full health; one that has no
+##   end after 233 seconds is given up and called HANG). The health in the line is what he had left when the call was over.
+##   GOOD=1: somebody who plays with care. He has spent his points and learned the techniques of his level, guards three blows of four that
+##   come from the front, steps off marked ground, trips whoever hides behind his arms, sets down what he carries before he fights and
+##   minds it there, goes to a word that is nearly done, to whoever reaches for the one he takes home, and drums on the van before it is full.
 ## The part `whole`: from a finished game of 1.8.0 on, lamp by lamp, whatever burns next (see there).
 
 const PARTS := ["calls", "calls2", "calls3", "tent", "whole"]
@@ -12,6 +16,7 @@ var button := "punch"
 var _stuck := 0
 var _turns := 0
 var _last := Vector2.ZERO
+var _seen_blow := {}                 # careful: the attacks he has already made up his mind about, enemy -> [tick it began, does he see it]
 
 static func env(n: String, d: int) -> int:
 	return int(OS.get_environment(n)) if OS.get_environment(n) != "" else d
@@ -36,6 +41,8 @@ func _nights(dice: int, count: int, with: String) -> void:
 	seed(dice)
 	god = env("GOD", 1) == 1
 	button = with if OS.get_environment("BUTTON") in ["", "both"] else OS.get_environment("BUTTON")
+	if env("GOOD", 0) == 1:
+		_learned()
 	var only: Array = Array(OS.get_environment("ROWS").split(",", false))
 	if not only.is_empty():
 		count = only.size()
@@ -53,7 +60,10 @@ func _nights(dice: int, count: int, with: String) -> void:
 				await press_sheet("stay")
 				await until(func(): return After.job == null and not w.transitioning, 1800)
 				await frames(30)
+			GameState.level = env("LEVEL", 18)
+			GameState.xp = 0
 			nico().hp = GameState.max_hp()
+			GameState.hp = GameState.max_hp()
 			c.take(only[i], env("HEAT", 0), true)
 		elif not await _next(i):
 			break
@@ -63,7 +73,13 @@ func _nights(dice: int, count: int, with: String) -> void:
 		var id := str(c.row.id)
 		var kind := str(c.row.kind)
 		var heat: int = c.heat
-		var t: int = await _play(24000)
+		var t: int = await _play(24000 if only.is_empty() else 14000)
+		var left: int = 100 * maxi(0, nico().hp if nico() != null else 0) / GameState.max_hp()
+		if c.state == "call" and not only.is_empty():
+			print("NOTE %2d %-14s %-7s heat %2d %5.1f s  HANG  %s" % [i + 1, id, kind, heat, t / 60.0, _where()])
+			c.give_up()
+			await until(func(): return After.job == null and not w.transitioning, 1800)
+			continue
 		var res := [null]
 		c.ended.connect(func(ok): res[0] = ok, CONNECT_ONE_SHOT)
 		if not check2(c.state != "call", "%s has an end: %s" % [id, _where()]):
@@ -80,7 +96,7 @@ func _nights(dice: int, count: int, with: String) -> void:
 		all += t
 		kinds[kind] = int(kinds.get(kind, 0)) + 1
 		print("NOTE %2d %-14s %-7s heat %2d %5.1f s  %s  hp %3d%%  lamps %3d  %s  %s" % [i + 1, id, kind, heat, t / 60.0, "won " if res[0] == null and m.data.title != Act4Part.short("call dead") else "LOST",
-			100 * nico().hp / GameState.max_hp() if nico() != null else 0, After.lamps.count(), str(_weight()), room().room_id])
+			left, After.lamps.count(), str(_weight()), room().room_id])
 		won += 1 if m.data.title != Act4Part.short("call dead") else 0
 	if w.top_menu() is ResultSheet:
 		await press_sheet("stay")
@@ -120,6 +136,9 @@ func _play(limit: int) -> int:
 	var t := 0
 	while t < limit and c.state in ["call", "way"]:
 		var p := nico()
+		if env("GOOD", 0) == 1 and p != null and room() != null and c.kind != null and p.control_enabled and c.state == "call" and not w.transitioning and not w.dialogue.active and await _careful(p):
+			t += 3
+			continue
 		if p == null or room() == null or c.kind == null or c.state == "way" or w.transitioning or w.dialogue.active or not p.control_enabled:
 			steer(Vector2.ZERO)
 			await frames(4)
@@ -170,6 +189,10 @@ func _goal(p: Player) -> Array:
 	var foes := enemies().filter(func(e): return not (e is Boss and e.brain is BtGuest and e.brain.out))
 	var near := _near(foes)
 	var no := [Vector2.INF, 0.0, 0.0, 0]
+	if env("GOOD", 0) == 1:
+		var first := _first_things(k, kind, foes)
+		if not first.is_empty():
+			return first
 	match kind:
 		"odd":
 			return _odd(k, p)
@@ -210,6 +233,131 @@ func _goal(p: Player) -> Array:
 		return [near.position, 30.0, 9.0, 0]
 	var o := _offer(p)
 	return [o, 16.0, 200.0, 10] if o != Vector2.INF else no
+
+# ---------------------------------------------------------------- somebody who plays with care (GOOD=1)
+## What he has learned by this level, and his points in everything alike.
+func _learned() -> void:
+	for k in Content.skills:
+		if not GameState.has_skill(k) and int(Content.skills[k].get("level", 1)) <= GameState.level:
+			GameState.skills.append(k)
+	GameState.points = GameState.level - 1
+	var i := 0
+	while GameState.points > 0 and i < 300:
+		GameState.spend_point(GameState.alloc.keys()[i % GameState.alloc.size()])
+		i += 1
+
+## What his hands do before he thinks of going anywhere: true = that took three ticks.
+func _careful(p: Player) -> bool:
+	if not p.state in ["idle", "walk", "run", "guard"]:
+		return false
+	for h in room().lane_hazards:            # off the marked ground
+		if h.team == Actor.TEAM_ENEMY or h.act == "mark" or h.skip.has(p):
+			continue
+		var d: Vector2 = p.position - h.position
+		if not h.holds(p) and not (h.front > 0.0 and absf(d.y) < h.half.y and absf(d.x) < h.half.x):
+			continue
+		if h.is_ring:
+			steer(Vector2(1 if d.x > 0.0 else -1, 0))
+		else:
+			var up := d.y < 0.0
+			if up and h.position.y - h.half.y < room().walk_top + 6.0:
+				up = false
+			elif not up and h.position.y + h.half.y > room().walk_bot - 6.0:
+				up = true
+			steer(Vector2(0, -1 if up else 1))
+		act("guard", false)
+		await frames(3)
+		return true
+	var threat: Enemy = null
+	var hides: Enemy = null
+	var close := 0
+	for e in enemies():
+		var d: Vector2 = e.position - p.position
+		if absf(d.x) > 60.0 or absf(d.y) > 16.0 or e.state == "knockdown":
+			continue
+		close += 1
+		if e.state == "guard" and absf(d.x) < 40.0:
+			hides = e
+		if e.state == "attack" and e.atk_t <= int(e.atk.get("startup", 4)) + int(e.atk.get("active", 3)) and signf(-d.x) == float(e.facing):
+			var began: int = Engine.get_physics_frames() - e.atk_t
+			if absi(int(_seen_blow.get(e, [-99, false])[0]) - began) > 6:
+				_seen_blow[e] = [began, randf() < 0.75]
+			if _seen_blow[e][1]:
+				threat = e
+	var arm: Armful = c.kind.get("arm") if str(c.row.kind) == "carry" else null
+	if arm != null and arm.held and enemies().any(func(e): return absf(e.position.x - p.position.x) < 130.0 and not e.hold):
+		act("guard", false)
+		steer(Vector2.ZERO)
+		await tap("interact", 2)
+		await frames(6)
+		return true
+	if p.is_carrying_heavy() or (arm != null and arm.held):
+		return false
+	if arm != null and is_instance_valid(arm.thing) and absf(arm.thing.position.x - p.position.x) < 24.0 and absf(arm.thing.position.y - p.position.y) < 24.0 and close == 0 and room().offers.any(func(o): return o.id == "take"):
+		act("guard", false)
+		steer(Vector2.ZERO)
+		await tap("interact", 2)
+		await frames(4)
+		return true
+	if threat != null:
+		var side := signf(threat.position.x - p.position.x)
+		if threat.atk.get("unblockable", false) or threat.atk.get("guard_break", false):       # nothing for his arms: a step to the side
+			act("guard", false)
+			steer(Vector2(-side, 1 if p.position.y < (room().walk_top + room().walk_bot) * 0.5 else -1))
+			await frames(3)
+			return true
+		if side != float(p.facing) and p.state != "guard":
+			steer(Vector2(side, 0))
+			await frames(1)
+		steer(Vector2.ZERO)
+		act("guard", true)
+		await frames(3)
+		return true
+	if (hides != null or close >= 3) and p.held == "" and GameState.has_skill("sweep") and randf() < (0.5 if hides != null else 0.2):
+		steer(Vector2.ZERO)
+		act("guard", true)
+		await frames(2)
+		await tap("punch", 2)
+		act("guard", false)
+		await frames(2)
+		return true
+	act("guard", false)
+	return false
+
+## What he goes for before whoever is nearest: [] = nothing.
+func _first_things(k: CallKind, kind: String, foes: Array) -> Array:
+	match kind:
+		"haul":
+			var full: int = k._of("van").size()
+			if k._rest <= 0 and (k._leave > 0 or full >= int(k.n("full", 4.0)) - 1) and not k._gone:
+				return [Vector2(k.van.position.x, k.van.position.y + 22.0), 78.0, 9.0, 0]
+			var loads := foes.filter(func(e): return e.scripted_anim == "carry_walk")
+			loads.sort_custom(func(a, b): return absf(a.position.x - k._tail.x) < absf(b.position.x - k._tail.x))
+			if not loads.is_empty():
+				return [loads[0].position, 30.0, 9.0, 0]
+		"paint":
+			var at: Vector2 = nico().position    # the nearest of them, unless a word is nearly done somewhere else
+			var best := [Vector2.INF, INF]
+			for q in k.walls:
+				if q.done or q.man == null or not is_instance_valid(q.man):
+					continue
+				var far: float = absf(q.man.position.x - at.x)
+				var slack: float = (k.word.length() - q.k) / (k.word.length() - 1.0) * k._word_takes - far * 0.6
+				var score: float = slack - 10000.0 if slack < 500.0 else far
+				if score < best[1]:
+					best = [k._ladder.position if q.man == k._up and k._ladder != null else q.man.position, score]
+			if best[0] != Vector2.INF:
+				return [best[0], 30.0, 9.0, 0]
+		"walk":                              # whoever reaches for the one he takes home
+			if is_instance_valid(k.who):
+				var grabs := foes.filter(func(e): return e.has_meta("going") and e.position.distance_to(k.who.position) < 130.0)
+				if not grabs.is_empty():
+					return [_near(grabs).position, 30.0, 9.0, 0]
+		"carry":                             # whoever is about to kick what stands on the ground
+			var boots := foes.filter(func(e): return e.has_meta("boot"))
+			if not boots.is_empty() and not k.arm.held:
+				return [_near(boots).position, 30.0, 9.0, 0]
+	return []
 
 ## The nearest thing to do: an offer that lies at a place.
 func _offer(p: Player) -> Vector2:

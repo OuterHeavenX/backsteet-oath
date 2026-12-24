@@ -37,6 +37,9 @@ than five minutes: run its parts side by side (`ONLY=`).
   (`xvfb-run`, without `--headless`); in an ordinary run these lines do nothing.
 - `after_play` takes `COUNT` `LEVEL` `LAMPS` `HEAT` `BUTTON=punch|kick|both` `SEED` `GOD=0` (he can be knocked out) and `ROWS=nc_a,nc_b`
   (only these calls): with them it is the measuring tool for how hard the calls are.
+  `GOOD=1` plays with care: points spent, techniques learned, he guards, steps off marked ground, sets things down before he fights, minds
+  the van and the walls. In `after_stops2`, `ONLY=measure MEASURE=express:kick:5:18:4:2` plays a stop of the line with a button at a heat,
+  a level and in a section, twice.
 - `ONLY=whole` of `after_play` is a player who goes after the hundred lamps from a finished game of 1.8.0 on: he takes whatever way
   the lamp map offers, plays the calls, evenings and services it leads to, and goes where a scene is waiting. One line for every
   lamp he tried, and the sums (minutes, level, tickets, times on the floor) at the end. `UNTIL=100` plays on to the last lamp (hours: give it `MINUTES=`),

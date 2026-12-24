@@ -518,6 +518,7 @@ func _bout(rows: Array, r: int) -> bool:
 		var o := {"tier": p.tier, "hp_mult": p.hp, "power_mult": p.power, "drops": []}
 		o.merge(row[2] if row.size() > 2 else {}, true)
 		var e: Enemy = world.room.spawn_enemy(str(row[0]), GATES.get(row[1], GATES.C) + Vector2(0, randf_range(-14, 14)), o)
+		e.guard_chance *= num("men", "guard", 0.6)      # two raised guards at once are a wall for somebody who only kicks
 		men.append(e)
 		if tries == 0:
 			_named_says(e, 0)

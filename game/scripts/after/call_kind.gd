@@ -122,7 +122,12 @@ func strength() -> Dictionary:
 	var p := Pay.foes(mini(here, int(Pay.foes(0).tier) + 1), heat)
 	# where many of them stand round him while he has something else to do they hit more gently; at heat 4 that is over
 	var gentle := lerpf(n("gentle", 1.0), 1.0, clampf(heat / 4.0, 0.0, 1.0))
-	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": float(p.power) * gentle, "hat": GANGS.get(place(), ["", ""])[1]}
+	# and where he has more to look after than himself their blows grow more slowly with the heat: `soft` is what they lack at heat 10
+	return {"tier": p.tier, "hp_mult": p.hp, "power_mult": float(p.power) * gentle * (1.0 - n("soft") * hotter()), "hat": GANGS.get(place(), ["", ""])[1]}
+
+## 0 up to heat 3, 1 at heat 10: for what grows only in the hot half.
+func hotter() -> float:
+	return clampf((heat - 3) / 7.0, 0.0, 1.0)
 
 func _opts(opts: Dictionary) -> Dictionary:
 	var o := super._opts(opts)

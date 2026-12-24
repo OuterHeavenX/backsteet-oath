@@ -1773,7 +1773,7 @@
     "empty": 100,
     "gentle": 0.5
    },
-   "paint": {"word": 1500, "word_0": 2200, "back": 600, "blind": 90, "gentle": 0.4},
+   "paint": {"word": 1700, "word_0": 2200, "back": 600, "blind": 90, "gentle": 0.4},
    "chase": {
     "lead": 150,
     "pace": 0.92,
@@ -1796,9 +1796,27 @@
     "bored": 1300
    },
    "duel": {"ring": 170, "push": 70, "cheat": 900, "hp": 900, "hp_level": 0.05, "hp_min": 0.8, "hp_max": 1.6, "sits_at": 0.1, "hp_three": 0.4, "tell": 40, "tell_wide": 60, "open": 40, "clinch": 90, "greet": 300, "hand": 420, "hand_cash": 10},
-   "dark": {"light": 110, "candle": 150, "hum": 600, "spark": 150, "sees": 60, "apart": 350, "off": 120, "every": 540, "alone": 2700, "still": 900, "come": 2},
-   "walk": {"speed": 56, "nerves": 5, "free": 180, "behind": 260, "safe": 70, "touch": 26, "apart": 400, "asleep": 34, "still": 900, "behind_men": 2},
-   "carry": {"cracks": 3, "pace": 0.85, "step_out": 180, "kick": 130, "wobble": 200, "grace": 150, "alone": 3000, "melts": [9000, 12600, 16200], "still": 900, "hits": 4, "hits_4": 3, "eager": 0.5, "hp": 0.7, "power": 0.5},
+   "dark": {"light": 110, "candle": 150, "hum": 600, "spark": 150, "sees": 60, "apart": 350, "off": 120, "every": 540, "alone": 2700, "still": 900, "come": 2, "soft": 0.25},
+   "walk": {"speed": 56, "nerves": 5, "free": 180, "behind": 260, "safe": 70, "touch": 26, "apart": 400, "asleep": 34, "still": 900, "behind_men": 2, "soft": 0.25},
+   "carry": {
+    "cracks": 3,
+    "pace": 0.85,
+    "step_out": 180,
+    "kick": 130,
+    "wobble": 200,
+    "grace": 150,
+    "alone": 3000,
+    "melts": [9000, 12600, 16200],
+    "still": 900,
+    "hits": 4,
+    "hits_4": 3,
+    "eager": 0.5,
+    "hp": 0.7,
+    "power": 0.5,
+    "hp_10": 0.9,
+    "power_10": 0.8,
+    "eager_10": 0.9
+   },
    "haul": {"pieces": 6, "movers": 18, "loaded": 44, "big": 30, "empty": 80, "home": 120, "bang": 4, "bang_rest": 300, "leaves": 10, "full": 4, "mad": 260, "still": 1500, "power": 0.4, "bun": 0.12},
    "hat": {
     "hp": 280,
