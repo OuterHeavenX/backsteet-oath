@@ -573,7 +573,7 @@ class Panes extends Node2D:
 		"pane_up_velvet": [Vector2(86, 95.5), Vector2(166, 95.5), Vector2(308, 105.5), Vector2(456, 95.5), Vector2(600.25, 97.5), Vector2(733.75, 97.5)],
 		"pane_up_white": [Vector2(832, 106), Vector2(887, 106), Vector2(932, 106), Vector2(947, 106)],
 	}
-	const BABIES := [["pane_oq_kettle", 7], ["pane_oq_brickrow", 7], ["pane_cm_gate", 7], ["pane_nm_marquee", 6], ["pane_up_velvet", 5]]
+	const BABIES := [["pane_oq_kettle", 3], ["pane_oq_brickrow", 7], ["pane_cm_gate", 3], ["pane_nm_marquee", 6], ["pane_up_velvet", 5]]
 	const WARM := Color(1.0, 0.70, 0.34)
 	const BURNS := 0.92                      # how much of the night a lamp behind glass does not mind
 	var list: Array = []                     # {at, on, head, t}: a lamp may bring a list of one

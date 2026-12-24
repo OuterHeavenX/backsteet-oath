@@ -370,8 +370,8 @@ WARM = '#ffb45c'
 WINDOWS = dict(
     pane_oq_kettle=('oq_kettle', [
         (111, 72, 17, 32, 'arch', W_, '#8a7a4a', 'nightcap', 0), (137, 72, 17, 32, 'arch', W_, '#a8483c', 'curlers', 0), (649, 69, 18, 31, 'sash', W_, '#5a7a5a', 'glasses', 0),
-        (703, 69, 18, 31, 'sash', W_, '#c89a50', 'sisters', 1), (757, 69, 18, 31, 'sash', W_, '#4a6a8a', 'cat', 0), (995, 66, 18, 30, 'sash', W_, '#c86a8a', 'curlers', 1),
-        (1065, 66, 18, 30, 'sash', W_, '#a8483c', 'nightcap', 2), (1206, 82, 17, 29, 'sash', W_, '#7a4a6a', 'baby', 0), (1372, 78, 17, 31, 'sash', W_, '#c89a50', 'child', 0),
+        (703, 69, 18, 31, 'sash', W_, '#c89a50', 'baby', 0), (757, 69, 18, 31, 'sash', W_, '#4a6a8a', 'cat', 0), (995, 66, 18, 30, 'sash', W_, '#c86a8a', 'curlers', 1),
+        (1065, 66, 18, 30, 'sash', W_, '#a8483c', 'nightcap', 2), (1206, 82, 17, 29, 'sash', W_, '#7a4a6a', 'sisters', 1), (1372, 78, 17, 31, 'sash', W_, '#c89a50', 'child', 0),
         (1468, 78, 17, 31, 'sash', W_, '#5a7a5a', 'noodles', 0), (1500, 78, 17, 31, 'sash', W_, '#a8483c', 'sisters', 0)]),
     pane_oq_brickrow=('oq_brickrow', [
         (26, 95, 18, 27, 'sash', W_, '#8a7a4a', 'curlers', 1), (164, 95, 18, 27, 'sash', W_, '#4a6a8a', 'cat', 1), (450, 95, 18, 27, 'sash', W_, '#c86a8a', 'glasses', 1),
@@ -379,8 +379,8 @@ WINDOWS = dict(
         (1218, 66, 17, 25, 'sash', W_, '#8a7a4a', 'baby', 1), (1264, 72, 18, 24, 'arch', W_, '#c89a50', 'child', 1)]),
     pane_cm_gate=('cm_gate@night', [
         (54, 74, 15, 27, 'sash', W_, '#d8b060', 'glasses', 2), (166, 74, 15, 27, 'sash', W_, '#d8b060', 'nightcap', 2), (569, 68, 15, 29, 'sash', W_, '#a8483c', 'noodles', 2),
-        (640, 68, 15, 29, 'sash', W_, '#a8483c', 'curlers', 2), (682, 70, 15, 28, 'sash', W_, '#a8483c', 'cat', 2), (732.5, 70, 17, 28, 'sash', W_, '#5a7a9a', 'sisters', 2),
-        (1102, 72, 17, 28, 'sash', W_, '#c89a50', 'cat', 0), (1140, 72, 17, 28, 'sash', W_, '#a8483c', 'baby', 2), (1318, 72, 17, 28, 'sash', W_, '#a8483c', 'child', 2)]),
+        (640, 68, 15, 29, 'sash', W_, '#a8483c', 'baby', 2), (682, 70, 15, 28, 'sash', W_, '#a8483c', 'cat', 2), (732.5, 70, 17, 28, 'sash', W_, '#5a7a9a', 'sisters', 2),
+        (1102, 72, 17, 28, 'sash', W_, '#c89a50', 'cat', 0), (1140, 72, 17, 28, 'sash', W_, '#a8483c', 'curlers', 2), (1318, 72, 17, 28, 'sash', W_, '#a8483c', 'child', 2)]),
     pane_nm_marquee=('nm_marquee', [
         (22, 52, 18, 31, 'sash', '#a898b0', '#c8783a', 'cat', 0), (22, 100, 18, 31, 'sash', '#a898b0', '#c8783a', 'curlers', 1), (58, 100, 18, 31, 'sash', '#a898b0', '#c8783a', 'child', 2),
         (214, 80, 17, 29, 'sash', '#b8a8c4', '#7a4a7a', 'noodles', 0), (908, 71.9, 17, 20, 'sash', '#b8a8c4', '#7a4a7a', 'nightcap', 0), (1047, 77.3, 17, 20, 'sash', '#b8a8c4', '#8a6a4a', 'glasses', 0),
