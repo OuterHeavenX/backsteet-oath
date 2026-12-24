@@ -608,7 +608,15 @@ func come_in(r: int) -> bool:
 	for g in guests:
 		spot(g.b, GLOW.get(g.id, WARM))
 		(func(): there.append(await g.enter(r))).call()
-	return await until(world.room, func(): return not mine(r) or there.size() >= guests.size(), 8.0) and mine(r) and not false in there
+	await until(world.room, func(): return not mine(r) or there.size() >= guests.size(), 8.0)
+	if not mine(r):
+		return false
+	if there.size() < guests.size():       # whatever held them up: they stand where they belong, and the evening goes on
+		push_warning("a guest of evening %d did not come through the curtain" % no)
+		for g in guests.filter(func(g): return is_instance_valid(g.b)):
+			g.b.position.y = 264.0
+			g.b.modulate.a = 1.0
+	return true
 
 ## The first time they talk, later there is one line of theirs.
 func _hello(r: int) -> bool:

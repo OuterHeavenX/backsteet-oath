@@ -663,6 +663,20 @@ func _in_the_way() -> void:
 		check(t.fighting(), "in the way, evening %d: the fight begins (%s)" % [no, t.state])
 		t.give_up()
 		await frames(90)
+	# and if anything else should ever keep a guest from getting there, the evening does not wait for him
+	await in_tent({"won": ["bt_1a"]})
+	var late := tent()
+	late.raise(1, 2)
+	await until(func(): return not late.guests.is_empty(), 1500)
+	late.guests[0].b.set_physics_process(false)
+	var pin := func(): late.guests[0].b.position.y -= 1.4 if late.guests[0].b.position.y > 240.0 else 0.0
+	get_tree().physics_frame.connect(pin)
+	await until(func(): return late.fighting(), 900)
+	get_tree().physics_frame.disconnect(pin)
+	late.guests[0].b.set_physics_process(true)
+	check(late.fighting(), "in the way: the fight begins all the same (%s)" % late.state)
+	late.give_up()
+	await frames(90)
 
 ## Nobody holds a hand over him here: MEASURE="3:24:kick,9:18:punch:relaxed" plays evening 3 (9 = the open ring) at that level with one
 ## button and says what it costs: seconds of fight, how often he went down and got up again (AGAIN, in the ring: how far he got). A fifth word is the round, or the bout, he begins with.
