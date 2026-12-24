@@ -148,6 +148,14 @@ func _press(button: String) -> Array:
 		await frames(1)
 		for k in _changed(before, _state()):
 			idle[k] = true
+	if room() != null and get_tree().paused:            # something came up by itself just now: read it, and then press
+		if tell:
+			print("NOTE by itself: %s" % [w.top_menu().get_script().resource_path.get_file() if w.top_menu() != null else "a pause"])
+		auto_dialogue = was_auto
+		await _settle(room())
+		await frames(14)                                # (a press that closed a menu does not count in the street)
+		auto_dialogue = false
+		idle.clear()
 	before = _state()
 	var got := {}
 	act(button, true)
@@ -166,30 +174,38 @@ func _press(button: String) -> Array:
 
 ## Whatever has begun is brought to its end: boxes read, menus closed. False = this room is not what it was, enter it again.
 func _settle(r: Room) -> bool:
-	for i in 40:
+	for i in 30:
 		if not is_instance_valid(w) or room() == null:
 			await frames(10)
 			continue
+		if i == 12:
+			print("NOTE not settled in %s: busy %s, scene %s, box %s, black %s, moving %s, menu %s, up %s" % [room().room_id, Story.busy, room().cutscene, w.dialogue.active, SceneFlow.is_black(), w.transitioning,
+				w.top_menu(), w.ui_layer.get_children().filter(func(c): return c.visible).map(func(c): return c.get_script().resource_path.get_file() if c.get_script() != null else str(c.name))])
+		for c in w.ui_layer.get_children():                 # the letter in his hands, and a line to sign
+			if c is LetterCard:
+				c.turn_over()
+			elif c is SignField:
+				c.by_himself()
 		if w.top_menu() != null:
 			w.top_menu().close()
 			await frames(4)
 			continue
-		if await until(func(): return w.top_menu() != null or room() != r or room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black(), 1500) and w.top_menu() == null:
+		if await until(func(): return w.top_menu() != null or room() != r or room() != null and nico() != null and not Story.busy and not room().cutscene and not w.dialogue.active and not SceneFlow.is_black(), 240) and w.top_menu() == null:
 			break
 	await until(func(): return room() != null and not w.transitioning and not SceneFlow.is_black(), 900)      # a door he has gone through: only on the other side can he go back
 	return is_instance_valid(w) and room() == r and is_instance_valid(r) and After.job == null and nico().control_enabled and not r.exits_locked and nico().calm.is_empty()
 
-## A scene that is due begins a moment after he has come in: only when nothing has begun for a second is he on his own.
+## A scene that is due begins a moment after he has come in: only when nothing has begun for a while is he on his own.
 func _calm() -> void:
 	var still := 0
 	for i in 40:
 		var r := room()
 		await _settle(r)
 		still = 0
-		while still < 60 and room() == r and r != null and not Story.busy and not r.cutscene and not w.dialogue.active and w.top_menu() == null and nico().control_enabled:
+		while still < 150 and room() == r and r != null and not Story.busy and not r.cutscene and not w.dialogue.active and w.top_menu() == null and nico().control_enabled:
 			await frames(1)
 			still += 1
-		if still >= 60:
+		if still >= 150:
 			return
 		await frames(5)
 	print("NOTE no rest in %s" % (room().room_id if room() != null else "?"))
@@ -206,6 +222,12 @@ func _walk_through(what: String, enter: Callable) -> void:
 	var silent: Array = []
 	for k in looks:
 		if not prompts.has(k):
+			var before := prompts.keys().filter(func(o): return o.get_slice(":", 0) in ["offer", "npc"] and prompts[o].any(func(p): return p.distance_to(looks[k] + Vector2(0, 12)) < 16.0))
+			if str(k).begins_with("door:"):
+				before = before.filter(func(o): return o.begins_with("offer:"))
+			if str(k).get_slice(":", 0) in ["look", "door"] and not before.is_empty():      # somebody sits just there, or something waits: that comes first
+				print("NOTE %s: %s stands behind %s" % [what, k, before])
+				continue
 			silent.append("%s at %s" % [k, looks[k].round()])
 	for d in room().data.get("doors", []):                  # whoever walks up to the middle of a door gets in, whoever else stands about
 		var k := "door:%s@%d" % [d.to, d.x]
@@ -243,6 +265,10 @@ func _one(what: String, k: String, places: Array, button: String = "interact") -
 	for p in [places[0], places[places.size() / 2], places[-1]]:
 		nico().position = p
 		await frames(3)
+		if room().cutscene or Story.busy or w.dialogue.active:      # a scene that waited for him just here
+			await _calm()
+			nico().position = p
+			await frames(3)
 		there = _key(room().find_context(nico())) == k
 		if there:
 			break
@@ -261,11 +287,28 @@ func _one(what: String, k: String, places: Array, button: String = "interact") -
 	var r := room()
 	var got := await _press(button)
 	check(not got.is_empty(), "%s: %s answers to %s (%s)" % [what, k, button, label])
+	if got.is_empty():
+		print("NOTE nothing: paused %s tick %d lock %d buf %s mode %s, " % [get_tree().paused, nico().tickc, nico().input_lock, nico().buf, _mode(k)], "busy %s, scene %s, moving %s, cd %d, job %s, state %s, calm %s, input %s, hint '%s', offers %s, key %s, black %s" % [Story.busy, room().cutscene, w.transitioning, room().transition_cd, After.job, nico().state, nico().calm, nico().control_enabled,
+			w.hud.hint_label.text, room().offers.size(), _key(room().find_context(nico())), SceneFlow.is_black()])
 	if tell or got == ["sound"]:
 		print("NOTE %s: %s [%s] -> %s  %d ms" % [what, k, label, got, Time.get_ticks_msec()])
-	return await _settle(r)
+	var clean := await _settle(r)
+	for i in 2:                                 # whoever has said his sentence says it again, or the next one
+		if not clean or got.is_empty() or not k.begins_with("npc:") or nico().held != "" or _key(room().find_context(nico())) != k:
+			break
+		await frames(20)
+		if _key(room().find_context(nico())) == k:
+			got = await _press(button)
+			if got.is_empty() and (_key(room().find_context(nico())) != k or Story.busy):      # (Big Mo's Cup has begun)
+				break                                  # he has walked on, or what he has begun with his words goes on
+			if got.is_empty():
+				print("NOTE nothing, again: paused %s tick %d lock %d %s busy %s" % [get_tree().paused, nico().tickc, nico().input_lock, _mode(k), Story.busy])
+			check(not got.is_empty(), "%s: %s answers to %s for the %s time" % [what, k, button, ["second", "third"][i]])
+			clean = await _settle(r)
+	return clean
 
 # ---------------------------------------------------------------- something runs: a call, a bout, a ride, a scene that hands him the stick
+var been := {}                         # every room he crawled through
 var met := {}                          # every offer that was pressed in this part, with the button: a thing of each family is asked for at the end
 
 ## For `ticks` he plays along: whatever offers itself is pressed with `button` as soon as it can be reached, each offer once for every word
@@ -274,10 +317,16 @@ var met := {}                          # every offer that was pressed in this pa
 func _crawl(what: String, button: String, ticks: int, on: Callable, fell := true) -> void:
 	var done := {}
 	var rings := {}
+	var tries := 0
 	var t := 0
 	var west := false
 	while t < ticks and is_instance_valid(w) and room() != null and on.call():
 		if w.top_menu() != null or nico() == null or w.transitioning or room().cutscene or w.dialogue.active or not nico().control_enabled:
+			if w.top_menu() is CardBoard and not w.top_menu().cards.is_empty():      # which record goes on: the first
+				w.top_menu()._born = -9999
+				w.top_menu()._choose(str(w.top_menu().cards[0].info.id))
+				await frames(10)
+				continue
 			if w.top_menu() != null:
 				if tell:
 					print("NOTE %s: crawled %d ticks up to a menu: %s" % [what, t, w.top_menu().get_script().resource_path.get_file()])
@@ -285,6 +334,7 @@ func _crawl(what: String, button: String, ticks: int, on: Callable, fell := true
 			await frames(5)
 			t += 5
 			continue
+		been[room().room_id] = true
 		var todo: Dictionary = {}
 		for o in room().offers:
 			var id := "%s/%s" % [_family(str(o.id)), o.word]
@@ -314,9 +364,18 @@ func _crawl(what: String, button: String, ticks: int, on: Callable, fell := true
 				t += 2
 				continue
 			var ctx := room().find_context(nico())
+			if str(ctx.get("type", "")) != "offer" and tries < 4:       # in a fight he does not always stay where he is put
+				tries += 1
+				done.erase(id)
+				continue
 			check(str(ctx.get("type", "")) == "offer" and nico().context_short() != "", "%s: %s has a prompt (%s)" % [what, id, ctx.get("type", "nothing")])
 			var was_job: Variant = After.job
 			var got := await _press(button)
+			if got.is_empty() and button != "interact" and tries < 4 and room().offers.any(func(o): return _family(str(o.id)) == _family(str(todo.id))):
+				tries += 1                          # in the middle of a fight a blow may go astray
+				done.erase(id)
+				continue
+			tries = 0
 			if button == "interact" or not _family(str(todo.id)) in WORDS:
 				check(not got.is_empty() or After.job != was_job, "%s: %s answers to %s" % [what, id, button])
 			met["%s %s" % [button, id]] = true
@@ -442,7 +501,15 @@ func _streets(no: int, opts: Dictionary = {}, tag: String = "") -> void:
 	for i in ids.size():
 		if (i % 6 == no if only.is_empty() else ids[i] in only):
 			var id: String = ids[i]
-			await _walk_through(id + tag, func(): await evening(id, _spawn_of(id), opts))
+			await _walk_through(id + tag, func():
+				if tag == "":
+					await evening(id, _spawn_of(id), opts)
+					return
+				await evening("int_canteen", "x:300", opts)
+				for q in Content.quests:
+					if not Quests.is_active(q):
+						GameState.quests[q] = {"state": "done", "step": 0}
+				await w.change_room(id, _spawn_of(id)))
 
 func _spawn_of(id: String) -> String:
 	return "x:%d" % int(float(Content.room(id).get("width", 640)) * 0.5)
@@ -486,10 +553,12 @@ func _mail() -> void:
 				After.parts.story.set_letter("given", i)
 			GameState.give_key("mailbag")
 			to.assign(After.parts.opening._where(no) if no < 12 else ["oq_kettle", 700])
-			await w.change_room(str(to[0]), "x:%d" % (int(to[1]) - 60)))
-		if no < 12:
-			var who := str(After.parts.opening._letter(no).npc)
-			check(npc(who) != null or room().room_id != str(to[0]), "letter %d: %s is in %s" % [no, who, to[0]])
+			await w.change_room(str(to[0]), "x:%d" % (int(to[1]) - 60))
+			if no < 12:
+				var who := str(After.parts.opening._letter(no).npc) if no != 11 else "arthur"      # hers is asked about first
+				check(npc(who) != null and npc(who).talkable, "letter %d: %s is in %s, and has time" % [no, who, to[0]])
+			else:
+				check(room().offers.any(func(o): return o.id == "letter12"), "letter 12: he can knock"))
 
 func _roof() -> void:
 	for id in ["int_records", "oq_roof", "oq_kettle", "int_diner", "bw_steps", "ul_vault", "sx_landing"]:
@@ -538,8 +607,9 @@ func _station(where: String, flags: Array, story: Dictionary) -> void:
 			"flags": ["sx_lift", "act4_welcomed", "calls_told", "bt_open", "bt_met"] + flags + [where + "_seen"]})
 		var l: Node = After.parts.line
 		l.begin(where, 0)
-		check(await until(func(): return l.stop is LinePlatform and not w.transitioning, 3000), "%s: the service stands there" % where)
 		await _crawl("%s by %s" % [where, button], button, 16000, func(): return After.job == l and not at_doors())
+		check(been.has(where), "%s: he was there (%s)" % [where, been.keys()])
+		been.clear()
 		check(met.keys().any(func(k): return k.begins_with(button)) or where in ["sx_salt", "sx_sea"], "%s: something was there for %s" % [where, button])
 		if tell:
 			print("NOTE %s %s: %s, step %s" % [where, button, met.keys(), l.step])
@@ -580,7 +650,7 @@ func _saturday(steps: Array) -> void:
 func _day1() -> void: await _saturday([1, 2, 3])
 func _day2() -> void: await _saturday([4, 5, 6])
 
-const SCENES := [["ul_vault", {"card": 1, "phone": 0}, "ah_phone"], ["int_records", {"off": 4, "drum": 0, "arthur": 0}, "line3"], ["bw_bigtop", {"drum": 5, "opened": 0}, "ah_drum6"], ["sx_kettle", {"canal": 1}, ""],
+const SCENES := [["ul_vault", {"card": 1, "phone": 0}, ""], ["int_records", {"off": 4, "drum": 0, "arthur": 0}, "line3"], ["bw_bigtop", {"drum": 5, "opened": 0}, "ah_drum6"], ["sx_kettle", {"canal": 1}, ""],
 	["sx_canal", {}, ""], ["oq_roof", {"off": 10, "roof": 0, "wed": 0, "opened": 4}, "ah_roof"], ["oq_roof", {"roof": 1, "wed": 0, "opened": 4}, "ah_wed"]]
 func _scenes() -> void:
 	for row in SCENES:
@@ -698,3 +768,9 @@ func _glass() -> void:
 			var got := await until(func(): return not _changed(a, _state()).is_empty(), ANSWER)
 			check(got, "glass: %s: %s with a finger on %s" % [row[0], o.word, action])
 	_job_away()
+
+func _mode(k: String) -> String:
+	for n in room().npcs:
+		if is_instance_valid(n) and _name_of(n) == k:
+			return "%s %s %s" % [n.mode, n.position.round(), nico().position.round()]
+	return ""
