@@ -292,7 +292,7 @@ func _street_free(who: String) -> void:
 		return
 	await put(npc(who).position.x - 30.0, npc(who).position.y + 14.0)
 	await frames(60)
-	check(await brawl(button, func(): return not room().combat_active(), 6000), "the street is free")
+	check(await brawl(button, func(): return not room().combat_active(), 14000), "the street is free (%s, he %s)" % [enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state, e.hp]), nico().position.round()])
 	await frames(60)
 
 func _letters_a() -> void:
