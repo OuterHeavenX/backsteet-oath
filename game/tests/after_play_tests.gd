@@ -8,8 +8,9 @@ extends "res://tests/after_base.gd"
 ##   come from the front, steps off marked ground, trips whoever hides behind his arms, sets down what he carries before he fights and
 ##   minds it there, goes to a word that is nearly done, to whoever reaches for the one he takes home, and drums on the van before it is full.
 ## The part `whole`: from a finished game of 1.8.0 on, lamp by lamp, whatever burns next (see there).
+## The part `monkey`: any button at any time, and the evenings have to stand it (see there, too).
 
-const PARTS := ["calls", "calls2", "calls3", "tent", "whole"]
+const PARTS := ["calls", "calls2", "calls3", "tent", "whole", "monkey"]
 
 var c: Node
 var button := "punch"
@@ -678,3 +679,197 @@ func _look_round(turn: int) -> void:
 				Story.talk(room(), near[turn])
 			else:
 				Story.use_prop(room(), near[turn])
+
+# ---------------------------------------------------------------- any button at any time
+## Nobody plays like this, and nothing may break by it: directions, blows, ACTION, PAUSE, BACK and the arrows in no order at all, in the middle of
+## fights and scenes and in every menu; every third time with fingers that land anywhere on the glass. Again and again he is put before another
+## beginning: a call, an evening, a service, a door. He may never be left where no button does anything. When his time is up, whatever still
+## runs is played to its end, given up as in the pause menu, or the game is closed there and loaded again; and then the street has to be as it was.
+##   MINUTES=4 (of the game)   SEED=1   SAVE=finished_all|finished   KIND=call|tent|line|walk,.. (only these)   HANDS=pad|touch   GOD=0
+var _dice := RandomNumberGenerator.new()
+
+func _monkey() -> void:
+	var file: String = OS.get_environment("SAVE") if OS.get_environment("SAVE") != "" else "finished_all"
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/saves_1_8_0/save_%s.json" % file))
+	if w and is_instance_valid(w):
+		w.queue_free()
+		await frames(2)
+	GameState.reset_new_game()
+	GameState.from_dict(d.data)
+	for f in ["act4_welcomed", "lamp_list", "calls_told", "bt_open", "bt_met", "sx_lift", "sx_hatch"]:
+		GameState.set_flag(f)
+	Story.busy = false
+	await _world()
+	_dice.seed = env("SEED", 1)
+	seed(env("SEED", 1))
+	god = env("GOD", 0) == 1
+	auto_dialogue = false
+	c = After.parts.calls
+	_from = Engine.get_physics_frames()
+	var kinds := Array((OS.get_environment("KIND") if OS.get_environment("KIND") != "" else "call,call,tent,tent,line,line,walk,walk").split(","))
+	var rows: Array = []
+	for table in ["calls", "hats", "odd"]:
+		rows.append_array(c.own().get(table, []).map(func(r): return str(r.id)))
+	var dark: Array = After.lamps.list().filter(func(l): return not After.lamps.burns(l.id)).map(func(l): return str(l.id))
+	var n := 0
+	while _minutes() < env("MINUTES", 4):
+		n += 1
+		var kind: String = str(kinds[_dice.randi() % kinds.size()])
+		var fingers: bool = OS.get_environment("HANDS") == "touch" or (OS.get_environment("HANDS") == "" and _dice.randf() < 0.33)
+		_hands("touch" if fingers else "keyboard")
+		for i in _dice.randi() % 4:                 # the evenings go by: a few lamps more, and other scenes are due
+			if not dark.is_empty():
+				GameState.after.lamps[dark.pop_at(_dice.randi() % dark.size())] = After.lamps.count() + 1
+		GameState.level = mini(30, GameState.level + _dice.randi() % 2)
+		GameState.hp = GameState.max_hp()
+		var what := kind
+		match kind:
+			"call":
+				what = rows[_dice.randi() % rows.size()]
+				c.take(what, _dice.randi() % 11, true)
+			"tent":
+				await w.change_room("bw_bigtop", "x:640")
+				var no := 1 + _dice.randi() % 9
+				what = "evening %d" % no
+				if no > 8:
+					After.parts.bigtop.open_ring(1)
+				else:
+					After.parts.bigtop.raise(no, _dice.randi() % 3, _dice.randf() < 0.3)
+			"line":
+				await w.change_room("sx_landing", "x:440")
+				var stations: Array = ["landing"] + ["salt", "canal", "kettle"].slice(0, _dice.randi() % 4)
+				what = "line from " + str(stations[-1])
+				After.parts.line.begin(str(stations[-1]), _dice.randi() % 6)
+			"walk":
+				var open: Array = Content.rooms.keys().filter(func(id): return not (Content.room(id).get("doors", []).is_empty() and Content.room(id).get("exits", {}).is_empty()))
+				what = str(open[_dice.randi() % open.size()])          # (the moving train has no way out: only a scene goes there)
+				await w.change_room(what, "x:%d" % _dice.randi_range(60, int(Content.room(what).width) - 60))
+		var fine: bool = await _fumble(_dice.randi_range(900, 7200), fingers)
+		hands_off()
+		if not check2(fine, "monkey: %d (%s, %s): nothing he did changed anything for a minute and a half: %s | %s" % [n, what, "fingers" if fingers else "pad", _state(), _stand()]):
+			break
+		var way := _dice.randi() % 3
+		auto_dialogue = true
+		if way == 0 and After.job != null and w.can_open_menu() and After.job.quit_word() != "":
+			After.job.give_up()
+		elif way == 1 and not w.defeated:
+			await close_and_load()
+			c = After.parts.calls
+			_hands("touch" if fingers else "keyboard")
+		var calm: bool = await _calm()
+		check(calm, "monkey: %d (%s, %s, then %s): he has his hands free again: %s | %s" % [n, what, "fingers" if fingers else "pad", ["given up", "closed", "played on"][way], _state(), _stand()])
+		if not calm:
+			break
+		tidy("monkey: %d (%s, %s, then %s)" % [n, what, "fingers" if fingers else "pad", ["given up", "closed", "played on"][way]])
+		print("NOTE %6.1f min  monkey %d: %s, %s, then %s" % [_minutes(), n, what, "fingers" if fingers else "pad", ["given up", "closed", "played on"][way]])
+		auto_dialogue = false
+		if not is_instance_valid(w) or room() == null:
+			break
+	auto_dialogue = true
+	_hands("keyboard")
+	print("NOTE monkey: %d beginnings, %d lamps, level %d, %s" % [n, After.lamps.count(), GameState.level, _weight()])
+
+## On the glass or at the keys: the deck with the pad and the five buttons comes and goes with it.
+func _hands(kind: String) -> void:
+	Settings.touch_controls = "on" if kind == "touch" else "auto"
+	InputPrompts.kind = kind
+	InputPrompts.set_process_input(kind != "touch")          # (what the test sends as an action would count as a pad)
+	w.touch._refresh_active()
+
+## Everything that moves when somebody presses something. As long as it changes, the game answers.
+func _sign() -> String:
+	var m: Control = w.top_menu()
+	var f := get_viewport().gui_get_focus_owner()
+	return str([room().room_id if room() != null else "", nico().position.round() if nico() != null else Vector2.ZERO, nico().state if nico() != null else "",
+		w.dialogue.idx if w.dialogue.active else -1, m.get_instance_id() if m != null else 0, f.get_instance_id() if f != null else 0,
+		str(After.job.get("state")) if After.job != null else "", SceneFlow.is_black(), room() != null and room().cutscene])
+
+## So many ticks of anything. False = for ninety seconds nothing has changed any more.
+func _fumble(ticks: int, fingers: bool) -> bool:
+	var end := Engine.get_physics_frames() + ticks
+	var last := ""
+	var since := Engine.get_physics_frames()
+	while Engine.get_physics_frames() < end or (Engine.get_physics_frames() - since > 600 and Engine.get_physics_frames() - since < 5400):
+		if not is_instance_valid(w):
+			return false
+		var now := _sign()
+		if now != last:
+			last = now
+			since = Engine.get_physics_frames()
+		elif Engine.get_physics_frames() - since >= 5400:
+			return false
+		var m: Control = w.top_menu()
+		if m is ConfirmMenu or m is SlotMenu or m is SettingsMenu:       # not out of the game, and nobody else's saves
+			await key("ui_cancel")
+			await _wait(4)
+		elif m is DefeatMenu:
+			_put_away(m)
+			await _wait(4)
+		elif fingers:
+			await _poke()
+		elif m != null:
+			var r := _dice.randf()
+			await key(["ui_up", "ui_down", "ui_left", "ui_right"][_dice.randi() % 4] if r < 0.55 else ("ui_accept" if r < 0.85 else ("ui_cancel" if r < 0.96 else "pause")))
+			await _wait(_dice.randi_range(1, 10))
+		else:
+			await _press()
+	return true
+
+func _wait(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+		if god and is_instance_valid(w) and nico() != null:
+			nico().hp = nico().max_hp
+
+## One hand on the stick, the other anywhere.
+func _press() -> void:
+	var r := _dice.randf()
+	if r < 0.4:
+		steer(Vector2(_dice.randi_range(-1, 1), _dice.randi_range(-1, 1)))
+		act("run", _dice.randf() < 0.3)
+	var b: String = ["punch", "kick", "jump", "interact", "guard"][_dice.randi() % 5]
+	var x := _dice.randf()
+	if x < 0.02:
+		b = "pause"
+	elif x < 0.03:
+		b = "status"
+	elif x < 0.09:
+		b = "ui_cancel"
+	elif x < 0.2:
+		b = "ui_accept"
+	if b in ["pause", "status"]:
+		await key(b)
+	else:
+		act(b, true)
+		await _wait(_dice.randi_range(1, 30 if b == "guard" else 6))
+		act(b, false)
+	await _wait(_dice.randi_range(1, 14))
+
+## A finger or two, most of the time where thumbs are.
+func _poke() -> void:
+	var size: Vector2 = get_tree().root.get_visible_rect().size
+	for i in 1 + _dice.randi() % 2:
+		var at := Vector2(_dice.randf() * size.x, _dice.randf() * size.y)
+		if _dice.randf() < 0.6:
+			at = Vector2(_dice.randf_range(10, 170) if i == 0 else _dice.randf_range(size.x - 190.0, size.x - 6.0), _dice.randf_range(size.y - 150.0, size.y - 6.0))
+		_glass(i, at, true)
+		await _wait(_dice.randi_range(1, 8))
+		if _dice.randf() < 0.4:
+			for k in _dice.randi_range(2, 20):
+				var by := Vector2(_dice.randf_range(-9, 9), _dice.randf_range(-9, 9))
+				at += by
+				var ev := InputEventScreenDrag.new()
+				ev.index = i
+				ev.position = get_tree().root.get_final_transform() * at
+				ev.relative = by
+				Input.parse_input_event(ev)
+				await _wait(1)
+		_glass(i, at, false)
+	await _wait(_dice.randi_range(1, 10))
+
+func _glass(i: int, at: Vector2, down: bool) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.index = i
+	ev.position = get_tree().root.get_final_transform() * at
+	ev.pressed = down
+	Input.parse_input_event(ev)

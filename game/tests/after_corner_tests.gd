@@ -246,12 +246,15 @@ func _paint4() -> void:
 	check(up.team == Actor.TEAM_ENEMY and up.z <= 1.0 and up.hp < up.max_hp, "paint4: and now he does not")
 	var e: Enemy = k.walls[0].man
 	var so_far: float = k.walls[0].k
-	nico().position = Vector2(e.position.x + 80.0, e.position.y)
-	nico().facing = -1
-	nico().equip_weapon("bucket_paint", 1)
-	await frames(4)
-	await tap("punch", 3)
-	check(await until(func(): return k._blind.has(e), 60), "paint4: a bucket over his head")
+	for i in 3:                       # (now and then another one walks through the throw)
+		nico().position = Vector2(e.position.x + 80.0, e.position.y)
+		nico().facing = -1
+		nico().equip_weapon("bucket_paint", 1)
+		await frames(4)
+		await tap("punch", 3)
+		if await until(func(): return k._blind.has(e), 60):
+			break
+	check(k._blind.has(e), "paint4: a bucket over his head")
 	await frames(16)
 	await snap("paint_blind")
 	check(await until(func(): return not k._blind.has(e), 200), "paint4: for a while")

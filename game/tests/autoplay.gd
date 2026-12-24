@@ -55,6 +55,7 @@ var stage_log: Array = []
 var last_stage := ""
 var deaths := 0
 var counters := {"dialogue": 0, "cutscene": 0, "menu": 0, "combat": 0, "explore": 0, "loading": 0}
+var menus := {}                 # which screens the ticks under "menu" were spent in, and at what point of the story
 var room_time: Dictionary = {}
 var last_pos := Vector2.ZERO
 var still := 0
@@ -333,6 +334,9 @@ func _release_movement() -> void:
 			_act(a, false)
 
 func _handle_menu(m: Control) -> void:
+	var kind := str(m.get_script().get_global_name()) if m.get_script() != null else m.get_class()
+	var row := "%s at %s" % [kind if kind != "" else str(m.get_script().resource_path).get_file(), GameState.stage]
+	menus[row] = int(menus.get(row, 0)) + 1
 	_release_movement()
 	if frames % 10 != 0:
 		return
@@ -548,6 +552,9 @@ func _finish(result: String) -> void:
 	}
 	for k in counters:
 		rep.breakdown_seconds[k] = snappedf(counters[k] / 60.0, 0.1)
+	rep["menu_seconds"] = {}
+	for k in menus:
+		rep.menu_seconds[k] = snappedf(menus[k] / 60.0, 0.1)
 	for k in room_time:
 		rep.room_seconds[k] = snappedf(room_time[k] / 60.0, 0.1)
 	var path := OS.get_environment("AUTOPLAY_REPORT")
