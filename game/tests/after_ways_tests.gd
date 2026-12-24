@@ -795,9 +795,12 @@ func _courier() -> void:
 	check(await until(func(): return Courier.active(), 1500), "courier: Teddy has a parcel for him")
 	var to := str(Courier.job().get("dest", ""))
 	await w.change_room(to, "west")
+	for wv in room().enc.get("waves", []):      # the street's own gangs come first and cost him the time he has: not tonight
+		room().waves_done[wv.id] = true
 	await until(func(): return not enemies().is_empty(), 900)
 	await brawl("punch", func(): return Courier.runs() == 15, 9000)
 	check(Courier.runs() == 15, "courier: the fifteenth parcel, to %s" % to)
+	await brawl("punch", func(): return not room().combat_active(), 6000)
 	await _hands_free("punch")
 	check("lightning_jacket" in GameState.gear and await until(func(): return After.lamps.burns("job_lightning"), 300), "courier: the jacket, and a lamp")
 

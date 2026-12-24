@@ -630,7 +630,8 @@ func lose_heart(say: String = "") -> void:
 	room.on_enemy_defeated(self)
 
 func _go_home() -> void:
-	vel = vel.move_toward(Vector2(leaving * maxf(ai_speed, 70.0), 0.0), 600 * DT)
+	var way := (_past(position + Vector2(leaving * 40.0, 0.0)) - position).normalized() * maxf(ai_speed, 70.0)
+	vel = vel.move_toward(Vector2(way.x, way.y * depth_mult), 600 * DT)
 	facing = leaving
 	if state == "idle":
 		set_state("walk")

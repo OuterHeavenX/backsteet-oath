@@ -43,7 +43,7 @@ func _quarter(no: int) -> void:
 	check(places > (0 if not only.is_empty() else 60), "there was something to walk round (%d)" % places)
 
 ## The edge of the picture lies on everything solid once, on both sides: he comes in from outside (as in a wave), or he was knocked out
-## of the picture and wants back in.
+## of the picture and wants back in, or he has had enough and goes home.
 func _edge() -> void:
 	var only := OS.get_environment("ROOMS").split(",", false)
 	var rooms: Array = Content.rooms.keys().filter(func(id): return not id in NOT and (id in HALLS or not Content.rooms[id].get("interior", false)))
@@ -63,29 +63,34 @@ func _edge() -> void:
 				if cam < half or cam > room().width - half:      # the picture cannot end there
 					continue
 				var y := clampf(foot.get_center().y, room().walk_top + 3.0, room().walk_bot - 3.0)
-				for back in [false, true]:
+				for how: String in ["comes in from", "wants back into the picture from", "goes home to"]:
 					kill_all()
 					room().cam_focus = cam
 					room().cam_x = cam
 					nico().position = Vector2(cam, room().free_y(cam))
 					await frames(1)
+					var home: bool = how == "goes home to"
 					var x: float = room().cam_right() + 24.0 if east else room().cam_left() - 24.0
+					if home:
+						x = foot.position.x - 14.0 if east else foot.end.x + 14.0
 					if room().point_blocked(Vector2(x, y), 8.0):
 						continue
 					var e: Enemy = room().spawn_enemy(OS.get_environment("WHO") if OS.get_environment("WHO") != "" else "dogs_brawler", Vector2(x, y))
 					e.position = Vector2(x, y)
 					e.leash = true
-					e.entering = not back
+					e.entering = how == "comes in from"
+					if home:
+						e.lose_heart()
 					var t := 0
-					while t < 300 and is_instance_valid(e) and not room().on_screen(e, -12.0):
+					while t < 420 and is_instance_valid(e) and (home or not room().on_screen(e, -12.0)):
 						nico().hp = nico().max_hp
 						await frames(1)
-						t += 1
+						t += int(not room().cutscene)      # (a scene of the story may begin here: everybody stands still for it)
 					places += 1
 					slowest = maxi(slowest, t)
-					late += int(t >= 300)
-					check(t < 300, "%s: whoever %s from the %s gets round what stands at %s (he is at %s, %s)" % [id, "wants back into the picture" if back else "comes in",
-						"east" if east else "west", foot.get_center().round(), e.position.round() if is_instance_valid(e) else "nowhere", e.state if is_instance_valid(e) else "gone"])
+					late += int(t >= 420)
+					check(t < 420, "%s: whoever %s the %s gets round what stands at %s (he is at %s, %s)" % [id, how, "east" if east else "west",
+						foot.get_center().round(), e.position.round() if is_instance_valid(e) else "nowhere", e.state if is_instance_valid(e) else "gone"])
 		room().cam_focus = -1.0
 		kill_all()
 		SceneFlow.busy = false
