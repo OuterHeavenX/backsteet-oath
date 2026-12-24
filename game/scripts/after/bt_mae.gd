@@ -8,6 +8,9 @@ extends BtGuest
 
 const CORNERS := [Vector2(372, 240), Vector2(908, 240)]
 const TURNS := ["HURRICANE", "GIANT SWING"]       # these go round, so she does
+const IN_A_ROW := 5                               # so many blows in a row floor him while she only boxes ..
+const AS_EVER := 3                                # .. and so many when she calls it, as everywhere else (Player)
+const FLIES := ["jump_kick", "jump_punch", "dropkick"]      # poses that leave the ground with their first picture
 
 var word := ""                       # what she has to give back
 var from := ""                       # .. his attack
@@ -36,6 +39,8 @@ func begin() -> void:
 	b.tree_exiting.connect(_forget)
 
 func _forget() -> void:
+	if is_instance_valid(room) and is_instance_valid(room.player):
+		room.player.combo_limit = AS_EVER
 	if is_instance_valid(room) and room.trick.is_connected(_struck):
 		room.trick.disconnect(_struck)
 		room.nico_hit.disconnect(_landed)
@@ -98,15 +103,18 @@ func trick() -> void:
 	var lock := int(tn("echo", "lock", 36.0))     # so long before the blow she has made up her mind where it goes
 	var up := d.duplicate()
 	up.merge({"air": false, "startup": call + int(d.startup) + 2, "armor": [0, 999], "telegraph": true}, true)
+	if str(d.anim) in FLIES and b.has_pose("land"):
+		up["anim"] = "land"                       # she crouches for the jump; the drawn wind-up is in the air already
 	b.scripted_anim = ""
 	b.facing = 1 if nico().position.x >= b.position.x else -1
 	b.start_attack(move, up)
 	var reach: Vector2 = b._attack_range(move)
-	var far := clampf((reach.x + reach.y) * 0.5, 18.0, 120.0)
+	# a dash is over after 35 to 50 units: from the middle of its range (130) she would stop short of him, so she starts from the near end
+	var far := clampf(reach.x if d.has("move") else (reach.x + reach.y) * 0.5, 18.0, 120.0)
 	for i in call:
 		if not await ticks(1):
 			return
-		if b.state != "attack":
+		if b.state != "attack" or b.hp <= 1 and tricks >= marks().size():      # (beaten in the middle of a word: that was that)
 			return
 		if i < call - lock:
 			_after_him(far)
@@ -164,10 +172,12 @@ func _after_him(far: float) -> void:
 func _rounds() -> bool:
 	return visit < 0 and tent.no >= 1 and tent.no <= 8
 
-## Her unannounced blows only shake him. What puts him on the floor is what she calls out, and what floors anybody (five blows in a row,
-## a blow when he is dizzy). So one whole round without going down is a question of listening, of stepping aside, and of what he gave her
-## to give back.
+## Her unannounced blows only shake him. What puts him on the floor is what she calls out, or five blows in a row: elsewhere three are
+## enough, and her one, two, three would do it by itself. So one whole round without going down is a question of listening, of stepping
+## aside, and of what he gave her to give back.
 func _box() -> void:
+	if _rounds():
+		nico().combo_limit = AS_EVER if trick_on else IN_A_ROW
 	if not trick_on and b.state == "attack" and b.atk.get("knockdown", false):
 		b.atk = b.atk.duplicate()
 		b.atk.knockdown = false
@@ -177,8 +187,8 @@ func tick() -> bool:
 	if corner:
 		return false
 	if not out and _rounds() and tent.fighting():
-		if nico().state == "knockdown":
-			fell = true
+		if nico().state == "knockdown" and not fell:
+			_down()
 		var bells: Array = tent.own().lists.bells
 		if rung < bells.size() and not trick_on and nico().hp > 0 and b.hp > 1 and frac() <= float(bells[rung]):
 			while rung < bells.size() and frac() <= float(bells[rung]):       # one blow across both marks: one bell, and the next round is the last
@@ -186,6 +196,13 @@ func tick() -> bool:
 			_bell()
 			return false
 	return super()
+
+## He lies there: this round is no longer a clean one, and as long as he still wants that star the game says so.
+func _down() -> void:
+	fell = true
+	if not tent.star("c"):
+		var says: Dictionary = tent.own().progress
+		world.toast(str(says.bt_6c_down if rung < tent.own().lists.bells.size() else says.bt_6c_last), UIKit.CREAM)
 
 func tap_out() -> void:
 	if _rounds():

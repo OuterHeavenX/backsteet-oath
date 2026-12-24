@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 ## MEASURE=5:18:punch,7:30:clever,.. with ONLY=measure plays these main events and prints how long they take and what they cost Nico
 ## (evening, level, punch / kick / clever: somebody who answers every trick).
 
-const PARTS := ["whole_count", "mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "shaken", "clean_punch", "clean_kick", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
+const PARTS := ["whole_count", "mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "all_back", "mid_call", "shaken", "clean_punch", "clean_kick", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
 	"broken_5", "broken_6", "broken_7", "idle", "company", "ring", "measure"]
 
 var lost := 0                        # health Nico has lost since _guest_in()
@@ -47,6 +47,9 @@ func _told(t: Node, kind: String, what: String = "") -> int:
 
 func _says(text: String) -> bool:
 	return room().bubbles.any(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion() and x._label.text.replace("\n", " ").contains(text))
+
+func _toasted(text: String) -> bool:
+	return w.hud.toast_box.get_children().any(func(x): return text in str(x.get_meta("said", [""])[0]))
 
 func _place(a: Actor, x: float, y: float) -> void:
 	a.position = Vector2(x, y)
@@ -377,6 +380,8 @@ func _rounds() -> void:
 		var t: Node = await _guest_in(6)
 		var g: BtGuest = t.guests[0]
 		g.tricks = 3
+		g.fell = pick == 0               # he went down in the first round, so the star is still open in the second
+		var clean := 0 if pick == 0 else 1
 		_place(nico(), 700, 300)
 		_place(g.b, 640, 300)
 		god = false
@@ -387,7 +392,7 @@ func _rounds() -> void:
 		check(await until(func(): return g.corner, 10), "rounds: the bell")
 		check(await until(func(): return w.dialogue.choosing, 500), "rounds: Benny asks")
 		check(nico().position.distance_to(Vector2(372, 240)) < 6.0 and g.b.position.distance_to(Vector2(908, 240)) < 6.0, "rounds: both are in their corners")
-		check(not g.b.is_hittable() and t.show.stars.get("round", 0) == 1, "rounds: nobody can be hit; a whole round without lying down")
+		check(not g.b.is_hittable() and t.show.stars.get("round", 0) == clean, "rounds: nobody can be hit; a whole round without lying down")
 		if pick == 0:
 			await frames(20)
 			await snap("mae_3_corner")
@@ -405,17 +410,19 @@ func _rounds() -> void:
 		check(g.round_no == 2, "rounds: round 2")
 		# he lies down in this one
 		nico().receive_hit(room().hazard_actor, {"knockdown": true, "launch": 160, "kb": 40, "unblockable": true}, 1.0, 1)
-		await frames(100)
+		await frames(4)
+		check(g.fell and _toasted("The next bell starts a clean round") == (pick == 0), "rounds: as long as he wants the star the game says that this round is spoiled")
+		await frames(96)
 		g.b.hp = int(g.b.max_hp * 0.3)
 		check(await until(func(): return w.dialogue.choosing, 700), "rounds: the second bell")
-		check(t.show.stars.get("round", 0) == 1, "rounds: that one does not count")
+		check(t.show.stars.get("round", 0) == clean, "rounds: that one does not count")
 		w.dialogue._choose(0)
 		auto_dialogue = true
 		check(await until(func(): return not g.corner, 200) and g.round_no == 3 and g.wraps == 1.0, "rounds: the third and last, with the old wraps")
 		if pick == 0:
 			g.b.hp = 1
 			await until(func(): return t.state == "over", 200)
-			check(t.show.stars.get("round", 0) == 2, "rounds: the last one ends with her")
+			check(t.show.stars.get("round", 0) == clean + 1, "rounds: the last one ends with her")
 			await press_sheet("stay")
 			await frames(30)
 			tidy("rounds")
@@ -424,11 +431,86 @@ func _rounds() -> void:
 			god = true
 			await _leave(t, "rounds")
 
+## Every word of the table comes back in earnest: it reaches whoever stands there, also the dashes, and misses whoever is out of her lane.
+func _all_back() -> void:
+	var t: Node = await _guest_in(6)
+	var g: BtGuest = t.guests[0]
+	var seen := {}
+	for what in t.own().signs.keys() + ["swing_long"]:
+		var word: String = BtShow.word(what)
+		if seen.has(word):
+			continue
+		seen[word] = true
+		for aside in [false, true]:
+			_place(nico(), 560, 280)
+			nico().set_state("idle")
+			_place(g.b, 600, 280)
+			if word == "PROP":
+				nico().equip_weapon("bat")
+			await frames(2)
+			g.tricks = 1
+			g.b.hold = false
+			_lands(g.b, what)
+			g.clock = 0
+			await until(func(): return g.trick_on and g.b.state == "attack", 150)
+			var before := lost
+			await frames(34)
+			check(not str(g.b.atk.anim) in ["jump_kick", "jump_punch", "dropkick"], "all back: %s: she stands on the floor while she calls it (%s)" % [word, g.b.atk.anim])
+			steer(Vector2(0, 1) if aside else Vector2.ZERO)
+			await until(func(): return not g.firm, 260)
+			steer(Vector2.ZERO)
+			check((lost > before) != aside, "all back: %s: %s" % [word, "he has stepped aside, and it misses" if aside else "it hits whoever stands there"])
+			await _over(g, 260)
+			nico().held = ""
+			nico().weapon_spr.visible = false
+			await until(func(): return nico().state == "idle" and g.b.state == "idle", 200)
+	check(seen.size() == t.own().echo.size(), "all back: that was the whole table (%d of %d)" % [seen.size(), t.own().echo.size()])
+	await _leave(t, "all back")
+
+## The call lasts more than a second, so everything can end in the middle of it: her round, her evening, his.
+func _mid_call() -> void:
+	for how in ["bell", "beaten", "floored", "give_up"]:
+		var t: Node = await _guest_in(6)
+		var g: BtGuest = t.guests[0]
+		_place(nico(), 560, 280)
+		_place(g.b, 600, 280)
+		g.tricks = 2 if how != "bell" else 1
+		g.b.hold = false
+		_lands(g.b, "slam_land")
+		g.clock = 0
+		await until(func(): return g.trick_on and g.b.state == "attack", 150)
+		await frames(20)
+		check(g.b.zone.visible and g.b.tell.visible, "mid call, %s: her mark lies on the floor" % how)
+		match how:
+			"bell":
+				g.b.hp = int(g.b.max_hp * 0.6)
+				check(await until(func(): return g.corner, 260) and not g.b.zone.visible and not g.b.in_armor_window() and not g.firm, "mid call: the bell waits for the blow, then both go")
+				check(await until(func(): return not g.corner, 1500) and g.b.scripted_anim == "" and g.round_no == 2, "mid call: round two")
+			"beaten":
+				g.b.hp = 1
+				var before := lost
+				check(await until(func(): return g.out, 10), "mid call: whoever has nothing left does not finish the word")
+				await frames(10)
+				check(lost == before and not g.b.zone.visible and not g.b.tell.visible and not g.b.in_armor_window() and g.b.spin == 0.0, "mid call: and nothing of it is left")
+				await until(func(): return w.top_menu() is ResultSheet, 1500)
+				await press_sheet("stay")
+				await frames(30)
+				tidy("mid call, " + how)
+				continue
+			"floored":
+				floor_him()
+				check(await until(func(): return w.top_menu() is ResultSheet, 900), "mid call: he goes down for good, and the sheet comes")
+				await press_sheet("stay")
+				await frames(60)
+				tidy("mid call, " + how)
+				continue
+		await _leave(t, "mid call, " + how)
+
 ## Her unannounced blows only shake him, however hard they are: the third star of the evening is a question of listening.
 func _shaken() -> void:
 	var t: Node = await _guest_in(6)
 	var g: BtGuest = t.guests[0]
-	for what in ["rook_uppercut", "e_counter", "jett_dash"]:
+	for what in ["rook_uppercut", "e_counter", "jett_dash", "rook_combo"]:
 		_place(nico(), 560, 290)
 		_place(g.b, 584, 290)
 		g.b.facing = -1
@@ -454,9 +536,11 @@ func _shaken() -> void:
 	check(await until(func(): return nico().state == "knockdown", 260) and g.trick_on, "shaken: what she has called out floors him")
 	await _over(g, 260)
 	await _leave(t, "shaken")
+	await frames(30)
+	check(nico().combo_limit == 3, "shaken: and in the street three in a row floor him, as ever (%d)" % nico().combo_limit)
 
 ## One button and the stick, and more than half a second until he believes his ears: he steps out of her lane whenever she calls. Three
-## evenings, and in at least two of them a whole round without lying on the floor (measured: 47 clean rounds of 60, in 20 evenings of 20).
+## evenings, and in at least two of them a whole round without lying on the floor (measured: 66 clean rounds of 72, in 24 evenings of 24).
 func _clean(button: String) -> void:
 	var stars := 0
 	for i in 3:
