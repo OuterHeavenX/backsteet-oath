@@ -648,17 +648,36 @@ func _asks() -> void:
 	After.over(After.parts.calls)
 	tidy("asks")
 
-## The parts are made while the title stands, or when somebody asks for them first.
+## The parts are made while the title stands, behind the curtain, or when somebody asks for them first.
 func _made() -> void:
-	check(After.parts.size() == After.PARTS.size() and Act4.parts.size() == Act4.PARTS.size(), "made: all of them are there for whoever asks (%d, %d)" % [After.parts.size(), Act4.parts.size()])
+	await evening("oq_kettle", "x:700")
+	check(After.parts.size() == After.PARTS.size() and Act4.parts.size() == Act4.PARTS.size(), "made: after the ending all of them are there (%d, %d)" % [After.parts.size(), Act4.parts.size()])
 	check(After._waiting.is_empty() and not After.warm_up() and not Act4.warm_up(), "made: nothing is left to do")
-	check(After.parts.keys() == After.PARTS, "made: in their order")
+	check(After.parts.keys() == After.PARTS and Act4.parts.keys() == Act4.PARTS, "made: in their order")
 	check(Story.prop_uses.has("hatch") and Story.prop_uses.has("sx_mailcar") and Story.prop_uses.size() > 40, "made: the things of the rooms know whom to call (%d)" % Story.prop_uses.size())
+	var keep := GameState.to_dict()
+	var uses := Story.prop_uses.duplicate()
+	var errands := Story.errand_calls.duplicate()
+	var host: PartsHost = load("res://scripts/act4/act4.gd").new()      # a second one, from its first moment on
+	add_child(host)
+	check(host._made.is_empty() and host._waiting.size() == Act4.PARTS.size(), "made: nobody is there before somebody asks")
+	GameState.reset_new_game()
+	check(host.parts.keys() == ["west"] and host.wants("retry_oq_kettle") and not host.wants("talk_tuck"), "made: a new game asks for one of them (%s)" % [host.parts.keys()])
+	check(host.warm_up() and host.parts.size() == 2, "made: one more behind every curtain (%d)" % host.parts.size())
+	GameState.stage = "dockgate"
+	check(host.parts.keys() == Act4.PARTS and not host.warm_up(), "made: when the story needs them all are there (%d)" % host.parts.size())
+	host.free()
+	Story.prop_uses = uses
+	Story.errand_calls = errands
+	GameState.from_dict(JSON.parse_string(JSON.stringify(keep)))
 	var title: Control = load("res://scenes/title.tscn").instantiate()
 	add_child(title)
-	for i in 60:
+	var saved: bool = range(1, SaveService.SLOTS + 1).any(func(i): return title._far(SaveService.slot_info(i)))
+	check((title._rest <= 50) == saved and title._far({"stage": "a4_date"}) and title._far({"stage": "intro", "ng_cycle": 1}) and not title._far({"stage": "market"}) and not title._far({}), "made: the title only begins with it for a game that needs it")
+	title._rest = 3
+	for i in 30:
 		await get_tree().process_frame
-	check(title._rest > 1000000, "made: the title has nothing to do for them any more")
+	check(title._rest > 1000000, "made: and stops when all are there")
 	title.queue_free()
 	await get_tree().process_frame
 	get_tree().root.theme = UIKit.build_theme()

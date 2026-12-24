@@ -10,7 +10,8 @@ var blink := 0.0
 var logo: TextureRect
 var street: TitleStreet
 var drift_t := 0.0
-var _rest := 50                         # pictures until the next part is made, see _warm_up
+var _rest := NEVER                      # pictures until the next part is made, see _warm_up
+const NEVER := 1 << 40
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -65,15 +66,21 @@ func _ready() -> void:
 	add_child(menu_layer)
 	if Audio.unlocked:
 		_start()
+	if range(1, SaveService.SLOTS + 1).any(func(i): return _far(SaveService.slot_info(i))):
+		_rest = 50
 
-## The scenes of Act IV and of the evenings after it are read while the title stands (PartsHost.warm_up): one piece, then a few pictures
-## without. Nobody's finger waits for it; what is missing when a game begins comes behind its curtain.
+## A saved game that has come to the later acts.
+func _far(si: Dictionary) -> bool:
+	return int(si.get("ng_cycle", 0)) > 0 or GameState.stage_index(str(si.get("stage", ""))) >= GameState.stage_index("neon")
+
+## If there is one, the scenes of Act IV and of the evenings after it are read while the title stands (PartsHost.warm_up): one piece, then a
+## few pictures without. What is still missing when a game begins comes behind its curtain.
 func _warm_up() -> void:
 	_rest -= 1
 	if _rest <= 0:
 		_rest = 5
 		if not Act4.warm_up() and not After.warm_up():
-			_rest = 1 << 40
+			_rest = NEVER
 
 func _process(delta: float) -> void:
 	_warm_up()
