@@ -1153,7 +1153,7 @@ func _hint(id: String) -> void:
 		hint(id)
 
 func objective() -> String:
-	if After.job == null and GameState.room == "sx_landing" and GameState.check("gate:line & !ah:arthur>=2") and not GameState.check("sx_canal_open & !ah:canal"):
+	if After.job == null and GameState.room == "sx_landing" and GameState.check("gate:line & !ah:arthur>=2") and not GameState.check("sx_canal_open & !ah:canal | ah:arthur==1 & sx_sea_open"):
 		return words("at_board")                 # he is down there: nobody tells him to take the cage
 	if After.job != self or not service:
 		return ""
@@ -1183,6 +1183,8 @@ func lamp_way(lamp: Dictionary) -> Dictionary:
 	if GameState.check("gate:line"):
 		match str(lamp.get("id", "")):
 			"sx_day":                        # the first train: from the ticket on that goes on above the ground
+				if GameState.check("ah:arthur==1 & sx_sea_open"):
+					return After.parts.story.step_way("ah:arthur==1", ["sx_sea", 582])
 				if GameState.check("ah:arthur>=2 & !ah:price"):
 					return After.parts.story.step_way("!ah:price", ["oq_kettle", 460])
 				if GameState.check("ah:price"):

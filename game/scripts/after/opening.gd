@@ -139,6 +139,8 @@ func letter_way(l: Dictionary) -> Dictionary:
 	if no == 11 and not due_now(11):          # before the first train nobody can be asked: that comes first
 		var first: Dictionary = {"text": short("lamp bus"), "do": to_arthur} if has("sx_day") else After.parts.line.lamp_way({"id": "sx_day"})
 		first["says"] = short("ah_mail_yet" if has("sx_day") else "ah_mail_day")
+		if has("sx_day") and int(book().get("plaque", 0)) == 0:      # the game was closed before they went up: he sits up there, and before that he knows of no plaque
+			first["do"] = _by_bus.bind("bw_steps", 585)
 		return first
 	var to := _where(no)
 	var way := {"text": short("lamp bus"), "do": _by_bus.bind(str(to[0]), int(to[1]))}
