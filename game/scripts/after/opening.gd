@@ -1563,6 +1563,8 @@ func _step6(r: int) -> void:
 		_gold(room, 1.0, 0.1)
 		_arrived_plate(room)
 		await dark(false, 0.8)
+		if not _ok(room, r):
+			return
 	room.set_cutscene(true)
 	Story.busy = true
 	save()

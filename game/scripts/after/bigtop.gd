@@ -1189,6 +1189,7 @@ func _eat() -> void:
 
 func dropped() -> void:
 	state = ""
+	_gave = 0                       # another game may be opened now, and nobody gave him a hat there
 	_left = {}
 	men = []
 	guests = []
