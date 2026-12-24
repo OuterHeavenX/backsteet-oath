@@ -48,6 +48,11 @@ than five minutes: run its parts side by side (`ONLY=`).
   the lamp map offers, plays the calls, evenings and services it leads to, and goes where a scene is waiting. One line for every
   lamp he tried, and the sums (minutes, level, tickets, times on the floor) at the end. `UNTIL=100` plays on to the last lamp (hours: give it `MINUTES=`),
   `PLACE=line_4` only the lamps of one place, `SAVE=finished` a game with fourteen lamps, `FLAGS=a,b` flags set at the start.
+  What he does besides fighting is in `after_person.gd`, and it is all buttons: doors, streets and the bus, the pause menu and the lamp map with
+  the arrow keys, letters, line three, what the line at the top of the screen says, the tricks for the stars, and the brass key (or one more turn
+  from the hat tree) for a lamp he has failed at three times. With `UNTIL=100` he goes on until the roof and the wedding are behind him, and plays
+  one evening more. `SAVE` also takes the absolute path of a save; `KEEP=<folder>` writes one after every new lamp (`save_<number>.json`), so
+  that a long run can be taken up again where it stood; `TRIES` is how often he goes for one lamp before he gives it up (3).
 - `ONLY=monkey` of `after_play` presses anything at any time, on keys and on glass, in calls, evenings, services and menus: he may never be left
   where no button does anything. `MINUTES=4` of the game, `SEED=`, `KIND=call,tent,line,walk` only these, `HANDS=pad` or `touch`.
 
