@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## tonight, and the lamp scene. The kinds are quiet dummies (after_quiet_kind.gd) wherever it is not about them.
 
 const PARTS := ["deal_young", "deal_town", "deal_end", "deal_lamps", "deal_all", "first", "show", "signoff", "losses", "middle", "wrong", "streets", "keep", "young", "ngplus",
-	"ways", "closed", "nudge", "moment", "line3", "lamp_here", "lamp_there", "rhythm", "rain", "tess", "sleepers", "baby", "shy", "shyhit", "big", "window",
+	"ways", "closed", "nudge", "moment", "line3", "lamp_here", "lamp_there", "lamp_pause", "father", "rhythm", "rain", "tess", "sleepers", "baby", "shy", "shyhit", "big", "window",
 	"friend", "price", "heat5", "whistle", "tuna", "bus", "fish", "cart", "cab", "pipes", "gate", "tide", "jets", "still", "fall", "looks", "panes"]
 const KINDS := ["clear", "shutter", "paint", "chase", "duel", "dark", "walk", "carry", "haul", "hat", "odd"]
 const QUIET := "res://tests/after_quiet_kind.gd"
@@ -621,12 +621,51 @@ func _lamp_there() -> void:
 	await frames(24)
 	await tap("kick", 3)
 	check(await until(func(): return w.top_menu() is ResultSheet, 30), "lamp_there: a tap ends it")
+	check(w.top_menu().data.lamps == ["nc_ironworks_1"], "lamp_there: the sheet has the lamp on it (%s)" % [w.top_menu().data.lamps])
 	await _ends("go")
 	check(await _ride(), "lamp_there: and on to the next one")
 	c.give_up()
 	await until(func(): return After.job == null and not w.transitioning, 900)
 	await frames(60)
 	tidy("lamp_there")
+
+## The black has just gone from the street with the lamp, and the scene has not begun: whoever pauses here cannot hang up a call he has won.
+func _lamp_pause() -> void:
+	await _city()
+	c.book().merge({"shows": 1, "at": {"ironworks": 1}}, true)
+	c.take("nc_iy_shift")
+	await _ride()
+	check(c.quit_word() != "", "lamp_pause: in the call he may hang up")
+	var tickets: int = Pay.have()
+	c.kind.says = "won"
+	check(await until(func(): return room() != null and room().room_id == "iy_spur" and w.can_open_menu(), 900), "lamp_pause: there is such a moment")
+	check(c.state == "lamp" and c.quit_word() == "", "lamp_pause: he cannot hang up any more (%s)" % c.quit_word())
+	w.open_pause()
+	await frames(20)
+	w.close_all_menus()
+	check(await until(func(): return w.top_menu() is ResultSheet, 600), "lamp_pause: the sheet comes all the same")
+	check(w.top_menu().data.lamps == ["nc_ironworks_1"] and Pay.have() == tickets + 3 + int(w.top_menu().data.tickets), "lamp_pause: paid once (%d, then %d)" % [tickets, Pay.have()])
+	await _ends("stay")
+	await until(func(): return After.job == null and not w.transitioning, 900)
+	await frames(300)
+	check(After.lamps.burns("nc_ironworks_1") and Pay.have() == tickets + 3 + 3, "lamp_pause: and not a second time")
+	tidy("lamp_pause")
+
+## The baby has slept through it: its father says so out of his window, over his head and not before his face.
+func _father() -> void:
+	await _city()
+	c.book().merge({"shows": 1, "won": 3, "taken": 3}, true)
+	GameState.set_flag("lamp_list", false)
+	_deal_it("nc_cm_fong", ["sleepers"])
+	c.take("nc_cm_fong")
+	await _ride()
+	c.kind.says = "won"
+	await until(func(): return c.state == "over", 60)
+	var said: Array = room().bubbles.filter(func(q): return is_instance_valid(q) and q.spot != Vector2.INF)
+	check(said.size() == 1 and said[0].pane > 0.0, "father: he speaks from his window (%d)" % said.size())
+	await frames(30)
+	await snap("father")
+	await _done("father")
 
 func _rhythm() -> void:
 	await _city()
@@ -869,6 +908,9 @@ func _ground(what: String, id: String) -> void:
 func _strip(what: String, id: String) -> void:
 	await _ground(what, id)
 	c.twists._next = 0
+	if c.twists._hazard().has("look"):               # what drives through is unpacked behind the curtain
+		for pic in {"bus": ["night_bus"], "cart": ["yard_cart"], "cab": ["night_cab", "night_cab_l"]}[c.twists._hazard().look]:
+			check(Ahead._held.get("thing:" + pic) != null, "%s: %s is there before it comes" % [what, pic])
 	check(await until(func(): return not room().lane_hazards.is_empty(), 60), what + ": it warns")
 	var h: LaneHazard = room().lane_hazards[0]
 	check(h.warn >= (48 if h.is_ring else 70), what + ": long enough (%d)" % h.warn)

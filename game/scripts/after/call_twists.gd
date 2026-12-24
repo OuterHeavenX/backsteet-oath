@@ -115,7 +115,8 @@ func ahead() -> Array:
 		var h := _hazard()
 		res.append_array(["fx:splash", "sfx:splash", "sfx:whoosh", "sfx:jet_shimmer", "sfx:" + str(h.get("cue", "whoosh"))])
 		if h.has("look"):
-			res.append("thing:" + str(h.look))
+			for side in ["right", "left"]:       # (the name of what drives is not that of its picture)
+				res.append("thing:" + str(Rider.RIDES[h.look][side]))
 	return res
 
 ## The first big one of the call: call_kind.gd asks for one H in its crew, and here he gets his size.
@@ -545,7 +546,7 @@ func over(won: bool) -> void:
 		var at: Vector2 = panes.list[0].at
 		panes.list[0].on = true
 		panes.list[0].head = true
-		room.call_from(Vector2(clampf(at.x, room.cam_left() + 70.0, room.cam_right() - 70.0), at.y + 8.0), Act4Part.short("call father"), 2.0)
+		_from_window(at, Act4Part.short("call father"), 2.0)
 	if shy != null and is_instance_valid(shy):
 		var s := _hands_down()
 		if won:
