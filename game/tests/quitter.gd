@@ -327,7 +327,7 @@ func _calm(limit: int) -> void:
 	var i := 0
 	while i < limit and still < 30:
 		var w := _world()
-		if w != null and w.can_open_menu() and (not Story.busy or how == "new") and not SceneFlow.is_black() and not SceneFlow.busy and (After.job == null or _goes_on()):
+		if w != null and w.can_open_menu() and (not Story.busy or how == "new" or _walks_her()) and not SceneFlow.is_black() and not SceneFlow.busy and (After.job == null or _goes_on()):
 			still += 1
 		else:
 			still = 0
@@ -336,6 +336,10 @@ func _calm(limit: int) -> void:
 		await get_tree().physics_frame
 		i += 1
 	check(still >= 30, "it becomes quiet again (%s)" % _state())
+
+## The walk home at sunrise is a scene in which his own stick moves the two of them: Story is busy, and the menu opens all the same.
+func _walks_her() -> bool:
+	return GameState.has_flag("a4_evening") and not GameState.has_flag("act4_done")
 
 ## A game that was closed in the middle of a job can begin there again (AfterPart.resumes). Once he has given it up it is over.
 func _goes_on() -> bool:
