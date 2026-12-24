@@ -90,7 +90,7 @@ func _tree_told(room: Node) -> void:
 		return                           # (in a story told again he knows the tree)
 	if not early and not GameState.check("gate:prizes & lamp_list"):
 		return
-	if await wait(room, 2.5) and After.job == null and not room.cutscene and not Story.busy and not world.dialogue_active() and not has(told):
+	if await wait(room, 2.5) and After.job == null and not room.cutscene and not Story.busy and not world.dialogue_active() and not has(told) and not has("ah_prizes"):
 		if early:
 			flag("ah_tickets_told")
 		else:

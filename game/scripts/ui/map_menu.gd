@@ -3,6 +3,7 @@ extends Menu
 ## District map with current location. In bus mode, lists unlocked stops for fast travel.
 
 var bus_mode := false
+var says: Label                      # the line above the stops
 const DISTRICTS := ["old_quarter", "canal_market", "ironworks", "neon_mile", "underline", "floodgate", "warehouse", "uptown", "boardwalk"]
 const DEFAULT_POS := {"old_quarter": [98, 111], "canal_market": [165, 152], "ironworks": [235, 98], "neon_mile": [306, 133], "underline": [332, 206], "floodgate": [369, 171], "warehouse": [428, 207], "uptown": [378, 67], "boardwalk": [39, 132]}
 
@@ -39,7 +40,8 @@ func build() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.custom_minimum_size = Vector2(220, 0)
 	row.add_child(col)
-	col.add_child(SheetKit.wrap("River Line bus. Stops unlock when you visit them.", 9.5, UIKit.DIM))
+	says = SheetKit.wrap("River Line bus. Stops unlock when you visit them.", 9.5, UIKit.DIM)
+	col.add_child(says)
 	var stops: Array = bus.stops.keys().filter(func(s): return s != GameState.room and GameState.check(str(bus.get("stops_if", {}).get(s, ""))))
 	var list := col
 	if stops.size() > 4:                    # more than fit beside the map: the list scrolls, "Stay here" stays put
@@ -165,7 +167,8 @@ func _ride(stop: String) -> void:
 	var price: int = host.bus_fare()
 	if not GameState.spend(price):
 		Audio.sfx("deny")
-		host.toast(POOR)
+		says.text = POOR                     # (what is said on the street lies behind this sheet)
+		says.add_theme_color_override("font_color", UIKit.MUSTARD)
 		return
 	Audio.sfx("bus_horn")
 	var w = host

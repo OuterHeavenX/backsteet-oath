@@ -2733,8 +2733,9 @@ func _lacey(_room: Node, npc: NPC) -> void:
 
 # ---------------------------------------------------------------- Alley Cat Cup
 func _bigmo(room: Node, npc: NPC) -> void:
+	var go := "cup_go" if room.room_id != "nm_backalley" else "cup_again"      # (in the alley itself there is no door to go through)
 	if GameState.has_flag("cup_entry"):
-		await _say("cup_go")
+		await _say(go)
 		return
 	if Quests.available("cup") or Quests.state("cup") == "failed":
 		await _say("cup_offer" if Quests.state("cup") != "done" else "bigmo_1")
@@ -2748,7 +2749,7 @@ func _bigmo(room: Node, npc: NPC) -> void:
 			if Quests.state("cup") != "done":
 				Quests.start("cup")
 			GameState.set_flag("cup_entry")
-			await _say("cup_go")
+			await _say(go)
 		return
 	await _chat(npc)
 
@@ -2756,6 +2757,7 @@ func _cup_start(room: Node) -> void:
 	busy = true
 	GameState.set_flag("cup_entry", false)
 	GameState.set_flag("cup_running")
+	room.fired_events.erase("cup_start")      # whoever pays Big Mo again right here plays again right here
 	var p: Player = room.player
 	if p.held != "":
 		held_weapon_for_cup = p.held

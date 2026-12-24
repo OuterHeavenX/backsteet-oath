@@ -204,6 +204,18 @@ func _fare() -> void:
 		GameState.cash = cash
 		var cards: Array = After.pause_cards().filter(func(c): return "bus $" in str(c.get("sub", "")))
 		check(cards.size() == 2 and cards.all(func(c): return c.off == (cash < 2)), "fare: %d cards of the pause with $%d" % [cards.size(), cash])
+	# .. and so does the sheet at the stop: what is said on the street would lie behind it
+	GameState.cash = 1
+	GameState.bus_stops = {"oq_kettle": 1, "cm_gate": 1}
+	w.open_bus()
+	await frames(5)
+	var stop := w.top_menu() as MapMenu
+	check(stop != null and stop.says.text != MapMenu.POOR, "fare: the sheet at the stop")
+	if stop != null:
+		stop._ride("cm_gate")
+		await frames(2)
+		check(w.top_menu() == stop and stop.says.text == MapMenu.POOR and stop.says.is_visible_in_tree() and GameState.cash == 1, "fare: it says why, itself")
+	w.close_all_menus()
 
 ## The map with nothing, with the twenty-eight of a finished game and with everything on it, in its three shapes.
 func _city() -> void:

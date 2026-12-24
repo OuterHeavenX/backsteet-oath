@@ -355,3 +355,20 @@ func q_cup() -> void:
 		await frames(1)
 	await advance_dialogue()
 	check(Quests.state("cup") == "done" and "champion_wraps" in GameState.gear, "cup won")
+	cash0 = GameState.cash
+	await talk_to("bigmo", 0)                                       # another round, paid for where he stands: it begins there and then
+	for i in 600:
+		if Story.cup_timer > 0.0 and GameState.has_flag("cup_running"):
+			break
+		await frames(1)
+	check(GameState.cash == cash0 - 10 and GameState.has_flag("cup_running") and not GameState.has_flag("cup_entry") and w.room.room_id == "nm_backalley",
+		"a second Cup begins in the alley, without leaving it first")
+	for i in 60 * 40:
+		if not GameState.has_flag("cup_running") and i > 200:
+			break
+		_knock_out_enemies()
+		if w.dialogue.active:
+			await advance_dialogue()
+		await frames(1)
+	await advance_dialogue()
+	check(GameState.quests.cup.times == 2 and not Story.busy, "and is won like the first")

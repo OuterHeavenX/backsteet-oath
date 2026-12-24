@@ -1589,6 +1589,13 @@
     "Through the alley door, champ! Big Mo's alley is right behind me. The clock starts when you walk in!"
    ]
   ],
+  "cup_again": [
+   [
+    "bigmo",
+    "happy",
+    "You're standing in it, champ! Clock starts now!"
+   ]
+  ],
   "cup_win": [
    [
     "bigmo",
