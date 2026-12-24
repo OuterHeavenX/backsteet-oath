@@ -707,7 +707,7 @@ func _things() -> void:
 				if id == "":
 					continue
 				known[id] = true
-				if Story.prop_uses.has(id):
+				if Story.use_of(id).is_valid():
 					continue
 				var line := ""
 				for l in Content.looks.get(id, []):
