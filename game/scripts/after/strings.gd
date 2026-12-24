@@ -55,6 +55,8 @@ func _ready() -> void:
 	_tex = SpriteLib.tex("res://assets/lamps/str_%s.png" % place)
 	var ex: Dictionary = rules().get("rooms", {}).get(room.room_id, {})
 	y = float(ex.get("y", rules().get("y", 30.0)))
+	# where the screen cuts off the sky (a phone, a small tablet) they hang so much lower that they can be seen
+	y = maxf(y, 5.0 - minf(0.0, room.world.playfield_top()))
 	_skip = ex.get("skip", [])
 	bays = int(room.width / BAY)
 	x0 = (room.width - bays * BAY) * 0.5

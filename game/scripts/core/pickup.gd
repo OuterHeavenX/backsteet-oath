@@ -99,7 +99,7 @@ func _auto_collect() -> void:
 			var h := GameState.heal(amount)
 			room.player.hp = GameState.hp
 			Audio.sfx("eat")
-			room.float_text(position + Vector2(0, -20), "+%d HP" % h, Color(1, 0.6, 0.6))
+			room.float_text(position + Vector2(0, -20), "+%d HP" % h if h > 0 else "FULL", Color(1, 0.6, 0.6))
 		"key":
 			GameState.give_key(key_id)
 			Audio.sfx("quest_update")

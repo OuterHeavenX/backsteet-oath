@@ -693,6 +693,8 @@ func ah_drum6(room) -> void:
 	room.vis.life.play("an_walter", "play")
 	Audio.play_music("late_piano", 0.6)
 	face(p, -1 if p.position.x > f.position.x else 1)
+	if p.position.y > 296.0:                 # a phone would cut off his feet at the front of the ring
+		st._go(room, p, Vector2(p.position.x, 290.0), 90.0)
 	if await st._rest(room, 0.8):
 		st._go(room, f, Vector2(690, 262), 60.0)
 		await st._rest(room, 1.6)

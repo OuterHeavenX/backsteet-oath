@@ -27,12 +27,12 @@ The lift in the old winding house goes down to a kitchen with a railway in it. F
 |-|-|
 |SERVICE|one run, from the landing or an open station until GO HOME or a knock-out|
 |SECTION|the way between two stations: three stops and the station at its end|
-|coin|unit of pay: 2% of the present level's XP bar and $(5 + level / 2), times THROUGH, times (1 + 0.15 x heat)|
+|coin|unit of pay: 2% of the present level's XP bar and $(5 + level / 2), times THROUGH, times (1 + 0.25 x heat)|
 |THE BAG|XP, cash and fair tickets of this service that have not gone up yet. Letters, records, people, hats and prizes are never in it: **a thing with a name is never lost**|
-|THROUGH x1.25|0.25 more for each station passed without sending up: x1, x1.25, x1.5, x1.75, x2 at most. It counts for coins earned from then on, not for what is in the bag|
+|THROUGH x1.2|0.2 more for each station passed without sending up: x1, x1.2, x1.4, x1.6 at most. It counts for coins earned from then on, not for what is in the bag|
 |HEAT|0 to 10, chosen on the board (after Opening Day), rules in section 15|
 
-**Worked example, level 18** (bar 3,075 XP, a coin is 61 XP and $14): section with doors of 2, 3 and 0 coins and the station's 3 = 8 coins = 16% of the bar and $112 in 4 minutes; fighters' own XP about as much again. The whole line without sending: 8 x (1 + 1.25 + 1.5 + 1.75) = 44 coins = 88% and $616; with sending at every station 32 coins = 64% and $448. Three sections without sending, 12 minutes: 30 coins = 60%.
+**Worked example, level 18** (bar 3,075 XP, a coin is 61 XP and $14): section with doors of 2, 3 and 0 coins and the station's 3 = 8 coins = 16% of the bar and $112 in 4 minutes; fighters' own XP about as much again. The whole line without sending: 8 x (1 + 1.2 + 1.4 + 1.6) = 41.6 coins = 83% and $582; with sending at every station 32 coins = 64% and $448. Three sections without sending, 12 minutes: 28.8 coins = 58%.
 Fair tickets: 1 for every stop that is not a rest (tea, telephone), 1 for the station, +1 for a door of 3 coins. About one a minute.
 
 ## 3. The ways
@@ -734,7 +734,7 @@ One line on the board before each service, dealt from the ten, never the last on
 |`unseen`|"Past the patrol lamp, unseen. It keeps them keen."|`dark` with 3 coins (after Opening Day: four found)|
 |`thirsty`|"No tea today. We're out of cups."|a section without `tea`, once|
 |`post`|"One sack to the tube. It's mostly apologies."|`mail`, no longer than 45 s|
-|`through`|"The whole line without sending up. I want to see if anybody still can."|Lamplight Pier with THROUGH x1.75|
+|`through`|"The whole line without sending up. I want to see if anybody still can."|Lamplight Pier with THROUGH x1.6|
 |`found`|"Bring somebody back. There's always somebody."|`lost`|
 |`early`|"Fifteen seconds to spare before the train. Show me."|`express` with 0:15 or more|
 |`hat`|"Catch a hat. With your head, if possible."|a hatbox hat worn into a station|
@@ -895,7 +895,7 @@ Urn, white apron over the uniform, cap on a hook. One line a visit, in turn.
 - *New Game+:* `ng_mult` as everywhere. Before `act4_done` the lift stands still again; stations, people, records, best values, `sx_day` stay (**needs 5**: `line_ever` survives), and nobody down there has forgotten him.
 
 ```json
-"line":{"coin_xp":0.02,"coin_cash":[5,0.5],"heat_pay":0.15,"through":0.25,"through_max":2.0,"station_heal":0.25,"lost_share":0.5,
+"line":{"coin_xp":0.02,"coin_cash":[5,0.5],"heat_pay":0.25,"through":0.2,"through_max":1.6,"station_heal":0.25,"lost_share":0.5,
 "crew":{"base":3,"sec2":1,"sec5":1,"heat4":1,"max":6},"minute":[240,300],"window":[50,60],"at_once":[3,2],"no_time":300,
 "gate":{"secs":40,"per_man":3},"trunks":{"every":110,"warn":70,"front":230,"share":0.08,"count":14},"tide":{"every":480,"warn":84,"push":110},
 "car":{"speed":36,"foes":7,"every":330,"share":0.05},"express":{"secs":[45,60]},"dark":{"seen":[18,27],"speed":50},"hush":{"near":70},"mail":{"speed":0.75,"secs":75},

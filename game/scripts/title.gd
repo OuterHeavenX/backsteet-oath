@@ -10,6 +10,8 @@ var blink := 0.0
 var logo: TextureRect
 var street: TitleStreet
 var drift_t := 0.0
+var _rest := NEVER                      # pictures until the next part is made, see _warm_up
+const NEVER := 1 << 40
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -64,8 +66,24 @@ func _ready() -> void:
 	add_child(menu_layer)
 	if Audio.unlocked:
 		_start()
+	if range(1, SaveService.SLOTS + 1).any(func(i): return _far(SaveService.slot_info(i))):
+		_rest = 50
+
+## A saved game that has come to the later acts.
+func _far(si: Dictionary) -> bool:
+	return int(si.get("ng_cycle", 0)) > 0 or GameState.stage_index(str(si.get("stage", ""))) >= GameState.stage_index("neon")
+
+## If there is one, the scenes of Act IV and of the evenings after it are read while the title stands (PartsHost.warm_up): one piece, then a
+## few pictures without. What is still missing when a game begins comes behind its curtain.
+func _warm_up() -> void:
+	_rest -= 1
+	if _rest <= 0:
+		_rest = 5
+		if not Act4.warm_up() and not After.warm_up():
+			_rest = NEVER
 
 func _process(delta: float) -> void:
+	_warm_up()
 	drift_t += delta
 	if logo and logo.modulate.a >= 1.0:
 		logo.position.y = sin(drift_t * 0.8) * 1.2
@@ -75,6 +93,8 @@ func _process(delta: float) -> void:
 		press_label.text = {"touch": "TAP TO START", "gamepad": "PRESS ANY BUTTON"}.get(InputPrompts.kind, "PRESS ANY KEY")
 
 func _input(event: InputEvent) -> void:
+	if not event is InputEventMouseMotion:
+		_rest = maxi(_rest, 30)
 	if started:
 		return
 	if (event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton or event is InputEventScreenTouch) and event.is_pressed():
@@ -114,8 +134,9 @@ func _build_main() -> void:
 	if not OS.has_feature("web"):
 		btns.append(entry.call("Quit", func(): get_tree().quit()))
 	btns[0].accent = UIKit.MUSTARD
-	btns[0].fit()
-	for b in btns:
+	for b in btns:                       # as tall as a finger likes, as long as all of them fit below the logo
+		b.most = (get_viewport_rect().size.y - 22.0 - 106.0) / btns.size() - 2.0
+		b.fit()
 		main_box.add_child(b)
 	main_box.modulate.a = 0.0
 	await get_tree().process_frame

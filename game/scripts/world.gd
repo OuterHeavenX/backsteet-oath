@@ -189,6 +189,8 @@ func _load_room(id: String, spawn: String, first: bool = false) -> void:
 		id = "oq_kettle"
 		spawn = "west"
 	SpriteLib.clear_room_cache(str(Content.room(id).get("district", "")), After.job.cast() if After.job != null else [])
+	if not first and not Act4.warm_up():      # the scenes of the later acts, one piece behind every curtain (PartsHost.parts)
+		After.warm_up()
 	if first:
 		After.resume(id)      # the game was closed at a stop of the line: the ride goes on, so nobody else may think this is a quiet evening
 	GameState.room = id

@@ -18,7 +18,8 @@ folders the whole is called *after*; players only ever read A HUNDRED LAMPS.
   (unless `saves_here()`), and every street belongs to it.
 - A **part** is a file named in `After.PARTS` and `extends AfterPart` (`part.gd`). Functions are found by their **names**:
   `talk_<npc>` `use_<prop>` `enter` `leave` `intro_<boss>` `beaten_<boss>` `errand_<kind>` `clear_<wave>` `<event>`; the list is at the head of
-  `core/parts_host.gd`. No two parts may have the same one, except `talk_ enter leave defeat`, which everybody is asked for
+  `core/parts_host.gd`. The parts are made one by one while the title stands and behind the curtain between two rooms; a new game does not wait
+  for them (`needed()`: all of them from the stage `neon` on). No two parts may have the same one, except `talk_ enter leave defeat`, which everybody is asked for
   (`after_unit_tests`, part `names`, watches it).
 - **What is remembered** lies in `GameState.after.<book>`: `calls bigtop line line_ever story purse flags lamps`; a part reads its own with `book()`. Flags with
   the heads `nc_ bt_ sx_ ah_ lamp_ prize_` live there too and outlast New Game+; a damaged book is put right when it is loaded.

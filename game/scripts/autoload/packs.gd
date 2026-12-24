@@ -48,7 +48,8 @@ func missing(room_id: String) -> Dictionary:
 func start() -> void:
 	if packs.is_empty():
 		return
-	_saved = range(1, SaveService.SLOTS + 1).filter(SaveService.has_save).map(func(i): return str(SaveService.slot_info(i).get("stage", "")))
+	_saved = range(1, SaveService.SLOTS + 1).filter(SaveService.has_save).map(SaveService.slot_info) \
+		.map(func(si): return "epilogue" if int(si.get("ng_cycle", 0)) > 0 else str(si.get("stage", "")))      # New Game+ brings everything along
 	_next()
 	set_process(true)
 

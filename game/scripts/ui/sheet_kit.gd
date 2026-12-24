@@ -546,6 +546,7 @@ class Card extends Button:
 	var accent := Color(0, 0, 0, 0)
 	var chevron := false
 	var pad := Vector2(9, 4)
+	var most := INF                  # no taller than this for a finger's sake, where a whole list has to fit on the screen
 	var _min_w := 0.0
 
 	func _init() -> void:
@@ -579,7 +580,7 @@ class Card extends Button:
 		box.offset_top = pad.y
 		box.offset_bottom = -pad.y
 		var m := box.get_combined_minimum_size()
-		custom_minimum_size = Vector2(maxf(_min_w, m.x + left + right), maxf(m.y + pad.y * 2.0, SheetKit.thumb()))
+		custom_minimum_size = Vector2(maxf(_min_w, m.x + left + right), maxf(m.y + pad.y * 2.0, minf(SheetKit.thumb(), most)))
 
 	func _draw() -> void:
 		box.modulate.a = 0.45 if disabled else 1.0

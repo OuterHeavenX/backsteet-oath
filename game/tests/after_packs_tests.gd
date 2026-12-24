@@ -106,8 +106,8 @@ func _ways() -> void:
 ## rings in the third act of a first game, and nobody shall stand in the dark in the middle of that scene until 70 MB are there.
 func _in_time() -> void:
 	var text := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/export_web.py"))
-	var rows := RegEx.create_from_string("need=\"(\\w+)\", fetch=\"(\\w+)\"").search_all(text)
-	check(rows.size() == 1 and rows[0].get_string(1) == "calls_told", "in_time: one file waits for a condition, the calls (%d)" % rows.size())
+	var rows := RegEx.create_from_string("need=\"([^\"]+)\", fetch=\"(\\w+)\"").search_all(text)
+	check(rows.size() == 1 and "calls_told" in rows[0].get_string(1).split(" | "), "in_time: one file waits for a condition, the calls (%d)" % rows.size())
 	var fetched := GameState.stage_index(rows[0].get_string(2))
 	await start("int_records", "south", "rooftops", ["-tess_raid_done", "-act4_done", "-tess_roof_done", "-tess_truth_told"])
 	var rings := -1

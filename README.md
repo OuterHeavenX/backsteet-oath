@@ -78,7 +78,7 @@ screen can show; the game fetches the others by itself, one after the other, whi
 | `index.pck` | the game, Old Quarter and Canal Market, everybody who can be met there | before the title screen |
 | `later1.pck` | the rooms and the music of the Ironworks and Neon Mile | after the title screen |
 | `later2.pck` | Floodgate, the warehouse, the Underline | after that |
-| `later3.pck` | Act IV: boardwalk, uptown, its people, its songs, the photographs of the ending | once a story on this device has reached Floodgate |
+| `later3.pck` | Act IV: boardwalk, uptown, its people, its songs, the photographs of the ending; hats, strings of lights, the lamp map and the letters of the evenings after it | once a story on this device has reached Neon Mile |
 | `later4.pck` | what lies below and beside the pier: the seven places of Line 4 and the Big Top, their people and their music | once a story on this device has reached the tower of Act IV |
 
 Whoever gets to a door before the file behind it has arrived sees a bar with the progress, and when nothing has come in for eight seconds the button

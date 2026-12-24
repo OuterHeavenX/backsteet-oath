@@ -4,7 +4,7 @@ extends "res://tests/after_base.gd"
 ## turns, conditions, the cards of the pause menu, closed streets, what is left when a job is over, other people behind the curtain.
 
 const PARTS := ["tricks", "hats", "offers", "hearts", "dark", "gate", "returns", "gentle", "deck", "guests", "words", "pause", "street", "up",
-	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture", "asks"]
+	"resume", "company", "cast", "mood", "patrol", "overlay", "names", "key", "stripes", "bells", "tones", "strips", "things", "gesture", "asks", "made", "early"]
 
 func _tricks() -> void:
 	await evening("oq_kettle", "x:700")
@@ -647,3 +647,78 @@ func _asks() -> void:
 	check(not After.start(After.parts.bigtop) and After.job == After.parts.calls and After.began == from, "asks: the tent has to wait, and the call keeps its beginning (%s, %s)" % [from, After.began])
 	After.over(After.parts.calls)
 	tidy("asks")
+
+## The parts are made while the title stands, behind the curtain, or when somebody asks for them first.
+func _made() -> void:
+	await evening("oq_kettle", "x:700")
+	check(After.parts.size() == After.PARTS.size() and Act4.parts.size() == Act4.PARTS.size(), "made: after the ending all of them are there (%d, %d)" % [After.parts.size(), Act4.parts.size()])
+	check(After._waiting.is_empty() and not After.warm_up() and not Act4.warm_up(), "made: nothing is left to do")
+	check(After.parts.keys() == After.PARTS and Act4.parts.keys() == Act4.PARTS, "made: in their order")
+	check(Story.prop_uses.has("hatch") and Story.prop_uses.has("sx_mailcar") and Story.prop_uses.size() > 40, "made: the things of the rooms know whom to call (%d)" % Story.prop_uses.size())
+	var keep := GameState.to_dict()
+	var uses := Story.prop_uses.duplicate()
+	var errands := Story.errand_calls.duplicate()
+	var host: PartsHost = load("res://scripts/act4/act4.gd").new()      # a second one, from its first moment on
+	add_child(host)
+	check(host._made.is_empty() and host._waiting.size() == Act4.PARTS.size(), "made: nobody is there before somebody asks")
+	GameState.reset_new_game()
+	check(host.parts.keys() == ["west"] and host.wants("retry_oq_kettle") and not host.wants("talk_tuck"), "made: a new game asks for one of them (%s)" % [host.parts.keys()])
+	check(host.warm_up() and host.parts.size() == 2, "made: one more behind every curtain (%d)" % host.parts.size())
+	GameState.stage = "dockgate"
+	check(host.parts.keys() == Act4.PARTS and not host.warm_up(), "made: when the story needs them all are there (%d)" % host.parts.size())
+	host.free()
+	Story.prop_uses = uses
+	Story.errand_calls = errands
+	GameState.from_dict(JSON.parse_string(JSON.stringify(keep)))
+	var title: Control = load("res://scenes/title.tscn").instantiate()
+	add_child(title)
+	var saved: bool = range(1, SaveService.SLOTS + 1).any(func(i): return title._far(SaveService.slot_info(i)))
+	check((title._rest <= 50) == saved and title._far({"stage": "a4_date"}) and title._far({"stage": "intro", "ng_cycle": 1}) and not title._far({"stage": "market"}) and not title._far({}), "made: the title only begins with it for a game that needs it")
+	title._rest = 3
+	for i in 30:
+		await get_tree().process_frame
+	check(title._rest > 1000000, "made: and stops when all are there")
+	title.queue_free()
+	await get_tree().process_frame
+	get_tree().root.theme = UIKit.build_theme()
+
+## A new game does not wait for the later acts (PartsHost.needed): nothing of theirs may lie open while they are still missing.
+func _early() -> void:
+	var keep := GameState.to_dict()
+	var flags: Array = ["intro_done", "tess_met", "met_mara", "mara_arrived", "met_price", "met_jett", "dog_found", "found_eli", "dot_meal_done", "act1_done",
+		"act2_started", "tess_list_done", "arcade_backroom", "cup_entry", "ladder_offered", "ladder_champion", "weights_returned", "mural_seen"]
+	for host in [[Act4, "dockgate"], [After, "neon"]]:
+		var own := {}                       # everything a part answers to: name -> true
+		for p in host[0].parts.values():
+			for m in p.get_method_list():
+				own[str(m.name)] = true
+		var open: Array = []
+		var looked := 0
+		for s in Content.story.order.slice(0, GameState.stage_index(host[1])):
+			GameState.reset_new_game()
+			GameState.stage = s
+			for with in [[], flags]:
+				for f in with:
+					GameState.set_flag(f)
+				check(host[0].needed() == (1 if host[0] == Act4 else 0), "early: %s, nobody waits (%d)" % [s, host[0].needed()])
+				for id in Content.rooms:
+					if str(Content.room(id).get("district", "")) in ["boardwalk", "uptown", "sea_line"]:
+						continue                 # nobody comes there before
+					for pr in Content.room(id).get("props", []):
+						var what: String = GameState.pick(pr.get("talk", ""), "")
+						looked += 1
+						if own.has("use_" + what) and GameState.check(str(pr.get("requires", ""))):
+							open.append([s, id, what])
+					for ev in Content.encounters.get(id, {}).get("events", []):
+						looked += 1
+						if own.has(str(ev.id)) and GameState.check(str(ev.get("requires", ""))) and not (ev.has("hide_if") and GameState.check(str(ev.hide_if))):
+							open.append([s, id, ev.id])
+		check(open.is_empty() and looked > 1000, "early: nothing lies open (%d looked at, %s)" % [looked, open.slice(0, 6)])
+	GameState.from_dict(JSON.parse_string(JSON.stringify(keep)))
+	for s in ["neon", "underline", "a4_west"]:
+		GameState.stage = s
+		check(After.needed() == After.PARTS.size(), "early: %s, all of them" % s)
+	GameState.stage = "intro"
+	GameState.ng_cycle = 1
+	check(After.needed() == After.PARTS.size() and Act4.needed() == Act4.PARTS.size(), "early: a second telling, all of them")
+	GameState.from_dict(JSON.parse_string(JSON.stringify(keep)))

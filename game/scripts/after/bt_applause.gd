@@ -715,7 +715,7 @@ class Gift extends Node2D:
 			var h := GameState.heal(int(p.max_hp * show.tent.num("gift", "peanuts", 0.2)))
 			p.hp = GameState.hp
 			Audio.sfx("eat")
-			show.room.float_text(position + Vector2(0, -20), "+%d HP" % h, Color(1, 0.6, 0.6))
+			show.room.float_text(position + Vector2(0, -20), "+%d HP" % h if h > 0 else "FULL", Color(1, 0.6, 0.6))
 		gone()
 
 	func gone() -> void:

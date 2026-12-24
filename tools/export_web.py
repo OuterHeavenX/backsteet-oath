@@ -32,15 +32,18 @@ PACKS = [
     dict(file="later2.pck", districts=["floodgate", "warehouse", "underline"],
          also=["audio/music/%s.ogg" % m for m in ("floodgate", "warehouse", "underline", "rook")]),
     # The telephone rings in the third act already ("underline"): from then on everybody and everything of the evenings after the ending has
-    # to be there. It is fetched some chapters earlier, or the first call would begin with a wait for 70 MB
-    dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", need="calls_told", fetch="neon", also=[
+    # to be there. It is fetched some chapters earlier, or the first call would begin with a wait for 70 MB. In New Game+ the hats, the strings
+    # of lights and the lamp map are there from the first minute
+    dict(file="later3.pck", districts=["boardwalk", "uptown"], stage="a4_west", need="calls_told | act4_done | ng", fetch="neon", also=[
         "audio/music/%s.ogg" % m for m in ("boardwalk", "fair", "uptown", "crane", "walk_me_west", "walk_me_west_piano", "late_piano", "polka")] + [
         "sprites/chars/%s.png" % c for c in ("arthur", "arthur_hat", "crisp", "frank", "georgina_coat", "pair_nico_georgina")] + [
         "portraits2/%s.png" % c for c in ("arthur", "crisp", "frank", "lost", "phone")] + [
         "sprites/chars/%s.png" % c for c in ("desk_*", "strands_*", "ball", "birdie", "clerk", "georgina", "mags", "odette", "pepper",
                                              "porter", "quill", "tess_fair", "pair_nico_tess_fair", "pair_town*", "tuck", "twins", "walter")] + [
         "portraits2/%s.png" % c for c in ("birdie", "desk", "georgina", "harold", "mags", "odette", "pepper", "quill", "strands",
-                                          "tape", "tess_fair", "tuck", "twins", "walter")] + ["cards/*.webp", "bg2/_things/*.webp"]),
+                                          "tape", "tess_fair", "tuck", "twins", "walter")] + ["cards/*.webp", "bg2/_things/*.webp"] + [
+        "sprites/chars/nico_hat.png", "sprites/chars/dot_coat.png", "sprites/hats/*.png", "lamps/*.png", "papers/*.webp", "fx2/stars.webp",
+        "ui2/lamps.png", "ui2/map_lit.png", "ui2/map_night.png"]),
     # the seven places below the sea and under canvas; nothing outside them asks for anything of this file
     dict(file="later4.pck", rooms=["sx_landing", "sx_bore", "sx_salt", "sx_canal", "sx_kettle", "sx_sea", "bw_bigtop"], districts=["sea_line"], fetch="a4_tower", also=[
         "audio/music/%s.ogg" % m for m in ("line", "timetable", "bigtop", "bigtop_drums")] + [
@@ -50,9 +53,8 @@ PACKS = [
 
 def early():
     """Painted things that a script outside Act IV and the evenings after it knows by name: a scene of the first three acts may need
-    them, so they stay in index.pck. So do those the odd calls leave behind in the streets: in New Game+ they stand there from the first day."""
+    them, so they stay in index.pck."""
     code = "".join(open(os.path.join(d, f)).read() for d, _, fs in os.walk(os.path.join(GAME, "scripts")) if os.path.basename(d) not in ("act4", "after") for f in fs if f.endswith(".gd"))
-    code += open(os.path.join(GAME, "scripts", "after", "odds.gd")).read()
     things = json.load(open(os.path.join(GAME, "assets", "bg2", "_things", "things.json")))
     return {"bg2/_things/%s.webp" % n for n in things if '"%s"' % n in code}
 

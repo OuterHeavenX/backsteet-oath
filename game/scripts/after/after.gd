@@ -29,6 +29,10 @@ func part_names() -> Array:
 func folder() -> String:
 	return "res://scripts/after/%s.gd"
 
+## The telephone rings for the first time when the Underline is reached (calls_told); in a first telling nothing of all this happens before.
+func needed() -> int:
+	return super() if world == null or GameState.ng_cycle > 0 or GameState.check("stage>=neon | calls_told") else 0
+
 ## The rooms that belong to these evenings alone.
 func owns(room: Node) -> bool:
 	return room != null and Content.room(room.room_id).has("after")
@@ -39,7 +43,7 @@ func talk_first(room: Node, npc: NPC) -> bool:
 	var f := "talk_" + npc.npc_id
 	if job != null:
 		return job.has_method(f) and await job.call(f, room, npc)
-	if parts.opening.comes_first(room, npc):                      # mail in his bag for them, or the question whether it is Saturday
+	if parts.has("opening") and parts.opening.comes_first(room, npc):      # mail in his bag for them, or the question whether it is Saturday
 		return await parts.opening.call(f, room, npc)
 	for p in parts.values():
 		if p.has_method("first_" + npc.npc_id) and await p.call("first_" + npc.npc_id, room, npc):
@@ -58,8 +62,8 @@ func drop() -> void:
 		job.dropped()
 	job = null
 	paying = false
-	if lamps:
-		lamps.forget()
+	if _made.has("lamps"):
+		_made.lamps.forget()
 	GameState.night = false
 	RoomVisuals.asked.clear()
 	if world != null and is_instance_valid(world) and world.hud != null:
