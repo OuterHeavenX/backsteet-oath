@@ -148,6 +148,10 @@ static func round_it(b: Enemy, p: Player) -> bool:
 	b.set_meta("detour", Vector2(at, -DETOUR if ticks > DETOUR else ticks))
 	return on
 
+## On the tick after which he does not look for a way any more.
+static func gave_up(b: Enemy) -> bool:
+	return b.get_meta("detour", Vector2.ZERO).y == -DETOUR
+
 static func _on_his_way(b: Enemy, p: Player, at: float) -> bool:
 	var dx := b.position.x - p.position.x
 	if absf(dx) > 150.0 or absf(b.position.y - p.position.y) > 40.0:

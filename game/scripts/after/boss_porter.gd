@@ -193,6 +193,8 @@ func _stalk() -> bool:
 			return false
 		next = 60
 	if LineManners.round_it(b, nico()):
+		if LineManners.gave_up(b):             # no way to his side: one of the trunks in between, then
+			next = mini(next, -240)
 		return false
 	if b.pending_attack == "boggs_lift" and _held_up():      # his arms do not reach over a trunk, his fist does
 		b.pending_attack = "e_heavy_punch"

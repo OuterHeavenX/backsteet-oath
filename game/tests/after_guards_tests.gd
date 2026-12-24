@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## stop_senior.gd, stop_drill.gd, platform_sx_salt.gd, platform_sx_canal.gd, boss_porter.gd, boss_signals.gd, guards.gd).
 ## LEVEL=16,24 measures the guardians at other levels than 18, RELAXED=1 on the gentler setting.
 
-const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "behind", "all_round", "lost", "again", "beside", "service_won", "service_cut",
+const PARTS := ["minute", "rhythm", "manners", "senior", "traits", "drill", "salt", "canal", "still", "quiet", "scenes", "trunks", "behind", "packed", "all_round", "lost", "again", "beside", "service_won", "service_cut",
 	"boggs_punch", "boggs_kick", "boggs_trick", "reed_punch", "reed_kick", "reed_trick"]
 
 var worth = null
@@ -506,6 +506,40 @@ func _behind() -> void:
 		await until(_over_now, 900)
 		god = true
 		await _done("behind")
+
+## Nico stands quite still with trunks packed round him, and there is no way to his side: Mr. Boggs does not wander to and fro for ten
+## seconds, he fetches one of them.
+func _packed() -> void:
+	await _go(16)
+	await platform_at("sx_salt", "guard", {"sec": 1})
+	var b := _boss()
+	await frames(20)
+	for i in 4:
+		for x in b.brain.trunks.duplicate():
+			x.vanish()
+		await frames(4)
+		b.brain._go("stalk")
+		for at in [Vector2(942, 267), Vector2(888, 266), Vector2(911, 260)]:
+			b.brain._trunk(at)
+		b.brain.next = 330                      # he has just rolled one
+		nico().position = Vector2(908, 244)
+		b.position = Vector2([908, 912, 903, 899][i], 281)
+		b.pending_attack = ""
+		b.set_state("idle")
+		b.remove_meta("detour")
+		_count()
+		var t := 0
+		while t < 900 and hurt == 0 and b.brain.mode == "stalk":
+			nico().position = Vector2(908, 244)
+			await frames(1)
+			t += 1
+		print("NOTE packed %d: %d ticks, then %s, hurt %d" % [i, t, b.brain.mode, hurt])
+		check(t < 300, "packed %d: he does something about it, %d ticks" % [i, t])
+		await until(func(): return b.state in ["idle", "walk"] and nico().state == "idle", 400)
+	floor_him()
+	await until(_over_now, 900)
+	god = true
+	await _done("packed")
 
 ## Knocked out in the middle, given up in the pause menu, and nobody who does nothing stands there for ever.
 func _lost() -> void:

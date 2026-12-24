@@ -322,7 +322,7 @@ func _questions() -> void:
 	check(await until(_ended, 3600), "questions: over")
 
 func _blows() -> void:
-	await _alone("nothing but blows at the men", _hitter, 50.0, 300.0)
+	await _alone("nothing but blows at the men", _hitter, 30.0, 300.0)
 	check(await until(_ended, 3600), "blows: over")
 
 func _nothing() -> void:
