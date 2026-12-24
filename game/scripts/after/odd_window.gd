@@ -3,7 +3,7 @@ extends OddCall
 
 const Painted := preload("res://scripts/act4/stall_things.gd")
 const XS := [1338.0, 1401.0, 1463.0]
-const SILL := 112.0
+const SILL := 109.0                 # the painted sill
 const ITEMS := ["plant", "trophy", "fish"]
 const DOOR := Vector2(1381, 218)
 const HANDS := 50.0
@@ -17,6 +17,7 @@ var left: Array = [0, 1, 2]
 var misses := 0
 var _held := false
 var _rings: Array = []
+var _gift_in_hand: Node2D = null
 
 func dress() -> void:
 	his = randi() % 3
@@ -148,7 +149,10 @@ func _wrong(i: int) -> bool:
 	him.frozen = false
 	var n := misses
 	misses += 1
+	if _gift_in_hand != null and is_instance_valid(_gift_in_hand):
+		_gift_in_hand.queue_free()                 # (the cake was good)
 	var gift := OddThings.Drawn.new()
+	_gift_in_hand = gift
 	gift.paint = func(c): _gift(c, n)
 	him.add_child(gift)
 	if not await bring(him, Vector2(DOOR.x + 6.0, 246), 60.0):

@@ -652,7 +652,7 @@ class Panes extends Node2D:
 			var k := burning(p) * (0.30 + 0.015 * sin(p.t * 5.0 + p.at.x))
 			var c := Color(WARM.r * k * lift.r, WARM.g * k * lift.g, WARM.b * k * lift.b, k)
 			_glow.draw_texture_rect(g, Rect2(p.at - Vector2(38.0 * wide, 40), Vector2(76.0 * wide, 80)), false, c)
-			_glow.draw_texture_rect(g, Rect2(p.at + Vector2(-26.0 * wide, 6), Vector2(52.0 * wide, 74)), false, Color(c.r * 0.6, c.g * 0.6, c.b * 0.6, k * 0.6))
+			_glow.draw_texture_rect(g, Rect2(p.at + Vector2(-30.0 * maxf(wide, 0.85), 6), Vector2(60.0 * maxf(wide, 0.85), 74)), false, Color(c.r * 0.6, c.g * 0.6, c.b * 0.6, k * 0.6))
 	func _draw() -> void:
 		var lift := over(self, BURNS)
 		for p in list:

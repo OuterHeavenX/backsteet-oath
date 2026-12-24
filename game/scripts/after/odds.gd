@@ -99,19 +99,21 @@ func _window(room: Node) -> void:
 		if GameState.has_flag("nc_odd_window_at%d" % j):
 			i = j
 	var at := Vector2(Pane.WINDOWS[i], Pane.SILL)
-	_mark(room, Vector2(at.x, 215.0), func(n):
-		n.modulate = CallTwists.Panes.over(n.get_parent(), 0.8)
+	var lit: Array = [_mark(room, Vector2(at.x, 215.0), func(n):
 		if SpriteLib.draw_thing(n, "sill_open", 0, Vector2(0, Pane.SILL - 215.0)):
 			return
-		n.draw_rect(Rect2(-8, Pane.SILL - 242.0, 16, 26), Color("ffd684")), {"light": [40.0, Color(1.0, 0.78, 0.42), 0.5], "light_at": Vector2(0, -100)})
+		n.draw_rect(Rect2(-8, Pane.SILL - 242.0, 16, 26), Color("ffd684")), {"light": [40.0, Color(1.0, 0.78, 0.42), 0.36], "light_at": Vector2(0, -100)})]
 	var two := GameState.has_flag("nc_odd_window_two")
 	for who in ([["townd", 4.0, ""], ["townb", -4.0, "nightcap"]] if two else [["townb", 0.0, "nightcap"]]):
 		var n: NPC = room.spawn_npc("odd_head", str(who[0]), Vector2(at.x, 230), {"mode": "idle", "talk": false})
 		n.wear_hat(str(who[2]))
 		n._update_visual()
-		Pane.bust(room, n, at + Vector2(float(who[1]), 0), {"stay": true})
+		lit.append(Pane.bust(room, n, at + Vector2(float(who[1]), 0), {"stay": true}))
 		room.remove_npc(n)
 	_watch = func(r: Node):
+		for q in lit:                    # the night falls after they have been put there, and a lamp behind them does not mind it
+			if is_instance_valid(q):
+				q.modulate = CallTwists.Panes.over(q.get_parent(), 0.8, q == lit[0])
 		if not _greeted and _near(r, at.x, 70.0):
 			_greeted = true
 			r.call_from(at - Vector2(0, 26), short("odd evening"), 1.8)
