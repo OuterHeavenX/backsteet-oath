@@ -505,6 +505,11 @@ func _drill() -> void:
 	await snap("drill_sheet")
 	await press_sheet("go")
 	check(await until(func(): return After.parts.line.stop != null and After.parts.line.stop.mode == "drill", 400), "drill: AGAIN, straight away")
+	GameState.set_flag("sx_late15", false)
+	After.parts.line.stop.lose(14, "")
+	check(not GameState.has_flag("sx_late15"), "drill: fourteen minutes are not fifteen")
+	After.parts.line.stop.lose(1, "")
+	check(GameState.has_flag("sx_late15"), "drill: the lamp is his with the fifteenth minute, whoever knocks him down afterwards")
 	floor_him()
 	await until(func(): return After.job == null, 900)
 	god = true

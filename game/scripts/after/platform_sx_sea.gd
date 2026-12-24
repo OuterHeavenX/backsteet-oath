@@ -340,6 +340,8 @@ func lose(minutes: int, why: String) -> void:
 	hand = maxi(0, hand - minutes)
 	Audio.sfx("lamp_off", -5.0)
 	if mode == "drill":
+		if late >= 15 and not GameState.has_flag("sx_late15"):       # his the moment he has earned it, also if they get him before 6:15
+			GameState.set_flag("sx_late15")
 		flaps.tally(_late_word(late), short("sx_best", best) if best > 0 else "")
 	else:
 		Story.world.hud.set_bulbs(hand, full)
