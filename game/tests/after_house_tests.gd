@@ -3,7 +3,7 @@ extends "res://tests/after_base.gd"
 ## BRAVO and its gifts, the star in the middle, the voice at the desk, and the rules of the evenings, each with one button alone.
 ## RUNS=20 plays the first bout and the main event of evening 1 so often with the two players of "bots".
 
-const PARTS := ["count", "swings", "bravo", "gifts", "stars", "air", "eyes", "pose", "returns", "curb", "lap", "above", "lamps", "barrels", "turns", "again",
+const PARTS := ["whole_count", "count", "swings", "bravo", "gifts", "stars", "air", "eyes", "pose", "returns", "curb", "lap", "above", "lamps", "barrels", "turns", "again",
 	"still", "leave", "words", "e2_punch", "e2_kick", "e3_punch", "e3_kick", "e4_punch", "e4_kick", "e5_punch", "e5_kick", "e7_punch", "e7_kick", "bots"]
 
 var tent: Node:
@@ -819,3 +819,66 @@ func _bots() -> void:
 			check(got.filter(func(n): return n >= 3).size() * 5 >= runs * 3, "bots: three in turn reach the star in most runs %s" % [got])
 		else:
 			check(got.all(func(n): return n <= 1), "bots: PUNCH alone at most one %s" % [got])
+
+# ---------------------------------------------------------------- the whole count
+## Three and two BRAVOS, seven men over the curb and twelve hits from the air, by blows alone: his own buttons fill the lamps.
+func _whole_count() -> void:
+	for no in [1, 5]:
+		await quiet_ring(no)
+		await _until_star("bt_%db" % no, func(i): return ["punch", "punch", "punch", "kick", "jump", "run"][i % 6])
+	await quiet_ring(4)
+	await _until_star("bt_4b", func(_i): return "jump")
+	await quiet_ring(3)
+	await _until_star("bt_3b", func(_i): return "curb")
+
+func _until_star(star: String, what: Callable) -> void:
+	god = true
+	var i := 0
+	while not GameState.has_flag(star) and i < 260:
+		var foes: Array = enemies().filter(func(e): return e.state in ["idle", "walk"])
+		if foes.is_empty():
+			await frames(4)
+			i += 1
+			continue
+		var e: Enemy = foes[i % foes.size()]
+		e.hold = true
+		e.hp = e.max_hp
+		var how: String = what.call(i)
+		i += 1
+		await until(func(): return nico().state == "idle" and nico().z <= 0.0, 120)
+		if how == "curb":                        # his back to the curb, and three blows with the feet and hands: the third one floors
+			e.position = Vector2(916, 290)
+			e.vel = Vector2.ZERO
+			nico().position = Vector2(892, 290)
+			nico().facing = 1
+			for k in 3:
+				await tap("punch", 2)
+				await frames(11)
+			await frames(30)
+			continue
+		nico().position = Vector2(620, 300)
+		e.position = Vector2(646 if how != "run" else 720, 300)
+		e.vel = Vector2.ZERO
+		nico().facing = 1
+		await frames(2)
+		match how:
+			"jump":
+				await tap("jump")
+				await frames(6)
+				await tap("kick")
+				await frames(30)
+			"run":
+				act("run", true)
+				steer(Vector2(1, 0))
+				await frames(16)
+				await tap("punch", 2)
+				steer(Vector2.ZERO)
+				act("run", false)
+				await frames(24)
+			_:
+				await tap(how, 2)
+				await frames(12)
+	check(GameState.has_flag(star), "whole_count: %s with his own hands and feet (%s, %d)" % [star, show.stars, i])
+	tent.give_up()
+	await frames(60)
+	tidy("whole_count " + star)

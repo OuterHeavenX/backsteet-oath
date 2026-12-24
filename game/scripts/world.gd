@@ -380,7 +380,7 @@ func boss_bar(bosses) -> void:
 			var bid: String = str(b.get("boss_id")) if b.get("boss_id") != null else ""
 			var bd: Dictionary = Content.enemies.get("bosses", {}).get(bid, {})
 			if sub == "":
-				sub = str(bd.get("title", ""))
+				sub = str(bd.get("title", b.get("title") if b.get("title") != null else ""))
 		var key := " & ".join(names)
 		if not _carded.has(key) and key != "":
 			_carded[key] = true

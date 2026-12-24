@@ -468,6 +468,9 @@ func _wishes() -> void:
 	GameState.after.line_ever.services = 9
 	for f in ["sx_kettle_open", "sx_sea_open", "sx_day"]:
 		GameState.set_flag(f)
+	for i in 100:
+		check(x.deal(i + 1) != "post", "wishes: no sack before the letters are out of the mail car, or no door would ever have one")
+	GameState.after.story["canal"] = 1
 	var seen := {}
 	for i in 400:
 		seen[x.deal(i + 1)] = true

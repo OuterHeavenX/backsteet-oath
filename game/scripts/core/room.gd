@@ -91,6 +91,7 @@ var carry_v := Vector2.ZERO       # .. at this speed
 var returns: Dictionary = {}      # a PUNCH or a KICK in time sends their throws back: {reach, depth, ticks, speed, power}
 var closed := false               # the street belongs to a call or a ride: close_street()
 var ways: Array = []              # .. its sides that stay open meanwhile: "west", "east", "south"
+var looks := false                # .. but nobody fights just now, and what hangs on its walls can be looked at (line.gd, between two stops)
 var closed_word := ""             # .. and what is said at the others
 
 # ---------------------------------------------------------------- build
@@ -1461,6 +1462,7 @@ func lock_exits(on: bool, reason: String = "") -> void:
 ## "on_job", but no doors, neighbors, shops or buses, and every way out is shut except the sides named in `open`.
 func close_street(open: Array = [], reason: String = "") -> void:
 	closed = true
+	looks = false
 	ways = open
 	closed_word = reason
 
@@ -1846,7 +1848,7 @@ func find_context(p: Player) -> Dictionary:
 	var d := door_at(p) if not closed else {}
 	if not d.is_empty():
 		return {"type": "door", "door": d, "label": "Enter " + d.get("label", "")}
-	for pr in (props if not closed else []):
+	for pr in (props if not closed else props.filter(func(q): return looks and q.type == "look_spot")):
 		if pr.type == "bus_stop" and absf(pr.position.x - p.position.x) < 26 and absf(pr.position.y - p.position.y) < 20:
 			return {"type": "npc", "node": pr, "label": "Bus Stop"}
 		if pr.can_use() and absf(pr.position.x - p.position.x) < pr.half_w + 16.0 and p.position.y - pr.position.y > -8.0 and p.position.y - pr.position.y < 26.0:

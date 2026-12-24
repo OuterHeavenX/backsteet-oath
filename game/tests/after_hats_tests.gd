@@ -117,6 +117,7 @@ func _win(xx: String, button: String) -> void:
 	await frames(60)
 	check(Engine.time_scale == 1.0, xx + ": time runs as always")
 	tidy(xx)
+	check(await until(func(): return After.lamps.burns("nc_%s_3" % str(c.find("nc_hat_" + xx).place)), 300), xx + ": and the third lamp of the district burns")
 	var him := str(c.find("nc_hat_" + xx).comes[0])
 	if After.parts.hats.lamp_of(str(c.find("nc_hat_" + xx).place))[0] == room().room_id:
 		check(npc(him) != null and npc(him).hat == "", xx + ": and he stands under his lamp, without the hat")

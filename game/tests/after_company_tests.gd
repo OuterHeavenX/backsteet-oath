@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The last evening of the Big Top (scripts/after/bt_company.gd, bt_benny.gd): Tess in the ring, the line of the Front Desk, OURS!, the pairs,
 ## her hand, Benny, the bow, and the whole evening with one button at three levels.
 
-const PARTS := ["line", "three", "ours", "curb", "early", "punch", "kick", "hand", "kept", "again", "benny_punch", "benny_kick", "benny_14", "benny_30", "seen",
+const PARTS := ["five", "line", "three", "ours", "curb", "early", "punch", "kick", "hand", "kept", "again", "benny_punch", "benny_kick", "benny_14", "benny_30", "seen",
 	"bow", "bow_tap", "bow_skip", "bow_again", "still", "quit", "quit_bow", "drummer6", "drummer7", "second", "all_18", "all_24", "all_30"]
 
 var most := 0                        # fighter sheets in memory at once, and when
@@ -542,3 +542,33 @@ func _all_24() -> void:
 
 func _all_30() -> void:
 	await _whole(30)
+
+## Five times OURS, each asked for by a full row of lamps and set off by one blow in the ring: the star, and the towel with it.
+func _five() -> void:
+	var t: Node = await _pair(1)
+	var c: BtCompany = t.company
+	for k in ["a", "c"]:
+		GameState.set_flag("bt_8" + k)
+	for i in 8:
+		if GameState.has_flag("bt_8b"):
+			break
+		_nobody_moves(t)
+		await until(func(): return nico().state == "idle" and c.swinging.is_empty(), 300)
+		for g in t.guests:
+			g.b.hp = g.b.max_hp
+		nico().position = Vector2(620, 290)
+		t.guests[0].b.position = Vector2(560, 286)
+		t.guests[1].b.position = Vector2(700, 296)
+		t.show.warm(100.0)
+		await until(func(): return c.mark != null, 60)
+		await frames(50)
+		nico().position = c.mark.position + Vector2(6, 2)
+		await until(func(): return c.mark == null or c.mark.t >= c.mark.warn - 6, 300)
+		await tap(["punch", "kick"][i % 2], 2)
+		await until(func(): return not c.swinging.is_empty(), 20)
+		await frames(90)
+	check(_count(t, "ours") == 5 and GameState.has_flag("bt_8b"), "five: OURS, five of them (%d)" % _count(t, "ours"))
+	check(GameState.has_prize("towel"), "five: and Benny's towel")
+	t.give_up()
+	await frames(60)
+	tidy("five")

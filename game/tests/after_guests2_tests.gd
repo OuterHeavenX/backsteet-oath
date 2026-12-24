@@ -6,7 +6,7 @@ extends "res://tests/after_base.gd"
 ## MEASURE=5:18:punch,7:30:clever,.. with ONLY=measure plays these main events and prints how long they take and what they cost Nico
 ## (evening, level, punch / kick / clever: somebody who answers every trick).
 
-const PARTS := ["mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
+const PARTS := ["whole_count", "mole", "lamps", "echo", "words", "words2", "rounds", "crossed", "catch", "piano", "dropped", "ends", "kowal_wins", "mae_wins", "birdie_wins",
 	"broken_5", "broken_6", "broken_7", "idle", "company", "ring", "measure"]
 
 var lost := 0                        # health Nico has lost since _guest_in()
@@ -716,3 +716,34 @@ func _ring() -> void:
 		t.give_up()
 		await frames(60)
 		tidy("ring " + str(row[1]))
+
+# ---------------------------------------------------------------- the whole count
+## Kowal digs three times and comes up beside him, Mae copies seven different things: the star, and the guest's hat with it.
+func _whole_count() -> void:
+	for no in [5, 6]:
+		var t: Node = await _guest_in(no)
+		for k in ["a", "b"] if no == 5 else ["a", "c"]:
+			GameState.set_flag("bt_%d%s" % [no, k])
+		var g: BtGuest = t.guests[0]
+		var star := "bt_5c" if no == 5 else "bt_6b"
+		var things := ["kick", "punch_c", "slam_land", "spin_sweep", "run_punch", "thrown_body", "jump_kick", "punch_a", "sweep", "throw"]
+		var tries := 0
+		while not GameState.has_flag(star) and tries < 10:
+			_place(nico(), 560, 290 if no == 5 else 270)
+			_place(g.b, 760 if no == 5 else 600, 280 if no == 5 else 270)
+			await frames(4)
+			if no == 5:
+				await _call(g)
+				await until(func(): return is_instance_valid(g.ring) and g.ring.t > g.ring.warn - 12, 400)
+				await tap("jump", 3)
+			else:
+				g.b.hold = false
+				_lands(g.b, things[tries])
+				g.clock = 0
+				await until(func(): return g.trick_on, 100)
+			tries += 1
+			await _over(g, 600)
+			await frames(60)
+		check(GameState.has_flag(star), "whole_count: %s after %d tries (%s)" % [star, tries, t.show.stars])
+		check(GameState.has_prize("nightcap" if no == 5 else "feathers"), "whole_count: and the hat of the evening")
+		await _leave(t, "whole_count")

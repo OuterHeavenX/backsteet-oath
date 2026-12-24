@@ -14,7 +14,7 @@ extends RefCounted
 ##   wishes.id                                     which one it is; wishes.restore(id, done, took) after loading, `took` = the stops of this section
 
 ## What must have happened before he can ask for it.
-const NEEDS := {"clean": "sx_kettle_open", "asleep": "line:services>=3", "unseen": "line:services>=1", "post": "line:services>=2",
+const NEEDS := {"clean": "sx_kettle_open", "asleep": "line:services>=3", "unseen": "line:services>=1", "post": "ah:canal & line:services>=2",
 	"through": "sx_sea_open", "early": "line:services>=5", "late": "sx_day"}
 
 var line: AfterPart

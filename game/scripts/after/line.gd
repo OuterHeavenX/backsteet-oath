@@ -450,6 +450,7 @@ func _bring(where: String, x: float, r: int) -> bool:
 		return false
 	_drop_stop()
 	_no_signs(true)
+	world.room.looks = false
 	_pocket()
 	var tone := doors.mood(sec)
 	if where == "sx_bore" and str(RoomVisuals.asked.get("sx_bore", "none")) != tone or world.room.room_id != where:
@@ -533,6 +534,7 @@ func _doors(r: int) -> bool:
 	signs = LineDoors.Signs.new()
 	world.add_child(signs)
 	signs.open(self, room, o.hand)
+	room.looks = true
 	_hud().arrow(false)
 	world.hud.job.plate_t = minf(world.hud.job.plate_t, 0.3)       # a lamp lit just before he set out would hang over the middle sign
 	_curtain(false)
@@ -637,6 +639,7 @@ func _play_stop(id: String, r: int) -> bool:
 	if randf() < 0.35 and s_kind(row) == "work":
 		_goodbye(room)
 	room.set_arena(ox, ox + LineStop.LENGTH)
+	room.looks = true
 	room.player.always_run = true
 	_hud().arrow(true)
 	if not await until(room, func(): return not _on(r) or room.player.position.x <= ox + 34.0) or not _on(r):
