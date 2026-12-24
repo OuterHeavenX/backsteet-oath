@@ -13,6 +13,7 @@ var _broken := 0
 var _row := 0
 var _row_t := 0
 var _hand_t := 0                     # until then the lever does nothing in Nico's hands
+var _offered := false
 
 ## What comes out of a gate.
 class Water extends Node2D:
@@ -57,14 +58,14 @@ func start() -> void:
 	clock = 240
 
 func dress(r: Node) -> void:
-	_lever = AfterThing.put(r, "gate_lever", LEVER, {"size": Vector2(14, 34), "deep": 5.0, "hit": func(_who): pull(-1),
-		"use": [Act4Part.short("hat pull"), Act4Part.short("hat lever"), pull.bind(-1)]})
+	_lever = AfterThing.put(r, "gate_lever", LEVER, {"size": Vector2(14, 34), "deep": 5.0, "hit": func(_who): pull(-1)})
 
 func tick() -> bool:
 	b.counter_pending = 0            # no blow without a warning
 	_row_t = maxi(0, _row_t - 1)
 	if _row_t == 0:
 		_row = 0
+	_offer_lever()
 	if _wet and fighting() and b.can_act():
 		_wet = false
 		gape(60)
@@ -98,9 +99,23 @@ func trick() -> void:
 	pace = 80.0
 	await when(func(): return _struck(h[0], 30) or _wet)
 
+## The word is on the button only while the lever can be pulled: not in the seven seconds after he has done it, nor while the water runs.
+func _offer_lever() -> void:
+	var on: bool = _can_pull() and t >= _hand_t
+	if on == _offered or not is_instance_valid(_lever):
+		return
+	_offered = on
+	var id := "thing:%d" % _lever.get_instance_id()
+	room.withdraw(id)
+	if on:
+		room.offer(id, Act4Part.short("hat pull"), Act4Part.short("hat lever"), _lever, pull.bind(-1), Vector2(_lever.half_w + 14.0, 26.0))
+
+func _can_pull() -> bool:
+	return fighting() and not (is_instance_valid(_water) and not _water.over_now)
+
 ## A gate opens (-1 = the one that is nearer to him). False = the water runs already.
 func pull(i: int) -> bool:
-	if not fighting() or is_instance_valid(_water) and not _water.over_now:
+	if not _can_pull():
 		return false
 	var by_hand := i < 0
 	if by_hand and t < _hand_t:
