@@ -38,6 +38,7 @@ Tested by automated play; no human playtest yet). Play it in the browser: https:
   kinds, eight gentlemen in hats, twelve odd ones), *the Big Top* (eight evenings of three bouts in a circus tent whose house wants a show, then an
   open ring of up to 35 rounds) and *Line 4 to the Sea* (twenty kinds of stops in the dark, four stations and those who guard them, twenty
   records that change the rules). Every lamp lights a bulb over the streets; tickets buy hats for Nico, Tess and the dog; at level 30 the bar goes on filling.
+  It begins after the ending in the Lucky Spoon, where Eli has the list; a finished save goes on right there.
 - 3 save slots with backup and corruption recovery, JSON export/import, keyboard/controller rebinding,
   touch controls, accessibility options (text size and speed, shake/flash, Relaxed difficulty).
 
@@ -100,6 +101,9 @@ python3 tools/art2/chars/gen_chars2.py --all                 # characters + port
 python3 tools/art2/chars/ball.py                             # the wrecking ball of the last fight
 python3 tools/art2/ui/gen_fx.py && python3 tools/art2/ui/gen_items.py && python3 tools/art2/ui/gen_ui.py \
   && python3 tools/art2/ui/gen_ui_extra.py && python3 tools/art2/ui/gen_icons.py
+python3 tools/art2/chars/hats.py                             # the hats that come off
+python3 tools/art2/ui/gen_lamps.py && python3 tools/art2/ui/gen_strings.py && python3 tools/art2/ui/gen_map_night.py \
+  && python3 tools/art2/ui/gen_papers.py                     # A Hundred Lamps: lamps, strings, the map by night, letters
 python3 tools/art2/optimize_textures.py                      # lossless palette quantisation for the web download
 python3 tools/audio/gen_audio.py                             # music + sound effects
 ```

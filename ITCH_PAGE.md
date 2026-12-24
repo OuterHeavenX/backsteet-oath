@@ -67,6 +67,7 @@ and gang bosses with something to say.
 - Benny's nine-bout fight ladder with a six-year champion to dethrone, and New Game+ for tougher streets.
 
 **A hundred lamps to light when the story is over**
+- It begins at the Lucky Spoon after the ending: Eli has a list. A finished save goes on right there.
 - **Night calls:** Tess takes requests on the radio, and somebody always needs a hand. Fifty-four calls of nine kinds, bells that make
   them tougher, and eight gentlemen in very large hats.
 - **The Big Top:** a circus tent on the beach. Eight evenings against old friends who fight for the applause, in front of a house that
@@ -90,6 +91,7 @@ Controller: A jump · X punch · Y kick · B grab · LB guard · RB run. Full li
 
 ## Install notes
 - **Browser:** click Run. Saves stay in your browser; export a backup from *Manage Saves* if you clear site data.
+  If a street stutters: *Settings → Effects: Reduced*.
 - **Linux / Steam Deck:** unzip, run `start.sh`. Steam Deck: add `start.sh` as a non-Steam game (no Proton needed).
 - **Windows:** unzip, run `BackstreetOath.exe` (SmartScreen may warn about an unsigned build).
 

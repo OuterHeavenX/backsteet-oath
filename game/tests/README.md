@@ -47,6 +47,8 @@ than five minutes: run its parts side by side (`ONLY=`).
   the lamp map offers, plays the calls, evenings and services it leads to, and goes where a scene is waiting. One line for every
   lamp he tried, and the sums (minutes, level, tickets, times on the floor) at the end. `UNTIL=100` plays on to the last lamp (hours: give it `MINUTES=`),
   `PLACE=line_4` only the lamps of one place, `SAVE=finished` a game with fourteen lamps, `FLAGS=a,b` flags set at the start.
+- `ONLY=monkey` of `after_play` presses anything at any time, on keys and on glass, in calls, evenings, services and menus: he may never be left
+  where no button does anything. `MINUTES=4` of the game, `SEED=`, `KIND=call,tent,line,walk` only these, `HANDS=pad` or `touch`.
 
 - `autoplay.tscn` is the bot that plays the whole campaign through the same actions as a keyboard. Its variables stand at the top of
   `autoplay.gd` (difficulty, shopping, New Game+, a save to begin with, a stage to stop at).
