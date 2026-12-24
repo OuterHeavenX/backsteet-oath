@@ -558,13 +558,18 @@ func _courtesy() -> void:
 		await frames(3)
 		var begun := []
 		var was := {}
+		var up := 0                    # ticks since he stands again. Forty of them are his (Punctual.AFTER_FALL); then it goes on, and somebody may be quick
 		for i in 130:
 			s.window = 400
+			up = 0 if nico().state in ["knockdown", "getup"] else up + 1
 			for e in enemies():
-				if e.state == "attack" and was.get(e, "attack") != "attack":
-					begun.append(e.char_id)
+				if e.state == "attack" and was.get(e, "attack") != "attack" and (how == "low" or up < 40):
+					begun.append("%s, tick %d, %s, up for %d" % [e.char_id, i, nico().state, up])
 				was[e] = e.state
 			await frames(1)
+		if how == "floor":
+			check(up >= 1, "courtesy: he is up again after 130 ticks (%s)" % nico().state)
+			print("NOTE   courtesy: he stood for the last %d of 130 ticks" % up)
 		check(begun.is_empty(), "courtesy, %s: nobody strikes meanwhile (%s)" % [how, begun])
 		nico().hp = nico().max_hp
 	s.window = 0

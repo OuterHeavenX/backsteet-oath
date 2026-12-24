@@ -38,6 +38,9 @@ run and every test suite pass on this build (see `CHANGELOG.md` for the numbers)
   system: the stationmaster's timetable, the two marches of the tent and the choir in the tunnel. How well they stay together in a browser is
   not known.
 - **Weight on a tablet is unknown** for the full house of the Big Top, for Opening Day with its many people and for the wet tunnel.
+- **The web version loads more again:** 60 MB before the title screen (55 MB in 1.8.0), 88 MB more while the story is played (75 MB) and 26 MB
+  for the new places, fetched near the end of Act IV. In an emulated iPad with software rendering the page needed up to 835 MB of memory with a
+  finished game (719 MB in 1.8.0). If the page reloads by itself, please report the device and the place.
 - **A game saved while an evening runs** goes on from its last pause (the tent, the line) or from the street (a call). Closing the page in the
   middle of a fight loses that fight, nothing else.
 
