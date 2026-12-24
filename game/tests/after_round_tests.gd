@@ -8,7 +8,7 @@ extends "res://tests/after_base.gd"
 ##
 ## WHO=rats_flanker sends somebody else than a brawler, ROOMS=a,b looks at these rooms only (in part "one" and "edge").
 
-const PARTS := ["one", "two", "three", "four", "edge", "net"]
+const PARTS := ["one", "two", "three", "four", "edge", "net", "run_up", "across"]
 const SOON := 900                      # ticks
 ## Not here: an open car without an edge, and houses in which nobody fights.
 const NOT := ["ul_train"]
@@ -148,11 +148,15 @@ func _room_of(id: String) -> void:
 			var count := func(_a, _b, _c, _d): hits[0] += 1
 			room().nico_hit.connect(count)
 			var t := 0
-			while t < SOON and hits[0] == 0 and is_instance_valid(e):
+			var held := 0                      # a scene of the story may begin here (rw_office): everybody stands still for it
+			while t < SOON and held < 3600 and hits[0] == 0 and is_instance_valid(e):
 				nico().hp = nico().max_hp
 				nico().vel = Vector2.ZERO
 				await frames(1)
-				t += 1
+				if room().cutscene:
+					held += 1
+				else:
+					t += 1
 			room().nico_hit.disconnect(count)
 			places += 1
 			slowest = maxi(slowest, t)
@@ -161,3 +165,67 @@ func _room_of(id: String) -> void:
 			await frames(2)
 	kill_all()
 	SceneFlow.busy = false
+
+## A charge and a leap need their run-up, also when a crate stands where they would begin: nobody runs into him from arm's length.
+func _run_up() -> void:
+	await evening("oq_brickrow", "x:1000", {"level": 18})
+	kill_all()
+	await frames(3)
+	SceneFlow.busy = true
+	var crate := Rect2()
+	for foot: Rect2 in room().feet():
+		if foot.size.y >= 10.0 and foot.get_center().y > 270.0 and foot.position.x > 300.0:
+			crate = foot
+			break
+	check(crate.has_area(), "run_up: a crate stands in the street")
+	for blow in [["e_charge", 130.0, 60.0], ["e_jump_kick", 78.0, 46.0]]:          # the middle of its reach, where the crate is, and the least
+		for side in [-1.0, 1.0]:
+			kill_all()
+			var here := Vector2(crate.get_center().x - side * blow[1], crate.get_center().y)
+			var e: Enemy = room().spawn_enemy("dogs_brawler", here + Vector2(side * 30.0, 2.0), {"attacks": [[blow[0], 1]]})
+			var began := 0
+			var least := INF
+			var was := ""
+			for t in 900:
+				nico().position = here
+				nico().vel = Vector2.ZERO
+				await frames(1)
+				if not is_instance_valid(e):
+					break
+				if e.state == "attack" and was != "attack" and int(e.atk.startup) == int(Content.attack(blow[0]).startup) and e.atk.get("air", false) == Content.attack(blow[0]).get("air", false):
+					began += 1
+					least = minf(least, absf(e.position.x - here.x))
+				was = e.state
+			check(began > 0, "run_up: %s is still used with a crate %d away (%d)" % [blow[0], int(side * blow[1]), began])
+			check(least > float(blow[2]) - 6.0, "run_up: %s never begins closer than its run-up (%.0f of %.0f)" % [blow[0], least, blow[2]])
+	kill_all()
+	SceneFlow.busy = false
+
+## Nico stands above or below something solid and the man on the other side of it: out to one end of it, and then to him. Whoever only
+## looked where he was going to the left and right stood under it (Sabine for a quarter of a minute).
+func _across() -> void:
+	var ways := 0
+	for id in ["oq_brickrow", "iy_spur", "rw_storage", "up_plaza", "bw_steps", "int_rec"]:
+		await evening(id, "x:300", {"level": 18})
+		kill_all()
+		await frames(3)
+		var r := room()
+		for foot: Rect2 in r.feet().duplicate():
+			for way in [-1.0, 1.0]:                # he is above it, below it
+				for off in [-0.3, 0.0, 0.3]:
+					var x: float = foot.get_center().x + foot.size.x * off
+					var edge := foot.position.y if way < 0.0 else foot.end.y
+					var goal := Vector2(x, edge + way * 4.0)
+					var from := Vector2(x + 5.0, foot.end.y + 5.0 if way < 0.0 else foot.position.y - 5.0)
+					if minf(goal.y, from.y) < r.walk_top + 2.0 or maxf(goal.y, from.y) > r.walk_bot - 2.0 or r.point_blocked(goal, 9.0) or r.point_blocked(from, 9.0):
+						continue
+					var e: Enemy = r.spawn_enemy("dogs_brawler", from)
+					e.position = from
+					var t := 0
+					while t < 400 and e.position.distance_to(goal) > 4.0:      # his feet alone, without his head
+						e.position = r.move_actor(e, (e._past(goal) - e.position).limit_length(1.2))
+						t += 1
+					ways += 1
+					check(t < 400, "across: %s: he gets from %s to %s round %s (he is at %s)" % [id, from.round(), goal.round(), foot, e.position.round()])
+					r.remove_actor(e)
+	check(ways > 40, "across: there was something to walk round (%d)" % ways)

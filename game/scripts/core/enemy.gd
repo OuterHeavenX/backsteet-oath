@@ -367,6 +367,12 @@ func _steer() -> void:
 		var desired := Vector2(tp.x + want_side * (rng.x + rng.y) * 0.5, tp.y)
 		var beyond: bool = queues
 		var barred := _foot_at(desired).has_area()
+		var run_up := rng.x > 40.0            # a charge or a leap: never from right beside him, whatever stands around
+		if barred and run_up:                 # .. so from this side of what is in the way, if there is room for it
+			var nearer := Vector2(tp.x + want_side * (rng.x + 8.0), tp.y)
+			if not _foot_at(nearer).has_area():
+				desired = nearer
+				barred = false
 		if barred:                            # a column stands where he would stand: from the other side, then, if there is room
 			var other := Vector2(tp.x - want_side * (rng.x + rng.y) * 0.5, tp.y)
 			if other.x > room.edge_west() + 12.0 and other.x < room.edge_east() - 12.0 and not _foot_at(other).has_area():
@@ -381,7 +387,7 @@ func _steer() -> void:
 		var d: Dictionary = Content.attack(pending_attack)
 		var depth_ok := absf(position.y - tp.y) <= float(d.get("depth", 8)) - 1.0
 		var adx := absf(dx)
-		var in_range := (barred or adx >= rng.x - 2) and adx <= rng.y + 2
+		var in_range := (barred and not run_up or adx >= rng.x - 2) and adx <= rng.y + 2
 		if pending_attack in ["e_charge", "otto_charge", "rook_dash", "jett_dash", "sabine_bash"]:
 			depth_ok = absf(position.y - tp.y) <= 6.0
 		elif barred:                          # .. or past the corner of it, as far as the blow reaches
@@ -468,6 +474,24 @@ func _past(goal: Vector2) -> Vector2:
 	var foot := _foot_at(goal)
 	if foot.has_area():
 		goal.y = _beside(foot, goal.y)
+	var hw := half_w * 0.7
+	for lies: Rect2 in room.feet():           # it lies across, between him and the place he wants to: out to one end of it, then past that
+		var from := lies.position.x - hw
+		var to := lies.end.x + hw
+		if goal.x <= from or goal.x >= to or position.x < from - 30.0 or position.x > to + 30.0:
+			continue
+		if not (position.y > lies.position.y - 2.0 and goal.y <= lies.position.y - 2.0 or position.y < lies.end.y + 2.0 and goal.y >= lies.end.y + 2.0):
+			continue
+		if position.x <= from or position.x >= to:
+			if _clear_to(goal):
+				return Vector2(position.x, goal.y)
+			continue
+		var ends := [Vector2(from - 3.0, position.y), Vector2(to + 3.0, position.y)]
+		if position.x > lies.get_center().x:
+			ends.reverse()
+		for end: Vector2 in ends:
+			if end.x > room.edge_west() + 12.0 and end.x < room.edge_east() - 12.0 and not _foot_at(end).has_area():
+				return end
 	var way := signf(goal.x - position.x)
 	for step in [6.0, 18.0, 30.0]:
 		if step > absf(goal.x - position.x):
@@ -476,6 +500,18 @@ func _past(goal: Vector2) -> Vector2:
 		if foot.has_area():
 			return Vector2(position.x + way * step, _beside(foot, position.y))
 	return goal
+
+## Is it worth while to go to that depth right here, and is the way on from there clear? Not if he is as good as there (_move_toward stops
+## three units before its goal, and he would stand here for good), and not if the next thing stands at that depth (he would change his mind
+## between the two for ever).
+func _clear_to(goal: Vector2) -> bool:
+	var down := goal.y - position.y
+	if absf(down) < 3.5 or _foot_at(Vector2(position.x, position.y + signf(down) * 4.0)).has_area():
+		return false
+	for step in [6.0, 18.0, 30.0]:
+		if step <= absf(goal.x - position.x) and _foot_at(Vector2(position.x + signf(goal.x - position.x) * step, goal.y)).has_area():
+			return false
+	return true
 
 ## The foot of whatever solid thing he would touch at this place (measured like Room.move_actor).
 func _foot_at(p: Vector2) -> Rect2:
