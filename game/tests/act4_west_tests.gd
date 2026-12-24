@@ -436,10 +436,10 @@ func _by_bus() -> void:
 # ---------------------------------------------------------------- the fence
 func _fence() -> void:
 	await street("x:430", DONE)
-	nico().equip_weapon("wood_bat", 5)
+	nico().equip_weapon("bat", 5)
 	await walk(345)
 	check(await fighting("a4_k2"), "fence: the line")
-	nico().equip_weapon("wood_bat", 5)
+	nico().equip_weapon("bat", 5)
 	await clear_wave("a4_k2")
 	var stamped := [false, true]
 	var apart := [999.0, 0.0]            # how near to each other they stand with their hammers, and how far in depth
@@ -458,7 +458,7 @@ func _fence() -> void:
 	check(stamped[0] and stamped[1], "fence: the four stamps are dealt, all grey (%s)" % [stamped])
 	check(apart[0] >= 38.0 and apart[0] < 60.0 and apart[1] < 6.0, "fence: they pull it down side by side (%s)" % [apart])
 	after_the_fence("fence")
-	check(nico().held == "wood_bat" and nico().held_dur == 5, "fence: he has his bat back (%s %d)" % [nico().held, nico().held_dur])
+	check(nico().held == "bat" and nico().held_dur == 5, "fence: he has his bat back (%s %d)" % [nico().held, nico().held_dur])
 	check(room().world_node.get_children().filter(func(c): return c.get_script() != null and "west_things" in str(c.get_script().resource_path)).is_empty(), "fence: boards and light are gone")
 	await frames(420)
 	check(not room().active_waves.has("a4_k2") and not Story.busy, "fence: nothing starts again")
@@ -569,7 +569,7 @@ func _fence_skip() -> void:
 	for after in [20, 200, 420, 700, 1100]:
 		heard.clear()
 		await at_fence()
-		nico().equip_weapon("wood_bat", 5)
+		nico().equip_weapon("bat", 5)
 		check(await until(func(): return GameState.stage == "a4_pier" and _skip_button() != null, 9000), "fence_skip %d: SKIP is there" % after)
 		await frames(after)
 		var b := _skip_button()
@@ -588,7 +588,7 @@ func _fence_skip() -> void:
 		check(moved < 1.0, "fence_skip %d: he stays at the fence, no scene walks him on (%.0f)" % [after, moved])
 		check(not talks, "fence_skip %d: nobody goes on talking about the hammers" % after)
 		after_the_fence("fence_skip %d" % after)
-		check(nico().held == "wood_bat" and nico().held_dur == 5, "fence_skip %d: he has his bat back (%s %d)" % [after, nico().held, nico().held_dur])
+		check(nico().held == "bat" and nico().held_dur == 5, "fence_skip %d: he has his bat back (%s %d)" % [after, nico().held, nico().held_dur])
 		check(room().world_node.get_children().filter(func(c): return c.get_script() != null and "west_things" in str(c.get_script().resource_path)).is_empty(), "fence_skip %d: boards and light are gone" % after)
 		check(room().pickups.filter(func(q): return is_instance_valid(q) and str(q.get("weapon_id")) == "mallet").is_empty() and _skip_button() == null, "fence_skip %d: no hammer lies about, no button either" % after)
 		check(not SceneFlow.is_black() and SceneFlow._rect.color.a < 0.05, "fence_skip %d: the light is on" % after)
