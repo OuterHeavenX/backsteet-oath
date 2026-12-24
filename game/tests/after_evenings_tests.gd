@@ -304,6 +304,11 @@ func one(no: int, skip: int = -1, shots: Dictionary = {}) -> void:
 		await until(func(): return not w.dialogue.active, 1800)
 		await frames(90)
 		await snap("off8_feather")
+	if skip < 0 and no == 2:
+		check(await until(func(): return nico().scripted_anim == "hold_hand", 2400), what + ": they get up hand in hand")
+		for i in 3:
+			await snap("off2_up_%d" % i)
+			await frames(14)
 	if skip < 0 and no in [5, 7]:
 		check(await until(func(): return npc("tess").scripted_anim == ("tend" if no == 7 else "point_up"), 1800), what + ": at the right shelf")
 		await frames(20)
