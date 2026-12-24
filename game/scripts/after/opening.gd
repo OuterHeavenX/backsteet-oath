@@ -129,18 +129,34 @@ func _where(no: int) -> Array:
 func letter_way(l: Dictionary) -> Dictionary:
 	var no := int(str(l.id).trim_prefix("ah_letter_"))
 	if not carries(no):
-		var res: Dictionary = After.parts.line.lamp_way(l) if no < 12 else {}
+		if no == 12:
+			return {"says": short("ah_mail_last")}
+		var res: Dictionary = After.parts.line.lamp_way(l)
 		if not res.is_empty() and not res.has("says"):      # the line is open, and nobody knows of any mail yet: where it is
 			res["says"] = short("ah_mail_more" if int(book().get("canal", 0)) > 0 else "ah_mail_car")
 		return res
+	if no == 11 and not due_now(11):          # before the first train nobody can be asked: that comes first
+		var first: Dictionary = {"text": short("lamp bus"), "do": to_arthur} if has("sx_day") else After.parts.line.lamp_way({"id": "sx_day"})
+		first["says"] = short("ah_mail_yet" if has("sx_day") else "ah_mail_day")
+		return first
 	var to := _where(no)
-	return {"text": short("lamp bus"), "do": _by_bus.bind(str(to[0]), int(to[1]))}
+	var way := {"text": short("lamp bus"), "do": _by_bus.bind(str(to[0]), int(to[1]))}
+	if no == 5 and int(book().get("l5b", 0)) > 0:
+		way["says"] = short("ah_mail_answer")
+	elif no == 4 and to[0] == "int_rec":
+		way["says"] = short("ah_mail_lind")
+	return way
+
+## Down his stairs, and he is at his board this evening, wherever he ate his sandwich.
+func to_arthur() -> void:
+	book()["bench_off"] = int(book().get("bench_n", 0))
+	_by_bus("sx_sea", 582)
 
 ## The driver carries letters for nothing: THE BEARER RIDES FREE. He gets off a few steps before the door.
 func _by_bus(id: String, x: int) -> void:
 	Audio.sfx("bus_horn")
 	world.close_all_menus()
-	world.change_room(id, "x:%d" % (x - 120))
+	world.change_room(id, "x:%d" % (x - 120), true)      # whoever does not want to wait for the file stays where he is
 
 ## Whoever is not always there is there when there is mail for him.
 func _somebody_waits(room: Node) -> void:

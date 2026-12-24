@@ -1150,13 +1150,16 @@ func _hint(id: String) -> void:
 		hint(id)
 
 func objective() -> String:
+	if After.job == null and GameState.room == "sx_landing" and GameState.check("gate:line & !ah:arthur>=2") and not GameState.check("sx_canal_open & !ah:canal"):
+		return words("at_board")                 # he is down there: nobody tells him to take the cage
 	if After.job != self or not service:
 		return ""
 	var where := LineDoors.station(sec)
 	var left := LineDoors.stops(sec) - int(book().get("stop", 0))
 	if str(book().get("step", "")) in ["platform", "cards"] or left <= 0:
 		var mail: bool = where == "sx_canal" and GameState.check("sx_canal_open & !ah:canal")      # the first letters: he is not to walk past them
-		return words("at_mail" if mail else "at_station").replace("{name}", station_name(where))
+		var gate: bool = where == "sx_kettle" and GameState.check("sx_kettle_open & !sx_hatch")
+		return words("at_mail" if mail else ("at_gate" if gate else "at_station")).replace("{name}", station_name(where))
 	return words("next_stop" if left > 1 else "last_stop").replace("{name}", station_name(where)).replace("{n}", str(left))
 
 func pause_card() -> Dictionary:
@@ -1173,8 +1176,16 @@ func _go_there() -> void:
 		After.lamps.bus("sx_landing", 440)
 
 ## The way to a dark lamp of the line: as far down as he has come, and the words of the next step (docs/AFTER_HOURS.md, 4).
-func lamp_way(_lamp: Dictionary) -> Dictionary:
+func lamp_way(lamp: Dictionary) -> Dictionary:
 	if GameState.check("gate:line"):
+		match str(lamp.get("id", "")):
+			"sx_day":                        # the first train: from the ticket on that goes on above the ground
+				if GameState.check("ah:arthur>=2 & !ah:price"):
+					return After.parts.story.step_way("!ah:price", ["oq_kettle", 460])
+				if GameState.check("ah:price"):
+					return After.parts.story.step_way("!ah:asked" if not GameState.check("ah:asked") else "!ah:day", ["oq_kettle", 1030])
+			"sx_late15":                     # he offers the drill at his own board
+				return {"text": short("lamp bus"), "do": After.parts.opening.to_arthur} if has("sx_day") else lamp_way({"id": "sx_day"})
 		return {"text": short("lamp bus"), "do": _go_there}
 	var card_: bool = GameState.check("ah:card")            # (in a story told again Number 9 may lie under the rubble once more)
 	var want := "!ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")

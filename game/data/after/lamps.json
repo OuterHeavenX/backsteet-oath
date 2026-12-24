@@ -10,6 +10,7 @@
   "lamp lit": "No. {n}. {name}. Signed: {by}.",
   "lamp pick": "Tap a district.",
   "lamp tent": "Show ground, 24 lamps. The tent was never found.",
+  "lamp tent found": "Show ground, 24 lamps. The tent is found. It isn't up yet.",
   "lamp line": "Line 4, twelve lamps. Still drawing current. Location unknown.",
   "lamp first": "Schedule of Lamps Discontinued, 1979 to 1988. One hundred.",
   "lamp all": "All of them. Go home.",
@@ -20,6 +21,7 @@
   "lamp no fight": "Finish this one first.",
   "lamp no now": "Not now.",
   "prize sip": "COFFEE",
+  "prize tree": "{n} fair tickets. The hat tree on the Midway takes them.",
   "prize nothing": "Nothing yet. The hat tree stands on the Midway.",
   "lamp bus": "Take me there",
   "lamp key": "Brass key ({n})",
@@ -38,6 +40,24 @@
    "prizes": "act4_done"
   },
   "_places": "color of its lamps (the boardwalk has four), pin = where the pad finds it and at = where its name stands on ui2/map_night.png, stop = the bus stop, lamp = its shape in ui2/lamps.png",
+  "_jobs": "for the lamps of the old jobs: the jobs that lead to it, and where the step he is at can be done (room and x, one for each step)",
+  "jobs": {
+   "job_dog": ["dog"], "job_escort": ["escort"], "job_lightning": ["parcels"], "job_train": ["punch", "train1", "train2", "train3", "train4"],
+   "job_wall1": ["mural", "paint1"], "job_wall2": ["mural", "paint1", "paint2"], "job_wall3": ["mural", "paint1", "paint2", "paint3"],
+   "job_wall4": ["mural", "paint1", "paint2", "paint3", "paint4"], "job_case": ["case1", "case2", "case3", "case4"],
+   "job_velvet": ["velvet1", "velvet2", "velvet3", "velvet4"], "job_trolley": ["trolley"], "job_harold": ["harold3", "harold4"]
+  },
+  "steps": {
+   "dog": [["iy_spur", 1480], ["oq_brickrow", 840]], "escort": [["cm_gate", 1210]], "parcels": [["cm_canalwalk", 200], ["cm_gate", 420]],
+   "punch": [["ul_tunnel", 120], ["ul_station", 480]], "train1": [["ul_tunnel", 1200], ["ul_station", 480]],
+   "train2": [["fr_pumpstation", 640], ["iy_spur", 1150], ["ul_station", 480]], "train3": [["ul_station", 480]], "train4": [["ul_station", 480]],
+   "mural": [["oq_chainlot", 340], ["cm_gate", 570]], "paint1": [["iy_spur", 550], ["iy_foundry", 1020]], "paint2": [["nm_arcade", 500], ["nm_arcade", 880]],
+   "paint3": [["fr_pumpstation", 640], ["fr_dockgate", 620]], "paint4": [["ul_station", 480], ["ul_station", 520]],
+   "case1": [["cm_gate", 660], ["oq_kettle", 460]], "case2": [["iy_spur", 200], ["iy_spur", 550], ["oq_kettle", 460]],
+   "case3": [["nm_arcade", 620], ["oq_kettle", 460]], "case4": [["fr_dockgate", 440]],
+   "velvet1": [["up_velvet", 1060], ["up_velvet", 1060]], "velvet2": [["iy_spur", 550], ["up_velvet", 1060]], "velvet3": [["up_velvet", 1060], ["up_velvet", 1060]],
+   "velvet4": [["up_velvet", 780]], "trolley": [["up_plaza", 1240]], "harold3": [["up_lobby", 1180], ["bw_carousel", 940]], "harold4": [["bw_carousel", 920]]
+  },
   "places": {
    "old_quarter": {"name": "Old Quarter", "color": ["#ffd98a"], "pin": [196, 222], "at": [196, 154], "stop": "oq_kettle", "lamp": 0, "ground": 0.22},
    "canal_market": {"name": "Canal Market", "color": ["#ff6a4a"], "pin": [330, 304], "at": [330, 356], "stop": "cm_gate", "lamp": 1, "ground": 0.1},
@@ -82,7 +102,7 @@
    {"id": "job_case", "if": "quest:case4=done", "off": 1985, "place": "floodgate", "at": [722, 308], "name": "The bench by the pump house", "keeper": "Officer Price", "hint": "Officer Price has four old cases nobody wanted solved.", "says": "I signed my full name. First time in years I wanted to.", "go": ["oq_kettle", 460], "key": true},
    {"id": "job_velvet", "if": "quest:velvet4=done", "off": 1987, "place": "uptown", "at": [702, 160], "name": "The last brick house", "keeper": "Odette Vance", "hint": "Odette Vance on Velvet Street has work for patient people.", "says": "It's late. So are you. Sit down, both of you.", "go": ["up_velvet", 1060], "key": true},
    {"id": "job_trolley", "if": "quest:trolley=done", "off": 1987, "place": "uptown", "at": [772, 128], "name": "The door marked DELIVERIES", "keeper": "Mags Doyle", "hint": "Mags in the plaza kitchen has soup that has to walk.", "says": "Now I see what I'm cooking. That's not always a gift.", "go": ["up_plaza", 1240], "key": true},
-   {"id": "job_harold", "if": "quest:harold4=done", "off": 1979, "place": "boardwalk", "at": [86, 218], "name": "The organ at the carousel", "keeper": "Walter Moss", "hint": "Harold on the Midway knows of a man who wrote a waltz.", "says": "I have played in worse light, sir. For nineteen years.", "go": ["bw_midway", 970], "key": true},
+   {"id": "job_harold", "if": "quest:harold4=done", "off": 1979, "place": "boardwalk", "at": [86, 218], "name": "The organ at the carousel", "keeper": "Walter Moss", "hint": "Walter Moss wrote a waltz. He is still in Greyline's elevator. Ask Tess.", "says": "I have played in worse light, sir. For nineteen years.", "go": ["oq_kettle", 1030], "then": ["quest:harold3=done", "bw_carousel", 920, "Walter wrote a waltz that nobody has heard. The carousel."], "key": true},
    {"id": "nc_old_quarter_1", "off": 1980, "place": "old_quarter", "at": [172, 230], "in": ["oq_kettle", 870], "name": "Suds & Duds", "keeper": "Suds", "hint": "Win two calls in the Old Quarter.", "says": "Does it need washing?"},
    {"id": "nc_old_quarter_2", "off": 1980, "place": "old_quarter", "at": [238, 196], "in": ["oq_kettle", 1350], "name": "Mrs. Somers' window", "keeper": "Mrs. Somers", "hint": "Mrs. Somers has mislaid a husband. He's asleep.", "says": "Leave it on. He'll find it.", "key": true},
    {"id": "nc_old_quarter_3", "off": 1980, "place": "old_quarter", "at": [226, 246], "in": ["oq_brickrow", 1000], "name": "The corner at Bell Mart", "keeper": "Norbert Pym", "hint": "Somebody in a silly hat keeps the Old Quarter awake. Send him home.", "says": "It's just a lamp? I don't have to BE the lamp?"},

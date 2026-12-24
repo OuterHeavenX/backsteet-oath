@@ -668,9 +668,14 @@ func from_menu(place: String = "", lamp: int = 0) -> void:
 
 func lamp_way(l: Dictionary) -> Dictionary:
 	var place := str(l.get("place", ""))
+	if closed() == "shut" and GameState.check("act4_done & lamp_list & !calls_told"):      # she has not asked him yet
+		return After.parts.story.step_way("!calls_told", ["oq_kettle", 1030])
 	if not closed() in ["", "busy", "fight", "quiet"] or not open_calls().any(func(c): return c.place == place):
 		return {}
-	return {"text": Act4Part.short("call open board"), "do": from_menu.bind(place, int(str(l.id).right(1)))}
+	var way := {"text": Act4Part.short("call open board"), "do": from_menu.bind(place, int(str(l.id).right(1)))}
+	if str(l.id).ends_with("_3") and not hat_due(place):
+		way["says"] = Act4Part.short("call lamp hat")
+	return way
 
 # ---------------------------------------------------------------- the button of the sheet
 ## The next card, on the button of the sheet.

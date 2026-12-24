@@ -21,6 +21,7 @@ var dots: LampDots
 var drawer: PanelContainer
 var open := false
 var chosen := -1                 # which button of the drawer
+var unknown: Dictionary = {}     # the first lamp of a place nobody has found yet: it has no buttons, only the next step
 var on_map := true
 var buttons: Array = []          # LampButton
 var groups: Array = []           # what each button stands for: a list of lamps
@@ -324,6 +325,7 @@ func hurry() -> bool:
 func choose(p: String, show_drawer: bool = true) -> void:
 	place = p
 	chosen = -1
+	unknown = {}
 	if show_drawer:
 		open = true
 	for b in buttons:
@@ -340,9 +342,15 @@ func choose(p: String, show_drawer: bool = true) -> void:
 	tally.position = Vector2(title.size.x + 10.0, 2)
 	dots.queue_redraw()
 	if not known(p):
-		words.text = After.lamps.short("lamp tent" if p == "big_top" else "lamp line")
-		says.text = ""
-		go.visible = false
+		words.text = After.lamps.short(("lamp tent found" if GameState.check("ah:tent") else "lamp tent") if p == "big_top" else "lamp line")
+		unknown = lamps().in_place(p)[0]
+		var next: Dictionary = lamps().way(unknown)         # nobody has been there, but somebody knows the next step
+		says.text = str(next.get("says", ""))
+		go.visible = next.has("do")
+		if go.visible:
+			_label(go, str(next.text))
+		_lay_out(get_viewport_rect().size)
+		_says_below()
 		return
 	var all: Array = lamps().in_place(p)
 	var pier := all.filter(func(l): return l.get("kind", "") == "pier")
@@ -392,7 +400,7 @@ func _first_dark() -> void:
 
 func current() -> Dictionary:
 	if chosen < 0 or chosen >= groups.size():
-		return {}
+		return unknown
 	return groups[chosen][int(turned.get(chosen, 0))]
 
 func _choose_lamp(i: int) -> void:
@@ -411,7 +419,7 @@ func _choose_lamp(i: int) -> void:
 	var way: Dictionary = {} if burns else lamps().way(l)
 	if way.has("says"):
 		says.text = str(way.says)
-	go.visible = not way.is_empty()
+	go.visible = way.has("do")
 	if go.visible:
 		_label(go, str(way.text))
 	_sure = 0
@@ -425,13 +433,26 @@ func _choose_lamp(i: int) -> void:
 		c.focus_neighbor_left = c.get_path_to(key if not two and c == go and key.visible else c)
 		c.focus_neighbor_right = c.get_path_to(go if not two and c == key and go.visible else c)
 	_lay_out(get_viewport_rect().size)
-	if shape == "long":
-		says.position.y = words.position.y + 16.0 * maxi(1, words.get_line_count()) + 4.0
-	else:
-		says.position.y = words.position.y + 14.0 * maxi(1, words.get_line_count()) + 1.0
+	_says_below()
 	dots.queue_redraw()
 	for b in buttons:
 		b.queue_redraw()
+
+## Under the name of the lamp, whole: where the letters are large or the place is small, a size smaller, but never under a button.
+func _says_below() -> void:
+	var end := drawer.size.y - 8.0
+	if shape == "long":
+		words.position.y = (buttons.back().position.y + 54.0) if not buttons.is_empty() else 34.0
+		for c in [go, key]:
+			end = minf(end, c.position.y) if c.visible else end
+	for size_ in [10.0, 9.0, 8.0, 7.0]:
+		says.add_theme_font_size_override("font_size", SheetKit.fs(size_))
+		if shape == "long":
+			says.position.y = words.position.y + 16.0 * maxi(1, words.get_line_count()) + 4.0
+		else:
+			says.position.y = words.position.y + 14.0 * maxi(1, words.get_line_count()) + 1.0
+		if says.position.y + says.get_line_count() * says.get_line_height() <= end:
+			return
 
 func _label(c: SheetKit.Card, s: String) -> void:
 	c.text = s
@@ -484,7 +505,7 @@ func _go() -> void:
 	if l.is_empty() or lamps().burns(l.id):
 		return
 	var way: Dictionary = lamps().way(l)
-	if way.is_empty():
+	if not way.has("do"):
 		return
 	var no: String = After.why_not()
 	if no != "":

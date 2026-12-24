@@ -1334,13 +1334,17 @@ func _look(_room: Node, id: String) -> void:
 func lamp_way(lamp: Dictionary) -> Dictionary:
 	var bus: Node = After.lamps
 	if not GameState.check("gate:bigtop"):
-		var step := "!bt_open" if GameState.check("ah:tent") else "!ah:tent"      # she has found it, but Walter is still in the lift
-		for row in Content.after.get("story", {}).get("objectives", []):
-			if step in str(row[0]):
-				return {"text": short("lamp bus"), "do": bus.bus.bind("bw_carousel", 1060), "says": str(row[1])}
-		return {}
-	return {"text": short("lamp bus"), "do": func():
-		focus_no = clampi(int(str(lamp.id).substr(3, 1)), 1, 8)
+		var story: Node = After.parts.story
+		if not GameState.check("ah:tent"):
+			return story.step_way("!ah:tent", ["bw_carousel", 1060])
+		if GameState.check("quest:harold3=step1"):      # she has found it, and there is no pianist: Tess knows where he is
+			return story.step_way("!bt_open", ["bw_carousel", 940])
+		return story.step_way("!bt_open", ["up_lobby", 1180] if GameState.check("quest:harold3") else ["oq_kettle", 1030])
+	var i := clampi(int(str(lamp.id).substr(3, 1)), 1, 8)
+	var words := str(own().get("stars", {}).get(str(lamp.id), ""))      # what the star is for; the list only counts them
+	var says := short("bt_next", due_no()) if not open_no(i) else ("%s %s." % [lamp.hint, words] if words != "" else str(lamp.hint))
+	return {"text": short("lamp bus"), "says": says, "do": func():
+		focus_no = i if open_no(i) else due_no()
 		if world.room.room_id == "bw_bigtop":
 			world.close_all_menus()
 			program.call_deferred()

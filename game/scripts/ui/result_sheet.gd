@@ -278,10 +278,15 @@ func _draw_paper() -> void:
 	var q: Array = data.get("quote", [])
 	var quote := ""
 	var tall := 0.0
+	var n := 9.5
 	if q.size() > 1:
 		var who := Content.character_name(str(q[0]))
 		quote = "%s: \"%s\"" % [who, q[1]] if who != "" else "\"%s\"" % q[1]
-		tall = UIKit.font_bold.get_multiline_string_size(quote, HORIZONTAL_ALIGNMENT_LEFT, 388.0, SheetKit.fs(9.5)).y + 3.0
+		tall = UIKit.font_bold.get_multiline_string_size(quote, HORIZONTAL_ALIGNMENT_LEFT, 388.0, SheetKit.fs(n)).y + 3.0
+		while y + tall > bottom + 4.0 and n > 6.5:      # large letters shrink before somebody's words are left out
+			n -= 0.5
+			tall = UIKit.font_bold.get_multiline_string_size(quote, HORIZONTAL_ALIGNMENT_LEFT, 388.0, SheetKit.fs(n)).y + 3.0
+	paper.set_meta("quote", quote if quote != "" and y + tall <= bottom + 4.0 else "")
 	for row in data.get("rows", []):
 		if y + 12.0 > bottom - tall:
 			break
@@ -290,7 +295,7 @@ func _draw_paper() -> void:
 		p.draw_line(Vector2(16, y + 14), Vector2(404, y + 14), Color(1, 1, 1, 0.05), 1.0)
 		y += 16.0
 	if quote != "" and y + tall <= bottom + 4.0:
-		paper.draw_multiline_string(UIKit.font_bold, Vector2(18, y + 11), quote, HORIZONTAL_ALIGNMENT_LEFT, 388.0, SheetKit.fs(9.5), -1, Color(1.0, 0.9, 0.78))
+		paper.draw_multiline_string(UIKit.font_bold, Vector2(18, y + 11), quote, HORIZONTAL_ALIGNMENT_LEFT, 388.0, SheetKit.fs(n), -1, Color(1.0, 0.9, 0.78))
 
 ## The line of the lamp, and how many more there are.
 static func lamp_words(ids: Array) -> String:

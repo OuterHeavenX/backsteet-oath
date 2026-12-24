@@ -109,6 +109,13 @@ func objective() -> String:
 			return str(row[1])
 	return ""
 
+## The way to a lamp whose game is not open yet: the words of the next step that has `want` in its condition, and the bus there.
+func step_way(want: String, to: Array) -> Dictionary:
+	for row in own().get("objectives", []):
+		if want in str(row[0]) and GameState.check(str(row[0])):
+			return {"text": short("lamp bus"), "do": After.lamps.bus.bind(str(to[0]), int(to[1])), "says": str(row[1])}
+	return {}
+
 func fill(text: String) -> String:
 	var t := int(book().get("told_drum", 0))
 	var n: int = After.lamps.count() if After.lamps != null else 0
