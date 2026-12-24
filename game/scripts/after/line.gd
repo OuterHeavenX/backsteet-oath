@@ -963,6 +963,7 @@ func _cards(r: int) -> bool:
 
 # ---------------------------------------------------------------- the end of a service
 func _home(r: int) -> void:
+	step = "home"
 	var up: bool = not bag.empty()
 	if up and not await _tube(r, false):
 		return
@@ -1066,6 +1067,7 @@ func _bend_over(room: Node) -> void:
 
 ## The bench of the landing. Half of the bag was in his pockets; knocked out, he has a luggage label on his jacket.
 func _wake(how: String, r: int) -> void:
+	step = "home"
 	var place := str(world.room.room_id)
 	world.room.player.invuln = 999                    # nobody knocks him down on the way out: the bag is halved once
 	var d := bag.take(bag.n("lost_share", 0.5))
@@ -1097,6 +1099,8 @@ func _put_black_first() -> void:
 	_black = b
 
 func quit_word() -> String:
+	if service and step == "home":       # he is on his way out already, or his bag on its way up: leaving now would cost him the bag, or the rest of it
+		return ""
 	return words("leave") if (service or stop != null) and not Story.busy else ""      # not in the middle of a story in a station
 
 func quit_note() -> String:
