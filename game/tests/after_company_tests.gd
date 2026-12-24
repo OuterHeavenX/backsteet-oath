@@ -177,10 +177,14 @@ func _early() -> void:
 	await until(func(): return t.men.size() == 4, 400)
 	for e in t.men:
 		e.hp = 1
-	t.show.points = 95.0
-	await brawl("punch", func(): return t.state == "pause", 3000)
+	var almost := func() -> bool:      # the last man, and nobody before him, brings the house down
+		var up: int = t.men.filter(func(e): return is_instance_valid(e) and not e.dead).size()
+		if t.state == "bout" and up > 0:
+			t.show.points = 95.0 if up == 1 else 60.0
+		return t.state == "pause"
+	await brawl("punch", almost, 3000)
 	await frames(30)
-	check(c.mark == null, "early: no ring in the pause")
+	check(c.owed and c.mark == null, "early: BRAVO, but no ring in the pause (%d points)" % t.show.points)
 	check(await until(func(): return c.mark != null, 1200), "early: it opens in the next bout")
 	check(t.state == "bout" and t.bout == 1, "early: at its first man")
 	t.give_up()
