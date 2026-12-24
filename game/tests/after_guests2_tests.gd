@@ -510,7 +510,7 @@ func _mid_call() -> void:
 func _shaken() -> void:
 	var t: Node = await _guest_in(6)
 	var g: BtGuest = t.guests[0]
-	for what in ["rook_uppercut", "e_counter", "jett_dash"]:
+	for what in ["rook_uppercut", "e_counter", "jett_dash", "rook_combo"]:
 		_place(nico(), 560, 290)
 		_place(g.b, 584, 290)
 		g.b.facing = -1
@@ -536,6 +536,8 @@ func _shaken() -> void:
 	check(await until(func(): return nico().state == "knockdown", 260) and g.trick_on, "shaken: what she has called out floors him")
 	await _over(g, 260)
 	await _leave(t, "shaken")
+	await frames(30)
+	check(nico().combo_limit == 3, "shaken: and in the street three in a row floor him, as ever (%d)" % nico().combo_limit)
 
 ## One button and the stick, and more than half a second until he believes his ears: he steps out of her lane whenever she calls. Three
 ## evenings, and in at least two of them a whole round without lying on the floor (measured: 47 clean rounds of 60, in 20 evenings of 20).

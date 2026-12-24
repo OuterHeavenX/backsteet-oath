@@ -345,7 +345,7 @@ Lamps as in the old fight (she walks to one and swings, a hit stops her). No rei
 
 ### 8.7 Mae: the echo (`bt_mae.gd`)
 
-*The echo.* A trick of his has landed on her: the next time she is free she does the same. Bubble "YOURS! " and the name on the sign, [72, 95] ticks, then the move; for the last 36 of them she has made up her mind where it goes and no longer follows him. She starts a dash (`rook_dash`, `jett_dash`, `e_charge`) from 60 units, and crouches before a jump. If it does not hit him, +8 and she stands open for 30 ticks. At most one echo in 150 ticks; in between she boxes as before (`MOVESETS.mae`), but only what she calls out throws him down: her other blows shake him, and five in a row floor him as they floor anybody (this is what makes star 6c a matter of listening). He chooses what comes back: that is the whole trick of the evening.
+*The echo.* A trick of his has landed on her: the next time she is free she does the same. Bubble "YOURS! " and the name on the sign, [72, 95] ticks, then the move; for the last 36 of them she has made up her mind where it goes and no longer follows him. She starts a dash (`rook_dash`, `jett_dash`, `e_charge`) from 60 units, and crouches before a jump. If it does not hit him, +8 and she stands open for 30 ticks. At most one echo in 165 ticks; in between she boxes as before (`MOVESETS.mae`), but only what she calls out throws him down: her other blows shake him, and it takes five in a row to floor him, not three as elsewhere (her `rook_combo` alone has three) (this is what makes star 6c a matter of listening). He chooses what comes back: that is the whole trick of the evening.
 
 |His|Hers|
 |-|-|

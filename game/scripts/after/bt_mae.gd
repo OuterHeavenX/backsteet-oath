@@ -8,6 +8,8 @@ extends BtGuest
 
 const CORNERS := [Vector2(372, 240), Vector2(908, 240)]
 const TURNS := ["HURRICANE", "GIANT SWING"]       # these go round, so she does
+const IN_A_ROW := 5                               # so many blows in a row floor him while she only boxes ..
+const AS_EVER := 3                                # .. and so many when she calls it, as everywhere else (Player)
 const FLIES := ["jump_kick", "jump_punch", "dropkick"]      # poses that leave the ground with their first picture
 
 var word := ""                       # what she has to give back
@@ -37,6 +39,8 @@ func begin() -> void:
 	b.tree_exiting.connect(_forget)
 
 func _forget() -> void:
+	if is_instance_valid(room) and is_instance_valid(room.player):
+		room.player.combo_limit = AS_EVER
 	if is_instance_valid(room) and room.trick.is_connected(_struck):
 		room.trick.disconnect(_struck)
 		room.nico_hit.disconnect(_landed)
@@ -168,10 +172,12 @@ func _after_him(far: float) -> void:
 func _rounds() -> bool:
 	return visit < 0 and tent.no >= 1 and tent.no <= 8
 
-## Her unannounced blows only shake him. What puts him on the floor is what she calls out, and what floors anybody (five blows in a row,
-## a blow when he is dizzy). So one whole round without going down is a question of listening, of stepping aside, and of what he gave her
-## to give back.
+## Her unannounced blows only shake him. What puts him on the floor is what she calls out, or five blows in a row: elsewhere three are
+## enough, and her one, two, three would do it by itself. So one whole round without going down is a question of listening, of stepping
+## aside, and of what he gave her to give back.
 func _box() -> void:
+	if _rounds():
+		nico().combo_limit = AS_EVER if trick_on else IN_A_ROW
 	if not trick_on and b.state == "attack" and b.atk.get("knockdown", false):
 		b.atk = b.atk.duplicate()
 		b.atk.knockdown = false
