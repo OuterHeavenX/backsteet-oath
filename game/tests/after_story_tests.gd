@@ -11,8 +11,13 @@ func _due() -> void:
 		var id := str(row[0])
 		check([Content.dialogue, Content.bubbles, Content.captions].any(func(d): return d.keys().any(func(k): return str(k).begins_with(id))), "due: %s has words" % id)
 	s.book()["home"] = 1
-	s._visits({"room_id": "int_records"})
-	check(s.book().home == 2, "due: visits count")
+	for i in 2:
+		var shop := Room.new()
+		shop.room_id = "int_records"
+		s._visits(shop)
+		s._visits(shop)                          # on the way to the next call the room is asked twice
+		check(s.book().home == 2 + i, "due: visits count, each of them once")
+		shop.free()
 	s.set_letter("found", 3)
 	check(s.letter("found", 3) and not s.letter("found", 1) and s.next_letter() == 1, "due: letters are bits")
 	check(GameState.check("ah:found"), "due: and the conditions read the book")

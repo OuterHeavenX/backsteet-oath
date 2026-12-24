@@ -56,7 +56,8 @@ At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights
 
 **Night Calls, measured** (`after_play_tests`, Normal, GOD=0; each cell: won, seconds on average and at the most, health left when won). One button:
 level 18, a player who does nothing but walk up and strike. Careful (`GOOD=1`): points spent, techniques learned, guards three blows of four; level 22 at heat
-4, level 26 at heat 8. Every call three to seven times with each button at heat 0, once or twice for the careful player.
+4, level 26 at heat 8. Every call three to seven times with each button at heat 0, once or twice for the careful player. The careful columns mix runs from
+before and after the last small changes, so they show the order of size and no more.
 
 | Kind | Heat 0, PUNCH | Heat 0, KICK | Careful, heat 4 | Careful, heat 8 |
 |---|---|---|---|---|
@@ -72,8 +73,10 @@ level 18, a player who does nothing but walk up and strike. Careful (`GOOD=1`): 
 
 - Heat 10, level 30, careful: 43 of 54; the ones with something in his arms 2 of 7. One button won 8 of 13 calls at heat 4 (level 18)
   and 6 of 13 at heat 8 (level 26); Relaxed leaves nearly twice as much health.
+- `nc_cm_ring` was played again for longer with KICK after the table had been made: with six nerves the groom gave up in 5 of 13 calls, however healthy Nico
+  was. He has the longest way and turns back on it, so he has eight now: 24 of 24 (18 KICK, 6 PUNCH, 121 to 192 s).
 - **Close with one button at heat 0** (won, but now and then with less than 40 % left): `nc_nm_sign`, `nc_up_swan`, `nc_iy_agnes` with either;
-  `nc_nm_corpse`, `nc_bw_queue`, `nc_ul_bulbs`, `nc_up_chairs`, `nc_up_tailor`, `nc_oq_court`, `nc_cm_ring`, `nc_iy_board` with KICK.
+  `nc_nm_corpse`, `nc_bw_queue`, `nc_ul_bulbs`, `nc_up_chairs`, `nc_up_tailor`, `nc_oq_court`, `nc_iy_board` with KICK.
 
 **The Big Top, measured** (`after_evening_tests`, part `measure`, Normal; seconds of fight / times on the floor, one button, one to three evenings each):
 
