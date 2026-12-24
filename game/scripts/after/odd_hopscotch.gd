@@ -6,16 +6,22 @@ const LANE := 234.0
 const START := Vector2(660, 236)
 const WATCH := Vector2(646, 264)
 const BEAT := 36
-const WINDOWS := [Vector2(847, 105), Vector2(887, 105), Vector2(917, 105), Vector2(946, 105)]
+const HOUSE := "pane_up_white"       # the narrow windows of the white house (CallTwists.Panes)
 
 var him: NPC
 var on := 0                          # how many windows are lit
+var _panes: CallTwists.Panes
 var _next := -1                      # the square that is lit up
 
 func dress() -> void:
 	him = person("nc_umbrella", "townb", Vector2(664, 262), {"facing": -1, "hat": "bowler"})
 	OddThings.draw(room, Vector2(0, 224), _marks, {"live": true})
-	OddThings.draw(room, Vector2(0, 214.4), _lit, {"live": true})
+	_panes = CallTwists.Panes.new()
+	_panes.wide = 0.6
+	_panes.z_index = -13
+	for i in 4:
+		_panes.list.append({"at": CallTwists.Panes.HOMES[HOUSE][i], "on": false, "head": true, "t": 0.7 * i})
+	room.add_thing(_panes, room)
 
 ## Fresh chalk on the old squares, or nobody would see them at night; the one that is due shines.
 func _marks(n: CanvasItem) -> void:
@@ -31,14 +37,10 @@ func _marks(n: CanvasItem) -> void:
 		n.draw_arc(Vector2.ZERO, 12.0, 0, TAU, 24, Color(1.0, 0.92, 0.6, a + 0.2), 1.6, true)
 		n.draw_set_transform(Vector2.ZERO)
 
-func _lit(n: CanvasItem) -> void:
-	for i in on:
-		var at: Vector2 = WINDOWS[i] - Vector2(0, 214.4)
-		n.draw_circle(at, 24.0, Color(1.0, 0.8, 0.4, 0.12), true, -1.0, true)
-		n.draw_rect(Rect2(at - Vector2(5, 15), Vector2(10, 30)), Color(1.7, 1.35, 0.7))
-		n.draw_line(at - Vector2(5, 3), at + Vector2(5, -3), Color("8a6a58"), 1.0)
-		n.draw_rect(Rect2(at + Vector2(-4, 8), Vector2(8, 7)), Color("5a3a4a"))      # somebody
-		n.draw_circle(at + Vector2(0, 5), 3.4, Color("5a3a4a"), true, -1.0, true)
+## One after the other they come to their windows (CallTwists.Panes).
+func tick() -> void:
+	for i in _panes.list.size():
+		_panes.list[i].on = i < on
 
 func play() -> bool:
 	if not await say(row.meet) or not await go(START):

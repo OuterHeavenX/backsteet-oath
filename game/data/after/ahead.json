@@ -47,7 +47,7 @@
  "odd_reception": ["sfx:radio", "sfx:radio_static", "thing:radio_hanger"],
  "odd_stars": ["sfx:applause", "sfx:breaker_off", "sfx:lamp_off", "sfx:windows_off", "sfx:windows_on"],
  "odd_toll": ["hat:miner", "sfx:foghorn", "sfx:tin_hit"],
- "odd_window": ["hat:nightcap", "sfx:door", "sfx:lamp_on", "sfx:plates", "sfx:whoosh"],
+ "odd_window": ["hat:nightcap", "sfx:door", "sfx:lamp_on", "sfx:plates", "sfx:whoosh", "thing:gift_cake", "thing:gift_cards", "thing:sill_fish", "thing:sill_open", "thing:sill_plant", "thing:sill_trophy"],
  "platform_sx_canal": ["sfx:fountain_cough", "sfx:lamp_off", "thing:mop", "thing:sleeper_caps", "thing:spout"],
  "platform_sx_kettle": ["sfx:tin_hit", "thing:bucket", "thing:mop"],
  "platform_sx_salt": ["sfx:icicle", "sfx:salt_step", "thing:icicle", "thing:mop", "thing:sleeper_news"],

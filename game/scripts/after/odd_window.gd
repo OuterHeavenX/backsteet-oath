@@ -1,11 +1,15 @@
 extends OddCall
 ## FIVE FOOT TWO: a man in pajamas is locked out, and one of three open windows is his. Nico can lift things. He can also throw them.
 
+const Painted := preload("res://scripts/act4/stall_things.gd")
 const XS := [1338.0, 1401.0, 1463.0]
 const SILL := 112.0
 const ITEMS := ["plant", "trophy", "fish"]
 const DOOR := Vector2(1381, 218)
 const HANDS := 50.0
+const WINDOWS := [1340.0, 1404.0, 1468.0]      # the middles of the painted windows; XS is where the marks lie below them
+const THINGS := {"plant": "sill_plant", "trophy": "sill_trophy", "fish": "sill_fish"}
+const GIFTS := ["gift_cake", "gift_cards"]
 
 var him: NPC
 var his := 0                         # the window that is his
@@ -19,18 +23,24 @@ func dress() -> void:
 	him = person("nc_tenant", "townb", Vector2(1330, 246), {"facing": -1, "hat": "nightcap"})
 	him.scale = Vector2(0.88, 0.88)
 	for i in 3:
-		OddThings.draw(room, Vector2(XS[i], 215), func(n): _window(n, i), {"light": [40.0, Color(1.0, 0.78, 0.42), 0.5], "light_at": Vector2(0, SILL - 227.0)})
+		OddThings.draw(room, Vector2(WINDOWS[i], 215), func(n): _window(n, i), {"live": true, "light": [40.0, Color(1.0, 0.78, 0.42), 0.36], "light_at": Vector2(0, SILL - 227.0)})
 
 ## An open, lit window and what stands on its sill.
 func _window(n: CanvasItem, i: int) -> void:
 	var y := SILL - 215.0
+	n.modulate = CallTwists.Panes.over(n.get_parent(), 0.8)      # it is lit from inside: the night of the calls stays out
+	if SpriteLib.draw_thing(n, "sill_open", 0, Vector2(0, y)):
+		sill_thing(n, ITEMS[i], Vector2(4.5, y + 0.5), room.ticks)
+		return
 	n.draw_rect(Rect2(-9, y - 28, 18, 27), CombatMarks.INK)
 	n.draw_rect(Rect2(-8, y - 27, 16, 26), Color("ffd684"))
 	n.draw_rect(Rect2(-8, y - 27, 16, 5), Color("fff0c0"))
 	n.draw_rect(Rect2(-11, y - 1, 22, 3), Color("d8c4a8"))
 	sill_thing(n, ITEMS[i], Vector2(4, y - 1))
 
-static func sill_thing(n: CanvasItem, id: String, at: Vector2) -> void:
+static func sill_thing(n: CanvasItem, id: String, at: Vector2, ticks: int = 0) -> void:
+	if Painted.Ink.draw(n, THINGS[id], 1 if ticks % 260 > 150 else 0, at, 0.7):       # (only the fish has a second picture: he turns round)
+		return
 	match id:
 		"plant":
 			OddThings.ink_box(n, Rect2(at + Vector2(-3, -5), Vector2(6, 5)), Color("b5562e"))
@@ -114,7 +124,7 @@ func _fly(i: int) -> bool:
 		if not get_tree().paused:
 			t += 1
 			var s := t / 50.0
-			him.position = from.lerp(Vector2(XS[i], 216.0), s)
+			him.position = from.lerp(Vector2(WINDOWS[i], 216.0), s)
 			him.z = lerpf(HANDS, 216.0 - SILL, s) + sin(PI * s) * 34.0
 			him.lean = s * TAU * (1.0 if XS[i] >= from.x else -1.0)
 		await get_tree().physics_frame
@@ -128,7 +138,7 @@ func _fly(i: int) -> bool:
 func _wrong(i: int) -> bool:
 	Audio.sfx("plates")
 	left.erase(i)
-	bub(Vector2(XS[i], SILL - 22.0), k.short("odd oh"), false)
+	bub(Vector2(WINDOWS[i], SILL - 22.0), k.short("odd oh"), false)
 	if not await wait(120):
 		return false
 	Audio.sfx("door", -4.0)
@@ -149,6 +159,11 @@ func _wrong(i: int) -> bool:
 ## A slice of cake, then a hand of cards.
 func _gift(c: OddThings.Drawn, n: int) -> void:
 	var x := 11.0 * him.facing
+	c.draw_set_transform(Vector2(x, -25), 0.0, Vector2(him.facing, 1.0))
+	var painted: bool = Painted.Ink.draw(c, GIFTS[mini(n, 1)], 0, Vector2.ZERO, 0.8)
+	c.draw_set_transform(Vector2.ZERO)
+	if painted:
+		return
 	if n == 0:
 		var at := Vector2(x, -24)
 		c.draw_colored_polygon(PackedVector2Array([at + Vector2(-8, 1), at + Vector2(8, 1), at + Vector2(8, -9)]), CombatMarks.INK)
@@ -171,12 +186,12 @@ func _in(i: int) -> bool:
 	await get_tree().physics_frame
 	if not alive():
 		return false
-	bust(room, him, Vector2(XS[i] - 1.0, SILL))
+	bust(room, him, Vector2(WINDOWS[i] - 1.0, SILL))
 	him.visible = false
 	if misses > 0:
 		row["end"] = row.end_wrong
 		GameState.set_flag("nc_odd_window_two")      # he has met Mrs. Dooley: from now on there are two heads up there
-	var mouth := Vector2(XS[i], SILL - 26.0)
+	var mouth := Vector2(WINDOWS[i], SILL - 26.0)
 	if not await bub(mouth, row.right[0][2]) or not await wait(50):
 		return false
 	return await bub(mouth, row.keys[0][2])
@@ -196,6 +211,7 @@ static func bust(r: Node, who: Actor, at: Vector2, opts: Dictionary = {}) -> Nod
 	var foot: float = s.position.y + (s.offset.y + part_h) * sy
 	s.position.y += at.y - 215.5 - foot
 	n.add_child(s)
+	n.modulate = CallTwists.Panes.over(n.get_parent(), 0.75, false)      # there is a lamp on in that room
 	return n
 
 func tick() -> void:

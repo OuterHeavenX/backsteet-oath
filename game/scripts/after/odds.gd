@@ -98,8 +98,11 @@ func _window(room: Node) -> void:
 	for j in 3:
 		if GameState.has_flag("nc_odd_window_at%d" % j):
 			i = j
-	var at := Vector2(Pane.XS[i], Pane.SILL)
+	var at := Vector2(Pane.WINDOWS[i], Pane.SILL)
 	_mark(room, Vector2(at.x, 215.0), func(n):
+		n.modulate = CallTwists.Panes.over(n.get_parent(), 0.8)
+		if SpriteLib.draw_thing(n, "sill_open", 0, Vector2(0, Pane.SILL - 215.0)):
+			return
 		n.draw_rect(Rect2(-8, Pane.SILL - 242.0, 16, 26), Color("ffd684")), {"light": [40.0, Color(1.0, 0.78, 0.42), 0.5], "light_at": Vector2(0, -100)})
 	var two := GameState.has_flag("nc_odd_window_two")
 	for who in ([["townd", 4.0, ""], ["townb", -4.0, "nightcap"]] if two else [["townb", 0.0, "nightcap"]]):
