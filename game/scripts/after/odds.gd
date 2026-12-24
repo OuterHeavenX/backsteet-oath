@@ -113,10 +113,10 @@ func _window(room: Node) -> void:
 	_watch = func(r: Node):
 		for q in lit:                    # the night falls after they have been put there, and a lamp behind them does not mind it
 			if is_instance_valid(q):
-				q.modulate = CallTwists.Panes.over(q.get_parent(), 0.8, q == lit[0])
+				q.modulate = CallTwists.Panes.over(q.get_parent(), 0.8 if q == lit[0] else 1.0, q == lit[0])
 		if not _greeted and _near(r, at.x, 70.0):
 			_greeted = true
-			r.call_from(at - Vector2(0, 26), short("odd evening"), 1.8)
+			r.call_from(at - Vector2(0, 40), short("odd evening"), 1.8)
 
 func _reception(room: Node) -> void:
 	var at := Vector2(760, 268)

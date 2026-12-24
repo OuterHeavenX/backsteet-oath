@@ -199,6 +199,10 @@ func _open_panes() -> void:
 	panes.z_index = -13
 	for at in all.slice(0, 4 if has("sleepers") else 6):
 		panes.list.append({"at": Vector2(at[0], at[1]), "on": has("window"), "head": has("window"), "t": randf() * 9.0})
+	if has("sleepers") and not panes.list.any(func(p): return Panes.home(p.at) in Panes.BABIES):      # the baby sleeps in this street, too
+		for at in all.slice(4):
+			if Panes.home(Vector2(at[0], at[1])) in Panes.BABIES:
+				panes.list.append({"at": Vector2(at[0], at[1]), "on": false, "head": false, "t": randf() * 9.0})
 	room.add_child(panes)
 
 func noise(near: float) -> void:
@@ -210,17 +214,30 @@ func noise(near: float) -> void:
 	var at := Vector2(near, 130.0)
 	if panes != null and is_instance_valid(panes):
 		panes.awake = awake
-		var dark: Array = panes.list.filter(func(p): return not p.on)
-		if not dark.is_empty():
-			dark.sort_custom(func(a, b): return absf(a.at.x - near) < absf(b.at.x - near))
-			if awake:                                 # it is the one with the baby, if they live in one of these
-				dark = dark.filter(func(p): return Panes.home(p.at) in Panes.BABIES) + dark
-			dark[0].on = true
-			dark[0].head = true
-			at = dark[0].at
-	at.x = clampf(at.x, room.cam_left() + 60.0, room.cam_right() - 60.0)
+		var next: Array = panes.list.filter(func(p): return not p.on)
+		next.sort_custom(func(a, b): return absf(a.at.x - near) < absf(b.at.x - near))
+		var baby: Array = panes.list.filter(func(p): return Panes.home(p.at) in Panes.BABIES)
+		if awake:                                     # it cries where it lives, also if its window is lit already
+			next = baby + next
+		else:                                         # its house is the last to wake
+			next = next.filter(func(p): return not p in baby) + next
+		if not next.is_empty():
+			next[0].on = true
+			next[0].head = true
+			at = next[0].at
 	Audio.sfx("windows_on", -6.0)
-	room.call_from(at + Vector2(0, 8), Act4Part.short("call baby" if awake else "call shh"), 1.6)
+	_from_window(at, Act4Part.short("call baby" if awake else "call shh"), 1.6)
+
+## Words out of a window: over it, or below its sill where the picture ends, never before the face. From beyond the picture they come in at
+## its edge. A street without windows has a voice in the air.
+func _from_window(at: Vector2, words: String, secs: float) -> void:
+	if Panes.home(at)[0] == "":
+		room.call_from(Vector2(clampf(at.x, room.cam_left() + 60.0, room.cam_right() - 60.0), at.y + 8.0), words, secs)
+		return
+	room.call_from(Vector2(clampf(at.x, room.cam_left() + 4.0, room.cam_right() - 4.0), at.y - 16.0), words, secs)
+	var b: CallBubble = room.bubbles.back()
+	b.pane = 34.0
+	b._follow()
 
 ## The bell of the kind, as it stands now: with the baby awake it is gone.
 func care(c: Array) -> Array:
@@ -260,8 +277,7 @@ func _throw_down() -> void:
 		l.sort_custom(func(a, b): return absf(a.at.x - x) < absf(b.at.x - x))
 		from = l[0].at
 		panes.cheer(from)
-	from.x = clampf(from.x, room.cam_left() + 70.0, room.cam_right() - 70.0)
-	room.call_from(from + Vector2(0, 8), Act4Part.short("call catch %d" % (_gifts % 3 + 1)), 1.8)
+	_from_window(from, Act4Part.short("call catch %d" % (_gifts % 3 + 1)), 1.8)
 	Audio.sfx("throw", -4.0)
 	_gifts += 1
 
@@ -564,6 +580,8 @@ func clear() -> void:
 ## Windows that light up in the painted houses, some with a head in them.
 ## The neighbors at their windows. Every painted window has its own picture, and so the same woman always lives behind the same one
 ## (tools/scenery/things/panes.py: the order of the windows is that of its frames, four each: looks right, looks left, a habit, hooray).
+## The order here never changes. Which of them light up stands in own.panes of calls.json: not the one with the tuba (Brick Row 164) nor
+## the two behind the bed sheet (Neon Mile 22 and 58), a lit window would lie over what hangs in front of it.
 class Panes extends Node2D:
 	const HOMES := {
 		"pane_oq_kettle": [Vector2(111, 88), Vector2(137, 88), Vector2(649, 84.5), Vector2(703, 84.5), Vector2(757, 84.5), Vector2(995, 81), Vector2(1065, 81), Vector2(1206, 96.5), Vector2(1372, 93.5), Vector2(1468, 93.5), Vector2(1500, 93.5)],

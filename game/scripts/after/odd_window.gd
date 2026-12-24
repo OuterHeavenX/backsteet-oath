@@ -9,6 +9,8 @@ const DOOR := Vector2(1381, 218)
 const HANDS := 50.0
 const WINDOWS := [1340.0, 1404.0, 1468.0]      # the middles of the painted windows; XS is where the marks lie below them
 const THINGS := {"plant": "sill_plant", "trophy": "sill_trophy", "fish": "sill_fish"}
+const BUST := 0.78                   # so much of a figure's size: the lit room shows on both sides of him
+const INDOORS := Vector3(1.04, 0.95, 0.80)
 const GIFTS := ["gift_cake", "gift_cards"]
 
 var him: NPC
@@ -74,6 +76,9 @@ func play() -> bool:
 # ---------------------------------------------------------------- up he goes
 func _throw() -> int:
 	Audio.sfx("grab")
+	for b in room.bubbles:                     # what he said down here does not stay behind in the air
+		if is_instance_valid(b) and b.who == him:
+			b.queue_free()
 	him.set_meta("scripted_freeze", true)      # (the room wakes everybody else in every tick)
 	him.frozen = true
 	him.scripted_anim = "lie"
@@ -190,12 +195,12 @@ func _in(i: int) -> bool:
 	await get_tree().physics_frame
 	if not alive():
 		return false
-	bust(room, him, Vector2(WINDOWS[i] - 1.0, SILL))
+	bust(room, him, Vector2(WINDOWS[i] - 2.5, SILL))
 	him.visible = false
 	if misses > 0:
 		row["end"] = row.end_wrong
 		GameState.set_flag("nc_odd_window_two")      # he has met Mrs. Dooley: from now on there are two heads up there
-	var mouth := Vector2(WINDOWS[i], SILL - 26.0)
+	var mouth := Vector2(WINDOWS[i], SILL - 40.0)
 	if not await bub(mouth, row.right[0][2]) or not await wait(50):
 		return false
 	return await bub(mouth, row.keys[0][2])
@@ -205,17 +210,24 @@ func finished() -> void:
 	for i in 3:
 		GameState.set_flag("nc_odd_window_at%d" % i, i == his)
 
-## Somebody leans out of a window: head and shoulders of `who`, cut off at the sill. It lies behind whoever walks below.
+## Somebody leans out of a window: head and shoulders of `who`, cut off at the sill, with the lamp of the room on them instead of the street's
+## night. It lies behind whoever walks below.
 static func bust(r: Node, who: Actor, at: Vector2, opts: Dictionary = {}) -> Node2D:
 	var n := OddThings.draw(r, Vector2(at.x, 215.5), Callable(), opts)
 	var s := who.still()
 	var part_h := s.region_rect.size.y * 0.56
 	s.region_rect.size.y = part_h
+	s.scale *= BUST
 	var sy := absf(s.scale.y) if s.scale.y != 0.0 else 1.0
 	var foot: float = s.position.y + (s.offset.y + part_h) * sy
 	s.position.y += at.y - 215.5 - foot
+	if s.material is ShaderMaterial:
+		s.material = s.material.duplicate()
+		s.material.set_shader_parameter("light_tint", INDOORS)
+		s.material.set_shader_parameter("rim_color", Color(1.0, 0.82, 0.48))
+		s.material.set_shader_parameter("rim_strength", 0.5)
 	n.add_child(s)
-	n.modulate = CallTwists.Panes.over(n.get_parent(), 0.75, false)      # there is a lamp on in that room
+	n.modulate = CallTwists.Panes.over(n.get_parent(), 1.0, false)
 	return n
 
 func tick() -> void:
