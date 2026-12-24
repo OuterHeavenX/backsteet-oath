@@ -44,7 +44,7 @@ func _free(p: Vector2) -> bool:
 	return not room().point_blocked(p, 8.0) and p.x > room().edge_west() + 14.0 and p.x < room().edge_east() - 14.0
 
 func _room_of(id: String) -> void:
-	await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18})
+	await evening(id, "x:%d" % int(float(Content.rooms[id].get("width", 800)) * 0.5), {"level": 18, "flags": ["found_eli"]})      # (or the scene of the office moves Nico about in the middle of it)
 	kill_all()
 	await frames(3)
 	SceneFlow.busy = true
