@@ -359,10 +359,11 @@ func hangs_to(x: float, half: float) -> float:
 	if not is_visible_in_tree():
 		return 0.0
 	var off := absf(x - global_position.x - size.x * 0.5) - half - 4.0
+	var clock := absf(x - timer_label.get_global_rect().get_center().x) - half - 4.0      # (it may have made room for his plate)
 	var low := 0.0
-	if timer_label.text != "" and off < timer_label.size.x * 0.5:
+	if timer_label.text != "" and clock < timer_label.size.x * 0.5:
 		low = timer_label.offset_bottom
-	if timer_sub.text != "" and off < timer_sub.get_minimum_size().x * 0.5:
+	if timer_sub.text != "" and clock < timer_sub.get_minimum_size().x * 0.5:
 		low = maxf(low, timer_sub.offset_top + 14.0 * (1 + timer_sub.text.count("\n")))
 	if bulbs.visible and off < 91.0:
 		low = maxf(low, bulbs.offset_bottom + 1.0 + bulbs_words)
