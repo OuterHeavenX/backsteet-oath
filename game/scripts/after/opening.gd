@@ -156,7 +156,7 @@ func to_arthur() -> void:
 func _by_bus(id: String, x: int) -> void:
 	Audio.sfx("bus_horn")
 	world.close_all_menus()
-	world.change_room(id, "x:%d" % (x - 120))
+	world.change_room(id, "x:%d" % (x - 120), true)      # whoever does not want to wait for the file stays where he is
 
 ## Whoever is not always there is there when there is mail for him.
 func _somebody_waits(room: Node) -> void:
