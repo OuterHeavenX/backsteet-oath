@@ -8,6 +8,10 @@ extends Node
 ##   HOW=title    pause menu, Quit to Title, yes; twelve seconds of the title; Continue
 ##   HOW=give_up  pause menu, the button of the evening's job (hang up, leave the ring, get off the train), yes
 ##   HOW=down     he is knocked out, and TRY AGAIN or the way to the hub if anybody asks
+##   HOW=new      to the title as above, and there a new game: it has to begin like one that is begun in a game just opened
+##   HOW=load     .. or another saved game (WITH=<file>, else the Underline save of 1.8.0)
+##   BASE=<file>  what the inside of such a fresh game looks like (every variable of the autoloads and their parts); written by a run
+##                without a suite: HOW=new BASE=<file> .. res://tests/fresh_start.tscn. The others print what differs as LEFT lines.
 ##   MOST=6000    the moment is drawn between 30 and so many of the ticks in which the pause menu can be opened; short ones more often
 ##
 ## Afterwards the game has to be there as if nothing had been: no job, no scene without an end, no dark, no veil, the sound as before, and
@@ -42,13 +46,16 @@ func of(t: Node) -> Node:
 	return self
 
 func _ready() -> void:
+	if suite == null:
+		_fresh()
+		return
 	_sound = _buses()
 	for n in get_tree().root.get_children():
 		if n != suite and n != self:
 			_roots.append(n)
 
 func _physics_process(_d: float) -> void:
-	if _begun or not is_instance_valid(suite):
+	if _begun or suite == null or not is_instance_valid(suite):
 		return
 	var w = suite.get("w")
 	if w == null or not is_instance_valid(w) or not w.is_inside_tree() or w.is_queued_for_deletion() or not w.can_open_menu():
@@ -85,7 +92,7 @@ func _leave(w: Node) -> void:
 		check(false, "the street is still there")
 		return _end()
 	match how:
-		"title":
+		"title", "new", "load":
 			if not await _to_the_title(w):
 				return _end()
 		"give_up":
@@ -93,6 +100,8 @@ func _leave(w: Node) -> void:
 		"down":
 			await _down(w)
 	await _calm(9000)
+	if OS.get_environment("BASE") != "" and how in ["new", "load"]:
+		_compare()
 	_judge()
 	await _walk()
 	_end()
@@ -110,12 +119,99 @@ func _to_the_title(w: Node) -> bool:
 	check(_veils().is_empty(), "nothing lies over the title: %s" % [_veils()])
 	check(After.job == null, "no evening's job goes on behind the title (%s)" % _name_of(After.job))
 	check(_loud().is_empty(), "the sound is as before at the title: %s" % [_loud()])
-	if not SaveService.any_save():
+	if how == "title" and not SaveService.any_save():
 		return false
-	get_tree().current_scene._continue()
+	return await _from_the_title()
+
+func _from_the_title() -> bool:
+	var t = get_tree().current_scene
+	match how:
+		"title":
+			t._continue()
+		"new":
+			t.start_new_game(3)
+		"load":
+			var from := OS.get_environment("WITH") if OS.get_environment("WITH") != "" else "res://tests/fixtures/saves_1_8_0/save_underline.json"
+			var f := FileAccess.open(SaveService.slot_path(3), FileAccess.WRITE)
+			f.store_string(FileAccess.get_file_as_string(from))
+			f.close()
+			check(SaveService.load_game(3), "the other game can be read")
+			t.start_loaded_game()
 	var back := await _till(func(): return _world() != null, 2400)
-	check(back, "Continue brings the street back")
+	check(back, "the street comes (%s)" % how)
 	return back
+
+# ---------------------------------------------------------------- another game in the same sitting
+## A game just opened, and nothing before it.
+func _fresh() -> void:
+	how = OS.get_environment("HOW")
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	await get_tree().process_frame
+	get_parent().remove_child.call_deferred(self)
+	await tree_exited
+	Engine.get_main_loop().root.add_child(self)
+	get_tree().change_scene_to_file(TITLE)
+	await _ticks(60)
+	await _from_the_title()
+	await _calm(9000)
+	var f := FileAccess.open(OS.get_environment("BASE"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(_inside(), "  "))
+	f.close()
+	print("QUITTESTS: 1 passed, 0 failed")
+	get_tree().quit()
+
+func _compare() -> void:
+	var base = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("BASE")))
+	var now := _inside()
+	for k in now:
+		if not base.has(k):
+			print("LEFT %s: (not there) | %s" % [k, str(now[k]).left(160)])
+		elif str(base[k]) != str(now[k]):
+			print("LEFT %s: %s | %s" % [k, str(base[k]).left(160), str(now[k]).left(160)])
+
+## Every variable of a script behind an autoload or one of its parts, in words. A thing that lives is only its class, one that is gone "gone".
+func _inside() -> Dictionary:
+	for host in [Act4, After]:
+		while host.warm_up():
+			pass
+	var out := {}
+	for n in get_tree().root.get_children():
+		if n != self and n != Content and n != get_tree().current_scene and not n.is_queued_for_deletion():
+			_look_into(n, str(n.name), out, 0)
+	return out
+
+func _look_into(o: Object, path: String, out: Dictionary, depth: int) -> void:
+	for p in o.get_property_list():
+		if not p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			continue
+		var v = o.get(p.name)
+		if v is RefCounted and not v is Resource and v.get_script() != null and depth < 3:
+			_look_into(v, path + "." + p.name, out, depth + 1)
+		else:
+			out[path + "." + p.name] = _word(v, 0)
+	if o is Node and depth < 3:
+		for c in o.get_children():
+			if c.get_script() != null and not c.is_queued_for_deletion():
+				_look_into(c, path + "/" + str(c.name).get_slice("@", 0) if not str(c.name).begins_with("@") else path + "/@" + str(c.get_script().resource_path).get_file(), out, depth + 1)
+
+func _word(v, depth: int) -> String:
+	match typeof(v):
+		TYPE_OBJECT:
+			if not is_instance_valid(v):
+				return "null" if v == null else "gone"
+			return "<%s>" % (str(v.get_script().resource_path).get_file() if v.get_script() != null else v.get_class())
+		TYPE_CALLABLE, TYPE_SIGNAL, TYPE_RID:
+			return "<%s>" % type_string(typeof(v))
+		TYPE_ARRAY:
+			return "[" + ", ".join(v.map(func(x): return _word(x, depth + 1))) + "]" if depth < 5 else "[..]"
+		TYPE_DICTIONARY:
+			var bits: Array = []
+			if depth < 5:
+				for k in v:
+					bits.append(_word(k, depth + 1) + ": " + _word(v[k], depth + 1))
+				bits.sort()
+			return "{" + ", ".join(bits) + "}"
+	return str(v)
 
 func _give_up(w: Node) -> void:
 	var m = await _pause(w)
@@ -201,7 +297,7 @@ func _calm(limit: int) -> void:
 	var i := 0
 	while i < limit and still < 30:
 		var w := _world()
-		if w != null and w.can_open_menu() and not Story.busy and not SceneFlow.is_black() and not SceneFlow.busy and After.job == null:
+		if w != null and w.can_open_menu() and (not Story.busy or how == "new") and not SceneFlow.is_black() and not SceneFlow.busy and After.job == null:
 			still += 1
 		else:
 			still = 0
