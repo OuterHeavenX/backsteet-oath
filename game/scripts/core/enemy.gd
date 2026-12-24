@@ -483,7 +483,7 @@ func _past(goal: Vector2) -> Vector2:
 		if not (position.y > lies.position.y - 2.0 and goal.y <= lies.position.y - 2.0 or position.y < lies.end.y + 2.0 and goal.y >= lies.end.y + 2.0):
 			continue
 		if position.x <= from or position.x >= to:
-			if _foot_at(Vector2(position.x, position.y + signf(goal.y - position.y) * 4.0)).has_area():
+			if absf(goal.y - position.y) < 4.0 or _foot_at(Vector2(position.x, position.y + signf(goal.y - position.y) * 4.0)).has_area():
 				continue
 			return Vector2(position.x, goal.y)
 		var ends := [Vector2(from - 3.0, position.y), Vector2(to + 3.0, position.y)]

@@ -164,9 +164,25 @@ func _across() -> void:
 					e.position = from
 					var t := 0
 					while t < 400 and e.position.distance_to(goal) > 4.0:      # his feet alone, without his head
-						e.position = r.move_actor(e, (e._past(goal) - e.position).limit_length(1.2))
+						_step(e, goal)
 						t += 1
 					ways += 1
 					check(t < 400, "across: %s: he gets from %s to %s round %s (he is at %s)" % [id, from.round(), goal.round(), foot, e.position.round()])
 					r.remove_actor(e)
+	# the end of the bridge, a hair's breadth in the lane of the water: he goes on, and does not wait there to be called
+	await evening("cm_canalwalk", "x:663", {"level": 18})
+	kill_all()
+	await frames(3)
+	var late: Enemy = room().spawn_enemy("rats_brawler", Vector2(1182, 253.9))
+	late.position = Vector2(1182, 253.9)
+	for t in 400:
+		if late.position.x < 900.0:
+			break
+		_step(late, Vector2(890, late.position.y))
+	check(late.position.x < 900.0 and late.position.y < 256.0, "across: he walks onto the bridge (he is at %s)" % late.position.round())
 	check(ways > 40, "across: there was something to walk round (%d)" % ways)
+
+func _step(e: Enemy, goal: Vector2) -> void:
+	var to := e._past(goal) - e.position
+	if to.length() >= 3.0:                     # nearer than that he is there (Enemy._move_toward)
+		e.position = room().move_actor(e, to.limit_length(1.2))
