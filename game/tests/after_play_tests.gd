@@ -413,6 +413,7 @@ func _tent() -> void:
 ## Somebody who has finished the story opens the list, picks one of the dark lamps, takes the way it offers, plays what comes, and goes
 ## wherever a scene waits for him. One line for every step with the minutes of the game, and a sum at the end.
 ##   SAVE=finished_all|finished|<absolute path>   UNTIL=100 lamps (the usual run: three more)   MINUTES=900   TRIES=3 for each lamp
+##   KEY=0: the brass key stays in his pocket (how hard is a lamp by itself?)
 ##   LAMP=<id>: only this one   KEEP=<folder>: after every new lamp a save, save_<number>.json   BUTTON SEED GOD as above
 ## What a person does besides fighting is in after_person.gd.
 var _from := 0                       # the tick it began with
@@ -533,7 +534,7 @@ func _told(what: Callable, name_: String) -> bool:
 
 ## A lamp he has failed at three times, and the list says the brass key fits.
 func _with_the_key() -> bool:
-	if not GameState.has_key("lamp_key"):
+	if not GameState.has_key("lamp_key") or env("KEY", 1) == 0:
 		return false
 	for l in After.lamps.list():
 		if bool(l.get("key", false)) and not After.lamps.burns(l.id) and int(_tries.get(l.id, 0)) >= 3:
