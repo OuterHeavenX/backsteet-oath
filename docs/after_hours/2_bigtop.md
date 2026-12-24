@@ -345,7 +345,7 @@ Lamps as in the old fight (she walks to one and swings, a hit stops her). No rei
 
 ### 8.7 Mae: the echo (`bt_mae.gd`)
 
-*The echo.* A trick of his has landed on her: the next time she is free she does the same. Bubble "YOURS! " and the name on the sign, [72, 95] ticks, then the move; for the last 36 of them she has made up her mind where it goes and no longer follows him. If it does not hit him, +8 and she stands open for 30 ticks. At most one echo in 150 ticks; in between she boxes as before (`MOVESETS.mae`), but only what she calls out throws him down: her other blows shake him, and five in a row floor him as they floor anybody (this is what makes star 6c a matter of listening). He chooses what comes back: that is the whole trick of the evening.
+*The echo.* A trick of his has landed on her: the next time she is free she does the same. Bubble "YOURS! " and the name on the sign, [72, 95] ticks, then the move; for the last 36 of them she has made up her mind where it goes and no longer follows him. She starts a dash (`rook_dash`, `jett_dash`, `e_charge`) from 60 units, and crouches before a jump. If it does not hit him, +8 and she stands open for 30 ticks. At most one echo in 150 ticks; in between she boxes as before (`MOVESETS.mae`), but only what she calls out throws him down: her other blows shake him, and five in a row floor him as they floor anybody (this is what makes star 6c a matter of listening). He chooses what comes back: that is the whole trick of the evening.
 
 |His|Hers|
 |-|-|
@@ -360,7 +360,7 @@ Lamps as in the old fight (she walks to one and swings, a hit stops her). No rei
 |COUNTER; REVERSAL, THROW, BACK BREAKER|`e_counter`; `e_grab`|
 |THUNDER|`otto_slam`|
 
-*Rounds.* At two thirds and at one third of her health the bell rings. Both walk to their corners (x 372 and x 908), nobody can be hit, a stool comes out. Benny asks (`bt_corner`), three big answers: **Water** +25 % health; **Fresh wraps** damage +15 % until the next bell; **The whistle** applause starts at 60. Then the next round. The clock never decides anything. Star 6c: one of the three rounds without lying on the floor.
+*Rounds.* At two thirds and at one third of her health the bell rings. Both walk to their corners (x 372 and x 908), nobody can be hit, a stool comes out. Benny asks (`bt_corner`), three big answers: **Water** +25 % health; **Fresh wraps** damage +15 % until the next bell; **The whistle** applause starts at 60. Then the next round. The clock never decides anything. Star 6c: one of the three rounds without lying on the floor. As long as he does not have it, the game says when a round is spoiled (`progress.bt_6c_down`, `bt_6c_last`).
 
 ### 8.8 Birdie: the piano, and the pianist (`bt_birdie.gd`, extends `boss_birdie.gd`)
 
@@ -843,7 +843,7 @@ Pool for repeats and the open ring:
  "bt_hint_4b":"When the lane turns red: {jump}, then {kick}.",
  "bt_hint_5":"Hit a dark lamp to light it again.",
  "bt_hint_5b":"Keep walking. When the ring turns red, step off it.",
- "bt_hint_6":"Whatever you hit Mae with comes back. Choose.",
+ "bt_hint_6":"What you hit Mae with comes back. Choose. Then step aside.",
  "bt_hint_7":"Hit the barrel back, or step out of its lane.",
  "bt_hint_7b":"Keep hitting while her arms are full.",
  "bt_hint_8":"Let Tess hit first. Then you.",

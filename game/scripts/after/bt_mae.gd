@@ -181,8 +181,8 @@ func tick() -> bool:
 	if corner:
 		return false
 	if not out and _rounds() and tent.fighting():
-		if nico().state == "knockdown":
-			fell = true
+		if nico().state == "knockdown" and not fell:
+			_down()
 		var bells: Array = tent.own().lists.bells
 		if rung < bells.size() and not trick_on and nico().hp > 0 and b.hp > 1 and frac() <= float(bells[rung]):
 			while rung < bells.size() and frac() <= float(bells[rung]):       # one blow across both marks: one bell, and the next round is the last
@@ -190,6 +190,13 @@ func tick() -> bool:
 			_bell()
 			return false
 	return super()
+
+## He lies there: this round is no longer a clean one, and as long as he still wants that star the game says so.
+func _down() -> void:
+	fell = true
+	if not tent.star("c"):
+		var says: Dictionary = tent.own().progress
+		world.toast(str(says.bt_6c_down if rung < tent.own().lists.bells.size() else says.bt_6c_last), UIKit.CREAM)
 
 func tap_out() -> void:
 	if _rounds():

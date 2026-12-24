@@ -190,7 +190,7 @@
    "round_30": [["tess", "tender", "Thirty. Vale. You can come home any time you like, you know."]],
    "round_35": [["tess", "surprised", "Thirty-five. Birdie Strand is coming to ask what happened to her record."]]
   },
-  "progress": {"bt_1c": "PANCAKES", "bt_2b": "TUNA", "bt_3b": "OVER THE CURB", "bt_3c": "OTTO OVERBOARD", "bt_4b": "FROM ABOVE", "bt_4c": "OFF THE BAR", "bt_5c": "WRONG FLOOR", "bt_6b": "COPIED", "bt_7b": "RALLY", "bt_8b": "OURS"},
+  "progress": {"bt_1c": "PANCAKES", "bt_2b": "TUNA", "bt_3b": "OVER THE CURB", "bt_3c": "OTTO OVERBOARD", "bt_4b": "FROM ABOVE", "bt_4c": "OFF THE BAR", "bt_5c": "WRONG FLOOR", "bt_6b": "COPIED", "bt_6c_down": "Down once. The next bell starts a clean round.", "bt_6c_last": "Down once, and that was the last round.", "bt_7b": "RALLY", "bt_8b": "OURS"},
   "num": {
    "applause": {
     "start": 20,
@@ -723,7 +723,7 @@
   "bt_hint_4b": "When the lane turns red: {jump}, then {kick}.",
   "bt_hint_5": "Hit a dark lamp to light it again.",
   "bt_hint_5b": "Keep walking. When the ring turns red, step off it.",
-  "bt_hint_6": "Whatever you hit Mae with comes back. Choose.",
+  "bt_hint_6": "What you hit Mae with comes back. Choose. Then step aside.",
   "bt_hint_7": "Hit the barrel back, or step out of its lane.",
   "bt_hint_7b": "Keep hitting while her arms are full.",
   "bt_hint_8": "Let Tess hit first. Then you.",

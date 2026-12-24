@@ -48,6 +48,9 @@ func _told(t: Node, kind: String, what: String = "") -> int:
 func _says(text: String) -> bool:
 	return room().bubbles.any(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion() and x._label.text.replace("\n", " ").contains(text))
 
+func _toasted(text: String) -> bool:
+	return w.hud.toast_box.get_children().any(func(x): return text in str(x.get_meta("said", [""])[0]))
+
 func _place(a: Actor, x: float, y: float) -> void:
 	a.position = Vector2(x, y)
 	a.vel = Vector2.ZERO
@@ -377,6 +380,8 @@ func _rounds() -> void:
 		var t: Node = await _guest_in(6)
 		var g: BtGuest = t.guests[0]
 		g.tricks = 3
+		g.fell = pick == 0               # he went down in the first round, so the star is still open in the second
+		var clean := 0 if pick == 0 else 1
 		_place(nico(), 700, 300)
 		_place(g.b, 640, 300)
 		god = false
@@ -387,7 +392,7 @@ func _rounds() -> void:
 		check(await until(func(): return g.corner, 10), "rounds: the bell")
 		check(await until(func(): return w.dialogue.choosing, 500), "rounds: Benny asks")
 		check(nico().position.distance_to(Vector2(372, 240)) < 6.0 and g.b.position.distance_to(Vector2(908, 240)) < 6.0, "rounds: both are in their corners")
-		check(not g.b.is_hittable() and t.show.stars.get("round", 0) == 1, "rounds: nobody can be hit; a whole round without lying down")
+		check(not g.b.is_hittable() and t.show.stars.get("round", 0) == clean, "rounds: nobody can be hit; a whole round without lying down")
 		if pick == 0:
 			await frames(20)
 			await snap("mae_3_corner")
@@ -405,17 +410,19 @@ func _rounds() -> void:
 		check(g.round_no == 2, "rounds: round 2")
 		# he lies down in this one
 		nico().receive_hit(room().hazard_actor, {"knockdown": true, "launch": 160, "kb": 40, "unblockable": true}, 1.0, 1)
-		await frames(100)
+		await frames(4)
+		check(g.fell and _toasted("The next bell starts a clean round") == (pick == 0), "rounds: as long as he wants the star the game says that this round is spoiled")
+		await frames(96)
 		g.b.hp = int(g.b.max_hp * 0.3)
 		check(await until(func(): return w.dialogue.choosing, 700), "rounds: the second bell")
-		check(t.show.stars.get("round", 0) == 1, "rounds: that one does not count")
+		check(t.show.stars.get("round", 0) == clean, "rounds: that one does not count")
 		w.dialogue._choose(0)
 		auto_dialogue = true
 		check(await until(func(): return not g.corner, 200) and g.round_no == 3 and g.wraps == 1.0, "rounds: the third and last, with the old wraps")
 		if pick == 0:
 			g.b.hp = 1
 			await until(func(): return t.state == "over", 200)
-			check(t.show.stars.get("round", 0) == 2, "rounds: the last one ends with her")
+			check(t.show.stars.get("round", 0) == clean + 1, "rounds: the last one ends with her")
 			await press_sheet("stay")
 			await frames(30)
 			tidy("rounds")
