@@ -539,7 +539,21 @@ func _scene_waits() -> bool:
 		_seen[id] = int(_seen.get(id, 0)) + 1
 		var at := _minutes()
 		await w.change_room(where, "x:%d" % int(float(Content.room(where).width) * 0.5))
-		var done: bool = await until(func(): return story.due(where) != id, 7200)
+		var from := Engine.get_physics_frames()
+		while story.due(where) == id and Engine.get_physics_frames() - from < 7200:
+			if w.top_menu() != null:
+				_put_away(w.top_menu())
+			elif room() != null and nico() != null and not room().cutscene and not Story.busy and not w.dialogue.active:
+				if not enemies().is_empty():
+					await brawl(button, func(): return w.top_menu() != null or enemies().is_empty(), 1200)
+				elif not room().offers.is_empty():          # a telephone that rings: somebody has to pick it up
+					var o: Dictionary = room().offers[0]
+					var spot: Vector2 = o.at.position if o.at is Node2D else o.at
+					await put(spot.x + 10.0, spot.y + 10.0)
+					await frames(6)
+					await tap("interact", 3)
+			await frames(3)
+		var done: bool = story.due(where) != id
 		check(done, "whole: the scene %s is played when he comes to %s (%s)" % [id, where, _state()])
 		check(await _calm(), "whole: %s lets him go again (%s)" % [id, _state()])
 		print("NOTE %6.1f min  %-14s scene in %s, %.1f min" % [_minutes(), id, where, _minutes() - at])
