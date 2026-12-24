@@ -474,6 +474,24 @@ func _past(goal: Vector2) -> Vector2:
 	var foot := _foot_at(goal)
 	if foot.has_area():
 		goal.y = _beside(foot, goal.y)
+	var hw := half_w * 0.7
+	for lies: Rect2 in room.feet():           # it lies across, between him and the place he wants to: out to one end of it, then past that
+		var from := lies.position.x - hw
+		var to := lies.end.x + hw
+		if goal.x <= from or goal.x >= to or position.x < from - 30.0 or position.x > to + 30.0:
+			continue
+		if not (position.y > lies.position.y - 2.0 and goal.y <= lies.position.y - 2.0 or position.y < lies.end.y + 2.0 and goal.y >= lies.end.y + 2.0):
+			continue
+		if position.x <= from or position.x >= to:
+			if _foot_at(Vector2(position.x, position.y + signf(goal.y - position.y) * 4.0)).has_area():
+				continue
+			return Vector2(position.x, goal.y)
+		var ends := [Vector2(from - 3.0, position.y), Vector2(to + 3.0, position.y)]
+		if position.x > lies.get_center().x:
+			ends.reverse()
+		for end: Vector2 in ends:
+			if end.x > room.edge_west() + 12.0 and end.x < room.edge_east() - 12.0 and not _foot_at(end).has_area():
+				return end
 	var way := signf(goal.x - position.x)
 	for step in [6.0, 18.0, 30.0]:
 		if step > absf(goal.x - position.x):

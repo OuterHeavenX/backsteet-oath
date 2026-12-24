@@ -32,7 +32,7 @@ ONLY=fence,queue godot --headless --fixed-fps 60 res://tests/act4_west_tests.tsc
 | `after_ways` | Every lamp, prize, record, wish and scene of the evenings and the one way it is earned (the table `WAYS`); the ways no other suite plays |
 | `after_answers` | Everything that looks as if it could be used: found by itself in every room, call, stop, evening and scene, and pressed with ACTION, PUNCH and KICK |
 | `after_fingers` | What `after_answers` leaves out: the streets when every call has been answered, and one thing of every family with a real finger on the glass and large letters |
-| `after_round` | Nobody is safe behind a crate: in every room Nico stands beside everything solid, close to it and right against it, and a man from the other side has to get round it and hit him (`WHO=<gang>_<archetype>`, `ROOMS=a,b`) |
+| `after_round` | Nobody is safe behind a crate: in every room Nico stands beside everything solid, close to it and right against it, and a man from the other side has to get round it and hit him; the same from above and below, into the picture from outside, and no charge from arm's length (`WHO=<gang>_<archetype>`, `ROOMS=a,b`) |
 | `after_play` | Somebody who plays on and on: many calls or evenings in one game, with two feet and one button |
 
 `act4_base.gd` holds what the suites of Act IV share, `after_base.gd` what those of A Hundred Lamps share. A whole one can take longer

@@ -5,7 +5,7 @@ extends "res://tests/after_base.gd"
 ##
 ## WHO=rats_flanker sends somebody else than a brawler, ROOMS=a,b looks at these rooms only (in part "one").
 
-const PARTS := ["one", "two", "three", "four", "run_up", "coming"]
+const PARTS := ["one", "two", "three", "four", "run_up", "coming", "across"]
 const SOON := 900                      # ticks
 ## Not here: an open car without an edge, and houses in which nobody fights.
 const NOT := ["ul_train"]
@@ -141,3 +141,32 @@ func _coming() -> void:
 		SceneFlow.busy = false
 	kill_all()
 	check(seen >= 8, "coming: there was something to walk round (%d)" % seen)
+
+## Nico stands above or below something solid and the man on the other side of it: out to one end of it, and then to him. Whoever only
+## looked where he was going to the left and right stood under it (Sabine for a quarter of a minute).
+func _across() -> void:
+	var ways := 0
+	for id in ["oq_brickrow", "iy_spur", "rw_storage", "up_plaza", "bw_steps", "int_rec"]:
+		await evening(id, "x:300", {"level": 18})
+		kill_all()
+		await frames(3)
+		var r := room()
+		for foot: Rect2 in r.feet().duplicate():
+			for way in [-1.0, 1.0]:                # he is above it, below it
+				for off in [-0.3, 0.0, 0.3]:
+					var x: float = foot.get_center().x + foot.size.x * off
+					var edge := foot.position.y if way < 0.0 else foot.end.y
+					var goal := Vector2(x, edge + way * 4.0)
+					var from := Vector2(x + 5.0, foot.end.y + 5.0 if way < 0.0 else foot.position.y - 5.0)
+					if minf(goal.y, from.y) < r.walk_top + 2.0 or maxf(goal.y, from.y) > r.walk_bot - 2.0 or r.point_blocked(goal, 9.0) or r.point_blocked(from, 9.0):
+						continue
+					var e: Enemy = r.spawn_enemy("dogs_brawler", from)
+					e.position = from
+					var t := 0
+					while t < 400 and e.position.distance_to(goal) > 4.0:      # his feet alone, without his head
+						e.position = r.move_actor(e, (e._past(goal) - e.position).limit_length(1.2))
+						t += 1
+					ways += 1
+					check(t < 400, "across: %s: he gets from %s to %s round %s (he is at %s)" % [id, from.round(), goal.round(), foot, e.position.round()])
+					r.remove_actor(e)
+	check(ways > 40, "across: there was something to walk round (%d)" % ways)
