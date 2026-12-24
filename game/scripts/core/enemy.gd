@@ -365,14 +365,27 @@ func _steer() -> void:
 		elif queues:
 			want_side = room.manners.side_for(self)
 		var desired := Vector2(tp.x + want_side * (rng.x + rng.y) * 0.5, tp.y)
-		if queues and _foot_at(desired).has_area():      # a column stands where he would stand: from the other side, then
-			desired.x = tp.x - want_side * (rng.x + rng.y) * 0.5
+		var beyond: bool = queues
+		var barred := _foot_at(desired).has_area()
+		if barred:                            # a column stands where he would stand: from the other side, then, if there is room
+			var other := Vector2(tp.x - want_side * (rng.x + rng.y) * 0.5, tp.y)
+			if other.x > room.edge_west() + 12.0 and other.x < room.edge_east() - 12.0 and not _foot_at(other).has_area():
+				desired = other
+				beyond = true
+			else:                             # .. and there something stands too: from the front, then, or from behind
+				for off: Vector2 in [Vector2(4, 8), Vector2(-4, 8), Vector2(4, -8), Vector2(-4, -8)]:
+					var front := tp + Vector2(off.x * want_side, off.y)
+					if front.y > room.walk_top + 1.0 and front.y < room.walk_bot - 1.0 and not _foot_at(front).has_area():
+						desired = front
+						break
 		var d: Dictionary = Content.attack(pending_attack)
 		var depth_ok := absf(position.y - tp.y) <= float(d.get("depth", 8)) - 1.0
 		var adx := absf(dx)
-		var in_range := adx >= rng.x - 2 and adx <= rng.y + 2
+		var in_range := (barred or adx >= rng.x - 2) and adx <= rng.y + 2
 		if pending_attack in ["e_charge", "otto_charge", "rook_dash", "jett_dash", "sabine_bash"]:
 			depth_ok = absf(position.y - tp.y) <= 6.0
+		elif barred:                          # .. or past the corner of it, as far as the blow reaches
+			depth_ok = absf(position.y - tp.y) <= float(d.get("depth", 8)) + target.depth_r - 0.5
 		if depth_ok and in_range and (room.on_screen(self, 6) or ally):
 			vel = vel.move_toward(Vector2.ZERO, 900 * DT)
 			_face_target()
@@ -382,7 +395,7 @@ func _steer() -> void:
 				pending_attack = ""
 				_launch_attack(a)
 			return
-		_move_toward(_around(desired) if queues else desired, ai_speed * (1.15 if flank else 1.0))
+		_move_toward(_around(desired) if beyond else _past(desired), ai_speed * (1.15 if flank else 1.0))
 		stuck_t += 1
 		if stuck_t > 240:
 			stuck_t = 0
@@ -425,7 +438,7 @@ func _steer() -> void:
 			return
 	if drilled and room.count_team_near(self, 160) >= 2:
 		desired_w.x = tp.x + side * hold * 0.8
-	_move_toward(_around(desired_w) if queues else desired_w, ai_speed * 0.7)
+	_move_toward(_around(desired_w) if queues else _past(desired_w), ai_speed * 0.7)
 	if guard_chance > 0.4 and absf(dx) < 90 and randf() < 0.02:
 		set_state("guard")
 		guard_hold = 40
@@ -444,7 +457,8 @@ func _around(goal: Vector2) -> Vector2:
 	if signf(goal.x - tp.x) == signf(position.x - tp.x) or absf(position.x - tp.x) > 120.0:
 		return _past(goal)
 	var way := 1.0 if position.y >= tp.y else -1.0
-	if absf(room.clamp_ground(Vector2(tp.x, tp.y + way * 34.0)).y - tp.y) < 28.0:
+	# too close to the edge there: on the other side, unless what he stands behind bars that way
+	if absf(room.clamp_ground(Vector2(tp.x, tp.y + way * 34.0)).y - tp.y) < 28.0 and not _foot_at(Vector2(position.x, tp.y)).has_area():
 		way = -way
 	return _past(Vector2(goal.x, tp.y + way * 34.0))
 
@@ -467,12 +481,9 @@ func _past(goal: Vector2) -> Vector2:
 func _foot_at(p: Vector2) -> Rect2:
 	var hw := half_w * 0.7
 	var box := Rect2(p.x - hw, p.y - 2.0, hw * 2.0, 4.0)
-	for b: Rect2 in room.blockers:
-		if box.intersects(b):
-			return b
-	for pr in room.props:
-		if pr.is_solid() and box.intersects(pr.ground_rect()):
-			return pr.ground_rect()
+	for foot: Rect2 in room.feet():
+		if box.intersects(foot):
+			return foot
 	return Rect2()
 
 func _beside(foot: Rect2, y: float) -> float:
@@ -521,7 +532,7 @@ func _ranged_behavior() -> void:
 	if stuck_t > (150 if no_room else int(Content.tune("throwers", "rethink_act4" if banded() else "rethink", 900.0))):
 		stuck_t = 0
 		pending_attack = choose_attack()
-	_move_toward(desired, ai_speed)
+	_move_toward(_past(desired), ai_speed)
 
 func _launch_attack(id: String) -> void:
 	if id == "":

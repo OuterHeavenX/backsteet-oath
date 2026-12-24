@@ -992,6 +992,20 @@ func _blocked_box(x: float, y: float, hw: float, _a: Actor) -> bool:
 			return true
 	return false
 
+## The feet of everything solid, for those who look where they are going: they ask several times a tick, so it is looked up once.
+var _feet: Array[Rect2] = []
+var _feet_at := -1
+func feet() -> Array[Rect2]:
+	if _feet_at != Engine.get_physics_frames():
+		_feet_at = Engine.get_physics_frames()
+		_feet.clear()
+		for b in blockers:
+			_feet.append(b)
+		for pr in props:
+			if pr.is_solid():
+				_feet.append(pr.ground_rect())
+	return _feet
+
 func point_blocked(p: Vector2, hw: float) -> bool:
 	return _blocked_box(p.x, p.y, hw, null)
 
