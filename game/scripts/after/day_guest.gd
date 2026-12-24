@@ -32,7 +32,7 @@ var _last := -1
 var _light := 0
 
 static func sheet_of(who: String) -> String:
-	return str({"abel": "townb", "hollis_sister": "townd", "inspector": "insp_brawler", "inspector2": "insp_heavy"}.get(who, Act4Part.SPRITES.get(who, who)))
+	return str({"inspector": "insp_brawler", "inspector2": "insp_heavy"}.get(who, Act4Part.SPRITES.get(who, who)))
 
 ## Cuts out what the day needs, one sheet a frame.
 static func prepare(who: Array) -> void:
@@ -163,7 +163,7 @@ func _draw() -> void:
 		var f: Array = a.frames[clampi(_last, 0, a.frames.size() - 1)]
 		draw_texture_rect(f[0], Rect2(f[1], f[2]), false)
 	for i in plates:                        # on her hands, one on the other, and none of them ever falls
-		plate(self, Vector2(14.0 + i % 2 * 2.0, (-13.5 if pose == "sit" else -18.5) - i * 2.9), true)
+		plate(self, Vector2(7.0 + i % 2 * 1.4, -11.0 - i * 2.9) if pose == "sit" else Vector2(14.0 + i % 2 * 2.0, -18.5 - i * 2.9), true)      # (sitting: on her knees)
 	draw_set_transform(Vector2.ZERO)
 
 ## A plate from the Lucky Spoon seen from the side; `full` = there is something hot on it.

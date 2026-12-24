@@ -35,6 +35,7 @@ var _pinch := 0
 var _boot: CombatMarks.Zone
 var _booted: Dictionary = {}         # groups whose man has had his kick: one of each
 var _alone := 0
+var _dong = null                     # the bubble of the clock: it goes where the clock goes
 
 func dress(_r: Node) -> void:
 	if _what == "":
@@ -252,6 +253,7 @@ func n_list(key: String) -> Array:
 func _strike() -> void:
 	Audio.sfx("gong_soft", -4.0)
 	room.call_from(_place() + Vector2(0, -104), "DONG.", 1.2)
+	_dong = room.bubbles.back()
 	for g in _groups.size():
 		if standing(g).any(func(e): return absf(e.position.x - _place().x) < 400.0) and not roused(g):
 			later(60, nearest(standing(g), _place()), says("near"))
@@ -260,6 +262,8 @@ func _strike() -> void:
 # ---------------------------------------------------------------- the call
 func tick() -> void:
 	common()
+	if is_instance_valid(_dong):
+		_dong.spot = _place() + Vector2(0, -104)
 	if arm == null:
 		return
 	_t += 1
@@ -347,8 +351,8 @@ func after(won: bool) -> void:
 		return
 	arm.put_down(Vector2(to_x(), 238))
 	arm.thing.on_hit = Callable()
-	room.call_from(Vector2(to_x(), 176), says("home"), 2.0)
-	await wait(75)
+	room.call_from(Vector2(to_x(), 176), says("home"), 1.8)
+	await wait(108)                      # (the sheet would cut what is said in two)
 
 func clear() -> void:
 	super.clear()

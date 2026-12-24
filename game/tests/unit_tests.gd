@@ -487,10 +487,19 @@ func test_hats() -> void:
 	add_child(n)
 	n.setup_visual("nico")
 	for id in ids:
-		if id == "_r" or id == "wicks":
+		if id in ["_r", "_l", "wicks"]:
 			continue
 		n.wear_hat(id)
 		check(n.hat == id and n._hats.size() == 3 and SpriteLib.hat(id).texture != null, "hats: %s can be put on" % id)
+	for id in ["admiral", "cone"]:            # what is written on a hat can be read from both sides
+		n.wear_hat(id)
+		var one: Texture2D = n._hats[0].texture
+		n.facing = -1
+		n._update_visual()
+		check((n._hats[0].texture != one) == (id == "admiral") and n._hats[0].texture.get_size() == one.get_size(), "hats: %s, seen from the other side" % id)
+		n.facing = 1
+		n._update_visual()
+		check(n._hats[0].texture == one, "hats: %s, and back" % id)
 	n.wear_hat("no_such_hat")
 	check(n.hat == "" and n._hats.is_empty() and n.sheet == SpriteLib.character("nico"), "hats: and the last one comes off")
 	n.queue_free()

@@ -21,14 +21,15 @@ var _gold := 0.0
 var _coal: OddThings.Drawn
 
 func dress() -> void:
-	OddThings.draw(room, Vector2(DIAL.x, 214.5), func(n): dial(n, _angle(), DIAL - Vector2(DIAL.x, 214.5)), {"live": true})
+	OddThings.draw(room, Vector2(DIAL.x, 214.5), func(n): dial(n, _angle(), DIAL - Vector2(DIAL.x, 214.5), room.light_at(DIAL)), {"live": true})
 	OddThings.draw(room, Vector2(720, 214.6), func(n): _iron(n), {"live": true})
 	OddThings.draw(room, HEAP, func(n): _heap(n), {})
 	OddThings.draw(room, STAND + Vector2(-46, -14), func(n): _leaning(n), {"live": true})
 
 ## The needle of HER MOOD, over the painted one.
-static func dial(n: CanvasItem, angle: float, at: Vector2) -> void:
-	n.draw_circle(at, 10.5, Color("e9d9c4"), true, -1.0, true)
+static func dial(n: CanvasItem, angle: float, at: Vector2, light: Color = Color.WHITE) -> void:
+	n.draw_line(at + Vector2(-2.6, 3.0), at + Vector2(6.2, -7.2), Color("e9d9c4") * light, 3.6, true)
+	n.draw_circle(at, 3.4, Color("e9d9c4") * light, true, -1.0, true)
 	n.draw_line(at - Vector2.from_angle(angle) * 4.0, at + Vector2.from_angle(angle) * 13.0, CombatMarks.INK, 3.0, true)
 	n.draw_line(at - Vector2.from_angle(angle) * 3.0, at + Vector2.from_angle(angle) * 12.0, Color("c8322c"), 1.6, true)
 	n.draw_circle(at, 2.6, CombatMarks.INK, true, -1.0, true)
@@ -66,9 +67,10 @@ func _heap(n: CanvasItem) -> void:
 func _leaning(n: CanvasItem) -> void:
 	if nico.held == "shovel" or _asked > 0:
 		return
-	n.draw_line(Vector2(0, -2), Vector2(7, -40), CombatMarks.INK, 4.0, true)
-	n.draw_line(Vector2(0, -2), Vector2(7, -40), Color("b07a48"), 2.2, true)
-	OddThings.ink_box(n, Rect2(-5, -9, 10, 9), Color("8a92a0"))
+	var w := SpriteLib.weapon_info("shovel")
+	var s: Vector2 = w.texture.get_size() * float(w.scale)
+	n.draw_set_transform(Vector2.ZERO, PI * 0.5 + 0.17)      # the blade is at the right end of its picture: it stands on that
+	n.draw_texture_rect(w.texture, Rect2(-s.x, -s.y * 0.5, s.x, s.y), false, room.light_at(STAND))
 
 func play() -> bool:
 	_needle = CROSS

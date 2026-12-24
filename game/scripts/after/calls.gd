@@ -304,7 +304,7 @@ func _over(won: bool, r: int) -> void:
 	twists.over(won)
 	if won:
 		room.do_hitstop(14)
-		room.big_word(short("call handled"), Vector2(room.cam_x, 150), 1.0)
+		room.big_word(short("call handled"), Vector2(room.cam_x, 114), 1.0)      # above the heads: somebody says his goodbye below it
 		Audio.sfx("chain_rise")
 		var home: Array = own().get("home", [""])
 		var left := kind.standing()

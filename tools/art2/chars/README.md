@@ -101,7 +101,7 @@ The inspectors of Line 4 (`wear_line.py`, `specs_line.py`; the six = ticket insp
 | `guard`, `swing` | barrier man | 2, 5 | the barrier stands before him; he pushes it forward (contact 2) | guard: 10 to 35 in front; push: to 46 |
 | `throw` | porter | 4 | a trunk over his head in the first two pictures, one left on his back; from the contact on his hands are empty: the trunk in the air belongs to the game | |
 | `lift` | Boggs | 4, once | bends, takes hold, stands up with it on both forearms; held. What he lifts is not in the picture | hands 17 in front, 15 up; at the end 15 and 39 |
-| `loaded1`, `loaded2`, `loaded3` | Boggs | 2 | walks with one, two, three trunks before him, W.B. on each | hands 16 in front, 30 up; the pile reaches 32 in front, 13 up for each trunk |
+| `loaded1`, `loaded2`, `loaded3` | Boggs | 2 | walks with one, two, three trunks before him, a W on each | hands 16 in front, 30 up; the pile reaches 32 in front, 13 up for each trunk |
 | `blind` | Boggs | 4 | a hatbox over his eyes, both hands feeling the way | |
 | `sit_tea` | Boggs | 2 | on an upright trunk (in the picture, 14 up), a cup in both hands | |
 | `lamp_flash` | Miss Reed | 4 | swings the lamp up and holds it, rays round the glass; contact 2, then 2 and 3 in turn | lamp 17 in front, 78 up |

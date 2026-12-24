@@ -29,7 +29,7 @@ func dress() -> void:
 
 ## He is not in it: the one in the picture is painted there for good.
 static func kennel(n: CanvasItem) -> void:
-	n.draw_circle(Vector2(1.0, -13.0), 9.5, Color("171322"), true, -1.0, true)
+	n.draw_rect(Rect2(-4.6, -20.2, 17.4, 15.4), Color("171322"))
 
 func _line(n: CanvasItem) -> void:
 	if not _leash:

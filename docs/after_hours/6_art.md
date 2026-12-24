@@ -862,7 +862,7 @@ Pose set of a gang, and for all six: `watch` 3, `cap_off` 4, `sit_wall` 2, `salu
 
 |id|Starts from|Look|Poses beyond stand, walk, talk|
 |-|-|-|-|
-|Boggs|`insp_heavy` with `boss_scale` 1.08|gold band on the cap, No. 1, his own trunks: W.B. in white paint, salt on both shoulders|`lift` 4, `loaded1..3` 2 each, `blind` 4 (a hatbox over his eyes), `sit_tea`|
+|Boggs|`insp_heavy` with `boss_scale` 1.08|gold band on the cap, No. 1, his own trunks: a W in white paint (readable from both sides), salt on both shoulders|`lift` 4, `loaded1..3` 2 each, `blind` 4 (a hatbox over his eyes), `sit_tea`|
 |Miss Reed|`insp_weapon`|yellow sou'wester instead of the cap, three small glass drops red, amber, green in one ear|`salute`, `lamp_flash` 4, `wade`|
 |`crisp`|`georgina` body, own dress|58, tall, gray bun as tight as a knot, spotless `#33466f` coat, white gloves, punch on a ribbon, key ring sorted by size|full set; `wipe` 6, `glove` 4, `clip` 4, `kneel_still` 2|
 |`arthur`|`clerk` body with the height of `otis`|74, straight as a rule; navy frock coat, green at the seams `#2f4a44`, gold on the cap, white mustache, watch chain, the green flag rolled under his arm like a loaf, **rubber boots**|`run` 8, `watch` 4, `answer` 4, `flag_tap` 3, `flag_wave` 8 (straight arm), `phone` 4, `cap_off` 4, `sit` 4, `lantern`, `attention`, `offer` 4, `write` 4|

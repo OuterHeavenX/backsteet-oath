@@ -329,7 +329,7 @@ func talk_birdie(room, npc) -> bool:
 	await _read_out(room, npc, 11, "_b")
 	if valid(room):                            # she puts her barrel into his arms and runs
 		_story()._open(room, npc.position.x)
-		var barrel = _story()._bit(room, room.player.position, func(n): SpriteLib.draw_thing(n, "load", 0, n.at_hand() + Vector2(0, 14)), {"on": room.player})
+		var barrel = _story()._bit(room, room.player.position, func(n): OddThings.prop_picture(n, "barrel", n.at_hand() + Vector2(0, 2)), {"on": room.player})
 		pose(room.player, "carry")
 		Audio.sfx("crate_fall", -6.0)
 		await _story()._go(room, npc, Vector2(npc.position.x + 230.0, npc.position.y), 175.0, "run")
@@ -525,7 +525,7 @@ const SUNS := {520: 7, 680: 6, 840: 5, 1000: 4, 1160: 3, 1414: 2}
 const VIEWS := [[520, "ah_win1"], [1000, "ah_win2"], [840, "ah_win3"], [680, "ah_win4", "ah_letter_6", "ah_win4_sal"], [1160, "ah_win5", "ah_letter_10", "ah_win5_gus"],
 	[1414, "ah_win6"]]
 ## Who comes, where he stands during the hour, how he looks, which way, and what has to have happened first.
-const GUESTS := [["dot", 1548, 238, "sit", -1, ""], ["mara", 922, 236, "stand", 1, ""], ["eli", 760, 238, "stand", 1, ""], ["pip", 1034, 236, "look_up", -1, ""],
+const GUESTS := [["dot", 1548, 238, "stand", -1, ""], ["mara", 922, 236, "stand", 1, ""], ["eli", 760, 238, "stand", 1, ""], ["pip", 1034, 236, "look_up", -1, ""],
 	["birdie", 1108, 240, "stand", 1, ""], ["hank", 1500, 240, "stand", 1, ""], ["benny", 610, 240, "stand", -1, ""], ["otis", 1206, 234, "stand", 1, ""],
 	["inspector", 1626, 240, "attention", -1, ""], ["abel", 1352, 236, "stand", 1, "ah:abel>=2"], ["lind", 1376, 238, "stand", -1, "ah:abel>=2"],
 	["hollis_sister", 566, 238, "stand", -1, "ah_letter_5"], ["strand_ed", 1460, 242, "stand", -1, "ah_letter_9"], ["sal", 706, 240, "stand", -1, "ah_letter_6"],
@@ -843,8 +843,11 @@ func _on_the_way(room, x: float, said: Dictionary) -> void:
 				room.call_from(ABEL_WINDOW, text, reading(text))
 			"dot":
 				_guests.dot.plates = 4
-				_guests.dot.say("ah_walk2", 0, 3.0)
-				_guests.dot.go(Vector2(1010, 226), 118.0)
+				_guests.dot.say("ah_walk2", 0, 2.4)
+				var dot: DayGuest = _guests.dot        # .. and off she goes; the words hang where she said them
+				get_tree().create_timer(2.3, false).timeout.connect(func():
+					if is_instance_valid(dot):
+						dot.go(Vector2(1010, 226), 132.0))
 			"pip":
 				_guests.pip.say("ah_walk3")
 			"alvarez":
@@ -1085,6 +1088,8 @@ func _gets_on(g: DayGuest, dx: float, wait_ticks: int, r: int) -> void:
 		_ride(g, dx, "stand", -1 if int(dx) % 2 == 0 else 1)
 
 # ---------------------------------------------------------------- 4: I'm on a TRAIN
+const BENCH_Y := 220.0                                       # whoever sits on the long bench of Number 9 has his feet here
+
 func _step4(r: int) -> void:
 	var room = await _to("ul_train", 1090, r)
 	if room == null:
@@ -1096,13 +1101,13 @@ func _step4(r: int) -> void:
 	room.set_arena(968.0, 1432.0)
 	p.position = Vector2(1062, 262)
 	face(p, 1)
-	var she := person(room, "georgina", Vector2(1112, 244), {"sprite": "georgina_coat", "facing": 1})
+	var she := person(room, "georgina", Vector2(1112, BENCH_Y), {"sprite": "georgina_coat", "facing": 1})
 	pose(she, "sit")
 	person(room, "price", Vector2(1008, 250), {"facing": 1})
 	var t := person(room, "tess", Vector2(1192, 252), {"facing": -1})
 	pose(t, "headphones")
-	var places := [["dot", 1232, 244, "sit"], ["pip", 1148, 240, "look_up"], ["mara", 1262, 252, "stand"], ["eli", 1288, 254, "stand"], ["benny", 1318, 248, "stand"],
-		["birdie", 1348, 256, "stand"], ["hank", 1376, 248, "stand"], ["otis", 1412, 246, "stand"], ["abel", 1084, 243, "sit"], ["lind", 1062, 243, "sit"]]
+	var places := [["dot", 1228, BENCH_Y, "sit"], ["pip", 1148, 240, "look_up"], ["mara", 1262, 252, "stand"], ["eli", 1288, 254, "stand"], ["benny", 1318, 248, "stand"],
+		["birdie", 1348, 256, "stand"], ["hank", 1376, 248, "stand"], ["otis", 1412, 246, "stand"], ["abel", 1086, BENCH_Y, "sit"], ["lind", 1064, BENCH_Y, "sit"]]
 	for g in places:
 		if _coming().any(func(x): return x[0] == g[0]):
 			_guest(room, g[0], Vector2(g[1], g[2]), -1, g[3])

@@ -3,7 +3,8 @@ extends Node
 ## under something dark or is not there to be seen, a game that stands still without a menu, a window that stays black. Told once each.
 ## A fade has a second to lift. Without a menu the window may be dark while the next room is built or somebody talks in the dark; eight
 ## seconds of it are too many. And while he plays (no menu, no box, no scene) he has to see himself, what he holds and how he is, and
-## time has to run: five seconds without one of them are told, or without the stick.
+## time has to run: five seconds without one of them are told, or without the stick. A figure or a thing that has to be drawn as a plain
+## block, because its picture is missing or it was called by a wrong name, is told at once.
 
 const LONG := 480
 const PLAY := 300
@@ -14,6 +15,7 @@ var _night := 0                   # .. that the whole window has been black
 var _still := 0                   # .. that the game has been paused for nothing
 var _told := 0                    # the menu that has been told already
 var _miss := {}                   # .. that something has been missing in free play: {what: ticks}
+var _seen := 0                    # so many stand-ins have been told (plain blocks for a picture that is not there)
 
 func of(t: Node) -> Node:
 	test = t
@@ -24,6 +26,9 @@ func of(t: Node) -> Node:
 func _physics_process(_d: float) -> void:
 	if Engine.get_physics_frames() % 10 != 0:
 		return
+	while _seen < SpriteLib.stand_ins.size():
+		_seen += 1
+		test.check(false, "a stand-in: no picture for %s (%s)" % [SpriteLib.stand_ins[_seen - 1], GameState.room])
 	var w = test.w
 	if w == null or not is_instance_valid(w) or not w.is_inside_tree():
 		_miss.clear()

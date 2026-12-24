@@ -55,6 +55,7 @@ var _back := false                   # a closed game goes on in this room
 var _loaded := ""                    # the room a saved game has just been loaded in
 var _west := 0                       # ticks he has been pushing into the mouth of the tunnel
 var _whistle: BrassWhistle = null    # the friend it brings, once in a service
+var up := {}                         # {xp, cash, tickets} the tube has paid on the way: the sheet at the end names it too
 
 func _ready() -> void:
 	records.line = self
@@ -336,6 +337,7 @@ func begin(from: String, hot: int = 0) -> void:
 		"out": [], "through": 0, "rec": {}, "bun": 0, "heat": hot, "hot": hot, "wish": wish, "last": last, "depth": 0, "step": "doors"}
 	heat = hot
 	service = true
+	up = {}
 	step = "record"
 	records.end_service()
 	records.deal(int(book().seed))
@@ -895,10 +897,12 @@ func _tube(r: int, pay: bool) -> bool:
 		var level := GameState.level
 		var d := bag.take()
 		Pay.give(d)
+		for k in ["xp", "cash", "tickets"]:
+			up[k] = int(up.get(k, 0)) + int(d[k])
 		if GameState.level > level:
 			world.cheer_level()
 		if d.xp > 0 or d.cash > 0:
-			world.toast(short("sx_sent", d.tickets).replace("{xp}", str(d.xp)).replace("{cash}", str(d.cash)), UIKit.CREAM)
+			world.toast(short("sx_sent 1" if int(d.tickets) == 1 else "sx_sent", d.tickets).replace("{xp}", str(d.xp)).replace("{cash}", str(d.cash)), UIKit.CREAM)
 		Audio.sfx("cash", -6.0)
 	return await wait(room, 1.5) and _on(r)
 
@@ -975,8 +979,10 @@ func _sheet(how: String, d: Dictionary, r: int) -> void:
 	result.merge({"how": how, "depth": int(o.get("depth", 0)), "from": str(o.get("from", "")), "heat": heat})
 	res.merge({"title": words("sheet"), "sub": words("service_no").replace("{n}", str(e.services)), "third": [words("depth"), str(int(o.get("depth", 0)))],
 		"go": [words("again"), "next"], "stay": [words("done"), "stay"]})
+	res["paid"] = up
 	if how != "home":
-		res["rows"] = [[short("sx_wake"), ""]]
+		if int(d.xp) > 0 or int(d.cash) > 0 or int(d.tickets) > 0:      # (an empty bag cannot lose half of itself)
+			res["rows"] = [[short("sx_wake"), ""]]
 	elif heat > 0:
 		res["rows"] = [[words("heat"), str(heat)]]
 	if service:
@@ -1122,6 +1128,7 @@ func resumes(room_id: String) -> bool:
 		return false
 	var o := book()
 	service = true
+	up = {}                          # (After.began starts anew as well)
 	_back = true
 	sec = int(o.get("sec", 1))
 	heat = int(o.get("heat", 0))

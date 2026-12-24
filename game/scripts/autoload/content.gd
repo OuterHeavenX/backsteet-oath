@@ -212,7 +212,7 @@ func district_name(d: String) -> String:
 	return {
 		"old_quarter": "Old Quarter", "canal_market": "Canal Market", "ironworks": "Ironworks Yard",
 		"neon_mile": "Neon Mile", "floodgate": "Floodgate Road", "warehouse": "Rook's Warehouse",
-		"underline": "The Underline", "uptown": "Uptown", "boardwalk": "The Boardwalk"
+		"underline": "The Underline", "uptown": "Uptown", "boardwalk": "The Boardwalk", "sea_line": "Line 4"
 	}.get(d, d.capitalize())
 
 # ---------------------------------------------------------------- validation

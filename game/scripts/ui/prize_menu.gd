@@ -294,9 +294,10 @@ class Cell extends Button:
 			draw_style_box(SheetKit.flat(Color(UIKit.MUSTARD, 0.14), 7.0, UIKit.MUSTARD, 1), Rect2(Vector2.ZERO, size))
 		var pic := Rect2(0, 2, size.x, size.y - 24.0)
 		var for_sale: bool = p.has("cost")
-		PrizeMenu.paint(self, id, pic, Color.WHITE if mine or for_sale else Color(0, 0, 0, 0.55))
+		var shade := Color(0.30, 0.28, 0.36, 0.85) if str(p.get("tab", "")) == "useful" else Color(0, 0, 0, 0.55)      # a hat is known by its outline, a card is not
+		PrizeMenu.paint(self, id, pic, Color.WHITE if mine or for_sale else shade)
 		var name_ := str(p.get("name", "The street")) if mine or for_sale else str(p.get("of", "???"))
-		draw_string(UIKit.font_bold, Vector2(4, size.y - 12.0), name_, HORIZONTAL_ALIGNMENT_CENTER, size.x - 8.0, SheetKit.fs(8.5), UIKit.CREAM if mine or for_sale else UIKit.DIM)
+		draw_string(UIKit.font_bold, Vector2(4, size.y - 4.5 - SheetKit.fs(7.5)), name_, HORIZONTAL_ALIGNMENT_CENTER, size.x - 8.0, SheetKit.fs(8.5), UIKit.CREAM if mine or for_sale else UIKit.DIM)
 		var tag := "WORN" if on and str(p.get("tab", "")) == "hats" else ("PLAYING" if on else ("OWNED" if mine and id != "street" else (str(int(p.cost)) + " TICKETS" if for_sale else "TO BE WON")))
 		if id == "street" and not on:
 			tag = ""

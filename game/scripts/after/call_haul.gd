@@ -521,8 +521,8 @@ func after(won: bool) -> void:
 	for p in _of("van"):
 		_make(p, _tail + Vector2(_side * randf_range(10.0, 80.0), randf_range(0.0, 50.0)))
 	van.frame = 4
-	room.call_from(_door + Vector2(0, -58), says("home"), 2.0)
-	await wait(75)
+	room.call_from(_door + Vector2(0, -58), says("home"), 1.8)
+	await wait(108)                      # (the sheet would cut what he says in two)
 
 func clear() -> void:
 	super.clear()

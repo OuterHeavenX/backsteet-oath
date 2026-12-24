@@ -9,7 +9,8 @@ his hair pressed flat is a sheet of its own (`nico_hat`), and the hat is a sprit
   python3 hats.py --sheet out.png    all of them on Nico's head, large, to look at
 
 hats.json: id -> [ox, oy], the texel of the picture's upper left corner seen from the middle of the head, "_r" the head radius in texels
-they were drawn for. A hat is drawn by the function of its kind (wear.HATS, draw.py), in the ink and light of the figures.
+they were drawn for, "_l" the hats with something written on them: of these there is a second picture, <id>_l.png, for whoever looks to
+the left (his picture is turned round, the letters are not). A hat is drawn by the function of its kind (wear.HATS, draw.py), in the ink and light of the figures.
 """
 import argparse
 import json
@@ -21,6 +22,7 @@ from PIL import Image
 
 import gen_chars2 as G
 import wear
+import wear_prizes
 from draw import Frame, Look
 from poses import Rx
 from raster import SS, Canvas
@@ -128,8 +130,16 @@ def _large(i):
 
 def _hat(i):
     if i in LOOSE:
-        return alone(i) + (None,)
-    return hat(*HATS[i])
+        return alone(i) + (None, None)
+    side = wear_prizes.SIDE
+    side.update(left=False, written=False)
+    one = hat(*HATS[i])
+    two = None
+    if side['written']:
+        side['left'] = True
+        two = hat(*HATS[i])[0]
+        side['left'] = False
+    return one + (two,)
 
 
 def main():
@@ -154,14 +164,20 @@ def main():
     js = json.load(open(p)) if os.path.exists(p) else {}
     with Pool(4) as pool:
         done = pool.map(_hat, ids, chunksize=1)
-    for i, (im, at, r) in zip(ids, done):
+    left = set(js.get('_l', []))
+    for i, (im, at, r, two) in zip(ids, done):
         im.save(os.path.join(OUT, i + '.png'), optimize=True)
         js[i] = at
+        left.discard(i)
+        if two is not None:
+            two.save(os.path.join(OUT, i + '_l.png'), optimize=True)
+            left.add(i)
         if r:
             js['_r'] = round(r, 2)
         print(i, im.size, at)
     js.update(EXTRA)
-    js = {k: v for k, v in js.items() if k == '_r' or k in HATS or k in LOOSE or k in EXTRA}
+    js['_l'] = sorted(left)
+    js = {k: v for k, v in js.items() if k in ('_r', '_l') or k in HATS or k in LOOSE or k in EXTRA}
     with open(p, 'w') as fh:
         json.dump(js, fh, separators=(',', ':'), sort_keys=True)
 

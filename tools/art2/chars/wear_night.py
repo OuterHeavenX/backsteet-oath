@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from draw import GOLD, METAL, Mat, catmull, cloth, ellipse_pts, ribbon
-from wear_prizes import arc, on_head, prize
+from wear_prizes import arc, on_head, prize, written
 
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'game', 'assets', 'fonts', 'ofl', 'Barlow-Bold.ttf')
 R0 = 14.63                       # texels in a head radius
@@ -70,6 +70,8 @@ def lettering(pen, word, x0, y0, x1, y1):
     bx = fo.getbbox(word)
     im = Image.new('L', (bx[2] - bx[0], bx[3] - bx[1]), 0)
     ImageDraw.Draw(im).text((-bx[0], -bx[1]), word, font=fo, fill=255)
+    if written(0, 1)(0):
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
     cv = pen.g.cv
     (ax, ay), (bx_, by), (cx, cy) = [cv.P(p) for p in pen.T([(x0, y0), (x1, y0), (x0, y1)])]
     M = np.array([[(bx_ - ax) / im.width, (cx - ax) / im.height, ax], [(by - ay) / im.width, (cy - ay) / im.height, ay], [0, 0, 1]], float)

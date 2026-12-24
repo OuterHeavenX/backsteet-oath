@@ -10,16 +10,16 @@ func build() -> void:
 	v.add_child(resume)
 	var g := SheetKit.grid(2, 5)
 	v.add_child(g)
-	g.add_child(SheetKit.action("Status & Bag", func(): host.push_menu(StatusMenu.new()), "Stats, moves, food, weapons"))
-	g.add_child(SheetKit.action("Journal", func(): host.push_menu(JournalMenu.new()), "Objective, side jobs, notes"))
-	g.add_child(SheetKit.action("Map", func(): host.push_menu(MapMenu.new()), "Bellwether and where you are"))
+	g.add_child(SheetKit.action("Status & Bag", func(): host.push_menu(StatusMenu.new()), "Stats, food, weapons"))
+	g.add_child(SheetKit.action("Journal", func(): host.push_menu(JournalMenu.new()), "Objective, jobs, notes"))
+	g.add_child(SheetKit.action("Map", func(): host.push_menu(MapMenu.new()), "Where you are"))
 	var job: AfterPart = After.job
 	var safe: bool = Content.room(GameState.room).get("safe", false)
 	var later: bool = job != null or Story.ladder_active or Story.sparring        # (Benny holds onto his bat until the bout is over)
-	var save_btn := SheetKit.action("Save Game" if safe or later else "Save Game (safe rooms only)", _save, "After this one" if later else ("Pick a slot" if safe else "Diner, noodle bar, canteen..."))
+	var save_btn := SheetKit.action("Save Game", _save, "After this one" if later else ("Pick a slot" if safe else "Only in safe rooms"))
 	save_btn.disabled = not safe or later
 	g.add_child(save_btn)
-	g.add_child(SheetKit.action("Settings", func(): host.push_menu(SettingsMenu.new()), "Sound, difficulty, screen, touch"))
+	g.add_child(SheetKit.action("Settings", func(): host.push_menu(SettingsMenu.new()), "Sound, screen, touch"))
 	g.add_child(SheetKit.action("Help & tips", func(): host.push_menu(HelpMenu.new()), "Controls and fighting tips"))
 	for card in After.pause_cards():       # the hundred lamps, the call board: whatever is open by now
 		var b := SheetKit.action(str(card.text), card["do"], str(card.get("sub", "")))

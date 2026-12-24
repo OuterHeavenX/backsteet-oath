@@ -128,7 +128,8 @@ func hint(id: String, secs: float = 7.0) -> void:
 # ---------------------------------------------------------------- people
 ## People without a sheet of their own wear somebody else's.
 const SPRITES := {"strand_barker": "strands_brawler", "strand_juggler": "strands_thrower", "strand_tumbler": "strands_flanker",
-	"strand_ed": "strands_heavy", "harrow": "twins", "stone": "twins", "desk": "desk_brawler", "osei": "towna", "lind": "townd", "baptiste": "townc"}
+	"strand_ed": "strands_heavy", "harrow": "twins", "stone": "twins", "desk": "desk_brawler", "osei": "towna", "lind": "townd", "baptiste": "townc",
+	"hollis_sister": "townd", "abel": "townb"}
 
 func figure(room, id: String) -> Actor:
 	if id == "nico":

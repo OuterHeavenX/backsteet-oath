@@ -737,6 +737,7 @@
   "sx_clear": "CLEAR",
   "sx_road": "CLEAR ROAD: the next doors pay one more.",
   "sx_sent": "Sent up: +{xp} XP, +${cash}, {n} tickets.",
+  "sx_sent 1": "Sent up: +{xp} XP, +${cash}, 1 ticket.",
   "sx_first_tube": "First one's on the house.",
   "sx_found": "Found: {n} of 10.",
   "sx_wake": "Half the bag was in your pockets.",

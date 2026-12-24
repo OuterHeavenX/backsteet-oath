@@ -261,7 +261,7 @@ func _hummer() -> void:
 		return
 	var at: Vector2 = _hum.at
 	var d := absf(at.x - nico.position.x)
-	if d < 280.0 and _t % 190 == 30:
+	if d < 280.0 and _t % 190 == 30 and not awake().any(func(e): return absf(e.position.x - at.x) < 50.0):      # or a guard before the bench would seem to hum
 		room.call_from(at + Vector2(0, -40), "Hmm-hm-hmm...", 1.6, Color(0.75, 0.85, 1.0))
 	if d > 40.0:
 		return

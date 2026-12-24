@@ -380,7 +380,7 @@ func _hollis() -> void:
 	GameState.quests["escort"] = {"state": "done", "step": 0}
 	await w.change_room("cm_pier", "x:260")
 	await frames(40)
-	check(npc("hollis_sister") != null, "hollis: Miss Hollis waits")
+	check(npc("hollis_sister") != null and SpriteLib.has_sheet(npc("hollis_sister").char_id), "hollis: Miss Hollis waits, and there is a picture of her")
 	check(await play(func(): check(await ask("hollis_sister"), "hollis_sister can be spoken to")), "hollis_sister comes to an end")
 	check(has_flag("ah_letter_5") and not GameState.has_key("white_bottle") and not op().carries(5), "hollis: forty-nine years, and now")
 	tidy("hollis")

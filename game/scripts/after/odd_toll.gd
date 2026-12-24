@@ -22,12 +22,15 @@ func dress() -> void:
 	him.scripted_anim = "idle"
 	OddThings.draw(room, TINS, _tins, {"live": true})
 	OddThings.draw(room, Vector2(TINS.x, 214.5), _board, {"live": true, "light": [60.0, Color(1.0, 0.8, 0.5), 0.4], "light_at": Vector2(0, -40)})
-	OddThings.draw(room, Vector2(454, 250), func(n): _broom(n))
+	OddThings.draw(room, Vector2(463, 229), func(n): _broom(n))
 
+## His toll bar. While he plays it leans on the tins.
 func _broom(n: CanvasItem) -> void:
-	n.draw_line(Vector2(0, -34), Vector2(0, 58), CombatMarks.INK, 4.0, true)
-	n.draw_line(Vector2(0, -34), Vector2(0, 58), Color("b07a48"), 2.2, true)
-	OddThings.ink_box(n, Rect2(-7, 50, 14, 10), Color("c8a04a"))
+	n.draw_set_transform(Vector2.ZERO, -0.16)
+	OddThings.thing(n, "broom", func():
+		n.draw_line(Vector2(0, -46), Vector2(0, -6), CombatMarks.INK, 4.0, true)
+		n.draw_line(Vector2(0, -46), Vector2(0, -6), Color("b07a48"), 2.2, true)
+		OddThings.ink_box(n, Rect2(-6, -9, 12, 9), Color("c8a04a")))
 
 ## Two hundred tins, more or less: a wall of them, and two in front that are notes.
 func _tins(n: CanvasItem) -> void:

@@ -162,7 +162,8 @@ func start(part: AfterPart) -> bool:
 	return true
 
 ## It is over: pay, lamps, save, and only then the sheet with the results (ui/result_sheet.gd says what `res` may hold; its "xp" is
-## what the job itself brings, what the fighters brought on the way is added here). Returns the
+## what the job itself brings, what the fighters brought on the way is added here; its "paid" {xp, cash, tickets} was paid on the way,
+## the sheet names it and the purse has it already). Returns the
 ## answer: the word that came with the button, "next" or "stay" as a rule. `on` = the part goes straight on with another one: the
 ## streets stay quiet. A part that has not gone on is out of it when this returns.
 func finish(part: AfterPart, res: Dictionary, on: Array = ["next"]) -> String:
@@ -170,9 +171,14 @@ func finish(part: AfterPart, res: Dictionary, on: Array = ["next"]) -> String:
 	world.hud.set_timer("")
 	res = res.duplicate()
 	res["from"] = began
-	res["xp"] = [int(res.get("xp", 0)), Pay.grown(began)]
+	var sent: Dictionary = res.get("paid", {})
+	res["xp"] = [int(res.get("xp", 0)), maxi(0, Pay.grown(began) - int(sent.get("xp", 0)))]
 	paying = true
 	Pay.give(res)
+	res.xp[0] += int(sent.get("xp", 0))
+	for k in ["cash", "tickets"]:
+		if sent.has(k):
+			res[k] = int(res.get(k, 0)) + int(sent[k])
 	var fresh: Array = lamps.look() if lamps else []
 	res["lamps"] = fresh
 	SaveService.save_game()

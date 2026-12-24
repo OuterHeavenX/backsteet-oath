@@ -140,6 +140,7 @@ func setup_visual(id: String) -> void:
 	shadow.modulate = Color(1, 1, 1, 0.9)
 	shadow.z_index = -10
 	_shadow_base = _shadow_scale
+	shadow.scale = Vector2.ONE * _shadow_base
 	add_child(shadow)
 	if _shadow_shader == null:
 		_shadow_shader = Shader.new()
@@ -211,6 +212,7 @@ func _set_frame(f: int) -> void:
 # ---------------------------------------------------------------- hats
 var hat := ""                          # the one on this head ("" = none)
 var _hats: Array[Sprite2D] = []        # on the body, in the shadow on the ground and in the wet street
+var _hat_sides: Array = []             # its pictures for a head that looks right and one that looks left, if there is something to read on it
 var hat_size := 1.0                    # a dog's head is smaller
 
 ## Puts on a hat (assets/sprites/hats, drawn by tools/art2/chars/hats.py); "" takes it off. Whoever has a sheet `<id>_hat`, with
@@ -230,8 +232,11 @@ func wear_hat(id: String, size: float = 1.0) -> void:
 	for s in _hats:
 		s.queue_free()
 	_hats.clear()
+	_hat_sides = []
 	if hat == "":
 		return
+	if h.left != null:
+		_hat_sides = [h.texture, h.left]
 	for under in [body, cast, refl]:
 		var s := Sprite2D.new()
 		s.texture = h.texture
@@ -1258,6 +1263,9 @@ func _update_visual() -> void:
 		vis_facing = -facing
 	visual.position = Vector2(0, -z)
 	visual.scale = Vector2(float(vis_facing), 1.0)
+	if not _hat_sides.is_empty():
+		for s in _hats:
+			s.texture = _hat_sides[0 if vis_facing > 0 else 1]
 	if ad.get("still", false):
 		# a sheet without a drawn resting pose holds one relaxed frame: a slow breath keeps it from looking like a photograph
 		breath_t += 1.0 / 60.0

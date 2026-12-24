@@ -75,6 +75,11 @@ def piping(g, pts, w=1.1):
     g.line(pts, w, REDM.base)
 
 
+def toward(f, r):
+    """The way letters run. Everybody but Nico stands at the right of the text box, and his portrait is turned round there."""
+    return mul(r, -1) if f.portrait else r
+
+
 def badge(f, u, v, k=1.0):
     """The enamel oval on the breast; Miss Reed's has no number but her three lights."""
     who = f.L.spec['id']
@@ -87,7 +92,7 @@ def badge(f, u, v, k=1.0):
         for i, col in enumerate(('#e0402e', '#f2b22e', '#3fae5c')):
             g.dot(*add(c, mul(f.s.fwd, (i - 1) * 1.15 * k)), 0.45 * k, hexc(col))
     else:
-        text(g, c, f.s.fwd, mul(f.s.up, -1), 1.75 * k, NUMBER[who], hexc('#1c2650'), 1.0 if f.portrait else 0.9)
+        text(g, c, toward(f, f.s.fwd), mul(f.s.up, -1), 1.75 * k, NUMBER[who], hexc('#1c2650'), 1.0 if f.portrait else 0.9)
     g.commit()
 
 
@@ -131,6 +136,7 @@ def cap(f, T, k, mat, gold=False, back=False, shade=False):
     r, d = mul(r, 1 / n), mul(d, 1 / n)
     if back:
         r = mul(r, -1)
+    r = toward(f, r)
     text(g, c, r, d, 0.46 * k, '4', BRASSM.shadow, 3.0)
     text(g, c, r, d, 0.46 * k, '4', BRASSM.light, 1.5)
     g.commit()
@@ -676,7 +682,7 @@ def trunk(f, c, w, h, ang=0.0, kind=0, wb=False, label=True):
             g.fill(g.mask(polys=[[T(sx * w / 2 + sx * 0.3, y0), T(sx * w / 2 + sx * 0.3, y1), T(sx * (w / 2 - 1.9), y0)]]) * (g.img_a > 0.5), BRASSM, shade=0.2, hi=0.0)
     r, d = rot((1, 0), a), rot((0, 1), a)
     if wb:
-        text(g, T(0, -h * 0.32), r, d, min(4.2, h * 0.34), 'W.B.', (252, 250, 244), 1.5, gap=0.16)
+        text(g, T(0, -h * 0.34), r, d, min(5.0, h * 0.38), 'W', (252, 250, 244), 1.7)      # for Wendell: a letter that is the same from both sides
     elif label:
         q = [T(-2.3, -h * 0.52), T(2.1, -h * 0.56), T(2.2, -h * 0.18), T(-2.2, -h * 0.14)]
         g.fill(g.mask(polys=[q]), CREAMM, shade=0.25, hi=0.0)
@@ -731,7 +737,7 @@ def frame(f, steps):
 
 
 def luggage(f, steps):
-    """Boggs's own trunks, W.B. in white paint: before him, or under him with a cup of tea."""
+    """Boggs's own trunks, a W in white paint: before him, or under him with a cup of tea."""
     s, p = f.s, f.s.pose
     n = p.get('loaded', 0)
     if n:

@@ -8,6 +8,7 @@ from rig import add
 from raster import rot
 
 PRIZE_HATS = {}
+SIDE = {'left': False, 'written': False}      # a hat with something written on it gets a second picture for whoever looks to the left (hats.py)
 ROOM = {'p_feathers': (2.5, 5.6, 2.0), 'p_towel': (2.5, 3.6, 3.6), 'p_towel_neck': (2.5, 3.6, 3.6)}       # see hats.py
 
 
@@ -18,6 +19,13 @@ def on_head(f, cx, cy, k=1.0, ang=0.0):
 
 def arc(x0, y0, x1, y1, sag, n=9):
     return [(x0 + (x1 - x0) * i / (n - 1.0), y0 + (y1 - y0) * i / (n - 1.0) + sag * math.sin(math.pi * i / (n - 1.0))) for i in range(n)]
+
+
+def written(x0, x1):
+    """The x of a letter between x0 and x1. The game turns the picture of a man who looks to the left; there the letters stand the wrong
+    way round in it, so that they can be read on his head."""
+    SIDE['written'] = True
+    return (lambda x: x0 + x1 - x) if SIDE['left'] else (lambda x: x)
 
 
 def prize(name, col, kind=None):
@@ -303,6 +311,8 @@ def motorman(f, mat):
     g = f.cv.group(line_tx=0.8)
     four = [[(0.70, -1.16), (0.90, -1.16), (0.90, -0.24), (0.70, -0.24)], [(0.24, -0.62), (1.08, -0.62), (1.08, -0.44), (0.24, -0.44)],
             [(0.70, -1.16), (0.86, -1.10), (0.46, -0.56), (0.24, -0.46), (0.24, -0.62)]]
+    X = written(0.24, 1.08)
+    four = [[(X(x), y) for x, y in q] for q in four]
     put(f, g, T, four, Mat((252, 208, 86), (214, 152, 48), (255, 244, 180)), 0.05, 0.05)
     g.commit()
 
@@ -566,10 +576,11 @@ def crown51(f, mat):
     g.commit()
     g = f.cv.group()
     m = put(f, g, T, band(1.22, 0.08, 1.22, -0.58, 0.14), tin, 0.12, 0.07)
+    X = written(-0.62, 0.72)
     for i, c in enumerate('1951'):
         x0 = -0.62 + i * 0.36
         for st in STROKES[c]:
-            g.line(T([(x0 + 0.26 * x, -0.32 + 0.38 * y + 0.04 * (1 - (x0 / 0.7) ** 2)) for x, y in st]), 1.3, (52, 50, 74))
+            g.line(T([(X(x0 + 0.26 * x), -0.32 + 0.38 * y + 0.04 * (1 - (x0 / 0.7) ** 2)) for x, y in st]), 1.3, (52, 50, 74))
     g.commit()
     g = f.cv.group(line_tx=0.6)
     blob = Mat((236, 240, 248), (150, 156, 178), (255, 255, 255))

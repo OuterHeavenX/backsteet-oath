@@ -82,12 +82,14 @@ static func forget_character(id: String) -> void:
 static func sheets() -> Array:
 	return _chars.keys()
 
-## A hat that can be put on: {texture, at} (tools/art2/chars/hats.py), {} when there is none of this name.
+## A hat that can be put on: {texture, at} (tools/art2/chars/hats.py), {} when there is none of this name; `left` is the picture for a
+## head that looks to the left, when something is written on the hat (else null).
 static func hat(id: String) -> Dictionary:
 	var all = _read_json(HAT_DIR + "hats.json")
 	if not all is Dictionary or not all.has(id):
 		return {}
-	return {"texture": tex(HAT_DIR + id + ".png"), "at": Vector2(float(all[id][0]), float(all[id][1]))}
+	return {"texture": tex(HAT_DIR + id + ".png"), "at": Vector2(float(all[id][0]), float(all[id][1])),
+		"left": tex(HAT_DIR + id + "_l.png") if (all.get("_l", []) as Array).has(id) else null}
 
 static func has_sheet(id: String) -> bool:
 	return FileAccess.file_exists(CHAR2_DIR + id + ".json") and ResourceLoader.exists(CHAR2_DIR + id + ".png")
@@ -424,7 +426,16 @@ static func portrait(id: String) -> Texture2D:
 	return portrait_info(id).texture
 
 # ---------------------------------------------------------------- placeholders
+## What had to be drawn as a plain block because its picture is missing (props that are only a place to look at do not count).
+## The watch beside the tests fails for every name in here (tests/black_watch.gd).
+static var stand_ins: Array = []
+
+static func _stand_in(key: String) -> void:
+	if not stand_ins.has(key) and not UNSEEN.has(key.trim_prefix("prop_")):
+		stand_ins.append(key)
+
 static func _placeholder_box(key: String, size: Vector2i, col: Color) -> Texture2D:
+	_stand_in(key)
 	if _tex.has("ph:" + key):
 		return _tex["ph:" + key]
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
@@ -440,6 +451,7 @@ static func _placeholder_box(key: String, size: Vector2i, col: Color) -> Texture
 	return t
 
 static func _placeholder_sheet(id: String) -> Texture2D:
+	_stand_in("figure_" + id)
 	var h := hash(id)
 	var body := Color.from_hsv(float(h % 360) / 360.0, 0.55, 0.85)
 	var img := Image.create(512, 512, false, Image.FORMAT_RGBA8)

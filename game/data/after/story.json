@@ -3,63 +3,63 @@
  "own": {
   "reply": {
    "stamp": 25,
-   "text": "Dear Mr. Day, I have your letters of 1940 to 1988 and have read them in order. The delay is accepted. Kindly stop apologizing. When I am at liberty I shall take the train again. One ticket, please. Both ways. G. Crane. P.S. A seat on the platform side."
+   "text": "Dear Mr. Day,\nI have your letters of 1940 to 1988 and have read them in order. The delay is accepted. Kindly stop apologizing. When I am at liberty I shall take the train again. One ticket, please. Both ways.\nG. Crane\nP.S. A seat on the platform side."
   },
   "letters": [
-   {"no": 1, "npc": "dot", "room": "int_diner", "text": "Dear Miss Kessler: Kitchen clean. Floor clean. Coffee strong enough to inspect itself. Grade A. As regards the pie, I have referred the matter to the police. Respectfully, G. Pell, Inspector."},
+   {"no": 1, "npc": "dot", "room": "int_diner", "text": "Dear Miss Kessler:\nKitchen clean. Floor clean. Coffee strong enough to inspect itself. Grade A. As regards the pie, I have referred the matter to the police.\nRespectfully, G. Pell, Inspector."},
    {
     "no": 2,
     "npc": "otis",
     "room": "ul_station",
-    "text": "Motorman Bell: You have been chosen to drive the first train to the sea. Saturday, September 2, due at Lamplight Pier at 5:14 sharp, out again at 6:15. Clean collar. Your mother may ride up front. Do not be late. J. Harker, Superintendent."
+    "text": "Motorman Bell:\nYou have been chosen to drive the first train to the sea. Saturday, September 2, due at Lamplight Pier at 5:14 sharp, out again at 6:15. Clean collar. Your mother may ride up front. Do not be late.\nJ. Harker, Superintendent."
    },
    {
     "no": 3,
     "npc": "benny",
     "room": "int_rec",
-    "text": "Ben, Ma says you took on three of them behind the tannery by yourself. You won. I am proud and I am furious. Do not ever do that again. Nobody fights alone. Wait for me. I'm home Sunday. Your brother, Sam"
+    "text": "Ben,\nMa says you took on three of them behind the tannery by yourself. You won. I am proud and I am furious. Do not ever do that again. Nobody fights alone. Wait for me. I'm home Sunday.\nYour brother, Sam"
    },
    {
     "no": 4,
     "npc": "lind",
     "room": "up_velvet",
-    "text": "Dear Vera, I have two tickets for Saturday. The first train, by the window. I'll be at Kessler Street at half past four with a flower, so you'll know me. (You know me.) If you don't come, I'll understand. Abel"
+    "text": "Dear Vera,\nI have two tickets for Saturday. The first train, by the window. I'll be at Kessler Street at half past four with a flower, so you'll know me. (You know me.) If you don't come, I'll understand.\nAbel"
    },
    {
     "no": 5,
     "npc": "rosa",
     "room": "int_pharmacy",
-    "text": "Dear Sir, I have a headache. May one take the brown bottle and the blue bottle together? I shall touch neither until I hear from you. Kindly answer soon. Yours faithfully, B. Hollis (Miss)"
+    "text": "Dear Sir,\nI have a headache. May one take the brown bottle and the blue bottle together? I shall touch neither until I hear from you. Kindly answer soon.\nYours faithfully, B. Hollis (Miss)"
    },
    {
     "no": 6,
     "npc": "sal",
     "room": "cm_canalwalk",
-    "text": "Dear Mr. Bianchi, The eel I bought on Tuesday is not dead. He is in the bathtub. He has eaten the soap. My husband has named him Edward, so cooking is out of the question. Please advise. Mrs. P. Crumb"
+    "text": "Dear Mr. Bianchi,\nThe eel I bought on Tuesday is not dead. He is in the bathtub. He has eaten the soap. My husband has named him Edward, so cooking is out of the question. Please advise.\nMrs. P. Crumb"
    },
    {
     "no": 7,
     "npc": "hank",
     "room": "int_canteen",
-    "text": "Gentlemen, For the opening of Lamplight Pier station please send 400 plates of stew, hot, for the men who dug it. They are to eat first, before the Mayor. Saturday, half past five. The City pays. P.S. Make it 401. The stationmaster is thin."
+    "text": "Gentlemen,\nFor the opening of Lamplight Pier station please send 400 plates of stew, hot, for the men who dug it. They are to eat first, before the Mayor. Saturday, half past five. The City pays.\nP.S. Make it 401. The stationmaster is thin."
    },
    {
     "no": 8,
     "npc": "odette",
     "room": "up_velvet",
-    "text": "Dear Cousin Odette, I am opening a hamburger stand and thought of you at once. The family has always been so close. A loan of forty dollars would do it. We could call it Vance's. Your loving cousin, Gilbert"
+    "text": "Dear Cousin Odette,\nI am opening a hamburger stand and thought of you at once. The family has always been so close. A loan of forty dollars would do it. We could call it Vance's.\nYour loving cousin, Gilbert"
    },
    {
     "no": 9,
     "npc": "strand_ed",
     "room": "bw_midway",
-    "text": "Dear Sirs, My son Edwin has run away to join you. He is nine. He does not like onions. He will say he is not tired. Please see that he wears the undershirt. He may come home when he has had enough. His mother, E. Small"
+    "text": "Dear Sirs,\nMy son Edwin has run away to join you. He is nine. He does not like onions. He will say he is not tired. Please see that he wears the undershirt. He may come home when he has had enough.\nHis mother, E. Small"
    },
    {
     "no": 10,
     "npc": "gus",
     "room": "int_bait",
-    "text": "Dear Masters Pereira, Thank you for your order of one (1) Submarine, seats two. We regret to say that it is made of cardboard. The picture was an artist's idea. We enclose your $4.95 and our apologies. Harbor City Novelty Company"
+    "text": "Dear Masters Pereira,\nThank you for your order of one (1) Submarine, seats two. We regret to say that it is made of cardboard. The picture was an artist's idea. We enclose your $4.95 and our apologies.\nHarbor City Novelty Company"
    },
    {
     "no": 11,
@@ -68,14 +68,14 @@
     "due": "ah:plaque & ah:l11a",
     "stamp": 15,
     "back": "NOT YET",
-    "text": "Dear Miss Strand, Thank you for the plaque. The screws are first class. There has been one small error. I am alive. I would have said so at once, but then you would have stopped bringing the flowers. Yours faithfully, A. Day, Stationmaster"
+    "text": "Dear Miss Strand,\nThank you for the plaque. The screws are first class. There has been one small error. I am alive. I would have said so at once, but then you would have stopped bringing the flowers.\nYours faithfully, A. Day, Stationmaster"
    },
    {
     "no": 12,
     "npc": "tess",
     "room": "oq_kettle",
     "due": "letters>=11",
-    "text": "Dear Whoever, On Saturday I ride the first train, and after that I shall live on the pier with my horse. You may have my room. Rules: 1. The window sticks. Push up and left. 2. The door frame is for measuring only. 3. Leave a lamp on, so I can find it from the sea. G. Crane, aged twelve"
+    "text": "Dear Whoever,\nOn Saturday I ride the first train, and after that I shall live on the pier with my horse. You may have my room. Rules:\n1. The window sticks. Push up and left.\n2. The door frame is for measuring only.\n3. Leave a lamp on, so I can find it from the sea.\nG. Crane, aged twelve"
    }
   ],
   "wedding": [

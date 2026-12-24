@@ -1,7 +1,7 @@
 extends OddCall
 ## HOW DOES IT GO?: a gentleman of fifty-four, a hopscotch, a brass line. Nico shows it, holds the umbrella and says when.
 
-const SQUARES := [681.0, 702.0, 717.0, 734.0, 750.0, 768.0, 789.0, 811.0]
+const SQUARES := [701.0, 723.0, 739.0, 752.0, 767.0, 785.0, 797.0, 811.0]      # where they are painted
 const LANE := 234.0
 const START := Vector2(660, 236)
 const WATCH := Vector2(646, 264)
@@ -13,7 +13,7 @@ var on := 0                          # how many windows are lit
 var _next := -1                      # the square that is lit up
 
 func dress() -> void:
-	him = person("nc_umbrella", "townb", Vector2(664, 262), {"facing": -1, "hat": "bowler"})
+	him = person("nc_umbrella", "townb", Vector2(626, 258), {"facing": 1, "hat": "bowler"})
 	OddThings.draw(room, Vector2(0, 224), _marks, {"live": true})
 	OddThings.draw(room, Vector2(0, 214.4), _lit, {"live": true})
 

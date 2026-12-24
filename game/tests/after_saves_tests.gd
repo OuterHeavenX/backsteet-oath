@@ -173,7 +173,7 @@ func _bag() -> void:
 		await quiet_moment()
 		var n: NPC = npc(row[1])
 		if n == null:
-			n = room().spawn_npc(row[1], row[1], nico().position + Vector2(40, 0), {"mode": "idle"})
+			n = room().spawn_npc(row[1], str(Act4Part.SPRITES.get(row[1], row[1])), nico().position + Vector2(40, 0), {"mode": "idle"})
 		var took := [false]
 		(func(): took[0] = await After.talk(room(), n)).call()
 		await frames(200)

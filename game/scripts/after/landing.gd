@@ -399,7 +399,7 @@ class Tag extends Control:
 		k = 1.0 - pow(1.0 - k, 3.0)
 		var w := 270.0
 		var h := 84.0
-		draw_set_transform(Vector2(size.x * 0.5, lerpf(-110.0, 62.0, k)), sin(minf(shown, 3.0) * 5.0) * 0.05 * exp(-shown * 1.4) - 0.02)
+		draw_set_transform(Vector2(size.x * 0.5 - 40.0, lerpf(-110.0, 62.0, k)), sin(minf(shown, 3.0) * 5.0) * 0.05 * exp(-shown * 1.4) - 0.02)
 		draw_line(Vector2(0, -140), Vector2(0, -2), Color("d8c8a0"), 2.0, true)
 		var q := PackedVector2Array([Vector2(-w * 0.5 + 18, 0), Vector2(w * 0.5 - 18, 0), Vector2(w * 0.5, 16), Vector2(w * 0.5, h), Vector2(-w * 0.5, h), Vector2(-w * 0.5, 16)])
 		draw_colored_polygon(Transform2D(0.0, Vector2(2, 4)) * q, Color(0, 0, 0, 0.45))

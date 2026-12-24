@@ -11,6 +11,7 @@ signal line_advanced
 
 const EMOTIONS := {"neutral": 0, "happy": 1, "angry": 2, "surprised": 3, "sad": 4, "tender": 5}
 const PLAINER := {"tender": "happy"}      # the face of somebody whose portrait does not have that one
+const FACE_ON := ["harold", "lost", "phone", "tape"]      # they look at us: turned round, nobody could read what is written there
 ## SKIP's size and its distance from the top-right corner of the screen (kept clear of rounded screen corners).
 const SKIP_SIZE := Vector2(64, 24)
 const SKIP_MARGIN := Vector2(12, 8)
@@ -226,7 +227,7 @@ func _show_line() -> void:
 			e = int(EMOTIONS[PLAINER.get(emo, "neutral")])
 		at.region = Rect2(e * ps, 0, ps, ps)
 		portrait.texture = at
-		portrait.flip_h = not portrait_left
+		portrait.flip_h = not portrait_left and not pid in FACE_ON
 		portrait_frame.visible = true
 		portrait_spacer.visible = true
 		if line != (lines[idx - 1] if idx > 0 else []):

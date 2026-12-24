@@ -105,7 +105,9 @@ class Hud extends Control:
 			line.world.hud.job.bag_to = 0.0
 
 	func _process(d: float) -> void:
-		line.world.hud.job.bag_to = 0.0 if not is_visible_in_tree() else (111.0 if line.heat > 0 else 95.0)
+		var room = line.world.room
+		visible = room != null and is_instance_valid(room) and str(room.district) == "sea_line"      # up on the beach it is a story, and no bag
+		line.world.hud.job.bag_to = 0.0 if not is_visible_in_tree() else (112.0 if line.heat > 0 else 95.0)
 		_clock += d
 		_rule_t = maxf(0.0, _rule_t - d)
 		_new = maxf(0.0, _new - d * 2.5)
@@ -156,7 +158,9 @@ class Hud extends Control:
 		if times_ != "x1":
 			_words(UIKit.font_big, Vector2(x + 18.0, 92), times_, 12.0, UIKit.MUSTARD, 5)
 		if line.heat > 0:
-			_words(UIKit.font_bold, Vector2(8, 109), "HEAT %d" % line.heat, 9.0, UIKit.DANGER.lightened(0.3))      # a line of its own: on a narrow screen the left sign begins right beside it
+			var hot := "HEAT %d" % line.heat                  # a line of its own: on a narrow screen the left sign begins right beside it
+			_chip(Rect2(4, 97, 9.0 + UIKit.font_bold.get_string_size(hot, HORIZONTAL_ALIGNMENT_LEFT, -1, SheetKit.fs(9.0)).x, 15))
+			_words(UIKit.font_bold, Vector2(8, 108.5), hot, 9.0, UIKit.DANGER.lightened(0.45))
 		if _rule_t > 0.0 and rule_text != "":
 			_draw_rule()
 		if _arrow:

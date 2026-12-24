@@ -524,8 +524,8 @@ func after(won: bool) -> void:
 	who.vel = Vector2.ZERO
 	who.scripted_anim = ""
 	who.facing = 1 if nico.position.x > who.position.x else -1
-	room.call_out(who, says("home"), 1.9)
-	await wait(75)
+	room.call_out(who, says("home"), 1.8)
+	await wait(108)                      # (the sheet would cut what he says in two)
 
 func clear() -> void:
 	super.clear()
