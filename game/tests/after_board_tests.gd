@@ -513,6 +513,11 @@ func _nudge() -> void:
 	check(await until(func(): return c._slip_t == 0, 900), "nudge: the light goes out")
 	await frames(5)
 	tidy("nudge")
+	c._slip_t = 400
+	w.queue_free()
+	for i in 4:
+		await get_tree().physics_frame
+	check(c._slip_t == 0, "nudge: whoever leaves for the title takes the light with him")
 
 func _story_dummy() -> Node:
 	var s: AfterPart = load("res://tests/after_dummy_story.gd").new()
