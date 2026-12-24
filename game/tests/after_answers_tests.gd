@@ -474,7 +474,7 @@ func _crawl(what: String, button: String, ticks: int, on: Callable, fell := true
 
 ## What only ACTION says, because PUNCH and KICK have to go on being blows: he sets down what he carries (and need not), and he tells somebody
 ## who walks to wait or to come (who does so by himself).
-const WORDS := ["armful", "walker"]
+const WORDS := ["armful", "walker", "bt_star"]      # (at the gold star a kick is a kick: the bout goes on around him)
 
 ## "thing:28127" and "thing:991" are the same family, and so are the taps of five sleepers.
 func _family(id: String) -> String:
