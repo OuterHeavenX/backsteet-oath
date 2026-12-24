@@ -72,6 +72,8 @@ func _follow() -> void:
 		var half := box.x * 0.5 + 4.0
 		x = clampf(x, r.cam_left() + half, maxf(r.cam_left() + half, r.cam_right() - half))
 	position = Vector2(x, who.position.y - who.z - who.cur_height() - who.overhead - 10.0 if spot == Vector2.INF else spot.y)
+	if spot != Vector2.INF and r != null:
+		_step_aside(r)
 	var sight := _in_sight()
 	if spot == Vector2.INF and r != null:
 		var hides := sight.x + box.y - position.y       # so far it would come down over his face
@@ -88,6 +90,23 @@ func _follow() -> void:
 		lift = want if age == 0 else lerpf(lift, want, 0.3)
 		position.y -= lift
 	queue_redraw()
+
+## A voice next to the clock or the meters of the tent moves a little outward rather than down into the fight.
+func _step_aside(r) -> void:
+	var w = Story.world
+	if w == null or not is_instance_valid(w) or not is_inside_tree():
+		return
+	var out := 4.0 if position.x > r.cam_x else -4.0
+	var from := position.x
+	for i in 12:
+		var at := get_global_transform_with_canvas()
+		if w.hud.hangs_to(at.origin.x, box.x * 0.5 * at.get_scale().x) == 0.0:
+			return
+		var next: float = position.x + out
+		if next + box.x * 0.5 + 4.0 > r.cam_right() or next - box.x * 0.5 - 4.0 < r.cam_left():
+			break
+		position.x = next
+	position.x = from
 
 func rect() -> Rect2:
 	return Rect2(position.x - box.x * 0.5, position.y - box.y, box.x, box.y)
@@ -121,8 +140,8 @@ func _in_sight() -> Vector2:
 	var at := get_global_transform_with_canvas()
 	var k := maxf(at.get_scale().y, 0.01)
 	var low: float = 3.0 + (w.hud.bar_top.get_global_rect().end.y if w.hud.bar_top.visible else 0.0)
-	for note in w.hud.toast_box.get_children():      # under a message, not behind it
-		if note is Control and note.modulate.a > 0.3 and absf(at.origin.x - note.get_global_rect().get_center().x) < box.x * 0.5 * k + note.size.x * 0.5 + 2.0:
+	for note in w.hud.toast_box.get_children() + [w.hud.hint_panel]:      # under a message, not behind it
+		if note is Control and note.is_visible_in_tree() and note.modulate.a > 0.3 and absf(at.origin.x - note.get_global_rect().get_center().x) < box.x * 0.5 * k + note.size.x * 0.5 + 2.0:
 			low = maxf(low, note.get_global_rect().end.y + 3.0)
 	low = maxf(low, w.hud.hangs_to(at.origin.x, box.x * 0.5 * k) + 3.0)      # nor on the clock
 	var plate: Control = w.hud.plate

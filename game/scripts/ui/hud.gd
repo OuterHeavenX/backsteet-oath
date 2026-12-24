@@ -364,7 +364,7 @@ func hangs_to(x: float, half: float) -> float:
 		low = timer_label.offset_bottom
 	if timer_sub.text != "" and off < timer_sub.get_minimum_size().x * 0.5:
 		low = maxf(low, timer_sub.offset_top + 14.0 * (1 + timer_sub.text.count("\n")))
-	if bulbs.visible and off < 96.0:
+	if bulbs.visible and off < 91.0:
 		low = maxf(low, bulbs.offset_bottom + 1.0 + bulbs_words)
 	if job.busy() and off < 114.0:
 		low = maxf(low, job.hangs())
