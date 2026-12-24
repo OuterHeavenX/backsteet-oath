@@ -301,6 +301,14 @@ func _process(delta: float) -> void:
 	if obj_label.offset_right != -right_pad:
 		obj_label.offset_right = -right_pad
 		obj_label.offset_left = -right_pad - 258.0
+	# a clock with many words makes room for his plate where the screen is narrow and the letters are large
+	var words := maxf(timer_label.get_minimum_size().x if timer_label.text != "" else 0.0, timer_sub.get_minimum_size().x if timer_sub.text != "" else 0.0)
+	var aside := roundf(clampf(plate.position.x + plate.size.x + 8.0 - (size.x - words) * 0.5, 0.0, maxf(0.0, (size.x - words) * 0.5 - 4.0))) if plate.is_visible_in_tree() and plate.modulate.a > 0.1 else 0.0
+	if timer_label.offset_left != aside - 60.0:
+		timer_label.offset_left = aside - 60.0
+		timer_label.offset_right = aside + 60.0
+		timer_sub.offset_left = aside - 150.0
+		timer_sub.offset_right = aside + 150.0
 	# a counter (cup, ladder, shutter, lights) takes the objective's place while it runs, and so does whatever a job puts up
 	obj_label.visible = timer_label.text == "" and After.job == null
 	# on phones the boss bar fits between the stick and the buttons instead of running under them

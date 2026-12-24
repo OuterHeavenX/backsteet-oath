@@ -47,7 +47,7 @@ func build() -> void:
 	var words: Dictionary = tent.own().get("board", {})
 	var y := maxf(6.0, (vs.y - 348.0) * 0.5)
 	title = SheetKit.label("%s, %d OF 24 STARS" % [str(words.get("head", "")), tent.star_count()], 17.0, UIKit.CREAM, UIKit.font_big)
-	title.position = Vector2(18, y)
+	title.position = Vector2(18, y - (SheetKit.fs(17.0) - 17) * 0.7)       # large letters need the room above, there is a line below
 	add_child(title)
 	var who := SheetKit.label(str(words.get("ladder_won" if tent.has("ladder_champion") else "ladder_no", "")), 9.0, UIKit.DIM, UIKit.font_bold)
 	who.position = Vector2(18, y + 22)

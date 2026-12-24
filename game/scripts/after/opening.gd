@@ -432,7 +432,8 @@ func _twelve(room) -> void:
 		Audio.sfx("gate_squeal", -16.0, 0.0, 1.7)      # a sash that has not been pushed up since spring
 		Audio.sfx("wood_knock", -2.0)
 		_window_lamp(room, false)
-		room.focus_camera(WINDOW.x, 1.5, 140.0)
+		var low: bool = room.world.playfield_visible_h() < 330.0      # a phone has to step back: else her words hang before the window
+		room.focus_camera(WINDOW.x, 1.0 if low else 1.5, 130.0 if low else 140.0)
 		if on:
 			await voice(room, WINDOW + Vector2(0, -14), str(Content.bubbles.ah_l12_up[0][1]))
 			Audio.sfx("gulls", -8.0)
