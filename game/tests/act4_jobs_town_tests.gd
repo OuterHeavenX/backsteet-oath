@@ -699,6 +699,7 @@ func _things() -> void:
 	var known := {}
 	for row in states():
 		set_state(row, {})
+		check(not Act4.parts.is_empty() and not After.parts.is_empty(), "things: the scenes of %s are made" % row[0])      # (PartsHost: late, for whoever asks)
 		for rid in act4_rooms():
 			for p in Content.rooms[rid].get("props", []):
 				if not p.has("talk") or not GameState.check(str(p.get("requires", ""))) or (p.has("hide_if") and GameState.check(str(p.hide_if))):

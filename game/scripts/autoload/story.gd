@@ -444,6 +444,8 @@ func use_prop(room: Node, pr: Prop) -> void:
 	if busy or world.dialogue.active:
 		return
 	var id := GameState.pick(pr.talk, "")
+	for host in [Act4, After]:
+		host.parts.size()      # their scenes are made late (PartsHost): those this stage needs are there before anybody looks for one
 	if prop_uses.has(id):
 		await prop_uses[id].call(room, pr)
 	elif await Act4.look(room, id):
