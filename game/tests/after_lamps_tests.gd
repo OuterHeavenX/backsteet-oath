@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## The hundred lamps: what lights each of them, what is said when one goes on, the strings over the streets, the way to a dark one, the
 ## map at 0, 28 and 100. (The brass key and the night stripes: after_unit_tests, parts key and stripes.)
 
-const PARTS := ["each", "plates", "strings", "ways", "city", "small", "once"]
+const PARTS := ["each", "plates", "strings", "ways", "fare", "city", "small", "once"]
 
 ## Makes the condition of a lamp true, and nothing else.
 func _earn(cond: String) -> void:
@@ -149,6 +149,41 @@ func _ways() -> void:
 	l.bus("oq_kettle")
 	await frames(30)
 	check(room().room_id == str(x.go[0]), "ways: without two dollars he stays")
+
+## Every button that calls the bus says what the driver gets, and no other takes anything: in the street, at the lift and in the tent.
+func _fare() -> void:
+	var paid := [0]
+	var count := func(_cash: int, delta: int): paid[0] -= mini(delta, 0)
+	GameState.cash_changed.connect(count)
+	var costs := func(words: String) -> int: return int(words.get_slice("$", 1)) if "$" in words else 0
+	for where: String in ["oq_kettle", "sx_landing", "bw_bigtop"]:
+		for more: Array in [[], ["sx_day"]]:
+			for free: bool in [false, true]:
+				GameState.reset_new_game()
+				await evening(where, "x:440", {"lit": [], "cash": 500, "flags": ["bt_open", "bt_met", "sx_lift", "calls_told", "sx_hatch"] + more})
+				GameState.after["story"] = {"found": 4095, "given": 0, "card": 1, "phone": 1, "canal": 1, "arthur": 2, "price": 1}
+				if free:
+					GameState.after["prizes"] = {"pass": 1}
+				w.transitioning = true             # he pays, gets it back at once and stays: nobody drives here
+				var rides := 0
+				var buttons := []
+				for x in After.lamps.list():
+					var way: Dictionary = After.lamps.way(x)
+					if way.has("do"):
+						buttons.append([str(x.id), str(way.text), way.do])
+				for card in After.pause_cards():
+					if card.do.is_valid():         # (the mailbag only says for whom there is something left in it)
+						buttons.append([str(card.text), str(card.get("sub", "")), card.do])
+				for b in buttons:
+					paid[0] = 0
+					b[2].call()
+					await frames(1)
+					w.close_all_menus()
+					rides += int(paid[0] > 0)
+					check(paid[0] == costs.call(b[1]), "fare: %s from %s says '%s' and takes %d" % [b[0], where, b[1], paid[0]])
+				check(buttons.size() >= 80 and (rides == 0 if free else rides > 30), "fare: from %s, pass %s: %d buttons, %d of them cost something" % [where, free, buttons.size(), rides])
+				w.transitioning = false
+	GameState.cash_changed.disconnect(count)
 
 ## The map with nothing, with the twenty-eight of a finished game and with everything on it, in its three shapes.
 func _city() -> void:

@@ -260,10 +260,14 @@ func _open_place(q: String, to: Array) -> Array:
 			return at
 	return to[0]
 
-## What stands on the button for a ride with bus(): the driver's two dollars too, as on the list at the stop.
-func by_bus() -> String:
-	var fare: int = world.bus_fare()
-	return short("lamp bus") + (", $%d" % fare if fare > 0 else "")
+## What stands on the button for a ride with bus(): the driver's two dollars too, as on the list at the stop. (`there`: he needs no
+## bus if he is in that room already.)
+func by_bus(there: String = "") -> String:
+	return short("lamp bus") + fare_word(", $%d", there)
+
+func fare_word(form: String, there: String) -> String:
+	var fare: int = 0 if valid(world.room) and world.room.room_id == there else world.bus_fare()
+	return form % fare if fare > 0 else ""
 
 ## By bus, straight from the map: to a stop, or to a door further on (`x`). The driver takes his two dollars unless he knows the pass.
 func bus(room_id: String, x: int = -1) -> void:

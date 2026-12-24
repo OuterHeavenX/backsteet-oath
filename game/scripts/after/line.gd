@@ -1169,7 +1169,7 @@ func pause_card() -> Dictionary:
 	if not GameState.check("gate:line"):
 		return {}
 	var sub := words("pause_sub").replace("{n}", str(doors.services())).replace("{d}", str(int(ever().get("depth", 0)))) if doors.services() > 0 else words("pause_new")
-	return {"text": words("pause"), "sub": sub, "off": After.why_not() != "", "do": _go_there}
+	return {"text": words("pause"), "sub": sub + After.lamps.fare_word("  ·  bus $%d", "sx_landing"), "off": After.why_not() != "", "do": _go_there}
 
 func _go_there() -> void:
 	if world.room.room_id == "sx_landing":
@@ -1191,7 +1191,7 @@ func lamp_way(lamp: Dictionary) -> Dictionary:
 					return After.parts.story.step_way("!ah:asked" if not GameState.check("ah:asked") else "!ah:day", ["oq_kettle", 1030])
 			"sx_late15":                     # he offers the drill at his own board
 				return {"text": short("lamp bus"), "do": After.parts.opening.to_arthur} if has("sx_day") else lamp_way({"id": "sx_day"})
-		return {"text": short("lamp bus"), "do": _go_there}
+		return {"text": After.lamps.by_bus("sx_landing"), "do": _go_there}
 	var card_: bool = GameState.check("ah:card")            # (in a story told again Number 9 may lie under the rubble once more)
 	var want := "!ah:phone" if card_ else ("!ah:card" if GameState.check("quest:train4=done") else "!quest:train4=done")
 	var to: Array = ["ul_vault", 380] if card_ else ["ul_station", 500]

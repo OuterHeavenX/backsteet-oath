@@ -423,7 +423,7 @@
    "at_board": "The service begins at the line board, or on foot into the tunnel.", "at_gate": "{name}. A gate stands ajar, and stairs go up behind it.", "at_mail": "{name}. A lamp burns in the mail car. The brass tube is at the west end.",
    "pause": "Line 4 to the Sea",
    "pause_sub": "{n} services, depth {d}",
-   "pause_new": "The cage goes down from the cargo vault"
+   "pause_new": "The cage is waiting"
   },
   "speaker": [
    ["", "Attention. The 6:15 is on time. It has not left yet."],

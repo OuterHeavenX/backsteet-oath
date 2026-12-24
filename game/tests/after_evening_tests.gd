@@ -581,7 +581,7 @@ func _ways() -> void:
 	check(t.pause_card().is_empty() and not GameState.check("gate:bigtop"), "ways: no tent yet, no card")
 	check("carousel" in str(t.lamp_way(l).get("says", "")), "ways: the lamp sends him to Birdie (%s)" % t.lamp_way(l).get("says", ""))
 	GameState.set_flag("bt_open")
-	check(t.pause_card().sub == "0 of 24 stars" and not t.pause_card().off, "ways: a card in the pause menu")
+	check(t.pause_card().sub == "0 of 24 stars  ·  bus $2" and not t.pause_card().off, "ways: a card in the pause menu (%s)" % t.pause_card().sub)
 	t.lamp_way(l).do.call()
 	check(await until(func(): return room() != null and room().room_id == "bw_bigtop" and not w.transitioning, 600), "ways: by bus into the tent")
 	check(await until(func(): return GameState.has_flag("bt_met") and w.top_menu() is BtBoard, 600), "ways: Birdie says hello first")

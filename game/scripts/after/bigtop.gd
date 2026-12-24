@@ -1344,7 +1344,7 @@ func lamp_way(lamp: Dictionary) -> Dictionary:
 	var i := clampi(int(str(lamp.id).substr(3, 1)), 1, 8)
 	var words := str(own().get("stars", {}).get(str(lamp.id), ""))      # what the star is for; the list only counts them
 	var says := short("bt_next", due_no()) if not open_no(i) else ("%s %s." % [lamp.hint, words] if words != "" else str(lamp.hint))
-	return {"text": short("lamp bus"), "says": says, "do": func():
+	return {"text": bus.by_bus("bw_bigtop"), "says": says, "do": func():
 		focus_no = i if open_no(i) else due_no()
 		if world.room.room_id == "bw_bigtop":
 			world.close_all_menus()
@@ -1356,7 +1356,7 @@ func pause_card() -> Dictionary:
 	if not GameState.check("gate:bigtop"):
 		return {}
 	var here: bool = valid(world.room) and world.room.room_id == "bw_bigtop"
-	return {"text": "The Big Top", "sub": "%d of 24 stars" % star_count(), "off": After.why_not() != "", "do": func():
+	return {"text": "The Big Top", "sub": "%d of 24 stars" % star_count() + After.lamps.fare_word("  ·  bus $%d", "bw_bigtop"), "off": After.why_not() != "", "do": func():
 		if here:
 			world.close_all_menus()
 			program.call_deferred()
