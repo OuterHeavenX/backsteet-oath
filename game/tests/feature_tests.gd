@@ -53,6 +53,7 @@ func _ready() -> void:
 	w = load("res://scenes/world.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(w)
 	await get_tree().create_timer(1.0).timeout
+	await test_plate()
 	await test_techniques()
 	await test_weapons()
 	await test_bosses()
@@ -78,6 +79,53 @@ func setup_target(dx: float = 30.0, id: String = "yard_heavy") -> Enemy:
 	e.frozen = true
 	e.facing = -1
 	return e
+
+## The plate with his face and his health is drawn again when something on it changes, and only then.
+func test_plate() -> void:
+	god = false
+	var r := room()
+	var street := r.enc
+	r.enc = {}                    # nobody else comes by
+	var foe := [setup_target()]
+	r.remove_actor(foe[0])
+	var p: Player = r.player
+	var was := [GameState.level, GameState.xp, GameState.points]
+	var drawn := [0]
+	var count := func(): drawn[0] += 1
+	w.hud.plate.draw.connect(count)
+	await frames(90)
+	var changes := {
+		"nothing": func(): pass,
+		"a blow": func(): GameState.hp -= 9; p.hp = GameState.hp,
+		"nearly out": func(): GameState.hp = 3; p.hp = 3,
+		"well again": func(): GameState.hp = GameState.max_hp(); p.hp = GameState.hp,
+		"money": func(): GameState.add_cash(7),
+		"experience": func(): GameState.xp += 1,
+		"a point": func(): GameState.points += 1,
+		"a level": func(): GameState.level += 1,
+		"a second telling": func(): GameState.ng_cycle = 1,
+		"the first again": func(): GameState.ng_cycle = 0,
+		"a bat": func(): p.equip_weapon("bat"),
+		"its wear": func(): p.held_dur = 1,
+		"bare hands": func(): p.held = "",
+		"a foe": func(): foe[0] = r.spawn_enemy("yard_heavy", Vector2(1100, 290), {}); foe[0].frozen = true,
+		"peace": func(): r.remove_actor(foe[0]),
+	}
+	for what in changes:
+		drawn[0] = 0
+		changes[what].call()
+		await frames(3)
+		check(drawn[0] == 0 if what == "nothing" else drawn[0] > 0, "the plate, %s: drawn %d times" % [what, drawn[0]])
+		await frames(120)
+	drawn[0] = 0
+	await frames(60)
+	check(drawn[0] == 0, "the plate at rest: drawn %d times" % drawn[0])
+	w.hud.plate.draw.disconnect(count)
+	GameState.level = was[0]
+	GameState.xp = was[1]
+	GameState.points = was[2]
+	r.enc = street
+	god = true
 
 func test_techniques() -> void:
 	var p: Player = room().player

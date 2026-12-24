@@ -394,10 +394,17 @@ func _young() -> void:
 	GameState.visited.clear()
 	c.book()["cards"] = []
 	check(b.cards().is_empty() and b.headline() == "", "young: nobody at all")
+	var s := _story_dummy()                         # (after thirty calls the real one would have the man who says nothing on line three)
+	s.silent = "ah_test_line"
 	c.open_board()
-	check(await until(func(): return w.dialogue_active(), 120), "young: then she says so")
+	check(await _open() and w.top_menu().data.cards.map(func(e): return e.id) == ["line3"], "young: nobody but line three: his card alone")
+	await _choose("")
+	s.silent = ""
+	c.open_board()
+	check(await until(func(): return w.dialogue_active(), 120), "young: nobody there either: then she says so")
 	await _boxes()
 	await frames(30)
+	_story_back(s)
 	tidy("young")
 
 func _ngplus() -> void:
