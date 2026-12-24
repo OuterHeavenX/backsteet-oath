@@ -380,15 +380,17 @@ func _draw_bulbs() -> void:
 	var step := 14.0
 	var x0 := bulbs.size.x * 0.5 - step * (bulbs_total - 1) * 0.5
 	bulbs.draw_line(Vector2(x0 - 8, 2), Vector2(x0 + step * (bulbs_total - 1) + 8, 2), Color(0.05, 0.03, 0.07, 0.85), 2.0, true)
+	var b := Batch.new()
 	for i in bulbs_total:
 		var on := clampf(bulbs_lit - i, 0.0, 1.0) if i != bulbs_out else 0.0
 		var at := Vector2(x0 + step * i, 7.0)
 		if on > 0.0:
-			bulbs.draw_circle(at, 7.0 + 5.0 * (1.0 - on), Color(1.0, 0.72, 0.28, 0.22 * on), true, -1.0, true)
-		bulbs.draw_circle(at, 4.4, Color(0.05, 0.03, 0.07, 0.9), true, -1.0, true)
-		bulbs.draw_circle(at, 3.3, Color(0.30, 0.25, 0.30).lerp(Color(1.0, 0.86, 0.48), on), true, -1.0, true)
-		bulbs.draw_circle(at + Vector2(-0.9, -1.0), 1.0, Color(1, 1, 1, 0.35 + 0.6 * on), true, -1.0, true)
-		bulbs.draw_rect(Rect2(at.x - 1.6, 1.0, 3.2, 3.0), Color(0.45, 0.36, 0.22))
+			b.circle(at, 7.0 + 5.0 * (1.0 - on), Color(1.0, 0.72, 0.28, 0.22 * on))
+		b.circle(at, 4.4, Color(0.05, 0.03, 0.07, 0.9))
+		b.circle(at, 3.3, Color(0.30, 0.25, 0.30).lerp(Color(1.0, 0.86, 0.48), on))
+		b.circle(at + Vector2(-0.9, -1.0), 1.0, Color(1, 1, 1, 0.35 + 0.6 * on))
+		b.rect(Rect2(at.x - 1.6, 1.0, 3.2, 3.0), Color(0.45, 0.36, 0.22))
+	b.draw(bulbs)
 
 ## What is said stands above the bar of a boss, not across it.
 func _lift_caption() -> void:
