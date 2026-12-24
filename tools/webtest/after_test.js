@@ -18,7 +18,7 @@ let failed = 0; const check = (ok, what) => { if (!ok) failed++; console.log((ok
   const until = async (f, s) => { const t = Date.now(); while (Date.now() - t < s * 1000) { const r = f(); if (r) return r; await wait(100); } return f(); };
   const mark = (n, s) => until(() => logs.some(l => l.startsWith('BO_MARK ' + n)), s);
   const last = head => { const l = logs.filter(x => x.startsWith(head)); return l.length ? l[l.length - 1] : ''; };
-  const room = () => (last('BO_ROOM').split(' ')[1] || '');
+  const room = () => (last('BO_ROOM').split(' ')[1] || (last('BO_PERF').match(/room=(\w+)/) || [])[1] || '');      // (the first street of a loaded game has no BO_ROOM line)
   // the menu that has come up since `from` lines ago, and one of its buttons by its words
   const menu = async (name, from, s = 40) => { const l = await until(() => logs.slice(from).filter(x => x.startsWith('BO_MENU ' + name)).pop(), s); return l ? JSON.parse(l.slice(l.indexOf('['))) : null; };
   const press = async (rows, words, after) => { const b = rows && rows.find(r => r[0].toUpperCase().includes(words.toUpperCase())); if (!b) return false; await tap(b[1], b[2], after); return true; };
@@ -53,12 +53,12 @@ let failed = 0; const check = (ok, what) => { if (!ok) failed++; console.log((ok
   const punch = docked ? [gw - Math.max(44, gw * .07) - 62, cy + 29] : [gw - 122, Math.floor((gh - 360) / 2) + 300];
   for (let i = 0; i < 14; i++) await tap(punch[0], punch[1], 260); await shot('a6_fight');
   check(await start(), 'the page was closed in the middle of the call, and the game loads'); await mark('control', 60); await wait(2500); await shot('a7_again');
-  let s = await saved(); check(room() !== '' && s.player.cash >= cash && !(s.after.calls && s.after.calls.on), `he stands in ${room()} with all his money ($${s.player.cash})`);
+  await until(room, 20); let s = await saved(); check(room() !== '' && s.player.cash >= cash && !(s.after.calls && s.after.calls.on), `he stands in ${room()} with all his money ($${s.player.cash})`);
   // 4. another call, and this time he hangs up
   const again = await call(); check(again !== '', `the next call (${again})`); m = await pause(); await shot('a8_pause'); n = logs.length;
   const quit = m && m.find(r => /hang|leave|give/i.test(r[0]) && !/title/i.test(r[0])); check(quit, `the pause sheet offers to end it (${quit ? quit[0] : JSON.stringify(m)})`);
-  if (quit) { await tap(quit[1], quit[2], 900); const c = await menu('ConfirmMenu', n, 6); if (c) await press(c, c[c.length - 1][0]) && await wait(600); const r = await menu('ResultSheet', n, 60); await wait(2500); await shot('a9_sheet'); check(r, 'the sheet comes');
-    if (r) { await press(r, 'stay', 1500) || await tap(r[r.length - 1][1], r[r.length - 1][2], 1500); if (!logs.slice(-6).some(x => /control/.test(x))) await press(r, 'stay', 1500); } }
+  if (quit) { await tap(quit[1], quit[2], 900); const c = await menu('ConfirmMenu', n, 25); await shot('a9_ask'); check(c, 'it asks once more'); n = logs.length; if (c) await press(c, c[c.length - 1][0], 600);
+    check(await until(() => logs.slice(n).some(x => x.startsWith('BO_ROOM')), 60), `without a sheet he stands in the street again (${room()})`); }
   await wait(2500); await shot('a10_after'); m = await pause(); check(m && m.some(r => /lamp/i.test(r[0])), 'afterwards the evening is his again');
   check(!bad.length, 'no script error' + (bad.length ? ':\n' + [...new Set(bad)].slice(0, 6).join('\n') : ''));
   const mem = await page.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1); console.log(`AFTERWEB: ${failed} failed, ${mem} MB in the page`); await browser.close(); process.exit(failed ? 1 : 0);
