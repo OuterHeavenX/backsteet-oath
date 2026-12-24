@@ -363,7 +363,7 @@ func _all_answer(what: String) -> void:
 		var before: int = w.hud.get_instance_id()
 		var spoke := [false]
 		var id := GameState.pick(pr.talk, "")
-		var known: bool = Story.prop_uses.has(id) or Content.looks.has(id)
+		var known: bool = Story.use_of(id).is_valid() or Content.looks.has(id)
 		check(known and before != 0, "%s: %s has an answer" % [what, id])
 		(func():
 			await Story.use_prop(room(), pr)

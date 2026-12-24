@@ -435,19 +435,28 @@ var prop_uses: Dictionary = {}
 ## event is "done", or "broken" when somebody hit him first.
 var errand_calls: Dictionary = {}
 
+## The scene of a prop or an errand, not valid if it has none. The scenes of the later acts are made one by one (PartsHost); asking for
+## them makes those the story needs by now, so this finds a thing in the very moment in which its time has come.
+func _scene_of(table: Dictionary, id: String) -> Callable:
+	for host: PartsHost in [Act4, After]:
+		host.parts.size()
+	return table.get(id, Callable())
+
+func use_of(id: String) -> Callable:
+	return _scene_of(prop_uses, id)
+
 func on_errand(room: Node, e: Enemy, err: Dictionary, event: String, i: int) -> void:
-	var kind := str(err.get("kind", ""))
-	if errand_calls.has(kind):
-		errand_calls[kind].call(room, e, event, i)
+	var scene := _scene_of(errand_calls, str(err.get("kind", "")))
+	if scene.is_valid():
+		scene.call(room, e, event, i)
 
 func use_prop(room: Node, pr: Prop) -> void:
 	if busy or world.dialogue.active:
 		return
 	var id := GameState.pick(pr.talk, "")
-	for host in [Act4, After]:
-		host.parts.size()      # their scenes are made late (PartsHost): those this stage needs are there before anybody looks for one
-	if prop_uses.has(id):
-		await prop_uses[id].call(room, pr)
+	var scene := use_of(id)
+	if scene.is_valid():
+		await scene.call(room, pr)
 	elif await Act4.look(room, id):
 		pass
 	elif Content.dialogue.has(id):
