@@ -2,7 +2,7 @@ extends "res://tests/after_base.gd"
 ## What the evenings after the story do to a save, and what a save does to them: games finished in 1.8.0 and before, broken books,
 ## New Game+, a browser closed at any moment. The three saves in fixtures/saves_1_8_0 were played by the bot with the released game.
 
-const PARTS := ["old", "broken", "there_and_back", "again", "second", "bag", "halfway", "sheet", "left", "small", "lost"]
+const PARTS := ["old", "broken", "there_and_back", "again", "second", "bag", "halfway", "sheet", "left", "small", "lost", "held_back"]
 const OLD := "res://tests/fixtures/saves_1_8_0/save_%s.json"
 
 func _load(path: String) -> void:
@@ -330,3 +330,19 @@ func _between_rounds() -> void:
 				await frames(20)
 			check(await until(func(): return Quests.state("cup") == "done", 1200) and "champion_wraps" in GameState.gear, "between rounds: and can be won")
 		check(await until(func(): return not GameState.has_flag(at[2]) and npc(at[1]) != null, 900), "between rounds: a save from there: %s is there" % at[1])
+
+## Big Mo holds his pipe, and he leaves for the title in the middle of the cup: in the game he opens then, nobody hands him one he never had.
+func _held_back() -> void:
+	await evening("nm_backalley", "x:420", {"lamps": 28})
+	Quests.start("cup")
+	await quiet_moment()
+	nico().equip_weapon("pipe")
+	GameState.set_flag("cup_entry")
+	check(await until(func(): return Story.held_weapon_for_cup == "pipe" and nico().held == "", 600), "held back: Big Mo has the pipe")
+	GameState.room = "oq_kettle"
+	GameState.spawn = "x:700"
+	GameState.set_flag("cup_running", false)
+	SaveService.save_game()
+	await close_and_load()
+	await quiet_moment()
+	check(Story.held_weapon_for_cup == "" and nico().held == "", "held back: and in the next game it is gone ('%s', '%s')" % [Story.held_weapon_for_cup, nico().held])
