@@ -53,7 +53,12 @@ func _tray(n: CanvasItem) -> void:
 		f[1] += 1
 		var t: float = minf(f[1] / 16.0, 1.0)
 		var at := Vector2([-13.0, -5.0, 4.0, 11.0][i], -48.0 + 30.0 * t * t - (sin(clampf((f[1] - 16) / 12.0, 0.0, 1.0) * PI) * 5.0))
-		if SpriteLib.draw_thing(n, "harold_bits", i, at):
+		if SpriteLib.has_thing("harold_bits"):               # out of the slot, a hop, and down on the ledge under it
+			var lies := Vector2([-11.0, -4.7, 1.0, 6.8][i], -3.6 - [2.9, 2.6, 3.7, 3.7][i])
+			var hop := sin(clampf((f[1] - 16) / 12.0, 0.0, 1.0) * PI) * 3.0
+			n.draw_set_transform(Vector2(lerpf(-1.0, lies.x, t), lerpf(-13.0, lies.y, t * t) - sin(t * PI) * 5.0 - hop), 0.0, Vector2.ONE * 0.8 * lerpf(0.5, 1.0, minf(1.0, t * 2.5)))
+			SpriteLib.draw_thing(n, "harold_bits", i)
+			n.draw_set_transform(Vector2.ZERO)
 			continue
 		match i:
 			0:

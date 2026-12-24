@@ -142,7 +142,7 @@
  "hopscotch": {"w": 740, "h": 64, "ox": 369.0, "oy": 60.0, "den": 4, "frames": 1},
  "icicle": {"w": 64, "h": 89, "ox": 32.0, "oy": 27.0, "den": 3, "frames": 3},
  "laid_table": {"w": 236, "h": 136, "ox": 118.0, "oy": 131.0, "den": 4, "frames": 1},
- "lamp_boardwalk": {"w": 145, "h": 200, "ox": 78.0, "oy": 145.0, "den": 5, "frames": 2},
+ "lamp_boardwalk": {"w": 155, "h": 200, "ox": 88.0, "oy": 145.0, "den": 5, "frames": 2},
  "lamp_bottle": {"w": 45, "h": 108, "ox": 23.49, "oy": 108.0, "den": 3, "frames": 2},
  "lamp_canal_market": {"w": 147, "h": 195, "ox": 90.0, "oy": 102.0, "den": 5, "frames": 2},
  "lamp_floodgate": {"w": 151, "h": 182, "ox": 103.0, "oy": 117.0, "den": 5, "frames": 2},

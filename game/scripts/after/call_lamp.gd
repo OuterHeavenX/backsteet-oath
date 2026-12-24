@@ -33,7 +33,7 @@ const HANG := {
 	"nc_ironworks_1": [3, 153], "nc_ironworks_2": [38, 135], "nc_ironworks_3": [16, 129],
 	"nc_neon_mile_1": [-62, 137], "nc_neon_mile_2": [58, 150], "nc_neon_mile_3": [57, 150],
 	"nc_underline_1": [12, 106], "nc_underline_2": [0, 140], "nc_underline_3": [27, 112],
-	"nc_floodgate_1": [28, 108, 1], "nc_floodgate_2": [5, 134], "nc_floodgate_3": [20, 112],
+	"nc_floodgate_1": [-40, 108, 1], "nc_floodgate_2": [5, 134], "nc_floodgate_3": [20, 112],
 	"nc_uptown_1": [6, 112], "nc_uptown_2": [-17, 101], "nc_uptown_3": [42, 108, 2],
 	"nc_boardwalk_1": [-36, 118], "nc_boardwalk_2": [14, 150], "nc_boardwalk_3": [-80, 171, -1, 18]}
 
@@ -170,12 +170,14 @@ class Bulb extends Node2D:
 		"underline": "lamp_underline", "floodgate": "lamp_floodgate", "uptown": "lamp_uptown", "boardwalk": "lamp_boardwalk"}
 	## The middle of the empty plate, from the middle of the glass.
 	const TAG := {"old_quarter": Vector2(-15, 3.4), "canal_market": Vector2(-12.4, 10.2), "ironworks": Vector2(-15, 1.2), "neon_mile": Vector2(-13.4, 9.4),
-		"underline": Vector2(9.4, 4.4), "floodgate": Vector2(-15, 1.4), "uptown": Vector2(-15, 3.8), "boardwalk": Vector2(-10.4, -0.8)}
+		"underline": Vector2(9.4, 4.4), "floodgate": Vector2(-15, 1.4), "uptown": Vector2(-15, 3.8), "boardwalk": Vector2(-12.4, -0.8)}
 	const ARM := 15.0                    # from the glass to the plate of its arm, where the post stands
 	const POST_TOP := 123.0              # how high the painted post is
 	const STEPS := [[0.05, 0.35], [0.16, 0.0], [0.24, 0.95], [0.42, 0.03], [0.47, 0.6], [0.55, 0.1]]      # until this second: this bright
 	const GROWN := 1.1
 	const SHINE := 0.9                   # on whoever stands under it; it lies behind them, or it would hang before their faces like mist
+	const TIP := 0.105                   # so far back leans whoever has no picture of himself looking up
+	const PALE := {"nc_boardwalk_3": 0.35}                   # the pier is bright enough already
 	const MOTHS := [[16.0, 9.0, 2.3, 0.0], [11.0, 14.0, -3.1, 2.0], [19.0, 7.0, 1.7, 4.4]]
 	var lit := false
 	var k := 0.0                         # how bright it is now
@@ -197,6 +199,9 @@ class Bulb extends Node2D:
 	var _front: Node2D
 	var _bloom: Node2D
 	var _glow := {}                      # the light on the people
+	var _soft := 0.55                    # how much of its light a street takes over which hardly any night lies
+	var _tips: Actor = null
+	var _tips_at := Vector2.ZERO
 	func _init() -> void:
 		z_index = -4
 	func _ready() -> void:
@@ -217,6 +222,7 @@ class Bulb extends Node2D:
 		pic = PICS.get(place, "")
 		tag = TAG.get(place, Vector2.ZERO)
 		number = After.lamps.number(l.id)
+		_soft = PALE.get(l.id, 0.55)
 		glass = Vector2(at[0], float(at[1]) - position.y)
 		post = int(at[2]) if at.size() > 2 else -1
 		cord = float(at[3]) if at.size() > 3 else 99.0
@@ -231,6 +237,15 @@ class Bulb extends Node2D:
 	func watched_by(who: Actor, _room: Node) -> void:
 		who.facing = 1 if over() > who.position.x else -1
 		who.scripted_anim = CallLamp._first_pose(who, ["look_up", "stand"])
+		if who.scripted_anim != "look_up":
+			_tips = who
+			_tips_at = who.position
+	## Back on his heels, chin up; when he goes on his way he is upright again.
+	func _tip(d: float) -> void:
+		if not is_instance_valid(_tips):
+			return
+		var stays := _tips.position.distance_to(_tips_at) < 1.0 and _tips.scripted_anim in ["", "stand"]
+		_tips.lean = move_toward(_tips.lean, -TIP * _tips.facing if stays else 0.0, TIP * d * 5.0)
 	func full() -> void:
 		s = GROWN
 		k = 1.0
@@ -255,6 +270,7 @@ class Bulb extends Node2D:
 				room.add_child(w)
 				break
 	func _process(d: float) -> void:
+		_tip(d)
 		if lit:
 			s += d
 			k = _bright()
@@ -278,7 +294,7 @@ class Bulb extends Node2D:
 		return Color(1.0 / clampf(night.r, 0.3, 2.0), 1.0 / clampf(night.g, 0.3, 2.0), 1.0 / clampf(night.b, 0.3, 2.0))
 	## Where hardly any night lies over the street its light would burn the ground out to white.
 	func _pale() -> float:
-		return 0.55 if _awake().r < 1.05 else 1.0
+		return _soft if _awake().r < 1.05 else 1.0
 	func _draw() -> void:
 		if post >= 0:
 			_draw_post()
@@ -346,7 +362,7 @@ class Bulb extends Node2D:
 					var n := row * 13 + c
 					order.append_array(PackedInt32Array([n, n + 1, n + 13, n + 1, n + 14, n + 13]))
 		RenderingServer.canvas_item_add_triangle_array(_light.get_canvas_item(), order, points, colors)
-	## Around the glass and before it. A bulb of the fair is white and takes its color from here.
+	## Around the glass and before it. The bulb of the fair is painted white and takes its color from here.
 	func _draw_bloom() -> void:
 		var soft := SpriteLib.tex("res://assets/fx2/glow_soft_premul.png")
 		if k <= 0.0 or soft == null:
@@ -354,8 +370,24 @@ class Bulb extends Node2D:
 		var r := Vector2.ONE * 27.0
 		_bloom.draw_texture_rect(soft, Rect2(glass - r, r * 2.0), false, _shine(0.26 * k, 0.2, pure))
 		if pic == "lamp_boardwalk":
-			for q in [[24.0, 0.6, 0.5, pure], [15.0, 0.55, 1.0, pure], [9.5, 1.0, 1.0, Color("fffaf0")]]:
-				_bloom.draw_texture_rect(soft, Rect2(glass + Vector2(-q[0], 2.0 - q[0]), Vector2.ONE * q[0] * 2.0), false, _shine(q[1] * k, q[2], q[3]))
+			_bloom.draw_texture_rect(soft, Rect2(glass + Vector2(-20, -18), Vector2.ONE * 40.0), false, _shine(0.22 * k, 0.4, pure))
+			_draw_colored_glass()
+	## Its glass from the middle to the rim: white where it burns, then its color, and at the rim so deep that it stays a bulb before a bright stall.
+	func _draw_colored_glass() -> void:
+		var deep := Color.from_hsv(pure.h, minf(1.0, pure.s * 1.4), pure.v)
+		var rings := [[0.0, Color("fffaf0"), 1.0], [2.6, Color("fffaf0").lerp(pure, 0.12), 1.0], [5.2, pure.lerp(deep, 0.35), 1.0], [7.6, deep, 1.0], [8.5, deep.darkened(0.12), 0.9], [9.1, deep, 0.0]]
+		var points := PackedVector2Array()
+		var colors := PackedColorArray()
+		var order := PackedInt32Array()
+		for i in rings.size():
+			for c in 32:
+				points.append(glass + Vector2(0, 1.6) + Vector2.from_angle(TAU * c / 32.0) * rings[i][0])
+				colors.append(_shine(rings[i][2] * k, 1.0, rings[i][1]))
+				if i > 0:
+					var n := i * 32 + c
+					var m := i * 32 + (c + 1) % 32
+					order.append_array(PackedInt32Array([n - 32, n, m, n - 32, m, m - 32]))
+		RenderingServer.canvas_item_add_triangle_array(_bloom.get_canvas_item(), order, points, colors)
 	func _draw_front() -> void:
 		if k <= 0.0 or Settings.effects == "reduced":
 			return
