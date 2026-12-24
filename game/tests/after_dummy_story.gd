@@ -1,6 +1,8 @@
 extends AfterPart
 ## For the tests: a story that has a moment at the booth and somebody on line three whenever the test wants one.
 
+const AWAY := "never"            # she is always at home
+
 var moment := ""
 var silent := ""
 var told: Array = []
@@ -13,6 +15,9 @@ func due(room_id: String) -> String:
 
 func line3() -> String:
 	return silent
+
+func upstairs() -> bool:
+	return false
 
 func ah_visit(room) -> bool:
 	var id := due(str(room.room_id))
