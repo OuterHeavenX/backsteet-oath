@@ -254,7 +254,7 @@ func _walter() -> void:
 	skip_at = -1
 	await ended("walter")
 	check(room().room_id == "bw_carousel" and not GameState.has_flag("bt_open") and int(S().book().tent) == 1, "walter: no pianist, no curtain")
-	check(After.objective() == "The tent needs a pianist. Walter is still in Greyline's elevator.", "walter: what is missing stands under the picture (%s)" % After.objective())
+	check(After.objective() == "The tent needs a pianist. Tess knows which elevator. Rosie's Records.", "walter: what is missing stands under the picture (%s)" % After.objective())
 	said.clear()
 	await talk("birdie")
 	check(heard("Go and get him"), "walter: she says it again")

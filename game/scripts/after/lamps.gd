@@ -237,6 +237,14 @@ func way(l: Dictionary) -> Dictionary:
 		if str(l.id).begins_with(head):
 			var p: AfterPart = After.parts.get(HEADS[head])
 			return p.lamp_way(l) if p != null and p.has_method("lamp_way") else {}
+	for q in own().get("jobs", {}).get(str(l.id), []):
+		if Quests.is_active(q):          # he is at it: the step he is at, and there
+			var at: Array = own().steps[q]
+			var to: Array = at[clampi(Quests.step(q), 0, at.size() - 1)]
+			return {"text": short("lamp bus"), "do": bus.bind(str(to[0]), int(to[1])), "says": Quests.step_text(q)}
+	var then: Array = l.get("then", [])
+	if not then.is_empty() and GameState.check(str(then[0])):
+		return {"text": short("lamp bus"), "do": bus.bind(str(then[1]), int(then[2])), "says": str(then[3])}
 	if l.has("go"):
 		return {"text": short("lamp bus"), "do": bus.bind(str(l.go[0]), int(l.go[1]))}
 	return {"text": short("lamp bus"), "do": bus.bind(str(own().places[l.place].stop))}

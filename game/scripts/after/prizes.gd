@@ -78,6 +78,17 @@ func enter(room: Node) -> void:
 		_off_the_tree(id, room)
 	if not room.cutscene:
 		room.dress_player()
+	_tree_told(room)
+
+const FIRST_TICKETS := 8                 # what the cheapest hat costs
+
+## He has tickets for the first time, and nobody has said yet what they are for. Once.
+func _tree_told(room: Node) -> void:
+	if has("ah_prizes") or has("ah_tree_told") or After.job != null or not GameState.check("gate:prizes & lamp_list") or Pay.have() < FIRST_TICKETS:
+		return
+	if await wait(room, 2.5) and After.job == null and not room.cutscene and not Story.busy and not world.dialogue_active() and not has("ah_tree_told"):
+		flag("ah_tree_told")
+		world.toast(short("prize tree", Pay.have()), UIKit.MUSTARD)
 
 func wear(who: String, id: String) -> void:
 	if id != "" and not GameState.has_prize(id):
