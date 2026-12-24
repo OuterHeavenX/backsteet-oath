@@ -152,6 +152,9 @@ func _somebody_waits(room: Node) -> void:
 		if room.find_npc(id) == null:
 			person(room, id, Vector2(int(to[1]), room.walk_top + 14.0), {"talk": true, "facing": -1})
 		var n: NPC = room.find_npc(id)
+		if n != null and not n.talkable:             # Mrs. Lind, once she has moved in, only walks up and down: with a letter for her he can talk to her
+			n.talkable = true
+			n.set_meta("mail_only", true)
 		if n != null and not id == "arthur":
 			_flag_up(room, n, no)
 
@@ -194,6 +197,8 @@ func _mail(room, npc: NPC, no: int, second: String = "_b") -> bool:
 		book()["l5b"] = 1
 		GameState.give_key("white_bottle")
 	save()
+	if npc.has_meta("mail_only"):
+		npc.talkable = false
 	await _read_out(room, npc, no, second)
 	_all_eleven()
 	return true
