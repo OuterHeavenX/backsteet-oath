@@ -114,9 +114,11 @@ func _swings() -> void:
 	await frames(40)
 	check(show.sign == ["", ""], "swings: one light punch leaves the sign empty (%s)" % [show.sign])
 	await until(func(): return nico().state == "idle", 60)
-	for i in 3:
+	for i in 3:                                    # the punch has set them free: one of them may be swinging back already
 		foes[i].hold = true
+		foes[i].set_state("idle")
 		foes[i].position = nico().position + Vector2(24 + i * 3, -3 + i * 3)
+	nico().set_state("idle")
 	nico().facing = 1
 	await tap("kick")
 	await frames(40)

@@ -135,15 +135,26 @@ func argue(watch: Punctual, men: Array) -> void:
 
 # ---------------------------------------------------------------- poses
 ## Somebody or something solid stands between a guardian and Nico, in the same lane: he walks round it, or he would stand behind it for
-## ever. True = he is on his way, and thinks of nothing else.
+## ever. True = he is on his way, and thinks of nothing else (for DETOUR ticks at most, then he walks as everybody does for a while).
+const DETOUR := 240
+
 static func round_it(b: Enemy, p: Player) -> bool:
+	var was: Vector2 = b.get_meta("detour", Vector2.ZERO)      # x: on which side of Nico he stood last, y: how long he has been on his way
+	var dx := b.position.x - p.position.x
+	# right above or below Nico he would change his mind with every step: there he stays with the side he came from
+	var at := was.x if absf(dx) < 16.0 and was.x != 0.0 else 1.0 if dx >= 0.0 else -1.0
+	var on := was.y >= 0.0 and _on_his_way(b, p, at)
+	var ticks := was.y + 1.0 if on or was.y < 0.0 else 0.0
+	b.set_meta("detour", Vector2(at, -DETOUR if ticks > DETOUR else ticks))
+	return on
+
+static func _on_his_way(b: Enemy, p: Player, at: float) -> bool:
 	var dx := b.position.x - p.position.x
 	if absf(dx) > 150.0 or absf(b.position.y - p.position.y) > 40.0:
 		return false
 	if absf(dx) < 36.0 and absf(b.position.y - p.position.y) <= 8.0:
 		return false                                 # they stand face to face, close enough for a blow over whatever lies there
 	b.target = p
-	var at := 1.0 if dx >= 0.0 else -1.0
 	var goal := p.position + Vector2(at * 24.0, 0)
 	var way := goal
 	if b._foot_at(goal).has_area():                  # it stands right beside Nico: from the other side, then

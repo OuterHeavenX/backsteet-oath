@@ -346,6 +346,7 @@ func _still() -> void:
 	var reds := 0
 	var cost := 0
 	var tight_ := 0
+	var shielded := true
 	while reds < 10 and _boss() != null:
 		if not await until(func(): return p.color == "red" or _over_now(), 1200) or _over_now():
 			break
@@ -354,10 +355,12 @@ func _still() -> void:
 			await until(func(): return p.color != "red", 200)
 			continue
 		var h := hurt
+		shielded = shielded and nico().invuln > 0
 		await until(func(): return p.color != "red", 200)
 		cost += hurt - h
 		tight_ = maxi(tight_, _striking())
 	check(reds >= 10 and cost == 0, "still: ten reds cost nothing, %d reds, %d" % [reds, cost])
+	check(shielded, "still: safe from the first tick of a red on")
 	floor_him()
 	await until(_over_now, 600)
 	god = true
@@ -618,7 +621,9 @@ func _all_round() -> void:
 	await _done("all_round")
 
 func _beside() -> void:
-	for x in [[Vector2(982, 306), Vector2(998, 309), [Vector2(980, 316)]], [Vector2(1140, 270), Vector2(1178, 270), [Vector2(1166, 268), Vector2(1166, 281)]]]:
+	# the third: right above him, with a trunk on one side and a lamp post on the way to the other
+	for x in [[Vector2(982, 306), Vector2(998, 309), [Vector2(980, 316)]], [Vector2(1140, 270), Vector2(1178, 270), [Vector2(1166, 268), Vector2(1166, 281)]],
+			[Vector2(997, 276), Vector2(998, 309), [Vector2(980, 316)]]]:
 		await _go(18)
 		_line().play_platform("sx_salt", "guard", {"sec": 1})
 		await until(func(): return room().boss_active, 3000)

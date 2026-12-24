@@ -126,10 +126,18 @@ func _turn_red() -> void:
 	Audio.sfx("tell_unblock", -5.0, 0.0)
 	_ripples(false)
 	_show("red")
+	_shield()
+
+## Whoever stands still is safe from everybody, from the first tick on: a blow that was on its way when the lamp turned does not land.
+func _shield() -> void:
+	nico.invuln = maxi(nico.invuln, 2)
+	nico.body.modulate.a = 1.0
 
 func _on_red() -> void:
 	_freeze()
 	if t <= GRACE:
+		if not line.watch.fallen():
+			_shield()
 		return
 	var p := nico
 	if not guilty and not line.watch.fallen():
@@ -142,8 +150,7 @@ func _on_red() -> void:
 				lamp.shout = 30
 			jet(p)
 		else:
-			p.invuln = maxi(p.invuln, 2)                    # whoever stands still is safe from everybody
-			p.body.modulate.a = 1.0
+			_shield()
 	for e in _sinners.keys():
 		if not is_instance_valid(e) or e.dead:
 			_sinners.erase(e)
