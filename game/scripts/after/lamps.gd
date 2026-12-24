@@ -52,10 +52,10 @@ func forget() -> void:
 	_plate_t = 0
 	_busy = false
 
-## Nobody talks, fights, runs a job or looks at a menu.
+## Nobody talks, fights, plays a scene, runs a job or looks at a menu.
 func calm() -> bool:
 	return After.job == null and world.can_open_menu() and not SceneFlow.busy and world.room.player != null and not world.room.combat_active() \
-		and not Story.ladder_active and not Story.sparring
+		and not Story.busy and not Story.ladder_active and not Story.sparring
 
 # ---------------------------------------------------------------- what burns
 func list() -> Array:
