@@ -100,6 +100,11 @@ func _leave(w: Node) -> void:
 		"down":
 			await _down(w)
 	await _calm(9000)
+	if how == "title" and _goes_on():         # the line and the tent go on from their last pause: he gets off, and that is that
+		where += ", and it went on as %s %s" % [_name_of(After.job), _step_of(After.job)]
+		print("ON ", where)
+		await _give_up(_world())
+		await _calm(9000)
 	if OS.get_environment("BASE") != "" and how in ["new", "load"]:
 		_compare()
 	_judge()
@@ -222,7 +227,13 @@ func _give_up(w: Node) -> void:
 		return
 	m._give_up(After.job)
 	await _yes(w)
-	check(await _till(func(): return After.job == null, 3600), "giving up ends the job (%s)" % _name_of(After.job))
+	for i in 3600:                    # a sheet may want to be read first
+		if After.job == null:
+			break
+		if i % 8 == 7 and _world() != null:
+			await _get_on(_world(), i + 1)
+		await get_tree().physics_frame
+	check(After.job == null, "giving up ends the job (%s)" % _name_of(After.job))
 
 func _down(w: Node) -> void:
 	var p: Player = w.room.player
@@ -297,7 +308,7 @@ func _calm(limit: int) -> void:
 	var i := 0
 	while i < limit and still < 30:
 		var w := _world()
-		if w != null and w.can_open_menu() and (not Story.busy or how == "new") and not SceneFlow.is_black() and not SceneFlow.busy and After.job == null:
+		if w != null and w.can_open_menu() and (not Story.busy or how == "new") and not SceneFlow.is_black() and not SceneFlow.busy and (After.job == null or _goes_on()):
 			still += 1
 		else:
 			still = 0
@@ -306,6 +317,10 @@ func _calm(limit: int) -> void:
 		await get_tree().physics_frame
 		i += 1
 	check(still >= 30, "it becomes quiet again (%s)" % _state())
+
+## A game that was closed in the middle of a job can begin there again (AfterPart.resumes). Once he has given it up it is over.
+func _goes_on() -> bool:
+	return how == "title" and After.job != null and After.job.quit_word() != "" and not ", and it went on" in where
 
 func _press(a: String) -> void:
 	for on in [true, false]:

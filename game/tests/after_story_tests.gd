@@ -49,6 +49,18 @@ func _pointers() -> void:
 	s.book()["m75"] = 1
 	check(not "stop talking" in Story.objective_text() and s.due("int_diner") == "", "pointers: once (%s)" % Story.objective_text())
 	check("hundred lamps" in Story.objective_detail(), "pointers: the journal speaks of the lamps (%s)" % Story.objective_detail())
+	# the cage is new: that first. Once he has been down, the short way to the tent is not hidden behind the long one to the sea.
+	for k in ["canal", "m50", "m75", "salt"]:
+		s.book()[k] = 1
+	s.book().erase("tent")
+	GameState.set_flag("bt_open", false)
+	GameState.after["line_ever"] = {}
+	check("cage" in Story.objective_text(), "pointers: the telephone has rung, and the cage waits (%s)" % Story.objective_text())
+	GameState.after.line_ever["services"] = 1
+	check("Birdie" in Story.objective_text(), "pointers: he has been down, and Birdie has found something (%s)" % Story.objective_text())
+	s.book()["tent"] = 1
+	GameState.set_flag("bt_open")
+	check("cage" in Story.objective_text(), "pointers: the tent stands: down again (%s)" % Story.objective_text())
 	# the line is not there yet: the map names the step that is next, not the one after it
 	GameState.set_flag("sx_lift", false)
 	s.book().erase("phone")
