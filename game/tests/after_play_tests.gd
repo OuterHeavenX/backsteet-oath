@@ -479,6 +479,15 @@ func _whole() -> void:
 	print("NOTE whole: %s" % str(_weight()))
 	check(After.lamps.count() >= goal or OS.get_environment("UNTIL") != "", "whole: three more lamps (%d of %d)" % [After.lamps.count(), goal])
 
+## Everything that can hold a fight or a scene up, for the note about an evening that does not come to its end.
+func _stand() -> String:
+	var r: Room = room()
+	if r == null:
+		return "no room"
+	var who: Array = r.actors.filter(func(x): return is_instance_valid(x)).map(func(x): return "%s %s t%d z%.1f hp%d%s%s%s '%s'" % [x.enemy_id if x is Enemy else x.char_id,
+		x.state, x.state_t, x.z, x.hp, " frozen" if x.frozen else "", " in the scene" if x.get_meta("cutscene_active", false) else "", " scripted" if x.get_meta("scripted_freeze", false) else "", x.scripted_anim])
+	return "paused %s, down %s, state of the job %s, %s" % [get_tree().paused, w.defeated, str(After.job.get("state")) if After.job != null else "-", who.slice(0, 8)]
+
 func _state() -> String:
 	return "job %s, busy %s, scene %s, box %s, black %s, under way %s, menu %s, room %s, nico %s" % [After.job.name if After.job != null else "none", Story.busy, room() != null and room().cutscene, w.dialogue.active,
 		SceneFlow.is_black(), w.transitioning, w.top_menu(), room().room_id if room() != null else "none", nico().position if nico() != null else null]
@@ -510,6 +519,12 @@ func _put_away(m: Control) -> void:
 		m._choose("")
 	elif m is LineBoard:
 		m._choose(false)
+	elif m is DefeatMenu:          # one of its two buttons, as everybody has to: closed without an answer he would lie there for good
+		_downs += 1
+		if m.retry_enabled and randf() < 0.5:
+			w.retry_here(m.loss)
+		else:
+			w.respawn_at_hub(m.loss)
 	else:
 		m.close()
 
@@ -556,6 +571,7 @@ func _whatever(l: Dictionary, limit: int = 90000) -> void:
 	while Engine.get_physics_frames() - from < limit:
 		if Engine.get_physics_frames() - from > told * 14400:           # four minutes for one lamp: what is he doing?
 			told += 1
+			print("NOTE stand: %s" % _stand())
 			print("NOTE %6.1f min  still after %s: %s, foes %s, at work %s" % [_minutes(), l.id, _state(), enemies().map(func(e): return [e.enemy_id, e.position.round(), e.state]) if room() != null else [],
 				[c.state, c.row.get("id", "") if c.row is Dictionary else "", c.clock] if After.job == c else (After.job.book() if After.job != null and After.job.has_method("book") else {})])
 		var m: Control = w.top_menu()
