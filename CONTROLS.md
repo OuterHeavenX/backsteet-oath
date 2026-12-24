@@ -58,7 +58,7 @@ Whoever is knocked out, hangs up, leaves the tent or rides home keeps what was w
 
 | Where | What to do |
 |---|---|
-| Lamp map (Pause, or a lit string of lights in a street) | Pick a place on the map, then a lamp: it says who keeps it and what lights it. The button below goes there. **Q / E** or **LB / RB** switch places |
+| Lamp map (Pause, or a lit string of lights in a street) | Pick a place on the map, then a lamp: it says who keeps it and what lights it. The button below goes there. **Q / R** or **LB / RB** switch places |
 | Night Calls (the switchboard in Rosie's Records) | Pick one of three cards. Bells on a card are the heat: tougher, better paid. After a call: the next one, or stay in the street |
 | The loud one | One of them wears a hat. When he goes down, the rest lose heart |
 | Shutter | Hit whoever hits the shutter. ACTION puts Nico's back against it when nobody is near |

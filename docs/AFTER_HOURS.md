@@ -39,7 +39,7 @@ Everything of this plan is built. The code lies in `game/scripts/after/` (its `R
 |`story.gd`|beginnings, off the air, 25, 50 and 75 lamps, what people say, New Game+|`story evenings`|
 |`callers.gd`|the drummer; the telephone in the winding house, what lies in each station, the hatch, Arthur, his bench, Ticket No. 1|`callers`|
 |`opening.gd` `day_guest.gd` `train_nine.gd`; `ui/letter_card.gd sign_field.gd`|twelve letters, Opening Day, the reply, the roof, the wedding|`opening`|
-|all of it|one player who plays on from a finished game, lamp by lamp|`play`|
+|all of it|one player who plays on from a finished game, lamp by lamp; that every lamp, prize, record, wish and scene has a way and somebody who walks it; that everything with a word on the button answers to ACTION|`play ways answers`|
 
 **Whoever changes something:** the texts, numbers and ids live in the data files, one entry a line; the names of pictures, sounds, poses and hats are those of `7_names.md` and of section 3. Everything Nico can get stuck in is tested to end.
 
@@ -69,7 +69,7 @@ Everything of this plan is built. The code lies in `game/scripts/after/` (its `R
 
 **Conditions** added for this: `lamp:<id>`, `lamps>=n`, `calls>=n` (won), `evenings>=n`, `letters>=n`, `line:<key>>=n` (`GameState.after.line_ever`), `ah:key`, `ah:key>=n`, `ah:key==n` (`GameState.after.story`), `night`.
 
-**The book** (`GameState.after`, kept by New Game+): `calls{..}` (keys in the header of `calls.gd`; the board adds `slot row_won hold cards last callers room shows service`), `bigtop{run{no from tries stars}, best{}, seen{}, bow}`, `line{on from sec stop seed hand took bag through rec hp bun heat wish used}` as in 3_line 5.3, `line_ever{services depth bag heat late lost[] heard[] labels asleep seen[]}`, `story{..}` (list in 4_story 2.1). Nothing else is written into the save.
+**The book** (`GameState.after`, kept by New Game+): `calls{..}` (keys in the header of `calls.gd`; the board adds `slot row_won hold cards last callers room shows service`), `bigtop{run{no from tries stars}, best{}, seen{}, bow}`, `line{on from sec stop seed hand took bag through rec hp bun heat wish used}` as in 3_line 5.3, `line_ever{services depth bag heat late lost[] heard[] labels asleep seen[]}`, `story{..}` (list in 4_story 2.1). Besides: `lamps{id: number}` (the order in which they came on), `flags{}` (those with the heads above), `purse{tickets ever}`, `prizes{}` (what he owns), `wear{nico tess biscuit}`, `brass{left turned given}` (the key: turns left, lamps lit by hand, whether he has got it), `stripes`, `seen` (how many lamps he has already seen come on in the map). Nothing else is written into the save.
 
 **Rooms.** `sx_landing` 800, `sx_bore` 1920, `sx_salt` 1440, `sx_canal` 1600 (walk 234 to 328), `sx_kettle` 1440, `sx_sea` 1920, `bw_bigtop` 1280; all but the tent are walked from east to west. Their data, doors and look spots stand in `line.json` and `bigtop.json`. The pictures and what a script can ask of them:
 

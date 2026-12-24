@@ -46,7 +46,10 @@ play first (the night calls can begin before that).
 - **On a phone or a small tablet** speech bubbles hang beside a face and not before it, big words and cards stay in the picture, the strings of lights
   hang where they can be seen, and the title menu does not reach into the logo.
 - **Repairs on the way:** an attack that did not exist kept an enemy's turn forever, and the others stood and waited; the data check now names such a row.
-  Three bosses' health bars no longer stay on the screen after a lost fight that is not repeated.
+  Three bosses' health bars no longer stay on the screen after a lost fight that is not repeated. A boss who cannot get to where his blow would land
+  (a column or a trunk stands there) takes another one after four seconds instead of trying forever. Whoever leaves for the title in the middle
+  of a fight, a ride or a scene leaves nothing behind that goes on: that was tried from several hundred moments, in the old scenes too. The line
+  with the objective is written anew when a side job moves on, not only in the next street. What somebody says under a name card can be read.
 - **Tests:** 15,256 unit checks, and 61 suites that play the game, 32 of them new. Everything was drawn by software: nothing here was tried on a
   real tablet, phone, graphics card or Steam Deck.
 

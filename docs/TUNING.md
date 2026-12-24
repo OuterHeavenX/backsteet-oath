@@ -49,7 +49,8 @@ At most 2 enemies hold attack tokens at once (1 on Relaxed or during boss fights
 - **Heat** (`calls.json`, `own.num.heat`): +1 for a call won, +2 for a hot one, -2 for a lost one, 10 at the most.
 - **The bag of the line** (`line.json`, `own.num.bag`): a coin is 2 % of a bar, and every step of heat adds 25 % to it; riding on without sending
   adds 20 % a station, 60 % at the most; a knockout loses half of what is in the bag.
-- **Prizes:** 25 cost 676 tickets together; a player with a hundred lamps has won about 700.
+- **Prizes:** 25 cost 676 tickets together. One more turn of the brass key costs 40 and can be bought again and again. Won by the test player, which buys nothing:
+  114 tickets at 40 lamps, 183 at 50, 288 at 60, 410 at 75, 684 at 90 and 1,170 to 1,370 at a hundred. The stripes after level 30 pay ten each.
 - **What grows more slowly with the heat** (`calls.json`, `own.num`): from heat 4 on `soft` (dark, walk) takes up to 25 % off their blows and `lean`
   (haul, dark, walk) up to 30 % off their health, all of it at heat 10; whoever carries something meets men with 70 % of their health and half their
   force up to heat 3, 90 % and 80 % at heat 10 (`hp_10`, `power_10`). A call may say `gentle` itself: less force at heat 0, nothing of it left at heat 4.
